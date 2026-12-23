@@ -100,7 +100,7 @@ import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
-import { prefsMask, prefsFromMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
+import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
@@ -7780,6 +7780,11 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
+  if (!r.failed && !r._notSaved) {
+    const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s));
+    if (speeds.length >= USUAL_MIN) runInput.usual = middleOf(speeds);
+    runInput.others = () => otherRuns(r, meta, runInput.locale);
+  }
   const chartNow = () => chartInput((getActive() || profile).preferences);
   /* A choice made on the chart is kept; the chart has drawn it already, so
      the card is told not to draw it again (layoutCard). */
@@ -8556,6 +8561,23 @@ function comparedRows(r, meta, detailRow, moreBtn) {
   if (today) rows.push(detailRow("Today", `<p class="results__note" id="results-today">${htmlEscape(todayWords(today))}</p>`, `id="results-today-row"`));
   rows.push(`<div class="results__row results__row--wide" data-row-last><div class="results__row-body results__more">${moreBtn("All your runs", { attrs: `href="/stats/#history"` })}</div></div>`);
   return rows;
+}
+/* The runs the chart can stand beside this one (stats/run-detail.js, `others`):
+   the best of the same test, unless this is it, and the one typed before.
+   Each needs its keystrokes, which this browser keeps for its newest runs and
+   for every best, and its text; one without them is not offered. */
+async function otherRuns(r, meta, locale) {
+  if (!meta.bestKey) return [];
+  const p = getActive() || profile, best = meta.newBest ? null : (p.testBests || {})[meta.bestKey], last = recentRunsOfTest(r, meta)[0];
+  const { get } = await import("../engine/replay-store.js"), out = [];
+  for (const [id, name, run] of [["best", "Your best run", best && best.id], ["last", "Your last run", last && last.id]]) {
+    if (!run || run === r._sessionId || out.some((o) => o.from === run)) continue;
+    const kept = await get(run).catch(() => null), s = (p.sessions || []).find((x) => x && x.id === run) || {};
+    const th = s.link && s.link.th;
+    if (!kept || !Array.isArray(kept.keylog) || !kept.keylog.length || typeof kept.text !== "string" || !kept.text || (th && kept.textHash && th !== kept.textHash)) continue;
+    out.push({ id, name, short: id, from: run, run: { keylog: kept.keylog, target: kept.text, ms: Number(s.ms) || undefined, prefs: s.link && s.link.prefs != null ? prefsFromMask(storedMask(s.link.prefs)) : {}, locale, mode: state.mode } });
+  }
+  return out;
 }
 /* The usual speed of this test's runs that carry a tag, for the line under
    the tag in Run log, or "" with too few of them to have a usual. */

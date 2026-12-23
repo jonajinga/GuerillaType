@@ -31,9 +31,17 @@
                                    among the places a to b
                       read   its figure in a reading, or "" to say nothing
                       text   its figure in the table
-       choices    { off: [ids], table, sort, view }
+                      A series may be of kind "level" instead: one `value`
+                      drawn straight across, with no figure at a place.
+       choices    { off: [ids], table, sort, view, compare }
        onChoice   told each change, to be kept
-     }) -> { el, setAt(i), redraw(), destroy() }
+     }) -> { el, setAt(i), redraw(), destroy(), offer(view, runs) }
+
+   offer() adds "Compare with" to the Show list of one view: `runs` is
+   [{ id, name, short, load() }], and load() answers with the figures for each
+   place, or null. One is drawn at a time, behind this one's lines, and has a
+   column in the table and a figure in a reading. Until it is called, and where
+   there is nothing to offer, the list has no such part.
 
    What a person can do: point, drag a finger, or use the arrow keys, Home,
    End, Page Up, and Page Down to read a place, in the line under the chart;
@@ -51,7 +59,7 @@ import { dataTable } from "../util/data-table.js";
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const LINE = { line: "run-chart__wpm", raw: "run-chart__raw" }, KEY = { line: "wpm", raw: "raw", marks: "err" };
+const LINE = { line: "run-chart__wpm", raw: "run-chart__raw", level: "run-chart__level", other: "run-chart__other" }, KEY = { line: "wpm", raw: "raw", marks: "err", level: "level", other: "other" };
 const X = `<line x1="-4" y1="-4" x2="4" y2="4"></line><line x1="-4" y1="4" x2="4" y2="-4"></line>`;
 /* More places than this are worth looking closer at, and a stretch is never
    fewer than CLOSEST. */
@@ -108,15 +116,21 @@ export function thinned(pts, width) {
 let made = 0;
 export function createChart(host, cfg) {
   const uid = `run-chart-${++made}`, kept = cfg.choices || {};
-  const st = { off: (kept.off || []).slice(), table: !!kept.table, sort: kept.sort || null };
+  const st = { off: (kept.off || []).slice(), table: !!kept.table, sort: kept.sort || null, compare: kept.compare || "" };
+  /* What each view can be compared with, and the run drawn beside this one. */
+  const offers = new Map();
+  let other = null;
   let view = cfg.views.find((v) => v.id === kept.view) || cfg.views[0], series = view.series, xs = view.xs, n = xs.length;
   /* The stretch shown, as its first place and its last. */
   let a = 0, b = n - 1;
   /* A chart is never empty: with every line of this view turned off (in
      Settings, or in the other view, which has a line this one lacks), all of
      them are drawn. */
-  const on = (s) => !st.off.includes(s.id) || series.every((x) => st.off.includes(x.id));
-  const tell = () => { if (cfg.onChoice) cfg.onChoice({ off: st.off.slice(), table: st.table, sort: st.sort, view: view.id }); };
+  const own = () => series.filter((s) => s.kind !== "level");
+  const on = (s) => !st.off.includes(s.id) || (s.kind !== "level" && own().every((x) => st.off.includes(x.id)));
+  /* The lines with a figure at each place: this run's, and the other's. */
+  const figured = () => [...own().filter(on), ...(other ? [other] : [])];
+  const tell = () => { if (cfg.onChoice) cfg.onChoice({ off: st.off.slice(), table: st.table, sort: st.sort, view: view.id, compare: st.compare }); };
   let at = -1, fromPointer = false, table = null, geo = null, drag = null;
 
   host.innerHTML = `
@@ -141,8 +155,9 @@ export function createChart(host, cfg) {
   /* The list and the key name the lines of the view in use. */
   function name() {
     list.innerHTML = series.map((s) => `<button type="button" class="run-chart__item" role="switch" aria-checked="true" data-line="${esc(s.id)}">${swatch(s.kind)}<span class="run-chart__name">${esc(s.name)}</span><span class="switch__track" aria-hidden="true"></span></button>`).join("");
-    legend.innerHTML = series.map((s) => `<span class="run-detail__key run-detail__key--${KEY[s.kind]}" data-key="${esc(s.id)}">${esc(s.short)}</span>`).join("");
-    items = [...list.children];
+    const runs = offers.get(view.id) || [];
+    if (runs.length) list.insertAdjacentHTML("beforeend", `<div class="run-chart__others" role="radiogroup" aria-label="Compare with"><p class="run-chart__head" aria-hidden="true">Compare with</p>${[{ id: "", name: "Nothing" }, ...runs].map((o) => `<button type="button" class="run-chart__item" role="radio" aria-checked="false" data-other="${esc(o.id)}">${o.id ? swatch("other") : `<span class="run-chart__swatch"></span>`}<span class="run-chart__name">${esc(o.name)}</span><span class="run-chart__dot" aria-hidden="true"></span></button>`).join("")}</div>`);
+    items = [...list.querySelectorAll("button")];
     for (const v of host.querySelectorAll("[data-view]")) v.setAttribute("aria-pressed", String(v.dataset.view === view.id));
   }
 
@@ -152,11 +167,11 @@ export function createChart(host, cfg) {
     const W = Math.round(box.width - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)), H = Math.round(box.height - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom));
     /* In a closed section, or behind the table, there is nothing to draw on. */
     if (!(W > 0 && H > 0)) return;
-    const lines = series.filter((s) => s.kind !== "marks" && on(s)), marks = series.find((s) => s.kind === "marks" && on(s));
+    const levels = series.filter((s) => s.kind === "level" && on(s)), lines = [...(other ? [other] : []), ...series.filter((s) => (s.kind === "line" || s.kind === "raw") && on(s))], marks = series.find((s) => s.kind === "marks" && on(s));
     /* The scale fits the lines drawn, in the stretch shown; crosses alone keep
        the line they sit on. */
     const under = series.filter((s) => s.kind === "raw");
-    const scaled = (lines.length ? lines : under.length ? under : series.filter((s) => s.kind !== "marks")).flatMap((s) => s.ys.slice(a, b + 1)).filter((v) => v != null);
+    const scaled = (lines.length ? lines : under.length ? under : series.filter((s) => s.kind === "line")).flatMap((s) => s.ys.slice(a, b + 1)).filter((v) => v != null).concat(levels.map((s) => s.value));
     let top = cfg.least || 0;
     for (const v of scaled) if (v > top) top = v;
     top *= 1.08;
@@ -177,7 +192,8 @@ export function createChart(host, cfg) {
       h.push(`<text class="chart__tick" x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(text)}</text>`);
     }
     h.push(`<line class="chart__axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"></line>`);
-    for (const s of lines.slice().reverse()) {
+    for (const s of levels) h.push(`<line class="run-chart__level" x1="${L}" x2="${W - R}" y1="${y(s.value).toFixed(1)}" y2="${y(s.value).toFixed(1)}"></line>`);
+    for (const s of [...lines.filter((q) => q === other), ...lines.filter((q) => q !== other).reverse()]) {
       const pts = [];
       for (let i = Math.max(a, s.from || 0); i <= b; i++) if (s.ys[i] != null) pts.push([x(xs[i]), y(s.ys[i])]);
       h.push(`<path class="${LINE[s.kind]}" d="${smoothPath(thinned(pts, W - L - R))}"></path>`);
@@ -196,7 +212,7 @@ export function createChart(host, cfg) {
   function drawStrip() {
     closer.hidden = st.table || n <= STRIP;
     if (closer.hidden) return;
-    const s = series.find((q) => q.kind !== "marks"), top = Math.max(1, ...s.ys.filter((v) => v != null));
+    const s = series.find((q) => q.kind === "line"), top = Math.max(1, ...s.ys.filter((v) => v != null));
     const pts = s.ys.flatMap((v, i) => (v == null ? [] : [[(i / (n - 1)) * 1000, 28 - (v / top) * 26]]));
     const small = strip.querySelector("svg");
     small.setAttribute("viewBox", "0 0 1000 30");
@@ -243,7 +259,7 @@ export function createChart(host, cfg) {
 
   /* ---- reading a place ---- */
   const reading = (i) => {
-    const said = series.filter(on).map((s) => (s.ys[i] == null ? "" : s.read(s.ys[i]))).filter(Boolean).join(", ");
+    const said = figured().map((s) => (s.ys[i] == null ? "" : s.read(s.ys[i]))).filter(Boolean).join(", ");
     return said ? `${view.sayX(xs[i])}: ${said}` : view.sayX(xs[i]);
   };
   function setAt(i) {
@@ -368,13 +384,15 @@ export function createChart(host, cfg) {
 
   /* ---- the Show list ---- */
   function paint() {
-    const left = series.filter(on).length;
+    const left = own().filter(on).length;
+    legend.innerHTML = [...series.filter(on), ...(other ? [other] : [])].map((s) => `<span class="run-detail__key run-detail__key--${KEY[s.kind]}" data-key="${esc(s.id)}">${esc(s.short)}</span>`).join("");
+    for (const o of items) if (o.dataset.other != null) o.setAttribute("aria-checked", String(o.dataset.other === (other ? other.id : "")));
     items.forEach((row, k) => {
       const s = series[k];
+      if (!s) return;
       row.setAttribute("aria-checked", String(on(s)));
       /* The last line stays: a chart is never empty. */
-      if (on(s) && left === 1) row.setAttribute("aria-disabled", "true"); else row.removeAttribute("aria-disabled");
-      legend.children[k].hidden = !on(s);
+      if (on(s) && left === 1 && s.kind !== "level") row.setAttribute("aria-disabled", "true"); else row.removeAttribute("aria-disabled");
     });
     tableBtn.setAttribute("aria-pressed", String(st.table));
     plot.hidden = out.hidden = legend.hidden = st.table;
@@ -384,7 +402,7 @@ export function createChart(host, cfg) {
     if (st.table) table = dataTable(tableBox, {
       caption: view.caption, rows: Array.from({ length: b - a + 1 }, (_, i) => a + i), sort: st.sort,
       columns: [{ id: view.xId, name: view.xName, text: (i) => (view.nameX || view.tickX)(xs[i]), value: (i) => xs[i] },
-        ...series.filter(on).map((s) => ({ id: s.id, name: s.name, text: (i) => (s.ys[i] == null ? "" : s.text(s.ys[i])), value: (i) => (s.ys[i] == null ? -1 : s.ys[i]) }))],
+        ...figured().map((s) => ({ id: s.id, name: s.name, text: (i) => (s.ys[i] == null ? "" : s.text(s.ys[i])), value: (i) => (s.ys[i] == null ? -1 : s.ys[i]) }))],
       onSort: (sort) => { st.sort = sort; tell(); },
     });
     else draw();
@@ -416,16 +434,38 @@ export function createChart(host, cfg) {
     e.stopPropagation();
   });
   list.addEventListener("click", (e) => {
+    const o = e.target.closest("[data-other]");
+    if (o) { beside(o.dataset.other).then(tell); return; }
     const row = e.target.closest("[data-line]");
     if (!row || row.getAttribute("aria-disabled") === "true") return;
     const id = row.dataset.line, s = series.find((q) => q.id === id), shown = on(s);
     /* Where this view drew every line because all of them were off, those are
        the ones to start from. */
-    if (series.every((q) => st.off.includes(q.id))) st.off = st.off.filter((k) => !series.some((q) => q.id === k));
+    if (own().every((q) => st.off.includes(q.id))) st.off = st.off.filter((k) => !own().some((q) => q.id === k));
     st.off = shown ? [...st.off, id] : st.off.filter((k) => k !== id);
     paint();
     tell();
   });
+  /* Draw another run beside this one, or none. */
+  async function beside(id) {
+    st.compare = id;
+    const run = (offers.get(view.id) || []).find((o) => o.id === id), at0 = view;
+    const ys = run ? await run.load().catch(() => null) : null;
+    if (view !== at0 || st.compare !== id) return;
+    other = ys ? { id: run.id, name: run.name, short: run.short, kind: "other", ys, read: (v) => run.read(v), text: run.text } : null;
+    if (at >= 0) setAt(at);
+    paint();
+  }
+  function offer(viewId, runs) {
+    if (!runs.length || !host.isConnected) return;
+    offers.set(viewId, runs);
+    if (viewId !== view.id) return;
+    const open = !list.hidden, held = open && document.activeElement;
+    name();
+    paint();
+    if (held && pop.contains(held) === false && open) items[0].focus({ preventScroll: true });
+    if (st.compare) beside(st.compare);
+  }
   /* Another way along the foot: from the start, whole. */
   for (const v of host.querySelectorAll("[data-view]")) v.addEventListener("click", () => {
     if (v.dataset.view === view.id) return;
@@ -434,10 +474,12 @@ export function createChart(host, cfg) {
     ({ series, xs } = view);
     n = xs.length; a = 0; b = n - 1;
     st.sort = null;
+    other = null;
     name();
     ends();
     paint();
     tell();
+    if (st.compare) beside(st.compare);
   });
   tableBtn.addEventListener("click", () => { st.table = !st.table; setAt(-1); paint(); tell(); });
 
@@ -455,5 +497,5 @@ export function createChart(host, cfg) {
   ends();
   paint();
   if (watch) watch.observe(plot);
-  return { el: host, setAt, redraw: draw, destroy };
+  return { el: host, setAt, redraw: draw, destroy, offer };
 }

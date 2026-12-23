@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (results-compare): a run beside the best, the last, and the usual (2026-12-23)
+
+- `chart.offer()` adds Compare with to the Show list: the best run of the same test, and the one typed before. Each is worked out from the keystrokes this browser keeps (`otherRuns` in practice-boot.js, engine/replay-store.js), when it is chosen, and drawn for as many seconds as this run has. One whose keystrokes are gone is not in the list.
+- The usual speed is a level line, a fourth switch, from three earlier runs of the test, by the card's own figure.
+- The choice is kept as `preferences.charts.run.compare`, and the usual turned off as `off: ["usual"]`. check-chart gains O.
+
 ## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
 
 - `viz/chart.js` takes one or more views, each a way to measure along the foot; the run's are Seconds and Words (`stats/run-detail.js`). Along the words each point is the word's own speed, with a gap where it has none. The second chart, in Words, is gone (`drawSessionChart` in practice-boot.js).
