@@ -46,6 +46,8 @@ describe("a camp's color", () => {
     expect((await camps(b)).groups[0].color).toBe("teal");
 
     // It goes with its camp.
+    /* The others are gone by now: a camp with someone in it stays. */
+    await env.DB.prepare("DELETE FROM group_members WHERE group_id = ?1 AND user_id != (SELECT owner_id FROM friend_groups WHERE id = ?1)").bind(id).run();
     await call("DELETE", `/groups/${id}`, a.h);
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM camp_colors").first<{ n: number }>();
     expect(n?.n).toBe(0);
@@ -179,6 +181,27 @@ describe("a keeper who deletes their account", () => {
     expect((await camps(f)).groups[0]).toMatchObject({ id: two, mine: true });
   });
 
+  it("passes one camp on when its keeper leaves it, and leaves their others alone", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const id = await campOf(a, b), other = await campOf(a, c);
+    for (const x of [id, other]) expect((await call("POST", `/groups/${x}/race`, a.h)).status).toBe(200);
+    /* A page from before the rule asked to close it for everyone. */
+    const old = await call("DELETE", `/groups/${id}`, a.h);
+    expect([old.status, (await old.json<any>()).error]).toEqual([409, "not_alone"]);
+    expect((await camps(a)).groups.length).toBe(2);
+
+    const r = await call("DELETE", `/groups/${id}?pass=1`, a.h);
+    expect(await r.json<any>()).toEqual({ ok: true, to: b.u.handle });
+    expect((await camps(b)).groups[0]).toMatchObject({ id, mine: true, members: [{ handle: b.u.handle }] });
+    const left = (await camps(a)).groups;
+    expect(left.map((x: any) => [x.id, x.mine])).toEqual([[other, true]]);
+    expect(await count("SELECT COUNT(*) AS n FROM group_races WHERE group_id = ? AND starter_id = ?", id, b.u.id)).toBe(1);
+    expect(await count("SELECT COUNT(*) AS n FROM group_races WHERE group_id = ? AND starter_id = ?", other, a.u.id)).toBe(1);
+    /* The last one out may close it. */
+    expect((await call("DELETE", `/groups/${id}`, b.h)).status).toBe(200);
+    expect(await count("SELECT COUNT(*) AS n FROM friend_groups WHERE id = ?", id)).toBe(0);
+  });
+
   it("takes a camp with nobody else joined", async () => {
     const a = await signIn(), b = await signIn();
     await friends(a, b);
@@ -266,6 +289,8 @@ describe("the camp's fire", () => {
     expect(await closeFires(env as any, weekOf, tuesday + 14 * DAY)).toBe(0);
     expect((await fire(a)).lit).toBe(1);
     /* It goes with its camp. */
+    /* The others are gone by now: a camp with someone in it stays. */
+    await env.DB.prepare("DELETE FROM group_members WHERE group_id = ?1 AND user_id != (SELECT owner_id FROM friend_groups WHERE id = ?1)").bind(id).run();
     await call("DELETE", `/groups/${id}`, a.h);
     expect(await row()).toBeNull();
   });

@@ -4,7 +4,7 @@ A shared boss is one of Boss Battle's bosses that a camp fights together for a w
 
 ### Start a boss
 
-Each camp on You → Together → Camps has a Boss row. The person who made the camp picks one of Boss Battle's five bosses, and it comes every week, Monday to Sunday (UTC), until they stop it. [Boss Battle](/guide/boss-battle/) describes the bosses.
+Each camp on You → Together → Camps has a Boss row. The person who made the camp picks one of Boss Battle's five bosses, and it comes at once, then every week, Monday to Sunday (UTC), until they stop it. In a week the camp has already beaten a boss, a new one waits for Monday. [Boss Battle](/guide/boss-battle/) describes the bosses.
 
 ### How damage works
 

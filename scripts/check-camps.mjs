@@ -367,7 +367,7 @@ if (B && built && API) {
       if (u.pathname === "/friends") return send({ body: { following: [], followers: [] } });
       if (/^\/groups(\/|$)/.test(u.pathname)) {
         const body = req.postData() ? JSON.parse(req.postData()) : null;
-        asked.push(`${req.method()} ${u.pathname}${body ? " " + JSON.stringify(body) : ""}`);
+        asked.push(`${req.method()} ${u.pathname}${req.method() === "DELETE" ? u.search : ""}${body ? " " + JSON.stringify(body) : ""}`);
         const out = answer(req.method(), u.pathname, body);
         if (out) return send(out);
       }
@@ -460,15 +460,16 @@ if (B && built && API) {
   }
   /* What deletes for others, or for good, asks first. */
   {
-    const answer = (m, path) => (path === "/groups" ? { body: CAMPS() } : m === "DELETE" ? { body: { ok: true } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null);
+    const answer = (m, path) => (path === "/groups" ? { body: CAMPS() } : m === "DELETE" ? { body: { ok: true, ...(path === "/groups/g-1" ? { to: "KeenLynx" } : {}) } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null);
     const { ctx, p, asked } = await open(answer);
     const dels = () => asked.filter((a) => a.startsWith("DELETE"));
+    chk(await p.locator("#groups-list button.glist__row", { hasText: /^Close the camp$/ }).count() === 0, "a camp with others in it has no Close the camp, for anyone");
     for (const [name, word, id, says] of [
-      ["Close the camp", "close", "g-1", [/^Close Calm Elk\?/, /closes for all 3 people in it, you included/, /deleted for good/, /Everyone keeps their own runs/]],
+      ["Leave", "leave", "g-1?pass=1", [/^Leave Calm Elk\?/, /The camp stays, and passes to someone else in it/, /deleted for good/, /You keep your own runs/]],
       ["Leave", "leave", "g-2", [/^Leave Amber Fox\?/, /deleted for good/, /You keep your own runs/, /a new invitation/]],
     ]) {
       const before = dels().length;
-      const press = () => p.locator("#groups-list button.glist__row", { hasText: new RegExp(`^${name}$`) }).click();
+      const press = () => p.locator(`[data-camp="${id.slice(0, 3)}"] button.glist__row`, { hasText: new RegExp(`^${name}$`) }).click();
       await press();
       await p.waitForSelector("#confirm-modal[open]", { timeout: 5000 }).catch(() => {});
       const text = await p.evaluate(() => { const d = document.querySelector("#confirm-modal[open]"); return d ? `${d.querySelector("[data-title]").textContent} ${d.querySelector("[data-message]").textContent}` : ""; });
@@ -481,7 +482,23 @@ if (B && built && API) {
       await p.click("#confirm-modal [data-ok]");
       await p.waitForTimeout(500);
       chk(dels().slice(before).join() === `DELETE /groups/${id}`, `${name}: after the typed word, it goes`, dels().join(" | "));
+      if (id.includes("pass")) chk(/You left Calm Elk\. KeenLynx keeps it now\./.test(await p.textContent("main")), "and the page says who keeps the camp now");
     }
+    await ctx.close();
+  }
+  /* A camp of one is closed, and says so. */
+  {
+    const one = CAMPS();
+    one.groups = [{ ...one.groups[0], members: one.groups[0].members.filter((x) => x.me) }];
+    const { ctx, p, asked } = await open((m, path) => (path === "/groups" ? { body: one } : m === "DELETE" ? { body: { ok: true } } : path === "/groups/time" ? { body: { ok: true, kept: true } } : null));
+    await p.locator("#groups-list button.glist__row", { hasText: /^Close the camp$/ }).click();
+    await p.waitForSelector("#confirm-modal[open]", { timeout: 5000 }).catch(() => {});
+    const text = await p.textContent("#confirm-modal [data-message]");
+    chk(/You are the only person in it/.test(text) && /deleted for good/.test(text) && /You keep your own runs/.test(text), "a camp of one: Close the camp says what goes for good", text);
+    await p.fill("#confirm-modal [data-typed-input]", "close");
+    await p.click("#confirm-modal [data-ok]");
+    await p.waitForTimeout(500);
+    chk(asked.filter((a) => a.startsWith("DELETE")).join() === "DELETE /groups/g-1", "and closes it", asked.join(" | "));
     await ctx.close();
   }
   /* The maker removes someone, asked first; an invitation is just taken back. */

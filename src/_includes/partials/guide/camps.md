@@ -8,7 +8,7 @@ A camp is up to eight friends together, and the site names it. [Camps](/camps/) 
 
 ### Make a camp
 
-You → Together → Camps holds small camps of friends, up to eight people. Press **Make a camp**, and the site names it. The person who made a camp invites friends, and can remove someone or close the camp. An invitation waits on Camps until it is joined or declined. A camp holds up to eight people, invitations included. You can make 3 camps and be in 5.
+You → Together → Camps holds small camps of friends, up to eight people. Press **Make a camp**, and the site names it. The person who made a camp invites friends, and can remove someone. An invitation waits on Camps until it is joined or declined. A camp holds up to eight people, invitations included. You can make 3 camps and be in 5.
 
 ### The banner
 
@@ -48,4 +48,6 @@ A camp can also race, play a bracket or a relay, fight a shared boss, and enter 
 {% endif -%}
 ### Leave a camp
 
-Anyone can leave. The person who made the camp can remove someone or close it, which deletes it.
+Anyone can leave, and the camp goes on. When the person who made it leaves, it passes to another member: one who typed this week or last, and of those the one longest in it. The camp keeps its fire, its books, and its marks. The person who has the camp can also remove someone.
+
+A camp with others in it cannot be closed. When you are the only one left, **Close the camp** deletes it.

@@ -56,12 +56,17 @@ export function weekOf(ms = Date.now()) {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back)).toISOString().slice(0, 10);
 }
 
-/* The week a boss started at `ms` first comes: today when today is a
-   Monday (UTC), else the next Monday, so it always has a whole week. */
-export function firstWeek(ms = Date.now()) {
-  const week = weekOf(ms);
-  return week === new Date(ms).toISOString().slice(0, 10) ? week : weekOf(ms + 7 * DAY_MS);
+/* The week a boss started at `ms` first comes: this one, for what is
+   left of it, so nobody chooses a boss and then waits days to meet it.
+   A week the boss stands costs nothing, so a short one costs nothing
+   too. A camp that beat a boss this week has had its mark for it, and
+   the new one comes on Monday. */
+export function firstWeek(ms = Date.now(), beaten = false) {
+  return weekOf(beaten ? ms + 7 * DAY_MS : ms);
 }
+
+/* What the Starts row says: "Today", or the Monday it comes. */
+export const startsText = (week, ms = Date.now()) => (week <= weekOf(ms) ? "Today" : mondayText(week));
 
 /* The moment a week of `week` (YYYY-MM-DD, a Monday) ends. */
 export const weekEnd = (week) => new Date(Date.parse(week + "T00:00:00Z") + 7 * DAY_MS).toISOString();

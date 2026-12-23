@@ -190,6 +190,8 @@ describe("a camp's room", () => {
     expect((await call("POST", "/play/room", b.h, { game: "raid", size: 2, camp: id })).body.code).toBe(code);
     await A.say({ t: "leave" });
     expect((await call("GET", `/play/camp/${id}`, b.h)).body.room).toBeNull();
+    /* The others are gone by now: a camp with someone in it stays. */
+    await env.DB.prepare("DELETE FROM group_members WHERE group_id = ?1 AND user_id != (SELECT owner_id FROM friend_groups WHERE id = ?1)").bind(id).run();
     await call("DELETE", `/groups/${id}`, a.h);
     expect(await env.DB.prepare("SELECT 1 FROM camp_rooms WHERE group_id = ?").bind(id).first()).toBeNull();
   });

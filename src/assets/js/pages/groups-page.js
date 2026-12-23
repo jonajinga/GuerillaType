@@ -195,9 +195,10 @@ export function mountGroups() {
   /* `camp` is the id of the camp it is about, or finds it in the answer. */
   async function act(fn, done, camp) {
     const m = await loadApi();
-    let msg = done || "", out = null, failed = false;
+    let msg = typeof done === "function" ? "" : done || "", out = null, failed = false;
     try {
       out = await fn(m);
+      if (typeof done === "function") msg = done(out);
     } catch (e) {
       msg = m.groupErrorText(e);
       failed = true;
@@ -208,17 +209,18 @@ export function mountGroups() {
     say(msg, typeof camp === "function" ? (out ? camp(out) : null) : camp);
   }
 
-  /* Closing deletes the camp for everyone in it, and leaving deletes what
-     you did in it (workers/api, social/groups.ts, close), so each asks
-     first, with a typed word, as a class and a family do. */
+  /* Closing deletes a camp that only its keeper is in, and leaving deletes
+     what you did in it (workers/api, social/groups.ts, close), so each
+     asks first, with a typed word, as a class and a family do. A keeper
+     whose camp has others in it leaves, and it passes to one of them. */
   async function closeCamp(g) {
-    const n = (g.members || []).length, asked = (g.invited || []).length;
+    const asked = (g.invited || []).length;
     const { confirmModal } = await import("../util/modal.js");
     const ok = await confirmModal({
       title: `Close ${g.name}?`,
       message: [
-        n > 1 ? `The camp closes for ${n === 2 ? "both people" : `all ${n} people`} in it, you included.` : "You are the only person in it.",
-        `Its races, books, brackets, relays, boss, and marks are deleted for good${asked ? `, and ${asked === 1 ? "one invitation" : `${asked} invitations`} not yet answered` : ""}. Everyone keeps their own runs.`,
+        "You are the only person in it.",
+        `Its races, books, brackets, relays, boss, and marks are deleted for good${asked ? `, and ${asked === 1 ? "one invitation" : `${asked} invitations`} not yet answered` : ""}. You keep your own runs.`,
       ],
       confirmLabel: "Close the camp",
       danger: true,
@@ -230,12 +232,15 @@ export function mountGroups() {
     const { confirmModal } = await import("../util/modal.js");
     const ok = await confirmModal({
       title: `Leave ${g.name}?`,
-      message: "What you did in the camp's races, books, and brackets, and to its boss, is deleted for good. You keep your own runs. To come back, you need a new invitation.",
+      message: [
+        ...(g.mine ? ["The camp stays, and passes to someone else in it."] : []),
+        "What you did in the camp's races, books, and brackets, and to its boss, is deleted for good. You keep your own runs. To come back, you need a new invitation.",
+      ],
       confirmLabel: "Leave the camp",
       danger: true,
       typed: "leave",
     });
-    if (ok) act((m) => m.leaveGroup(g.id), `You left ${g.name}.`, g.id);
+    if (ok) act((m) => m.leaveGroup(g.id, !!g.mine), (out) => `You left ${g.name}.${out && out.to ? ` ${out.to} keeps it now.` : ""}`, g.id);
   }
 
   /* The maker takes someone out, or takes an invitation back. What the
@@ -639,9 +644,9 @@ export function mountGroups() {
         out.firstChild.setAttribute("aria-haspopup", "dialog");
         ul.append(out);
       }
-      const close = document.createElement("li");
-      close.append(button("Close the camp", () => closeCamp(g)));
-      ul.append(close);
+      const out = document.createElement("li");
+      out.append(members.length > 1 ? button("Leave", () => leaveCamp(g)) : button("Close the camp", () => closeCamp(g)));
+      ul.append(out);
     } else {
       li.append(button("Leave", () => leaveCamp(g)));
       ul.append(li);

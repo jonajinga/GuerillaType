@@ -18,8 +18,10 @@ const enc = encodeURIComponent;
 export const getGroups = () => apiFetch("/groups", { quiet: true });
 /* POST /groups -> { id, name } */
 export const makeGroup = () => apiFetch("/groups", { method: "POST" });
-/* DELETE /groups/:id -> { ok }: close one's own, or leave */
-export const leaveGroup = (id) => apiFetch(`/groups/${enc(id)}`, { method: "DELETE" });
+/* DELETE /groups/:id -> { ok, to? }: leave a camp, or close one that
+   nobody else is in. `pass`: the camp you keep goes to another member,
+   `to`, as you leave. */
+export const leaveGroup = (id, pass = false) => apiFetch(`/groups/${enc(id)}${pass ? "?pass=1" : ""}`, { method: "DELETE" });
 /* POST /groups/:id/invite { to } -> { ok } */
 export const inviteTo = (id, to) => apiFetch(`/groups/${enc(id)}/invite`, { method: "POST", body: JSON.stringify({ to }) });
 /* POST /groups/:id/join -> { ok } */

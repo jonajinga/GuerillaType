@@ -13,7 +13,7 @@
      A. The rules: Boss Battle's five bosses, the same names and icons as
         the game (69.4 A); 2,000 health per member (69.1 A); one point
         for each correct character, at most 500 a run (69.2 A); the week
-        Monday to Sunday (UTC), a new boss from the next Monday.
+        Monday to Sunday (UTC), a new boss from this one.
      B. The words: the health, the days left, a boss to come, a boss
         beaten, the Groups row; an older service is "not ready".
      C. The account service: damage comes only from runs the Worker
@@ -64,7 +64,7 @@ const squash = (s) => s.replace(/\s+/g, " ");
 /* The sentences the guide and the privacy page hold, accounts on. */
 const GUIDE = [
   "Each camp on You → Together → Camps has a Boss row.",
-  "The person who made the camp picks one of Boss Battle's five bosses, and it comes every week, Monday to Sunday (UTC), until they stop it.",
+  "The person who made the camp picks one of Boss Battle's five bosses, and it comes at once, then every week, Monday to Sunday (UTC), until they stop it.",
   "Its health is 2,000 for each member, so a small camp can win.",
   "Each character you type correctly in a counted run does one point of damage, up to 500 a run, so one long run cannot carry the week.",
   "A counted run is one the site replays to check: a ranked run (not one sent to a quote's own board), a duel or a camp race.",
@@ -72,7 +72,7 @@ const GUIDE = [
   "If the boss falls by Sunday, the camp keeps a mark, under Bosses beaten. If not, nothing is lost, and it comes back at full health on Monday.",
 ];
 const PRIVACY = [
-  "**A shared boss.** When the person who made a camp starts a boss, the account service keeps which of Boss Battle's bosses it is and the Monday it first came.",
+  "**A shared boss.** When the person who made a camp starts a boss, the account service keeps which of Boss Battle's bosses it is and the week it first came.",
   "For each member it keeps one number a week: the damage done by their ranked runs, duels and camp race runs, which the server counts by replaying the keystrokes it already checks.",
   "Nothing else about those runs is kept for it, and nothing is sent for it.",
   "Only the camp sees the boss, and each member sees the camp's total and their own part, never anyone else's.",
@@ -92,7 +92,7 @@ console.log("## A. The rules");
   chk(MIN_MEMBERS === 2, "a boss needs two people, as a race does");
   const wed = Date.parse("2026-11-18T12:00:00Z"), mon = Date.parse("2026-11-23T00:30:00Z"), sun = Date.parse("2026-11-22T23:59:00Z");
   chk(weekOf(wed) === "2026-11-16" && weekOf(sun) === "2026-11-16" && weekOf(mon) === "2026-11-23", "a week runs Monday to Sunday (UTC), as the camps' weeks");
-  chk(firstWeek(wed) === "2026-11-23" && firstWeek(sun) === "2026-11-23" && firstWeek(mon) === "2026-11-23", "a new boss first comes on the next Monday, or today on a Monday");
+  chk(firstWeek(wed) === "2026-11-16" && firstWeek(sun) === "2026-11-16" && firstWeek(mon) === "2026-11-23" && firstWeek(wed, true) === "2026-11-23", "a new boss comes at once, or on Monday in a week one was beaten");
   chk(weekEnd("2026-11-16") === "2026-11-23T00:00:00.000Z", "and its week ends at the next Monday's first moment");
 }
 
@@ -295,7 +295,7 @@ if (B) {
       const { ctx, p, posted } = await open("/camp-boss/?group=g1", { boss: VIEW({ group: { ...GROUP, mine: true } }), onPost: (b) => VIEW({ group: { ...GROUP, mine: true }, boss: { ...scheduled, id: b.boss } }) });
       let s = await state(p);
       chk(s.start && JSON.stringify(s.options) === JSON.stringify(BOSS_LIST.map((b) => b.name)), "the maker, with no boss: Start a boss, from Boss Battle's five (69.4 A)", JSON.stringify(s.options));
-      chk(s.per === "2,000 per member" && s.starts === mondayText(firstWeek()), "the health per member and the Monday it starts, as drawn", `${s.per} | ${s.starts}`);
+      chk(s.per === "2,000 per member" && s.starts === "Today", "the health per member, and that it starts today", `${s.per} | ${s.starts}`);
       await p.selectOption("#boss-pick", "deadline");
       await p.click("#boss-go");
       await p.waitForFunction(() => !document.getElementById("boss-now").hidden, null, { timeout: 8000 }).catch(() => {});

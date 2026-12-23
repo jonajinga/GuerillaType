@@ -429,6 +429,8 @@ describe("Groups, closing and the sweep", () => {
 
     await startB(a, g.id);
     await startR(a, g.id);
+    /* The others are gone by now: a camp with someone in it stays. */
+    await env.DB.prepare("DELETE FROM group_members WHERE group_id = ?1 AND user_id != (SELECT owner_id FROM friend_groups WHERE id = ?1)").bind(g.id).run();
     await call("DELETE", `/groups/${g.id}`, a.h);
     for (const t of ["brackets", "bracket_players", "bracket_matches", "relays", "relay_members", "relay_parts"]) {
       expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first<{ n: number }>())?.n).toBe(0);

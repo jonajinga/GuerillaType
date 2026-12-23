@@ -13,9 +13,9 @@ import type { Env } from "../env.js";
 
    Boss Battle played by a whole group across a week. The person who
    made the group starts a boss, one of the game's five (69.4 A), with
-   POST /groups/:id/boss. It first comes on the next Monday (UTC), or
-   today when today is a Monday, and then every week, Monday to Sunday,
-   at full health, until the maker stops it (DELETE /groups/:id/boss).
+   POST /groups/:id/boss. It comes at once, for what is left of the UTC
+   week (or on Monday, when the camp has already beaten one this week),
+   and then every week, Monday to Sunday, at full health, until the maker stops it (DELETE /groups/:id/boss).
    Its health is HEALTH_PER_MEMBER for each member the group has now
    (69.1 A), so a small group can win.
 
@@ -70,6 +70,9 @@ async function settle(env: Env, b: BossRow, week: string, size: number, total: n
   return true;
 }
 
+const beatenIn = async (env: Env, groupId: string, week: string) =>
+  !!(await env.DB.prepare(`SELECT 1 FROM group_boss_wins WHERE group_id = ? AND week = ?`).bind(groupId, week).first());
+
 const winsOf = async (env: Env, groupId: string) =>
   (await env.DB.prepare(`SELECT COUNT(*) AS n FROM group_boss_wins WHERE group_id = ?`).bind(groupId).first<{ n: number }>())?.n ?? 0;
 
@@ -77,7 +80,8 @@ const winsOf = async (env: Env, groupId: string) =>
    { group: { id, name, mine, size }, perMember, runCap, minMembers,
      firstWeek, wins,
      boss: { id, from, active, week, endsAt, health, damage, mine, won } | null }
-   `firstWeek` is the Monday a boss started now would first come.
+   `firstWeek` is the Monday of the week a boss started now would first
+   come: this week's, or the next when the camp beat one this week.
    `damage` is the group's total this week and `mine` the viewer's own
    part; nothing names another member. */
 export async function bossView(env: Env, g: { id: string; name: string; owner_id: string }, viewer: string, nowMs = Date.now()) {
@@ -103,7 +107,7 @@ export async function bossView(env: Env, g: { id: string; name: string; owner_id
   return {
     group: { id: g.id, name: g.name, mine: g.owner_id === viewer, size },
     perMember: HEALTH_PER_MEMBER, runCap: RUN_CAP, minMembers: MIN_MEMBERS,
-    firstWeek: firstWeek(nowMs),
+    firstWeek: firstWeek(nowMs, !b && g.owner_id === viewer && await beatenIn(env, g.id, week)),
     wins: await winsOf(env, g.id),
     boss,
   };
@@ -124,8 +128,8 @@ export async function get(request: Request, env: Env, ctx: ExecutionContext, gro
   return json(await bossView(env, g, user.id), request, env);
 }
 
-/* POST /groups/:id/boss { boss } -> the boss: the maker starts one, from
-   the next Monday (or today, a Monday). One at a time, and it needs two
+/* POST /groups/:id/boss { boss } -> the boss: the maker starts one, which
+   comes at once, or on Monday when the camp has beaten one this week. One at a time, and it needs two
    members. Nobody is sent anything. */
 export async function start(request: Request, env: Env, ctx: ExecutionContext, groupId: string): Promise<Response> {
   assertTrustedOrigin(request, env);
@@ -140,7 +144,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext, g
   const nowMs = Date.now();
   const done = await env.DB.prepare(
     `INSERT INTO group_bosses (group_id, boss, from_week, at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING`,
-  ).bind(groupId, body.boss, firstWeek(nowMs), new Date(nowMs).toISOString()).run();
+  ).bind(groupId, body.boss, firstWeek(nowMs, await beatenIn(env, groupId, weekOf(nowMs))), new Date(nowMs).toISOString()).run();
   if (!done.meta.changes) throw new HttpError(409, "open", "This camp already has a boss. Stop it to start another.");
   return json(await bossView(env, g, user.id, nowMs), request, env);
 }

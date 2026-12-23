@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release TBA (camp-keeper): a camp outlives the one who made it (2026-12-23)
+
+- The keeper of a camp can leave it. DELETE /groups/:id?pass=1 hands that one camp on by the rule a deleted account uses (passOnStatements, now with one camp or all), then takes the person out as any member, and says who keeps it. Without pass=1, a camp others are in answers 409 and nothing is done, so an older page cannot close it. With nobody else joined it closes, as before. No migration.
+- A shared boss comes at once, for what is left of the week, and not the next Monday. In a week the camp has already beaten one, the new one waits for Monday, so one mark is never read as another boss's.
+
 ## Release TBA (together): one page for your groups (2026-12-23)
 
 - /together/ (src/your-groups.njk, pages/your-groups-page.js): the one next thing, a card for each camp, class, and family, one box for any code, and the way to each kind. It takes the place of the three rows in the You menu, by the owner's decision of December 23, 2026; search still finds each by name. Join and Teams stand beside it, so the menu's two columns stay even.

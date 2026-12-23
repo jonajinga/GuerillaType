@@ -194,15 +194,37 @@ export async function create(request: Request, env: Env, ctx: ExecutionContext):
   return json({ id, name }, request, env);
 }
 
-/* DELETE /groups/:id -> { ok }: the maker closes the group, and it is
-   deleted with its members and invitations. Anyone else leaves it. */
+/* DELETE /groups/:id -> { ok, to? }: anyone leaves the camp. The person
+   who keeps it leaves too, with ?pass=1, and it goes to another member
+   first (passOnStatements); `to` is who. With nobody else joined there
+   is nobody to pass it to, and the keeper closes it: it is deleted with
+   its invitations. A camp that others are in cannot be closed. A page
+   from before that rule asks without ?pass=1, having said "closes for
+   everyone", so it is refused and told, and nothing is done. */
 export async function close(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   const g = await groupOf(env, id);
   if (!g) return json({ ok: true }, request, env);
-  if (g.owner_id === user.id) {
+  const others = g.owner_id === user.id && !!(await env.DB.prepare(
+    `SELECT 1 FROM group_members WHERE group_id = ? AND user_id != ? AND joined = 1 LIMIT 1`).bind(id, user.id).first());
+  let to: string | undefined;
+  if (others) {
+    if (new URL(request.url).searchParams.get("pass") !== "1") {
+      throw new HttpError(409, "not_alone", "Others are in this camp, so it stays. Reload the page to leave it and pass it on.");
+    }
+    /* First the camp changes hands, then the person leaves it as any
+       member does. Should the second part fail, they are still in it,
+       and can press again. */
+    await env.DB.batch(passOnStatements(env, user.id, id));
+    const now = await env.DB.prepare(`SELECT g.owner_id, u.handle FROM friend_groups g JOIN users u ON u.id = g.owner_id WHERE g.id = ?`)
+      .bind(id).first<{ owner_id: string; handle: string }>();
+    /* The others all left in that moment. */
+    if (!now || now.owner_id === user.id) throw new HttpError(409, "changed", "The camp changed just now. Reload the page and try again.");
+    to = now.handle;
+  }
+  if (g.owner_id === user.id && !others) {
     /* Its races and their runs go with it (release 41e), and its
        readings with their progress and its marks (release 66), and its
        brackets and relays (release 68), and its boss, the damage done to
@@ -230,7 +252,7 @@ export async function close(request: Request, env: Env, ctx: ExecutionContext, i
     ]);
   }
   await dropIdleTime(env, user.id);
-  return json({ ok: true }, request, env);
+  return json({ ok: true, ...(to ? { to } : {}) }, request, env);
 }
 
 /* POST /groups/:id/invite { to } -> { ok }: the maker invites a friend. */
@@ -416,8 +438,10 @@ async function dropIdleTime(env: Env, userId: string): Promise<void> {
    member, or is blocked by one, is passed over unless everyone is. A
    camp with nobody else joined goes with the account. The new keeper may
    then keep more than MAX_MADE or be in more than MAX_GROUPS; only
-   making or joining one counts them. */
-export function passOnStatements(env: Env, userId: string): D1PreparedStatement[] {
+   making or joining one counts them.
+
+   With `only`, that one camp alone: its keeper is leaving it (close). */
+export function passOnStatements(env: Env, userId: string, only: string | null = null): D1PreparedStatement[] {
   const heir = env.DB.prepare(
     `UPDATE friend_groups SET owner_id = (
        SELECT m.user_id FROM group_members m
@@ -429,26 +453,26 @@ export function passOnStatements(env: Env, userId: string): D1PreparedStatement[
           NOT EXISTS (SELECT 1 FROM week_time w WHERE w.user_id = m.user_id AND w.secs > 0 AND w.week IN (?2, ?3)),
           m.at, m.user_id
         LIMIT 1)
-     WHERE owner_id = ?1
+     WHERE owner_id = ?1 AND (?4 IS NULL OR id = ?4)
        AND EXISTS (SELECT 1 FROM group_members x WHERE x.group_id = friend_groups.id AND x.joined = 1 AND x.user_id != ?1)`,
-  ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS));
+  ).bind(userId, weekOf(), weekOf(Date.now() - 7 * DAY_MS), only);
   /* What the person started, in any camp that stays, is the keeper's. */
   const started = ["group_races", "group_readings", "brackets", "relays"].map((t) => env.DB.prepare(
     `UPDATE ${t} SET starter_id = (SELECT g.owner_id FROM friend_groups g WHERE g.id = ${t}.group_id)
-      WHERE starter_id = ?1 AND EXISTS (SELECT 1 FROM friend_groups g WHERE g.id = ${t}.group_id AND g.owner_id != ?1)`,
-  ).bind(userId));
+      WHERE starter_id = ?1 AND (?2 IS NULL OR group_id = ?2) AND EXISTS (SELECT 1 FROM friend_groups g WHERE g.id = ${t}.group_id AND g.owner_id != ?1)`,
+  ).bind(userId, only));
   /* And the others' notices of them, which name who sent them and would
      go with that account: they are the keeper's too, except to someone
      who has blocked the keeper or is blocked by them. */
   const notices = ([["group_invite", "friend_groups", "id"], ["group_race", "group_races", "group_id"], ["bracket", "brackets", "group_id"], ["relay", "relays", "group_id"]] as const)
     .map(([kind, t, col]) => {
-      const keeper = `(SELECT g.owner_id FROM ${t} t JOIN friend_groups g ON g.id = t.${col} WHERE t.id = notices.ref)`;
+      const keeper = `(SELECT g.owner_id FROM ${t} t JOIN friend_groups g ON g.id = t.${col} WHERE t.id = notices.ref AND (?2 IS NULL OR g.id = ?2))`;
       return env.DB.prepare(
         `UPDATE notices SET from_id = ${keeper}
           WHERE from_id = ?1 AND user_id != ?1 AND kind = '${kind}' AND ${keeper} != ?1
             AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = notices.user_id AND b.blocked_id = ${keeper})
                                                       OR (b.blocked_id = notices.user_id AND b.user_id = ${keeper}))`,
-      ).bind(userId);
+      ).bind(userId, only);
     });
   return [heir, ...started, ...notices];
 }
