@@ -221,6 +221,7 @@ mounted.add(card);
   }, { signal });
 
 
+  let placesAsked = false;
   function paint(session) {
     const on = !!(session && session.user);
     signedIn.hidden = !on;
@@ -228,6 +229,7 @@ mounted.add(card);
     if (!on) { pkFor = null; return; }
     paintHandle(session);
     loadPasskeys(session);
+    if (!placesAsked && $("#places-away")) { placesAsked = true; import("./places-away.js").then((m) => m.paintPlacesAway()).catch(() => {}); }
     paintProviders(session.user.providers);
     // Be honest when this is a cached session the server has not just
     // confirmed.

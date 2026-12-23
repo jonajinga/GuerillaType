@@ -49,7 +49,7 @@ export async function mintSession(env: Env, userId: string, userAgent: string | 
   return { token, expiresAt };
 }
 
-function readCookie(request: Request, name: string): string | null {
+export function readCookie(request: Request, name: string): string | null {
   const raw = request.headers.get("Cookie");
   if (!raw) return null;
   for (const part of raw.split(";")) {

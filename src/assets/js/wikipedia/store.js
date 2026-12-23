@@ -26,6 +26,7 @@
    so an article opens offline and the text never changes under the
    person's place. It never enters the profile, the backup file or sync. */
 
+import { dbName } from "../room.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { WIKI_BOOK_PREFIX as WIKI_PREFIX } from "../engine/book-structure.js";
 
@@ -139,7 +140,7 @@ function openDb() {
   if (_db) return _db;
   const p = new Promise((resolve, reject) => {
     let req;
-    try { req = indexedDB.open(DB_NAME, 1); } catch (e) { reject(e); return; }
+    try { req = indexedDB.open(dbName(DB_NAME), 1); } catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "key" });

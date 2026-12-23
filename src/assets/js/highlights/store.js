@@ -12,6 +12,7 @@
    upload (only for a text that syncs) and an open page can draw again.
    Every failure is a rejection the caller turns into a message. */
 
+import { dbName } from "../room.js";
 import { cleanRecord, fold, forSync, foldRemote, live, newId, noteId, isTextNote } from "./fold.js";
 
 const DB_NAME = "gt-highlights";
@@ -29,7 +30,7 @@ function openDb() {
   const p = new Promise((resolve, reject) => {
     if (!supported()) { reject(new Error("This browser cannot store highlights.")); return; }
     let req;
-    try { req = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { reject(e); return; }
+    try { req = indexedDB.open(dbName(DB_NAME), DB_VERSION); } catch (e) { reject(e); return; }
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) {
@@ -203,7 +204,7 @@ export function clearAll() {
     dbPromise = null;
     close.then(() => {
       let req;
-      try { req = indexedDB.deleteDatabase(DB_NAME); } catch { resolve(); return; }
+      try { req = indexedDB.deleteDatabase(dbName(DB_NAME)); } catch { resolve(); return; }
       req.onsuccess = req.onerror = req.onblocked = () => resolve();
     });
   });

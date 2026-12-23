@@ -9,7 +9,7 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 ## The owner's decisions
 
-**Free for everyone.** Every feature is there for everyone, and nothing is ever bought, unlocked or marked by money. The one exception is a single gift link, shown in one yearly campaign, which buys nothing. *Why:* a typing site should be open to anyone who wants to learn. *Checked by:* `npm run support`, `npm run public-clean`. (CLAUDE.md: "Free, with one gift link")
+**Free for everyone.** Every feature is there for everyone, and nothing is ever bought, unlocked or marked by money. The one exception is a single gift link, shown in one yearly campaign, which buys nothing. *Why:* a typing site should be open to anyone who wants to learn. A child's place on a shared computer leaves some features out, and shows no campaign. *Checked by:* `npm run support`, `npm run public-clean`. (CLAUDE.md: "Free, with one gift link")
 
 **Accounts are optional, and lock nothing.** Everything works without signing in, and handles are generated, never typed. *Why:* no one should have to hand over an address to practice, and a generated handle cannot be used to insult or impersonate. *Checked by:* the gates that run in both builds. (CLAUDE.md: "Accounts are optional and lock")
 
@@ -84,3 +84,4 @@ The rules above are how things stand. These are the ones that replaced an earlie
 - **December 22, 2026.** A gift between friends is allowed, sent openly or secretly. A wishlist shows on a person's public page to begin with, with a switch.
 - **December 23, 2026.** Classes. The bridge that a class builds in its lesson on the big screen may be a stage of its own, with a ground in each theme and up to five colors, and the gorilla may walk along it. A class is quiet: the lesson makes no sound (`plans/groups.md`).
 - **December 23, 2026.** Camps. The picture of a camp may use about a dozen flat colors in each theme, where a stage has five. Its people sit by the fire as still pictures, and a head may be turned to face it. A camp's name stays the site's (`plans/groups.md`).
+- **December 23, 2026.** A child's place on a shared computer. For a child alone, three rules bend: some features are left out (boards, strangers, friends, chat, sharing, answers from a model, and giving), the yearly campaign does not show, and the lock on the adult's own place has no switch while a child's place is there. The account service is told nothing of the child (`plans/groups.md`, `plans/families.md`).

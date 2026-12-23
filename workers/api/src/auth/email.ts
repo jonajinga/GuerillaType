@@ -2,7 +2,7 @@ import { DAY_MS, hmacSha256, isoIn, nowIso, randomToken, sha256Hex } from "../cr
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { devLinksAllowed, type Env } from "../env.js";
 import { resolveUser } from "../db.js";
-import { mintSession, sessionCookie } from "./session.js";
+import { mailable, signInHere } from "./place.js";
 import { clientKey, landing, limit, safeRedirectPath } from "./routes.js";
 import { checkPerson } from "../person-check.js";
 import { sweepExpiredLinks } from "../sweep.js";
@@ -147,10 +147,7 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
 
   const send = async (): Promise<string> => {
     await spendMailBudget(env, day, cap);
-    const token = randomToken(32);
-    await env.DB.prepare(
-      `INSERT INTO magic_links (id, email, redirect, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`,
-    ).bind(await sha256Hex(token), email, redirect, nowIso(), isoIn(LINK_TTL_MINUTES * 60_000)).run();
+    const link = await makeLink(env, request, email, redirect);
 
     // Old rows are swept here, off the response path, and only when a row
     // was just added: the table cannot grow without this running, and a
@@ -161,7 +158,6 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
     // hourly sweep (src/sweep.ts) covers quiet days.
     ctx.waitUntil(sweepExpiredLinks(env, SWEEP_BATCH).then(() => {}, () => {}));
 
-    const link = `${new URL(request.url).origin}/auth/callback/email?token=${encodeURIComponent(token)}`;
     await deliver(env, request, email, link);
     return link;
   };
@@ -178,6 +174,37 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
   }
   const link = await send();
   return done(dev ? { devLink: link } : {});
+}
+
+async function makeLink(env: Env, request: Request, email: string, redirect: string): Promise<string> {
+  const token = randomToken(32);
+  await env.DB.prepare(
+    `INSERT INTO magic_links (id, email, redirect, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`,
+  ).bind(await sha256Hex(token), email, redirect, nowIso(), isoIn(LINK_TTL_MINUTES * 60_000)).run();
+  return `${new URL(request.url).origin}/auth/callback/email?token=${encodeURIComponent(token)}`;
+}
+
+/* POST /auth/place/mail { ref } -> { ok }: a link to the address of the
+   account put away in this browser (place.ts), which the page is never
+   told. Nobody types an address, and only a browser that holds the place
+   can ask, so no check that a person is asking; the limits on one
+   mailbox, one network, and the day hold as for any link. */
+export async function mailPlace(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  await limit(env, request);
+  const email = await mailable(request, env);
+  const day = nowIso().slice(0, 10);
+  await spendNetwork(env, request, day);
+  const n = await env.DB.prepare(
+    `SELECT COALESCE(SUM(created_at > ?), 0) AS recent, COALESCE(SUM(used_at IS NULL), 0) AS today FROM magic_links WHERE email = ? AND created_at > ?`,
+  ).bind(isoIn(-LINK_TTL_MINUTES * 60_000), email, isoIn(-DAY_MS)).first<{ recent: number; today: number }>();
+  if ((n?.recent ?? 0) >= MAX_LINKS_PER_WINDOW || (n?.today ?? 0) >= MAX_LINKS_PER_DAY) {
+    throw new HttpError(429, "sent_already", "Links were sent a short while ago. Look in your mail, and in its junk folder.");
+  }
+  await spendMailBudget(env, day, countOf(env.MAIL_DAILY_LIMIT, DEFAULT_MAIL_DAILY_LIMIT));
+  const link = await makeLink(env, request, email, "/who/");
+  await deliver(env, request, email, link);
+  return json({ ok: true, ...(devLinksAllowed(env, request) ? { devLink: link } : {}) }, request, env);
 }
 
 /* Count one mail against today's global budget, or refuse. One statement,
@@ -366,15 +393,12 @@ export async function verify(request: Request, env: Env): Promise<Response> {
   const user = await resolveUser(env, "email", {
     providerUserId: row.email, email: row.email, name: null, avatarUrl: null,
   });
-  const { token: sessionToken, expiresAt } = await mintSession(env, user.id, request.headers.get("User-Agent"));
-
-  return new Response(null, {
-    status: 303,
-    headers: {
-      Location: landing(env, row.redirect),
-      "Set-Cookie": sessionCookie(env, sessionToken, expiresAt),
-    },
-  });
+  /* The link reached the person's own mail, which proves who they are, so
+     it also opens a place put away in this browser (place.ts). */
+  const { cookies } = await signInHere(env, request, user.id, true, row.redirect.startsWith("/who/"));
+  const headers = new Headers({ Location: landing(env, row.redirect) });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(null, { status: 303, headers });
 }
 
 const bounce = (env: Env, reason: string) =>
