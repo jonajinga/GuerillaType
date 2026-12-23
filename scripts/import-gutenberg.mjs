@@ -63,6 +63,8 @@ const SKIP = /^(contents|table of contents|(list of )?(illustrations|plates|maps
 
 export function pageOf(html) {
   const s = html
+    /* An accent that was saved twice over: "mÃªlÃ©e". */
+    .replace(/Ã([\u0080-\u00bf])/g, (_, c) => String.fromCharCode(0xc0 + c.charCodeAt(0) - 0x80))
     /* A first letter set large, its picture before it or a space after it. */
     .replace(/<img alt="([A-Z])"[^>]*>(?=(?:<span[^>]*>)+\1<)/gi, "").replace(/(<span class="(?:drop-?cap|dcap|letra)"[^>]*>[B-HJ-NP-Z]<\/span>)\s+(?=[a-z])/g, "$1")
     .replace(/<!--[\s\S]*?-->/g, "").replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, "").replace(/<section class="pg-boilerplate[\s\S]*?<\/section>/g, "")
