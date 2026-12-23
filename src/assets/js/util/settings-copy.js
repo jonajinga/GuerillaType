@@ -2065,7 +2065,13 @@ const AFTER_A_RUN = {
         },
         "pref-bestFireworks": {
           label: "Fireworks on a new best",
-          hint: "A few seconds of fireworks over the page when a run, a game or a mode sets a new personal best. Never while you type, and never when your device asks for less motion. On by default.",
+          hint: "A show behind the card when a run, a game or a mode sets a new personal best, larger for a larger one. It never runs while you type. When your device asks for less motion, one still shell stands behind the number instead. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+        "pref-bestSound": {
+          label: "Sound of the fireworks",
+          hint: "The lift, the boom and the crackle of the fireworks on a new best, made in your browser at a low volume. Mute all sounds silences them too. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

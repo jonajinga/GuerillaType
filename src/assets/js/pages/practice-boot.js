@@ -10,7 +10,7 @@
 import { reducedMotion } from "../util/motion.js";
 import { afterClose } from "../util/close-after-fade.js";
 import { countUp, COUNT_MS } from "../fx/count-up.js";
-import { celebrateBest, stopFireworks } from "../fx/best-fireworks.js";
+import { celebrateBest, stopFireworks, showAgain, warmFireworks } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
@@ -6871,6 +6871,28 @@ const FIGURES_TIP = "Speed counts whole words with no mistake left in them. Raw 
   });
   seen.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
 }
+/* The show's modules (fx/best-fireworks.js), fetched while the page is
+   idle and before a run, never in one: the first shell climbs as the
+   card's number counts, and must not wait for them. */
+{
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+  const warm = () => { if (!document.body.hasAttribute("data-running") && resultPrefs().bestFireworks !== false) warmFireworks(); };
+  if (document.readyState === "complete") idle(warm); else addEventListener("load", () => idle(warm), { once: true });
+}
+/* A press on the words "New personal best" gives the last show again. */
+if (resultsEl) resultsEl.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-best-again]")) showAgain(); });
+/* What the run did, for the show (fx/best-show.js, stepOf). A mode's own
+   best, in problems a minute or keystrokes an hour, has no round numbers. */
+function deedOf(r) {
+  const m = r._meta || {};
+  if (m.newBest) {
+    const u = (v) => toUnit(v, unitNow), gain = bestGain(r, m);
+    return { now: u(exactWpm(r)), prev: u(m.prevBest || 0), top: u(m.prevTop || 0), kinds: m.kinds || 1, unit: unitNow, gain: gain ? gain.gap.split(" ")[0] : "", figure: cardSpeed(r.wpm, r._wpmExact) };
+  }
+  const o = (r._endurance && r._endurance.best) ? r._endurance : r._puzzle;
+  const n = (b) => (b ? Number(b.ppm) || Number(b.kph) || Number(b.wpm) || 0 : 0);
+  return { now: n(o.best), prev: n(o.prevBest), unit: "" };
+}
 const runBest = (r) => !r.failed && !r._notSaved && !!((r._meta && r._meta.newBest) || (r._endurance && r._endurance.best) || (r._puzzle && r._puzzle.best));
 
 function renderResults(r) {
@@ -6912,8 +6934,11 @@ function renderResults(r) {
      place, worded for zen: a zen run is practice and sets no personal
      best. "Longest zen run: 42 minutes", each one it set. */
   const zenSet = !r.failed && !r._notSaved && Array.isArray(meta.zenBests) ? meta.zenBests : [];
+  const bestWords = firstResult(meta) ? "Your first result" : "New personal best";
+  /* The words are a button where there was a show: one press gives it again. */
+  const again = runBest(r) && resultPrefs().bestFireworks !== false && !reducedMotion();
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">${firstResult(meta) ? "Your first result" : "New personal best"}</span>${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
+    ? `${again ? `<button type="button" class="results__pr results__pr--lifetime results__pr--again" data-best-again aria-description="Plays the fireworks again">${bestWords}</button>` : `<span class="results__pr results__pr--lifetime">${bestWords}</span>`}${gain ? `<span class="results__gain" id="tt-best-gain">${gainHtml(gain)}</span>` : ""}`
     : zenSet.length
     ? `<span class="results__pr results__pr--lifetime">${zenSet.length === 1 ? "New zen best" : "New zen bests"}</span><span class="results__gain" id="tt-zen-best">${zenSet.map((z) => htmlEscape(zenBestLine(z.key, z.v, (w) => sp(w)))).join(" · ")}</span>`
     : (() => { const v = r.failed || r._notSaved ? null : usualVerdict(r, meta); return v ? `<span class="results__usual" id="tt-verdict" data-side="${v.side}">${usualHtml(v)}</span>` : ""; })();
@@ -7923,8 +7948,9 @@ function renderResults(r) {
   offerAccount(resultsEl, r, { runs: Number(((getActive() || profile || {}).lifetime || {}).sessions) || 0 });
   /* Fireworks on any new personal best: the test's, an endurance length's
      or a mode's (fx/best-fireworks.js). */
-  if (runBest(r)) {
-    celebrateBest({ prefs: ((getActive() || profile).preferences) || null }).catch(() => {});
+  if (runBest(r) && !r._showGiven && resultsEl.dataset.glarses !== "true") {
+    r._showGiven = true;
+    celebrateBest({ prefs: ((getActive() || profile).preferences) || null, deed: deedOf(r), host: resultsEl }).catch(() => {});
   }
 }
 

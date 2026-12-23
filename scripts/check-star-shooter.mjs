@@ -164,6 +164,8 @@ async function game(mode = "classic", { view = { width: 1280, height: 800 }, mob
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
   p.on("response", (r) => requests.push({ url: r.url(), status: r.status(), type: r.request().resourceType() }));
+  /* The fireworks run under automation only when a gate asks. */
+  await p.addInitScript(() => { window.__ttFireworks = true; });
   if (clock) await p.clock.install();
   await p.goto(B + URL_, { waitUntil: "load" });
   await freshProfile(p, extra);
@@ -337,13 +339,14 @@ console.log("\n## 7. Sprint: 60 seconds, and a new best");
   chk(m.highScore === s2.score && m.highScore > 20 && m.rounds === 2 && e.score.startsWith(m.highScore.toLocaleString("en-US")), "the new best is saved under stars-sprint", JSON.stringify(m));
   await p.clock.runFor(500);
   await p.waitForTimeout(200);
-  const fw = await p.evaluate(() => { const b = document.querySelector(".gx-fireworks"); return { box: !!b, canvas: !!(b && b.querySelector("canvas")), hidden: b && b.getAttribute("aria-hidden"), pe: b && getComputedStyle(b).pointerEvents }; });
-  const fwReq = requests.filter((r) => /\/assets\/vendor\/fireworks-[\d.]+\/fireworks\.js/.test(r.url));
-  chk(fw.box && fw.canvas && fw.hidden === "true" && fw.pe === "none", "fireworks mark it, hidden from screen readers and from clicks", JSON.stringify(fw));
-  chk(fwReq.length === 1 && fwReq[0].url.startsWith(ORIGIN + "/") && fwReq[0].status === 200, "fireworks-js comes from the site's own origin", JSON.stringify(fwReq));
+  /* The show every game has (fx/best-fireworks.js; check-best-fireworks holds the rest of it). */
+  const fw = await p.evaluate(() => { const b = document.querySelector("#gx-end .tt-fireworks"); return b ? { canvas: b.localName, hidden: b.getAttribute("aria-hidden"), pe: getComputedStyle(b).pointerEvents, z: getComputedStyle(b).zIndex } : null; });
+  chk(!!fw && fw.canvas === "canvas" && fw.hidden === "true" && fw.pe === "none" && fw.z === "-1", "fireworks mark it, behind the card's words, hidden from screen readers and from clicks", JSON.stringify(fw));
+  const others = requests.filter((r) => /fireworks|\/fx\/best-/.test(r.url) && !(r.url.startsWith(ORIGIN + "/assets/js/") && r.status === 200));
+  chk(others.length === 0, "all of it our own, with no library", JSON.stringify(others));
   await p.clock.runFor(6000);
   await p.waitForTimeout(100);
-  chk(!(await p.evaluate(() => !!document.querySelector(".gx-fireworks"))), "and they go after a few seconds");
+  chk(!(await p.evaluate(() => !!document.querySelector(".tt-fireworks"))), "and they go after a few seconds");
   const back = await p.goto(B + URL_ + "?mode=sprint", { waitUntil: "load" }).then(() => p.evaluate(() => document.querySelector('[data-gx-mode="sprint"] [data-gx-best]').textContent));
   chk(back.replace(/\s+/g, " ").includes(m.highScore.toLocaleString("en-US")), "the Sprint tab shows the best after a reload", back);
   chk(errors.length === 0, "no console errors", errors.join(" | "));
@@ -383,8 +386,9 @@ console.log("\n## 9. Reduced motion");
   await p.click("#gx-quit");
   await waitState(p, "end");
   await p.waitForTimeout(500);
-  const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, fw: !!document.querySelector(".gx-fireworks") }));
-  chk(/New personal best/.test(e.title) && !e.fw && !requests.some((r) => /fireworks/.test(r.url)), "a new personal best is shown with no fireworks", JSON.stringify(e));
+  const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, mark: document.querySelectorAll("#gx-end .tt-fireworks").length }));
+  const sound = requests.some((r) => /best-sound/.test(r.url));
+  chk(/New personal best/.test(e.title) && e.mark === 1 && !sound, "a new personal best is shown with a still mark, and no show or sound", JSON.stringify(e));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }

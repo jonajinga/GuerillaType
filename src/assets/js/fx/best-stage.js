@@ -74,6 +74,12 @@ function roomFor(host, box, w, h) {
   return room >= 84 ? { x: 14, y, w: w - 28, h: Math.min(room, 230) } : null;
 }
 
+/* With no number, the middle of what can be seen of the host. */
+function middleOf(host, box, w) {
+  const r = host.getBoundingClientRect(), top = Math.max(r.top, 60), end = Math.min(r.bottom, innerHeight);
+  return { x: Math.min(w, r.left + r.width / 2 - box.left), y: (top + Math.max(top + 80, end)) / 2 - box.top };
+}
+
 /* The layer for a card, laid in it; or over the page with none. */
 function makeLayer(host) {
   const canvas = document.createElement("canvas");
@@ -107,7 +113,7 @@ export function openStage({ host = null, step, say = "", figure = "", seed = (Ma
   const box = canvas.getBoundingClientRect();
   const num = host && host.querySelector(NUMBER);
   const nr = num && num.getBoundingClientRect();
-  const fig = nr && nr.width ? { x: nr.left + nr.width / 2 - box.left, y: nr.top + nr.height / 2 - box.top } : { x: w / 2, y: h * 0.32 };
+  const fig = nr && nr.width ? { x: nr.left + nr.width / 2 - box.left, y: nr.top + nr.height / 2 - box.top } : host ? middleOf(host, box, w) : { x: w / 2, y: h * 0.32 };
   const sky = createBestSky(canvas, { ground: groundOf(host || document.body) });
   sky.resize(w, h);
   if (still) {
@@ -129,8 +135,8 @@ export function openStage({ host = null, step, say = "", figure = "", seed = (Ma
 
   let raf = 0, start = 0, last = 0, done, ended = false, slow = 0;
   const over = new Promise((go) => { done = go; });
-  const stats = { frames: 0, long: 0, draw: 0 };
-  const end = (whole) => { if (ended) return; ended = true; cancelAnimationFrame(raf); removeEventListener("resize", gone); if (seen) seen.disconnect(); canvas.remove(); if (player) player.leave(); free(); done(whole); };
+  const stats = { frames: 0, long: 0, p95: 0 }, costs = [];
+  const end = (whole) => { if (ended) return; ended = true; costs.sort((a, b) => a - b); stats.p95 = Math.round((costs[Math.floor(costs.length * 0.95)] || 0) * 10) / 10; cancelAnimationFrame(raf); removeEventListener("resize", gone); if (seen) seen.disconnect(); canvas.remove(); if (player) player.leave(); free(); done(whole); };
   /* A window that changes its shape has moved the card from under the show. */
   const gone = () => { if (Math.abs(document.documentElement.clientWidth - w) > 1) end(false); };
   addEventListener("resize", gone);
@@ -147,7 +153,7 @@ export function openStage({ host = null, step, say = "", figure = "", seed = (Ma
     settle();
     sky.draw(t);
     if (player) player.at(t, plan);
-    stats.draw = Math.max(stats.draw, performance.now() - from);
+    costs.push(performance.now() - from);
     /* The number lands: a small press outward, and back. */
     if (!pressed && t >= LAND && num) { pressed = true; try { num.closest(".results__title, .gx-end__score")?.animate([{ transform: "scale(1)" }, { transform: `scale(${step === "first" ? 1.02 : 1.045})`, offset: 0.3 }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" }); } catch {} }
     raf = requestAnimationFrame(frame);

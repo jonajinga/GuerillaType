@@ -125,8 +125,10 @@ export function showAgain() {
   play(last).catch(() => {});
   return true;
 }
-/* One show to look at, from Settings. */
-export function previewFireworks(prefs) {
+/* One show to look at, from Settings, behind the rows of `host`. With less
+   motion the still mark stands there for three seconds. */
+export async function previewFireworks(prefs, host) {
   stopFireworks();
-  return play({ step: "best", say: "", figure: "", host: null, sound: fireworksSound(prefs) });
+  await play({ step: "best", say: "", figure: "", host, sound: fireworksSound(prefs) });
+  if (mark) { const m = mark; setTimeout(() => { if (mark === m) stopFireworks(); }, 3000); }
 }

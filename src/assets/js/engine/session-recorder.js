@@ -29,7 +29,7 @@ import { cleanTags } from "./social.js";
 import { PREF_MASK_MAX, linesUp } from "../share/codec.js";
 /* The kinds of word practice a run may be marked as (entry.pk). */
 export const PRACTICE_KINDS = ["missed", "slow", "mixups", "review"];
-import { noBestReason, TEST_MODES, RULE_WORDS, testKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
+import { noBestReason, TEST_MODES, RULE_WORDS, testKey, parseTestKey, setupOfRun, quoteBestKey, countsForQuoteBest, quoteOpening } from "./test-rules.js";
 
 /* How many of each list a profile keeps is in limits.js, because the
    sync fold has to trim to the same numbers this file does. */
@@ -515,6 +515,10 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
           entry.pb = cur ? 1 : 2;
         }
       }
+      /* The fastest of any kind before this run, and how many kinds have a
+         best: how large the show for a new one is (fx/best-show.js). */
+      meta.prevTop = Number(p.lifetime.bestTestWpm) || 0;
+      meta.kinds = new Set(Object.keys(p.testBests).filter((k) => parseTestKey(k)).map((k) => k.split("|")[0])).size;
       if (entry.wpm > (Number(p.lifetime.bestTestWpm) || 0)) p.lifetime.bestTestWpm = entry.wpm;
       if (entry.acc > (Number(p.lifetime.bestTestAcc) || 0)) p.lifetime.bestTestAcc = entry.acc;
     }
