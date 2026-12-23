@@ -63,7 +63,7 @@
    (story/player.js). The size follows the width; 200 percent text doubles
    its floor. */
 .story__type.tt-stage{width:100%;max-width:none;margin:var(--space-4) auto 0;padding:0}
-.story__type .tt-text{--fs-typing:max(1.25rem,min(2.75rem,8.6vw));--text-lh:1.35;--text-para-gap:0;text-align:center}
+.story__type .tt-text{--fs-typing:max(1.25rem,min(2.5rem,8.6vw));--text-lh:1.35;--text-para-gap:0;text-align:center}
 .story__type .tt-text__inner{display:grid}
 .story__type .tt-paragraph{grid-column:1;visibility:hidden}
 .story__type .tt-paragraph.is-now{visibility:visible}
@@ -92,6 +92,6 @@
   .story__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-4);align-items:start}
   .story__stage{grid-row:1/span 3}
   .story[data-view="words"] .story__body{display:block}
-  .story__type .tt-text{--fs-typing:max(1.25rem,min(2.75rem,4.2vw))}
+  .story__type .tt-text{--fs-typing:max(1.25rem,min(2.5rem,4.2vw))}
 }
 @media print{.story__bar,.story__acts,.story__gorilla{display:none}}

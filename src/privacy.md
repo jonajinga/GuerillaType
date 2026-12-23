@@ -21,7 +21,7 @@ All of it:
 - Per-key and per-bigram timing data used by the adaptive engine.
 - What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.coach.askOn %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
-- The picture stories you finished: for each, the day, the speed, and the accuracy of your best run. And whether a story's sounds are on, and whether you chose its picture, its captions, or its words only.
+- The picture stories you finished, with your best speed and accuracy in each.
 - Theme preference, keyboard layout selection.
 - Your tags: the ones you choose before a test, the ones you write yourself, up to 16 characters each, and the tags on each run. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
 - Your presets: each a name you write and a copy of your settings. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
