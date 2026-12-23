@@ -321,6 +321,21 @@ console.log("\n## 11. A phone with its keyboard up");
     if ((await snap(p)).phase === "rest") rest = await p.evaluate(() => { const box = document.querySelector(".gx-fire__rest").getBoundingClientRect(), line = document.querySelector(".gx-line, #gx-typed").getBoundingClientRect(); return { names: [...document.querySelectorAll(".gx-fire__cardname")].map((e) => { const r = e.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1; }), line: line.bottom <= innerHeight }; });
   }
   chk(looks > 10 && !cut.length && onFire <= looks * 0.05, "every word is whole and clear of the fire", JSON.stringify({ looks, cut: cut.slice(0, 4), onFire }));
+  /* The longest two descriptions there are, whichever cards were dealt: two
+     of two lines pushed the top of the panel out of reach. */
+  const LONG = Object.values(R.CARDS).map((c) => c.does(0)).sort((x, y) => y.length - x.length).slice(0, 2);
+  for (const [w, h] of [[390, 460], [360, 400]]) {
+    await p.setViewportSize({ width: w, height: h });
+    await p.waitForTimeout(250);
+    const tall = await p.evaluate((all) => {
+      const does = [...document.querySelectorAll(".gx-fire__does")], b = document.querySelector(".gx-fire__rest");
+      if (does.length !== 3 || b.hidden) return null;
+      does[0].textContent = all[0]; does[1].textContent = all[1];
+      const box = b.getBoundingClientRect(), ask = document.querySelector(".gx-fire__ask").getBoundingClientRect(), cards = [...document.querySelectorAll(".gx-fire__card")].map((c) => c.getBoundingClientRect());
+      return { ask: Math.round(ask.top - box.top), foot: Math.round(box.bottom - Math.max(...cards.map((c) => c.bottom))), over: b.scrollHeight - b.clientHeight };
+    }, LONG);
+    chk(tall && tall.ask >= 0 && tall.foot >= 0 && tall.over <= 0, `at ${w} by ${h} the line and three cards, two with the longest words there are, are whole`, JSON.stringify(tall));
+  }
   chk(rest && rest.names.length === 3 && rest.names.every(Boolean) && rest.line, "the three cards' words and the line are in view", JSON.stringify(rest));
   await ctx.close();
 }
