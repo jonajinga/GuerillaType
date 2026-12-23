@@ -11,7 +11,9 @@ import worker from "../src/index.js";
 import { API, ORIGIN, clearAll, signIn } from "./social-helpers.js";
 import { CLEAR_AFTER_MS, LOBBY_ALONE_MS, RECONNECT_GRACE_MS } from "../src/live/limits.js";
 import { LEAD_MS } from "../src/play/room.js";
-import { isClientMessage, isServerMessage } from "../../../src/assets/js/together/messages.js";
+import { NotKept } from "../src/play/seats.js";
+import { ROOMS_EACH } from "../src/play/limits.js";
+import { NO_MORE, isClientMessage, isServerMessage } from "../../../src/assets/js/together/messages.js";
 import { strikeAt } from "../../../src/assets/js/games/raid-rules.js";
 import { ARRIVE_MS } from "../../../src/assets/js/games/boss-rules.js";
 import { BEAT_MS } from "../../../src/assets/js/games/tug-rules.js";
@@ -87,7 +89,7 @@ async function befriend(a: any, b: any) {
   await env.DB.prepare("INSERT INTO follows (user_id, follows_id, at) VALUES (?1, ?2, ?3), (?2, ?1, ?3)").bind(a.u.id, b.u.id, new Date().toISOString()).run();
 }
 
-beforeEach(async () => { t = 0; socks.length = 0; lastRoom = ""; await clearAll(); vi.spyOn(Date, "now").mockImplementation(now); });
+beforeEach(async () => { t = 0; await env.DB.prepare("DELETE FROM help_counts").run(); socks.length = 0; lastRoom = ""; await clearAll(); vi.spyOn(Date, "now").mockImplementation(now); });
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("the way in", () => {
@@ -124,6 +126,19 @@ describe("the way in", () => {
     const a = await signIn(), code = await make(a), over = { LIVE_GUEST_DAILY: "1" }, h = { "CF-Connecting-IP": "198.18.9.9" };
     expect((await call("POST", "/play/guest", h, { code }, over)).status).toBe(200);
     expect((await call("POST", "/play/guest", h, { code }, over)).status).toBe(429);
+  });
+  it("counts the rooms opened in a day, for everyone and for one person, and says that playing alone still works", async () => {
+    const a = await signIn(), b = await signIn(), body = { game: "raid", size: 2 };
+    expect((await call("POST", "/play/room", a.h, body, { PLAY_ROOMS_DAILY: "1" })).status).toBe(200);
+    const no = await call("POST", "/play/room", b.h, body, { PLAY_ROOMS_DAILY: "1" });
+    expect([no.status, no.body.error, no.body.message]).toEqual([429, "daily_limit", NO_MORE]);
+    await env.DB.prepare("UPDATE help_counts SET n = ? WHERE who = ? AND kind = 'play_room'").bind(ROOMS_EACH, "u:" + a.u.id).run();
+    expect([(await call("POST", "/play/room", a.h, body)).status, (await call("POST", "/play/room", b.h, body)).status]).toEqual([429, 200]);
+  });
+  it("says so in words when the service has done all it may in a day", async () => {
+    const a = await signIn(), full = { idFromName: () => "x", get: () => ({ facts: async () => { throw new Error("Exceeded allowed volume of requests in Durable Objects free tier."); }, open: async () => { throw new Error("Exceeded allowed rows written in Durable Objects free tier."); } }) };
+    const seen = await call("GET", "/play/room/ABCD-EFGH", {}, undefined, { GAME_ROOM: full }), made = await call("POST", "/play/room", a.h, { game: "raid", size: 2 }, { GAME_ROOM: full });
+    expect([seen, made].map((x) => [x.status, x.body.error, x.body.message])).toEqual([[503, "spent", NO_MORE], [503, "spent", NO_MORE]]);
   });
   it("holds a block, both ways, with anyone in the room, and says only that the room is not open", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn(), code = await make(a, "raid", 4);
@@ -284,8 +299,12 @@ describe("a Boss raid", () => {
     await sleep(f.code);
     await f.A.say({ t: "hit", b: 0, p: 3, h: 0 });
     const is = f.A.last("st").s;
-    expect([is.at, is.strike, is.seats.map((x: number[]) => x[0])]).toEqual([was.at, was.strike, was.seats.map((x: number[]) => x[0])]);
-    expect(was.hp - is.hp).toBeGreaterThan(2.5);
+    /* The same boss and strike, no heart lost for the time it slept, and
+       told as news to pages that hold a later copy than its own. */
+    expect([is.at, is.strike]).toEqual([was.at, was.strike]);
+    is.seats.forEach((x: number[], n: number) => expect(x[0]).toBeGreaterThanOrEqual(was.seats[n][0]));
+    expect(is.v).toBeGreaterThan(was.v);
+    expect(is.hp).toBeLessThan(is.max);
     await until(f.code, now() + 60_000);
     expect([f.A.last("st").s.over, f.A.last("room").state, f.A.last("room").seats[0].ready]).toEqual(["lost", "finished", false]);
     await f.A.say({ t: "start" });
@@ -296,6 +315,44 @@ describe("a Boss raid", () => {
     await until(f.code, now() + CLEAR_AFTER_MS + 1000);
     expect([f.A.last("err").code, (await call("GET", `/play/room/${f.code}`)).status]).toEqual(["closed", 404]);
     expect(await runInDurableObject(stub(f.code), (_: any, st: any) => st.storage.sql.exec("SELECT name FROM sqlite_master WHERE name IN ('kv','seat')").toArray().length)).toBe(0);
+  });
+  it("starts no round past the day's count, says so, and stays open", async () => {
+    const a = await signIn(), b = await signIn(), code = await make(a), A = await sit(code, a.h), Bs = await sit(code, b.h);
+    await env.DB.prepare("INSERT INTO help_counts (day, who, kind, n) VALUES (?, 'all', 'play_round', 100000)").bind(new Date(now()).toISOString().slice(0, 10)).run();
+    await A.say({ t: "start" });
+    expect([A.last("err").code, A.last("room").state, A.closed, Bs.last("err")]).toEqual(["spent", "lobby", 0, undefined]);
+    await env.DB.prepare("DELETE FROM help_counts").run();
+    await A.say({ t: "start" });
+    expect(A.last("room").state).toBe("play");
+  });
+  it("counts a long round again, and ends it with a word when the day has no more", async () => {
+    const f = await fight(), rounds = () => env.DB.prepare("SELECT n FROM help_counts WHERE who = 'all' AND kind = 'play_round'").first<{ n: number }>();
+    expect((await rounds())!.n).toBe(1);
+    const long = () => runInDurableObject(stub(f.code), (r: any) => { r.paidTo = 1; });
+    await long(); await f.A.say({ t: "hit", b: 0, p: 5, h: 0 });
+    expect([(await rounds())!.n, f.A.closed]).toEqual([2, 0]);
+    await env.DB.prepare("UPDATE help_counts SET n = 100000 WHERE kind = 'play_round'").run();
+    await long(); await f.A.say({ t: "hit", b: 0, p: 5, h: 0 });
+    expect([f.A.last("err").code, f.Bs.last("err").code, (await call("GET", `/play/room/${f.code}`)).status]).toEqual(["spent", "spent", 404]);
+  });
+  it("tells everyone and closes when it can no longer keep the round, on a message and on its alarm", async () => {
+    for (const [by, says, code] of [["say", "Exceeded allowed rows written in Durable Objects free tier.", "spent"], ["alarm", "disk I/O error", "broke"]] as const) {
+      const f = await fight(); await until(f.code, f.from + 500);
+      await runInDurableObject(stub(f.code), (r: any) => { r.savedAt = 0; r.put = () => { throw new NotKept(says); }; });
+      if (by === "say") await f.A.say({ t: "hit", b: 0, p: 5, h: 0 }); else await until(f.code, f.strike(0) + 2100);
+      expect([f.A.last("err").code, f.Bs.last("err").code, f.A.closed]).toEqual([code, code, 4429]);
+    }
+  });
+  it("rings once for a strike everyone was safe from", async () => {
+    const f = await fight(); await until(f.code, f.from + 500);
+    const due = () => runInDurableObject(stub(f.code), (r: any) => r.alarmAt);
+    const first = await due();
+    expect(Math.abs(first - f.strike(0))).toBeLessThan(5);
+    await until(f.code, f.strike(0) - 800);
+    await f.A.say({ t: "safe", b: 0, n: 0, c: false }); await f.Bs.say({ t: "safe", b: 0, n: 0, c: false });
+    expect(await due()).toBe(first);
+    await until(f.code, f.strike(0) + 50);
+    expect([f.A.last("st").s.strike, f.A.last("st").s.seats.map((x: number[]) => x[0])]).toEqual([1, [3, 3]]);
   });
   it("closes when everyone has gone", async () => {
     const f = await fight(); await until(f.code, f.from + 500);

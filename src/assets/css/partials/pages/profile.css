@@ -451,6 +451,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__pic{width:200px;height:200px;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
 .item-sheet__pic:empty{display:none}
 .item-sheet__pic svg{width:100%;height:100%}
+.item-sheet__pic--got svg{animation:item-land var(--t-enter) var(--ease-spring) both}
+@keyframes item-land{from{translate:0 -14px;scale:.86}}
 .item-sheet__pic--scene{width:min(100%,15rem);height:auto;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden}
 /* What a thing does, shown in the picture's place (social/try-preview.js). */
 .item-sheet__pic--wide{width:min(100%,19rem);height:auto;min-height:10rem;border-radius:0;line-height:1.5}

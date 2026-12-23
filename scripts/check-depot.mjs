@@ -1085,6 +1085,8 @@ if (B && built) {
         }, buyId);
         const t2 = await sheetOf();
         chk(res.owns && res.balance === want.balance - cost && t2.state === `Bought. You have ${res.balance.toLocaleString("en-US")} coins.` && /^It is in Your items\. Wear it now.* or leave it for later\.$/.test(t2.line) && JSON.stringify(t2.buttons) === '["Wear it","Done"]' && !t2.links.length && !/Sell back/.test(t2.line + t2.note + t2.buttons.join()) && /^Bought .+\. It is in Your items\.$/.test(res.status) && res.role === "status", "bought: its price spent once, the sheet says the coins left, that it is in Your items, and offers Wear it (no Sell back in the Shop), and the status says the same", JSON.stringify({ res, t2 }));
+        const lands = await p.evaluate(() => { const s = document.querySelector("#item-sheet [data-item-pic] > svg"); return s ? getComputedStyle(s).animationName : "no drawing"; });
+        chk(lands === "item-land", "what was bought lands in its sheet", lands);
         /* Wear it, in the same sheet: on you, with the way to Your items under it. Taken off again, so what follows starts from the thing unworn. */
         await p.click("#item-sheet [data-act='wearnow']");
         await p.waitForTimeout(300);

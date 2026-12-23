@@ -23,12 +23,38 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+## What the games' rooms cost in a day (2026-12-22)
+
+- A raid of four writes 47 rows, from 104 as the database counts them, and a Tug of War of eight 51, from 89. The alarm is set once for a strike or a beat, at its own moment, and moved only when that has passed with someone still to be heard; it used to move as each person was. The copy of the round is kept every fifteen seconds and not every five. A person who drops needs only the seats, which are kept as they change.
+- A room taken out of memory in mid-round takes up from its copy, forgives the strikes that fell meanwhile, and numbers what it says next above anything the pages hold. Before, a page would have thrown the older numbers away until they caught up.
+- Limits for a day (src/play/limits.ts): 250 rooms and 330 rounds across the site, 30 and 100 for one person. A round is counted again for each three and a half minutes, and a room for each 2,400 messages. play-cost.test.ts does the sum: all of it, at its dearest, is under half of the service's day in requests and in rows.
+- A room that cannot write ends in words. A page that hears nothing for twelve seconds in mid-round asks, and tries again if nothing answers; a room that does not answer within eight seconds of being opened is tried three times. Then the page says why.
+- A room that waits is asleep after ten seconds, and costs no running time: play-cost.test.ts lets one sleep, with a person connected, and wakes it.
+- No What's new entry: a visitor sees nothing new unless the day's rounds run out.
+
 ## The rooms open, with Releases 702 and 703 (2026-12-22)
 
 - PLAY_ON is "1", by the owner's yes. The site's build reads the same line, so Play together, its two guide articles and the links from Games, Camps, Stats and the privacy page come with it, in the build with accounts alone.
 - Ceilings, by the owner's yes: Play together keeps its first ceiling of 18 controls. The rise allowed for Games was not needed, since Skyline Guard's link had left the page.
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
+
+## Release 708: join a family without your account (2026-12-22)
+
+- /families/join/, signed in: Join with my account, and Join without my account, which asks which profile joins, a new one or the one open now. The request goes with no cookie, as a signed-out join does, and the profile keeps the key.
+- A new profile is made once the service has said yes, and the page opens again in it.
+- The person who made the family, pressing Join with my account, is told what to press instead.
+- util/open-profile.js holds how a page settles the theme when another profile opens; Settings had it to itself.
+- Gate: families, with both ways and every request watched for the cookie.
+
+## Release 707: keys that sink, and light that spreads (2026-12-22)
+
+- Every key stands on a base (viz/live-keyboard.js PROFILE), so a press sinks into something and comes up a little past its place (keyboards/build.js PRESS). Low, the free profile, was flat. Sculpted now tilts by its row and has a scooped top, and Round is taller, rounder, and domed, so that the two stay worth buying. Whoever owns them has the new drawing.
+- A key that went down and up inside one frame stayed down until another key came up, since its release was dropped. It is now shown down for that frame and comes up in the next.
+- Ripple and Afterglow answer a press, so they are drawn at the screen's own rate, and at 30 frames a second on a device where a drawing takes more than 3 ms. The ring is wider and slows as it goes out. The flash guard is unchanged.
+- On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
+- A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
+- check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
 
 ## Release 706: fifteen faults of motion (2026-12-22)
 

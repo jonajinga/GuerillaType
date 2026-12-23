@@ -872,6 +872,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       const res = await pg.goto(B + t.href, { waitUntil: "load" });
       if (!res || res.status() !== 200) { bad.links.push(`${where}: not served`); continue; }
       await pg.waitForTimeout(150);
+      /* The counts beside the first step are drawn once the page is idle. */
+      await pg.waitForFunction(() => [...document.querySelectorAll("main [data-mission-count], main [data-today-count]")].every((e) => !e.hidden), null, { timeout: 6000 }).catch(() => {});
       /* Your picture's row names the picture once its name is worked out
          (a module loaded after the page): wait for it, up to five
          seconds, so a busy machine does not read the row before it is
