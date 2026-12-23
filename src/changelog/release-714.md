@@ -1,7 +1,7 @@
 ---
-release: tba-one-balance
+release: 714
 date: 2026-12-22
-order: 9004
+order: 746
 title: "One balance everywhere"
 labels: [profiles]
 ---

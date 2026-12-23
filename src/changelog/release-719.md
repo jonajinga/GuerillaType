@@ -1,7 +1,7 @@
 ---
-release: tba-coins-at-once
+release: 719
 date: 2026-12-22
-order: 9009
+order: 751
 title: "Trade coins at once"
 labels: [profiles]
 accounts: true

@@ -1,7 +1,7 @@
 ---
-release: tba-trades-repairs
+release: 712
 date: 2026-12-22
-order: 9002
+order: 744
 title: "Trades says what is true"
 labels: [profiles]
 accounts: true

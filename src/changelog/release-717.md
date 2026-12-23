@@ -1,7 +1,7 @@
 ---
-release: tba-long-goals
+release: 717
 date: 2026-12-22
-order: 9007
+order: 749
 title: "Hours on your keyboard"
 labels: [profiles]
 ---

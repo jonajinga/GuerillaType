@@ -1,7 +1,7 @@
 ---
-release: tba-trades-rebuilt
+release: 720
 date: 2026-12-22
-order: 9010
+order: 752
 title: "Trades, easier to read"
 labels: [profiles]
 accounts: true

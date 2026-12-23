@@ -1,7 +1,7 @@
 ---
-release: tba-fitting-room
+release: 718
 date: 2026-12-22
-order: 9008
+order: 750
 title: "The fitting room"
 labels: [profiles]
 ---

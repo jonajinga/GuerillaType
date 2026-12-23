@@ -1,7 +1,7 @@
 ---
-release: tba-finish-purchase
+release: 713
 date: 2026-12-22
-order: 9003
+order: 745
 title: "Buy it, then wear it"
 labels: [profiles]
 ---

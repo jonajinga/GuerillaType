@@ -1,7 +1,7 @@
 ---
-release: tba-shop-goods
+release: 715
 date: 2026-12-22
-order: 9005
+order: 747
 title: "The Shop shows its shelves"
 labels: [profiles]
 ---

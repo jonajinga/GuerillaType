@@ -1,7 +1,7 @@
 ---
-release: tba-coins
+release: 716
 date: 2026-12-22
-order: 9006
+order: 748
 title: "Fairer coins"
 labels: [profiles]
 ---

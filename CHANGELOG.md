@@ -39,6 +39,79 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - docs/runbook.md says how to shut the rooms again.
 - Boss raid and Tug of War have an entry each in What's new, moved there from notes/held/.
 
+## Release 720: Trades, rebuilt (2026-12-22)
+
+- Number 16 of the build order for the Shop, the profile, Your items, Trades and keyboards. Three parts: For you (listings that ask for something ready in your items), Listed now (cards with the grade, what is wanted and the Shop price; Find, Kind and Sort from seven listings on), and Yours (Listings, Offers and Finished). With nothing listed the page says so, and what Trades is for.
+- One sheet: a listing's band ("Shop price 150. Sells back for 75."), the way to the trader's page, and Make this trade? with both sides and your coins after. The second dialog is gone.
+- GET /trade/listings answers anyone with the listings for everyone, without a codename; the signed-out page reads it. Twenty offers may wait at once, the owner's answer of November 24.
+- The three tiles are one line of coins, with what a new account's days still bring.
+
+## Release 719: coins from a trade arrive at once (2026-12-22)
+
+- The owner's words of December 22, 2026: nobody "should need to wait to get coins from trades". The coins of a trade reach the trader's purse in the trade's own batch. What still waited from older trades is given at the account's next request, or by the hourly sweep, whatever day it was due. The first count of a new account is another matter and stays as it is.
+- A trade moves at most twice the Shop's price of the thing it is for, in coins (coinCap, engine/trading-post.js), checked by the account service when a thing is listed, offered for, countered and traded. The three forms say the Shop price and the limit beside the amount. Terms agreed before are held to it when they are taken.
+- No migration: trade_arrivals stays, and empties itself.
+
+## Release 718: trying things on (2026-12-22)
+
+- Number 11 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop's picture is a stage: Keep it on leaves a thing on it, Trying on lists what is there with its price, and one button buys all of it, one purchase after another by the one road, so the account service checks each. What is tried lives in the open page alone.
+- social/try-preview.js shows what the other kinds do, each on a press in the thing's own sheet. Its code, the drawings and the sounds come only when asked for, and with less motion asked for nothing moves of itself.
+- On a phone the slim bar shows the outfit being tried and links back to the list.
+- What a purchase costs is a ledger (social/ledger.js), on the Trying on card and on the sheet that buys one thing: the price or the total, what you have, and what is left after or still to go. The sentence that said it is gone, and Buy no longer carries the price. Two buttons that do not fit side by side stand one over the other (the owner, December 22, 2026).
+
+## Release 717: sets, and marks earned by use (2026-12-22)
+
+- Number 19 of the build order for the Shop, the profile, Your items, Trades and keyboards. The time typed on each whole keyboard in use is kept with the profile (boardTime, engine/board-time.js), summed across devices, and its sheet marks 10, 50 and 100 hours. Nothing is paid for a mark.
+- setsOf in engine/depot.js counts what is held of each kind, and setText says it, for Your items (release 696) and the gates.
+- The promise of numbered runs is withdrawn from the guide and the code: nothing is scarce on purpose.
+
+## Release 716: how coins are earned (2026-12-22)
+
+- Number 18 of the build order for the Shop, the profile, Your items, Trades and keyboards; plans/coins.md has the table and the reasons. Every figure on the pages is read from the rewards table.
+- A campaign is any five of a week's seven daily missions, from the week of December 21, 2026. The Missions page says how many are done, and the week's dispatches no longer speak of seven days.
+- The first run finished pays 50 coins once (first:run in the ledger), paid to everyone who had typed before it, and the first results card says what the coins are for. The account service credits it once.
+- A supply drop is 15 coins, from December 28, 2026 in the ledger and in the service; an older one keeps its own.
+- The year's mission runs from a person's first day; 2026 counts from January 1 and runs on to that day in 2027.
+- Two feats ask for 100 days of practice in place of a 100-day streak. Nobody who has them loses them.
+- The mission log no longer counts live races as missions.
+
+## Release 715: the Shop with its goods in view (2026-12-22)
+
+- Number 10 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop no longer hides its shelves behind headings: each part draws every shelf with its first four items (six on a computer) and a button for the rest in place. The parts are You, Typing and Keyboards.
+- Each part starts with Within your coins, one of each kind in turn, and what is in season, and ends with what is earned and never sold. Show narrows by coins, grade or holiday; Find by name looks through every part.
+- A card is one button that opens the one sheet, read out with its name, grade, price and how many more coins it takes. The sheet does the buying.
+- Drawings are made as their cards come near the window, one a task, and the long shelves go in 24 at a time.
+- On a phone a slim bar keeps your picture and coins in view once they scroll away.
+- The sheet no longer says gear shows only on large pictures.
+- Below 1024 px a shelf is one row that moves sideways: on a phone three whole cards and the edge of a fourth, with All beside the title. The page had come to 11.6 screens on a phone, and the owner chose this at under six (December 22, 2026). Every shelf shows six cards until it is asked for the rest. In the Shop, Your items and Trades the search hint and the choices beside it are never cut, down to 320 px.
+
+## Release 714: one balance everywhere (2026-12-22)
+
+- Number 6 of the build order. social/my-coins.js is the one figure: the account service's last word once it keeps the coins, else this browser's own count. The Shop, the Pay book, the head of You, the picture menu and the results card read it. The line that says what is on the way is release 612b's.
+- The Pay book's balance is the account's. What has not arrived is one entry at the top, and so is any difference between the two counts ("Set right by your account"), so the running balances still add up.
+- A sale back counts at the coins it brought, kept with it from now on, as release 612b counts a purchase at the price paid.
+
+## Release 713: the sheet finishes the job (2026-12-22)
+
+- Number 4 of the build order. social/item-sheet.js says the coins before and after a purchase (balanceLine) or how many more it takes, and offers Wear it, or Use it for a cursor, a background, a nameplate or an effect, right after Buy. This is the one place the Shop shows a thing you own, narrowly, as approved.
+- A whole keyboard offers Use it, and a part leads to the workbench. The first keyboard used in a browser (tt:board-shown) turns the keyboard under the typing text on when it was off, says so, and is hidden in one press.
+- The one sheet and the flags' list are a box in the middle from 640 px (components/sheet.css). The Pay book has a Shop row.
+- check-depot pinned "It is in Your items." with no Wear, and a sheet with no balance; it now pins the new sheet.
+
+## Release 712: small repairs to Trades (2026-12-22)
+
+- The Trades part of number 3 of the build order. Three empty states, each true: nothing of anyone's, nothing but your own, and nothing to trade yet, with Missions and Shop.
+- An offer, a counter and a new listing keep their sheet open until the service answers, and say an error inside it (role="alert"), where it was written on the page behind.
+- Another item starts at "Choose an item". The blank choice was never added, so a listing asked for the first thing in the catalog.
+- social/trade-kept.js keeps the service's last word on coins and open listings. A thing's sheet offers List in Trades only when it can be listed, and See your listing when it is.
+- The signed-out row of a You page takes the address to come back to; Trades is the first to give it.
+
+## Release 711: the room stays away everywhere (2026-12-22)
+
+- Number 2 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Trades half came with release 612b; this is the rest, on the same switch (ROOM_SHOWN, util/quarters-switch.js).
+- A public page carries no room, pet or room switch, whatever was stored before. The switch a person chose stays in their own profile.
+- The Pay book says "A purchase", "A sale back" and "an item" for the room's old lines, among the Shop's own, with no drawing and no link. The inbox names no room thing. The Shop's help no longer speaks of kinds and styles.
+
 ## Release 710: Camps ask before they delete (2026-12-22)
 
 - Close the camp deleted the camp, its races, books, brackets, relays, boss and marks for everyone at one press. It asks first, with the site's own question and a typed word, as a class and a family do, and says how many people are in it.
@@ -802,78 +875,6 @@ G9 of plans/games.md.
 - The room's facts say `mine` to a session that asks, so a duel's second person no longer asks for the duel itself, which is its maker's alone until typed, and answered 404.
 - A signed-out browser's day of joins is counted by network (`clientKey`), as every other limit is.
 - The privacy page and the guide's live duels article said a day and 30 days; both are kept. Comments that still said 30 days, a daily limit, or 10 and 25 words are put right, and the three settings that limit nothing are marked unused.
-
-## Release TBA (trades-rebuilt): Trades, rebuilt (2026-12-22)
-
-- Number 16 of the build order for the Shop, the profile, Your items, Trades and keyboards. Three parts: For you (listings that ask for something ready in your items), Listed now (cards with the grade, what is wanted and the Shop price; Find, Kind and Sort from seven listings on), and Yours (Listings, Offers and Finished). With nothing listed the page says so, and what Trades is for.
-- One sheet: a listing's band ("Shop price 150. Sells back for 75."), the way to the trader's page, and Make this trade? with both sides and your coins after. The second dialog is gone.
-- GET /trade/listings answers anyone with the listings for everyone, without a codename; the signed-out page reads it. Twenty offers may wait at once, the owner's answer of November 24.
-- The three tiles are one line of coins, with what a new account's days still bring.
-
-## Release TBA (fitting-room): trying things on (2026-12-22)
-
-- Number 11 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop's picture is a stage: Keep it on leaves a thing on it, Trying on lists what is there with its price, and one button buys all of it, one purchase after another by the one road, so the account service checks each. What is tried lives in the open page alone.
-- social/try-preview.js shows what the other kinds do, each on a press in the thing's own sheet. Its code, the drawings and the sounds come only when asked for, and with less motion asked for nothing moves of itself.
-- On a phone the slim bar shows the outfit being tried and links back to the list.
-- What a purchase costs is a ledger (social/ledger.js), on the Trying on card and on the sheet that buys one thing: the price or the total, what you have, and what is left after or still to go. The sentence that said it is gone, and Buy no longer carries the price. Two buttons that do not fit side by side stand one over the other (the owner, December 22, 2026).
-
-## Release TBA (long-goals): sets, and marks earned by use (2026-12-22)
-
-- Number 19 of the build order for the Shop, the profile, Your items, Trades and keyboards. The time typed on each whole keyboard in use is kept with the profile (boardTime, engine/board-time.js), summed across devices, and its sheet marks 10, 50 and 100 hours. Nothing is paid for a mark.
-- setsOf in engine/depot.js counts what is held of each kind, and setText says it, for Your items (release 696) and the gates.
-- The promise of numbered runs is withdrawn from the guide and the code: nothing is scarce on purpose.
-
-## Release TBA (coins): how coins are earned (2026-12-22)
-
-- Number 18 of the build order for the Shop, the profile, Your items, Trades and keyboards; plans/coins.md has the table and the reasons. Every figure on the pages is read from the rewards table.
-- A campaign is any five of a week's seven daily missions, from the week of December 21, 2026. The Missions page says how many are done, and the week's dispatches no longer speak of seven days.
-- The first run finished pays 50 coins once (first:run in the ledger), paid to everyone who had typed before it, and the first results card says what the coins are for. The account service credits it once.
-- A supply drop is 15 coins, from December 28, 2026 in the ledger and in the service; an older one keeps its own.
-- The year's mission runs from a person's first day; 2026 counts from January 1 and runs on to that day in 2027.
-- Two feats ask for 100 days of practice in place of a 100-day streak. Nobody who has them loses them.
-- The mission log no longer counts live races as missions.
-
-## Release TBA (shop-goods): the Shop with its goods in view (2026-12-22)
-
-- Number 10 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Shop no longer hides its shelves behind headings: each part draws every shelf with its first four items (six on a computer) and a button for the rest in place. The parts are You, Typing and Keyboards.
-- Each part starts with Within your coins, one of each kind in turn, and what is in season, and ends with what is earned and never sold. Show narrows by coins, grade or holiday; Find by name looks through every part.
-- A card is one button that opens the one sheet, read out with its name, grade, price and how many more coins it takes. The sheet does the buying.
-- Drawings are made as their cards come near the window, one a task, and the long shelves go in 24 at a time.
-- On a phone a slim bar keeps your picture and coins in view once they scroll away.
-- The sheet no longer says gear shows only on large pictures.
-- Below 1024 px a shelf is one row that moves sideways: on a phone three whole cards and the edge of a fourth, with All beside the title. The page had come to 11.6 screens on a phone, and the owner chose this at under six (December 22, 2026). Every shelf shows six cards until it is asked for the rest. In the Shop, Your items and Trades the search hint and the choices beside it are never cut, down to 320 px.
-
-## Release TBA (one-balance): one balance everywhere (2026-12-22)
-
-- Number 6 of the build order. social/my-coins.js is the one figure: the account service's last word once it keeps the coins, else this browser's own count. The Shop, the Pay book, the head of You, the picture menu and the results card read it. The line that says what is on the way is release 612b's.
-- The Pay book's balance is the account's. What has not arrived is one entry at the top, and so is any difference between the two counts ("Set right by your account"), so the running balances still add up.
-- A sale back counts at the coins it brought, kept with it from now on, as release 612b counts a purchase at the price paid.
-## Release TBA (coins-at-once): coins from a trade arrive at once (2026-12-22)
-
-- The owner's words of December 22, 2026: nobody "should need to wait to get coins from trades". The coins of a trade reach the trader's purse in the trade's own batch. What still waited from older trades is given at the account's next request, or by the hourly sweep, whatever day it was due. The first count of a new account is another matter and stays as it is.
-- A trade moves at most twice the Shop's price of the thing it is for, in coins (coinCap, engine/trading-post.js), checked by the account service when a thing is listed, offered for, countered and traded. The three forms say the Shop price and the limit beside the amount. Terms agreed before are held to it when they are taken.
-- No migration: trade_arrivals stays, and empties itself.
-
-## Release TBA (finish-purchase): the sheet finishes the job (2026-12-22)
-
-- Number 4 of the build order. social/item-sheet.js says the coins before and after a purchase (balanceLine) or how many more it takes, and offers Wear it, or Use it for a cursor, a background, a nameplate or an effect, right after Buy. This is the one place the Shop shows a thing you own, narrowly, as approved.
-- A whole keyboard offers Use it, and a part leads to the workbench. The first keyboard used in a browser (tt:board-shown) turns the keyboard under the typing text on when it was off, says so, and is hidden in one press.
-- The one sheet and the flags' list are a box in the middle from 640 px (components/sheet.css). The Pay book has a Shop row.
-- check-depot pinned "It is in Your items." with no Wear, and a sheet with no balance; it now pins the new sheet.
-
-## Release TBA (trades-repairs): small repairs to Trades (2026-12-22)
-
-- The Trades part of number 3 of the build order. Three empty states, each true: nothing of anyone's, nothing but your own, and nothing to trade yet, with Missions and Shop.
-- An offer, a counter and a new listing keep their sheet open until the service answers, and say an error inside it (role="alert"), where it was written on the page behind.
-- Another item starts at "Choose an item". The blank choice was never added, so a listing asked for the first thing in the catalog.
-- social/trade-kept.js keeps the service's last word on coins and open listings. A thing's sheet offers List in Trades only when it can be listed, and See your listing when it is.
-- The signed-out row of a You page takes the address to come back to; Trades is the first to give it.
-
-## Release TBA (room-away): the room stays away everywhere (2026-12-22)
-
-- Number 2 of the build order for the Shop, the profile, Your items, Trades and keyboards. The Trades half came with release 612b; this is the rest, on the same switch (ROOM_SHOWN, util/quarters-switch.js).
-- A public page carries no room, pet or room switch, whatever was stored before. The switch a person chose stays in their own profile.
-- The Pay book says "A purchase", "A sale back" and "an item" for the room's old lines, among the Shop's own, with no drawing and no link. The inbox names no room thing. The Shop's help no longer speaks of kinds and styles.
 
 ## Release 612b: the purse's first import and its earnings are checked (2026-12-22)
 
