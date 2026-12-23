@@ -1,0 +1,6794 @@
+{
+ "_about": "Entries struck from these lists, with the reason. Same shape as first.json.",
+ "art-movements": [
+  {
+   "id": "Q3953335",
+   "label": "Genoa school",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24944915",
+   "label": "Prague film school",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q35874",
+   "label": "humor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q128758",
+   "label": "satire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q37484",
+   "label": "epic poem",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6010",
+   "label": "rapping",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q156460",
+   "label": "degenerate art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q215198",
+   "label": "verguismo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1352538",
+   "label": "Latín mmg todos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3326717",
+   "label": "literary movement",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q933272",
+   "label": "ero guro",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q890347",
+   "label": "nine lyric poets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q695830",
+   "label": "Viennese Actionism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1069681",
+   "label": "Chen-style t'ai chi ch'uan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1131640",
+   "label": "fantasy coffin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1136999",
+   "label": "son et lumière",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2473977",
+   "label": "Reactable",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2312119",
+   "label": "Mao-Spontex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1901958",
+   "label": "neoromanticism in music",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1606571",
+   "label": "Italian Futurism in cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q161776",
+   "label": "group E",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12357481",
+   "label": "socialist realism in Poland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q131411965",
+   "label": "socialist realism in film",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18351775",
+   "label": "digital fashion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18392048",
+   "label": "new school",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3578343",
+   "label": "Scuola Romana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3492410",
+   "label": "Los Angeles freak scene",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6879399",
+   "label": "Mississippian copper plates",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6693335",
+   "label": "Lower Body Poets",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18202402",
+   "label": "decorative painting in Hälsingland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q96409917",
+   "label": "Times Square",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q110664392",
+   "label": "anti-monuments in Mexico",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111255949",
+   "label": "Neo-Mamluk architecture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q118448561",
+   "label": "sand bottle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55624952",
+   "label": "Neoclassicism in France",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6388883",
+   "label": "Kendall Band",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7661199",
+   "label": "symbolist movement in Romania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7833427",
+   "label": "tranimal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136529558",
+   "label": "Medway Archives Center",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7162049",
+   "label": "Pemulwuy Dream Team",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25344843",
+   "label": "TeamBackpack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28134654",
+   "label": "mashup",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28154524",
+   "label": "writers in Paris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25339942",
+   "label": "idealism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115154832",
+   "label": "The Castiglioni Method",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7759116",
+   "label": "Quilts of Gees Bend, Alabama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3487787",
+   "label": "Contemporary Arts Society",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2736610",
+   "label": "artistic school",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1887220",
+   "label": "school of painting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2568852",
+   "label": "Vienna Bronzes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q118609734",
+   "label": "America’s Finest",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27479442",
+   "label": "Association of watercolorists of Rome",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1272740",
+   "label": "Dōtanuki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3484547",
+   "label": "Permian animal style",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3001152",
+   "label": "movement in cinema",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16591725",
+   "label": "posse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610260",
+   "label": "Flemish gothic and Renaissance reredos and altarpieces",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141737176",
+   "label": "ai slop music",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2250943",
+   "label": "Composition School",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9370621",
+   "label": "Wallenrodism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21065894",
+   "label": "Nollywood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1543997",
+   "label": "Rock Against Racism",
+   "why": "not of the theme"
+  }
+ ],
+ "architectural-styles": [
+  {
+   "id": "Q10857409",
+   "label": "realism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134147",
+   "label": "pop art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q189458",
+   "label": "academic art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1008014",
+   "label": "Greco-Buddhist art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1973348",
+   "label": "Norman-Arab-Byzantine culture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2864672",
+   "label": "art of al-Andalus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11677842",
+   "label": "Golden Tea Room",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3621606",
+   "label": "neoclassical architecture in Russia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5034667",
+   "label": "Cape Cod",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7362467",
+   "label": "Romanesque architecture in Spain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q963612",
+   "label": "Romanesque architecture in Sardinia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4924573",
+   "label": "Jo-an",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48841650",
+   "label": "mosque architecture in Indonesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3874654",
+   "label": "neoclassicism in Milan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3935976",
+   "label": "renaissance in Naples",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7209916",
+   "label": "gothic architecture in Poland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11391718",
+   "label": "Hassō-an",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3304708",
+   "label": "Meimei-an",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4373402",
+   "label": "rococo architecture in portugal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20072995",
+   "label": "baroque architecture in Lviv",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q87101624",
+   "label": "Tai-an",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104860918",
+   "label": "renaissance architecture of Toulouse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109840068",
+   "label": "Gotico Angioino",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6992182",
+   "label": "neoclassical architecture in Poland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9159154",
+   "label": "Romanesque architecture in Poland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10539653",
+   "label": "Zui-Ki-Tei",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11110863",
+   "label": "Yangshi Lei",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15449701",
+   "label": "architecture of Jiangxi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17040481",
+   "label": "Marshall Erdman Prefab House",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21856457",
+   "label": "gothic architecture in Lithuania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60760671",
+   "label": "Ottoman architecture in Egypt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99962830",
+   "label": "Rokusō-an",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4796773",
+   "label": "Art Deco in Durban",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7312463",
+   "label": "renaissance architecture in portugal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30889405",
+   "label": "neoclassical architecture in Tuscany",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48734893",
+   "label": "Art Deco in Mumbai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65962586",
+   "label": "Amtrak Standard Stations Program",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85851866",
+   "label": "Sarumen Chaseki",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104878356",
+   "label": "Art Deco in Brussels",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120850099",
+   "label": "Art Deco in Kolkata",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124791909",
+   "label": "Shōsei-an",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q142542503",
+   "label": "Oribe-dō",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4787129",
+   "label": "architecture of Goan Catholics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6992203",
+   "label": "Neoclásico Isabelino",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7832319",
+   "label": "traditional architecture of Enggano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17104714",
+   "label": "Nieuwe Zakelijkheid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4921794",
+   "label": "design–build",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141865656",
+   "label": "architectural heresy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1534870",
+   "label": "smock mill",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q332496",
+   "label": "overtaking station",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q241169",
+   "label": "Tectonics (architecture)",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1621045",
+   "label": "historicizing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9307614",
+   "label": "retroversion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610260",
+   "label": "Flemish gothic and Renaissance reredos and altarpieces",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q110427549",
+   "label": "Modernist architecture in Łódź",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q64462328",
+   "label": "Modernist Kaunas: Architecture of Optimism, 1919-1939",
+   "why": "not of the theme"
+  }
+ ],
+ "building-parts": [
+  {
+   "id": "Q7415711",
+   "label": "Sanctuary Knocker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2572891",
+   "label": "butterfly doors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7437936",
+   "label": "Scottish Renaissance painted ceilings",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q534148",
+   "label": "road signs in Russia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1805142",
+   "label": "road signs in India",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25538067",
+   "label": "road signs in Azerbaijan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2055497",
+   "label": "road signs in Poland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2919000",
+   "label": "road signs in Israel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q545251",
+   "label": "road signs in France",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q861226",
+   "label": "road signs in Sweden",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q868503",
+   "label": "road signs in Chile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3954285",
+   "label": "road signs in Belarus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3954289",
+   "label": "road signs in Finland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3954291",
+   "label": "road signs in Ireland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339515",
+   "label": "road signs in Pakistan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16601323",
+   "label": "road signs in Denmark",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20010022",
+   "label": "road signs in Romania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q63442715",
+   "label": "road signs in Serbia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q861237",
+   "label": "road signs in Austria",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3247532",
+   "label": "road signs in Spain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3954292",
+   "label": "road signs in Greece",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13423401",
+   "label": "road signs in Ukraine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17055300",
+   "label": "road signs in Malaysia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122204654",
+   "label": "road signs in Croatia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3954290",
+   "label": "road signs in Norway",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339506",
+   "label": "road signs in Iceland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339510",
+   "label": "road signs in Mauritius",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339518",
+   "label": "road signs in Thailand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339520",
+   "label": "road signs in China",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17652240",
+   "label": "road signs in Hungary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18390606",
+   "label": "road signs in Indonesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19581889",
+   "label": "road signs in Estonia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19884128",
+   "label": "road signs in portugal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20612862",
+   "label": "road signs in Bangladesh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21236056",
+   "label": "road signs in Lithuania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30671939",
+   "label": "road signs in Laos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q31822443",
+   "label": "road signs in Cambodia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3718490",
+   "label": "road signs in Brazil",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339511",
+   "label": "road signs in Mexico",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16601316",
+   "label": "road signs in Cyprus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16601320",
+   "label": "road signs in Malta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16601325",
+   "label": "road signs in Kazakhstan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19884130",
+   "label": "road signs in Turkey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55641598",
+   "label": "road signs in Kyrgyzstan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q117185494",
+   "label": "road signs in Tajikistan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124024899",
+   "label": "road signs in Ecuador",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q125590875",
+   "label": "road signs in Morocco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339504",
+   "label": "road signs in Colombia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339507",
+   "label": "road signs in Iran",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18086213",
+   "label": "road signs in Georgia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55641601",
+   "label": "road signs in Mongolia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55641602",
+   "label": "road signs in Uzbekistan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65770020",
+   "label": "road signs in Namibia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97785198",
+   "label": "road signs in Bulgaria",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q117217576",
+   "label": "road signs in Turkmenistan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122454060",
+   "label": "road signs in Macau",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q130693578",
+   "label": "road signs in Albania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4166890",
+   "label": "road signs in Botswana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339503",
+   "label": "road signs in Argentina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339512",
+   "label": "road signs in nepal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7339516",
+   "label": "road signs in Singapore",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109779142",
+   "label": "street signs in Chicago",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q110320314",
+   "label": "road signs in Uganda",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122765839",
+   "label": "road signs in Montenegro",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123358107",
+   "label": "road signs in Cuba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123561185",
+   "label": "road signs in Tanzania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123583805",
+   "label": "road signs in Zambia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123583806",
+   "label": "road signs in Eswatini",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124650571",
+   "label": "road signs in Jamaica",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q137708583",
+   "label": "road signs in myanmar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q173387",
+   "label": "grave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14659",
+   "label": "coat of arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8004",
+   "label": "traffic light",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22706",
+   "label": "vehicle registration plate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q170285",
+   "label": "traffic sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q623149",
+   "label": "billboard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q653294",
+   "label": "diffraction grating",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q76574",
+   "label": "maypole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q558591",
+   "label": "weapon turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q241212",
+   "label": "whipping post",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q83809",
+   "label": "totem pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13693",
+   "label": "windshield",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q729329",
+   "label": "figurehead",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q606619",
+   "label": "fish ladder",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q852010",
+   "label": "boom barrier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q914711",
+   "label": "transmission tower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q645466",
+   "label": "national coat of arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1056166",
+   "label": "papal coat of arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1568124",
+   "label": "self-checkout",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q517432",
+   "label": "Czech hedgehog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1144084",
+   "label": "utility pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q91398",
+   "label": "sandbag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q515877",
+   "label": "canting arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q302741",
+   "label": "Osborne bull",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1276284",
+   "label": "car door",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1124439",
+   "label": "gull-wing door",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1404893",
+   "label": "power window",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2165438",
+   "label": "sunroof",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10729590",
+   "label": "bitts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q139138",
+   "label": "zabuton",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6619",
+   "label": "chocolate fountain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q89575",
+   "label": "razor wire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1796937",
+   "label": "automobile grille",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4080972",
+   "label": "safe space",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610439",
+   "label": "Hesco bastion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q89556",
+   "label": "concertina wire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1497092",
+   "label": "mandatory sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13222303",
+   "label": "kilometer stone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17089282",
+   "label": "European vehicle registration plate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q446776",
+   "label": "heraldic flag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q779652",
+   "label": "drunk tank",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1433606",
+   "label": "arms of alliance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q506095",
+   "label": "car glass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q606876",
+   "label": "placard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q806865",
+   "label": "banner of arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7385493",
+   "label": "seal of Yerevan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q389719",
+   "label": "destination sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1276612",
+   "label": "scissor doors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1419730",
+   "label": "evacuation slide",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q910407",
+   "label": "echelle grating",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2887356",
+   "label": "farmyard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2975358",
+   "label": "gates of Jerusalem",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4441628",
+   "label": "Tsoi Wall",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q842537",
+   "label": "flower carpet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1055947",
+   "label": "airstair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1937027",
+   "label": "directional road sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3424592",
+   "label": "remove before flight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23795647",
+   "label": "traffic bollard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1454319",
+   "label": "liberty pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2146470",
+   "label": "emergency sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2900244",
+   "label": "covered passages of Paris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4122263",
+   "label": "priority signs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27960872",
+   "label": "ski-jump",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q303050",
+   "label": "penalty box",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q603257",
+   "label": "nithing pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1520958",
+   "label": "vanity plate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2133296",
+   "label": "space",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2423623",
+   "label": "child safety gate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2609216",
+   "label": "funnel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3317612",
+   "label": "Historic Ensemble",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6151406",
+   "label": "sun visor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7980660",
+   "label": "welcome sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1102076",
+   "label": "Trinitarian steeple",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q478749",
+   "label": "Amsterdammertje",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1328022",
+   "label": "family coat of arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1390144",
+   "label": "attributed arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1569486",
+   "label": "cylinder lock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1772543",
+   "label": "command center",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1787856",
+   "label": "maternity ward",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1900752",
+   "label": "raised pavement marker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2358125",
+   "label": "bed frame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3044836",
+   "label": "city gates of Paris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19942522",
+   "label": "mooring bollard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q253655",
+   "label": "electronic signage",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q332898",
+   "label": "dead-end tower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q557175",
+   "label": "mooring mast",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q739760",
+   "label": "women in heraldry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q994747",
+   "label": "brood chamber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1227221",
+   "label": "diplomatic vehicle registration plate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1640035",
+   "label": "found footage",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3611043",
+   "label": "vehicle canopy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3698126",
+   "label": "crossbuck",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5200941",
+   "label": "balconies of Lima",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5297203",
+   "label": "door hanger",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5622819",
+   "label": "guyed mast",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7578390",
+   "label": "splash pad",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126182636",
+   "label": "boarding stairs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q863440",
+   "label": "Bimini top",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q883195",
+   "label": "blazed grating",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2164022",
+   "label": "rollsign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2313288",
+   "label": "dodger",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2979475",
+   "label": "GFM cloche",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6031215",
+   "label": "information sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7332003",
+   "label": "rickshaw art",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11236495",
+   "label": "rigid-frame bridge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17820229",
+   "label": "Social Sofa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q228229",
+   "label": "ramp meter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q315729",
+   "label": "TAE connector",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q596385",
+   "label": "JM cloche",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q804399",
+   "label": "Blaw-Knox tower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1033779",
+   "label": "cantharus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1440476",
+   "label": "lattice tower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1662883",
+   "label": "road traffic information displays",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1665778",
+   "label": "tourist sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2266777",
+   "label": "aerial lift pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2558360",
+   "label": "suspension tower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2979476",
+   "label": "LG cloche",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3037294",
+   "label": "humpback bridge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3816234",
+   "label": "Gloria",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4491778",
+   "label": "fountains in Almaty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4998640",
+   "label": "burgher arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5759965",
+   "label": "highway shield",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18481302",
+   "label": "barrage",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q831596",
+   "label": "concrete step barrier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1472159",
+   "label": "assumed arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4122254",
+   "label": "special regulation sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4986418",
+   "label": "rail vehicle builder's plate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5151784",
+   "label": "comic book letter column",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5757532",
+   "label": "high dependency unit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5884105",
+   "label": "holographic grating",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7114095",
+   "label": "overwing exit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7205264",
+   "label": "plug door",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7635591",
+   "label": "suitport",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q63257186",
+   "label": "telephone pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q289429",
+   "label": "Dennert Fir Tree",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1376793",
+   "label": "visible storage",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1437772",
+   "label": "Formstone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1490797",
+   "label": "ring ditch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1904623",
+   "label": "tile wisdom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4491781",
+   "label": "fountains in Moscow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5141021",
+   "label": "coffin plate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5196356",
+   "label": "custody suite",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5431768",
+   "label": "Falcon Turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6503680",
+   "label": "lawn sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6736026",
+   "label": "Main Line of Resistance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7138175",
+   "label": "park system",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7490439",
+   "label": "Sharpshooter Turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7617778",
+   "label": "Stobie pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12366148",
+   "label": "fish ramp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25348363",
+   "label": "bus doors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60738891",
+   "label": "Chrismon tree",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104855489",
+   "label": "dihedral synchro-helix actuation doors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q525438",
+   "label": "taper insertion pin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q803605",
+   "label": "traction current pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1260983",
+   "label": "vehicle activated sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1367542",
+   "label": "mule ramp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1518035",
+   "label": "speed sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2485873",
+   "label": "reference marker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4813319",
+   "label": "atheist billboard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4826520",
+   "label": "Automatic Gun-Laying Turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4955655",
+   "label": "braided rug",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6773442",
+   "label": "marshalite",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6878285",
+   "label": "missile turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7168253",
+   "label": "performance surface",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7309706",
+   "label": "regulatory sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7456892",
+   "label": "setting pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7491076",
+   "label": "shaved doors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7496832",
+   "label": "Shimano Total Integration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9373741",
+   "label": "combat vehicle turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16985056",
+   "label": "steps of Cincinnati",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18456833",
+   "label": "Manhole Toilet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28382647",
+   "label": "fish lift",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30325159",
+   "label": "arms of assumption",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q51792716",
+   "label": "Hitler bell",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25182973",
+   "label": "Wunderlich",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107451788",
+   "label": "We Believe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107639701",
+   "label": "rockfall barrier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115250726",
+   "label": "Allan Williams turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116744846",
+   "label": "famine walls",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120776350",
+   "label": "La Sombrita",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135597717",
+   "label": "outdoor stairs in Seattle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2787524",
+   "label": "screw picket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2568559",
+   "label": "oscillating turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4851285",
+   "label": "ball turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21155149",
+   "label": "bridge pile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6546195",
+   "label": "light mast",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7979105",
+   "label": "wedding mandap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1142905",
+   "label": "trunk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1799916",
+   "label": "hold",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2164576",
+   "label": "snow cornice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1153371",
+   "label": "pillar of Ashoka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1613860",
+   "label": "Heron's fountain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3317669",
+   "label": "MUPI",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1456883",
+   "label": "peace pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2074546",
+   "label": "bisj pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4810284",
+   "label": "goalpost",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3929926",
+   "label": "Siege ramp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3851512",
+   "label": "pillory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1279431",
+   "label": "photographic mosaic",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104816707",
+   "label": "frunk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q672070",
+   "label": "photographic studio",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1116074",
+   "label": "scroll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1136258",
+   "label": "Heraldry of the Holy Roman Empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q676869",
+   "label": "contravention of the rule of tincture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2979468",
+   "label": "AM cupola model 1934",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3533932",
+   "label": "STG Removable Turret",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q775143",
+   "label": "sudis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1344338",
+   "label": "rajōmon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3530449",
+   "label": "roofs of Paris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3542447",
+   "label": "tree stake",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3478181",
+   "label": "platform for art models",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22812402",
+   "label": "signpost",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1969455",
+   "label": "street name sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q174900",
+   "label": "safety sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q332900",
+   "label": "anchor portal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1642251",
+   "label": "Newspaper posters",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106634833",
+   "label": "warning sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2235510",
+   "label": "gantry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q811890",
+   "label": "construction sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1240965",
+   "label": "Danube pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1340631",
+   "label": "terminal pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25963337",
+   "label": "arms of pretence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1184956",
+   "label": "delta pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1333922",
+   "label": "emergency access point",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1473454",
+   "label": "indoor play space",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1616500",
+   "label": "Heunensäulen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2091545",
+   "label": "gasoline price board",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2104967",
+   "label": "h-frame pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2173307",
+   "label": "electronic road sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20820316",
+   "label": "checkout",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q336752",
+   "label": "branch pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q898282",
+   "label": "DIN 4844-2 fire protection signs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1306948",
+   "label": "one-level pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1442788",
+   "label": "Fir tree electricity pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1459292",
+   "label": "barrel pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1593046",
+   "label": "Tailgate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1639950",
+   "label": "hybrid pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2230928",
+   "label": "Pillar of Shame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23946127",
+   "label": "In-ground crossing light",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q98940060",
+   "label": "railway signal gantry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116926551",
+   "label": "wood pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4478308",
+   "label": "Level crossing barrier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q876498",
+   "label": "Modern French shield",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3953166",
+   "label": "Old French Escutcheon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10360024",
+   "label": "Retábulo nacional português",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q730399",
+   "label": "Spanish escutcheon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q86674335",
+   "label": "shitone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3327990",
+   "label": "vitrified fort",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1934298",
+   "label": "honeycomb structure",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1591278",
+   "label": "house mark",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2685427",
+   "label": "tree-topper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5304570",
+   "label": "Rolpalen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28945450",
+   "label": "beach pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q29526158",
+   "label": "eagle pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q117562683",
+   "label": "Equilibre pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2183029",
+   "label": "Picket markers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2481949",
+   "label": "orientation poles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q43270433",
+   "label": "water gates of Leuven",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111601872",
+   "label": "Wintrack pylon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q117075694",
+   "label": "rail vehicle door",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1364150",
+   "label": "tollbooth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4136746",
+   "label": "Coats of arms of Samara",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2449538",
+   "label": "protest sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9391620",
+   "label": "informational road sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9391633",
+   "label": "complementary road signs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2887441",
+   "label": "garden pond",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q610260",
+   "label": "Flemish gothic and Renaissance reredos and altarpieces",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2520975",
+   "label": "decoration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5189819",
+   "label": "cruciform",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6426198",
+   "label": "koi pond",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13093353",
+   "label": "Grottoes of Mary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7930746",
+   "label": "village sign",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1339195",
+   "label": "station building",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21651989",
+   "label": "mining enclosure",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4080091",
+   "label": "turret artillery installation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12366145",
+   "label": "fish passage",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30892791",
+   "label": "signal mast",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19810311",
+   "label": "Belarusian painted carpet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1156728",
+   "label": "domestic roof construction",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4115878",
+   "label": "corners of the Kaaba",
+   "why": "not of the theme"
+  }
+ ],
+ "dances": [
+  {
+   "id": "Q212944",
+   "label": "klezmer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q477738",
+   "label": "rainmaking rites",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q218998",
+   "label": "pole dance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q382559",
+   "label": "Kalinka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1051735",
+   "label": "soca music",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q862488",
+   "label": "go-go dancing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1730388",
+   "label": "western swing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6344230",
+   "label": "Kabir Panth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q548295",
+   "label": "bargirl",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2671228",
+   "label": "Ka Mate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17085410",
+   "label": "table dance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1634085",
+   "label": "tecno brega",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1955916",
+   "label": "Muthappan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16137384",
+   "label": "Kathivanoor Veeran",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16133925",
+   "label": "Uchitta Bhagavathy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13113963",
+   "label": "Kadangot Makkam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16135355",
+   "label": "Pulimaranja Thondachan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6986813",
+   "label": "Neeliyar Bhagavathi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97261910",
+   "label": "Panjurli",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1037715",
+   "label": "Royal Ballet of Cambodia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5215223",
+   "label": "dance in ancient Egypt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5215250",
+   "label": "dance in Kiribati",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3015656",
+   "label": "dance in Quebec",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22907186",
+   "label": "cheerleading in Japan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55607193",
+   "label": "cheerleading in Australia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5165024",
+   "label": "contemporary dance in Japan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5215246",
+   "label": "dance in California",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5215252",
+   "label": "dance in Rotuma",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7440794",
+   "label": "sean-nós dance in America",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1967244",
+   "label": "National Football League Cheerleading",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136505422",
+   "label": "NHL cheerleading",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3112905",
+   "label": "Nguni stick fighting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4090105",
+   "label": "combat hopak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6741534",
+   "label": "Malay gamelan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7420501",
+   "label": "Santo Daime hymns",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q786497",
+   "label": "Kapa o Pango",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16744572",
+   "label": "Ramayana Ballet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q96392510",
+   "label": "Meenakshisundaram Pillai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15059662",
+   "label": "Electric-Techno Neon Gods",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q139408347",
+   "label": "Hotty Toddy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4160090",
+   "label": "Jack and Jill",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7580139",
+   "label": "spotting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1157220",
+   "label": "daggering",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1627345",
+   "label": "hoochie coochie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1982463",
+   "label": "neo-burlesque",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1967893",
+   "label": "Sandungueo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2907908",
+   "label": "Bobaraba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3287249",
+   "label": "mapouka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4982223",
+   "label": "bubble dance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85775958",
+   "label": "Lavanda Naach",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28457579",
+   "label": "Hiplet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q859676",
+   "label": "Ceroc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16241750",
+   "label": "Hong Kong Morris",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48791529",
+   "label": "hop-tu-Naa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27893843",
+   "label": "party of the people",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6093242",
+   "label": "Punto music",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10351563",
+   "label": "ponto cantado",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5033725",
+   "label": "Cantes a palo seco",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4763716",
+   "label": "Angloise",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q489086",
+   "label": "Byung shin chum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24949108",
+   "label": "Dhemsa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16256450",
+   "label": "Dagbon music and dance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q31074782",
+   "label": "sardana de l'Alcalde",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5747803",
+   "label": "Cantes de las Minas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q142071461",
+   "label": "dramatic satura",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14919",
+   "label": "air guitar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3907218",
+   "label": "acrobatic pole dance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107642370",
+   "label": "Du company",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107542311",
+   "label": "Dogla style",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q754504",
+   "label": "tecktonik",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9184192",
+   "label": "Cabeceo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20560019",
+   "label": "dance symbolism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48999919",
+   "label": "pole sports",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17231928",
+   "label": "pas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17004497",
+   "label": "Muchilot Bhagavathi theyyam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1311520",
+   "label": "tea dance",
+   "why": "not of the theme"
+  }
+ ],
+ "music-genres": [
+  {
+   "id": "Q533914",
+   "label": "National Socialist black metal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q828181",
+   "label": "Rock Against Communism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116006456",
+   "label": "Hindutva pop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1547998",
+   "label": "rock identitaire français",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28949059",
+   "label": "depressive black metal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3709211",
+   "label": "dirty rap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5281127",
+   "label": "dirty blues",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3486495",
+   "label": "Slackness",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1129422",
+   "label": "morin khuur",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1684532",
+   "label": "jazz guitar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1684441",
+   "label": "jazz trombone",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2978696",
+   "label": "clawhammer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q724010",
+   "label": "Ashiqs of Azerbaijan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2900800",
+   "label": "Bian lian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5957561",
+   "label": "cachaca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107290934",
+   "label": "hookah rap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q221934",
+   "label": "narcocorrido",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10354439",
+   "label": "funk proibidão",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q96395212",
+   "label": "neoperreo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3287249",
+   "label": "mapouka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5332963",
+   "label": "eclecticism in music",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16256450",
+   "label": "Dagbon music and dance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120867282",
+   "label": "shitgaze",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7260409",
+   "label": "punk rock in Spain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5088687",
+   "label": "Chazezesa Challengers",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1429121",
+   "label": "Flogger",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5978495",
+   "label": "lolicore",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1134562",
+   "label": "coronation anthem",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3328582",
+   "label": "Italian right-wing alternative music",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q863539",
+   "label": "binaural beats",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q110874774",
+   "label": "Rechtsrock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2296521",
+   "label": "Early Norwegian black metal scene",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6453929",
+   "label": "könsrock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5139519",
+   "label": "cock rock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8195422",
+   "label": "dance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q250090",
+   "label": "ruba'i",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2265295",
+   "label": "coon song",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7179597",
+   "label": "peyote song",
+   "why": "not of the theme"
+  }
+ ],
+ "music-terms": [
+  {
+   "id": "Q3323672",
+   "label": "Jongmyo Jeryeak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3216344",
+   "label": "lay of Tydorel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106996444",
+   "label": "Perfect All-Kill",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17144618",
+   "label": "Mysterioso Pizzicato",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7261626",
+   "label": "Purulia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5247604",
+   "label": "death of the album",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17126045",
+   "label": "recording consciousness",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2086322",
+   "label": "big in Japan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5962980",
+   "label": "unsigned artist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1297671",
+   "label": "payola",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q408978",
+   "label": "airplay",
+   "why": "not of the theme"
+  }
+ ],
+ "literary-genres": [
+  {
+   "id": "Q206063",
+   "label": "Enûma Eliš",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q137651",
+   "label": "genesis creation narrative",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q155881",
+   "label": "Dreamtime",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q974482",
+   "label": "Alexander Romance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107242044",
+   "label": "Wu Shuang Pu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q756230",
+   "label": "directory service",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1200522",
+   "label": "The Disasters of War",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1163663",
+   "label": "Caprichos",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1640439",
+   "label": "oneiromancy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2172038",
+   "label": "Ancient Egyptian creation myths",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3213069",
+   "label": "La Tauromaquia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3602186",
+   "label": "list of hadith books",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q960990",
+   "label": "Gelre Armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2489747",
+   "label": "Hokusai Manga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q375480",
+   "label": "Tijuana bible",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12104480",
+   "label": "Picturesque Ukraine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q282144",
+   "label": "Who's Who",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q909230",
+   "label": "Chinese creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3545163",
+   "label": "Kuniumi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3545159",
+   "label": "Kamiumi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1108828",
+   "label": "Mirabilia Urbis Romae",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6158445",
+   "label": "Japanese creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10436112",
+   "label": "Sumerian creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3133256",
+   "label": "Libro del conoscimiento",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3145104",
+   "label": "heterogram",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4809372",
+   "label": "Los disparates",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8036370",
+   "label": "World Turtle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1300406",
+   "label": "Triumphal Arch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q248536",
+   "label": "Zürich armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2069922",
+   "label": "Yoreh De'ah",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4076925",
+   "label": "Baltisches Wappenbuch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5464182",
+   "label": "Fojnica Armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q181283",
+   "label": "adult comics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q895824",
+   "label": "objection",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1155184",
+   "label": "LGBT themes in comics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5442941",
+   "label": "femslash",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20906846",
+   "label": "Siebmachers Wappenbuch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109660473",
+   "label": "homosexual literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q127736",
+   "label": "Great Passion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1436170",
+   "label": "Ingeram Codex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1731870",
+   "label": "Scheibler Armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2633337",
+   "label": "Barcelona Series",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3656658",
+   "label": "lesbian pulp fiction",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4808454",
+   "label": "gay pulp fiction",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4677805",
+   "label": "acts of the apostles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11319066",
+   "label": "Teens' love",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115216305",
+   "label": "dark romance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20991326",
+   "label": "Le Carceri d'Invenzione",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1096531",
+   "label": "Korjenić-Neorić Armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2913957",
+   "label": "comics in education",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2862341",
+   "label": "Armorial Wijnbergen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5379081",
+   "label": "Enlil and Ninlil",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7940348",
+   "label": "Suite Vollard",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12295103",
+   "label": "Stemmatographia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16963185",
+   "label": "Hyghalmen Roll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60520610",
+   "label": "One Hundred ghost Stories",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1797620",
+   "label": "Triumphal Procession",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2963437",
+   "label": "oceans of wisdom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3377374",
+   "label": "Little Passion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4278418",
+   "label": "armorial of little Russia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5449032",
+   "label": "film promotion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7983555",
+   "label": "Wernigerode Armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10319394",
+   "label": "Livro do Armeiro-Mor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18745075",
+   "label": "Armorial Bellenville",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60326368",
+   "label": "Kinoe no Komatsu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1171338",
+   "label": "the good crocodile",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3372028",
+   "label": "Beyeren armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4297059",
+   "label": "Ainu creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4843694",
+   "label": "exploitation fiction",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6019133",
+   "label": "turkic creation narrative",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6028178",
+   "label": "industry and idleness",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6102109",
+   "label": "poetry of Turkey",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17017104",
+   "label": "poetry of Scotland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9347524",
+   "label": "slavic creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10382036",
+   "label": "Thesouro de Nobreza",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17013292",
+   "label": "articles of incorporation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24863487",
+   "label": "Butsuzōzui",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q86242961",
+   "label": "Codex Bergshammar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2862349",
+   "label": "armorial d'Auvergne",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5188172",
+   "label": "cross-dressing in literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7453254",
+   "label": "Serer creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7563778",
+   "label": "Sortes Sanctorum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7568398",
+   "label": "South Seas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10717501",
+   "label": "Norse creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16608503",
+   "label": "Otto prints",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17009364",
+   "label": "Mandé creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19572345",
+   "label": "Kaige revision",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20988805",
+   "label": "Travelogues of Palestine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23015681",
+   "label": "The Blue Cloak",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60443329",
+   "label": "Zashiki Hakkei",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85752220",
+   "label": "Chothe Thangwai Pakhangba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q85877123",
+   "label": "Bigot Roll of Arms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q136489389",
+   "label": "Great Armorial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1963020",
+   "label": "bodice ripper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4978668",
+   "label": "Bruges Garter Book",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5262591",
+   "label": "Dering Roll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5278771",
+   "label": "Diné creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7201624",
+   "label": "plantation tradition",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16670535",
+   "label": "Camden Roll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18414031",
+   "label": "Mongolian cosmogony",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23306590",
+   "label": "Meisterstiche",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28747744",
+   "label": "Hari-shigoto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28747818",
+   "label": "Kasumi-ori Musume Hinagata",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30589460",
+   "label": "Kōmei Bijin Rokkasen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30590576",
+   "label": "Sugatami Shichinin Keshō",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30591109",
+   "label": "Kasen Koi no Bu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30594121",
+   "label": "Hokkoku Goshiki-zumi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56064478",
+   "label": "Sanamahi creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65062922",
+   "label": "Jóns þáttr biskups Halldórssonar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97357246",
+   "label": "The Armorial Register",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107669162",
+   "label": "Nongban Pombi Luwaoba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q114431241",
+   "label": "Chinese Poetry by Taiwanese-Japanese",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q140092268",
+   "label": "Codex Seffken",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4801324",
+   "label": "artists for Obama",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6821404",
+   "label": "Mesoamerican creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6917734",
+   "label": "motion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6917804",
+   "label": "motion to compel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6938460",
+   "label": "Murgia motion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7079078",
+   "label": "offer of proof",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7198882",
+   "label": "Pitchess motion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7810617",
+   "label": "Tjilbruke",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7853077",
+   "label": "tungusic creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7968282",
+   "label": "Wappenbüchlein",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17049003",
+   "label": "Edo-no-Hana Meishō-e",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60741889",
+   "label": "Ob-Ugric creation myth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106298482",
+   "label": "National Photographic Record",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108486127",
+   "label": "armorial of Canadian universities",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q114044219",
+   "label": "Taíno creation myths",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120682512",
+   "label": "Confederate literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124309193",
+   "label": "Galloway Roll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q125339439",
+   "label": "Kartikeya in literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133896556",
+   "label": "Baltic Finnic creation myths",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7256214",
+   "label": "psychedelic literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16591966",
+   "label": "narco literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q105296942",
+   "label": "Among Eight Views of Ōmi",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q165190",
+   "label": "One Hundred Famous Views of Edo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3541645",
+   "label": "One Hundred Aspects of the Moon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19960503",
+   "label": "Six knots",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q61658570",
+   "label": "Jacques Callot - Les Gueux etching series",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2862772",
+   "label": "Coats of arms of the Empire of France",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28024263",
+   "label": "Lamentation for the Dead Christ",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q77216070",
+   "label": "Intimités",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7777573",
+   "label": "theatrical genre",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2279604",
+   "label": "Ten Bamboo Studio Collection of Calligraphy and Painting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11637956",
+   "label": "books about agriculture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q451532",
+   "label": "BDSM-themed literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111354259",
+   "label": "Kinade poetry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q243248",
+   "label": "The Fifty-three Stations of the Tōkaidō",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2907672",
+   "label": "list of commentaries on Mishneh Torah",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6917814",
+   "label": "motion to set aside judgment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3233043",
+   "label": "Les Grandes Misères de la guerre",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3306693",
+   "label": "the marvelous",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11796169",
+   "label": "literary subgenre",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q9256123",
+   "label": "Euhemerization",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2525862",
+   "label": "Thirty-six Views of Mount Fuji",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2944321",
+   "label": "One Hundred Views of Mt. Fuji",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2565897",
+   "label": "The Four Stages of Cruelty",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q73910801",
+   "label": "Grünenberg Wappenbuch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q131676089",
+   "label": "Bad Advice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6100316",
+   "label": "Dânişmendnâme",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12227696",
+   "label": "Book of Roads and Kingdoms",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q34178",
+   "label": "theology",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6189824",
+   "label": "Jewish English Bible translations",
+   "why": "not of the theme"
+  }
+ ],
+ "figures-of-speech": [
+  {
+   "id": "Q62928",
+   "label": "semitic people",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22738",
+   "label": "allegory of the cave",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q191079",
+   "label": "generalissimo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q338460",
+   "label": "negroid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q332246",
+   "label": "Ananke",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2918702",
+   "label": "flattery",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q333458",
+   "label": "cryptogam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48473",
+   "label": "library classification scheme",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1123037",
+   "label": "nursery rhyme",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q336822",
+   "label": "counting-out game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q929047",
+   "label": "morality play",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1521634",
+   "label": "vulgar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q465341",
+   "label": "White Ruthenia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q254982",
+   "label": "panta rhei",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q615160",
+   "label": "White Christmas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1323299",
+   "label": "Wind Horse",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1521673",
+   "label": "pneumatolysis",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3087892",
+   "label": "wheel of fortune",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q184588",
+   "label": "Ten Little Indians",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1742772",
+   "label": "myria-",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25104247",
+   "label": "mic drop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2267141",
+   "label": "Chariot Allegory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1180750",
+   "label": "De viris illustribus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21469259",
+   "label": "Mongolian idiocy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7560235",
+   "label": "something old",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q898847",
+   "label": "Dequeísmo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2657215",
+   "label": "offscreen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1497835",
+   "label": "fallen woman",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3432134",
+   "label": "rimshot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4731384",
+   "label": "allegorical representations of Argentina",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6530265",
+   "label": "lesbian rule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7968585",
+   "label": "war as metaphor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8050734",
+   "label": "ye",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10485247",
+   "label": "eonism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q55611244",
+   "label": "evil empire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13635558",
+   "label": "Gwalia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15949440",
+   "label": "West Indians",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132477485",
+   "label": "islamophobic trope",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5535036",
+   "label": "geogony",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7662421",
+   "label": "Synesthesia in literature",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5128386",
+   "label": "classification",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7170676",
+   "label": "personification in the Bible",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7386665",
+   "label": "Rõmuuta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16911417",
+   "label": "hebdo-",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20949649",
+   "label": "micri-",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q114892274",
+   "label": "heir and spare",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q133480746",
+   "label": "lace tells",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1030284",
+   "label": "love–hate relationship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5100101",
+   "label": "Chinaman",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15087361",
+   "label": "wedges",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q115154832",
+   "label": "The Castiglioni Method",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1357756",
+   "label": "mesology",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q268689",
+   "label": "Jack of all trades, master of none",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2532434",
+   "label": "Vollbahn",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q32361187",
+   "label": "Sun of Russian poetry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2363109",
+   "label": "boiling frog",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13635050",
+   "label": "ship of fools",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5025847",
+   "label": "camel's nose",
+   "why": "not of the theme"
+  }
+ ],
+ "clothing": [
+  {
+   "id": "Q192130",
+   "label": "horseshoe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104526",
+   "label": "pipe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20459",
+   "label": "lighter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17144",
+   "label": "Presidential Medal of Freedom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1330790",
+   "label": "medal of freedom",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q331225",
+   "label": "Fabergé egg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q506002",
+   "label": "crosier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q216940",
+   "label": "stilts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q895138",
+   "label": "jumping stilts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q843994",
+   "label": "stopwatch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q831765",
+   "label": "chess clock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q286300",
+   "label": "dress code",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56343623",
+   "label": "tanga",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q329429",
+   "label": "yellow badge",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q40555",
+   "label": "death mask",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q231647",
+   "label": "straitjacket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q325634",
+   "label": "cilice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q420953",
+   "label": "Air Jordan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q515463",
+   "label": "koteka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1411554",
+   "label": "probing cane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q797901",
+   "label": "babydoll",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1462535",
+   "label": "monokini",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q263516",
+   "label": "clothing in ancient Egypt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2457980",
+   "label": "clothing in ancient Rome",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q522648",
+   "label": "clothing in ancient Greece",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2690961",
+   "label": "clothing in India",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1758403",
+   "label": "negligee",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q163047",
+   "label": "artificial flower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q350039",
+   "label": "mercery",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1326869",
+   "label": "HANS device",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2092956",
+   "label": "cigarette holder",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1778828",
+   "label": "chillum",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1395006",
+   "label": "cardboard box",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2032056",
+   "label": "pastie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q388553",
+   "label": "explosive belt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q747201",
+   "label": "Ugg boots",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1147867",
+   "label": "folk costume of Albania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3922200",
+   "label": "privilège du blanc",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q73309",
+   "label": "warp knitting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1401595",
+   "label": "fig leaf",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2230940",
+   "label": "scold's bridle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1432287",
+   "label": "Jewish hat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1447014",
+   "label": "sanbenito",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1804219",
+   "label": "kynodesme",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3548776",
+   "label": "merkin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4795516",
+   "label": "facial tissue",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17084639",
+   "label": "socks and sandals",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q951128",
+   "label": "bodystocking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1806426",
+   "label": "laryngeal mask airway",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8031637",
+   "label": "trousers as women's clothing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1371996",
+   "label": "trekking pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2487557",
+   "label": "Ray-Ban Wayfarer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2718948",
+   "label": "hackamore",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2723059",
+   "label": "muleta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1697067",
+   "label": "sarubobo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1933859",
+   "label": "Bulgarian umbrella",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17020273",
+   "label": "body camera",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q340069",
+   "label": "giant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2006959",
+   "label": "shillelagh",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1077151",
+   "label": "latex clothing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1752229",
+   "label": "badge of shame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2004245",
+   "label": "see-through clothing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3355092",
+   "label": "pipe cleaner",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3444710",
+   "label": "carton",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19945950",
+   "label": "Nábrók",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q47971737",
+   "label": "Hunger Strike Medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q182058",
+   "label": "cigar cutter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q723903",
+   "label": "mojo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q724784",
+   "label": "Klippe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q779060",
+   "label": "traditional clothing of Azerbaijan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4470686",
+   "label": "decoration",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7193237",
+   "label": "pig dragon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11611517",
+   "label": "open-crotch pants",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q368859",
+   "label": "Moon Boot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q574797",
+   "label": "boyshorts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q776933",
+   "label": "tobacco pouch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1139502",
+   "label": "brothel creeper",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1151207",
+   "label": "khat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1154477",
+   "label": "quarterstaff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q618275",
+   "label": "apex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1494444",
+   "label": "assistive cane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1635499",
+   "label": "pilgrim's staff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2839413",
+   "label": "alpenstock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4234973",
+   "label": "cosmetics in ancient Rome",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6507688",
+   "label": "Le Smoking",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11822905",
+   "label": "traditional clothing of Poland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15630235",
+   "label": "Google Contact Lens",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17016925",
+   "label": "willy warmer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25059258",
+   "label": "cat bell",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q718838",
+   "label": "Imperial Regalia of Brazil",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1468998",
+   "label": "rescue buoy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2612033",
+   "label": "school uniforms in England",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3297373",
+   "label": "Napoleon's Death Mask",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134632",
+   "label": "Perfecto",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3216947",
+   "label": "Lancel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4385669",
+   "label": "teddy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5096292",
+   "label": "chicken eyeglasses",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7362596",
+   "label": "traditional clothing of Romania",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7452918",
+   "label": "traditional clothing of Serbia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7832325",
+   "label": "traditional clothing of Kosovo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12325903",
+   "label": "mankini",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28674584",
+   "label": "folk costumes of Podhale",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7126352",
+   "label": "Palad khik",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7832313",
+   "label": "traditional clothing of Wales",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15733237",
+   "label": "school uniforms by country",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16238016",
+   "label": "moral police",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16712621",
+   "label": "french",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16920314",
+   "label": "Rolex Day-Date",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104144773",
+   "label": "Hanukkah bush",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20679073",
+   "label": "hypocephalus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q813232",
+   "label": "pocket mask",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1069342",
+   "label": "purple ribbon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1530702",
+   "label": "Reebok Pump",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1944974",
+   "label": "cigar bands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2516194",
+   "label": "Tibetan rug",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5315336",
+   "label": "dunk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6008398",
+   "label": "medal of Asturias",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7544406",
+   "label": "smelly sock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13024570",
+   "label": "school uniforms in Thailand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q86855998",
+   "label": "coin-sword",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106670201",
+   "label": "WikiSwiss Award",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120399976",
+   "label": "Nobel Prize medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q135652758",
+   "label": "Grand Seiko Hi-Beat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q148449",
+   "label": "apotropaic wand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2881380",
+   "label": "ballotin",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7234517",
+   "label": "posture collar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7374765",
+   "label": "royal regalia of Malaysia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7430243",
+   "label": "scaraboid seal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11251645",
+   "label": "T-front",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12876955",
+   "label": "traditional clothing of Greece",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14605764",
+   "label": "cane gun",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16034580",
+   "label": "Lady Dior",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17069529",
+   "label": "clothing of the Philippines",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21191711",
+   "label": "vine staff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q140690383",
+   "label": "Samsung Galaxy Glasses",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1000777",
+   "label": "fatsuit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1993605",
+   "label": "cigar tube",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2854580",
+   "label": "aetites",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5135569",
+   "label": "clothing in Africa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6015249",
+   "label": "incontinence pad",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6786315",
+   "label": "matchy-matchy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6961362",
+   "label": "Namba",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7295236",
+   "label": "rasta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7973117",
+   "label": "Watchclock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8045415",
+   "label": "Xyloband",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8074923",
+   "label": "Zubaz",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17183017",
+   "label": "liberty cuffs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21002370",
+   "label": "dog's fashion",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23783843",
+   "label": "traditional clothing of Switzerland",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27236417",
+   "label": "Pokémon Go Plus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q65089042",
+   "label": "gaff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q102122519",
+   "label": "Hungarian coronation regalia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q111018671",
+   "label": "School Uniforms of Shenzhen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q125197",
+   "label": "Richard Nixon mask",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4818523",
+   "label": "attire of Mangalorean Catholics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5251186",
+   "label": "Defence Force Service Medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7451418",
+   "label": "Senufo Bird",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7853106",
+   "label": "tunica molesta",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17004874",
+   "label": "Autographer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19571781",
+   "label": "fluffy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20716203",
+   "label": "Reebok Ventilator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20716209",
+   "label": "Reebok Zig",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25048003",
+   "label": "Aura Interactor",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q27783611",
+   "label": "MagicBand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q39087546",
+   "label": "eSight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48730719",
+   "label": "death masks of Mycenae",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q51593195",
+   "label": "Nelsonic Game Watch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60583579",
+   "label": "deconstructivism",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107599179",
+   "label": "Diana bag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108940411",
+   "label": "Belle's ball gown",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4782715",
+   "label": "Aquapel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4952485",
+   "label": "boyfriend",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5090542",
+   "label": "chemise cagoule",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5327173",
+   "label": "Earth shoe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5459736",
+   "label": "Flipsters",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5501312",
+   "label": "Freezy Freakies",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5520964",
+   "label": "gang patch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5579081",
+   "label": "golden-i",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5935736",
+   "label": "Hulk Hands",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6931588",
+   "label": "Mudd Jeans",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7170682",
+   "label": "Personnel Detection Device",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7315245",
+   "label": "Reserve Force Medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7353767",
+   "label": "Rocha John Rocha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7431323",
+   "label": "Schimmelbusch mask",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7520795",
+   "label": "simple face mask",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7620292",
+   "label": "Stormy Kromer cap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7808975",
+   "label": "tipstaff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7901764",
+   "label": "costume in Athenian tragedy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16889439",
+   "label": "tokotoko",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25038118",
+   "label": "shooting stick",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25044495",
+   "label": "Totectors",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25304493",
+   "label": "Modified Uniformly Redundant Array",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48999496",
+   "label": "Saint Tropez",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q49000785",
+   "label": "weighted vests for children",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106590127",
+   "label": "cat collar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108030393",
+   "label": "JabberMask",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q108293467",
+   "label": "missing sock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116875248",
+   "label": "MOMOTARO JEANS",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116875382",
+   "label": "BIG JOHN",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q117190809",
+   "label": "Amazon Coat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q123277897",
+   "label": "go-to-hell pants",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q130377860",
+   "label": "uniforms of Napoleon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1365301",
+   "label": "mascaron",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11150767",
+   "label": "Uniforms and insignia of the Schutzstaffel",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60465560",
+   "label": "bralette",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q740996",
+   "label": "bustier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q292832",
+   "label": "Ice-Watch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2092839",
+   "label": "Stetson",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q850446",
+   "label": "sukumizu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5254472",
+   "label": "Delphos gown",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3687106",
+   "label": "Conopa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106804965",
+   "label": "Capa de Daroca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7960360",
+   "label": "waist cincher",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q805242",
+   "label": "ballet boot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1767311",
+   "label": "pinch collar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1808202",
+   "label": "Buff",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16678904",
+   "label": "Chanel suit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1613666",
+   "label": "Hermès scarf",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3325335",
+   "label": "Motsch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q101247434",
+   "label": "Bexley",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60740409",
+   "label": "pussyhat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q630949",
+   "label": "Common Security and Defence Policy Service Medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3235314",
+   "label": "C-string",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15059831",
+   "label": "processional pole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q714118",
+   "label": "Artur Becker Medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10700402",
+   "label": "torsolette",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20890582",
+   "label": "OneDollarGlasses",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q91011850",
+   "label": "Minkowski Medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q58308662",
+   "label": "Wikijubilee Medal",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1230892",
+   "label": "Mineral glass",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1472709",
+   "label": "Fucke",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18410604",
+   "label": "vinyl clothing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q72221563",
+   "label": "Holloway brooch",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7885150",
+   "label": "Uniforms and insignia of the Luftwaffe",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2257520",
+   "label": "swimming certificate",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1791186",
+   "label": "Cattle hoof shoes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2675475",
+   "label": "blinders",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25112312",
+   "label": "sheltersuit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1866601",
+   "label": "budgy smuggler",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q114325695",
+   "label": "Medusa head",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6783378",
+   "label": "mask of infamy",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11693957",
+   "label": "Dermasilk",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6025240",
+   "label": "Individual Integrated Fighting System",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q808097",
+   "label": "Berets of the United States Army",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12480054",
+   "label": "traditional clothings of Indonesia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q137267061",
+   "label": "fashion black",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5506966",
+   "label": "fuck-me shoes",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8441013",
+   "label": "dog collar",
+   "why": "not of the theme"
+  }
+ ],
+ "textiles": [
+  {
+   "id": "Q583479",
+   "label": "Alcantara",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1139632",
+   "label": "pink ribbon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1069342",
+   "label": "purple ribbon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1515065",
+   "label": "rope splicing",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q649066",
+   "label": "waterbed",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q686648",
+   "label": "brail",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1362925",
+   "label": "running rigging",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1334055",
+   "label": "standing rigging",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q910768",
+   "label": "window screen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1877666",
+   "label": "lurex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1807059",
+   "label": "bed base",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q911613",
+   "label": "Dacron",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1287518",
+   "label": "shaped canvas",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5428187",
+   "label": "Fabrikoid",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q481840",
+   "label": "cellulose acetate film",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5449002",
+   "label": "film base",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4923213",
+   "label": "blackout",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16959207",
+   "label": "covert coat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5355714",
+   "label": "bust improver",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2079211",
+   "label": "crimplene",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5562784",
+   "label": "gimp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q20679073",
+   "label": "hypocephalus",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1439663",
+   "label": "canvas print",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1963750",
+   "label": "seam allowance",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q63446252",
+   "label": "crown knot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3519377",
+   "label": "Textilene",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5135546",
+   "label": "cloth modeling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17141647",
+   "label": "napkin folding",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2274893",
+   "label": "Setralit",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4853564",
+   "label": "Ban-Lon",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5428140",
+   "label": "Fabrican",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7034783",
+   "label": "Nike Flywire",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13548323",
+   "label": "Naugahyde",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56275299",
+   "label": "Lastex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q537163",
+   "label": "Clarino",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1382018",
+   "label": "Everflex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1726189",
+   "label": "slip sheet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4698863",
+   "label": "airplane airbags",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4867037",
+   "label": "basic knitted fabrics",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7131665",
+   "label": "Pantasote",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7170797",
+   "label": "Pertex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4759538",
+   "label": "Androsia",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5578738",
+   "label": "Gold Flex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6984520",
+   "label": "Neatnik Saucer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7267622",
+   "label": "Qiana",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q8069755",
+   "label": "Zetix",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q23808424",
+   "label": "ship launching airbag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116875382",
+   "label": "BIG JOHN",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q126265158",
+   "label": "Gravity Blanket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q106804965",
+   "label": "Capa de Daroca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99905",
+   "label": "airbag",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1977587",
+   "label": "wire rode",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17639343",
+   "label": "slackline",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141202333",
+   "label": "Tediber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1313540",
+   "label": "safety curtain",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1313512",
+   "label": "Helanca",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2459327",
+   "label": "tunnel lining",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3503803",
+   "label": "Outlast Technologies",
+   "why": "not of the theme"
+  }
+ ],
+ "furniture": [
+  {
+   "id": "Q80793",
+   "label": "sundial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q192249",
+   "label": "saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1076532",
+   "label": "bicycle saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q636768",
+   "label": "pack saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2092049",
+   "label": "sidesaddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q12072752",
+   "label": "Western saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3954915",
+   "label": "English saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3478175",
+   "label": "McClellan saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4824715",
+   "label": "Australian Stock Saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q185639",
+   "label": "electric chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q231685",
+   "label": "stations of the cross",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q235041",
+   "label": "cash register",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1362895",
+   "label": "cycle rickshaw",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q623544",
+   "label": "ejection seat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q677971",
+   "label": "altazimuth mount",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1061971",
+   "label": "equatorial mount",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1205231",
+   "label": "telescope mount",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5384290",
+   "label": "equatorial platform",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3317666",
+   "label": "hostile architecture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q336727",
+   "label": "fume hood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1971570",
+   "label": "flagpole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5641102",
+   "label": "Tombola",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q598812",
+   "label": "claw crane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1185314",
+   "label": "human furniture",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1207703",
+   "label": "jungle gym",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1758839",
+   "label": "litter box",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q570110",
+   "label": "DIN rail",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q698392",
+   "label": "Schräge Musik",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4405227",
+   "label": "votive ship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q896442",
+   "label": "braai",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1821425",
+   "label": "lightbox",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2038614",
+   "label": "ant",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1301042",
+   "label": "egg",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1290874",
+   "label": "swan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q814853",
+   "label": "entrance stairs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1151556",
+   "label": "bicycle parking station",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q324260",
+   "label": "Julleuchter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q495554",
+   "label": "Pojangmacha",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1491843",
+   "label": "the gods",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1700804",
+   "label": "weapon mount",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2286379",
+   "label": "beach hut",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1804676",
+   "label": "kitchenette",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3496544",
+   "label": "lemonade stand",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q519551",
+   "label": "impact attenuator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1666941",
+   "label": "International Standard Payload Rack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7901972",
+   "label": "Ushnu",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1443507",
+   "label": "vacuum bed",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q147268",
+   "label": "beer tap",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2749997",
+   "label": "boss",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3568190",
+   "label": "food booth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1807995",
+   "label": "iron chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q40889774",
+   "label": "restraint chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5017336",
+   "label": "cage bed",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2260117",
+   "label": "Tripp Trapp",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4384901",
+   "label": "Aeron chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q371798",
+   "label": "Japanese sword mountings",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q966781",
+   "label": "iBOT",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5184231",
+   "label": "crepe maker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16308537",
+   "label": "dwajasthambam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1709613",
+   "label": "carnival game",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5473805",
+   "label": "foster mounting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6703666",
+   "label": "Lunar Flag Assembly",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17820229",
+   "label": "Social Sofa",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1542474",
+   "label": "skee ball",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1704790",
+   "label": "high striker",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5897838",
+   "label": "hook-a-duck",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3854711",
+   "label": "public menorah",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4375446",
+   "label": "centralized mail delivery",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6421117",
+   "label": "Klippan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7623050",
+   "label": "street piano",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107377416",
+   "label": "urine deflector",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1267094",
+   "label": "carton flow",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1719654",
+   "label": "serving area interface",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2872349",
+   "label": "altar of catholic church",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3046364",
+   "label": "Eames Lounge Chair Wood",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7319117",
+   "label": "Rex",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24899744",
+   "label": "radio speaker tower",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10523040",
+   "label": "Heteka",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2844863",
+   "label": "an",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5451647",
+   "label": "fire ring",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q25339326",
+   "label": "kick space",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28125472",
+   "label": "Poäng",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28457308",
+   "label": "Ovalia Egg Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2321292",
+   "label": "Garden Egg chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17635553",
+   "label": "Lierna Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97167761",
+   "label": "Date Palm Leaf Pati",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q122496350",
+   "label": "Blue Goose",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q134972047",
+   "label": "glasses frame",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2294209",
+   "label": "sling",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5137812",
+   "label": "coal hole",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5455176",
+   "label": "Fisk metallic burial case",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5465724",
+   "label": "foot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5658241",
+   "label": "Harkonnen Capo Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18389010",
+   "label": "Eames Fiberglass Armchair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18456833",
+   "label": "Manhole Toilet",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q19904670",
+   "label": "The Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48805948",
+   "label": "anti-urination devices in Norwich",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q56355399",
+   "label": "Shelfie",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q120776350",
+   "label": "La Sombrita",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4859823",
+   "label": "Barcalounger",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5062760",
+   "label": "Centripetal Spring Armchair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5413309",
+   "label": "European Transportation Carrier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7279780",
+   "label": "rack rail",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7298411",
+   "label": "Rayburn Range",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7540317",
+   "label": "Slide Away Bed",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q16975111",
+   "label": "anti-skate device",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17005079",
+   "label": "bachelor griller",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q22906660",
+   "label": "bay",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q30675019",
+   "label": "Open Rack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107377355",
+   "label": "Beyond Junior Y Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q107630360",
+   "label": "Litter-Robot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q116986675",
+   "label": "IKEA Lack",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124515136",
+   "label": "the royal baptismal font",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q132350725",
+   "label": "Richardson candle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q138822668",
+   "label": "Niombo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141253949",
+   "label": "Kelp Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q733154",
+   "label": "Barcelona chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2013735",
+   "label": "Red and Blue chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2629013",
+   "label": "Wassily chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2194502",
+   "label": "Bubble chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2430984",
+   "label": "Panton chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2916267",
+   "label": "tulip chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2783717",
+   "label": "Zig-Zag chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4175739",
+   "label": "Ball chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2481844",
+   "label": "Tugendhat chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q543059",
+   "label": "diamond chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q890344",
+   "label": "Bofinger chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18214905",
+   "label": "Hill House Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q24041480",
+   "label": "\"Dragons\" armchair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10354147",
+   "label": "procession of The Holy Entombment of Christ",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21483980",
+   "label": "stations of seven sorrows of Mary",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q99323158",
+   "label": "Panchina rossa anti-violenza sulle donne",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7047514",
+   "label": "Noguchi table",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60616602",
+   "label": "Margherita Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q110071352",
+   "label": "Mikado bench",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q124247495",
+   "label": "Ultrafragola",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q110071630",
+   "label": "Mushroom bench",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3327615",
+   "label": "Mullca chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60846325",
+   "label": "Blue Chairs of Nice",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17986229",
+   "label": "Camden bench",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q687166",
+   "label": "Frankfurt kitchen",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q141202333",
+   "label": "Tediber",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1463565",
+   "label": "cash",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1907312",
+   "label": "Mass rock",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4546867",
+   "label": "10 Downing Street Guard Chairs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11579308",
+   "label": "White posts",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q84337359",
+   "label": "deathbed",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2232714",
+   "label": "mock bus stop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11458561",
+   "label": "shooting galleries",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1630085",
+   "label": "Tam Tam",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1661732",
+   "label": "pedestrian chicane",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11303183",
+   "label": "train compartment",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97384104",
+   "label": "gun mount",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q14540781",
+   "label": "cable distribution box",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q21050750",
+   "label": "Luxembourg chairs",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q81943129",
+   "label": "Streetlight by Richard Paulick",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q227695",
+   "label": "Zuchtstuhl",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1509219",
+   "label": "Landi Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q60839048",
+   "label": "Air-Chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q48998097",
+   "label": "Cesca chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3977932",
+   "label": "Superleggera",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3957882",
+   "label": "UP series",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2513311",
+   "label": "wishbone chair",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13442972",
+   "label": "Truck mounted attenuator",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1990907",
+   "label": "jumping saddle",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2481949",
+   "label": "orientation poles",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13857154",
+   "label": "mimi set",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q104530931",
+   "label": "Friso Kramer Streetlight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3037864",
+   "label": "Tengzug Shrine",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q26884479",
+   "label": "Mondial",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4501256",
+   "label": "bicycle shed",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q869547",
+   "label": "altar cloth",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4394439",
+   "label": "Rigonda",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4533215",
+   "label": "Efir-M",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q4534622",
+   "label": "Yunost",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q97314629",
+   "label": "Rekord",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q503958",
+   "label": "streetlight",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q751960",
+   "label": "induction stove",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2883736",
+   "label": "salad bar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3826554",
+   "label": "solar street light",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28232271",
+   "label": "automatic self-clean toilet seat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q28232315",
+   "label": "deodorizing toilet seat",
+   "why": "not of the theme"
+  }
+ ],
+ "crafts": [
+  {
+   "id": "Q7553",
+   "label": "translation",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q639669",
+   "label": "musician",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7358",
+   "label": "clown",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15680",
+   "label": "yurt",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q245068",
+   "label": "comedian",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1059178",
+   "label": "open-source intelligence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1520130",
+   "label": "color theory",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13164546",
+   "label": "butcher shop",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q13163812",
+   "label": "pickpocket",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18671654",
+   "label": "jump scare",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q532716",
+   "label": "miniature wargaming",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15855449",
+   "label": "magician",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1550223",
+   "label": "luopan",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q173950",
+   "label": "art dealer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1632889",
+   "label": "Huaso",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q10428845",
+   "label": "narrative technique",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1654126",
+   "label": "imagery intelligence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1895245",
+   "label": "journeyman years",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2384944",
+   "label": "ringmaster",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2944004",
+   "label": "geospatial intelligence",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q745775",
+   "label": "narrative mode",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q6024738",
+   "label": "snatch theft",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q11957145",
+   "label": "acrobat",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q15618890",
+   "label": "ventriloquist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3124765",
+   "label": "window cleaning",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1001378",
+   "label": "cinematic technique",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3796472",
+   "label": "Rembrandt lighting",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3389507",
+   "label": "pizzaiolo",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3758080",
+   "label": "gandoura",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q17307272",
+   "label": "circus performer",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5449012",
+   "label": "film grammar",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1208613",
+   "label": "diamond cutter",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5180565",
+   "label": "crafts of India",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q3997657",
+   "label": "trapeze artist",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q2354897",
+   "label": "road maintenance depot",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7832118",
+   "label": "tradecraft",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q1273186",
+   "label": "email archiving",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5165584",
+   "label": "contour rivalry",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5459695",
+   "label": "flipped image",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5460211",
+   "label": "flopped image",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7311916",
+   "label": "remisier",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q7851350",
+   "label": "tudric",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q118874834",
+   "label": "tyring platform",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q5357551",
+   "label": "electric bath",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q109659725",
+   "label": "musical technique",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q128996312",
+   "label": "Northern Crafts Center",
+   "why": "not of the theme"
+  }
+ ],
+ "ship-types": [
+  {
+   "id": "Q377301",
+   "label": "hell ship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q741346",
+   "label": "ice class",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q18603647",
+   "label": "autonomous spaceport drone ship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q974686",
+   "label": "unique ship",
+   "why": "not of the theme"
+  },
+  {
+   "id": "Q652601",
+   "label": "Flying P-Liner",
+   "why": "not of the theme"
+  }
+ ]
+}
