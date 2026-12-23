@@ -23,6 +23,12 @@
 .gx-mode__best{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;opacity:.8}
 .gx-mode__best:empty{display:none}
 .gx-mode__long{display:block}
+/* Modes drawn as icons: the keys are square-cornered as ever, and the
+   chosen one's name and bests stand on a line of their own under them. */
+.gx-modes--icons .gx-mode{min-height:56px;justify-content:center}
+.gx-modes--icons .gx-mode svg{width:1.75rem;height:1.75rem}
+.gx-now{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-4);margin:0;color:var(--fg-1);font-variant-numeric:tabular-nums}
+.gx-now b{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .gx-modes .gx-mode[data-blocked]{color:var(--fg-2)}
 .gx-modes .gx-mode[data-blocked][aria-pressed="true"]{color:var(--bg-0)}
 .gx-start__line{margin:0;color:var(--fg-1);font-size:var(--fs-300)}

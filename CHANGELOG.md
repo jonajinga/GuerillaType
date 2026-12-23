@@ -11,6 +11,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
 
+## Release tba-fireworks-endless: Fireworks without end (2026-12-23)
+
+- The owner asked for an endless mode for Fireworks, and approved it: "bests of time and score should be made available". The rules are `places` in games/fireworks-rules.js, 240 new sentences are in games/fireworks-more.js, and the crowd on the hill is in games/fireworks-sky.js. plans/games.md has the figures.
+- A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
+- The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
+- New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
+
 ## Release 793: a race's results stand in line (2026-12-23)
 
 - On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).

@@ -248,12 +248,12 @@ export default withPlaceIcons([
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
     why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
     modes: [
-      { id: "square", key: "fireworks-square", label: "Town square", pace: true, line: "The square, the streets and the rooftops of a small town." },
-      { id: "harbor", key: "fireworks-harbor", label: "Harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
-      { id: "fair", key: "fireworks-fair", label: "Hill fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      { id: "square", key: "fireworks-square", label: "Town square", icon: "town-square", pace: true, line: "The square, the streets and the rooftops of a small town." },
+      { id: "harbor", key: "fireworks-harbor", label: "Harbor", icon: "harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
+      { id: "fair", key: "fireworks-fair", label: "Hill fair", icon: "hill-fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
       /* `times`: a mode with two bests, how long a round lasted and its
          score (games/shell.js). */
-      { id: "endless", key: "fireworks-endless", label: "Endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
+      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
     ],
     aliases: {},
     howto: [

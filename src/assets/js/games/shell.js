@@ -212,6 +212,8 @@ export function runGame(game) {
      and nothing there before there is one. The line under the tabs is
      shown only to say why a mode cannot start yet. */
   const scoreText = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
+  /* Modes drawn as icons name the chosen one, and its bests, under the row. */
+  const nowLine = $("gx-now");
   function paintModes() {
     el.modes.forEach((b) => {
       const id = formOf(b.dataset.gxMode);
@@ -225,6 +227,7 @@ export function runGame(game) {
       /* A mode with two bests shows the longest round over the score. */
       const long = seconds ? `<span class="gx-mode__long"><span class="visually-hidden">, longest show </span>${lastedText(seconds)}</span>` : "";
       if (slot && slot.innerHTML !== long + html) slot.innerHTML = long + html;
+      if (on && nowLine) nowLine.innerHTML = [`<b>${esc(modeOf(id).label)}</b>`, score ? `<span>Best ${esc(scoreText(score))}</span>` : "", seconds ? `<span>Longest ${lastedText(seconds)}</span>` : ""].filter(Boolean).join(" ");
     });
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
     if (lengthBox) {

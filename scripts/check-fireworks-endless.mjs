@@ -165,6 +165,13 @@ const jobs = {
       const { ctx, p, errors } = await open({ view, mobile, stats: { highScore: 48210, bestSeconds: 532, rounds: 3, lastPlayedAt: "2026-12-20T10:00:00.000Z" } });
       const s = await p.evaluate(() => { const b = document.querySelector('[data-gx-mode="endless"]'), r = b.getBoundingClientRect(); return { n: document.querySelectorAll("[data-gx-mode]").length, on: b.getAttribute("aria-pressed"), text: b.textContent.replace(/\s+/g, " ").trim(), seen: [...b.querySelectorAll(".gx-mode__best *")].length, cut: [...document.querySelectorAll("[data-gx-mode]")].filter((x) => x.scrollWidth > x.clientWidth + 1).length, h: r.height, pace: !document.getElementById("gx-pace").hidden, wide: document.documentElement.scrollWidth > innerWidth }; });
       chk(s.n === 4 && s.on === "true" && /^Endless/.test(s.text) && /longest show 8:52/.test(s.text) && /personal best 48,210/.test(s.text) && s.pace && !s.cut && s.h >= 44 && !s.wide, `${view.width} px: Endless is the fourth choice, by its name, with its longest show and its highest score`, JSON.stringify(s));
+      const row = () => p.evaluate(() => { const now = document.getElementById("gx-now"); return { keys: [...document.querySelectorAll("[data-gx-mode]")].map((b) => { const l = b.querySelector(".gx-mode__label").getBoundingClientRect(), v = b.querySelector("svg"); return { name: b.querySelector(".gx-mode__label").textContent, tip: b.dataset.tip, icon: v ? Math.round(v.getBoundingClientRect().width) : 0, seen: l.width > 2, h: b.getBoundingClientRect().height }; }), now: now.innerText.replace(/\s+/g, " ").trim(), quiet: now.getAttribute("aria-hidden"), cut: now.scrollWidth > now.clientWidth + 1 }; });
+      const r1 = await row();
+      chk(r1.keys.map((k) => k.name).join() === "Town square,Harbor,Hill fair,Endless" && r1.keys.every((k) => k.icon >= 24 && !k.seen && k.tip === k.name && k.h >= 56), `${view.width} px: each show is an icon, named to a screen reader and in a tooltip`, JSON.stringify(r1.keys));
+      chk(r1.now === "Endless Best 48,210 Longest 8:52" && r1.quiet === "true" && !r1.cut, `${view.width} px: the chosen one's name and both bests stand under the row`, JSON.stringify(r1));
+      await p[mobile ? "tap" : "click"]('[data-gx-mode="harbor"]');
+      const r2 = await row();
+      chk(r2.now === "Harbor", `${view.width} px: another choice changes the line, and says no best before there is one`, r2.now);
       if (!mobile) {
         await p.goto(`${B}/games/`, { waitUntil: "load" });
         const tile = await p.evaluate(() => document.querySelector('[data-game-top="fireworks"]').textContent);
