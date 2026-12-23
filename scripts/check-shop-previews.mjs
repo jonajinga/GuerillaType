@@ -22,6 +22,7 @@
         which turned every pet in the sheet into a black shape.
      F. Every card's own drawing and every earned one is drawn
         (an svg with a box of some size), so a card is never empty.
+     I. A drawing whose file is lost once is asked for again.
      H. Every thing not on sale today, or earned, is a
         button, and its sheet is held to A to G like a card's (release 531).
 
@@ -267,6 +268,8 @@ const UNDEFINED_VARS = () => {
   return [...out].slice(0, 6);
 };
 
+/* The drawing in the sheet, its ids left out: each copy has its own. */
+const PIC_HTML = () => document.querySelector("#item-sheet [data-item-pic]").innerHTML.replace(/\b(id="|url\(#|href="#)[^")]*/g, "$1");
 async function checkSheet(p, errors, where, it, pressJs) {
   tally.checked++;
   if (tally.checked % 200 === 0) console.log(`  … ${tally.checked} sheets, last ${where}: ${it.name}`);
@@ -295,18 +298,26 @@ async function checkSheet(p, errors, where, it, pressJs) {
   const tryBtn = await p.$("#item-sheet [data-act=try]");
   if (tryBtn) {
     await p.evaluate(() => { window.__picLen = -1; window.__picN = 0; document.querySelector("#item-sheet [data-act=try]").click(); });
-    await p.waitForFunction(() => document.querySelector("#item-sheet [data-item-pic]").classList.contains("item-sheet__pic--try"), null, { timeout: 3000 }).catch(() => {});
+    /* The picture of the thing alone stays until yours is drawn (release
+       707), so wait for yours: it says who it is of. */
+    await p.waitForFunction(() => document.querySelector("#item-sheet .item-sheet__pic--try svg[data-outfit]"), null, { timeout: 8000 }).catch(() => {});
     const tried = await settled(p);
     const withIt = tried ? await measure(p) : null;
+    const triedHtml = await p.evaluate(PIC_HTML);
     /* Your picture without it, drawn into the same box by the same code. */
     await p.evaluate(async () => {
       const pic = document.querySelector("#item-sheet [data-item-pic]");
       const lazy = await import("/assets/js/og/outfit-lazy.js");
       pic.innerHTML = await lazy.outfitSvgLoaded({ who: "gorilla", face: "grin", band: "teal", cut: "head", worn: [], size: 200, seed: "base" });
     });
-    const without = await measure(p);
-    const d = withIt ? differ(withIt, without) : 0;
-    if (!chk(!!withIt && d >= MIN_WORN, `E. ${label}: tried on, it shows on your picture`, `changes ${(d * 100).toFixed(2)}% of the picture`)) {
+    const bareHtml = await p.evaluate(PIC_HTML);
+    let without = await measure(p), d = withIt ? differ(withIt, without) : 0;
+    /* Two different drawings that look the same: the second was photographed
+       before it was painted, so it is photographed again. The same drawing
+       twice is the page's own fault, and fails. */
+    const same = bareHtml === triedHtml;
+    if (withIt && d < MIN_WORN && !same) { await p.waitForTimeout(400); without = await measure(p); d = differ(withIt, without); }
+    if (!chk(!!withIt && d >= MIN_WORN, `E. ${label}: tried on, it shows on your picture`, `changes ${(d * 100).toFixed(2)}% of the picture${!tried ? "; it was never drawn" : same ? "; drawn without it" : ""}`)) {
       fault(kind, "not on the picture");
       if (SHOTS && withIt) writeFileSync(join(SHOTS, `${safe}-worn.png`), withIt.png);
     }
@@ -314,6 +325,17 @@ async function checkSheet(p, errors, where, it, pressJs) {
   const errs = errors.slice(before);
   if (!chk(!errs.length, `A. ${label}: no error`, errs.join(" | "))) fault(kind, "error");
   return m;
+}
+
+/* I. A drawing whose file is lost once on the way is asked for again: the
+   picture is never left without the thing tried on. */
+{
+  const { ctx, p } = await open(390, "light");
+  let lost = 0;
+  await p.route(/\/depot-items\/head-boonie\.js/, (r) => (lost++ ? r.continue() : r.abort()));
+  await p.evaluate(async () => { const lazy = await import("/assets/js/og/outfit-lazy.js"); const o = { who: "gorilla", face: "grin", band: "teal", cut: "head", size: 200, seed: "lost" }; window.__with = await lazy.outfitSvgLazy({ ...o, worn: ["head-boonie"] }); window.__bare = await lazy.outfitSvgLazy({ ...o, worn: [] }); });
+  chk(lost > 1 && (await p.evaluate(() => window.__with.length > window.__bare.length + 500)), "I. a drawing lost once on the way is asked for again, and is in the picture", `asked ${lost} times`);
+  await ctx.close();
 }
 
 const PRESS = { fn: (sel) => { const b = document.querySelector(`[data-depot] ${sel}`); if (b) b.click(); }, arg: "" };
