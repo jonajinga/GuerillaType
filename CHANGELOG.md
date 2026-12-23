@@ -6,6 +6,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The small script that marks the letters typed before the engine loads stops marking at a letter past a word's end or a Space inside a word, which `engine/word-line.js` has rules of its own for. Every key is still kept and counted. `check-early-paint` failed whenever its wrong key fell on a space; it now puts that key on a letter, and holds the two new cases by themselves.
 
+## Release TBA (upright-titles): titles in italics again (2026-12-23)
+
+- reset.css turns off every letter a browser can make up for itself: bold, small capitals, and a slant. The interface's font has no italic, so a title or a stressed word set in it (cite, i, em) was drawn upright, though its style said italic. A look at every built page found one or more on 2,001 of 4,930, most of all on Quotes; after the mend, none.
+- typography.css lets those three elements slant where the font has no italic. Bold and small capitals stay off everywhere, nothing else slants, and EB Garamond keeps its own italic. The exception Stats had for itself is gone.
+- `fonts-layout` has a new part, K, that compares the drawn letters and not the style asked for.
+
 ## The offline check sees whether a new release takes over (2026-12-23)
 
 - offline failed now and then: an open page did not reload once hidden after a deploy. The new service worker was held back five minutes, Chromium's own limit, though the old one had nothing open. It was seen under the test tool alone, and only when the new worker came while the page was still loading: 17 of 30, against none of 40 at rest and none of 93 in a browser started plainly. sw.njk is as it was, and the check lets the page come to rest first.

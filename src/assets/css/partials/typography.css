@@ -26,6 +26,12 @@ p{margin:0 0 1em 0;max-width:var(--content-width);line-height:1.7}
 p + p{margin-top:0}
 strong,b{font-weight:var(--fw-bold)}
 em,i{font-style:italic}
+/* A title of a work, or a stressed word, is slanted wherever the font has
+   no italic of its own, as the interface's has not. The page turns drawn
+   slants, bolds and small capitals off (reset.css), which leaves such a
+   word upright and says nothing. A font with a true italic, as the reading
+   font's is, still uses it, and no bold is drawn. */
+em,i,cite{font-synthesis-style:auto}
 small{font-size:.875em;color:var(--fg-2)}
 
 /* Lead paragraph */
