@@ -54,7 +54,6 @@ const D = [
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The crew game: trial and boards</title>
-<meta name="claude:search" content="A private design page for a cooperative typing game about a gorilla crew that keeps a patched airship in the air. It holds a trial that can be played alone or with stand-in crew, the sounds, pictures of every screen at phone and desktop widths in light and dark, the measured figures, and the decisions that wait on the owner.">
 <style>
 @font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2)}@font-face{font-family:Inter;font-weight:700;src:url(fonts/inter-latin-700-normal.woff2)}
 :root{--bg:#fff;--bg1:#F4F4F3;--bg2:#EBEBE9;--fg:#111;--fg2:#3A3A3F;--rule:#5E5E63;--sep:rgba(94,94,99,.3);color-scheme:light dark}
