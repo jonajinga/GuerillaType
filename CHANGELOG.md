@@ -58,7 +58,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - GET /inbox/count takes ?here=0, which does not list the account under Online now. A page that sends no flag means what it did.
 - The privacy page and the guide's Profiles say all of this, and that a browser with an account signed in is open to whoever uses it.
 
-## Release TBA: join a family without your account (2026-12-22)
+## Release 708: join a family without your account (2026-12-22)
 
 - /families/join/, signed in: Join with my account, and Join without my account, which asks which profile joins, a new one or the one open now. The request goes with no cookie, as a signed-out join does, and the profile keeps the key.
 - A new profile is made once the service has said yes, and the page opens again in it.
