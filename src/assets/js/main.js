@@ -579,7 +579,7 @@ const map = {
   contact: () => import("./pages/contact-boot.js" + _v),
   idioms: () => import("./pages/corpus-boot.js" + _v),
   parables: () => import("./pages/corpus-boot.js" + _v),
-  poetry: () => import("./pages/corpus-boot.js" + _v),
+  poetry: () => import("./pages/poems-boot.js" + _v),
   /* The proverbs and the riddles, on the same list (release 215). */
   proverbs: () => import("./pages/corpus-boot.js" + _v),
   riddles: () => import("./pages/corpus-boot.js" + _v),

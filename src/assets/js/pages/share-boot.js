@@ -43,19 +43,19 @@ import { mixLists, mixWhole } from "../engine/list-mix.js";
 import { loadLinks, linkText } from "../util/work-links.js";
 import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
-import { resolveSrc } from "../og/resolve.js";
 import { rMeta, canonicalQuery, resultCardPath } from "../og/r-meta.js";
 import { unpackLog, prefsFromMask } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay, reachedText } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
+import { runChoices, keepRunChoices } from "../util/chart-choices.js";
 import { moralCredit } from "../engine/moral-credit.js";
 import { goneQuoteIds, GONE_MESSAGE } from "../engine/gone-quotes.js";
 import { GONE_BOOK, goneBook } from "../engine/gone-books.js";
 /* targetFromPiece and runMsFor moved to share/run-link.js, which the
    video and the ghost read links with as well; exported from here too,
    for anything that imported them from this file. */
-import { targetFromPiece, runMsFor, fetchJson, testFromLink } from "../share/run-link.js";
+import { targetFromPiece, runMsFor, pieceOfRun, fetchJson, testFromLink } from "../share/run-link.js";
 import { CODE_RE, SHORT_PATH, WORD_STREAM_MODES } from "../og/short-run.js";
 import { noteForCode } from "../engine/modifiers.js";
 import { speedUnit, speedValue, fillUnitLabels } from "../util/speed-unit.js";
@@ -303,7 +303,7 @@ async function paintText(model, fragText) {
   }
   if (!model.src) return "";
   let piece = null;
-  try { piece = await resolveSrc(model.src, fetchJson); } catch { piece = null; }
+  try { piece = await pieceOfRun(model, fetchJson); } catch { piece = null; }
   /* A quote taken off the site since the run was shared
      (engine/gone-quotes.js): a plain sentence where the words were. */
   if (!piece && model.src.kind === "quote" && (await goneQuoteIds()).has(model.src.id)) {
@@ -556,6 +556,8 @@ async function boot() {
         target: typedText,
         /* Read exactly as the numbers above are. */
         ...readingOf(model, log.entries, prefs),
+        choices: runChoices(),
+        onChoice: keepRunChoices,
       });
     }
   } catch (err) {

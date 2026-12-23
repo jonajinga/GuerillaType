@@ -25,6 +25,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [dictionary.md](dictionary.md): the whole dictionary, A to Z. Done: release 236.
 - [duels-and-live-races.md](duels-and-live-races.md): duels and live races. In work: releases 476 to 484 have shipped.
 - [endurance.md](endurance.md): long runs from five minutes to a whole book. See the plan.
+- [facts.md](facts.md): facts by the thousand, written afresh and checked, with the measurements behind the plan. In work: the proof is signed, and further batches wait on the cost.
 - [families.md](families.md): a safe start for a child, and a picture book a family types together, with boards. Waiting: the file says nothing is built.
 - [groups.md](groups.md): what camps, classes, and families share: one way in, safety, cost, and the build order. Waiting: the file says nothing is built.
 - [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.
@@ -45,6 +46,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [navigation.md](navigation.md): how a person moves around the site. See the plan.
 - [open-source.md](open-source.md): opening the project to everyone. In work: the plan lists each release and its state.
 - [options.md](options.md): the owner's decisions of November 1, 2026 on test settings. See the plan.
+- [plain-to-seen.md](plain-to-seen.md): drawings in place of plain rows of figures, on Coach first and then ten more places, with boards. In work: Coach is built.
 - [quarters.md](quarters.md): Your quarters, the plan to ship it. See the plan.
 - [quiet.md](quiet.md): the quiet redesign and the standard every page meets. In work: its first phases shipped on November 14, 2026.
 - [race-and-replay-polish.md](race-and-replay-polish.md): twelve items for races, replays, boards and stats. See the plan.
