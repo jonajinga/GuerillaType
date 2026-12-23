@@ -663,6 +663,7 @@ const STANDS = {
   esc: "es", ctrl: "ct", alt: "al", menu: "mn", prt: "pr", scr: "sl", pse: "pa", num: "nu", f10: "10", f11: "11", f12: "12",
 };
 STANDS.backspace = STANDS.back;
+const TOGETHER = [["home", "end", "pgup", "pgdn", "ins", "del"], ["f10", "f11", "f12"]];
 /* How wide a word of these names is drawn, in shares of its size: measured in the
    face it is drawn in, once for each word, and again when the face has loaded. */
 let pen = null, face = "", wide = new Map(), waited = false;
@@ -705,12 +706,16 @@ function fitLegends() {
   centerLegends(min > 24);
   const size = Math.max(14, min), least = fullSize ? 0 : LEAST_PX / scale;
   refit();
-  for (const t of svg.querySelectorAll(".live-kb__lbl--mod")) {
+  const names = [...svg.querySelectorAll(".live-kb__lbl--mod")];
+  const sizeOf = (t, w) => { const room = Number(t.dataset.room) || 0, need = widthOf(w) * size; return need > room && room > 0 ? Math.floor((size * room * 10) / need) / 10 : size; };
+  /* Keys that belong together change together: a row never has one word among marks. */
+  const gone = new Set();
+  for (const t of names) { const w = (t.dataset.word ??= t.textContent), i = TOGETHER.findIndex((g) => g.includes(w)); if (i >= 0 && !fullSize && sizeOf(t, w) < least) gone.add(i); }
+  for (const t of names) {
     /* A word too wide for the face of its key is set smaller to fit it. One that
        would be under 6 px there gives way to a mark, or to a shorter name. */
-    const word = (t.dataset.word ??= t.textContent), room = Number(t.dataset.room) || 0, stand = STANDS[word];
-    const sized = (w) => { const need = widthOf(w) * size; return need > room && room > 0 ? Math.floor((size * room * 10) / need) / 10 : size; };
-    let now = word, fits = sized(word);
+    const word = t.dataset.word, room = Number(t.dataset.room) || 0, stand = STANDS[word], sized = (w) => sizeOf(t, w);
+    let now = word, fits = gone.has(TOGETHER.findIndex((g) => g.includes(word))) ? 0 : sized(word);
     if (!fullSize && fits < least && typeof stand === "string") { now = stand; fits = sized(stand); }
     const mark = !fullSize && fits < least && typeof stand === "function";
     if (t.textContent !== now) t.textContent = now;
@@ -722,7 +727,7 @@ function fitLegends() {
     const all = g.querySelectorAll(".live-kb__cap"), cap = all[all.length - 1], n = (a) => Number(cap.getAttribute(a));
     /* the tall Enter's face is a path: its name's own place is the middle */
     const box = cap.tagName === "rect" ? { x: n("x") + n("width") / 2, y: n("y") + n("height") / 2 } : { x: Number(t.getAttribute("x")), y: Number(t.getAttribute("y")) - 4 };
-    g.appendChild(el("path", { d: stand(box.x, box.y, 13), class: "live-kb__sym live-kb__stand" }));
+    g.appendChild(el("path", { d: stand(box.x, box.y, 16), class: "live-kb__sym live-kb__stand" }));
   }
 }
 
@@ -955,7 +960,7 @@ function buildSvg(layoutName) {
           ? { x: x + w / 2, y: y + h - 14 - front, "text-anchor": "middle", class: "live-kb__lbl" }
           : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", "data-mid": "", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
-      if (cap.kind !== "char") t.dataset.room = String(Math.round(top.w - 6 - (round ? 12 : 0) - (profile === "round" ? 6 : 0)));
+      if (cap.kind !== "char") t.dataset.room = String(Math.round(top.w - 8 - (round ? 4 : 0) - (profile === "round" ? 6 : 0)));
       g.appendChild(t);
     }
     if (cap.sym) g.appendChild(el("path", { d: SYM[cap.sym](x + w / 2, y + h / 2 - lift, 10), class: "live-kb__sym" }));
