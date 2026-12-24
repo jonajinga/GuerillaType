@@ -133,7 +133,7 @@ export const story = {
       b(0, 1, { paddle: 1 }, "Now there is one otter, and the green paddle is hers.", "An otter in a red scarf stands on the pier. She holds a green paddle.", "bright")] },
     { lines: ["For one owner whose name ends in s, usually do the same: Tess's boat."], beats: [
       b(0, 6, { view: "boat" }, "The otter is Tess. Behind her is her red boat.", "", "turn"),
-      b(0, 12, {}, "The plates on the boat say Tess's, with an apostrophe and one more s.", "Tess the otter stands beside her red boat. Letters on plates on its side say Tess's. The apostrophe has a round plate.", "bright")] },
+      b(0, 12, {}, "The plates on the boat say Tess's, with an apostrophe and one more s. Some writers leave out that last s.", "Tess the otter stands beside her red boat. Letters on plates on its side say Tess's. The apostrophe has a round plate.", "bright")] },
     { lines: ["When a word for many owners ends in s, add only an apostrophe."], beats: [
       b(0, 5, { view: "hats", hats: 0 }, "One seal wears two blue hats, and the other has none.", "", "turn"),
       b(0, 12, {}, "The apostrophe comes after one seal. One seal seems to own both hats.")] },
