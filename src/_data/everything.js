@@ -376,7 +376,7 @@ if (ACCOUNTS) {
         nav("learn", "/lessons/", { count: fig(lessons.length) }),
         nav("learn", "/lessons/?view=training"),
         /* Not in the menu, whose blocks hold four rows: the lessons page leads to it. */
-        row("First keys", "/first-keys/", "alphabet", TIPS["/first-keys/"], { keywords: "child children kids young letters of a name find a key bumps f j" }),
+        row("First keys", "/first-keys/", "firstkeys", TIPS["/first-keys/"], { keywords: "child children kids young letters of a name find a key bumps f j" }),
         nav("learn", "/picture-stories/"),
         nav("learn", "/courses/"),
       ]),
