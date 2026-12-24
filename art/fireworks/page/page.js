@@ -1,4 +1,4 @@
-import { SHELLS, SHELL, GROUPS, SETS, C, throwShell, lights, shellFor, lineFor, space, figureOf, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
+import { SHELLS, SHELL, SETS, C, throwShell, lights, shellFor, lineFor, space, figureOf, FIGURE, LOW, finale } from "../../../src/assets/js/games/fireworks-shells.js";
 import { createStage } from "../../../src/assets/js/games/fireworks-stage.js";
 import { shellSounds } from "../../../src/assets/js/fx/shell-sound.js";
 import square from "../../../src/assets/js/games/scenery/places/square.js";
@@ -18,6 +18,7 @@ const NEW = true; if (!NEW) for (const v of SHELVES) v[1] = v[1].filter((i) => [
 const OPENING = { square: "clock", harbor: "sailboat", fair: "big-wheel", endless: "milky-way" };
 import { createScenery } from "../../../src/assets/js/games/scenery/engine.js";
 import { mulberry32 } from "../../../src/assets/js/util/rng.js";
+const GROUPS = Object.freeze([["round", "Round"], ["rings", "Rings"], ["falling", "Falling"], ["trees", "Trees"], ["turning", "Turning"], ["breaking", "Breaking"], ["sparkling", "Sparkling"], ["pictures", "Pictures"], ["town", "Town square's own"], ["harbor", "Harbor's own"], ["fair", "Hill fair's own"], ["endless", "Endless's own"], ["ground", "From the ground"], ["stars", "Constellations"]]);
 const $ = (id) => document.getElementById(id), box = $("sky");
 const dice = () => mulberry32(Math.floor(Math.random() * 2 ** 31));
 let place = "square", hour = "night", season = "summer", weather = "clear", named = true, passing = 0, pass = 0, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, sound = true, stage = null, ctx = null, mix = null, busy = false, lastGlow = -9, last = null, seen = new Set(), typed = [], over = 0;
@@ -46,12 +47,12 @@ function one(id, o = {}) {
   const ev = throwShell(id, { t: 0, rand, colors, size: o.size || 1.15, named, word: o.word || myWord(), wind: (Math.random() - 0.5) * 24, letter: o.letter || "GUERILLATYPE"[Math.floor(Math.random() * 12)], ...at, lift: o.lift || 0 });
   up(ev); mark(id); return colors;
 }
-$("list").innerHTML = GROUPS.map(([g, name]) => `<section><h3>${name}</h3><div class="shells">${SHELLS.filter((s) => s.group === g).map((s) => `<button data-shell="${s.id}"><b>${s.name}</b><small>${s.look}</small></button>`).join("")}</div></section>`).join("");
-$("list").onclick = (e) => { const b = e.target.closest("[data-shell]"); if (!b) return; last = b.dataset.shell; const mine = Object.entries({ bandstand: 'square', 'pier-fall': 'harbor', skaters: 'harbor', 'wheel-rim': 'fair', 'viaduct-fall': 'endless' }).find(([k]) => k === last); if (mine && place !== mine[1]) go({ place: mine[1] }); one(last); say(`${SHELL[last].name}. ${SHELL[last].look}. Press again for another; no two are the same.`); };
+$("list").innerHTML = GROUPS.map(([g, name]) => `<section><h3>${name}</h3><div class="shells">${SHELLS.filter((s) => s.group === g).map((s) => `<button data-shell="${s.id}"><b>${s.name}</b></button>`).join("")}</div></section>`).join("");
+$("list").onclick = (e) => { const b = e.target.closest("[data-shell]"); if (!b) return; last = b.dataset.shell; const mine = Object.entries({ bandstand: 'square', 'pier-fall': 'harbor', skaters: 'harbor', 'wheel-rim': 'fair', 'viaduct-fall': 'endless' }).find(([k]) => k === last); if (mine && place !== mine[1]) go({ place: mine[1] }); one(last); say(`${SHELL[last].name}. Press again for another; no two are the same.`); };
 $("again").onclick = () => { last = last || "peony"; one(last); say(SHELL[last].name); };
-$("any").onclick = () => { const fresh = SHELLS.filter((s) => !seen.has(s.id)), from = fresh.length ? fresh : SHELLS; last = from[Math.floor(Math.random() * from.length)].id; one(last); say(`${SHELL[last].name}. ${SHELL[last].look}.`); };
+$("any").onclick = () => { const fresh = SHELLS.filter((s) => !seen.has(s.id)), from = fresh.length ? fresh : SHELLS; last = from[Math.floor(Math.random() * from.length)].id; one(last); say(`${SHELL[last].name}.`); };
 /* every shell in turn */
-let tour = 0; $("tour").onclick = () => { if (tour) { clearInterval(tour); tour = 0; $("tour").textContent = "Show me all of them"; return; } let i = 0; const go = () => { const s = SHELLS[i++]; if (!s) { $("tour").click(); return; } last = s.id; one(s.id); say(`${i} of ${SHELLS.length}: ${s.name}. ${s.look}.`); }; go(); tour = setInterval(go, reduced ? 1800 : 2300); $("tour").textContent = "Stop"; };
+let tour = 0; $("tour").onclick = () => { if (tour) { clearInterval(tour); tour = 0; $("tour").textContent = "Show me all of them"; return; } let i = 0; const go = () => { const s = SHELLS[i++]; if (!s) { $("tour").click(); return; } last = s.id; one(s.id); say(`${i} of ${SHELLS.length}: ${s.name}.`); }; go(); tour = setInterval(go, reduced ? 1800 : 2300); $("tour").textContent = "Stop"; };
 /* typing */
 const LINES = ["The baker sets out nine quiet lanterns.", "Everybody on the bridge looks up at once.", "A small jazz band plays beside the fountain.", "Grandmother remembers every firework by name."];
 let firstLong = 0, line = 0, wi = 0, ci = 0, bad = false, chain = 0, clean = 0, words = [], began = 0, lineBad = false;
@@ -71,7 +72,7 @@ function sendWord(word, fast, first) {
   const r = shellFor(word, { fast, chain, place, seen, rand: Math.random }), { w, h, u, foot, at } = stage.size, colors = SETS[Math.floor(Math.random() * SETS.length)];
   const x = w * (0.14 + 0.72 * ((typed.length * 0.618 + 0.2) % 1)), y = h * (0.16 + 0.2 * Math.random());
   const thrown = throwShell(r.id, { t: 0, x, y, w, h, u, foot, at, named, rand: dice(), colors, letter: r.letter || plain.slice(-1), size: 0.8 + Math.min(0.5, plain.length * 0.045), wind: 8, lift: 0.5 }).map((e) => ({ ...e, group: 1 })); sent = space(thrown, { w, u, held: sent.map((v) => ({ ...v, at: v.at - stage.now })).filter((v) => v.at > -1.2) }).map((v) => ({ ...v, at: v.at + stage.now })); up(thrown); mark(r.id);
-  if (chain % 3 === 0) stage.cheer(); typed.push({ id: r.id, word: plain, colors, letter: r.letter }); say(`${SHELL[r.id].name}: ${r.why}.`);
+  if (chain % 3 === 0) stage.cheer(); typed.push({ id: r.id, word: plain, colors, letter: r.letter }); say(`${SHELL[r.id].name}.`);
 }
 $("type").addEventListener("beforeinput", (e) => {
   e.preventDefault(); const c = e.data; if (!c) return; for (const ch of c) {

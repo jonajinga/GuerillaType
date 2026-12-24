@@ -133,31 +133,31 @@ export const story = {
       b(0, 1, { paddle: 1 }, "Now there is one otter, and the green paddle is hers.", "An otter in a red scarf stands on the pier. She holds a green paddle.", "bright")] },
     { lines: ["For one owner whose name ends in s, usually do the same: Tess's boat."], beats: [
       b(0, 6, { view: "boat" }, "The otter is Tess. Behind her is her red boat.", "", "turn"),
-      b(0, 12, {}, "The plates on the boat say Tess's, with an apostrophe and one more s. Some writers leave out that last s.", "Tess the otter stands beside her red boat. Letters on plates on its side say Tess's. The apostrophe has a round plate.", "bright")] },
+      b(0, 12, {}, "The plates on the boat say \"Tess's,\" with an apostrophe and one more s. Some writers leave out that last s.", "Tess the otter stands beside her red boat. Letters on plates on its side say \"Tess's.\" The apostrophe has a round plate.", "bright")] },
     { lines: ["When a word for many owners ends in s, add only an apostrophe."], beats: [
       b(0, 5, { view: "hats", hats: 0 }, "One seal wears two blue hats, and the other has none.", "", "turn"),
       b(0, 12, {}, "The apostrophe comes after one seal. One seal seems to own both hats.")] },
     { lines: ["The two seals' hats were blue."], before: ["The two seal's hats were blue."], fault: ["seal's hats"], beats: [
       b(0, 2, { hats: 1 }, "The apostrophe comes after the s now, and each seal has a hat.", "Two seals sit on the pier, each in a blue hat.", "bright")] },
     { lines: ["When a word for many owners ends without s, add an apostrophe and s."], beats: [
-      b(0, 5, { view: "kite" }, "Two ducklings and a young otter fly a kite from the pier. The plates on the kite's box say childrens, with the apostrophe at the end.", "", "turn"),
-      b(0, 12, {}, "Children is already a word for many. There is no word childrens.")] },
+      b(0, 5, { view: "kite" }, "Two ducklings and a young otter fly a kite from the pier. The plates on the kite's box say \"childrens',\" with the apostrophe at the end.", "", "turn"),
+      b(0, 12, {}, "\"Children\" is already a word for many. There is no word \"childrens.\"")] },
     { lines: ["The children's kite flew high."], before: ["The childrens' kite flew high."], fault: ["childrens'"], beats: [
-      b(0, 1, { kite: 1 }, "The apostrophe moves to stand before the s.", "Two ducklings and a young otter fly a red and yellow kite. The plates on its box say children's, with the apostrophe before the s.", "bright")] },
-    { lines: ["Its, hers, theirs, and yours show an owner with no apostrophe."], beats: [
+      b(0, 1, { kite: 1 }, "The apostrophe moves to stand before the s.", "Two ducklings and a young otter fly a red and yellow kite. The plates on its box say \"children's,\" with the apostrophe before the s.", "bright")] },
+    { lines: ["Such words as \"its\" and \"yours\" show an owner with no apostrophe."], beats: [
       b(0, 4, { view: "snail" }, "On the pier is a little house with a snail's eyes.", "", "turn"),
-      b(0, 10, {}, "It's is short for it is. The words seem to say that the snail is a house.")] },
+      b(0, 10, {}, "\"It's\" is short for \"it is.\" The words seem to say that the snail is a house.")] },
     { lines: ["The snail carried its house."], before: ["The snail carried it's house."], fault: ["it's"], beats: [
       b(0, 3, { snail: 1 }, "Now it is a snail again, and the shell is its house.", "A big snail with a round shell on its back is on the pier.", "bright")] },
-    { lines: ["Two words run together into one, as in don't, take an apostrophe."], beats: [
-      b(0, 2, { view: "board" }, "A large board stands on the pier, with letters on plates. It says it is.", "", "turn"),
+    { lines: ["Two words run together into one, as in \"don't,\" take an apostrophe."], beats: [
+      b(0, 2, { view: "board" }, "A large board stands on the pier, with letters on plates. It says \"it is.\"", "", "turn"),
       b(0, 6, { board: 1 }, "The wind takes an i, and the letters close up.", "", "low"),
-      b(0, 11, {}, "With no apostrophe, its shows an owner.")] },
+      b(0, 11, {}, "With no apostrophe, \"its\" shows an owner.")] },
     { lines: ["It's too windy to sail."], before: ["Its too windy to sail."], fault: ["Its"], beats: [
-      b(0, 0, { board: 2 }, "The apostrophe stands where the i was.", "On the board, letters on plates say it's. The apostrophe has a round plate.", "bright")] },
+      b(0, 0, { board: 2 }, "The apostrophe stands where the i was.", "On the board, letters on plates say \"it's.\" The apostrophe has a round plate.", "bright")] },
     { lines: ["They'll all sail tomorrow."], beats: [
-      b(0, 0, { board: 3 }, "The board says They'll now.", "", "turn"),
-      b(0, 3, {}, "All the animals stand together on the pier.", "All the animals stand on the pier under a board that says They'll: two seals, two otters, and two ducklings.", "bright")] },
+      b(0, 0, { board: 3 }, "The board says \"They'll\" now.", "", "turn"),
+      b(0, 3, {}, "All the animals stand together on the pier.", "All the animals stand on the pier under a board that says \"They'll\": two seals, two otters, and two ducklings.", "bright")] },
   ],
   cover: { ...START, view: "hats", hats: 1 },
   sounds: {

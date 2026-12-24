@@ -188,7 +188,7 @@ export async function mountSettings({ signal } = {}) {
       if (!ok) return;
       const [{ exportAll }, { saveFile }] = await Promise.all([import("../engine/texts-backup.js"), import("../util/save-file.js")]);
       const out = await exportAll();
-      if (!out.count) { toast("Your texts could not be read back from this browser, so they were not saved. Open Your texts and use Export all.", "bad"); return; }
+      if (!out.count) { toast("Your texts were not saved. Open Your texts and use Export all.", "bad"); return; }
       saveFile(out.blob, out.name);
       toast(`Exported ${out.count.toLocaleString("en-US")} ${out.count === 1 ? "text" : "texts"} as ${out.name}.`);
     } catch {}
@@ -1446,7 +1446,7 @@ export async function mountSettings({ signal } = {}) {
     // In profiles.js because a reset has to be remembered, not just done:
     // see resetAdaptiveModel().
     resetAdaptiveModel();
-    toast("Done. Practice will learn your weak keys again as you type.");
+    toast("Done.");
   });
   /* Deleting everything also empties the saved texts and the replays,
      whose code is fetched while the page is idle rather than while it

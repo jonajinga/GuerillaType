@@ -412,6 +412,7 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 /* The flag after a name: a space before it is where a long name may
    break, so the name itself is never split to keep the flag beside it. */
 .lb__who .codename>.name-flag{margin-left:0}
+#svc-table .codename>.name-flag{margin-left:.3em}
 
 /* Your boards (release 275): one line of up to four buttons, which
    scrolls sideways inside itself when it does not fit; a button is as

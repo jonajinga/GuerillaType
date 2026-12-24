@@ -142,7 +142,7 @@ export const story = {
   pages: [
     { lines: ["A list of three things with one \"and\" needs two commas."], beats: [
       b(0, 3, { view: "bowls" }, "Two bowls stand on the table. One holds fish, and the other holds honey with pickles in it.", "", "turn"),
-      b(0, 10, {}, "With no comma after honey, honey and pickles look like one dish.")] },
+      b(0, 10, {}, "With no comma after \"honey,\" honey and pickles look like one dish.")] },
     { lines: ["The bear set out fish, honey, and pickles."], before: ["The bear set out fish, honey and pickles."], fault: ["honey and"], beats: [
       b(0, 5, { bowls: 1 }, "Now there are three bowls: one of fish, one of honey, and one of pickles.", "The bear stands behind a table with three bowls: one of fish, one of honey, and one of pickles.", "bright")] },
     { lines: ["An aside inside a sentence usually gets two commas, never just one."], beats: [
