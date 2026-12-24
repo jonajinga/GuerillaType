@@ -43,8 +43,10 @@ export function readRun(story, { keylog, erroredCursors, correctChars, targetLen
 }
 
 /* The count of words after which a term has been said and drawn, or the
-   whole story's when its sentences never say it. */
-export function momentOf(story, term) {
+   whole story's when its sentences never say it. A term that is drawn and
+   not said names its line, counted from one. */
+export function momentOf(story, term, line = 0) {
+  if (line) return linesOf(story).slice(0, line).join(" ").split(" ").length;
   const words = linesOf(story).join(" ").split(" ").map((w) => bare(w).toLowerCase());
   const want = String(term).toLowerCase().split(" ");
   for (let i = 0; i + want.length <= words.length; i++) if (want.every((w, k) => words[i + k].startsWith(w))) return i + want.length;
