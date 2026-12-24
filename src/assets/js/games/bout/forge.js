@@ -4,13 +4,13 @@
 
    Units: x 0 is the stage's middle, y 0 the floor under the beast. */
 import { litPainter, poly, ell, css, mix, tint, clamp, lerp, TAU, P } from "./lit.js";
-import { shade } from "../../src/assets/js/games/scenery/kit.js";
-import { rock } from "../../src/assets/js/games/scenery/woods.js";
+import { shade } from "../scenery/kit.js";
+import { rock } from "../scenery/woods.js";
 import { ashlar } from "./lock.js";
 
 const FIRE = [255, 120, 44], GOLD = [255, 176, 84], VIOLET = [150, 120, 255];
 export const FORGE = {
-  id: "forge", water: false, name: "The mountain's forge",
+  id: "forge", tall: 470, water: false, name: "The mountain's forge",
   mood: ["rgba(255,80,10,0)", "rgba(190,40,10,.42)"],
   layout(w, h, n = 1) {
     const S = Math.max(0.5, Math.min(1.25, h / 480)), half = w / S / 2, b = Math.min(0.8, (half * 2) / 690), size = (n > 1 ? 104 : 116) * lerp(0.84, 1, clamp((half * 2 - 500) / 300)), gap = Math.min(150, (half * 2 - 40) / n);

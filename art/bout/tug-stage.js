@@ -12,8 +12,8 @@
    A PULLER is a head from the person's own picture (lib/og/figure.js) on a
    body of a few limbs, drawn each frame in their own fur, so that it can
    lean, dig in, slip, jump, and tumble. */
-import { canvas, css, mix, tint, clamp, lerp, ease, TAU, ell, poly } from "./lit.js";
-import { sparks } from "./sparks.js";
+import { canvas, css, mix, tint, clamp, lerp, ease, TAU, ell, poly } from "../../src/assets/js/games/bout/lit.js";
+import { sparks } from "../../src/assets/js/games/bout/sparks.js";
 const PAPER = "#f1ead8", FACES = ["calm", "determined", "surprised", "proud", "tired"];
 
 /* The head of the figure seen from the front, cut from it with its neck. */

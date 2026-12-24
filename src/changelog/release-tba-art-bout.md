@@ -1,0 +1,11 @@
+---
+release: tba-art-bout
+date: 2026-12-24
+order: 9834
+title: "Boss Battle, with five beasts to face"
+labels: [games]
+---
+- New: Each of the five bosses in Boss Battle is a painted beast in a lair of its own. Its armor cracks and breaks as its health goes.
+- New: Your own gorilla stands before it. Each letter you type becomes a key over its hand, and the finished word is thrown at the boss.
+- New: Every lair has its own sound, made in your browser, under the Game sounds switch. Right keys play its tune.
+- Better: The first boss's name and rule show while the round counts down.

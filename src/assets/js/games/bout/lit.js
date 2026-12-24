@@ -7,8 +7,8 @@
    litPainter gives the painter `p` that the scenery's kit asks for
    (scenery/kit.js), in the light of a place: call p.at(x, y) and the paint
    that follows is in the light that falls there, as in Keep the Fire. */
-import { lightOf, css, rgb, mix } from "../../src/assets/js/games/scenery/light.js";
-import { mulberry32 } from "../../src/assets/js/util/rng.js";
+import { lightOf, css, rgb, mix } from "../scenery/light.js";
+import { mulberry32 } from "../../util/rng.js";
 
 export { css, rgb, mix, mulberry32 };
 export const TAU = Math.PI * 2;

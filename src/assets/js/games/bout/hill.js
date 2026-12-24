@@ -1,11 +1,11 @@
 /* The ring of stones: a hill before sunrise, where The Slow Key has slept so
    long that people take it for part of the ground. Mist lies in the valley. */
 import { litPainter, poly, ell, css, mix, tint, lerp, clamp, TAU } from "./lit.js";
-import { shade } from "../../src/assets/js/games/scenery/kit.js";
-import { tuft, fern, flower, rock, tone } from "../../src/assets/js/games/scenery/woods.js";
+import { shade } from "../scenery/kit.js";
+import { tuft, fern, flower, rock, tone } from "../scenery/woods.js";
 import { standing, partyAt, vignette } from "./press.js";
 export const HILL = {
-  id: "hill", water: false, name: "The ring of stones", warm: [255, 176, 120], cool: [150, 170, 230], mood: ["rgba(150,50,30,0)", "rgba(150,40,30,.4)"],
+  id: "hill", tall: 330, water: false, name: "The ring of stones", warm: [255, 176, 120], cool: [150, 170, 230], mood: ["rgba(150,50,30,0)", "rgba(150,40,30,.4)"],
   layout: (w, h, n = 1) => n > 1 ? partyAt(w, h, n, { wide: 640, most: 0.94, x: 84 }) : standing(w, h, n, { wide: 780, most: 0.86, right: 196 }),
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 4, sun = [-half * 0.3, -118], p = litPainter({ hour: "dusk", ambient: [0.12, 0.12, 0.2], gain: 0.9, seed: 25, lights: [{ x: sun[0], y: sun[1], r: half * 1.3, ry: 340, k: 0.4, c: [255, 170, 120] }] }); p.c = c; p.topLight = 0.5; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;

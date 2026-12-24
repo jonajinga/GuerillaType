@@ -31,14 +31,18 @@ const PLACES = {
 };
 const noises = new WeakMap(), airs = new Map();
 function noiseOf(c) { let b = noises.get(c); if (b) return b; b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noises.set(c, b); return b; }
-function airOf(c, { echo, dark }) { const n = Math.floor(c.sampleRate * echo), b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let low = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate; low += (Math.random() * 2 - 1 - low) * (0.42 * Math.exp(-t * dark) + 0.05); d[i] = low * Math.exp(-t * (4.6 / echo)) * Math.min(1, t * 90) * (1 - i / n); } } return b; }
+/* A place's echo takes a moment to work out, so a game asks for it before the
+   place is needed, and before there is anything to play it on. */
+const rooms = new Map();
+export function warmRoom(where, rate = 48000) { const id = `${where} ${rate}`; if (rooms.has(id)) return rooms.get(id); const { echo, dark } = PLACES[where], n = Math.floor(rate * echo), two = [new Float32Array(n), new Float32Array(n)]; for (const d of two) { let low = 0; for (let i = 0; i < n; i++) { const t = i / rate; low += (Math.random() * 2 - 1 - low) * (0.42 * Math.exp(-t * dark) + 0.05); d[i] = low * Math.exp(-t * (4.6 / echo)) * Math.min(1, t * 90) * (1 - i / n); } } rooms.set(id, two); return two; }
+function airOf(c, where) { const two = warmRoom(where, c.sampleRate), b = c.createBuffer(2, two[0].length, c.sampleRate); two.forEach((d, i) => b.copyToChannel(d, i)); return b; }
 
 /* How deep each beast's voice is, in Hz, at its lowest. */
 const VOICE = { lock: 64, forge: 48, press: 82, hill: 38, belfry: 118, ford: 64, bridge: 64, snow: 64 };
 export function boutSound(c, where, { level = LEVEL, out = c.destination, ground = true } = {}) {
   const pl = PLACES[where], master = c.createGain(), ceil = c.createWaveShaper(), comp = c.createDynamicsCompressor(), dry = c.createGain(), wet = c.createGain(), air = c.createConvolver(), noise = noiseOf(c);
   const curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 1.4); ceil.curve = curve; master.gain.value = level; comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18; dry.gain.value = 0.85; wet.gain.value = pl.wet;
-  if (!airs.has(where) || airs.get(where).sampleRate !== c.sampleRate) airs.set(where, airOf(c, pl)); air.buffer = airs.get(where); dry.connect(comp); dry.connect(air); air.connect(wet); wet.connect(comp); comp.connect(ceil); ceil.connect(master); master.connect(out);
+  if (!airs.has(where) || airs.get(where).sampleRate !== c.sampleRate) airs.set(where, airOf(c, where)); air.buffer = airs.get(where); dry.connect(comp); dry.connect(air); air.connect(wet); wet.connect(comp); comp.connect(ceil); ceil.connect(master); master.connect(out);
   let live = 0, at = 0, words = 0, dead = false; const long = new Set();
   const now = () => c.currentTime + 0.004;
   /* Up to a peak and down, by pairs of [time, level]. */

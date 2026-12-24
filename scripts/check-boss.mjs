@@ -21,7 +21,9 @@
         is saved under its own key.
      G. The row: at every boss and every wind-up the word, the guard word
         and the next word are whole, on the screen, and clear of each
-        other; the boss never covers its rule.
+        other; the boss's name
+          and rule stand over its picture, whole; and each boss is seen
+          in the painted lair that is its own.
      H. Reduced motion: nothing on the stage moves.
      I. The live region says each boss, its rule, each word, and both
         choices of a wind-up.
@@ -152,8 +154,10 @@ else {
     const all = [".gx-bl__guard", ".gx-bl__word", ".gx-bl__next"].map(box).filter(Boolean), out = [];
     for (const x of all) if (x.l < 0 || x.r > innerWidth + 0.5 || x.b > innerHeight + 0.5) out.push(`${x.q} leaves the screen`);
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (all[i].l < all[j].r - 1 && all[j].l < all[i].r - 1) out.push(`${all[i].q} meets ${all[j].q}`);
-    const rule = box(".gx-boss__rule"), art = document.querySelector(".gx-boss__fig").getBoundingClientRect();
-    if (rule && ["idle", "wind"].includes(document.querySelector(".gx-boss__fig").dataset.pose) && art.top < rule.b - 2) out.push(`the boss covers its rule by ${Math.round(rule.b - art.top)} px`);
+    const stage = document.getElementById("gx-stage").getBoundingClientRect(), top = document.querySelector(".gx-boss__top"), s = window.__ttGame.snapshot();
+    for (const q of [".gx-boss__name", ".gx-boss__rule"]) { const r = box(q); if (!r || r.l < stage.left || r.r > stage.right + 0.5 || r.t < stage.top || r.b > stage.bottom) out.push(`${q} is not whole`); }
+    if (!(Number(getComputedStyle(top).zIndex) > 0)) out.push("the picture may cover the rule");
+    if (!s.art || s.art.lair !== s.bossId) out.push(`the lair is ${s.art ? s.art.lair : "not there"}`);
     return out;
   };
   async function playOut(view, opts, name) {
@@ -206,6 +210,9 @@ else {
   await Promise.all([
     playOut("phone", { theme: "light" }, "phone-light"),
     playOut("desk", { theme: "dark" }, "desk-dark"),
+  ]);
+  /* Not all at once: each times its own frames. */
+  await Promise.all([
     playOut("phone", { mode: "calm", theme: "dark", reduced: true }, "calm-phone-dark-still"),
     playOut("desk", { mode: "calm", theme: "light" }, "calm-desk-light"),
     lose(),

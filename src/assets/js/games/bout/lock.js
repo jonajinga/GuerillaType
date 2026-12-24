@@ -5,8 +5,8 @@
    Units: x 0 is the stage's middle and y 0 the water's line, up less than 0;
    S pixels to a unit. */
 import { litPainter, poly, ell, css, rgb, mix, tint, mulberry32, clamp, lerp, TAU, P, form, rim } from "./lit.js";
-import { shade } from "../../src/assets/js/games/scenery/kit.js";
-import { fern, tuft, tone, spruce, rock } from "../../src/assets/js/games/scenery/woods.js";
+import { shade } from "../scenery/kit.js";
+import { fern, tuft, tone, spruce, rock } from "../scenery/woods.js";
 
 const WARM = [255, 176, 92], MOON = [150, 190, 255];
 /* Dressed stone, in courses, worn and wet toward the water. */
@@ -25,13 +25,13 @@ const gateX = (half) => -Math.min(66, half * 0.1);
 
 import { partyAt } from "./press.js";
 export const LOCK = {
-  id: "lock", water: true, up: 0.755, moon: [-0.16, -302],
+  id: "lock", tall: 290, water: true, up: 0.755, moon: [-0.16, -302],
   name: "The drowned lock",
   mood: ["rgba(120,20,16,.0)", "rgba(150,34,20,.5)"],
   /* Where the beast and the players are. */
   layout(w, h, n = 1) {
     if (n > 1) { const L = partyAt(w, h, n, { up: 0.68, wide: 620, most: 0.96, x: 96 }); L.wet = h - 62 * L.S; return L; }
-    const S = Math.max(0.5, Math.min(1.25, h / 460)), half = w / S / 2, b = Math.min(0.9, (half * 2) / 700);
+    const S = Math.max(0.5, Math.min(1.25, h / 460)), half = w / S / 2, b = Math.min(0.9, (half * 2) / 700, half > 230 ? (half * 1.79 - 110) / 594 : 1); // on a wide stage its nose keeps clear of the player
     return { S, half, y0: h * 0.755, beast: { x: Math.min(half - 268 * b, 170), y: 0, s: b }, players: [{ x: -half + Math.max(62, half * 0.21), y: 8 }], size: 116 * lerp(1, 0.94, clamp((1 - b) * 2)) };
   },
   bake(c, { w, h, S, half, y0, players }) {
@@ -95,7 +95,7 @@ export const LOCK = {
     const gx = gateX(half), tt = reduced ? 0.6 : t;
     for (const [dx, y, w, k] of FALLS) { const x = gx + dx;
       const l = -y + 4;
-      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.5; g.beginPath(); const gap = lite ? 4 : 1.6; for (let i = 0; i < w / gap; i++) { const a = ((tt * (0.9 + ((i * 5) % 7) * 0.071) + (Math.sin(i * 12.9) * 43.7 + 44)) % 1), xx = x + ((i / (w / gap)) - 0.5) * w * (1 + a * 0.7); g.moveTo(xx, y + a * a * l); g.lineTo(xx, Math.min(4, y + a * a * l + 9 + a * 12)); } g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 1.5; g.beginPath(); const gap = lite ? 4 : 1.6; for (let i = 0; i < w / gap; i++) { const a = ((tt * (0.9 + ((i * 5) % 7) * 0.071) + (Math.sin(i * 12.9) * 43.7 + 44)) % 1), xx = x + ((i / (w / gap)) - 0.5) * w * (1 + a * 0.7); g.moveTo(xx, y + a * a * l); g.lineTo(xx, Math.min(4, y + a * a * l + 9 + a * 12)); } g.stroke();
       g.fillStyle = "rgba(225,250,252,.5)"; for (let i = 0; i < (lite ? 3 : 6); i++) { const a = (tt * 0.8 + i / 6) % 1; g.globalAlpha = (1 - a) * 0.6 * k; ell(g, x + Math.sin(i * 5) * w * 1.3 * (0.6 + a), 3 - a * 9, (5 + a * 13), 3 + a * 6); } g.globalAlpha = 1;
     }
   },

@@ -2,13 +2,13 @@
    beams, and the town far below, its windows coming on. The Deadline
    perches on the main beam. */
 import { litPainter, poly, ell, css, mix, tint, lerp, clamp, TAU } from "./lit.js";
-import { shade } from "../../src/assets/js/games/scenery/kit.js";
+import { shade } from "../scenery/kit.js";
 import { ashlar } from "./lock.js";
 import { standing, partyAt, vignette } from "./press.js";
 const wheelsAt = (half) => [[-half * 0.5, -196, 58, 1], [-half * 0.5 + 78, -150, 34, -1.7], [half * 0.9, -90, 66, -0.9]];
 const gear = (g, r0, n) => { g.beginPath(); for (let i = 0; i < n; i++) { const a = (i / n) * TAU, d = TAU / n; for (const [q, z] of [[0, 1], [0.2, 1.12], [0.46, 1.12], [0.66, 1]]) g.lineTo(Math.cos(a + d * q) * r0 * z, Math.sin(a + d * q) * r0 * z); } g.closePath(); };
 export const BELFRY = {
-  id: "belfry", water: false, name: "The clock tower", warm: [255, 170, 100], cool: [150, 140, 220], mood: ["rgba(150,40,20,0)", "rgba(160,36,16,.42)"],
+  id: "belfry", tall: 440, water: false, name: "The clock tower", warm: [255, 170, 100], cool: [150, 140, 220], mood: ["rgba(150,40,20,0)", "rgba(160,36,16,.42)"],
   layout: (w, h, n = 1) => { if (n > 1) { const L = partyAt(w, h, n, { up: 0.74, wide: 560, most: 0.82 }); L.beast.y = -14; return L; } const L = standing(w, h, n, { up: 0.8, wide: 640, most: 0.84, right: 190 }); L.beast.y = -14; return L; },
   bake(c, { w, h, S, half, y0, players }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 4, p = litPainter({ hour: "night", ambient: [0.22, 0.17, 0.24], gain: 0.95, seed: 90, lights: [{ x: half * 0.2, y: -130, r: half * 1.1, ry: 300, k: 0.55, c: [255, 150, 90] }, { x: -half + 26, y: -90, r: 190, k: 0.6, c: [255, 190, 110] }] }); p.c = c; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;

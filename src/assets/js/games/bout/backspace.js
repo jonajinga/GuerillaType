@@ -8,7 +8,7 @@
 import { P, form, rim, within, sprite, lay, ell, poly, tint, mulberry32, lerp, clamp, TAU } from "./lit.js";
 import { springs, armor, kept } from "./beast.js";
 
-const HIDE = "#2f6169", BELLY = "#8d8762", COPPER = "#ad5a34", MOSS = "#69b09a", MOUTH = "#7d1f37", TOOTH = "#cfc7a8", HORN = "#9a8f6c";
+const HIDE = "#2f6169", BELLY = "#77765a", COPPER = "#ad5a34", MOSS = "#69b09a", MOUTH = "#7d1f37", TOOTH = "#cfc7a8", HORN = "#9a8f6c";
 const SKULL = "M74,-66 C44,-100 -8,-124 -46,-122 C-78,-120 -94,-108 -114,-96 C-142,-80 -178,-76 -214,-72 C-246,-69 -262,-86 -288,-84 C-314,-80 -332,-60 -336,-36 C-338,-18 -332,-2 -318,6 C-307,1 -300,-9 -286,-9 C-262,-9 -250,7 -226,5 C-200,2 -190,-11 -164,-9 C-136,-6 -120,15 -92,15 C-60,15 -40,6 -10,24 C20,42 52,52 78,44 C96,10 96,-36 74,-66 Z";
 const JAW = "M34,8 C-20,16 -60,24 -100,24 C-150,21 -200,7 -250,10 C-280,10 -298,4 -308,-4 C-320,12 -318,34 -298,46 C-262,62 -200,62 -150,76 C-100,90 -40,98 14,84 C48,72 56,36 34,8 Z";
 /* What breaks first is on the back; the face is last. */
@@ -60,15 +60,15 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
   /* its hand, on the stone: four claws */
   const hand = sprite([-90, -50, 170, 110], S, (c) => { const arm = P("M70,44 C66,6 40,-30 4,-34 C-26,-36 -46,-20 -50,0 C-20,2 10,14 24,50 Z"); form(c, arm, HIDE, { d: 9, light: 1.35 }); scales(c, arm, [-60, -40, 80, 60], 14, HIDE); for (const [x, y, a] of [[-46, -8, -0.1], [-32, 2, 0], [-14, 6, 0.1], [6, 14, 0.24]]) { c.save(); c.translate(x, y); c.rotate(a); const f = P("M10,-14 C-6,-16 -20,-8 -24,4 C-20,10 -4,10 10,6 Z"); form(c, f, HIDE, { d: 4, light: 1.4 }); const n = P("M-20,-2 C-32,0 -38,10 -38,22 C-32,14 -22,12 -14,8 Z"); form(c, n, HORN, { d: 3 }); c.restore(); } });
 
-  const A = armor(PLATES, S, seed), body = springs({ x: [0, 34, 8], y: [0, 34, 8], rot: [0, 46, 8], jaw: [0.06, 120, 15], lid: [0.2, 90, 14], brow: [0, 90, 13], fin: [0.3, 14, 7], coil: [0, 14, 7.4], rise: [-1, 6, 4.8], heat: [0, 20, 9], look: [0, 60, 12] });
+  const A = armor(PLATES, S, seed), body = springs({ x: [0, 34, 8], y: [0, 34, 8], rot: [0, 46, 8], jaw: [0.06, 34, 11], lid: [0.2, 90, 14], brow: [0, 90, 13], fin: [0.3, 14, 7], coil: [0, 14, 7.4], rise: [-1, 6, 4.8], heat: [0, 20, 9], look: [0, 60, 12] });
   let lite = false, hitAt = -9, t = r() * 9, pose = "idle", blink = 3, shut = 0, anger = 0, flush = 0, bite = 0, sunk = 0, wind = 0, open = 0;
 
   /* What each pose asks: where the head goes, how it looks. */
   const POSES = {
     idle: () => ({ x: 0, y: 0, rot: 0, lid: 0.24 - anger * 0.12, brow: anger * 0.8, fin: 0.35 + anger * 0.35, coil: 0, rise: 0, heat: anger * 0.35 }),
     wind: () => ({ x: 34, y: -22, rot: 0.15, lid: 0.02, brow: 1, fin: 1, coil: 1, rise: 0, heat: 0.55 + wind * 0.45 }),
-    strike: () => ({ x: -116, y: 88, rot: -0.18, lid: 0, brow: 1, fin: 1, coil: -0.7, rise: 0, heat: 1 }),
-    dazed: () => ({ x: 20, y: 62, rot: -0.3, lid: 0.72, brow: -0.8, fin: 0, coil: 0.3, rise: 0, heat: 0 }),
+    strike: () => ({ x: -88, y: 70, rot: -0.14, lid: 0, brow: 1, fin: 1, coil: -0.7, rise: 0, heat: 1 }),
+    dazed: () => ({ x: -18, y: 56, rot: -0.2, lid: 0.72, brow: -0.8, fin: 0, coil: 0.3, rise: 0, heat: 0 }),
     reel: () => ({ x: 104, y: -50, rot: 0.52, lid: 0.9, brow: -0.6, fin: 0.9, coil: 0.8, rise: 0, heat: 0 }),
     fall: () => ({ x: -10, y: 190, rot: -0.44, lid: 1, brow: -0.6, fin: 0, coil: 0.2, rise: -1.25, heat: 0 }),
     gone: () => ({ x: 0, y: 60, rot: 0, rise: -1.6, lid: 0.3, fin: 0, coil: 0, brow: 0, heat: 0 }),
@@ -140,11 +140,11 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
   return {
     armor: A, body, get t() { return t; }, get heat() { return body.get("heat"); },
     get pose() { return pose; },
-    to(name) { pose = name; if (name === "strike") body.kick({ x: -500, y: 260 }); if (name === "reel") body.kick({ x: 260, rot: 1.1 }); },
+    to(name) { pose = name; if (name === "strike") body.kick({ x: -300, y: 160 }); if (name === "reel") body.kick({ x: 260, rot: 1.1 }); },
     set({ anger: a = anger, bite: b = bite, wind: w = wind }) { anger = a; bite = b; wind = w; },
     /* Struck: how hard, 0 to 1. */
-    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 0.8) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; body.kick({ x: 380 * k, rot: 2.4 * k, y: -130 * k, jaw: 4 * k, fin: 2 * k }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
-    snap() { body.set({}); body.kick({ jaw: -26, rot: -0.7, x: -60 }); body.s.jaw.to = 0; open = -0.25; },
+    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 1.2) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; body.kick({ x: 230 * k, rot: 1.5 * k, y: -80 * k, jaw: 1.5 * k, fin: 2 * k }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
+    snap() { body.set({}); body.kick({ jaw: -14, rot: -0.7, x: -60 }); body.s.jaw.to = 0; open = -0.25; },
     /* Made ahead, in a frame that is left out on a slow machine. */
     prep() { lite = true; N = 8; HEADK(A.key("head")); BACKK(A.key("back")); },
     /* Its eyes go to whoever struck last, -1 to 1 across the stage. */
@@ -154,7 +154,7 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
       t += dt; const p = (POSES[pose] || POSES.idle)(); flush = Math.max(0, flush - dt * 4.5); shut = Math.max(0, shut - dt * 5); open = Math.min(0, open + dt);
       blink -= dt; if (blink < 0) { blink = 2 + r() * 4; shut = 1; }
       p.jaw = pose === "strike" ? 1.05 : pose === "wind" ? 0.5 + wind * 0.4 : pose === "reel" ? 0.66 : pose === "dazed" ? 0.36 : pose === "fall" ? 0.4 : open < 0 ? 0 : 0.05 + bite * 0.62;
-      body.go(p); /* out like a whip, back like a crane */ const hit = pose === "strike"; const down = pose === "fall"; for (const n of ["x", "y"]) { body.s[n].stiff = hit ? 210 : down ? 0.8 : 3.4; body.s[n].damp = hit ? 24 : down ? 1.8 : 3.8; } body.s.rise.stiff = down ? 0.42 : 4; body.s.rise.damp = down ? 1.3 : 4; body.s.rot.stiff = hit ? 90 : 9; body.s.rot.damp = hit ? 17 : 6;
+      body.go(p); /* out like a whip, back like a crane */ const hit = pose === "strike"; const down = pose === "fall"; for (const n of ["x", "y"]) { body.s[n].stiff = hit ? 210 : down ? 0.8 : 3.4; body.s[n].damp = hit ? 24 : down ? 1.8 : 3.8; } /* its jaw opens slowly and shuts at once, the one time */ body.s.jaw.stiff = open < 0 ? 120 : 34; body.s.jaw.damp = open < 0 ? 18 : 11; body.s.rise.stiff = down ? 0.42 : 4; body.s.rise.damp = down ? 1.3 : 4; body.s.rot.stiff = hit ? 90 : 9; body.s.rot.damp = hit ? 17 : 6;
       body.step(dt, reduced); A.step(dt);
     },
     /* In its own units, at the water's line. */

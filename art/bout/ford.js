@@ -5,7 +5,7 @@
    Units: x 0 is the middle of the river and y 0 the ground the teams stand
    on. The river itself is drawn each frame (river()), since it rises: its
    edges are the lines the rules draw in. */
-import { litPainter, poly, ell, css, mix, tint, clamp, lerp, ease, TAU, P, mulberry32, form } from "./lit.js";
+import { litPainter, poly, ell, css, mix, tint, clamp, lerp, ease, TAU, P, mulberry32, form } from "../../src/assets/js/games/bout/lit.js";
 import { shade, house, strung } from "../../src/assets/js/games/scenery/kit.js";
 import { TREES, tuft, fern, rock, flower, bush } from "../../src/assets/js/games/scenery/woods.js";
 
