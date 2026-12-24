@@ -244,7 +244,7 @@ const PINNED = [
   ["src/_includes/partials/guide/pinned-and-recent.md", "Recent stays on this device."],
   ["src/_includes/partials/guide/pinned-and-recent.md", "The lettered presets you saved in Settings before December 2026 are pins now: one opens its test and puts back the settings it saved."],
   ["src/you-pinned.njk", "The last five things you started. Recent stays on this device."],
-  ["src/_includes/partials/practice/shell/test-bar.njk", "Pin a setup to start it again in one press. The tests you start show here too, under Recent."],
+  ["src/_includes/partials/practice/shell/test-bar.njk", "Pin a setup to start it again in one press."],
   ["src/privacy.md", "So do Recent, the last five things you started, and a pin of one of your own texts."],
   ["src/assets/js/pins-ui.js", "Unpin one under You, then Pinned, to pin this."],
 ];
@@ -320,7 +320,7 @@ if (B) {
     await openMore(p);
     let item = await p.evaluate(() => { const i = document.getElementById("tt-pin"); return { shown: !i.hidden && i.getClientRects().length > 0, role: i.getAttribute("role"), checked: i.getAttribute("aria-checked"), h: i.offsetHeight, empty: (() => { const e = document.getElementById("tt-pins-empty"); return !e.hidden && e.getClientRects().length ? e.textContent.trim() : ""; })() }; });
     chk(item.shown && item.role === "switch" && item.checked === "false" && item.h >= 44, "the menu offers Pin this setup, a switch, off, 44 px tall", JSON.stringify(item));
-    chk(item.empty === "Pin a setup to start it again in one press. The tests you start show here too, under Recent.", "with nothing pinned or recent, it says how pinning works", JSON.stringify(item));
+    chk(item.empty === "Pin a setup to start it again in one press.", "with nothing pinned or recent, it says how pinning works", JSON.stringify(item));
     await p.click("#tt-pin");
     let prof = await profileOf(p);
     let live = livePins(prof);

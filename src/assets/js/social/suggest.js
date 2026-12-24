@@ -142,7 +142,7 @@ export async function openSuggest(btn) {
     send.hidden = false;
     send.disabled = !chosen || !left;
     send.textContent = chosen && left ? `Send to ${chosen}` : "Send";
-    say(left ? `${left} of ${cap} left today.` : `You have sent all ${cap} suggestions for today. You can send more tomorrow.`);
+    say(`${left} of ${cap} left today.`);
   };
   for (const f of friends) {
     if (!f || typeof f.handle !== "string") continue;

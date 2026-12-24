@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 873: shorter notes in windows and sheets (2026-12-24)
+
+- Notes and rows that the page or the guide already says are gone from the windows on Camps, Account, Friends, Service, Relay, and Bracket, and from the sheets for pins, tags, word lists, and presets. What protects a person stays: who sees a vote, and that turning a public page off deletes it.
+- The checks that quoted the longer lines read the shorter ones. The service check reads the page's color from the root, since a picture behind the page leaves the body clear.
+
 ## Release 872: a farmer with a goat's tail (2026-12-24)
 
 - A third subject, Writing well, and its first unit, The sentence, for age 11 and up (art/stories/sentence.mjs, art/subjects/writing-sentence.mjs). Twelve lines, five terms, and six questions, from the 1918 text of one book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-sentence.md). Approved by the coordinating session in the owner's place.
