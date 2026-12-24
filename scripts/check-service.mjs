@@ -588,7 +588,7 @@ if (B && built) {
           const px = (c) => { const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
           const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
           const ratio = (a, b) => { const [x, y] = [lum(px(a)), lum(px(b))].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-          const card = getComputedStyle(document.getElementById("svc-mine")), page = getComputedStyle(document.body);
+          const card = getComputedStyle(document.getElementById("svc-mine")), page = getComputedStyle(document.documentElement);
           const soft = getComputedStyle(document.getElementById("svc-place")).color, big = getComputedStyle(document.getElementById("svc-big")).color, label = getComputedStyle(document.getElementById("svc-mine-h")).color;
           return { soft: ratio(soft, card.backgroundColor), big: ratio(big, card.backgroundColor), label: ratio(label, card.backgroundColor), ink: lum(px(card.backgroundColor)) < lum(px(page.backgroundColor)) };
         });
