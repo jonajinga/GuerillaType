@@ -41,9 +41,12 @@
 .run-detail__key--err::before{width:.6em;height:.6em;border:0;background:var(--bad);clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
 /* The chart's own controls (viz/chart.js): one line over it, at the right.
    The Show list hangs from the bar's edge, so it never leaves the card on a
-   narrow phone. */
+   narrow phone. What the foot measures stands at the left. */
 .run-chart__bar{position:relative;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-2);min-height:var(--tap-target);margin:0 0 var(--space-2)}
-.run-chart__btn{min-height:var(--tap-target)}
+.run-chart__btn{min-height:var(--tap-target);padding-inline:.75rem}
+/* At a larger text size its two words stand one over the other, whole. */
+.run-chart__views{margin-right:auto;flex-wrap:wrap}
+.run-chart__views > .seg__opt{padding-inline:.6rem}
 .run-chart__btn[aria-pressed="true"]{background:var(--fg-0);color:var(--bg-0)}
 .run-chart__show::after{content:"";width:.45em;height:.45em;margin:-.25em 0 0 .6em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .run-chart__list{position:absolute;right:0;top:calc(100% + 4px);z-index:var(--z-popover);display:flex;flex-direction:column;box-sizing:border-box;width:max-content;min-width:min(16rem,100%);max-width:100%;padding:4px;background:var(--bg-0);border:1px solid var(--rule-soft);border-radius:var(--radius);box-shadow:var(--shadow-2)}
@@ -55,6 +58,22 @@
 .run-chart__name{flex:1 1 auto}
 .run-chart__swatch{flex:none;overflow:visible}
 .run-chart__gone{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
+/* The stretch being dragged across with a mouse. */
+.run-chart__pick{fill:var(--fg-0);opacity:.12}
+.run-chart__pick[hidden]{display:none}
+/* The strip: the whole of it, small, and the stretch in view between two
+   handles. Its ends keep half a handle's room, so each handle stays inside,
+   and an up-and-down drag on it still scrolls the page. */
+.run-chart__closer{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-1)}
+.run-chart__closer[hidden]{display:none}
+.run-chart__strip{position:relative;flex:1 1 0;min-width:0;height:44px;touch-action:pan-y;cursor:ew-resize}
+.run-chart__strip > svg{position:absolute;left:22px;top:8px;width:calc(100% - 44px);height:28px;background:var(--bg-0);border-radius:var(--radius-sm)}
+.run-chart__small{fill:none;stroke:var(--fg-2);stroke-width:1}
+.run-chart__window{position:absolute;top:8px;height:28px;left:calc(22px + var(--from,0) * (100% - 44px));width:calc((var(--to,1) - var(--from,0)) * (100% - 44px));background:color-mix(in srgb, var(--fg-0) 12%, transparent);pointer-events:none}
+.run-chart__edge{position:absolute;top:0;left:calc(var(--from,0) * (100% - 44px));width:44px;height:44px;border-radius:var(--radius-sm);outline-offset:-2px}
+.run-chart__edge + .run-chart__edge{left:calc(var(--to,1) * (100% - 44px))}
+.run-chart__edge:focus-visible{outline:2px solid var(--ring,var(--focus))}
+.run-chart__edge::after{content:"";position:absolute;left:17px;top:10px;width:10px;height:24px;border-radius:3px;background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0)}
 /* The card is a layer of its own, so its open list stands over the footer. */
 .results:has(.run-chart__list:not([hidden])){position:relative;z-index:1}
 /* A table of figures that sorts (util/data-table.js). */
@@ -81,9 +100,11 @@
   .run-chart__wpm,.run-chart__raw,.run-chart__cursor,.run-chart__err line,.run-chart__swatch :is(path,line){stroke:CanvasText}
   .run-chart__btn[aria-pressed="true"]{border:2px solid Highlight}
   .run-detail__key--err::before{background:CanvasText}
+  .run-chart__edge::after{background:CanvasText}
+  .run-chart__window{border-inline:2px solid CanvasText}
 }
 @media print{
-  .run-chart__bar,.data-table__all{display:none}
+  .run-chart__bar,.run-chart__closer,.data-table__all{display:none}
 }
 .run-words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.3em .35em}
 /* A long word (a URL, a 45-letter word in a custom text) wraps inside

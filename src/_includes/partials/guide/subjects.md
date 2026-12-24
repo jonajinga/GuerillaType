@@ -1,6 +1,6 @@
 ## Subjects
 
-A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. Biology is the first. Its units are *The cell*, for age 11 and up, and *Making proteins*, *DNA and genes*, and *How cells get energy*, for age 14 and up. Each has its own small picture on the page, which tells how you did once you have taken its check.
+A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. Biology is the first. Its units are *The cell*, for age 11 and up, and *Making proteins*, *DNA and genes*, *How cells get energy*, and *Heredity*, for age 14 and up. Each has its own small picture on the page, which tells how you did once you have taken its check.
 
 ### How a unit goes
 

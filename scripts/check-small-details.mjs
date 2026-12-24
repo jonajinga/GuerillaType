@@ -44,6 +44,16 @@ async function open(url, { width = 390, heavy = false, answers = null, scheme = 
   const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme: scheme, serviceWorkers: "block", reducedMotion: "reduce", ...(heavy ? { storageState: heavyState } : {}) });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${url} at ${width}: ${String(e).slice(0, 160)}`));
+  /* Now and then the browser gives a new context every key of its storage
+     but the large profile: the site found none, as on a first visit, and
+     began a blank one. So the check puts back what is missing, on an
+     address that runs none of the site's code. */
+  if (heavy) {
+    await p.goto(B + "/robots.txt", { waitUntil: "load" });
+    const kept = heavyState.origins.find((o) => o.origin === new URL(B).origin).localStorage;
+    const missing = await p.evaluate((names) => names.filter((n) => localStorage.getItem(n) == null), kept.map((e) => e.name));
+    if (missing.length) await p.evaluate((all) => { for (const e of all) localStorage.setItem(e.name, e.value); }, kept.filter((e) => missing.includes(e.name)));
+  }
   if (answers) {
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };

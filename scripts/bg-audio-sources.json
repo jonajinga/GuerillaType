@@ -72,28 +72,28 @@
       "why": "Ambient pads; its maker mentions \"some annoying plucky sound\", so a spare."
     },
     {
-      "id": "m-goldberg-aria", "kind": "music", "site": true, "name": "Goldberg Variations: Aria", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-aria", "version": 1,
-      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kimiko_Ishizaka_-_01_-_Aria.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_01_-_Aria.ogg", "title": "Aria (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page; the project's site: \"free of copyright (all uses allowed)\"", "checked": "2026-11-08" },
+      "id": "m-goldberg-aria", "kind": "music", "site": true, "name": "Goldberg Variations: Aria", "artist": "Open Goldberg Variations", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-aria", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Kimiko_Ishizaka_-_01_-_Aria.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_01_-_Aria.ogg", "title": "Aria (Open Goldberg Variations, BWV 988)", "by": "Open Goldberg Variations", "host": "Wikimedia Commons", "license": "CC0", "stated": "CC0 on the file's page; the project's site: \"free of copyright (all uses allowed)\"", "checked": "2026-11-08" },
       "why": "The slow, even Aria; solo piano, quiet throughout."
     },
     {
-      "id": "m-goldberg-13", "kind": "music", "site": true, "name": "Goldberg Variations: Variation 13", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-13", "version": 1,
-      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/4/49/Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg", "title": "Variatio 13 a 2 Clav. (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
+      "id": "m-goldberg-13", "kind": "music", "site": true, "name": "Goldberg Variations: Variation 13", "artist": "Open Goldberg Variations", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-13", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/4/49/Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_14_-_Variatio_13_a_2_Clav.ogg", "title": "Variatio 13 a 2 Clav. (Open Goldberg Variations, BWV 988)", "by": "Open Goldberg Variations", "host": "Wikimedia Commons", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
       "why": "A gentle, flowing variation at an unhurried pace."
     },
     {
-      "id": "m-goldberg-21", "kind": "music", "site": false, "name": "Goldberg Variations: Variation 21", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-21", "version": 1,
-      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/0/02/Kimiko_Ishizaka_-_22_-_Variatio_21_Canone_alla_Settima.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_22_-_Variatio_21_Canone_alla_Settima.ogg", "title": "Variatio 21 Canone alla Settima (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
+      "id": "m-goldberg-21", "kind": "music", "site": false, "name": "Goldberg Variations: Variation 21", "artist": "Open Goldberg Variations", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-21", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/0/02/Kimiko_Ishizaka_-_22_-_Variatio_21_Canone_alla_Settima.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_22_-_Variatio_21_Canone_alla_Settima.ogg", "title": "Variatio 21 Canone alla Settima (Open Goldberg Variations, BWV 988)", "by": "Open Goldberg Variations", "host": "Wikimedia Commons", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
       "why": "Slow and in a minor key; more serious than the two above."
     },
     {
-      "id": "m-goldberg-25", "kind": "music", "site": false, "name": "Goldberg Variations: Variation 25", "artist": "Kimiko Ishizaka", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-25", "version": 1,
-      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg", "title": "Variatio 25 a 2 Clav. (Open Goldberg Variations, BWV 988)", "by": "Kimiko Ishizaka", "host": "Wikimedia Commons (Open Goldberg Variations)", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
+      "id": "m-goldberg-25", "kind": "music", "site": false, "name": "Goldberg Variations: Variation 25", "artist": "Open Goldberg Variations", "composer": "J. S. Bach", "style": "piano", "file": "goldberg-25", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg", "page": "https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_26_-_Variatio_25_a_2_Clav.ogg", "title": "Variatio 25 a 2 Clav. (Open Goldberg Variations, BWV 988)", "by": "Open Goldberg Variations", "host": "Wikimedia Commons", "license": "CC0", "stated": "CC0 on the file's page", "checked": "2026-11-08" },
       "why": "The slowest variation, over nine minutes; beautiful but heavy, and the largest file."
     },
     {
-      "id": "m-nocturne-9-2", "kind": "music", "site": true, "name": "Nocturne in E-flat major, Op. 9 No. 2", "artist": "Peter Johnston", "composer": "Frédéric Chopin", "style": "piano", "file": "nocturne-9-2", "version": 1,
-      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg", "page": "https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major,_Op._9.ogg", "title": "Nocturne No. 2 in E-flat Major, Op. 9", "by": "Peter Johnston (Musopen)", "host": "Wikimedia Commons (from Musopen)", "license": "CC0", "stated": "CC0 on the file's page; \"This work comes from the non profit U.S. organization Musopen\"", "checked": "2026-11-08" },
+      "id": "m-nocturne-9-2", "kind": "music", "site": true, "name": "Nocturne in E-flat major, Op. 9 No. 2", "artist": "Musopen", "composer": "Frédéric Chopin", "style": "piano", "file": "nocturne-9-2", "version": 1,
+      "source": { "download": "https://upload.wikimedia.org/wikipedia/commons/0/04/Chopin_Nocturne_No._2_in_E_Flat_Major%2C_Op._9.ogg", "page": "https://commons.wikimedia.org/wiki/File:Chopin_Nocturne_No._2_in_E_Flat_Major,_Op._9.ogg", "title": "Nocturne No. 2 in E-flat Major, Op. 9", "by": "Musopen", "host": "Wikimedia Commons (from Musopen)", "license": "CC0", "stated": "CC0 on the file's page; \"This work comes from the non profit U.S. organization Musopen\"", "checked": "2026-11-08" },
       "why": "The best known nocturne: a slow, singing line. Recorded in mono."
     },
     {

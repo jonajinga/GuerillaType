@@ -124,7 +124,8 @@ const ALL_GAMES = [
      from the pause menu too; Daily is one dispatch. */
   { id: "ciphers", url: "/practice/ciphers/", modes: [["classic", "ciphers-classic"], ["sprint", "ciphers-sprint"], ["daily", "ciphers-daily"]], quit: true },
   /* Fireworks (plans/games.md, section 6); its own gate is
-     check-fireworks.mjs. A show runs about 90 seconds. */
+     check-fireworks.mjs. A show runs about 90 seconds. Endless, which
+     has two bests and no end of its own, is check-fireworks-endless.mjs. */
   { id: "fireworks", url: "/practice/fireworks/", modes: [["square", "fireworks-square"], ["harbor", "fireworks-harbor"], ["fair", "fireworks-fair"]], quit: true, rate: 8 },
   /* Keep the Fire (plans/games.md, section 6); its own gate is
      check-keep-the-fire.mjs. A night runs four minutes or more. */
