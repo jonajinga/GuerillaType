@@ -90,7 +90,7 @@ export function mountTextLayoutSettings({ signal } = {}) {
     if (chooseBtn) chooseBtn.textContent = rec ? "Choose another font file" : "Choose a font file";
     if (!status) return;
     if (rec) status.textContent = `${rec.name} is kept in this browser.${pick && pick.value === "file" ? " It is your typing font." : " Choose Your font file in the list above to type in it."}`;
-    else if (pick && pick.value === "file") status.textContent = "This browser keeps no font file for this profile, so the default font is shown. Choose a file to use your own.";
+    else if (pick && pick.value === "file") status.textContent = "Choose a font file";
     else status.textContent = "";
   }
   const readOwn = () => mod().then((m) => m.loadOwnFont(getActiveId())).then(showOwn).catch(() => showOwn(null));

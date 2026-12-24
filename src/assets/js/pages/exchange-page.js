@@ -32,7 +32,7 @@ const core = sheetCore();
 const loadApi = () => import("../net/exchange-api.js");
 const n = (v) => Number(v).toLocaleString("en-US");
 const say = (t) => { status.textContent = t || ""; status.hidden = !t; };
-const words = (e) => (e && e.status && e.message ? e.message : "The account service could not be reached. Check the connection and try again.");
+const words = (e) => (e && e.status && e.message ? e.message : "The service could not be reached. Check your connection and try again.");
 const icon = (name) => core.icon(name);
 const dayOf = (at) => new Date(at).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
 const inDays = (d) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);

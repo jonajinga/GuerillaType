@@ -98,7 +98,7 @@ export async function mountSettings({ signal } = {}) {
            begun in either way (release 245), but switching under it would
            leave that tab typing in one profile while every other page
            shows another. */
-        if (runningProfileId()) { toast("A run is going on in another tab. Finish it, then switch profiles.", "bad"); return; }
+        if (runningProfileId()) { toast("A run is going on in another tab. Finish it first.", "bad"); return; }
         const before = themeOf();
         setActiveId(id);
         settleTheme(before);
@@ -1099,7 +1099,7 @@ export async function mountSettings({ signal } = {}) {
           sync();
         }).catch(() => {
           coverAsk = null;
-          if (gridStatus && picker) gridStatus.textContent = "The covers did not load. Check your connection, then open this page again.";
+          if (gridStatus && picker) gridStatus.textContent = "This did not load. Check your connection and try again.";
         });
       }
       return coverAsk;
@@ -1114,7 +1114,7 @@ export async function mountSettings({ signal } = {}) {
           sync();
         }).catch(() => {
           libraryAsk = null;
-          if (gridStatus && picker) gridStatus.textContent = "Some pictures did not load. Check your connection, then open this page again.";
+          if (gridStatus && picker) gridStatus.textContent = "This did not load. Check your connection and try again.";
         });
       }
       return libraryAsk;
@@ -1161,7 +1161,7 @@ export async function mountSettings({ signal } = {}) {
       if (chooseBtn) chooseBtn.textContent = rec ? "Choose another picture" : "Choose a picture";
       if (status) {
         if (rec) status.textContent = `Your picture is kept in this browser, ${rec.w} by ${rec.h} pixels.`;
-        else if (pick.value === "own") status.textContent = "This browser keeps no picture for this profile. Choose one to show it here.";
+        else if (pick.value === "own") status.textContent = "Your picture is not in this browser.";
         else status.textContent = "";
       }
     }
@@ -1241,7 +1241,7 @@ export async function mountSettings({ signal } = {}) {
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
       const looks = document.getElementById("background-look");
       if (looks) looks.hidden = !on;
-      if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
+      if (status && !ownKept) status.textContent = pick.value === "own" ? "Your picture is not in this browser." : "";
       if (picker && isLibraryBackground(pick.value) && !library) loadLibrary();
       pictureCredit();
       coverCredit();
@@ -1272,7 +1272,7 @@ export async function mountSettings({ signal } = {}) {
       btn.href = "/guide/background-pictures/";
       btn.setAttribute("data-opens", "bg-rights");
       btn.setAttribute("aria-haspopup", "dialog");
-      btn.setAttribute("aria-label", "About this picture's source and license");
+      btn.setAttribute("aria-label", "About this picture");
       btn.innerHTML = icon("info");
       line.append(" ", btn);
       const sheet = document.createElement("dialog");
@@ -1388,7 +1388,7 @@ export async function mountSettings({ signal } = {}) {
         let u = null;
         try { u = new URL(urlIn.value.trim()); } catch {}
         if (!u || u.protocol !== "https:") {
-          if (urlSay) urlSay.textContent = "That is not an address starting https://. Paste the whole address of the picture, then press Use this picture.";
+          if (urlSay) urlSay.textContent = "Paste an address that starts with https://.";
           return;
         }
         writePreference("backgroundUrl", u.href);
@@ -1398,7 +1398,7 @@ export async function mountSettings({ signal } = {}) {
         sync();
         if (picker) picker.refresh();
         applyPreference("background");
-        if (urlSay) urlSay.textContent = "Behind every page now. If no picture shows, the address may not be a picture, or its site may not allow it.";
+        if (urlSay) urlSay.textContent = "If no picture shows, try another address.";
       });
     }
     syncBackground = () => {

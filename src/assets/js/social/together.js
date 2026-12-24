@@ -75,15 +75,20 @@ export function rememberBooks(books) {
    cut of the book (its structure fingerprint differs) count for
    nothing, as the reader treats them. */
 const outlines = new Map();
-async function wholeOf(book, profile = getActive()) {
-  const bp = profile && profile.bookProgress && profile.bookProgress[book];
-  const none = { whole: null, done: null };
-  if (!bp || !bp.typed || !Object.keys(bp.typed).length) return none;
+function outlineOf(book) {
   if (!outlines.has(book)) {
     outlines.set(book, fetch(dataUrl(`/data/books/${encodeURIComponent(book)}/index.json`), { cache: "default" })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null));
   }
-  const index = await outlines.get(book);
+  return outlines.get(book);
+}
+/* How many chapters a book has, or 0 when its outline did not load. */
+export const chapterCount = (book) => outlineOf(book).then((x) => (x && Array.isArray(x.chapters) ? x.chapters.length : 0));
+async function wholeOf(book, profile = getActive()) {
+  const bp = profile && profile.bookProgress && profile.bookProgress[book];
+  const none = { whole: null, done: null };
+  if (!bp || !bp.typed || !Object.keys(bp.typed).length) return none;
+  const index = await outlineOf(book);
   const chapters = index && Array.isArray(index.chapters) ? index.chapters : null;
   if (!chapters) return none;
   const sig = bookStructureSig(chapters.map((c) => ({ title: c.title, paragraphs: { length: Number(c.n) || 0 } })));
@@ -201,7 +206,7 @@ export async function fillBookPick(select) {
 }
 
 /* What the sheet says when the library's list did not load. */
-export const LIST_FAILED = "The list of books did not load. Check your connection, then try again.";
+export const LIST_FAILED = "This did not load. Check your connection and try again.";
 
 /* The words for one book together, for this page or Books together. */
 export function togetherText(b) {

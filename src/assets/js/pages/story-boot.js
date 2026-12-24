@@ -278,7 +278,7 @@ async function boot() {
   if (!data || !data.story) {
     $("story-missing").textContent = gone
       ? learn ? "There is no unit at this address. Choose one from Subjects." : "There is no story at this address. Choose one from all picture stories."
-      : `The ${learn ? "unit" : "story"} did not load. Check your connection, then load the page again.`;
+      : "This did not load. Check your connection and reload the page.";
     $("story-missing").hidden = false;
     $("story-go").hidden = true;
     root.dataset.state = "missing";

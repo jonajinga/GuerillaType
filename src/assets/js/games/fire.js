@@ -108,7 +108,7 @@ export default {
   skipBoard: (mode) => (mode === "tonight" && readDay() === utcDay()) || otherWords(mode),
   offBoard: otherWords,
   keyOf: (mode) => (otherWords(mode) ? `fire-watch-${listNow() || watchLang}` : ""),
-  notCounted: (mode) => (mode === "tonight" ? "Not posted: only your first night of the date, played to its end, goes on the board." : mode === "watch" ? "Not posted: the board is for watches on the common English words. These words keep a best of their own." : ""),
+  notCounted: (mode) => (mode === "tonight" ? "Not posted: only your first night of the date, played to its end, goes on the board." : mode === "watch" ? "Not posted: the board takes only the common English words." : ""),
   nowOf: (mode) => (mode === "tonight" ? dayText(utcDay()) : ""),
   hud: (mode) => [{ id: "wave", label: "Wave" }, ...(mode === "calm" ? [] : [{ id: "logs", label: "Logs" }]), { id: "score", label: "Score" }],
   startSay: (mode) => (mode === "calm" ? "One creature at a time, and it waits for you. Type its word. Between waves, type the word of the card you want."

@@ -409,7 +409,7 @@ try {
   await pA.route(`${API}/suggest`, (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found", message: "No such endpoint." }) }));
   await openBookSheet(pA);
   st = await sheetState(pA, b.handle);
-  chk(st.status === "Suggestions are not ready yet. Try again later." && !st.row && !st.send, "the sheet says suggestions are not ready, and offers nothing", JSON.stringify(st));
+  chk(st.status === "This is not ready yet. Try again later." && !st.row && !st.send, "the sheet says suggestions are not ready, and offers nothing", JSON.stringify(st));
   await pA.unroute(`${API}/suggest`);
   await pB.route(`${API}/inbox`, async (route) => {
     const res = await route.fetch();

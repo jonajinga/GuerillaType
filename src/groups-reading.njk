@@ -27,9 +27,9 @@
     pages/group-reading-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-reading">
-  {{ you.itemTitle("Reading together", "reading-help", "How reading together works", "camps") }}
+  {{ you.itemTitle("Reading together", "reading-help", "How reading together works", "reading-together") }}
 
-  {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div id="reading-list" aria-busy="true"></div>
@@ -77,9 +77,6 @@
   </dialog>
 
   {{ you.help("reading-help", "How reading together works", [
-    ["A book", "The person who made a camp chooses a book, and a new chapter opens each Monday (UTC). Earlier chapters stay open."],
-    ["Progress", "Each member's chapter, from their own typing in the book."],
-    ["The mark", "When everyone in the camp has typed the book to the end, the camp earns a mark."],
     ["Private", "Only the people in the camp see it."]
-  ], "", "camps") }}
+  ], "", "reading-together") }}
 </div>

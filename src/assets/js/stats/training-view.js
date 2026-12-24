@@ -93,7 +93,7 @@ export async function mountTraining({ root = document, profile, signal, onPrevie
     const j = await (await fetch(`/data/words/${Letters.orderListFor(t.lang)}.json`)).json();
     T = Letters.trainingState(Array.isArray(j) ? j : (j && j.words) || [], layout, t.lang, p.preferences, stored);
   } catch {
-    if (lineEl) lineEl.textContent = "Your letters could not be loaded. Try again in a moment.";
+    if (lineEl) lineEl.textContent = "This did not load. Try again later.";
     return null;
   }
   const rows = Letters.stageRows(Letters.letterRows(T.rec, T.order, T.target), "letters");
