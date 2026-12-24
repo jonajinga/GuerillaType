@@ -34,10 +34,10 @@
   <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
   <p id="account-status" class="you-notice" role="status" hidden></p>
 
-  {{ you.signedOut("An inbox belongs to an account, so the site knows whose notices are whose.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
-    <p class="glist__footnote inbox__intro">What friends send you, news of your duels and posts, and your weekly report. Only you see it.</p>
+    <p class="glist__footnote inbox__intro">Only you see it.</p>
     {#- The offer (release 78, P.2 A, as drawn): one row at the top,
         shown while this device has notifications off (since 23 November
         2026 whether or not anything has arrived, so the one ask is easy
@@ -49,7 +49,7 @@
     <section class="glist__group" id="inbox-push" aria-labelledby="inbox-push-q" hidden>
       <div class="glist__rows">
         <div class="glist__row inbox-push__row">
-          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-sub">I will tell you when a notice arrives. Settings chooses which.</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
+          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
           <span class="inbox-push__acts"><button type="button" class="btn btn--small" id="inbox-push-on">Turn on</button><button type="button" class="btn btn--small btn--quiet" id="inbox-push-later">Not now</button></span>
         </div>
       </div>
@@ -132,12 +132,10 @@
   {% include "partials/you/item-sheet.njk" %}
 
   {{ you.help("inbox-help", "How the inbox works", [
-    ["What arrives", "Duels and rematches, races of runs you shared, friend requests, invitations to camps and books, phrases and suggestions from friends, my replies to your messages, and news of posts and trades you follow."],
     ["Presents", "A friend can give you a thing from the Shop or their own. It is yours for good. One sent secretly is wrapped: open it, and you have one guess at who sent it. To stop gifts, turn off Let friends give me things under What can reach you."],
     ["Friend requests", "Someone pressed Add friend on your codename. Accept makes you friends; Decline ends the request, and they aren't told."],
     ["Field reports", "Each Monday, a short report on your week before, written in this browser from your own runs. Nobody else sees it."],
-    ["What can reach you", "The button beside the title has a switch for each kind of notice. Every kind starts on; turn off any you don't want."],
     ["Kept", "A notice is deleted after 30 days. Apart from duels and asks to race, nobody can send more than 20 a day."],
     ["Blocking", "Blocking someone deletes everything between you in the inbox."]
-  ], "", "the-inbox", "Notices for you, newest first.") }}
+  ], "", "the-inbox") }}
 </div>

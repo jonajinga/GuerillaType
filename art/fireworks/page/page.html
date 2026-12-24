@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The shells of Fireworks</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--ink:light-dark(#111,#f1efe8);--soft:light-dark(#5a5a5a,#aaa79d);--panel:light-dark(#f4f4f3,#1c1d21);--line:light-dark(#d9d9d6,#34353b);--gold:light-dark(#8a5a00,#ffcb52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:24px 16px 64px}h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}h2{font-size:26px;line-height:1.15;margin:44px 0 10px}h3{font-size:16px;margin:22px 0 8px;color:var(--soft);font-weight:600}p{max-width:68ch;margin:0 0 12px}
+button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px;cursor:pointer}button:focus-visible,#line:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true],.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#box{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:6px 0 8px}#sky{position:relative;height:min(62vh,620px);min-height:300px;border-radius:12px;overflow:hidden;background:#0c1220}
+#box:fullscreen{padding:0;background:#04060c}#box:fullscreen #sky{height:100vh;border-radius:0}#box:fullscreen #said{position:absolute;left:16px;top:10px;color:#fff4d6}
+#said{min-height:24px;margin:8px 0 0;color:var(--soft)}
+#typing,#type{scroll-margin-top:calc(min(62vh,620px) + 70px)}#typing{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}#typing.on{border-color:var(--gold)}
+#line{font:22px/1.5 ui-monospace,"JetBrains Mono",monospace;cursor:text}#line i{font-style:normal}#line .d{color:var(--soft)}#line .n{background:var(--ink);color:var(--bg)}#line.no .n{background:#c62828;color:#fff}
+#type{position:absolute;inset:0;opacity:0;width:100%;font-size:16px;cursor:text}
+.row span[role=group]{display:inline-flex;flex-wrap:wrap}.row span[role=group] button{border-radius:0;margin-left:-1px}.row span[role=group] button:first-child{border-radius:10px 0 0 10px}.row span[role=group] button:last-child{border-radius:0 10px 10px 0}#word{font:inherit;min-height:44px;width:11em;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit}.row label{align-self:center}#pairs{display:grid;gap:18px}#new{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}figure canvas{width:100%;border-radius:10px}.one{display:block}figcaption{grid-column:1/-1;color:var(--soft)}
+.shells{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.shells button{text-align:left;padding:10px 12px;line-height:1.3}.shells b{display:block}.shells small{font-size:13px;color:var(--soft)}.shells .seen{border-color:var(--gold)}
+table{border-collapse:collapse;width:100%;max-width:720px}td,th{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}
+ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
+@media(max-width:560px){figure{grid-template-columns:1fr}.shells{grid-template-columns:1fr 1fr}#sky{height:44vh}#line{font-size:19px}}
+[hidden]{display:none!important}</style></head><body><main>
+<h1>The shells of Fireworks</h1>
+<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. The shells and the finale come to the game first, in the four shows it has. The ten places follow in a chooser of their own.</p>
+<div id="box"><div id="sky" role="img" aria-label="The night sky over the town"></div><p id="said" role="status">Press a shell.</p></div>
+<p id="warn"><b>The finale is back.</b> It was away because, on a fast computer, it could flash four times in a second on a wide screen, and three is the most that is safe. It now flashes twice at most, counted over 32 finales at four widths with nothing left out.</p>
+<div class="row"><button id="finale" class="go">Play a finale</button><button id="stop">Stop</button><button id="tour">Show me all of them</button><button id="any">One I have not seen</button><button id="again">Again</button></div>
+<div class="row"><label for="word">A word for the set piece</label><input id="word" value="bravo" maxlength="12"><button id="setpiece">Light it</button></div>
+<div class="row" id="places"></div>
+<div class="row"><button id="surprise">Surprise me</button><button id="today">Today's place</button><button id="pass">Pass the hours and seasons</button><span id="where" hidden></span></div>
+<div class="row"><span role="group" aria-label="Hour"><button data-hour="night" aria-pressed="true">Night</button><button data-hour="dusk" aria-pressed="false">Dusk</button><button data-hour="dawn" aria-pressed="false">Dawn</button><button data-hour="day" aria-pressed="false">Day</button></span><span role="group" aria-label="Season"><button data-season="spring" aria-pressed="false">Spring</button><button data-season="summer" aria-pressed="true">Summer</button><button data-season="fall" aria-pressed="false">Fall</button><button data-season="winter" aria-pressed="false">Winter</button></span><span role="group" aria-label="Weather"><button data-weather="clear" aria-pressed="true">Clear</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="snow" aria-pressed="false">Snow</button><button data-weather="fog" aria-pressed="false">Fog</button></span></div>
+<div class="row"><button id="sound" aria-pressed="true">Sound</button><button id="less" aria-pressed="false">Less motion</button><button id="named" aria-pressed="true">Names of the stars</button><button id="full">Full screen</button></div>
+<h2>Type, and they go up</h2>
+<p>Click the line and type it. The word chooses the shell. After a line or two, play a finale: it is made from what you typed. </p>
+<div id="typing"><div id="line" aria-hidden="true"></div><input id="type" aria-label="Type the line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+<h2>What sends what</h2>
+<table><tbody>
+<tr><th>A word of one to three letters</th><td>The ground: candles, mines, fans, whirls, and fountains</td></tr>
+<tr><th>A word of four letters or more</th><td>The sky, from a peony to a shell of shells, by its length</td></tr>
+<tr><th>A word of ten letters</th><td>One of our own constellations, a letter to a star. Those of the true sky are away while their stars are taken from another source.</td></tr>
+<tr><th>A word with J, Q, X, or Z</th><td>That key, as a keycap</td></tr>
+<tr><th>A fast word</th><td>A shell that turns: a pinwheel, a whirlpool, a swarm, or whistlers</td></tr>
+<tr><th>Three clean words in a row</th><td>A picture, such as a star or a butterfly</td></tr>
+<tr><th>Six clean words in a row</th><td>One of the place's own, such as fire round the bandstand or off the pier</td></tr>
+<tr><th>The end of a line</th><td>A ground piece, larger when more words were clean. With all of them clean, the line's longest word burns on a frame.</td></tr>
+</tbody></table>
+<p>Among those a word may send, one you have not seen comes first.</p>
+<div id="six"><h2>Six more places</h2>
+<p>Each has its own light and its own small life. On the Moon and on Mars things fall as slowly as they would there.</p>
+<div id="new"></div></div>
+<h2>The book of shells</h2>
+<p id="book"></p>
+<div id="list"></div>
+<h2>Questions, with what I recommend</h2>
+<ol>
+<li><b>Which should go?</b> Name any shell or ground piece that looks or sounds wrong to you, and I will draw it again or leave it out.</li>
+<li><b>The six new places.</b> Are the village, the rooftops, the river of lanterns, the castle, the Moon, and Mars right as they are? I recommend all six.</li>
+<li><b>What comes after?</b> On Earth: a desert of arches, a fjord, a reef from below the water, a volcano island, a canyon, and a lighthouse in a storm. Beyond it: the clouds of Jupiter, the rings of Saturn, Neptune, a comet, and a nebula. I recommend three of each next.</li>
+</ol></main><script>/*JS*/</script></body></html>

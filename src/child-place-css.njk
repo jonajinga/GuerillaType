@@ -25,6 +25,8 @@ li:has(> :is({{ childAway.shares | safe }})){display:none!important}
 [data-lc]:not([data-child-books]) [data-lc-count]{visibility:hidden}
 /* An author's line counts books a child has not. */
 .author-row .lib-item__line{display:none}
-/* Figures that count what a child has not, and the switch to type out of
-   Wikipedia. */
-.mc-row__value,.modes-fold .glist__value,[data-mod-row="wiki"]{display:none!important}
+/* Figures that count what a child has not, the switch to type out of
+   Wikipedia, and the line on who sees a picture. */
+.mc-row__value,.picture-page__note,.modes-fold .glist__value,[data-mod-row="wiki"]{display:none!important}
+/* The group on You that has only Join in it stands without its heading. */
+#together > #section-group-together{display:none}

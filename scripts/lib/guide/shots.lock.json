@@ -3,11 +3,11 @@
     "file": "achievements-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 20388,
-    "sha": "586f7603ce9196f7b0251e2b21be1793b4f8f8adc5d896905becb5087aab0c55",
+    "bytes": 20222,
+    "sha": "bf93d40e4bc11783e0ce026d51ec3d87c20a68893664c52bc97d4d58452e00e2",
     "fp": {
       "off": {
-        "hash": "d36540c903e9c0c430af2af4fdca2ac8d5a2d96526451f3530c0b63186f55c41",
+        "hash": "d4c5fa3a3ec359c5f2187d2e3b620465d8f4ef0b26f61a0b0b9f55dc9ad2f470",
         "n": 64,
         "texts": [
           "0",
@@ -25,12 +25,12 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 511 earned"
+          "of 514 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "d0dbb9dfee80d5bfe41eb9d35852341dd066e0abdaacb822aa2665ed484443af",
+        "hash": "f290100903790061644e212e0290543c57d2f338fd9de377f2ce8ff869f43e81",
         "n": 64,
         "texts": [
           "0",
@@ -48,7 +48,7 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 528 earned"
+          "of 531 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
@@ -56,18 +56,18 @@
     "onFile": "achievements-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 20698,
-    "onSha": "acb937094391be92398ce3233f152807854c42c9655be8783d58c1a705afd7a5"
+    "onBytes": 20526,
+    "onSha": "f2dc045603389f256dfee3d5942339ce47a299402e9a0d59a01f314c30372ece"
   },
   "achievements-computer-light": {
     "file": "achievements-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 20898,
-    "sha": "ca6166132da6b3ffa2c833da615d0b2d6f01c6e11d40e519166688f4b989fa35",
+    "bytes": 20938,
+    "sha": "59fd4a39e778e8b35aedea9fe3b08a8c117e89b65ff80f32dede94770978ca38",
     "fp": {
       "off": {
-        "hash": "5e6e500c223eb8143f40edf26257154d6fd79f840483c06eef43a366b87eb6d4",
+        "hash": "26ba17e6f6e240d889363a0fa3a2c14d3956d31aa200c2f14e78c5c8a963914e",
         "n": 64,
         "texts": [
           "0",
@@ -85,12 +85,12 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 511 earned"
+          "of 514 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "31e2bba10d9e84c6ad04f993e81a6ada7656b92f5583f4d9187296d81c209243",
+        "hash": "416d3138f4bbfac48bec3c5b706da0e483479b351a3cd1ff162c28827cbd2b0c",
         "n": 64,
         "texts": [
           "0",
@@ -108,7 +108,7 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 528 earned"
+          "of 531 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
@@ -116,18 +116,18 @@
     "onFile": "achievements-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 21196,
-    "onSha": "bc6733c6d1725e477892e9b0d60092002421a7b0091a142ebe06ba37f8467ace"
+    "onBytes": 21054,
+    "onSha": "034bc1a825f3ae929c89741421e90d66c731c16068fbb3674a8c1cdfd5eb336a"
   },
   "achievements-phone-dark": {
     "file": "achievements-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 26682,
-    "sha": "0f0e66ab592e41ef72e84657b042132e18312b536a1fc3e9786512871e99727b",
+    "bytes": 26738,
+    "sha": "d6f7f59691ead807ace64db0d6280307f7b8ec2057ad24bfe2cf527c58480fbe",
     "fp": {
       "off": {
-        "hash": "adae00182d880339439c4a50b7b9266ee612ae8299548a4dd801bca82c643aa0",
+        "hash": "2f3d7a9eaaa033ab9146871001f8acc6048319642defca4958117078e2a698b3",
         "n": 236,
         "texts": [
           "0",
@@ -178,12 +178,12 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 511 earned"
+          "of 514 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "cf2ba9ed9260039fb021813bd92623507c5ccb113f81ca48f51bba7abc4aa2f6",
+        "hash": "2a44874945efd7e46d11acaece32a73240031d0e26709610c546c46720d05bc0",
         "n": 236,
         "texts": [
           "0",
@@ -234,7 +234,7 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 528 earned"
+          "of 531 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
@@ -242,18 +242,18 @@
     "onFile": "achievements-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 26926,
-    "onSha": "645a4cce12e57d149942885baeab0accdf3930c3f9b82de43aa62ed5d6968263"
+    "onBytes": 26750,
+    "onSha": "c72d0d0e1f1c048a84e7347a33f6a6137d7505b19ded2ceb84bbfb12eb812d4a"
   },
   "achievements-phone-light": {
     "file": "achievements-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 27738,
-    "sha": "390bb9e8df1d48a48c32b8830e1dc12efaba0e988b9d0c7625ad06ecf9b1fe3b",
+    "bytes": 27824,
+    "sha": "17272116b670a1c9aa5e9ee587a1b70d8927c6f000f15f73e51fce2f18116864",
     "fp": {
       "off": {
-        "hash": "686719db9369d28a67c65cb22cbe838aa2c6b4799e33af48cf6fe03fff27a071",
+        "hash": "b54ca8bb399b563d1feac49aec4921c275c8e3499eeb606074de1d71b3f1e90a",
         "n": 236,
         "texts": [
           "0",
@@ -304,12 +304,12 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 511 earned"
+          "of 514 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "779c2ec9f58fbf1b8c86937e6f1b7115e7e491c21d595fe7264e9e58733152c8",
+        "hash": "061f1bdd442bcdf471052db48125c8b6de504cae1f071f8d0e9002083e86dfd9",
         "n": 236,
         "texts": [
           "0",
@@ -360,7 +360,7 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 528 earned"
+          "of 531 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
@@ -368,8 +368,8 @@
     "onFile": "achievements-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 28022,
-    "onSha": "1eaeed712427ee9161ebc3a03237a4dbbecac054610d4181ee44aa75089e2978"
+    "onBytes": 27850,
+    "onSha": "ffa1734099a3c0b704a173b6ad4e858ac6645173678533d6aa90bd572651b951"
   },
   "blank-run-computer-dark": {
     "file": "blank-run-computer-dark.webp",
@@ -3603,17 +3603,17 @@
     "file": "first-lines-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 72104,
-    "sha": "c4fc462c93e4b7f6778e2b13e059ae3a10a2d4a07fe2164f5e132ab85c8dae8a",
+    "bytes": 72030,
+    "sha": "89025a179723b93bbe4ada2273162965eec2e355851ec082e84c916a9883c5f9",
     "fp": {
       "off": {
-        "hash": "39c3309c59657ee30540ddd8d65f2da7ddae39644afdba5b61bef0da0d978dcd",
+        "hash": "106e6759b97f15c6bdbfcffc71f9ab028321967ea54b18bbe4d00e5df6dfb386",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,436 lines",
+          "1,487 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3631,13 +3631,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "13ea23fb9a58effce5120e03d36587b952966e33d25bd8ad68e1bd2ef3a08f8a",
+        "hash": "02c6622b02119e7548ffd77f73b8f093179c373da56e50b02c6b0bae9c44af24",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,436 lines",
+          "1,487 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3660,17 +3660,17 @@
     "file": "first-lines-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 74680,
-    "sha": "46c0a2f41bc2cec0c86ff39960ac68248c3f89c619ebd557899807e7c07fb399",
+    "bytes": 74626,
+    "sha": "8adadef4057c96eb886ff3fe2ff32f6bfdb372d30a9d2382bc24983f23cb5ad1",
     "fp": {
       "off": {
-        "hash": "7fe09e0bf4339fef97ce82e4d9f6c0ce78ae07e0f9ea838065e43371ddfe5d87",
+        "hash": "85cbf9089c0f4d50c6360e5deb8ea0c83973f3ae69787b25f26240c99faeca70",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,436 lines",
+          "1,487 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3688,13 +3688,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "bd8053268f219d2779d781390479e140b2d43551cddf4fbd99b8ea86ddfe3302",
+        "hash": "231b7e96f10d275c2b49e5c319da1f48265782a8c8897b6d4c59c0fc0b7b6978",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,436 lines",
+          "1,487 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3717,18 +3717,18 @@
     "file": "first-lines-phone-dark.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 57394,
-    "sha": "f4b0226d99dee7572f24cdc2fa8e52f99e82f0b59c10fb1ce1c1a8a2efcacdae",
+    "bytes": 57368,
+    "sha": "2571549c057fa45ed5aaba92223d640ff188d38459eaadfd0802560ffba2e8db",
     "fp": {
       "off": {
-        "hash": "ea117104dd3e726bee5b833e42308b5b0498f58dd81e970326d7e60007219ec6",
+        "hash": "13856d11646c218ba26bbad0aa0a4b3d4cbfb743c849ee90460f9fdf99b40de7",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,436 lines",
+          "1,487 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3747,14 +3747,14 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "ea117104dd3e726bee5b833e42308b5b0498f58dd81e970326d7e60007219ec6",
+        "hash": "13856d11646c218ba26bbad0aa0a4b3d4cbfb743c849ee90460f9fdf99b40de7",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,436 lines",
+          "1,487 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3778,18 +3778,18 @@
     "file": "first-lines-phone-light.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 58630,
-    "sha": "fb6db13d12b32093747a739972d250f43c59a30923e412c769fde2db4c5f3955",
+    "bytes": 58568,
+    "sha": "536d0750e69f7824e2cd5a6c60fdc6b730d7fda4461a3bdaf00b2e1fc21d7c88",
     "fp": {
       "off": {
-        "hash": "ee22d8ad627f49211312f2a1a10b68f0972e32b17241493fa90f243a78b71016",
+        "hash": "5fcd7c1e6bfd9ca8cee81af68d0fc00442635ee9334666c9bea70be616ae7eef",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,436 lines",
+          "1,487 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3808,14 +3808,14 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "ee22d8ad627f49211312f2a1a10b68f0972e32b17241493fa90f243a78b71016",
+        "hash": "5fcd7c1e6bfd9ca8cee81af68d0fc00442635ee9334666c9bea70be616ae7eef",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,436 lines",
+          "1,487 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -4314,13 +4314,13 @@
   "game-fire-computer-dark": {
     "file": "game-fire-computer-dark.webp",
     "width": 1568,
-    "height": 962,
-    "bytes": 22868,
-    "sha": "10e9a28d465f6aa9b0805c2a13b6933352020dda5fd8a6aa59b424b5fa0fcda7",
+    "height": 1056,
+    "bytes": 22994,
+    "sha": "8d711acd0664d34f81583a16e3031e06fe0b674f50ee099065972ff34d572561",
     "fp": {
       "off": {
-        "hash": "d9ef10b4062685463410ccfbdfbc173ffb8e7f1c7bdb8ef98530705aa007baf5",
-        "n": 69,
+        "hash": "e0422c21a0dea3bc41caa32bdf62bcf874f34e50c1a1f3df150c6803f5a13f8a",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4330,14 +4330,16 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "d9ef10b4062685463410ccfbdfbc173ffb8e7f1c7bdb8ef98530705aa007baf5",
-        "n": 69,
+        "hash": "e0422c21a0dea3bc41caa32bdf62bcf874f34e50c1a1f3df150c6803f5a13f8a",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4347,23 +4349,25 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fire-computer-light": {
     "file": "game-fire-computer-light.webp",
     "width": 1568,
-    "height": 962,
-    "bytes": 24366,
-    "sha": "400d0e9f328b2cd611be2e2d18da0c2437c3be7a38b79d159c25ea75dee3b5b6",
+    "height": 1056,
+    "bytes": 24484,
+    "sha": "134d8d7e4edb1a16b7bc706ecf0bf3bc5c2557f136ed3e058522f84c80875ec3",
     "fp": {
       "off": {
-        "hash": "a8ae1c0ffc727a8c27054ba936d347063d157e65c7fccdb9bc48198394d3a803",
-        "n": 69,
+        "hash": "4335af008475d1ef1dfb7131ec5d43286cb9196df82bdd621739aec4a8835fef",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4373,14 +4377,16 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "a8ae1c0ffc727a8c27054ba936d347063d157e65c7fccdb9bc48198394d3a803",
-        "n": 69,
+        "hash": "4335af008475d1ef1dfb7131ec5d43286cb9196df82bdd621739aec4a8835fef",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4390,23 +4396,25 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fire-phone-dark": {
     "file": "game-fire-phone-dark.webp",
     "width": 748,
-    "height": 1070,
-    "bytes": 21652,
-    "sha": "91d7b399b24382382949fdf02d0b8cf53eb75b9abea62272cec36d916cafbb38",
+    "height": 1166,
+    "bytes": 21504,
+    "sha": "30e84443299588b199c1efe7d2b4a2fcbcf64081470ccf599e347b4c7d7bc1e2",
     "fp": {
       "off": {
-        "hash": "4ea6cfe3afcc869f4fa289942b0d90d924361b39c4f9053b849fb550e2211b08",
-        "n": 69,
+        "hash": "d95d2e9c99761b94c63c6cf44d612efedd6813a7dfed49b813226c16e6b9ab8f",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4416,14 +4424,16 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "4ea6cfe3afcc869f4fa289942b0d90d924361b39c4f9053b849fb550e2211b08",
-        "n": 69,
+        "hash": "d95d2e9c99761b94c63c6cf44d612efedd6813a7dfed49b813226c16e6b9ab8f",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4433,23 +4443,25 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fire-phone-light": {
     "file": "game-fire-phone-light.webp",
     "width": 748,
-    "height": 1070,
-    "bytes": 22702,
-    "sha": "fbd59932b6abcfe2a5ada6df041d29c1ae8015735672d51b1f0ad1566e7fe2fa",
+    "height": 1166,
+    "bytes": 22732,
+    "sha": "6599cc4ae0a5e26cc25a4484e881e4437fd597c7e0b61c0817baa8abef71c38c",
     "fp": {
       "off": {
-        "hash": "440bb68531e881af68915ee25cc69af63f7fb0682a8f6dc54700b634791b8c22",
-        "n": 69,
+        "hash": "175564f264965c02346a99907297c6f3cacb514fbc0a529c6b18b80e93d82321",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4459,14 +4471,16 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "440bb68531e881af68915ee25cc69af63f7fb0682a8f6dc54700b634791b8c22",
-        "n": 69,
+        "hash": "175564f264965c02346a99907297c6f3cacb514fbc0a529c6b18b80e93d82321",
+        "n": 85,
         "texts": [
           "40 wpm",
           "Games",
@@ -4476,10 +4490,12 @@
           "Pace",
           "Short night",
           "Start",
+          "The watch",
+          "Tonight",
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -5131,6 +5147,162 @@
       }
     }
   },
+  "game-starbystar-computer-dark": {
+    "file": "game-starbystar-computer-dark.webp",
+    "width": 1568,
+    "height": 694,
+    "bytes": 18468,
+    "sha": "5f3e117c46aff19ebee5daea9505ea6e0ea5bf14165e76e9bff9ad506a9e25c0",
+    "fp": {
+      "off": {
+        "hash": "9a95bc820124a1b1a6cce56e385fcebc29532fcf81903cca6579cb5765281363",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "9a95bc820124a1b1a6cce56e385fcebc29532fcf81903cca6579cb5765281363",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-starbystar-computer-light": {
+    "file": "game-starbystar-computer-light.webp",
+    "width": 1568,
+    "height": 694,
+    "bytes": 19202,
+    "sha": "9e47d5fce1f967061c41f8fe9aaff7845e5bc8d92bed619cd17d295bc6a6fd41",
+    "fp": {
+      "off": {
+        "hash": "aa283ae3d422eb4c7e7a3d0d892e674d4ede58da86cf8e6eeaa45e603b28b1c4",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "aa283ae3d422eb4c7e7a3d0d892e674d4ede58da86cf8e6eeaa45e603b28b1c4",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-starbystar-phone-dark": {
+    "file": "game-starbystar-phone-dark.webp",
+    "width": 748,
+    "height": 748,
+    "bytes": 17436,
+    "sha": "b3ef4ece9bfef1c996328b488287fde94db006b6004eb6b045c73ee9355e4366",
+    "fp": {
+      "off": {
+        "hash": "c20edd4314aaf29614a035d71c048663e3bf4cf9f4803e006ed45dfc0511822e",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "c20edd4314aaf29614a035d71c048663e3bf4cf9f4803e006ed45dfc0511822e",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-starbystar-phone-light": {
+    "file": "game-starbystar-phone-light.webp",
+    "width": 748,
+    "height": 748,
+    "bytes": 18052,
+    "sha": "e06a16e03ee811c658c40debcd944a5bc4b8afbe8adc9f24ebb345019a6400eb",
+    "fp": {
+      "off": {
+        "hash": "5c82b84bc21d666a975ab73dafaa29811a1aef4200c361b0484983dab771b7a5",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "5c82b84bc21d666a975ab73dafaa29811a1aef4200c361b0484983dab771b7a5",
+        "n": 42,
+        "texts": [
+          "Daily",
+          "Games",
+          "North sky",
+          "One constellation",
+          "South sky",
+          "Star by Star",
+          "Start with Orion",
+          "Type a line, and a firework leaves a sta"
+        ],
+        "icons": "chevron-left:bdd5d53b day-figure:b33e1c78 info:fd2707f1 north-night:9d623a32 one-figure:ec7c1db2 pin:a3e97354 play:6c8c4e83 south-night:ef6417e2 volume-2:06e769e9"
+      }
+    }
+  },
   "game-stars-computer-dark": {
     "file": "game-stars-computer-dark.webp",
     "width": 1568,
@@ -5455,12 +5627,12 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30214,
-    "sha": "868dd205f465802723d62fe979b68a6f2598d098415bf30e1710903f53ddf92a",
+    "bytes": 32184,
+    "sha": "4ca738a2d615a3c3e6afd82767acee5cda6f9908f4e6477489dc508317f13e70",
     "fp": {
       "off": {
-        "hash": "952c637ce855a573c390b5ce9cd86615c21a6a28c489bc87b7ea84b8caa310a7",
-        "n": 76,
+        "hash": "e77734a00c0719db79332f2eeb15c2f92001deecf2ab675eb2357b79a1e738c7",
+        "n": 81,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5472,14 +5644,15 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "0f9d75820e980cb523d1ba71fa59fd424b396c8f65cfa69af206aad0ab9a7243",
-        "n": 85,
+        "hash": "fbd68ef64c4aef8342da1f3663aeb5ac998f85307257b27ad7c15d3fd806be30",
+        "n": 90,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5493,28 +5666,29 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 33528,
-    "onSha": "5082b5ae6a3633f5d7184ec18c1b14535739b2c1dea3b0ced613a009f0b34e06"
+    "onBytes": 35484,
+    "onSha": "feee56f1f18e91dd8811f05eb0cf740985d04f009b8338ad872a7a27c4800f2b"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31040,
-    "sha": "737d688f7ff4cea6bfd2607487f473e408b523fb47b86075beb10afce53585cc",
+    "bytes": 33034,
+    "sha": "3a05f89da1f8ce57710f6c5af11040a4727422cc27ce9120e182b782cda93d41",
     "fp": {
       "off": {
-        "hash": "17c53462b28627610b5707bc59866959ca2fe25871abd703a4a8588928448bbd",
-        "n": 76,
+        "hash": "ff6ed2c2fdb097d54c0b885b90908d7c2d907ed920d82ea3c4aba2a9dd2e4d06",
+        "n": 81,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5526,14 +5700,15 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "5469fe685b1190de4c1ca1e90d22d59f3f04de1035ee74521cb8e35633dfcb32",
-        "n": 85,
+        "hash": "e1cf1f298f2fab33a44274ea443c2029c0badab97d4c3b579b260c35cadd7276",
+        "n": 90,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5547,28 +5722,29 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 34512,
-    "onSha": "5501cbf7bfcb4262de11a2a9156e1f5701de6d37f188482c2cb436357e8f4c8d"
+    "onBytes": 36522,
+    "onSha": "be6264af8b198fcd9409dff26120e6bfb121aa398d13251b857fe5734cb53ac9"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 26416,
-    "sha": "24c0fed38a7371c7d59fa9e86706ba17a02fb4b9959c5fd910ecb0c47f12f23b",
+    "bytes": 28266,
+    "sha": "167a116f538e2ef6e1bd92a6950b72baeaa9c037d5ec769c403654f4fb6d9c39",
     "fp": {
       "off": {
-        "hash": "42d4957c04118adab020bf70f2ef5a7409fada8af8f688f6f4a3deba168c4b0b",
-        "n": 65,
+        "hash": "cb53b7a7b74727fdbd2fdaa0f65b60f36682dfa776afb2a889ec5dbd32ffad49",
+        "n": 70,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5580,14 +5756,15 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "92847c828aab19d980249c8655ab7e5616eac56a2dd5888529b8c909ed7c9762",
-        "n": 74,
+        "hash": "e2ca053b0734eff0c349ad709c4581893533dc24f52f81a84495ec33b965b574",
+        "n": 79,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5601,28 +5778,29 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 28972,
-    "onSha": "51a1a04c2b9d3342f6818f48f6cb487136cff038f281adff85252991a053bebc"
+    "onBytes": 30604,
+    "onSha": "369a20c2069b7d29df4c362bf0b966dcc9795c1a4e273551f9c19672d4649da2"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 27144,
-    "sha": "37fdb10788571b00264a0e88f889009d9ecd0b57689395c68c4130cd226c06cc",
+    "bytes": 29044,
+    "sha": "ab805d99334cbf7664c29385394b88aa0d4d92defb9134b383c4bc9919af3e68",
     "fp": {
       "off": {
-        "hash": "49914f67e64ba7e0b6a3cc44b809f963ef58023ad891090bae19fe7de2f519f9",
-        "n": 65,
+        "hash": "b81b49302e449f09c2de7a8cb509eb2617d8605af34b3d162bff0589d814d5ad",
+        "n": 70,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5634,14 +5812,15 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "e89fbbf55a351640c38171cdde8290abc82faac8e112e7b6eb5238fb5c0d7cf6",
-        "n": 74,
+        "hash": "65299070e316bada3964d92547082d944cd87a1f0a606440e0ca5ee06a28a3f4",
+        "n": 79,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5655,17 +5834,18 @@
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
+          "Star by Star",
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 29790,
-    "onSha": "b0a85a285c50e3ca8f5c7bde3e26fb9d872c2e3df465276784e057d7c368a97d"
+    "onBytes": 31524,
+    "onSha": "2f6edcd77e085081141b04dd794b5df8037cdc4a8531855d3223c5dcf2a39950"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
@@ -6123,11 +6303,11 @@
     "file": "join-class-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 21344,
-    "sha": "bf65b3e67a6610e1d6a7bf2b039c0009edbe2ea6ecb09fffd11f29d3eee00fb7",
+    "bytes": 21404,
+    "sha": "4c846340b91657c909c34265bb853e8aa2bbed61c6d4f30815a2c21ba9671f39",
     "fp": {
       "on": {
-        "hash": "60d4aa8f4114c070ba77746562ef86c20d38f5b51e59d2559ee0700f07917f23",
+        "hash": "e9eacc8f1ce36e15ad07a4a927145d041206dcba8651551280e56d7d3c3f6fe7",
         "n": 34,
         "texts": [
           "Classes",
@@ -6148,11 +6328,11 @@
     "file": "join-class-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 22066,
-    "sha": "df49b87cff139ad7b7e51627ee428e707a0d504dc43aa372cc9fbec015e6a726",
+    "bytes": 22108,
+    "sha": "48dfe32c25aef13568e78b084b04c750dfd06b879e545b317c2b1545867a26f4",
     "fp": {
       "on": {
-        "hash": "e55ea9d39310259702408e9b69e95b79547d08bb01bda66f039357895ce7b060",
+        "hash": "1b73d78b6679223a0d7cf7d60bed68c2f20bf44dfdd086959a8e5e08ce5efc97",
         "n": 34,
         "texts": [
           "Classes",
@@ -6173,11 +6353,11 @@
     "file": "join-class-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 19016,
-    "sha": "dfece21aea6b85a57e48e050ef25231e798e885cce93423057dcaba4ed64d583",
+    "bytes": 19014,
+    "sha": "1d4ef2d3536d2e7152e2cd60631190a1895917e1824f9f4286bfe490c9b821eb",
     "fp": {
       "on": {
-        "hash": "709cebee153131a3bdab7c55c0b0135147811836456e4a71a893b1345367bf91",
+        "hash": "6ea1659910e15a4ed9d92f1cdea7c859baee091372b7392cd3f1c9dea1344a51",
         "n": 32,
         "texts": [
           "Classes",
@@ -6198,11 +6378,11 @@
     "file": "join-class-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 19640,
-    "sha": "9718226a9447c35564288b81c68fe2eeddf1689622b7e9070dbb3552c9ca2408",
+    "bytes": 19610,
+    "sha": "79c3eea34f8c2802f30a22df5e487a5f645dd9b06dd5f899ba839f582aba6498",
     "fp": {
       "on": {
-        "hash": "7819de29d0cdd50a74f2501bd418ba3424df8f18d49331c8e14853da05271d61",
+        "hash": "f18377af0f5eb9e0ca5a09803a5bb51a6a5e1ed5c22f6a801ac38b84d6da3eb2",
         "n": 32,
         "texts": [
           "Classes",
@@ -6583,14 +6763,14 @@
     "file": "library-computer-dark.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 72498,
-    "sha": "576265610406748f68fec1bf118f801c5e44f117f3913f5b486562b2ef015665",
+    "bytes": 72556,
+    "sha": "46bc506ca4639f9eadd190504df0aa945e9adbe1b575ee0632c5ac5ca3240080",
     "fp": {
       "off": {
-        "hash": "7a0c00c80b3c090ca7ee727c2521cf32135321416fdd1e4453dcc71ac02c0b8e",
+        "hash": "d1187ae313de24d670b0b4aafe92850fddb899479083ea1bbcfa9575d7a4824e",
         "n": 71,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6606,10 +6786,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "71f931e7bf63674dd4f0b08d561be2929ab8e85f3b67a013dc0ad88790a98173",
+        "hash": "b8b1c9f95b2328c4ef5f0d91e7cb26db66f70007ca77a73b2428778012a7e80f",
         "n": 71,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6630,14 +6810,14 @@
     "file": "library-computer-light.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 74018,
-    "sha": "49f3a0baaab3db8b0bc8296d3fed94ad5e27524a0c19e2c09d224e99886a6c2d",
+    "bytes": 74214,
+    "sha": "25f8241762a57e007f1b360b517f010a735f03e27748bcdbbe6855af4ae31207",
     "fp": {
       "off": {
-        "hash": "e11dcf2f8931578c68943b4fa35d6cad3365e8c14ddb7b0bba93ff860f8333f8",
+        "hash": "8fd8b3f33832975c7d8c8acf997cd9eae24d7eecd27e75aeb1e64225a4ccaae2",
         "n": 71,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6653,10 +6833,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "373662c3e745fb2251e46ad3ea12540f3fff7664b78514e6815c637ccb4eeaf1",
+        "hash": "02fa3079f0eb916690a42b4dc8e6bc66ded4cb9f8dddef2c050ac2d75764a89a",
         "n": 71,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -6677,14 +6857,14 @@
     "file": "library-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 55926,
-    "sha": "c6ad665ac9b45271374fcaedc075a8cf823b85cf6b6f0fdef30dd3e2edfd7a5b",
+    "bytes": 56072,
+    "sha": "0b2084040fa2860665cbf88864b9d3ec3dc3864ba9dcb6f13d6bb81dabdcb139",
     "fp": {
       "off": {
-        "hash": "ff916cac9d73cbe93ee57a1908bfb6b80f9c9cc947252b5cea8ee764a4c599c4",
+        "hash": "ebe2a4504e3be130ab4daf7c193cfd11f8f7702b1823590d56dc48694def953e",
         "n": 83,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -6704,10 +6884,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "ff916cac9d73cbe93ee57a1908bfb6b80f9c9cc947252b5cea8ee764a4c599c4",
+        "hash": "ebe2a4504e3be130ab4daf7c193cfd11f8f7702b1823590d56dc48694def953e",
         "n": 83,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -6732,14 +6912,14 @@
     "file": "library-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 57464,
-    "sha": "27c84e38e4bf0e24b1d815adf7520cacdaac7fae8d9a99829ade0080407dde37",
+    "bytes": 57532,
+    "sha": "726f0b9ef18e7df09a565cfd28c99320fc2e550c5756e9a0962d6a0f2db23a11",
     "fp": {
       "off": {
-        "hash": "c8e407470cbb4007e02235609b28d80570d32e2590e2d7ad1c9d6f81226b9460",
+        "hash": "5cb2696e956fc1194d87364c74feb772f68c99c005620ac8b167f0f634c55edb",
         "n": 83,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -6759,10 +6939,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "c8e407470cbb4007e02235609b28d80570d32e2590e2d7ad1c9d6f81226b9460",
+        "hash": "5cb2696e956fc1194d87364c74feb772f68c99c005620ac8b167f0f634c55edb",
         "n": 83,
         "texts": [
-          "1,775 books",
+          "1,834 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -9983,11 +10163,11 @@
     "file": "pinned-menu-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 30272,
-    "sha": "be82121595202c83241ccf4df9c075c5e9fe009c7a23831f009195c73caec012",
+    "bytes": 30258,
+    "sha": "255327b57e99c6979d1cd0cea584c336d268e44f79e840a1abdef5ab19cd614f",
     "fp": {
       "off": {
-        "hash": "dc527a32fec1e7f27874421876f7fc477e77b9a8f59296a9392988b973a885df",
+        "hash": "a5114dc74b27248b7c918547435486a67b72d59170b458fce825f8f43499e454",
         "n": 594,
         "texts": [
           ", this setup",
@@ -10042,7 +10222,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 share-2:73d1d380 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
-        "hash": "dc527a32fec1e7f27874421876f7fc477e77b9a8f59296a9392988b973a885df",
+        "hash": "a5114dc74b27248b7c918547435486a67b72d59170b458fce825f8f43499e454",
         "n": 594,
         "texts": [
           ", this setup",
@@ -10102,11 +10282,11 @@
     "file": "pinned-menu-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31608,
-    "sha": "bed6ca451fde0c4a031f731195b500c5cbb17c7bc68d8b8568b56e920b875965",
+    "bytes": 31556,
+    "sha": "5ec0ee42c718e18258381cbd066d003b3259315d5c27f76ca757d72d6566d68b",
     "fp": {
       "off": {
-        "hash": "c7828e07007e81da0793d1e9cee4151ad186b2e1fa1cadd4dc48792456a0a621",
+        "hash": "ae0b85057343c68db653bcb039d63af4b179a299b214ae931f09b7129ec7faf8",
         "n": 594,
         "texts": [
           ", this setup",
@@ -10161,7 +10341,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 share-2:73d1d380 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
-        "hash": "c7828e07007e81da0793d1e9cee4151ad186b2e1fa1cadd4dc48792456a0a621",
+        "hash": "ae0b85057343c68db653bcb039d63af4b179a299b214ae931f09b7129ec7faf8",
         "n": 594,
         "texts": [
           ", this setup",
@@ -14215,8 +14395,8 @@
     "sha": "ba880b40510c2b327a4dfa7ebeef2cca32a91a446ef9b32e403b8c3332afae45",
     "fp": {
       "off": {
-        "hash": "51dcb607386d2e9f7be6ecfb0cac10a0061100751f01104f702246eba6a58501",
-        "n": 513,
+        "hash": "df03b6b7a1d78d0de3b3c1bf9fd010f88580254a2c47120b5203e7f349cb9921",
+        "n": 514,
         "texts": [
           "'",
           ".",
@@ -14272,8 +14452,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "cfa93f46179b9679bd1f5b3d27e980df7d471d8f0573bdd9dc148bef413e3924",
-        "n": 513,
+        "hash": "69b7873050b2a7b3e710ffe70659212381fc6e34cc9d496354464cedb88f18c7",
+        "n": 514,
         "texts": [
           "'",
           ".",
@@ -14338,8 +14518,8 @@
     "sha": "da78226a4d559717d5ea1ecb7c57eafed12a602ccd910736b56d88565f4bcb0c",
     "fp": {
       "off": {
-        "hash": "1566ebe7832492415e2160ce2f8a0bd05e6fe30e42e19cd2ca29f12909c1a577",
-        "n": 513,
+        "hash": "4c1fbc0e17993b18de1722f9b5e369aa07257362b5df272da55d36d02203ddf4",
+        "n": 514,
         "texts": [
           "'",
           ".",
@@ -14395,8 +14575,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "7b302a29d3570b1b12538720a80702449f4106b9b100117dadc644ca7067103e",
-        "n": 513,
+        "hash": "16ffe6368a695819d277930f27d72b180c6ed7c3162ac8c308e3fd5dc2289921",
+        "n": 514,
         "texts": [
           "'",
           ".",
@@ -14461,8 +14641,8 @@
     "sha": "1b386f0e9b8c2ad20851796a147d1d573768cd1f7cccbebe1de5e9cc42fb9a1e",
     "fp": {
       "off": {
-        "hash": "90fa759f862fecc28f6759f596b467921d09e8489eb1e15713e9e7628ad03cd2",
-        "n": 387,
+        "hash": "7c0ce8e8a5924070a6d23a42d3eada97c46003179813bea0d5472928def9b9ed",
+        "n": 388,
         "texts": [
           "'",
           ".",
@@ -14514,8 +14694,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "90fa759f862fecc28f6759f596b467921d09e8489eb1e15713e9e7628ad03cd2",
-        "n": 387,
+        "hash": "7c0ce8e8a5924070a6d23a42d3eada97c46003179813bea0d5472928def9b9ed",
+        "n": 388,
         "texts": [
           "'",
           ".",
@@ -14576,8 +14756,8 @@
     "sha": "c0771722f2a4dd828fe51ecd4ed7d0a129329309e4e79fe4604040affb9cdec5",
     "fp": {
       "off": {
-        "hash": "962bfdc3227cdcc204b8ea3e19e21606c20ddc6fe3d7425454d2335bc83e0003",
-        "n": 387,
+        "hash": "fcbd1a19bf496a5e4d4bcff97c40c7ae8c1f5deaaec11c4d0d3625fd75d64b11",
+        "n": 388,
         "texts": [
           "'",
           ".",
@@ -14629,8 +14809,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "962bfdc3227cdcc204b8ea3e19e21606c20ddc6fe3d7425454d2335bc83e0003",
-        "n": 387,
+        "hash": "fcbd1a19bf496a5e4d4bcff97c40c7ae8c1f5deaaec11c4d0d3625fd75d64b11",
+        "n": 388,
         "texts": [
           "'",
           ".",

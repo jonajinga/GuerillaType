@@ -150,7 +150,7 @@ export default {
         slug: "background-pictures", title: "Background pictures",
         summary: "The pictures you can put behind the site, how to dim, blur and fit one, how a random one each run works, and how to use a picture of your own or from an address.",
         asks: ["background picture", "wallpaper", "picture behind the page", "dim the background", "blur the background", "my own background", "random background", "book cover as background"],
-        covers: ["setting:pref-background", "setting:pref-randomBackground", "setting:pref-backgroundDim", "setting:pref-backgroundBlur", "setting:pref-backgroundBrightness", "setting:pref-backgroundSaturation", "setting:pref-backgroundOpacity", "setting:pref-backgroundFit", "setting:pref-backgroundUrl"],
+        covers: ["setting:pref-background", "setting:pref-dailyPicture", "setting:pref-randomBackground", "setting:pref-backgroundDim", "setting:pref-backgroundBlur", "setting:pref-backgroundBrightness", "setting:pref-backgroundSaturation", "setting:pref-backgroundOpacity", "setting:pref-backgroundFit", "setting:pref-backgroundUrl"],
         also: ["themes", "your-own-theme", "look-settings", "privacy"],
         open: [{ label: "Open Settings, Look", href: "/settings/look/#pref-background" }],
       },

@@ -494,7 +494,7 @@ function say(text, heard = false) {
 async function knowPurse(waiting) {
   if (!ACCOUNTS || purse) return null;
   let w;
-  try { w = await (await loadSync()).whereCoinsAre(waiting); } catch { w = { where: "unknown", text: "The account service could not be reached. Check the connection and try again." }; }
+  try { w = await (await loadSync()).whereCoinsAre(waiting); } catch { w = { where: "unknown", text: "The service could not be reached. Check your connection and try again." }; }
   if (w.where === "service") purse = w.purse;
   return w.where === "unknown" ? { ok: false, reason: "service", text: w.text } : null;
 }
@@ -514,7 +514,7 @@ async function buyVia(it, { waiting } = {}) {
       } catch (e) {
         return { ok: false, reason: e && e.code === "short" ? "short" : e && e.code === "not_sold" ? "not-sold" : "service", text: api.tradeErrorText(e) };
       }
-    } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
+    } catch { return { ok: false, reason: "service", text: "The service could not be reached. Check your connection and try again." }; }
   }
   const r = buyItem(it.id);
   return { ok: r.ok, reason: r.reason, balance: r.balance != null ? r.balance : balanceNow() };

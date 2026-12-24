@@ -108,7 +108,7 @@ console.log("\n## B. The words");
   chk(typedToEnd({ typed: { "1:p2": {} } }, outline) && !typedToEnd({ typed: { "1:p1": {}, "0:p3": {} } }, outline) && !typedToEnd(null, outline) && !typedToEnd({ typed: { "1:p2": {} } }, null),
     "a book is typed to its end when the last paragraph of its last chapter is");
   const api = read("src/assets/js/net/groups-api.js");
-  chk(api.includes('"Reading together is not ready yet. Try again later."') && api.includes('"Reading together needs two people. Invite a friend first."'), "an older service is not ready, said plainly; a group alone is told to invite a friend");
+  chk(api.includes('"This is not ready yet. Try again later."') && api.includes('"This needs two people. Invite a friend first."'), "an older service is not ready, said plainly; a group alone is told to invite a friend");
 }
 
 /* ================================================================ C */
@@ -270,7 +270,7 @@ if (B && built && API) {
       "each member's chapter, you first (66.4 A)", JSON.stringify(s && s.members));
     chk(s && s.members[3].bar === "100%" && s.members[2].bar === "0%" && s.members.every((m) => m.hidden === "true"), "with a bar each, which screen readers skip for the words beside it", JSON.stringify(s && s.members));
     chk(s && s.type && s.type.label === "Type chapter 2" && s.type.href === `/practice/?book=${BOOK}&ch=1`, "Type chapter 2, the week's chapter", JSON.stringify(s && s.type));
-    chk(s && s.note === `Week 2: chapter 2. The next chapter opens ${dayText(addWeeks(monday, 1))}. Only members see this. When everyone finishes, the camp earns a mark.`, "the week's line, and that only members see it", s && s.note);
+    chk(s && s.note === `Week 2: chapter 2. The next chapter opens ${dayText(addWeeks(monday, 1))}. Only members see this.`, "the week's line, and that only members see it", s && s.note);
     chk(s && s.buttons.length === 0, "a member who did not make the group has nothing else to press", JSON.stringify(s && s.buttons));
     /* The picture a person wears is sent from any page; it
        says nothing of the book. */
@@ -323,7 +323,7 @@ if (B && built && API) {
   {
     const { ctx, p } = await open(() => null);
     await settled(p);
-    chk(((await p.textContent("#reading-status")) || "").trim() === "Reading together is not ready yet. Try again later." && !(await p.$("#reading-list section")), "a service from before release 66: not ready, said plainly, and nothing else shows");
+    chk(((await p.textContent("#reading-status")) || "").trim() === "This is not ready yet. Try again later." && !(await p.$("#reading-list section")), "a service from before release 66: not ready, said plainly, and nothing else shows");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

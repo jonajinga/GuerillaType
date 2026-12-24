@@ -6,7 +6,11 @@
      node scripts/check-verse-source.mjs           compare, and say what differs
      node scripts/check-verse-source.mjs --write   and write src/data/poems-held.json
 
-   It needs the books in .cache/poems/ (scripts/fetch-verse.mjs).
+   It needs the books in .cache/poems/ (scripts/fetch-verse.mjs), which
+   are not in the repository. On a machine without that folder it says so,
+   compares nothing, and passes as skipped. Where the folder is there, a
+   poem that differs and is not in poems-held.json fails, and so does a
+   book that is missing from it.
 
    A poem agrees when its words stand in the book in the same order from
    its first to its last, and nothing of the book between them is left
@@ -74,10 +78,16 @@ export function compare(want, own, book) {
 }
 
 if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
-  const held = {}, ends = {}, sum = {}, read = fs.existsSync(READ) ? JSON.parse(fs.readFileSync(READ, "utf8")) : {}, sums = {};
+  if (!fs.existsSync(C)) {
+    const say = `SKIP  the books are not on this machine (${C}/), so nothing was compared. Fetch them with node scripts/fetch-verse.mjs.`;
+    console.log(say);
+    process.exit(process.argv.includes("--write") ? 1 : 0);
+  }
+  const held = {}, ends = {}, sum = {}, read = fs.existsSync(READ) ? JSON.parse(fs.readFileSync(READ, "utf8")) : {}, sums = {}, absent = [];
   const load = (from, ref) => {
     const dir = path.join(C, "se", ref, "src/epub/text");
-    const files = from === "se" ? fs.readdirSync(dir).filter((f) => !/^(endnotes|toc|colophon|uncopyright)/.test(f)).sort().map((f) => path.join(dir, f)) : ["html", "txt"].map((e) => path.join(C, "pg", `${ref}.${e}`)).filter((f) => fs.existsSync(f)).slice(0, 1);
+    const files = from === "se" ? (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => !/^(endnotes|toc|colophon|uncopyright)/.test(f)).sort().map((f) => path.join(dir, f)) : ["html", "txt"].map((e) => path.join(C, "pg", `${ref}.${e}`)).filter((f) => fs.existsSync(f)).slice(0, 1);
+    if (!files.length) absent.push(`${from} ${ref}`);
     const w = [], heads = [], lines = [];
     for (const f of files) { heads.push(w.length); for (const l of f.endsWith(".txt") ? fs.readFileSync(f, "utf8").split(/\r?\n/) : linesOf(fs.readFileSync(f, "utf8"))) { if (l === "\u0002") heads.push(w.length); else { lines.push(w.length); w.push(...words(l)); } } }
     const index = new Map();
@@ -115,5 +125,17 @@ if (import.meta.url === `file://${path.resolve(process.argv[1] || "")}`) {
   console.log(sum);
   console.log(`${passed} that differ were read and found whole${stale.length ? `; judged on other words, so held: ${stale.join(", ")}` : ""}`);
   if (process.argv.includes("--ends")) for (const [k, v] of Object.entries(ends)) console.log(k, "|", v);
-  if (process.argv.includes("--write")) fs.writeFileSync(HELD, `{\n${Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}\n`);
+  if (absent.length) console.log(`  FAIL  a book is not in ${C}/: ${absent.join(", ")}`);
+  else console.log("  PASS  every book the poems were cut from is here");
+  if (process.argv.includes("--write")) {
+    if (absent.length) process.exit(1);
+    fs.writeFileSync(HELD, `{\n${Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}\n`);
+  } else {
+    const known = fs.existsSync(HELD) ? JSON.parse(fs.readFileSync(HELD, "utf8")) : {};
+    const fresh = Object.keys(held).filter((id) => !(id in known)), over = Object.keys(known).filter((id) => !(id in held));
+    if (fresh.length) console.log(`  FAIL  ${fresh.length} differ from their books and are not held back: ${fresh.slice(0, 8).map((id) => `${id} (${held[id]})`).join(" | ")}`);
+    else console.log(`  PASS  every poem agrees with its book, was read and judged whole, or is one of the ${Object.keys(known).length} held back`);
+    if (over.length) console.log(`  FAIL  held back, though each agrees now: ${over.slice(0, 8).join(", ")} (run with --write)`);
+    if (absent.length || fresh.length || over.length) process.exit(1);
+  }
 }

@@ -37,7 +37,7 @@ async function boot() {
       show(d.on !== false);
       for (const i of inputs) { i.disabled = false; say(i, ""); }
     } catch {
-      for (const i of inputs) say(i, "The switch could not be loaded. Try again later.");
+      for (const i of inputs) say(i, "This did not load. Try again later.");
     }
   }
 

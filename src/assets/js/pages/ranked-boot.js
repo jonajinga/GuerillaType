@@ -179,6 +179,10 @@ function setText(node, text) {
 /* A figure and its small word: "101.30" and "wpm", "13th" and "of 41". */
 function setFigure(node, text) {
   if (!node) return;
+  /* "None yet" and "Not ranked" are words, not a figure and its unit. */
+  const none = !/\d/.test(text);
+  node.classList.toggle("is-none", none);
+  if (none) { node.textContent = text; return; }
   const at = text.indexOf(" "), small = document.createElement("small");
   small.textContent = at < 0 ? "" : text.slice(at + 1);
   node.replaceChildren(at < 0 ? text : `${text.slice(0, at)} `, ...(at < 0 ? [] : [small]));

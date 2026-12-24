@@ -18,13 +18,12 @@
 .svc__head{order:1}
 .svc__mine{order:2}
 .svc__boardcol{order:3;min-width:0}
-.svc__rulescard{order:4}
 .svc__head .lb__title{margin-bottom:var(--space-2)}
 .svc__intro{margin:0 0 var(--space-4);max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
 @media (min-width:1024px){
   .svc__grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:2.5rem;align-items:start}
   .svc__main,.svc__side{display:flex;flex-direction:column;gap:var(--space-5);min-width:0}
-  .svc__head,.svc__mine,.svc__boardcol,.svc__rulescard{order:0}
+  .svc__head,.svc__mine,.svc__boardcol{order:0}
 }
 
 /* The period: four across, each label on one line. */
@@ -32,7 +31,7 @@
 .svc__seg .seg__opt{min-width:0;padding-inline:.25rem;font-size:var(--fs-150);white-space:nowrap}
 @media (min-width:480px){.svc__seg .seg__opt{padding-inline:.85rem;font-size:var(--fs-200)}}
 
-/* The board and the rules: bordered, rounded cards. */
+/* The board: a bordered, rounded card. */
 .svc__card{border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0)}
 .svc .lb__status{margin:0}
 .svc .lb__status:not([hidden]){padding:var(--space-3) 0}
@@ -73,12 +72,6 @@
 .svc__mine .tt-goal[data-met] .tt-goal__text{color:var(--bg-0)}
 .svc__mine .tt-goal__bar{width:100%;height:6px;border-radius:3px;background:linear-gradient(to right,var(--bg-0) calc(var(--goal-share,0) * 100%),color-mix(in srgb, var(--bg-0) 28%, var(--fg-0)) 0)}
 
-/* The rules. */
-.svc__rulescard{padding:var(--space-5)}
-.svc__title{margin:0 0 var(--space-3);max-width:none;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
-.svc__rules{margin:0;padding:0 0 0 1.25rem;list-style:disc;max-width:none;font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
-.svc__rules li{margin:0 0 var(--space-2);padding:0;max-width:none}
-.svc__rules li:last-child{margin-bottom:0}
 /* On a phone a codename keeps its line where it can: the cells sit
    closer, and the time typed is set in the page's own face. */
 /* On a phone (owner, December 16, 2026): two columns of figures do not

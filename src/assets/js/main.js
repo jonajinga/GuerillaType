@@ -46,6 +46,14 @@ try {
   else window.addEventListener("storage", function first(e) { if (e.key !== "gt:room") return; window.removeEventListener("storage", first); fence("own"); watch("own"); });
 } catch {}
 
+/* Things put aside for a child's place and never put back
+   (room-recover.js): looked for once the page is at rest, in a browser
+   that has had such a place, which is almost none. */
+try {
+  const look = () => indexedDB.databases().then((l) => l.some((d) => d.name === "gt-rooms") && import("./room-recover.js" + (window.__cssVersion ? "?v=" + window.__cssVersion : "")).then((m) => m.offer())).catch(() => {});
+  if (document.querySelector('meta[name="gt-api"]') && indexedDB.databases) (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(look);
+} catch {}
+
 /* A migration that cannot finish (a full disk, mostly) throws rather
    than advance the version marker past work it did not do, so the next
    page load tries again. The page still has to boot. */
@@ -196,6 +204,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
 
 /* A picture book goes by itself 90 days after its last word (story/book.js). */
 try { if (localStorage.getItem("gt:books")) import("./story/book.js").then((m) => m.readBooks()).catch(() => {}); } catch {}
+/* And the counts of a child's letters after four weeks (key-weeks.js). */
+try { if (localStorage.getItem("gt:key-weeks")) import("./key-weeks.js").then((m) => m.sweep()).catch(() => {}); } catch {}
 
 /* Share buttons, every page. The listener is delegated from the
    document, so a button rendered later (the results card is built when
@@ -535,6 +545,7 @@ const map = {
   "practice-guard": () => import("./pages/guard-boot.js" + _v),
   "practice-ciphers": () => import("./pages/ciphers-boot.js" + _v),
   "practice-keep-the-fire": () => import("./pages/keep-the-fire-boot.js" + _v),
+  "practice-star-by-star": () => import("./pages/star-by-star-boot.js" + _v),
   "practice-fireworks": () => import("./pages/fireworks-boot.js" + _v),
   /* The home page is the typing test (plans/app.md, decision 13): the
      same partial as /practice/, booted by the same script. */

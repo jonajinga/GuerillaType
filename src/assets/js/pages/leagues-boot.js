@@ -148,7 +148,7 @@ function render(data) {
 
 async function load() {
   const mine = ++seq;
-  say("Loading the leagues…");
+  say("Loading…");
   try {
     if (!api) api = await import("../net/lb-api.js");
     const data = await api.getLeagues();

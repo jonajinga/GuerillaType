@@ -70,7 +70,7 @@ import type { Env } from "../env.js";
 
    - the welcome (22 November 2026, social/welcome.ts): one dispatch,
      once, when the account is made, from the account itself, in the
-     site's own words, with the owner's handle in its P.S.
+     site's own words, with the owner's handle in its last lines
 
    - friends with the owner (22 November 2026, social/owner-friend.ts):
      one dispatch, once, to each account made before that day, from the
@@ -398,7 +398,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     /* A post you follow, or one your message asked for (release 48). */
     if (r.kind === "board") out.post = Number(r.ref);
     /* The welcome dispatch (22 November 2026, social/welcome.ts): its
-       words, with the handle as it is now and the owner's for the P.S. */
+       words, with the handle as it is now and the owner's for the last lines */
     if (r.kind === "welcome") out.welcome = await welcomeFor(env, user.id, user.handle);
     /* Friends with the owner (22 November 2026, social/owner-friend.ts):
        its words, with the owner's handle as it is now. */

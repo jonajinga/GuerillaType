@@ -23,7 +23,7 @@
    page's title or the heading. Flat pairs, [passage, weight, passage,
    weight, ...], to keep the file small. */
 import { parse } from "./command-index.mjs";
-import { termsOf, slugify, termFile, TERM_FILES } from "../../src/assets/js/help/terms.js";
+import { termsOf, slugify, termFile, TERM_FILES, foldPages, openPages } from "../../src/assets/js/help/terms.js";
 import { helpShows } from "./help-switch.mjs";
 
 const SKIP_TAGS = new Set(["script", "style", "noscript", "template", "svg", "button", "nav", "form", "select", "input", "textarea", "dialog", "aside", "figure", "img", "video", "audio", "iframe", "kbd-hint"]);
@@ -255,7 +255,7 @@ export function splitIndex(index, per = PER, termFiles = TERM_FILES) {
   const termParts = Array.from({ length: termFiles }, () => ({ built: index.built, terms: {} }));
   for (const [t, list] of Object.entries(index.terms)) termParts[termFile(t, termFiles)].terms[t] = list;
   return {
-    index: { built: index.built, per, termFiles, passages: index.passages.map(({ url, title, heading }) => ({ url, title, heading })) },
+    index: { built: index.built, per, termFiles, pages: foldPages(index.passages) },
     parts,
     termParts,
   };
@@ -263,6 +263,7 @@ export function splitIndex(index, per = PER, termFiles = TERM_FILES) {
 /* The whole index again, texts and all, from the index and its parts:
    what the gates read. */
 export function joinIndex(index, readPart, readTerms) {
+  index = openPages(index);
   let whole = index;
   if (index.termFiles && !index.terms) {
     if (!readTerms) throw new Error("guide index: its terms are in files, and no reader was given for them");

@@ -6,6 +6,43 @@
 
 /** @type {[string, string, string][]} */
 export const MENDED = [
+  ["james-russell-lowell--the-cathedral", "Cordially yours,\n\n\0{\"h\":\"J.r. Lowell\"}\n\nCAMBRIDGE, _November_ 29, 1869.\n\n\0{\"h\":\"\"}\n\n", ""],
+  ["alan-seeger--the-torture-of-cuauhtemoc", "am -I- then", "am _I_ then"],
+  ["charles-and-mary-lamb--a-farewell-to-tobacco", "contrain’d", "constrain’d"],
+  ["g-k-chesterton--a-song-of-defeat", "found ray youth", "found my youth"],
+  ["james-russell-lowell--the-voyage-to-vinland", "muttered,’is", "muttered, ‘is"],
+  ["james-whitcomb-riley--kingrys-mill", "josslln’", "josslin’"],
+  ["john-donne--satire-iv", "and said; were “Nay", "and said, “Nay"],
+  ["john-greenleaf-whittier--how-the-robin-came", "corning spring", "coming spring"],
+  ["john-greenleaf-whittier--the-bashaba", "bear-skin over bead", "bear-skin over head"],
+  ["john-greenleaf-whittier--the-bashaba", "Feels, or bears", "Feels, or hears"],
+  ["john-greenleaf-whittier--the-new-home", "dark-eyed\nWeetamoo", "dark-eyed Weetamoo"],
+  ["john-greenleaf-whittier--the-new-home", "round the\nSachem", "round the Sachem"],
+  ["john-greenleaf-whittier--the-new-home", "green-banked\nPennacook", "green-banked Pennacook"],
+  ["john-greenleaf-whittier--the-ranger", "Robert rawlin", "Robert Rawlin"],
+  ["john-greenleaf-whittier--the-ranger", "Leave, your", "Leave your"],
+  ["john-greenleaf-whittier--the-wedding", "of the bills", "of the hills"],
+  ["john-greenleaf-whittier--the-wedding", "\nin the gravelly", "\nIn the gravelly"],
+  ["john-greenleaf-whittier--the-wedding", "\nfrom the banks", "\nFrom the banks"],
+  ["oliver-wendell-holmes--a-family-record", "hell-hounds of calm", "hell-hounds of Montcalm"],
+  ["oliver-wendell-holmes--vestigia-quinque-retrorsum", "ere be flies", "ere he flies"],
+  ["robert-burns--the-ordination", "the Ligh Kirk", "the Laigh Kirk"],
+  ["robert-w-service--the-ballad-of-the-northern-lights", "I’ts a", "It’s a"],
+  ["rudyard-kipling--the-long-trail", "on tile Long", "on the Long"],
+  ["thomas-hood--ode-to-sir-andrew-agnew-bart", "Yeas, all", "Yea, all"],
+  ["thomas-hood--ode-to-sir-andrew-agnew-bart", "Right know I", "Right glad I"],
+  ["vachel-lindsay--epitaphs-for-two-players", "An old actor at the Player’s Club told me that Edwin Booth\nfirst impersonated Hamlet when a barnstormer in California.\nThere were few theatres, but the hotels were provided\nwith crude assembly rooms for strolling players.", "\0{\"e\": [\"An old actor at the Player’s Club told me that Edwin Booth first impersonated Hamlet when a barnstormer in California. There were few theatres, but the hotels were provided with crude assembly rooms for strolling players.\"]}"],
+  ["vachel-lindsay--epitaphs-for-two-players", "In which he is remembered in similitude, by reference to Yorick,\nthe king’s jester, who died when Hamlet and Ophelia were children.", "\0{\"e\": [\"In which he is remembered in similitude, by reference to Yorick, the king’s jester, who died when Hamlet and Ophelia were children.\"]}"],
+  ["william-bell-scott--the-witchs-ballad", "miminy mouth;\n\nElspie", "miminy mouth;\nElspie"],
+  ["william-bell-scott--the-witchs-ballad", "only son;\n\nThere", "only son;\nThere"],
+  ["g-k-chesterton--the-new-freethinker", "well known.\nDoes", "well known,\nDoes"],
+  ["g-k-chesterton--the-new-freethinker", "the hen-ens shook", "the heavens shook"],
+  ["g-k-chesterton--the-new-freethinker", "all sores of things", "all sorts of things"],
+  ["john-masefield--cape-horn-gospel-ii", "an ’tacks", "an’ tacks"],
+  ["laura-e-richards--an-indian-ballad", "Take Peeksy Wiggin", "Take Pecksy Wiggin"],
+  ["oliver-wendell-holmes--a-song", "the but of the old rams horn", "the butt of the old ram’s horn"],
+  ["rudyard-kipling--the-rhyme-of-the-three-captains", "This ballad appears to refer to one of the exploits of the notorious Paul\nJones, the American pirate. It is founded on fact.", "\0{\"e\": [\"This ballad appears to refer to one of the exploits of the notorious Paul Jones, the American pirate. It is founded on fact.\"]}"],
+  ["sidney-lanier--the-power-of-prayer-or-the-first-steamboat-up", "By Sidney and Clifford Lanier.", "\0{\"e\": [\"By Sidney and Clifford Lanier.\"]}"],
   ["bliss-carman--a-vagabond-song", "rise and-follow", "rise and follow"],
   ["bliss-carman--winter-streams", "from there icy bells", "from their icy bells"],
   ["charlotte-druitt-cole--christmas-eve", "In Christmas Eve", "On Christmas Eve"],
@@ -61,6 +98,21 @@ export const MENDED = [
   ["william-johnson-cory--school-fencibles", "pierce our\nQueen", "pierce our Queen"],
   ["william-johnson-cory--school-fencibles", "corsair crews?", "corsair crews?”"],
   ["william-shakespeare--when-daffodils-begin-to-peer", "The, lark", "The lark"],
+  ["alfred-lord-tennyson--northern-farmer", "I’ve ‘ed", "I’ve ’ed"],
+  ["alfred-lord-tennyson--northern-farmer", "‘a said", "’a said"],
+  ["edgar-a-guest--james-whitcomb-riley", "ever-lasting", "everlasting"],
+  ["james-whitcomb-riley--how-john-quit-the-farm", "better chance-\n", "better chance—\n"],
+  ["john-greenleaf-whittier--cassandra-southwick", "Cassandra?-Bethink", "Cassandra?—Bethink"],
+  ["john-greenleaf-whittier--marguerite", "work of her bands", "work of her hands"],
+  ["john-greenleaf-whittier--mary-garvin", "Saco’s’ falls", "Saco’s falls"],
+  ["john-greenleaf-whittier--mary-garvin", "pararphrase", "paraphrase"],
+  ["john-greenleaf-whittier--mary-garvin", "maiden-hood", "maidenhood"],
+  ["john-greenleaf-whittier--mary-garvin", "Oh, forbear to chide", "“Oh, forbear to chide"],
+  ["john-greenleaf-whittier--the-frost-spirit", "Frost Spirit comes\nYou may trace", "Frost Spirit comes! You may trace"],
+  ["john-greenleaf-whittier--the-frost-spirit", "Frost Spirit comes!\nLet us meet", "Frost Spirit comes! Let us meet"],
+  ["rudyard-kipling--screw-guns", "field-guns?\nBy God", "field-guns? By God"],
+  ["rudyard-kipling--screw-guns", "old darlin’s!\nOut drag-ropes", "old darlin’s! Out drag-ropes"],
+  ["walter-de-la-mare--the-song-of-the-soldiers", "but ten —-", "but ten—"],
   // Another poem follows this one in its book, with no name over it.
   ["william-wordsworth--she-dwelt-among-th-untrodden-ways", "\n\nA slumber did my spirit seal;\n\tI had no human fears:\nShe seemed a thing that could not feel\n\tThe touch of earthly years.\n\nNo motion has she now, no force;\n\tShe neither hears nor sees,\nRolled round in earth’s diurnal course\n\tWith rocks and stones and trees!", ""],
 ];
@@ -95,7 +147,7 @@ export function unturn(/** @type {any[]} */ body, /** @type {{ has(w: string): b
         whole++;
         /* A word parted at the turn is one word; "land-breeze" keeps its hyphen. */
         if (one) lines[at] = lines[at].slice(0, -1);
-        lines[at] += (half ? "" : " ") + end;
+        lines[at] += (half || lines[at].endsWith("—") ? "" : " ") + end;
         longest = Math.max(longest, lines[at].trim().length);
       });
       return lines;

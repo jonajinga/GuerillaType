@@ -86,7 +86,7 @@ export function mountFind({ signal } = {}) {
       if (search.value.trim()) apply();
       if (enter) openFirst();
     }).catch(() => {
-      if (search.value.trim()) say("The settings did not load. Check your connection, then try again.", true);
+      if (search.value.trim()) say("This did not load. Check your connection and try again.", true);
     });
   }
   function say(line, now) {
@@ -137,7 +137,7 @@ export function mountFind({ signal } = {}) {
     results.hidden = !shown.length;
     const q = `“${raw}”`;
     const line = shown.length ? `${shown.length} ${shown.length === 1 ? "setting matches" : "settings match"} ${q}.` : `No settings match ${q}.`;
-    if (!shown.length) emptyText.textContent = `${line} Try a shorter word, or another word for the same thing, such as font, sound or keyboard.`;
+    if (!shown.length) emptyText.textContent = `${line} Try a shorter word, or another word for the same thing.`;
     empty.hidden = !!shown.length;
     say(line, now);
     return shown.length;
