@@ -18,9 +18,9 @@ export const KINDS = { stone: { c: "#c4a184", chip: "#c9a98c", glow: "#ffb27a" }
    stones grown together, with the seam showing where it will part. */
 export const kindOf = (text, piece) => { const n = [...text].length; return piece || n >= 7 ? "iron" : n <= 4 ? "stone" : n === 5 ? "ice" : "crystal"; };
 export const SHIPS = {
-  dart: { name: "Dart", spring: 420, damp: 34, hull: "#f1ede2", trim: "#d8432f", dark: "#8f8a94", bolt: "#ffe08a", flame: "#ff9a4a" },
-  beetle: { name: "Beetle", spring: 100, damp: 18, hull: "#e9b23c", trim: "#2c5f73", dark: "#8a5f22", bolt: "#a8f0ff", flame: "#6fd8ff" },
-  skiff: { name: "Skiff", spring: 90, damp: 17, hull: "#6fc3b0", trim: "#f3e8d2", dark: "#2f6a66", bolt: "#ffc0f0", flame: "#ff8ac8" },
+  dart: { spring: 420, damp: 34, hull: "#f1ede2", trim: "#d8432f", dark: "#8f8a94", bolt: "#ffe08a", flame: "#ff9a4a" },
+  beetle: { spring: 100, damp: 18, hull: "#e9b23c", trim: "#2c5f73", dark: "#8a5f22", bolt: "#a8f0ff", flame: "#6fd8ff" },
+  skiff: { spring: 90, damp: 17, hull: "#6fc3b0", trim: "#f3e8d2", dark: "#2f6a66", bolt: "#ffc0f0", flame: "#ff8ac8" },
 };
 
 export function createStarsStage(box, { ship: shipId = "dart", reduced = false, lives: most = 0, figureOf = null, look = {} } = {}) {

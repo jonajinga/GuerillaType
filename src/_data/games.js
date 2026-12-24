@@ -153,7 +153,7 @@ export default withPlaceIcons([
     icon: "rocket",
     words: true,
     rule: "Type a word before it hits your ship.",
-    goal: "Shoot down the asteroids before they reach your ship.",
+    goal: "Type a word before it hits your ship.",
     hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
     folds: ["modes", "picks"],
     picks: { name: "Ship", list: [{ id: "dart", label: "Dart" }, { id: "beetle", label: "Beetle" }, { id: "skiff", label: "Skiff" }] },
@@ -207,7 +207,7 @@ export default withPlaceIcons([
        own game again since: the owner likes it better so. The address is
        new, since browsers may keep the redirect the old one had. */
     rule: "Type a word before it lands.",
-    goal: "Shoot down the falling words before they reach the towers.",
+    goal: "Type a word before it lands.",
     hook: "Words fall toward six towers. Type one to shoot it down.",
     /* The pictures on the start screen (games/picks.js), drawn from the stage
        itself by scripts/draw-game-picks.mjs. */
