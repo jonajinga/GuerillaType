@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-notes): a note for every author, and a verse gate that can fail (2026-12-24)
+
+- `npm run author-notes` failed: the last batches brought 106 authors with no note. It printed only the first eight, so the gap looked small; it now says how many. The notes are in `src/_data/authorNotes.json`. Second readers (coding agents, not people) read each against pages they opened, nearly always Wikipedia or Wikisource; some claims were seen only in search results. What they doubted was corrected or cut.
+- `scripts/check-verse-source.mjs` now says plainly that nothing was compared, and passes as skipped, on a machine without `.cache/poems/`. Where the books are, it fails, which it never did before: on a poem that differs from its book and is not held back, on one held back that now agrees, and on a book that is missing. A full run passes: 25,008 poems compared, 102 held back as before.
+- `docs/data.md`: `author-notes` is run for every batch of books.
+
 ## Release 877: ten more constellations in Star by Star (2026-12-24)
 
 - Phase 2 of plans/constellations.md, the first ten of the 78 left: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Eighty lines, each from a source that was opened, and each read again by a reader who had not written it; 13 of the 90 texts were corrected.
