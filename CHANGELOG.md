@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-raid-music: Boss raid has Boss Battle's music (2026-12-24)
+
+- The page of the games played together owns the music, as the shell does for the others: play-together-page.js asks a round for mood() ten times a second. The raid plays Boss Battle's round, which had it already.
+- A key of the countdown begins nothing. The music is held while the page is hidden, since a round together has no pause.
+- The page's one speaker turns the sounds and the music off, and on again only what it turned off.
+- The guide says "some of the games", so that it need not name each.
+- New gate: together-music, with accounts on only. It plays the page.
+
 ## Release 934: Music that follows the round (2026-12-24)
 
 - The owner asked how sound could add intensity to a round, and said of the trial, "The scores are fantastic". Typing Race, Boss Battle, and Keep the Fire have it first.

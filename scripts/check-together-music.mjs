@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+/* The music of the games played together (pages/play-together-page.js;
+   plans/games-score.md), in rounds beside seats the game plays. What a theme
+   sounds like is game-music's to hold; here is what the page does with it.
+
+     A. Nothing is started before the first key, nor by a key of the countdown.
+        The first key makes no part of the music, and the music waits for its
+        letter to be painted. A round left is silent.
+     B. Each game is played to its win and its loss, with the silence and the
+        right end, no other end over it, and nothing after.
+     C. It gives way to a background sound and to a hidden page, and comes back.
+        With Mute all sounds, or the music off, there is none and none is loaded.
+        The one switch turns sounds and music off, and on again only what it
+        turned off.
+
+   Needs a build with accounts and rooms.
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-together-music.mjs [--game=raid] */
+import { chromium } from "./lib/gate-browser.mjs";
+
+const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
+const wanted = (process.argv.find((a) => a.startsWith("--game=")) || "").slice(7);
+let pass = 0, fail = 0;
+const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
+const GAMES = ["raid"].filter((g) => !wanted || g === wanted), NAME = { raid: "Boss raid", tug: "Tug of War" };
+const browser = await chromium.launch();
+
+const ears = () => {
+  window.__voices = 0; const join = AudioNode.prototype.connect, heard = [], live = (n) => !(n.context instanceof OfflineAudioContext);
+  for (const K of [OscillatorNode, AudioBufferSourceNode]) { const own = K.prototype.start; K.prototype.start = function (...a) { if (live(this)) window.__voices++; return own.apply(this, a); }; }
+  AudioNode.prototype.connect = function (to, ...a) { if (live(this) && to === this.context.destination && !(this instanceof AnalyserNode)) { const an = this.context.createAnalyser(); an.fftSize = 8192; join.call(this, an); heard.push(an); } return join.call(this, to, ...a); };
+  window.__hear = () => heard.reduce((m, an) => { const d = new Float32Array(8192); an.getFloatTimeDomainData(d); return d.reduce((q, v) => Math.max(q, Math.abs(v)), m); }, 0);
+};
+async function open(game, prefs = {}, rate = 1) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 500 }, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await p.route("**/totals/run", (r) => r.fulfill({ status: 204, body: "" }));
+  await p.addInitScript(ears);
+  await p.addInitScript(([prefs, rate]) => { window.__ttGameRate = rate; if (localStorage.getItem("tt:profiles")) return; localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: { bestFireworks: false, ...prefs }, settings: {}, sessions: [], gameStats: { rounds: 0, totalCaught: 0, byMode: {} }, achievements: [] }])); localStorage.setItem("tt:active-profile", JSON.stringify("p_gate")); }, [prefs, rate]);
+  await p.goto(`${B}/games/together/?game=${game}`); await p.waitForFunction(() => window.__ttRaid); await p.waitForSelector("#tg-go:not([hidden])");
+  return { ctx, p, errors };
+}
+const snap = (p) => p.evaluate(() => window.__ttRaid.snapshot());
+const music = (p) => p.evaluate(() => { const m = window.__ttRaid.music(); return { ...m, heard: (m.log || []).map(([, k, on]) => (on ? "" : "-") + k) }; });
+const playing = (p, want = true, timeout = 15000) => p.waitForFunction((w) => !!window.__ttRaid.music().playing === w, want, { timeout }).then(() => true, () => false);
+const hears = async (p, ms = 500) => { let h = 0; for (let t = 0; t < ms; t += 80) { h = Math.max(h, await p.evaluate(() => window.__hear())); await p.waitForTimeout(80); } return h; };
+/* Under way: past the countdown, with a word to type. */
+const ready = (p) => p.waitForFunction(() => { const s = window.__ttRaid.snapshot(); return s.state === "play" && (s.game === "raid" ? s.phase === "fight" && s.word : s.pair); }, null, { timeout: 40000 });
+const begin = async (p) => { await p.click("#tg-go"); await ready(p); };
+/* The key a good typist presses next. */
+const next = (s) => {
+  if (s.game === "tug") { if (!s.pair) return null; const i = s.mine ? s.mine - 1 : 1; return [...s.pair[i]][s.typed]; }
+  if (s.phase !== "fight" || !s.word || !(s.hearts > 0)) return null;
+  if (s.rally && !s.wind && (s.rally.typed || !s.typed)) return s.rally.word[s.rally.typed];
+  return s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3) ? [...s.guard][s.guarded] : [...s.word][s.typed];
+};
+async function type(p, { gap = 60, keys = Infinity, limit = 60000 } = {}) {
+  for (let n = 0, end = Date.now() + limit; n < keys && Date.now() < end;) {
+    const s = await snap(p); if (s.state === "end") return; const k = next(s);
+    if (k) { n++; await p.keyboard.press(k === " " ? "Space" : k); } await p.waitForTimeout(k ? gap : 15);
+  }
+}
+
+for (const game of GAMES) {
+  console.log(`\n${NAME[game]}`);
+  const jobs = [
+    async () => {
+      const { ctx, p, errors } = await open(game); await p.click("#tg-go"); await p.waitForFunction(() => window.__ttRaid.state === "play");
+      await p.evaluate(() => { window.__ready = window.__voices; }); for (const k of "xq") { await p.keyboard.press(k); await p.waitForTimeout(200); }
+      const early = await music(p); chk(!early.playing && !early.heard.length, "A. a key of the countdown begins no music");
+      await ready(p); await p.waitForTimeout(600);
+      await p.evaluate(() => {
+        const made = {}; let typed = 0; const own = window.requestAnimationFrame.bind(window);
+        for (const n of ["createOscillator", "createBufferSource", "createGain", "createBuffer"]) { const o = BaseAudioContext.prototype[n]; BaseAudioContext.prototype[n] = function (...a) { made[n] = (made[n] || 0) + 1; return o.apply(this, a); }; }
+        window.requestAnimationFrame = (f) => (typed && performance.now() < typed + 400 ? setTimeout(() => own(f), 400) : own(f));
+        addEventListener("keydown", () => { typed = performance.now(); for (const k in made) delete made[k]; window.__waits = null; }, { once: true, capture: true });
+        addEventListener("keydown", () => { window.__made = { ...made }; setTimeout(() => { window.__waits = !window.__ttRaid.music().playing; }, 250); }, { once: true });
+      });
+      await type(p, { keys: 1 }); await p.waitForFunction(() => window.__waits != null); const { waits, made } = await p.evaluate(() => ({ waits: window.__waits, made: window.__made }));
+      chk(waits && await playing(p) && !Object.keys(made).length, "A. the first key makes no sound part, and the music begins once its letter is painted", JSON.stringify(made));
+      await p.keyboard.press("Escape"); await p.click("#tg-quit"); await p.waitForTimeout(1500); const h = await hears(p); chk(h < 0.0005 && !(await music(p)).playing, "A. a round left is silent", h.toFixed(5));
+      chk(!errors.length, "A. no page errors", errors.join(" | ")); await ctx.close();
+    },
+    async () => {
+      const { ctx, p } = await open(game); await begin(p); await type(p, { keys: 6, gap: 90 }); const was = await playing(p);
+      await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/audio-context\.js/.test(n))); window.__give = m.setBackgroundOn; window.__give(true); });
+      const gone = await playing(p, false, 3000); await p.evaluate(() => window.__give(false)); const back = await playing(p, true, 8000);
+      chk(was && gone && back, "C. it gives way to a background sound, and comes back", [was, gone, back].join());
+      const hide = (on) => p.evaluate((on) => { Object.defineProperty(document, "hidden", { configurable: true, get: () => on }); document.dispatchEvent(new Event("visibilitychange")); }, on);
+      await hide(true); const hid = await playing(p, false, 3000); await hide(false); chk(hid && await playing(p, true, 8000), "C. it is silent while the page is hidden, and comes back"); await ctx.close();
+    },
+    ...[["Mute all sounds on", { soundMuted: true }], ["Game music off", { gameMusic: false }]].map(([name, prefs]) => async () => {
+      const { ctx, p } = await open(game, prefs); await begin(p); await type(p, { keys: 6, gap: 90 }); await p.waitForTimeout(900); const m = await music(p), got = await p.evaluate(() => performance.getEntriesByType("resource").some((r) => /score\/(player|worker)\.js/.test(r.name)));
+      chk(!m.on && !m.playing && !got, `C. ${name}: no music, and none is loaded`); await ctx.close();
+    }),
+    async () => {
+      const { ctx, p } = await open(game, { gameSounds: false }), prefs = () => p.evaluate(() => { const q = JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; return [q.gameSounds, q.gameMusic]; }), shown = () => p.getAttribute("#tg-sound", "aria-pressed");
+      const a = await shown(); await p.click("#tg-sound"); const b = await prefs(), c = await shown(); await p.click("#tg-sound"); const d = await prefs();
+      chk(a === "true" && b.join() === "false,false" && c === "false" && d.join() === "false,true" && (await shown()) === "true", "C. the switch turns both off, and on again only what it turned off", JSON.stringify([a, b, c, d])); await ctx.close();
+    },
+  ];
+  const played = (want, prefs, rate, how) => async () => {
+    const { ctx, p, errors } = await open(game, prefs, rate); await begin(p); await type(p, how); await p.waitForFunction(() => window.__ttRaid.state === "end", null, { timeout: 90000 }).catch(() => {});
+    const m = await music(p), end = m.heard.slice(-2).join(), last = await p.evaluate(() => window.__ttRaid.sounds().last);
+    chk(end === `hush,${want}` && !["win", "lose"].includes(last), `B. ${want === "win" ? "won" : "lost"}, with the silence and the end, and no other end`, `${m.heard.slice(-10).join(" ")}; ${last}`);
+    const sung = await hears(p, 1200); await p.waitForTimeout(6500); const after = await hears(p, 600);
+    chk((game === "tug" || sung > 0.003) && after < 0.0005, "B. and then nothing sounds", `${sung.toFixed(3)}, ${after.toFixed(5)}`); chk(!errors.length, "B. no page errors", errors.join(" | ")); await ctx.close();
+  };
+  if (game === "raid") jobs.push(played("win", { gamePace: { raid: 15 } }, 3, { gap: 0, limit: 200000 }), played("loss", { gamePace: { raid: 130 } }, 4, { gap: 1500, limit: 120000 }));
+  else jobs.push(played("win", {}, 2, { gap: 0, limit: 200000 }), played("loss", {}, 2, { gap: 900, limit: 200000 }));
+  let at = 0; await Promise.all([0, 1, 2].map(async () => { while (at < jobs.length) { const j = jobs[at++]; try { await j(); } catch (e) { chk(false, "a round could not be played", String(e).split("\n")[0]); } } }));
+}
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

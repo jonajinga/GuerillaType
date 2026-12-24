@@ -59,11 +59,18 @@ The shell does the rest.
 
 Each lair keeps the chords it has now, with a gait of its own.
 
+## The games played together
+
+`pages/play-together-page.js` owns the music there, as the shell does elsewhere. A round names its theme in `mood()`, since the room draws the order of the bosses and the place. A key of the countdown begins nothing. There is no pause, so a hidden page is what silences it. `npm run together-music` plays them.
+
+| Game | Danger | Progress | Last |
+| --- | --- | --- | --- |
+| Boss raid | As Boss Battle | As Boss Battle: the room holds the boss's health, so every seat has the same drums | The person's own last heart, or the end of the fifth boss |
+
 ## The other games
 
 | Game | What the music would do |
 | --- | --- |
-| Boss raid | As Boss Battle. The room holds the boss's health, so every seat hears the same drums. |
 | Tug of War | Danger is how near the water our front player stands. Last is the final pull. It has a drum now, and the score's would replace it. |
 | Skyline Guard | Danger is the lowest thing still falling. Last is the last city, or the end of the timed round. |
 | Star Shooter | Danger is the nearest asteroid. Last is the last life. |
