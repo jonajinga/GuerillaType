@@ -21,7 +21,7 @@
 .breadcrumbs:has(+ .site-main > .svc){max-width:calc(76rem + 2 * var(--gutter))}
 .breadcrumbs:has(+ .site-main > .lb) .breadcrumbs__link{margin-left:-7px;padding-left:0}
 .lbg > .glist + .glist{margin-top:var(--space-4)}
-.lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+.lb__status{margin:var(--space-4) 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
 /* The games' and the endless boards: while the board loads, the line
    that says how it ranks waits with it (release 435). */
 .glist > .lb__status:not([hidden]) ~ .glist__footnote{display:none}

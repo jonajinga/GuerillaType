@@ -174,7 +174,7 @@ async function childRoom() {
 
   const q = new URLSearchParams(location.search);
   if (q.has("full")) say(FULL_TEXT);
-  if (q.has("not")) say("That page is not part of a child's place.");
+  if (q.has("not")) say("That is not part of a child's place.");
   if (q.has("need")) say("On this computer, that way of signing in is not enough. Use one of these.");
   if (q.has("auth") || q.has("need")) comeBack({ quiet: true });
   if (location.search) history.replaceState(history.state, "", location.pathname);
@@ -281,8 +281,8 @@ async function ownRoom() {
 
 /* The adult's things that were put aside and never put back. */
 async function kept() {
-  const m = await import("../room-recover.js" + _v), things = await m.strayThings(), how = things && await m.whose(things);
-  if (!things || how === "other") return;
+  const m = await import("../room-recover.js" + _v), things = await m.strayThings(), how = things && things.how;
+  if (!things) return;
   const go = $("#who-kept-go"), note = $("#who-kept-note");
   go.firstElementChild.textContent = how === "open" ? "Put them back" : "Sign in";
   note.textContent = how === "open" || !things.handle ? m.KEPT : `${m.KEPT} Sign in as ${things.handle} to open them.`;
@@ -303,7 +303,7 @@ export function mountWho() {
   /* room-watch.js is finishing a move, and opens this page again. */
   if (r && r.to) {
     say("One moment…");
-    setTimeout(() => say("This is taking longer than it should. Nothing is lost. Reload the page to go on."), 6000);
+    setTimeout(() => say("This is taking longer than it should. Nothing is lost. Reload the page."), 6000);
     return undefined;
   }
   return inChildRoom() ? childRoom() : ownRoom();

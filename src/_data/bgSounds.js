@@ -10,6 +10,8 @@ import { dataOrigin } from "../../lib/data-origin.js";
 setDataBase({ origin: dataOrigin() });
 const out = BG_SOUNDS.slice();
 out.stations = bgStationsHere();
+/* The picker's headings, each with its stations. */
+out.stationGroups = [...new Set(out.stations.map((s) => s.group))].map((name) => ({ name, stations: out.stations.filter((s) => s.group === name) }));
 /* Those a station plays, not all that the host holds. */
 const onStations = new Set(out.stations.flatMap((s) => bgListsOf(s.id).flatMap((l) => l.pieces)));
 out.hosted = dataOrigin() ? BG_HOSTED.filter((t) => onStations.has(t.id)) : [];

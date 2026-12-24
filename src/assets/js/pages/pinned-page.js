@@ -30,7 +30,7 @@ function render(focus) {
   list.style.minHeight = "";
   if (!pins.length) {
     /* The empty state (apple.empty's part): one line, one action. */
-    list.innerHTML = `<li class="ap-empty ap-empty--in pinned-empty"><p class="ap-empty__line">Nothing pinned yet. Pin, in a test's Options, keeps the test here as you set it up.</p><a class="btn btn--primary btn--big" data-start-key href="/practice/">Start typing</a></li>`;
+    list.innerHTML = `<li class="ap-empty ap-empty--in pinned-empty"><p class="ap-empty__line">Nothing pinned yet. Use Pin in a test's Options.</p><a class="btn btn--primary btn--big" data-start-key href="/practice/">Start typing</a></li>`;
   } else {
     list.innerHTML = pins.map((p, i) => {
       const name = htmlEscape(p.label);
