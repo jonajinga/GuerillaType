@@ -92,6 +92,7 @@ const verse = (n, lines, say, look) => ({ lines, beats: [{ at: [lines.length - 1
 export const story = {
   id: "ship", title: "I Saw a Ship A-Sailing", from: { work: "The Real Mother Goose", year: 1916 }, ages: "All ages", grain: "verse",
   about: "A ship, four-and-twenty mice, and a duck.",
+  wants: ["A ship is coming", "The ship needs her sails", "The ship needs her sailors", "The ship needs a captain", "The book is done"],
   start: { set: { verse: 0 }, look: "The sea, with low hills behind it and three clouds. There is no ship yet." },
   pages: [
     verse(1, ["I saw a ship a-sailing,", "A-sailing on the sea;", "And, oh! it was all laden", "With pretty things for thee!"],

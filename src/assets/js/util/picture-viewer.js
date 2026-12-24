@@ -23,6 +23,7 @@
    words read from /data/myth-pictures.json on the first press. */
 
 import { icon } from "./icons.js";
+import { dataUrl } from "../engine/data-url.js";
 
 let dialog = null, frame = null, img = null, creditEl = null, infoBtn = null, rightsEl = null, statusEl = null;
 let opener = null;
@@ -169,7 +170,7 @@ export async function openPicture(el) {
       return;
     }
     const m = all.pictures && all.myths ? all.pictures[all.myths[key.slice(5)]] : null;
-    if (m) show({ src: m.src, w: m.w, h: m.h, alt: m.alt, title: m.work, artist: m.artist, year: m.year || "", license: m.rights, mat: m.kind !== "painting" }, el);
+    if (m) show({ src: dataUrl(m.src), w: m.w, h: m.h, alt: m.alt, title: m.work, artist: m.artist, year: m.year || "", license: m.rights, mat: m.kind !== "painting" }, el);
     return;
   }
   let all;

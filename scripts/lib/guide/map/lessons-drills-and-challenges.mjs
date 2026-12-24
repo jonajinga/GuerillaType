@@ -55,6 +55,15 @@ export default {
         open: [{ label: "Open Your texts", href: "/texts/" }, { label: "Open the lessons", href: "/lessons/" }],
       },
     ] },
+    { title: "First keys", articles: [
+      {
+        slug: "first-keys", title: "First keys",
+        summary: "One key at a time for a child who is new to a keyboard: the letters of a name, the two keys with bumps, the voice, and what is kept.",
+        asks: ["first keys", "teach a young child to type", "a child who cannot read", "letters of my name", "keys with bumps", "typing for a five year old"],
+        also: ["lessons", "picture-stories", "accessibility"],
+        open: [{ label: "Open First keys", href: "/first-keys/" }],
+      },
+    ] },
     { title: "Picture stories", articles: [
       {
         slug: "picture-stories", title: "Picture stories",
