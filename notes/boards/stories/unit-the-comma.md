@@ -2,6 +2,8 @@
 
 For age 11 and up. Written December 24, 2026. The eleven lines and their captions are in `art/stories/comma.mjs`; the terms, the check, and the source are in `art/subjects/writing-comma.mjs`. The authority is rules 2, 3, and 4 of the 1918 text, as for unit 1 (`unit-the-sentence.md`).
 
+The coordinating session approved it on December 24, 2026, in the place of the owner, who was away; it is not their own word. The owner has still to hear its sounds.
+
 ## A second reading, three times
 
 Somebody who had not written it read the words against the book before anything was drawn, and changed eight of eleven lines. They then read the captions, the drawing, and the check, asked for three changes, and signed it. Every change was taken as worded.
