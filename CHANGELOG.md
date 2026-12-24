@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 904: ten more constellations, the third ten (2026-12-24)
+
+- The first batch of the 68 left (plans/constellations.md): the Herdsman, the Maiden, Hercules, the Charioteer, the Dragon, the Little Bear, Cepheus, the Sea Monster, the Water Bearer, and the Keel. Ninety-two lines, each from a source that was opened, and each read again by a reader who had not written it; 19 of the 102 texts were corrected.
+- Ten drawings of our own over the true places of the stars. `person` in games/constellations-pencil.js builds a figure from its joints, so that shoulders, hands and feet can stand on the stars, and `scales` covers a body with scales.
+- They join the nights at once, and the day's deck on February 2, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move THIRD in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first forty days.
+- The chart and its list, before they grow to 88: a name is left off where it would lie on another (pressing a figure says it), and the list holds the next three and up to six of those found, the ones with a star in haze first. With all 30 found the list on a phone was 1,518 pixels tall.
+
 ## Release 903: a cat on a roof, and light that left its star years ago (2026-12-24)
 
 - Astronomy's sixth and last unit, Stars and galaxies, for age 11 and up (art/stories/stars.mjs, art/subjects/astronomy-stars.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-stars.md). The sky over the roof is the true one for the middle of August at 43 degrees north; the four stars, the nearest star's distance, the line of the Sun's life, and the galaxy's width with the Sun in it are drawn to scale; and nothing in it can frighten a child.
