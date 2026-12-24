@@ -12,11 +12,15 @@
         <header> with ap-title (a list or section page) or ap-head (an
         item page's head, a book's).
      C. No chips: no class named chip or chips (tag-chip, mods__chips).
+        Names inside a drawing do not count: sparks may be chips.
      B. No boxed lists: no class that ends in -card or -cards (a list of
         boxes, such as drill-card or lesson-card). The tiles of large
         numbers are ap-tile, and a cover is author-book.
-        Two lists are named and allowed, each built as the owner
-        approved it drawn: trading-cards, the things on offer in Trades,
+        These are named and allowed, each built as the owner approved
+        it drawn: story-cards, the picture stories, and unit-card, a
+        subject's units (plans/stories-and-courses.md); fig-card, a
+        figure in Stats that was a paragraph (plans/plain-to-seen.md;
+        all three December 23, 2026); trading-cards, the things on offer in Trades,
         each a picture as on the Shop's shelves (December 22, 2026), and
         tog-cards, Together's card for each group (plans/groups.md,
         together-a; December 23, 2026).
@@ -88,8 +92,11 @@ const STILL = {
    as the page's h1 at the head of the text (reader/reader.js,
    reader__title; for a quote or an idiom, which show no title, one for
    a screen reader), as a book's page has its ap-head. A large title
-   over it would push the text down and name it twice. */
-const NO_TITLE = new Set(["home", "practice", "read"]);
+   over it would push the text down and name it twice.
+   A child's two screens, First keys and the child's place, have none:
+   each is a room of its own, with its own h1 drawn large
+   (plans/families.md; December 24, 2026). */
+const NO_TITLE = new Set(["home", "practice", "read", "first-keys", "child"]);
 
 if (!existsSync(join(SITE, "index.html"))) { console.log(`check-apple: no built site at ${relative(ROOT, SITE) || SITE}; run npm run build first`); process.exit(1); }
 
@@ -115,7 +122,7 @@ const hasClass = (tag, c) => (attrOf(tag, "class") || "").split(/\s+/).includes(
 const strip = (h) => h.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/<style\b[\s\S]*?<\/style>/gi, "").replace(/<template\b[\s\S]*?<\/template>/gi, "");
 
 /* Named one by one (B and S, above): nothing else of either kind passes. */
-const CARDS_DRAWN = ["trading-cards", "tog-cards"];
+const CARDS_DRAWN = ["trading-cards", "tog-cards", "story-cards", "unit-card", "fig-card"];
 function rules(raw) {
   const html = strip(raw);
   const main = (/<main\b[\s\S]*<\/main>/.exec(html) || [html])[0];
@@ -128,7 +135,7 @@ function rules(raw) {
     if (/<h1\b/.test(main.slice(m.index, end))) { titled = true; break; }
   }
   out.T = titled ? "" : "no large title";
-  const cls = classes(main);
+  const cls = classes(main.replace(/<svg\b[\s\S]*?<\/svg>/gi, ""));
   const chips = [...cls].filter((c) => /(^|[-_])chips?($|[-_])/.test(c));
   out.C = chips.length ? chips.slice(0, 3).join(" ") : "";
   const boxes = [...cls].filter((c) => /-cards?$/.test(c) && !CARDS_DRAWN.includes(c));
