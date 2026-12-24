@@ -129,7 +129,7 @@ const ALL_GAMES = [
   { id: "fireworks", url: "/practice/fireworks/", modes: [["square", "fireworks-square"], ["harbor", "fireworks-harbor"], ["fair", "fireworks-fair"]], quit: true, rate: 8 },
   /* Keep the Fire (plans/games.md, section 6); its own gate is
      check-keep-the-fire.mjs. A night runs four minutes or more. */
-  { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
+  { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"], ["tonight", "fire-tonight"], ["watch", "fire-watch"]], quit: true, rate: 8 },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the

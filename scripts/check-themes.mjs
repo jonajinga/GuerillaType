@@ -75,6 +75,8 @@ function over(bg, fg, k) { const at = (h, s) => (parseInt(h.slice(1), 16) >> s) 
 const ACCENT_RINGS = {
   ".live-kb__knob": "bg-0", ".live-kb__svg[data-shaping]": "bg-0", ".chart-table__scroll": "bg-0", ".wb-try": "bg-0", ".wb-depth__glass": "bg-0", ".results-pointer": "bg-0",
   ".tt-flags__btn": "bg-0", ".missed-d3__scroll": "bg-0", ".game-stats__scroll": "bg-0", ".item-cover__open": "bg-0", ".pv__close": "bg-0", ".myth-pic__open": "bg-0",
+  /* The chosen picture in Settings: the ring stands off the picture, on the page. */
+  '.bg-grid__pictures .bg-card__pick[aria-pressed="true"] .bg-card__frame': "bg-0",
 };
 {
   const dir = path.join(root, "src/assets/css/partials"), found = [];

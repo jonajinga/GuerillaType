@@ -379,7 +379,7 @@ if (!B) {
       await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
       if (!await p.locator('meta[name="gt-api"]').count()) { await c.close(); return []; }
       await p.evaluate(() => { localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Mia" }] })); sessionStorage.setItem("gt:room-tab", "child"); });
-      p.on("request", (r) => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && (r.method() !== "GET" || u.origin !== new URL(B).origin)) sent.push(`${r.method()} ${r.url()}`); });
+      p.on("request", (r) => { const u = new URL(r.url()); /* The picture of the day on the pages before it comes from the data host. */ if (/^http/.test(u.protocol) && !/^\/assets\/img\/(pictures|covers)\//.test(u.pathname) && (r.method() !== "GET" || u.origin !== new URL(B).origin)) sent.push(`${r.method()} ${r.url()}`); });
       await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
       const inside = await p.evaluate(() => document.documentElement.hasAttribute("data-child"));
       const link = p.locator('main a[href="/picture-stories/"]').first(), seen = await link.isVisible();

@@ -76,6 +76,15 @@ export const GAME_BOARDS = Object.freeze({
   /* Closed: Survival gave way to Keep the Fire. No round starts on this
      board now; the scores on it stay, and can be read, of all time. */
   "stars-survival": { game: "stars", mode: "survival", check: "bounds", windows: ["all"], perKey: 31, closed: true },
+  /* Keep the Fire's Tonight and its watch. Tonight is one night a day for
+     each account, as the other daily rounds are. Before the pace's weight
+     a right key has never earned more than 61 points in a scripted night
+     (10 a letter, a combo of 3, a dare's double, and what a flare or a
+     card scatters), so 90 bounds it; an Elder is worth up to 1,000 more.
+     Tonight has two at most. The watch has one in every fourth wave, and
+     four waves take 160 seconds or longer (`bonusEvery`). */
+  "fire-tonight": { game: "fire", mode: "tonight", check: "bounds", windows: DAY, daily: true, perKey: 90, bonus: 2000, paced: true },
+  "fire-watch": { game: "fire", mode: "watch", check: "bounds", windows: WEEK, perKey: 90, bonus: 1000, bonusEvery: 160000, paced: true },
   "skyline-classic": { game: "skyline", mode: "classic", check: "bounds", windows: WEEK, perKey: 31 },
   "skyline-sprint": { game: "skyline", mode: "sprint", check: "bounds", windows: WEEK, perKey: 31, timed: 120000 },
   /* Boss Battle, rebuilt: its score is weighed by the pace, so it has a

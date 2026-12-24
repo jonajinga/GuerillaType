@@ -38,6 +38,7 @@ alongside, and the LGPL dependency is build-time only.
 | Background sound: four ambience loops and seventeen pieces of music from OpenGameArt, Wikimedia Commons and Free Music Archive | CC0 1.0 (twenty), Public domain (one) | `src/assets/audio/`; see "Background sound" below |
 | Background pictures: 231 works from the Cleveland Museum of Art (CC0), the Metropolitan Museum of Art (Open Access), the National Gallery of Art (open access), Statens Museum for Kunst (Public Domain Mark) and the Rijksmuseum (CC0) | CC0 / public domain | `src/assets/img/backgrounds/`; see "Background pictures" below |
 | Space pictures: pictures from the James Webb and Hubble space telescopes released by ESA/Webb and ESA/Hubble (CC BY 4.0), and NASA's own pictures from the NASA Image and Video Library (not under copyright in the US) | CC BY 4.0 / public domain | `src/assets/img/space/`; see "Space pictures" below |
+| Picture library: photographs by the National Park Service and NASA, color prints and maps from the Library of Congress, and works from the Cleveland Museum of Art (CC0) | CC0 / public domain in the United States | on the data host, `assets/img/pictures/`; see "Picture library" below |
 | Cover pictures: the covers of the Standard Ebooks editions the books and short stories are typed from, Arthur Rackham's drawings for Aesop's Fables (1912) and Milo Winter's pictures for The Aesop for Children (1919) | CC0 / public domain | `src/assets/img/covers/`; see "Cover pictures" below |
 | Myth pictures: 136 paintings, prints, and drawings, one for each story of the myths, from Wikimedia Commons | Public domain (some also marked CC0) | `src/assets/img/myths/`; see "Myth pictures" below |
 
@@ -558,6 +559,15 @@ The seven added on 2026-11-02 are single strokes already, one to a file, so each
 - Glass: Impact Sounds `impactGlass_light_000.ogg` to `_004.ogg`, each from its start.
 
 CC0 asks for nothing; the ten CC0 sets are credited anyway. CC BY 3.0 asks for the author, the title, a link to the work and to the licence, and a note that the work was changed, given in a way that suits the medium. The site gives all five under the picker in Settings whenever that set is chosen (`pref-soundTheme-credit`, filled by `settings-boot.js` from the `credit` field of the set in `sounds.js`: "Recorded by bluszcz (Mechanical keyboard sound on OpenGameArt), CC BY 3.0. Cut into single keys for this site."; the site named is the `site` of the set's credit) and on `/license/` under Third-party assets. `scripts/check-sounds-backgrounds.mjs` checks that every recorded file is listed here and credited on `/license/`.
+
+## Picture library
+
+The photographs, prints, and maps that Settings -> Look -> Picture behind the page offers beside the museum pictures (plans/background-pictures.md). They are served from the data host and are not in this repository. `scripts/lib/pictures-source.json` lists every one, with its title, maker, date, holder, the page its rights were read on, and the file it was cut from. All were read on 2026-12-23.
+
+- **National Park Service:** photographs its own index marks "Public domain", with full rights granted, and credits to the Service. Its disclaimer says that material it creates "is generally considered in the public domain" (17 U.S.C. 101, 105). A photographer it credits is named on the picture's own page.
+- **NASA:** photographs by NASA, its centers, and its crews. Its guidelines say its content "generally are not subject to copyright in the United States". Pictures made by others from its data are left out.
+- **Library of Congress:** color prints published in the 1890s and 1900s, and maps made before 1905, out of copyright in the United States by their age. The Library's own words, "No known restrictions", are not relied on alone.
+- **Cleveland Museum of Art:** works whose record says `share_license_status: "CC0"`.
 
 ## Background pictures
 

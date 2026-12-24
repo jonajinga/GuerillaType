@@ -36,6 +36,10 @@ export async function openShot(browser, base, shot, size, theme) {
     class Fixed extends Real { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
     window.Date = Fixed;
   });
+  /* The picture of the day stays out: a guide's picture shows the page, and
+     would go stale each time the library grew. A background a person has
+     chosen is drawn as ever. */
+  await ctx.route("**/data/picture-days.json*", (r) => r.abort());
   const page = await ctx.newPage();
   await page.goto(base.replace(/\/$/, "") + shot.url, { waitUntil: "networkidle" });
   /* A page that is empty until there are runs is pictured with a year

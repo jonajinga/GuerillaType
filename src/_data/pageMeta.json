@@ -257,6 +257,10 @@
   "title": "Book library",
   "description": "Browse public-domain books, filter by genre, era, or length, and type them a page at a time with your place kept."
  },
+ "/library/a-sentimental-journey/": {
+  "title": "A Sentimental Journey by Laurence Sterne",
+  "description": "Type A Sentimental Journey Through France and Italy by Laurence Sterne, a public-domain book, a paragraph at a time, with your place kept."
+ },
  "/library/a-strange-manuscript-found-in-a-copper-cylinder/": {
   "title": "A Strange Manuscript by De Mille",
   "description": "Type A Strange Manuscript Found in a Copper Cylinder by James De Mille, a public-domain book, a paragraph at a time, with your place kept."

@@ -24,7 +24,9 @@ import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { syncModControls, mountModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
-import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb, renderCoverGroups, ensureBackgroundOption } from "../background-picker.js";
+import { ensureBackgroundOption } from "../background-picker.js";
+import { mountPictureChooser } from "../picture-chooser.js";
+import { dailyOn, isLibraryBackground, libraryKey } from "../engine/daily-picture.js";
 import { isCoverBackground, coverLine, coverRights, BACKGROUNDS, museumPage, sourceOf } from "../engine/backgrounds.js";
 import { icon } from "../util/icons.js";
 import { SPACE_BACKGROUNDS, spacePage, spaceSource } from "../engine/space-backgrounds.js";
@@ -1088,11 +1090,12 @@ export async function mountSettings({ signal } = {}) {
        its credit. Their cards join the grid when it arrives. */
     let coverData = null, coverAsk = null;
     const gridStatus = gridRoot && gridRoot.querySelector(".bg-grid__status");
+    const prefsNow = () => (getActive() || {}).preferences || {};
     const loadCovers = () => {
       if (!coverAsk) {
         coverAsk = import("../engine/cover-backgrounds.js").then((m) => m.loadCoverChoices()).then((data) => {
           coverData = data;
-          if (picker) { renderCoverGroups(gridRoot.querySelector(".bg-grid__scroll"), data, { idPrefix: "bg", select: pick }); picker.rescan(); }
+          if (picker) picker.addCovers(data);
           sync();
         }).catch(() => {
           coverAsk = null;
@@ -1101,20 +1104,59 @@ export async function mountSettings({ signal } = {}) {
       }
       return coverAsk;
     };
+    /* The library (/data/pictures.json), in a build with a data host. */
+    let libraryAsk = null, library = null;
+    const loadLibrary = () => {
+      if (!libraryAsk) {
+        libraryAsk = fetch("/data/pictures.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((cat) => {
+          library = cat;
+          if (picker && cat.pictures.length) picker.addLibrary(cat);
+          sync();
+        }).catch(() => {
+          libraryAsk = null;
+          if (gridStatus && picker) gridStatus.textContent = "Some pictures did not load. Check your connection, then open this page again.";
+        });
+      }
+      return libraryAsk;
+    };
+    const dailyBox = document.getElementById("pref-dailyPicture");
+    const address = document.getElementById("own-address");
+    const ownActions = gridRoot && gridRoot.querySelector(".own-picture__actions");
     const draw = () => {
       if (picker || !gridRoot) return picker;
-      renderBackgroundGrid(gridRoot.querySelector(".bg-grid__scroll"), { idPrefix: "bg", own: true });
-      picker = mountBackgroundPicker(gridRoot, { select: pick, onOwn: askFile });
-      setOwnThumb(gridRoot, ownUrl);
-      if (coverData) { renderCoverGroups(gridRoot.querySelector(".bg-grid__scroll"), coverData, { idPrefix: "bg", select: pick }); picker.rescan(); }
-      else loadCovers();
+      picker = mountPictureChooser(gridRoot, {
+        select: pick,
+        isDaily: () => dailyOn(prefsNow()),
+        /* With none kept here yet, Your picture asks for a file. */
+        onOwn: (choose) => { if (ownActions) ownActions.hidden = false; if (ownKept) choose(); else askFile(); },
+        onAddress: () => { if (address) { address.hidden = false; const f = document.getElementById("pref-backgroundUrl"); if (f) f.focus(); } },
+        /* The kind and the tone shown are the daily picture's too. */
+        onFilter: ({ kind, tone }) => {
+          if (!dailyOn(prefsNow())) return;
+          writePreference("dailyKind", kind);
+          writePreference("dailyTone", tone);
+          applyPreference("dailyKind");
+          setTimeout(sync, 0);
+        },
+      });
+      const p = prefsNow();
+      if (dailyOn(p) && (p.dailyKind || p.dailyTone)) picker.filterTo(p.dailyKind, p.dailyTone);
+      /* Read already, for the credit of a picture of its own. */
+      if (library && library.pictures.length) picker.addLibrary(library); else loadLibrary();
+      if (coverData) picker.addCovers(coverData); else loadCovers();
+      sync();
       return picker;
     };
+    if (dailyBox) dailyBox.addEventListener("change", () => {
+      writePreference("dailyPicture", dailyBox.checked);
+      applyPreference("dailyPicture");
+      sync();
+      if (picker) picker.refresh();
+    });
     function showOwnState(rec) {
       if (ownUrl) { URL.revokeObjectURL(ownUrl); ownUrl = null; }
       ownKept = !!rec;
       if (rec) ownUrl = URL.createObjectURL(rec.blob);
-      if (gridRoot && picker) setOwnThumb(gridRoot, ownUrl);
       if (deleteBtn) deleteBtn.hidden = !rec;
       if (chooseBtn) chooseBtn.textContent = rec ? "Choose another picture" : "Choose a picture";
       if (status) {
@@ -1187,9 +1229,20 @@ export async function mountSettings({ signal } = {}) {
     }
     const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur", "pref-backgroundBrightness", "pref-backgroundSaturation", "pref-backgroundOpacity", "pref-backgroundFit"];
     const sync = () => {
-      const on = !!pick.value;
+      const p = prefsNow(), daily = dailyOn(p);
+      const on = !!pick.value || daily;
+      if (dailyBox) dailyBox.checked = daily;
+      const rand = document.getElementById("pref-randomBackground");
+      if (rand && daily) rand.value = "off";
+      if (address && pick.value === "url") address.hidden = false;
+      if (ownActions && (pick.value === "own" || ownKept)) ownActions.hidden = false;
+      const said = document.getElementById("pref-background-value");
+      if (said && dailyBox) said.textContent = daily ? "Daily" : (pick.options[pick.selectedIndex] || { textContent: "" }).textContent.split(/[:,]/)[0].trim();
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
+      const looks = document.getElementById("background-look");
+      if (looks) looks.hidden = !on;
       if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
+      if (picker && isLibraryBackground(pick.value) && !library) loadLibrary();
       pictureCredit();
       coverCredit();
     };
@@ -1237,20 +1290,46 @@ export async function mountSettings({ signal } = {}) {
       const own = document.getElementById("own-picture");
       if (own) own.after(box);
     }
+    /* What is behind the page now: the choice, or the day's picture, named
+       by the file daily.js put there. */
+    let todays = null;
     function pictureCredit() {
+      const daily = dailyOn(prefsNow());
+      if (daily) {
+        /* Named once the chooser, where the credit is, has been drawn. */
+        if (!picker) return;
+        /* A line in its place at once, so the pictures under it stay put. */
+        if (!document.querySelector("[data-background-credit]")) creditBox("backgroundCredit", "today", "The picture of the day", "", ["Its source is on the way."]);
+        import("../daily.js").then((m) => m.dailyPicture(prefsNow(), { now: true })).then((t) => {
+          const key = t ? t.key : "";
+          if (todays === key && document.querySelector("[data-background-credit]")) return;
+          todays = key;
+          if (key && t.dir.endsWith("/pictures/") && !library) { loadLibrary().then(() => { if (dailyOn(prefsNow())) creditOf(`pic:${key}`); }); return; }
+          if (dailyOn(prefsNow())) creditOf(!key ? "" : t.dir.endsWith("/pictures/") ? `pic:${key}` : key.replace(/-\d+$/, ""));
+        }).catch(() => {});
+        return;
+      }
+      todays = null;
+      creditOf(pick.value);
+    }
+    function creditOf(id) {
       const old = document.querySelector("[data-background-credit]");
-      if (old && old.dataset.backgroundCredit === pick.value) return;
+      if (old && old.dataset.backgroundCredit === id) return;
       if (old) old.remove();
       const link = (href, text, rel = "noopener") => { const a = document.createElement("a"); a.href = href; a.rel = rel; a.textContent = text; return a; };
-      const m = BACKGROUNDS.find((b) => b.id === pick.value);
-      const sp = m ? null : SPACE_BACKGROUNDS.find((b) => b.id === pick.value);
+      const m = BACKGROUNDS.find((b) => b.id === id);
+      const sp = m ? null : SPACE_BACKGROUNDS.find((b) => b.id === id);
+      const key = libraryKey(id), lib = key && library && library.pictures.find((x) => `${x.id}-${x.v}` === key);
       if (m) {
         const src = sourceOf(m);
-        creditBox("backgroundCredit", pick.value, m.title, [m.artist, m.year].filter(Boolean).join(", "), [link(museumPage(m), src.name), `, ${src.license}.`]);
+        creditBox("backgroundCredit", id, m.title, [m.artist, m.year].filter(Boolean).join(", "), [link(museumPage(m), src.name), `, ${src.license}.`]);
       } else if (sp) {
         const src = spaceSource(sp);
         const line = /[.]$/.test(sp.credit) ? sp.credit : sp.credit + ".";
-        creditBox("backgroundCredit", pick.value, sp.title, "", [`Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, "."]);
+        creditBox("backgroundCredit", id, sp.title, "", [`Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, "."]);
+      } else if (lib) {
+        const h = library.holders[lib.h];
+        creditBox("backgroundCredit", id, lib.t, [lib.w, lib.by, lib.d].filter(Boolean).join(", "), [link(lib.p, h.name), `, ${h.rights}.`]);
       }
     }
     /* A cover's credit, in the same place and form as a museum
@@ -1278,6 +1357,7 @@ export async function mountSettings({ signal } = {}) {
         applyPreference(id.slice(5));
       });
     });
+    { const r = document.getElementById("pref-randomBackground"); if (r) r.addEventListener("change", () => setTimeout(() => { sync(); applyPreference("background"); if (picker) picker.refresh(); }, 0)); }
     sync();
     /* A picture from an address (the owner's decision of 9 November
        2026): saved, and chosen, only when the person presses Use this
