@@ -276,6 +276,7 @@ export const GAME_KEYS = {
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
   fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
   fire: ["fire-short", "fire-long", "fire-calm"],
+  crew: ["crew-mail"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */
 export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"]];
@@ -1559,6 +1560,10 @@ export const ALL_ACHIEVEMENTS = [
   { id: "fire-dawn", name: "Still burning", desc: "Keep the fire until dawn in a short or long night of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 1, requires: fromGame },
   { id: "fire-dawn-10", name: "Ten dawns", desc: "Keep the fire until dawn on ten nights of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 10, requires: fromGame },
   { id: "fire-all-modes", name: "Every night", desc: `Finish a night in each of the ${countWord(GAME_KEYS.fire.length)} modes of Keep the Fire.`, group: "Keep the Fire", test: (p) => playedAll(p, GAME_KEYS.fire), requires: fromGame },
+  { id: "crew-leg", name: "First leg", desc: "Make a leg of All Hands.", group: "All Hands", test: (p) => gameMax(p, GAME_KEYS.crew, "bestCount") >= 1, requires: fromGame },
+  { id: "crew-mail", name: "The mail is in", desc: "Bring the mail in on a run of All Hands.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "wins") >= 1, requires: fromGame },
+  { id: "crew-clean", name: "Every word heard", desc: "Finish a run of All Hands with a leg made and every call of yours clean.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "cleanRuns") >= 1, requires: fromGame },
+  { id: "crew-early", name: "Ahead of the call", desc: "Work ten controls in All Hands before their calls are finished.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "early") >= 10, requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only

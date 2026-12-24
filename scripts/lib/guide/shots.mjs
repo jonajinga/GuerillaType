@@ -49,6 +49,7 @@ export const SHOTS = [
   { name: "game-golf", url: "/practice/typing-golf/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-skyline", url: "/practice/guard/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-fire", url: "/practice/keep-the-fire/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-crew", url: "/practice/all-hands/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-fireworks", url: "/practice/fireworks/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "endurance", url: "/endurance/", sizes: ["phone", "computer"] },

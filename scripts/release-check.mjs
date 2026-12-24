@@ -334,6 +334,8 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   "race-record",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
+  /* All Hands (plans/crew-game.md), in both builds, as asked. */
+  "crew",
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the
      camp's card only with accounts, against a stand-in service. */
   "typing-golf",

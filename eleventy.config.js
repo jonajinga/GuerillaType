@@ -471,7 +471,7 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|guard|ciphers|fireworks|keep-the-fire)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|guard|ciphers|fireworks|keep-the-fire|all-hands)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/picture-stories\/(play\/)?$/, "story"],
   [/^\/courses\/(unit\/)?$/, "course"],

@@ -488,6 +488,10 @@
   "title": "Fireworks typing game",
   "description": "Type sentences to launch rockets, hold a volley in the sky, and choose when to set it off, over a town, a harbor, or a fair."
  },
+ "/practice/all-hands/": {
+  "title": "All Hands typing game",
+  "description": "Crew a patched airship: type your orders to call them, work your controls by name, and keep the ship above the treetops."
+ },
  "/practice/keep-the-fire/": {
   "title": "Keep the Fire typing game",
   "description": "Creatures come out of a dark wood from every side. Type their words to scatter them, choose your help, and keep the fire until dawn."

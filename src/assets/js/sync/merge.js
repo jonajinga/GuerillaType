@@ -1811,6 +1811,9 @@ function mergeGameStats(a, b) {
     if (x.topPace != null || y.topPace != null) e.topPace = max(x.topPace, y.topPace);
     /* And the rounds won at a hard pace. */
     if (x.hardWins != null || y.hardWins != null) e.hardWins = max(x.hardWins, y.hardWins);
+    /* All Hands: runs with every call clean, and controls worked early. */
+    if (x.cleanRuns != null || y.cleanRuns != null) e.cleanRuns = max(x.cleanRuns, y.cleanRuns);
+    if (x.early != null || y.early != null) e.early = max(x.early, y.early);
     const lp = laterStr(x.lastPlayedAt, y.lastPlayedAt);
     if (lp) e.lastPlayedAt = lp; else delete e.lastPlayedAt;
     byMode[m] = e;

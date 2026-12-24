@@ -75,7 +75,7 @@
      check-games-words    race (with M and N), words (L, in three games)
                           and pages (J, and How to play in the guide)
      check-games-sky      storm, stars and skyline
-     check-games-more     golf, ciphers, fireworks and fire
+     check-games-more     golf, ciphers, fireworks, fire and crew
      check-games-frames   frames (I), which times frames and runs alone
 
    A game's part is A to F and K for that game, in every mode and view.
@@ -96,7 +96,7 @@ const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The guide's ids, for the information button on each start screen. */
 /* A game's article. One written since the guide was split into pages is
    in no table of old addresses: its address is its own page. */
-const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire"]);
+const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "all-hands"]);
 const articleOf = async (id) => (NEW_ARTICLES.has(id) ? `/guide/${id}/` : guideHrefAt(id, B));
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
 /* The parts this gate takes, when no other gate has named its own. */
@@ -129,6 +129,9 @@ const ALL_GAMES = [
   /* Keep the Fire (plans/games.md, section 6); its own gate is
      check-keep-the-fire.mjs. A night runs four minutes or more. */
   { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
+  /* All Hands (plans/crew-game.md); its own gate is check-crew.mjs. A run
+     of five legs takes six minutes. */
+  { id: "crew", url: "/practice/all-hands/", modes: [["mail", "crew-mail"]], quit: true, rate: 4 },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the
@@ -211,6 +214,12 @@ function nextText(s) {
     if (s.phase === "rest") return s.card ? s.card.slice(s.cardAt) : s.cards[0];
     const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
     return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
+  }
+  /* All Hands: the word for all hands, or the order in hand, called. */
+  if (s.game === "crew") {
+    if (s.hands && !s.hands.landed) return s.hands.word.slice(s.hands.typed);
+    if (s.target && s.target.kind === "control") return "";
+    return s.order ? s.order.text.slice(s.order.typed, s.order.typed + 12) : "";
   }
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
@@ -376,10 +385,16 @@ for (const view of VIEWS) {
       if (g.id === "boss") await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight");
       /* Keep the Fire counts no key before its first creature has come. */
       if (g.id === "fire") await p.waitForFunction(() => { const s = window.__ttGame.snapshot(); return s.phase === "wave" && s.creatures.length > 0; }, null, { timeout: 10000 });
+      /* All Hands counts no key until a target is in hand: the order is
+         picked first. */
+      if (g.id === "crew") {
+        await p.waitForFunction(() => !!window.__ttGame.snapshot().order, null, { timeout: 10000 });
+        await p.keyboard.press((await snap(p)).order.text[0]);
+      }
       const s0 = await snap(p);
       /* A key the round cannot want next: Ciphers might want a q. */
       const free = g.id !== "fire" ? "Q" : [..."QZXJ"].find((c) => !s0.creatures.some((x) => (x.gnats || [x.text[0]]).includes(c.toLowerCase())));
-      await p.keyboard.press(g.id === "fire" ? free : g.id === "storm" || (g.id === "ciphers" && /^q/.test(s0.rest || "")) ? "Z" : "Q");
+      await p.keyboard.press(g.id === "fire" ? free : g.id === "crew" ? "7" : g.id === "storm" || (g.id === "ciphers" && /^q/.test(s0.rest || "")) ? "Z" : "Q");
       const s1 = await snap(p);
       /* In Typing Golf it is typed, and held until Backspace (its own gate). */
       chk(s1.wrong === s0.wrong + 1 && s1.buffer === s0.buffer && (g.id !== "golf" || s1.error === "Q"), `C. ${tag}: a wrong key is counted${g.id === "golf" ? ", and held until Backspace" : " and not typed"}`, JSON.stringify({ w0: s0.wrong, w1: s1.wrong, b: s1.buffer }));
@@ -791,7 +806,7 @@ if (has("pages")) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,crew" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
   /* The page no longer links each mode, so the search does. */
   const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
@@ -816,7 +831,7 @@ if (has("pages")) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "all-hands"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
@@ -887,7 +902,9 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   /* Ciphers: the cipher letters, the puzzle itself. They are small, and
      drawn whole an I has 9 pixels of ink, an L 13 and a J 14, under the
      15 asked for below, so the letters measured are the first others. */
-  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2, "ILJ"] };
+  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2, "ILJ"],
+  /* All Hands: the words of the order in hand. */
+  crew: [".gx-crew__sentence .gx-crew__w", 2] };
 /* Catch the Word's Classic opens with one word at a time, so its Sprint
    and its Guard are looked at too, where two or more are in the air. */
 const ALSO = { catch: [["sprint", 2]] };

@@ -140,6 +140,7 @@ crumbs:
 {% include "partials/guide/ciphers.md" %}
 {% include "partials/guide/fireworks.md" %}
 {% include "partials/guide/keep-the-fire.md" %}
+{% include "partials/guide/all-hands.md" %}
 {% include "partials/guide/why-games.md" %}
 {% include "partials/guide/game-bests.md" %}
 {% if site.accounts.enabled %}{% if site.playRooms %}{% include "partials/guide/boss-raid.md" %}

@@ -1,0 +1,377 @@
+#!/usr/bin/env node
+/* All Hands (plans/crew-game.md; games/crew.js and its rules, mates, words
+   and stage): gate the game as it is played.
+
+   In Node, with no page:
+     1. The words: no control begins like an order, no two settings share a
+        first letter, each order names its control and setting, and every
+        string passes the word filter.
+     2. The rules: the first key picks; a wrong key takes the word, which
+        another seat sees as three dots and never what was typed; a clean
+        call rings; a control worked serves its order.
+     3. The invariants, over whole runs, looked at every two seconds.
+     4. The balance with the game's own three, at paces 20, 40, 80 and 110:
+        a typist at the pace brings the mail in 35 to 70 runs in 100, at
+        1.15 of it over 75, and no leg leaves the person with nothing to do
+        for more than 12 parts in 100 of its time.
+   In a browser, at 1440 and at 390:
+     5. The start screen and its rule line.
+     6. A key picks; a wrong key shows three dots and never the key; a
+        clean call rings; a control worked moves its machine; pause.
+     7. All hands, the live region (a finished call once and whole), the
+        end card after a run made and a run lost, and what the profile
+        keeps.
+     8. Reduced motion: nothing drifts.
+     9. A phone with its keyboard up: two calls and a count, nothing cut.
+    10. The frame: under 4 ms of the game's own work at the 95th percentile.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-crew.mjs */
+import { chromium } from "./lib/gate-browser.mjs";
+import { Worker, isMainThread, parentPort } from "node:worker_threads";
+import { availableParallelism } from "node:os";
+import { voyage, RULES } from "../src/assets/js/games/crew-rules.js";
+import { CONTROLS, HANDS, LEGS, LINES, MATES } from "../src/assets/js/games/crew-words.js";
+import { read, own, crewFor } from "../src/assets/js/games/crew-mates.js";
+import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
+import { mulberry32 } from "../src/assets/js/util/rng.js";
+import { run, cell } from "./lib/crew-sim.mjs";
+
+if (!isMainThread) {
+  parentPort.on("message", ({ pace, factor, n }) => parentPort.postMessage({ pace, factor, ...cell(pace, factor, n) }));
+  await new Promise(() => {});
+}
+
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
+const GONE = "\u00b7\u00b7\u00b7";
+
+console.log("\n## 1. The words");
+{
+  const bad = [];
+  for (const c of CONTROLS) {
+    if ("sopt".includes(c.name[0])) bad.push(`${c.name} begins like an order`);
+    if (new Set(c.settings.map((w) => w[0])).size !== c.settings.length) bad.push(`${c.name}: two settings share a first letter`);
+    c.orders.forEach((o, i) => { const low = o.toLowerCase(); if (!/^[sopt]/.test(low) || !c.name.split(" ").every((w) => low.includes(w)) || !low.includes(c.settings[i])) bad.push(o); });
+  }
+  chk(!bad.length && CONTROLS.length >= 60, `${CONTROLS.length} controls and their orders are well formed`, bad.slice(0, 4).join(" | "));
+  const strings = [];
+  const walk = (x) => { if (typeof x === "string") strings.push(x); else if (x && typeof x === "object") Object.values(x).forEach(walk); };
+  walk([CONTROLS.map((c) => [c.name, c.settings, c.orders]), HANDS, LEGS, LINES, MATES.map((m) => m.name)]);
+  const caught = strings.filter((t) => blockedIn(t).length);
+  chk(!caught.length, `${strings.length} strings pass the word filter`, caught.slice(0, 4).join(" | "));
+  chk(!strings.some((t) => /[\u2013\u2014!]|\p{Extended_Pictographic}/u.test(t)), "no long dash, exclamation mark or emoji in them");
+  chk(LINES.rule.split(/\s+/).length <= 14, "the rule line is at most 14 words", LINES.rule);
+}
+
+console.log("\n## 2. The rules");
+{
+  const g = voyage({ seats: crewFor(40).map((c) => ({ pace: c.pace, game: c.game })), deck: CONTROLS, hands: HANDS, solo: true, rand: mulberry32(5) });
+  while (!g.view(0).order) g.step(0.1);
+  const o = g.view(0).order;
+  g.key(0, o.text[0]);
+  chk(g.view(0).target?.kind === "order", "the order's first letter picks the order");
+  g.letGo(0);
+  const c = g.view(0).panel[0];
+  g.key(0, c.name[0]);
+  chk(g.view(0).target?.kind === "control" && g.view(0).target.name === c.name, "a control's first letter picks the control", c.name);
+  g.letGo(0);
+  g.key(0, o.text[0]);
+  const r = g.key(0, "7");
+  const line = [1, 2, 3].map((i) => g.view(i).line.find((l) => l.caller === 0)).find(Boolean);
+  chk(r === "bad" && line && line.said === GONE && !JSON.stringify(g.view(1)).includes("7\""), "a wrong key shows another seat three dots, and nothing typed", line && line.said);
+  chk(g.view(0).order.lostWords.length === 1, "and marks the word in the caller's order");
+  let rang = 0, clean = 0;
+  for (let i = 1; i <= 8; i++) {
+    const v = voyage({ seats: crewFor(40).map((c2) => ({ pace: c2.pace, game: c2.game })), deck: CONTROLS, hands: HANDS, solo: true, rand: mulberry32(i), on: (n, d) => { if (n === "ring") rang++; if (n === "call-done" && d.clean) clean++; } });
+    while (!v.view(0).order) v.step(0.1);
+    for (const ch of v.view(0).order.text) v.key(0, ch);
+  }
+  chk(clean === 8 && rang === 8, "a clean call rings its control", `${rang} of ${clean}`);
+  const w = voyage({ seats: [{ pace: 40 }], deck: CONTROLS, hands: HANDS, rand: mulberry32(2) });
+  while (!w.view(0).order) w.step(0.1);
+  const order = w.state.orders[0];
+  for (const ch of `${order.control.name} ${order.control.settings[order.setting]}`) w.key(0, ch);
+  chk(w.state.worked === 1 && !w.state.orders.includes(order), "a control worked serves its order, called or not");
+}
+
+console.log("\n## 3. The invariants");
+{
+  const broken = new Set();
+  const must = (ok, what) => { if (!ok) broken.add(what); };
+  const second = (c) => c.name.split(" ")[1];
+  const sharing = (p, q) => p.some((x) => q.some((y) => x !== y && second(x) === second(y)));
+  let ended = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const known = new Set();
+    const r = run({ pace: [20, 40, 80, 110][seed % 4], factor: seed % 3 ? 1.15 : 0.9, seed, watch: (game) => {
+      const { panels, leg, orders } = game.state;
+      const names = panels.flat().map((c) => c.name);
+      must(new Set(names).size === names.length, "a control is on two panels");
+      for (const p of panels) must(p.every((c) => !"sopt".includes(c.name[0])) && new Set(p.map((c) => c.name[0])).size === p.length, "a panel breaks the first-letter rule");
+      if (leg >= 1) must(panels.some((p, i) => panels.some((q, j) => j > i && sharing(p, q))), "no near pair across panels");
+      if (leg >= 2) must(panels.some((p) => sharing(p, p)), "no near pair on one panel");
+      for (let i = 0; i < 4; i++) {
+        must(orders.filter((o) => o.caller === i && !o.called).length <= 1, "a seat holds two orders");
+        must(orders.filter((o) => o.caller === i && o.called).length <= RULES.WAITING + 1, "too many calls wait");
+        must(orders.filter((o) => o.holder === i).length <= RULES.AGAINST, "too many orders against a panel");
+        const v = game.view(i);
+        must(v.line.length <= RULES.LINE_MOST[v.leg], "a line holds too many calls");
+        const mine = orders.filter((o) => o.holder === i && o.caller !== i && (o.typed || o.lost.size));
+        must(mine.every((o) => v.line.some((c) => c.id === o.id)), "a line lacks a call for its panel");
+        must(!/"(holder|control|setting|decoy)":/.test(JSON.stringify(v)), "a view tells whose control a call is for");
+        const two = game.view(i, { places: 2 });
+        must(two.line.length <= 2 && two.line.length + two.more === v.line.length, "the fold loses a call");
+      }
+      for (const o of orders) if (!known.has(o.id)) { known.add(o.id); must(o.setting !== o.control.at, "an order asks for the current setting"); }
+    } });
+    if (r.over) ended++;
+  }
+  chk(!broken.size && ended === 40, "40 runs end, and every invariant holds", [...broken].join(" | "));
+}
+
+console.log("\n## 4. The balance");
+{
+  const jobs = [];
+  for (const pace of [20, 40, 80, 110]) for (const factor of [1, 1.15]) jobs.push({ pace, factor, n: factor === 1 ? 120 : 60 });
+  const done = [];
+  const pool = Array.from({ length: Math.min(jobs.length, availableParallelism()) }, () => new Worker(new URL(import.meta.url)));
+  await Promise.all(pool.map((w) => new Promise((ok, no) => {
+    const next = () => { const j = jobs.shift(); if (j) w.postMessage(j); else ok(); };
+    w.on("message", (m) => { done.push(m); next(); });
+    w.on("error", no);
+    next();
+  })));
+  await Promise.all(pool.map((w) => w.terminate()));
+  done.sort((a, b) => a.factor - b.factor || a.pace - b.pace);
+  const pct = (x) => Math.round(x * 100);
+  const at = done.filter((c) => c.factor === 1), quick = done.filter((c) => c.factor > 1);
+  chk(at.every((c) => c.won >= 0.35 && c.won <= 0.7), "at the pace the mail comes in 35 to 70 runs in 100", at.map((c) => `${c.pace}: ${pct(c.won)}`).join(", "));
+  chk(quick.every((c) => c.won > 0.75), "at 1.15 of the pace, over 75", quick.map((c) => `${c.pace}: ${pct(c.won)}`).join(", "));
+  chk(at.every((c) => c.idle <= 0.12), "no leg strands the person: at the pace, at most 12 parts in 100 with nothing to do", at.map((c) => `${c.pace}: ${pct(c.idle)}`).join(", "));
+}
+
+if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
+
+const browser = await chromium.launch();
+const WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 }, KEYS = { width: 390, height: 480 };
+const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
+async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, start = true, prefs = null } = {}) {
+  const mobile = view.width < 640;
+  const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
+  const p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
+  p.on("console", (m) => { if (m.type() === "error" && !/bunny|umami/.test(m.location()?.url || "")) errors.push(`${m.text().slice(0, 200)} ${m.location()?.url || ""}`); });
+  await p.route(/bunny\.net|umami/, (r) => r.fulfill({ body: "" }));
+  await p.goto(`${B}/practice/all-hands/`, { waitUntil: "load" });
+  await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  if (prefs) {
+    await p.evaluate(async (x) => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = { ...pr.preferences, ...x }; return pr; }); }, prefs);
+    await p.reload({ waitUntil: "load" });
+    await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  }
+  await p.evaluate((r) => {
+    window.__ttGameRate = r; window.__gtLive = [];
+    new MutationObserver((recs) => { for (const x of recs) for (const n of x.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(document.getElementById("gx-live"), { childList: true, subtree: true });
+  }, rate);
+  if (start) {
+    if (mobile) await p.tap("#game-start"); else await p.click("#game-start");
+    await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+  }
+  return { ctx, p, errors };
+}
+const rate = (p, r) => p.evaluate((x) => { window.__ttGameRate = x; }, r);
+/* One step of play from what the page tells: all hands, a control on the
+   panel that is wanted, or else the order. */
+async function turn(p, n = 60) {
+  const s = await snap(p);
+  if (!s || s.state !== "play" || s.over || s.rest > 0) { await p.waitForTimeout(30); return s; }
+  const type = (t) => p.keyboard.type(t.slice(0, n));
+  if (s.hands && !s.hands.landed) { await type(s.hands.word.slice(s.hands.typed)); return s; }
+  const found = [...s.panel.filter((c) => c.rung >= 0 && c.rung !== c.at).map((c) => ({ name: c.name, setting: c.rung })), ...own(s), ...read(s, true)];
+  if (s.target?.kind === "control") {
+    const c = s.panel.find((x) => x.name === s.target.name), g = found.find((x) => x.name === c.name);
+    if (!g) await p.keyboard.press("Backspace"); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
+    return s;
+  }
+  if (s.target?.kind === "order") { if (s.order) await type(s.order.text.slice(s.order.typed)); return s; }
+  if (found[0]) { const c = s.panel.find((x) => x.name === found[0].name); await type(`${c.name} ${c.settings[found[0].setting]}`); return s; }
+  if (s.order) { await type(s.order.text.slice(s.order.typed)); return s; }
+  await p.waitForTimeout(40);
+  return s;
+}
+const until = async (p, ok, ms = 60000, n = 60) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(p); if (ok(s)) return s; await turn(p, n); } return null; };
+/* Words cut or off the screen among the stage's own texts. */
+const cut = (p) => p.evaluate(() => {
+  const arena = document.getElementById("gx-arena").getBoundingClientRect(), box = document.querySelector(".gx-crew__console").getBoundingClientRect();
+  const out = [];
+  for (const e of document.querySelectorAll(".gx-crew p, .gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__who, .gx-crew__waitstate, .gx-crew__done")) {
+    if (!e.textContent.trim() || getComputedStyle(e).visibility === "hidden" || !e.getClientRects().length) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2) continue;
+    const floor = e.closest(".gx-crew__console") ? box.bottom : arena.bottom;
+    if (r.left < -1 || r.right > innerWidth + 1 || r.bottom > floor + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2)) out.push(e.textContent.trim().slice(0, 40));
+  }
+  for (const e of document.querySelectorAll(".gx-crew .ctl")) if (e.getBoundingClientRect().bottom > box.bottom + 1) out.push(`machine ${e.getAttribute("aria-label")}`);
+  return out;
+});
+
+console.log("\n## 5. The start screen");
+for (const view of [WIDE, PHONE]) {
+  const { ctx, p, errors } = await open({ view, start: false });
+  const u = await p.evaluate(() => ({ rule: document.getElementById("gx-rule").textContent.trim(), pace: !document.getElementById("gx-pace").hidden, sound: !!document.getElementById("gx-sound"), wide: document.documentElement.scrollWidth > innerWidth, tabs: [...document.querySelectorAll(".gx-mode__label")].map((e) => e.textContent) }));
+  chk(u.rule === LINES.rule && u.pace && u.sound && !u.wide && u.tabs.join() === "Mail run", `${view.width}: the rule line, the pace, the sound switch and the Mail run`, JSON.stringify(u));
+  chk(!errors.length, `${view.width}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+
+console.log("\n## 6. A round");
+for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
+  const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 2, prefs: { outfit: ["head-cap"] } });
+  let s = await until(p, (x) => x.order && !x.target, 20000, 0);
+  await rate(p, 0.01);
+  s = await snap(p);
+  await p.keyboard.type(s.order.text[0]);
+  const t1 = (await snap(p)).target;
+  await p.keyboard.press("Backspace");
+  const c = s.panel[0];
+  await p.keyboard.type(c.name[0]);
+  const t2 = (await snap(p)).target;
+  await p.keyboard.press("Backspace");
+  chk(t1?.kind === "order" && t2?.name === c.name && !(await snap(p)).target, `${tag}: a key picks the order or a control, and Backspace lets go`, JSON.stringify({ t1, t2 }));
+  await p.keyboard.type(s.order.text[0]);
+  await p.keyboard.type("7");
+  await p.waitForTimeout(150);
+  const w = await p.evaluate(() => ({ gone: document.querySelectorAll(".gx-crew__sentence .gx-crew__w.is-gone").length, sentence: document.querySelector(".gx-crew__sentence").textContent, line: document.querySelector(".gx-crew__line").textContent, live: window.__gtLive.join(" ") }));
+  chk(w.gone === 1 && !/7/.test(w.sentence + w.line + w.live), `${tag}: a wrong key marks the word, and the key typed shows nowhere`, JSON.stringify(w).slice(0, 200));
+  await p.keyboard.type((await snap(p)).order.text.slice(1));
+  await rate(p, 2);
+  s = await until(p, (x) => x.order && x.order.typed === 0 && !x.target && x.waiting.length < 2 && !x.hands && !(x.fog > 0), 30000, 0);
+  await rate(p, 0.01);
+  const text = (await snap(p)).order.text;
+  await p.keyboard.type(text);
+  await p.waitForTimeout(150);
+  const rung = await p.evaluate(() => [...document.querySelectorAll(".gx-crew__wait")].map((e) => e.textContent));
+  const mine = await snap(p);
+  chk(rung.some((t) => t.startsWith(text) && t.endsWith(LINES.labels.rang)) || mine.panel.some((x) => x.rung >= 0), `${tag}: a clean call rings`, rung.join(" | "));
+  /* A machine moves when its control is worked. */
+  const panel = (await snap(p)).panel, m = panel[0], to = m.settings.findIndex((_, i) => i !== m.at);
+  const look = () => p.evaluate((name) => { const e = [...document.querySelectorAll(".gx-crew .ctl")].find((x) => x.getAttribute("aria-label").startsWith(`${name},`)); return { label: e.getAttribute("aria-label"), pose: [...e.querySelectorAll("[data-m]")].map((x) => `${x.style.transform}|${x.style.opacity}`).join(";") }; }, m.name);
+  const before = await look();
+  await p.keyboard.type(`${m.name} ${m.settings[to]}`);
+  await p.waitForTimeout(150);
+  const after = await look();
+  chk(after.label.includes(`at ${m.settings[to]}`) && after.pose !== before.pose, `${tag}: a control worked moves its machine`, `${before.label} to ${after.label}`);
+  const o = await p.evaluate(() => document.querySelector(".gx-crew__orders").getAttribute("aria-label"));
+  chk(/^Orders worked: \d+ of \d+$/.test(o), `${tag}: the orders ring has a mail mark and says what it counts`, o);
+  const fig = await snap(p);
+  chk(new Set(fig.heads).size === 4 && fig.figures === 4, `${tag}: four figures, no two heads alike, the person's with what is worn`, JSON.stringify({ heads: fig.heads, figures: fig.figures }));
+  await p.keyboard.press("Escape");
+  const t = (await snap(p)).gameMs;
+  await p.waitForTimeout(400);
+  const paused = await p.evaluate(() => ({ menu: !document.getElementById("gx-pause-menu").hidden, ms: window.__ttGame.snapshot().gameMs }));
+  chk(paused.menu && paused.ms === t, `${tag}: pause stops the flight`);
+  await p.keyboard.press("Escape");
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 8000 });
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+
+console.log("\n## 7. All hands, the live region, and the end of a run");
+for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
+  const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
+  const h = await until(p, (x) => x.hands && !x.hands.landed, 120000, 12);
+  const band = h && await p.evaluate(() => ({ shown: !document.querySelector(".gx-crew__hands").hidden, cry: document.querySelector(".gx-crew__cry").textContent, seats: document.querySelectorAll(".gx-crew__seats li").length }));
+  chk(band && band.shown && band.seats === 4 && /All hands/.test(band.cry), `${tag}: all hands is called, with a place for each seat`, JSON.stringify(band));
+  if (h) {
+    await rate(p, 0.5);
+    await p.keyboard.type((await snap(p)).hands.word);
+    const landed = await p.evaluate(() => { const s = window.__ttGame.snapshot(); return s.hands ? s.hands.landed : true; });
+    chk(landed, `${tag}: typing the word lands it`);
+    await rate(p, 6);
+  }
+  const end = await until(p, (x) => x.state === "end" || x.over, 240000, 14);
+  await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 30000 }).catch(() => {});
+  const e = await p.evaluate(() => ({ live: window.__gtLive.slice(), title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
+  const calls = e.live.filter((t) => t.includes("A call on the line")).flatMap((t) => t.match(/A call on the line for anyone: [^.]*\./g) || []);
+  const whole = calls.every((t) => /: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
+  const twice = calls.filter((t, i) => i && calls[i - 1] === t);
+  const odd = calls.filter((t) => !/: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
+  chk(calls.length >= 5 && whole && !twice.length && !e.live.some((t) => t.includes(GONE)), `${tag}: a finished call is spoken once and whole`, `${calls.length} calls; ${[...odd, ...twice, ...calls].slice(0, 3).join(" ")}`);
+  const m = e.kept["crew-mail"] || {};
+  const made = end && /Legs made5 of 5/.test(e.stats);
+  chk(made && /personal best|mail is in/i.test(e.title), `${tag}: a quick typist brings the mail in`, `${e.title}: ${e.stats}`);
+  chk(e.rows.length === 4 && e.rows.filter((r) => r.includes("played by the game")).length === 3 && !e.wide, `${tag}: the card has a row for each seat, and says who the game played`, e.rows.join(" | "));
+  chk(m.highScore > 0 && m.rounds === 1 && m.wins === 1 && m.topPace === 40 && m.bestCount === 5 && m.early > 0, `${tag}: the profile keeps the score, the win, the pace and the legs made`, JSON.stringify(m));
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+{
+  const { ctx, p } = await open({ rate: 12 });
+  await p.keyboard.type("x");
+  await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 90000 });
+  const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, note: document.getElementById("gx-end-note").textContent }));
+  chk(e.title === LINES.end.down, "left alone, the ship settles in the treetops", JSON.stringify(e));
+  await ctx.close();
+}
+
+console.log("\n## 8. Reduced motion");
+{
+  const still = async (reduced) => {
+    const { ctx, p, errors } = await open({ reduced });
+    await p.waitForTimeout(1500);
+    const shot = () => p.evaluate(() => { const c = document.querySelector(".gx-crew__sky"); const d = document.createElement("canvas"); d.width = c.width; d.height = Math.round(c.height * 0.2); d.getContext("2d").drawImage(c, 0, 0); return d.toDataURL(); });
+    const a = await shot(); await p.waitForTimeout(1500); const b = await shot();
+    await ctx.close();
+    return { same: a === b, errors };
+  };
+  const [r, m] = [await still(true), await still(false)];
+  chk(r.same && !r.errors.length, "with motion off the sky stands still");
+  chk(!m.same, "with motion on it drifts");
+}
+
+console.log("\n## 9. A phone with its keyboard up");
+for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"]]) {
+  const tag = `${view.width} by ${view.height}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
+  const seen = [], most = { calls: 0, more: 0 };
+  let looks = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 100000) {
+    const s = await turn(p, 10);
+    if (!s || s.state !== "play" || s.over || s.leg >= 3) break;
+    const u = await p.evaluate(() => ({ calls: [...document.querySelectorAll(".gx-crew__call:not(.is-empty)")].filter((e) => e.getClientRects().length).length, more: document.querySelector(".gx-crew__more").hidden ? "" : document.querySelector(".gx-crew__more").textContent }));
+    most.calls = Math.max(most.calls, u.calls);
+    if (/^\d+ more$/.test(u.more)) most.more++;
+    if (++looks % 3 === 0) seen.push(...await cut(p));
+    if (most.more > 2 && s.leg >= 2) break;
+  }
+  chk(most.calls <= 2 && most.more > 0, `${tag}: at most two calls, and the rest as a count`, JSON.stringify(most));
+  chk(looks > 30 && !seen.length, `${tag}: no text or machine is cut off`, [...new Set(seen)].slice(0, 5).join(" | "));
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+for (const view of [PHONE, { width: 360, height: 740 }]) {
+  const { ctx, p } = await open({ view, rate: 6 });
+  await until(p, (x) => x.panel.length >= 5 && x.waiting.length >= 1, 150000, 14);
+  await rate(p, 0.01);
+  await p.waitForTimeout(200);
+  const seen = await cut(p);
+  chk((await snap(p)).panel.length >= 5 && !seen.length, `${view.width}: five machines and a waiting call, all whole`, seen.join(" | "));
+  await ctx.close();
+}
+
+console.log("\n## 10. The frame");
+{
+  const { ctx, p } = await open({});
+  await p.waitForTimeout(2000);
+  await p.evaluate(() => window.__ttGame.resetCosts());
+  const t0 = Date.now();
+  while (Date.now() - t0 < 20000) { await turn(p, 3); await p.waitForTimeout(120); }
+  const c = await p.evaluate(() => window.__ttGame.frameCosts().sort((x, y) => x - y)), at = (q) => c[Math.floor(c.length * q)];
+  chk(c.length > 200 && at(0.95) < 4, "the game's own work is under 4 ms a frame at the 95th percentile", `median ${at(0.5).toFixed(2)}, 95th ${at(0.95).toFixed(2)} ms, ${c.length} frames`);
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

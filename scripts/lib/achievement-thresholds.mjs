@@ -465,6 +465,10 @@ gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.firew
 gtot("fire-dawn", "a night of Keep the Fire kept until dawn (wins)", GAME_KEYS.fire, "wins", 1);
 gtot("fire-dawn-10", "ten nights of Keep the Fire kept until dawn", GAME_KEYS.fire, "wins", 10);
 gall("fire-all-modes", "a night in each mode of Keep the Fire", GAME_KEYS.fire);
+gmax("crew-leg", "a leg of All Hands made (bestCount)", GAME_KEYS.crew, "bestCount", 1, ["stars-classic"]);
+gtot("crew-mail", "the mail brought in once in All Hands (wins)", GAME_KEYS.crew, "wins", 1);
+gtot("crew-clean", "a run of All Hands with every call clean (cleanRuns)", GAME_KEYS.crew, "cleanRuns", 1);
+gtot("crew-early", "ten controls of All Hands worked early (early)", GAME_KEYS.crew, "early", 10);
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

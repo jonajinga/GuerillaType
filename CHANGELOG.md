@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: All Hands, alone (2026-12-23)
+
+- `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.
+- The scenery kit (`games/scenery/`) and `lib/og/figure.js` are taken unchanged from the branches that own them.
+- `RULES.SOLO_EASE` went from 0.93 to 0.952: with the game's own three, whose speeds follow their tempers, a typist at 80 wpm brought the mail in 28 runs in 100, under the band.
+- Not built: One at a time, Today's run, the logbook, choosing the crew, and playing together. The end card's table has no seat marks, since the shell's table holds text only.
+
 ## Release 825: the reports on a phone, as tiles (2026-12-23)
 
 - `plans/plain-to-seen.md`, PS6, below 1024 px only; the sidebar is as it was. Each report is a tile with a drawing or its one figure: a line of each day's speed, the runs on each day of the week, a column for each kind, the slowest keys, the share of the commonest error, and the best speeds. The old line stays for a screen reader. The page is taller on a phone by the owner's word (`plans/quiet.md`).

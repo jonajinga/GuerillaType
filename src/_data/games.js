@@ -296,4 +296,27 @@ export default withPlaceIcons([
       "A night never gets harder or easier because of how you are doing. The pace and the wave set it, and you choose the pace before it starts.",
     ],
   },
+  {
+    id: "crew",
+    title: "All Hands",
+    url: "/practice/all-hands/",
+    icon: "allhands",
+    rule: "Type your order to call it. Type a control to work it.",
+    goal: "Keep the airship above the treetops and bring the mail in.",
+    hook: "A patched airship carries the mail. Type your orders to call them, and work your own controls by name.",
+    why: "It trains you to type cleanly while you read, since a wrong key takes the whole word from your crew.",
+    wins: true,
+    modes: [
+      { id: "mail", pace: true, key: "crew-mail", label: "Mail run", line: "Five legs with three crew the game plays. Bring the mail in at the pace you choose." },
+    ],
+    aliases: {},
+    howto: [
+      "Your order is a sentence that begins with S, O, P, or T. Type it to call it: the crew reads each letter as you type it.",
+      "To work a control on your panel, type its name, a space, and then a setting. No control's name begins with S, O, P, or T, so your first key picks. <kbd>Backspace</kbd> lets go.",
+      "A wrong key does not move on, and the wind takes that word: the others see three dots. A call with no lost word rings the control it is for.",
+      "Most calls on the line are for your panel. Read them, and set each control as it is wanted.",
+      "When all hands is called, drop what you hold and type the word.",
+      "The ship falls only when an order runs out or someone misses all hands. Make all five legs and the mail is in.",
+    ],
+  },
 ]);

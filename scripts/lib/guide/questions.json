@@ -58,6 +58,8 @@
   { "q": "How do I earn a new shell for my shows?", "article": "fireworks" },
   { "q": "Which creature should I type first to keep the fire burning?", "article": "keep-the-fire" },
   { "q": "Is there a game that waits for me and has no clock?", "article": "keep-the-fire" },
+  { "q": "How do I call an order to my crew on the airship?", "article": "all-hands" },
+  { "q": "Why did my crew see three dots instead of a word?", "article": "all-hands" },
   { "q": "How do I decode a sentence that is written in cipher?", "article": "ciphers" },
   { "q": "Does the daily dispatch change at midnight where I live?", "article": "ciphers" },
   { "q": "Do the games bring back the words I get wrong in tests?", "article": "why-games" },
