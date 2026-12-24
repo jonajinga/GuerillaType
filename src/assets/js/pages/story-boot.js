@@ -200,7 +200,7 @@ function finish({ result }) {
     const best = { at: new Date().toISOString(), ...(child ? {} : { wpm: Math.round(run.wpm * 100) / 100, acc: Math.round(run.acc * 100) / 100, ms: Math.round(run.ms) }) };
     updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: best }; return p; });
   }
-  end({ run, against: beat, cards: run.missed.map((m) => ({ word: m.word, note: `${m.slips} ${m.slips === 1 ? "slip" : "slips"}`, done: m.done })) });
+  end({ run, against: beat, cards: run.missed.map((m) => ({ word: m.word, note: m.slips > 1 ? `${m.slips} slips` : "", done: m.done })) });
   keep(result, run);
 }
 
