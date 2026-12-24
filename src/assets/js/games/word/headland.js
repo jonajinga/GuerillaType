@@ -16,7 +16,7 @@ const MORN = { hour: "day", sky: ["#5ea6cf", "#f3cfa2", "#ffe7b8"], haze: "#d9c6
 export const spot = (half) => { const x = -Math.min(half - 86, half * 0.52 + 36); return { x, foot: -118, lamp: [x, -430], deck: -396, sea: 150 }; };
 export const cloudShape = (c, x, y, q, seed, flat = 0.3) => { let s = seed * 97 + 13; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), n = 5 + Math.floor(r() * 3); c.beginPath(); for (let i = 0; i < n; i++) { const p = (i + 0.5) / n, a = q * (0.24 + 0.3 * Math.sin(p * Math.PI) * (0.7 + r() * 0.6)), cx = x + (p - 0.5) * q * 2.3, cy = y - a * 0.3; c.moveTo(cx + a, cy); c.arc(cx, cy, a, 0, TAU); } c.moveTo(x - q * 1.2, y); c.roundRect(x - q * 1.25, y - q * 0.12, q * 2.5, q * flat, q * 0.14); };
 
-function tower(p, x, y, deck) {
+export function tower(p, x, y, deck) {
   const c = p.c, h = y - deck, w0 = 34, w1 = 25, at = (q) => w0 + (w1 - w0) * q, n = 5;
   for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; for (const [k, m0, m1] of [[i % 2 ? "#f1e6d2" : "#c2402f", -1, 1], [i % 2 ? "#cdbfa9" : "#8f2a22", 0.35, 1]]) { p.f(k); poly(c, [[x + at(a) * m0, y - h * a], [x + at(b) * m0, y - h * b], [x + at(b) * m1, y - h * b], [x + at(a) * m1, y - h * a]]); c.fill(); } p.f(i % 2 ? "#fff8ea" : "#e0604a"); poly(c, [[x - at(a), y - h * a], [x - at(b), y - h * b], [x - at(b) + 5, y - h * b], [x - at(a) + 5, y - h * a]]); c.fill(); }
   for (const q of [0.3, 0.62]) pane(p, x - 13, y - h * q - 22, 13, 21, { round: true, lit: true, who: false });
