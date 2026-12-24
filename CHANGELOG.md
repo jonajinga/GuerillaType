@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: two more stations, and more Lo-fi (2026-12-24)
+
+- 227 more pieces by the maker of most of Lo-fi join from the data host, 11.5 hours, each CC0 on its own page. Two new stations: Old games (109 pieces) and Synths (70). Lo-fi goes from 85 pieces to 133 on December 30, by a new entry in its lists. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range. The measures are in `notes/data/music-more-measured.tsv` on `task/plan-music`.
+- The picker puts the stations under three headings, Calm, Lively, and Classical, since there are eight. A station's heading is its `group` in `engine/bg-catalog.js`.
+
 ## Release tba: Bach, Chopin, and string quartets on the stations (2026-12-23)
 
 - 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
