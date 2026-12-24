@@ -122,22 +122,6 @@ export default {
 
   async create(api, mode) {
     const calm = mode === "calm", { stage, line } = api;
-    /* Tonight is one night for each date, drawn from the date: its waves,
-       its creatures and its words, which are the common English ones for
-       everyone. The watch has no dawn. Both bring the four creatures of
-       fire-figures-more.js, which no other way loads. */
-    const day = api.ticketDay || utcDay();
-    const plan = mode === "tonight" ? tonightPlan(day) : mode === "watch" ? WATCH : null;
-    const drawn = mode === "tonight" ? mulberry32(plan.seed) : null, again = mode === "tonight" && readDay() === day;
-    if (plan) { try { await import("./fire-figures-more.js"); } catch { return null; } }
-    const chosen = mode === "watch" && listNow() ? await listWords(listNow()) : null, listed = chosen && chosen.length >= 90 ? chosen : null;
-    const { words, lang } = drawn ? { words: await commonWords(), lang: "en" } : listed ? { words: listed, lang: "en" } : await loadWords(plan ? "fire-watch" : "fire");
-    if (mode === "watch" && !listed) watchLang = lang || "en";
-    const bySize = listed && !fits(listed, "fire-watch") ? thirds(listed) : null;
-    const pick = drawn ? seededPick(words, drawn) : makePicker(words, { lang, useMissed: !listed });
-    const typedEl = document.getElementById("gx-typed");
-    const sound = (name, how) => api.sound(name, how);
-
     stage.classList.add("gx-fire");
     stage.innerHTML = `<canvas class="gx-fire__wood"></canvas><div class="gx-fire__plates"></div>
       <p class="gx-fire__title" data-fire="title"></p>
@@ -149,11 +133,34 @@ export default {
        A picture that is not a mark keeps the plain gorilla. Only the worn
        items' drawings load; if one will not, it is left off. */
     const mine = parsePicture(shownPicture()) || {}, mark = mine.kind === "mark" ? mine : {}, worn = mark.kind ? ownWorn() : [];
-    try { await loadDepotItems(worn); } catch { /* the plain gorilla will do */ }
+    const dressing = Promise.resolve().then(() => loadDepotItems(worn)).catch(() => { /* the plain gorilla will do */ });
     const keeperOf = (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...o }); } catch { return null; } };
     const fire = fireNow(), own = (name) => (fire === "wood" ? name : `${name}-${fire}`);
     const place = mode === "tonight" ? "clearing" : placeNow();
     const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf, fire, place });
+    /* The clearing's kept picture is painted now, a piece at a time, while the
+       words and the creatures load; it is ready when the round is shown. */
+    /* The stage is as wide as the page once it is the fire's, which is wider
+       than the shell measured it; so the fire measures its own stage. */
+    const sizeNow = () => { const r = stage.getBoundingClientRect(); return [Math.round(r.width) || api.width, Math.round(r.height) || api.height]; };
+    const painting = wood.prepare(...sizeNow());
+    /* Tonight is one night for each date, drawn from the date: its waves,
+       its creatures and its words, which are the common English ones for
+       everyone. The watch has no dawn. Both bring the four creatures of
+       fire-figures-more.js, which no other way loads. */
+    const day = api.ticketDay || utcDay();
+    const plan = mode === "tonight" ? tonightPlan(day) : mode === "watch" ? WATCH : null;
+    const drawn = mode === "tonight" ? mulberry32(plan.seed) : null, again = mode === "tonight" && readDay() === day;
+    if (plan) { try { await import("./fire-figures-more.js"); } catch { stage.classList.remove("gx-fire"); stage.innerHTML = ""; return null; } }
+    const chosen = mode === "watch" && listNow() ? await listWords(listNow()) : null, listed = chosen && chosen.length >= 90 ? chosen : null;
+    const { words, lang } = drawn ? { words: await commonWords(), lang: "en" } : listed ? { words: listed, lang: "en" } : await loadWords(plan ? "fire-watch" : "fire");
+    if (mode === "watch" && !listed) watchLang = lang || "en";
+    const bySize = listed && !fits(listed, "fire-watch") ? thirds(listed) : null;
+    const pick = drawn ? seededPick(words, drawn) : makePicker(words, { lang, useMissed: !listed });
+    await dressing; await painting;
+    const typedEl = document.getElementById("gx-typed");
+    const sound = (name, how) => api.sound(name, how);
+
     let titleLeft = 0, crackle = 3, hurt = 0, choosing = "";
     const title = (text, ms = 2200) => { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = ms; };
 
@@ -335,7 +342,7 @@ export default {
       backspace() { game.letGo(); paint(); },
       enter() { game.letGo(); paint(); return "handled"; },
       paintLine() {},
-      resize(w, h) { wood.resize(w, h); flareBox = null; for (const p of plates.values()) p.x = null; },
+      resize() { wood.resize(...sizeNow()); flareBox = null; for (const p of plates.values()) p.x = null; },
       summary(out) {
         const dawn = s.phase === "dawn";
         const kept = dawn ? s.waves : Math.max(0, s.wave - (s.phase === "rest" || s.phase === "go" ? 0 : 1));
@@ -362,7 +369,7 @@ export default {
       },
       snapshot() {
         return {
-          baked: wood.baked, fireKind: fire, place, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          baked: wood.baked, held: wood.held, fireKind: fire, place, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
           target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
         };
       },

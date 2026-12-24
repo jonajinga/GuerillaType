@@ -354,6 +354,7 @@ console.log("\n## 9. The frame, one night alone");
   chk(from && c.length > 200 && at(0.95) < 4, "the round's own work is under 4 ms a frame at the 95th percentile", `median ${at(0.5).toFixed(2)}, 95th ${at(0.95).toFixed(2)} ms, ${c.length} frames`);
   const kept = (await snap(p) || {}).baked;
   chk(kept > 0 && kept < 250, "the clearing's kept picture is painted in under a quarter of a second", `${kept && kept.toFixed(0)} ms`);
+  { const held = await p.evaluate(() => window.__ttGame.snapshot().held); chk(held > 0 && held < 80 && held < kept, "and it is painted a piece at a time while the round loads, no piece holding the page for 80 ms", `${held && held.toFixed(0)} ms the longest`); }
   await ctx.close();
 }
 

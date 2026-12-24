@@ -138,9 +138,12 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
     for (let i = 0; i < 150; i++) { const x = rand() * w, y = rand() * h; if (dry(x, y) || !(dry(x + 16 * u, y) || dry(x - 16 * u, y) || dry(x, y + 12 * u) || dry(x, y - 12 * u))) continue; if (Math.abs(y - cy) < 34 * u) continue; at(x, y); for (let j = 0; j < 4; j++) { const bx = x + (j - 1.5) * 3 * u, l = (16 + rand() * 16) * u; p.s(j % 2 ? "#6f9a5a" : "#55804c", 1.6 * u); c.beginPath(); c.moveTo(bx, y); c.quadraticCurveTo(bx + 2 * u, y - l * 0.6, bx + (j - 1.5) * 2 * u, y - l); c.stroke(); if (j === 1) { p.f("#6a4a34"); c.beginPath(); c.ellipse(bx + (j - 1.5) * 2 * u, y - l, 1.8 * u, 4.6 * u, 0, 0, TAU); c.fill(); } } }
   }
 
-  /* ---- the kept picture ---- */
-  function bake() {
-    const c = ground.getContext("2d"), rand = (p.rand = mulberry32(8123)), u = k, BANK = 30 * u;
+  /* ---- the kept picture ----
+     Painted in pieces, each of which ends at a `yield`: all at once when the
+     stage is given a size (bake), or a piece at a time while a round is still
+     loading its words, so that the page is never held for long (prepare). */
+  function* pieces() {
+    const c = (aside || ground).getContext("2d"), rand = (p.rand = mulberry32(8123)), u = k, BANK = 30 * u;
     p.c = c; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const caps = [[2.2, 0.82, TEAL], [0.95, 0.9, VIOLET], [-2.5, 1.12, VIOLET], [-0.5, 0.86, TEAL], [1.75, 1.08, TEAL], [2.95, 1.1, VIOLET], [0.35, 1.14, TEAL], [-1.2, 0.96, VIOLET]].filter(([a, r]) => PL.caps && (!WET || r > 1.05 || r < 0.5)).map(([a, r, col]) => [...E(a, r), col]).filter(([x, y]) => dry(x, y));
     const poolAt = E(-0.2 * Math.PI, 1.22), lampAt = E(-0.6 * Math.PI, 1.04);
@@ -163,15 +166,18 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
     for (const [R, col] of [[104, EA], [76, EB], [40, EC]]) for (let a = 0; a < TAU; a += 0.2) { const x = cx + Math.cos(a) * R * 0.7 * u, y = cy + Math.sin(a) * R * 0.7 * u * 0.56; dab(x, y, col, R * 0.36 * u); }
     for (let i = 0; i < 90; i++) { const a = rand() * TAU, R = (22 + rand() * 84) * u, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.56; at(x, y); p.f(i % 3 ? ED : EE); c.beginPath(); c.ellipse(x, y, (1.5 + rand() * 3) * u, (0.8 + rand()) * u, 0, 0, TAU); c.fill(); }
     /* the pool under the right wing, and the water that falls into it */
+    yield;
     const pool = () => { const [x, y] = poolAt, s = u * 0.62; c.beginPath(); c.moveTo(x - 150 * s, y + 6 * s); c.bezierCurveTo(x - 160 * s, y - 60 * s, x - 60 * s, y - 84 * s, x + 20 * s, y - 72 * s); c.bezierCurveTo(x + 120 * s, y - 80 * s, x + 170 * s, y - 30 * s, x + 150 * s, y + 20 * s); c.bezierCurveTo(x + 130 * s, y + 70 * s, x - 10 * s, y + 84 * s, x - 80 * s, y + 60 * s); c.bezierCurveTo(x - 120 * s, y + 48 * s, x - 144 * s, y + 30 * s, x - 150 * s, y + 6 * s); c.closePath(); };
     if (PL.water === "ice") icePool(c, u, rand, pool, poolAt);
     if (PL.water === "pool") { const [x, y] = poolAt, s = u * 0.62; at(x, y); p.f("#55493a"); c.save(); c.translate(x, y); c.scale(1.07, 1.1); c.translate(-x, -y); pool(); c.fill(); c.restore(); const q = c.createRadialGradient(x - 6 * s, y - 3 * s, 6 * s, x, y, 170 * s); q.addColorStop(0, "#2fb7a8"); q.addColorStop(0.45, "#1c6f7c"); q.addColorStop(1, "#123a55"); c.fillStyle = q; pool(); c.fill(); c.save(); pool(); c.clip(); c.globalCompositeOperation = "lighter"; c.fillStyle = "rgba(255,170,92,.2)"; c.beginPath(); c.ellipse(x - 110 * s, y + 20 * s, 70 * s, 34 * s, 0.2, 0, TAU); c.fill(); c.fillStyle = "rgba(236,240,255,.75)"; c.beginPath(); c.ellipse(x + 62 * s, y - 22 * s, 13 * s, 8 * s, 0, 0, TAU); c.fill(); c.strokeStyle = "rgba(200,244,240,.34)"; c.lineWidth = 1.2; for (let i = 0; i < 12; i++) { const a = (rand() * 260 - 130) * s, b = (rand() * 120 - 60) * s, l = (8 + rand() * 22) * s; c.beginPath(); c.moveTo(x + a - l, y + b); c.quadraticCurveTo(x + a, y + b - 2, x + a + l, y + b); c.stroke(); } c.globalCompositeOperation = "source-over"; for (const [a, b, r] of [[-70, 22, 15], [80, 30, 14], [20, 44, 10]]) { at(x + a * s, y + b * s); p.f("#3f8a5a"); c.beginPath(); c.ellipse(x + a * s, y + b * s, r * s, r * s * 0.5, 0, 0.5, TAU); c.lineTo(x + a * s, y + b * s); c.fill(); } c.restore(); p.glow(x, y - 4 * s, 180 * s, 0.2, TEAL);
       for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU, px = x + (Math.cos(a) * 166 + rand() * 12) * s, py = y + (Math.sin(a) * 92 + rand() * 8) * s; at(px, py); rock(p, px, py, (7 + rand() * 8) * u, { fx: cx, k: "#7d8290" }); } }
     const inPool = (x, y) => (WET ? !dry(x, y) : Math.hypot((x - poolAt[0]) / (112 * u), (y - poolAt[1]) / (64 * u)) < 1);
+    yield;
     /* grass in groups of different heights, bare where feet go; flowers open in the light */
     const trodden = (x, y) => { const r = rho(x, y), a = angle(x, y); if (Math.hypot(x - cx, (y - cy) / 0.56) < 108 * u) return true; for (const q of [-Math.PI / 2, Math.PI * 0.98, 0.04, Math.PI * 0.52]) { const d = Math.abs(Math.atan2(Math.sin(a - q), Math.cos(a - q))); if (d * r * rx < 24 * u) return true; } return false; };
     for (let y = 6; y < h + 10; y += 14 * u) for (let x = rand() * 20; x < w; x += 20 * u) { const jx = x + (rand() - 0.5) * 18 * u, jy = y + (rand() - 0.5) * 12 * u, v = rand(), patch = Math.sin(jx / (80 * u) + 1.3) * Math.cos(jy / (60 * u) + 0.4) + 0.6 * Math.sin((jx + jy) / (48 * u)), tall = Math.sin(jx / (120 * u) - 0.7) * Math.sin(jy / (100 * u) + 2); if (trodden(jx, jy) || inPool(jx, jy) || patch < -0.2 || v < PL.thin) continue; at(jx, jy); const sz = (4.4 + v * 7) * u * (1 + Math.max(0, tall) * 1.7); tuft(p, jx, jy - up(jx, jy), sz, v > 0.78 ? PL.grass[0] : tall > 0.4 ? PL.grass[1] : PL.grass[2]); if (tall > 0.5 && v > 0.45) { tuft(p, jx + sz * 0.5, jy + 2 - up(jx, jy), sz * 0.8, PL.grass[2]); tuft(p, jx - sz * 0.4, jy + 3 - up(jx, jy), sz * 0.66, PL.grass[3]); } }
     if (PL.snowfall) drifts(c, u, rand, trodden, inPool);
+    yield;
     for (let i = 0, n = PL.flowers ? Math.round((w * h) / 5200) : 0; i < n; i++) { const x = rand() * w, y = rand() * h, v = rand(), q = rand(); if (trodden(x, y) || inPool(x, y)) continue; const kk = at(x, y), col = v > 0.66 ? "#f1e6b0" : v > 0.33 ? "#d9b8f0" : "#f6b7c8"; if (kk > 0.16) flower(p, x, y - up(x, y), (6 + kk * 7 + q * 3) * u, col); else { p.s("#5f9150", 1); c.beginPath(); c.moveTo(x, y); c.lineTo(x + 1, y - 6 * u); c.stroke(); p.f(col); c.beginPath(); c.ellipse(x + 1, y - 7 * u, 1.4 * u, 2.3 * u, 0, 0, TAU); c.fill(); } }
     /* each wing's face: strips from one point of its edge to the next, so a slope is a slope */
     for (const [a0, a1] of WINGS) { const n = Math.max(30, Math.round((a1 - a0) * rx / 4));
@@ -186,6 +192,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
       if (PL.water === "ice") { c.fillStyle = "rgba(214,236,250,.9)"; for (let i = 0; i < 5; i++) { const ix = x - 9 * u + i * 4.6 * u, l = (22 + ((i * 7) % 5) * 7) * u; c.beginPath(); c.moveTo(ix - 2 * u, y - 44 * u); c.lineTo(ix + 2 * u, y - 44 * u); c.lineTo(ix, y - 44 * u + l); c.closePath(); c.fill(); } }
       else { c.fillStyle = "#2fb7a8"; ell(c, x + 1 * u, y - 46 * u, 12 * u, 4.4 * u); c.fillStyle = "rgba(170,232,240,.94)"; c.beginPath(); c.moveTo(x - 7 * u, y - 45 * u); c.lineTo(x + 9 * u, y - 45 * u); c.lineTo(x + 12 * u, y + 12 * u); c.lineTo(x - 10 * u, y + 12 * u); c.closePath(); c.fill(); c.fillStyle = "rgba(255,255,255,.95)"; for (let i = 0; i < 3; i++) c.fillRect(x - 5 * u + i * 6 * u, y - 44 * u, 1.6 * u, 55 * u); for (let i = 0; i < 8; i++) ell(c, x - 14 * u + i * 4 * u + rand() * 2, y + 11 * u + rand() * 5 * u, (3 + rand() * 4) * u, (2 + rand() * 1.5) * u); p.glow(x, y - 10 * u, 50 * u, 0.24, [200, 240, 255]); }
       for (const [dx, dy, r] of [[-22, 12, 9], [24, 13, 10]]) rock(p, x + dx * u, y + dy * u, r * u, { fx: cx, k: "#858a96" }); if (PL.ferns) { fern(p, x - 44 * u, y + 6 * u, 22 * u, { fx: cx, n: 6 }); fern(p, x + 48 * u, y + 2 * u, 20 * u, { fx: cx, n: 6 }); } }
+    yield;
     /* small things */
     const small = (x, y, f) => { if (!dry(x, y)) return; at(x, y); f(x, y - up(x, y)); };
     for (const [a, r, s] of [[2.7, 0.94, 30], [-2.2, 0.9, 26], [0.55, 0.86, 28], [1.3, 1.1, 32], [-0.8, 0.9, 24], [3.05, 1.16, 30], [1.95, 1.2, 30], [-1.9, 1.12, 26], [0.1, 1.16, 28]]) small(...E(a, r), (x, y) => (PL.ferns ? fern(p, x, y, s * u, { fx: cx, n: 7 }) : mound(c, x, y, s * 0.8 * u)));
@@ -194,6 +201,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
     small(cx + 122 * u, cy + 50 * u, (x, y) => { log(p, x, y, 96 * u, 10 * u, { fx: cx, end: -1, mossy: true }); mug(p, x + 16 * u, y - 20 * u, 7 * u); }); small(cx + 66 * u, cy - 4 * u, (x, y) => { tone(p, "#7a7f8c", { fire: 0.3 }); c.beginPath(); c.ellipse(x, y, 12 * u, 4 * u, 0, 0, TAU); c.fill(); kettle(p, x, y - 2, 15 * u); }); small(cx - 150 * u, cy - 46 * u, (x, y) => stump(p, x, y, 22 * u, { fx: cx }));
     for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.2; small(cx + Math.cos(a) * 40 * u, cy + 6 * u + Math.sin(a) * 22 * u, (x, y) => rock(p, x, y, (7 + (i % 3) * 1.6) * u, { fx: cx, k: "#858a96" })); }
     small(cx, cy + 6 * u, (x, y) => { c.fillStyle = "#2c2622"; ell(c, x, y, 28 * u, 12 * u); });
+    yield;
     /* ---- what stands: its shadow on the ground, then each kept by itself ---- */
     const T = [], put = (x, y, f, box, tall, wide) => T.push({ x, y, f, box, tall, wide }), tree = (kind, a, r, s, col) => { const [x, y] = E(a, r); put(x, y, (sx, sy, d) => TREES[kind](p, sx, sy, s * u, d, (PL.trees && PL.trees[kind]) || col), [s * u * 0.9, s * u * 0.9, s * u * 1.6, 14 * u], s * u * 1.1, s * u * 0.22); };
     tree("oak", -0.75 * Math.PI, 1.42, 130); tree("oak", -0.25 * Math.PI, 1.44, 130, "#447a56"); tree("fir", -0.7 * Math.PI, 1.16, 90); tree("fir", -0.78 * Math.PI, 1.24, 76); tree("birch", -0.33 * Math.PI, 1.2, 110); tree("fir", -0.29 * Math.PI, 1.3, 84);
@@ -210,21 +218,43 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
     /* at the frame's edges, trees and ferns that overlap it, outside the ring */
     for (const [fxx, fy, kind, sz] of [[-0.02, 0.3, "oak", 110], [-0.03, 0.62, "fir", 80], [1.02, 0.36, "fir", 90], [1.03, 0.66, "oak", 110], [0.1, 1.2, "oak", 130], [0.9, 1.22, "oak", 130], [0.2, 1.16, "fir", 86], [0.8, 1.15, "birch", 90]]) put(fxx * w, fy * h, (sx, sy, d) => TREES[kind](p, sx, sy, sz * u, d, PL.trees && PL.trees[kind]), [sz * u * 0.9, sz * u * 0.9, sz * u * 1.6, 14 * u], sz * u * 1.1, sz * u * 0.22);
     for (let i = 0; i < 26; i++) { const sideE = i % 4, x = sideE === 0 ? rand() * 20 * u : sideE === 1 ? w - rand() * 20 * u : rand() * w, y = sideE === 2 ? h - rand() * 14 * u : sideE === 3 ? 8 * u + rand() * 14 * u : rand() * h; if (rho(x, y) < 1.12) continue; const fs = (22 + rand() * 16) * u; small(x, y, (sx, sy) => (PL.ferns ? fern(p, sx, sy, fs, { fx: cx, n: 7 }) : mound(c, sx, sy, fs * 0.7))); }
+    yield;
     T.sort((a, b) => a.y - b.y);
     for (const v of T) { const kk = Math.min(1, at(v.x, v.y)), dx = v.x - cx, dy = (v.y - cy) / 0.56, n = Math.hypot(dx, dy) || 1; if (kk < 0.03) continue; const len = Math.min(300 * u, v.tall * (1.5 + (160 * u) / n)), ux = dx / n, uy = (dy / n) * 0.56, px = -uy / 0.56, py = ux * 0.56, yy = v.y - up(v.x, v.y), q = c.createLinearGradient(v.x, yy, v.x + ux * len, yy + uy * len); q.addColorStop(0, `rgba(3,5,16,${0.6 * kk})`); q.addColorStop(1, "rgba(3,5,16,0)"); c.fillStyle = q; c.beginPath(); c.moveTo(v.x - px * v.wide, yy - py * v.wide); c.lineTo(v.x + px * v.wide, yy + py * v.wide); c.lineTo(v.x + px * v.wide * 1.5 + ux * len, yy + py * v.wide * 1.5 + uy * len); c.lineTo(v.x - px * v.wide * 1.5 + ux * len, yy - py * v.wide * 1.5 + uy * len); c.closePath(); c.fill(); }
-    sprites = T.map((v) => { const [l, r, tp, b] = v.box, cv = document.createElement("canvas"); cv.width = Math.max(1, Math.ceil((l + r) * dpr)); cv.height = Math.max(1, Math.ceil((tp + b) * dpr)); const q = cv.getContext("2d"); q.setTransform(dpr, 0, 0, dpr, l * dpr, tp * dpr); p.c = q; at(v.x, v.y); p.rand = mulberry32(Math.round(v.x * 7 + v.y * 13) + 999); v.f(0, 0, v.x < cx ? 1 : -1); return { z: v.y, cv, x: v.x - l, y: v.y - up(v.x, v.y) - tp, w: l + r, h: tp + b }; });
-    p.c = c; for (const s of sprites) c.drawImage(s.cv, s.x, s.y, s.w, s.h);
+    sprites = []; for (const v of T) { const [l, r, tp, b] = v.box, cv = document.createElement("canvas"); cv.width = Math.max(1, Math.ceil((l + r) * dpr)); cv.height = Math.max(1, Math.ceil((tp + b) * dpr)); const q = cv.getContext("2d"); q.setTransform(dpr, 0, 0, dpr, l * dpr, tp * dpr); p.c = q; at(v.x, v.y); p.rand = mulberry32(Math.round(v.x * 7 + v.y * 13) + 999); v.f(0, 0, v.x < cx ? 1 : -1); sprites.push({ z: v.y, cv, x: v.x - l, y: v.y - up(v.x, v.y) - tp, w: l + r, h: tp + b }); if (sprites.length % 3 === 0) yield; }
+    p.c = c; { let n = 0; for (const s of sprites) { c.drawImage(s.cv, s.x, s.y, s.w, s.h); if (++n % 4 === 0) yield; } }
     const vg = c.createRadialGradient(cx, cy, Math.min(w, h) * 0.5, cx, cy, far * 1.1); vg.addColorStop(0, "rgba(6,8,26,0)"); vg.addColorStop(1, "rgba(6,8,26,.5)"); c.fillStyle = vg; c.fillRect(0, 0, w, h);
     glowEl.style.background = `radial-gradient(ellipse ${Math.round(rx * 0.62)}px ${Math.round(ry * 0.62)}px at ${Math.round(cx)}px ${Math.round(cy)}px, ${css(WARM, 0.85)}, ${css(WARM, 0.3)} 46%, ${css(WARM, 0)})`;
   }
 
-  function resize(nw, nh) {
-    if (!nw || !nh) return;
+  function bake() { for (const done of pieces()) void done; }
+  /* While it is painted a piece at a time it is painted aside, off the page, and laid down whole: a canvas on the page would be shown again after every piece. */
+  let made = "", turn = 0, longestMs = 0, aside = null;
+  const keyOf = (nw, nh) => `${nw}x${nh}@${Math.min(2, window.devicePixelRatio || 1)}`;
+  function size(nw, nh) {
     w = nw; h = nh; dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const cv of [canvas, ground]) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     k = Math.max(0.62, Math.min(1.35, Math.min(w / 900, h / 560) * 1.1));
     cx = w / 2; cy = h * 0.52; rx = w / 2 - 34 * k; ry = Math.min(h * 0.46, h / 2 - 22 * k);
-    const t0 = performance.now(); bake(); bakedMs = performance.now() - t0; ready = true; ringWas = dawnWas = glowWas = -1;
+  }
+  function resize(nw, nh) {
+    if (!nw || !nh) return;
+    /* Already painted for this size, while the round was loading. */
+    if (ready && made === keyOf(nw, nh)) return;
+    turn++; aside = null; size(nw, nh);
+    const t0 = performance.now(); bake(); bakedMs = longestMs = performance.now() - t0; ready = true; made = keyOf(nw, nh); ringWas = dawnWas = glowWas = -1;
+  }
+  /* Give way to the page: a key, a touch or a file that has come is seen to, and then the next piece. (A timer would wait out a frame each time.) */
+  const breathe = () => new Promise((go) => { if (typeof MessageChannel === "undefined") { setTimeout(go, 0); return; } const ch = new MessageChannel(); ch.port1.onmessage = () => { ch.port1.close(); go(); }; ch.port2.postMessage(0); });
+  /* The same picture, a piece at a time, giving way to the page between pieces. */
+  async function prepare(nw, nh) {
+    if (!nw || !nh) return;
+    const mine = ++turn; ready = false; size(nw, nh);
+    aside = document.createElement("canvas"); aside.width = ground.width; aside.height = ground.height;
+    let sum = 0, longest = 0;
+    for (const it = pieces(); ;) { const t0 = performance.now(), r = it.next(), d = performance.now() - t0; sum += d; longest = Math.max(longest, d); if (r.done) break; await breathe(); if (mine !== turn) { aside = null; return; } }
+    { const t0 = performance.now(), g = ground.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(aside, 0, 0); aside = null; const d = performance.now() - t0; sum += d; longest = Math.max(longest, d); }
+    bakedMs = sum; longestMs = longest; ready = true; made = keyOf(nw, nh); ringWas = dawnWas = glowWas = -1;
   }
   let bakedMs = 0;
 
@@ -320,7 +350,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
   }
 
   return {
-    resize, step, draw, place, gnatPlaces, scatter,
+    resize, prepare, step, draw, place, gnatPlaces, scatter,
     pop(x, y) { spark(x, y, 5, 3, 0.6); },
     lost() { shake = 1; const [x, y] = fireAt(); spark(x, y, 26, 2, 1.5); },
     flare() { flare = 1; },
@@ -330,6 +360,8 @@ export function createWood(canvas, { reduced = false, keeperOf = null, fire: fir
     get keeper() { return kept; },
     get sparks() { let n = 0; for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0) n++; return n; },
     get baked() { return bakedMs; },
+    /* the longest the page was held by one piece of the kept picture */
+    get held() { return longestMs; },
     /* what the browser's sheets are showing, for a count of flashing (scripts/check-keep-the-fire.mjs) */
     get sheets() { return { cx, cy, rx, ry, ring: 0.13 + 0.87 * light, glow: glowWas, dawn: dawnWas, lit: burn > 0.02, light: WARM }; },
   };
