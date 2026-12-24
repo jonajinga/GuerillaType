@@ -1,7 +1,7 @@
 ---
 release: tba-catch-orchard
 date: 2026-12-24
-order: 9834
+order: 9837
 title: "Catch the Word goes to the orchard"
 labels: [games]
 ---

@@ -1,7 +1,7 @@
 ---
 release: tba-storm-lighthouse
 date: 2026-12-24
-order: 9836
+order: 9839
 title: "Punctuation Storm has its storm"
 labels: [games]
 ---

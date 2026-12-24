@@ -1,7 +1,7 @@
 ---
 release: tba-ciphers-desk
 date: 2026-12-24
-order: 9835
+order: 9838
 title: "Ciphers has a desk, a lamp, and a machine"
 labels: [games]
 ---

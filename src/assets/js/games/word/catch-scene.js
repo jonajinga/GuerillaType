@@ -22,7 +22,7 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
   /* A fruit, from its kept picture. */
   const fruitAt = (g, kind, x, y, r) => { g.save(); g.translate(x, y); g.scale(r / 20, r / 20); st.stamp(g, kind, -30, -44, 60, 78, (c) => FRUIT[kind](c, kn, 0, 0, 20)); g.restore(); };
   const LEAVES = ["#e88a3a", "#c93a2e", "#a9b957", "#e9b94a"], leafAt = (g, c) => st.stamp(g, c, -1, -4, 12, 8, (q) => { q.fillStyle = k(c); leaf(q, 0, 0, 10, 0); });
-  const FULL = 9, TOP = 260;
+  const FULL = 9, TOP = 215;
   const puffLeaves = (x, y, n, force = 40) => { if (reduced) return; for (let i = 0; i < n && bits.length < (st.w < 600 && !window.__ttFullShow ? 12 : 90); i++) bits.push({ x: x + (Math.random() - 0.5) * 16, y, vx: (Math.random() - 0.5) * force, vy: -Math.random() * force * 0.6, a: Math.random() * 6, s: 6 + Math.random() * 5, c: LEAVES[i % 4], at: t, kind: "leaf" }); };
   const drop = (x) => { heap.push(x); if (heap.length > FULL) { crates.push(heap.slice(0, FULL)); heap = heap.slice(FULL); } };
 
@@ -133,7 +133,8 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
   return {
     st, frame: st.paced(frame), caught, missed, typed, wrong, reset, fruitFor, unit,
     resize: (w, h) => {
-      st.build(w, h); st.ready([...Object.keys(FRUIT).map((f) => (g) => fruitAt(g, f, 0, 0, 20)), ...Object.values(me).map((m) => (g) => m.draw(g, 0, 0, { scale: st.scale * unit() })), ...LEAVES.map((c) => (g) => leafAt(g, c)), drawCart]);
+      st.build(w, h); st.ready([...Object.keys(FRUIT).map((f) => (g) => fruitAt(g, f, 0, 0, 20)), ...Object.values(me).map((m) => (g) => m.draw(g, 0, 0, { scale: st.scale * unit() })), ...LEAVES.map((c) => (g) => leafAt(g, c)), drawCart, () => frame(0)]);
+      /* The last shows the cart and its rider while the round counts down. */
     },
     /* How far the evening has come, 0 to 1. */
     evening(q) { st.light("last", Math.round(q * 36) / 36, 900); },

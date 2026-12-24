@@ -44,7 +44,7 @@ export function openDesk(box, { dark = false, reduced = false } = {}) {
     });
   }
   return {
-    st, frame: st.paced(frame, 3), reset, get room() { return r; }, resize(w, h) { st.build(w, h); r = room(st.half, st.H);  },
+    st, frame: st.paced(frame, 3), reset, get room() { return r; }, resize(w, h) { st.build(w, h); r = room(st.half, st.H); st.ready(Object.values(me).map((m) => (g) => m.draw(g, 0, 0)).concat(() => frame(0))); },
     /* The gorilla nods at a letter found; a message read lights a beacon. */
     found() { nod = 1; }, message(pileIt) { read = t; fires = Math.min(5, fires + 1); if (pileIt) { piled = Math.min(5, piled + 1); if (st.half >= 560) st.again(); } },
     snapshot: () => ({ fires, piled, sheets: done ? done.texts.length : 0 }),

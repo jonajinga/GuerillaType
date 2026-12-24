@@ -5,7 +5,8 @@
      watch(p)          begin, on a page whose game is up; full(p) comes before it
      type(p, secs, gap)  type whatever the game asks for, gap ms between keys
      flashes(p)        { light, red, next, from, second, frames, typed }
-     fastest(browser, url)  all of it, at 35 ms between keys, 768 px wide */
+     fastest(browser, url)  all of it, at 35 ms between keys, 768 px wide
+     lateness(browser, url)  how long a key takes to be seen, in a short window */
 import { counter } from "./flash.mjs";
 
 export const full = (p) => p.addInitScript(() => { window.__ttFullShow = true; });
@@ -30,3 +31,22 @@ export async function fastest(browser, url, { secs = 12, gap = 35, wide = 768, t
   await full(p); await p.goto(url, { waitUntil: "load" }); await p.waitForFunction(() => window.__ttGame); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 8000 });
   await watch(p); await type(p, secs, gap); const r = await flashes(p); await ctx.close(); return r;
 }
+/* How long a key takes to be seen, on a phone slowed four times with its
+   keyboard up, which leaves a window 500 px high: { median, slow (its slowest
+   twentieth), frame (the median gap between frames), keys }, in ms. A case
+   over the limits is run twice more and judged by the middle of each. */
+export async function lateness(browser, url, { wide = 390, tall = 500, secs = 10, gap = 110, runs = 1, dark = false } = {}) {
+  const one = async () => {
+    const ctx = await browser.newContext({ viewport: { width: wide, height: tall }, deviceScaleFactor: 2, isMobile: wide < 600, hasTouch: wide < 600, serviceWorkers: "block", colorScheme: dark ? "dark" : "light" }), p = await ctx.newPage();
+    await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort()); await p.goto(url, { waitUntil: "load" }); await p.waitForFunction(() => window.__ttGame);
+    const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+    await p.evaluate(() => { window.LATE = []; window.GAP = []; let last = 0; const f = (t) => { if (last) GAP.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); addEventListener("keydown", (e) => { const t = e.timeStamp; requestAnimationFrame(() => { const m = new MessageChannel(); m.port1.onmessage = () => LATE.push(performance.now() - t); m.port2.postMessage(0); }); }, true); });
+    await type(p, secs, gap);
+    const r = await p.evaluate(() => { const q = (a, k) => +a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * k)].toFixed(1); return { median: q(LATE, 0.5), slow: q(LATE, 0.95), frame: q(GAP, 0.5), keys: LATE.length }; });
+    await ctx.close(); return r;
+  };
+  const all = []; for (let i = 0; i < runs; i++) all.push(await one()); if (!inTime(all[0]) && runs < 3) while (all.length < 3) all.push(await one());
+  const mid = (k) => all.map((r) => r[k]).sort((a, b) => a - b)[all.length >> 1]; return { median: mid("median"), slow: mid("slow"), frame: mid("frame"), keys: mid("keys"), runs: all.length };
+}
+export const inTime = (r) => r.median <= 40 && r.slow < 100 && r.frame <= 17.5;

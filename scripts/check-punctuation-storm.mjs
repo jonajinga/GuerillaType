@@ -39,9 +39,10 @@
      12. <= and -> are shown as they are typed, never joined into a sign.
 
      13. Nothing flashes more than twice in a second, typed as fast as can be.
+         A key is seen in time on a slow phone with its keyboard up.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-punctuation-storm.mjs */
-import { fastest } from "./lib/stage-flash.mjs";
+import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -421,6 +422,12 @@ console.log("\n## 13. Flashes");
 {
   const r = await fastest(browser, B + "/practice/storm/");
   chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
+}
+/* A phone with its keyboard up, slowed four times: the median key is seen in
+   40 ms, and the slowest twentieth in under 100. */
+{
+  const r = await lateness(browser, B + "/practice/storm/");
+  chk(r.keys > 15 && inTime(r), "at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
 }
 
 await browser.close();
