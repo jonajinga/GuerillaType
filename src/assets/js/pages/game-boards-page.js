@@ -33,7 +33,7 @@ const UNIT = speedUnit();
 /* What the service checks, by the board's kind (games/game-check.js). */
 const HOW = {
   replay: "The server draws each round again from its ticket and plays its keys on the game's rules, so every score here is its own.",
-  race: "The server works out each speed again from the times of the keys, and takes only a win over the ghost.",
+  race: "The server works out each speed again from the times of the keys, and takes only a win.",
   bounds: "The server checks that each score is one its keys could earn, typed at a person's speed, in the time the mode allows. It cannot play the round again, since where the words fell is not kept.",
   chain: "The server draws each chain's first letter again from its ticket and types its keys again into words, each checked against the same dictionary, so every count here is its own.",
   ladder: "The server draws the day's ladder again and types each ladder's keys again into steps, each checked against the same words, so every count here is its own. Of two ladders as short, the quicker is higher.",

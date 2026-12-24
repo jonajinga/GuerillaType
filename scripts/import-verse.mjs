@@ -322,6 +322,8 @@ for (const [id, was, is] of MENDED) {
   if (!text || !seen) throw new Error(`${id}: "${was}" is not in its book any more; take its mend out of scripts/verse/mended.mjs`);
   p.body = text.replace(seen, () => is).split("\n\n").map((x) => (x[0] === "\0" ? JSON.parse(x.slice(1)) : x.split("\n")));
 }
+/* The name of a first part, which was read as a motto of the whole. */
+{ const p = poems.find((x) => x.id === "vachel-lindsay--the-congo"), h = p?.body.findIndex((/** @type {any} */ x) => x.h) ?? -1; if (h === 0 && p.motto?.length === 1) { p.sub = p.body[0].h; p.body[0] = { h: p.motto[0] }; delete p.motto; } }
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const put = (f, v) => writeFileSync(join(OUT, f), v);
