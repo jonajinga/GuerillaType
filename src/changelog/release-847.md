@@ -5,7 +5,8 @@ order: 879
 title: "The camp at the foot of the page is yours"
 labels: [look-and-sound, profiles]
 ---
-- New: Your keyboard lies on the crate, your medal hangs in the tent, and your flag flies beside it. The gorilla wears your beret.
+- New: Your keyboard lies on the crate, and your medal hangs in the tent. The gorilla wears your beret.
 {% if site.accounts.enabled -%}
+- New: Your flag flies beside the tent.
 - New: Two of your friends sit by the fire, if their public page is on.
 {% endif -%}

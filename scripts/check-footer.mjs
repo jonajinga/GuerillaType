@@ -31,7 +31,7 @@
         in use, the medal and the beret they wear, their flag, and two
         friends whose pictures the browser already holds, for this account
         alone. Somebody new sees none of it and loads none of it. A child's
-        place has no friends there. The service is asked for nothing.
+        place has no friends, flag, or beret there. The service is asked for nothing.
 
    Usage: npm run build, serve _site, then
      BASE_URL=http://127.0.0.1:8765 npm run footer
@@ -211,6 +211,7 @@ console.log("\nG. without scripts, on paper, and in forced colors");
   chk(await forced.p.evaluate(() => [".foot-art", ".foot-camp"].every((s) => getComputedStyle(document.querySelector(s)).display === "none") && getComputedStyle(document.querySelector(".site-footer__links a")).borderTopStyle === "solid"), "in forced colors the picture goes and each sign has an edge"); await forced.done();
 }
 
+const accounts = readFileSync(new URL("../_site/index.html", import.meta.url), "utf8").includes("gt:room");
 console.log("\nI. what is a person's own");
 {
   const give = async (x, prefs, mates) => { await x.p.evaluate(async ([prefs, mates]) => {
@@ -224,7 +225,7 @@ console.log("\nI. what is a person's own");
   chk(!bare.board && !bare.medal && !bare.flag && !bare.beret && !bare.mates && !none.asked.some((u) => /mine\.js/.test(u)), "somebody new has a whole camp, and nothing more is loaded for them", bare);
   await give(none, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "");
   const own = await has(none.p);
-  chk(own.board === 1 && own.medal === 1 && own.flag === 1 && own.beret && own.mates === 0, "their keyboard is on the crate, and he wears their beret, by their medal and under their flag", own);
+  chk(own.board === 1 && own.medal === 1 && own.flag === (accounts ? 1 : 0) && own.beret && own.mates === 0, "their keyboard is on the crate, and he wears their beret, by their medal and, with accounts, under their flag", own);
   await give(none, {}, "SomebodyElse2"); chk((await has(none.p)).mates === 0, "friends kept for another account do not show", await has(none.p));
   await give(none, {}, "TestHeron1"); const sat = await has(none.p);
   chk(sat.mates === 2, "two friends who show their pictures sit at the fire", sat);
@@ -233,11 +234,14 @@ console.log("\nI. what is a person's own");
   chk((await has(none.p)).board === 1, "somebody who built a keyboard of their own has it on the crate", await has(none.p));
   await none.done();
   const kid = await open("/about/", { init: () => { localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Kid" }] })); localStorage.setItem("tt:session.v1", JSON.stringify({ user: { handle: "TestHeron1" } })); sessionStorage.setItem("gt:foot-mates", JSON.stringify({ me: "TestHeron1", pics: ["m:head:calm:red"] })); } });
-  if (await kid.p.$("html[data-child]")) { await down(kid.p); await kid.p.waitForTimeout(400); chk((await has(kid.p)).mates === 0, "a child's place has no friends at the fire"); }
+  if (await kid.p.$("html[data-child]")) {
+    await give(kid, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "TestHeron1");
+    const k = await has(kid.p);
+    chk(k.board === 1 && k.medal === 1 && !k.mates && !k.flag && !k.beret, "a child's place has a keyboard and a medal, and no friends, flag, or beret", k);
+  } else if (accounts) chk(false, "a child's place opens About");
   await kid.done();
 }
 
-const accounts = readFileSync(new URL("../_site/index.html", import.meta.url), "utf8").includes("gt:room");
 if (accounts) {
   console.log("\nH. a child's place");
   const x = await open("/privacy/", { init: () => localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Kid" }] })) });
