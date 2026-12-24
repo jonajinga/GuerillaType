@@ -170,7 +170,7 @@ async function openItem(kind, id) {
   try {
     all = kind === "poem" && isShared(id) ? [await poemById(id)] : await json(info.file);
   } catch {
-    say(`This ${info.one} did not load. Check your connection and reload the page.`);
+    say(`This did not load. Check your connection and reload the page.`);
     return;
   }
   const item = Array.isArray(all) ? all.find((x) => x && x.id === id) : null;
@@ -339,7 +339,7 @@ async function openWiki(lang, id) {
   /* The tab's title does not name the article: the analytics script reads
      the title with every page view. */
   document.title = `A Wikipedia article (reader) | ${SITE}`;
-  say("Loading the article.");
+  say("Loading…");
   const [client, credit, store] = await Promise.all([import("../wikipedia/client.js"), import("../wikipedia/credit.js"), import("../wikipedia/store.js")]);
   let got;
   try {
@@ -508,7 +508,7 @@ async function openSong(id) {
   const backA = document.getElementById("reader-back");
   if (backA) backA.href = "/songs/";
   if (backLabel) backLabel.textContent = "Back to songs";
-  say("Loading the song.");
+  say("Loading…");
   const m = await import("../songs/data.js");
   let s;
   try { s = await m.loadSong(id); } catch {
@@ -577,7 +577,7 @@ async function openEb(id) {
   const backA = document.getElementById("reader-back");
   if (backA) backA.href = `/library/encyclopedia/${/^[a-z]/.test(id) ? id[0] + "/" : ""}#${id}`;
   if (backLabel) backLabel.textContent = "Back to the encyclopedia";
-  say("Loading the article.");
+  say("Loading…");
   const m = await import("../eb1911/data.js");
   let a;
   try { a = await m.loadArticle(id); } catch {
@@ -701,7 +701,7 @@ async function openShort(kind, id) {
   say(`Loading the ${info.one}.`);
   let r;
   try { r = await m.loadShort(kind, id); } catch {
-    say(`This ${info.one} did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
+    say(`This did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
     return;
   }
   if (!r) {
@@ -768,7 +768,7 @@ async function openRhyme(kind, id) {
   say(`Loading the ${set.noun}.`);
   let s;
   try { s = await m.loadItem(kind, id); } catch {
-    say(`This ${set.noun} did not load. Check your connection and reload the page, or choose another from the <a href="${set.list}">${set.nouns}</a>.`);
+    say(`This did not load. Check your connection and reload the page, or choose another from the <a href="${set.list}">${set.nouns}</a>.`);
     return;
   }
   if (!s) {
@@ -862,7 +862,7 @@ async function openPd(kind, id) {
   say(`Loading the ${info.one}.`);
   let got;
   try { got = await m.loadPdItem(kind, id); } catch {
-    say(`This ${info.one} did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
+    say(`This did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
     return;
   }
   if (!got && kind === "myth") {

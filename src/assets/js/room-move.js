@@ -14,14 +14,15 @@
    The copy of the room now open is then dropped, so there is always one
    of everything. */
 
-import { KEY_LAST, KEY_ROOM, fence, raw, readRoom } from "./room.js";
+import { KEY_LAST, KEY_ROOM, adultsOnly, fence, raw, readRoom } from "./room.js";
 
 const DB = "gt-rooms", STORE = "rooms";
 /* What belongs to the browser and not to a person: the room itself, the
    device's id, the two choices about being counted, which an adult
-   makes for the whole computer, and the picture books begun together,
-   which anyone there may finish (story/book.js). */
-const STAYS = new Set([KEY_ROOM, KEY_LAST, "tt:device-id", "tt:count-visits", "tt:count-passages", "gt:books"]);
+   makes for the whole computer, the picture books begun together, which
+   anyone there may finish (story/book.js), and the counts of a child's
+   letters, which the adult's page of a family reads (key-weeks.js). */
+const STAYS = new Set([KEY_ROOM, KEY_LAST, "tt:device-id", "tt:count-visits", "tt:count-passages", "gt:books", "gt:key-weeks"]);
 
 function db() {
   return new Promise((resolve, reject) => {
@@ -46,9 +47,9 @@ async function run(mode, fn) {
 /* A room put aside: { keys: { name: text }, highlights? }. */
 export const readAside = async (room) => (await run("readonly", (s) => s.get(room))) || null;
 export const writeAside = (room, value) => run("readwrite", (s) => s.put(value, room));
-const dropAside = (room) => run("readwrite", (s) => s.delete(room));
+export const dropAside = (room) => run("readwrite", (s) => s.delete(room));
 
-function keysNow() {
+export function keysNow() {
   const out = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -65,7 +66,11 @@ export function writeRoom(patch) {
   localStorage.setItem(KEY_ROOM, JSON.stringify(next));
   return next;
 }
-export const forgetRooms = async () => { localStorage.removeItem(KEY_ROOM); localStorage.removeItem(KEY_LAST); await dropAside("child").catch(() => {}); };
+/* From the adult's place alone: with the line gone, a place put aside
+   could not be found again. */
+export const forgetRooms = async () => { adultsOnly(); localStorage.removeItem(KEY_ROOM); localStorage.removeItem(KEY_LAST); for (const room of ["child", "own"]) await dropAside(room).catch(() => {}); };
+/* All of it, with what waits to be put back (room-recover.js). */
+export const forgetAside = () => { adultsOnly(); return new Promise((done) => { try { const r = indexedDB.deleteDatabase(DB); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); } }); };
 
 /* The adult's notifications: the service has dropped this device once it
    knows (auth/place.ts), and until then the browser itself forgets the
@@ -87,7 +92,7 @@ const alone = (fn) => (navigator.locks && navigator.locks.request ? navigator.lo
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* The whole of a room's keys in place of what is there, or false. */
-function put(keys) {
+export function put(keys) {
   try {
     for (const k of Object.keys(keysNow())) raw.remove(k);
     for (const [k, v] of Object.entries(keys)) raw.set(k, v);

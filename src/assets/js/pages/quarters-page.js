@@ -763,7 +763,7 @@ async function doBuild(from) {
   let r;
   if (document.querySelector('meta[name="gt-api"]') && !purse && nx) {
     busy = true;
-    const w = await loadSync().then((m) => m.whereCoinsAre(say)).catch(() => ({ where: "unknown", text: "The account service could not be reached. Check the connection and try again." }));
+    const w = await loadSync().then((m) => m.whereCoinsAre(say)).catch(() => ({ where: "unknown", text: "The service could not be reached. Check your connection and try again." }));
     busy = false;
     if (w.where === "service") purse = w.purse;
     if (w.where === "unknown") { say(`${w.text} Nothing was spent.`); return; }

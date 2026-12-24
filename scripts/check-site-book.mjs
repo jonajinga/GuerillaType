@@ -244,7 +244,7 @@ if (B) {
   const bookPage = async (p) => {
     const res = await p.goto(`${B}${SITE_BOOK_PATH}`, { waitUntil: "load" });
     if (!res || res.status() !== 200) return { status: res ? res.status() : 0 };
-    await p.waitForFunction(() => { const l = document.querySelector("[data-sb-line]"); return l && l.textContent !== "Loading the progress."; }, null, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction(() => { const l = document.querySelector("[data-sb-line]"); return l && l.textContent !== "Loading…"; }, null, { timeout: 8000 }).catch(() => {});
     return p.evaluate(() => {
       const q = (s) => document.querySelector(s);
       const type = q("[data-sb-type]");
@@ -331,13 +331,13 @@ if (B) {
     {
       const { ctx, p } = await page(404);
       const b = await bookPage(p);
-      chk(b.line === "The site’s book is not ready yet. Try again later.", "an older service: not ready", b.line);
+      chk(b.line === "This is not ready yet. Try again later.", "an older service: not ready", b.line);
       await ctx.close();
     }
     {
       const { ctx, p } = await page("fail");
       const b = await bookPage(p);
-      chk(b.line === "The progress could not be loaded. Try again in a few minutes.", "no answer: says so", b.line);
+      chk(b.line === "This did not load. Try again later.", "no answer: says so", b.line);
       await ctx.close();
     }
     {

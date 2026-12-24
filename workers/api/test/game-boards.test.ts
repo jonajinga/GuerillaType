@@ -2,11 +2,16 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { call, clearAll, signIn } from "./social-helpers.js";
 import { issueGameTicket } from "../src/lb/games.js";
+import { GAME_BOARDS } from "../../../src/assets/js/games/game-boards.js";
 import { cipherPool, golfShortPool } from "../../../src/assets/js/games/pools.js";
 import {
   GIVEN, NEXT_MS, MARK, board as cipherBoard, classicLines, dailyDispatch, dispatch, replayCiphers, seeded, sprintLines,
 } from "../../../src/assets/js/games/ciphers-rules.js";
 import { NEXT_MS as GOLF_NEXT, course, dailyCourse, dailyScore, replayGolf } from "../../../src/assets/js/games/golf-rules.js";
+import { STORIES } from "../../../src/assets/js/games/constellations-lines.js";
+import { figureOfDay } from "../../../src/assets/js/games/constellations-day.js";
+import { fold } from "../../../src/assets/js/games/constellations-rules.js";
+import { periodOf } from "../../../src/assets/js/engine/ranked.js";
 import { paceWeight } from "../../../src/assets/js/games/pace.js";
 import PROVERBS from "../../../src/data/proverbs.json";
 
@@ -324,6 +329,85 @@ describe("Typing Golf's daily course", () => {
     expect(err.error).toBe("played_today");
     expect(err.message).toContain("today's course");
     expect((await ticketCall(h, "ciphers-daily")).status).toBe(200);
+  });
+});
+
+/* The day's story typed whole, with one wrong key in each of the first
+   `slips` lines, then `look` ms at the picture before Enter. */
+function tellStory(con: string, slips = 0, { seed = 3, look = 4000, lines = 99 } = {}) {
+  const story = STORIES.find((s: any) => s.con === con)!, gap = hand(seed), events: Ev[] = [];
+  let t = 0;
+  story.lines.slice(0, lines).forEach(([, text]: any, i: number) => {
+    if (i < slips) { t += gap(); events.push([t, text[0] === "x" ? "z" : "x", "x"]); }
+    for (const ch of fold(text)) { t += gap(); events.push([t, ch, "r"]); }
+  });
+  const ms = t;
+  events.push([t + look, "\n", "-"]);
+  return { events, ms, end: t + look, clear: Math.min(lines, story.lines.length) - slips };
+}
+const starDay = async (w: Who, slips = 0, how: any = {}, con?: string) => {
+  const tk = await issueGameTicket(env, w.u.id, "starbystar-daily", Date.now() - 10 * 60_000);
+  const r = tellStory(con ?? figureOfDay(tk.day), slips, how);
+  return { r, res: await (await submit(w.h, { ticket: tk.ticket, board: "starbystar-daily", log: pack(r.events), claimed: { score: r.clear, ms: r.end } })).json<any>() };
+};
+
+describe("Star by Star's day, told again from its keys", () => {
+  it("takes the day's constellation, by its clear stars and the time to the last of them, on today's board alone", async () => {
+    const { r, res } = await starDay(await signIn(), 1);
+    expect(res.accepted).toBe(true);
+    expect(res.computed.score).toBe(r.clear);
+    expect(res.computed.ms).toBe(r.ms);
+    expect(res.windows.map((w: any) => w.window)).toEqual(["day"]);
+  });
+
+  it("puts clear stars before speed, and speed before nothing", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    await starDay(a, 1, { seed: 5 });
+    expect((await starDay(b, 0, { seed: 5, look: 60_000 })).res.rank).toBe(1);
+    const slow = tellStory("Ori", 0, { seed: 5 }), quick = tellStory("Ori", 0, { seed: 8 });
+    expect((await starDay(c, 0, { seed: 8 })).res.rank).toBe(quick.ms < slow.ms ? 1 : 2);
+  });
+
+  it("gives equal rounds one place, and the round after them the place after both", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    expect((await starDay(a, 0, { seed: 5 })).res.rank).toBe(1);
+    expect((await starDay(b, 0, { seed: 5, look: 9000 })).res.rank).toBe(1);
+    expect((await starDay(c, 1, { seed: 5 })).res.rank).toBe(3);
+    const board = await (await call("GET", "/lb/games/starbystar-daily", c.h)).json<any>();
+    expect(board.entries.map((e: any) => e.rank)).toEqual([1, 1, 3]);
+    expect(board.me.rank).toBe(3);
+  });
+
+  it("is the only board that does: on every other the earlier of two equal rounds is first, as before", async () => {
+    expect(Object.entries(GAME_BOARDS).filter(([, b]: any) => b.ties).map(([id]) => id)).toEqual(["starbystar-daily"]);
+    /* Two equal entries on every board, the later one written first. */
+    const early = await signIn(), late = await signIn();
+    for (const [id, spec] of Object.entries(GAME_BOARDS) as any) {
+      const period = periodOf(spec.windows[0], Date.now())!;
+      for (const [w, at] of [[late, "2026-12-24T09:00:00.000Z"], [early, "2026-12-24T08:00:00.000Z"]] as const) {
+        await env.DB.prepare(`INSERT INTO game_entries (board, period, user_id, score, ms, acc, at) VALUES (?, ?, ?, 5, 60000, 99, ?)`).bind(id, period, w.u.id, at).run();
+      }
+      const board = await (await call("GET", `/lb/games/${id}`, late.h)).json<any>();
+      expect([id, board.entries.map((e: any) => [e.handle, e.rank]), board.me.rank]).toEqual([id, [[early.u.handle, 1], [late.u.handle, spec.ties ? 1 : 2]], spec.ties ? 1 : 2]);
+    }
+  });
+
+  it("refuses another constellation, half of one, and more clear stars than the keys left", async () => {
+    const other = STORIES.map((s: any) => s.con).find((x: string) => x !== figureOfDay(new Date().toISOString().slice(0, 10)))!;
+    expect((await starDay(await signIn(), 0, {}, other)).res.accepted).toBe(false);
+    expect((await starDay(await signIn(), 0, { lines: 3 })).res.reason).toBe("not_whole");
+    const w = await signIn(), tk = await issueGameTicket(env, w.u.id, "starbystar-daily", Date.now() - 10 * 60_000), r = tellStory(figureOfDay(tk.day), 2);
+    const res = await (await submit(w.h, { ticket: tk.ticket, log: pack(r.events), claimed: { score: r.clear + 1, ms: r.end } })).json<any>();
+    expect(res.reason).toBe("mismatch");
+  });
+
+  it("gives an account one a day, and spends no other daily's", async () => {
+    const { h } = await signIn();
+    expect((await ticketCall(h, "starbystar-daily")).status).toBe(200);
+    const again = await ticketCall(h, "starbystar-daily");
+    expect(again.status).toBe(409);
+    expect((await again.json<any>()).message).toContain("today's constellation");
+    expect((await ticketCall(h, "golf-daily")).status).toBe(200);
   });
 });
 

@@ -6,32 +6,33 @@ The owner, December 23, 2026: they want many more background pictures here. Toda
 
 ## 1. What the pictures are
 
-About 11,000 pictures were found and passed through a first sieve of rights, size, shape, and words. About 1,500 of them were looked at as small copies, and 463 of the ones kept are cut and ready. Another 16, from the Park Service, wait for its file server, which answered 504 on December 23.
+About 11,000 pictures were found and passed through a first sieve of rights, size, shape, and words. About 1,500 of them were looked at as small copies, and 463 of the ones kept made the first batch. The second, on December 24, added 254, so there are 717. Sixteen more from the Park Service were left out: of the eight tried, five are too small, and its file server answered 504 for the other three.
 
 | Kind | Pictures |
 | --- | --- |
-| Mountains | 49 |
-| Sea and shore | 33 |
-| Forests and trees | 20 |
-| Deserts and canyons | 18 |
-| Rivers, lakes, and waterfalls | 39 |
-| Weather and sky | 14 |
-| Night skies | 25 |
-| Snow and ice | 32 |
+| Mountains | 52 |
+| Sea and shore | 48 |
+| Forests and trees | 34 |
+| Deserts and canyons | 19 |
+| Rivers, lakes, and waterfalls | 55 |
+| Weather and sky | 18 |
+| Night skies | 33 |
+| Snow and ice | 38 |
 | Volcanoes and hot springs | 21 |
-| Fields and grasslands | 8 |
+| Fields and grasslands | 24 |
 | Animals | 27 |
 | Birds | 37 |
-| Plants close up | 20 |
+| Plants close up | 29 |
 | Under the sea | 13 |
 | The Earth from above | 32 |
 | Planets and moons | 15 |
-| Towns, bridges, and lighthouses | 11 |
-| Textures and patterns | 2 |
-| Paintings from China and Japan | 24 |
+| Towns, bridges, and lighthouses | 25 |
+| Textures and patterns | 6 |
+| Paintings from China and Japan | 58 |
+| Early photographs | 110 |
 | Old maps | 23 |
 
-301 are from the National Park Service, 75 from NASA, 47 from the Library of Congress, and 40 from the Cleveland Museum of Art. Textures are thin, and the 17 patterns and papers the site already has join them.
+301 are from the National Park Service, 137 from the Metropolitan Museum of Art, 117 from the J. Paul Getty Museum, 75 from NASA, 47 from the Library of Congress, and 40 from the Cleveland Museum of Art. The brown and gray photographs of the first hundred years stand in a kind of their own, so the other kinds stay in color; the search still finds each by what it shows. The picture of the day is one of them at most one day in any five. Textures are thin, and the 17 patterns and papers the site already has join them.
 
 A picture is kept only when it is calm: large quiet shapes, or an even texture. It has no person near enough to know, no crowd, no sign or caption, nothing grim, and nothing for sale. Old maps are the one exception to "no words": their lettering is small and even, and reads as texture under the dimming. Maps with large titles were left out.
 
@@ -45,6 +46,8 @@ Every row in `scripts/lib/pictures-source.json` has the picture's title, maker, 
 | NASA | Photographs by NASA, its centers and its crews | The same. NASA says its content is generally not under copyright |
 | Library of Congress | Color prints of the 1890s and 1900s, and maps made before 1905 | Published before 1931, so out of copyright in the United States by age |
 | Cleveland Museum of Art | Paintings, drawings, prints, and screens | Its own record for each says CC0 |
+| Metropolitan Museum of Art | Works its own record of the object marks as public domain | The museum gives its pictures of them under Open Access, free for any use |
+| J. Paul Getty Museum | Works whose image is marked CC0 in the record of the image itself (the IIIF manifest). The CC0 in the record of the object covers its words alone | The museum gives them to the public domain |
 
 **"No known restrictions" is not the same as free.** The Library of Congress does not own the rights to what it holds. "No known restrictions on publication" means that it looked and found no claim. It does not promise that there is none, and it leaves the judgment to the person who uses the picture. So a picture from the Library is taken only when there is a second reason: it is old enough to be out of copyright. Modern photographs that rest on that phrase alone were left out, 17 of them.
 
@@ -69,15 +72,15 @@ NASA's file host answered 403 once. NASA's own index showed that the file asked 
 
 The picture files go to the data host, under `assets/img/pictures/`. Neither git nor the site's own deploy holds them, so they add nothing to the 20,000 files a deploy may have. The site itself gains one file, the catalog, read only when a person opens the chooser or has one of these pictures on. It is kept in `src/data/held/`, and a build with a data host publishes it as `/data/pictures.json`.
 
-Measured on the 463:
+Measured on the 717:
 
 | File | Size | Middle | Largest |
 | --- | --- | --- | --- |
-| Computer | 1920 by 1200, AVIF | 42 KB | 238 KB |
-| Phone | 900 by 1600, AVIF | 25 KB | 139 KB |
-| Thumbnail | 240 by 150, in a sheet of forty | 3.8 KB a picture | |
+| Computer | 1920 by 1200, AVIF | 41 KB | 238 KB |
+| Phone | 900 by 1600, AVIF | 24 KB | 139 KB |
+| Thumbnail | 240 by 150, in a sheet of forty | 3.6 KB a picture | |
 
-They are 947 files and 39.5 MB. The catalog is 117 KB, less when compressed.
+They are 1,461 files and 60.7 MB. The catalog is 178 KB, less when compressed.
 
 A person who picks no picture downloads one a day, and none after pressing None. The thumbnails come forty to a sheet, and a sheet is asked for only when one of its pictures comes into view.
 
@@ -144,5 +147,5 @@ Measured on the first 295 pictures, with the lightest and darkest points of each
 2. The upload, by the coordinating session, before the site that names the pictures: `npm run r2-sync -- --dry-run`, then without it.
 3. More pictures, in batches, each a release of data only. The whole stays under 2 GB on the data host.
 
-Before each upload every finished picture is looked at by eye, both cuts side by side, for a recognizable living person, a private name, lettering, and a near copy of another. That was done for these 463 on December 23, 2026. No recognizable living person and no private name was found. Six pictures were taken out as near copies, dull, or cut badly, and 59 were cut again to lose a caption, a white edge, or the mount of a screen.
+Before each upload every finished picture is looked at by eye, both cuts side by side, for a recognizable living person, a private name, lettering, and a near copy of another. That was done for the first 463 on December 23, 2026. No recognizable living person and no private name was found. Six pictures were taken out as near copies, dull, or cut badly, and 59 were cut again to lose a caption, a white edge, or the mount of a screen. It was done for the 254 of the second batch by December 24, and 59 were taken out in the last look: stained or torn prints, photographs of paintings, near copies, crowds, scenes of war and whaling, works the site already shows, and photographs with a person near enough to know.
 

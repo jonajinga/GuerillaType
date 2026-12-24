@@ -160,10 +160,22 @@ export function gamePlayer(own = {}, prefs = {}) {
     stats.played++; stats.last = id;
     return true;
   }
+  /* The context and the way out, where sounds are on; not a sound. */
+  function open() {
+    const c = on && volume > 0 ? liveContext() : null;
+    if (c) output(c);
+  }
   return {
     play,
-    /* The first key typed in a round: from here on, sounds play. */
-    key() { typed = true; },
+    /* The first key typed in a round: from here on, sounds play. A
+       phone may have put the context to sleep since the start: the key
+       wakes it, and waits for nothing. */
+    key() { if (!typed) { typed = true; open(); } },
+    /* Called at the press that starts a round. Making the context is
+       slow, so it is made here, in silence, and not under the first key:
+       after the next frame, so the press shows at once, and still soon
+       enough for a phone to count it as the press's own. */
+    ready() { requestAnimationFrame(() => setTimeout(open, 0)); },
     set(prefsNow) {
       ({ on, volume } = gameSoundPrefs(prefsNow));
       if (level) level.gain.value = on ? volume : 0;

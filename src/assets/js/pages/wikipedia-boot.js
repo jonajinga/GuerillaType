@@ -102,7 +102,7 @@ if (randomBtn) randomBtn.addEventListener("click", async () => {
     const pick = vital[Math.floor(Math.random() * vital.length)];
     if (pick) location.assign(readHref(pick[0]));
   } catch {
-    say("The list of vital articles did not load. Check your connection, then try again.");
+    say("This did not load. Check your connection and try again.");
   } finally {
     randomBtn.removeAttribute("aria-disabled");
   }

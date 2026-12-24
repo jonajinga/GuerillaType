@@ -173,7 +173,7 @@ export function mountFamilyJoin() {
   });
   $("#fjoin-open").addEventListener("click", () => joinNow());
   $("#fjoin-new").addEventListener("click", async () => {
-    if (runningProfileId()) { say("A run is going on in another tab. Finish it, then join."); return; }
+    if (runningProfileId()) { say("A run is going on in another tab. Finish it first."); return; }
     const { promptModal } = await import("../util/modal.js");
     const name = ((await promptModal({ title: "New profile", label: "Profile name", initial: "", placeholder: "For example, Evenings", confirmLabel: "Create profile and join" })) || "").trim();
     if (name) await joinNow({ name });

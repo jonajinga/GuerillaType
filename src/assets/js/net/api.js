@@ -85,7 +85,7 @@ async function request(path, init, headers) {
       headers,
     });
   } catch (e) {
-    throw new ApiError(0, "network_error", "The account service could not be reached. Check your connection, then try again.");
+    throw new ApiError(0, "network_error", "The service could not be reached. Check your connection and try again.");
   }
   /* The service's clock, for the times sync's changes carry (util/clock.js). */
   try { noteServerDate(res.headers.get("Date"), sentAt, Date.now()); } catch {}
@@ -130,7 +130,7 @@ export const getMe = (opts = {}) => apiFetch("/auth/me", { ...opts });
 export const logout = () => apiFetch("/auth/logout", { method: "POST", quiet: true });
 export const logoutAll = () => apiFetch("/auth/logout-all", { method: "POST", quiet: true });
 export const rerollHandle = () => apiFetch("/auth/handle/reroll", { method: "POST" });
-export const deleteAccount = () => apiFetch("/auth/account", { method: "DELETE" });
+export const deleteAccount = async () => { (await import("../room.js")).adultsOnly(); return apiFetch("/auth/account", { method: "DELETE" }); };
 
 /* Public profile (M4). The three /me/public calls are the owner's, and
    only ever made from a signed-in page; GET /u/:handle is anybody's,

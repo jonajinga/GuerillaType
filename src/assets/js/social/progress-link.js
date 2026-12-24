@@ -115,6 +115,6 @@ export function codeFromPath(pathname) {
 export const WORDS = {
   ended: "This link has ended",
   endedWhy: "The person who made it withdrew it, or it ran out. Ask them for a new one.",
-  notReady: "Progress links are not ready yet. Try again later.",
-  offline: "The link could not be loaded. Check the connection and try again.",
+  notReady: "This is not ready yet. Try again later.",
+  offline: "This did not load. Check your connection and try again.",
 };

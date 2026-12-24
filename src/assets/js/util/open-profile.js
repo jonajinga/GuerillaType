@@ -30,4 +30,4 @@ export function openProfile(id) {
   window.location.reload();
   return true;
 }
-export const RUN_GOING = "A run is going on in another tab. Finish it, then switch profiles.";
+export const RUN_GOING = "A run is going on in another tab. Finish it first.";

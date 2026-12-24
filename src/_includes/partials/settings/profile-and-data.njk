@@ -12,8 +12,8 @@
       <button type="button" class="btn btn--small" id="profile-switch" disabled>Switch</button>
     </div>
     {{ row.action("profile-add", { label: "New profile" }) }}
-    {{ row.action("profile-rename", { label: "Rename this profile" }) }}
-    {{ row.action("profile-delete", { label: "Delete this profile", danger: true }) }}
+    {{ row.action("profile-rename", { label: "Rename profile" }) }}
+    {{ row.action("profile-delete", { label: "Delete profile", danger: true }) }}
   {{ row.endgroup("profiles") }}
 
   {# Presets (M9) are pins since release 43 (plans/boards.md, TODO.md
@@ -33,7 +33,7 @@
     <div class="settings__row glist__row setting-presets__add">
       <label class="glist__label" for="setting-preset-name" id="setting-preset-name-name">Name</label>
       <input type="text" id="setting-preset-name" class="setting-presets__input" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
-      <button type="button" class="btn btn--small" id="setting-preset-save">Save these settings</button>
+      <button type="button" class="btn btn--small" id="setting-preset-save">Save</button>
     </div>
     <p class="settings-note" id="setting-presets-note">A preset does not change when your settings change later.</p>
     <p class="settings-note" id="setting-presets-status" role="status"></p>

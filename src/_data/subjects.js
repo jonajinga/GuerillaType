@@ -38,7 +38,7 @@ export default SUBJECTS.map((s) => ({
         scene: u.scene,
         unit: {
           id: u.id, subject: s.title, n: i + 1,
-          terms: u.terms.map(({ term, means }) => ({ term, means })),
+          terms: u.terms.map(({ term, means, line }) => ({ term, means, line })),
           check: u.check.map(({ from, ...q }) => q),
           sources, day: u.read.day,
           next: s.units[i + 1] ? { title: s.units[i + 1].story.title, href: `/courses/unit/?c=${s.id}&u=${i + 2}` } : null,

@@ -591,7 +591,7 @@ if (B && built && API) {
     const { ctx, p } = await open({ down: true });
     await p.waitForFunction(() => !document.getElementById("lb-status").hidden && !/^Loading/.test(document.getElementById("lb-status").textContent), null, { timeout: 15000 }).catch(() => {});
     const said = await p.evaluate(() => document.getElementById("lb-status").textContent);
-    chk(said === "The boards could not be reached. Check the connection and try again.", "without the service, one line says so", said);
+    chk(said === "The service could not be reached. Check your connection and try again.", "without the service, one line says so", said);
     await ctx.close();
   }
   /* H. Find a codename (S3): the field above the board; a codename and

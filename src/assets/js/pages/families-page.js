@@ -32,6 +32,9 @@ import { setCount } from "../util/count.js";
 import { doneShort, doneText, workText } from "../social/classes.js";
 import { FAMILY_FIELDS, GOALS, goalText, memberLines, untilText } from "../social/families.js";
 import { wireWorkSheet } from "./work-sheet.js";
+import { barHtml, barNode } from "../util/figures.js";
+import { readRoom } from "../room.js";
+import { begin, forget, gain, gainText, setOn } from "../key-weeks.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/families-api.js"));
@@ -82,6 +85,9 @@ export function mountFamilies() {
     try {
       const data = await m.getFamilies();
       const rows = (data.made || []).map((f) => linkRow(f.name, membersText(f.members), `/families/family/?id=${encodeURIComponent(f.id)}`));
+      /* With no family there is no page to show a child's gains, and none
+         are counted (key-weeks.js). */
+      if (!rows.length) forget();
       if (!rows.length) {
         const li = document.createElement("li");
         li.className = "glist__row";
@@ -137,7 +143,7 @@ export function mountFamily() {
   if (signIn) signIn.href = `/you/account/?from=${encodeURIComponent(location.pathname + location.search)}`;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   const sp = (w) => speedText(w, speedUnit(getActive()));
-  let data = null;
+  let data = null, week = [0];
 
   const pick = $("#family-goal-pick");
   pick.replaceChildren(...GOALS.map((g) => new Option(`${g} minutes`, String(g))));
@@ -152,6 +158,8 @@ export function mountFamily() {
     l.append(span("glist__sub", lines.sub));
     el.append(l);
     if (lines.value) el.append(span("glist__value", lines.value));
+    /* Minutes toward the goal, never one person's speed against another's. */
+    if (!none && s) { el.classList.add("bar-row"); el.append(barNode(barHtml(s.mins || 0, Math.max(data.goal, ...week) * 1.04, { usual: data.goal }))); }
     li.append(el);
     return li;
   }
@@ -174,7 +182,10 @@ export function mountFamily() {
        be someone else's. */
     const who = speaker();
     const me = who && getProfiles().find((p) => p.id === who.id);
-    const rows = [memberRow("You", me && buildSummary(me, null, FAMILY_FIELDS), null, me ? "" : "Not on this device")];
+    const mine = me && buildSummary(me, null, FAMILY_FIELDS);
+    week = [mine, ...d.members.map((p) => p.summary)].map((s) => (s && s.mins) || 0);
+    $("#family-goal-key").textContent = `The goal, ${d.goal} minutes`;
+    const rows = [memberRow("You", mine, null, me ? "" : "Not on this device")];
     for (const p of d.members) {
       const row = memberRow(p.name, p.summary, () => takeOut(p));
       row.firstChild.dataset.member = p.id;
@@ -187,7 +198,25 @@ export function mountFamily() {
       rows.push(li);
     }
     $("#family-members").replaceChildren(...rows);
+    drawGains();
     view.hidden = false;
+  }
+
+  /* The children who have a place on this computer, each with the one
+     letter that has become surer (key-weeks.js). A child with none is not
+     named, so that nobody is shown to have fallen short. */
+  function drawGains() {
+    const kids = (readRoom() || { kids: [] }).kids, box = $("#family-gains");
+    box.hidden = !kids.length;
+    if (!kids.length) return;
+    const kept = begin() || { on: false, kids: {} };
+    $("#family-gains-on").checked = kept.on;
+    const rows = kids.map((k) => [k.name, gain(kept.kids[k.id])]).filter(([, c]) => c).map(([name, c]) => {
+      const li = document.createElement("li"), l = span("glist__label", name);
+      li.className = "glist__row"; l.append(span("glist__sub", gainText(c))); li.append(l); return li;
+    });
+    if (!rows.length && kept.on) { const li = document.createElement("li"); li.className = "glist__row"; li.append(span("glist__label", "None to name yet")); rows.push(li); }
+    $("#family-gains-list").replaceChildren(...rows);
   }
 
   async function act(fn, done) {
@@ -216,7 +245,7 @@ export function mountFamily() {
   async function paint() {
     if (!getAccount()) return;
     const m = await loadApi();
-    if (!id) { say("That family is gone."); return; }
+    if (!id) { say("That is no longer there."); return; }
     try {
       data = await m.getFamily(id);
       draw();
@@ -228,6 +257,7 @@ export function mountFamily() {
 
   /* Which profile speaks can be settled after the page is drawn. */
   window.addEventListener(SPEAKS_EVENT, () => { if (data && !view.hidden) draw(); });
+  $("#family-gains-on").addEventListener("change", (e) => { setOn(e.target.checked); drawGains(); });
   $("#family-new-code").addEventListener("click", () => act((m) => m.newCode(id), "A new code is made. The old one no longer works."));
   $("#family-copy").addEventListener("click", async () => {
     if (!data || !data.code) { say("There is no code now. Make a new one."); return; }
@@ -264,6 +294,8 @@ export function mountFamily() {
     const m = await loadApi();
     try {
       await m.closeFamily(id);
+      const left = await m.getFamilies().catch(() => null);
+      if (left && !(left.made || []).length) forget();
       location.assign("/families/");
     } catch (e) {
       say(m.familyErrorText(e));

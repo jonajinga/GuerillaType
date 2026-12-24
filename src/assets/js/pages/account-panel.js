@@ -167,16 +167,16 @@ mounted.add(card);
     if (pkStatus) pkStatus.textContent = "Checking your passkeys\u2026";
     try { paintPasskeys(await listPasskeys()); } catch (e) {
       pkFor = null;
-      if (pkStatus) pkStatus.textContent = e && e.offline ? "Your passkeys could not be checked: the sign-in service could not be reached." : "Your passkeys could not be checked. Reload the page to try again.";
+      if (pkStatus) pkStatus.textContent = e && e.offline ? "The service could not be reached. Check your connection and try again." : "This did not load. Check your connection and try again.";
     }
   }
   if (pkAdd) pkAdd.addEventListener("click", async () => {
     pkAdd.disabled = true;
     try {
       paintPasskeys(await addPasskey());
-      showStatus("The passkey is added. Next time, choose Sign in with a passkey.");
+      showStatus("The passkey is added.");
     } catch (e) {
-      if (!(e && e.cancelled)) showError(explain(e, "The passkey could not be added. Please try again."));
+      if (!(e && e.cancelled)) showError(explain(e, "That did not work. Try again."));
     } finally {
       pkAdd.disabled = false;
       if (pkFor) listPasskeys().then(paintPasskeys).catch(() => {});
@@ -199,7 +199,7 @@ mounted.add(card);
       showStatus("The passkey is removed.");
       pkStatus.focus();
     } catch (e) {
-      showError(explain(e, "The passkey could not be removed. Please try again."));
+      showError(explain(e, "That did not work. Try again."));
     }
   }, { signal });
   if (pkSignIn) pkSignIn.addEventListener("click", async () => {
@@ -214,7 +214,7 @@ mounted.add(card);
       paint(getAccount());
       showStatus("You are signed in.");
     } catch (e) {
-      if (!(e && e.cancelled)) showError(explain(e, "The passkey could not sign you in. Please try again."));
+      if (!(e && e.cancelled)) showError(explain(e, "The passkey could not sign you in. Try again."));
     } finally {
       pkSignIn.disabled = false;
     }
@@ -236,7 +236,7 @@ mounted.add(card);
     const note = $("#account-offline");
     if (!note) return;
     note.hidden = !offline;
-    note.textContent = offline ? "The server could not be reached to confirm this session. It will be checked again next time." : "";
+    note.textContent = offline ? "The service could not be reached. Check your connection and try again." : "";
   }
 
   /* The API bounces a failed sign-in back as ?auth_error=<reason> rather
@@ -244,16 +244,16 @@ mounted.add(card);
      voice and on the page the person was already using. */
   const AUTH_ERRORS = {
     email_unverified: "That account has no verified email address. Verify it with the provider, then try again.",
-    expired_state: "That sign-in took too long, or was started in a different browser. Please try again.",
-    state_mismatch: "That sign-in could not be matched to this browser. Please try again.",
-    missing_code: "The provider did not complete the sign-in. Please try again.",
+    expired_state: "That sign-in took too long, or was started in a different browser. Try again.",
+    state_mismatch: "That sign-in took too long, or was started in a different browser. Try again.",
+    missing_code: "The provider did not complete the sign-in. Try again.",
     expired_link: "That sign-in link has expired or was already used. Ask for a new one below.",
   };
   {
     const params = new URLSearchParams(location.search);
     const reason = params.get("auth_error");
     if (reason) {
-      showError(AUTH_ERRORS[reason] || "Sign-in did not complete. Please try again.");
+      showError(AUTH_ERRORS[reason] || "Sign-in did not complete. Try again.");
       // Strip it so a refresh does not replay the error.
       params.delete("auth_error");
       const q = params.toString();
@@ -263,7 +263,7 @@ mounted.add(card);
 
   /* What a failed request means to the person looking at this card. */
   function explain(e, fallback) {
-    if (e && e.offline) return "The sign-in service could not be reached. Check your connection and try again.";
+    if (e && e.offline) return "The service could not be reached. Check your connection and try again.";
     if (e && e.status === 429) return "Too many attempts. Wait a minute, then try again.";
     return (e && e.message) || fallback;
   }
@@ -464,7 +464,7 @@ mounted.add(card);
      It says what happened, and Sync now reloads the page: a module that
      failed to load is remembered as failed by the page that asked for
      it, so asking again from the same page cannot work. */
-  const SYNC_UNAVAILABLE = "Sync could not start on this page: part of the site could not be loaded. Your work is saved on this device. Press Sync now to reload the page and try again.";
+  const SYNC_UNAVAILABLE = "Sync could not start. Your work is saved on this device. Press Sync now to try again.";
   let syncUnavailable = false;
   function followSync(session) {
     if (!syncStatus) return;
@@ -578,8 +578,8 @@ mounted.add(card);
       const name = profileName(shown);
       pub.profileName.textContent = name || "On another device";
       pubSay(name
-        ? `Showing the profile “${name}”. It is republished after each sync when it changes.`
-        : "Showing a profile that is not in this browser. The device that holds it keeps it up to date.");
+        ? `Showing the profile “${name}”.`
+        : "Showing a profile that is not in this browser.");
     } else if (pubServer) {
       pubSay("");
     }
@@ -725,7 +725,7 @@ mounted.add(card);
       }
     } catch (e) {
       if (seq !== pubSeq) return;
-      pubSay(e && e.offline ? "Whether your public profile is on could not be checked: the server could not be reached." : "Whether your public profile is on could not be checked. Try again later.");
+      pubSay(e && e.offline ? "The service could not be reached. Check your connection and try again." : "This did not load. Check your connection and try again.");
     }
     paintPublic(pubFor);
   }
@@ -751,7 +751,7 @@ mounted.add(card);
       }
     } catch (e) {
       pub.toggle.checked = !want;
-      showError(explain(e, want ? "Your public profile could not be turned on. Please try again." : "Your public profile could not be turned off. Please try again."));
+      showError(explain(e, want ? "That did not work. Try again." : "Your public profile could not be turned off. Try again."));
     }
     paintPublic(getAccount());
   });
@@ -767,7 +767,7 @@ mounted.add(card);
       pubServer = { ...(pubServer || {}), public: true, profileId: active };
       showStatus("Your public profile now shows this profile.");
     } catch (e) {
-      showError(explain(e, "The public profile could not be changed. Please try again."));
+      showError(explain(e, "That did not work. Try again."));
     } finally {
       pub.switchBtn.disabled = false;
     }
@@ -952,7 +952,6 @@ mounted.add(card);
     note.hidden = true;
     $("#duel-new-best").checked = false;
     $("#duel-new-best-row").hidden = true;
-    $("#duel-new-best-note").hidden = true;
     duelNew.showModal();
     try {
       const m = await import("../net/inbox-api.js");
@@ -974,11 +973,10 @@ mounted.add(card);
     listen($("#duel-new-handicap"), "change", () => {
       const on = $("#duel-new-handicap").checked;
       $("#duel-new-note").hidden = !on;
-      if (on) { $("#duel-new-best").checked = false; $("#duel-new-best-note").hidden = true; }
+      if (on) { $("#duel-new-best").checked = false; }
     });
     listen($("#duel-new-best"), "change", () => {
       const on = $("#duel-new-best").checked;
-      $("#duel-new-best-note").hidden = !on;
       if (on) { $("#duel-new-handicap").checked = false; $("#duel-new-note").hidden = true; }
     });
     listen($("#duel-new-send"), "click", async () => {
@@ -1101,9 +1099,9 @@ mounted.add(card);
     await followFriends(getAccount(), { keepStatus: true });
     document.dispatchEvent(new CustomEvent("gt:friends-changed"));
   }
-  const unfollow = (h) => act((api) => api.unfollowHandle(h), `You no longer follow ${h}.`, "That could not be changed. Please try again.");
-  const follow = (h) => act((api) => api.followHandle(h), `You follow ${h}.`, "That could not be changed. Please try again.");
-  const unblock = (h) => act((api) => api.unblockHandle(h), `${h} is unblocked. Following again is up to each of you.`, "That could not be changed. Please try again.");
+  const unfollow = (h) => act((api) => api.unfollowHandle(h), `You no longer follow ${h}.`, "That could not be changed. Try again.");
+  const follow = (h) => act((api) => api.followHandle(h), `You follow ${h}.`, "That could not be changed. Try again.");
+  const unblock = (h) => act((api) => api.unblockHandle(h), `${h} is unblocked. Following again is up to each of you.`, "That could not be changed. Try again.");
   async function block(h) {
     const ok = await confirmModal({
       title: `Block ${h}?`,
@@ -1112,7 +1110,7 @@ mounted.add(card);
       danger: true,
     });
     if (!ok) return;
-    await act((api) => api.blockHandle(h), `${h} is blocked.`, "That could not be changed. Please try again.");
+    await act((api) => api.blockHandle(h), `${h} is blocked.`, "That could not be changed. Try again.");
   }
 
   async function followFriends(session, { keepStatus = false } = {}) {
@@ -1130,7 +1128,7 @@ mounted.add(card);
       [friends, blocks] = await Promise.all([api.getFriends(), api.getBlocks()]);
     } catch (e) {
       if (seq !== frSeq) return;
-      frSay(e && e.offline ? "Your friends could not be listed: the server could not be reached." : "Your friends could not be listed. Try again later.");
+      frSay(e && e.offline ? "The service could not be reached. Check your connection and try again." : "Your friends could not be listed. Try again later.");
       return;
     }
     if (seq !== frSeq) return;
@@ -1178,7 +1176,7 @@ mounted.add(card);
       frSay(res && res.state === "friends" ? `You and ${res.handle} are friends.` : `Request sent. You follow ${handle}, and become friends when ${handle} accepts it in their inbox.`);
       showList("following");
     } catch (e) {
-      frSay(frExplain(e, "That request could not be sent. Please try again."));
+      frSay(frExplain(e, "That could not be sent. Try again."));
     } finally {
       fr.addBtn.disabled = false;
     }
@@ -1272,7 +1270,7 @@ mounted.add(card);
       return;
     }
     send.disabled = true;
-    const waiting = check.on ? setTimeout(() => showStatus("Checking that you are a person. This takes a few seconds."), 800) : 0;
+    const waiting = check.on ? setTimeout(() => showStatus("Checking that you are a person."), 800) : 0;
     try {
       const token = await check.token();
       clearTimeout(waiting);
@@ -1295,7 +1293,7 @@ mounted.add(card);
       input.value = "";
     } catch (e) {
       check.reset();
-      showError(explain(e, "The sign-in link could not be sent. Please try again."));
+      showError(explain(e, "The sign-in link could not be sent. Try again."));
     } finally {
       clearTimeout(waiting);
       send.disabled = false;
@@ -1311,7 +1309,7 @@ mounted.add(card);
       if (s) adopt({ ...s.user, handle }, s.expiresAt);
       showStatus(`Your codename is now ${handle}.`);
     } catch (e) {
-      showError(explain(e, "A new codename could not be made. Please try again."));
+      showError(explain(e, "That did not work. Try again."));
     } finally {
       btn.disabled = false;
     }
@@ -1349,7 +1347,7 @@ mounted.add(card);
     } catch (e) {
       // Unlike a plain sign-out, this one is only worth claiming if it
       // happened: the point is the OTHER devices.
-      if (!e || e.status !== 401) { showError(explain(e, "Could not sign out everywhere. Please try again.")); return; }
+      if (!e || e.status !== 401) { showError(explain(e, "Could not sign out everywhere. Try again.")); return; }
     }
     forgetLocally();
     focusCard();
@@ -1371,13 +1369,19 @@ mounted.add(card);
     if (!ok) return;
     try {
       await deleteAccount();
+      /* Its families went with it, and so do the counts of a child's
+         letters, which only a family's page shows (key-weeks.js). */
+      try { localStorage.removeItem("gt:key-weeks"); } catch { /* nothing kept */ }
     } catch (e) {
       // Never pretend. If the server did not confirm, the account is
       // still there and the card must keep saying so.
-      showError(explain(e, "Your account could not be deleted. Please try again."));
+      showError(explain(e, "Your account could not be deleted. Try again."));
       return;
     }
-    const gone = getAccount();
+    /* Whose it was is `s`, read before the account went: the page's own
+       check of who is signed in may have come back refused meanwhile and
+       cleared it, and the profiles would then keep a dead account's name. */
+    const gone = s;
     forgetLocally();
     focusCard();
     // The profiles here are nobody's now: drop the bookkeeping that says

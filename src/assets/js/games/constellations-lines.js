@@ -1,0 +1,27 @@
+/* Every story of Star by Star, for the build, the account service and the
+   gate. A page never reads this: it would bring all of them at once
+   (constellations-figures.js). Where each line's facts were read, and by whom
+   a second time, is in art/constellations/sources.json, which the gate
+   (scripts/check-star-by-star.mjs) holds to the stories line for line.
+   Written by art/constellations/index.mjs; do not edit by hand. */
+import { story as ori } from "./figures/ori.js";
+import { story as uma } from "./figures/uma.js";
+import { story as leo } from "./figures/leo.js";
+import { story as cru } from "./figures/cru.js";
+import { story as sco } from "./figures/sco.js";
+import { story as lyr } from "./figures/lyr.js";
+import { story as cyg } from "./figures/cyg.js";
+import { story as del } from "./figures/del.js";
+import { story as cma } from "./figures/cma.js";
+import { story as tau } from "./figures/tau.js";
+import { story as and } from "./figures/and.js";
+import { story as per } from "./figures/per.js";
+import { story as cas } from "./figures/cas.js";
+import { story as peg } from "./figures/peg.js";
+import { story as gem } from "./figures/gem.js";
+import { story as aql } from "./figures/aql.js";
+import { story as crb } from "./figures/crb.js";
+import { story as ari } from "./figures/ari.js";
+import { story as sgr } from "./figures/sgr.js";
+import { story as cen } from "./figures/cen.js";
+export const STORIES = Object.freeze([ori, uma, leo, cru, sco, lyr, cyg, del, cma, tau, and, per, cas, peg, gem, aql, crb, ari, sgr, cen]);

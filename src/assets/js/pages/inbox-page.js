@@ -795,9 +795,9 @@ export function mountInbox() {
           try {
             const m = await import("../util/theme-choose.js");
             const r = await m.chooseTheme(n.data.id);
-            say(r === "failed" ? "That theme did not load. Check your connection and try again." : `Your theme is now ${name}. Settings, under Look, changes it.`);
+            say(r === "failed" ? "This did not load. Check your connection and try again." : `Your theme is now ${name}. Settings, under Look, changes it.`);
           } catch {
-            say("That theme did not load. Check your connection and try again.");
+            say("This did not load. Check your connection and try again.");
           } finally {
             b.disabled = false;
           }
@@ -837,7 +837,7 @@ export function mountInbox() {
   /* The welcome dispatch's words (22 November 2026), and those of the
      dispatch that says an older account is now the owner's friend: the
      paragraphs, the list, the close and the name, and, when the account
-     service named the owner, the P.S. with its way on, Send a duel,
+     service named the owner, the owner's lines with their way on, Send a duel,
      which asks the account service for a duel with the owner and opens
      it, as Duel on Friends does. A new account is the owner's friend
      from the start (the owner, 22 November 2026), so a duel can follow
@@ -893,7 +893,7 @@ export function mountInbox() {
     if (w.sign) para(w.sign, "inbox__welcome-sign");
     if (w.ps) {
       const ps = para(w.ps, "inbox__welcome-ps");
-      /* The owner's picture beside the P.S. (22 November 2026): the
+      /* The owner's picture beside those lines (22 November 2026): the
          one the owner chose, which the account service names. */
       const boss = (Array.isArray(w.links) && w.links[0] && w.links[0].handle) || "";
       if (w.psPic) {
@@ -1122,7 +1122,6 @@ export function mountInbox() {
     const tell = (msg) => { pushSay.textContent = msg || ""; pushSay.hidden = !msg; };
     row.hidden = false;
     tell("");
-    $("#inbox-push-sub").hidden = steps;
     $("#inbox-push-steps").hidden = !steps;
     on.hidden = steps;
     on.disabled = later.disabled = false;
@@ -1131,7 +1130,7 @@ export function mountInbox() {
       const r = await pd.turnOn(info.key, info.defaults || {});
       if (r.ok) {
         row.hidden = true;
-        tell("Notifications are on for this device. Settings, under Account, then Notifications, changes what they tell you.");
+        tell("Notifications are on for this device.");
         return;
       }
       if (r.why === "denied") {
@@ -1187,7 +1186,7 @@ export function mountInbox() {
       list.removeAttribute("aria-busy");
       showSwitches(false);
       const m = await loadApi();
-      say(m.notReady(e) ? "The inbox is not ready yet. Try again later." : m.inboxErrorText(e));
+      say(m.notReady(e) ? "This is not ready yet. Try again later." : m.inboxErrorText(e));
       return;
     }
     if (mine !== seq) return;

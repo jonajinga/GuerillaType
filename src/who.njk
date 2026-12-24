@@ -27,6 +27,14 @@
     <div class="glist__group"><ul class="glist__rows" id="who-list"></ul></div>
   </div>
 
+  {#- Things put aside and never put back (room-recover.js). -#}
+  <div class="glist" id="who-kept" hidden>
+    <div class="glist__group">
+      <div class="glist__rows"><button type="button" class="glist__row" id="who-kept-go"><span class="glist__label"></span></button></div>
+      <p class="glist__footnote" id="who-kept-note" role="status"></p>
+    </div>
+  </div>
+
   <section class="glist" id="who-back" aria-labelledby="who-back-h" hidden>
     <div class="glist__group">
       <h2 class="glist__title" id="who-back-h" tabindex="-1">Open your own place</h2>
@@ -87,7 +95,6 @@
   {{ you.help("who-help", "How a child's place works", [
     ["Their own place", "Lessons, tests, books, games played alone, and their own stats and settings. No boards, no strangers, no chat, and nothing to buy or give."],
     ["Yours, put away", "Press the child's name, or leave the computer for half an hour, and your own place closes in every tab. Nothing of yours is deleted."],
-    ["Coming back", "A passkey, your six numbers, a link by email, or You → Account on another device where you are signed in. After five wrong tries the numbers stop working, and the other ways still do."],
     ["What is sent", "Nothing about a child's place. Their name and age are never asked for by the account service, and the name you type here stays in this browser."],
     ["What it cannot stop", "A child who has seen your numbers or can open your email, who clears the browser, or who opens another one. Where that matters, give the child a user of their own on the computer."]
   ], "", "a-childs-place") }}

@@ -25,9 +25,9 @@
     pages/group-race-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="groups-race">
-  {{ you.itemTitle("Camp race", "race-help", "How a camp race works", "camp-races-brackets-and-relays") }}
+  {{ you.itemTitle("Camp race", "race-help", "How a camp race works", "camp-race") }}
 
-  {{ you.signedOut("A camp race is between accounts, so the site knows who typed what.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div id="race-list" aria-busy="true"></div>
@@ -40,16 +40,14 @@
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
-      <p class="glist__footnote">You are in no camp. Make one on Camps.</p>
+      <p class="glist__footnote">You are in no camp.</p>
     </div>
 
     <p class="glist__footnote" id="race-status" role="status" hidden></p>
   </div>
 
   {{ you.help("race-help", "How a camp race works", [
-    ["Starting", "The person who made a camp starts a race on 25 common words."],
-    ["Typing", "Each member types it once, to the end, within a day."],
     ["Speeds", "You see the others' speeds once you've typed it, and everyone's when the day is over."],
-    ["Private", "Only the people in the camp see the race."]
-  ], "", "camp-races-brackets-and-relays") }}
+    ["Private", "Only the people in the camp see it."]
+  ], "", "camp-race") }}
 </div>

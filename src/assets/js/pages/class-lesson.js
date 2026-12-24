@@ -202,7 +202,7 @@ export function wireLesson({ data, read, setWork, head }) {
         keep();
       }
       $("#lesson-typed").textContent = now === PLANKS ? "The bridge is whole."
-        : c.mins ? `${minutesText(c.mins)} typed by the class.` : "Every minute typed lays a key. The first come soon.";
+        : c.mins ? `${minutesText(c.mins)} typed by the class.` : "";
     }
     if (step === "stop") $("#lesson-total").textContent = c.mins ? `The class typed ${minutesText(c.mins)}.` : "";
   }

@@ -1,7 +1,7 @@
 ---
 release: 860
 date: 2026-12-24
-order: 892
+order: 894
 title: "What a red cabbage can tell you"
 labels: [lessons]
 ---

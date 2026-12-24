@@ -109,6 +109,7 @@ export const PAGES = [
   { slug: "ciphers", url: "/practice/ciphers/", builds: BOTH },
   { slug: "fireworks", url: "/practice/fireworks/", builds: BOTH },
   { slug: "keep-the-fire", url: "/practice/keep-the-fire/", builds: BOTH },
+  { slug: "star-by-star", url: "/practice/star-by-star/", builds: BOTH },
   { slug: "all-hands", url: "/practice/all-hands/", builds: BOTH },
   { slug: "typing-golf", url: "/practice/typing-golf/", builds: BOTH },
   /* Library */

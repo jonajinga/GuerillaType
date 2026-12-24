@@ -140,6 +140,12 @@
   .site-footer{--mid:calc(50% - (min(100%,1500px) - 64px)*.057 - 40px)}
 }
 
+/* Under a game that covers the page the picture is not drawn at all: at
+   rest it still cost each key 8 to 24 ms on a slow phone, whose keyboard
+   leaves the foot in view behind the game. It takes no room, so the page
+   keeps its height. */
+html.gx-lock .site-footer :is(.foot-art,.foot-camp){display:none}
+
 /* What moves: only in view, only while the page is shown, only with
    motion on, and never on a device that has dropped frames (data-still).
    All but the small fire is done by moving or fading a whole layer, which

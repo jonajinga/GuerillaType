@@ -7,7 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
-import { dbName, readRoom } from "../room.js";
+import { childsPlace, dbName, NOT_HERE, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
 import { themeOf, settleTheme } from "../util/open-profile.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
@@ -98,7 +98,7 @@ export async function mountSettings({ signal } = {}) {
            begun in either way (release 245), but switching under it would
            leave that tab typing in one profile while every other page
            shows another. */
-        if (runningProfileId()) { toast("A run is going on in another tab. Finish it, then switch profiles.", "bad"); return; }
+        if (runningProfileId()) { toast("A run is going on in another tab. Finish it first.", "bad"); return; }
         const before = themeOf();
         setActiveId(id);
         settleTheme(before);
@@ -111,7 +111,7 @@ export async function mountSettings({ signal } = {}) {
       title: "New profile",
       label: "Profile name",
       initial: "New profile",
-      placeholder: "For example, Evenings",
+      placeholder: "",
       confirmLabel: "Create profile",
     });
     if (!name) return;
@@ -144,6 +144,7 @@ export async function mountSettings({ signal } = {}) {
     syncProfileSelect();
   });
   $("#profile-delete")?.addEventListener("click", async () => {
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     // A profile in an account is deleted everywhere, and the confirmation
     // has to say so before, not after.
     const synced = !!((getActive().sync || {}).mode === "account");
@@ -157,6 +158,7 @@ export async function mountSettings({ signal } = {}) {
       typed: "delete",
     });
     if (!ok) return;
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const before = themeOf();
     /* Its own background picture goes with it (own-picture.js). */
     const gone = getActiveId();
@@ -165,6 +167,8 @@ export async function mountSettings({ signal } = {}) {
     try { await (await import("../own-font.js")).removeOwnFont(gone); } catch {}
     /* And its highlights and notes (highlights/store.js). */
     try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
+    /* And the counts of its letters, if it is a child's (key-weeks.js). */
+    try { if (localStorage.getItem("gt:key-weeks")) (await import("../key-weeks.js")).forgetChild(gone); } catch {}
     deleteProfile(gone);
     settleTheme(before);
     window.location.reload();
@@ -181,14 +185,14 @@ export async function mountSettings({ signal } = {}) {
       if (!n) return;
       const ok = await confirmModal({
         title: "Save your texts too?",
-        message: `The backup holds your profiles. Your texts are not in it. They can be saved as a second file, which the Your texts page reads back: ${n.toLocaleString("en-US")} ${n === 1 ? "text" : "texts"}.`,
+        message: `Your texts are not in the backup. Save them as a second file? ${n.toLocaleString("en-US")} ${n === 1 ? "text" : "texts"}.`,
         confirmLabel: "Save texts too",
         cancelLabel: "Profiles only",
       });
       if (!ok) return;
       const [{ exportAll }, { saveFile }] = await Promise.all([import("../engine/texts-backup.js"), import("../util/save-file.js")]);
       const out = await exportAll();
-      if (!out.count) { toast("Your texts could not be read back from this browser, so they were not saved. Open Your texts and use Export all.", "bad"); return; }
+      if (!out.count) { toast("Your texts were not saved. Open Your texts and use Export all.", "bad"); return; }
       saveFile(out.blob, out.name);
       toast(`Exported ${out.count.toLocaleString("en-US")} ${out.count === 1 ? "text" : "texts"} as ${out.name}.`);
     } catch {}
@@ -1099,7 +1103,7 @@ export async function mountSettings({ signal } = {}) {
           sync();
         }).catch(() => {
           coverAsk = null;
-          if (gridStatus && picker) gridStatus.textContent = "The covers did not load. Check your connection, then open this page again.";
+          if (gridStatus && picker) gridStatus.textContent = "This did not load. Check your connection and try again.";
         });
       }
       return coverAsk;
@@ -1114,7 +1118,7 @@ export async function mountSettings({ signal } = {}) {
           sync();
         }).catch(() => {
           libraryAsk = null;
-          if (gridStatus && picker) gridStatus.textContent = "Some pictures did not load. Check your connection, then open this page again.";
+          if (gridStatus && picker) gridStatus.textContent = "This did not load. Check your connection and try again.";
         });
       }
       return libraryAsk;
@@ -1161,7 +1165,7 @@ export async function mountSettings({ signal } = {}) {
       if (chooseBtn) chooseBtn.textContent = rec ? "Choose another picture" : "Choose a picture";
       if (status) {
         if (rec) status.textContent = `Your picture is kept in this browser, ${rec.w} by ${rec.h} pixels.`;
-        else if (pick.value === "own") status.textContent = "This browser keeps no picture for this profile. Choose one to show it here.";
+        else if (pick.value === "own") status.textContent = "Your picture is not in this browser.";
         else status.textContent = "";
       }
     }
@@ -1241,7 +1245,7 @@ export async function mountSettings({ signal } = {}) {
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
       const looks = document.getElementById("background-look");
       if (looks) looks.hidden = !on;
-      if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
+      if (status && !ownKept) status.textContent = pick.value === "own" ? "Your picture is not in this browser." : "";
       if (picker && isLibraryBackground(pick.value) && !library) loadLibrary();
       pictureCredit();
       coverCredit();
@@ -1272,7 +1276,7 @@ export async function mountSettings({ signal } = {}) {
       btn.href = "/guide/background-pictures/";
       btn.setAttribute("data-opens", "bg-rights");
       btn.setAttribute("aria-haspopup", "dialog");
-      btn.setAttribute("aria-label", "About this picture's source and license");
+      btn.setAttribute("aria-label", "About this picture");
       btn.innerHTML = icon("info");
       line.append(" ", btn);
       const sheet = document.createElement("dialog");
@@ -1388,7 +1392,7 @@ export async function mountSettings({ signal } = {}) {
         let u = null;
         try { u = new URL(urlIn.value.trim()); } catch {}
         if (!u || u.protocol !== "https:") {
-          if (urlSay) urlSay.textContent = "That is not an address starting https://. Paste the whole address of the picture, then press Use this picture.";
+          if (urlSay) urlSay.textContent = "Paste an address that starts with https://.";
           return;
         }
         writePreference("backgroundUrl", u.href);
@@ -1398,7 +1402,7 @@ export async function mountSettings({ signal } = {}) {
         sync();
         if (picker) picker.refresh();
         applyPreference("background");
-        if (urlSay) urlSay.textContent = "Behind every page now. If no picture shows, the address may not be a picture, or its site may not allow it.";
+        if (urlSay) urlSay.textContent = "If no picture shows, try another address.";
       });
     }
     syncBackground = () => {
@@ -1446,7 +1450,7 @@ export async function mountSettings({ signal } = {}) {
     // In profiles.js because a reset has to be remembered, not just done:
     // see resetAdaptiveModel().
     resetAdaptiveModel();
-    toast("Done. Practice will learn your weak keys again as you type.");
+    toast("Done.");
   });
   /* Deleting everything also empties the saved texts and the replays,
      whose code is fetched while the page is idle rather than while it
@@ -1457,6 +1461,7 @@ export async function mountSettings({ signal } = {}) {
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
   $("#reset-all")?.addEventListener("click", async () => {
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
     /* Signed in? Only builds with accounts carry the API tag, and only a
        signed-in browser holds a session cache. Read straight from
@@ -1494,6 +1499,8 @@ export async function mountSettings({ signal } = {}) {
       typed: "delete",
     });
     if (!ok) return;
+    /* Asked again: another tab may have put the adult's place away since. */
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }, { clearOwnFonts }] = await loadWipeStores();
     /* Sign out first, for real. Clearing the session cache alone left the
        session cookie valid on the server, so on a shared computer the
@@ -1552,10 +1559,14 @@ export async function mountSettings({ signal } = {}) {
     });
     // Any child's place on this computer (child-room.js).
     if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
+    // And an adult's things put aside and never put back (room-recover.js).
+    try { await (await import("../room-move.js")).forgetAside(); } catch {}
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).
     try { localStorage.removeItem("gt:books"); } catch {}
+    // And the counts of a child's letters (key-weeks.js).
+    try { localStorage.removeItem("gt:key-weeks"); } catch {}
     location.reload();
   });
 

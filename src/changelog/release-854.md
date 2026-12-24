@@ -1,7 +1,7 @@
 ---
 release: 854
 date: 2026-12-24
-order: 886
+order: 888
 title: "Eighteen elements, each in its place"
 labels: [lessons]
 ---

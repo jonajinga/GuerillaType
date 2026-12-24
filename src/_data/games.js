@@ -281,9 +281,6 @@ export default withPlaceIcons([
       { id: "driftwood", label: "Driftwood", colors: ["#1c4a9a", "#58b8f0", "#f0fbff"] },
       { id: "charcoal", label: "Charcoal", colors: ["#a8482a", "#f4dcc0", "#ffffff"] },
     ],
-    /* The newest game. One game only carries the mark; check-games
-       holds that. Keep the Fire took it from Fireworks (plans/games.md). */
-    newest: true,
     url: "/practice/keep-the-fire/",
     icon: "flame",
     words: true,
@@ -330,8 +327,38 @@ export default withPlaceIcons([
     ],
   },
   {
+    id: "starbystar",
+    title: "Star by Star",
+    url: "/practice/star-by-star/",
+    icon: "star",
+    rule: "Type a line, and a firework leaves a star where it belongs.",
+    goal: "Type the story of a constellation. Each line puts one of its stars in the sky.",
+    hook: "Each line of a story sends up a firework that leaves a star. Type them all, and the constellation shows itself.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves a clear star.",
+    modes: [
+      { id: "figure", key: "starbystar-figure", label: "One constellation", icon: "one-figure", line: "One story, a line for each star, with no clock. Nothing is lost." },
+      { id: "daily", key: "starbystar-daily", label: "Daily", icon: "day-figure", line: "One constellation a day, the same for everyone. It changes at midnight UTC." },
+      /* `counts`: its score is a number, where the game's own is a speed. */
+      { id: "north", key: "starbystar-north", counts: true, label: "North sky", icon: "north-night", line: "Five minutes from nightfall to dawn, with the constellations that are up tonight, seen from the north." },
+      { id: "south", key: "starbystar-south", counts: true, label: "South sky", icon: "south-night", line: "The same night, seen from the south." },
+    ],
+    aliases: {},
+    howto: [
+      "A story has a line for each star of its constellation. The last key of a line bursts the firework and leaves the star.",
+      "A wrong key is counted and not typed. A line with no wrong key leaves a clear star, and one with a wrong key leaves its star in haze.",
+      "When the last star is up, the lines join and the figure shows itself. Press <kbd>Enter</kbd> to go on.",
+      "The score is your speed from the first key to the last star.",
+      "Daily is one constellation for everyone, and changes at midnight UTC.",
+      "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
+      "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
+    ],
+  },
+  {
     id: "crew",
     title: "All Hands",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. */
+    newest: true,
     url: "/practice/all-hands/",
     icon: "allhands",
     rule: "Type your order to call it. Type a control to work it.",

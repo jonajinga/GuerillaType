@@ -6,6 +6,25 @@ import { unit as table } from "./chemistry-table.mjs";
 import { unit as bonds } from "./chemistry-bonds.mjs";
 import { unit as reactions } from "./chemistry-reactions.mjs";
 import { unit as acids } from "./chemistry-acids.mjs";
+import { unit as states } from "./chemistry-states.mjs";
+import { unit as sentence } from "./writing-sentence.mjs";
+import { unit as comma } from "./writing-comma.mjs";
+import { unit as apostrophe } from "./writing-apostrophe.mjs";
+import { unit as quotes } from "./writing-quotes.mjs";
+import { unit as paragraph } from "./writing-paragraph.mjs";
+import { unit as needless } from "./writing-needless.mjs";
+import { unit as motion } from "./physics-motion.mjs";
+import { unit as forces } from "./physics-forces.mjs";
+import { unit as work } from "./physics-energy.mjs";
+import { unit as waves } from "./physics-waves.mjs";
+import { unit as light } from "./physics-light.mjs";
+import { unit as electricity } from "./physics-electricity.mjs";
+import { unit as seasons } from "./astronomy-seasons.mjs";
+import { unit as moon } from "./astronomy-moon.mjs";
+import { unit as eclipses } from "./astronomy-eclipses.mjs";
+import { unit as planets } from "./astronomy-planets.mjs";
+import { unit as orbits } from "./astronomy-orbits.mjs";
+import { unit as stars } from "./astronomy-stars.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -25,6 +44,20 @@ export const SUBJECTS = [
     { title: "Living together", units: [ecosystems] },
   ] }),
   subject({ id: "chemistry", title: "Chemistry", about: "What things are made of, and how they change.", groups: [
-    { title: "What things are made of", units: [atoms, table, bonds, reactions, acids] },
+    { title: "What things are made of", units: [atoms, table, bonds, reactions, acids, states] },
+  ] }),
+  subject({ id: "writing", title: "Writing well", about: "How to mend a sentence, one rule at a time.", groups: [
+    { title: "Sentences and their marks", units: [sentence, comma, apostrophe, quotes] },
+    { title: "Sentences together", units: [paragraph, needless] },
+  ] }),
+  subject({ id: "physics", title: "Physics", about: "How things move, and what moves them.", groups: [
+    { title: "How things move", units: [motion, forces, work] },
+    { title: "Waves and light", units: [waves, light] },
+    { title: "Electricity", units: [electricity] },
+  ] }),
+  subject({ id: "astronomy", title: "Astronomy", about: "What is in the sky, and why it moves as it does.", groups: [
+    { title: "Earth and Moon", units: [seasons, moon, eclipses] },
+    { title: "The solar system", units: [planets, orbits] },
+    { title: "The stars", units: [stars] },
   ] }),
 ];

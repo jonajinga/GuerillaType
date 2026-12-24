@@ -505,7 +505,7 @@ function buildThemes(list, keywords) {
       return request({
         label: `Theme: ${t.name}`, key: "themePreset",
         apply: () => chooseTheme(t.id).then((how) => {
-          if (how === "failed") { toast("This theme could not be loaded. Check your connection, then choose it again.", "bad"); return null; }
+          if (how === "failed") { toast("This did not load. Check your connection and try again.", "bad"); return null; }
           return true;
         }),
         undo: () => chooseTheme(was.attr || "light").then(() => {

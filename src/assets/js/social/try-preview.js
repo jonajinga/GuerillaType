@@ -72,7 +72,7 @@ async function effect(id, pic) {
   const { art, views } = await itemArt(id);
   const still = reducedMotion();
   pic.innerHTML = views.effectSvg(art, { width: 240, seed: `try${run}`, play: !still, withCss: true });
-  return still ? "You ask for less motion, so it holds still here and on your results card." : "";
+  return still ? "You ask for less motion, so it holds still." : "";
 }
 async function background(id, pic, o) {
   const { art, views } = await itemArt(id);
@@ -115,7 +115,7 @@ async function lit(id, pic) {
   if (glow) layer.append(glow);
   /* A few keys, one after another, for the lights that answer a press. */
   for (let k = 0; k < 6; k++) after(300 + k * 420, () => { if (lights) lights.press([caps[(17 + k * 7) % caps.length]]); });
-  return still ? "You ask for less motion, so moving lights hold still here and as you type." : "";
+  return still ? "You ask for less motion, so it holds still." : "";
 }
 async function hear(id) {
   const [sounds, parts, voices] = await Promise.all([import("../engine/sounds.js"), import("../keyboards/parts.js"), import("../keyboards/voice.js")]);

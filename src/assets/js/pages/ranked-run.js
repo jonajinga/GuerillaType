@@ -155,8 +155,8 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
        avoids promising that it ever will: whether accounts are switched
        on is the owner's call, made per deployment. */
     show(`
-      <h2 class="ranked-panel__title" id="tt-ranked-title">Ranked runs are not available here</h2>
-      <p class="ranked-panel__body">Leaderboards are not part of this version of the site.</p>
+      <h2 class="ranked-panel__title" id="tt-ranked-title">Not available here</h2>
+      <p class="ranked-panel__body">This is not part of this version of the site.</p>
       <p class="ranked-panel__actions">
         <a class="btn btn--primary" id="tt-ranked-ordinary" data-start-key href="${ordinaryUrl(spec)}">Take the ordinary test</a>
       </p>`);
@@ -164,7 +164,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
 
   function paintSignedOut() {
     show(`
-      <h2 class="ranked-panel__title" id="tt-ranked-title">Ranked runs need an account</h2>
+      <h2 class="ranked-panel__title" id="tt-ranked-title">This needs an account</h2>
       <p class="ranked-panel__body">The server replays each ranked run before it reaches a board, so it has to know whose run it is.</p>
       <p class="ranked-panel__actions">
         <a class="btn btn--primary" id="tt-ranked-signin" href="/settings/#account-card">Sign in</a>

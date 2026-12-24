@@ -1,7 +1,7 @@
 ---
 release: 857
 date: 2026-12-24
-order: 889
+order: 891
 title: "What holds water, salt, and copper together"
 labels: [lessons]
 ---

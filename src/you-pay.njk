@@ -27,7 +27,7 @@
     <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
     <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.coin(48) | safe }}</span><span>Pay book</span></h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/guerillacoin/" aria-label="How the Pay book works" aria-haspopup="dialog" data-opens="pay-help">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/the-pay-book/" aria-label="How the Pay book works" aria-haspopup="dialog" data-opens="pay-help">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
@@ -68,7 +68,7 @@
     </div>
 
     <div class="glist book-list" data-book-list></div>
-    <p class="book-none" data-book-none hidden>Nothing matches this filter.</p>
+    <p class="book-none" data-book-none hidden>No matches</p>
   </div>
   {{ apple.empty("Your coins show here.", "Take a test", { start: true, href: "/", id: "pay-empty", hidden: true }) }}
   <noscript><p class="lib-empty">The Pay book needs JavaScript: it is worked out in your browser.</p></noscript>
@@ -94,10 +94,8 @@
     ["Earned", "Coins from missions, campaigns, achievements, supply drops, and Service milestones."],
     ["Spent", ("Coins paid for gear in the Shop and for your room." if site.quarters.on else "Coins paid for things in the Shop.")],
     ["Traded or sold" if site.accounts.enabled else "Sold back", ("Coins from items sold back to the Shop, and coins given or taken in trades in Trades." if site.accounts.enabled else "Coins from items sold back to the Shop.")],
-    ["Dates", "Each entry shows when it was counted. Older missions sit at the end of their day, week, month, or year, and older achievements under Earlier."],
-    ["Balance after", "The figure under each amount is your balance once that entry was counted."],
     ["Counted here", "In your browser, from your profile. Export CSV downloads the entries the filter shows."]
   ] %}
-  {{ you.help("pay-help", "How the Pay book works", payHelp, "pay-about", "guerillacoin") }}
+  {{ you.help("pay-help", "How the Pay book works", payHelp, "pay-about", "the-pay-book") }}
 </div>
 <script type="module" src="/assets/js/pages/books-page.js?v={{ cssVersion }}"></script>

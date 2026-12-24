@@ -689,7 +689,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.fill("#join-code", "QTR-4827");
       await p.click("#join-find");
       await p.waitForFunction(() => !document.getElementById("join-status").hidden, null, { timeout: 5000 }).catch(() => {});
-      chk((await p.textContent("#join-status")) === "Classes are not ready yet. Try again later." && !(await p.isVisible("#join-found")), "a service from before release 75: not ready, said plainly");
+      chk((await p.textContent("#join-status")) === "This is not ready yet. Try again later." && !(await p.isVisible("#join-found")), "a service from before release 75: not ready, said plainly");
       await ctx.close();
     }
   }

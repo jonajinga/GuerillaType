@@ -196,7 +196,10 @@ const open = async ({ width = 1366, height = 900 } = {}) => {
   const dialogs = [];
   p.on("dialog", (d) => { dialogs.push(d.type()); (d.type() === "beforeunload" ? d.accept() : d.dismiss()).catch(() => {}); });
   p.on("pageerror", (e) => { errors.push(String(e).slice(0, 200)); console.log("  PAGEERROR:", String(e).slice(0, 200)); });
-  p.on("console", (m) => { if (m.type() === "error") { errors.push(m.text().slice(0, 200)); console.log("  CONSOLE:", m.text().slice(0, 200)); } });
+  /* The check goes to about:blank between texts. A tab icon still on its
+     way is then asked for by the blank page, and refused. */
+  const tabIcon = (m) => /\/assets\/img\/gt-icon-\d+\.png/.test(m.location().url || "") || /gt-icon-\d+\.png\?v=\d+' from origin 'null'/.test(m.text());
+  p.on("console", (m) => { if (m.type() === "error" && !tabIcon(m)) { errors.push(m.text().slice(0, 200)); console.log("  CONSOLE:", m.text().slice(0, 200)); } });
   await p.goto(B + "/texts/", { waitUntil: "domcontentloaded" });
   await clearTexts(p);
   await p.reload({ waitUntil: "domcontentloaded" });

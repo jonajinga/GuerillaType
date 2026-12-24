@@ -11,6 +11,7 @@
 import { getActive, updateActive } from "../profiles.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy } from "../story/check.js";
 import { momentOf } from "../story/last-run.js";
+import { named } from "../story/mend.js";
 
 const $ = (id) => document.getElementById(id);
 const day = (iso) => new Date(iso).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -65,12 +66,24 @@ export function openUnit({ root, unit, story, scene, go, last, full, whole }) {
     place("Question");
     show(false, !!q.part);
     ask.textContent = q.ask;
-    means.textContent = q.seen || "";
+    sentence(q);
     answer.value = ""; answer.readOnly = false;
-    form.hidden = false; hint.hidden = false; next.hidden = true;
+    form.hidden = false; hint.hidden = !!q.mend; next.hidden = true;
     root.removeAttribute("data-right");
     told.replaceChildren();
     answer.focus({ preventScroll: true });
+  }
+  /* The words a question is about. Where they are a sentence to mend, its
+     marks are said by name. */
+  function sentence(q) {
+    root.toggleAttribute("data-mend", !!q.mend);
+    if (!q.mend) { means.textContent = q.seen || ""; return; }
+    const shown = document.createElement("span"), said = document.createElement("span");
+    shown.setAttribute("aria-hidden", "true");
+    shown.textContent = q.seen;
+    said.className = "sr-only";
+    said.textContent = named(q.seen);
+    means.replaceChildren(shown, said);
   }
   const say = (head, text) => {
     const b = document.createElement("strong");
@@ -85,11 +98,19 @@ export function openUnit({ root, unit, story, scene, go, last, full, whole }) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (phase === "terms") { check(false); return; }
-    if (!answer.value.trim()) { say("Nothing typed yet.", "Type your answer, or ask for its first letter."); answer.focus({ preventScroll: true }); return; }
-    const q = list[at], { right, spelled } = mark(answer.value, q);
-    answers.push({ term: q.term, right, why: (unit.terms.find((t) => t.term === q.term) || {}).means || q.why });
-    root.dataset.right = right ? "yes" : "no";
-    say(right ? "Right." : "Not this time.", `${spelled ? `It is spelled "${spelled}". ` : ""}${q.why}`);
+    if (!answer.value.trim()) { say("Nothing typed yet.", list[at].mend ? "Type your answer in full." : "Type your answer, or ask for its first letter."); answer.focus({ preventScroll: true }); return; }
+    const q = list[at], { right, spelled, unknown } = mark(answer.value, q);
+    if (!unknown) answers.push({ term: q.term, right, why: (unit.terms.find((t) => t.term === q.term) || {}).means || q.why });
+    root.dataset.right = right ? "yes" : unknown ? "unknown" : "no";
+    const mended = q.mend && !right ? `${q.answer} ` : "";
+    say(right ? "Right." : unknown ? "One right answer:" : "Not this time.", `${spelled ? `It is spelled "${spelled}". ` : ""}${mended}${q.why}`);
+    /* Beside a right sentence stands the person's own, to compare. */
+    if (mended) {
+      const own = document.createElement("span");
+      own.className = "unit__own";
+      own.textContent = `You typed: ${answer.value.trim()}`;
+      told.append(own);
+    }
     form.hidden = true;
     next.hidden = false;
     next.textContent = at + 1 < list.length ? "Next" : "Finish";
@@ -119,7 +140,7 @@ export function openUnit({ root, unit, story, scene, go, last, full, whole }) {
     /* A term missed once is looked at again, though another question on it was right. */
     const missed = [...new Map(answers.filter((a) => !a.right).map((a) => [a.term, a])).values()];
     const known = [...new Map(answers.filter((a) => a.right && !missed.some((m) => m.term === a.term)).map((a) => [a.term, a])).values()];
-    last.show({ run, timed: false, first: { figure: String(right), small: `of ${of}`, label: "Right" }, cards: missed.map((a) => ({ word: a.term, note: a.why, quiet: true, done: momentOf(story, a.term) })) });
+    last.show({ run, timed: false, first: { figure: String(right), small: `of ${of}`, label: "Right" }, cards: missed.map((a) => ({ word: a.term, note: a.why, quiet: true, done: momentOf(story, a.term, (unit.terms.find((t) => t.term === a.term) || {}).line) })) });
     $("unit-known-list").replaceChildren(...known.map((a) => {
       const li = document.createElement("li"), b = document.createElement("strong");
       b.textContent = a.term;
@@ -131,7 +152,7 @@ export function openUnit({ root, unit, story, scene, go, last, full, whole }) {
     $("story-end-title").focus({ preventScroll: true });
   }
 
-  $("unit-read").textContent = `Checked against ${unit.sources.length} sources on ${new Date(`${unit.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
+  $("unit-read").textContent = `Checked against ${unit.sources.length} ${unit.sources.length === 1 ? "source" : "sources"} on ${new Date(`${unit.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`;
   $("unit-sources").replaceChildren(...unit.sources.map((s) => {
     const li = document.createElement("li"), a = document.createElement("a");
     a.href = s.url; a.rel = "noopener"; a.textContent = s.title;

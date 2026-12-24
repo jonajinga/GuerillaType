@@ -45,16 +45,16 @@ A best is kept for each setup of a test: its length, its word list, punctuation 
 
 ### What the card says
 
-When a test sets no best, the line under the results heading starts "Saved." and then gives the reason and what to do. If more than one reason applies, it names the first in this table.
+When a test sets no best, the line under the results heading starts "Saved." and then gives the reason. If more than one reason applies, it names the first in this table.
 
-| Reason | What the card says |
-|---|---|
-| Modifiers | A run with modifiers sets no best. Turn the modifiers off to set one. |
-| Too short | Shorter than 15 seconds, so this run sets no best. Choose 15 seconds or more to set one. For a word test it says "Fewer than 10 words" and "Choose 10 words or more." |
-| Ended early | Ended early, so this run sets no best. Finish a test to set one. |
-| Paused | Paused, so this run sets no best. Type a test from start to end without a pause to set one. |
-| Quiet at the end | No key in the last 5 seconds, so this run sets no best. Keep typing to the end of a test to set one. |
-| Repeat | The same words again, so this run sets no best. Start a new test to set one. |
+| Reason | What the card says | What to do |
+|---|---|---|
+| Modifiers | A run with modifiers sets no best. | Turn the modifiers off. |
+| Too short | Shorter than 15 seconds, so this run sets no best. For a word test it says "Fewer than 10 words". | Choose 15 seconds or more, or 10 words or more. |
+| Ended early | Ended early, so this run sets no best. | Finish a test. |
+| Paused | Paused, so this run sets no best. | Type a test from start to end without a pause. |
+| Quiet at the end | No key in the last 5 seconds, so this run sets no best. | Keep typing to the end. |
+| Repeat | The same words again, so this run sets no best. | Start a new test. |
 
 ### A quote keeps a best of its own
 

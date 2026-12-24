@@ -51,7 +51,7 @@
      BASE_URL=http://127.0.0.1:8765 node scripts/check-resume-spot.mjs */
 
 import { chromium } from "./lib/gate-browser.mjs";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 /* Literature keeps its curly quotes and dashes, and a person types each
    with its plain key (engine/plain-keys.js). Playwright sends a
@@ -120,9 +120,14 @@ const priorShown = (label, full, at) => p.waitForTimeout(500).then(() => p.evalu
   chk(got.caretOn && got.cursor === 0, `${label}: the cursor is on the kept character`, JSON.stringify(got));
 });
 
+/* The book typed in is named. It was once the first in the folder, and a
+   new book with paragraphs of a line or two took that place, too short for
+   the spots kept here. */
+const BOOK = "20000-leagues";
+
 /* ---------------------------------------------------------------- A */
 console.log("\nA. the early script's cut and the module's agree");
-await p.goto(B + "/practice/?book=" + readdirSync(resolve("_site/library"), { withFileTypes: true }).find((d) => d.isDirectory()).name + "&ch=0&page=0", { waitUntil: "load" });
+await p.goto(B + "/practice/?book=" + BOOK + "&ch=0&page=0", { waitUntil: "load" });
 await ready();
 const agree = await p.evaluate(async () => {
   const { sliceTarget } = await import("/assets/js/engine/resume-spot.js");
@@ -160,7 +165,7 @@ chk(agree.early && agree.n > 50 && agree.bad.length === 0, "A. at every offset o
 
 /* ---------------------------------------------------------------- B */
 console.log("\nB. a book page, left part way, opens at the spot");
-const slug = readdirSync(resolve("_site/library"), { withFileTypes: true }).find((d) => d.isDirectory()).name;
+const slug = BOOK;
 const pageUrl = `/practice/?book=${encodeURIComponent(slug)}&ch=0&page=0`;
 const key = `b:${slug}:0:p0`;
 await p.goto(B + pageUrl, { waitUntil: "load" });
@@ -458,7 +463,7 @@ console.log("\nI. a library book in the reader");
 /* ---------------------------------------------------------------- J */
 console.log("\nJ. Continue typing on the book's page comes back to the same view and character");
 {
-  const slug = readdirSync(resolve("_site/library"), { withFileTypes: true }).find((d) => d.isDirectory()).name;
+  const slug = BOOK;
   for (const [label, url, n, want] of [["a paragraph", `/practice/?book=${slug}&ch=0&p=p2`, 37, (u) => u.searchParams.get("p") === "p2" && !u.searchParams.has("page")], ["a page", `/practice/?book=${slug}&ch=0&page=0`, 61, (u) => u.searchParams.get("page") === "0" && !u.searchParams.has("p")]]) {
     await p.evaluate(() => localStorage.clear());
     await p.goto(B + url, { waitUntil: "load" });

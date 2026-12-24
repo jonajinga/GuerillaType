@@ -326,14 +326,15 @@ if (!built) {
     const board = site("leaderboards/service/index.html");
     chk(!!board, "the Service board page is built");
     const t = text(board);
-    chk(t.includes(`No points for a run under ${ACC_FLOOR}% accuracy.`) && t.includes(`Every ${MILESTONE_POINTS.toLocaleString("en-US")} service points in a week earn ${MILESTONE_COINS} GuerillaCoin, up to ${WEEK_COIN_CAP} a week.`), "its rules carry the engine's numbers");
+    const rules = text(site("guide/service/index.html") || "");
+    chk(rules.includes(`A run under ${ACC_FLOOR}% accuracy earns no points`) && rules.includes(`Every ${MILESTONE_POINTS.toLocaleString("en-US")} service points in a week`) && rules.includes(`up to ${WEEK_COIN_CAP} coins a week`), "the guide's rules carry the engine's numbers");
     chk(/<table[^>]*id="?svc-table"?/.test(board) && /<th\b[^>]*\bscope="?col"?[^>]*>(?:<span\b[\s\S]*?<\/span>)?Service points</.test(board), "the board is a true table");
     chk(/<caption[^>]*id="?svc-caption"?/.test(board), "with a caption the page fills in");
     chk(/aria-pressed="?true"?[^>]*>This week</.test(board) || /data-win="?week"?[^>]*aria-pressed="?true"?/.test(board), "it opens on this week");
     const wins = [...board.matchAll(/<button\b[^>]*\bdata-win="?(\w+)"?[^>]*>([^<]*)</g)].map((m) => `${m[1]}:${m[2]}`);
     chk(same(wins, ["day:Today", "week:This week", "last:Last week", "all:All time"]), "its period control has four buttons, Today first", JSON.stringify(wins));
-    chk(t.includes("How points are counted") && t.includes("Weeks start on Monday at 00:00 UTC, and days at 00:00 UTC."), "its rules say how points are counted, and when a day starts");
-    chk(t.includes("Points for time spent typing with care, from any kind of typing. It measures effort, not skill, so it is apart from your rank and level."), "it says in a line what the board measures");
+    chk(!t.includes("How points are counted") && /href="?\/guide\/service\/"?/.test(board) && rules.includes("weeks start on Monday at 00:00 UTC"), "the rules are the guide's alone, one press away, and say when a week starts");
+    chk(t.includes("Points for time spent typing with care: effort, not skill."), "it says in a line what the board measures");
     chk(/<h2[^>]*id="?svc-mine-h"?[^>]*>Your last run</.test(board) && /id="?svc-last"?/.test(board) && /id="?svc-place"?/.test(board) && /data-svc-next/.test(board), "its card is Your last run, with the breakdown, the place and the next milestone");
     chk(/href="?\/leaderboards\/service\/"?/.test(guide), "the guide links to the board");
     chk(text(privacy).includes("Service. Your service points are counted in your browser") && text(privacy).includes("while that switch is off, the Service board leaves you out"), "the privacy page says what is kept and how to stay off the board");
@@ -498,7 +499,7 @@ if (B && built) {
     const wait = (p, f) => p.waitForFunction(f, null, { timeout: 5000 }).catch(() => {});
     const geo = (p) => p.evaluate(() => {
       const r = (sel) => { const e = document.querySelector(sel); const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, r: b.right, b: b.bottom }; };
-      return { head: r(".svc__head"), mine: r("#svc-mine"), board: r("#svc-board"), rules: r(".svc__rulescard") };
+      return { head: r(".svc__head"), mine: r("#svc-mine"), board: r("#svc-board") };
     });
     for (const width of [390, 1440]) {
       const { ctx, p, asked } = await open({ width });
@@ -520,7 +521,7 @@ if (B && built) {
         }));
         chk(one.length === 4 && one.every((o) => o.lines === 1 && o.fits && o.over <= 0), "each of the four period labels is on one line at 390 px, none cut off", JSON.stringify(one));
         const g = await geo(p);
-        chk(g.head.y < g.mine.y && g.mine.y < g.board.y && g.board.y < g.rules.y, "one column: the period, your card, the board, the rules, in that order", JSON.stringify([g.head.y, g.mine.y, g.board.y, g.rules.y]));
+        chk(g.head.y < g.mine.y && g.mine.y < g.board.y, "one column: the period, your card, the board, in that order", JSON.stringify([g.head.y, g.mine.y, g.board.y]));
         asked.length = 0;
         await p.click('#svc-win [data-win="day"]');
         await wait(p, () => document.getElementById("svc-caption").textContent.startsWith("Today"));
@@ -548,7 +549,7 @@ if (B && built) {
         chk((await state(p)).pressed === "day", "an address with ?window=day opens on Today");
       } else {
         const g = await geo(p);
-        chk(g.mine.x > g.board.r && g.rules.x > g.board.r && Math.abs(g.mine.w - 380) <= 2 && Math.abs(g.rules.w - 380) <= 2 && g.mine.y < g.rules.y, "two columns at 1440 px: the board on the left, your card and the rules on the right, 380 px wide", JSON.stringify(g));
+        chk(g.mine.x > g.board.r && Math.abs(g.mine.w - 380) <= 2, "two columns at 1440 px: the board on the left, your card on the right, 380 px wide", JSON.stringify(g));
       }
       chk(s.wide <= 0, `no sideways scroll at ${width} px`, String(s.wide));
       const c = await cut(p, "#svc");
@@ -587,7 +588,7 @@ if (B && built) {
           const px = (c) => { const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
           const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
           const ratio = (a, b) => { const [x, y] = [lum(px(a)), lum(px(b))].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-          const card = getComputedStyle(document.getElementById("svc-mine")), page = getComputedStyle(document.body);
+          const card = getComputedStyle(document.getElementById("svc-mine")), page = getComputedStyle(document.documentElement);
           const soft = getComputedStyle(document.getElementById("svc-place")).color, big = getComputedStyle(document.getElementById("svc-big")).color, label = getComputedStyle(document.getElementById("svc-mine-h")).color;
           return { soft: ratio(soft, card.backgroundColor), big: ratio(big, card.backgroundColor), label: ratio(label, card.backgroundColor), ink: lum(px(card.backgroundColor)) < lum(px(page.backgroundColor)) };
         });
