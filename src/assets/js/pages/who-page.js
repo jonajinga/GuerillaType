@@ -174,7 +174,7 @@ async function childRoom() {
 
   const q = new URLSearchParams(location.search);
   if (q.has("full")) say(FULL_TEXT);
-  if (q.has("not")) say("That page is not part of a child's place.");
+  if (q.has("not")) say("That is not part of a child's place.");
   if (q.has("need")) say("On this computer, that way of signing in is not enough. Use one of these.");
   if (q.has("auth") || q.has("need")) comeBack({ quiet: true });
   if (location.search) history.replaceState(history.state, "", location.pathname);
@@ -303,7 +303,7 @@ export function mountWho() {
   /* room-watch.js is finishing a move, and opens this page again. */
   if (r && r.to) {
     say("One moment…");
-    setTimeout(() => say("This is taking longer than it should. Nothing is lost. Reload the page to go on."), 6000);
+    setTimeout(() => say("This is taking longer than it should. Nothing is lost. Reload the page."), 6000);
     return undefined;
   }
   return inChildRoom() ? childRoom() : ownRoom();

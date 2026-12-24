@@ -1,7 +1,7 @@
 ---
 release: 888
 date: 2026-12-24
-order: 925
+order: 926
 title: "A bear, a cub, and a cart"
 labels: [lessons]
 ---

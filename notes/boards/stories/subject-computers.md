@@ -7,8 +7,8 @@ No company, product, or person is named. No line or caption says that a computer
 | Unit | What it teaches | Pages |
 | --- | --- | --- |
 | 1. Bits | 0 and 1; patterns; a byte; the worth of a place; letters, grays, and sounds as numbers | Library of Congress on character sets and on sound; NASA on pixels and binary numbers |
-| 2. Logic | to come | |
-| 3. Memory | to come | |
+| 2. Memory | places and addresses; reading and writing; two old ways to keep a bit; what is lost with the power; the sizes; copies | NASA's history of computers in spaceflight, and its glossary; National Archives on copies |
+| 3. Logic | to come | |
 | 4. Programs | to come | |
 | 5. Networks | to come | |
 | 6. The web | to come | may want a page on a host that is refused here, w3.org |
@@ -24,3 +24,10 @@ No company, product, or person is named. No line or caption says that a computer
 - "256 shades of gray between black and white" include black and white.
 - One page calls binary a language. It is a way to write numbers.
 - The letter codes are given as 41 and 61. Those are in base 16: 65 and 97 in everyday counting.
+- A byte is said to "represent a letter or digit". It may stand for many things, and many letters need more than 1 byte.
+- The rings of a woven memory are called "permanently charged as ones". A ring has no charge, and the 1s and 0s are in the paths of the wires.
+- What was woven is called unchangeable, and in the same place not to be changed "easily". The second is right.
+- "Half the voltage" goes on each of two wires. It is the current that turns a ring.
+- The memory of one spacecraft is said to keep its data without power. That is so of 3 of its megabytes, and not of the other 128.
+- When the power is cut off the data "disappear". Nothing goes anywhere.
+- A page for children says that machines "understand only two ideas". They understand none.

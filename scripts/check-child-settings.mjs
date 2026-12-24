@@ -171,7 +171,7 @@ console.log("\nG. Things put aside and never put back");
   const a = await lost({ since: true });
   await at(a.p, "/lessons/");
   const says = await toast(a.p);
-  chk(/^Some of your things were put away in this browser and not put back\. Put them back$/.test(says), "the person is told in a sentence, with a button", says);
+  chk(/^Some of your things are still put away\. Put them back$/.test(says), "the person is told in a sentence, with a button", says);
   chk((await names(a.p)) === "Since" && (await asides(a.p)) === "own", "and nothing is done before they press it", `${await names(a.p)} | ${await asides(a.p)}`);
   await Promise.all([a.p.waitForNavigation({ timeout: 15000 }).catch(() => {}), a.p.click(".toast__action")]);
   await a.p.waitForTimeout(1500);

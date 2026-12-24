@@ -12,6 +12,36 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
 
+## Release 909: Typing Golf's nine holes (2026-12-24)
+
+- Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
+- The whole text always shows, no smaller than before, and the picture has the room that is left. The room for the text is the most that any of the nine needs, so the picture keeps its size. On a screen too short for both, the text stands alone.
+- The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
+- A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
+
+## Release 900: a letter a child has become surer of (2026-12-24)
+
+## Release 908: Typing Race on a road (2026-12-24)
+
+- Typing Race stands on the course's road (src/assets/js/games/course/), in five places drawn by chance or chosen (`picks` in src/_data/games.js, games/picks.js, as in Skyline Guard). The start screen shows two pictures, the car to race and the place, and each opens its choices (games/folds.js), so the page keeps to its ceiling of controls. The rules, the bests, the boards, and the keys are as they were.
+- Each ghost is a creature: the mode's line, the end card, and the guide name it. The achievements name it too, under the ids they had, and the games report names a race by its speed.
+- The road loads when a race starts. After the last key the car rolls on for 650 ms before the card; the score and the board take the time of the last key.
+- The two lanes and the You and Ghost figures over the stage are gone: a strip on the road shows both. On a computer the text is two whole lines, where it was one that ran on.
+- The way from each sound to the ear is laid while the round counts down, in silence (`lay` in games/course/tunes.js), and the sea and the engine begin a moment after the first key. Measured as release 885 was, that key took 64 ms before and about 40 now.
+- The land blurs little by little as the car speeds up, and the finish is one pole with a red flag. A checkered banner, gaps in a crowd, and a sharp land at a middle speed all flickered.
+- A new gate, `npm run race-road`, holds flashing at several speeds, a key's time, and the pictures in every place.
+
+## Release 907: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
+
+- How computers work's second unit, Memory, for age 11 and up (art/stories/memory.mjs, art/subjects/computers-memory.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-memory.md). The 16 boxes hold real bytes, which spell a line; the magnetism runs around each ring and never out of it; a woven wire passes each rim on its true side; and each square of 1,000 dots is one dot of the next.
+
+## Release 906: when nothing loads, and when nothing is there yet (2026-12-24)
+
+- Search stood on "Searching…" for good when its lists did not come, and said "Nothing matches" once the connection was back, since it never asked for the texts again. It says that they did not load, and the next key asks again. Today left six blank rows; one line now says why.
+- Coach draws ten empty marks for a new visitor, as it did from the first run on. Three empty pages lose what the button beneath them says.
+- On Leaderboards the line about a lost connection stands clear of the board's name.
+- New gate `nothing-loads`.
+
 ## Release 905: a raccoon, a toad, and eight lamps (2026-12-24)
 
 - A sixth subject, How computers work, and its first unit, Bits, for age 11 and up (art/stories/bits.mjs, art/subjects/computers-bits.mjs). Twelve lines, six terms, and six questions, from seven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-bits.md). The board faces the reader and the toad alike, so that every byte is read from left to right; each lamp, each gray, and each of the 40 measures of the cricket's song is worked out and not drawn by eye.
@@ -105,6 +135,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
+## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
+
+- Cloudflare Pages answers a request for part of a file with the whole of it, and a browser cannot start such a file in the middle. So on the live site, from release 797 on, the two stations made of the site's own pieces began each piece at 0:00, and music did not go on from its place over a link. Pieces on the data host were never touched by it.
+- The site's own 17 pieces are sent to the data host too, by `scripts/music-sync.mjs`, and a build that names a host plays them from there. The files stay in `src/assets/audio/`: a build with no host plays those, and so does a page the host does not answer.
+- Where only the whole file comes, the player fetches it in silence and then starts at the second it should (`put` in `engine/bg-sound.js`).
+- `background-sound` said that Pages gives parts, and its server did, so it passed. Part W plays a station and a piece three ways: from a host that gives parts, whole as Pages does, and with the host gone. `npm run live-audio` asks the live host for part of each kind of file, after a deploy.
+- Tried in Chromium. Not tried on an iPhone or in Safari.
 
 ## Release 886c: two more stations, and more Lo-fi (2026-12-24)
 

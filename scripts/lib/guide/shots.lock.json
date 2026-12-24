@@ -4978,190 +4978,158 @@
   "game-race-computer-dark": {
     "file": "game-race-computer-dark.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 16626,
-    "sha": "f3545a48dd9092eeacdedeca281683f4f5fa595ee688d51b749005471f82a691",
+    "height": 1058,
+    "bytes": 41434,
+    "sha": "cd9060db46a244edbb7761b29afaeab7ef37ce25e08f6924293606bfac2e07e0",
     "fp": {
       "off": {
-        "hash": "8e6cea47f86302be9e9abfb12c2c72345f667a5cde34213b030c8b335b4de8d7",
+        "hash": "6da5c6699a15c3c12616abb12a524bf7b3526260e05fc51e2e7a5777ef867790",
         "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "8472757e368f67f22c1b27940dc42f2c21a5e238ec9c3e97c1ebc4976595f10a",
-        "n": 40,
+        "hash": "6da5c6699a15c3c12616abb12a524bf7b3526260e05fc51e2e7a5777ef867790",
+        "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "The record",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
-    },
-    "onFile": "game-race-computer-dark-on.webp",
-    "onWidth": 1568,
-    "onHeight": 600,
-    "onBytes": 17430,
-    "onSha": "5706d127c10586ccd0057af6561bbb50f2f410b38ff02291efa9614984f8fa79"
+    }
   },
   "game-race-computer-light": {
     "file": "game-race-computer-light.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 17440,
-    "sha": "015d18bdc6f187b142d2fdb6a0b323deb72c515c9e3d1dc30885c1358ec00a4e",
+    "height": 1058,
+    "bytes": 41968,
+    "sha": "8aa311502cbd8b6e2dd5dc6edc23c7313c1973bf254020ffae99e8afb9235851",
     "fp": {
       "off": {
-        "hash": "810d774bd22c61fd441ea629cce87e8fc7e95d32fce36329f1e13b05be2cef17",
+        "hash": "7017336a9c30974d3723383d8809753c7761f23288508d679e2cd211b3ce92f6",
         "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "201160e3773dbac80e4086bd95431e78759425235582a88708004514558ac406",
-        "n": 40,
+        "hash": "7017336a9c30974d3723383d8809753c7761f23288508d679e2cd211b3ce92f6",
+        "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "The record",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
-    },
-    "onFile": "game-race-computer-light-on.webp",
-    "onWidth": 1568,
-    "onHeight": 600,
-    "onBytes": 18166,
-    "onSha": "1c80b4cb76a290ea929cd76db7fb0d7aeab1e2b492cc99575212f54ea0768fba"
+    }
   },
   "game-race-phone-dark": {
     "file": "game-race-phone-dark.webp",
     "width": 748,
-    "height": 718,
-    "bytes": 15744,
-    "sha": "6f9b892216c71d882ee4a7749762bde65b4d4a329864d7965f53e4b87cb6e101",
+    "height": 856,
+    "bytes": 25120,
+    "sha": "b53321bf2d35246f832dce801abfeaec1c10906c6f10ffeee82406c76eaf93e5",
     "fp": {
       "off": {
-        "hash": "628a5b9154edefbfe971dbc5124c7cd578670edd69eae8dd2d7e9fecad806eb2",
+        "hash": "c6a8bee7eba71959c07ab79a726f0458e59ee4e7faca1469ce25ddaaeeb5aca7",
         "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "c81fc950ebac58fca6ef85c4569a3c4091d4854921231beca5f65150b287d947",
-        "n": 40,
+        "hash": "c6a8bee7eba71959c07ab79a726f0458e59ee4e7faca1469ce25ddaaeeb5aca7",
+        "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "The record",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
-    },
-    "onFile": "game-race-phone-dark-on.webp",
-    "onWidth": 748,
-    "onHeight": 718,
-    "onBytes": 16622,
-    "onSha": "be39f6b2cd5c09c1415b83622163e85c2bb1849beef26289eab3419cbc66adb2"
+    }
   },
   "game-race-phone-light": {
     "file": "game-race-phone-light.webp",
     "width": 748,
-    "height": 718,
-    "bytes": 16422,
-    "sha": "3cc91210484324dcb82d7d249950a01f79140cd1a4221f9c0fbdf2fda7037481",
+    "height": 856,
+    "bytes": 25716,
+    "sha": "0d1965713e5ef40d4d3145de988eb65693f44a3da91db42067250113b5228b21",
     "fp": {
       "off": {
-        "hash": "d06c66f1a319535a75af22890cc5df463ce12c06d7b21f363b5b52d17ead31e8",
+        "hash": "aff34fe082d7b1515c9ed189540615d5e0d54faeba51f4c0af04974778987517",
         "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "790f6899f59fef3acd775621b1b498a7ed59ebbb6ee8dfdf8fc84912898dda73",
-        "n": 40,
+        "hash": "aff34fe082d7b1515c9ed189540615d5e0d54faeba51f4c0af04974778987517",
+        "n": 38,
         "texts": [
-          "100 wpm",
           "40 wpm",
-          "60 wpm",
-          "80 wpm",
           "Games",
+          "Pass",
+          "Place,",
+          "Speed,",
           "Start",
-          "The record",
-          "Type the text to the finish before the g",
-          "Typing Race",
-          "Your best"
+          "Type to the finish before the other car ",
+          "Typing Race"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
-    },
-    "onFile": "game-race-phone-light-on.webp",
-    "onWidth": 748,
-    "onHeight": 718,
-    "onBytes": 17356,
-    "onSha": "5d3259f952ee1ff3ed29e8254b489f75306ce07a527c87445351ecd269379b66"
+    }
   },
   "game-skyline-computer-dark": {
     "file": "game-skyline-computer-dark.webp",

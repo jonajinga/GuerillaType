@@ -1,7 +1,7 @@
 ---
 release: 895
 date: 2026-12-24
-order: 932
+order: 933
 title: "A mole, a mouse, and a small lamp"
 labels: [lessons]
 ---

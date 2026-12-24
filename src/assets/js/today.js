@@ -227,9 +227,9 @@ if (el) {
   const load = async () => {
     try {
       const res = await fetch(monthFile(SHOWN), { headers: { accept: "application/json" } });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(String(res.status));
       const day = pickOf(await res.json(), SHOWN);
-      if (!day || !Array.isArray(day.p)) return;
+      if (!day || !Array.isArray(day.p)) throw new Error("no day");
       /* A themed day: its one line, under the date. */
       const themeEl = document.getElementById("today-theme");
       if (themeEl && day.theme && typeof day.theme.line === "string") {
@@ -262,7 +262,11 @@ if (el) {
           t.setAttribute("data-tip", `${w} word${w === 1 ? "" : "s"}. ${typeTip(chars, sp.wpm, null, sp.speed)}`);
         });
       }).catch(() => {});
-    } catch { /* each row keeps its slot's list */ }
+    } catch {
+      /* Each row keeps its slot's list; the line says why it names no pick. */
+      const say = document.getElementById("today-theme");
+      if (say && !el.dataset.day) { say.setAttribute("role", "status"); say.textContent = "This did not load. Check your connection and try again."; }
+    }
   };
   load();
 
