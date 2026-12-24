@@ -6,7 +6,7 @@
 import { FIGURES, FIELD } from "./constellation-field.js";
 import { lay, unlens } from "./constellations-place.js";
 import { plate, lay as put, roomOf, NIGHT, PAPER } from "./constellations-draw.js";
-import { PICTURES } from "./constellations-pictures.js";
+import { pictureOf } from "./constellations-figures.js";
 import { MILKY } from "./constellations-sky.js";
 const D = Math.PI / 180, TAU = Math.PI * 2, EDGE = 118;
 const LOOK = {
@@ -33,14 +33,14 @@ export function drawChart(canvas, { size, side = 1, dark = true, found = {}, nex
     const l = lay(f), back = unlens(f.ra, f.dec), map = ([a, b]) => at(...back(a * l.far + l.cx, b * l.far + l.cy));
     /* So small a piece of the sky is as good as flat: the plate is laid down
        turned and sized by where two of its points fall. */
-    if (PICTURES[f.con]) { const [x0, y0] = map([0, 0]), [x1, y1] = map([0.5, 0]), r = Math.hypot(x1 - x0, y1 - y0) * 2, m = plate(PICTURES[f.con], { r, dpr: dpr * 1.5, look: dark ? NIGHT : PAPER, stars: l.stars, fine: r * dpr > 60 }); put(g, m, x0, y0, 1, { turn: Math.atan2(y1 - y0, x1 - x0) }); }
+    const pic = pictureOf(f.con); if (pic) { const [x0, y0] = map([0, 0]), [x1, y1] = map([0.5, 0]), r = Math.hypot(x1 - x0, y1 - y0) * 2, m = plate(pic, { r, dpr: dpr * 1.5, look: dark ? NIGHT : PAPER, stars: l.stars, fine: r * dpr > 60 }); put(g, m, x0, y0, 1, { turn: Math.atan2(y1 - y0, x1 - x0) }); }
     g.lineWidth = 1.5 * k; links(f, K.line); for (const s of f.stars) { const [x, y] = at(s[0], s[1]); g.fillStyle = `rgb(${K.star[s[3]].join(",")})`; g.beginPath(); g.arc(x, y, Math.max(1.1, 3.5 - s[2] * 0.55) * k, 0, TAU); g.fill(); }
   }
   g.restore(); g.strokeStyle = K.rim; g.lineWidth = 1.6; g.beginPath(); g.arc(c, c, R, 0, TAU); g.stroke();
   /* Names: the found, and more quietly those that can be typed now. Each is
      laid under its figure and moved off the names before it. */
   const laid = [], named = mine.filter((v) => found[v.con] || next.includes(v.con)).sort((a, b) => !!found[b.con] - !!found[a.con]), px = Math.max(12, 14 * k); g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.font = `600 ${px}px Inter, system-ui, sans-serif`;
-  const drawn = new Map(named.map((f) => { const l = lay(f), back = unlens(f.ra, f.dec), pic = found[f.con] && PICTURES[f.con] ? roomOf(PICTURES[f.con]) : null, edge = pic ? Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * TAU, x = Math.cos(a), y = Math.sin(a); return [x * (x > 0 ? pic[1] : pic[3]) * 0.92, y * (y > 0 ? pic[2] : pic[0]) * 0.92]; }) : []; return [f, [...f.links.flatMap(([i, j]) => [0, 0.25, 0.5, 0.75, 1].map((q) => { const p = at(...f.stars[i]), r = at(...f.stars[j]); return [p[0] + (r[0] - p[0]) * q, p[1] + (r[1] - p[1]) * q]; })), ...edge.map(([a, b]) => at(...back(a * l.far + l.cx, b * l.far + l.cy)))]]; })), every = [...drawn.values()].flat();
+  const drawn = new Map(named.map((f) => { const l = lay(f), back = unlens(f.ra, f.dec), draws = found[f.con] && pictureOf(f.con), pic = draws ? roomOf(draws) : null, edge = pic ? Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * TAU, x = Math.cos(a), y = Math.sin(a); return [x * (x > 0 ? pic[1] : pic[3]) * 0.92, y * (y > 0 ? pic[2] : pic[0]) * 0.92]; }) : []; return [f, [...f.links.flatMap(([i, j]) => [0, 0.25, 0.5, 0.75, 1].map((q) => { const p = at(...f.stars[i]), r = at(...f.stars[j]); return [p[0] + (r[0] - p[0]) * q, p[1] + (r[1] - p[1]) * q]; })), ...edge.map(([a, b]) => at(...back(a * l.far + l.cx, b * l.far + l.cy)))]]; })), every = [...drawn.values()].flat();
   for (const f of named) {
     const pts = drawn.get(f), tw = g.measureText(f.name).width / 2 + 3, th = px * 0.62, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), L = Math.min(...xs), Rr = Math.max(...xs), T = Math.min(...ys), B = Math.max(...ys), mx = (L + Rr) / 2, my = (T + B) / 2;
     let best = null;

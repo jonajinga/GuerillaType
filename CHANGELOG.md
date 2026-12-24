@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA: Star by Star loads faster (2026-12-24)
+
+- Each constellation is one file, `games/figures/<its short name>.js`, with its story and its picture, fetched when it is wanted and kept for use offline like any script. The page brought all twenty at once, 22 KB as sent; it now brings a list of them, under 1 KB, and then 1 to 4 KB for a story. This is what lets the other 68 come without weight.
+- `node art/constellations/index.mjs` writes the files that know them all, and the gate checks them. Not a word or a line of a drawing changed: both were compared with what they were, call by call.
+- A night brings its next story while the present one is typed. A story that does not come is said, and another is ready.
+- Fewer words: how to play is said once, and the end says how many stars are clear once.
+- The star-by-star gate reads what a visit downloads (3).
+
 ## Release TBA: Star by Star starts at once (2026-12-24)
 
 - The press on Start built the sky three times, at three sizes, before the page had settled. The lines now take their room first, and the sky is built once, after the next painted frame, behind the 3, 2, 1.
