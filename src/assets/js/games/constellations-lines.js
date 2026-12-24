@@ -51,7 +51,7 @@ export const STORIES = Object.freeze([
     a Its long arm points toward the south pole of the sky.
     b It stands almost upright when it is highest, and then it leans,
     d so people who knew it could tell the hour by it.
-    e In South America, guides saw it lean and said that midnight was past.`,
+    e In South America, guides saw it lean and said midnight was past.`,
   "It is best seen from the south of the world, and it is on the flags of Australia and New Zealand."),
   S("Sco", `
     a Antares, at the heart, means the rival of Mars.
@@ -133,7 +133,7 @@ export const STORIES = Object.freeze([
     o He showed the head to the giant Atlas, who became a mountain.
     k In the sky Perseus still holds it in his left hand.
     b Algol, the demon's head, is a star that fades for some hours
-    r and then comes back, every three days or a little sooner.`,
+    r and then comes back. It fades again in just under three days.`,
   "A companion goes around Algol and cuts off some of its light. Look too for the Double Cluster, a hazy patch about halfway from Perseus to Cassiopeia, which binoculars part in two."),
   S("Cas", `
     b Queen Cassiopeia sits in her chair among the stars.
