@@ -62,7 +62,7 @@ export function createTunes({ level = 0.32, bus = null } = {}) {
     on(kind) { if (!make()) return; const go = () => bed(kind); if (c.state === "running") go(); else c.resume().then(go, () => {}); n = 0; chord = 0; words = 0; },
     /* Lays the way from each sound to the ear while the round counts down, in
        silence: made under the first key, it held that key up. */
-    lay() { if (bus) make(true); },
+    lay() { if (bus) make("make"); },
     off() { due = 0; if (!ground) return; const old = ground; ground = null; old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); setTimeout(() => old.all.forEach((s) => { try { s.stop(); } catch { /* it had ended */ } }), 1400); },
     set(v) { on = v; if (c) out.gain.setTargetAtTime(v ? level : 0, c.currentTime, 0.03); }, get isOn() { return on; },
     /* Called as the round runs, with the shell's bus: it begins the ground a

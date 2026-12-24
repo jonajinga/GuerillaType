@@ -3,6 +3,7 @@
    held to the same limits as fireworks-lines.js. With the three acts'
    own, a show types for about 27 minutes at 100 wpm before one returns. */
 import { PLACES } from "./fireworks-lines.js";
+import { MORE_PLACES } from "./fireworks-far.js";
 
 const MORE = {
   square: `
@@ -250,5 +251,12 @@ A small band of owls joins the choir.
 The road home begins at the oak.`,
 };
 export const MORE_LINES = Object.freeze(Object.fromEntries(Object.entries(MORE).map(([id, text]) => [id, Object.freeze(text.trim().split("\n"))])));
-/* The three places in turn, each with all its sentences. */
-export const ENDLESS_PLACES = Object.freeze(PLACES.map((p) => ({ id: p.id, name: p.name, lines: [...p.acts.flatMap((a) => a.lines), ...MORE_LINES[p.id]] })));
+/* Every place, each with all its sentences. */
+export const ENDLESS_PLACES = Object.freeze([...PLACES, ...MORE_PLACES].map((p) => ({ id: p.id, name: p.name, lines: [...p.acts.flatMap((a) => a.lines), ...(MORE_LINES[p.id] || [])] })));
+/* An endless show's way round them: the one chosen, then the rest in an
+   order of its own. */
+export function routeFrom(id, rand = Math.random) {
+  const rest = ENDLESS_PLACES.filter((p) => p.id !== id);
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  return [ENDLESS_PLACES.find((p) => p.id === id) || ENDLESS_PLACES[0], ...rest];
+}
