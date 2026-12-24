@@ -55,7 +55,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  MIN_PLAYERS, ROUND_DAYS, decideTyped, endedLine, firstRound, matchRow, nameOf, nextRound, roundLine, roundName, roundsFor, settleMatch, shuffled,
+  MIN_PLAYERS, ROUND_DAYS, decideTyped, endedLine, firstRound, matchRow, nameOf, nextRound, roundLine, endsText, treeOf, roundName, roundsFor, settleMatch, shuffled,
 } from "../src/assets/js/social/bracket.js";
 import { MIN_MEMBERS, RELAY_BOARD, TURN_HOURS, nextAfter, partRow, partsOf, timeText, totalMs } from "../src/assets/js/social/relay.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
@@ -161,6 +161,24 @@ console.log("\n## A. The rules");
   chk(/^Round 1 of 3\. Ends [A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, at \d{1,2}:\d{2} [AP]M\.$/.test(roundLine(1, 3, "2026-11-19T15:40:00Z")), "the round line, in words for a screen reader", roundLine(1, 3, "2026-11-19T15:40:00Z"));
   chk(/^Round 1\/3\. Ends [A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, at \d{1,2}:\d{2} [AP]M\.$/.test(roundLine(1, 3, "2026-11-19T15:40:00Z", true)) && /^The final, round 3\/3\./.test(roundLine(3, 3, "2026-11-19T15:40:00Z", true)), "and short, as drawn", roundLine(1, 3, "2026-11-19T15:40:00Z", true));
   const me = { handle: "QuietOtter", me: true, hidden: false }, them = { handle: "SteadyHeron208", me: false, hidden: false };
+  chk(/^Ends [A-Z][a-z]+day, \d{1,2}:\d{2} [AP]M$/.test(endsText("2026-11-19T15:40:00Z")) && endsText("x") === "", "the line under the title says when it ends, and the drawing says the round", endsText("2026-11-19T15:40:00Z"));
+  /* The tree, for every camp from two to eight, at every point: each name
+     once, one trophy, and no two people in one place. */
+  const odd = [];
+  for (let n = 2; n <= 8; n++) for (let open = 1, rounds = roundsFor(n); open <= rounds + 1; open++) {
+    const P = Array.from({ length: n }, (_, i) => ({ handle: `P${i}`, me: i === 0, hidden: false })), list = [];
+    let pairs = firstRound(P.map((_, i) => i));
+    for (let r = 1; r <= Math.min(open, rounds); r++) {
+      const done = r < open;
+      list.push({ round: r, matches: pairs.map(([x, y]) => ({ a: x == null ? null : P[x], b: y == null ? null : P[y], winner: done || y == null ? "a" : null })) });
+      if (done && r < rounds) pairs = nextRound(pairs.map(([x]) => x), pairs.map(([, y]) => y == null));
+    }
+    const t = treeOf({ rounds, list }), ends = t.nodes.filter((x) => x.end), mine = t.lines.filter((l) => l.kind === "mine").length;
+    const whole = t.names.length === n && ends.length === 1 && (open > rounds) === !!ends[0].p && t.nodes.every((x) => x.y >= 0 && x.y <= t.rows - 1) && new Set(t.nodes.map((x) => `${x.x}:${x.y}`)).size === t.nodes.length;
+    /* You win every duel here: your line runs one step for each round begun, and one more for each won. */
+    if (!whole || mine < open - 1) odd.push(`${n} people, round ${open}: ${JSON.stringify(t.nodes.map((x) => [x.x, x.y, x.p && x.p.handle]))}`);
+  }
+  chk(!odd.length, "the tree: each name once, one trophy, and nobody in another's place, for two to eight people at every round", odd.join(" | "));
   chk(JSON.stringify(matchRow({ a: them, b: me, typed: { a: true, b: false } })) === '["You against SteadyHeron208","Your turn"]', "your duel: You against them, Your turn");
   chk(JSON.stringify(matchRow({ a: them, b: { handle: "CalmElk7", me: false }, winner: "a", how: "played" })) === '["SteadyHeron208 against CalmElk7","SteadyHeron208 won"]', "a finished duel: who won");
   chk(matchRow({ a: them, b: me, winner: "b", how: "left" })[1] === "You go through" && matchRow({ a: them, b: null, winner: "a", how: "bye" })[1] === "A bye", "who went through without a duel, and a bye");
@@ -372,7 +390,7 @@ if (B && built && API) {
   {
     const { ctx, p } = await open((m, path) => (path === `/groups/${G}/bracket` ? { body: BRACKET() } : null), { signedIn: true });
     chk((await txt(p, ".page-title__back span")) === "Calm Elk", "the way back takes the group's name, as drawn");
-    chk(/^Round 1\/2\. Ends .*Round 1 of 2\. Ends /.test(await txt(p, "#bracket-when")) && (await p.evaluate(() => document.querySelector('#bracket-when > [aria-hidden="true"]').textContent.startsWith("Round 1/2. Ends ") && document.querySelector("#bracket-when > .visually-hidden").textContent.startsWith("Round 1 of 2. Ends "))), "the round and when it ends, short on screen and in words for a screen reader", await txt(p, "#bracket-when"));
+    chk(/^Ends [A-Z][a-z]+day, .*Round 1 of 2\. Ends /.test(await txt(p, "#bracket-when")) && (await p.evaluate(() => document.querySelector('#bracket-when > [aria-hidden="true"]').textContent.startsWith("Ends ") && document.querySelector("#bracket-when > .visually-hidden").textContent.startsWith("Round 1 of 2. Ends "))), "when the round ends, short on screen, and the round as well in words for a screen reader", await txt(p, "#bracket-when"));
     chk(JSON.stringify(await rows(p, "#bracket-list section:first-child")) === JSON.stringify(["SteadyHeron208 against BrightFinch12 = SteadyHeron208 won", "You against LoudCrane55 = Your turn"]),
       "the first round's duels: who won, and yours, Your turn", JSON.stringify(await rows(p, "#bracket-list section:first-child")));
     chk(JSON.stringify(await rows(p, "#bracket-list section:last-child")) === '["Final = To be decided"]', "the final, to be decided");
