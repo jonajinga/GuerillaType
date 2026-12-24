@@ -185,6 +185,12 @@ console.log("\nF. what moves, and when");
   const moving = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.effect.target && a.effect.target.closest(".site-footer")).length);
   const on = await open("/privacy/", { weather: "rain" }); await down(on.p); await on.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
   chk((await moving(on.p)) > 3, "in view it moves", await moving(on.p));
+  /* Behind a game, and behind a phone's keyboard, the foot can count as in view (December 24, 2026). */
+  for (const [what, set, unset] of [["a run is on", () => document.body.setAttribute("data-running", ""), () => document.body.removeAttribute("data-running")], ["a game covers the page", () => document.documentElement.classList.add("gx-lock"), () => document.documentElement.classList.remove("gx-lock")]]) {
+    await on.p.evaluate(set); await on.p.waitForTimeout(200); const held = await moving(on.p);
+    await on.p.evaluate(unset); await on.p.waitForTimeout(400); const after = await moving(on.p);
+    chk(held === 0 && after > 3, `while ${what} it rests, and it moves again after`, [held, after]);
+  }
   await on.p.evaluate(() => scrollTo(0, 0)); await on.p.setViewportSize({ width: 1440, height: 300 }); await on.p.waitForTimeout(300);
   chk(await on.p.evaluate(() => { const f = document.querySelector(".site-footer"); return f.hasAttribute("data-away") && !f.getAnimations({ subtree: true }).some((a) => !(a.timeline instanceof (window.ViewTimeline || function () {}))); }), "out of view it stops");
   await on.done();
