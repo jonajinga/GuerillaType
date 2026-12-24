@@ -422,6 +422,9 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
        counts as one won at it, and the next pace is offered. */
     speed: () => { const secs = s.typed + (s.finaleKeys ? FINALE_S : 0); return secs ? s.right / 5 / (secs / 60) : 0; },
     start() { advanceLine(); },
+    /* The last fireworks take as long as they take, and may be cut short:
+       the score is already made. */
+    closeIn(secs) { if (s.phase === "close") s.closeAt = s.t + secs; },
     /* Stopped by the player: a true end, so what is held is scored. */
     stop() { if (s.phase === "acts") bankHeld(); },
     /* How much of the fuse is left, 0 to 1; none while nothing hangs. */
