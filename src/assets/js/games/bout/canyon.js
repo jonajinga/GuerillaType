@@ -6,7 +6,7 @@ import { shade } from "../scenery/kit.js";
 import { FORD } from "./ford.js";
 const PLANK = 15;
 export const CANYON = {
-  name: "The broken bridge", drop: "net", layout: FORD.layout,
+  drop: "net", layout: FORD.layout,
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 6, sun = [-half * 0.22, -120], p = litPainter({ hour: "dusk", ambient: [0.2, 0.14, 0.16], gain: 1, seed: 71, lights: [{ x: sun[0], y: sun[1], r: half * 1.5, ry: 420, k: 0.55, c: [255, 160, 100] }] }); p.c = c; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;
     let g = c.createLinearGradient(0, top, 0, -40); g.addColorStop(0, "#2c2a66"); g.addColorStop(0.4, "#7a4580"); g.addColorStop(0.72, "#dd7560"); g.addColorStop(1, "#ffc27a"); c.fillStyle = g; c.fillRect(-half, top, half * 2, -top + foot);

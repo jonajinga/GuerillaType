@@ -26,7 +26,7 @@ const gateX = (half) => -Math.min(66, half * 0.1);
 import { partyAt } from "./press.js";
 export const LOCK = {
   id: "lock", tall: 290, tallest: 372, /* wound up, before a party */ water: true, up: 0.755, moon: [-0.16, -302],
-  name: "The drowned lock",
+ 
   mood: ["rgba(120,20,16,.0)", "rgba(150,34,20,.5)"],
   /* Where the beast and the players are. */
   layout(w, h, n = 1) {

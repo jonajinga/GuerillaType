@@ -11,7 +11,7 @@ import { TREES, tuft, fern, rock, flower, bush } from "../scenery/woods.js";
 
 const SUN = [255, 214, 150];
 export const FORD = {
-  name: "The ford", drop: "water",
+  drop: "water",
   layout(w, h, size) {
     const S = Math.max(0.52, Math.min(1.35, h / 400)), half = w / S / 2, tight = clamp((half - 270) / 170), u = lerp(8.4, 16, tight), gap = lerp(size > 3 ? 34 : 43, 64, tight), first = u * 5 + lerp(44, 62, tight);
     /* The last of a side that is winning still has its back in the picture. */

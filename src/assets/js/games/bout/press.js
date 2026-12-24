@@ -11,7 +11,7 @@ export const standing = (w, h, n, { up = 0.77, wide = 640, most = 0.95, right = 
 export const vignette = (c, w, h, k = "6,6,12", a = 0.62) => { const v = c.createRadialGradient(w * 0.5, h * 0.46, h * 0.5, w * 0.5, h * 0.5, Math.max(w, h) * 0.76); v.addColorStop(0, `rgba(${k},0)`); v.addColorStop(1, `rgba(${k},${a})`); c.fillStyle = v; c.fillRect(0, 0, w, h); };
 const lampsAt = (half) => [-half * 0.62, half * 0.02, half * 0.7];
 export const PRESS = {
-  id: "press", tall: 334, water: false, name: "The print shop", warm: [255, 190, 110], cool: [130, 190, 170], mood: ["rgba(120,40,16,0)", "rgba(140,40,14,.4)"],
+  id: "press", tall: 334, water: false, warm: [255, 190, 110], cool: [130, 190, 170], mood: ["rgba(120,40,16,0)", "rgba(140,40,14,.4)"],
   layout: (w, h, n = 1) => n > 1 ? partyAt(w, h, n, { wide: 600, most: 1.02 }) : standing(w, h, n, { wide: 620, right: 200 }),
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 4, L = lampsAt(half), p = litPainter({ hour: "night", ambient: [0.2, 0.17, 0.14], gain: 0.95, seed: 12, lights: L.map((x) => ({ x, y: -210, r: 270, ry: 300, k: 0.75, c: LAMP })) }); p.c = c; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;

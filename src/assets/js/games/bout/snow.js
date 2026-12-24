@@ -5,7 +5,7 @@ import { litPainter, poly, ell, css, mix, tint, clamp, lerp, TAU } from "./lit.j
 import { house, pine } from "../scenery/kit.js";
 import { FORD } from "./ford.js";
 export const SNOW = {
-  name: "The snowfield", drop: "snow", layout: FORD.layout,
+  drop: "snow", layout: FORD.layout,
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 6, cab = -Math.min(half * 0.58, 240), p = litPainter({ hour: "night", season: "winter", ambient: [0.3, 0.36, 0.5], gain: 0.95, seed: 33, lights: [{ x: cab, y: -90, r: 190, k: 0.55, c: [255, 186, 110] }] }); p.c = c; p.half = half; p.W = half * 2; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;
     let g = c.createLinearGradient(0, top, 0, -60); g.addColorStop(0, "#08142f"); g.addColorStop(0.6, "#1b3a66"); g.addColorStop(1, "#4d7ba0"); c.fillStyle = g; c.fillRect(-half, top, half * 2, -top + foot); for (let i = 0; i < 150; i++) { c.globalAlpha = 0.25 + r() * 0.7; c.fillStyle = "#f4f8ff"; ell(c, (r() - 0.5) * half * 2, top + r() ** 1.3 * 200, 0.5 + r() ** 5 * 1.7); } c.globalAlpha = 1;

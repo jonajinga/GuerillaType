@@ -13,6 +13,7 @@ const GAMES = {
   tug: { title: "Tug of War", place: "The ford", where: "ford", rule: "Two sides, one rope. Land a word before each beat.", make: (el, o) => createTugStage(el, { place: TUGS[tugAt][0], players: PEOPLE.slice(0, 6), ...o }), round: tugRound, won: "Your side wins", lost: "Their side wins" },
 };
 /* Tug of War's three places, and the sound of each. */
+const LAIRS = ["The print shop", "The ring of stones", "The mountain's forge", "The drowned lock", "The clock tower"];
 const TUGS = [[FORD, "ford"], [CANYON, "bridge"], [SNOW, "snow"]]; let tugAt = 0;
 let id = "boss", stage = null, round = null, ctx = null, snd = null, on = true, less = matchMedia("(prefers-reduced-motion: reduce)").matches, pace = 40, state = "wait", watch = null, last = 0, hudWas = "", token = 0, stateT = 0;
 const SILENT = new Proxy({}, { get: () => () => {} }), costs = [], PLACE = { typo: "press", slow: "hill", shift: "forge", back: "lock", dead: "belfry" };
@@ -23,7 +24,7 @@ const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
 
 const api = () => { const el = $("today-stage"); return { stage: el, get width() { return el.clientWidth; }, get height() { return el.clientHeight; }, get reduced() { return less; }, pace, weight: 1, rand: null, sound() {}, hud(k, v, most) { const h = $("today-hud"); h.dataset[k] = v; put(h, k === "won" ? `Pulls ${v}` : h.dataset.hearts != null ? `Hearts ${h.dataset.hearts}, combo ${h.dataset.combo || "x1.0"}` : `Pulls ${h.dataset.won || "0 to 0"}`); void most; }, nextKey() {}, say(t) { put($("say"), t); }, streak() {}, lost() {}, end() {} }; };
 function clear() { token++; if (watch) clearInterval(watch); watch = null; if (round) { round.stop(); round = null; } if (snd) { snd.stop(); snd = null; } heardAt = ""; for (const q of ["today-hud"]) for (const k of Object.keys($(q).dataset)) delete $(q).dataset[k]; $("today-stage").innerHTML = ""; $("today-stage").className = "today__stage"; $("gx-typed").innerHTML = ""; $("gx-typed").className = "gx-typed"; document.body.classList.remove("playing"); }
-const show = (s) => { state = s; stateT = performance.now(); $("start").hidden = s !== "wait"; $("end").hidden = true; $("cab").dataset.state = s; $("hud").hidden = id === "tug"; if (s === "wait") $("hud").innerHTML = `<b>${id !== "tug" ? Object.values(FIVE)[from][0].name : GAMES[id].place}</b>`; $("note").hidden = true; };
+const show = (s) => { state = s; stateT = performance.now(); $("start").hidden = s !== "wait"; $("end").hidden = true; $("cab").dataset.state = s; $("hud").hidden = id === "tug"; if (s === "wait") $("hud").innerHTML = `<b>${id !== "tug" ? LAIRS[from] : GAMES[id].place}</b>`; $("note").hidden = true; };
 
 async function open(next, keep = false) {
   clear(); id = next; const G = GAMES[id], mine = token; for (const b of document.querySelectorAll("[data-game]")) b.setAttribute("aria-pressed", String(b.dataset.game === id));
