@@ -1,7 +1,7 @@
 ---
 release: 868
 date: 2026-12-24
-order: 900
+order: 901
 title: "A bracket you can see"
 labels: [compete]
 accounts: true
