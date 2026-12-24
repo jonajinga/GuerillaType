@@ -165,7 +165,7 @@ if (B) {
     await p.goto(B + "/recipes/", { waitUntil: "load" });
     const rows = await p.evaluate(() => [...document.querySelectorAll("#corpus-list .lib-item")].length);
     chk(rows === RECIPES.length, "a row for each recipe", `${rows} of ${RECIPES.length}`);
-    const href = await p.evaluate(() => document.querySelector("#corpus-list .lib-item .lib-item__title").getAttribute("href"));
+    const href = await p.evaluate(() => document.querySelector("#corpus-list .lib-item:not([hidden]) .lib-item__title").getAttribute("href"));
     chk(href === `/practice/?mode=recipe&pz=${RECIPES[0].id}&from=recipe`, "a row opens its recipe in the typing test", href);
     const opts = await p.evaluate(() => [...document.querySelectorAll('[data-lc="recipe"] select[data-lc-filter="chapter"] option')].map((o) => o.value).filter(Boolean));
     chk(JSON.stringify(opts) === JSON.stringify(CHAPTERS.map((c) => String(c.n))), "the Chapter filter holds the book's chapters, in order", opts.join(","));

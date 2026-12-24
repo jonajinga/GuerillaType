@@ -23,8 +23,8 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
 /* The hardest of the many that were played: quick hands on a middling stage. */
-const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12"];
-const ALL = ["square", "harbor", "fair", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
+const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12", "moon 768 760 130 7"];
+const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;
@@ -46,8 +46,8 @@ async function play(what) {
     /* The same show every time: the page's own chance is from the seed too. */
     Math.random = Fw.mulberry32(seed * 101 + 9);
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
-    const api = { stage: $("stage"), line: $("line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
-    const g = await Fw.game.create(api, mode); g.resize(w, h); g.start();
+    const api = { place: mode === "endless" ? "square" : mode, stage: $("stage"), line: $("line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
+    const g = await Fw.game.create(api, mode === "endless" ? "endless" : "show"); g.resize(w, h); g.start();
     const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true });
     /* A count for each stretch that is watched, or the first frame after the
        middle would be held against the last one before it. */
