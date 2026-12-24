@@ -39,14 +39,16 @@ console.log("\n## A. The source");
 }
 
 if (B) {
-  const res = await fetch(`${B}/together/`);
+  /* Each page is read to its end before the next is asked for: Node breaks
+     on a long answer left unread when its connection closes. */
+  const res = await fetch(`${B}/together/`), html = await res.text();
   const api = /<meta\b[^>]*\bname=["']?gt-api/i.test(await (await fetch(`${B}/privacy/`)).text());
   chk(res.ok === api, api ? "a build with accounts has the page" : "a build without accounts has not");
-  if (!res.ok) chk(!existsSync(join(ROOT, "_site/together/index.html")) && (await fetch(`${B}/join/`)).status === 404, "a build without accounts has neither page");
+  if (!res.ok) chk(!existsSync(join(ROOT, "_site/together/index.html")) && (await fetch(`${B}/join/`).then(async (r) => { await r.text(); return r.status; })) === 404, "a build without accounts has neither page");
   else {
     console.log("\n## B. In a browser");
     const { chromium } = await import("./lib/gate-browser.mjs");
-    const tag = ((await res.text()).match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [""])[0];
+    const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [""])[0];
     const API = ((tag.match(/\bcontent=["']?([^"'\s>]+)/i) || [])[1] || "").replace(/\/$/, "");
     const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
     const ME = { id: "u-1", handle: "QuietOtter123" }, errors = [];
