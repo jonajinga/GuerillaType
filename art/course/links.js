@@ -15,7 +15,7 @@ import { pine, tree, person, poly, shade } from "../../src/assets/js/games/scene
 import { lighthouse, BOATS, faraway } from "../../src/assets/js/games/scenery/parts.js";
 import { rock, tuft, flower, fern } from "../../src/assets/js/games/scenery/woods.js";
 import { drawFigure } from "../../src/assets/js/games/fire-figures.js";
-import { light, plane, sheet, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
+import { light, plane, sheet, sprite, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
 import { makeGolfer } from "./golfer.js";
 
 const TALL = 440, SEA = 226;
@@ -43,7 +43,7 @@ function cliff(p, pts, foot, k = "#c49a78") {
 function foamAt(p, x0, x1, y) { const c = p.c, r = p.rand; for (let i = 0; i < (x1 - x0) / 11; i++) { const x = x0 + i * 11 + r() * 6, q = 5 + r() * 9; p.f(i % 2 ? "#8c7264" : "#a48772"); c.beginPath(); c.ellipse(x, y + 1, q * 1.2, q * 0.8, 0, Math.PI, 0); c.fill(); } }
 
 export function createLinks(host, { own, reduced = false }) {
-  let g = null, live = null; let w = 0, h = 0, res = 1, S = 1, W = 1, scenes = [], at = 0, slowAt = -9;
+  let g = null, live = null, man = null, ball = null, lineAt = "", manAt = -9, turn = 0, fresh = true; let w = 0, h = 0, res = 1, S = 1, W = 1, scenes = [], at = 0, slowAt = -9;
   const st = { t: 0, q: 0, q0: 0, f: 0, hit: -1, over: 0, land: null, aim: 0, dots: [], shake: 0, flown: -1, spot: 0, joy: 0, boo: 0, rings: [], sand: [], last: 0, mean: 0, rest: null };
 
   function build(o) {
@@ -81,7 +81,7 @@ export function createLinks(host, { own, reduced = false }) {
     const rr = mulberry32(o.seed * 5), folk = Array.from({ length: W < 760 ? 5 : 8 }, (_, i) => ({ x: gx + gw * (0.36 + 0.055 * i) * (i % 4 === 3 && !o.isle ? 1.06 : 1) - (o.isle ? gw * 0.2 : 0), y: -up + 2 + (i % 2) * 4, s: 26 + rr() * 5, o: { coat: ["#8a3b34", "#2f5d73", "#c9bfa8", "#6b4a7c", "#b8863a", "#3f7050"][i % 6], hair: ["#2a1f1c", "#8a5a34", "#c39a5a"][i % 3], skin: ["#e8bd98", "#8d5a3c", "#c98f66"][i % 3], hat: i % 3 === 1 ? "#f0e6d0" : null, does: i % 3 ? "cheers" : "points", turn: -1 }, up: 0, at: rr() * 6 }));
     box.append(far.el); const water = sheet(box, w, (SEA + 2) * S, Math.min(res, 1.25)); box.append(land.el); const slow = sheet(box, w, h, Math.min(res, 1.5)); return { ...o, box, water, slow, L, sky, far, land, gx, gy: -up + 3, gw, tee, ball0: [tee + 18, -73], cup: [gx, -up + 3], sandAt: [gx - gw * 0.36 * 1.02, -up + 12], folk: o.isle ? folk.slice(0, 4) : folk, golfer: makeGolfer({ L, own }), T: { k: (q) => css(L.paint(q)), hi: (q) => css(L.paint(shade(q, 1.22))), lo: (q) => css(L.paint(shade(q, 0.7))), moon: "rgba(255,240,214,.4)", lit: 0.3 }, boat: { x: W * 0.3, y: -SEA + 34, s: 0.4 }, edge };
   }
-  function resize(width, height, dpr = 1) { if (scenes.length && width === w && height === h) return; w = width; h = height; res = Math.min(dpr, w < 600 ? 2 : 1.6); host.replaceChildren(); S = Math.max(0.6, h / TALL); W = w / S; scenes = HOLES.map(build); live = sheet(host, w, h, res); show(); draw(); }
+  function resize(width, height, dpr = 1) { if (scenes.length && width === w && height === h) return; w = width; h = height; res = Math.min(dpr, w < 600 ? 2 : 1.6); host.replaceChildren(); S = Math.max(0.6, h / TALL); W = w / S; scenes = HOLES.map(build); live = sheet(host, w, h, res); man = sprite(host, [-128, -196, 262, 214], S, res); ball = sprite(host, [-8, -8, 16, 16], S, 2); ball.paint((c) => { g = c; ballAt(0, 0, 4.6); }); lineAt = ""; show(); draw(); }
   const show = () => scenes.forEach((o, i) => { o.box.style.opacity = i === at ? 1 : 0; });
 
   /* Where the ball will come down with this many strokes over par. */
@@ -93,7 +93,8 @@ export function createLinks(host, { own, reduced = false }) {
   const api = {
     resize, state: st, get size() { return { w, h, S, W, res }; },
     /* A hole begins: `n` keys long. */
-    hole(i, n) { at = scenes.length ? i % scenes.length : 0; slowAt = -9; show(); Object.assign(st, { n, q: 0, q0: 0, f: 0, hit: -1, over: 0, dots: [], flown: -1, joy: 0, boo: 0, rings: [], sand: [], last: 0, mean: 0, rest: null, kinks: [], aim: 0 }); st.land = scenes.length ? landing(scenes[at], 0).slice() : null; },
+    hole(i, n) { at = scenes.length ? i % scenes.length : 0; slowAt = manAt = -9; fresh = true; show(); Object.assign(st, { n, q: 0, q0: 0, f: 0, hit: -1, over: 0, dots: [], flown: -1, joy: 0, boo: 0, rings: [], sand: [], last: 0, mean: 0, rest: null, kinks: [], aim: 0 }); st.land = scenes.length ? landing(scenes[at], 0).slice() : null; },
+    still() { fresh = true; draw(); },
     /* A right key: `gap` seconds since the one before it, or 0. */
     key(pos, gap, space) { const m = st.mean || gap || 0.2, even = gap ? Math.max(-1, Math.min(1, gap / m - 1)) : 0; if (gap) st.mean = m + (gap - m) * 0.2; st.dots[pos - 1] = { off: even * 9, born: st.t, space, kink: false }; st.q0 = 0.12 + 0.88 * (pos / st.n); return flight(pos / st.n); },
     wrong(pos) { st.shake = 1; st.bad = pos; },
@@ -112,7 +113,7 @@ export function createLinks(host, { own, reduced = false }) {
     },
     draw,
     /* All of it on one canvas: for the pictures of the holes, and for the checks. */
-    whole(k0 = Math.max(1, 640 / w)) { const o = scenes[at], out = canvas(w * k0, h * k0), c = out.getContext("2d"); c.drawImage(o.sky.cv, 0, 0, out.width, out.height); const set = () => c.setTransform(S * k0, 0, 0, S * k0, 0, h * k0); set(); o.far.draw(c, 0, W); g = c; sea(o); o.land.draw(c, 0, W); ambient(o); play(o); g = live.g; return out; },
+    whole(k0 = Math.max(1, 640 / w)) { const o = scenes[at], out = canvas(w * k0, h * k0), c = out.getContext("2d"); c.drawImage(o.sky.cv, 0, 0, out.width, out.height); const set = () => c.setTransform(S * k0, 0, 0, S * k0, 0, h * k0); set(); o.far.draw(c, 0, W); g = c; sea(o); o.land.draw(c, 0, W); ambient(o); play(o); return out; },
   };
 
   function sea(o) {
@@ -131,7 +132,7 @@ export function createLinks(host, { own, reduced = false }) {
     if (st.hit < 0) {
       /* what is still to be typed: a faint path to where it now would fall */
       for (let i = Math.max(1, st.dots.length + 1); i <= n; i++) { const [x, y] = pointAt(o, i / n, to); g.fillStyle = "rgba(24,22,40,.34)"; g.beginPath(); g.arc(x, y, 2.7, 0, TAU); g.fill(); g.fillStyle = "rgba(255,255,255,.92)"; g.beginPath(); g.arc(x, y, 1.5, 0, TAU); g.fill(); }
-      const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(st.t * 3); g.lineWidth = 2; g.strokeStyle = "rgba(20,18,28,.55)"; g.beginPath(); g.ellipse(to[0], to[1], 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.strokeStyle = st.over ? "#ffd28a" : "#ffffff"; if (st.over) g.setLineDash([6, 4]); g.beginPath(); g.ellipse(to[0], to[1] - 1, 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+      const pulse = 0.5; g.lineWidth = 2; g.strokeStyle = "rgba(20,18,28,.55)"; g.beginPath(); g.ellipse(to[0], to[1], 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.strokeStyle = st.over ? "#ffd28a" : "#ffffff"; if (st.over) g.setLineDash([6, 4]); g.beginPath(); g.ellipse(to[0], to[1] - 1, 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.setLineDash([]);
     }
     /* what is typed: a thread, and a point for each key */
     if (st.dots.length > 1) { for (const [lw, c] of [[5.4, "rgba(20,18,28,.4)"], [2.4, "#fff6de"]]) { g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); g.moveTo(...o.ball0); for (let i = 0; i < st.dots.length; i++) g.lineTo(...pointAt(o, (i + 1) / n, to, off(i))); g.stroke(); } }
@@ -143,32 +144,40 @@ export function createLinks(host, { own, reduced = false }) {
   const units = (q) => { g = q.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.cv.width, q.cv.height); g.setTransform(S * q.res, 0, 0, S * q.res, 0, q.cv.height); };
   function draw() {
     if (!scenes.length) return; const o = scenes[at];
-    /* The sea, the flag, and the people go a dozen times a second; the
-       player's own part goes every frame. */
-    if (Math.abs(st.t - slowAt) > (st.rest ? 0.03 : 0.08)) { slowAt = st.t; units(o.water); sea(o); units(o.slow); ambient(o); }
-    units(live); play(o);
+    /* The painted things take turns. The line is painted when a key changes
+       it, the golfer a dozen times a second and in every frame of the swing,
+       and the ball is only moved. */
+    if (fresh) { fresh = false; lineAt = ""; units(o.water); sea(o); units(o.slow); ambient(o); golfer(o); }
+    const swing = st.hit >= 0 && st.hit < 0.6, busy = swing || st.sand.length || st.rings.some((q) => q.t < 1), young = st.dots.length && st.dots[st.dots.length - 1] && st.t - st.dots[st.dots.length - 1].born < 0.12;
+    const key = [at, st.dots.length, st.over, st.bad, young ? 1 : 0, st.shake > 0.3 ? 1 : 0, Math.round(st.land ? st.land[0] : 0), st.flown < 0 ? 0 : Math.floor(st.flown * st.n), st.rest ? 1 : 0].join();
+    if (key !== lineAt || busy) { lineAt = key; units(live); line(o); marks(); }
+    else if (Math.abs(st.t - manAt) > 0.08) { manAt = st.t; golfer(o); }
+    else if (Math.abs(st.t - slowAt) > (st.rest ? 0.06 : 0.1)) { slowAt = st.t; turn = 1 - turn; if (turn || st.rest) { units(o.slow); ambient(o); } else { units(o.water); sea(o); } }
+    if (swing) { manAt = st.t; golfer(o); }
+    man.at(o.tee, -72); const b = where(o); ball.show(b.r > 0); if (b.r > 0) ball.at(b.x, b.y);
+  }
+  const golfer = (o) => man.paint((c) => o.golfer.draw(c, 0, 0, 0.98, stance()));
+  function stance() { const nod = st.hit >= 0 ? -0.08 : 0.17 - 0.1 * st.q + (reduced ? 0 : Math.sin(st.t * 46) * 0.05 * st.shake), face = st.rest ? (st.over <= 0 ? "grin" : st.over > 1 ? "surprised" : "original") : st.shake > 0.3 ? "surprised" : "determined"; return { q: st.q, f: st.f, face, nod, joy: st.rest && st.over <= 0 ? Math.min(1, st.rest.t * 4) : 0, t: st.t, reduced }; }
+  /* The ball: on its peg, on its line, and then where it came to lie. */
+  function where(o) {
+    if (st.flown < 0) return { x: o.ball0[0], y: o.ball0[1] - 3.4, r: 4.4 };
+    const to = st.land || o.cup, n = st.n || 1, s = st.flown, i = Math.min(n - 1, Math.max(0, s * n - 1)), a = st.dots[Math.floor(i)], b = st.dots[Math.ceil(i)], f = i % 1; let [x, y] = pointAt(o, s, to, (a ? a.off : 0) * (1 - f) + (b ? b.off : 0) * f), r = 4.6 - 1.7 * s; const u = st.rest ? st.rest.t : 0;
+    if (st.rest) { if (st.over <= 0) { const q = Math.min(1, u / 0.26); y += -Math.abs(Math.sin(q * Math.PI)) * 7 + (q >= 1 ? 4 : 0); if (q >= 1) r = 0; } else if (st.over === 1) { const q = Math.min(1, u / 0.4); x += q * 13; y -= Math.abs(Math.sin(q * Math.PI * 2)) * 8 * (1 - q); } else if (st.over > 2) r = 0; else y += 1.4; }
+    return { x, y: y - 1.4, r };
+  }
+  function marks() {
+    for (const q of st.rings) if (q.t > 0 && q.t < 1) { g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - q.t)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 6 + q.t * 36, 2 + q.t * 10, 0, 0, TAU); g.stroke(); }
+    for (const p of st.sand) { g.fillStyle = p.wet ? `rgba(240,252,255,${1 - p.t / 0.7})` : `rgba(246,222,170,${1 - p.t / 0.7})`; g.beginPath(); g.arc(p.x, p.y, 2.2, 0, TAU); g.fill(); }
   }
   function ambient(o) {
     const k = (q) => css(o.L.paint(q)), t = st.t; surf(o);
     for (let i = 0; i < 4; i++) { const tt = reduced ? 3 : t, x = ((i * 233 + tt * (15 + i * 4)) % (W + 120)) - 60, y = -300 - ((i * 53) % 70), f = Math.sin(tt * 5 + i * 2); g.strokeStyle = o.L.night ? "#d9d3e2" : "#fff"; g.lineWidth = 1.7; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 8, y - f * 3.4); g.quadraticCurveTo(x - 4, y - 3.4, x, y); g.quadraticCurveTo(x + 4, y - 3.4, x + 8, y - f * 3.4); g.stroke(); }
     for (const f of o.folk) if (f.x < W + 10) person(g, k, f.x, f.y - (reduced ? 0 : Math.abs(Math.sin(t * 6 + f.at)) * 4 * f.up * (st.rest ? 1 : 0)), f.s, { ...f.o, up: f.up });
-    flag(o);
+    flag(o); if (st.flown < 0) { g.fillStyle = k("#e9c46a"); g.fillRect(o.ball0[0] - 1, o.ball0[1], 2, 6); }
     drawFigure(g, "hedgehog", o.T, Math.max(24, o.tee - 70), -58, 0.62, 1, reduced ? 0 : t * (st.joy > 0.5 ? 9 : 1.4), { struck: 0, fear: 0, ahead: 1, shine: 0 }, "side");
     /* A strip of grass nearest the eye. */
     const near = reduced ? 0 : 1; for (let i = 0; i < o.edge / 26 - 1; i++) { const x = i * 26 + ((i * 37) % 11), s = 13 + ((i * 53) % 9), sw = near * Math.sin(t * 1.8 + i) * 2.4 * o.wind; for (let j = -1; j < 2; j++) { g.fillStyle = k(j ? "#4d7a3c" : "#7da850"); g.beginPath(); g.moveTo(x + j * 4 - 2.4, 2); g.quadraticCurveTo(x + j * 5, -s * 0.6, x + j * 7 + sw, -s); g.quadraticCurveTo(x + j * 6 + 2, -s * 0.5, x + j * 4 + 2.4, 2); g.fill(); } }
   }
-  function play(o) {
-    const t = st.t, k = (q) => css(o.L.paint(q)), nod = st.hit >= 0 ? -0.08 : 0.17 - 0.1 * st.q + (reduced ? 0 : Math.sin(t * 46) * 0.05 * st.shake), face = st.rest ? (st.over <= 0 ? "grin" : st.over > 1 ? "surprised" : "original") : st.shake > 0.3 ? "surprised" : "determined";
-    line(o);
-    o.golfer.draw(g, o.tee, -72, 0.98, { q: st.q, f: st.f, face, nod, joy: st.rest && st.over <= 0 ? Math.min(1, st.rest.t * 4) : 0, t, reduced });
-    /* the ball: on its peg, on its line, and then where it came to lie */
-    const to = st.land || o.cup, n = st.n || 1;
-    if (st.flown < 0) { g.fillStyle = k("#e9c46a"); g.fillRect(o.ball0[0] - 1, o.ball0[1], 2, 6); ballAt(o.ball0[0], o.ball0[1] - 3.4, 4.4); }
-    else { const s = st.flown, i = Math.min(n - 1, Math.max(0, s * n - 1)), a = st.dots[Math.floor(i)], b = st.dots[Math.ceil(i)], ff = i % 1, offq = (a ? a.off : 0) * (1 - ff) + (b ? b.off : 0) * ff; let [x, y] = pointAt(o, s, to, offq), r = 4.6 - 1.7 * s; const u = st.rest ? st.rest.t : 0;
-      if (st.rest) { if (st.over <= 0) { const q = Math.min(1, u / 0.26); y += -Math.abs(Math.sin(q * Math.PI)) * 7 + (q >= 1 ? 4 : 0); if (q >= 1) r = 0; } else if (st.over === 1) { const q = Math.min(1, u / 0.4); x += q * 13; y -= Math.abs(Math.sin(q * Math.PI * 2)) * 8 * (1 - q); } else if (st.over > 2) r = 0; else y += 1.4; }
-      if (r) { g.fillStyle = "rgba(16,20,24,.3)"; if (st.rest) { g.beginPath(); g.ellipse(x + 2, to[1] + 2, r * 1.3, r * 0.45, 0, 0, TAU); g.fill(); } ballAt(x, y - 1.4, r); } }
-    for (const q of st.rings) if (q.t > 0 && q.t < 1) { g.strokeStyle = `rgba(255,255,255,${0.9 * (1 - q.t)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(q.x, q.y, 6 + q.t * 36, 2 + q.t * 10, 0, 0, TAU); g.stroke(); }
-    for (const p of st.sand) { g.fillStyle = p.wet ? `rgba(240,252,255,${1 - p.t / 0.7})` : `rgba(246,222,170,${1 - p.t / 0.7})`; g.beginPath(); g.arc(p.x, p.y, 2.2, 0, TAU); g.fill(); }
-  }
+  function play(o) { line(o); o.golfer.draw(g, o.tee, -72, 0.98, stance()); const b = where(o); if (b.r > 0) ballAt(b.x, b.y, b.r); marks(); }
   return api;
 }

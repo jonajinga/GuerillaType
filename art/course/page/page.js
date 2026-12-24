@@ -44,7 +44,7 @@ const desks = [];
 
 /* ---- Typing Race ---- */
 {
-  const root = $("#race"), tapeEl = $(".text", root), hud = $(".speed", root); let road = null, mode = "easy", pool = null, text = "", chars = [], cursor = 0, ms = 0, clean = 0, streak = 0, wrongs = 0, lines = null, places = [], over = "", overAt = 0, shot = null, count = 0, bad = false, hudAt = 0, dim = [0, 0, 1], pace = 0;
+  const root = $("#race"), tapeEl = $(".text", root), hud = $(".speed", root); let road = null, mode = "easy", place = "coast", pool = null, text = "", chars = [], cursor = 0, ms = 0, clean = 0, streak = 0, wrongs = 0, lines = null, places = [], over = "", overAt = 0, shot = null, count = 0, bad = false, hudAt = 0, dim = [0, 0, 1], pace = 0;
   const ghostAt = () => Math.min(text.length, (ms / 1000) * ((GHOST[mode] * 5) / 60));
   const words = async () => { if (!pool) pool = await loadWords("race"); const pick = makePicker(pool.words, { useMissed: false, lang: pool.lang }); return Array.from({ length: 30 }, () => pick({ min: 2, max: 8 }) || "word").join(" "); };
   /* Whole lines of whole words: the one being typed and the next, and on a
@@ -80,7 +80,7 @@ const desks = [];
   });
   let overT = 0; desks.push(Object.assign(d, { stop }));
   function finish(how) { over = how; overAt = ms; if (how === "won") { road.win(); tunes.won(); } else { road.lose(); tunes.lost(); } }
-  async function prepare() { text = await words(); cursor = 0; road = createRoad(d.cv, { mode, chars: text.length, hour: isDark() ? "dusk" : "gold", own: own("head-goggles"), reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : CARS[RIVAL[mode]].honk, e === "pass" ? -0.2 : 0.3) }); paintText(); d.fit(); setTimeout(() => road && !d.on && road.draw(), 250); setTimeout(() => road && !d.on && road.draw(), 900); }
+  async function prepare() { text = await words(); cursor = 0; road = createRoad(d.cv, { mode, chars: text.length, place, dark: isDark(), own: own("head-goggles"), reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : CARS[RIVAL[mode]].honk, e === "pass" ? -0.2 : 0.3) }); paintText(); d.fit(); setTimeout(() => road && !d.on && road.draw(), 250); setTimeout(() => road && !d.on && road.draw(), 900); }
   function stop() { d.halt(); tunes.off(); root.dataset.state = "start"; root.classList.remove("held"); prepare(); }
   async function start() { tunes.on("race"); $(".end", root).hidden = true; if (over || cursor) await prepare(); ms = 0; places = []; clean = streak = wrongs = 0; over = ""; shot = null; bad = false; pace = 0; count = 3; root.dataset.count = 3; hud.textContent = "0 wpm"; begin(d); tunes.count(false); d.run(); }
   function end() {
@@ -89,6 +89,7 @@ const desks = [];
     $(".print", e).append(shot); e.hidden = false; $("#race-again", e).onclick = start; if (innerWidth < 700) d.input.blur(); say(won ? "You won." : `${name} won.`); d.fit(); road.draw();
   }
   const rule = () => { $(".rule", root).textContent = `${CARS[RIVAL[mode]].name} types at ${GHOST[mode]} wpm.`; }; rule();
+  $("#race-place").addEventListener("change", (e) => { place = e.target.value; if (root.dataset.state !== "play") { root.dataset.state = "start"; $(".end", root).hidden = true; prepare(); } });
   $(".modes", root).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.mode; rule(); for (const x of $(".modes", root).children) x.setAttribute("aria-pressed", String(x === b)); if (root.dataset.state !== "play") { root.dataset.state = "start"; prepare(); } });
   $(".start", root).onclick = start; prepare(); new MutationObserver(() => { if (root.dataset.state === "start") prepare(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (root.dataset.state === "start") prepare(); });
   window.__race = { whole: () => road.whole(undefined, 1), get text() { return text; }, get road() { return road; }, get cursor() { return cursor; }, get over() { return over; }, start, d };
@@ -120,7 +121,7 @@ const desks = [];
     e.innerHTML = `<div class="prints three">${done.map((c, i) => `<figure class="print" style="--a:${[-2, 1, -1][i]}deg"><figcaption>Hole ${i + 1}, ${esc(resultName(c.over).toLowerCase())}</figcaption></figure>`).join("")}</div><div class="told"><h3>Three holes, ${overWords(ov)}</h3><p class="big">${pts} points</p><table><thead><tr><th>Hole</th>${done.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Total</th></tr></thead><tbody>${[["Par", "par"], ["Strokes", "strokes"]].map(([a, k]) => `<tr><th>${a}</th>${done.map((c) => `<td>${c[k]}</td>`).join("")}<td>${sum(k)}</td></tr>`).join("")}<tr><th>Result</th>${done.map((c) => `<td>${overShort(c.over)}</td>`).join("")}<td>${overShort(ov)}</td></tr></tbody></table><button class="go" id="golf-again">Play again</button></div>`;
     e.querySelectorAll(".print").forEach((f, i) => { if (prints[i]) f.prepend(prints[i]); }); e.hidden = false; $("#golf-again", e).onclick = start; if (innerWidth < 700) d.input.blur(); say(`Three holes, ${overWords(ov)}.`); d.fit(); links.draw();
   }
-  $(".start", root).onclick = start; d.fit(); links.hole(0, 34); const still = () => { if (!d.on) { links.step(0.016); links.draw(); } }; for (const w of [300, 1200]) setTimeout(still, w);
+  $(".start", root).onclick = start; d.fit(); links.hole(0, 34); const still = () => { if (!d.on) links.still(); }; for (const w of [300, 1200]) setTimeout(still, w);
   window.__golf = { whole: () => links.whole(1), links, get text() { return text.join(""); }, get pos() { return pos; }, get err() { return err; }, get between() { return between; }, get ended() { return ended; }, start, d };
 }
 
