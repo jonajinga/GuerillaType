@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
+
+- `viz/chart.js` takes one or more views, each a way to measure along the foot; the run's are Seconds and Words (`stats/run-detail.js`). Along the words each point is the word's own speed, with a gap where it has none. The second chart, in Words, is gone (`drawSessionChart` in practice-boot.js).
+- A strip under a chart of more than 30 places shows the whole and the stretch in view, between two handles, each a slider that speaks its place. A drag, a pinch, a pulled handle, and plus and minus all change the stretch, of five places at least; 0, a double click, and Whole run show all of it. The table holds the stretch in view. In 30 seconds or fewer each second with a mistake has its own cross.
+- The view is kept as `preferences.charts.run.view`; the stretch is not, so each run opens whole.
+- check-chart gains look closer (M) and Seconds or Words (N). Gates that read the second chart read the first.
+
 ## Release 831: how cells get energy, and a shelf for the units (2026-12-23)
 
 - Biology's fourth unit, How cells get energy, for age 14 and up (art/stories/how-cells-get-energy.mjs, art/subjects/biology-energy.mjs). Nine sentences, six terms, and six questions, read three times at their sources and signed (notes/boards/stories/unit-how-cells-get-energy.md). Approved by the coordinating session in the owner's place.
