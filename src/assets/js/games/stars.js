@@ -86,7 +86,7 @@ export default {
 
     const secs = () => api.gameMs / 1000;
     const panOf = (x) => (x / Math.max(1, W)) * 1.4 - 0.7;
-    const radiusFor = (text, piece) => (12 + [...text].length * 2.7) * (fs / 20) * (piece ? 0.82 : 1);
+    const radiusFor = (text, piece) => (11 + [...text].length * 2.3) * (fs / 20) * (piece ? 0.82 : 1);
     function measure(text) { pen.font = `600 ${fs}px ${look.now.font}`; return pen.measureText(text).width; }
     function posOf(r) {
       const d0 = edgeDistance(W, H, r.theta, fs * 0.9), d1 = stage.shipR * 1.25 + r.r * 0.6;
@@ -130,7 +130,7 @@ export default {
        always wholly on the stage (stars-rules.js, placePlates). One that changes
        sides glides there, and with reduced motion is simply there. */
     function layPlates(dt = 0) {
-      const at = placePlates(rocks.map((r) => ({ ...posOf(r), r: r.r * 1.1, w: r.labelW + 16, h: Math.round(fs * 1.5), side: r.side })), { w: W, h: H, ship: stage.shipR * 1.2 });
+      const at = placePlates(rocks.map((r) => ({ ...posOf(r), r: r.r * 1.1, w: r.labelW + 12, h: Math.round(fs * 1.36), side: r.side })), { w: W, h: H, ship: stage.shipR * 1.2 });
       rocks.forEach((r, i) => {
         const { x, y } = posOf(r), b = at[i], ox = b.x - x, oy = b.y - y;
         r.side = b.side;
@@ -199,7 +199,7 @@ export default {
       start() { last = null; paintHud(); spawnNext(); spawnIn = gapMs(0); stage.draw(0, view()); },
       resize(w, h) {
         W = w; H = h;
-        fs = Math.round(Math.max(18, Math.min(26, W / 34)));
+        fs = Math.round(Math.max(18, Math.min(22, W / 38)));
         for (const r of rocks) { r.labelW = measure(r.text); r.r = radiusFor(r.text, r.piece); r.plate = null; }
         stage.resize(w, h);
         stage.draw(0, view());

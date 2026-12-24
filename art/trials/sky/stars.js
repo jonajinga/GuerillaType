@@ -15,7 +15,7 @@ export default {
     const stage = createStarsStage(api.stage, { ship: api.ship || "dart", reduced, lives: sprint ? 0 : LIVES, font: api.font }), pen = document.createElement("canvas").getContext("2d");
     let W = 0, H = 0, fs = 20, rocks = [], nextId = 1, target = null, score = 0, combo = 0, bestCombo = 0, destroyed = 0, missed = 0, splits = 0, lives = LIVES, over = false, done = false, spawnIn = 400, since = 0, owed = 0;
     const secs = () => api.gameMs / 1000, panOf = (x) => (x / Math.max(1, W)) * 1.4 - 0.7, measure = (text) => { pen.font = `700 ${fs}px ${api.font}`; return pen.measureText(text).width; };
-    const radius = (text, piece) => (12 + [...text].length * 2.7) * (fs / 20) * (piece ? 0.82 : 1);
+    const radius = (text, piece) => (11 + [...text].length * 2.3) * (fs / 20) * (piece ? 0.82 : 1);
     function posOf(r) { const d0 = edgeDistance(W, H, r.theta, fs * 0.9), d1 = stage.shipR * 1.25 + r.r * 0.6, d = d0 + (d1 - d0) * Math.min(1, r.p); return [W / 2 + Math.cos(r.theta) * d, H / 2 + Math.sin(r.theta) * d]; }
     function hud() { api.hud("score", score.toLocaleString()); if (sprint) api.hud("time", Math.max(0, Math.ceil((SPRINT_MS - api.gameMs) / 1000)) + "s"); else api.hud("lives", lives, LIVES); api.hud("combo", String(combo)); }
     const streak = () => { stage.streak(combo); sound.streak(combo); };
@@ -34,7 +34,7 @@ export default {
     const view = () => ({ fs, rocks: rocks.map((r) => ({ ...face(r), typed: r.typed, on: r === target, box: r.box })) });
     return {
       start() { hud(); spawn(); lay(0); spawnIn = gapMs(0); },
-      resize(w, h) { W = w; H = h; fs = Math.round(Math.max(18, Math.min(26, W / 34))); for (const r of rocks) { r.labelW = measure(r.text); r.r = radius(r.text, r.piece); r.box = null; } stage.resize(w, h); lay(0); stage.draw(0, view()); },
+      resize(w, h) { W = w; H = h; fs = Math.round(Math.max(18, Math.min(22, W / 38))); for (const r of rocks) { r.labelW = measure(r.text); r.r = radius(r.text, r.piece); r.box = null; } stage.resize(w, h); lay(0); stage.draw(0, view()); },
       frame(dt) {
         if (done) { stage.draw(dt / 1000, view()); return; } if (sprint && api.gameMs >= SPRINT_MS) { hud(); end({ title: "Time is up" }); return; }
         for (const r of rocks.slice()) { r.p += dt * r.rate; r.theta += dt * r.omega; if (r.p >= 1) { reach(r); if (over) return; } }

@@ -4,12 +4,12 @@
    is played, in a page of its own, by a scripted typist, from where it is
    fullest: the eighth wave, or the 80th second.
 
-     A. Flashing. Frame by frame at 60 a second, at 150 wpm with a long streak
-        and every fourth word let land, in every hour and
-        ship, at 390 and 1440 px: no
+     A. Flashing. Frame by frame at 60 a second, with a long streak and every
+        fourth word let land, in every hour and ship, at four widths and at slow,
+        middle, and fast typing, and then the picture on the end card: no
         part of the view flashes more than twice in a second, by the one
-        counter (scripts/lib/flash.mjs). Two rounds each: chance moves the figure.
-        The picture must be at its fullest, with no finery given up.
+        counter (scripts/lib/flash.mjs). The picture must be at its fullest,
+        with no finery given up.
      B. Speed. 390 px, the processor slowed four times, no graphics chip,
         110 wpm: a key reaches the paint in 40 ms at the median and 100 at the
         slowest twentieth, with 45 frames a second or more. It times frames, so
@@ -20,6 +20,7 @@
         over the dark: its lit side is 3 to 1 or better on the edge round it.
 
    Usage: npm run sky-stage      (no build needed)
+          SWEEP=1 ONLY=A npm run sky-stage     every speed, after a change to a stage
           ONLY=A PICKS=dawn,skiff npm run sky-stage */
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -61,17 +62,29 @@ async function open(w, h, [id, hour], theme = "light", ctxOpts = {}, seed = 77) 
 
 if (only.includes("A")) {
   console.log("## A. Flashing");
-  const jobs = [[1440, 700], [390, 440]].flatMap(([w, h]) => PICKS.flatMap((pick) => [77, 19].map((seed) => [w, h, pick, seed])));
+  /* What is calm at one speed or one width may not be at another. A release
+     tries three speeds at four widths; SWEEP=1 tries eight, in two rounds each. */
+  const SPEEDS = process.env.SWEEP ? [30, 60, 90, 120, 144, 180, 200, 240] : [60, 144, 200], ROUNDS = process.env.SWEEP ? [77, 19] : [77], jobs = [[1440, 806], [1280, 716], [768, 700], [390, 440]].flatMap(([w, h]) => PICKS.flatMap((pick) => SPEEDS.flatMap((wpm) => ROUNDS.map((seed) => [w, h, pick, wpm, seed])))), all = new Map();
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) {
-    const [w, h, pick, seed] = j, hour = pick[1], { ctx, p, errors } = await open(w, h, pick, "light", {}, seed);
-    const r = await p.evaluate(async ({ w, h }) => {
-      const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), k = Sky.counter(cw, ch, z), x = Object.assign(document.createElement("canvas"), { width: cw, height: ch }).getContext("2d", { willReadFrequently: true }), cv = document.querySelector("#stage canvas"), a = G.snapshot(); let due = 0;
-      for (let f = 0; f < 20 * 60; f++) { if (f >= due && press(4)) due = f + 5; step(1000 / 60); x.drawImage(cv, 0, 0, cw, ch); k.see(x.getImageData(0, 0, cw, ch).data, f / 60); if (f % 120 === 0) await new Promise((d) => setTimeout(d)); }
-      const b = G.snapshot(); return { ...k.sum(20), broke: b.destroyed - a.destroyed, lost: (b.lost ?? b.missed) - (a.lost ?? a.missed), spare: b.spare || 0, over: !!window.over };
-    }, { w, h });
-    chk(!errors.length && r.light.most <= 2 && r.red.most <= 2 && r.broke >= 8 && r.lost >= 1 && r.spare === 0, `${hour}, ${w} px, round ${seed}: at most ${r.light.most} in a second`, `at ${r.light.at} s; ${r.light.next} of a part goes through one more; red ${r.red.most}; ${r.broke} words broken, ${r.lost} let through${r.spare ? `; NOT AT ITS FULLEST, ${r.spare} steps of finery gone` : ""} ${errors.join(" ")}`);
-    await ctx.close();
+    const [w, h, pick, wpm, seed] = j, { ctx, p, errors } = await open(w, h, pick, "light", {}, seed);
+    const r = await p.evaluate(async ({ w, h, id, wpm }) => {
+      const z = 5, see = (cv, cw, ch) => { const k = Sky.counter(cw, ch, z), x = Object.assign(document.createElement("canvas"), { width: cw, height: ch }).getContext("2d", { willReadFrequently: true }); return { k, look: (f) => { x.drawImage(cv, 0, 0, cw, ch); k.see(x.getImageData(0, 0, cw, ch).data, f / 60); } }; };
+      const S = see(document.querySelector("#stage canvas"), Math.round(w / z), Math.round(h / z)), a = G.snapshot(), gap = 720 / wpm; let due = 0;
+      for (let f = 0; f < 20 * 60 && !window.over; f++) { if (f >= due && press(4)) due = Math.max(due, f - 1) + gap; step(1000 / 60); S.look(f); if (f % 120 === 0) await new Promise((d) => setTimeout(d)); }
+      const b = G.snapshot(), out = { ...S.k.sum(20), broke: b.destroyed - a.destroyed, spare: b.spare || 0 };
+      /* The picture on the end card, which moves for nine seconds more. */
+      const root = document.createElement("div"); root.innerHTML = "<style>.gx-scene-end{position:fixed;inset:0;height:234px}</style>"; document.body.append(root);
+      let now = performance.now(), due1 = null; performance.now = () => now; window.requestAnimationFrame = (f) => { due1 = f; }; G.summary({ title: "Round ended" }); Sky[id].afterEnd({ root });
+      const c = root.querySelector("canvas"), box = root.querySelector(".gx-scene-end"), E = c && see(c, Math.round(box.clientWidth / z), Math.round(box.clientHeight / z)); let n = 0;
+      for (; due1 && n < 600; n++) { now += 1000 / 60; const f = due1; due1 = null; f(now); if (E) E.look(n); }
+      return { ...out, end: E ? E.k.sum(10) : null, n };
+    }, { w, h, id: pick[0], wpm });
+    const most = Math.max(r.light.most, r.red.most, r.end ? r.end.light.most : 9, r.end ? r.end.red.most : 9), key = `${pick[1]}, ${w} px`, o = all.get(key) || { most: 0, at: [], bad: [] };
+    o.most = Math.max(o.most, most); o.at.push(`${wpm} wpm ${r.light.most}, end ${r.end ? r.end.light.most : "none"}`);
+    if (errors.length || most > 2 || r.spare || r.broke < 2 || r.n < 300) o.bad.push(`${wpm} wpm, round ${seed}: ${JSON.stringify(r)} ${errors.join(" ")}`);
+    all.set(key, o); await ctx.close();
   } }));
+  for (const [key, o] of all) chk(!o.bad.length, `${key}: at most ${o.most} in a second`, o.bad.length ? o.bad.join(" | ") : o.at.sort().join("; "));
 }
 
 if (only.includes("B")) {

@@ -15,7 +15,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - games/skyline-stage.js draws and knows no rule; games/skyline-place.js is the city, on the Fireworks scenery kit; games/sky-sound.js plays into the shell's own bus, so the Game sounds switch rules it. anime.js is no longer asked for by this game.
 - New and shared, for any game: scenery/flight.js (light on a place, plates, pieces that fly), scenery/look.js (the theme's colors for plates), own-figure.js (the player's gorilla for a stage), and picks.js with `picks` in _data/games.js (pictures on a start screen, one drawn by chance). scripts/draw-game-picks.mjs draws those pictures from the stage.
 - On a slow device the stage gives up finery in three steps, the last being a quarter of its points each way.
-- New gate: `sky-stage` holds flashing (two in a second at most, stricter than the rule), speed on a slowed phone, and the contrast of the words.
+- New gate: `sky-stage` holds flashing (two in a second at most, stricter than the rule), speed on a slowed phone, and the contrast of the words. It counts flashing at three speeds and four widths, and on the end card.
 
 ## Release tba-fireworks-shells: Fireworks on a new stage (2026-12-24)
 
