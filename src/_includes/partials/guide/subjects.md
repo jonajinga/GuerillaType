@@ -29,7 +29,7 @@ At the end you see how many you had right, with the speed and the accuracy of th
 
 The check comes back two days later, and again a week after that, with four questions. The words you missed are asked first. Remembering a thing after a few days teaches more than reading it twice. The unit's card on [Subjects](/courses/) then says **Check due**, and so does the subject's.
 
-To stop this, turn off **Checks come back** at the foot of the [Subjects](/courses/) page.
+To stop this, turn off **Checks come back** at the foot of the [Subjects](/courses/) page. The switch is there once you have done a unit.
 
 ### Follow a unit without the picture
 
