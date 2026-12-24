@@ -5595,13 +5595,14 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 32184,
-    "sha": "4ca738a2d615a3c3e6afd82767acee5cda6f9908f4e6477489dc508317f13e70",
+    "bytes": 34104,
+    "sha": "798f444fa57aa8a06c452f3ff9eb60b21dc0c598d0f38e2c26c7bc38c5abd559",
     "fp": {
       "off": {
-        "hash": "e77734a00c0719db79332f2eeb15c2f92001deecf2ab675eb2357b79a1e738c7",
-        "n": 81,
+        "hash": "ee643e36788865bbb75fadbe1b1dbc9982a3002a2644f08c86a629f7fc37b5d8",
+        "n": 86,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5616,12 +5617,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "fbd68ef64c4aef8342da1f3663aeb5ac998f85307257b27ad7c15d3fd806be30",
-        "n": 90,
+        "hash": "c51fb995c6f9ca6ed930749feccd86990df61939497f11f656c039a155df25dc",
+        "n": 95,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5638,26 +5640,27 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 35484,
-    "onSha": "feee56f1f18e91dd8811f05eb0cf740985d04f009b8338ad872a7a27c4800f2b"
+    "onBytes": 37422,
+    "onSha": "c21aa93b6c0a862d82e9e5d6aaae1b5aeb818177ad19d12cfa4750cee67f8a66"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 33034,
-    "sha": "3a05f89da1f8ce57710f6c5af11040a4727422cc27ce9120e182b782cda93d41",
+    "bytes": 34988,
+    "sha": "fdcf91652dfcd11598806923b8e86a94a5e9c3cda19cf5afeff432d6be42a3ac",
     "fp": {
       "off": {
-        "hash": "ff6ed2c2fdb097d54c0b885b90908d7c2d907ed920d82ea3c4aba2a9dd2e4d06",
-        "n": 81,
+        "hash": "ef23a4571dd692f48f364f67a1f89cc54583ca0aa07a24fe0910a559bc2e5f88",
+        "n": 86,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5672,12 +5675,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "e1cf1f298f2fab33a44274ea443c2029c0badab97d4c3b579b260c35cadd7276",
-        "n": 90,
+        "hash": "a732370baa02b2659191c4ffc8f82841a544a30788c050a9a79a590a8b980c5e",
+        "n": 95,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5694,26 +5698,27 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 36522,
-    "onSha": "be6264af8b198fcd9409dff26120e6bfb121aa398d13251b857fe5734cb53ac9"
+    "onBytes": 38502,
+    "onSha": "a9a29fa6fad81658ada9eb124c661afd008da8a65cdb98f085f3f4bc45f9e878"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 28266,
-    "sha": "167a116f538e2ef6e1bd92a6950b72baeaa9c037d5ec769c403654f4fb6d9c39",
+    "bytes": 30132,
+    "sha": "ec89aa770049462418b473711b3434fd9c8f823d0d68ac06018bfad5d19719aa",
     "fp": {
       "off": {
-        "hash": "cb53b7a7b74727fdbd2fdaa0f65b60f36682dfa776afb2a889ec5dbd32ffad49",
-        "n": 70,
+        "hash": "52fbe5922e72e599bec91890935a142e94b6c8fcb02156483981456dc1c28f19",
+        "n": 75,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5728,12 +5733,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "e2ca053b0734eff0c349ad709c4581893533dc24f52f81a84495ec33b965b574",
-        "n": 79,
+        "hash": "09dbe9d9df0b31b94388925a7799ea0b4c01e6ee1c54cc26dc4a3da0ecd4fc18",
+        "n": 76,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5742,7 +5748,6 @@
           "Games",
           "Keep the Fire",
           "Play a random game",
-          "Play together",
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
@@ -5750,26 +5755,27 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 30604,
-    "onSha": "369a20c2069b7d29df4c362bf0b966dcc9795c1a4e273551f9c19672d4649da2"
+    "onBytes": 30568,
+    "onSha": "a14fba7ba97312d30734945027ebb1a7f130950028139a4f834f3c9979b99db9"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 29044,
-    "sha": "ab805d99334cbf7664c29385394b88aa0d4d92defb9134b383c4bc9919af3e68",
+    "bytes": 31172,
+    "sha": "9f69273f784c71549890f76c5a14612b00e37ee794a77e511bbd0a1437d9b1c4",
     "fp": {
       "off": {
-        "hash": "b81b49302e449f09c2de7a8cb509eb2617d8605af34b3d162bff0589d814d5ad",
-        "n": 70,
+        "hash": "1cd424fda4dd08f4d615e848a586c5d88b911d1f1150044e111eb22e246d8a62",
+        "n": 75,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5784,12 +5790,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "65299070e316bada3964d92547082d944cd87a1f0a606440e0ca5ee06a28a3f4",
-        "n": 79,
+        "hash": "2490651a71ec95adbbd85c9f6bc53daa525a360200d784bc82547e8fc6c80e7c",
+        "n": 76,
         "texts": [
+          "A race of two",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5798,7 +5805,6 @@
           "Games",
           "Keep the Fire",
           "Play a random game",
-          "Play together",
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
@@ -5806,14 +5812,14 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 31524,
-    "onSha": "2f6edcd77e085081141b04dd794b5df8037cdc4a8531855d3223c5dcf2a39950"
+    "onBytes": 31476,
+    "onSha": "6d44bb6a6054167870f92d1b85beb2977606bec31260f638aea38bb1df54d3f4"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
@@ -11358,6 +11364,226 @@
           "The Education of Henry Adams"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+      }
+    }
+  },
+  "race-of-two-computer-dark": {
+    "file": "race-of-two-computer-dark.webp",
+    "width": 2000,
+    "height": 1104,
+    "bytes": 63296,
+    "sha": "94eb7aef71c6fefca63a679e76cab186b776b5a1e31c63322c7ac9bbee647f2e",
+    "fp": {
+      "off": {
+        "hash": "405968840077abb4495ea857f425d408149345b1aaf41f3b676323f9cb0507d4",
+        "n": 100,
+        "texts": [
+          "A",
+          "A race of two",
+          "B",
+          "By turns",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "Start",
+          "T",
+          "Together",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y",
+          "Z"
+        ],
+        "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "405968840077abb4495ea857f425d408149345b1aaf41f3b676323f9cb0507d4",
+        "n": 100,
+        "texts": [
+          "A",
+          "A race of two",
+          "B",
+          "By turns",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "Start",
+          "T",
+          "Together",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y",
+          "Z"
+        ],
+        "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
+      }
+    }
+  },
+  "race-of-two-computer-light": {
+    "file": "race-of-two-computer-light.webp",
+    "width": 2000,
+    "height": 1104,
+    "bytes": 64208,
+    "sha": "946cbc2ec75ad662c1a155857711ae03dbfeb4e2eaf93386b59b8acc9a94c3dd",
+    "fp": {
+      "off": {
+        "hash": "f714157d1184ee830123ab4e576b9e7407581ba7c9eeeec0895b0a6898005a06",
+        "n": 100,
+        "texts": [
+          "A",
+          "A race of two",
+          "B",
+          "By turns",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "Start",
+          "T",
+          "Together",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y",
+          "Z"
+        ],
+        "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "f714157d1184ee830123ab4e576b9e7407581ba7c9eeeec0895b0a6898005a06",
+        "n": 100,
+        "texts": [
+          "A",
+          "A race of two",
+          "B",
+          "By turns",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "Start",
+          "T",
+          "Together",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y",
+          "Z"
+        ],
+        "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
+      }
+    }
+  },
+  "race-of-two-phone-dark": {
+    "file": "race-of-two-phone-dark.webp",
+    "width": 748,
+    "height": 1250,
+    "bytes": 40026,
+    "sha": "bfffa677f24964f410b9ae40cd97317be6069e5025875e3f3ff36b6bd706123c",
+    "fp": {
+      "off": {
+        "hash": "4fd0382f1f81cf33967f087c2e7e35f42963d60f61ea8855a2bd5e830afee3ae",
+        "n": 59,
+        "texts": [
+          "A race of two",
+          "Start"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "4fd0382f1f81cf33967f087c2e7e35f42963d60f61ea8855a2bd5e830afee3ae",
+        "n": 59,
+        "texts": [
+          "A race of two",
+          "Start"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
+      }
+    }
+  },
+  "race-of-two-phone-light": {
+    "file": "race-of-two-phone-light.webp",
+    "width": 748,
+    "height": 1250,
+    "bytes": 40378,
+    "sha": "221b6729eb639f7e52a499f4a6cd9c8c063f2bceaef7636b11215f97149ac036",
+    "fp": {
+      "off": {
+        "hash": "af50aa0d64463a557c4ad2c2344a88e4baaceb0d2b5088569fbe4173eec7c042",
+        "n": 59,
+        "texts": [
+          "A race of two",
+          "Start"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "af50aa0d64463a557c4ad2c2344a88e4baaceb0d2b5088569fbe4173eec7c042",
+        "n": 59,
+        "texts": [
+          "A race of two",
+          "Start"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
       }
     }
   },

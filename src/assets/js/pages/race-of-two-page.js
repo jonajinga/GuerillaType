@@ -21,6 +21,7 @@ import { createEmulator } from "../engine/layout-emulation.js";
 import { getLayout } from "../engine/layouts.js";
 import { inChildRoom } from "../room.js";
 import { reducedMotion } from "../util/motion.js";
+import { setRunning } from "../util/run-state.js";
 import { writePreference } from "../util/pref-write.js";
 
 const $ = (id) => document.getElementById(id);
@@ -37,7 +38,10 @@ const kept = readTwo();
 const sound = gameSoundPrefs(prefs()), tunes = createTunes({ level: 0.32 * (sound.volume / GAME_VOLUME) });
 const together = () => how === "together", mine = (i) => together() || turn === i, nameOf = (i) => P[i].name.value.trim(), calledOf = (i) => nameOf(i) || ["Gold", "Blue"][i];
 const live = (p) => (phase === "warm" || phase === "race") && mine(p.i) && !p.home;
-function set(s) { phase = s; Object.assign(root.dataset, { phase: s, how, turn: together() || s === "start" ? "" : String(turn) }); $("duo-end").hidden = s !== "end"; document.documentElement.toggleAttribute("data-story-run", s !== "start" && s !== "end"); }
+function set(s) { phase = s; Object.assign(root.dataset, { phase: s, how, turn: together() || s === "start" ? "" : String(turn) }); $("duo-end").hidden = s !== "end"; const on = s !== "start" && s !== "end"; document.documentElement.toggleAttribute("data-story-run", on); setRunning(on); }
+
+/* A phone's own keys come up at a tap. */
+if (touch) $("duo-press").textContent = "Tap here";
 
 /* ---- the plates ---- */
 function drawKeys() {
@@ -86,7 +90,7 @@ function next() {
   if (together()) { set("hand"); go(); return; }
   /* By turns, the next one takes the keyboard and presses a key. */
   set("hand"); drawKeys(); for (const p of P) { p.now = p.then = ""; paint(p); } road.reset(); step(0.016, [0, 0], 0); road.draw(); fit();
-  $("duo-who").textContent = calledOf(turn); $("duo-say").textContent = `${calledOf(turn)}, press any key.`; focus();
+  $("duo-who").textContent = calledOf(turn); $("duo-say").textContent = `${calledOf(turn)}, ${touch ? "tap here" : "press any key"}.`; focus();
 }
 function go() {
   ms = 0; over = 0; homes = 0; trainHome = false; if (!together() && kind === "race" && turn === 1) Object.assign(P[0], { old: P[0].log, was: P[0].home, home: 0 });

@@ -110,7 +110,9 @@ else {
     const told = await p.textContent("#duo-told"); chk(/^(You both|Zelda|Dad) beat the train!$|^The train got there first\.$/.test(told) && await p.evaluate(() => document.activeElement.id === "duo-told"), "the end is said, and has the focus", told);
     chk(await everything(p) === was && J(Object.keys(await p.evaluate(() => JSON.parse(localStorage.getItem("gt:two")))).sort()) === J(["how", "last", "names"]), "no run and no speed is kept, only the names");
     await p.click("#duo-again"); chk((await readUntil(() => at(p), (s) => s.phase === "race")).phase === "race", "Again goes straight to the race");
-    await p.keyboard.press("Escape"); chk((await at(p)).phase === "start", "Escape goes back to the start");
+    const marks = () => p.evaluate(() => [document.documentElement.hasAttribute("data-typing-page"), document.body.hasAttribute("data-running")]);
+    chk(J(await marks()) === "[true,true]", "while they race the page says so, as a test does, and the camp at its foot rests");
+    await p.keyboard.press("Escape"); chk((await at(p)).phase === "start", "Escape goes back to the start"); chk(J(await marks()) === "[true,false]", "and no longer then");
     await p.reload(); await p.waitForSelector("#duo[data-ready]"); chk(await p.inputValue("#duo-n0") === "Zelda", "the names are there the next time");
     await p.click("#duo-swap"); chk(await p.inputValue("#duo-n0") === "Dad" && await p.inputValue("#duo-n1") === "Zelda", "F. and the two can change sides");
     await c.close();
@@ -119,6 +121,7 @@ else {
   {
     const { p, c } = await open(); await names(p, "Zelda", ""); await p.click('[data-how="turns"]'); await p.click("#duo-go");
     chk((await p.textContent("#duo-who")) === "Zelda" && await p.locator("#duo-p0 .duo__cap").count() === 26, "the first is called by name, and has the whole keyboard");
+    chk(await p.isVisible("#duo-press") && (await p.textContent("#duo-press")) === "Press any key", "and is told what to do");
     const r = await race(p, [3, 6]); chk(J(r.seen) === J(["hand0", "warm0", "hand1", "warm1", "hand0", "race0", "hand1", "race1", "end1"]) || r.seen.filter((x) => /^race/.test(x)).length === 2, "two warm-ups, then a race each", J(r.seen)); await c.close();
   }
   console.log("\n## F. A keyboard that loses keys, and a pause");
@@ -134,7 +137,7 @@ else {
   {
     const a = await open({ layout: "colemak" }); chk(await a.p.isVisible("#duo-how") && (await a.p.locator("#duo-p1 .duo__cap").allTextContents()).join("").startsWith("JLUY"), "Colemak has its own letters on each half"); await a.c.close();
     const d = await open({ layout: "dvorak" }); chk(!(await d.p.isVisible("#duo-how")) && await d.p.getAttribute("#duo", "data-how") === "turns", "Dvorak, with every vowel on one side, races by turns"); await d.c.close();
-    const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); chk(!(await t.p.isVisible("#duo-how")), "a phone races by turns"); await t.p.tap("#duo-go");
+    const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); chk(!(await t.p.isVisible("#duo-how")), "a phone races by turns"); await t.p.tap("#duo-go"); chk((await t.p.textContent("#duo-press")) === "Tap here" && await t.p.isVisible("#duo-press"), "and says to tap");
     const r = await race(t.p, [4, 4], { touch: true, stop: (s) => s.phase === "race" }); chk(r.s.phase === "race", "with its own keyboard", J(r.seen)); await t.c.close();
     const old = await open({ keep: { names: ["Zelda", "Dad"], how: "together", last: "2020-01-01T00:00:00.000Z" } }); chk(await old.p.inputValue("#duo-n0") === "" && !(await old.p.evaluate(() => localStorage.getItem("gt:two"))), "names 90 days old are gone"); await old.c.close();
   }

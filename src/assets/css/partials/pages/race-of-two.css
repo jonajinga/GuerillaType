@@ -15,8 +15,10 @@
 .duo__cue{position:absolute;left:50%;top:max(4.1rem,17%);translate:-50% 0;margin:0;padding:.35rem 1.1rem;border-radius:999px;background:var(--bg-0);color:var(--fg-0);font-size:1.25rem;font-weight:var(--fw-bold);white-space:nowrap;display:none}
 .duo[data-phase="warm"] .duo__cue,.duo[data-phase="race"]:is([data-count="3"],[data-count="2"],[data-count="1"]) .duo__cue{display:block}
 .duo__left{position:absolute;inset:auto 0 0;height:.5rem;background:#fff;transform:scaleX(var(--p,0));transform-origin:0 0}
-.duo:not(.is-held) .duo__held{display:none}
+.duo:not(.is-held,[data-phase="hand"][data-how="turns"]) .duo__held{display:none}
 .duo__held{position:absolute;margin:0;left:50%;top:48%;translate:-50% -50%;padding:.6rem 1.25rem;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font-weight:var(--fw-bold)}
+/* By turns, the name of the one who drives next, and under it what to do. */
+.duo[data-phase="hand"] .duo__held{inset:auto auto .75rem 50%;translate:-50% 0}
 .duo__plates{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-3)}
 .duo__p{--c:#e0a02a;--ci:#17120f;display:grid;justify-items:center;align-content:start;gap:var(--space-2);padding:var(--space-3) var(--space-3) var(--space-4);border-top:.5rem solid var(--c);border-radius:var(--radius-lg);background:var(--bg-2)}
 #duo-p1{--c:#2f6fae;--ci:#fff}
