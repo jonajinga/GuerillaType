@@ -1,7 +1,7 @@
 ---
 release: 893
 date: 2026-12-24
-order: 929
+order: 931
 title: "A fox, an owl, and a flashlight"
 labels: [lessons]
 ---

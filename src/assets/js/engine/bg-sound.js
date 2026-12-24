@@ -49,6 +49,7 @@ import { liveContext, existingContext, bgOutput, keySoundsOn } from "./audio-con
 import { bgById, BG_MUSIC, BG_DEFAULT_VOLUME, bgName, bgBy } from "./bg-catalog.js";
 import { bgOnAir, bgPiece } from "./bg-running.js";
 export { bgPiece };
+import { dataBase, dataUrl } from "./data-url.js";
 
 const FADE_IN = 1.0;
 /* Going on from the last page: short, so the change of page is barely
@@ -199,12 +200,13 @@ let audioEl = null;
 /* The music the page's head started, going on from the last page
    (layouts/base.njk): taken over when it is the file wanted, stopped
    otherwise. */
+const nameOf = (f) => String(f || "").split("/").pop();
 function takeEarly(file) {
   const early = typeof window !== "undefined" ? window.__gtBgEarly : null;
   if (!early) return null;
   window.__gtBgEarly = null;
   try { early.stop(); } catch {}
-  if (!audioEl && file && early.file === file && early.el) return early.el;
+  if (!audioEl && file && nameOf(early.file) === nameOf(file) && early.el) { loaded = nameOf(file); return early.el; }
   try { early.el.pause(); } catch {}
   return null;
 }
@@ -217,6 +219,84 @@ function media(file) {
     audioEl.setAttribute("data-bg-sound", "");
   }
   return audioEl;
+}
+/* ── where a recording comes from ── */
+/* The site's own music plays from the data host where a build names one.
+   Cloudflare Pages answers a request for part of a file with the whole
+   of it, and a browser then cannot start in the middle (seen live on
+   December 24, 2026); the data host answers with the part. Its names are
+   the site's own, under /audio/. If the host does not answer, this page
+   goes back to the site's own copy. */
+let hostGone = false;
+const own = (t) => !t.hosted;
+const addressOf = (t) => (own(t) && !hostGone && dataBase().origin ? dataUrl(`/audio/${nameOf(t.file)}`) : t.file);
+function ownCopy(t) {
+  if (!own(t) || hostGone || !dataBase().origin) return false;
+  hostGone = true;
+  return true;
+}
+/* The name of the file the element holds, by whatever address. */
+let loaded = "";
+function use(el, t) {
+  if (loaded === nameOf(t.file) && el.src && !el.error) return;
+  loaded = nameOf(t.file);
+  el.src = addressOf(t);
+}
+/* One whole file, kept while it plays. */
+let whole = null;
+async function wholeOf(t) {
+  const name = nameOf(t.file);
+  if (whole && whole.name === name) return whole.url;
+  const r = await fetch(addressOf(t));
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const url = URL.createObjectURL(await r.blob());
+  if (whole) URL.revokeObjectURL(whole.url);
+  whole = { name, url };
+  return url;
+}
+/* Takes the element to the second `to()` names. Where only the whole
+   file comes, the element cannot go there: the file is fetched, in
+   silence, and played from that second once it is here. If it cannot be
+   fetched, the piece plays from its start. Resolves when it is settled.
+   `soft`: it is playing already, and is moved only if it must be. */
+let puts = 0;
+function put(el, t, to, still, soft = false) {
+  const mine = ++puts, ok = () => mine === puts && still();
+  const jump = () => { const s = to(); if (Math.abs((el.currentTime || 0) - s) > 0.35) { try { el.currentTime = s; } catch {} } };
+  const reach = () => { const n = el.seekable.length; return n ? el.seekable.end(n - 1) : 0; };
+  el.muted = false;
+  return new Promise((done) => {
+    const set = async () => {
+      if (!ok()) { done(); return; }
+      if (to() < 2 || reach() >= to() - 0.5) { if (!soft) jump(); done(); return; }
+      el.muted = true;
+      try {
+        const url = await wholeOf(t);
+        if (!ok()) return;
+        const go = !el.paused;
+        el.src = url;
+        await new Promise((r, no) => { el.addEventListener("loadedmetadata", r, { once: true }); el.addEventListener("error", no, { once: true }); });
+        if (!ok()) return;
+        jump();
+        if (go) await el.play();
+      } catch { /* from its start, then */ } finally {
+        if (mine === puts) el.muted = false;
+        done();
+      }
+    };
+    if (el.readyState < 1) el.addEventListener("loadedmetadata", set, { once: true }); else set();
+  });
+}
+/* Plays, and answers once it plays from where it should. A file the data
+   host did not give is asked of the site itself: `again` takes it up. */
+async function start(el, piece, wanted, again, placed) {
+  try { await el.play(); } catch (e) {
+    if (!wanted() || e.name === "NotAllowedError") throw e;
+    if (el.error) { if (!ownCopy(piece())) throw e; again(); }
+    await el.play().catch((x) => { if (!el.muted) throw x; });
+  }
+  await placed();
+  if (wanted() && el.paused) await el.play();
 }
 function shuffled(list, firstId) {
   const a = list.slice();
@@ -270,10 +350,13 @@ function stationPlayer(row, { startSkew } = {}) {
   if (Number.isFinite(startSkew)) skew = startSkew;
   let now = bgOnAir(row, clockNow());
   const early = window.__gtBgEarly;
-  const wasEarly = !!early && early.file === now.piece.file && !early.el.paused;
+  const wasEarly = !!early && nameOf(early.file) === nameOf(now.piece.file) && !early.el.paused;
   const el = media(now.piece.file);
-  let going = wasEarly, wanted = false, missing = false, again = 0;
+  let going = wasEarly, wanted = false, missing = false, again = 0, placed = null;
   const ms = typeof navigator !== "undefined" ? navigator.mediaSession : null;
+  const settle = (piece, at, soft) => {
+    placed = put(el, piece, () => { const a = bgOnAir(row, clockNow()); return a.piece === piece ? a.at : at; }, () => now.piece === piece, soft);
+  };
   /* Joins what is on, at the second it has reached. */
   const tune = () => {
     now = bgOnAir(row, clockNow());
@@ -281,14 +364,8 @@ function stationPlayer(row, { startSkew } = {}) {
     let { piece, at } = now;
     if (now.left < 0.6) { now = bgOnAir(row, clockNow() + now.left + 0.05); ({ piece, at } = now); }
     el.loop = false;
-    if (el.error || !el.src || !el.src.endsWith(piece.file)) el.src = piece.file;
-    const seek = () => {
-      const a = bgOnAir(row, clockNow());
-      const to = a.piece === piece ? a.at : at;
-      if (Math.abs((el.currentTime || 0) - to) > 0.35) { try { el.currentTime = to; } catch {} }
-    };
-    if (el.readyState < 1) el.addEventListener("loadedmetadata", () => { if (now.piece === piece) seek(); }, { once: true });
-    else seek();
+    use(el, piece);
+    settle(piece, at);
     setMediaSession(piece, row.name);
   };
   const onEnded = () => {
@@ -306,7 +383,8 @@ function stationPlayer(row, { startSkew } = {}) {
      plays. The watch below brings that piece in, and also one that hangs
      without an error. */
   const onError = () => {
-    if (!wanted) return;
+    if (!wanted || !el.error) return;
+    if (ownCopy(now.piece)) { onEnded(); return; }
     const first = !missing;
     missing = true;
     emit();
@@ -333,9 +411,9 @@ function stationPlayer(row, { startSkew } = {}) {
     order: () => null,
     async play(fadeIn = FADE_IN) {
       wanted = true;
-      if (going) setMediaSession(now.piece, row.name); else { tune(); el.volume = 0; }
+      if (going) { settle(now.piece, now.at, true); setMediaSession(now.piece, row.name); } else { tune(); el.volume = 0; }
       going = false;
-      await el.play();
+      await start(el, () => now.piece, () => wanted, tune, () => placed);
       playing(true);
       fadeElement(el, loud(), fadeIn);
       clockSkew().then((moved) => { if (moved && wanted) { tune(); const p = el.play(); if (p && p.catch) p.catch(() => {}); emit(); } });
@@ -417,23 +495,27 @@ function musicPlayer(id, { startTrack, startTime, startOrder } = {}) {
       }
     } catch {}
   };
+  let placed = null, wanted = false;
   const load = (t, time) => {
     el.loop = one;
-    if (!el.src || !el.src.endsWith(t.file)) el.src = t.file;
-    if (time > 0 && !early) {
-      try { el.currentTime = time; } catch {}
-      /* A browser that drops a seek asked for before the file's length
-         is known gets it again once it is. */
-      if (el.readyState < 1) {
-        el.addEventListener("loadedmetadata", () => {
-          if (order[at] === t && Math.abs((el.currentTime || 0) - time) > 1) { try { el.currentTime = time; } catch {} }
-        }, { once: true });
-      }
+    use(el, t);
+    placed = null;
+    if (time > 0) {
+      /* Before the file's length is known this is where it will start,
+         in the browsers that keep it; put() sees to the others. */
+      if (!early) { try { el.currentTime = time; } catch {} }
+      placed = put(el, t, () => Math.max(time, early ? el.currentTime || 0 : 0), () => order[at] === t, early);
     }
     setMediaSession(t);
   };
   load(order[0], startTime);
   const onEnded = () => { if (!one) next(); };
+  const onError = () => {
+    if (!wanted || !el.error || !ownCopy(order[at])) return;
+    load(order[at], 0);
+    const p = el.play(); if (p && p.catch) p.catch(() => {});
+  };
+  el.addEventListener("error", onError);
   const next = () => {
     at = (at + 1) % order.length;
     if (at === 0 && order.length > 1) order = shuffled(BG_MUSIC);
@@ -459,21 +541,24 @@ function musicPlayer(id, { startTrack, startTime, startOrder } = {}) {
     order: () => (one ? null : order.slice(at).map((t) => t.id)),
     next,
     async play(fadeIn = FADE_IN) {
+      wanted = true;
+      const go = () => start(el, () => order[at], () => wanted, () => load(order[at], at ? 0 : startTime), () => placed);
       if (early) {
         early = false;
-        await el.play();
+        await go();
         playing(true);
         position();
         fadeElement(el, loud(), Math.max(0.05, fadeIn * (1 - Math.min(1, (el.volume || 0) / (volume || 1)))));
         return;
       }
       el.volume = 0;
-      await el.play();
+      await go();
       playing(true);
       fadeElement(el, loud(), fadeIn);
     },
     setVolume() { clearInterval(fadeTimer); try { el.volume = loud(); } catch {} },
     pause(quick) {
+      wanted = false;
       playing(false);
       if (quick) { clearInterval(fadeTimer); el.pause(); return; }
       fadeElement(el, 0, FADE_OUT, () => el.pause());
@@ -481,6 +566,7 @@ function musicPlayer(id, { startTrack, startTime, startOrder } = {}) {
     stop(quick) {
       this.pause(quick);
       el.removeEventListener("ended", onEnded);
+      el.removeEventListener("error", onError);
       for (const ev of ["loadedmetadata", "seeked", "play"]) el.removeEventListener(ev, position);
       if (ms) { for (const k of Object.keys(handlers)) { try { ms.setActionHandler(k, null); } catch {} } try { ms.playbackState = "none"; } catch {} }
       setMediaSession(null);
@@ -620,12 +706,12 @@ export function bgPlace() {
   const time = Math.round((player.time() || 0) * 1000) / 1000;
   const stop = stopAt ? { stopAt } : {};
   /* A station's next page works out its own second, the skew with it. */
-  if (player.kind === "station") { const t = player.track(); return { track: t.id, file: t.file, time, live: t.seconds, skew, ...stop }; }
+  if (player.kind === "station") { const t = player.track(); return { track: t.id, file: addressOf(t), time, live: t.seconds, skew, ...stop }; }
   if (player.kind !== "music") return { time, ...stop };
   const t = player.track();
   if (!t) return null;
   const order = player.order ? player.order() : null;
-  return { track: t.id, file: t.file, time, ...(order ? { order } : {}), ...stop };
+  return { track: t.id, file: addressOf(t), time, ...(order ? { order } : {}), ...stop };
 }
 
 export function bgSetVolume(v) {

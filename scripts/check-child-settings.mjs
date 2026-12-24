@@ -164,14 +164,14 @@ console.log("\nG. Things put aside and never put back");
     if (big) await f.p.evaluate(() => { let n = 1 << 20; for (let i = 0; n > 64;) { try { localStorage.setItem("tt:probe-big-" + i, "x".repeat(n)); i++; } catch { n >>= 1; } } });
     return f;
   };
-  const asides = (p) => p.evaluate(async () => { if (!(await indexedDB.databases()).some((d) => d.name === "gt-rooms")) return "none"; const d = await new Promise((r) => { const q = indexedDB.open("gt-rooms"); q.onsuccess = () => r(q.result); }); const k = await new Promise((r) => { const q = d.transaction("rooms").objectStore("rooms").getAllKeys(); q.onsuccess = () => r(q.result); }); d.close(); return k.map((x) => String(x).replace(/\d{6,}/, "N")).sort().join(); });
+  const asides = (p) => p.evaluate(async () => { if (!(await indexedDB.databases()).some((d) => d.name === "gt-rooms")) return "none"; const d = await new Promise((r) => { const q = indexedDB.open("gt-rooms"); q.onsuccess = () => r(q.result); }); const k = await new Promise((r) => { const q = d.transaction("rooms").objectStore("rooms").getAllKeys(); q.onsuccess = () => r(q.result); }); d.close(); return k.map((x) => String(x).replace(/\d{6,}(-\d+)?/, "N")).sort().join(); });
   const toast = async (p) => { await p.waitForTimeout(3500); return p.evaluate(() => { const e = document.getElementById("toast"); return e && !e.hidden && e.dataset.show === "true" && e.querySelector(".toast__action") ? e.innerText.replace(/\s+/g, " ").trim() : ""; }); };
   const names = async (p) => (await kept(p)).open;
 
   const a = await lost({ since: true });
   await at(a.p, "/lessons/");
   const says = await toast(a.p);
-  chk(/^Some of your things were put away in this browser and not put back\. Put them back$/.test(says), "the person is told in a sentence, with a button", says);
+  chk(/^Some of your things are still put away\. Put them back$/.test(says), "the person is told in a sentence, with a button", says);
   chk((await names(a.p)) === "Since" && (await asides(a.p)) === "own", "and nothing is done before they press it", `${await names(a.p)} | ${await asides(a.p)}`);
   await Promise.all([a.p.waitForNavigation({ timeout: 15000 }).catch(() => {}), a.p.click(".toast__action")]);
   await a.p.waitForTimeout(1500);
@@ -220,8 +220,17 @@ console.log("\nG. Things put aside and never put back");
   await c.ctx.close();
 
   const d = await lost();
-  await run(d.p, `const k = await m("child-room.js"); await k.choose(await k.addChild({ name: "Ada" })); await (await m("room-move.js")).moveTo("child");`);
-  chk((await asides(d.p)) === "own,stray", "a new child's place is not written over them", await asides(d.p));
+  await run(d.p, `(await m("profiles.js")).updateActive((x) => { x.name = "Second"; return x; }); const k = await m("child-room.js"); await k.choose(await k.addChild({ name: "Ada" })); await (await m("room-move.js")).moveTo("child");`);
+  chk((await asides(d.p)) === "own,stray-N", "a new child's place is not written over them", await asides(d.p));
+  /* It happens a second time, before the first were put back. */
+  await d.p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("tt:") || k.startsWith("gt:room")) Storage.prototype.removeItem.call(localStorage, k); sessionStorage.clear(); });
+  await at(d.p, "/privacy/");
+  await run(d.p, `(await m("profiles.js")).updateActive((x) => { x.name = "Third"; x.lifetime = { ...(x.lifetime || {}), sessions: 2 }; return x; }); await (await m("child-room.js")).addChild({ name: "Ada" });`);
+  chk((await asides(d.p)) === "child,stray-N,stray-N", "nor are the first dropped for the second", await asides(d.p));
+  const both = [];
+  for (let i = 0; i < 3; i++) both.push(await run(d.p, `try { return String(await (await m("room-recover.js")).putBack()); } catch (e) { return e.message; }`));
+  const heard = (await names(d.p)).split(",");
+  chk(both.join() === "true,true,false" && !/stray/.test(await asides(d.p)) && ["The adult", "Second", "Third"].every((x) => heard.includes(x)), "and they are put back one after another", `${both} | ${await asides(d.p)} | ${await names(d.p)}`);
   await run(d.p, `await (await m("room-move.js")).moveTo("own");`);
   await at(d.p, "/settings/profile-and-data/");
   await d.p.click("#reset-all"); await d.p.fill("dialog[open] input", "delete");
@@ -229,6 +238,23 @@ console.log("\nG. Things put aside and never put back");
   await d.p.waitForTimeout(1500);
   chk((await asides(d.p)) === "none", "and Delete everything deletes them too", await asides(d.p));
   await d.ctx.close();
+
+  /* What the code before the marks left under "own" beside a child's place,
+     and the copy of a move cut short. */
+  for (const [moved, want] of [[false, "stray-N"], [true, ""]]) {
+    const e = await family();
+    await run(e.p, `const mv = await m("room-move.js"); await mv.writeAside("own", { keys: { "tt:profiles": JSON.stringify([{ id: "z", name: "Left", sessions: [] }]) }, ...(arg ? { moved: true } : {}) });
+      const k = await m("child-room.js"); for (const x of JSON.parse(localStorage.getItem("gt:room")).kids) await k.removeChild(x.id);`, moved);
+    chk((await asides(e.p)) === want && (await kept(e.p)).room === null, moved ? "the copy of a move cut short goes with the last child's place" : "with the last child's place taken out, things never put back are kept", await asides(e.p));
+    if (!moved) {
+      const f = await family();
+      await run(f.p, `await (await m("room-move.js")).writeAside("own", { keys: { "tt:profiles": JSON.stringify([{ id: "z", name: "Left", sessions: [] }]) } });`);
+      await away(f.p);
+      chk((await asides(f.p)) === "own,stray-N" && (await kept(f.p)).own === "The adult", "and a move to a child's place is not written over them", await asides(f.p));
+      await f.ctx.close();
+    }
+    await e.ctx.close();
+  }
 
   const ctx = await browser.newContext({ serviceWorkers: "block" }), p = await ctx.newPage();
   await p.goto(`${B}/lessons/`, { waitUntil: "load" });

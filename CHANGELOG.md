@@ -27,7 +27,29 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - New gate: boss-flash plays all five bosses with three typists, the raid, and Tug of War, and holds to two flashes in a second. It found faults the trial's own measure had missed: The Backspace's jaw, The Deadline's face, The Typo's sway, and the letters of a fast typist. Each now moves more slowly, or is smaller or dimmer.
 - Gates: boss holds that each boss is seen in its own lair with its name and rule whole; game-sounds counts the new sound.
 
-## Release TBA: Typing Race on a road (2026-12-24)
+## Release 910: 58 more books, 1,958 in all (2026-12-24)
+
+- The next 58 books from Project Gutenberg, chosen by the gaps in the library. First books by Mackenzie, Godwin, Galt, Inchbald, Mrs. Henry Wood, George Moore, Schreiner, La Fayette, Mérimée, Storm, Valera, Chamisso, Kúnos, Honeÿ, Croker, Ryder, Helen Hunt Jackson, Andy Adams, Foster, Parkman, Sojourner Truth, Keckley, Gilbert White, Walton, Cellini, and Gosse; and gaps in Scott, Fielding, Edgeworth, Peacock, Gaskell, George Eliot, Thackeray, Hardy, Wells, Bennett, Galsworthy, Forster, Hudson, Maugham, France, Mann, Galdós, Turgenev, Tolstoy, Hamsun, Sōseki, Howells, Dreiser, Cather, Descartes, Voltaire, Stevenson, and Bird.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all 58; what they found was mended in the books' rows. The books were not read whole.
+- The pages of Cellini and of Sojourner Truth set a dash as a hyphen between two words ("herself-but"). Some 35 of those in the one and 180 in the other are dashes again; a few may be left.
+- Left out: _Tartarin of Tarascon_, whose page does not say whose translation it is. The introduction to _A Lady's Life in the Rocky Mountains_ is of our own time and is not in the book.
+- The 26 authors new to the library have their notes, each checked at an opened page.
+
+## The last poems held back come in (2026-12-24)
+
+- The owner, December 24, 2026, on three poems held for contempt: "Put all three in". They and the two others held for the same reason are published whole, with their dates, off the children's shelf and out of a child's place. `poems-left-out.json` keeps one entry, a preface in prose. No entry in What's new: a visitor would not notice five poems in 25,000.
+- Looked for in the rest of the site: no quote, idiom, song, fact, or dictation text was left out for a slur by an importer or a list. Only the ranked and rated lists leave some out, by their own rule (notes/rated-dialogue-left-out.md, notes/rated-songs-left-out.md).
+
+## Release 909: Typing Golf's nine holes (2026-12-24)
+
+- Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
+- The whole text always shows, no smaller than before, and the picture has the room that is left. The room for the text is the most that any of the nine needs, so the picture keeps its size. On a screen too short for both, the text stands alone.
+- The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
+- A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
+
+## Release 900: a letter a child has become surer of (2026-12-24)
+
+## Release 908: Typing Race on a road (2026-12-24)
 
 - Typing Race stands on the course's road (src/assets/js/games/course/), in five places drawn by chance or chosen (`picks` in src/_data/games.js, games/picks.js, as in Skyline Guard). The start screen shows two pictures, the car to race and the place, and each opens its choices (games/folds.js), so the page keeps to its ceiling of controls. The rules, the bests, the boards, and the keys are as they were.
 - Each ghost is a creature: the mode's line, the end card, and the guide name it. The achievements name it too, under the ids they had, and the games report names a race by its speed.
@@ -37,14 +59,44 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The land blurs little by little as the car speeds up, and the finish is one pole with a red flag. A checkered banner, gaps in a crowd, and a sharp land at a middle speed all flickered.
 - A new gate, `npm run race-road`, holds flashing at several speeds, a key's time, and the pictures in every place.
 
-## Release TBA: Typing Golf's nine holes (2026-12-24)
+## Release 907: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
 
-- Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
-- The whole text always shows, no smaller than before, and the picture has the room that is left. The room for the text is the most that any of the nine needs, so the picture keeps its size. On a screen too short for both, the text stands alone.
-- The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
-- A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
+- How computers work's second unit, Memory, for age 11 and up (art/stories/memory.mjs, art/subjects/computers-memory.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-memory.md). The 16 boxes hold real bytes, which spell a line; the magnetism runs around each ring and never out of it; a woven wire passes each rim on its true side; and each square of 1,000 dots is one dot of the next.
 
-## Release 900: a letter a child has become surer of (tba)
+## Release 906: when nothing loads, and when nothing is there yet (2026-12-24)
+
+- Search stood on "Searching…" for good when its lists did not come, and said "Nothing matches" once the connection was back, since it never asked for the texts again. It says that they did not load, and the next key asks again. Today left six blank rows; one line now says why.
+- Coach draws ten empty marks for a new visitor, as it did from the first run on. Three empty pages lose what the button beneath them says.
+- On Leaderboards the line about a lost connection stands clear of the board's name.
+- New gate `nothing-loads`.
+
+## Release 905: a raccoon, a toad, and eight lamps (2026-12-24)
+
+- A sixth subject, How computers work, and its first unit, Bits, for age 11 and up (art/stories/bits.mjs, art/subjects/computers-bits.mjs). Twelve lines, six terms, and six questions, from seven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-bits.md). The board faces the reader and the toad alike, so that every byte is read from left to right; each lamp, each gray, and each of the 40 measures of the cricket's song is worked out and not drawn by eye.
+- The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-computers.md.
+
+## Release 904: ten more constellations, the third ten (2026-12-24)
+
+- The first batch of the 68 left (plans/constellations.md): the Herdsman, the Maiden, Hercules, the Charioteer, the Dragon, the Little Bear, Cepheus, the Sea Monster, the Water Bearer, and the Keel. Ninety-two lines, each from a source that was opened, and each read again by a reader who had not written it; 19 of the 102 texts were corrected.
+- Ten drawings of our own over the true places of the stars. `person` in games/constellations-pencil.js builds a figure from its joints, so that shoulders, hands and feet can stand on the stars, and `scales` covers a body with scales.
+- They join the nights at once, and the day's deck on February 2, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move THIRD in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first forty days.
+- The chart and its list, before they grow to 88: a name is left off where it would lie on another (pressing a figure says it), and the list holds the next three and up to six of those found, the ones with a star in haze first. With all 30 found the list on a phone was 1,518 pixels tall.
+
+## Release 903: a cat on a roof, and light that left its star years ago (2026-12-24)
+
+- Astronomy's sixth and last unit, Stars and galaxies, for age 11 and up (art/stories/stars.mjs, art/subjects/astronomy-stars.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-stars.md). The sky over the roof is the true one for the middle of August at 43 degrees north; the four stars, the nearest star's distance, the line of the Sun's life, and the galaxy's width with the Sun in it are drawn to scale; and nothing in it can frighten a child.
+
+## Release 902: a goat, a marmot, and a ball that never lands (2026-12-24)
+
+- Astronomy's fifth unit, Orbits, for age 11 and up (art/stories/orbits.mjs, art/subjects/astronomy-orbits.mjs). Twelve lines, six terms, and six questions, from eleven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-orbits.md). Every path is worked out and moved by equal times: the slow balls land 18, 31, 56, and 94 degrees around the Earth, the fifth goes round, and the comet goes 12 times as fast near the Sun as far from it.
+
+## Release 901: 156 more poems (2026-12-24)
+
+- The importer no longer leaves out a poem for a word in it (the owner, December 24, 2026: "yes poems should come back"). 161 poems came out of the books again. Three wait for the owner in `poems-left-out.json`, three were on the site already in another copy, and "The Drunkard's Funeral" came off the held list because the poem after it is there again.
+- Each that came back was compared with its book by `verse-source`, and 148 were read whole (`notes/poem-readings.md`). About 30 misprints are mended, "Venus and Adonis", "The Rape of Lucrece", and "The Sleepers" have their names, and a Roman numeral at the end of a title keeps its capitals. No address changed.
+- Four poems out of children's books stay off the children's shelf for what they are about (`poems-grown.json`).
+
+## Release 900: a letter a child has become surer of (2026-12-24)
 
 - The owner allowed it on December 24, 2026 (plans/families.md, F6): in a family, how often each letter was hit and missed in a child's place is kept in that browser for four weeks, and the family's page may name one gain. Nothing is sent.
 - `key-weeks.js` holds all of it, in one line outside every profile, `gt:key-weeks`. A finished run in a child's place adds what the key model counted (engine/session-recorder.js). Nothing is counted before an adult opens the family's page on that computer, where the switch is.
@@ -112,12 +164,28 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
+
+- Cloudflare Pages answers a request for part of a file with the whole of it, and a browser cannot start such a file in the middle. So on the live site, from release 797 on, the two stations made of the site's own pieces began each piece at 0:00, and music did not go on from its place over a link. Pieces on the data host were never touched by it.
+- The site's own 17 pieces are sent to the data host too, by `scripts/music-sync.mjs`, and a build that names a host plays them from there. The files stay in `src/assets/audio/`: a build with no host plays those, and so does a page the host does not answer.
+- Where only the whole file comes, the player fetches it in silence and then starts at the second it should (`put` in `engine/bg-sound.js`).
+- `background-sound` said that Pages gives parts, and its server did, so it passed. Part W plays a station and a piece three ways: from a host that gives parts, whole as Pages does, and with the host gone. `npm run live-audio` asks the live host for part of each kind of file, after a deploy.
+- Tried in Chromium. Not tried on an iPhone or in Safari.
+
+## Release 886c: two more stations, and more Lo-fi (2026-12-24)
+
+- 227 more pieces by the maker of most of Lo-fi join from the data host, 11.5 hours, each CC0 on its own page. Two new stations: Old games (109 pieces) and Synths (70). Lo-fi goes from 85 pieces to 133 on December 30, by a new entry in its lists. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- The picker puts the stations under three headings, Calm, Lively, and Classical, since there are eight. A station's heading is its `group` in `engine/bg-catalog.js`.
+
 ## Release 886b: what was put away is offered back (2026-12-24)
 
 - A browser can hold an adult's things put aside for a child's place with nothing left that says so. `room-recover.js` looks for them once a page is at rest, and only where such a place has been. It says so in a sentence, once in a tab, and on Who is typing? for as long as they wait. Nothing is done unasked.
 - A press copies what is there now into the same database, puts the older things back, and joins the newer to them: profiles as an import does, lists by their entries. Any failure leaves everything as it was. Where an account was signed in, the same account is asked for.
 - A new child's place no longer writes over them, and Delete everything deletes them too.
 - Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, and the National Park Service's 301 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
+- An adult's things that were never put back each get a name of their own, whether a new child's place is made, a move begins, or the last child's place is taken out. The old copy is let go only once the new one has been read back, and they are offered one after another, the oldest first.
+- A move marks the copy it makes, so that the copy of a move cut short is told from things that were never put back.
+- A profile with a name or a choice and no runs is joined too, by the test sync uses for an empty one. Things of an account that is not signed in no longer stand in the way of others that can be opened.
 
 ## Release 886a: the songs of a child's place, by reading (2026-12-24)
 
@@ -505,6 +573,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
 - The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
 - New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
+
+## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
+
+- 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
+- The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
+- The site's own Goldberg pieces and the Nocturne Op. 9 No. 2 are credited to their collections too. Their files and ids stay.
+- `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
+- A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
 
 ## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
 

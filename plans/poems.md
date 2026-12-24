@@ -115,9 +115,9 @@ Each is one rule to mend. "Music that gentlier on the spirit lies" is missing fr
 
 The word filter never touches poems, and no word of a poem is ever changed. Choosing which poems to add is another matter.
 
-- **Slurs.** The program left out every poem with a racial slur unless a Black poet wrote it, and 20 such poems by Black poets remain. **Recommended: keep that rule for what is added.** The poems on the site today stay. Each poem left out is listed by its address, with the reason and never the word, so the choice can be argued.
-- **A word list is not enough.** A well-known ballad in the sample tells the old lie that Jews murder a Christian child. It holds no slur, so nothing stopped it. **Recommended:** a second list, made by reading, of poems whose whole point is contempt for a people. It begins with that ballad.
-- Neither list may reach the front, the poem of the day, Random or the children's shelf.
+- **Old words.** A poem is not left out for a word. The program once left out every poem with a racial slur unless a Black poet wrote it, about 160 in all, and many of those held none: "niggard", "sheeny", and a raccoon were read as slurs. The owner was asked whether the poems held back for racial slurs should come back too, as the books did, and said on December 24, 2026: "yes poems should come back". The rule is gone from the program, and no word is changed.
+- **Poems of contempt.** A short list made by reading once kept out the poems whose point is contempt for a people: "Hugh of Lincoln", Belloc's "Noël" for one line, and three that came back in the reading of December 24, 2026, "Peter the Piccaninny" and "Black Kate" by Henry Kendall and "The Congo" by Vachel Lindsay. The owner was asked about those three and chose, on December 24, 2026, "Put all three in", which was described to them as: "All three join the Poetry shelf with their dates shown. They are kept off the children's shelf and out of a child's place." So no poem is left out for contempt. The five stand with their dates (`src/data/poems-dated.json`): the year of the book that printed them, and 1880 for Kendall's, from _Songs from the Mountains_.
+- The front, the poem of the day, the children's shelf, and any text that is ranked or rated are chosen apart from the rest, by what a poem is about and not by a word in it.
 - **For children.** The program marks 2,042 poems, by their book. The shelf opens with those a second reader has read whole. A child's place shows this shelf and no other poems.
 
 ## 6. Finding a poem
@@ -164,8 +164,8 @@ The owner did not answer the questions one by one. The coordinating session took
 
 1. The 267 are mended first (PO1).
 2. The bar in section 3 stands, and does not drop to raise the count.
-3. A poem with a slur is left out unless a poet of that people wrote it. No word is changed, and what was left out is counted.
-4. A short list, made by reading, names poems of contempt that hold no slur.
+3. A poem with a slur was left out unless a poet of that people wrote it. **Undone by the owner on December 24, 2026: "yes poems should come back".** No word is changed.
+4. A short list, made by reading, named poems of contempt that hold no slur. **Undone by the owner on December 24, 2026: "Put all three in".** They are shown with their dates, and are no part of the children's shelf or a child's place.
 5. A child's place has the children's shelf alone.
 6. The whole build may pass 20,000 files. The limit of 13,000 sent to the site's host stays.
 7. Agents read the samples. A person is still wanted for the 366 poems of the day.
