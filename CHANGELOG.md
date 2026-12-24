@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 895: a mole, a mouse, and a small lamp (2026-12-24)
+
+- Physics' sixth unit and its last, Electricity, for age 11 and up (art/stories/electricity.mjs, art/subjects/physics-electricity.mjs). Twelve lines, six terms, and six questions, from four pages of one public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-electricity.md). The electrons stand 40 apart all around the circuit, start together, and come out of the lamp as many as went in.
+
 ## Release 894: one letter from the site's owner (2026-12-24)
 
 - The owner's few lines at the end of the welcome, and the letter that tells an older account it has the owner as a friend, said the same thing in two ways. They now share one wording (`ownerNote` in `src/assets/js/social/welcome.js`), without the "P.S." The owner, December 24, 2026: "yes join the version and drop ps". The inbox gate and the two service tests hold the new words.
