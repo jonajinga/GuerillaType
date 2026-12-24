@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (child-library): a child's place has the children's books alone (2026-12-24)
+
+- A child's place opened every book in the library, those for grown people with the rest. Only its poems were limited. Found by trying it in a browser; decided in the owner's place.
+- `src/child-place-js.njk` (`/assets/js/child-place.js`) guards it, loaded by the layout's first script in a child's place and nowhere else. The page, the typing, and the reader of any other book go to Who is typing?; every list of books a page asks for comes back with the children's books alone; and another book's own words do not come. A book's address is hidden until the guard lets it through, so nothing opens where the guard does not load. The books are those whose kind is Children's (`src/_data/childBooks.js`).
+- Links written into a page are hidden by the child's style sheet, as links to an adult's pages are. The plays, the shelves by theme, dialogue, the book the site types together, and the first and last lines of books are no part of a child's place (`src/_data/childAway.js`).
+- The rest of its reading, by the rule the poems have: of 665 short stories those that are fairy tales or come out of a children's book; of 8,020 quotes the 126 out of children's books; the songs and rhymes, without the old ballads and the few with a coarse word, until the songs have been read one by one. The speeches, the 1911 encyclopedia, Wikipedia, ranked and group runs, and links that somebody shared are closed. An old book's words for a people close nothing (the owner: "I don't care about the slurs, I want all of those books back"). Today fills a closed pick with one of a later day. An author with nothing left for a child has no page there.
+- The search reads its lists on the page's own thread in a child's place, since a worker's requests do not pass the guard. Figures on the menus that count what a child has not are not shown there.
+- Looked at and left open, as harmless: idioms, facts, fables, proverbs, riddles, recipes, tongue twisters, word lists, the dictionary, the letters, the myths, dictation (which reads the child's quotes), a child's own texts.
+- Part I of `npm run child-start` tries the addresses themselves, *Lady Chatterley's Lover* first, and that an adult's place loads none of this and lists every book.
+
 ## Release 853: a private note on a run (2026-12-23)
 
 - The owner asked for it on December 23, 2026 (plans/results-sections.md, section 8). `engine/run-note.js` holds its limit and its cleaning, `run-note-ui.js` its field, on the card and in Stats, and `setSessionNote` in personal.js writes it: `note` and `noteAt` on the run's own record.

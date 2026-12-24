@@ -37,6 +37,15 @@ function start() {
   const FROM = Number(list.dataset.from) || 0;
   const pager = document.getElementById("library-pager");
   const countEl = root.querySelector("[data-lc-count]");
+  /* A child's place (src/child-place-js.njk): the page as it was built
+     holds every book's row, and the list that comes the child's alone. */
+  const kid = window.__childBooks;
+  if (kid) {
+    for (const el of [...list.querySelectorAll(".lc-row")]) if (!kid.has(el.dataset.id)) el.remove();
+    countEl.textContent = `${kid.count} books`;
+    root.dataset.childBooks = "";
+    if (pager) pager.hidden = true;
+  }
   const pageCount = countEl.textContent;
   const search = root.querySelector("[data-lc-q]");
   const own = new Map([...list.querySelectorAll(".lc-row")].map((el) => [el.dataset.id, el]));
