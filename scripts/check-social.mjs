@@ -358,10 +358,6 @@ try {
      rest (util/list-controls.js), and the first row in the page's HTML
      need not be one of those shown. */
   await page.waitForSelector("#quotes-list .lib-item:not([hidden])", { timeout: 15000 });
-  /* The hearts come after the rows, once the profile is read: wait for
-     them rather than count the moment the first row appears. */
-  await page.waitForFunction(() => document.querySelectorAll("#quotes-list .lib-item .lib-item__mark--fav").length >= 2, null, { timeout: 10000 }).catch(() => {});
-  chk(await page.$$eval("#quotes-list .lib-item .lib-item__mark--fav", (els) => els.length) === 2, "the list marks the two favourites with a heart");
   chk(await page.isHidden("#quote-favorites"), "Type my favorites waits for the Favorites filter");
   /* One set of list controls on every list page since 8 November 2026:
      Favorites is a choice under "Your marks". */
@@ -374,6 +370,8 @@ try {
   await page.waitForFunction((want) => JSON.stringify([...document.querySelectorAll("#quotes-list .lib-item:not([hidden])")].map((e) => e.dataset.id).sort()) === want, JSON.stringify([q1, q2].sort()), { timeout: 5000 }).catch(() => {});
   const favRows = await page.$$eval("#quotes-list .lib-item:not([hidden])", (els) => els.map((e) => e.dataset.id).sort());
   chk(JSON.stringify(favRows) === JSON.stringify([q1, q2].sort()), "the quotes page filters to favourites", JSON.stringify(favRows));
+  /* A row is drawn when it is first shown, so its heart is looked for here. */
+  chk(await page.$$eval("#quotes-list .lib-item .lib-item__mark--fav", (els) => els.length) === 2, "the list marks the two favourites with a heart");
   chk(await page.isVisible("#quote-favorites") && (await page.getAttribute("#quote-favorites", "href")) === "/practice/?mode=quote&quote=favorites", "and links to typing only them");
 
   const texts = new Map(QUOTES.map((q) => [q.id, q.text]));

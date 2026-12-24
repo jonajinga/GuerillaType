@@ -43,6 +43,10 @@
      M. The library's further pages: a page's own hundred and its pager
         until something is chosen, then every book, each cover from its
         own page's sheet.
+     Q. The quotes: a page past the first keeps its own until something
+        is chosen; the first holds only the rows it shows and asks for no
+        file until one is needed; Show more goes on through them all, in
+        order; and Back returns to the row that was opened.
      N. A jump to the end of each list (the scroll bar, not a key) moves
         no row on screen: every row shown is laid out.
 
@@ -117,7 +121,10 @@ const PAGES = [
      are folds too, and their page asks for every row (wordlists.njk). */
   { key: "lessons", path: "/lessons/", many: "lessons", shows: Infinity },
   { key: "wordlists", path: "/wordlists/", many: "word lists", shows: Infinity },
-  { key: "quotes", path: "/quotes/", many: "quotes", paged: 150, pager: "quotes" },
+  /* The quotes' page draws a row when it is first shown (`drawn`), so
+     what each filter, sort and search must give is worked out from every
+     page's HTML, which holds each quote once (wholeOf). */
+  { key: "quotes", path: "/quotes/", many: "quotes", paged: 150, pager: "quotes", shows: 80, drawn: true },
   /* The poems are in files the page asks for (`files`), and its HTML
      holds only its front, the well-known ones. What needs every row in
      the page, each filter's choices, each sort and the count of a
@@ -186,6 +193,25 @@ async function choose(p, sel, value) {
   await p.waitForFunction(() => !document.querySelector("[data-lc-sheet]").open, null, { timeout: 3000 }).catch(() => {});
 }
 
+/* Every row of a list that is in pages, as READ gives a row: from the
+   HTML of each page, in order, with the passages' whole words, which the
+   search reads too. */
+async function wholeOf(p, pg, total) {
+  const urls = [pg.path, ...Array.from({ length: Math.ceil(total / pg.paged) - 1 }, (_, i) => `${pg.path}page/${i + 2}/`)];
+  await p.evaluate(async (urls) => {
+    const host = document.createElement("div");
+    host.setAttribute("data-lc-results", "");
+    for (const u of urls) {
+      const doc = new DOMParser().parseFromString(await (await fetch(u)).text(), "text/html");
+      host.append(...doc.querySelectorAll("[data-lc-results] .lc-row"));
+    }
+    const words = await (await fetch("/data/quotes-passages.json")).json();
+    for (const el of host.children) if (words[el.dataset.id]) el.dataset.more = `${el.dataset.more || ""} ${words[el.dataset.id]}`;
+    document.body.replaceChildren(host);
+  }, urls);
+  return (await p.evaluate(READ, pg.key)).rows;
+}
+
 for (const pg of PAGES) {
   if (ONLY && !ONLY.has(pg.key)) continue;
   const total = DATA[pg.data || pg.key];
@@ -237,6 +263,13 @@ for (const pg of PAGES) {
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  let whole = null;
+  if (pg.drawn) {
+    await p.goto(B + "/404.html", { waitUntil: "load" });
+    whole = await wholeOf(p, pg, total);
+    chk(whole.length === total && new Set(whole.map((r) => r.id)).size === total && same(whole.map((r) => r.id), LIST_IDS[pg.key]), "B6 every row is in the HTML of one of the list's pages, once, in the list's order", `${whole.length} of ${total}`);
+    pg.order = new Map(whole.map((r, i) => [r.id, i]));
+  }
   await p.goto(B + pg.path, { waitUntil: "load" });
   await waitDrawn(p);
   let s = await p.evaluate(READ, pg.key);
@@ -270,7 +303,7 @@ for (const pg of PAGES) {
     chk(h.length > 1 && h.every(([x]) => Math.abs(x - h[0][0]) <= 1 && x >= 44 && x <= 52) && row1.every((y) => Math.abs(y - row1[0]) <= 1),
       "L1 the search, Filters and Random are one height, on one line", JSON.stringify({ h: h.map((x) => x[0]), row1 }));
   }
-  const all = s.rows.slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id));
+  const all = (whole || s.rows).slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id));
   const visibleOrder = (ids) => ids.slice(0, pg.shows || 200);
   const expectShown = (ids) => { const want = visibleOrder(ids); return same(s.shown, want); };
 
@@ -279,14 +312,16 @@ for (const pg of PAGES) {
     const word = (all.find((r) => /\w{5,}/.test(r.title)) || all[0]).title.match(/[A-Za-zÀ-ÿ]{4,}/)[0];
     const q = word.toUpperCase();
     /* A list in files answers when the file with its rows has come. */
-    const answered = () => pg.files ? p.waitForFunction(() => /^[\d,]+ of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {}) : null;
+    const answered = () => pg.files || pg.drawn ? p.waitForFunction(() => /^[\d,]+ of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {}) : null;
     await p.fill("[data-lc-q]", q);
     await waitDrawn(p);
     await answered();
+    /* The passages' whole words join a moment after the first search. */
+    if (pg.drawn) { await p.waitForLoadState("networkidle"); await waitDrawn(p); }
     s = await p.evaluate(READ, pg.key);
     /* Read the rows' words again: a list may add words to search once
        the search is used (the speeches' words, /data/speeches-words.json). */
-    const want = s.rows.slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id)).filter((r) => r.text.includes(fold(q))).map((r) => r.id);
+    const want = (whole || s.rows).slice().sort((a, b) => pg.order.get(a.id) - pg.order.get(b.id)).filter((r) => r.text.includes(fold(q))).map((r) => r.id);
     chk(want.length > 0 && same([...s.shown].sort(), visibleOrder(want).sort()), `C1 search "${q}": exactly the rows that hold it, whatever the case`, `${s.shown.length} shown, ${want.length} expected`);
     chk(s.count.startsWith(`${fmt(want.length)} of ${fmt(total)} ${pg.many}`), "C2 the count says how many of how many", s.count);
     chk(new URLSearchParams(s.search).get("q") === q, "C3 the search is in the address", s.search);
@@ -467,7 +502,7 @@ for (const pg of PAGES) {
     if (f.v) {
       await q.selectOption("[data-lc-sheet] select", f.v);
       await waitDrawn(q);
-      if (pg.files) await q.waitForFunction(() => /^[\d,]+ of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
+      if (pg.files || pg.drawn) await q.waitForFunction(() => /^[\d,]+ of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
       const after = await q.evaluate((key) => ({ show: document.querySelector("[data-lc-show]").textContent, count: document.querySelector(`[data-lc="${key}"] [data-lc-count]`).textContent, badge: (document.querySelector("[data-lc-badge]") || {}).textContent || "" }), pg.key);
       const n = (after.count.match(/^([\d,]+)/) || [])[1];
       chk(n && after.show.startsWith(`Show ${n} `) && (!f.filter || /^1/.test(after.badge)), "H3 a choice in the sheet updates the count on its button, and the badge", JSON.stringify(after));
@@ -553,6 +588,53 @@ if (!ONLY || ONLY.has("quotes")) {
   await waitDrawn(p);
   r = await look();
   chk(same(r.shown, want) && r.pager, "Q3 cleared, the page is its own hundred and fifty again");
+  /* A light page: a row is drawn when it is shown, and the file of every
+     quote is asked for only when it is needed. */
+  const c3 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const f = await c3.newPage();
+  const asked = [];
+  f.on("request", (q) => { if (/\/data\/quotes-/.test(q.url())) asked.push(q.url()); });
+  f.on("pageerror", (e) => errors.push(e.message));
+  await f.goto(`${B}/quotes/`, { waitUntil: "load" });
+  await waitDrawn(f);
+  const rowsIn = () => f.evaluate(() => document.querySelectorAll("#quotes-rows .lc-row").length);
+  const atOpen = await f.evaluate(() => document.querySelectorAll("*").length);
+  chk((await rowsIn()) === 80 && atOpen < 4000 && !asked.length, "Q5 opened plainly it holds the 80 rows it shows, and asks for no file of quotes", `${await rowsIn()} rows, ${atOpen} elements, ${asked.length} files`);
+  const more = async (n) => { await f.click("[data-lc-more]"); await f.waitForFunction((k) => document.querySelectorAll("#quotes-rows .lc-row").length === k, n, { timeout: 15000 }).catch(() => {}); await waitDrawn(f); };
+  await more(160);
+  const focus = await f.evaluate(() => { const r = document.activeElement.closest(".lc-row"); return r && r.dataset.id; });
+  chk((await rowsIn()) === 160 && focus === ids[80], "Q6 Show more goes on past the page's own quotes, and focus goes to the first new one", `${await rowsIn()} rows, focus on ${focus}`);
+  await more(240);
+  const got = await f.evaluate(() => [...document.querySelectorAll("#quotes-rows .lc-row")].map((r) => r.dataset.id));
+  chk(same(got, ids.slice(0, 240)), "Q7 and the rows stand in the list's order, as Tab and a screen reader meet them");
+  /* Back returns to the row that was opened, whatever Show more had shown,
+     and in a search as in the plain list. */
+  const backTo = async (n) => {
+    const id = await f.evaluate((n) => { const r = document.querySelectorAll("#quotes-rows .lc-row")[n]; r.scrollIntoView({ block: "center" }); return r.dataset.id; }, n);
+    const top = () => f.evaluate((id) => { const r = document.querySelector(`#quotes-rows .lc-row[data-id="${id}"]`); return r ? Math.round(r.getBoundingClientRect().top) : null; }, id);
+    await f.waitForTimeout(300);
+    const was = await top();
+    await f.evaluate((id) => document.querySelector(`#quotes-rows .lc-row[data-id="${id}"] .lib-item__title`).click(), id);
+    await f.waitForURL(/\/practice\//);
+    await f.goBack();
+    await waitDrawn(f);
+    await f.waitForTimeout(800);
+    return [was, await top()];
+  };
+  let at = await backTo(225);
+  chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, "Q8 Back from a quote past Show more returns to its row", at.join(" then "));
+  await f.goto(`${B}/quotes/?q=love`, { waitUntil: "load" });
+  await waitDrawn(f);
+  await more(160);
+  at = await backTo(140);
+  chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, "Q9 and so it does in a search", at.join(" then "));
+  await f.goto(`${B}/quotes/?fresh=1`, { waitUntil: "load" });
+  await waitDrawn(f);
+  await f.route("**/data/quotes-list.json", (r) => r.abort());
+  await f.click("[data-lc-more]");
+  await f.waitForTimeout(800);
+  chk((await rowsIn()) === 150 && await f.isVisible("[data-lc-more]"), "Q10 with no connection, Show more shows what the page holds and stays, to be tried again", `${await rowsIn()} rows`);
+  await c3.close();
   chk(errors.length === 0, "Q4 no script error", errors.slice(0, 2).join(" | "));
   await ctx.close();
 }
