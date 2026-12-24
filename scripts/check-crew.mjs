@@ -378,7 +378,78 @@ for (const view of [PHONE, { width: 360, height: 740 }]) {
   await ctx.close();
 }
 
-console.log("\n## 10. The frame");
+console.log("\n## 10. Nothing of the scenery over a window");
+/* The stage draws each moment twice, with and without what stands in front
+   of the ship, and counts the points that differ in each window. */
+for (const [view, scheme] of [[KEYS, "dark"], [{ width: 360, height: 460 }, "light"], [WIDE, "light"]]) {
+  const tag = `${view.width} by ${view.height}`, { ctx, p, errors } = await open({ view, scheme });
+  await p.waitForTimeout(1500);
+  const worst = [], drawn = { front: 0 };
+  let looks = 0, points = Infinity;
+  /* The camp near, so that it stands on the stage too. */
+  const pin = (h) => p.evaluate((height) => {
+    clearInterval(window.__pin);
+    window.__pin = setInterval(() => { const s = window.__ttCrew.run; s.height = height; s.worked = s.need - 1; s.orders = s.orders.filter((o) => o.left > 2); }, 10);
+  }, h);
+  const look = async (what) => {
+    const r = await p.evaluate(() => window.__ttCrew.look());
+    if (!r) { worst.push(`${what}: no picture`); return; }
+    looks++;
+    drawn.front += r.elsewhere;
+    points = Math.min(points, r.points);
+    if (r.windows.some((n) => n > 0)) worst.push(`${what}: ${r.windows.join(",")}`);
+  };
+  for (const height of [2, 100]) {
+    await pin(height);
+    await p.waitForTimeout(3500);
+    for (let i = 0; i < 3; i++) { await look(`height ${height}, play`); await p.waitForTimeout(350); }
+    for (const cause of ["pine", "geese", "gust"]) {
+      await p.evaluate(async (why) => {
+        const { HANDS } = await import("/assets/js/games/crew-words.js");
+        const { run: s, tell } = window.__ttCrew, word = HANDS[0].word;
+        s.hands = { word, seats: s.tally.map(() => ({ typed: 0, landed: false, left: 30 })) };
+        tell("hands-start", { word, cause: why });
+      }, cause);
+      /* The pine and the geese cross the stage: looked at all the way. */
+      for (let i = 0; i < 10; i++) { await p.waitForTimeout(400); await look(`height ${height}, all hands, ${cause}`); }
+      await p.evaluate(() => { const { run: s, tell } = window.__ttCrew; s.hands = null; tell("hands-end", { inStep: true, missed: [] }); });
+      await p.waitForTimeout(600);
+    }
+  }
+  chk(looks >= 60 && points > 1000 && drawn.front > 1000 && !worst.length, `${tag}: low and high, in play and all hands, no scenery is drawn over a window`, `${looks} looks, ${drawn.front} points of foreground elsewhere; ${worst.slice(0, 4).join(" | ")}`);
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+
+console.log("\n## 11. The gates' hook");
+{
+  const hook = (driven) => async () => {
+    const ctx = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" });
+    if (!driven) await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { configurable: true, get: () => false }));
+    const p = await ctx.newPage();
+    await p.route(/bunny\.net|umami/, (r) => r.fulfill({ body: "" }));
+    await p.goto(`${B}/practice/all-hands/`, { waitUntil: "load" });
+    await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+    await p.click("#game-start");
+    await p.waitForFunction(() => window.__ttGame.state === "play" && !!window.__ttCrew, null, { timeout: 12000 });
+    const u = await p.evaluate(() => {
+      const c = window.__ttCrew, a = c.state;
+      try { c.state = null; c.tell = () => {}; } catch { /* frozen */ }
+      a.height = 1; a.over = "lost"; a.orders.length = 0; a.tally[0].score = 999999;
+      const b = c.state;
+      return { driven: navigator.webdriver, keys: Object.keys(c).sort().join(), frozen: Object.isFrozen(c), copy: a !== b, height: b.height, over: b.over, score: b.tally[0].score };
+    });
+    await ctx.close();
+    return u;
+  };
+  const u = await hook(false)();
+  chk(u.driven === false && u.keys === "state" && u.frozen, "with no driven browser the hook only reads", JSON.stringify(u));
+  chk(u.copy && u.height > 1 && !u.over && u.score !== 999999, "and what it hands out is a copy: writing to it changes nothing in the run", JSON.stringify(u));
+  const d = await hook(true)();
+  chk(d.driven === true && d.keys === "hand,look,run,state,tell", "a driven browser is handed the run, its hand, its events and the probe", d.keys);
+}
+
+console.log("\n## 12. The frame");
 {
   const { ctx, p } = await open({});
   await p.waitForTimeout(2000);

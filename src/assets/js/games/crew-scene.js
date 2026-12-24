@@ -10,6 +10,11 @@
    `close` frames the stage on the crew's windows, for a phone with its
    keyboard up.
 
+   NOTHING OF THE SCENERY IS DRAWN OVER A WINDOW. What comes in front of the
+   ship (treetops, the camp on a narrow stage, leaves, and what the crew
+   ducks from) is cut to everything but the windows, at any size and height.
+   Fog and rain are weather and pass over the whole stage.
+
    With reduced motion the place is a still picture, the ship stands at its
    height and tilt, changes are steps, and the crew are seat shapes. */
 import { createShip, createPeople, SHIP, windowBox, dotsBox, TEARS } from "./crew-ship.js";
@@ -35,6 +40,9 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
   let streakGoal = 0, torn = 0, handsOn = false, fogOn = false, madeLeg = false, ended = null, cause = "gust", causes = 0, causeAge = 9, puffIn = 0, burst = 0, stormAt = 0;
   let puffs = [], scraps = [], leaves = [], tiles = [], seats = [{ mood: "rest" }];
   let pose = null, snapshot = null, close = false;
+  /* For the gate only (probe): the picture held still, or without what
+     stands in front of the ship. */
+  let held = false, bare = false;
   const people = createPeople(who, theme);
   /* Places painted or being painted, by leg, for the size the stage has. */
   const ready = new Map(), waiting = new Map();
@@ -256,12 +264,12 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     ctx.restore();
   }
   /* Geese fly in a V, heading left. */
-  function skein(x, y, s, n, color, gap = 1) {
+  function skein(x, y, s, n, color, gap = 1, wing = 5) {
     for (let i = 0; i < n; i++) {
       const rank = Math.ceil(i / 2), side = i & 1 ? 1 : -1;
       /* A slow wing, and birds a little lost in the air (birdPaint): a
          flock flashes where it is thick, dark, and quick. */
-      goose(x + rank * 34 * s * gap, y + rank * side * 14 * s * gap + Math.sin(t * 2 + i) * 2 * s, s, reduced ? 1 : t * 5 + i * 0.9, color);
+      goose(x + rank * 34 * s * gap, y + rank * side * 14 * s * gap + Math.sin(t * 2 + i) * 2 * s, s, reduced ? 1 : t * wing + i * 0.9, color);
     }
   }
   const birdPaint = (far) => (k) => css(world.L.paint(k, far));
@@ -342,7 +350,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     setLeg(leg);
     const over = view.over || ended;
     over_ = over;
-    step(Math.min(0.1, Math.max(0, dt)), view, over);
+    if (!held) step(Math.min(0.1, Math.max(0, dt)), view, over);
     if (!world) {
       /* The first place is still being painted: its sky stands in. */
       const sky = PLACES[leg].hour.sky, g = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -352,9 +360,9 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     }
     const { ship, id } = world;
 
-    frames++;
+    if (!held) frames++;
     /* While a new leg is being taken up, the spare picture is its own. */
-    if (coming) { /* the far land stands */ }
+    if (coming || held) { /* the far land stands */ }
     else if (reduced) { step_ = 0; while (!compose()) { /* a still picture, whole */ } }
     else if (!slow || frames % 2) compose();
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
@@ -421,22 +429,25 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     }
     ctx.restore();
 
-    /* The treetops, in front: they reach the ship as she sinks. */
-    const reach = treesAt(shown) - F.treeLo - (over === "lost" ? (1 - clamp(shown / 30, 0, 1)) * 20 * s : 0);
-    plane(world.layers[world.layers.length - 1], Math.max(0, reach));
-    if (campShow && F.phone) drawCamp();
-
-    for (const q of leaves) {
-      ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a);
-      ctx.globalAlpha = clamp((1.6 - q.age) * 2, 0, 1);
-      ctx.fillStyle = q.a % 2 > 1 ? "#a9c85a" : "#e5a93f"; ctx.beginPath(); ctx.ellipse(0, 0, 7 * Math.max(0.6, s), 3.4 * Math.max(0.6, s), 0, 0, TAU); ctx.fill();
-      ctx.restore();
-    }
-    ctx.globalAlpha = 1;
+    /* The treetops, in front: they reach the ship as she sinks. Once the
+       run is over the ship may settle into them, windows and all. */
+    const front = () => {
+      const reach = treesAt(shown) - F.treeLo - (over === "lost" ? (1 - clamp(shown / 30, 0, 1)) * 20 * s : 0);
+      plane(world.layers[world.layers.length - 1], Math.max(0, reach));
+      if (campShow && F.phone) drawCamp();
+      for (const q of leaves) {
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a);
+        ctx.globalAlpha = clamp((1.6 - q.age) * 2, 0, 1);
+        ctx.fillStyle = q.a % 2 > 1 ? "#a9c85a" : "#e5a93f"; ctx.beginPath(); ctx.ellipse(0, 0, 7 * Math.max(0.6, s), 3.4 * Math.max(0.6, s), 0, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    };
+    if (!bare) { if (over) front(); else clearOfWindows(front); }
     /* Framed close, the fog is thinned, so that the windows still show. */
     if (fog > 0.01) slide(world.banks[1], 26, F.close ? fog * 0.4 : fog);
     if (id === "storm") rain();
-    if (duck > 0.02 && !reduced) allHands(x, y);
+    if (duck > 0.02 && !reduced && !bare) { if (over) allHands(x, y); else clearOfWindows(() => allHands(x, y)); }
     swaps(n);
     if (fade > 0 && snapshot) { ctx.globalAlpha = ease(Math.min(1, fade / 0.6)); ctx.drawImage(snapshot, 0, 0, W, H); ctx.globalAlpha = 1; }
     /* A guard for weak devices: when drawing runs long, the slow layers (the
@@ -445,18 +456,65 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     slow = mean > 9 || (slow && mean > 7);
   }
 
+  /* Each window with its frame, its badge and the room for its dots, in the
+     ship's units. */
+  const windowAreas = () => seats.map((_, i) => {
+    const b = windowBox(i, seats.length), top = F.close ? b.y - 15 : -32;
+    return { x: b.x - 3, y: top, w: b.w + 6, h: b.y + b.h + 6 - top };
+  });
+  /* Draw with every window cut out, where the ship stands now. */
+  function clearOfWindows(paint) {
+    const { x, y, angle, s } = pose;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H);
+    ctx.save(); ctx.translate(x, y - 60 * s); ctx.rotate(angle); ctx.translate(0, 60 * s); ctx.scale(s, s);
+    for (const a of windowAreas()) ctx.rect(a.x, a.y, a.w, a.h);
+    ctx.restore();
+    ctx.clip("evenodd");
+    paint();
+    ctx.restore();
+  }
+  /* For the gate (scripts/check-crew.mjs): the same moment drawn with and
+     without what stands in front of the ship, and the points that differ,
+     counted in each window and over the rest of the stage. */
+  function probe(view) {
+    if (!world || !pose) return null;
+    const read = (without) => {
+      bare = without; held = true;
+      draw(view, 0);
+      bare = held = false;
+      return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    };
+    const a = read(false), b = read(true);
+    draw(view, 0);
+    const { x, y, angle, s } = pose, c = Math.cos(angle), n = Math.sin(angle), areas = windowAreas(), edge = 1.5 / s;
+    const windows = areas.map(() => 0);
+    let elsewhere = 0, points = 0;
+    for (let py = 0; py < canvas.height; py++) for (let px = 0; px < canvas.width; px++) {
+      const i = (py * canvas.width + px) * 4;
+      const dx = px / dpr - x, dy = py / dpr - (y - 60 * s), u = (dx * c + dy * n) / s, v = (dy * c - dx * n) / s - 60;
+      const at = areas.findIndex((r) => u > r.x + edge && u < r.x + r.w - edge && v > r.y + edge && v < r.y + r.h - edge);
+      if (at >= 0) points++;
+      if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) < 24) continue;
+      if (at >= 0) windows[at]++; else elsewhere++;
+    }
+    return { windows, points, elsewhere };
+  }
+
   /* What the crew ducks from: geese across the bow, a pine top close by, or
      a gust. */
   function allHands(x, y) {
     const s = F.s, k = ease(clamp(duck, 0, 1));
     ctx.globalAlpha = k;
     if (cause === "geese") {
-      const span = W + 420 * s, at = W * 0.78 - ((causeAge * W * 0.22) % span);
-      skein(at < -300 * s ? at + span : at, y - 52 * s, 1.75 * Math.max(0.62, s), 9, birdPaint(0.55), 0.95);
+      /* Big and close, so slow of wing and pale as the air they cross: dark
+         and quick they flashed against the cloud (check-crew-flash). */
+      const span = W + 420 * s, at = W * 0.78 - ((causeAge * W * 0.17) % span);
+      skein(at < -300 * s ? at + span : at, y - 52 * s, 1.75 * Math.max(0.62, s), 9, birdPaint(0.72), 0.95, 3);
     } else if (cause === "pine") {
       const tr = world.tree, span = W + tr.w * 2, at = W * 0.78 - ((causeAge * W * 0.28) % span);
       ctx.globalAlpha = 1;
-      ctx.drawImage(tr.cv, at < -tr.w ? at + span : at, H - tr.h * 0.96 * k, tr.w, tr.h);
+      /* Its top passes under the gondola, below the windows. */
+      ctx.drawImage(tr.cv, at < -tr.w ? at + span : at, Math.max(H - tr.h * 0.96 * k, gyAt(shown) + 118 * s), tr.w, tr.h);
     }
     ctx.globalAlpha = k;
     ctx.lineCap = "round"; ctx.strokeStyle = "#fff6e4";
@@ -516,5 +574,5 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     if (opts.close !== undefined) close = !!opts.close;
     if (opts.reduced !== undefined && !!opts.reduced !== reduced) { reduced = !!opts.reduced; fade = 0; }
   }
-  return { resize, draw, on, setOptions, layout, prepare, figures: () => people.ready, close: () => { if (worker) worker.terminate(); worker = false; } };
+  return { resize, draw, on, setOptions, layout, probe, prepare, figures: () => people.ready, close: () => { if (worker) worker.terminate(); worker = false; } };
 }

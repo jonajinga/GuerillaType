@@ -21,7 +21,9 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-crew-flash.mjs
    TABLE=file.md writes the table of the cases; WIDTHS=390 SPEEDS=60
-   THEMES=dark run a part of them; JOBS=4 sets how many run at once. */
+   THEMES=dark run a part of them; CASES=1440:130:dark,1440:180:light
+   runs those alone, and a case named twice runs twice; JOBS=4 sets how
+   many run at once. */
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -68,21 +70,21 @@ async function take(p, speed) {
     const hand = M.mate({ ...M.person(speed) }, { rand: R.mulberry32(speed + 7) });
     window.__play = (ms) => {
       const c = window.__ttCrew;
-      if (c && !c.state.over) hand.step(ms / 1000, c.hand, 0);
+      if (c && !c.run.over) hand.step(ms / 1000, c.hand, 0);
       window.__step(ms);
     };
     /* The flight between two moments, afloat and with its leg not yet made. */
     window.__skip = (seconds) => {
       for (let i = 0; i < seconds * 20; i++) {
-        const s = window.__ttCrew.state;
+        const s = window.__ttCrew.run;
         s.height = Math.max(s.height, 80); s.worked = 0;
         window.__play(50);
       }
     };
     window.__moment = (name, arg) => {
       /* The crew may have brought the mail in of itself. */
-      if (!window.__ttCrew || window.__ttCrew.state.over) return;
-      const { state: s, tell } = window.__ttCrew;
+      if (!window.__ttCrew || window.__ttCrew.run.over) return;
+      const { run: s, tell } = window.__ttCrew;
       if (name === "streak") tell("streak", { n: 6 });
       else if (name === "hands") {
         const word = words[0];
@@ -136,7 +138,7 @@ async function oneCase({ width, speed, theme }) {
      { second: [name, arg] }. */
   const count = async (label, seconds, at = {}) => {
     /* Afloat going in, so that no moment is lost to the run ending early. */
-    if (!(await p.evaluate(() => { const c = window.__ttCrew; if (c) c.state.height = Math.max(c.state.height, 40); return !!c; }))) throw new Error(`no run left at "${label}"`);
+    if (!(await p.evaluate(() => { const c = window.__ttCrew; if (c) c.run.height = Math.max(c.run.height, 40); return !!c; }))) throw new Error(`no run left at "${label}"`);
     const c = counter(cw, ch, Z), total = Math.round(seconds * FPS);
     for (let f = 0; f < total; f++) {
       const call = at[f / FPS];
@@ -151,7 +153,7 @@ async function oneCase({ width, speed, theme }) {
     rows.push({ label, light: r.light, red: r.red });
   };
   const must = async (what, fn, arg) => { if (!(await p.evaluate(fn, arg))) wrong.push(what); };
-  const onLeg = (leg) => must(`leg ${leg + 1} not reached`, (l) => window.__ttCrew.state.leg === l, leg);
+  const onLeg = (leg) => must(`leg ${leg + 1} not reached`, (l) => window.__ttCrew.run.leg === l, leg);
 
   await start("#game-start");
   await count("leg 1, a streak", 7, { 1: ["streak"] });
@@ -195,7 +197,9 @@ async function oneCase({ width, speed, theme }) {
   return { width, speed, theme, frames, rows, light: worst("light"), red: worst("red"), wrong: wrong.concat(errors) };
 }
 
-const cases = WIDTHS.flatMap((width) => SPEEDS.flatMap((speed) => THEMES.map((theme) => ({ width, speed, theme }))));
+const cases = process.env.CASES
+  ? process.env.CASES.split(",").map((one) => { const [width, speed, theme] = one.split(":"); return { width: Number(width), speed: Number(speed), theme }; })
+  : WIDTHS.flatMap((width) => SPEEDS.flatMap((speed) => THEMES.map((theme) => ({ width, speed, theme }))));
 const all = cases.length, done = [];
 await Promise.all(Array.from({ length: JOBS }, async () => {
   let c;
@@ -206,7 +210,7 @@ await Promise.all(Array.from({ length: JOBS }, async () => {
     done.push(r);
     const ok = safe(r.light) && safe(r.red) && !r.wrong.length;
     chk(ok, `${r.width} px, ${r.speed} wpm, ${r.theme}: ${r.frames} frames, ${r.light.most} in the worst second, ${r.light.third} of a part through three (${r.light.thirdAt}), red ${r.red.most} and ${r.red.third}`, r.wrong.join(" | "));
-    if (!ok) for (const row of r.rows.filter((x) => !safe(x.light) || !safe(x.red))) console.log(`        ${row.label}: light ${row.light.most}, ${row.light.third} through three, at ${row.light.at} s from ${row.light.from}, red ${row.red.most}, ${row.red.third}`);
+    if (!ok || process.env.CASES) for (const row of r.rows.filter((x) => process.env.CASES || !safe(x.light) || !safe(x.red))) console.log(`        ${row.label}: light ${row.light.most}, ${row.light.third} through three, at ${row.light.at} s from ${row.light.from}, red ${row.red.most}, ${row.red.third}`);
   }
 }));
 await browser.close();

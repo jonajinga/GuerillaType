@@ -416,15 +416,16 @@ export function createShip(L, from, key, ready = null) {
   }
 
   /* Lay the picture down pixel for pixel: software painting pays dearly for
-     a picture set between pixels, and more for one turned. A tilt that holds
-     is turned once into a picture of its own, in steps too small to see. */
-  let version = 0, tilted = null, tiltKey = "", lastKey = "";
+     a picture set between pixels, and more for one turned. A tilted ship is
+     turned into a picture of its own, in steps too small to see, made anew
+     when the tilt or the ship changes. It is always laid that way: drawn
+     turned on the stage for one frame and laid from that picture the next,
+     every edge of the ship moved a fraction of a pixel each time a window
+     was repainted, and flashed (check-crew-flash). */
+  let version = 0, tilted = null, tiltKey = "";
   function lay(ctx) {
     const m = ctx.getTransform(), size = Math.hypot(m.a, m.b), turn = Math.round(Math.atan2(m.b, m.a) / 0.006) * 0.006;
     const flat = turn === 0 && Math.abs(size - scale) < 1e-4, k = `${turn}|${version}|${scale}`;
-    const held = k === lastKey;
-    lastKey = k;
-    if (!flat && !held) { ctx.drawImage(whole, BOX.x, BOX.y, whole.width / scale, whole.height / scale); return; }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (flat) ctx.drawImage(whole, Math.round(m.e + BOX.x * m.a), Math.round(m.f + BOX.y * m.d));
     else {

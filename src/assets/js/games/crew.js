@@ -616,11 +616,14 @@ export default {
     }
 
     paintPage();
-    /* For the gates only (scripts/check-crew-flash.mjs): the run's state,
-       the hand the game's own seats type with, so that a scripted person can
-       type by the game's clock, and the word of an event, so that each
-       moment can be called up. */
-    window.__ttCrew = { state: S, hand: proxy, tell: heard };
+    /* For the gates. Anyone may read the run, as a copy, as window.__ttGame
+       is read. Only a driven browser (navigator.webdriver) is handed what can
+       change it: the run itself, the hand the game's own seats type with (so
+       that a scripted person can type by the game's clock), the word of an
+       event (so that each moment can be called up), and the stage's probe. */
+    const hook = { get state() { return structuredClone(S); } };
+    if (navigator.webdriver) Object.assign(hook, { run: S, hand: proxy, tell: heard, look: () => sky.probe(skyView()) });
+    window.__ttCrew = Object.freeze(hook);
 
     return {
       start() { paintPage(); },
