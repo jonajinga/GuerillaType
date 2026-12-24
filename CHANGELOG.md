@@ -2,6 +2,34 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## One way to say a thing (2026-12-24)
+
+- The words of the interface had passed their ceiling with the new games. About twenty sentences that were said in two or more ways are said in one: a file that could not be read, a full browser, a link to something gone, the eight achievements for every mode of a game, the way on to the next part, and the notes of the readers and the Ciphers.
+- The languages at the foot of the drills are one list on every page, with the page's own language marked and not a link.
+
+## Release 938: Coming to Light (2026-12-24)
+
+- plans/coming-to-light.md. A game in which a picture comes up as its true story is typed: games/light.js, light-sheet.js, light-stories.js, light-day.js, light-sounds.js, and pages/coming-to-light-boot.js. Three ways to take shape (`preferences.lightWay`), and mistakes kept blurred if asked (`preferences.lightBlur`, off). The last frame is the picture's own file, which `npm run coming-to-light` compares point for point in each way.
+- Twenty stories, each line with its source in art/coming-to-light/sources.json and a second reader. The pictures are the library's, 960 px, in src/assets/img/coming-to-light/ (scripts/light-pictures.mjs).
+- The shell has `resting`: a round that is only being looked at is not paused. constellations-day.js gives its dealing to both games (`dealOfDay`). Today names the day's picture, and a credit in Settings links to its story.
+- A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
+
+## Release 937: keys typed early are translated too (2026-12-24)
+
+- Where the site translates the keys into another layout, a key typed before the engine had loaded was typed in as the letter the computer reported: on Dvorak 9 of 12 right keys counted as mistakes. The early script in typing-shell.njk now keeps the press itself, and startEngine puts it through the same translation as every later key. The same went for a layout of one's own and for a step of the bridge.
+- Which Shift was held goes with the key, so Opposite-hand Shift judges the first capital as it does every other.
+- A dead key typed early is kept too, for those people (`te` in tt:first-test), and a step of the bridge marks nothing early, as the setting does.
+- Known limit: a mark typed early with a hold key down (keyboards/jobs-keys.js) should still count as the key's own letter, since nothing had seen the hold key go down.
+- `early-paint`, part 9, holds it.
+
+## Release 936: Skyline Guard and Star Shooter with room to spare (2026-12-24)
+
+- `sky-stage` failed on a slower machine. The code had not slowed: the games' bundle at release 926 and at 933 is the same, byte for byte, and five rounds of each passed on one machine. The art had no room to spare.
+- What it was: a kept picture laid between two points costs sixteen times what it costs on whole ones, and the bursts' light was laid over the whole town though most of it was dark. Kept pictures are now at the size they are shown, on whole points, and the light is laid only where there is some.
+- A frame costs about 40 percent less to draw in Guard's rain, and 20 in Star Shooter. The picture is the same: fewer than 2 points in 1,000 differ to the eye.
+- Star Shooter has Guard's rule for a device that falls behind: under 51 frames a second for a second, three quarters as many points each way. It had none.
+- Guard threw its kept gorilla away when it lowered its points, and stood without one until the next was ready.
+
 ## Release 935: the quotes page is light (2026-12-24)
 
 - /quotes/ drew every one of its rows and hid all but 200: some 57,000 elements, and a file of 2.4 MB on every visit. It now draws a row when it is first shown, 80 at a time, and asks for the file only when a search, a filter, a sort, a random quote or Show more needs it. About 2,300 elements at rest. The HTML is as it was, 150 quotes to a page and a pager to the rest, so every quote is still a plain link for a search engine and without JavaScript.

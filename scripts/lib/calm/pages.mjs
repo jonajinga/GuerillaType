@@ -114,6 +114,7 @@ export const PAGES = [
   { slug: "star-by-star", url: "/practice/star-by-star/", builds: BOTH },
   { slug: "world-by-world", url: "/practice/world-by-world/", builds: BOTH },
   { slug: "all-hands", url: "/practice/all-hands/", builds: BOTH },
+  { slug: "coming-to-light", url: "/practice/coming-to-light/", builds: BOTH },
   { slug: "typing-golf", url: "/practice/typing-golf/", builds: BOTH },
   /* Library */
   /* Today's picks, a page of their own since 14 November 2026. */

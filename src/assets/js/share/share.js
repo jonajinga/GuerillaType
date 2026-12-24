@@ -965,8 +965,8 @@ async function onNativeShare() {
     if (err && err.name === "AbortError") return;
     /* A run's sheet says it where the person is looking, beside the
        other ways (release 94); anything else says it in a toast. */
-    if (ctx && ctx.kind === "result") { setStatus("Your browser would not open its share menu. Choose another way below."); setMore(true); }
-    else toast("Your browser would not open its share menu. Copy the link instead.", "bad");
+    if (ctx && ctx.kind === "result") { setStatus("The share menu would not open. Choose another way below."); setMore(true); }
+    else toast("The share menu would not open. Copy the link instead.", "bad");
   }
 }
 
@@ -996,7 +996,7 @@ async function shareRunNatively() {
   } catch (err) {
     if (err && err.name === "AbortError") return;
     if (ctx !== c) return;
-    setStatus("Your phone would not open its share menu. Choose another way below.");
+    setStatus("The share menu would not open. Choose another way below.");
     setMore(true);
   }
 }

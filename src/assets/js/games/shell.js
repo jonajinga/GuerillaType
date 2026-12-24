@@ -694,10 +694,12 @@ export function runGame(game) {
     if (state === "play") raf = requestAnimationFrame(loop);
   }
   /* How the round stands, for its music. A round that is decided before it is
-     over (a car across the line, a fire gone out) has its end at once. */
+     over (a car across the line, a fire gone out) has its end at once. One that
+     is lost with a new best has the bright end. */
+  const beats = (score, before) => saving() && tally.right >= MIN_KEYS && score > 0 && score > before.score;
   let moodAt = 0, sung = false;
   function followRound(mood) {
-    if (mood && mood.over !== undefined) { if (!sung) sung = music.end(mood.over); return; }
+    if (mood && mood.over !== undefined) { if (!sung) { const best = readBest(mode); sung = music.end(mood.over || (best.score > 0 && beats(Math.round(mood.score || 0), best))); } return; }
     music.follow(mood);
   }
   const costs = new Float32Array(600);
@@ -835,6 +837,9 @@ export function runGame(game) {
 
   function pause() {
     if (state !== "play" && state !== "count") return;
+    /* A round that is only being looked at (`resting`) has no clock to stop,
+       and the Paused card would stand over the picture. */
+    if (state === "play" && round && round.resting && round.resting()) return;
     /* A pause counts nothing, however long. */
     if (clock) clock.pause();
     const wasCount = state === "count";
@@ -967,7 +972,7 @@ export function runGame(game) {
        sent: no Service, no site totals, no best, no daily count, no
        mission, no achievement, no board and no analytics. */
     const save = saving();
-    const isBest = save && kept && counts && score > 0 && score > before.score;
+    const isBest = counts && beats(score, before);
     /* The heading and the fireworks: a best was beaten, or the round was
        won. A first round that was lost beat nothing. */
     /* The other best of a mode with two: the longest round, in whole seconds. */
@@ -977,8 +982,9 @@ export function runGame(game) {
     /* A round given up makes no sound; one that ran its time closes softly. */
     if (!outcome.quit) {
       const lost = sum.won === false || !!sum.lost;
-      /* The music plays its own end, in the place of these. */
-      const ended = sung || ((lost || sum.won) && music.end(!lost));
+      /* The music plays its own end, in the place of these: the bright one for a
+         new best too, though the round was lost. */
+      const good = newBest || !lost, ended = sung || ((lost || sum.won || newBest) && music.end(good));
       if (!ended) { music.stop(); sounds.play(newBest ? "best" : lost ? "lose" : sum.won ? "win" : "wave"); }
     } else music.stop();
     /* Service (release 311): every round's typing counts, kept or not;

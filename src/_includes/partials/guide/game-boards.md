@@ -9,7 +9,7 @@ The [game boards](/leaderboards/games/), under Compete, hold a leaderboard for e
 {% for g in gameBoards %}| {{ g.title }} | {% for b in g.boards %}{{ b.label }}{% if b.closed %} (no longer played){% endif %}{% if not loop.last %}, {% endif %}{% endfor %} |
 {% endfor %}
 
-Each board is kept for this week and for all time. Ciphers' Daily, Typing Golf's daily course, and Keep the Fire's Tonight are kept for today and for all time, and Star by Star's Daily for today alone, since one day's constellation has more stars than another's. Star by Star's other modes have no board. Typing Race's **Your best** has no board, since each person's ghost there is their own. Boss Battle's **One at a time** has none, since nothing in it is timed. Word chain and Word ladder are modes of the typing test, and each has a board of its own: see [More modes](/guide/more-modes/). Star Shooter's **Survival** is no longer played, and its board keeps its scores of all time.
+Each board is kept for this week and for all time. Ciphers' Daily, Typing Golf's daily course, and Keep the Fire's Tonight are kept for today and for all time, and Star by Star's Daily for today alone, since one day's constellation has more stars than another's. Star by Star's other modes have no board, and neither has Coming to Light. Typing Race's **Your best** has no board, since each person's ghost there is their own. Boss Battle's **One at a time** has none, since nothing in it is timed. Word chain and Word ladder are modes of the typing test, and each has a board of its own: see [More modes](/guide/more-modes/). Star Shooter's **Survival** is no longer played, and its board keeps its scores of all time.
 
 ### How a round gets onto a board
 

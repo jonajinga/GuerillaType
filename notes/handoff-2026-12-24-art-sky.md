@@ -20,6 +20,9 @@ Branch `task/art-sky`, level with `task/train-16` at release 931. The brief is `
 - Measure speed in a late wave with a long streak.
 - The first key must have little to do. The hiss and the echo are reckoned while the round loads, and `lay()` in `sky-sound.js` practices one key, in a context no speaker plays, while the round counts down. Its handler went from about 15 ms to 6 on a slowed phone.
 
+- A container's processor may run at two speeds, so a limit in milliseconds can judge the machine and not the art. `scripts/lib/yardstick.mjs` reads the machine beside each timing: poor figures on a slow machine are NOT JUDGED, and `release-check` lists them as owed. The machine must be slow on both sides of a timing. With one side enough, a single stumble excused a true loss.
+- A kept picture laid between two points costs sixteen times what it costs on whole ones, without a graphics chip.
+
 ## Open
 
 - The start screen's shared part is the race's and the bouts'. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.

@@ -463,8 +463,11 @@ try {
         first: !a.closest("li").previousElementSibling,
       };
     }));
+    /* The page writes its values and then says that it is mounted, in one step
+       (pages/settings-find.js). Read before that, a row is empty. */
+    const mounted = () => p.waitForSelector("#settings-shell[data-mounted]", { timeout: 30000 }).catch(() => {});
     const { ctx, p } = await open("/settings/");
-    await p.waitForSelector("#settings-shell[data-mounted]", { timeout: 10000 }).catch(() => {});
+    await mounted();
     await p.waitForTimeout(400);
     const v = await read(p);
     const want = { "profile-and-data": "Default", "typing-test": "English 1k", "while-you-type": "JetBrains Mono", look: "Light", sound: "Off", keyboard: "QWERTY (US)", ...(ACCOUNTS ? { account: "Signed out" } : {}) };
@@ -488,23 +491,22 @@ try {
     for (const width of [390, 320]) {
       await p.setViewportSize({ width, height: 844 });
       await p.reload({ waitUntil: "load" });
-      await p.waitForTimeout(500);
+      await mounted();
+      await p.evaluate(() => document.fonts.ready.then(() => {}));
       const w = await read(p);
       /* A long value may wrap onto a second line: text is never cut off
          (CLAUDE.md, the owner, November 29, 2026), and since release 209
          a long value wraps rather than being left out. */
       const bad = w.filter((r) => r.cut || !r.beforeChevron);
       const wide = await p.evaluate(() => document.documentElement.scrollWidth);
-      chk(bad.length === 0 && wide <= width, `${width} px: with long values, none is cut and the page never scrolls sideways (${w.filter((r) => r.has && !r.shown).length} left out)`, JSON.stringify({ bad, wide, shown: w.filter((r) => r.shown).map((r) => r.text) }));
+      chk(bad.length === 0 && wide <= width && w.some((r) => r.text), `${width} px: with long values, none is cut and the page never scrolls sideways (${w.filter((r) => r.has && !r.shown).length} left out)`, JSON.stringify({ bad, wide, shown: w.filter((r) => r.shown).map((r) => r.text) }));
     }
-    const layoutRow = await p.evaluate(async () => {
+    await p.evaluate(async () => {
       const m = await import("/assets/js/profiles.js");
       m.updateActive((q) => { q.settings.layout = "dvorak"; return q; });
-      location.reload();
-    }).catch(() => {});
-    void layoutRow;
-    await p.waitForLoadState("load");
-    await p.waitForTimeout(500);
+    });
+    await p.reload({ waitUntil: "load" });
+    await mounted();
     const dv = await p.evaluate(() => (document.querySelector("[data-start-for='set-layout']") || {}).textContent);
     chk(dv === "Dvorak", "a changed value shows on its group's row", dv);
     await ctx.close();

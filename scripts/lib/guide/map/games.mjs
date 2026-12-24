@@ -94,6 +94,12 @@ export default {
         covers: ["game:crew", "page:/practice/all-hands/"],
         also: ["games", "game-bests", "keep-the-fire", "typing-golf"],
         open: [{ label: "Open All Hands", href: "/practice/all-hands/" }] },
+      { slug: "coming-to-light", title: "Coming to Light",
+        summary: "How typing a true story brings up its picture: the three ways it takes shape, clear lines and soft ones, the day's picture, and where the stories come from.",
+        asks: ["coming to light game", "picture typing game", "type the story of a picture", "soft part of a picture", "how the picture takes shape", "darkroom", "day's picture"],
+        covers: ["game:comingtolight", "page:/practice/coming-to-light/"],
+        also: ["games", "game-bests", "star-by-star", "background-pictures"],
+        open: [{ label: "Open Coming to Light", href: "/practice/coming-to-light/" }] },
     ] },
     { title: "Around the games", articles: [
       { slug: "boss-raid", title: "Boss raid", accounts: true, rooms: true,

@@ -3,11 +3,11 @@
     "file": "achievements-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 20222,
-    "sha": "bf93d40e4bc11783e0ce026d51ec3d87c20a68893664c52bc97d4d58452e00e2",
+    "bytes": 20622,
+    "sha": "0616b18974e1223c36b83cca9712262d60f6d0fc036ed5056bff848b713b1209",
     "fp": {
       "off": {
-        "hash": "d4c5fa3a3ec359c5f2187d2e3b620465d8f4ef0b26f61a0b0b9f55dc9ad2f470",
+        "hash": "31c3b5b06021fba1afc205b2d6ed022c0a6104313f88fe22394b91a0e1aa8c60",
         "n": 64,
         "texts": [
           "0",
@@ -25,12 +25,12 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 514 earned"
+          "of 522 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "f290100903790061644e212e0290543c57d2f338fd9de377f2ce8ff869f43e81",
+        "hash": "59e80eacf59af1e5e464898842fcc9b95880ecb3bf8b897110a9cfc9fb2760b6",
         "n": 64,
         "texts": [
           "0",
@@ -48,7 +48,7 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 531 earned"
+          "of 539 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
@@ -56,18 +56,18 @@
     "onFile": "achievements-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 20526,
-    "onSha": "f2dc045603389f256dfee3d5942339ce47a299402e9a0d59a01f314c30372ece"
+    "onBytes": 20486,
+    "onSha": "e70cdaa0c17ab72426d0bd048c213ee3bba5cd014ac41b0f6d6fec43f896b0d0"
   },
   "achievements-computer-light": {
     "file": "achievements-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 20938,
-    "sha": "59fd4a39e778e8b35aedea9fe3b08a8c117e89b65ff80f32dede94770978ca38",
+    "bytes": 21096,
+    "sha": "b9308305db83b68e11e1bbef6086a885561d90468e4c901aa0d4b2996c376cbc",
     "fp": {
       "off": {
-        "hash": "26ba17e6f6e240d889363a0fa3a2c14d3956d31aa200c2f14e78c5c8a963914e",
+        "hash": "40773ddaa9b6484a338752f0948dc252719b832416043f478cd46f6b1371f514",
         "n": 64,
         "texts": [
           "0",
@@ -85,12 +85,12 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 514 earned"
+          "of 522 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "416d3138f4bbfac48bec3c5b706da0e483479b351a3cd1ff162c28827cbd2b0c",
+        "hash": "787fb21254326d4a18a037e23f2b725b4d4fef306fda991686d5a82c438772f6",
         "n": 64,
         "texts": [
           "0",
@@ -108,7 +108,7 @@
           "Next up",
           "Speed",
           "Stats",
-          "of 531 earned"
+          "of 539 earned"
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
@@ -116,18 +116,18 @@
     "onFile": "achievements-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 21054,
-    "onSha": "034bc1a825f3ae929c89741421e90d66c731c16068fbb3674a8c1cdfd5eb336a"
+    "onBytes": 21238,
+    "onSha": "e4ba7cce0cc4b48b78511f8f8a04a7e340ee1523a166bc6a7086e1a2a0765586"
   },
   "achievements-phone-dark": {
     "file": "achievements-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 26738,
-    "sha": "d6f7f59691ead807ace64db0d6280307f7b8ec2057ad24bfe2cf527c58480fbe",
+    "bytes": 26864,
+    "sha": "701060031a6d9c32ef3db6b794d9364fbe0ae62ee3e3d715edf746f0fa9c817c",
     "fp": {
       "off": {
-        "hash": "2f3d7a9eaaa033ab9146871001f8acc6048319642defca4958117078e2a698b3",
+        "hash": "587926a38cf153e4050389f685d667e84ad77a165d7ad645585d770466c4f1a2",
         "n": 236,
         "texts": [
           "0",
@@ -178,12 +178,12 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 514 earned"
+          "of 522 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "2a44874945efd7e46d11acaece32a73240031d0e26709610c546c46720d05bc0",
+        "hash": "a2c982007555301337662c11175ac13f2496d3b77046f4923ec73100d4cb7921",
         "n": 236,
         "texts": [
           "0",
@@ -234,7 +234,7 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 531 earned"
+          "of 539 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
@@ -242,18 +242,18 @@
     "onFile": "achievements-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 26750,
-    "onSha": "c72d0d0e1f1c048a84e7347a33f6a6137d7505b19ded2ceb84bbfb12eb812d4a"
+    "onBytes": 26934,
+    "onSha": "0d877a5ccf65cceaf91de38b781d70c1e8a6ec1ef92f286e241c5262b301757e"
   },
   "achievements-phone-light": {
     "file": "achievements-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 27824,
-    "sha": "17272116b670a1c9aa5e9ee587a1b70d8927c6f000f15f73e51fce2f18116864",
+    "bytes": 27956,
+    "sha": "1f9533f63f639095c40cdc2067a86dcf61960a3469b0a17247f80a813734fca7",
     "fp": {
       "off": {
-        "hash": "b54ca8bb399b563d1feac49aec4921c275c8e3499eeb606074de1d71b3f1e90a",
+        "hash": "99c92556467493d08859b98e48ea117a8b01c9825a07369723601c44a9725ae8",
         "n": 236,
         "texts": [
           "0",
@@ -304,12 +304,12 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 514 earned"
+          "of 522 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
-        "hash": "061f1bdd442bcdf471052db48125c8b6de504cae1f071f8d0e9002083e86dfd9",
+        "hash": "579169c31b7ff4606cea07aae282cafd5d60155c5af68b7b8511cfcd9fbf54c8",
         "n": 236,
         "texts": [
           "0",
@@ -360,7 +360,7 @@
           "Surgical: not earned",
           "Sustained speed",
           "Three-nines: 99%: not earned",
-          "of 531 earned"
+          "of 539 earned"
         ],
         "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
@@ -368,8 +368,8 @@
     "onFile": "achievements-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 27850,
-    "onSha": "ffa1734099a3c0b704a173b6ad4e858ac6645173678533d6aa90bd572651b951"
+    "onBytes": 28034,
+    "onSha": "ccf4fb0c27390e8ded74ccea3691ca9714a38516779b402aab401c23d8c37944"
   },
   "blank-run-computer-dark": {
     "file": "blank-run-computer-dark.webp",
@@ -4295,6 +4295,162 @@
       }
     }
   },
+  "game-comingtolight-computer-dark": {
+    "file": "game-comingtolight-computer-dark.webp",
+    "width": 1568,
+    "height": 954,
+    "bytes": 24454,
+    "sha": "fbb7e16d88e99391ba47fdfc60496bf369b2c905e37b411ac779daf76e9b417e",
+    "fp": {
+      "off": {
+        "hash": "692d1656a4de54d58ec2ea54612fd6bcb8790f753b122d85d5c5717fac0dcd84",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "692d1656a4de54d58ec2ea54612fd6bcb8790f753b122d85d5c5717fac0dcd84",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-comingtolight-computer-light": {
+    "file": "game-comingtolight-computer-light.webp",
+    "width": 1568,
+    "height": 954,
+    "bytes": 25632,
+    "sha": "1f786a59a4e64f6dfe923a87f5b1633f5a1e88c89a278e194e1635468b048008",
+    "fp": {
+      "off": {
+        "hash": "b756f73515167eca29bebb25c0ee7bb192daef33fde0e3a5d7b590dfd61e2578",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "b756f73515167eca29bebb25c0ee7bb192daef33fde0e3a5d7b590dfd61e2578",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-comingtolight-phone-dark": {
+    "file": "game-comingtolight-phone-dark.webp",
+    "width": 748,
+    "height": 1072,
+    "bytes": 23130,
+    "sha": "6ba29dd1337c9159de3c3746163ccdc85e74474602189ce0091fb9c7059e98c0",
+    "fp": {
+      "off": {
+        "hash": "d7c994af282039fa1bec7c4893370f52a01b54bb65da146676422f48b77c6e1a",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "d7c994af282039fa1bec7c4893370f52a01b54bb65da146676422f48b77c6e1a",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-comingtolight-phone-light": {
+    "file": "game-comingtolight-phone-light.webp",
+    "width": 748,
+    "height": 1072,
+    "bytes": 23824,
+    "sha": "387b042fcb7d4e122c38f4bf67459b45bf5cb422df6b21089903f811ef225449",
+    "fp": {
+      "off": {
+        "hash": "dbd6445718bb6a70c5184e016d41f741b39ee658ca1d0d472dcee28889648ff5",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "dbd6445718bb6a70c5184e016d41f741b39ee658ca1d0d472dcee28889648ff5",
+        "n": 52,
+        "texts": [
+          "Both together",
+          "Coming to Light",
+          "Daily",
+          "Games",
+          "Keep mistakes blurred",
+          "One picture",
+          "Start with Mount Rainier",
+          "Type a line about a picture, and the par"
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:0cb22a9e drawing:6aa2b228 drawing:81cd1775 info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
   "game-crew-computer-dark": {
     "file": "game-crew-computer-dark.webp",
     "width": 1568,
@@ -5875,18 +6031,19 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 37954,
-    "sha": "a25cdb4073a3540d2c0446d257fd18684626cdb92f75241123c0def15ceb359f",
+    "bytes": 39914,
+    "sha": "e84fbcaf4be297eeb22e7fb67f14d47c809594543c14aef77040caeadb2973e4",
     "fp": {
       "off": {
-        "hash": "5fd1fad9b743ffbe86aaf28cab7f5860077ed03e4e7e5f82603e51ebe46bace4",
-        "n": 95,
+        "hash": "0bc6e7384f888b7fc04d295f7b32740876554562cdcce34ca2ceff8751ac5239",
+        "n": 100,
         "texts": [
           "A race of two",
           "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
+          "Coming to Light",
           "Fireworks",
           "Games",
           "Keep the Fire",
@@ -5899,23 +6056,23 @@
           "Typing Race",
           "World by World"
         ],
-        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 comingtolight:9490928f fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
       },
       "on": {
-        "hash": "8b180d66bb06b6534424f47cab03e08c6837e8349fe27d41b5e6931c0002916e",
-        "n": 104,
+        "hash": "41bd8d61bf50d23d7127354d7d3c5b503fee970404482c6066f5fe34b72ca8a0",
+        "n": 100,
         "texts": [
           "A race of two",
           "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
+          "Coming to Light",
           "Compete",
           "Fireworks",
           "Games",
           "Keep the Fire",
           "Play a random game",
-          "Play together",
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
@@ -5924,31 +6081,32 @@
           "Typing Race",
           "World by World"
         ],
-        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 comingtolight:9490928f fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
       }
     },
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 41318,
-    "onSha": "5fb504697e44a618244ebd6a0fccf8604c557cd55380a1c6c345a3330aa42ed0"
+    "onBytes": 41546,
+    "onSha": "1b7695fc6c9410cc976532508f3925479f42416fc909e9808138faa8bebca2f6"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 38958,
-    "sha": "f5ca21671eeb713e4adb937376a9e49140b2940bc2bc4ffca349689a1a8d92f9",
+    "bytes": 41000,
+    "sha": "63f39e2d0761e5cf6a1a3dc98e9e54dc427bbb2ebad0043be0b5f933f49e33ff",
     "fp": {
       "off": {
-        "hash": "db8e570730ac4371ec46b6553148028fff82bcda3d5287727aac792f330c8996",
-        "n": 95,
+        "hash": "8bd7627a81ca3cf13cad79e0f00ac7509f4d42c0063c57b55a0459888630937e",
+        "n": 100,
         "texts": [
           "A race of two",
           "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
+          "Coming to Light",
           "Fireworks",
           "Games",
           "Keep the Fire",
@@ -5961,23 +6119,23 @@
           "Typing Race",
           "World by World"
         ],
-        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 comingtolight:9490928f fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
       },
       "on": {
-        "hash": "f0face78077926373deb0ede3147372a5b277df695c23c997c6b4d7665079514",
-        "n": 104,
+        "hash": "e5104826f576d613fb184d124501e36ffa8b24513fbb6e3770042bdbbe3987f7",
+        "n": 100,
         "texts": [
           "A race of two",
           "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
+          "Coming to Light",
           "Compete",
           "Fireworks",
           "Games",
           "Keep the Fire",
           "Play a random game",
-          "Play together",
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
@@ -5986,25 +6144,25 @@
           "Typing Race",
           "World by World"
         ],
-        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 comingtolight:9490928f fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
       }
     },
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 42472,
-    "onSha": "7b10f69e65504fafea0b030c7aa9ed0213e26e38801f7a8b3f327d416d111621"
+    "onBytes": 42798,
+    "onSha": "02255f09b691381b9745e286a4757ce734138bef7635041e6dea85ca4a510d99"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 30606,
-    "sha": "46f7696a6e1d209d32f31ea3c49d3a3e14bc94d675aed8c356ee3929f18b5a5c",
+    "bytes": 30546,
+    "sha": "2786cfd1b8c5875e50d223a10f7eb2ae619f9587b26326610f1c8de56b68130c",
     "fp": {
       "off": {
-        "hash": "2527785099ca068fd82c76d0929a96bf22d1dac019cef4a62dbd81d0c54f769c",
-        "n": 80,
+        "hash": "4b521687c7867d5591fe61dde37743f50cbbb42ff7ca4f65d389e04ab0777c89",
+        "n": 79,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -6021,7 +6179,7 @@
           "Typing Race",
           "World by World"
         ],
-        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 comingtolight:9490928f fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
       },
       "on": {
         "hash": "53cecad09ba06f8cb3ac948727b59bf05f867178e8f4c23f93825577a91704e8",
@@ -6056,12 +6214,12 @@
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 31440,
-    "sha": "6a4eb26f8948b0e4f3eadfa5055ac3dff351d519912ccf281920e0914e8549b9",
+    "bytes": 31380,
+    "sha": "77e9d807a1dada5309a27dfa9dc71e35f12f8e381b756047adf8200a5fdbe226",
     "fp": {
       "off": {
-        "hash": "82e2a755a3cea28fa6857e80cb475128f0e43509ce09fbb262098dae368c8eb7",
-        "n": 80,
+        "hash": "051a86ee2b602be0f7e18a3fa80405b243f328f6fc1b94c9c6831c65d824eebd",
+        "n": 79,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -6078,7 +6236,7 @@
           "Typing Race",
           "World by World"
         ],
-        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 races:8b175bc1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 comingtolight:9490928f fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065 worldbyworld:010b6b9b"
       },
       "on": {
         "hash": "c14e5c98bbbe1692211a89768a8dc91d0bc61b3cbea434146026ea6faa29263b",
