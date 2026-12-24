@@ -1,6 +1,6 @@
 /* The page of the trial. */
-import { LOCK } from "../lock.js"; import { FORGE } from "../forge.js"; import { FORD } from "../ford.js";
-import { createBackspace } from "../backspace.js"; import { createShift } from "../shift.js";
+import { FORGE } from "../forge.js"; import { FORD } from "../ford.js";
+import { createBattleStage, FIVE } from "../battle-stage.js"; import { createShift } from "../shift.js";
 import { createBossStage } from "../boss-stage.js"; import { createTugStage } from "../tug-stage.js"; import { boutSound } from "../bout-sound.js";
 import { PEOPLE } from "./people.js"; import { soloRound, raidRound, tugRound } from "./rounds.js"; import { keyMs } from "../../../src/assets/js/games/pace.js";
 import WORDS from "../../../src/data/words/en-1k.json";
@@ -8,33 +8,36 @@ import WORDS from "../../../src/data/words/en-1k.json";
 const real = window.fetch; window.fetch = (u, o) => (String(u).endsWith("/data/words/en-1k.json") ? Promise.resolve(new Response(JSON.stringify(WORDS))) : real(u, o));
 const $ = (id) => document.getElementById(id), coarse = matchMedia("(pointer: coarse)").matches, HEART = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17C4 12.500 2 9.500 2 6.500A4.200 4.200 0 0110 4.600 4.200 4.200 0 0118 6.500C18 9.500 16 12.500 10 17z"/></svg>';
 const GAMES = {
-  boss: { title: "Boss Battle", place: "The drowned lock", where: "lock", rule: "Type words to hit it. When it winds up, finish your word or type the guard word.", make: (el, o) => createBossStage(el, { lair: LOCK, beast: createBackspace, players: PEOPLE.slice(0, 1), ...o }), round: soloRound, won: "You won", lost: "The Backspace beat you" },
+  boss: { title: "Boss Battle", place: "The drowned lock", where: "lock", rule: "Type words to hit it. When it winds up, finish your word or type the guard word.", make: (el, o) => createBattleStage(el, { players: PEOPLE.slice(0, 1), ...o }), round: soloRound, won: "You won", lost: "You were beaten" },
   raid: { title: "Boss raid", place: "The mountain's forge", where: "forge", rule: "Hit the boss together. Type rally to bring back a friend.", make: (el, o) => createBossStage(el, { lair: FORGE, beast: createShift, players: PEOPLE.slice(0, 4), ...o }), round: raidRound, won: "The raid is won", lost: "The party is down" },
   tug: { title: "Tug of War", place: "The ford", where: "ford", rule: "Two sides, one rope. Land a word before each beat.", make: (el, o) => createTugStage(el, { place: FORD, players: PEOPLE.slice(0, 6), ...o }), round: tugRound, won: "Your side wins", lost: "Their side wins" },
 };
 let id = "boss", stage = null, round = null, ctx = null, snd = null, on = true, less = matchMedia("(prefers-reduced-motion: reduce)").matches, pace = 40, state = "wait", watch = null, last = 0, hudWas = "", token = 0, stateT = 0;
-const SILENT = new Proxy({}, { get: () => () => {} }), sound = () => snd || SILENT, costs = [];
+const SILENT = new Proxy({}, { get: () => () => {} }), costs = [], PLACE = { typo: "press", slow: "hill", shift: "forge", back: "lock", dead: "belfry" };
+let heardAt = "", from = 0;
+/* The sound of the place that is up; asked for by a boss, it changes place. */
+const sound = (boss) => { if (boss && ctx && PLACE[boss] !== heardAt) { if (snd) snd.stop(0.8); heardAt = PLACE[boss]; snd = boutSound(ctx, heardAt); snd.set(on); } return snd || SILENT; };
 const put = (el, v) => { if (el.textContent !== v) el.textContent = v; };
 
 const api = () => { const el = $("today-stage"); return { stage: el, get width() { return el.clientWidth; }, get height() { return el.clientHeight; }, get reduced() { return less; }, pace, weight: 1, rand: null, sound() {}, hud(k, v, most) { const h = $("today-hud"); h.dataset[k] = v; put(h, k === "won" ? `Pulls ${v}` : h.dataset.hearts != null ? `Hearts ${h.dataset.hearts}, combo ${h.dataset.combo || "x1.0"}` : `Pulls ${h.dataset.won || "0 to 0"}`); void most; }, nextKey() {}, say(t) { put($("say"), t); }, streak() {}, lost() {}, end() {} }; };
-function clear() { token++; if (watch) clearInterval(watch); watch = null; if (round) { round.stop(); round = null; } if (snd) { snd.stop(); snd = null; } for (const q of ["today-hud"]) for (const k of Object.keys($(q).dataset)) delete $(q).dataset[k]; $("today-stage").innerHTML = ""; $("today-stage").className = "today__stage"; $("gx-typed").innerHTML = ""; $("gx-typed").className = "gx-typed"; document.body.classList.remove("playing"); }
-const show = (s) => { state = s; stateT = performance.now(); $("start").hidden = s !== "wait"; $("end").hidden = true; $("cab").dataset.state = s; $("hud").hidden = id === "tug"; if (s === "wait") $("hud").innerHTML = `<b>${GAMES[id].place}</b>`; $("note").hidden = true; };
+function clear() { token++; if (watch) clearInterval(watch); watch = null; if (round) { round.stop(); round = null; } if (snd) { snd.stop(); snd = null; } heardAt = ""; for (const q of ["today-hud"]) for (const k of Object.keys($(q).dataset)) delete $(q).dataset[k]; $("today-stage").innerHTML = ""; $("today-stage").className = "today__stage"; $("gx-typed").innerHTML = ""; $("gx-typed").className = "gx-typed"; document.body.classList.remove("playing"); }
+const show = (s) => { state = s; stateT = performance.now(); $("start").hidden = s !== "wait"; $("end").hidden = true; $("cab").dataset.state = s; $("hud").hidden = id === "tug"; if (s === "wait") $("hud").innerHTML = `<b>${id === "boss" ? Object.values(FIVE)[from][0].name : GAMES[id].place}</b>`; $("note").hidden = true; };
 
 async function open(next, keep = false) {
   clear(); id = next; const G = GAMES[id], mine = token; for (const b of document.querySelectorAll("[data-game]")) b.setAttribute("aria-pressed", String(b.dataset.game === id));
   put($("title"), G.title); put($("rule"), G.rule); $("pace-row").hidden = id === "tug"; show("wait"); hudWas = "";
-  if (!keep) { if (stage) stage.destroy(); stage = G.make($("stage"), { reduced: less }); } const el = $("stage"); await stage.resize(el.clientWidth, el.clientHeight); if (mine !== token) return;
+  if (!keep) { if (stage) stage.destroy(); stage = G.make($("stage"), { reduced: less }); } const el = $("stage"); await stage.resize(el.clientWidth, el.clientHeight); if (id === "boss") await stage.show(Object.keys(FIVE)[from]); if (mine !== token) return; $("bosses").hidden = id !== "boss";
   if (id === "tug") stage.reset(); else stage.wait(); peek(); window.__trial = trial;
 }
 /* Today's stage before a round: the game as its start screen leaves it. */
-async function peek() { const mine = token; $("gx-typed").innerHTML = ""; const r = await GAMES[id].round({ api: api(), stage: quiet(), sound: () => SILENT, end() {}, pace, say() {} }); if (mine !== token || state !== "wait") { return; } if (id !== "tug") r.round.tell("arrive", { boss: r.round.battle.boss(), line: r.round.battle.boss().rule }); $("gx-typed").innerHTML = ""; r.stop(); $("today-stage").classList.add(id === "tug" ? "tw" : "gx-boss"); if (id !== "tug") $("today-stage").dataset.boss = id === "boss" ? "back" : "shift"; }
-const quiet = () => new Proxy({}, { get: (_, k) => (k === "beast" ? { pose: "" } : () => {}), set: () => true });
+async function peek() { const mine = token; $("gx-typed").innerHTML = ""; const r = await GAMES[id].round({ from, api: api(), stage: quiet(), sound: () => SILENT, end() {}, pace, say() {} }); if (mine !== token || state !== "wait") { return; } if (id !== "tug") r.round.tell("arrive", { boss: r.round.battle.boss(), line: r.round.battle.boss().rule }); $("gx-typed").innerHTML = ""; r.stop(); $("today-stage").classList.add(id === "tug" ? "tw" : "gx-boss"); if (id !== "tug") $("today-stage").dataset.boss = id === "boss" ? Object.keys(FIVE)[from] : "shift"; }
+const quiet = () => new Proxy({}, { get: (_, k) => (k === "beast" ? { pose: "" } : k === "show" ? () => new Promise(() => {}) : () => {}), set: () => true });
 
 async function play({ near = null, typist = false } = {}) {
-  const G = GAMES[id]; if (state !== "wait") { await open(id, true); } clear(); const mine = token; if (id === "tug") stage.reset(); else if (stage.beast.pose === "lurk") stage.reset(false); else stage.wait(); show("play"); document.body.classList.toggle("playing", coarse && !typist);
-  try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); snd = boutSound(ctx, G.where); snd.set(on); } catch { snd = null; }
+  const G = GAMES[id], first = id === "boss" && near ? 4 : from; if (state !== "wait") { await open(id, true); } clear(); const mine = token; if (id === "boss") { await stage.show(Object.keys(FIVE)[first]); if (mine !== token) return; } if (id === "tug") stage.reset(); else if (stage.beast.pose === "lurk") stage.reset(false); else stage.wait(); show("play"); document.body.classList.toggle("playing", coarse && !typist);
+  try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); if (id !== "boss") { snd = boutSound(ctx, G.where); snd.set(on); } } catch { snd = null; }
   if (!typist) $("type").focus({ preventScroll: true }); fit();
-  const r = await G.round({ api: api(), stage, sound, pace, say: (t) => put($("say"), t), end: (won) => finish(won) }); if (mine !== token) { r.stop(); return; } round = r; last = performance.now(); r.start();
+  const r = await G.round({ api: api(), stage, sound, pace, from: first, say: (t) => put($("say"), t), end: (won) => finish(won) }); if (mine !== token) { r.stop(); return; } round = r; last = performance.now(); r.start();
   if (near != null) setTimeout(() => { if (mine === token) r.near(near); }, id === "tug" ? 1900 : 2900);
   if (typist) { let n = 0; watch = setInterval(() => { if (!round || state !== "play") return; n++; if (near === false && performance.now() - stateT > (id === "tug" ? 1900 : 3000)) return; const k = round.want(); if (k == null) return; if (n % 37 === 0) press("~"); else press(k); }, keyMs(Math.max(pace, 45)) * 0.86); }
 }
@@ -52,13 +55,14 @@ const KEYS = (e) => { if (e.metaKey || e.ctrlKey || e.altKey || state !== "play"
 $("type").addEventListener("keydown", KEYS); $("type").addEventListener("input", (e) => { if (e.data) for (const ch of e.data) press(ch); else if (/^delete/.test(e.inputType || "") && round) round.round.backspace(false); $("type").value = " "; }); $("cab").addEventListener("click", (e) => { if (state === "play" && !e.target.closest("button")) $("type").focus({ preventScroll: true }); });
 $("go").onclick = () => play(); $("again").onclick = () => play(); $("watch").onclick = () => play({ typist: true }); $("win").onclick = () => play({ near: true, typist: true }); $("loss").onclick = () => play({ near: false, typist: true });
 for (const b of document.querySelectorAll("[data-game]")) b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.game); open(b.dataset.game); };
+for (const b of document.querySelectorAll("[data-boss]")) b.onclick = () => { from = Number(b.dataset.boss); for (const q of document.querySelectorAll("[data-boss]")) q.setAttribute("aria-pressed", String(q === b)); open("boss", true); };
 for (const b of document.querySelectorAll("[data-pace]")) b.onclick = () => { pace = Math.max(15, Math.min(130, pace + Number(b.dataset.pace))); put($("pace"), `${pace} wpm`); };
 for (const b of document.querySelectorAll(".js-sound")) b.onclick = () => { on = !on; for (const q of document.querySelectorAll(".js-sound")) q.setAttribute("aria-pressed", String(on)); sound().set(on); };
 $("less").setAttribute("aria-pressed", String(less)); $("less").onclick = () => { less = !less; $("less").setAttribute("aria-pressed", String(less)); $("today").toggleAttribute("data-reduced", less); open(id); }; $("today").toggleAttribute("data-reduced", less);
 $("leave").onclick = () => open(id, true);
 
 function hud() {
-  if (!round || state === "wait") return; const q = round.hud(), key = JSON.stringify(q, (k, v) => (typeof v === "number" ? Math.round(v * 200) / 200 : v)); if (key === hudWas) return; hudWas = key; const hearts = (n, most) => Array.from({ length: most }, (_, i) => `<i class="${i < n ? "" : "gone"}">${HEART}</i>`).join("");
+  if (!round || state === "wait") return; const q = round.hud(), bar = $("hud").querySelector(".hp i"); if (bar && q.hp != null) { const v = `scaleX(${Math.max(0, q.hp).toFixed(3)})`; if (bar.dataset.v !== v) bar.style.transform = bar.dataset.v = v; } const key = JSON.stringify({ ...q, hp: 0 }); if (key === hudWas) return; hudWas = key; const hearts = (n, most) => Array.from({ length: most }, (_, i) => `<i class="${i < n ? "" : "gone"}">${HEART}</i>`).join("");
   $("hud").innerHTML = id === "tug" ? "" : `<div class="boss"><b>${q.name}</b><span class="hp"><i style="transform:scaleX(${Math.max(0, q.hp).toFixed(3)})"></i></span></div>${q.seats ? `<div class="seats">${q.seats.map((s, i) => `<span class="${s.hearts > 0 ? "" : "down"}"><u style="background:${PEOPLE[i].color}"></u>${s.name}<em aria-label="${s.hearts} hearts">${s.hearts > 0 ? hearts(s.hearts, 3) : "Down"}</em></span>`).join("")}</div>` : `<div class="hearts" aria-label="${Math.max(0, q.hearts)} hearts">${hearts(q.hearts, q.most)}</div>`}`;
   $("note").hidden = !q.rule; if (q.rule) put($("note"), q.rule);
 }

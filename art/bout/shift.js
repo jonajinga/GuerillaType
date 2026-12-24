@@ -98,11 +98,11 @@ export function createShift({ scale = 1, seed = 23, reduced = false } = {}) {
   const legKept = (s) => kept([s > 0 ? 10 : -270, -290, 260, 302], S, (c) => { c.save(); c.scale(s, 1); lay(c, s > 0 ? legL : legR); c.restore(); put(c, "leg", s); }), LEGS = { 1: legKept(1), "-1": legKept(-1) };
   const RUFF = kept([-262, -196, 524, 366], S, (c) => { lay(c, ruff); for (const q of [-1, 1]) { c.save(); c.scale(q, 1); c.translate(-30, 16); lay(c, horn); c.restore(); } }), HEAD = kept([-130, -170, 260, 290], S, (c) => { lay(c, skull); put(c, "head"); });
   function eyes(g) {
-    const heat = body.get("heat"), lid = clamp(Math.max(body.get("lid"), shut)), lx = body.get("look") * 5;
+    const heat = body.get("heat"), lid = clamp(Math.max(body.get("lid"), shut)), lx = body.get("look") * 8 + (reduced ? 0 : Math.sin(t * 0.9) * 0.8), ly = 2.4;
     for (const s of [-1, 1]) {
       g.save(); g.beginPath(); g.moveTo(s * 32, -35); g.quadraticCurveTo(s * 50, -58, s * 74, -43); g.quadraticCurveTo(s * 56, -22, s * 32, -35); g.clip();
-      g.fillStyle = "#ffe2a0"; g.fillRect(s > 0 ? 28 : -78, -62, 50, 44); const q = g.createRadialGradient(s * 53 + lx, -40, 1, s * 53 + lx, -40, 14); q.addColorStop(0, heat > 0.5 ? "#ff4a1e" : "#ff9a2e"); q.addColorStop(1, heat > 0.5 ? "#a31a10" : "#a8480e"); g.fillStyle = q; ell(g, s * 53 + lx, -40, 11.5); g.fillStyle = "#1a0608"; g.beginPath(); g.roundRect(s * 53 + lx - 8, -43.5, 16, 7, 3); g.fill(); g.fillStyle = "#fff"; ell(g, s * 53 + lx - 4, -46, 2.8, 2.2);
-      if (lid > 0.01) { g.fillStyle = tint(COAT, 0.8); g.fillRect(s > 0 ? 26 : -80, -64, 56, 6 + lid * 40); }
+      g.fillStyle = "#ffe2a0"; g.fillRect(s > 0 ? 28 : -78, -62, 50, 44); const q = g.createRadialGradient(s * 53 + lx, -40 + ly, 1, s * 53 + lx, -40 + ly, 14); q.addColorStop(0, heat > 0.5 ? "#ff4a1e" : "#ff9a2e"); q.addColorStop(1, heat > 0.5 ? "#a31a10" : "#a8480e"); g.fillStyle = q; ell(g, s * 53 + lx, -40 + ly, 12); g.fillStyle = "#1a0608"; g.beginPath(); g.roundRect(s * 53 + lx - 7.5, -43 + ly, 15, 6.4, 3); g.fill(); g.fillStyle = "#fff"; ell(g, s * 53 + lx - 4, -46 + ly, 3.4, 2.7);
+      if (lid > 0.01) { g.fillStyle = tint(COAT, 0.8); g.fillRect(s > 0 ? 26 : -80, -64, 56, 6 + lid * 40); g.fillStyle = "#170a18"; g.fillRect(s > 0 ? 26 : -80, -60 + lid * 40, 56, 3); }
       g.restore();
       g.save(); g.translate(s * 50, -52); g.rotate(-s * (body.get("brow") * 0.34 - 0.04)); g.translate(0, body.get("brow") * 6); const p = new Path2D(); p.moveTo(-26, -9); p.quadraticCurveTo(0, -18, 28, -8); p.lineTo(26, 6); p.quadraticCurveTo(0, -3, -25, 5); p.closePath(); g.fillStyle = tint(DARK, 1); g.fill(p); g.strokeStyle = tint(COAT, 1.4); g.lineWidth = 2; g.stroke(P("M-25,-9 Q0,-18 27,-8")); g.restore();
     }
@@ -123,14 +123,16 @@ export function createShift({ scale = 1, seed = 23, reduced = false } = {}) {
     armor: A, body, get t() { return t; }, get heat() { return body.get("heat"); }, get pose() { return pose; },
     to(name) { pose = name; if (name === "strike") body.kick({ hy: 260, hs: 0.8, lift: -5 }); if (name === "reel") body.kick({ hy: -170, rot: 0.8 }); },
     set({ anger: a = anger, wind: w = wind }) { anger = a; wind = w; },
-    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 0.8) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; const s = Math.sign(q ? PLATES[q.i].x * (q.side || 1) : 0) || (r() < 0.5 ? 1 : -1); body.kick({ hx: -s * 40 * k, rot: -s * 0.7 * k, hy: -130 * k, jaw: 1.5 + 3 * k, push: 200 * k, ring: s * 4 }); shut = 0.8; },
+    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 0.8) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; const s = Math.sign(q ? PLATES[q.i].x * (q.side || 1) : 0) || (r() < 0.5 ? 1 : -1); body.kick({ hx: -s * 40 * k, rot: -s * 0.7 * k, hy: -130 * k, jaw: 1.5 + 3 * k, push: 200 * k, ring: s * 4 }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
+    /* Its eyes go to whoever struck last, -1 to 1 across the stage. */
+    lookAt(v) { body.s.look.to = v; },
     enter(at = 1) { body.set({ rise: at }); },
     step(dt) { t += dt; flush = Math.max(0, flush - dt * 4.5); shut = Math.max(0, shut - dt * 5); blink -= dt; if (blink < 0) { blink = 2 + r() * 4; shut = 1; } body.go((POSES[pose] || POSES.idle)()); const hit = pose === "strike"; const low = pose === "fall"; for (const k of ["hy", "hs", "lift", "hx", "rot"]) { body.s[k].stiff = hit ? 210 : low ? 1.2 : k === "lift" ? 16 : 5; body.s[k].damp = hit ? 25 : low ? 2.2 : k === "lift" ? 8 : 4.6; } body.s.down.stiff = 1.2; body.s.down.damp = 2.2; body.step(dt, reduced); A.step(dt); },
     draw(g) {
       const br = reduced ? 0 : Math.sin(t * (1.1 + anger)), down = body.get("down"), push = body.get("push") * 0.06, rise = clamp(body.get("rise"), 0, 1.2), lift = clamp(body.get("lift"), 0, 1.2);
       g.save(); g.lineJoin = "round"; const z = 1 - rise * 0.3; g.scale(z, z); g.translate(0, -rise * 30);
       g.fillStyle = "rgba(10,2,10,.5)"; ell(g, 0, 2, 280, 24);
-      g.save(); g.translate(0, down * 128 - push); g.scale(1 + br * 0.006, 1 + br * 0.012 - down * 0.06); const h = Math.round(clamp(body.get("heat") * 1.15) * 4) / 4; lay(g, BODY(`${h}${A.key("body")}`, h)); at(g, "body"); g.restore();
+      g.save(); g.translate(0, down * 128 - push); g.scale(1 + br * 0.006, 1 + br * 0.012 - down * 0.06); const h = Math.round(clamp(body.get("heat") * 1.15) * 2) / 2; lay(g, BODY(`${h}${A.key("body")}`, h)); at(g, "body"); g.restore();
       for (const s of [-1, 1]) { const up = s > 0 ? lift : 0; g.save(); g.translate(s * (up * 14 + down * 34), -up * 74); g.scale(1, 1 - clamp(down) * 0.52); lay(g, LEGS[s](A.key("leg"))); at(g, "leg", s); g.restore(); }
       head(g, br); g.restore(); this.k = [z, rise];
     },

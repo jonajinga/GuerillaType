@@ -83,11 +83,11 @@ export const LOCK = {
   near: ({ w, h, S }) => { const bw = Math.min(w, 150 * S), bh = Math.min(h, 118 * S); return [[w - bw, h - bh, bw, bh]]; },
   /* What is always alive: the water through the gate, moths at the lamp,
      and mist. In units, behind the beast. */
-  behind(g, { t, half, reduced, players }) {
+  behind(g, { t, half, reduced, lite }) {
     const gx = gateX(half), tt = reduced ? 0.6 : t;
     for (const [x, y, w, k] of [[gx - 74, -128, 20, 1], [gx + 1, -190, 7, 0.7], [gx + 58, -60, 11, 0.8]]) {
       const l = -y + 4, q = g.createLinearGradient(0, y, 0, 6); q.addColorStop(0, `rgba(170,232,236,${0.75 * k})`); q.addColorStop(1, `rgba(214,248,250,${0.5 * k})`); g.fillStyle = q; g.beginPath(); g.moveTo(x - w * 0.5, y); g.bezierCurveTo(x - w * 0.5 - 3, y + l * 0.4, x - w * 0.7, y + l * 0.7, x - w * 0.9, 6); g.lineTo(x + w * 0.9, 6); g.bezierCurveTo(x + w * 0.7, y + l * 0.7, x + w * 0.5 + 3, y + l * 0.4, x + w * 0.5, y); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < w / 1.6; i++) { const a = ((tt * (0.9 + (i % 3) * 0.2) + i * 0.37) % 1), xx = x + ((i / (w / 1.6)) - 0.5) * w * (1 + a * 0.7); g.moveTo(xx, y + a * a * l); g.lineTo(xx, Math.min(4, y + a * a * l + 9 + a * 12)); } g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.5; g.beginPath(); const gap = lite ? 4 : 1.6; for (let i = 0; i < w / gap; i++) { const a = ((tt * (0.9 + (i % 3) * 0.2) + i * 0.37) % 1), xx = x + ((i / (w / gap)) - 0.5) * w * (1 + a * 0.7); g.moveTo(xx, y + a * a * l); g.lineTo(xx, Math.min(4, y + a * a * l + 9 + a * 12)); } g.stroke();
       g.fillStyle = "rgba(225,250,252,.5)"; for (let i = 0; i < 6; i++) { const a = (tt * 0.8 + i / 6) % 1; g.globalAlpha = (1 - a) * 0.6 * k; ell(g, x + Math.sin(i * 5) * w * 1.3 * (0.6 + a), 3 - a * 9, (5 + a * 13), 3 + a * 6); } g.globalAlpha = 1;
     }
   },

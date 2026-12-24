@@ -14,7 +14,7 @@ export const FORGE = {
   mood: ["rgba(255,80,10,0)", "rgba(190,40,10,.42)"],
   layout(w, h, n = 1) {
     const S = Math.max(0.5, Math.min(1.25, h / 480)), half = w / S / 2, b = Math.min(0.8, (half * 2) / 690), size = (n > 1 ? 104 : 116) * lerp(0.84, 1, clamp((half * 2 - 500) / 300)), gap = Math.min(150, (half * 2 - 40) / n);
-    return { S, half, y0: h * 0.735, beast: { x: 0, y: 0, s: b }, players: Array.from({ length: n }, (_, i) => ({ x: (i - (n - 1) / 2) * gap, y: (h * 0.265) / S - 15 - (i === 0 || i === n - 1 ? 5 : 0) })), size };
+    return { S, half, y0: h * 0.735, beast: { x: 0, y: 0, s: b }, players: Array.from({ length: n }, (_, i) => ({ x: n < 2 ? -half * 0.52 : (i - (n - 1) / 2) * gap, y: (h * 0.265) / S - 15 - (i === 0 || i === n - 1 ? 5 : 0) })), size };
   },
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S, sx = Math.min(half - 46, 330);

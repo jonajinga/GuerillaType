@@ -26,42 +26,43 @@ export function room({ game, size, pace, order = [], leadMs = 2600, seed = Math.
 const count = (w) => [...w].length;
 /* What a boss round tells the new stage and its sound, for the player's own seat. */
 function tellBoss({ stage: S, sound, end, raid }) {
-  let last = "", over = false;
+  let over = false, since = 0;
   S.onLand = (s) => { if (s.eaten) return; if (!s.last) { sound().hit(0.2, false); return; } if (s.p.i !== 0 && raid) sound().hit(0.1); else { sound().hit(s.big); if (s.counter) sound().counter(); sound().hurt(s.big); } };
   S.onBreak = () => sound().broke();
   return {
-    done: () => over, finish(won) { if (over) return; over = true; end(won); },
+    done: () => over, since: () => since, finish(won) { if (over) return; over = true; end(won); },
     on(name, d, battle) {
       const s = battle.s; if (over) return;
-      if (name === "arrive") { S.arrive(); sound().arrive(); }
+      if (name === "arrive") { since = s.t; if (!raid && d.boss) { S.show(d.boss.id).then(() => { if (over) return; S.arrive(); sound(d.boss.id).arrive(); }); } else { S.arrive(); sound().arrive(); } }
       if (name === "wind") { S.wind(); sound().wind(d.ms / 1000); }
       if (name === "guard") { S.guard(0); sound().guard(); if (!raid) sound().roar(); }
       if (name === "hit") { const hp = Math.max(0, s.hp / s.hpMax); S.hit(0, { text: [...s.word], combo: d.combo, counter: d.counter, hp }); sound().word(count(s.word), d.combo); }
+      if (name === "heal") { S.heal(); sound().heal(); }
       if (name === "bite") { const text = [...s.word].slice(0, s.typed + (d.eats ? 2 : 0)); if (d.eats) S.bite(0, text.join(""), 2); else S.snap(); if (d.eats || s.typed) sound().bite(d.eats); }
       if (name === "strike") { if (!raid) { S.strike(0); sound().roar(); } setTimeout(() => sound().heart(), 160); }
-      if (name === "beaten") { S.settle(0); S.beaten(); sound().fall(); over = true; end(true); }
+      if (name === "beaten") { S.settle(0); S.beaten(); sound().fall(); if (d.last || raid) { over = true; end(true); } else S.ready(battle.next()); }
       if (name === "over" && !d.won) { over = true; end(false); }
-      last = name;
     },
     frame(battle) {
-      const s = battle.s, hp = s.hp / s.hpMax, T = battle.times; if (over) return {};
+      const s = battle.s, hp = s.hp / s.hpMax, T = battle.times, id = battle.boss().id; if (over || !S.beast) return {};
       if (s.phase === "fight") { S.typed(0, s.word ? [...s.word].slice(0, s.typed).join("") : "", s.combo); if (s.guard) S.guarding(0, s.guarded / count(s.guard)); if (!s.wind && !s.stagger && ["wind", "dazed"].includes(S.beast.pose)) S.rest(); }
       const angry = Math.min(1, (1 - hp) * 1.15); sound().anger(angry);
-      return { windAt: s.wind ? Math.min(1, s.winding / s.windMs) : 0, bite: battle.boss().id === "back" ? Math.min(1, s.bite / T.bite) : 0, angry };
+      return { windAt: s.wind ? Math.min(1, s.winding / s.windMs) : 0, bite: id === "back" ? Math.min(1, s.bite / T.bite) : 0, idle: id === "slow" && s.phase === "fight" ? Math.min(1, s.idle / T.patience) : 0, clock: s.phase === "fight" ? Math.min(1, s.clock / s.span) : 0, angry };
     },
   };
 }
 
-export async function soloRound({ api, stage, sound, end }) {
-  let tell = null; const seat = { order: [3, 4], raid: null, on: (n, d, b) => tell && tell.on(n, d, b), before() {}, changed: () => false, rally: () => null, key: () => null };
-  const round = await boss.create(api, "battle", seat); tell = tellBoss({ stage, sound, end }); tell.on("arrive", {}, round.battle); const s = round.battle.s;
+const IDS = ["typo", "slow", "shift", "back", "dead"];
+export async function soloRound({ api, stage, sound, end, from = 0 }) {
+  const order = [0, 1, 2, 3, 4].slice(from); let tell = null; const seat = { order, raid: null, on: (n, d, b) => tell && tell.on(n, d, b), before() {}, changed: () => false, rally: () => null, key: () => null };
+  const round = await boss.create(api, "battle", seat); tell = tellBoss({ stage, sound, end }); round.battle.next = () => IDS[order[round.battle.s.at + 1]]; tell.on("arrive", { boss: round.battle.boss() }, round.battle); const s = round.battle.s;
   return {
     round, kind: "boss", start() { round.start(); }, frame(dt) { round.frame(dt); return tell.frame(round.battle); }, combo: () => s.combo,
-    hud: () => ({ name: round.battle.boss().name, hp: tell.done() && s.phase === "fall" ? 0 : s.hp / s.hpMax, hearts: s.hearts, most: HEARTS, rule: s.t < 5200 ? round.battle.boss().rule : "" }),
+    hud: () => ({ name: round.battle.boss().name, hp: tell.done() && s.phase === "fall" ? 0 : s.hp / s.hpMax, hearts: s.hearts, most: HEARTS, rule: s.t - tell.since() < 5200 ? round.battle.boss().rule : "" }),
     /* What a typist would press next, for "Watch it played". */
     want: () => (s.phase !== "fight" ? null : s.wind && s.target === "guard" ? [...s.guard][s.guarded] : s.wind && s.guard && count(s.word) - s.typed > 4 && !s.typed ? [...s.guard][0] : [...s.word][s.typed]),
     near(won) { if (won) { s.hp = s.hpMax * 0.2; stage.taken(0.2); } else { s.hearts = 1; s.hp = s.hpMax * 0.45; stage.taken(0.45); s.clock = Math.max(0, s.quiet - 1500); } },
-    stop() { round.destroy(); }, facts: () => [["Counters", s.counters], ["Guards", s.guards], ["Hearts left", Math.max(0, s.hearts)]],
+    stop() { round.destroy(); }, facts: () => [["Bosses beaten", s.beaten], ["Counters", s.counters], ["Guards", s.guards], ["Hearts left", Math.max(0, s.hearts)]],
   };
 }
 
@@ -76,7 +77,7 @@ export async function raidRound({ api, stage: S, sound, end, pace, size = 4 }) {
       const y = was.seats[i], hit = x[6] - y[6];
       /* All the room says of the others is how much harm they did: so many
          keys, in their own color, with nothing on them. */
-      if (i && hit > 0) { busy[i] = hit; S.hit(i, { text: Array(Math.max(2, Math.min(8, Math.round(hit / 1.4)))).fill(" "), combo: x[2] > y[2] ? 9 : Math.min(9, hit), counter: x[2] > y[2], hp: st.hp / st.max }); }
+      if (i && hit > 0) { busy[i] = hit; S.hit(i, { text: Array(Math.max(1, Math.min(4, Math.round(hit / 2.5)))).fill(" "), combo: x[2] > y[2] ? 9 : Math.min(9, hit), counter: x[2] > y[2], hp: st.hp / st.max }); }
       if (i && x[0] < y[0]) { S.hurt(i); sound().heart(); } if (x[0] <= 0 && y[0] > 0) { S.down(i); sound().down(); } if (x[0] > 0 && y[0] <= 0) { S.back(i); sound().rally(); }
     });
     was = st; if (!tell.done() && (st.phase === "fall" || st.at > 0)) { S.settle(0); S.beaten(); sound().fall(); r.leave(); tell.finish(true); } else if (st.over === "lost") { r.leave(); tell.finish(false); }

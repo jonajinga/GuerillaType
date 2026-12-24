@@ -1,1 +1,9 @@
-{ "rows": [["Boss Battle", "40 ms", "48 ms", "2", "27 KB"], ["Boss raid", "32 ms", "48 ms", "2", "26 KB"], ["Tug of War", "24 ms", "32 ms", "1", "19 KB"]], "frame": "5.5 ms in Boss Battle, 5.3 ms in the raid, and 3.4 ms in Tug of War" }
+{ "rows": [
+  ["The Typo", "32 ms", "40 ms", "2", "3.1 ms", "48 KB for all five"],
+  ["The Slow Key", "32 ms", "56 ms", "1", "3.3 ms", ""],
+  ["The Stuck Shift", "32 ms", "32 ms", "2", "4.3 ms", ""],
+  ["The Backspace", "32 ms", "32 ms", "2", "4.9 ms", ""],
+  ["The Deadline", "32 ms", "32 ms", "2", "3.7 ms", ""],
+  ["Boss raid", "32 ms", "40 ms", "2", "3.6 ms", "26 KB"],
+  ["Tug of War", "24 ms", "32 ms", "2", "3.7 ms", "19 KB"]
+] }

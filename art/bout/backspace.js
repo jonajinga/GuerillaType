@@ -143,8 +143,10 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
     to(name) { pose = name; if (name === "strike") body.kick({ x: -500, y: 260 }); if (name === "reel") body.kick({ x: 260, rot: 1.1 }); },
     set({ anger: a = anger, bite: b = bite, wind: w = wind }) { anger = a; bite = b; wind = w; },
     /* Struck: how hard, 0 to 1. */
-    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 0.8) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; body.kick({ x: 380 * k, rot: 2.4 * k, y: -130 * k, jaw: 4 * k, fin: 2 * k }); shut = 0.8; },
+    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 0.8) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; body.kick({ x: 380 * k, rot: 2.4 * k, y: -130 * k, jaw: 4 * k, fin: 2 * k }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
     snap() { body.set({}); body.kick({ jaw: -26, rot: -0.7, x: -60 }); body.s.jaw.to = 0; open = -0.25; },
+    /* Its eyes go to whoever struck last, -1 to 1 across the stage. */
+    lookAt(v) { body.s.look.to = v; },
     enter(at = -1.5) { body.set({ rise: at }); },
     step(dt) {
       t += dt; const p = (POSES[pose] || POSES.idle)(); flush = Math.max(0, flush - dt * 4.5); shut = Math.max(0, shut - dt * 5); open = Math.min(0, open + dt);

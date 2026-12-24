@@ -16,7 +16,7 @@ h1{font-size:clamp(1.75rem,4vw,2.5rem);line-height:1.08;letter-spacing:-.02em;ma
 button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);background:var(--bg-0);border-radius:10px;padding:8px 16px;cursor:pointer}
 button:focus-visible{outline:3px solid light-dark(#1f5fbf,#8fbaff);outline-offset:2px}button.go{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0);font-weight:600;padding-inline:28px}
 .seg{display:inline-flex;margin:12px 0 14px;border:1px solid var(--rule);border-radius:10px;overflow:hidden;max-width:100%}.seg button{border:0;border-radius:0;padding:8px clamp(10px,2.4vw,20px)}.seg button+button{border-left:1px solid var(--rule)}.seg button[aria-pressed=true]{background:var(--fg-0);color:var(--bg-0)}.seg button:focus-visible{outline-offset:-4px}
-.both{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}@media(min-width:1000px){.both{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
+#bosses{display:flex;flex-wrap:wrap;width:fit-content;margin-top:0}#bosses[hidden]{display:none}.both{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}@media(min-width:1000px){.both{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
 #cab{position:relative;display:flex;flex-direction:column;border-radius:14px;background:var(--bg-1);overflow:hidden}
 #scene{position:relative}#stage{position:relative;height:clamp(300px,54vh,540px);background:#101820;overflow:hidden}
 #type{position:absolute;left:0;bottom:0;width:100%;height:1px;opacity:0;border:0;padding:0;font-size:16px}
@@ -48,6 +48,8 @@ body.playing{overflow:hidden}body.playing #cab{position:fixed;z-index:50;left:0;
 <h1>Three bouts, a trial</h1>
 <p>New art, motion, and sound for Boss Battle, Boss raid, and Tug of War. The rules are today&rsquo;s. Nothing here is in the site yet.</p>
 <div class="seg" role="group" aria-label="Game"><button data-game="boss" aria-pressed="true">Boss Battle</button><button data-game="raid" aria-pressed="false">Boss raid</button><button data-game="tug" aria-pressed="false">Tug of War</button></div>
+<div id="bosses" class="seg" role="group" aria-label="Start at">
+<button data-boss="0" aria-pressed="true">The Typo</button><button data-boss="1" aria-pressed="false">The Slow Key</button><button data-boss="2" aria-pressed="false">The Stuck Shift</button><button data-boss="3" aria-pressed="false">The Backspace</button><button data-boss="4" aria-pressed="false">The Deadline</button></div>
 <div class="both">
   <div>
     <div id="cab" data-state="wait">
