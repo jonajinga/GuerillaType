@@ -28,6 +28,7 @@
  * part of the file names: a picture cut again gets the next number.
  *
  * Runs in the browser and in Node: no window or document at the top level. */
+import { dataUrl } from "./data-url.js";
 
 export const SPACE_GROUP = { id: "space", name: "Space" };
 
@@ -233,7 +234,7 @@ export const spaceBy = (b) => spaceSource(b).telescope || b.credit;
 
 /* The files of one picture, as served by this site. */
 export function spaceFiles(b) {
-  const base = `/assets/img/space/${b.id}-${b.v}`;
+  const base = dataUrl(`/assets/img/space/${b.id}-${b.v}`);
   return { wideAvif: `${base}-wide.avif`, tallAvif: `${base}-tall.avif` };
 }
 
