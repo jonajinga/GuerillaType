@@ -6,6 +6,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.
 - The 254 old ballads stay closed there as a kind. They were not read one by one.
+- What a second look at the place found: the challenges that draw a speech or a poem, the text of the year, and the 267 poems picked for everyone are closed; the search leaves out the guide's pages on what a child has not; and a heading, a line, and a row that promised it are gone. The speeches among the lessons stay.
 ## Release TBA (child-settings): a child's place has only its own settings (2026-12-24)
 
 - In a child's place, Settings holds what belongs to that place. Account, and Profile and data, are the adult's, wherever they are opened from.
