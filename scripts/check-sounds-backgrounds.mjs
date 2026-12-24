@@ -798,6 +798,65 @@ if (!BASE) {
     chk(requests.filter((u) => /-(wide|tall)\.avif/.test(u)).every((u) => u === st.src) && errors.length === 0, "no other picture is asked for, and no uncaught error", errors.join(" | "));
     await context.close();
   }
+  /* Beside a scroll bar the picture does not fill the window, and a
+     browser counts a picture as the page's largest paint (backdrop.js,
+     drawDay). Playwright hides the bars, so this browser keeps them. */
+  {
+    const barred = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      const context = await barred.newContext({ viewport: { width: 1350, height: 940 }, serviceWorkers: "block" });
+      await context.route((u) => !u.href.startsWith(BASE) && !(DATA && u.href.startsWith(DATA)), (route) => route.abort());
+      await context.addInitScript(() => {
+        window.__largest = [];
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__largest.push(!!(e.element && e.element.closest(".backdrop"))); }).observe({ type: "largest-contentful-paint", buffered: true });
+      });
+      const page = await context.newPage();
+      const shown = () => page.waitForSelector("body > .backdrop canvas.is-loaded", { state: "attached", timeout: 15000 }).then(() => page.waitForTimeout(700)).catch(() => {});
+      const look = (how) => page.evaluate((how) => ({
+        how, bar: innerWidth - document.documentElement.clientWidth, drawn: !!document.querySelector("body > .backdrop canvas.is-loaded"),
+        early: !!document.querySelector("body > .backdrop[data-early]"), entries: window.__largest.length, counted: window.__largest.filter(Boolean).length,
+      }), how);
+      await page.goto(BASE + "/rhymes/");
+      await shown();
+      seen.push(await look("first"));
+      await setPrefs(page, { dailyPicture: true });
+      await page.goto(BASE + "/rhymes/");
+      await shown();
+      await page.waitForFunction(() => { const m = JSON.parse(localStorage.getItem("tt:paint") || "null"); return !!(m && m.p && m.p.day); }, null, { timeout: 8000 }).catch(() => {});
+      await page.goto(BASE + "/rhymes/");
+      await shown();
+      seen.push(await look("saved"));
+      await context.close();
+    }
+    await barred.close();
+    chk(seen.every((s) => s.bar > 0 && s.entries > 0 && s.drawn && s.counted === 0 && s.early === (s.how === "saved")),
+      "beside a scroll bar the day's picture is never the page's largest paint, fetched or laid in early (six visits each)", JSON.stringify(seen.filter((s) => !(s.bar > 0 && s.entries > 0 && s.drawn && s.counted === 0 && s.early === (s.how === "saved")))));
+  }
+  /* The picture's coming restyles its own layer and not the whole page:
+     on the Library each full pass took a slow phone about 0.15 s. The page
+     is at rest first; then every style pass is counted. */
+  {
+    const { context, page } = await fresh();
+    let go;
+    const held = new Promise((r) => { go = r; });
+    await context.route("**/data/picture-days.json*", async (route) => { await held; await route.continue(); });
+    await page.goto(BASE + "/library/");
+    await page.waitForTimeout(2500);
+    const cdp = await context.newCDPSession(page), seen = [];
+    cdp.on("Tracing.dataCollected", (e) => seen.push(...e.value));
+    await cdp.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["devtools.timeline"] } });
+    go();
+    await page.waitForFunction(() => document.querySelector(".backdrop") && document.documentElement.hasAttribute("data-backdrop-dim"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const ended = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
+    await cdp.send("Tracing.end");
+    await ended;
+    const passes = seen.filter((e) => e.name === "UpdateLayoutTree" && e.args && e.args.elementCount).map((e) => e.args.elementCount);
+    const drawn = await page.evaluate(() => [...document.querySelectorAll("*")].filter((e) => e.getClientRects().length).length);
+    chk((await behind(page)).layer && passes.length > 0 && drawn > 1000 && Math.max(...passes) < drawn / 4, "the day's picture comes to the Library without the whole page being styled again", `passes over ${passes.join(", ")} elements; ${drawn} are drawn`);
+    await context.close();
+  }
   /* Nothing is fetched under a person's hands. */
   {
     const { context, page, requests } = await fresh();

@@ -9,11 +9,112 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is true: how hard each world pulls, how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
 
-## Release tba-fireworks-light: Fireworks answers its first keys at once (2026-12-24)
+## Release 932: The whole photograph of a race's finish (2026-12-24)
+
+- The race's end card was one line too tall on a phone when its service points line wrapped ("No service points: accuracy 80% is under 85%.", or a week in five figures), which put two buttons 13 px under the tab bar. `games-words` caught it now and then, when its robot typed too fast to earn points.
+- The photograph keeps its own shape at every size, where it was cropped to a strip that cut off the driver's head, and is 7rem tall on a phone.
+- `games-words` puts the longest lines in the card itself and measures the buttons again, so it no longer waits on chance.
+
+## Release 931: the tour, a file, and a run not posted, in fewer words (2026-12-24)
+
+- The first three of ten groups of words (the owner: "the less text we have for the ui/UX the better", since the site will be translated). An error still says what happened and what to do next.
+- A run not posted: ranked runs, quotes, game rounds, and endless runs each said the same reasons in words of their own. They share one list now, `lb/not-posted.js`.
+- The tour: the card points at the thing it speaks of, so it no longer names every part of it.
+- A file that cannot be read: one or two short sentences for each kind. A file of an unknown kind and one that failed say the same, since what to do is the same.
+
+## Release 930: the camp moves (2026-12-24)
+
+- The owner: "Yes but is it animated nicely?" It was not: the flame was one drawing stretched to and fro, and the rest stood still. Then: "yes and make sure things like the flag is also animated with motion", and to the gorilla's breathing and blinking, "yes definitely". The rule in CLAUDE.md and docs/rules.md says so.
+- `foot/fire.js` draws the fire frame by frame: five tongues whose waves climb them, licks that break off, embers, and the kettle's steam, with the light behind the camp in step. It runs in a worker, which is the same file, and on the page at half the rate where a browser cannot do that.
+- `foot/paint.js` parts what moves from what does not, each a plane that turns about the point it hangs by or stands on: the oak's leaves, the lamps, the lanterns, the kettle, the tent's flaps, the grass, the reeds, the water's edge, the ripples, and the boat. The bands of the reflection end on whole pixels, which takes away faint lines.
+- The flag is twelve strips. Each rises, falls, and leans a little after the one before it, and more toward the free edge. `windOf` in `foot/light.js` gives each weather its wind: how far things move, how high and how quick the flag's wave is, and how fast the clouds go.
+- The gorilla is a box of his own that breathes. The bandana's two ends turn about the knot. A blink is four small drawings at uneven times, by the logo's own eyes, and he does not blink while he winks. Friends and visitors breathe too.
+- A part of the camp whose drawing has not changed is left alone, so a wink starts nothing else again.
+- The test of whether a device keeps up looks at one frame in eight, not at every one. Looking at each made the page's thread work, and that work was what it found: with the processor slowed four times, a phone's page was judged too slow for a scene it can show.
+- More than a screen out of view, or anywhere out of view while a run is on, the camp is not drawn at all (`data-far`). Scrolled away on a phone's page it had held 66 layers where the page alone has 8; now it holds 9. In the race of two, at a quarter of the speed, a key took 40 ms with the camp drawn below the screen, and 20 with it left out. The sky's drawings are as wide as the window and not 3,000 px.
+- The gate `footer`, part F, holds: the flag in 24 seasons and weathers; no two things in the same time; the breath and the blinks; the fire's light, which may turn by a tenth twice in a second at most; a phone slowed four times, where the scene moves and takes under 15 percent of the page's thread; and all of it still with less motion, during a run, and under a game. Part B now reads every part of the camp's drawing.
+
+## Release 929: Punctuation Storm at a lighthouse (2026-12-24)
+
+- The rules, the points, and the bests are untouched; every mode stands on the new stage. The shields' hearts are gone from the strip above: the lamps at the gallery are the count, and the screen reader is told the number.
+- Lightning is a slow glow, at most one in 1.5 seconds (REST in games/word/storm-scene.js).
+- check-punctuation-storm holds that the beam rests on the fragment being typed, and that a leak puts out one lamp.
+
+## Release 928: Ciphers at a desk (2026-12-24)
+
+- The rules, the points, the boards' replay, and the bests are untouched. The machine's letters are text, so check-ciphers reads them as it read the old key.
+
+## Release 927: Catch the Word in an orchard (2026-12-24)
+
+- The first of the word games on its new stage (plans/games-art.md). The rules, the points, and the bests are untouched. Every mode stands on it: Classic and Sprint fall, and Defuse hangs its fruit on a thread.
+- games/word/stage.js is what the three word games share. A place is painted once in each light by the scenery engine and kept; a frame draws only what moves. The frame after a key leaves the picture still, so that the letter is painted first.
+- games/word/me.js draws the player's own gorilla through og/figure.js; games/word/sound.js plays through the shell's own switch and volume (api.soundBus).
+- The shell has one new step: a round may give finale(outcome) and finaleFrame(dt), shown after the round is kept and before its card. Nothing in it is counted, a key skips it, and with motion off it is left out.
+- The first key: the sound's own graph, one of each kind of part, and the first notes are made in silence while the round counts down (sound.js, lay), and Ciphers no longer reads the page's layout under a key.
+- The modes of all three word games are one picture that opens the others (games/folds.js; `folds` in src/_data/games.js), drawn by art/word/modes/build.mjs from the games' own places.
+- check-games K reads a word against its own solid plate where the stage is painted. It also has a new part, V, for the orchard.
+
+## Fireworks answers its first keys at once (2026-12-24)
 
 - The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from about 200 ms to about 48.
 - On a machine that is slow the ground was drawn a piece at a time in 1 ms of each frame, and single pieces took up to 3.5 ms. The pieces are smaller, each has a name, and the stage learns what each takes and does not begin one that will not fit in what the shells, their sound, and the words leave of the frame. The round's own work at the 95th percentile fell from 3.4 to 4.3 ms to about 3, and in a show at true speed the ground moves 14 times a second where it moved 8.
 - Gate: fireworks holds that each key of the first word shows within 60 ms on a slow phone.
+
+## Release 926: Star Shooter over a ringed planet (2026-12-24)
+
+- The second game of the sky set (plans/games-art.md), on the parts made for Skyline Guard. games/stars-stage.js draws and knows no rule; games/stars-place.js is the planet; stars-rules.js, the ids, and the bests are untouched. anime.js is no longer asked for by any game.
+- Three ships, open to everyone, that look and turn differently and play the same.
+- scenery/end.js, shared by both: a round's last picture at the head of the end card.
+- `sky-stage` holds this game too, and that an asteroid's lit side is 3 to 1 or better on its edge, over the planet as over the dark.
+
+## Release 925: Skyline Guard on a painted stage (2026-12-24)
+
+- The owner: "Have agents apply our new art, style, design, animation, sound effects etc. to all of the other games we already have too". plans/games-art.md is the standard. The rules file, the ids, and the keys of the bests are untouched; `city` stays the word in the code.
+- games/skyline-stage.js draws and knows no rule; games/skyline-place.js is the city, on the Fireworks scenery kit; games/sky-sound.js plays into the shell's own bus, so the Game sounds switch rules it. anime.js is no longer asked for by this game.
+- New and shared, for any game: scenery/flight.js (light on a place, plates, pieces that fly), scenery/look.js (the theme's colors for plates), own-figure.js (the player's gorilla for a stage), and picks.js with `picks` in _data/games.js (pictures on a start screen, one drawn by chance). scripts/draw-game-picks.mjs draws those pictures from the stage.
+- On a slow device the stage gives up finery in three steps, the last being a quarter of its points each way.
+- New gate: `sky-stage` holds flashing (two in a second at most, stricter than the rule), speed on a slowed phone, and the contrast of the words. It counts flashing at three speeds and four widths, in Classic, in a Sprint, and on the end card.
+
+## Release 924: six more worlds (2026-12-24)
+
+- World by World: Mercury, Venus, Earth, Uranus, Neptune, and Pluto, ten lines each, so eleven worlds in all, offered in their order out from the Sun (plans/worlds.md). Every line was read again against its page by a reader who had not written it: one was wrong and seven were loosened or made plainer (art/worlds/sources.json).
+- Uranus lies on its side: its whole picture is turned, and the light with it (`light` in games/worlds-scene.js). The lands of Earth are our own rough drawing (games/worlds-land.js).
+- Dots that were placed by fixed steps fell into rows, on the Moon and on Mars too; they are now strewn (games/worlds-pencil.js, strew).
+
+## Release 923: one run, one friend, one text, one collection (2026-12-24)
+
+- Each looked at with only one of it, at 390 px and at 1440 (the owner's aim: draw it, or leave it out). On Stats after one run, By kind of typing, Errors, Letters and words, and Library were tiles with only a name. Four now say something true from the first run ("1 of 7 days", "Word lists", "0 wrong keys", "0 missed words"), and Library waits until a text of the library is begun, as Endurance and Games do. With no run in the last 30 days, which left most of the tiles empty for somebody coming back, the figures are of all time. From 1024 px the reports are a list, where a name needs no figure, so the early ones show only on the tiles.
+- A collection of one text has no number and no arrows, and its button says Type. On a phone a long text has the row's width, with its buttons under it, where it had less than half.
+- With one friend, People said "Followers 0", since the service names a friend among those you follow alone. Followers now holds friends too, as the guide says it does. The three dots there have no frame, as on Friends. One text on Your texts needed nothing.
+- The words gate leaves out the last file of lines to type in Fireworks too, as it does the others.
+
+## Release 922: the next key keeps its finger's color (2026-12-24)
+
+- On a build with keycaps, a case, or a board of its own, the rule for the next key set its cap to the plain color, over the finger's tint. So with Finger colors on, the one key whose color helps most was the one without it. The plain keyboard was right.
+- With Finger colors on, the next key now sets no fill. Its outline takes the legend's ink, worked out at 4.6:1 on every tint, and the case's ink goes around the base. With Finger colors off nothing changes.
+- `keyboard-one-for-one` read the A key in a text drawn at random, so it failed when the text began with "a". It now sets its text, and reads A as the next key and not, on six keyboards in both themes.
+
+## Release 921: 49 more books, 2,007 in all (2026-12-24)
+
+- The next 49 books from Project Gutenberg. First books by Bates, Chateaubriand, Freeman, Griffis, Holmes, Kremnitz, Leland, Maeterlinck alone, and Steel, and a book of tales by Bain; and gaps in Swift, Scott, Radcliffe, Disraeli, Bulwer-Lytton, Kingsley, Reade, Thackeray, Gissing, Hardy, Bennett, Galsworthy, Lawrence, Maugham, Hudson, Locke, Kant, Stevenson, Thoreau, George Sand, Mérimée, Wilder, Nexø, Chesnutt, Wharton, Melville, Brown, and London.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all; what they found was mended in the books' rows. The books were not read whole.
+- Left out: _The Ragged Trousered Philanthropists_, whose page has the whole text, first printed in 1955, and not the shorter book of 1914; _Gryll Grange_, whose page says "(Greek passage)" where the Greek should be; and _The Holy War_ and Berkeley's _Principles_, which are one unbroken chapter each.
+- _Colomba_ (release 910) gave 1897 as the year of its translation. The edition that could be found is of 1904, and it says so now.
+- plans/library-growth.md says what a book costs in files, and docs/data.md which words the dictionary's import holds back.
+
+## Release 920: the summit, a fourth place in Keep the Fire (2026-12-24)
+
+- The owner, shown still pictures of it (December 24, 2026): "yes, make the summit the fourth place". `PLACES.summit` in `games/fire-stage.js`: rock with cracks that wander and branch, a near edge that drops into pale cloud and reads at night by the moon on the lip and the fire's light where it is near, and the far side of the valley beyond.
+- Its hours: a second kept picture, of day's end, lies over the night's and is let go as the night deepens; while a round loads only day's end is painted, and the night is painted behind it, a piece at a time. Its cloud: two layers beyond the rock's edge, moved by the page's own compositor, still with motion reduced. Its dress: a paler coat on every creature (`coat`). Its sounds: two gusts of wind, low and seldom (`games/fire-sounds.js`).
+- A fourth picture in the Place row, drawn from the stage at day's end. Tonight stays in the clearing.
+- The game's gate: four places in parts 12 and 15, and the summit's hours, cloud and coat.
+
+## Release 919: three places in Keep the Fire (2026-12-24)
+
+- `PLACES` in `games/fire-stage.js`: the clearing, the river and the snow, read by the one painter (`createWood(canvas, { place })`). No place changes a rule. The clearing is painted as before: compared with the stage before the places at three sizes and with two fires, no pixel differs.
+- The start screen: the fire and the place are two pictures that each open their row (`games/folds.js`, the block Typing Race brought), in place of the row of four fire keys and its name. The seven pictures are drawn from the stage by `scripts/draw-fire-pictures.mjs`. The choices are kept as `preferences.fire` and `preferences.firePlace`. Tonight offers no place and is in the clearing.
+- Flashing, counted on a private page with the same stage at 60 frames to the second: four widths, four paces, three places, the short night and the watch, 336 windows; two a second at most, once, with 0.13 of a part going on to a third.
+- The game's gate: part 12 is the fire and the place, part 15 the places.
 
 ## Release 918: five worlds out of the dark (2026-12-24)
 
@@ -191,6 +292,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Left out, the novels among them by what is known of them and not by a reading here: _The Hungry Stones_, some of whose stories are in _Stories from Tagore_; _The Bible in Spain_, _Roughing It in the Bush_, _The Valley of the Moon_, and _The Four Horsemen of the Apocalypse_ for contempt of a people; and Goethe's _Theory of Colours_, which cannot be followed without its plates.
 - `scripts/import-gutenberg.mjs` joined a large first letter to the word after it even where the letter is a word: "Ihad served". It now keeps the space where the joined word is no word of the book. Of the books already here, only the _Autobiography of Andrew Carnegie_ had it, in two paragraphs. Each is a letter longer for the space, so a place kept in one of those two paragraphs starts it again.
 - The 14 authors new to the library have their notes, read and checked as in the entry below.
+
 ## Release 889: three mice on a roller coaster (2026-12-24)
 
 - Physics' third unit, Energy, for age 11 and up (art/stories/energy.mjs, art/subjects/physics-energy.mjs). Twelve lines, six terms, and six questions, from five pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-energy.md). The track and the columns are drawn from one table of heights, so that the sum is always the same.
@@ -204,6 +306,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+## The sentence at the foot of every page is shorter (2026-12-24)
+
+- The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
 
 ## The race chart's scale says no more than four speeds (2026-12-24)
 
@@ -237,6 +342,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.
 - The 254 old ballads stay closed there as a kind. They were not read one by one.
 - What a second look at the place found: the challenges that draw a speech or a poem, the text of the year, and the 267 poems picked for everyone are closed; the search leaves out the guide's pages on what a child has not; and a heading, a line, and a row that promised it are gone. The speeches among the lessons stay.
+
 ## Release 886: fewer words in Account and Settings (2026-12-24)
 
 - Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
@@ -387,6 +493,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The gate looks only at a chapter's first paragraph. The same capitals after a section's name inside a chapter, about 210 more, are set in small letters too, where the word is a common one. A name, a sign, a speaker, and the head of a letter keep theirs.
 - No place or best is lost. A kept place fits a paragraph only while its length is the same, so the changes to books already live, 280 paragraphs in 19 of them, are letter for letter; 840 places tried in them with the site's own code were all found. The marks of what is typed go by the paragraph's id, and none moved.
 - What would shorten a line ("ape- like", "L---") is mended only in books not yet live. The 14 live books with such lines say `begun` in their rows and keep them.
+
 ## Release 862: ice, water, and vapor (2026-12-24)
 
 - Chemistry's sixth and last unit, States of matter, for age 11 and up (art/stories/states.mjs, art/subjects/chemistry-states.mjs). Ten sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-states-of-matter.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
@@ -415,6 +522,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The owner, December 23, 2026: "Every page but the test". `typed: true` in a page's front matter puts data-typing-page on <html>, and there the day's picture is neither laid in by base.njk nor asked for by look.js; the copy for the next page is kept (util/paint-mirror.js, data-daily-plain). The pages are the home page, /practice/ and everything under it, the picture stories, the 911 dispatcher, Play together, and the change of layout. A chosen picture shows there as before.
 - engine/picture-look.js holds the dimming and the contrast plan, out of engine/backgrounds.js, so a page with a daily picture does not load the lists.
 - picture-chooser.js is the chooser in Settings. background-picker.js still serves the You picture page.
+- The picture's coming styles its own layer and no more. The layer was put first in the page, and its values stood on the root; each made the browser style every element again, about 0.15 s apiece on a slow phone at the Library. It stands last now, with the values on itself (gate `sounds-backgrounds`).
 
 ## Release 858: a fire, a bucket, and a firefly (2026-12-24)
 

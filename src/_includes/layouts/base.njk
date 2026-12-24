@@ -191,7 +191,7 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
   for (i = 0; p.s && i < p.s.length && i < 4; i++) if (p.s[i]) p.s[i][2] = e(p.s[i][2]);
   {%- endif %}
   ph = typeof p.ph == "string" && p.ph.length <= 4200 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(p.ph) ? p.ph : "";
-  if (!/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:._-]{1,80}$/i.test(p.key) || !(Q(p.src) || ph) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
+  if (!/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:._-]{1,80}$/i.test(p.key) || !(Q(p.src) || ph) || typeof p.css != "string" || !/^(html\[data-backdrop\]\{[^{}<>@\\]*\})?(html\[data-backdrop\]>body>\.backdrop\{[^{}<>@\\]*\})?$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
   for (i = 0; p.s && i < p.s.length && i < 4; i++) { x = p.s[i]; if (x && /^image\/(avif|webp|jpeg)$/.test(x[0]) && /^[a-z0-9:() -]{0,40}$/i.test(x[1]) && Q(x[2])) s.push(x); }
   r.setAttribute("data-backdrop", p.id);
   if (N.test(p.d)) r.setAttribute("data-backdrop-dim", p.d);
@@ -217,6 +217,12 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
   img.addEventListener("error", function(){ img.hidden = true; }, { once: true });
   for (i = 0; i < s.length; i++) { x = d.createElement("source"); x.type = s[i][0]; if (s[i][1]) x.media = s[i][1]; x.srcset = s[i][2]; pic.appendChild(x); }
   if (pic) { pic.appendChild(img); l.appendChild(pic); } else l.appendChild(img);
+  /* The day's picture is drawn on a canvas, as backdrop.js does it and
+     says why (drawDay). */
+  if (p.day) {
+    x = d.createElement("canvas"); x.className = "backdrop__img"; x.width = x.height = 0; l.setAttribute("data-drawn", ""); l.appendChild(x);
+    img.addEventListener("load", function(){ img.decode().then(function(){ x.width = img.naturalWidth; x.height = img.naturalHeight; x.getContext("2d").drawImage(img, 0, 0); x.classList.add("is-loaded"); }).catch(function(){ l.removeAttribute("data-drawn"); }); });
+  }
   img.src = p.src;
   window.gtEarlyBackdrop = l;
 }catch(e){}})();

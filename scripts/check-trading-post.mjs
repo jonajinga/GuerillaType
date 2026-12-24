@@ -478,6 +478,7 @@ if (B && built && API) {
       await p.click("#item-sheet [data-act='untry']");
       await p.click("#item-sheet [data-act='take']");
       await p.waitForTimeout(500);
+      for (let i = 0; i < 80 && !asked.some((a) => a.startsWith("POST /trade/listings/L1a")); i++) await p.waitForTimeout(100);
       chk(asked.includes('POST /trade/listings/L1aaaaaaaaaaaaaa/offer {"give":{"coins":40}}'), "Trade sends the listing's own terms", asked.slice(-2).join(" | "));
       chk((await txt(p, "#trading-status")) === "Traded. The Field cap is in your items.", "the trade is said");
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
@@ -522,6 +523,7 @@ if (B && built && API) {
       await p.fill("#trading-counter-coins", "75");
       await p.click('#trading-counter-form button[type="submit"]');
       await p.waitForTimeout(400);
+      await p.waitForFunction(() => /^Counter sent/.test(document.getElementById("trading-status").textContent.trim()), null, { timeout: 8000 }).catch(() => {});
       chk(asked.includes('POST /trade/offers/O1wwwwwwwwwwwwww/counter {"ask":{"coins":75}}') && /Counter sent: you ask 75 GuerillaCoin\./.test(await txt(p, "#trading-status")), "a counter, once, with coins", asked.slice(-1).join(""));
       /* A new listing. */
       await part(p, "mine");
@@ -535,6 +537,7 @@ if (B && built && API) {
       await p.check('#trading-new-form input[value="friends"]');
       await p.click('#trading-new-form button[type="submit"]');
       await p.waitForTimeout(400);
+      for (let i = 0; i < 80 && !asked.some((a) => a.startsWith('POST /trade/listings {"item":"frame-rope"')); i++) await p.waitForTimeout(100);
       chk(asked.some((a) => a === 'POST /trade/listings {"item":"frame-rope","want":{"coins":50},"audience":"friends"}'), "List it sends the item, the coins wanted and Friends only", asked.slice(-1).join(""));
       chk((await txt(p, "[data-trading-open]")) === "1" && /Friends can see it\. No offers yet\./.test(await txt(p, "[data-trading-mine-rows]")), "and Yours shows it, with who sees it and how many offers");
     }
@@ -644,6 +647,7 @@ if (B && built && API) {
     await p.fill("#trading-new-coins", "70");
     await p.click('#trading-new-form button[type="submit"]');
     await p.waitForTimeout(400);
+    for (let i = 0; i < 80 && !asked.some((a) => a.startsWith('POST /trade/listings {"item":"q:desk-mug"')); i++) await p.waitForTimeout(100);
     chk(asked.some((a) => a === 'POST /trade/listings {"item":"q:desk-mug","want":{"coins":70},"audience":"everyone"}'), "List it sends the quarters thing's key", asked.slice(-1).join(""));
     chk(/Tin mug/.test(await txt(p, "[data-trading-mine-rows]")), "and Your listings names it", await txt(p, "[data-trading-mine-rows]"));
     await p.waitForSelector("[data-trading-list] .trading-card__art svg", { timeout: 8000 }).catch(() => {});

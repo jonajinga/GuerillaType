@@ -94,19 +94,19 @@ console.log("\n## A. The reading of a file");
   chk(ok.record.body === "First paragraph.\n\nSecond one.\n\nThird." && ok.words === 5, "A. the record's body and its words are counted from the chapters", `${JSON.stringify(ok.record.body)} ${ok.words}`);
   const extra = S.readSent(good({ id: "c_abcdef", place: { lastChapter: 3 }, folder: "Secret", at: "2026-01-01", createdAt: "x", stats: { wpm: 99 } }), { perText: 12000000 });
   chk(!JSON.stringify(extra).includes("c_abcdef") && !JSON.stringify(extra).includes("Secret") && !JSON.stringify(extra).includes("wpm"), "A. an id, a place, a folder and numbers in the file never reach the record");
-  refused("{not json", /could not be read as a text/, "A. malformed JSON is refused, and says what to do");
-  refused(good().slice(0, 60), /could not be read as a text/, "A. a file cut short is refused");
+  refused("{not json", /could not be read/, "A. malformed JSON is refused, and says what to do");
+  refused(good().slice(0, 60), /could not be read/, "A. a file cut short is refused");
   refused(JSON.stringify({ guerillatype: "texts", version: 2, texts: [] }), /not a text sent from GuerillaType/, "A. the wrong mark is refused");
   refused("[1,2]", /not a text sent from GuerillaType/, "A. an array is refused");
-  refused(good({ version: 2 }), /newer version of GuerillaType \(its version is 2\)/, "A. a version above 1 is refused plainly");
-  refused(good({ version: 0 }), /could not be read as a text/, "A. version 0 is refused");
-  refused(good({ version: "1" }), /could not be read as a text/, "A. a version that is not a number is refused");
-  refused(good({ kind: "poem" }), /could not be read as a text/, "A. a kind that is not one is refused");
-  refused(good({ title: 5 }), /could not be read as a text/, "A. a title that is not a string is refused");
+  refused(good({ version: 2 }), /newer GuerillaType made this file \(version 2\)/, "A. a version above 1 is refused plainly");
+  refused(good({ version: 0 }), /could not be read/, "A. version 0 is refused");
+  refused(good({ version: "1" }), /could not be read/, "A. a version that is not a number is refused");
+  refused(good({ kind: "poem" }), /could not be read/, "A. a kind that is not one is refused");
+  refused(good({ title: 5 }), /could not be read/, "A. a title that is not a string is refused");
   refused(good({ chapters: "x" }), /has no words/, "A. chapters that are not a list are refused");
   refused(good({ chapters: [] }), /has no words/, "A. no chapters is refused");
-  refused(good({ chapters: [{ title: "T", paragraphs: [1] }] }), /could not be read as a text/, "A. a paragraph that is not a string is refused");
-  refused(good({ chapters: [{ title: 3, paragraphs: ["x"] }] }), /could not be read as a text/, "A. a chapter title that is not a string is refused");
+  refused(good({ chapters: [{ title: "T", paragraphs: [1] }] }), /could not be read/, "A. a paragraph that is not a string is refused");
+  refused(good({ chapters: [{ title: 3, paragraphs: ["x"] }] }), /could not be read/, "A. a chapter title that is not a string is refused");
   refused(good({ chapters: [{ title: "T", paragraphs: ["", "  "] }] }), /has no words/, "A. a file whose paragraphs are all empty is refused");
   refused(good({ chapters: Array.from({ length: S.SENT_MAX_CHAPTERS + 1 }, () => ({ title: "c", paragraphs: ["x"] })) }), /more chapters or parts/, "A. too many chapters is refused");
   refused(good({ chapters: [{ title: "T", paragraphs: ["x".repeat(500)] }] }), /keeps up to 100 characters in one text/, "A. a text over the cap is refused with the cap", 100);
@@ -208,7 +208,7 @@ async function openFile(p, path, { base = B } = {}) {
     const st = document.querySelector("#import-status-text");
     const text = st ? st.textContent : "";
     const done = document.querySelector("#upload-busy, #uploader[data-busy='true']");
-    return !done && /Read “|could not be read|not a text sent|newer version|no words|too large|keeps up to|more chapters|backup|Added|already here|holds no texts/.test(text);
+    return !done && /Read “|could not be read|not a text sent|newer version|no words|newer GuerillaType|too large|keeps up to|more chapters|backup|Added|already here|holds no texts/.test(text);
   }, null, { timeout: 120000 });
 }
 const sentState = (p) => p.evaluate(() => ({
@@ -399,7 +399,7 @@ console.log("\n## F. Type once");
   await openFile(c2.p, long);
   const st = await sentState(c2.p);
   chk(st.once === false && st.save === "Save to your texts", "F. a text too long is not offered Type once, and Save to your texts is");
-  chk(st.notice.includes("This text is too long to type without saving it. Save it to your texts to type it."), "F. and the page says why in one sentence", st.notice);
+  chk(st.notice.includes("This text is too long to type once. Save it to your texts to type it."), "F. and the page says why in one sentence", st.notice);
   await c2.ctx.close();
 }
 
@@ -412,10 +412,10 @@ console.log("\n## G. Refusals, and what is kept as typed");
   const file = async (name, content) => { const path = join(DIR, name); await writeFile(path, content); return path; };
   const base = { guerillatype: "text", version: 1, title: "T", kind: "prose", chapters: [{ title: "One", paragraphs: ["Some words here."] }] };
   const cases = [
-    ["malformed.json", '{"guerillatype":"text","version":1,"title":"T","kind":"prose","chapters":[{"title":"One","parag', /could not be read as a text.*save the file again/i],
+    ["malformed.json", '{"guerillatype":"text","version":1,"title":"T","kind":"prose","chapters":[{"title":"One","parag', /could not be read.*save it again/i],
     ["wrongmark.json", JSON.stringify({ guerillatype: "other", version: 1 }), /not a backup of your texts|not a text sent/],
-    ["version2.json", JSON.stringify({ ...base, version: 2 }), /newer version of GuerillaType \(its version is 2\).*Reload this page/],
-    ["badkind.json", JSON.stringify({ ...base, kind: "essay" }), /could not be read as a text/],
+    ["version2.json", JSON.stringify({ ...base, version: 2 }), /newer GuerillaType made this file \(version 2\).*Reload this page/],
+    ["badkind.json", JSON.stringify({ ...base, kind: "essay" }), /could not be read/],
     ["nowords.json", JSON.stringify({ ...base, chapters: [{ title: "One", paragraphs: ["", " "] }] }), /has no words in it/],
     ["profiles.json", JSON.stringify({ profiles: [{ id: "x" }] }), /backup of your profiles, not of your texts/],
   ];
@@ -573,7 +573,7 @@ console.log("\n## J. A text of 2 million characters");
   const openMs = Date.now() - t1;
   const openLong = await c2.p.evaluate(() => Math.round(Math.max(0, ...window.__long)));
   const st = await sentState(c2.p);
-  chk(st.once === false && /too long to type without saving it/.test(st.notice), "J. a text of that size is not offered Type once, and the page says why", st.notice);
+  chk(st.once === false && /too long to type once/.test(st.notice), "J. a text of that size is not offered Type once, and the page says why", st.notice);
   const t2 = Date.now();
   await c2.p.click("#paste-save");
   await c2.p.waitForSelector("#import-done:not([hidden])", { timeout: 180000 });

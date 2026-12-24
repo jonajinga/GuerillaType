@@ -31,14 +31,21 @@
     10. Reduced motion: no sparks, the keeper stands still by the fire,
         and the night still plays.
     11. A phone with its keyboard up: the cards and the line in view.
-    12. The fires: four picture keys on the start screen, each with its
-        name for a screen reader; only the chosen one's name is written;
-        the choice is kept; and the fire chosen is the fire that burns.
+    12. The fire and the place: two pictures on the start screen, each
+        named with what is chosen; pressed, one opens its row of four
+        fires or four places, each with a name and a picture; a choice
+        closes the row and is kept; it is the fire that burns and the
+        place it burns in; and Tonight is always in the clearing.
     14. The ways: five picture keys, only the chosen way's name written,
         with the date under Tonight; the way last played opens next
         time; Tonight and the watch play, with their creatures drawn;
         the watch alone offers a choice of words, and a watch on a list
         chosen is drawn from that list and asks for no place on the board.
+    15. The places (games/fire-stage.js PLACES): the clearing, the river
+        and the snow each paint a picture of their own in under a quarter
+        of a second; the clearing is what the stage paints when no place
+        is named; snow falls, and not with motion reduced; and at the
+        river what wades has rings round its feet.
    And in Node again, before the browser:
     13. Tonight and the watch: a date gives one night, and another date
         another; the same keys give the same night; Tonight's balance;
@@ -347,6 +354,7 @@ console.log("\n## 9. The frame, one night alone");
   chk(from && c.length > 200 && at(0.95) < 4, "the round's own work is under 4 ms a frame at the 95th percentile", `median ${at(0.5).toFixed(2)}, 95th ${at(0.95).toFixed(2)} ms, ${c.length} frames`);
   const kept = (await snap(p) || {}).baked;
   chk(kept > 0 && kept < 250, "the clearing's kept picture is painted in under a quarter of a second", `${kept && kept.toFixed(0)} ms`);
+  { const held = await p.evaluate(() => window.__ttGame.snapshot().held); chk(held > 0 && held < 80 && held < kept, "and it is painted a piece at a time while the round loads, no piece holding the page for 80 ms", `${held && held.toFixed(0)} ms the longest`); }
   await ctx.close();
 }
 
@@ -389,19 +397,35 @@ console.log("\n## 11. A phone with its keyboard up");
   await ctx.close();
 }
 
-console.log("\n## 12. The fires");
+console.log("\n## 12. The fire and the place");
 {
   const ctx = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  await p.goto(`${B}/practice/keep-the-fire/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
-  const read = () => p.evaluate(() => { const keys = [...document.querySelectorAll("[data-gx-fire]")], now = document.querySelector("#gx-firenow"); return { ids: keys.map((k) => k.dataset.gxFire), names: keys.map((k) => k.getAttribute("aria-label") || ""), written: keys.map((k) => k.textContent.trim()), pressed: keys.filter((k) => k.getAttribute("aria-pressed") === "true").map((k) => k.getAttribute("aria-label")), shown: now ? now.textContent.trim() : "", hidden: now ? now.getAttribute("aria-hidden") : "" }; });
+  const go = async (q = "") => { await p.goto(`${B}/practice/keep-the-fire/${q}`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); };
+  const read = () => p.evaluate(() => { const row = (id, attr) => { const box = document.getElementById(id), keys = [...box.querySelectorAll("button")], fold = document.querySelector(`[data-gx-fold="${id}"]`); return { hidden: box.hidden, ids: keys.map((k) => k.dataset[attr]), names: keys.map((k) => k.textContent.trim()), pictures: keys.map((k) => { const i = k.querySelector("img"); return i && i.complete && i.naturalWidth > 0 ? i.getAttribute("src") : ""; }), pressed: keys.filter((k) => k.getAttribute("aria-pressed") === "true").map((k) => k.textContent.trim()), fold: fold ? { hidden: fold.hidden, open: fold.getAttribute("aria-expanded"), name: fold.querySelector(".gx-fold__name").textContent.trim(), says: fold.textContent.trim().replace(/\s+/g, " "), picture: fold.querySelector("img").getAttribute("src") } : null }; }; return { fires: row("gx-fires", "gxFire"), places: row("gx-places", "gxPlace") }; });
+  await go(); await p.waitForTimeout(300);
   const a = await read();
-  chk(a.ids.join() === "wood,copper,driftwood,charcoal" && a.names.every(Boolean) && new Set(a.names).size === 4, "four picture keys, each with its own name for a screen reader", a.names.join(", "));
-  chk(a.written.every((t) => t === "") && a.pressed.length === 1 && a.shown === a.pressed[0] && a.hidden === "true", "only the chosen fire's name is written, under the row, and the key itself says which is chosen", JSON.stringify({ shown: a.shown, pressed: a.pressed }));
-  await p.click('[data-gx-fire="driftwood"]'); const b = await read(); await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); const c = await read();
-  chk(b.pressed.join() === "Driftwood" && b.shown === "Driftwood" && c.pressed.join() === "Driftwood" && c.shown === "Driftwood", "a fire chosen is shown as chosen, and is kept when the page is opened again", JSON.stringify({ after: b.pressed, again: c.pressed }));
+  chk(a.fires.hidden && a.places.hidden && a.fires.fold.open === "false" && a.places.fold.open === "false" && a.fires.fold.says === "Fire, Wood" && a.places.fold.says === "Place, Clearing", "the fire and the place are two pictures, each named with what is chosen, and no row is open until one is pressed", JSON.stringify([a.fires.fold.says, a.places.fold.says]));
+  await p.click('[data-gx-fold="gx-fires"]'); await p.waitForTimeout(200);
+  const b = await read();
+  chk(!b.fires.hidden && b.places.hidden && b.fires.ids.join() === "wood,copper,driftwood,charcoal" && b.fires.names.join() === "Wood,Copper,Driftwood,Charcoal" && new Set(b.fires.pictures).size === 4 && b.fires.pictures.every(Boolean), "pressed, the fire's picture opens four fires, each with its name and a picture of its own", b.fires.names.join(", "));
+  await p.click('[data-gx-fire="driftwood"]'); await p.waitForTimeout(200);
+  const c = await read();
+  chk(c.fires.hidden && c.fires.fold.name === "Driftwood" && c.fires.fold.picture === b.fires.pictures[2], "a fire chosen closes its row, and the picture and its name are the fire chosen", c.fires.fold.name);
+  await p.click('[data-gx-fold="gx-places"]'); await p.waitForTimeout(200);
+  const d = await read();
+  chk(!d.places.hidden && d.fires.hidden && d.places.ids.join() === "clearing,river,snow,summit" && d.places.names.join() === "Clearing,River,Snow,Summit" && new Set(d.places.pictures).size === 4 && d.places.pictures.every(Boolean), "the place's picture opens four places, and only one row is open at a time", d.places.names.join(", "));
+  await p.click('[data-gx-place="river"]'); await p.waitForTimeout(200);
+  await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); await p.waitForTimeout(300);
+  const e = await read();
+  chk(e.fires.fold.name === "Driftwood" && e.places.fold.name === "River" && e.fires.hidden && e.places.hidden, "both choices are kept when the page is opened again", JSON.stringify([e.fires.fold.name, e.places.fold.name]));
   await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 }); const s = await snap(p);
-  chk(s && s.fireKind === "driftwood" && !errors.length, "and it is the fire that burns in the night", `${s && s.fireKind} ${errors.join("; ")}`);
+  chk(s && s.fireKind === "driftwood" && s.place === "river", "and they are the fire that burns and the place it burns in", `${s && s.fireKind} ${s && s.place}`);
+  await go("?mode=tonight"); await p.waitForTimeout(300);
+  const f = await read();
+  await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 }); const t = await snap(p);
+  chk(f.places.fold.hidden && !f.fires.fold.hidden && t && t.place === "clearing" && t.fireKind === "driftwood", "Tonight offers no place and is in the clearing, with the fire chosen", `${t && t.place}`);
+  chk(!errors.length, "no error", errors.join("; "));
   await ctx.close();
 }
 
@@ -451,6 +475,41 @@ console.log("\n## 14. The ways");
   const keptList = await p.evaluate(() => document.getElementById("gx-firewords-in").value);
   await p.selectOption("#gx-firewords-in", "");
   chk(keptList === "en-birds", "and the list chosen is kept for the next watch", keptList);
+  chk(!errors.length, "no error", errors.join("; "));
+  await ctx.close();
+}
+
+console.log("\n## 15. The places");
+{
+  const ctx = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await p.goto(`${B}/practice/keep-the-fire/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  const src = await p.evaluate(() => { const u = [...performance.getEntriesByType("resource")].map((r) => r.name).find((n) => /\/games\/fire\.js/.test(n)); return u ? u.replace(/fire\.js/, "fire-stage.js") : "/assets/js/games/fire-stage.js"; });
+  const r = await p.evaluate(async (url) => {
+    const S = await import(url), out = { ids: Object.keys(S.PLACES), ms: {}, sum: {}, moved: {}, ring: {} };
+    const make = (place, reduced) => { const host = document.createElement("div"); host.style.cssText = "position:fixed;left:0;top:0;width:900px;height:560px;visibility:hidden"; host.innerHTML = "<canvas></canvas>"; document.body.append(host); const wood = S.createWood(host.querySelector("canvas"), place === undefined ? { reduced } : { reduced, place }); wood.resize(900, 560); return { host, wood }; };
+    const kept = (host) => { const g = host.querySelector("canvas"), d = g.getContext("2d").getImageData(0, 0, g.width, g.height).data; let n = 0; for (let i = 0; i < d.length; i += 97) n = (n * 31 + d[i]) >>> 0; return n; };
+    const live = (host) => { const g = [...host.querySelectorAll(":scope > canvas")].pop(), d = g.getContext("2d").getImageData(0, 0, g.width, g.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+    const still = { creatures: [], logs: 5, waves: 5, wave: 1, phase: "wave", target: null };
+    for (const place of [undefined, ...out.ids]) { const { host, wood } = make(place, true); out.ms[place || "none"] = Math.round(wood.baked); out.sum[place || "none"] = kept(host); host.remove(); }
+    for (const reduced of [false, true]) { const { host, wood } = make("snow", reduced), a = make("clearing", reduced); for (const w of [wood, a.wood]) { for (let i = 0; i < 30; i++) w.step(1 / 60, 5, []); w.draw(still, { lightAt: 0.45, done: 0, mood: "calm" }); } out.moved[reduced ? "reduced" : "full"] = live(host); out.moved[reduced ? "clearingReduced" : "clearing"] = live(a.host); host.remove(); a.host.remove(); }
+    for (const place of ["river", "clearing"]) { const { host, wood } = make(place, true), c = { id: 1, kind: "beetle", text: "river", done: 0, p: 0.8, at: -0.9, seed: 1, drift: 0, speed: 0 }, s = { ...still, creatures: [c] }; wood.step(1 / 60, 5, [c]); wood.draw(still, { lightAt: 0.45, done: 0, mood: "calm" }); const none = live(host); wood.draw(s, { lightAt: 0.45, done: 0, mood: "calm" }); out.ring[place] = live(host) - none; host.remove(); }
+    /* the summit: its hours, its cloud, and the coat of what comes */
+    { const coat = (place) => { const { host, wood } = make(place, true), c = { id: 1, kind: "boar", text: "rock", done: 0, p: 0.3, at: 0.4, seed: 1, drift: 0, speed: 0 }; wood.step(1 / 60, 5, [c]); wood.draw({ ...still, creatures: [c] }, { lightAt: 0.45, done: 0.7, mood: "calm" }); const g = [...host.querySelectorAll(":scope > canvas")].pop(), pl = wood.place(c), d = g.getContext("2d").getImageData(Math.round((pl.x - 30) * (g.width / 900)), Math.round((pl.y - 30) * (g.height / 560)), 60, 60).data; let n = 0, sum = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; sum += d[i] + d[i + 1] + d[i + 2]; } host.remove(); return n ? sum / n : 0; };
+      const a = make("summit", false), b = make("summit", true), at = (wood, done) => { wood.step(1 / 60, 5, []); wood.draw(still, { lightAt: 0.45, done, mood: "calm" }); return wood.layers; };
+      const early = at(a.wood, 0), late = at(a.wood, 0.8), stillOne = at(b.wood, 0);
+      out.summit = { duskEarly: early.dusk && early.dusk.a, duskLate: late.dusk && late.dusk.a, layers: early.clouds.length, moving: a.host.querySelectorAll(".gx-fire__cloud canvas").length && [...a.host.querySelectorAll(".gx-fire__cloud canvas")].every((cv) => cv.getAnimations().length === 1), stillWhenReduced: [...b.host.querySelectorAll(".gx-fire__cloud canvas")].every((cv) => cv.getAnimations().length === 0) && stillOne.clouds.every((q) => q.x === 0), clipped: [...a.host.querySelectorAll(".gx-fire__cloud")].every((e) => /polygon/.test(e.style.clipPath)), clearingLayers: make("clearing", true).wood.layers.clouds.length, coat: [coat("clearing"), coat("summit")] };
+      a.host.remove(); b.host.remove(); }
+    return out;
+  }, src);
+  chk(r.summit.duskEarly === 1 && r.summit.duskLate === 0, "a night on the summit begins at day's end, and by its middle that picture is gone", JSON.stringify([r.summit.duskEarly, r.summit.duskLate]));
+  chk(r.summit.layers === 2 && r.summit.moving && r.summit.clipped && r.summit.stillWhenReduced && r.summit.clearingLayers === 0, "its cloud drifts in two layers, kept beyond the rock's edge, stands still with motion reduced, and is the summit's alone");
+  chk(r.summit.coat[1] > r.summit.coat[0] * 1.08, "and what comes to its fire wears a paler coat", r.summit.coat.map((v) => Math.round(v)).join(" to "));
+  chk(r.ids.join() === "clearing,river,snow,summit", "four places: the clearing, the river, the snow and the summit", r.ids.join(", "));
+  chk(new Set([r.sum.clearing, r.sum.river, r.sum.snow, r.sum.summit]).size === 4 && r.sum.none === r.sum.clearing, "each paints a picture of its own, and the clearing is what is painted when no place is named");
+  chk(Object.values(r.ms).every((ms) => ms < 250), "each kept picture is painted in under a quarter of a second", JSON.stringify(r.ms));
+  chk(r.moved.full > r.moved.reduced + 60 && r.moved.reduced <= r.moved.clearingReduced, "snow falls in the snow, and not with motion reduced: then it draws no more than the clearing does", JSON.stringify(r.moved));
+  chk(r.ring.river > r.ring.clearing + 20, "at the river what wades has rings round its feet", JSON.stringify(r.ring));
   chk(!errors.length, "no error", errors.join("; "));
   await ctx.close();
 }

@@ -2,7 +2,7 @@
 
 The owner asked on December 24, 2026: "I wonder if we could the make a planet offshoot of that game where a story about the planet is told and perhaps its moons/satellites etc. , thoughts?" They saw Saturn as a playable sketch and said: "yes build it whole". Built whole means the Sun, the eight planets, our Moon, Pluto, and the great moons, such as Titan, Europa, and Triton, each with a story, and one long trip from the Sun to Pluto.
 
-**State, December 24, 2026.** Built: the page, the engine, and five worlds: the Sun, the Moon, Mars, Jupiter, and Saturn, ten lines each.
+**State, December 24, 2026.** Built: the page, the engine, and eleven worlds, ten lines each: the Sun, the eight planets, our Moon, and Pluto.
 
 ## The game in short
 
@@ -31,12 +31,12 @@ It is Star by Star's other half, and shares its rules (`games/constellations-rul
 - **The last key.** In the sketch the last key took 0.6 to 0.8 seconds on a slow phone. The end card gives the sky a new size, and every ball was drawn again for it. Now the pictures are made once, a slice of about 9 ms in each frame, while the 3, 2, 1 goes by, and a new size only lays them down larger or smaller. The gate counts how often they are made, and times the last key.
 - **Fine ground must not slide.** Craters that move under a still eye flash. A view stands still or draws back once, and a moon grows small before it travels.
 - **A ring is laid whole behind the ball, and its near half again only over the ball.** Two halves that meet show a seam.
+- **Chance needs a real source of chance.** Dots placed by fixed steps (0.618 for one number and 0.377 for the next) fall into rows. `strew` in `games/worlds-pencil.js` gives numbers that do not.
 - **What is true and what is not** is said in the guide, under "What is to scale, and what is not".
 
 ## What comes next
 
-1. Mercury, Venus, Earth, Uranus, Neptune, and Pluto.
-2. The great moons with stories of their own: Io, Europa, Ganymede, Titan, Enceladus, Triton, and Charon.
-3. Outward: one trip from the Sun to Pluto, last, when every world on the way has its picture.
+1. The great moons with stories of their own: Io, Europa, Ganymede, Titan, Enceladus, and Triton. Charon is told with Pluto.
+2. Outward: one trip from the Sun to Pluto with the light, five hours and a half, last, when every world on the way has its picture.
 
 A mode for the Moon's own map, and one for people in space, wait for the owner's answer.

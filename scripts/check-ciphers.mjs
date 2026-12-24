@@ -41,7 +41,8 @@
      8. Screen readers hear the cipher spelled out, each reveal, the word
         at the cursor on "?", and the end.
      9. Reduced motion: nothing on the stage animates; without it, a
-        revealed letter fades in by opacity alone.
+        letter shown on the paper fades in by opacity alone, while its
+        drum turns.
     10. A phone (390 by 844, touch): letters at 16 px or more, every cell
         wholly on the stage, no word broken across lines, a 44 px Pause,
         nothing sideways; the site's typing keyboard plays it and never
@@ -53,6 +54,7 @@
 
    Usage: node scripts/check-ciphers.mjs                (Node only)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-ciphers.mjs */
+import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
@@ -392,10 +394,12 @@ for (const reduced of [true, false]) {
   let s = await until(p, (x) => x.index === 0 && !x.between, 6000);
   while (s && !s.hidden && s.rest) { await p.keyboard.type(s.rest[0]); s = await snap(p); }
   await p.keyboard.type(s.rest[0]);
-  const a = await p.evaluate(() => {
-    const on = document.getAnimations().filter((x) => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest("#gx-stage"));
+  /* With less motion nothing on the stage moves, the machine included. With
+     it, a drum turns and the paper's letters only fade. */
+  const a = await p.evaluate((where) => {
+    const on = document.getAnimations().filter((x) => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest(where));
     return { reduced: document.getElementById("gx").hasAttribute("data-reduced"), n: on.length, props: [...new Set(on.flatMap((x) => x.effect.getKeyframes().flatMap((k) => Object.keys(k).filter((q) => !["offset", "computedOffset", "easing", "composite"].includes(q)))))] };
-  });
+  }, reduced ? "#gx-stage" : ".gx-ciph__paper");
   if (reduced) chk(a.reduced && a.n === 0, "with reduced motion, a reveal moves and fades nothing on the stage", JSON.stringify(a));
   else chk(a.n >= 1 && a.props.join() === "opacity", "without it, a revealed letter fades in, by opacity alone", JSON.stringify(a));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
@@ -463,6 +467,19 @@ for (const scheme of ["light", "dark"]) {
   const each = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ? +ratio(v.c, v.b).toFixed(1) : null]));
   chk(Object.values(each).every((v) => v !== null && v >= 4.5), `${scheme}: the given, found and cipher letters, and the key, keep 4.5:1 against the stage`, JSON.stringify(each));
   await ctx.close();
+}
+
+/* The fastest typing, 35 ms between keys, with everything at its fullest: nothing
+   may flash more than twice in a second. */
+{
+  const r = await fastest(browser, B + "/practice/ciphers/");
+  chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
+}
+/* A phone with its keyboard up, slowed four times: the median key is seen in
+   40 ms, and the slowest twentieth in under 100. */
+{
+  const r = await lateness(browser, B + "/practice/ciphers/");
+  chk(r.keys > 15 && inTime(r), "at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
 }
 
 await browser.close();

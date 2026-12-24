@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-ciphers", "phone", "The Ciphers start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Classic, Sprint, and Daily with Classic chosen, and a wide Start button.", "The Ciphers start screen on a phone." %}
+{% guideShot "game-ciphers", "phone", "The Ciphers start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a picture of a brass machine whose drums turn four cipher letters into the word this, named Classic, with an arrow that opens the other modes, and a wide Start button.", "The Ciphers start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-ciphers", "computer", "The Ciphers start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Classic, Sprint, and Daily with Classic chosen, and a wide Start button.", "The Ciphers start screen on a computer." %}
+{% guideShot "game-ciphers", "computer", "The Ciphers start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a picture of a brass machine whose drums turn four cipher letters into the word this, named Classic, with an arrow that opens the other modes, and a wide Start button.", "The Ciphers start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -15,11 +15,11 @@
 
 A dispatch is a short sentence, a proverb or a line of the game's own, in a cipher: each letter stands for another, and the same cipher letter always stands for the same plain letter. Each cipher letter is shown small, under the place its plain letter goes. Some letters are given at the start.
 
-Type the sentence from its start, its letters and its spaces. Punctuation is passed over, and capitals do not matter. Type the right letter where one is still hidden, and it shows in every place that cipher letter stands. A key under the sentence lists the pairs found so far.
+Type the sentence from its start, its letters and its spaces. Punctuation is passed over, and capitals do not matter. Type the right letter where one is still hidden, and it shows in every place that cipher letter stands. A machine under the sentence has a drum for each cipher letter, and a drum turns to its plain letter when you find it. Each dispatch you decode lights a beacon outside the window.
 
 ### How a round of Ciphers begins and ends
 
-Choose a mode and press **Start**. After the countdown the first dispatch appears. A dispatch is done on its last letter, and a short pause follows before the next one. Classic ends after the fifth dispatch, and Daily after its one. Sprint ends 60 seconds after it begins, and the clock runs on through the pause between two dispatches. Pause, then **End round**, ends a round early.
+Press the picture to choose a mode, and then press **Start**. After the countdown the first dispatch appears. A dispatch is done on its last letter, and a short pause follows before the next one. Classic ends after the fifth dispatch, and Daily after its one. Sprint ends 60 seconds after it begins, and the clock runs on through the pause between two dispatches. Pause, then **End round**, ends a round early.
 
 ### How Ciphers is scored
 

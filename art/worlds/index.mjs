@@ -11,7 +11,7 @@
 
    ORDER is the order out from the Sun, and the order the game offers. */
 import { readFileSync, writeFileSync } from "node:fs";
-const ORDER = [["sun", "The Sun"], ["moon", "The Moon"], ["mars", "Mars"], ["jupiter", "Jupiter"], ["saturn", "Saturn"]];
+const ORDER = [["sun", "The Sun"], ["mercury", "Mercury"], ["venus", "Venus"], ["earth", "Earth"], ["moon", "The Moon"], ["mars", "Mars"], ["jupiter", "Jupiter"], ["saturn", "Saturn"], ["uranus", "Uranus"], ["neptune", "Neptune"], ["pluto", "Pluto"]];
 const GAMES = new URL("../../src/assets/js/games/", import.meta.url), made = "Written by art/worlds/index.mjs; do not edit by hand.";
 const stories = []; for (const [id] of ORDER) { const { story, scene } = await import(new URL(`worlds/${id}.js`, GAMES)); if (story.con !== id || scene.things.length !== story.lines.length) throw new Error(`${id}.js does not bring a thing for each line`); stories.push(story); }
 const out = {

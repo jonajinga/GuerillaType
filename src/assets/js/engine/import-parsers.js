@@ -149,7 +149,7 @@ const SUBJECT_MARKERS = new Set([
 
 /* Said when an EPUB's own index is missing or broken: the reader cannot
    tell which files hold the book. */
-const EPUB_UNREADABLE = "This EPUB file could not be read; it may be damaged. Save it again from the app that made it, or paste the text instead.";
+const EPUB_UNREADABLE = "This EPUB file could not be read. Save it again from the app that made it, or paste the text.";
 
 export function cleanFilenameTitle(filename) {
   const raw = String(filename || "");
@@ -194,7 +194,7 @@ export function cleanFilenameTitle(filename) {
    any book, and little enough for a phone to hold (release 245). */
 export const ZIP_TEXT_LIMIT = 100 * 1024 * 1024;
 const SKIP_IN_ZIP = /\.(?:jpe?g|png|gif|webp|avif|bmp|tiff?|ico|otf|ttf|woff2?|eot|mp3|mp4|m4a|aac|wav|ogg|oga|webm|mov|avi)$/i;
-export const TOO_BIG_UNPACKED = (what) => `This ${what} unpacks to more than 100 MB of text, more than any book holds, so it was not read. Choose a smaller file, or paste the text instead.`;
+export const TOO_BIG_UNPACKED = (what) => `This ${what} unpacks to more than 100 MB of text, the most that is read. Choose a smaller file, or paste the text.`;
 export async function parseBytes(name, bytes, onProgress) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   let format = sniffFormat(name, b);
@@ -863,7 +863,7 @@ export async function openPdf(bytes) {
    be read here (a browser with no WebAssembly or no workers). The error
    carries `scanned` (the page count) either way: where the page can read
    the pictures it asks first (pages/texts-add-boot.js, engine/scan-read.js). */
-export const SCANNED_PDF = "This PDF holds pictures of pages, not text, and this browser cannot read pictures of pages. Turn it into text with a text-recognition (OCR) app, then add the .txt here.";
+export const SCANNED_PDF = "This PDF holds pictures of pages, and this browser cannot read them. Turn it into text with a text-recognition (OCR) app, then add that.";
 
 export async function readPdfPages(bytes, onProgress) {
   const doc = await openPdf(bytes);

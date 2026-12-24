@@ -50,6 +50,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
+import { NEXT_RUN, WHY, notPosted } from "../lb/not-posted.js";
 import { exactTime } from "../util/exact-time.js";
 import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
@@ -76,9 +77,8 @@ const posts = new Map();
 /* How long a finished run waits to hear whether it counts (judge). */
 const ANSWER_MS = 1000;
 /* What the card says of a run that was not counted and earned nothing
-   (engine/paid.js), before "Your next run can post." */
-const NEXT = " Your next run can post.";
-const earnedNothing = (text) => (text.endsWith(NEXT) ? `${text.slice(0, -NEXT.length)} It earned nothing.${NEXT}` : `${text} It earned nothing.`);
+   (engine/paid.js), before "Your next run can post." (lb/not-posted.js) */
+const earnedNothing = (text) => (text.endsWith(NEXT_RUN) ? `${text.slice(0, -NEXT_RUN.length)} It earned nothing.${NEXT_RUN}` : `${text} It earned nothing.`);
 
 /* The ordinary test closest to a board, for "take the ordinary test". A
    daily board's is the same day's words, typed as an ordinary run with
@@ -579,7 +579,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
 
   /* What the server said, as the card's line. */
   function outcomeOf(res) {
-    if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next run can post." };
+    if (!res) return { state: "refused", text: notPosted(WHY.no_answer) };
     /* In the person's speed unit (util/speed-unit.js); the board keeps wpm. */
     const unit = speedUnit();
     /* Turned off on another device since this ticket was given. */
@@ -588,7 +588,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       return { state: "refused", reason: res.reason, text: OFF_TEXT };
     }
     if (!res.accepted) {
-      return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)}${spec.hour ? "" : " Your next run can post."}` };
+      return { state: "refused", reason: res.reason, text: notPosted(inUnit(reasonText(res.reason), unit), spec.hour ? "" : NEXT_RUN) };
     }
     /* A very fast run waits for the owner's review (release 246). */
     if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
@@ -678,7 +678,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
             await new Promise((resolve) => setTimeout(resolve, 60000));
             continue;
           }
-          if (err && err.offline) return { state: "refused", reason: "offline", text: "Not posted: the account service could not be reached. Your next run can post." };
+          if (err && err.offline) return { state: "refused", reason: "offline", text: notPosted(WHY.offline) };
           return { state: "refused", reason: code, text: `Not posted. ${errorText(err)}` };
         }
       }

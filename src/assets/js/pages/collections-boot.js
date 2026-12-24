@@ -70,20 +70,20 @@ function render() {
           <h2 class="collection__name">${htmlEscape(c.name)}</h2>
           <span class="collection__count">${countLabel(items)}</span>
         </header>
-        ${items.length && titled ? `<ol class="collection__list">
+        ${items.length && titled ? `<ol class="collection__list${items.length === 1 ? " collection__list--one" : ""}">
           ${items.map((e, i) => `
             <li data-key="${htmlEscape(entryKey(e))}" data-idx="${i}">
               <span class="collection__text">${htmlEscape(names.titles.get(entryKey(e)))}</span>
               ${mixed ? `<span class="collection__kind">${KIND_NAMES[e.kind]}</span>` : ""}
               <span class="collection__row-actions">
-                <button type="button" class="btn btn--icon" data-coll="up" aria-label="Move up" data-tip="Move up"${i === 0 ? " disabled" : ""}>${icon("chevron-up")}</button>
-                <button type="button" class="btn btn--icon" data-coll="down" aria-label="Move down" data-tip="Move down"${i === items.length - 1 ? " disabled" : ""}>${icon("chevron-down")}</button>
+                ${items.length === 1 ? "" : `<button type="button" class="btn btn--icon" data-coll="up" aria-label="Move up" data-tip="Move up"${i === 0 ? " disabled" : ""}>${icon("chevron-up")}</button>
+                <button type="button" class="btn btn--icon" data-coll="down" aria-label="Move down" data-tip="Move down"${i === items.length - 1 ? " disabled" : ""}>${icon("chevron-down")}</button>`}
                 <button type="button" class="btn btn--icon" data-coll="remove" aria-label="Remove from the collection" data-tip="Remove from the collection">${icon("x")}</button>
               </span>
             </li>`).join("")}
-        </ol>` : items.length ? "" : `<p class="collection__empty">Nothing in it yet. Press Add quotes, or Add to collection in the More of a poem, an idiom or a parable.</p>`}
+        </ol>` : items.length ? "" : `<p class="collection__empty">Nothing in it yet.</p>`}
         <div class="collection__actions">
-          ${items.length ? `<a class="btn btn--small btn--primary" data-start-key href="${htmlEscape(entryTypeHref(items[0], c.id, first))}">Type in order</a>` : ""}
+          ${items.length ? `<a class="btn btn--small btn--primary" data-start-key href="${htmlEscape(entryTypeHref(items[0], c.id, first))}">${items.length === 1 ? "Type" : "Type in order"}</a>` : ""}
           <a class="btn btn--small" data-coll="edit" href="${htmlEscape(fillHref(c.id))}">Add quotes</a>
           ${items.length ? `<button type="button" class="btn btn--small" data-share
             data-share-title="${htmlEscape(`${name}, a collection to type`)}"

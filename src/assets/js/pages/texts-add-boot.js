@@ -938,7 +938,7 @@ async function ingestBackup(f) {
     upload.dataset.busy = "false";
     const msg = kind === "profiles"
       ? "This is a backup of your profiles, not of your texts. Import it in Settings, under Profile and data."
-      : "This JSON file is not a backup of your texts. Choose a file saved with Export all, or add a text file.";
+      : "This is not a backup of your texts. Choose a file saved with Export all, or add a text file.";
     setStatus(msg, { kind: "bad" });
     toast(msg, "bad");
     return;
@@ -953,7 +953,7 @@ async function ingestBackup(f) {
     if (r.added.length) keepStorage();
   } catch (err) {
     const msg = err && err.message === "not-lines"
-      ? "This backup was changed by another app and is too large to read that way. Use Export all again in the browser that has the texts, and add that file."
+      ? "Another app changed this backup, and it is too large to read that way. Use Export all again, and add that file."
       : "This backup could not be read to the end; it may be damaged. The texts read before that were added. Use Export all again in the browser that has the texts.";
     setStatus(msg, { kind: "bad", link: true });
     toast(msg, "bad");
@@ -969,7 +969,7 @@ async function ingestBackup(f) {
 let sent = null;   // { title, kind, onceOk, record }
 const sentRow = saveBtn.closest(".custom-form__row");
 const SENT_LINE = "This is a text someone sent as a file. Nothing is saved until you choose.";
-const SENT_TOO_LONG = "This text is too long to type without saving it. Save it to your texts to type it.";
+const SENT_TOO_LONG = "This text is too long to type once. Save it to your texts to type it.";
 function clearSent() {
   if (!sent) return;
   sent = null;
@@ -1226,7 +1226,7 @@ scanRead.addEventListener("click", async () => {
       endScan();
       const msg = res.stopped
         ? "You stopped it before any page was read. Nothing was added."
-        : "No words could be read from these pictures. Check that the pages are upright and sharp, or turn the PDF into text with a text-recognition (OCR) app, then add the .txt here.";
+        : "No words could be read from these pictures. Check that the pages are upright and sharp, or turn the PDF into text with a text-recognition (OCR) app.";
       setStatus(msg, { kind: res.stopped ? "warn" : "bad" });
       file.value = "";
       return;
@@ -1254,7 +1254,7 @@ scanRead.addEventListener("click", async () => {
   } catch (e) {
     if (scan !== job) return;
     endScan();
-    const msg = (e && e.message) || "The pictures could not be read. Try again, or turn the PDF into text with a text-recognition (OCR) app, then add the .txt here.";
+    const msg = (e && e.message) || "The pictures could not be read. Try again, or turn the PDF into text with a text-recognition (OCR) app.";
     setStatus(msg, { kind: "bad" });
     toast(msg, "bad");
   }
@@ -1311,7 +1311,7 @@ async function ingestFile(f) {
     }
     await finishFile(f, args, onProgress, transfer);
   } catch (err) {
-    setStatus(err.message || "This file could not be read. It may be damaged: save it again from the app that made it, or paste the text instead.", { kind: "bad" });
+    setStatus(err.message || "This file could not be read. Save it again from the app that made it, or paste the text.", { kind: "bad" });
     toast(err.message || "This file could not be read.", "bad");
   } finally {
     upload.dataset.busy = "false";
@@ -1439,7 +1439,7 @@ const EDIT_HINT = "A line starting with ## is a chapter's title. A blank line st
 const WHY = {
   "no-database": "This browser keeps your texts without a database, so a text cannot be edited here.",
   unreadable: "This text could not be read back from this browser. Reload the page and try again.",
-  unwritable: "This text has paragraphs or chapter titles that the box cannot hold as they are, so it cannot be edited here yet. Nothing was changed.",
+  unwritable: "The box cannot hold this text's paragraphs or titles as they are, so it cannot be edited here. Nothing was changed.",
 };
 
 function refuseEdit(msg) {
@@ -1538,7 +1538,7 @@ async function startEdit() {
   if (!got.ok) {
     refuseEdit(got.why === "gone"
       ? (listRemoved().some((x) => x.id === EDIT)
-        ? "That text was removed, so it cannot be edited. Put it back from Removed texts on Your texts, then edit it."
+        ? "That text was removed. Put it back from Removed texts on Your texts, then edit it."
         : "That text is not in this browser, so there is nothing to edit.")
       : WHY[got.why] || WHY.unreadable);
     return;
@@ -1556,7 +1556,7 @@ async function startEdit() {
   if (many && EDIT_CHAPTER >= 1 && EDIT_CHAPTER <= got.chapters.length) mode = EDIT_CHAPTER;
   else if (!wholeOk) {
     if (!many) {
-      refuseEdit(`This text is ${nf.format(wholeLength)} characters, and the box holds up to ${nf.format(EDIT_BOX_MAX)} when you edit. It is too long to edit here yet.`);
+      refuseEdit(`This text is too long to edit here: ${nf.format(wholeLength)} characters, and the box holds ${nf.format(EDIT_BOX_MAX)}.`);
       return;
     }
     mode = placeChapter(EDIT, got.chapters);
@@ -1564,7 +1564,7 @@ async function startEdit() {
   if (many && mode !== EDIT_CHAPTER) { try { history.replaceState(null, "", mode ? editChapterUrl(EDIT, mode) : editUrl(EDIT)); } catch {} }
   editChapter = mode;
   if (many) {
-    if (!wholeOk) editNote = `This text is ${nf.format(wholeLength)} characters, too long for the box whole, so it is edited one chapter at a time.`;
+    if (!wholeOk) editNote = `This text is too long for the box whole, so it is edited one chapter at a time.`;
     /* Drawn only where it is needed: a long text, or a chapter address. */
     if (wholeLength > CHAPTER_CHOICE_MIN || mode) drawChooser(got.chapters, wholeOk);
   }
@@ -1583,7 +1583,7 @@ async function startEdit() {
     kindHost.hidden = true;
     const length = boxLength([chapter]);
     if (length > EDIT_BOX_MAX) {
-      refuseEdit(`Chapter ${nf.format(mode)} (“${chapterName(chapter, mode - 1).replace(/^\d+\.\s*/, "")}”) is ${nf.format(length)} characters, and the box holds up to ${nf.format(EDIT_BOX_MAX)} when you edit. It is too long to edit here. You can edit the other chapters.`);
+      refuseEdit(`Chapter ${nf.format(mode)} (“${chapterName(chapter, mode - 1).replace(/^\d+\.\s*/, "")}”) is too long to edit here: ${nf.format(length)} characters, and the box holds ${nf.format(EDIT_BOX_MAX)}. You can edit the other chapters.`);
       return;
     }
     if (!fits([chapter], 500, kind, true)) { refuseEdit(WHY.unwritable); return; }

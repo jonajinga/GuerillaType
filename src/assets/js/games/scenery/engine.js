@@ -91,7 +91,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   const lw = Math.max(40, Math.round(w / 8)), lh = Math.max(30, Math.round(h / 8)), pool = canvas(lw, lh), pc = pool.getContext("2d"), now = canvas(lw, lh), nc = now.getContext("2d");
   /* The lit picture is worked out at half size, and only from the top of the
      tallest thing down: the sky over it has nothing to light. */
-  const HALF = 0.5, over = Math.max(0, Math.floor(h - Math.max(1, ...planes.filter((pl) => pl.bare).map((pl) => (pl.up || 0) + pl.base.top)) * S)), tmp = canvas(w * HALF, (h - over) * HALF), tc = tmp.getContext("2d");
+  const HALF = 0.5, over = Math.max(0, Math.floor(h - Math.max(1, ...planes.filter((pl) => pl.bare).map((pl) => (pl.up || 0) + pl.base.top)) * S)), litW = Math.max(1, Math.round(w * HALF)), litH = Math.max(1, Math.round((h - over) * HALF)), one = (h - over) / litH;
   let lit = 0, lights = [];
   /* The place takes the light slowly and gives it up more slowly still. A
      quick show would otherwise make every wall blink, which is a danger to
@@ -108,7 +108,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
     if (!lit) { nc.fillStyle = "#000"; pc.globalCompositeOperation = "source-over"; pc.globalAlpha = 1; pc.fillStyle = "#000"; pc.fillRect(0, 0, lw, lh); return; }
     yield "pour";
     nc.globalCompositeOperation = "source-over"; nc.fillStyle = "#000"; nc.fillRect(0, 0, lw, lh); nc.globalCompositeOperation = "lighter";
-    for (const [i, v] of lights.entries()) { if (i && i % 4 === 0) yield "pour"; const x = (v.x / w) * lw, y = (v.y / h) * lh, r = (v.r / w) * lw, g = nc.createRadialGradient(x, y, r * 0.06, x, y, r); g.addColorStop(0, css(v.c, v.k)); g.addColorStop(0.4, css(v.c, v.k * 0.6)); g.addColorStop(1, css(v.c, 0)); nc.fillStyle = g; nc.fillRect(0, 0, lw, lh); }
+    for (const [i, v] of lights.entries()) { if (i && i % 4 === 0) yield "pour"; const x = (v.x / w) * lw, y = (v.y / h) * lh, r = (v.r / w) * lw, g = nc.createRadialGradient(x, y, r * 0.06, x, y, r); g.addColorStop(0, css(v.c, v.k)); g.addColorStop(0.4, css(v.c, v.k * 0.6)); g.addColorStop(1, css(v.c, 0)); nc.fillStyle = g; nc.fillRect(x - r, y - r, r * 2, r * 2); }
     yield "pool";
     pc.globalCompositeOperation = "source-over"; pc.globalAlpha = follow; pc.drawImage(now, 0, 0); pc.globalAlpha = 1;
   }
@@ -134,17 +134,30 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
      water in one, so that it is in the water too, and the rest in another.
      The bare planes of a pass are kept as one picture, made again twice a
      second, since they drift by less than a pixel in that time. */
-  const wets = planes.findIndex((pl) => pl.water), runs = (wets > 0 ? [[0, wets - 1], [wets, planes.length - 1]] : [[0, planes.length - 1]]).map(([from, to]) => ({ from, to, at: -9, cv: null }));
-  function* lay(run, t) { run.cv ||= canvas(tmp.width, tmp.height); const c = run.cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tmp.width, tmp.height); c.translate(0, -over * HALF); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) { if (q > run.from) yield `lay${q}`; put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, HALF); } run.at = t; }
+  const wets = planes.findIndex((pl) => pl.water), runs = (wets > 0 ? [[0, wets - 1], [wets, planes.length - 1]] : [[0, planes.length - 1]]).map(([from, to]) => ({ from, to, at: -9, cv: null, top: 0, tall: litH, tmp: null }));
+  function* lay(run, t) { run.cv ||= canvas(litW, run.tall); const c = run.cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, litW, run.tall); c.translate(0, -over * HALF - run.top); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) { if (q > run.from) yield `lay${q}`; put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, HALF); } run.at = t; }
+  /* A plane's picture is mostly the empty air over its roofs, and to light
+     that costs as much as to light the roofs. Read once, as the place is
+     made, and never in a frame; a plane drifts sideways only. */
+  let shown = null;
+  const whole = (steps) => { for (const _ of steps) { /* all of it at once */ } };
+  function trim(run) {
+    const d = run.cv.getContext("2d").getImageData(0, 0, litW, run.tall).data, bare = (y) => { for (let i = (y * litW) * 4 + 3, end = i + litW * 4; i < end; i += 4) if (d[i]) return false; return true; };
+    let a = 0, b = run.tall; while (a < b - 1 && bare(a)) a++; while (b > a + 1 && bare(b - 1)) b--;
+    /* A row to spare at each edge, for the light is drawn at twice the size. */
+    a = Math.max(0, a - 1); b = Math.min(run.tall, b + 1);
+    run.top = a; run.tall = b - a; run.cv = null; whole(lay(run, 0));
+  }
   function* shine(g, i, t) {
     const run = runs.find((v) => v.to === i); if (!run || !planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) return;
     if (t - run.at > 0.5 || t < run.at) { yield `lay${run.from}`; yield* lay(run, t); }
     yield `mix${i}`;
+    const tc = run.tmp.getContext("2d"), y = over + run.top * one, deep = run.tall * one;
     tc.globalCompositeOperation = "copy"; tc.drawImage(run.cv, 0, 0);
-    tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, (over / h) * lh, lw, lh * (1 - over / h), 0, 0, tmp.width, tmp.height);
+    tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, (y / h) * lh, lw, (deep / h) * lh, 0, 0, litW, run.tall);
     tc.globalCompositeOperation = "destination-in"; tc.drawImage(run.cv, 0, 0);
     yield `shine${i}`;
-    g.globalCompositeOperation = "lighter"; g.drawImage(tmp, 0, over, w, h - over); g.globalCompositeOperation = "source-over";
+    g.globalCompositeOperation = "lighter"; g.drawImage(run.tmp, 0, y, w, deep); shown = { img: run.tmp, y, deep }; g.globalCompositeOperation = "source-over";
   }
 
   /* One frame of the ground. `under` are the canvases behind it (the sky,
@@ -206,15 +219,19 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
      graphics chip. It is the planes as painted, kept at half size, and the
      light that is on them. */
   const mirrors = new Map();
+  /* The part of the stage that a plane's bands show, top and foot. */
+  const strip = (plane) => { const deep = (plane.water || plane.wet.from) * S, top = h - deep; return [plane.water ? top - Math.min(top, deep * 2.3) : top - deep * 1.9, top]; };
   function mirrorOf(i, air = []) {
     let m = mirrors.get(i);
     if (!m) {
       m = { still: canvas(w * 0.5, h * 0.5), now: canvas(w * 0.5, h * 0.5) }; mirrors.set(i, m);
       const c = m.still.getContext("2d"); for (let q = 0; q <= i; q++) if (!planes[q].water || q < i) put(c, planes[q], planes[q].base.cv, 0, 0.5);
+      /* Only the strip the bands are cut from is painted again. */
+      const [from, to] = strip(planes[i]), n = m.now.getContext("2d"), y = Math.floor(from * 0.5) - 2; n.beginPath(); n.rect(0, y, m.now.width, Math.ceil(to * 0.5) + 2 - y); n.clip();
     }
     if (!lit && !air.length) return m.still;
     const c = m.now.getContext("2d"), W2 = m.now.width, H2 = m.now.height;
-    c.globalCompositeOperation = "copy"; c.globalAlpha = air.length ? 0.76 : 1; c.drawImage(m.still, 0, 0); c.globalCompositeOperation = "lighter"; if (lit) c.drawImage(tmp, 0, over * 0.5, W2, H2 - over * 0.5);
+    c.globalCompositeOperation = "copy"; c.globalAlpha = air.length ? 0.76 : 1; c.drawImage(m.still, 0, 0); c.globalCompositeOperation = "lighter"; if (lit && shown) c.drawImage(shown.img, 0, shown.y * 0.5, W2, shown.deep * 0.5);
     /* The shells, brighter in the water than the houses are. */
     c.globalAlpha = L.night ? 1 : 0.5; if (!L.night) c.globalCompositeOperation = "destination-over"; for (const img of air) c.drawImage(img, 0, 0, W2, H2); c.globalAlpha = 1; return m.now;
   }
@@ -273,7 +290,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   }
   /* The kept pictures are made now and not in the first frame that wants
      them, which would be a hitch as a round begins. */
-  for (const run of runs) if (planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) for (const _ of lay(run, 0)) { /* all of it at once */ }
+  for (const run of runs) if (planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) { whole(lay(run, 0)); trim(run); run.tmp = canvas(litW, run.tall); }
   planes.forEach((pl, i) => { if (pl.water || pl.wet) mirrorOf(i); });
   return { draw, parts, sky, S, L, W, planes, foot: h - (def.foot || 44) * S, at: Object.assign((x, up) => [w / 2 + x * S, h - up * S], { scale: S }), crowd: (n) => { share = Math.max(0, Math.min(1, n)); }, cheer: (s = 0.9) => { cheer = reduced ? 0 : s; }, get people() { return Math.round(share * crowd.length); } };
 }

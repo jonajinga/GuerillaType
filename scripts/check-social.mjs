@@ -570,8 +570,8 @@ try {
   await Promise.all([pb.waitForResponse((r) => r.url() === `${API}/friends/${userA.handle}` && r.request().method() === "POST"), pb.click(`#friends-followers [data-handle="${userA.handle}"] [data-action="follow-back"]`)]);
   await pb.waitForFunction((h) => !!document.querySelector(`#friends-following [data-handle="${h}"] .friends__mutual`), userA.handle, { timeout: 10000 });
   lb = await lists(pb);
-  chk(lb.following.length === 1 && lb.following[0].mutual && lb.followers.length === 0, "following back makes them friends, and A leaves Follow you", JSON.stringify(lb));
-  chk((await pb.textContent("#friends-following-count")) === "1" && (await pb.textContent("#friends-followers-count")) === "0", "the control counts each list");
+  chk(lb.following.length === 1 && lb.following[0].mutual && lb.followers.length === 1 && lb.followers[0].mutual && lb.followers[0].actions.join() === "Following", "following back makes them friends, and A stands in both lists", JSON.stringify(lb));
+  chk((await pb.textContent("#friends-following-count")) === "1" && (await pb.textContent("#friends-followers-count")) === "1", "the control counts each list");
   await showList(pb, "following");
   chk(await pb.$eval(`#friends-following [data-handle="${userA.handle}"] .friends__mutual`, (e) => e.textContent) === "Friend" && await pb.$eval(`#friends-following [data-handle="${userA.handle}"] [data-action="unfollow"]`, (b) => b.textContent === "Following" && b.getAttribute("aria-pressed") === "true"), "a friend's row says Friend, and its button says Following");
 

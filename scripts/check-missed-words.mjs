@@ -228,18 +228,20 @@ if (B) {
     p.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
     return { ctx, p, asked, sent };
   }
-  const drillsPage = async (p) => {
+  const drillsPage = async (p, due = false) => {
     await p.goto(`${B}/drills/`, { waitUntil: "load" });
     await p.waitForSelector("[data-lc][data-lc-ready]", { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(800);
+    if (due) await p.waitForFunction(() => { const r = document.querySelector("[data-everyone]"); return r && r.offsetParent; }, null, { timeout: 8000 }).catch(() => {});
     return p.evaluate(() => {
       const row = document.querySelector("[data-everyone]");
       return { has: !!row, shown: !!(row && row.offsetParent), line: row ? row.querySelector("[data-everyone-line]").textContent : null, count: (document.querySelector("[data-lc-count]") || {}).textContent || "" };
     });
   };
-  const todayPage = async (p) => {
+  const todayPage = async (p, due = false) => {
     await p.goto(`${B}/today/`, { waitUntil: "load" });
     await p.waitForTimeout(1200);
+    if (due) await p.waitForSelector("#today-hardest:not([hidden])", { timeout: 8000 }).catch(() => {});
     return p.evaluate(() => {
       const row = document.getElementById("today-hardest");
       return { has: !!row, shown: !!(row && !row.hidden && row.offsetParent), label: row ? row.querySelector("[data-hardest-label]").textContent : null, word: row ? row.querySelector("[data-hardest-word]").textContent : null };
@@ -299,11 +301,11 @@ if (B) {
     }
     {
       const { ctx, p } = await page(ANSWER);
-      const d = await drillsPage(p);
+      const d = await drillsPage(p, true);
       chk(d.shown && d.line === "This week's most mistyped words, in English.", "with an answer, Drills shows the row, in English", JSON.stringify(d));
       const n = (s) => Number((/^([\d,]+)/.exec(s || "") || [0, "0"])[1].replace(/,/g, ""));
       chk(n(d.count) === n(before) + 1, "and counts it", `${before} -> ${d.count}`);
-      const t = await todayPage(p);
+      const t = await todayPage(p, true);
       chk(t.shown && t.label === "Hardest word today" && t.word === "because", "Today shows the hardest word of the day", JSON.stringify(t));
       await p.goto(`${B}/practice/?mode=words&words=20&drill=everyone-missed`, { waitUntil: "load" });
       await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 10000 }).catch(() => {});
@@ -314,7 +316,7 @@ if (B) {
     }
     {
       const { ctx, p } = await page({ ...ANSWER, hardest: "people", when: "yesterday" });
-      const t = await todayPage(p);
+      const t = await todayPage(p, true);
       chk(t.shown && t.label === "Hardest word yesterday" && t.word === "people", "early in the day, Today says the word is yesterday's", JSON.stringify(t));
       await ctx.close();
     }

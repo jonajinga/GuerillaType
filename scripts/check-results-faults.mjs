@@ -321,7 +321,14 @@ const parts = {
     const p = await open({
       motion: "no-preference",
       init: () => {
-        window.__ttCountUp = true;
+        /* The count goes by the clock, so a machine that stalls draws only a
+           few of its steps. countUp asks for this flag as it starts: from then
+           on the page's clock goes one frame, 17 ms at most, at each frame that
+           is drawn, and every step the count has is there to be seen. */
+        let slow = 0, frame = 0;
+        const now = performance.now.bind(performance), raf = requestAnimationFrame.bind(window);
+        Object.defineProperty(window, "__ttCountUp", { get() { if (!slow) { slow = frame = now(); performance.now = () => slow; } return true; } });
+        window.requestAnimationFrame = (f) => raf((t) => { if (slow && t > frame) { slow += Math.min(17, t - frame); frame = t; } f(slow || t); });
         window.__seen = [];
         const watch = () => { const e = document.querySelector("#tt-results:not([hidden]) .results__title-num"), u = document.querySelector("#tt-results .results__title-unit"); if (e && u) (window.__at ||= []).push(Math.round((u.getBoundingClientRect().left - e.closest(".results__title").getBoundingClientRect().left) * 10) / 10); if (e && window.__seen[window.__seen.length - 1] !== e.textContent.trim()) window.__seen.push(e.textContent.trim()); requestAnimationFrame(watch); };
         requestAnimationFrame(watch);
@@ -331,6 +338,7 @@ const parts = {
     await type(p);
     await card(p);
     await p.waitForTimeout(1600);
+    await p.waitForFunction(() => { const e = document.querySelector("#tt-results .results__title-num"); return e && !e.hasAttribute("aria-hidden") && window.__seen[window.__seen.length - 1] === e.textContent.trim(); }, null, { timeout: 8000 }).catch(() => {});
     const r = await p.evaluate(async () => ({ seen: window.__seen, at: window.__at, last: document.querySelector("#tt-results .results__title-num").textContent.trim(), said: document.querySelector("#tt-results .results__title-num").getAttribute("aria-hidden") }));
     const v = r.seen.map(num), end = num(r.last);
     chk(v.filter((x) => x < end).length >= 5, "I. the speed counts up on the card", r.seen.slice(0, 12).join(" "));

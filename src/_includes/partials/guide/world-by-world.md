@@ -30,7 +30,7 @@ Each world has a picture there. One you have typed to the end shows itself, with
 
 ### What is to scale, and what is not
 
-The gaps in Saturn's rings are where they are, and so are the plains of the Moon and the great canyon of Mars. The dot beside the Sun is Earth at its true size against it, and the row of thirty Earths under the Moon is true too. The moons are drawn larger and closer than they are, so that they can be seen, but the farther ones go round more slowly, as they do. The Sun is drawn in gold, as a camera's filter shows it. To the eye it is white. Never look at it.
+The rings of Saturn, Uranus, and Neptune are where they are, and so are the plains of the Moon and the great canyon of Mars. Uranus has thirteen rings, and nine are drawn, wider than they are. The lands of Earth are drawn roughly. The dot beside the Sun is Earth at its true size against it, and the row of thirty Earths under the Moon is true too. The moons are drawn larger and closer than they are, so that they can be seen, but the farther ones go round more slowly, as they do. Under its clouds, Venus has the orange that radar maps are given. The Sun is drawn in gold, as a camera's filter shows it. To the eye it is white. Never look at it.
 
 The pictures were drawn for this game.
 

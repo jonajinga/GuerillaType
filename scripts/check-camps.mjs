@@ -447,11 +447,13 @@ if (B && built && API) {
       "Banner lists the eight bandana colors, each with its banner, the camp's own marked", JSON.stringify(rows));
     await p.click('#camps-colors [data-camp-color="purple"]');
     await p.waitForTimeout(600);
+    await p.waitForFunction(() => /purple now/.test(document.querySelector('[data-camp="g-1"] .grp__status')?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
     chk(asked.includes('PUT /groups/g-1/color {"color":"purple"}') && (await look(p))[0].banner === "purple", "choosing one sends it, and the banner turns purple", asked.join(" | "));
     const said = await p.$eval('[data-camp="g-1"] .grp__status', (e) => { const r = e.getBoundingClientRect(); return { text: e.textContent, role: e.getAttribute("role"), seen: r.height > 0 && r.top >= 0 && r.bottom <= innerHeight }; });
     chk(/banner is purple now\./.test(said.text) && said.role === "status" && said.seen, "and says so inside that camp, in view", JSON.stringify(said));
     await p.click("label:has(#camps-counting-on)");
     await p.waitForTimeout(600);
+    for (let i = 0; i < 80 && !asked.includes('PUT /groups/counting {"on":false}'); i++) await p.waitForTimeout(100);
     chk(asked.includes('PUT /groups/counting {"on":false}') && !(await p.isChecked("#camps-counting-on")), "turning off Count me in camp totals sends it", asked.join(" | "));
     chk(/left out of your camps' totals/.test(await p.textContent("#groups-status")), "and says what it does", await p.textContent("#groups-status"));
     const dims = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
@@ -481,6 +483,7 @@ if (B && built && API) {
       await p.fill("#confirm-modal [data-typed-input]", word);
       await p.click("#confirm-modal [data-ok]");
       await p.waitForTimeout(500);
+      for (let i = 0; i < 80 && !(dels().length > before); i++) await p.waitForTimeout(100);
       chk(dels().slice(before).join() === `DELETE /groups/${id}`, `${name}: after the typed word, it goes`, dels().join(" | "));
       if (id.includes("pass")) chk(/You left Calm Elk\. KeenLynx keeps it now\./.test(await p.textContent("main")), "and the page says who keeps the camp now");
     }
@@ -498,6 +501,7 @@ if (B && built && API) {
     await p.fill("#confirm-modal [data-typed-input]", "close");
     await p.click("#confirm-modal [data-ok]");
     await p.waitForTimeout(500);
+    for (let i = 0; i < 80 && !asked.some((a) => a.startsWith("DELETE")); i++) await p.waitForTimeout(100);
     chk(asked.filter((a) => a.startsWith("DELETE")).join() === "DELETE /groups/g-1", "and closes it", asked.join(" | "));
     await ctx.close();
   }

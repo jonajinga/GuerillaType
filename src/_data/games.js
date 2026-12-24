@@ -29,11 +29,12 @@ export default withPlaceIcons([
     url: "/practice/game/",
     icon: "arrow-down-to-line",
     words: true,
-    rule: "Type a falling word before it lands. The first letter picks it.",
-    goal: "Type the falling words before they reach the bottom.",
+    rule: "Type a word before its fruit lands.",
+    goal: "Type a word before its fruit lands.",
     hook: "Words fall from the top. Type each one before it lands.",
     why: "It trains you to react to a word you did not expect.",
     wins: true,
+    folds: ["modes"],
     modes: [
       { id: "classic", pace: true, length: "90", key: "catch-classic-90", label: "Classic", line: "Three lives, and 90 seconds to last at the pace you choose." },
       { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch a word and the next one comes; a word that lands breaks your combo." },
@@ -122,9 +123,10 @@ export default withPlaceIcons([
     icon: "cloud-lightning",
     rule: "Type each falling piece exactly, marks and spaces too.",
     wins: true,
-    goal: "Type the falling punctuation exactly before it reaches the gutter.",
+    goal: "Type each falling piece exactly, marks and spaces too.",
     hook: "Fragments full of punctuation fall faster and faster. Type each one exactly.",
     why: "It trains the punctuation keys.",
+    folds: ["modes"],
     modes: [
       { id: "mixed", pace: true, length: "90", key: "storm-mixed-90", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
       { id: "prose", pace: true, length: "90", key: "storm-prose-90", label: "Prose", line: "Quotes, brackets, citations and sentences." },
@@ -141,7 +143,7 @@ export default withPlaceIcons([
       "Fragments like <code>(\"wait,\")</code> and <code>x = {a: 1};</code> fall in lanes. Type one exactly and it clears the moment it matches; spaces are part of it.",
       "A key that starts no fragment on screen is counted and not typed. Press <kbd>Enter</kbd> to empty the line.",
       "Each fragment scores 10 points a punctuation mark plus 1 a character, and 10% more for each fragment already in your combo.",
-      "A fragment that reaches the gutter costs a shield and your combo. Lose all three and the storm wins; keep one for 90 seconds and you have outlasted it. Endless has no pace and no end.",
+      "A fragment that reaches the sea puts out one of your three lamps and ends your combo. Lose all three and the storm wins; keep one for 90 seconds and you have outlasted it. Endless has no pace and no end.",
       "The first 20 seconds bring one short fragment at a time. After that the storm builds with time alone, around the pace you choose: fragments come more often and fall faster the longer you last.",
       "Curly quotes and dashes from a phone's keyboard type their plain keys, and two hyphens stand for a dash.",
     ],
@@ -152,9 +154,11 @@ export default withPlaceIcons([
     url: "/practice/star-shooter/",
     icon: "rocket",
     words: true,
-    rule: "Type the word on an asteroid to destroy it before it reaches you.",
-    goal: "Shoot down the asteroids before they reach your ship.",
+    rule: "Type a word before it hits your ship.",
+    goal: "Type a word before it hits your ship.",
     hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
+    folds: ["modes", "picks"],
+    picks: { name: "Ship", list: [{ id: "dart", label: "Dart" }, { id: "beetle", label: "Beetle" }, { id: "skiff", label: "Skiff" }] },
     why: "It trains you to find a word anywhere on the screen and type it without looking away.",
     modes: [
       { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },
@@ -204,19 +208,23 @@ export default withPlaceIcons([
     /* A mode of Catch the Word for a day, December 22 and 23, 2026, and its
        own game again since: the owner likes it better so. The address is
        new, since browsers may keep the redirect the old one had. */
-    rule: "Type a falling word before it lands on a city.",
-    goal: "Shoot down the falling words before they reach the cities.",
-    hook: "Words fall toward six cities. Type one to fire a missile that bursts it in the sky.",
+    rule: "Type a word before it lands.",
+    goal: "Type a word before it lands.",
+    hook: "Words fall toward six towers. Type one to shoot it down.",
+    /* The pictures on the start screen (games/picks.js), drawn from the stage
+       itself by scripts/draw-game-picks.mjs. */
+    folds: ["modes", "picks"],
+    picks: { name: "Hour", list: [{ id: "dusk", label: "Dusk" }, { id: "snow", label: "Snow" }, { id: "rain", label: "Rain" }, { id: "dawn", label: "Dawn" }] },
     why: "It trains you to choose the most urgent word on the screen and type it cleanly under pressure.",
     modes: [
-      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every city is down. Every third wave you clear brings one back." },
-      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A city that falls comes back after 10 seconds." },
+      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every tower is down. Every third wave you clear brings one back." },
+      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A tower that falls comes back after 10 seconds." },
     ],
     aliases: {},
     howto: [
       "The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter.",
-      "The word's last letter fires a missile from the launcher, and the word bursts. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
-      "A word that reaches the ground knocks down the city under it and breaks your combo.",
+      "The word's last letter fires the launcher, and the word breaks. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
+      "A word that reaches a tower brings it down and breaks your combo.",
       "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
       "The words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves. Your missed words from tests come up too.",
     ],
@@ -227,9 +235,10 @@ export default withPlaceIcons([
     url: "/practice/ciphers/",
     icon: "key-round",
     rule: "Type the hidden sentence. A letter you find shows everywhere it stands.",
-    goal: "Type the plain letters to decode an intercepted dispatch.",
+    goal: "Type the hidden sentence. A letter you find shows everywhere it stands.",
     hook: "A short sentence arrives in cipher. Type it, and each letter you find shows in every place it stands.",
     why: "It trains you to keep typing while you think, and to see a word from a few of its letters.",
+    folds: ["modes"],
     modes: [
       { id: "classic", key: "ciphers-classic", label: "Classic", line: "Five dispatches, each a little harder than the last. Points for every right key, every letter you decode and your speed." },
       { id: "sprint", key: "ciphers-sprint", label: "Sprint", line: "60 seconds. Decode as many dispatches as you can." },
@@ -334,6 +343,10 @@ export default withPlaceIcons([
       { id: "tonight", key: "fire-tonight", label: "Tonight", icon: "fire-tonight", pace: true, line: "One night for each date, the same for everyone. Six waves, about five minutes." },
       { id: "watch", key: "fire-watch", label: "The watch", icon: "fire-watch", pace: true, line: "No dawn. Each wave is harder than the last, until the fire is out." },
     ],
+    /* The places a fire can be kept (games/fire-stage.js PLACES). A place is
+       a look, as a fire is. Tonight is always in the clearing, so that it is
+       one night for everyone. */
+    firePlaces: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
     /* The words a watch may be kept on (games/fire.js): the first is the
        person's own common words, and each other is one of the site's lists
        (src/data/words/<id>.json), which keeps a best of its own. */
@@ -355,6 +368,8 @@ export default withPlaceIcons([
       "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
       "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
       "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
+      "Choose where the fire is kept: the clearing, an island in the river, the snow, or the summit. A place is a look, as a fire is, and changes no rule. Tonight is always in the clearing.",
+      "On the summit a night begins at day's end and darkens, cloud drifts below the rock, the wind is heard now and then, and what comes to the fire wears a paler coat.",
       "Tonight is one night for each date, the same for everyone, with the common English words. Two more creatures come in it, drawn from the date: a fox is quick, a toad is slow with a short word, a hedgehog is slow with a long one, and a wolf takes two logs.",
       "The watch can be kept on another list of words, chosen on its start screen: longer lists of common words, or the names of mammals or birds. Each list keeps its own best.",
       "The watch has no dawn, and all four of those creatures. Each wave is harder than the last and the Elder comes in every fourth. Past the eighth wave the light draws in, and there is wood for three kindlings. It ends when the fire is out.",

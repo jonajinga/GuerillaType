@@ -14,25 +14,22 @@
 
 import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
 import { ordinal } from "./game-post.js";
+import { WHY, notPosted } from "./not-posted.js";
 import { boardName, seqBoard } from "../sequences/sequences.js";
 import { htmlEscape } from "../util/dom.js";
 
 const REASONS = {
-  bot: "the keys' timing looks like a program's, not a person's.",
-  too_fast: "it is faster than a person types.",
-  mismatch: "the server's count of the run differs from the card's.",
+  ...WHY,
   not_finished: "only a finished run goes on this board.",
-  too_quick: "it took longer than its ticket has existed.",
-  short: "it had fewer than 10 right keys.",
-  bad_log: "the run's record could not be read.",
+  ticket_expired: "it took more than a day.",
 };
-export const seqReasonLine = (code) => `Not posted: ${REASONS[code] || "the server would not take it."} Your next run can post.`;
+export const seqReasonLine = (code) => notPosted(REASONS[code] || WHY.refused);
 const WHEN = { week: "this week", all: "of all time" };
 
 /* The line for the service's answer. */
 export function seqOutcome(res, board) {
   const name = boardName(board);
-  if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next run can post." };
+  if (!res) return { state: "refused", text: notPosted(WHY.no_answer) };
   if (!res.accepted && res.reason === "posting_off") return { state: "refused", reason: "posting_off", text: OFF_TEXT };
   if (!res.accepted) return { state: "refused", reason: res.reason, text: seqReasonLine(res.reason) };
   const ws = Array.isArray(res.windows) ? res.windows : [];
@@ -95,7 +92,7 @@ export async function postSeqRun(box, start, run, prefs = null) {
   };
   if (s.off || (s.me && !(await postingNow(s.me.id)))) { show({ state: "off", reason: "posting_off" }); return; }
   if (!run.counts) { show({ state: "refused", reason: "not_counted", text: run.notCounted || "Not posted: this run does not count." }); return; }
-  if (s.error || !s.ticket) { show({ state: "refused", reason: s.error || "no_ticket", text: "Not posted: the run began without a ticket from the server. Your next run can post." }); return; }
+  if (s.error || !s.ticket) { show({ state: "refused", reason: s.error || "no_ticket", text: notPosted(WHY.no_ticket) }); return; }
   show({ state: "posting", text: `Posting to ${boardName(run.board)}…` });
   try {
     const lb = await import("../net/lb-api.js");
@@ -104,10 +101,7 @@ export async function postSeqRun(box, start, run, prefs = null) {
     const code = err && err.code;
     show({
       state: "refused", reason: code || "error",
-      text: err && err.offline ? "Not posted: the account service could not be reached. Your next run can post."
-        : code === "ticket_expired" ? "Not posted: a run's ticket lasts a day, and this run took longer. Your next run can post."
-          : code === "rate_limited" ? "Not posted: too many requests just now. Your next run can post."
-            : "Not posted: the server would not take it. Your next run can post.",
+      text: seqReasonLine(err && err.offline ? "offline" : code),
     });
   }
 }
