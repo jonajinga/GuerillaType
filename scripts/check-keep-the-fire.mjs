@@ -36,7 +36,9 @@
         the choice is kept; and the fire chosen is the fire that burns.
     14. The ways: five picture keys, only the chosen way's name written,
         with the date under Tonight; the way last played opens next
-        time; Tonight and the watch play, with their creatures drawn.
+        time; Tonight and the watch play, with their creatures drawn;
+        the watch alone offers a choice of words, and a watch on a list
+        chosen is drawn from that list and asks for no place on the board.
    And in Node again, before the browser:
     13. Tonight and the watch: a date gives one night, and another date
         another; the same keys give the same night; Tonight's balance;
@@ -431,6 +433,24 @@ console.log("\n## 14. The ways");
   await p.click('[data-gx-mode="watch"]'); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
   const hud = await p.evaluate(() => document.querySelector('[data-hud="wave"] [data-hud-value]').textContent.trim()), w = await snap(p);
   chk(w && w.endless === true && hud === "1", "the watch counts its waves and names no last one", hud);
+  await go("?mode=short");
+  const hid = await p.evaluate(() => document.getElementById("gx-firewords").hidden);
+  await p.click('[data-gx-mode="tonight"]'); const hid2 = await p.evaluate(() => document.getElementById("gx-firewords").hidden);
+  await p.click('[data-gx-mode="watch"]');
+  const lists = await p.evaluate(() => ({ hidden: document.getElementById("gx-firewords").hidden, names: [...document.querySelectorAll("#gx-firewords-in option")].map((o) => o.textContent.trim()), now: document.getElementById("gx-firewords-in").value, named: document.getElementById("gx-firewords-in").getAttribute("aria-labelledby") === "gx-firewords-name" }));
+  chk(hid && hid2 && !lists.hidden && lists.named && lists.names.join("|") === "Common words|5,000 words|10,000 words|Mammals|Birds" && lists.now === "", "the watch alone offers a choice of words, five lists, and starts on the common words", JSON.stringify(lists));
+  await p.selectOption("#gx-firewords-in", "en-birds");
+  const birds = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-birds.json"), "utf8")).words || JSON.parse(readFileSync(join(ROOT, "src/data/words/en-birds.json"), "utf8")));
+  await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+  await p.evaluate(() => { window.__ttGameRate = 6; });
+  const typed = new Set(); let bs = await snap(p);
+  for (let i = 0; i < 1500 && bs && bs.state === "play" && typed.size < 12; i++) { bs = await turn(p, ["kindle"]); if (bs) for (const c of bs.creatures || []) if (c.text && c.kind !== "elder") typed.add(c.text); }
+  const skipped = await p.evaluate(() => { const g = window.__ttGame; return g && g.snapshot().list; });
+  chk(typed.size >= 12 && [...typed].every((t) => birds.has(t)) && skipped === "en-birds", "a watch on Birds is drawn from the birds' names", [...typed].slice(0, 8).join(" "));
+  await go("?mode=watch");
+  const keptList = await p.evaluate(() => document.getElementById("gx-firewords-in").value);
+  await p.selectOption("#gx-firewords-in", "");
+  chk(keptList === "en-birds", "and the list chosen is kept for the next watch", keptList);
   chk(!errors.length, "no error", errors.join("; "));
   await ctx.close();
 }

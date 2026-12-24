@@ -198,7 +198,8 @@ export function runGame(game) {
   }
   const formOf = (tab) => (endlessOf(tab) && isEndless(tab) ? endlessOf(tab) : tab);
   mode = formOf(tabOf(mode));
-  const keyOf = (id) => modeOf(id).key;
+  /* A game may keep a best apart (Keep the Fire's watch on another language's words). */
+  const keyOf = (id) => (game.keyOf && game.keyOf(id)) || modeOf(id).key;
 
   /* Save results (release 517): off, a round is shown and then
      forgotten, as a run on the typing test is. */
@@ -1073,7 +1074,7 @@ export function runGame(game) {
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
       const notCounted = game.notCounted ? game.notCounted(mode) : "";
       import("../lb/game-post.js")
-        .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts, notCounted }))
+        .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts: counts && !(game.offBoard && game.offBoard(mode)), notCounted }))
         .catch(() => {});
     }
     /* What a game adds under its end card (Fireworks' shells). */

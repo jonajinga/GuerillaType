@@ -158,6 +158,19 @@ export async function commonWords() {
   return en && en.length >= 200 ? en : cleanWords(FALLBACK);
 }
 
+/* One of the site's English lists by its id ("en-5k", "en-birds"), as a
+   game can draw it: clean words of one lowercase word each, 2 to 12
+   letters. Null when it cannot be read. */
+export async function listWords(id) {
+  if (!/^en-[a-z0-9-]+$/.test(String(id))) return null;
+  try {
+    const r = await fetch(`/data/words/${id}.json`, { cache: "default" });
+    const j = r.ok ? await r.json() : null, raw = Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : null;
+    if (!raw) return null;
+    return [...new Set(cleanWords(raw.filter((w) => typeof w === "string" && /^[a-z]{2,12}$/.test(w))))];
+  } catch { return null; }
+}
+
 /* Does the key `typed` type the letter `want`? Its own key, or the
    plain letter for an accented one (e for é). */
 export const typesLetter = (typed, want) => typesAs(typed, want, true);

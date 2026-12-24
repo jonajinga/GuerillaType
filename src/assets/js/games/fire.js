@@ -27,7 +27,7 @@ import { shownPicture } from "../social/my-picture.js";
 import { ownWorn } from "../social/worn.js";
 import { ELDERS } from "./fire-lines.js";
 import sounds from "./fire-sounds.js";
-import { loadWords, commonWords, letters, makePicker, typesLetter } from "./words.js";
+import { loadWords, commonWords, listWords, fits, letters, makePicker, typesLetter } from "./words.js";
 import { PACE } from "./pace.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -52,6 +52,32 @@ const dayText = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US"
 const TONIGHT_KEY = "gt:fire-tonight";
 const readDay = () => { try { return localStorage.getItem(TONIGHT_KEY) || ""; } catch { return ""; } };
 const writeDay = (d) => { try { localStorage.setItem(TONIGHT_KEY, d); } catch {} };
+/* The language of the watch's words on this device. Its board is for the
+   common English words, so a watch in another language asks for no ticket
+   and keeps a best of its own, by the language. */
+let watchLang = "en";
+if (typeof document !== "undefined") loadWords("fire-watch").then((src) => { watchLang = src.lang || "en"; }).catch(() => {});
+/* The list a watch is kept on, chosen on the start screen and kept with
+   the profile (preferences.fireWords); empty, the person's common words. */
+const listIds = () => (typeof document === "undefined" ? [] : [...document.querySelectorAll("#gx-firewords-in option")].map((o) => o.value));
+const listNow = () => { const p = getActive(), id = p && p.preferences && p.preferences.fireWords; return id && listIds().includes(id) ? id : ""; };
+function wordsChoice() {
+  const box = document.getElementById("gx-firewords"), pick = document.getElementById("gx-firewords-in"); if (!box || !pick) return;
+  const show = () => { const w = document.querySelector('[data-gx-mode="watch"]'); box.hidden = !(w && w.getAttribute("aria-pressed") === "true"); };
+  pick.value = listNow();
+  pick.addEventListener("change", () => writePreference("fireWords", pick.value, { quiet: true }));
+  for (const b of document.querySelectorAll("[data-gx-mode]")) new MutationObserver(show).observe(b, { attributes: true, attributeFilter: ["aria-pressed"] });
+  show();
+}
+if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wordsChoice, { once: true }); else wordsChoice(); }
+const otherWords = (mode) => mode === "watch" && (!!listNow() || watchLang !== "en");
+/* A list that has too few words of each creature's own length is drawn by
+   its own lengths: a short, a middling or a long word of that list. */
+const SIZE_OF = { moth: 0, toad: 0, fox: 1, beetle: 1, hedgehog: 1, boar: 2, wolf: 2 };
+function thirds(words) {
+  const n = words.map(letters).sort((a, b) => a - b), a = n[Math.floor(n.length / 3)], b = Math.max(a + 1, n[Math.floor((n.length * 2) / 3)]);
+  return [[n[0], a], [a + 1, b], [b + 1, n[n.length - 1]]];
+}
 const BASE_SAY = "Type a creature's word before it reaches the fire. Between waves, type the word of the card you want. Type flare to clear the light.";
 
 /* A picker for a night drawn from a seed: the same words for the same
@@ -79,8 +105,10 @@ export default {
   needed: "abcdefghijklmnopqrstuvwxyz ",
   /* The game board (lb/game-post.js): Tonight played again on this device
      asks for no ticket, and its card says why it was not posted. */
-  skipBoard: (mode) => mode === "tonight" && readDay() === utcDay(),
-  notCounted: (mode) => (mode === "tonight" ? "Not posted: only your first night of the date, played to its end, goes on the board." : ""),
+  skipBoard: (mode) => (mode === "tonight" && readDay() === utcDay()) || otherWords(mode),
+  offBoard: otherWords,
+  keyOf: (mode) => (otherWords(mode) ? `fire-watch-${listNow() || watchLang}` : ""),
+  notCounted: (mode) => (mode === "tonight" ? "Not posted: only your first night of the date, played to its end, goes on the board." : mode === "watch" ? "Not posted: the board is for watches on the common English words. These words keep a best of their own." : ""),
   nowOf: (mode) => (mode === "tonight" ? dayText(utcDay()) : ""),
   hud: (mode) => [{ id: "wave", label: "Wave" }, ...(mode === "calm" ? [] : [{ id: "logs", label: "Logs" }]), { id: "score", label: "Score" }],
   startSay: (mode) => (mode === "calm" ? "One creature at a time, and it waits for you. Type its word. Between waves, type the word of the card you want."
@@ -96,8 +124,11 @@ export default {
     const plan = mode === "tonight" ? tonightPlan(day) : mode === "watch" ? WATCH : null;
     const drawn = mode === "tonight" ? mulberry32(plan.seed) : null, again = mode === "tonight" && readDay() === day;
     if (plan) { try { await import("./fire-figures-more.js"); } catch { return null; } }
-    const { words, lang } = drawn ? { words: await commonWords(), lang: "en" } : await loadWords(plan ? "fire-watch" : "fire");
-    const pick = drawn ? seededPick(words, drawn) : makePicker(words, { lang });
+    const chosen = mode === "watch" && listNow() ? await listWords(listNow()) : null, listed = chosen && chosen.length >= 90 ? chosen : null;
+    const { words, lang } = drawn ? { words: await commonWords(), lang: "en" } : listed ? { words: listed, lang: "en" } : await loadWords(plan ? "fire-watch" : "fire");
+    if (mode === "watch" && !listed) watchLang = lang || "en";
+    const bySize = listed && !fits(listed, "fire-watch") ? thirds(listed) : null;
+    const pick = drawn ? seededPick(words, drawn) : makePicker(words, { lang, useMissed: !listed });
     const typedEl = document.getElementById("gx-typed");
     const sound = (name, how) => api.sound(name, how);
 
@@ -243,7 +274,7 @@ export default {
     };
     const game = night({
       pace: api.pace || PACE.start, long: mode === "long", phone: api.width < 640, calm, plan, rand: drawn || api.rand || Math.random, elders: ELDERS, same,
-      word: (kind, taken) => { const [min, max] = kindOf(kind).letters; return pick({ min, max, avoid: taken }); },
+      word: (kind, taken) => { const [min, max] = bySize ? bySize[SIZE_OF[kind] ?? 1] : kindOf(kind).letters; return pick({ min, max, avoid: taken }); },
       on: (what, detail) => on[what](detail),
     });
     const s = game.state;
@@ -324,7 +355,7 @@ export default {
       },
       snapshot() {
         return {
-          baked: wood.baked, fireKind: fire, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          baked: wood.baked, fireKind: fire, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
           target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
         };
       },

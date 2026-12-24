@@ -11,4 +11,5 @@ labels: [games]
 {% if site.accounts.enabled -%}
 - New: Signed in, Tonight and The watch each have a board: Tonight's for the day, with one night for each account, and the watch's for the week.
 {% endif -%}
+- New: Keep the watch on other words: a longer list of common words, or the names of mammals or birds. Each list keeps its own best.
 - Better: The ways to play are five picture keys, with the chosen one's name beneath, and the game opens on the way you last played.
