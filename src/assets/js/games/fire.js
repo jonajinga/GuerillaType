@@ -31,7 +31,7 @@ import { PACE } from "./pace.js";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const same = (typed, want) => typed === want || typesLetter(typed, want);
 /* How far each creature's drawing reaches above and below its middle. */
-const ROOM = { moth: [22, 20], beetle: [27, 24], boar: [30, 27], elder: [96, 52] };
+const ROOM = { moth: [22, 20], beetle: [27, 24], boar: [30, 27], elder: [106, 52] };
 const SEES = { moth: "A moth", beetle: "A beetle", boar: "A boar", elder: "The Elder" };
 
 export default {
@@ -114,7 +114,8 @@ export default {
         const { x, y } = wood.place(c), [over, under] = ROOM[c.kind];
         const above = y - over * k - p.h / 2, below = y + under * k + p.h / 2;
         /* With no room on that side, the other. */
-        const up = (y < f.y && above >= p.h / 2 + 4) || below > H - p.h / 2 - 4;
+        /* The Elder's words stand over its antlers wherever there is room, so that its hem is never covered. */
+        const up = c.kind === "elder" ? above >= p.h / 2 + 4 : (y < f.y && above >= p.h / 2 + 4) || below > H - p.h / 2 - 4;
         list.push({ c, p, w: p.w, h: p.h, x, y: up ? above : below });
       }
       for (const [id, p] of plates) if (!seen.has(id)) { p.el.remove(); plates.delete(id); }

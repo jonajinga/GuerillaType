@@ -5,7 +5,8 @@
      charts = { run: { off: ["raw"], table: true, sort: { by: "speed", dir: "desc" } } }
 
    `off` is the lines turned off, `table` whether the table stands in the
-   chart's place, and `sort` how the table is sorted. A part at its default is
+   chart's place, `sort` how the table is sorted, and `view` what the foot of
+   the chart measures: "words", or nothing for the seconds. A part at its default is
    left out, and `charts` itself when nothing is chosen. It syncs and goes
    into the settings file like any setting.
 
@@ -23,7 +24,7 @@ import { getActive, updateActive } from "../profiles.js";
 
 export const RUN_LINES = ["speed", "raw", "errors"];
 /* The table's columns, and the sort it has when none is kept. */
-const RUN_COLUMNS = ["time", ...RUN_LINES];
+const RUN_COLUMNS = ["time", "word", ...RUN_LINES], RUN_VIEWS = ["seconds", "words"];
 const FIRST = { by: "time", dir: "asc" };
 
 const map = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
@@ -36,10 +37,12 @@ const olderOff = (prefs) => { const c = map(prefs.cardChart); return RUN_LINES.f
 export function runChoices(prefs = prefsNow()) {
   const p = map(prefs), run = map(map(p.charts).run), sort = map(run.sort);
   const off = Array.isArray(run.off) ? RUN_LINES.filter((id) => run.off.includes(id)) : p.resultsCard === "custom" ? olderOff(p) : [];
+  const view = RUN_VIEWS.includes(run.view) ? run.view : RUN_VIEWS[0];
   return {
     off,
+    view,
     table: run.table === true,
-    sort: RUN_COLUMNS.includes(sort.by) ? { by: sort.by, dir: sort.dir === "desc" ? "desc" : "asc" } : { ...FIRST },
+    sort: RUN_COLUMNS.includes(sort.by) ? { by: sort.by, dir: sort.dir === "desc" ? "desc" : "asc" } : { ...FIRST, by: view === "words" ? "word" : "time" },
   };
 }
 
@@ -53,7 +56,8 @@ export function putRunChoices(prefs, next) {
     if (!run.off.length && !olderOff(prefs).length) delete run.off;
   }
   if (typeof next.table === "boolean") { if (next.table) run.table = true; else delete run.table; }
-  if (next.sort) { if (next.sort.by === FIRST.by && next.sort.dir === FIRST.dir) delete run.sort; else run.sort = { by: next.sort.by, dir: next.sort.dir }; }
+  if (next.view) { if (next.view === RUN_VIEWS[0]) delete run.view; else if (RUN_VIEWS.includes(next.view)) run.view = next.view; }
+  if ("sort" in next) { if (!next.sort || ((next.sort.by === "time" || next.sort.by === "word") && next.sort.dir === FIRST.dir)) delete run.sort; else run.sort = { by: next.sort.by, dir: next.sort.dir }; }
   const charts = { ...map(prefs.charts) };
   if (Object.keys(run).length) charts.run = run; else delete charts.run;
   if (Object.keys(charts).length) prefs.charts = charts; else delete prefs.charts;

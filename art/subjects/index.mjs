@@ -5,6 +5,7 @@ import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
 import { unit as energy } from "./biology-energy.mjs";
+import { unit as heredity } from "./biology-heredity.mjs";
 
 /* A subject's units stand on the page in groups, each named for what it is about. A group shows its
    name once it has two units. */
@@ -13,5 +14,6 @@ const subject = (s) => ({ ...s, units: s.groups.flatMap((g) => g.units) });
 export const SUBJECTS = [
   subject({ id: "biology", title: "Biology", about: "What living things are made of, and how they work.", groups: [
     { title: "Inside the cell", units: [cell, proteins, dna, energy] },
+    { title: "From parent to child", units: [heredity] },
   ] }),
 ];
