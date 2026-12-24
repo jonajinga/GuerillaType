@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 860: from vinegar to the sea (2026-12-24)
+
+- Chemistry's fifth unit, Acids and bases, for age 11 and up (art/stories/acids.mjs, art/subjects/chemistry-acids.mjs). Nine sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-acids-and-bases.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
+
 ## Release 859: a picture each day, and the picture library (2026-12-24)
 
 - plans/background-pictures.md, the owner's yes to the boards and "On, unless one is chosen" for the daily picture. preferences.dailyPicture is the switch; unset, it is on for a profile with no background and no random picture. dailyKind and dailyTone narrow it.
