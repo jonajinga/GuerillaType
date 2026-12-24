@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba-fireworks-still: Fireworks with less motion is calmer (2026-12-24)
+## Release 886e: Fireworks with less motion is calmer (2026-12-24)
 
 - With less motion each word, and each right key of the finale, puts up a still picture in the place of the last. Now a picture stands for 0.7 s, and what is typed sooner is in the next one, so quick hands no longer change the sky many times in a second (`still` in games/fireworks-stage.js).
 - Gate: `fireworks-flash` counts that view too (a sixth word, `calm`), at 220 wpm in its own run. It also holds that the first picture comes at once, that none waits longer than 0.75 s, and that the finale's is shown.

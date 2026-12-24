@@ -1,7 +1,7 @@
 ---
-release: tba-fireworks-still
+release: 886e
 date: 2026-12-24
-order: 9835
+order: 972
 title: "A calmer Fireworks sky"
 labels: [games]
 ---
