@@ -5767,13 +5767,14 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 32184,
-    "sha": "4ca738a2d615a3c3e6afd82767acee5cda6f9908f4e6477489dc508317f13e70",
+    "bytes": 33724,
+    "sha": "7f72418fe0e4dbf85fcb22744fafc53d03b0f600dda7d12a954c31bb02693b6d",
     "fp": {
       "off": {
-        "hash": "e77734a00c0719db79332f2eeb15c2f92001deecf2ab675eb2357b79a1e738c7",
-        "n": 81,
+        "hash": "1ab0c286c223a11e648810d3be6a3b6f73b88289fc64c1ab34258e470b3824c5",
+        "n": 86,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5788,12 +5789,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "fbd68ef64c4aef8342da1f3663aeb5ac998f85307257b27ad7c15d3fd806be30",
-        "n": 90,
+        "hash": "b0e82098e3f7a975b87bf8072c83b4222e90480f14bb6fb62ea2f2999b7daba1",
+        "n": 95,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5810,26 +5812,27 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 35484,
-    "onSha": "feee56f1f18e91dd8811f05eb0cf740985d04f009b8338ad872a7a27c4800f2b"
+    "onBytes": 37056,
+    "onSha": "fafa5e56a6b27d073da9767e910de265da3c1676a5f12c50d9482f735289490a"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 33034,
-    "sha": "3a05f89da1f8ce57710f6c5af11040a4727422cc27ce9120e182b782cda93d41",
+    "bytes": 34622,
+    "sha": "e562bdd972ee4017fcc58d6f2cae469f2928f5576370e72c85617bad605180dc",
     "fp": {
       "off": {
-        "hash": "ff6ed2c2fdb097d54c0b885b90908d7c2d907ed920d82ea3c4aba2a9dd2e4d06",
-        "n": 81,
+        "hash": "06bf69959d5f57b65f119bbce50ff737aeb27aba7e144f910dd50364466ee66d",
+        "n": 86,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5844,12 +5847,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "e1cf1f298f2fab33a44274ea443c2029c0badab97d4c3b579b260c35cadd7276",
-        "n": 90,
+        "hash": "3b228c5ab69660821b3fb20d03c4efe7a6b134b218092c0bfd3bd09d63230886",
+        "n": 95,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5866,26 +5870,27 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 36522,
-    "onSha": "be6264af8b198fcd9409dff26120e6bfb121aa398d13251b857fe5734cb53ac9"
+    "onBytes": 38100,
+    "onSha": "705042602d597013bb4c8525ddd9c667b741eff6a5eee210028e691a0090d83d"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 28266,
-    "sha": "167a116f538e2ef6e1bd92a6950b72baeaa9c037d5ec769c403654f4fb6d9c39",
+    "bytes": 29726,
+    "sha": "de738fb9f352fbd1e1f098338dd7452825579864134d4dd82f81da1afcf84279",
     "fp": {
       "off": {
-        "hash": "cb53b7a7b74727fdbd2fdaa0f65b60f36682dfa776afb2a889ec5dbd32ffad49",
-        "n": 70,
+        "hash": "43a7374e3a8831768d038c455e3cb03c5cc4c4146d11da2911f327c853f71dc4",
+        "n": 75,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5900,12 +5905,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "e2ca053b0734eff0c349ad709c4581893533dc24f52f81a84495ec33b965b574",
-        "n": 79,
+        "hash": "b4d9cbf25f7fcc799a083458130959b0adf3628ee9984463b7e99671873164ab",
+        "n": 76,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5914,7 +5920,6 @@
           "Games",
           "Keep the Fire",
           "Play a random game",
-          "Play together",
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
@@ -5922,26 +5927,27 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 30604,
-    "onSha": "369a20c2069b7d29df4c362bf0b966dcc9795c1a4e273551f9c19672d4649da2"
+    "onBytes": 30232,
+    "onSha": "66da574afcb981ceab19578973436759b64227d54854674ba8e12f1e015d4803"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 29044,
-    "sha": "ab805d99334cbf7664c29385394b88aa0d4d92defb9134b383c4bc9919af3e68",
+    "bytes": 30564,
+    "sha": "dc0c3663902c7a263cbc1f8a289e799e3e72c840de34d7755234ed77c7c0b427",
     "fp": {
       "off": {
-        "hash": "b81b49302e449f09c2de7a8cb509eb2617d8605af34b3d162bff0589d814d5ad",
-        "n": 70,
+        "hash": "95c18b21714139974f252a53e92f00095226ed0239efe628cc21a7cfe22532ad",
+        "n": 75,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5956,12 +5962,13 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "65299070e316bada3964d92547082d944cd87a1f0a606440e0ca5ee06a28a3f4",
-        "n": 79,
+        "hash": "5149ec73517ea4eaab97f79d8855a73f835e10d3b783587d35dc87d477b50b44",
+        "n": 76,
         "texts": [
+          "All Hands",
           "Boss Battle",
           "Catch the Word",
           "Ciphers",
@@ -5970,7 +5977,6 @@
           "Games",
           "Keep the Fire",
           "Play a random game",
-          "Play together",
           "Punctuation Storm",
           "Skyline Guard",
           "Star Shooter",
@@ -5978,14 +5984,14 @@
           "Typing Golf",
           "Typing Race"
         ],
-        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
+        "icons": "allhands:4d1a34bf boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa starbystar:21bf779a storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 31524,
-    "onSha": "2f6edcd77e085081141b04dd794b5df8037cdc4a8531855d3223c5dcf2a39950"
+    "onBytes": 31102,
+    "onSha": "38edb1b8f25cafff1d89f52400e2084d3e6c372651ce93b3801fe5292575784e"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
