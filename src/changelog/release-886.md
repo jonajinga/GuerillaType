@@ -1,7 +1,7 @@
 ---
 release: 886
 date: 2026-12-24
-order: 919
+order: 920
 title: "Fewer words in Account and Settings"
 labels: [settings, profiles]
 ---
