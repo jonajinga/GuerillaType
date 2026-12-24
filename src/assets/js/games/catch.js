@@ -148,6 +148,7 @@ export default {
 
     /* What the rules say has happened. */
     function heard(what, w) {
+      if (what === "spawn" || what === "miss") st.busy();
       if (what === "spawn") {
         const el = document.createElement("div");
         el.className = "gx-fall" + (w.power ? " gx-fall--power" : "") + (single ? " gx-fall--single" : "");
@@ -263,7 +264,7 @@ export default {
         scene.frame(dt / 1000, { fruit: live().map((w) => w.f), frozen: round.frozenMs > 0 });
       },
       /* The round is over: a moment to see how it went, before the card. */
-      finale(out) { if (out.quit) return 0; scene.finish({ won: !!out.won || sprint }); return api.reduced ? 700 : 2400; },
+      finale(out) { if (out.quit) return 0; scene.finish({ won: !!out.won || sprint }); return 2400; },
       finaleFrame(dt) { S.alive(); scene.frame(dt / 1000); },
       key(ch, buf) {
         st.key();

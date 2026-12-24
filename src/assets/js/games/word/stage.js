@@ -56,9 +56,9 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
     shown.behind = sheet("behind"); if (parted) shown.front = sheet("front");
     for (const n of names) if (def.lights[n].quick) { shown[n] = [sheet("behind"), parted && sheet("front")].filter(Boolean); if (w < 600 && shown[n].length > 1) shown[n] = [null, shown[n][1]]; shown[n].forEach((c, i) => { if (!c) return; c.getContext("2d").drawImage(i ? pics[n].front : pics[n].behind, i ? -box2.x : 0, i ? -box2.y : 0); c.style.opacity = 0; c.style.visibility = "hidden"; }); }
     sizeLive(); el.append(shown.behind); for (const n of names) if (shown[n] && shown[n][0]) el.append(shown[n][0]); if (!def.still) el.append(live); if (shown.front) el.append(shown.front); for (const n of names) if (shown[n] && shown[n][1]) el.append(shown[n][1]);
-    mixNow(); tones.clear(); stamps.clear();
+    mixNow(); tones.clear(); stamps.clear(); latest.clear();
   }
-  let liveRes = 1; const stamps = new Map(); const sizeLive = () => { liveRes = res * ease2; live.width = Math.round(w * liveRes); live.height = Math.round(h * liveRes); stamps.clear(); };
+  let liveRes = 1, made = -1; const stamps = new Map(), latest = new Map(); const sizeLive = () => { liveRes = res * ease2; live.width = Math.round(w * liveRes); live.height = Math.round(h * liveRes); stamps.clear(); latest.clear(); };
   /* The sheets, mixed from the lights as they stand. */
   function mixNow() {
     const id = names.map((n) => (amount[n] || 0).toFixed(3)).join(); if (id === mixed) return; mixed = id; tones.clear();
@@ -77,7 +77,7 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
     if (Math.abs(to - (amount[name] || 0)) < 0.03 && !(want[name] && want[name].ms)) ms = 1;
     want[name] = { to, from: amount[name] || 0, at: t, ms: Math.max(1, ms) }; if (ms < 20) { amount[name] = to; tones.clear(); if (w) mixNow(); }
   }
-  function lights() { let moved = false; for (const n in want) { const q = want[n]; if (!q.ms) continue; const p = Math.min(1, ((t - q.at) * 1000) / q.ms); amount[n] = q.from + (q.to - q.from) * p; moved = true; if (p >= 1) delete q.ms; } if (moved && (t - mixAt > 0.22 || t < mixAt || !Object.values(want).some((q) => q.ms))) { mixAt = t; mixNow(); tones.clear(); } }
+  function lights() { let moved = false; for (const n in want) { const q = want[n]; if (!q.ms) continue; const p = Math.min(1, ((t - q.at) * 1000) / q.ms); amount[n] = q.from + (q.to - q.from) * p; moved = true; if (p >= 1) delete q.ms; } if (moved && (t - mixAt > 0.22 || t < mixAt || !Object.values(want).some((q) => q.ms))) due = true; }
   /* A paint in the light of the moment, for what is drawn each frame. */
   const tones = new Map();
   function k(c, far = 0) {
@@ -87,12 +87,15 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
   }
   /* A small thing drawn often, kept as a picture: once for each name
      and each sixth of the change of light, a little larger than it is shown. x, y, pw, ph is its box in units, and
-     paint draws it there. */
-  function stamp(g2, id, x, y, pw, ph, paint) {
-    let step = 0; for (const n of names.slice(1)) step = step * 7 + Math.round((amount[n] || 0) * 6);
+     paint draws it there; ax, ay lays it somewhere else, and `steps` is how
+     many changes of light it shows. */
+  function stamp(g2, id, x, y, pw, ph, paint, ax = x, ay = y, steps = 6) {
+    let step = 0; for (const n of names.slice(1)) if (!def.lights[n].quick) step = step * 7 + Math.round((amount[n] || 0) * steps);
     const z = S * liveRes * 1.25, key = id + step; let v = stamps.get(key);
-    if (!v) { if (stamps.size > 160) stamps.clear(); v = document.createElement("canvas"); v.width = Math.ceil(pw * z); v.height = Math.ceil(ph * z); const q = v.getContext("2d"); q.setTransform(z, 0, 0, z, -x * z, -y * z); paint(q); stamps.set(key, v); }
-    g2.drawImage(v, x, y, v.width / z, v.height / z);
+    /* No more than one is made in a frame: the rest show as they were. */
+    if (!v && made === t && latest.has(id)) v = latest.get(id);
+    if (!v) { if (stamps.size > 160) { stamps.clear(); latest.clear(); } v = document.createElement("canvas"); v.width = Math.ceil(pw * z); v.height = Math.ceil(ph * z); const q = v.getContext("2d"); q.setTransform(z, 0, 0, z, -x * z, -y * z); paint(q); stamps.set(key, v); latest.set(id, v); made = t; }
+    g2.drawImage(v, ax, ay, v.width / z, v.height / z);
   }
   function frame(dt, draw) {
     if (!w) return; t += dt; lights();
@@ -108,12 +111,18 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
   function patch() { const c = canvas("gx-place__patch"), pg = c.getContext("2d"); el.append(c); let was = ""; return { draw(x, y, pw, ph, paint) { const at = [x, y, pw, ph, S, w, h].join(); if (c.parentNode !== el) { el.append(c); was = ""; } if (at !== was) { was = at; c.width = Math.round(pw * S * res); c.height = Math.round(ph * S * res); c.style.cssText = `position:absolute;inset:auto;width:${pw * S}px;height:${ph * S}px;left:${x * S + w / 2}px;top:${y * S + h}px`; } pg.setTransform(1, 0, 0, 1, 0, 0); pg.clearRect(0, 0, c.width, c.height); pg.setTransform(S * res, 0, 0, S * res, -x * S * res, -y * S * res); paint(pg); } }; }
   /* THE KEY COMES FIRST. A letter is text and is painted in the next frame.
      In that frame the picture stands still, so nothing holds the letter up,
-     and it goes on in the one after. A small screen may draw it in
+     and it goes on in the one after. busy() asks the same of a frame with
+     other work in it: a word that comes, a fruit that lands, a light mixed. A small screen may draw it in
      every second or third frame, and so does a slow machine, while the words move in all of them. */
-  let held = 0, rest = false, rested = 0;
-  const paced = (f, often = 1) => (dt, o) => { held += dt; const every = w < 600 ? often : Math.min(often, 1); const base = ease2 < 0.8 && !reduced ? Math.max(1, every - 1) : every - 1, least = rest ? base + 1 : base; if (rested < least) { rested++; return; } rest = false; rested = 0; const d = Math.min(0.1, held); held = 0; f(d, o); };
+  let held = 0, rest = false, rested = 0, due = false;
+  const paced = (f, often = 1) => (dt, o) => {
+    held += dt; const every = w < 600 ? often : 1, base = ease2 < 0.8 && !reduced ? Math.max(1, every - 1) : every - 1;
+    if (rested < (rest ? base + 1 : base)) { rested++; return; }
+    if (due && rested < base + 2) { due = false; rested++; mixAt = t; mixNow(); return; }
+    rest = false; rested = 0; const d = Math.min(0.1, held); held = 0; f(d, o);
+  };
   return {
-    build, light, patch, stamp, paced, again, frontPiece, key() { rest = true; }, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
+    build, light, patch, stamp, paced, again, frontPiece, key() { rest = true; }, busy() { rest = true; }, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
     get lamps() { let v = L[names[0]] ? L[names[0]].lamps : 0; for (const n of names.slice(1)) if (amount[n] && L[n]) v += (L[n].lamps - v) * amount[n]; return v; },
     amount: (n) => amount[n] || 0, forget() { amount = {}; want = {}; tones.clear(); for (const n of names) for (const c of shown[n] || []) if (c && c.style && Array.isArray(shown[n])) { c.style.transition = "none"; c.style.opacity = 0; c.style.visibility = "hidden"; } if (w) mixNow(); },
     get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced,

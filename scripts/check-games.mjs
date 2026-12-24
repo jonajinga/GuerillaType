@@ -743,6 +743,20 @@ if (has("catch")) {
   await waitState(p, "end");
   chk(await p.evaluate(() => !document.querySelector(".gx-place")), "V. and the stage is gone when the card is up");
   await ctx.close();
+  /* A key skips the showing; with motion off there is none. */
+  for (const reduced of [false, true]) {
+    const { ctx: c2, p: q } = await newPage(VIEWS[1], { reduced });
+    await openGame(q, gameOf("catch"), "classic");
+    await q.click("#game-start");
+    await waitState(q, "play");
+    await q.evaluate(() => { window.__ttSeen = []; let was = ""; const f = () => { const s = window.__ttGame.state; if (s !== was) { was = s; window.__ttSeen.push([s, performance.now()]); } requestAnimationFrame(f); }; f(); window.__ttGameRate = 12; });
+    await q.waitForFunction(() => window.__ttSeen.some(([s]) => s === "ending" || s === "end"), null, { timeout: 30000 });
+    if (!reduced) { await q.evaluate(() => { window.__ttGameRate = 1; }); await q.waitForTimeout(650); await q.keyboard.press("x"); }
+    await waitState(q, "end");
+    const ms = await q.evaluate(() => { const at = Object.fromEntries(window.__ttSeen); return Math.round(at.end - (at.ending ?? at.end)); });
+    chk(ms < (reduced ? 200 : 1500), reduced ? "V. with motion off, the card comes at once" : "V. a key skips the showing", `${ms} ms`);
+    await c2.close();
+  }
 }
 
 /* H: reduced motion. */
@@ -953,7 +967,9 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
       const cs = getComputedStyle(e);
       return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), /* A word on a solid plate of its own, over a painted stage, is read
            against that plate: the arena's ground never shows round it. */
-arenaBg: plateOf(e) || bgOf(document.getElementById("gx-arena")),
+/* Over a painted stage a word needs a solid plate: with none it
+           is held to its own color, and fails. */
+        arenaBg: plateOf(e) || (document.querySelector("#gx-stage .gx-place") ? rgb(cs.color).slice(0, 3) : bgOf(document.getElementById("gx-arena"))),
         inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
     });
   }, [sel, thin]);

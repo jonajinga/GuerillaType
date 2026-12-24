@@ -316,7 +316,7 @@ export default {
         if (out.quit || !card.length) return 0;
         stage.classList.add("is-over");
         scene.finish({ won: true, texts: card.slice(-5).map((c) => c.text), fires: Math.min(5, card.length) });
-        return api.reduced ? 900 : 1200 + 300 * Math.min(5, card.length);
+        return 1200 + 300 * Math.min(5, card.length);
       },
       finaleFrame(dt) { S.alive(); scene.frame(dt / 1000); },
       frame(dt) {

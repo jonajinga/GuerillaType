@@ -88,14 +88,14 @@ export default {
     const stage = api.stage;
     let W = api.width, H = api.height, fs = 18, lanes = 2;
     let score = 0, cleared = 0, combo = 0, bestCombo = 0, leaks = 0, won = false;
-    const on = (what, f) => { if (what === "spawn") spawned(f); else if (what === "leak") leak(f); else outlasted(); };
+    const on = (what, f) => { st.busy(); if (what === "spawn") spawned(f); else if (what === "leak") leak(f); else outlasted(); };
     const storm = endless
       ? makeEndless({ pool, on, room: () => new Set(storm.live.filter((o) => o.p < 0.25).map((o) => o.lane)).size < lanes })
       : makeStorm({ pace: api.pace, pool, on });
     /* A hand is named only where there is a keyboard under it. */
     const hands = matchMedia("(any-pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches;
     const layout = ((getActive() || {}).settings || {}).layout || "qwerty";
-    let shownLeft = -1;
+    let shownLeft = -1, ended = false;
     let hint = null;        // { f, el, w }
 
     stage.classList.add("gx-storm");
@@ -135,12 +135,15 @@ export default {
     }
     /* A mark strikes as it is typed; every key plucks a string. */
     function strike(ch, f) {
-      const kind = STRIKE(ch);
-      if (kind) {
-        const seen = scene.struck(kind, f.ux, f.uy);
-        if (seen || (kind !== "bolt" && kind !== "spark")) HEARD[kind](S, N, pan(f));
+      const kind = STRIKE(ch), { ux, uy } = f, p = pan(f);
+      /* The letter is painted first; what its mark does comes in the frame
+         after, a hundredth of a second later. */
+      if (kind) requestAnimationFrame(() => setTimeout(() => {
+        if (storm.over || ended) return;
+        const seen = scene.struck(kind, ux, uy);
+        if (seen || (kind !== "bolt" && kind !== "spark")) HEARD[kind](S, N, p);
         else S.tap(140, { ms: 500, peak: 0.24, q: 0.5, to: 60, type: "lowpass", wet: 0.6 });
-      }
+      }, 0));
       S.note(N(walk(combo) + 4), { ms: 330, peak: 0.2, wave: "triangle", parts: HARP, pan: pan(f), wet: 0.45 });
     }
     function dropHint(f) { if (hint && (!f || hint.f === f)) { hint.el.remove(); hint = null; } }
@@ -152,7 +155,8 @@ export default {
       const side = finger ? (finger[0] === "L" ? "left" : "right") : "";
       el.innerHTML = `<kbd>${esc(ch)}</kbd>${side ? `<span>${side} hand</span>` : ""}`;
       stage.appendChild(el);
-      hint = { f, el, w: el.offsetWidth };
+      /* Its width is known without asking the page, which would lay it out. */
+      hint = { f, el, w: side ? 146 : 54 };
       return `${KEY_NAMES[ch] || ch}${side ? `, ${side} hand` : ""}`;
     }
     function paintMatch(buf) {
@@ -177,7 +181,7 @@ export default {
       const tx = document.createElement("span");
       Object.assign(f, { lane: from[Math.floor(Math.random() * from.length)], el, tx, n: -1 });
       el.append(scene.cloudlet(wide(f)), tx);
-      S.tap(260, { ms: 500, peak: 0.12, q: 0.6, a: 0.12, pan: pan(f), type: "lowpass" });
+      setTimeout(() => S.tap(260, { ms: 500, peak: 0.12, q: 0.6, a: 0.12, pan: pan(f), type: "lowpass" }), 0);
       stage.appendChild(el);
       const key = !endless && api.gameMs < STORM.OPENING_MS ? showHint(f) : "";
       paintMatch(api.buffer);
@@ -254,7 +258,7 @@ export default {
         for (const f of storm.live) f.el.remove();
         dropHint();
         scene.finish({ won });
-        return api.reduced ? 900 : won ? 3400 : 2400;
+        return won ? 3400 : 2400;
       },
       finaleFrame(dt) { S.alive(); scene.frame(dt / 1000); },
       key(ch, buf) {
@@ -278,7 +282,7 @@ export default {
           rows: [["Cleared", nFragments(cleared)], ["Leaks", nFragments(leaks)], ["Longest combo", String(bestCombo)]],
         };
       },
-      destroy() { S.stop(); scene.remove(); stage.classList.remove("gx-storm"); },
+      destroy() { ended = true; S.stop(); scene.remove(); stage.classList.remove("gx-storm"); },
       snapshot() {
         const a = aimed();
         return {

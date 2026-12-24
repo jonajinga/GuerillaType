@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The first of the word games on its new stage (plans/games-art.md). The rules, the points, and the bests are untouched. Every mode stands on it: Classic and Sprint fall, and Defuse hangs its fruit on a thread.
 - games/word/stage.js is what the three word games share. A place is painted once in each light by the scenery engine and kept; a frame draws only what moves. The frame after a key leaves the picture still, so that the letter is painted first.
 - games/word/me.js draws the player's own gorilla through og/figure.js; games/word/sound.js plays through the shell's own switch and volume (api.soundBus).
-- The shell has one new step: a round may give finale(outcome) and finaleFrame(dt), shown after the round is kept and before its card. Nothing in it is counted.
+- The shell has one new step: a round may give finale(outcome) and finaleFrame(dt), shown after the round is kept and before its card. Nothing in it is counted, a key skips it, and with motion off it is left out.
 - check-games K reads a word against its own solid plate where the stage is painted. It also has a new part, V, for the orchard.
 
 ## Release tba-fireworks-shells: Fireworks on a new stage (2026-12-24)

@@ -41,7 +41,8 @@
    gives its game api.sound(id). The switch on the start screen and in the
    pause menu is the Settings switch, Game sounds.
 
-   THE END OF A ROUND may be shown before its card (finale, in finish).
+   THE END OF A ROUND may be shown before its card (finale, in finish). It
+   counts nothing, a key skips it, and with motion off it is left out.
 
    PACE (games/pace.js, whose top says how a game uses it). A mode marked
    `pace` in the data has a stepper on the start screen. The round reads
@@ -105,6 +106,8 @@ const TICKET_WAIT_MS = 3000;
 const MARK = "\u0001";
 /* The end card takes no key for this long after it appears, or after the
    last key typed at it, and never waits more than the most. */
+/* The end of a round shown before the card takes no key for this long. */
+const TAIL_MS = 500;
 const CARD_QUIET_MS = 600;
 const CARD_QUIET_MOST_MS = 2000;
 
@@ -844,11 +847,16 @@ export function runGame(game) {
     $("gx-strip-lost").lastElementChild.textContent = `${n} lost`;
   }
 
+  /* A key or a press skips it at once, but for the first TAIL_MS: a person
+     still typing sends a key or two after the round is over. */
   function showEnd(of, ms) {
     return new Promise((done) => {
-      const t0 = performance.now(); let was = t0;
-      const step = (now) => { if (now - t0 >= ms || document.hidden) { done(); return; } of.finaleFrame(Math.min(MAX_DT, Math.max(0, now - was))); was = now; requestAnimationFrame(step); };
-      setTimeout(done, ms + 600);
+      const t0 = performance.now(), wakes = ["keydown", "input", "pointerdown"]; let was = t0, up = true;
+      const end = () => { if (!up) return; up = false; clearTimeout(late); for (const w of wakes) window.removeEventListener(w, skip, true); done(); };
+      const skip = (e) => { if (performance.now() - t0 < TAIL_MS || e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); end(); };
+      const step = (now) => { if (!up) return; if (now - t0 >= ms || document.hidden) { end(); return; } of.finaleFrame(Math.min(MAX_DT, Math.max(0, now - was))); was = now; requestAnimationFrame(step); };
+      const late = setTimeout(end, ms + 600);
+      for (const w of wakes) window.addEventListener(w, skip, { capture: true, passive: false });
       requestAnimationFrame(step);
     });
   }
@@ -858,7 +866,7 @@ export function runGame(game) {
     state = "ending";
     preload();
     const sum = round.summary ? round.summary(outcome) : {};
-    const shows = round.finale ? round.finale({ ...outcome, won: sum.won }) || 0 : 0, ended = round;
+    const shows = round.finale && !reduced ? round.finale({ ...outcome, won: sum.won }) || 0 : 0, ended = round;
     if (!shows && round.destroy) round.destroy();
     setRunning(false);
     boardWasUp = vkbd;
