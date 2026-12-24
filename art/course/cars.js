@@ -9,7 +9,7 @@
 import { figure } from "../../src/assets/js/games/fire-figures.js";
 import { shade, poly } from "../../src/assets/js/games/scenery/kit.js";
 import { figureSvgWith } from "../../lib/og/figure.js";
-import { kept, headOf, css, mix, TAU } from "./paint.js";
+import { kept, headOf, whoOf, furOf, bustOn, css, mix, TAU } from "./paint.js";
 
 /* id: the ghost's creature. body: the outline from the tail over the top to
    the nose. seat: where the driver sits. hood: the shut line. */
@@ -88,14 +88,14 @@ export function makeCar(id, { L, k: px, own = null }) {
     for (const [w, off, q] of [[5, 0, col], [4, 3.4, shade(col, 0.76)]]) { g.strokeStyle = k(q); g.lineWidth = w; g.beginPath(); g.moveTo(x - 3, y + off * 0.4); for (let i = 1; i <= 6; i++) { const e = i / 6; g.lineTo(x - 3 - e * l * (0.45 + v * 0.55), y + off * 0.4 + e * (1 - v) * 20 + Math.sin(t * (8 + v * 9) - e * 5 + off) * e * 4.6); } g.stroke(); }
   }
   const make = (face, ink, paper) => figureSvgWith(own.headOf, { who: own.who, band: own.band, worn: own.worn, face, view: "front", crop: "bust", size: 420, ink, paper, seed: "race" + face }).svg, head = (face) => headOf(make, face, css(L.paint("#17120f")), css(mix(L.paint("#f6efe0"), "#fff3dc", L.night ? 0.42 : 0.12)));
-  if (own) { make.id = "race" + own.worn; for (const f of ["determined", "grin"]) head(f); }
+  if (own) { make.id = "race" + whoOf(own); for (const f of ["determined", "grin"]) head(f); }
   function gorilla(g, st) {
-    const [sx, sy] = d.seat, ink = k("#17120f"), paper = k("#f6efe0"), glad = st.glad || 0; g.save(); g.translate(sx, sy);
+    const [sx, sy] = d.seat, ink = furOf(own, L), paper = k("#f6efe0"), glad = st.glad || 0; g.save(); g.translate(sx, sy);
     /* shoulders and back, then the head and shoulders from its picture */
     g.fillStyle = ink; g.beginPath(); g.moveTo(-25, 12); g.quadraticCurveTo(-31, -22, -8, -29); g.quadraticCurveTo(17, -30, 21, 12); g.fill();
-    const img = (glad > 0.3 && head("grin")) || head("determined"); g.save(); g.translate(-1, -46 + Math.sin(st.t * 8) * 0.6); g.rotate((st.lean || 0) * 0.5 - glad * 0.1 + (st.struck || 0) * 0.16); if (img) { g.beginPath(); g.ellipse(0, 2, 37, 41, 0, Math.PI, 0); g.lineTo(20, 26); g.lineTo(-22, 26); g.closePath(); g.clip(); g.drawImage(img, -36, -38, 72, 72); } g.restore();
+    const img = (glad > 0.3 && head("grin")) || head("determined"); g.save(); g.translate(-1, -46 + Math.sin(st.t * 8) * 0.6); g.rotate((st.lean || 0) * 0.5 - glad * 0.1 + (st.struck || 0) * 0.16); if (img) { bustOn(g, img, 72); } g.restore();
     /* the G board, where a wheel would be */
-    g.save(); g.translate(23, -14 - glad * 6); g.rotate(-0.62 + (st.lean || 0)); g.fillStyle = paper; g.beginPath(); g.roundRect(-14, -5, 28, 11, 2.6); g.fill(); g.fillStyle = ink; for (let i = 0; i < 5; i++) { const on = st.key > 0 && i === st.finger; g.fillRect(-11.6 + i * 4.8, -3 + (on ? 1 : 0), 3.6, 2.8); } g.fillRect(-9, 1.6, 18, 2.6); g.restore();
+    g.save(); g.translate(23, -14 - glad * 6); g.rotate(-0.62 + (st.lean || 0)); g.fillStyle = paper; g.beginPath(); g.roundRect(-14, -5, 28, 11, 2.6); g.fill(); g.fillStyle = k("#17120f"); for (let i = 0; i < 5; i++) { const on = st.key > 0 && i === st.finger; g.fillRect(-11.6 + i * 4.8, -3 + (on ? 1 : 0), 3.6, 2.8); } g.fillRect(-9, 1.6, 18, 2.6); g.restore();
     g.strokeStyle = ink; g.lineCap = "round"; g.lineWidth = 10; g.beginPath(); g.moveTo(4, -20);
     if (glad > 0.3) g.quadraticCurveTo(34, -30, 40, -62 + Math.sin(st.t * 11) * 4); else g.quadraticCurveTo(9, -5, 20, -8 + (st.key > 0 ? 1.4 : 0)); g.stroke();
     if (glad <= 0.3) { g.strokeStyle = paper; g.lineWidth = 1.1; g.beginPath(); g.moveTo(5, -13); g.quadraticCurveTo(10, -3, 17, -4); g.stroke(); }

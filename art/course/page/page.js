@@ -47,11 +47,14 @@ const desks = [];
   const root = $("#race"), tapeEl = $(".text", root), hud = $(".speed", root); let road = null, mode = "easy", pool = null, text = "", chars = [], cursor = 0, ms = 0, clean = 0, streak = 0, wrongs = 0, lines = null, places = [], over = "", overAt = 0, shot = null, count = 0, bad = false, hudAt = 0, dim = [0, 0, 1], pace = 0;
   const ghostAt = () => Math.min(text.length, (ms / 1000) * ((GHOST[mode] * 5) / 60));
   const words = async () => { if (!pool) pool = await loadWords("race"); const pick = makePicker(pool.words, { useMissed: false, lang: pool.lang }); return Array.from({ length: 30 }, () => pick({ min: 2, max: 8 }) || "word").join(" "); };
+  /* Whole lines of whole words: the one being typed and the next, and on a
+     phone the one before as well. */
+  const LINE = () => (innerWidth < 480 ? 32 : 40);
   function lay() {
-    const w = tapeEl.clientWidth, fs = innerWidth < 480 ? 21 : 26, cw = Math.ceil(fs * 0.6), three = innerWidth < 480; tapeEl.style.setProperty("--cw", cw + "px"); tapeEl.style.fontSize = fs + "px"; const cols = Math.max(8, Math.floor((w - 12) / cw)); tapeEl.classList.toggle("lines", three); tapeEl.cols = cols; const tape = tapeEl.firstElementChild; if (!tape) return;
-    lines = three ? linesOf(text, cols) : null; if (lines) tape.replaceChildren(...lines.map((from, i) => { const d = document.createElement("div"); d.append(...chars.slice(from, lines[i + 1] ?? chars.length)); return d; })); else tape.replaceChildren(...chars); move();
+    const w = tapeEl.clientWidth, fs = innerWidth < 480 ? 21 : 26, cw = Math.ceil(fs * 0.6); tapeEl.style.setProperty("--cw", cw + "px"); tapeEl.style.fontSize = fs + "px"; const cols = Math.max(8, Math.floor((w - 4) / cw)); tapeEl.cols = cols; const tape = tapeEl.firstElementChild; if (!tape) return;
+    lines = linesOf(text, cols); tape.replaceChildren(...lines.map((from, i) => { const d = document.createElement("div"); d.append(...chars.slice(from, lines[i + 1] ?? chars.length)); return d; })); move();
   }
-  function move() { const tape = tapeEl.firstElementChild, cw = parseFloat(tapeEl.style.getPropertyValue("--cw")); if (lines) { let at = 0; while (at < lines.length - 1 && cursor >= lines[at + 1]) at++; tape.style.transform = `translate3d(0,${-Math.max(0, at - 1) * 32}px,0)`; } else tape.style.transform = `translate3d(${(Math.floor(tapeEl.cols * 0.33) - cursor) * cw}px,0,0)`; }
+  function move() { const tape = tapeEl.firstElementChild, before = innerWidth < 480 ? 1 : 0; let at = 0; while (at < lines.length - 1 && cursor >= lines[at + 1]) at++; tape.style.transform = `translate3d(0,${-Math.max(0, at - before) * LINE()}px,0)`; }
   function paintText() { tapeEl.innerHTML = "<div class=tape></div>"; chars = [...text].map((c, i) => { const s = document.createElement("span"); s.textContent = c === " " ? "\u00a0" : c; if (!i) s.className = "cur"; return s; }); lay(); }
   const d = desk(root, {
     size(w, h, dpr) { dim = [w, h, dpr]; if (road) road.resize(w, h, dpr); lay(); }, stop,

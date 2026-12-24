@@ -86,6 +86,15 @@ export function kept(box, k, draw) {
 const heads = new Map();
 export function headOf(make, face, ink, paper) { const id = [face, ink, paper, make.id].join("|"); if (!heads.has(id)) { heads.set(id, null); picture(make(face, ink, paper)).then((i) => { const c = canvas(240, 240); c.getContext("2d").drawImage(i, 0, 0, 240, 240); heads.set(id, c); }, () => {}); } return heads.get(id); }
 
+/* Who the player is, for the kept head's name; and the fur of its body, which
+   is the ink but for an orangutan, whose hair keeps its own color. */
+export const whoOf = (own) => [own.who, own.band, ...(own.worn || [])].join(",");
+export const furOf = (own, L) => css(L.paint(String(own.who).startsWith("orangutan") ? "#B0521F" : "#17120f"));
+/* The part of a head and shoulders that a body of our own does not draw: all
+   of it down to the shoulders, and between them the chest, with what hangs
+   there. s is the picture's size, its middle 0, 0. */
+export function bustOn(g, img, s) { g.beginPath(); g.moveTo(-s / 2, -s * 0.53); g.lineTo(s / 2, -s * 0.53); g.lineTo(s / 2, s * 0.32); g.lineTo(s * 0.34, s * 0.34); g.lineTo(s * 0.3, s * 0.47); g.lineTo(-s * 0.3, s * 0.47); g.lineTo(-s * 0.34, s * 0.34); g.lineTo(-s / 2, s * 0.32); g.closePath(); g.clip(); g.drawImage(img, -s / 2, -s * 0.53, s, s); }
+
 /* An SVG's text as a picture, ready when the promise is. */
 export const picture = (svg) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/var\([^,()]+,\s*([^()]+)\)/g, "$1")); });
 
