@@ -106,7 +106,7 @@ if (doing("B")) {
   /* One stretch of a round, rendered. The player's timers are run by the clock of
      the context, so it is the player itself that is heard. */
   const render = async (o) => {
-    const { out, log } = await p.evaluate(async ({ theme, secs, wpm, scored, plan, end, RATE }) => {
+    const { out, log } = await p.evaluate(async ({ theme, secs, wpm, scored, plan, end, RATE, burns, air }) => {
       const J = "/assets/js/games/", [{ createPlayer }, { compose }, S, { default: fire }, { createTunes }, { boutSound }] = await Promise.all(["score/player.js", "score/notes.js", "sounds.js", "fire-sounds.js", "course/tunes.js", "bout/sound.js"].map((f) => import(J + f)));
       const c = new OfflineAudioContext(1, RATE * secs, RATE); Object.defineProperty(c, "state", { get: () => "running" });
       const real = { setTimeout, setInterval, clearTimeout, clearInterval }, due = new Map(); let id = 0;
@@ -119,18 +119,19 @@ if (doing("B")) {
       if (scored) { await player.theme(theme); player.ready(); player.key(); }
       const bus = () => ({ c, out: way }), chordNow = () => (scored ? player.chord() : null), hz = (n) => n - 69; let k = 0, key;
       if (theme.name === "race") { const t = createTunes({ bus, chordNow }); key = (last) => { t.key(0); if (last) t.word(0); }; }
-      else if (theme.name === "fire") { const RUN = [1, 3, 2, 4, 3, 5, 4, 2], one = (n, how) => S.render(c, way, fire[n], how); key = (last) => { const t = scored && player.tones; if (last) { if (t) one("root", { shift: hz(t[1] - 12) }); one("scatter"); } else { if (t) one("note", { shift: hz(t[RUN[k++ % 8]]) }); one("spark", { soft: t ? 0.3 : 0.6 }); } }; }
+      else if (theme.name === "fire") { const RUN = [1, 3, 2, 4, 3, 5, 4, 2], one = (n, how) => S.render(c, way, fire[n], how); key = (last) => { const t = scored && player.tones; if (last) { if (t) one("root", { shift: hz(t[1] - 12) }); one("scatter"); } else { if (t) one("note", { shift: hz(t[RUN[k++ % 8]]) }); one(burns ? `spark-${burns}` : "spark", { soft: t ? 0.3 : 0.6 }); } }; }
       else { const m = boutSound(c, theme.name, { out: way, level: 0.7, ground: false, chordNow }); key = (last) => { m.key(0); if (last) m.word(5, 0); }; }
-      const gap = wpm ? 12 / wpm : 0; let nextKey = 0.6, n = 0, ended = false;
+      const gap = wpm ? 12 / wpm : 0, blows = air.slice(); let nextKey = 0.6, n = 0, ended = false;
       const step = () => {
         const t = c.currentTime; for (const [n2, x] of [...due]) if (x.at <= t + 1e-6) { if (x.ms) x.at = t + x.ms / 1000; else due.delete(n2); x.f(); }
         if (scored && !ended) { const at = plan.filter((q) => q[0] <= t).pop(); if (at) player.follow(at[1]); if (end != null && t >= end) { ended = true; player.end(true); } }
+        while (blows.length && t >= blows[0][0]) { const [, name, soft] = blows.shift(); S.render(c, way, fire[name], { soft }); }
         if (gap && t >= nextKey && (end == null || t < end)) { nextKey += gap * (0.88 + ((n * 37) % 25) / 100); key(n++ % 6 === 5); }
       };
       for (let t = 0.02; t < secs - 0.05; t += 0.04) { const q = (Math.round((t * RATE) / 128) * 128) / RATE; c.suspend(q).then(() => { step(); c.resume(); }); }
       const d = (await c.startRendering()).getChannelData(0); player.stop(); Object.assign(window, real);
       let str = ""; const u = new Uint8Array(d.buffer); for (let i = 0; i < u.length; i += 32768) str += String.fromCharCode(...u.subarray(i, i + 32768)); return { out: btoa(str), log: player.state.log };
-    }, { secs: 44, wpm: 0, scored: true, end: null, plan: [[0, {}]], RATE, ...o });
+    }, { secs: 44, wpm: 0, scored: true, end: null, plan: [[0, {}]], RATE, burns: "", air: [], ...o });
     const raw = Buffer.from(out, "base64"); return { d: new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)), log };
   };
   const part = (d, a, z) => mean(loud([d.subarray(a * RATE, z * RATE)], RATE)), db = (v) => 20 * Math.log10(Math.max(1e-7, v));
@@ -147,6 +148,22 @@ if (doing("B")) {
     chk(clicks(s) === 0 && change <= 5, `${t.name}: no click, and no jump`, `${clicks(s)} clicks, ${f(change)} dB over three seconds`);
     const gapAt = peak([s.subarray(32.2 * RATE, 32.42 * RATE)]), ending = peak([s.subarray(32.5 * RATE, 36 * RATE)]), after = peak([s.subarray(38 * RATE)]);
     chk(gapAt < 0.001 && ending > 0.01 && after < 0.0001, `${t.name}: a silence, then the end, then nothing`, [gapAt, ending, after].map((v) => v.toFixed(5)).join(", "));
+  }
+  /* Keep the Fire at every fire and place. Only the summit has a sound of its
+     own, two gusts of wind, at the loudness the game gives them; the river and the
+     snow are silent. Every fire crackles. */
+  const crackles = (k) => [2, 6, 11, 17, 21, 27].map((t) => [t, k ? `crackle-${k}` : "crackle", 0.5]), gusts = [[4, "gust-summit", 0.35], [14, "gust-summit-2", 0.35], [25, "gust-summit", 0.35]];
+  for (const k of ["", "copper", "driftwood", "charcoal"]) {
+    const air = crackles(k), base = { theme: FIRE, plan, end: 32, burns: k, air }, only = await render({ ...base, scored: false }), s = await render({ ...base, air: [] }), k40 = await render({ ...base, wpm: 40, air: [] }), keys = part(k40.d.map((v, i) => v - s.d[i]), 3, 31), last = part(s.d, 24, 32);
+    const pop = Math.max(...loud([only.d], RATE)), key = Math.max(...loud([k40.d.map((v, i) => v - s.d[i])], RATE));
+    chk(keys - last >= 2 && pop < key, `fire, ${k || "wood"}: the keys stand over the music, and a crackle is under a key`, `music ${f(keys - last)} dB under, crackle ${f(key - pop)} dB under`);
+  }
+  {
+    const base = { theme: FIRE, plan, end: 32 }, wind = await render({ ...base, scored: false, air: gusts }), both = await render({ ...base, wpm: 40, air: [...crackles(""), ...gusts].sort((a, b) => a[0] - b[0]) }), s = await render(base), k40 = await render({ ...base, wpm: 40 });
+    const at = (d, t) => Math.max(...loud([d.subarray(t * RATE, (t + 2) * RATE)], RATE)), key = at(k40.d.map((v, i) => v - s.d[i]), 14);
+    const rows = gusts.map(([t]) => [at(wind.d, t), at(s.d, t)]);
+    chk(rows.every(([w, m]) => w < key && w < m && m - w < 12), "fire, the summit: a gust is under a key, and under the music, but not lost in it", rows.map(([w, m]) => `gust ${f(w)}, music ${f(m)}`).join("; ") + `; key ${f(key)}`);
+    chk(peak([both.d]) < 0.9 && clicks(wind.d) === 0, "fire, the summit: all of it together peaks low, and the wind has no click", `${peak([both.d]).toFixed(2)}, ${clicks(wind.d)} clicks`);
   }
   /* Long at the last: without danger from 4 s, with it again from 66 s. */
   for (const t of [THEMES[2]]) {
@@ -172,7 +189,10 @@ if (doing("C")) {
     async () => {
       const { ctx, p } = await open("/practice/race/", { gameSounds: false }); await begin(p); await p.waitForTimeout(1500);
       await p.evaluate(() => { const made = {}; for (const n of ["createOscillator", "createBufferSource", "createGain", "createBuffer", "createBiquadFilter"]) { const own = BaseAudioContext.prototype[n]; BaseAudioContext.prototype[n] = function (...a) { made[n] = (made[n] || 0) + 1; return own.apply(this, a); }; } window.addEventListener("keydown", () => { setTimeout(() => { window.__first ??= { ...made }; }, 0); }, { once: true, capture: true }); });
-      await type(p, { keys: 1 }); await p.waitForFunction(() => window.__first); const first = await p.evaluate(() => window.__first); chk(first && !Object.keys(first).length && await playing(p), "the first key makes no part of the music, which begins just after it", JSON.stringify(first)); await ctx.close();
+      await type(p, { keys: 1 }); await p.waitForFunction(() => window.__first); const first = await p.evaluate(() => window.__first); chk(first && !Object.keys(first).length && await playing(p), "the first key makes no part of the music, which begins just after it", JSON.stringify(first));
+      /* Nor does any key after it, a word's last or the one that brings the last layer. */
+      await p.evaluate(() => { let within = false; window.__inKey = { keys: 0, made: 0 }; window.addEventListener("keydown", () => { within = true; window.__inKey.keys++; }, true); window.addEventListener("keydown", () => { within = false; }); for (const n of ["createOscillator", "createBufferSource", "createGain", "createBuffer"]) { const own = BaseAudioContext.prototype[n]; BaseAudioContext.prototype[n] = function (...a) { if (within) window.__inKey.made++; return own.apply(this, a); }; } });
+      await type(p, { gap: 60 }); const rest = await p.evaluate(() => window.__inKey); chk(rest.keys > 60 && rest.made === 0, "no key of the round makes any part of the music", JSON.stringify(rest)); await ctx.close();
     },
     async () => { for (const url of ["/practice/boss/?mode=calm", "/practice/keep-the-fire/?mode=calm"]) { const { ctx, p } = await open(url); await begin(p); await p.waitForTimeout(url.includes("boss") ? 2600 : 1500); await type(p, { keys: 4, gap: 60 }); await p.waitForTimeout(500); const m = await music(p); chk(!m.playing && !m.heard.length, `${url}: One at a time has no music`); await ctx.close(); } },
   ];

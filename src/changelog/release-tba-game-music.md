@@ -1,7 +1,7 @@
 ---
 release: tba-game-music
 date: 2026-12-24
-order: 961
+order: 963
 title: "Music that follows the round"
 labels: [games, settings]
 ---
