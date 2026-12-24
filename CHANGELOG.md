@@ -14,7 +14,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Chemistry's fourth unit, Reactions, for age 11 and up (art/stories/reactions.mjs, art/subjects/chemistry-reactions.mjs). Nine sentences, one of them with an equation to type, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-reactions.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
 
-## Release tba-subject-bonds: what keeps atoms joined (2026-12-24)
+## Release 857: what keeps atoms joined (2026-12-24)
 
 - Chemistry's third unit, Bonds, for age 11 and up (art/stories/bonds.mjs, art/subjects/chemistry-bonds.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-bonds.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
 - The guide no longer lists each unit with its age: it names the two subjects, and a unit's first page gives the age.
