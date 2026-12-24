@@ -76,6 +76,12 @@ export default {
         covers: ["game:fire", "page:/practice/keep-the-fire/"],
         also: ["games", "game-bests", "star-shooter", "fireworks"],
         open: [{ label: "Open Keep the Fire", href: "/practice/keep-the-fire/" }] },
+      { slug: "star-by-star", title: "Star by Star",
+        summary: "How typing a story lights a constellation: the lines and their stars, clear stars and haze, the chart of the sky, and where the stories come from.",
+        asks: ["star by star game", "constellation game", "chart of the sky", "why is my star hazy", "type a story about orion", "find a constellation", "are the stars real"],
+        covers: ["game:starbystar", "page:/practice/star-by-star/"],
+        also: ["games", "game-bests", "fireworks", "accuracy-before-speed"],
+        open: [{ label: "Open Star by Star", href: "/practice/star-by-star/" }] },
     ] },
     { title: "Around the games", articles: [
       { slug: "boss-raid", title: "Boss raid", accounts: true, rooms: true,

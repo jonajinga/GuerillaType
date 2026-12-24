@@ -110,7 +110,11 @@ export function createPlayer({ host, inputEl, textEl, story, engine: options = {
     engine.start(rest);
     /* A page's lines stand under one another, and each page in the same place. */
     blocks = [...textEl.querySelectorAll(".tt-paragraph")];
-    blocks.forEach((e, k) => { e.style.gridRow = String(1 + starts.slice(0, k).filter((s) => s.page === starts[k].page).length); });
+    const talk = story.pages.some((p) => p.talk);
+    blocks.forEach((e, k) => {
+      e.style.gridRow = talk && !story.pages[starts[k].page].talk ? "1 / span 2" : String(1 + starts.slice(0, k).filter((s) => s.page === starts[k].page).length);
+      e.classList.toggle("is-talk", !!story.pages[starts[k].page].talk);
+    });
     shown = -1;
     turn(0);
     return engine;
@@ -124,6 +128,8 @@ export function createPlayer({ host, inputEl, textEl, story, engine: options = {
     rest: () => { if (engine && engine.running) engine.pauseTimer("hidden"); },
     get engine() { return engine; },
     get done() { return done; },
+    /* Whether the cursor is between two lines. */
+    get breaks() { return !!engine && starts.some((s) => s.at > 0 && s.at - 1 === engine.cursor); },
     total,
   };
 }

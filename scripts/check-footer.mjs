@@ -191,6 +191,11 @@ console.log("\nF. what moves, and when");
     await on.p.evaluate(unset); await on.p.waitForTimeout(400); const after = await moving(on.p);
     chk(held === 0 && after > 3, `while ${what} it rests, and it moves again after`, [held, after]);
   }
+  {
+    const seen = () => on.p.evaluate(() => { const f = document.querySelector(".site-footer"); return [document.documentElement.scrollHeight, [...f.querySelectorAll(".foot-art,.foot-camp")].filter((e) => getComputedStyle(e).display !== "none").length]; });
+    const open_ = await seen(); await on.p.evaluate(() => document.documentElement.classList.add("gx-lock")); const under = await seen(); await on.p.evaluate(() => document.documentElement.classList.remove("gx-lock")); const back = await seen();
+    chk(open_[1] > 0 && under[1] === 0 && under[0] === open_[0] && back.join() === open_.join(), "under a game its picture is not drawn, and the page keeps its height", [open_, under, back]);
+  }
   await on.p.evaluate(() => scrollTo(0, 0)); await on.p.setViewportSize({ width: 1440, height: 300 }); await on.p.waitForTimeout(300);
   chk(await on.p.evaluate(() => { const f = document.querySelector(".site-footer"); return f.hasAttribute("data-away") && !f.getAnimations({ subtree: true }).some((a) => !(a.timeline instanceof (window.ViewTimeline || function () {}))); }), "out of view it stops");
   await on.done();

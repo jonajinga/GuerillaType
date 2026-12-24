@@ -60,6 +60,8 @@ const allowed = (word) => (word.length >= 8 ? 2 : word.length >= 5 ? 1 : 0);
 const parts = (s) => String(s).normalize("NFKC").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').trim().replace(/\s*[.]$/, "")
   .match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu) || [];
 const isWord = (w) => /[\p{L}\p{N}]/u.test(w), capital = (w) => w[0] !== w[0].toLowerCase();
+/* The apostrophe of a word and what follows it. It is a mark, so it is never a slip of spelling. */
+const apostrophe = (w) => (w.includes("'") ? w.slice(w.indexOf("'")) : "");
 /* Whether two sentences are one: null, or the words that slipped. */
 function sameSentence(a, b) {
   if (a.length !== b.length) return null;
@@ -69,7 +71,7 @@ function sameSentence(a, b) {
     if (!isWord(a[i]) || !isWord(b[i]) || (i > 0 && capital(a[i]) !== capital(b[i]))) return null;
     const x = a[i].toLowerCase(), y = b[i].toLowerCase();
     if (x === y) continue;
-    if (slips(x, y) > allowed(y)) return null;
+    if (apostrophe(x) !== apostrophe(y) || slips(x, y) > allowed(y)) return null;
     off.push(b[i]);
   }
   return off;

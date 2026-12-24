@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-24
-order: 905
+order: 915
 title: "More pictures to type over, and the early photographs"
 labels: [look-and-sound]
 library: true

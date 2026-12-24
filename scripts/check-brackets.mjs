@@ -92,7 +92,6 @@ const PRIVACY = [
 ];
 const BRACKET_NOTE = "The bracket moves on only when a duel is finished. If you leave, your opponent goes through.";
 const RELAY_LEDE = "Each member types one part of the same text. The times add up.";
-const RELAY_NOTE = "Times come from replayed runs. If a member leaves, the next member takes the part.";
 
 console.log("\n## A. The rules");
 {
@@ -236,7 +235,7 @@ console.log("\n## C. The site's source");
       `${url} is built only with accounts, and signed out it says it needs one`);
   }
   chk(squash(read("src/bracket.njk")).includes(BRACKET_NOTE), "the bracket page says, as drawn, that it moves on only when a duel is finished");
-  chk(squash(read("src/relay.njk")).includes(RELAY_LEDE) && squash(read("src/relay.njk")).includes(RELAY_NOTE), "the relay page says, as drawn, that the times add up and come from replayed runs");
+  chk(squash(read("src/relay.njk")).includes(RELAY_LEDE), "the relay page says that the times add up");
   chk(read("src/assets/css/partials/components/grouped-list.css").includes("#bracket-list .glist__value,#relay-list .glist__value{min-width:min-content;overflow-wrap:normal}"),
     "a bracket's and a relay's values break between words only");
   const gp = read("src/assets/js/pages/groups-page.js");

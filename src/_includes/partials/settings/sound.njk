@@ -28,7 +28,7 @@
        by settings-boot.js (release 296). #}
     <p class="settings-note sound-credit" id="pref-soundTheme-credit" role="status" hidden><span id="pref-soundTheme-credit-text"></span><a class="info-btn info-btn--hang" id="pref-soundTheme-info" href="/guide/key-sounds/" data-opens="sound-rights" aria-haspopup="dialog" aria-label="About this sound" hidden>{% inlineSvg "info" %}</a></p>
     <div class="settings__row glist__row" data-kind="custom">
-      <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
+      <input type="text" id="sound-preview" class="sound-preview" placeholder="Try the sound" autocomplete="off" aria-label="Try the sound">
       <button type="button" class="btn btn--small" id="sound-sample">{% inlineSvg "play" %}Play a sample</button>
     </div>
     {% call row.select("pref-errorSound") %}
@@ -91,5 +91,5 @@
     {{ row.select("pref-bgStopAfter") }}
     {{ row.toggle("pref-bgFirstKey") }}
   {{ row.endgroup("background-sound") }}
-  {% infoSheet "sound-rights", "About this sound", "key-sounds" %}<p id="sound-rights-text">Where the chosen recorded sound comes from, and the license that lets this site use it.</p>{% endinfoSheet %}
+  {% infoSheet "sound-rights", "About this sound", "key-sounds" %}<p id="sound-rights-text">Where this sound comes from, and its license.</p>{% endinfoSheet %}
 </section>

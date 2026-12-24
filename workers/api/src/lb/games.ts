@@ -15,6 +15,7 @@ import { cipherPool, golfShortPool } from "../../../../src/assets/js/games/pools
 import PROVERBS from "../../../../src/data/proverbs.json";
 import CHAIN_WORDS from "../../../../src/data/quiz/chain-words.json";
 import LADDERS from "../../../../src/data/quiz/ladders.json";
+import { STORIES } from "../../../../src/assets/js/games/constellations-lines.js";
 import { wordSet } from "../../../../src/assets/js/puzzles/chain.js";
 import { laddersOf } from "../../../../src/assets/js/puzzles/ladder.js";
 import type { Env } from "../env.js";
@@ -30,6 +31,10 @@ import type { Env } from "../env.js";
    pools (games/pools.js, built from the same proverbs) and replays the
    round's keys on the game's own rules: the board shows this Worker's
    score. Typing Race's speed is worked out again from the keys' times.
+   Star by Star's day is the constellation of the ticket's day
+   (games/constellations-day.js): its story is told again from the keys,
+   by the game's own rules, and the board shows the stars clear and the
+   time to the last of them.
    Word chain, a mode on /modes/ with a board of its own, draws its
    first letter from the seed, and its keys are typed again into words
    and judged against the dictionary's words the page uses (src/data/
@@ -67,6 +72,7 @@ let chainWords: Set<string> | null = null;
 const POOLS = {
   ciphers: cipherPool(PROVERBS),
   golfShort: golfShortPool(PROVERBS),
+  stories: STORIES,
   get chainWords() { return (chainWords ??= wordSet(CHAIN_WORDS)); },
   ladders: laddersOf(LADDERS),
 };
@@ -152,7 +158,7 @@ export async function issueGameTicket(env: Env, userId: string, board: string, n
       `INSERT INTO game_daily (user_id, day, at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
        ON CONFLICT (user_id, day) DO NOTHING`,
     ).bind(userId, key, new Date(nowMs).toISOString()).run();
-    const what = board === "ciphers-daily" ? "dispatch" : board === "golf-daily" ? "course" : board === "fire-tonight" ? "night" : "ladder";
+    const what = board === "ciphers-daily" ? "dispatch" : board === "golf-daily" ? "course" : board === "starbystar-daily" ? "constellation" : board === "fire-tonight" ? "night" : "ladder";
     if (!r.meta.changes) throw new HttpError(409, "played_today", `You have had today's ${what} on this account. It counts once a day.`);
   }
   const payload: GameTicket = { v: 1, n: randomToken(16), u: userId, b: board, s: crypto.getRandomValues(new Uint32Array(1))[0]!, i: nowMs, d: day };
@@ -166,13 +172,25 @@ export async function issueGameTicket(env: Env, userId: string, board: string, n
   };
 }
 
+/* Whether a board's equal rounds, by score and by time, share a place
+   (games/game-boards.js, `ties`). */
+const tiesOn = (board: string) => { const spec = gameBoard(board); return !!spec && "ties" in spec && !!spec.ties; };
+/* The places of rows in a board's order, the first of them at `from`. Where
+   ties share, a row equal to the one before it has the same place; the
+   first row's own place is worked out by rankOf when it is not the board's
+   first. */
+function placesOf(board: string, rows: { score: number; ms: number }[], from: number, first = from): number[] {
+  const out: number[] = [];
+  rows.forEach((r, i) => { const b = rows[i - 1]; out.push(i === 0 ? first : tiesOn(board) && b && b.score === r.score && b.ms === r.ms ? out[i - 1]! : from + i); });
+  return out;
+}
 /* 1 + how many are ahead: a higher score, or as high in less time, or
-   as high as fast and earlier. */
+   as high as fast and earlier, but for a board whose ties share. */
 async function rankOf(env: Env, board: string, period: string, score: number, ms: number, at: string): Promise<number> {
   const r = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM game_entries WHERE board = ?1 AND period = ?2
-       AND (score > ?3 OR (score = ?3 AND (ms < ?4 OR (ms = ?4 AND at < ?5))))`,
-  ).bind(board, period, score, ms, at).first<{ n: number }>();
+       AND (score > ?3 OR (score = ?3 AND (ms < ?4 OR (?6 = 0 AND ms = ?4 AND at < ?5))))`,
+  ).bind(board, period, score, ms, at, tiesOn(board) ? 1 : 0).first<{ n: number }>();
   return (r?.n ?? 0) + 1;
 }
 
@@ -269,7 +287,8 @@ export async function aroundUser(env: Env, boardId: string, period: string, user
   const { results } = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ${ORDER} LIMIT ? OFFSET ?`)
     .bind(boardId, period, rank - offset + 2, offset).all<Row>();
   const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM game_entries WHERE board = ? AND period = ?`).bind(boardId, period).first<{ n: number }>();
-  const entries = (results ?? []).map((r, i) => ({ r, rank: offset + i + 1 })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank: place }) => entryOf(r, place));
+  const rows = results ?? [], top = rows[0], places = placesOf(boardId, rows, offset + 1, top ? await rankOf(env, boardId, period, top.score, top.ms, top.at) : 1);
+  const entries = rows.map((r, i) => ({ r, rank: places[i]! })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank: place }) => entryOf(r, place));
   return { rank, entries, total: count?.n ?? entries.length };
 }
 
@@ -308,7 +327,8 @@ export async function board(request: Request, env: Env, ctx: ExecutionContext, b
   }
   const { results } = await env.DB.prepare(`${SELECT_ROWS} WHERE e.board = ? AND e.period = ? ${ORDER} LIMIT ?`)
     .bind(boardId, period, BOARD_SIZE).all<Row>();
-  const entries = (results ?? []).map((r, i) => ({ r, rank: i + 1 })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank }) => entryOf(r, rank));
+  const rows = results ?? [], places = placesOf(boardId, rows, 1);
+  const entries = rows.map((r, i) => ({ r, rank: places[i]! })).filter(({ r }) => !hide.has(r.user_id)).map(({ r, rank }) => entryOf(r, rank));
   const count = await env.DB.prepare(`SELECT COUNT(*) AS n FROM game_entries WHERE board = ? AND period = ?`).bind(boardId, period).first<{ n: number }>();
   const out: Record<string, unknown> = {
     board: boardId, window: period === "all" ? "all" : openWindow(boardId), period, entries, total: count?.n ?? entries.length,

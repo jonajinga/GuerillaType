@@ -98,7 +98,7 @@ export function openUnit({ root, unit, story, scene, go, last, full, whole }) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (phase === "terms") { check(false); return; }
-    if (!answer.value.trim()) { say("Nothing typed yet.", list[at].mend ? "Type the whole sentence, mended." : "Type your answer, or ask for its first letter."); answer.focus({ preventScroll: true }); return; }
+    if (!answer.value.trim()) { say("Nothing typed yet.", list[at].mend ? "Type your answer in full." : "Type your answer, or ask for its first letter."); answer.focus({ preventScroll: true }); return; }
     const q = list[at], { right, spelled, unknown } = mark(answer.value, q);
     if (!unknown) answers.push({ term: q.term, right, why: (unit.terms.find((t) => t.term === q.term) || {}).means || q.why });
     root.dataset.right = right ? "yes" : unknown ? "unknown" : "no";

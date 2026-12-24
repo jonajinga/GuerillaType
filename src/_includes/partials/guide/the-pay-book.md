@@ -1,6 +1,6 @@
 ## The Pay book
 
-The Pay book lists every GuerillaCoin you earned and spent, by day, with your balance after each entry. It is worked out in your browser from your profile, in both builds of the site.
+The Pay book lists every GuerillaCoin you earned and spent, by day, with your balance after each entry. It is worked out in your browser from your profile, with or without an account.
 
 ### How to open the Pay book
 
