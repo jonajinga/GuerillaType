@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 912: Boss Battle, Boss raid, and Tug of War on painted stages (2026-12-24)
+
+- Joins after Typing Race and Typing Golf. The owner asked that the new art, motion, and sound reach every game.
+- games/bout/ holds the stage: one file a beast (typo, slow, shift, backspace, deadline), one a lair, the stage itself, and the sound. games/bout/battle.js stands between it and games/boss.js and decides nothing. The rules, the words, the bests, and both modes are as they were.
+- Boss raid shares the lairs. Each seat stands in the picture the room already gives for it, and what the others do is read from the room's own state. The messages, the rooms, and the service are untouched. A browser that cannot load the new stage keeps the drawings in games/boss-art.js.
+- The stage is fetched when a round starts, about 49 KB packed. On a slow machine it draws fewer pixels, then every other frame, and leaves the frame after a key to the word.
+- Tug of War (games/bout/pull.js) has three places, one for each room by its seed. The water is the line: each side's front player stands as far from it as the rope may still go. The pullers are the shared figure's pose "pull", cut at the hips so that they lean while their feet stay. The last of a side fall in before the card comes, and leaving then changes nothing.
+- New gate: boss-flash plays all five bosses with three typists, the raid, and Tug of War, and holds to two flashes in a second. It found faults the trial's own measure had missed: The Backspace's jaw, The Deadline's face, The Typo's sway, and the letters of a fast typist. Each now moves more slowly, or is smaller or dimmer.
+- Gates: boss holds that each boss is seen in its own lair with its name and rule whole; game-sounds counts the new sound.
+
 ## Release 911: ten places for a show (2026-12-24)
 
 - The owner: "i'd like many many more backgrounds and let us be really creative", and of the six that followed, "good to go for the fireworks, build the six more places".

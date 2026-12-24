@@ -185,7 +185,12 @@ async function waitState(p, want, ms = 8000) {
   while (Date.now() - t0 < ms) { if ((await stateOf(p)) === want) return true; await p.waitForTimeout(40); }
   return false;
 }
-async function press(p, sel, touch) { if (touch) await p.tap(sel); else await p.click(sel); }
+/* A choice folded behind its picture (games/folds.js) is opened first, as a person would. */
+async function press(p, sel, touch) {
+  const fold = await p.evaluate((sel) => { const row = document.querySelector(sel)?.closest("[id][hidden]"); return row && document.querySelector(`[data-gx-fold="${row.id}"]`) ? `[data-gx-fold="${row.id}"]` : ""; }, sel);
+  if (fold) { if (touch) await p.tap(fold); else await p.click(fold); }
+  if (touch) await p.tap(sel); else await p.click(sel);
+}
 
 /* What a person would type next, read from the round. */
 function nextText(s) {

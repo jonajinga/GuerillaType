@@ -3838,156 +3838,156 @@
   "game-boss-computer-dark": {
     "file": "game-boss-computer-dark.webp",
     "width": 1568,
-    "height": 732,
-    "bytes": 14738,
-    "sha": "38a2900da676a2d82fe32a1308d28df5a7a01330ff671330c07a92bea369a09c",
+    "height": 1332,
+    "bytes": 60284,
+    "sha": "4123da1108517a8444b53c1f4915fd0d5c51c667a2661e57af5f4a2cbe025585",
     "fp": {
       "off": {
-        "hash": "a7f65830d6ae9a2c19331a2fe20b38a8de76658ae699413637a0652f44100386",
-        "n": 40,
+        "hash": "42099bd9bf5b4e6726c90cb2bf92edf4e7a606252b0c782d72241c296b1033e1",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "a7f65830d6ae9a2c19331a2fe20b38a8de76658ae699413637a0652f44100386",
-        "n": 40,
+        "hash": "42099bd9bf5b4e6726c90cb2bf92edf4e7a606252b0c782d72241c296b1033e1",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-boss-computer-light": {
     "file": "game-boss-computer-light.webp",
     "width": 1568,
-    "height": 732,
-    "bytes": 15266,
-    "sha": "f5eaf38f5627762a6fb099f668710256d67764052a317432ed605eb30567f4f9",
+    "height": 1332,
+    "bytes": 60620,
+    "sha": "408785c85ebff4e2412e13fff119799592ebfb9ec6b0d57429ea589e6cf117ff",
     "fp": {
       "off": {
-        "hash": "bcdd44b85b811678b25ee3c9cb7c8d3d0c7677f9f62c80e7ca929e47db01ef24",
-        "n": 40,
+        "hash": "ca375133cbe597cf02098130687870efe561009edd55171a743852dab8415e36",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "bcdd44b85b811678b25ee3c9cb7c8d3d0c7677f9f62c80e7ca929e47db01ef24",
-        "n": 40,
+        "hash": "ca375133cbe597cf02098130687870efe561009edd55171a743852dab8415e36",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-boss-phone-dark": {
     "file": "game-boss-phone-dark.webp",
     "width": 748,
-    "height": 732,
-    "bytes": 13142,
-    "sha": "12e7ecaa694a311896c3d606819f5b4ff518806b3d6010fd98b2189e402321d7",
+    "height": 1004,
+    "bytes": 33938,
+    "sha": "7076d108b20e1dcb9a4f292c8f1af52b064c1b42c0c7949c2a749f651336d8f1",
     "fp": {
       "off": {
-        "hash": "5454546aea0851cea774be0098ead9db646495f9d2701fd020805993946a0a15",
-        "n": 40,
+        "hash": "a30d21a321aa75ba4c9e7a14daeba3bdcc67369e513cee0ab9707e51fd54c832",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "5454546aea0851cea774be0098ead9db646495f9d2701fd020805993946a0a15",
-        "n": 40,
+        "hash": "a30d21a321aa75ba4c9e7a14daeba3bdcc67369e513cee0ab9707e51fd54c832",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-boss-phone-light": {
     "file": "game-boss-phone-light.webp",
     "width": 748,
-    "height": 732,
-    "bytes": 13786,
-    "sha": "3098518e98b72276880ba214d015ea94bdae9e291b055c9f0d039f4e88944a22",
+    "height": 1004,
+    "bytes": 34056,
+    "sha": "bef9261acc566621f29c88cf1977e31b2520c703d5fc237f45581a8474c14948",
     "fp": {
       "off": {
-        "hash": "4450ecd66a483f3ada7677d6eff16196a5551e88a959236080461973d98bd209",
-        "n": 40,
+        "hash": "8834519a642c79fb4f4793f92d9208ccca6e3c891baa6594e0841a0b86e5d940",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "4450ecd66a483f3ada7677d6eff16196a5551e88a959236080461973d98bd209",
-        "n": 40,
+        "hash": "8834519a642c79fb4f4793f92d9208ccca6e3c891baa6594e0841a0b86e5d940",
+        "n": 43,
         "texts": [
           "40 wpm",
           "Battle",
           "Boss Battle",
           "Games",
-          "One at a time",
+          "Mode,",
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },

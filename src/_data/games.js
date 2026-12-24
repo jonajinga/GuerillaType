@@ -96,6 +96,8 @@ export default withPlaceIcons([
     words: true,
     wins: true,
     rule: "Type to hit. Guard or counter.",
+    /* Drawn from the game's own stage by scripts/draw-game-picks.mjs. */
+    folds: ["modes"],
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each with a rule of its own. Type to hit them, and guard when they strike.",
     why: "It trains you to stay accurate with a clock running, to keep an even rhythm, and to judge how long a word will take.",

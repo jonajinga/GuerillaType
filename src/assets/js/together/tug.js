@@ -1,5 +1,7 @@
 /* Tug of War, as Play together's page holds it (plans/games.md, section
-   7; the rules are games/tug-rules.js, the figures tug-art.js).
+   7; the rules are games/tug-rules.js). The picture and its sound are
+   games/bout/pull.js, loaded when a round is; a browser that could not
+   load them keeps the figures in tug-art.js.
 
    WHAT IS DRAWN. The rope and the two sides on the stage; on the line
    below, the time to the beat, and the two words, the short over the
@@ -36,29 +38,42 @@ const SIDES = ["Your side", "Their side"];
 
 export default {
   id: "tug", key: "tug", title: "Tug of War", pace: false, needed: "abcdefghijklmnopqrstuvwxyz ",
-  rule: "Two sides, one rope. Land a word before each beat.",
+  rule: "Land a word before each beat.",
   sizes: [1, 2, 3, 4].map((v) => ({ v, label: `${v} a side` })),
   hud: [["won", "Pulls"], ["heave", "Heave"], ["step", "In step"]],
-  sayStart: "Tug of War. Type the short word or the long one before the beat.",
+  get sayStart() { return `${this.title}. ${this.rule}`; },
   sounds: {
     drum: { ms: 190, make: (v) => { v.tone({ from: 150, to: 62, ms: 170, peak: 0.42 }); v.noise({ low: 500, ms: 40, peak: 0.16 }); } },
     step: { ms: 330, make: (v) => { v.tone({ from: 523, ms: 150, peak: 0.2, wave: "triangle" }); v.tone({ from: 784, ms: 200, peak: 0.2, wave: "triangle", at: 110 }); } },
   },
 
-  async start({ api, size, room, say }) {
+  async start({ api, size, room, say, seatArt }) {
     const view = viewFrom(room.n, size);
     const { words, lang } = await loadWords("race");
     const pick = makePicker(words, { lang, useMissed: false });
     const { stage } = api, line = document.getElementById("gx-typed");
     stage.classList.add("tw");
-    stage.innerHTML = tugSvg(view.seats);
+    let art = null;
+    if (seatArt) {
+      const place = document.createElement("div");
+      place.className = "gx-boss__lair";
+      stage.append(place);
+      try {
+        const { createPull } = await import("../games/bout/pull.js");
+        art = await createPull(place, api, { seed: room.seed, seats: view.order.map((i) => seatArt(i)) });
+        stage.classList.add("tw--lit");
+      } catch { place.remove(); art = null; }
+    }
+    if (!art) stage.innerHTML = tugSvg(view.seats);
+    /* The sounds of before, where the picture has none of its own. */
+    const own = (name) => { if (!art) api.sound(name); };
     line.classList.add("gx-typed--tug");
     line.innerHTML = `
       <div class="gx-bl__strike"><span class="gx-bl__label">Beat</span><span class="gx-bl__bar tw-bar"><span class="gx-bl__fill"></span><i></i></span></div>
       <div class="tw-words"><p class="tw-word" data-w="1"><b>1</b><span></span></p><p class="tw-word" data-w="2"><b>2</b><span></span></p></div>`;
-    const fill = line.querySelector(".gx-bl__fill"), cards = [...line.querySelectorAll(".tw-word")];
+    const fill = line.querySelector(".gx-bl__fill"), cards = [...line.querySelectorAll(".tw-word")], shown = [];
     let st = null, m = newMeasure(), h = 0, n = 0, pull = -1, at = 0, offered = 0, firstAt = 0, lastAt = 0;
-    let pair = null, mine = 0, typed = 0, waiting = false, drummed = -1, ended = false;
+    let pair = null, mine = 0, typed = 0, waiting = false, drummed = -1, ended = "", left = 0;
     const t = () => room.now() - (st ? st.from : room.start);
 
     const plain = (w) => baseLetter([...w][0]);
@@ -77,7 +92,9 @@ export default {
         card.classList.toggle("is-on", on);
         card.classList.toggle("is-off", !!off);
         const g = [...w], done = on ? typed : 0;
-        card.lastElementChild.innerHTML = w ? `<span class="gx-bl__done">${esc(g.slice(0, done).join(""))}</span><span class="gx-bl__cur is-on">${esc(g[done] || "")}</span>${esc(g.slice(done + 1).join(""))}` : "&nbsp;";
+        const html = w ? `<span class="gx-bl__done">${esc(g.slice(0, done).join(""))}</span><span class="gx-bl__cur is-on">${esc(g[done] || "")}</span>${esc(g.slice(done + 1).join(""))}` : "&nbsp;";
+        /* Only the card that changed: a key writes one of them. */
+        if (html !== shown[i]) { shown[i] = html; card.lastElementChild.innerHTML = html; }
       });
       line.toggleAttribute("data-waiting", waiting || !pair);
       const w = pair && !waiting ? pair[mine ? mine - 1 : 0] : null;
@@ -86,6 +103,7 @@ export default {
     function report(got) {
       const letters = typed, wait = Math.max(0, (firstAt || t()) - offered), ms = Math.max(0, lastAt - firstAt);
       m = measure(m, { letters, wait, ms });
+      if (art) art.mine(got, letters);
       room.send({ t: "heave", p: pull, h, g: got, k: letters, w: Math.round(wait), ms: Math.round(ms) });
       at = got ? t() : beatAt(h);
       h++; n++;
@@ -95,19 +113,20 @@ export default {
 
     const round = {
       start() { api.hud("won", "0 to 0"); api.hud("heave", "Ready"); api.hud("step", "0"); paint(); },
-      resize() {},
-      frame() {
-        if (ended) return;
+      resize(w, h) { if (art && w && h) art.resize(w, h); },
+      frame(dt = 0, _ms, draws = true) {
         const now = t();
+        if (art) art.frame(dt, now, pair && mine ? typed / [...pair[mine - 1]].length : 0, draws);
+        if (ended) { if (left > 0 && (left -= dt) <= 0) api.end({ won: ended === "won" }); return; }
         if (!st || st.phase !== "pull" || now < 0) { fill.style.transform = "scaleX(0)"; return; }
         if (pull !== st.pull) { pull = st.pull; h = 0; at = 0; pair = null; }
         /* The beat went by. */
-        while (now >= beatAt(h)) { if (pair) { api.sound("wrong"); report(0); } else { at = Math.max(at, beatAt(h)); h++; n++; } }
+        while (now >= beatAt(h)) { if (pair) { own("wrong"); report(0); } else { at = Math.max(at, beatAt(h)); h++; n++; } }
         /* The next pair is offered as the last is landed, a beat ahead at most. */
         if (!pair && now >= offeredAt(h, at)) offer();
         if (!pair && !waiting) { waiting = true; paint(); }
         const beat = Math.floor(now / BEAT_MS);
-        if (beat !== drummed) { drummed = beat; if (beat > 0) { api.sound("drum"); poseTug(stage, { beat: true, still: api.reduced }); } }
+        if (beat !== drummed) { drummed = beat; if (beat > 0 && !art) { api.sound("drum"); poseTug(stage, { beat: true, still: api.reduced }); } }
         fill.style.transform = `scaleX(${Math.max(0, Math.min(1, (beatAt(h) - now) / (2 * BEAT_MS))).toFixed(3)})`;
         api.hud("heave", warm() ? `Ready, ${WARM - h}` : String(h + 1 - (pull === 0 ? WARM : 0)));
       },
@@ -121,15 +140,15 @@ export default {
         } else if (!typesLetter(ch, [...pair[mine - 1]][typed])) return "bad";
         typed++; lastAt = now;
         if (typed < [...pair[mine - 1]].length) return "ok";
-        api.sound(mine === 2 ? "destroy" : "hit");
+        own(mine === 2 ? "destroy" : "hit");
         report(mine);
         return "done";
       },
-      afterKey() { paint(); },
-      paintLine(_, bad) { document.getElementById("gx-line").toggleAttribute("data-bad", bad); if (bad) paint(); },
+      afterKey() { paint(); if (art) art.key(pair && mine ? typed / [...pair[mine - 1]].length : 0); },
+      paintLine(_, bad) { document.getElementById("gx-line").toggleAttribute("data-bad", bad); if (bad) { paint(); if (art) art.wrong(); } },
       backspace(all) { if (!pair) return; typed = all ? 0 : Math.max(0, typed - 1); if (!typed) mine = 0; paint(); },
       enter() { typed = 0; mine = 0; paint(); },
-      destroy() { stage.classList.remove("tw"); line.classList.remove("gx-typed--tug"); line.removeAttribute("data-waiting"); },
+      destroy() { if (art) art.destroy(); stage.classList.remove("tw", "tw--lit"); line.classList.remove("gx-typed--tug"); line.removeAttribute("data-waiting"); },
     };
     let was = null;
     return {
@@ -141,17 +160,23 @@ export default {
         api.hud("won", `${next.won[0]} to ${next.won[1]}`);
         api.hud("step", String(mySteps));
         const line0 = lineAt(Math.max(0, next.heave - (next.pull === 0 ? WARM : 0)));
-        poseTug(stage, { rope: next.rope / LINE, line: line0 / LINE, last: next.last && next.last.got, step: next.last && next.last.step, took: next.phase === "pull" ? -1 : next.took, still: api.reduced, waiting: next.heave === 0 });
-        if (next.last && next.last.step[0] && (!was || was.count !== next.count)) api.sound("step");
+        if (art) art.hear(next); else poseTug(stage, { rope: next.rope / LINE, line: line0 / LINE, last: next.last && next.last.got, step: next.last && next.last.step, took: next.phase === "pull" ? -1 : next.took, still: api.reduced, waiting: next.heave === 0 });
+        if (next.last && next.last.step[0] && (!was || was.count !== next.count)) own("step");
         if (was && was.phase === "pull" && next.phase !== "pull") {
           pair = null; paint();
           say(`${SIDES[next.took]} takes the pull. ${next.won[0]} to ${next.won[1]}.`);
-          if (next.phase === "rest") { api.sound("wave"); api.hud("heave", next.took === 0 ? "Yours" : "Theirs"); }
+          if (next.phase === "rest") { own("wave"); api.hud("heave", next.took === 0 ? "Yours" : "Theirs"); }
         }
         was = next;
-        if (next.over && !ended) { ended = true; api.end({ won: next.over === "left" }); }
+        if (next.over && !ended) {
+          ended = next.over === "left" ? "won" : "lost";
+          /* The last of them fall in before the card comes. */
+          if (art && !api.reduced) left = 2600; else api.end({ won: ended === "won" });
+        }
       },
-      snapshot: () => ({ pull, h, n, pair, mine, typed, waiting, left: st ? beatAt(h) - t() : 0, warm: warm(), measure: m }),
+      /* Decided, though it is still being shown: leaving now changes nothing. */
+      get ended() { return ended; },
+      snapshot: () => ({ ...(art ? { art: art.seen() } : {}), pull, h, n, pair, mine, typed, waiting, left: st ? beatAt(h) - t() : 0, warm: warm(), measure: m }),
     };
   },
   party: () => null,
