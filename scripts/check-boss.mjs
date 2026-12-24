@@ -32,6 +32,11 @@
         percentile. The rounds here run at twice the speed and no more: at
         four times, a frame held four frames' work, and One at a time read
         4.2 and 4.3 ms by chance.
+     L. A key is seen soon where it is hardest: 390 by 500, as a phone is
+        with its keyboard up, the processor slowed four times. From the
+        press to the paint, at most 40 ms at the middle and under 100 at
+        the slowest twentieth (plans/games-art.md). A tall window hid a
+        page that took twice as long here.
    SHOTS=dir keeps a picture of each boss and wind-up. */
 import { makeBattle, bossOrder, times, BOSSES, HEARTS, HEAL, STAGGER_MS, COUNTER, mult, letterWorth } from "../src/assets/js/games/boss-rules.js";
 import { GUARDS, SENTENCES, guardFor, sentencesFor } from "../src/assets/js/games/boss-words.js";
@@ -219,6 +224,28 @@ else {
     playOut("desk", { mode: "calm", theme: "light" }, "calm-desk-light"),
     lose(),
   ]);
+  /* By itself, since it times keys. */
+  {
+    const { ctx, p } = await open("phone", { rate: 1 });
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.click("#game-start");
+    await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight", null, { timeout: 30000 });
+    await p.evaluate(() => { window.__keys = []; window.__pressed = 0; addEventListener("keydown", () => { window.__pressed++; }, true); new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "keydown") window.__keys.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); });
+    for (const t0 = Date.now(); Date.now() - t0 < 25000;) {
+      const s = await snap(p);
+      if (s.state !== "play") break;
+      if (s.phase !== "fight" || !s.word) { await p.waitForTimeout(25); continue; }
+      await p.keyboard.press([...s.word][s.typed]);
+      await p.waitForTimeout(80);
+    }
+    /* The browser leaves out a key seen in under 16 ms. */
+    const { keys, pressed } = await p.evaluate(() => ({ keys: window.__keys, pressed: window.__pressed }));
+    const all = [...keys, ...Array(Math.max(0, pressed - keys.length)).fill(16)].sort((a, b) => a - b), at = (q) => all[Math.floor((all.length - 1) * q)];
+    chk(all.length > 60 && at(0.5) <= 40 && at(0.95) < 100, "L. on a slow phone with its keyboard up, a key is seen in 40 ms at the middle and under 100 at the slowest twentieth", `${at(0.5)} and ${at(0.95)} ms over ${all.length} keys`);
+    console.log(`      a key to its paint: ${at(0.5)} ms at the middle, ${at(0.95)} at the slowest twentieth, ${all.length} keys`);
+    await ctx.close();
+  }
   await browser.close();
 }
 console.log(`${passed} passed, ${failed} failed`);
