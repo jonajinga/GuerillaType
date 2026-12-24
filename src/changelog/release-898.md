@@ -1,7 +1,7 @@
 ---
 release: 898
 date: 2026-12-24
-order: 935
+order: 936
 title: "An otter, a tortoise, and two shadows"
 labels: [lessons]
 ---
