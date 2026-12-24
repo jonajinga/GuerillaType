@@ -29,6 +29,7 @@ import {
 import { createGuardStage, kindOf } from "./skyline-stage.js";
 import { createSkySound } from "./sky-sound.js";
 import { gamePicks } from "./picks.js";
+import { gameFolds } from "./folds.js";
 import { lookOf } from "./scenery/look.js";
 import { sceneEnd } from "./scenery/end.js";
 import { ownFigure } from "./own-figure.js";
@@ -40,6 +41,7 @@ const SLOTS = Array.from({ length: CITIES }, (_, i) => slotX(i));
 const CLOSE = 0.72;
 
 const picks = gamePicks();
+gameFolds();
 let last = null;                 // the round just ended, for its end card
 
 export default {

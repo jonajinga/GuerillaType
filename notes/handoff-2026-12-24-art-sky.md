@@ -21,7 +21,7 @@ Branch `task/art-sky`, from `task/train-13` with `task/fireworks-shells` merged 
 
 ## Open
 
-- `npm run calm`: the pictures on Guard's start screen are four more controls, 18 against a ceiling of 14, and Star Shooter's are three more. A ceiling rises only with the owner's word.
+- The start screens fold as Typing Race's does (`games/folds.js`, taken from `task/art-course` as it stood at 43de2c74, with one change: the first picture's name is "Speed" for the race and "Mode" for the rest). Take that branch's later version if it has moved on.
 - The two What's new files are `release-tba-*`; whoever merges gives them their numbers.
 - Nobody has listened to the sounds, played on a real phone, or gone through either game by hand with a screen reader.
 - Several players in Guard: the stage takes any list of words, but it draws one launcher.

@@ -34,6 +34,7 @@ import {
 import { createStarsStage, kindOf } from "./stars-stage.js";
 import { createSkySound } from "./sky-sound.js";
 import { gamePicks } from "./picks.js";
+import { gameFolds } from "./folds.js";
 import { lookOf } from "./scenery/look.js";
 import { sceneEnd } from "./scenery/end.js";
 import { ownFigure } from "./own-figure.js";
@@ -44,6 +45,7 @@ const TAU = Math.PI * 2;
 const CLOSE = 0.7;
 
 const picks = gamePicks();
+gameFolds();
 let last = null;                 // the round just ended, for its end card
 
 export default {

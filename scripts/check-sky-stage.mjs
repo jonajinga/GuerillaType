@@ -9,6 +9,7 @@
         ship, at 390 and 1440 px: no
         part of the view flashes more than twice in a second, by the one
         counter (scripts/lib/flash.mjs). Two rounds each: chance moves the figure.
+        The picture must be at its fullest, with no finery given up.
      B. Speed. 390 px, the processor slowed four times, no graphics chip,
         110 wpm: a key reaches the paint in 40 ms at the median and 100 at the
         slowest twentieth, with 45 frames a second or more. It times frames, so
@@ -66,9 +67,9 @@ if (only.includes("A")) {
     const r = await p.evaluate(async ({ w, h }) => {
       const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), k = Sky.counter(cw, ch, z), x = Object.assign(document.createElement("canvas"), { width: cw, height: ch }).getContext("2d", { willReadFrequently: true }), cv = document.querySelector("#stage canvas"), a = G.snapshot(); let due = 0;
       for (let f = 0; f < 20 * 60; f++) { if (f >= due && press(4)) due = f + 5; step(1000 / 60); x.drawImage(cv, 0, 0, cw, ch); k.see(x.getImageData(0, 0, cw, ch).data, f / 60); if (f % 120 === 0) await new Promise((d) => setTimeout(d)); }
-      const b = G.snapshot(); return { ...k.sum(20), broke: b.destroyed - a.destroyed, lost: (b.lost ?? b.missed) - (a.lost ?? a.missed), over: !!window.over };
+      const b = G.snapshot(); return { ...k.sum(20), broke: b.destroyed - a.destroyed, lost: (b.lost ?? b.missed) - (a.lost ?? a.missed), spare: b.spare || 0, over: !!window.over };
     }, { w, h });
-    chk(!errors.length && r.light.most <= 2 && r.red.most <= 2 && r.broke >= 8 && r.lost >= 1, `${hour}, ${w} px, round ${seed}: at most ${r.light.most} in a second`, `at ${r.light.at} s; ${r.light.next} of a part goes through one more; red ${r.red.most}; ${r.broke} words broken, ${r.lost} let through ${errors.join(" ")}`);
+    chk(!errors.length && r.light.most <= 2 && r.red.most <= 2 && r.broke >= 8 && r.lost >= 1 && r.spare === 0, `${hour}, ${w} px, round ${seed}: at most ${r.light.most} in a second`, `at ${r.light.at} s; ${r.light.next} of a part goes through one more; red ${r.red.most}; ${r.broke} words broken, ${r.lost} let through${r.spare ? `; NOT AT ITS FULLEST, ${r.spare} steps of finery gone` : ""} ${errors.join(" ")}`);
     await ctx.close();
   } }));
 }
