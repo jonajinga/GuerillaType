@@ -12,7 +12,7 @@
    quickest of these for long, so what a person sees is calmer.
 
      npm run fireworks-flash
-     ALONE=1 npm run fireworks-flash      each of the shells by itself only
+     npm run fireworks-pieces             each of the shells by itself
      SHOWS=all npm run fireworks-flash    every size, place and seed
      SHOW="square 1440 900 100 3" npm run fireworks-flash
        (place, width, height of the stage, wpm, seed); TOLD=1 lists what
@@ -22,7 +22,8 @@ import { build } from "esbuild";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
-const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 90 3", "square 1024 640 120 4", "endless 390 560 100 5", "endless 1440 640 60 6"];
+/* The hardest of the many that were played: quick hands on a middling stage. */
+const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12"];
 const ALL = ["square", "harbor", "fair", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
@@ -102,8 +103,7 @@ async function alone() {
   const all = pages.flat(), bad = all.filter((v) => v[1] > 1 || v[3] > 1);
   chk(!bad.length && all.length >= 77, "none of them flashes more than once in a second by itself", bad.map((v) => v.join(" ")).join("; "));
 }
-if (!process.env.SHOW) await alone();
-if (process.env.ALONE) { await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
+if (process.env.ALONE) { await alone(); await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 console.log("## The Fireworks game, played");
 const left = shows.slice();
