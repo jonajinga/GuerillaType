@@ -145,7 +145,7 @@ Measured on December 23, 2026, on a build with 1,744 books and the shared poems,
 
 On December 24, 2026, 924 large pictures (backgrounds, space, and myths) went to the data host as the covers had, which frees as many files. The build then sent about 11,600, with 1,794 books in it.
 
-**What a book costs, measured on December 24, 2026**, on a build with accounts on and 1,958 books: 21,304 files, of which 11,878 were sent to the site's host. A book adds 1 file sent, its page, and 2.2 on average to the data host: its `index.json`, and a file for each further 400 KB or so of its text. That is about 3.2 files a book, or 160 for a batch of 50. A Standard Ebooks book adds its cover in two sizes.
+**What a book costs, measured on December 24, 2026**, on a build with accounts on and 1,958 books: 21,304 files, of which 11,878 were sent to the site's host. A book adds 1 file sent, its page, and 2.2 on average to the data host: its `index.json`, and a file for each megabyte or so of its text. That is about 3.2 files a book, or 160 for a batch of 50. A Standard Ebooks book adds its cover in two sizes.
 
 So two limits come into sight, and they are not alike:
 
