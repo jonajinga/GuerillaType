@@ -16,7 +16,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stage = $("stage"), platesEl = $("plates"), typed = $("typed"), hud = $("hud"), cardsEl = $("cards"), title = $("title"), panel = $("panel"), field = $("field");
-const choice = { place: "river", way: "short", fire: "wood", pace: 40 };
+const choice = { place: "summit", way: "short", fire: "wood", pace: 40 };
 let wood = null, game = null, s = null, raf = 0, last = 0, plates = new Map(), titleLeft = 0, hurt = 0, over = false;
 
 function pickWord(kind, taken, recent) {
@@ -108,7 +108,7 @@ function group(id, key, items) {
   box.innerHTML = items.map(([v, label]) => `<button type="button" data-v="${v}" aria-pressed="${String(choice[key] === v)}">${label}</button>`).join("");
   box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; choice[key] = b.dataset.v; for (const x of box.children) x.setAttribute("aria-pressed", String(x === b)); if (key === "place" || key === "fire") preview(); });
 }
-group("places", "place", [["clearing", "The clearing"], ["river", "The river"], ["snow", "The snow"]]);
+group("places", "place", [["clearing", "The clearing"], ["river", "The river"], ["snow", "The snow"], ["summit", "The summit"]]);
 group("ways", "way", [["short", "Short night"], ["watch", "The watch"]]);
 group("fires", "fire", Object.keys(FIRES).map((f) => [f, f[0].toUpperCase() + f.slice(1)]));
 const paceEl = $("pace"); paceEl.addEventListener("input", () => { choice.pace = Number(paceEl.value); $("pace-now").textContent = `${choice.pace} wpm`; });
@@ -143,9 +143,12 @@ function typistOf(wpm) {
     game.key(c.gnats ? c.gnats[0] : c.text[0]); } };
 }
 function compose(x, cw, ch, z) {
-  const [ground, live] = stage.querySelectorAll("canvas"), q = wood.sheets, W = stage.clientWidth, H = stage.clientHeight, box = stage.getBoundingClientRect();
+  const ground = stage.querySelector(":scope > canvas"), live = stage.querySelector("canvas.wood"), q = wood.sheets, more = wood.layers, W = stage.clientWidth, H = stage.clientHeight, box = stage.getBoundingClientRect();
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.drawImage(ground, 0, 0, cw, ch);
   x.setTransform(1 / z, 0, 0, 1 / z, 0, 0);
+  /* a place with hours: day's end over the night, as much as shows; then each layer of cloud where it has drifted to, inside its edge */
+  if (more.dusk && more.dusk.a > 0) { x.globalAlpha = more.dusk.a; x.drawImage(more.dusk.cv, 0, 0, W, H); x.globalAlpha = 1; }
+  for (const cl of more.clouds) { x.save(); x.beginPath(); cl.pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); x.clip(); x.drawImage(cl.cv, cl.x, 0, W * 2, H); x.restore(); }
   const pale = Math.max(0, q.dawn), dark = 0.5 * (1 - pale * 0.7);
   if (q.lit) { x.save(); x.translate(q.cx, q.cy); x.scale(q.rx * q.ring * 1.12, q.ry * q.ring * 1.12); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(4,6,20,0)"); g.addColorStop(0.8, "rgba(4,6,20,0)"); g.addColorStop(1, `rgba(4,6,20,${dark})`); x.fillStyle = g; x.fillRect(-50, -50, 100, 100); x.restore(); }
   else { x.fillStyle = `rgba(4,6,20,${0.62 * (1 - pale * 0.7)})`; x.fillRect(0, 0, W, H); }
@@ -159,8 +162,10 @@ function compose(x, cw, ch, z) {
 function measure({ place = "river", way = "short", fire = "wood", pace = 60, windows = [{ secs: 15 }], z = 4 } = {}) {
   Object.assign(choice, { place, way, fire, pace }); begin(); cancelAnimationFrame(raf);
   const W = stage.clientWidth, H = stage.clientHeight, cw = Math.max(8, Math.round(W / z)), ch = Math.max(8, Math.round(H / z)), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
-  const x = cv.getContext("2d", { willReadFrequently: true }), dt = 1 / 60, out = [];
+  const x = cv.getContext("2d", { willReadFrequently: true }), dt = 1 / 60, out = []; let clock = 0;
   const one = (typist, seen, c, f) => { const phase = s.phase, logs = s.logs; typist(dt); game.step(dt); if (s.over) return false; wood.step(dt, s.logs, s.creatures); hurt = Math.max(0, hurt - dt * 1000); if (titleLeft > 0 && (titleLeft -= dt * 1000) <= 0) title.classList.remove("on"); if (!seen) return true;
+    /* the cloud keeps the round's own time here, not the wall's */
+    for (const cv of stage.querySelectorAll(".gx-fire__cloud canvas")) for (const a of cv.getAnimations()) { a.pause(); a.currentTime = (clock += 0) + f * dt * 1000; }
     wood.draw(s, { lightAt: game.light(), done: game.progress(), mood: s.phase === "dawn" ? "dawn" : s.phase === "out" ? "tired" : hurt > 0 || s.logs <= 1 ? "worried" : "calm" }); lay(); if (phase !== s.phase || logs !== s.logs) paint(); else if (f % 6 === 0) paint(); compose(x, cw, ch, z); c.see(x.getImageData(0, 0, cw, ch).data, f * dt); return true; };
   for (const win of windows) {
     if (s.over) { out.push({ ...win, ended: true }); continue; }
@@ -169,7 +174,8 @@ function measure({ place = "river", way = "short", fire = "wood", pace = 60, win
     const c = counter(cw, ch, z), typist = typistOf(pace); let f = 0; const from = { wave: s.wave, logs: s.logs };
     for (; f < win.secs * 60; f++) if (!one(typist, true, c, f)) break;
     const secs = f / 60, sum = secs >= 1 ? c.sum(secs) : null;
-    out.push({ ...win, from, to: { wave: s.wave, phase: s.phase, logs: s.logs }, secs: +secs.toFixed(1), light: sum && sum.light, red: sum && sum.red });
+    clock += f * dt * 1000;
+    out.push({ ...win, from, to: { wave: s.wave, phase: s.phase, logs: s.logs }, dusk: +(wood.layers.dusk ? wood.layers.dusk.a : 0).toFixed(2), secs: +secs.toFixed(1), light: sum && sum.light, red: sum && sum.red });
   }
   over = true; return { place, way, fire, pace, w: W, h: H, phone: W < 640, out };
 }
