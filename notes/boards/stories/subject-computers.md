@@ -10,7 +10,7 @@ No company, product, or person is named. No line or caption says that a computer
 | 2. Memory | places and addresses; reading and writing; two old ways to keep a bit; what is lost with the power; the sizes; copies | NASA's history of computers in spaceflight, and its glossary; National Archives on copies |
 | 3. Logic | true and false as 1 and 0; NOT, AND, and OR; the table of 4 cases; gates and transistors; brackets; adding | a book of 1854 on the laws of thought, for 1 and 0; Library of Congress and National Library of Medicine on searching, for AND, OR, and NOT; NASA's guide to chips |
 | 4. Programs | a list of instructions, in order; languages and the compiler; variables, loops, and IF; bugs and debugging | NASA's history of computers in spaceflight, with its glossary and its page on a language; its pages on Voyager and on the shuttle |
-| 5. Networks | to come | |
+| 5. Networks | the Internet; addresses; packets, their numbers and their ways; routers; what is lost and sent again; protocols; names; cables under the sea | the standards of the Internet, with their glossary; the web's own body, for the Internet against the web; NOAA on cables |
 | 6. The web | to come | may want a page on a host that is refused here, w3.org |
 
 ## The sources' own mistakes and loose words, so far
@@ -42,3 +42,8 @@ No company, product, or person is named. No line or caption says that a computer
 - One page has 1012 errors for every 1,000 lines. It is 10 to 12: the dash was lost.
 - The same glossary gives a kilobyte as 1,024 bytes, where two other pages give 1,000.
 - NASA's laboratory has lessons on coding for schools, which refuse automated visitors. They were not read.
+- A glossary of 1996 calls the Internet "a three level hierarchy" and gives addresses 32 bits. It is no hierarchy now, and there are newer addresses of 128.
+- One standard says that a packet whose time runs out is "destroyed". We say lost.
+- It calls routers "gateways" and packets "datagrams". We use neither.
+- "Reliable", of a way of sending, means that what is lost is noticed and sent again, and not that nothing is lost.
+- Cables under the sea are "the lifeblood of the Internet", which is a figure of speech. No page that opens here gives their share of messages, so no line does. One at www.noaa.gov does, and that host is refused.
