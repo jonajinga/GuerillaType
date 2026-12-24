@@ -478,6 +478,9 @@ gmax("crew-leg", "a leg of All Hands made (bestCount)", GAME_KEYS.crew, "bestCou
 gtot("crew-mail", "the mail brought in once in All Hands (wins)", GAME_KEYS.crew, "wins", 1);
 gtot("crew-clean", "a run of All Hands with every call clean (cleanRuns)", GAME_KEYS.crew, "cleanRuns", 1);
 gtot("crew-early", "ten controls of All Hands worked early (early)", GAME_KEYS.crew, "early", 10);
+const litP = (n) => P({ gameStats: { rounds: 1, byMode: {}, comingtolight: { figures: Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}`, { w: 40, c: 5, n: 1 }])) } } });
+row("comingtolight-first", "one picture of Coming to Light brought up", ...pp(() => litP(1), () => litP(0)));
+row("comingtolight-10", "ten pictures of Coming to Light brought up", ...pp(() => litP(10), () => litP(9)));
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

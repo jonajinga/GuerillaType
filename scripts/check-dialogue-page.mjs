@@ -302,10 +302,11 @@ async function browserHalf(B) {
     }
 
     /* A piece of a long paragraph, by its address (release 266). */
-    const pw = list.list.find((w) => { const st = stored.find((x) => x.s === w.s); return st && dialogueTokens(st).some((t) => t.k); });
+    const inPieces = (st) => dialogueExchanges(st).find((e) => e.parts[0].k === 0 && e.parts.some((t) => t.k));
+    const pw = list.list.find((w) => { const st = stored.find((x) => x.s === w.s); return st && inPieces(st); });
     if (pw) {
       const st = stored.find((x) => x.s === pw.s);
-      const ex = dialogueExchanges(st).find((e) => e.parts[0].k === 0 && e.parts.length > 1);
+      const ex = inPieces(st);
       const second = ex && ex.parts.find((t) => t.k);
       const x = ex ? `${ex.c}.${ex.p}` : "";
       await p.evaluate(([slug, xx]) => { location.hash = `w=${slug}&x=${xx}`; }, [pw.s, x]);

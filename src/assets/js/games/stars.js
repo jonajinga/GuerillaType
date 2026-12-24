@@ -282,7 +282,7 @@ export default {
           fontPx: fs, target: target ? target.text : null,
           width: W, height: H,
           rocks: rocks.map((r, i) => ({ text: r.text, p: r.p, rate: r.rate, piece: r.piece, big: r.big, r: r.r, x: list[i].x, y: list[i].y, label: r.plate })),
-          fx: { ...fx, live: stage.flying },
+          fx: { ...fx, live: stage.flying }, spare: stage.spare,
         };
       },
     };

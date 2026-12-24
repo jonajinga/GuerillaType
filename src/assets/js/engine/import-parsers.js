@@ -147,10 +147,6 @@ const SUBJECT_MARKERS = new Set([
    that fallback is belt to this braces, and the gate sweeps both
    files. */
 
-/* Said when an EPUB's own index is missing or broken: the reader cannot
-   tell which files hold the book. */
-const EPUB_UNREADABLE = "This EPUB file could not be read. Save it again from the app that made it, or paste the text.";
-
 export function cleanFilenameTitle(filename) {
   const raw = String(filename || "");
   const dot = raw.lastIndexOf(".");
@@ -213,7 +209,7 @@ export async function parseBytes(name, bytes, onProgress) {
       unpacked += Math.max(0, Number(f.originalSize) || 0);
       return unpacked <= ZIP_TEXT_LIMIT;
     };
-    try { unzipped = unzipSync(b, { filter }); } catch { throw new Error(UNREADABLE(format === "zip" ? "file" : format.toUpperCase() + " file")); }
+    try { unzipped = unzipSync(b, { filter }); } catch { throw new Error(UNREADABLE); }
     if (unpacked > ZIP_TEXT_LIMIT) throw new Error(TOO_BIG_UNPACKED(format === "zip" ? "file" : FORMAT_NAME[format] || "file"));
     if (format === "zip") {
       if (unzipped["META-INF/container.xml"]) format = "epub";
@@ -345,10 +341,10 @@ async function parseEpub(files, filename, onProgress) {
   const { strFromU8 } = await fflate();
   // Locate the OPF (package) file via container.xml.
   const containerBytes = files["META-INF/container.xml"];
-  if (!containerBytes) throw new Error(EPUB_UNREADABLE);
+  if (!containerBytes) throw new Error(UNREADABLE);
   const container = strFromU8(containerBytes);
   const opfMatch = container.match(/full-path="([^"]+)"/);
-  if (!opfMatch) throw new Error(EPUB_UNREADABLE);
+  if (!opfMatch) throw new Error(UNREADABLE);
   const opfPath = opfMatch[1];
   const opfDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/") + 1) : "";
   const opf = strFromU8(files[opfPath] || new Uint8Array());
@@ -855,7 +851,7 @@ export async function openPdf(bytes) {
     return await lib.getDocument({ data: buf }).promise;
   } catch (e) {
     if (e && e.name === "PasswordException") throw new Error("This PDF is locked with a password. Open it, save a copy without the password, then add that.");
-    throw new Error(UNREADABLE("PDF"));
+    throw new Error(UNREADABLE);
   }
 }
 

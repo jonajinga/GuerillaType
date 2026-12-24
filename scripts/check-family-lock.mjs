@@ -469,7 +469,8 @@ for (const [step, want] of [["told the others to go", "own"], ["copied, and not 
   await p.goto("about:blank");
   await next.goto(`${B}/stats/`);
   const got = await at(next, want);
-  const seen = await next.evaluate((m) => document.body.innerText.includes(m), MARK);
+  /* The move may load the page once more, and a page that has only begun has no body. All of it is read. */
+  const seen = await (await next.waitForFunction((m) => document.readyState === "complete" && document.body && { has: document.body.innerText.includes(m) }, MARK, { timeout: 20000 })).evaluate((r) => r.has);
   let ok = got === want && (want === "own" || !(seen || JSON.stringify(await keys(next)).includes(MARK)));
   await next.close(); await p.bringToFront(); await p.goto(`${B}/privacy/`);
   if (want === "child") { await settled(p); await wayBack(p, HANDLE); await p.click("#who-passkey"); ok = ok && await at(p, "own") === "own"; await p.goto(`${B}/privacy/`); await settle(400); }

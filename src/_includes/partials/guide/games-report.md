@@ -1,6 +1,6 @@
 <h2 id="games-report-in-stats">Games report</h2>
 
-The Games report lists, for each game and each of its modes, your best score, the rounds you kept, your wins and the day you last played. Games keep their own bests and add nothing to your level or measured speed.
+The Games report in Stats shows how you do in the games. For each game and each of its modes it lists your best score, the rounds you kept, your wins, and the day you last played. Games keep their own bests and add nothing to your level or measured speed.
 
 ### Where Games is
 
@@ -13,9 +13,9 @@ Each game has its own table, with the game's name as a link to the game. A row i
 | Column | What it holds |
 | --- | --- |
 | **Mode** | The mode's name. A race is named by the speed of the other car. |
-| **Best score** | Your highest score in that mode. In Typing Race, in World by World, and in Star by Star's One constellation and Daily it is a speed, in your speed unit. A mode with no score says "None yet". |
+| **Best score** | Your highest score in that mode. In Typing Race, in World by World, in Coming to Light, and in Star by Star's One constellation and Daily it is a speed, in your speed unit. A mode with no score says "None yet". |
 | **Rounds** | The rounds of that mode that were kept. |
-| **Wins** | Wins, for Typing Race and Boss Battle only. |
+| **Wins** | Wins, for the games that can be won. |
 | **Last played** | The day of the last round, or "Not recorded" for a round kept before the day was. |
 
 On a phone, a wide table scrolls sideways, and you can reach it with the keyboard.

@@ -40,8 +40,11 @@
         or wrong with a wrong key under it, Backspace taking one back and
         the cursor moving on, at 390 and 1280 px; once the engine loads
         and types the same keys, every mark and the cursor are where they
-        were; a phone keyboard that names no key loses no letter; and a
-        rule this script does not know (Hide mistakes) shows no mark.
+        were; a phone keyboard that names no key loses no letter; a rule
+        this script does not know (Hide mistakes) shows no mark; and keys
+        the site translates (another layout, one's own, a step of the
+        bridge, a dead key) count as the letters they are there, with
+        the Shift that was held.
 
    Run it against each build; with accounts on (GT_ACCOUNTS=1) the
    account code loads too and must not undo any of it.
@@ -49,6 +52,8 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-early-paint.mjs
           (npm run early-paint; an OG_SKIP=1 build is fine) */
 
+import { getLayout, keyCellFor } from "../src/assets/js/engine/layouts.js";
+import { keyFor } from "../src/assets/js/engine/plain-keys.js";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const BASE = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -474,6 +479,75 @@ try {
     await release();
     await loaded(p);
     chk(!/[yn]/.test(early) && await p.evaluate((i) => window.__tt.cursor === i + 1, i), "9. with Hide mistakes on, nothing is marked early, and the keys still count", early);
+    await ctx.close();
+  }
+  /* The site translates the keys into another layout: each counts as the
+     letter it is there, a slip as a slip, and a dead key with its letter. */
+  const strokes = (ch, layout) => {
+    if (ch === " ") return ["Space"];
+    const at = (c) => { const { codes } = getLayout(layout), code = Object.keys(codes).find((k) => codes[k].base === c || codes[k].shift === c); return code && `${codes[code].base === c ? "" : "Shift+"}${code}`; };
+    const own = at(ch);
+    if (own) return [own];
+    const [letter, mark] = [...ch.normalize("NFD")];
+    return [at({ "\u0301": "\u00B4", "\u0308": "\u00A8", "\u0300": "`" }[mark]), at(letter)];
+  };
+  for (const [name, layout, prefs, path = "/"] of [
+    ["another layout", "dvorak", { layoutEmulate: true }],
+    ["a layout of one's own", "qwerty~own~adfj", {}],
+    ["a step of the bridge", "qwerty~dvorak~3", {}],
+    ["a dead key and its letter", "spanish", { layoutEmulate: true }, "/practice/?mode=quote&quote=id&qid=q-lewis-a-man-alone-at-a-cafe-table-in-the-more"],
+  ]) {
+    const ctx = await freshContext();
+    const live = await openLive(ctx, "/practice/");
+    await setPrefs(live, prefs);
+    await live.evaluate(async (set) => (await import("/assets/js/profiles.js")).updateActive((x) => { x.settings = { ...(x.settings || {}), ...set }; return x; }), { layout });
+    await live.reload({ waitUntil: "load" });
+    await live.waitForFunction(() => /"te":1/.test(localStorage.getItem("tt:first-test") || ""), null, { timeout: 15000 }).catch(() => {});
+    await live.close();
+    const { p, release, errors } = await openHeld(ctx, path);
+    await p.waitForSelector("#tt-text .tt-char");
+    const t = (await look(p)).text, i = [4, 5, 6].find((k) => t[k] !== " "), mark = t.search(/[\u00E0-\u00FF]/), n = mark < 0 ? 12 : mark + 3;
+    const press = async (ch) => { for (const k of strokes(ch, layout)) await p.keyboard.press(k, { delay: 20 }); };
+    for (const ch of t.slice(0, i)) await press(ch);
+    await press(t[i] === "x" ? "q" : "x");
+    await p.keyboard.press("Backspace");
+    for (const ch of t.slice(i, n)) await press(ch);
+    const early = (await look(p)).marks;
+    await release();
+    await loaded(p);
+    await p.waitForTimeout(300);
+    const got = await p.evaluate(() => ({ cursor: window.__tt.cursor, errors: window.__tt.errors, keys: window.__tt.totalKeystrokes })), after = (await look(p)).marks;
+    chk((path === "/" || mark >= 0) && !/[yn]/.test(early) && got.cursor === n && got.errors === 1 && got.keys === n + 1 && !/n/.test(after), `9. ${name}: each key typed early counts as the letter it is there`, { text: t.slice(0, n), early, after, got });
+    chk(errors.length === 0, `9. ${name}: no page errors`, errors.join(" | "));
+    await ctx.close();
+  }
+  /* The Shift of the same hand is a mistake where Opposite-hand Shift is
+     on, early as later. */
+  for (const same of [true, false]) {
+    const ctx = await freshContext();
+    const live = await openLive(ctx, "/practice/");
+    await setPrefs(live, { oppositeShift: true });
+    await live.close();
+    const { p, release } = await openHeld(ctx, "/practice/?mode=quote");
+    await p.waitForSelector("#tt-text .tt-char");
+    const t = (await look(p)).text, i = t.search(/[A-Z]/), hand = keyCellFor(t[i].toLowerCase(), "qwerty").finger <= 4 ? "Left" : "Right", other = hand === "Left" ? "Right" : "Left";
+    const press = async (ch, shift) => { const cell = keyCellFor(ch.toLowerCase(), "qwerty"); await p.keyboard.down(shift); await p.keyboard.press(cell.code); await p.keyboard.up(shift); };
+    for (const ch of t.slice(0, i)) await p.keyboard.type(keyFor(ch, true));
+    await press(t[i], `Shift${same ? hand : other}`);
+    await release();
+    await loaded(p);
+    await p.waitForTimeout(300);
+    const got = await p.evaluate(() => ({ judged: window.__tt.shiftJudged, wrong: window.__tt.wrongShift, errors: window.__tt.errors }));
+    chk(got.judged === 1 && got.wrong === (same ? 1 : 0) && got.errors === (same ? 1 : 0), `9. a capital typed early with the Shift of ${same ? "the same hand is a mistake" : "the other hand is right"}, with Opposite-hand Shift on`, { letter: t[i], ...got });
+    await ctx.close();
+  }
+  /* Where a modifier reads the keys its own way, no words are drawn early,
+     so there is nothing to type too soon. */
+  for (const mods of ["mirrorKeys", "layouts_dvorak_colemak_10"]) {
+    const ctx = await freshContext();
+    const { p } = await openHeld(ctx, `/practice/?mods=${mods}`);
+    await p.waitForTimeout(500);
+    chk(await p.evaluate(() => document.querySelectorAll("#tt-text .tt-char").length) === 0, `9. with ${mods === "mirrorKeys" ? "mirrored keys" : "layout cycling"} on, no words show before the engine`);
     await ctx.close();
   }
 }

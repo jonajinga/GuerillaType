@@ -341,7 +341,7 @@ const xmlText = (s) => decodeEntities(String(s || "").replace(/<[^>]+>/g, ""));
    German Word calls Heading 1 "berschrift1". */
 export function parseDocx(files, strFromU8, filename = "") {
   const doc = files["word/document.xml"];
-  if (!doc) throw new Error(UNREADABLE("Word document"));
+  if (!doc) throw new Error(UNREADABLE);
   const xml = strFromU8(doc);
   const stylesXml = files["word/styles.xml"] ? strFromU8(files["word/styles.xml"]) : "";
   const styleName = new Map();
@@ -386,7 +386,7 @@ export function parseDocx(files, strFromU8, filename = "") {
    outline level, <text:p> for paragraphs, <text:s/> for runs of spaces. */
 export function parseOdt(files, strFromU8, filename = "") {
   const c = files["content.xml"];
-  if (!c) throw new Error(UNREADABLE("OpenDocument file"));
+  if (!c) throw new Error(UNREADABLE);
   const xml = strFromU8(c)
     .replace(/<text:tracked-changes\b[\s\S]*?<\/text:tracked-changes>/g, "")
     .replace(/<text:note\b[\s\S]*?<\/text:note>/g, "");
@@ -515,8 +515,7 @@ export function parseRtf(src, filename = "") {
 
 /* ── messages ───────────────────────────────────────────────────── */
 
-export const UNREADABLE = (what) =>
-  `This ${what} could not be read. Save it again from the app that made it, or paste the text.`;
+export const UNREADABLE = "This file could not be read. Save it again from the app that made it, or paste the text.";
 
 /* A file refused for its size before a byte of it is read.
 
@@ -547,7 +546,7 @@ export function fileTooLarge(name, type, size) {
   const limit = text ? FILE_LIMITS.text : FILE_LIMITS.other;
   if (bytes <= limit) return "";
   return text
-    ? `This file is ${megabytes(bytes)} MB, and a text file may be ${megabytes(limit)} MB. Split it, or paste the part you want.`
+    ? `This file is ${megabytes(bytes)} MB, and a file may be ${megabytes(limit)} MB. Split it, or paste the part you want.`
     : `This file is ${megabytes(bytes)} MB, and a file may be ${megabytes(limit)} MB. Split it, or paste the part you want.`;
 }
 

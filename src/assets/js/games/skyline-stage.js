@@ -28,7 +28,7 @@ export const kindOf = (text) => { const n = [...text].length; return n <= 4 ? "e
 export function createGuardStage(box, { hour = "dusk", reduced = false, slots, launcherX, figureOf = null, look = {} } = {}) {
   const cv = document.createElement("canvas"); cv.className = "gx-sky__canvas"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
   const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), glow = createLight(), bits = createPieces({ gravity: 250 }), who = createKeeper(figureOf);
-  let w = 0, h = 0, S = 1, T = 1, dpr = 1, res = 1, L = light(hour), back = null, near = null, towers = [], t = 0, folk = [], bareTmp = null, W = 0;
+  let w = 0, h = 0, S = 1, T = 1, dpr = 1, res = 1, first = 1, L = light(hour), back = null, near = null, towers = [], drop = null, t = 0, folk = [], bareTmp = null, W = 0;
   const n = slots.length, state = Array.from({ length: n }, () => ({ up: 1, down: 0, rise: 0, wave: 9, lit: 0, seen: true })), falls = new Map();
   let shots = [], beams = [], ribbons = [], lanterns = [], kick = 0, tap = 0, tapSide = 1, aim = 0, aimTo = 0, charge = 0, level = 0, mood = "calm", moodFor = 0, cough = 0, gloom = 0, cheer = 0, shake = 0, dawn = 0, ended = null, flares = 0, rings = [], late = 0, mean = 0.016, spare = 0;
   const sx = (i) => slots[i] * w, ground = () => h - BANK * S, px = () => launcherX * w, py = () => h - (BANK + 21 + 41) * S;
@@ -47,8 +47,10 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     bareTmp = bare; T = Math.min(S * 1.3, (w / 7 / 78) * 1.14); towers = slots.map((_, i) => towerPictures(i, L, T * res)); layBare();
     const r = mulberry32(5), COATS = ["#a8433a", "#2f6a86", "#7a5590", "#46805a", "#d09a3e", "#c4b69c", "#8a3f5a"], HAIR = ["#2a1f1c", "#4b3022", "#8a5a34", "#6e6a68"], SKIN = ["#e8bd98", "#c98f66", "#8d5a3c", "#5f3b28"], of = (a) => a[Math.floor(r() * a.length)];
     folk = Array.from({ length: Math.min(26, Math.round(w / 34)) }, (_, i, a) => { const x = ((i + 0.5) / 26 + (r() - 0.5) * 0.02) * w * (26 / Math.min(26, Math.round(w / 34))), s = 20 * S * (0.9 + r() * 0.25) * (r() < 0.2 ? 0.7 : 1), opt = { coat: of(COATS), hair: of(HAIR), skin: of(SKIN), hat: r() < (L.snow ? 0.7 : 0.15) ? of(COATS) : null, does: "cheers" }, pic = (up) => { const c = canvas(s * 1.1 * res, s * 1.6 * res), q = c.getContext("2d"); q.scale(res, res); person(q, (k) => css(L.paint(k)), s * 0.55, s * 1.55, s, { ...opt, up }); return c; }; return { x, y: h - (BANK - 7 - r() * 6) * S, s, a: pic(0), b: pic(1), at: r() * 6, go: (r() - 0.5) * 5 }; }).filter((f) => Math.abs(f.x - px()) > 50 * S);
-    who.warm(["calm", "determined", "grin", "surprised", "tired", "proud"], 70 * S * res);
+    who.warm(["calm", "determined", "grin", "surprised", "tired", "proud"], 70 * S * (first = res)); paintSmall();
   }
+  /* One drop of rain, kept as a picture, since all of them are alike. */
+  function rainDrop() { const l = 14 * S + 4; drop = canvas(6 * res, (l + 4) * res); const q = drop.getContext("2d"); q.scale(res, res); q.strokeStyle = "rgba(206,226,240,.32)"; q.lineWidth = 1.1; q.lineCap = "round"; q.beginPath(); q.moveTo(4, 2); q.lineTo(1.6, 2 + l); q.stroke(); }
   /* The towers in the bare picture, again whenever one falls or stands up. */
   function layBare() { const c = canvas(bareTmp.width, bareTmp.height), q = c.getContext("2d"), k = c.width / w; q.drawImage(bareTmp, 0, 0); towers.forEach((o, i) => q.drawImage(state[i].up ? o.bare : o.ruinBare, (sx(i) - (TOWER_W / 2) * T) * k, (ground() - (TOWER_H - 8) * T) * k, TOWER_W * T * k, TOWER_H * T * k)); glow.size(w, h, c); }
 
@@ -111,7 +113,7 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
   function coarser() {
     if (res <= 1.5) return; const k = 1.5 / res, less = (img, alpha = true) => { const c = canvas(img.width * k, img.height * k), q = c.getContext("2d", { alpha }); q.drawImage(img, 0, 0, c.width, c.height); return c; };
     res = 1.5; cv.width = Math.round(w * res); cv.height = Math.round(h * res); back = less(back, false); near = less(near); for (const o of towers) { for (const p of ["dark", "some", "all", "ruin"]) o[p] = less(o[p]); o.edge = o.edge.map((v, i) => (i < 2 ? Math.floor(v * k) : Math.ceil(v * k) + 1)); }
-    who.warm(["calm"], 70 * S * res);
+    for (const f of folk) { f.a = less(f.a); f.b = less(f.b); } paintSmall();
   }
   function step(dt) {
     pace(dt); bits.step(dt); aim += (aimTo - aim) * Math.min(1, dt * (reduced ? 99 : 20)); kick = Math.max(0, kick - dt * 4.2); tap = Math.max(0, tap - dt * 9); cough = Math.max(0, cough - dt * 3); cheer = Math.max(0, cheer - dt); shake = Math.max(0, shake - dt * 1.6); gloom = Math.max(0, gloom - dt * 0.5); moodFor -= dt; if (moodFor < 0) mood = "calm";
@@ -139,9 +141,9 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     if (gloom > 0) { g.globalAlpha = Math.min(1, gloom * 1.6) * 0.86; whole(o.dark, x, y, o.edge); g.globalAlpha = 1; }
     if (s.wave < 1.5) { const p = s.wave / 0.75; if (s.wave < 0) { g.drawImage(o.dark, x, y, tw, th); } else { const a = clamp((1.5 - s.wave) / 0.6); cut(o.all, 0, p, a); } }
   }
-  /* A round glow, kept as a picture for each color. */
+  /* A round glow, kept as a picture for each color and size. */
   const halos = new Map();
-  function halo(c, a) { const id = c + a; let p = halos.get(id); if (!p) { p = canvas(72, 72); const q = p.getContext("2d"), gr = q.createRadialGradient(36, 36, 5, 36, 36, 36); gr.addColorStop(0, css(rgb(c), a)); gr.addColorStop(1, css(rgb(c), 0)); q.fillStyle = gr; q.fillRect(0, 0, 72, 72); halos.set(id, p); } return p; }
+  function halo(c, a, r) { const id = `${c}|${a}|${r}|${res}`; let p = halos.get(id); if (!p) { p = canvas(r * 2 * res, r * 2 * res); const m = p.width / 2, q = p.getContext("2d"), gr = q.createRadialGradient(m, m, m * 0.14, m, m, m); gr.addColorStop(0, css(rgb(c), a)); gr.addColorStop(1, css(rgb(c), 0)); q.fillStyle = gr; q.fillRect(0, 0, m * 2, m * 2); halos.set(id, p); } return p; }
   /* The flying shape of each kind: its trail first, then its body. */
   function trail(f, o, q) {
     const lx = o.dx, ly = o.dy, nx = -ly, ny = lx, k = f.k, long = (f.kind === "ice" ? 250 : f.kind === "stone" ? 190 : 170) * S * Math.min(1, 0.45 + (o.y / h) * 1.9), wob = reduced ? 0 : 1, half = q * (f.kind === "ice" ? 0.7 : 1.02), night = L.night;
@@ -150,7 +152,7 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
       const e = long * len, tx = o.x - lx * e, ty = o.y - ly * e, s = Math.sin(t * 13 + f.seed) * 5 * S * wob * len, gr = g.createLinearGradient(o.x, o.y, tx, ty); gr.addColorStop(0, css(rgb(c), a)); gr.addColorStop(1, css(rgb(c), 0)); g.fillStyle = gr; g.beginPath();
       g.moveTo(o.x + nx * half * wide, o.y + ny * half * wide); g.quadraticCurveTo(o.x - lx * e * 0.5 + nx * (half * wide * 0.7 + s), o.y - ly * e * 0.5 + ny * (half * wide * 0.7 + s), tx + nx * s, ty + ny * s); g.quadraticCurveTo(o.x - lx * e * 0.5 - nx * (half * wide * 0.7 - s), o.y - ly * e * 0.5 - ny * (half * wide * 0.7 - s), o.x - nx * half * wide, o.y - ny * half * wide); g.arc(o.x, o.y, half * wide, Math.atan2(-ny, -nx), Math.atan2(ny, nx), true); g.fill();
     }
-    const pic = halo(k.glow, night ? 0.5 : 0.4), gl = sizeOf(f) * 2.7; g.drawImage(pic, o.x - gl, o.y - gl, gl * 2, gl * 2); g.globalCompositeOperation = "source-over";
+    const gl = sizeOf(f) * 2.7; many(); put(halo(k.glow, night ? 0.5 : 0.4, gl), o.x - gl, o.y - gl); base(); g.globalCompositeOperation = "source-over";
   }
   function fallen(f, o, dt) {
     const q = sizeOf(f), k = f.k, grow = ease((t - f.born) / 0.25); f.hurt = Math.max(0, f.hurt - dt * 6); if (!reduced) f.rot += f.spin * dt; trail(f, o, q * grow);
@@ -172,19 +174,23 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     for (let i = 0; i < 5; i++) { const on = clamp(charge * 5 - i), yy = -8 * u - i * 9 * u, ww = (9.4 - i * 0.5) * u; g.fillStyle = css(mix(dark, "#fff0b8", on)); g.beginPath(); g.roundRect(-ww, yy, ww * 2, 4 * u, 2 * u); g.fill(); if (on > 0.05) { g.globalCompositeOperation = "lighter"; g.globalAlpha = on * 0.5; const q = g.createRadialGradient(0, yy + 2 * u, 0, 0, yy + 2 * u, 20 * u); q.addColorStop(0, "rgba(255,190,90,.8)"); q.addColorStop(1, "rgba(255,150,60,0)"); g.fillStyle = q; g.fillRect(-20 * u, yy - 18 * u, 40 * u, 40 * u); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; } }
     if (kick > 0.55 && !reduced) { const a = (kick - 0.55) / 0.45; g.globalCompositeOperation = "lighter"; const q = g.createRadialGradient(0, -62 * u, 0, 0, -62 * u, 24 * u); q.addColorStop(0, `rgba(255,236,170,${a * 0.8})`); q.addColorStop(1, "rgba(255,160,70,0)"); g.fillStyle = q; g.fillRect(-26 * u, -88 * u, 52 * u, 52 * u); g.globalCompositeOperation = "source-over"; }
     g.restore();
-    const f = who.get(mood, 70 * u * res) || who.get("calm", 70 * u * res); if (!f) return;
-    const fw = f.w / res, fh = f.h / res, bob = (reduced ? 0 : Math.sin(t * 1.7) * 0.5 + tap * 1.7 + kick * 3.4) * u, lean = reduced ? 0 : tap * 0.03 * tapSide + aim * 0.05, hop = ended && ended.won && !reduced ? Math.abs(Math.sin(t * 6)) * 5 * u : 0;
-    g.save(); g.translate(x, h - (BANK + 21) * S + bob - hop); g.rotate(lean); const put = (im, dx, dy, a) => { g.globalAlpha = a; g.drawImage(im, -f.fx / res + dx, -f.fy / res + dy, fw, fh); }; put(f.rim, 1.5 * u, -0.8 * u, L.night ? 0.85 : 0.6); put(f.cool, -1.4 * u, -0.6 * u, 0.6); put(f.pic, 0, 0, 1); g.restore(); g.globalAlpha = 1;
+    const f = who.get(mood, 70 * u * first) || who.get("calm", 70 * u * first); if (!f) return; const fine = res / first; /* kept from when the stage was finer */
+    const bob = (reduced ? 0 : Math.sin(t * 1.7) * 0.5 + tap * 1.7 + kick * 3.4) * u, lean = reduced ? 0 : tap * 0.03 * tapSide + aim * 0.05, hop = ended && ended.won && !reduced ? Math.abs(Math.sin(t * 6)) * 5 * u : 0;
+    const tilt = Math.round(lean / 0.012) * 0.012, o = who.whole(f, `${L.night}|${u}|${res}|${tilt.toFixed(3)}`, (q) => { q.scale(fine, fine); q.translate(f.fx, f.fy); q.rotate(tilt); q.translate(-f.fx, -f.fy); const put = (im, dx, dy, a) => { q.globalAlpha = a; q.drawImage(im, dx * u * first, dy * u * first); }; put(f.rim, 1.5, -0.8, L.night ? 0.85 : 0.6); put(f.cool, -1.4, -0.6, 0.6); put(f.pic, 0, 0, 1); }); many(); put(o.pic, x + (o.x - f.fx * fine) / res, h - (BANK + 21) * S + bob - hop + (o.y - f.fy * fine) / res); base();
   }
   /* Beams from the ground: one on the word being typed, and others that join
      as a streak grows. */
   function beam(x0, y0, x1, y1, wide, a, c = [255, 236, 190]) { const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l, gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, css(c, a)); gr.addColorStop(0.75, css(c, a * 0.42)); gr.addColorStop(1, css(c, 0)); g.fillStyle = gr; poly(g, [[x0 + nx * 2, y0 + ny * 2], [x1 + nx * wide, y1 + ny * wide], [x1 - nx * wide, y1 - ny * wide], [x0 - nx * 2, y0 - ny * 2]]); g.fill(); }
   function weather() {
-    if (reduced || (L.weather !== "rain" && L.weather !== "snow")) return; const rain = L.weather === "rain", n = Math.min(110, Math.round(w / (rain ? 9 : 7))) >> (spare ? 1 : 0); if (rain) { g.strokeStyle = "rgba(206,226,240,.32)"; g.lineWidth = 1.1; g.beginPath(); } else g.fillStyle = "rgba(246,250,255,.85)", g.beginPath();
-    for (let i = 0; i < n; i++) { const a = Math.abs(Math.sin(i * 127.1) * 43758.5) % 1, b = Math.abs(Math.sin(i * 311.7) * 24634.6) % 1, y = ((a + t * (rain ? 1.15 + b * 0.6 : 0.05 + b * 0.06)) % 1.04) * h, x = ((((Math.abs(Math.sin(i * 74.7) * 9631.3) % 1 + (rain ? -t * 0.1 : Math.sin(t * 0.6 + i) * 0.014 + t * 0.01)) % 1.04) + 1.04) % 1.04) * w; if (rain) { g.moveTo(x, y); g.lineTo(x - 2.4, y + 14 * S + 4); } else { const r = 0.8 + b * 1.9; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } }
-    if (rain) { g.stroke(); g.strokeStyle = "rgba(220,236,246,.4)"; g.beginPath(); for (let i = 0; i < 16; i++) { const p = (t * 1.7 + i * 0.37) % 1, x = ((i * 0.618 + Math.floor(t * 1.7 + i * 0.37) * 0.31) % 1) * w, y = h - (6 + ((i * 7) % 26)) * S; g.moveTo(x + p * 7 * S, y); g.ellipse(x, y, p * 7 * S, p * 2 * S, 0, 0, TAU); } g.stroke(); } else g.fill();
+    if (reduced || (L.weather !== "rain" && L.weather !== "snow")) return; const rain = L.weather === "rain", n = Math.min(110, Math.round(w / (rain ? 9 : 7))) >> (spare ? 1 : 0); if (rain) many(); else g.fillStyle = "rgba(246,250,255,.85)", g.beginPath();
+    for (let i = 0; i < n; i++) { const a = Math.abs(Math.sin(i * 127.1) * 43758.5) % 1, b = Math.abs(Math.sin(i * 311.7) * 24634.6) % 1, y = ((a + t * (rain ? 1.15 + b * 0.6 : 0.05 + b * 0.06)) % 1.04) * h, x = ((((Math.abs(Math.sin(i * 74.7) * 9631.3) % 1 + (rain ? -t * 0.1 : Math.sin(t * 0.6 + i) * 0.014 + t * 0.01)) % 1.04) + 1.04) % 1.04) * w; if (rain) put(drop, x - 4, y - 2); else { const r = 0.8 + b * 1.9; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } }
+    if (rain) { for (let i = 0; i < 16; i++) { const p = (t * 1.7 + i * 0.37) % 1, x = ((i * 0.618 + Math.floor(t * 1.7 + i * 0.37) * 0.31) % 1) * w, y = h - (6 + ((i * 7) % 26)) * S; put(drips[Math.floor(p * 12)], x - 7 * S - 2, y - 2 * S - 2); } base(); } else g.fill();
   }
-  function tram(dir, lane, off) { const span = w + 420 * S, x = (((t * 26 * S * dir + off * span) % span) + span) % span - 210 * S, y = h - (DECK + 3 + lane) * S, u = S; const lampOn = L.lamps; g.save(); g.translate(x, y); g.scale(dir * u, u); g.fillStyle = css(L.paint(lane ? "#d8a83e" : "#c4473a", 0.1)); for (const q of [0, 33]) { g.beginPath(); g.roundRect(q, -13, 31, 12, 3); g.fill(); } g.fillStyle = css(L.paint("#f1e6cc", 0.1)); g.fillRect(1, -4.6, 62, 1.4); g.fillStyle = `rgba(255,232,170,${0.35 + 0.6 * lampOn})`; for (let i = 0; i < 5; i++) { g.fillRect(3 + i * 5.6, -11, 4.2, 5); g.fillRect(36 + i * 5.6, -11, 4.2, 5); } g.strokeStyle = css(L.paint("#4a4860")); g.lineWidth = 1; g.beginPath(); g.moveTo(14, -13); g.lineTo(18, -19); g.lineTo(23, -19); g.stroke(); if (lampOn > 0.5) { g.globalCompositeOperation = "lighter"; const q = g.createLinearGradient(64, 0, 96, 0); q.addColorStop(0, "rgba(255,240,190,.5)"); q.addColorStop(1, "rgba(255,240,190,0)"); g.fillStyle = q; poly(g, [[64, -8], [98, -14], [98, 0], [64, -4]]); g.fill(); } g.restore(); }
+  /* The two trams and a ring of rain at each size, kept as pictures. */
+  const trams = [], drips = [];
+  function paintTram(dir, lane) { const u = S, lampOn = L.lamps, k = canvas(104 * u * res, 24 * u * res), c = k.getContext("2d"); c.scale(res, res); c.translate(dir > 0 ? 3 * u : 101 * u, 21 * u); c.scale(dir * u, u); c.fillStyle = css(L.paint(lane ? "#d8a83e" : "#c4473a", 0.1)); for (const q of [0, 33]) { c.beginPath(); c.roundRect(q, -13, 31, 12, 3); c.fill(); } c.fillStyle = css(L.paint("#f1e6cc", 0.1)); c.fillRect(1, -4.6, 62, 1.4); c.fillStyle = `rgba(255,232,170,${0.35 + 0.6 * lampOn})`; for (let i = 0; i < 5; i++) { c.fillRect(3 + i * 5.6, -11, 4.2, 5); c.fillRect(36 + i * 5.6, -11, 4.2, 5); } c.strokeStyle = css(L.paint("#4a4860")); c.lineWidth = 1; c.beginPath(); c.moveTo(14, -13); c.lineTo(18, -19); c.lineTo(23, -19); c.stroke(); if (lampOn > 0.5) { const q = c.createLinearGradient(64, 0, 96, 0); q.addColorStop(0, "rgba(255,240,190,.5)"); q.addColorStop(1, "rgba(255,240,190,0)"); c.fillStyle = q; poly(c, [[64, -8], [98, -14], [98, 0], [64, -4]]); c.fill(); } return k; }
+  function paintSmall() { trams[0] = paintTram(1, 0); trams[1] = paintTram(-1, 5); for (let i = 0; i < 12; i++) { const p = (i + 0.5) / 12, c = canvas((14 * S + 4) * res, (4 * S + 4) * res), q = c.getContext("2d"); q.scale(res, res); q.lineWidth = 1.1; q.strokeStyle = "rgba(220,236,246,.4)"; q.beginPath(); q.ellipse(7 * S + 2, 2 * S + 2, p * 7 * S, p * 2 * S, 0, 0, TAU); q.stroke(); drips[i] = c; } rainDrop(); }
+  function tram(dir, lane, off) { const span = w + 420 * S, x = (((t * 26 * S * dir + off * span) % span) + span) % span - 210 * S, y = h - (DECK + 3 + lane) * S; many(); put(trams[lane ? 1 : 0], x - (dir > 0 ? 3 : 101) * S, y - 21 * S); base(); }
   /* On a narrow stage the houses hide the river but for the middle. */
   const FLEET = [{ kind: "sail", x: -30, y: -84, s: 0.6, k: "#c9563c", go: 5 }, { kind: "trawler", x: 260, y: -78, s: 0.62, flip: true, go: -7 }, { kind: "sail", x: 470, y: -88, s: 0.54, k: "#e2b94e", go: 4 }, { kind: "row", x: -330, y: -76, s: 0.62 }], boats = afloat(FLEET), boat = afloat(FLEET.slice(0, 1));
   function alive() {
@@ -194,13 +200,17 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     g.strokeStyle = css(mix(L.sky[2], "#ffffff", 0.45), 0.4); g.lineWidth = 1.2 * S; g.lineCap = "round"; g.beginPath(); for (let i = 0; i < Math.min(44, w / 30); i++) { const p = ((i * 0.618) % 1) ** 1.3, y = h - (WATER - 5 - p * 64) * S, x = ((i * 0.377) % 1) * w + Math.sin((reduced ? 0 : t) * 0.6 + i) * 7, l = (3 + p * 11) * S * (0.6 + 0.4 * Math.sin((reduced ? 0 : t) * 1.5 + i * 2)); g.moveTo(x - l, y); g.lineTo(x + l, y); } g.stroke();
     if (L.hour === "dawn" || L.hour === "dusk" && L.weather === "clear") { g.save(); g.translate(w / 2, h); g.scale(S, S); gulls(g, { t, reduced, L, half: W / 2, k: () => () => css(L.night ? [226, 200, 216] : [70, 70, 100], 0.9) }, [[0, -300, 15], [40, -312, 15], [420, -340, 12], [900, -286, 17]]); g.restore(); }
   }
-  function people() { for (const f of folk) { const up = cheer > 0 && !reduced ? Math.sin(t * 9 + f.at) > -0.3 : cheer > 0, hop = up && !reduced ? Math.abs(Math.sin(t * 7 + f.at)) * 3 * S : 0, x = f.x + (reduced ? 0 : Math.sin(t * 0.13 + f.at) * f.go * 4 * S); g.drawImage(up ? f.b : f.a, x - f.s * 0.55, f.y - f.s * 1.55 - hop, f.s * 1.1, f.s * 1.6); } }
+  function people() { many(); for (const f of folk) { const up = cheer > 0 && !reduced ? Math.sin(t * 9 + f.at) > -0.3 : cheer > 0, hop = up && !reduced ? Math.abs(Math.sin(t * 7 + f.at)) * 3 * S : 0, x = f.x + (reduced ? 0 : Math.sin(t * 0.13 + f.at) * f.go * 4 * S); put(up ? f.b : f.a, x - f.s * 0.55, f.y - f.s * 1.55 - hop); } base(); }
 
   /* A kept picture is laid down point for point, which is much the cheapest. */
+  /* Small kept pictures, laid the same way: many() stands the canvas on its own
+     points, each is put there, and base() goes back to the stage's measure. */
+  let jx = 0, jy = 0; const base = () => g.setTransform(res, 0, 0, res, jx * res, jy * res), many = () => g.setTransform(1, 0, 0, 1, 0, 0);
+  const put = (img, x, y) => (res < 1.5 ? g.drawImage(img, (x + jx) * res, (y + jy) * res) : g.drawImage(img, Math.round((x + jx) * res), Math.round((y + jy) * res)));
   const kept = (img, up = 0) => { if (shake > 0) { g.drawImage(img, 0, 0, w, h); return; } const y = up ? Math.max(0, Math.floor((h - up * S) * res)) : 0; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(img, 0, y, img.width, img.height - y, 0, y, img.width, img.height - y); g.setTransform(res, 0, 0, res, 0, 0); };
 
   function paint(dt, { words = [], standing = null, title = "", titleA = 0, fs = 18, streak = 0 } = {}) {
-    g.setTransform(res, 0, 0, res, 0, 0); const j = shake > 0 ? shake * 3 * S : 0; if (j) g.translate(Math.sin(t * 38) * j * 0.6, Math.sin(t * 31) * j);
+    g.setTransform(res, 0, 0, res, 0, 0); const j = shake > 0 ? shake * 3 * S : 0; jx = j ? Math.sin(t * 38) * j * 0.6 : 0; jy = j ? Math.sin(t * 31) * j : 0; if (j) base();
     kept(back); alive(); kept(near, 235); for (let i = 0; i < n; i++) tower(i); people(); launcher();
     const steady = []; for (const o of words) { const f = wordOf(o); if (o.p < 0.42 || spare) continue; steady.push({ x: o.x, y: o.y, r: 104 * S, c: rgb(f.k.glow), k: (o.p - 0.4) * 0.6 * (f.kind === "stone" ? 1.3 : 1) }); } for (const l of lanterns) if (steady.length < 9 && l.age < 2) steady.push({ x: l.x, y: l.y, r: 90 * S, c: [255, 180, 90], k: 0.2 });
     if (spare < 3) glow.draw(g, dt, steady);

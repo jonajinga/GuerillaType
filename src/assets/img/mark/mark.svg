@@ -3,10 +3,10 @@
   <!-- The mark as the owner approved it on November 28, 2026, written by
        scripts/gen-mark.mjs from the art (art/parts): drawn fresh on a 96 grid,
        here in 512 units. Two eyes under the brow, the second left of the first;
-       the keys inside the case; the G's bar cut into the case. Colors: --ink,
-       --paper and --bandana; the pupil and the catchlight are the darker and the
-       lighter of ink and paper (--pupil and --glint), so the eye reads in both
-       themes. Leave --bandana unset for the mark's own bandana (an ink band). -->
+       the keys inside the case; the G's bar cut into the case. Colors: ink,
+       paper, and bandana; the pupil and the catchlight are the darker and the
+       lighter of ink and paper (pupil and glint), so the eye reads in both
+       themes. Leave bandana unset for the mark's own bandana (an ink band). -->
   <style>
     svg { --ink-c: var(--ink, #111); --paper-c: var(--paper, #fff); }
     .ink { fill: var(--ink-c); }

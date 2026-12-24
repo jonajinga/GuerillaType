@@ -125,7 +125,9 @@ function hold(v) { if (v && phase !== "warm" && phase !== "race") return; held =
 const wake = () => { if (held) hold(false); else if (phase === "hand") go(); };
 function focus() { if (small) field.focus({ preventScroll: true }); else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
 function fit() {
-  const narrow = innerWidth < 700, room = visualViewport ? visualViewport.height : innerHeight, foot = [...root.children].filter((e) => e !== stage && !e.hidden && !/absolute|fixed/.test(getComputedStyle(e).position)).reduce((n, e) => n + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop) + parseFloat(getComputedStyle(e).marginBottom), 0), head = root.getBoundingClientRect().top + scrollY;
+  /* The room ends where the bottom bar begins, where there is one. */
+  const bar = document.querySelector(".tab-bar"), under = bar && bar.getClientRects().length ? innerHeight - bar.getBoundingClientRect().top - 12 : 0;
+  const narrow = innerWidth < 700, room = (visualViewport ? visualViewport.height : innerHeight) - Math.max(0, under), foot = [...root.children].filter((e) => e !== stage && !e.hidden && !/absolute|fixed/.test(getComputedStyle(e).position)).reduce((n, e) => n + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop) + parseFloat(getComputedStyle(e).marginBottom), 0), head = root.getBoundingClientRect().top + scrollY;
   const h = Math.round(Math.max(170, Math.min(narrow ? 400 : 560, room - foot - Math.min(head, 90) - 24))); stage.style.height = `${h}px`; if (road) { road.resize(stage.clientWidth, h, devicePixelRatio || 1); road.draw(); }
 }
 /* Who drives: the player's own gorilla in what it wears, and beside it

@@ -87,8 +87,8 @@ export function clearOwnPictures() {
 /* What is wrong with a file, as a sentence, or "" when it can be tried. */
 export function fileProblem(file) {
   if (!file) return "No file was chosen.";
-  if (!OWN_TYPES.includes(file.type)) return `This file is not a picture this site can use. Choose a ${OWN_TYPE_NAMES} file.`;
-  if (file.size > MAX_FILE_MB * 1024 * 1024) return `This picture is larger than ${MAX_FILE_MB} MB. Choose a smaller file.`;
+  if (!OWN_TYPES.includes(file.type)) return `This site cannot use this file. Choose a ${OWN_TYPE_NAMES} file.`;
+  if (file.size > MAX_FILE_MB * 1024 * 1024) return `This file is larger than ${MAX_FILE_MB} MB. Choose a smaller file.`;
   return "";
 }
 
@@ -149,9 +149,9 @@ export async function saveOwnPicture(profileId, file) {
   if (problem) return { ok: false, message: problem };
   let src;
   try { src = await decode(file); }
-  catch { return { ok: false, message: `This file could not be read as a picture. Choose a ${OWN_TYPE_NAMES} file.` }; }
+  catch { return { ok: false, message: `This file could not be read. Choose a ${OWN_TYPE_NAMES} file.` }; }
   const { w: w0, h: h0 } = sizeOf(src);
-  if (!(w0 > 0 && h0 > 0)) return { ok: false, message: `This file could not be read as a picture. Choose a ${OWN_TYPE_NAMES} file.` };
+  if (!(w0 > 0 && h0 > 0)) return { ok: false, message: `This file could not be read. Choose a ${OWN_TYPE_NAMES} file.` };
   const k = Math.min(1, MAX_SIDE / Math.max(w0, h0));
   const w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
   const canvas = canvasFor(w, h);
