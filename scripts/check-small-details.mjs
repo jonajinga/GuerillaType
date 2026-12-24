@@ -44,6 +44,14 @@ async function open(url, { width = 390, heavy = false, answers = null, scheme = 
   const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme: scheme, serviceWorkers: "block", reducedMotion: "reduce", ...(heavy ? { storageState: heavyState } : {}) });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${url} at ${width}: ${String(e).slice(0, 160)}`));
+  /* The browser hands a new context its storage key by key, and now and
+     then a page opened before the profile had come: the site found none,
+     as on a first visit, and began a blank one. So wait for it, on an
+     address that runs none of the site's code. */
+  if (heavy) {
+    await p.goto(B + "/robots.txt", { waitUntil: "load" });
+    await p.waitForFunction(() => !!localStorage.getItem("tt:profiles"), null, { timeout: 15000 });
+  }
   if (answers) {
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
