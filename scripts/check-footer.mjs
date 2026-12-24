@@ -234,8 +234,8 @@ console.log("\nF. what moves, and when");
   }
   /* A phone with a slow processor sees it move: the scene asks nothing of the page's thread, and the test of
      the device's pace must not be the load it finds (the live camp stood still for that, December 24, 2026).
-     It is the same in both builds, and measured in the one that release-check runs alone. */
-  if (!accounts) {
+     In both builds: release-check runs this gate alone in each. */
+  {
     /* Judged in earnest. Other gates may be loading this machine, so it has three tries; the old test failed every one. */
     let x, cdp, went = false;
     for (let k = 0; k < 3 && !went; k++) {
