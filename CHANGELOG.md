@@ -2,6 +2,25 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 909: Typing Golf's nine holes (2026-12-24)
+
+- Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
+- The whole text always shows, no smaller than before, and the picture has the room that is left. The room for the text is the most that any of the nine needs, so the picture keeps its size. On a screen too short for both, the text stands alone.
+- The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
+- A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
+
+## Release 900: a letter a child has become surer of (2026-12-24)
+
+## Release 908: Typing Race on a road (2026-12-24)
+
+- Typing Race stands on the course's road (src/assets/js/games/course/), in five places drawn by chance or chosen (`picks` in src/_data/games.js, games/picks.js, as in Skyline Guard). The start screen shows two pictures, the car to race and the place, and each opens its choices (games/folds.js), so the page keeps to its ceiling of controls. The rules, the bests, the boards, and the keys are as they were.
+- Each ghost is a creature: the mode's line, the end card, and the guide name it. The achievements name it too, under the ids they had, and the games report names a race by its speed.
+- The road loads when a race starts. After the last key the car rolls on for 650 ms before the card; the score and the board take the time of the last key.
+- The two lanes and the You and Ghost figures over the stage are gone: a strip on the road shows both. On a computer the text is two whole lines, where it was one that ran on.
+- The way from each sound to the ear is laid while the round counts down, in silence (`lay` in games/course/tunes.js), and the sea and the engine begin a moment after the first key. Measured as release 885 was, that key took 64 ms before and about 40 now.
+- The land blurs little by little as the car speeds up, and the finish is one pole with a red flag. A checkered banner, gaps in a crowd, and a sharp land at a middle speed all flickered.
+- A new gate, `npm run race-road`, holds flashing at several speeds, a key's time, and the pictures in every place.
+
 ## Release 907: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
 
 - How computers work's second unit, Memory, for age 11 and up (art/stories/memory.mjs, art/subjects/computers-memory.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-memory.md). The 16 boxes hold real bytes, which spell a line; the magnetism runs around each ring and never out of it; a woven wire passes each rim on its true side; and each square of 1,000 dots is one dot of the next.

@@ -5,23 +5,25 @@
    characters as a word, as every speed on the site does. So a ghost at
    60 wpm finishes 160 characters in 32 seconds, whatever the words.
 
-   The text runs through the typed line as a tape: one line that moves
-   under a cursor that stays put, so it fits a phone above its
-   keyboard. Each character is a cell a whole number of pixels wide and
-   the window over the tape a whole number of cells, so no letter is cut
-   at either end. Each is a span drawn once; a key changes the classes
-   of two of them and the tape's transform.
+   The race is run on a road (games/course/road.js), which slides past at
+   the player's own speed: each character is a stretch of it. The player's
+   own gorilla drives, in what it wears, and each speed of ghost has a
+   creature of the wood in a car of its own. The place is drawn by chance,
+   or chosen (games/picks.js). The road knows no rules: it is told where
+   both cars are and what a key did.
 
-   On a phone the tape showed three words ahead. There the same cells are
-   laid as lines of whole words, three in view: the one just typed, the
-   one being typed in the middle, and the next (race-look.js, linesOf).
+   The text stands under it in whole lines, broken only between words: on a
+   phone the one just typed, the one being typed in the middle, and the next;
+   on a computer the one being typed and the next; and one alone when the
+   screen is short (race-look.js, linesOf). Each letter is a cell drawn once;
+   a key changes the classes of two of them.
 
    The record (plans/games.md, G15) is a ghost that is a
    real run: a ranked text and the fastest run posted on it, played back
    from its keys (race-record.js), so it pauses, slips and goes back where
    the person did. It is in the build with accounts alone.
 
-   The end card draws the race: both places against the time, and how far
+   The end card shows a photograph of the finish and draws the race: both places against the time, and how far
    apart they were at the end (race-look.js, chase). */
 
 import { loadWords, makePicker, typesLetter } from "./words.js";
@@ -29,13 +31,27 @@ import { getActive } from "../profiles.js";
 import { speedText, ruleText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { linesOf, chase } from "./race-look.js";
+import { gamePicks } from "./picks.js";
+import { gameFolds } from "./folds.js";
 
 const WORDS = 30;
 const DATA = JSON.parse((document.getElementById("gx-data") || {}).textContent || "{\"modes\":[]}");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/* The driver of the record's car: a plain gorilla, for a run may be anybody's. */
+async function plainFigure() { const [{ figureSvgWith }, { outfitSvgLoaded }] = await Promise.all([import("../og/figure.js"), import("../og/outfit-lazy.js")]); return (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: "gorilla", band: "own", worn: [], ...o }); } catch { return null; } }; }
+
 /* Whose run the record is, marked as a recording is in a live race. */
 const recording = (name) => `${icon("history")}<span>Recording: ${esc(name)}</span>`;
+
+const picks = gamePicks();
+gameFolds();
+/* Who drives the other car. Your best is yourself, in a silver car, and the
+   record somebody else, in a gold one. */
+const RIVALS = { easy: ["toad", "The toad"], medium: ["boar", "The boar"], hard: ["wolf", "The wolf"], pro: ["fox", "The fox"], best: ["", "Your best"], record: ["", "The record"] };
+const NAMES = Object.fromEntries(Object.entries(RIVALS).map(([k, v]) => [k, v[1]]));
+/* The car rolls on past the line for this long before the card. */
+const ROLL_MS = 650;
 
 /* The last race, kept from its summary for the end card's drawing. */
 let raced = null;
@@ -62,27 +78,32 @@ export default {
   ownsLine: true,
   /* The record's text is a quote, with its capitals and marks. */
   needed: (mode) => "abcdefghijklmnopqrstuvwxyz " + (mode === "record" ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;:?!-()'\"" : ""),
-  hud: (mode) => [
+  /* A wrong key is a tire that slips. The rest is games/course/tunes.js. */
+  sounds: { wrong: { ms: 170, make: (v) => { v.noise({ band: 1100, ms: 140, peak: 0.24 }); v.tone({ from: 120, to: 72, ms: 160, peak: 0.26 }); } } },
+  hud: () => [
     { id: "speed", label: "Speed" },
-    { id: "you", label: "You" },
-    { id: "ghost", label: mode === "record" ? "Record" : "Ghost" },
   ],
   formatScore: (n, unit) => speedText(n, unit),
   /* The game board (lb/game-post.js): a lost race sets no best, and is not posted. */
   notCounted: () => "Not posted: only a win goes on the board.",
-  modeBlocked: (mode) => (mode === "best" && !bestWin() ? "Win a race first. This ghost types at the speed of your fastest win." : ""),
-  startSay: (mode) => (mode === "record" ? "Type the text. The record starts when the countdown ends." : "Type the text. The ghost starts when the countdown ends."),
+  modeBlocked: (mode) => (mode === "best" && !bestWin() ? "Win a race first. Then you can race yourself at the speed of your fastest win." : ""),
+  startSay: (mode) => `Type the text. ${NAMES[mode] || "The other car"} starts when the countdown ends.`,
 
   /* The race drawn, in the place of the shell's strip of speeds. */
   afterEnd({ root }) {
-    root.querySelectorAll(".gx-chase, .gx-race__whose").forEach((e) => e.remove());
+    root.querySelectorAll(".gx-chase, .gx-race__whose, .gx-photo").forEach((e) => e.remove());
     if (raced && raced.whose) {
       const p = document.createElement("p");
       p.className = "gx-race__whose";
       p.innerHTML = recording(raced.whose);
       root.querySelector("#gx-end-stats").after(p);
     }
-    const d = raced && chase(raced), rival = raced && raced.rival;
+    if (raced && raced.photo) {
+      raced.photo.className = "gx-photo";
+      raced.photo.setAttribute("aria-hidden", "true");
+      root.prepend(raced.photo);
+    }
+    const d = raced && chase(raced), other = raced && raced.name;
     raced = null;
     if (!d) return;
     const strip = root.querySelector("#gx-end-strip");
@@ -91,7 +112,7 @@ export default {
     fig.className = "gx-chase";
     const path = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${(x * 100).toFixed(2)} ${(100 - y * 100).toFixed(2)}`).join("");
     fig.innerHTML = `<svg class="gx-chase__svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(d.say)}"><path class="gx-chase__ghost" d="${path(d.ghost)}"/><path class="gx-chase__you" d="${path(d.you)}"/></svg>
-      <figcaption class="gx-strip__cap"><span class="gx-chase__who gx-chase__who--you">You</span><span class="gx-chase__who gx-chase__who--ghost">${rival === "record" ? "Record" : "Ghost"}</span><span>${esc(d.line)}</span></figcaption>`;
+      <figcaption class="gx-strip__cap"><span class="gx-chase__who gx-chase__who--you">You</span><span class="gx-chase__who gx-chase__who--ghost">${esc(other)}</span><span>${esc(d.line)}</span></figcaption>`;
     strip.before(fig);
   },
 
@@ -103,7 +124,7 @@ export default {
          says why, with a ghost chosen that can be raced. */
       if (!got.rec) {
         const best = bestWin();
-        api.instead(best ? "best" : "easy", `${got.why === "limit" ? "This network has raced the record as often as it may today without an account." : got.why === "none" ? "No text has a record to race just now." : "The record could not be reached."} ${best ? "Your best is chosen instead." : `The ${ruleText(40, api.unit)} ghost is chosen instead.`}`);
+        api.instead(best ? "best" : "easy", `${got.why === "limit" ? "This network has raced the record as often as it may today without an account." : got.why === "none" ? "No text has a record to race just now." : "The record could not be reached."} ${best ? "Your best is chosen instead." : "The toad is chosen instead."}`);
         return null;
       }
       ({ text, rec } = got);
@@ -115,31 +136,31 @@ export default {
       text = list.join(" ");
     }
     const ghostWpm = rec ? rec.wpm : ghostOf(mode, DATA);
-    const ghostName = rec ? "Record" : "Ghost";
     const N = text.length;
-    const stage = api.stage;
+    /* The road and the figures load here, when a race is to be run. */
+    const [{ createRoad }, { createTunes }, { ownFigure }, { parsePicture }, { shownPicture }] = await Promise.all([import("./course/road.js"), import("./course/tunes.js"), import("./own-figure.js"), import("../og/picture.js"), import("../social/my-picture.js")]);
+    const stage = api.stage, place = picks.take() || "coast", arena = document.getElementById("gx-arena");
     const typed = document.getElementById("gx-typed");
-    let cursor = 0, words = 0;
-    let W = api.width, cw = 14, cols = 20, tapeFs = 22;
-    let finishedAt = 0, quarter = 0;
-    let lines = null, lineH = 34;      // where each line starts, on a phone
+    let who = "gorilla";
+    try { who = (parsePicture(shownPicture()) || {}).who || who; } catch { /* the plain gorilla will do */ }
+    const own = { id: "own", who, figureOf: await ownFigure() }, [beast] = RIVALS[mode] || RIVALS.easy;
+    const rivalOf = beast ? { id: beast } : mode === "best" ? { own, paint: "#7f97ad" } : { own: { id: "record", who: "gorilla", figureOf: await plainFigure() }, paint: "#c9a227" };
+    let cursor = 0, words = 0, wide = api.width, cw = 14, cols = 20, tapeFs = 22;
+    let finishedAt = 0, rolls = 0, quarter = 0, clean = 0, slipped = false, ended = null, photo = null;
+    let lines = [0], rows = 2;         // where each line starts, and how many are in view
+    const lineH = 34;
     const places = [];                 // [ms, characters] at each right key
-    const arena = document.getElementById("gx-arena");
 
     stage.classList.add("gx-race");
-    stage.innerHTML = `
-      <div class="gx-race__track">
-        <div class="gx-race__lane"><span class="gx-race__who">You</span><div class="gx-race__road"><span class="gx-race__car" data-who="you">${icon("car")}</span></div></div>
-        <div class="gx-race__lane"><span class="gx-race__who">${ghostName}</span><div class="gx-race__road"><span class="gx-race__car" data-who="ghost">${icon("ghost")}</span></div></div>
-      </div>
-      <p class="gx-race__note">${rec ? `${recording(rec.name)}<span>, ${esc(speedText(rec.wpm, api.unit))}</span>` : `The ghost types at ${esc(ruleText(ghostWpm, api.unit))}.`}</p>`;
-    const you = stage.querySelector('[data-who="you"]');
-    const ghost = stage.querySelector('[data-who="ghost"]');
-    const road = stage.querySelector(".gx-race__road");
-    let roadW = 200;
+    stage.innerHTML = `<div class="gx-race__road"></div>${rec ? `<p class="gx-race__note">${recording(rec.name)}<span>, ${esc(speedText(rec.wpm, api.unit))}</span></p>` : ""}`;
+    const tunes = createTunes({ bus: api.soundBus }), HORN = { toad: 0.62, boar: 0.5, wolf: 0.8, fox: 1 };
+    const darkNow = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
+    const road = createRoad(stage.querySelector(".gx-race__road"), { rival: rivalOf, place, chars: N, dark: darkNow(), own, reduced: api.reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : HORN[beast] || 0.9, e === "pass" ? -0.2 : 0.3) });
+    /* The drivers' pictures come a moment after the road. */
+    const late = [120, 400, 900].map((ms) => setTimeout(() => { if (!api.gameMs) road.draw(); }, ms));
 
     typed.innerHTML = `<div class="gx-tape__win"><div class="gx-tape">${[...text].map((c) => `<span class="gx-tape__c">${c === " " ? " " : esc(c)}</span>`).join("")}</div></div>`;
-    typed.classList.add("gx-typed--tape");
+    typed.classList.add("gx-typed--tape", "gx-typed--lines");
     const tape = typed.querySelector(".gx-tape");
     const chars = [...tape.children];
     chars[0].classList.add("is-cur");
@@ -148,11 +169,10 @@ export default {
     const wpm = () => (api.gameMs > 500 ? (cursor / 5) / (api.gameMs / 60000) : 0);
     const pct = (n) => Math.floor((n / N) * 100) + "%";
 
-    /* The cells as lines of whole words, or back as one line. */
-    function layLines(on) {
-      lines = on ? linesOf(text, cols) : null;
-      typed.classList.toggle("gx-typed--lines", on);
-      if (!on) { tape.replaceChildren(...chars); return; }
+    /* The cells as lines of whole words. */
+    function layLines() {
+      lines = linesOf(text, cols);
+      typed.style.setProperty("--gx-rows", String(rows));
       tape.replaceChildren(...lines.map((from, i) => {
         const line = document.createElement("div");
         line.className = "gx-tape__line";
@@ -160,19 +180,12 @@ export default {
         return line;
       }));
     }
+    let shown = null;
     function moveTape() {
-      if (lines) {
-        let at = 0;
-        while (at < lines.length - 1 && cursor >= lines[at + 1]) at++;
-        tape.style.transform = `translate3d(0, ${(1 - at) * lineH}px, 0)`;
-        return;
-      }
-      const x = (Math.floor(cols * 0.35) - cursor) * cw;
-      tape.style.transform = `translate3d(${x}px, 0, 0)`;
-    }
-    function moveCars() {
-      you.style.transform = `translate3d(${((cursor / N) * roadW).toFixed(1)}px, 0, 0)`;
-      ghost.style.transform = `translate3d(${((ghostAt() / N) * roadW).toFixed(1)}px, 0, 0)`;
+      let at = 0;
+      while (at < lines.length - 1 && cursor >= lines[at + 1]) at++;
+      const y = ((rows === 3 ? 1 : 0) - at) * lineH;
+      if (y !== shown) { shown = y; tape.style.transform = `translate3d(0, ${y}px, 0)`; }
     }
     /* A whole number, four times a second: "105.35 wpm" changed on every
        frame, and could not be read (plans/motion-2.md, M8). The card has it
@@ -183,51 +196,63 @@ export default {
       if (now - hudAt < 250) return;
       hudAt = now;
       api.hud("speed", speedText(wpm(), api.unit, 0));
-      api.hud("you", pct(cursor));
-      api.hud("ghost", pct(ghostAt()));
     }
 
+    const name = mode === "best" ? "your best" : rec ? "the record" : `the ${beast}`;
+    const title = (t) => t[0].toUpperCase() + t.slice(1);
+    /* The race is over; the first car rolls past the line, and then the card. */
+    function over(won) { ended = { won }; rolls = 0; if (won) road.win(); else road.lose(); tunes.cheer(won ? 2.2 : 1.2, won ? 1 : 0.5); }
+
     return {
-      start() { paintHud(); api.nextKey(text[0]); api.say(`Go. ${text.split(" ")[0]}`); },
-      resize(w) {
-        W = w;
-        tapeFs = W < 480 ? 22 : 26;
+      start() { tunes.lay(); paintHud(); api.nextKey(text[0]); api.say(`Go. ${text.split(" ")[0]}`); },
+      resize(w, h) {
+        wide = w;
+        tapeFs = wide < 480 ? 22 : 26;
         cw = Math.ceil(tapeFs * 0.6);
         typed.style.setProperty("--gx-tape", tapeFs + "px");
-        roadW = Math.max(40, (road.clientWidth || W - 80) - 34);
-        const three = W < 480 && arena.clientHeight >= 340;
+        rows = arena.clientHeight < 300 ? 1 : wide < 480 && arena.clientHeight >= 340 ? 3 : 2;
         /* Lines keep 8 px clear at each side of the box. */
-        cols = Math.max(1, Math.floor(((typed.clientWidth || W) - (three ? 16 : 0)) / cw));
+        cols = Math.max(1, Math.floor(((typed.clientWidth || wide) - 16) / cw));
         typed.style.setProperty("--gx-cell", cw + "px");
         typed.style.setProperty("--gx-cols", String(cols));
         typed.style.setProperty("--gx-lh", lineH + "px");
-        layLines(three);
-        moveTape(); moveCars();
+        shown = null;
+        layLines(); moveTape();
+        road.resize(w, h, devicePixelRatio || 1);
       },
-      frame() {
-        moveCars();
-        paintHud();
-        if (ghostAt() >= N && cursor < N) api.end({ won: false });
+      frame(dt, at, drawn = true) {
+        if (ended) rolls += dt;
+        road.step(dt / 1000, { you: cursor, rival: ended && !ended.won ? N : ghostAt() });
+        if (drawn) road.draw();
+        tunes.keep("race");
+        tunes.drive(Math.min(1, road.state.v / 430), road.state.near);
+        if (!ended) { paintHud(); if (ghostAt() >= N && cursor < N) { finishedAt = api.gameMs; over(false); } return; }
+        /* The photograph is taken as the first car crosses the line. */
+        if (rolls >= (api.reduced ? 0 : ROLL_MS)) { photo = road.photo(); tunes.shutter(); api.end(ended); }
       },
       key(ch) {
-        if (cursor >= N) return "ignore";
+        if (ended || cursor >= N) return "ignore";
         const want = text[cursor];
         if (!typesLetter(ch, want)) {
           chars[cursor].classList.add("is-bad");
+          slipped = true; clean = 0; road.wrong();
           return "bad";
         }
         chars[cursor].classList.remove("is-cur", "is-bad");
         chars[cursor].classList.add("is-done");
         cursor++;
         places.push([api.gameMs, cursor]);
+        road.key(cursor);
+        tunes.key((road.state.you - road.state.rival) / 900);
+        if (want === " " || cursor === N) { clean = slipped ? 0 : clean + 1; road.word(clean > 0); tunes.word(clean); if (clean && clean % 4 === 0) tunes.gull(); slipped = false; }
         if (want === " ") words++;
         if (cursor < N) chars[cursor].classList.add("is-cur");
-        moveTape(); moveCars();
+        moveTape();
         if (cursor >= N) {
           words++;
           finishedAt = api.gameMs;
           api.say("You won.");
-          api.end({ won: true });
+          over(true);
           return "done";
         }
         if (want === " ") {
@@ -238,7 +263,7 @@ export default {
           if (q > quarter) {
             quarter = q;
             const g = ghostAt();
-            line = `${["", "A quarter", "Half", "Three quarters"][q] || ""} of the way, ${g > cursor ? `the ${rec ? "record" : "ghost"} is ahead` : "you are ahead"}. ${line}`;
+            line = `${["", "A quarter", "Half", "Three quarters"][q] || ""} of the way, ${g > cursor ? `${name} is ahead` : "you are ahead"}. ${line}`;
           }
           api.say(line);
           return "done";
@@ -256,19 +281,19 @@ export default {
            (games/game-check.js checks it); the card shows it exact, the
            shell's one speed for the round. */
         const speed = ms > 0 ? (cursor / 5) / (ms / 60000) : 0;
-        raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: rec ? "record" : "ghost", whose: rec ? rec.name : "", won, quit: !!out.quit };
+        raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: name, name: title(name), photo: photo || (won ? road.photo() : null), whose: rec ? rec.name : "", won, quit: !!out.quit };
         return {
           score: Math.round(speed), won, counts: won, count: words,
-          title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : "The ghost won",
+          title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : `${title(name)} won`,
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],
             ["Time", (ms / 1000).toFixed(1) + " s"],
-            rec ? ["Record", speedText(rec.wpm, api.unit)] : ["Ghost", ruleText(ghostWpm, api.unit)],
+            rec ? ["The record", speedText(rec.wpm, api.unit)] : [title(name), ruleText(ghostWpm, api.unit)],
           ],
         };
       },
-      destroy() { typed.classList.remove("gx-typed--tape", "gx-typed--lines"); stage.classList.remove("gx-race"); },
-      snapshot() { return { text, cursor, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines ? lines.slice() : null }; },
+      destroy() { late.forEach(clearTimeout); tunes.off(); typed.classList.remove("gx-typed--tape", "gx-typed--lines"); stage.classList.remove("gx-race"); },
+      snapshot() { return { text, cursor, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },
     };
   },
 };
