@@ -150,6 +150,7 @@ const GAME_WORDS = {
   fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
   starbystar: "star by star constellation constellations stars sky chart orion lion swan scorpion story myth firework game",
   worldbyworld: "world by world planet planets solar system sun moon mars jupiter saturn rings space titan europa game",
+  crew: "all hands crew airship balloon sky mail orders controls game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
 /* Play's large places, in the board's order (the owner, 22 November
@@ -161,7 +162,7 @@ const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
    src/_data/games.js joins Race and puzzle until it is placed here. A
    block holds four rows, so a game past the fourth of its block is
    reached through All games and by search (IN_PANEL). */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame", starbystar: "star", worldbyworld: "worldbyworld" };
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame", starbystar: "star", worldbyworld: "worldbyworld", crew: "allhands" };
 const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
