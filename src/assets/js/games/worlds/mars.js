@@ -2,8 +2,10 @@
    side with the great volcanoes and the long canyon, each laid where it is
    (art/worlds/sources.json). */
 import { fbm, mix, smooth, TAU, craters, place, clamp, noise, rng } from "../worlds-art.js";
+import { strew } from "../worlds-pencil.js";
 import { tale } from "../constellations-rules.js";
 
+const chance = strew(31);
 export const story = tale("mars", `
   a Mars is about half as wide as Earth.
   b It is red because the iron in its dirt has rusted.
@@ -59,7 +61,7 @@ const LIGHT = [-0.6, 0.68, 0.42];
    turn too fast to be seen as more than a pale ring. */
 function flight(g, k) {
   const a = smooth(0, 0.12, k.p) * (k.hazy ? 0.55 : 1), r = Math.min(k.w * 0.13, k.h * 0.19), x = k.wide ? k.w * 0.15 : k.w * 0.2, y = k.wide ? k.h * 0.32 : k.h * 0.2, up = smooth(0.1, 0.95, k.p) * 0.62 + (k.gone > 0 ? 0.03 * Math.sin(k.t * 0.8) * k.gone : 0); g.globalAlpha = a; g.save(); g.translate(x, y); g.scale(r, r); g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.save(); g.clip();
-  const sky = g.createLinearGradient(0, -1, 0, 0.6); sky.addColorStop(0, "#8d6a55"); sky.addColorStop(1, "#d9ae86"); g.fillStyle = sky; g.fillRect(-1, -1, 2, 2); g.fillStyle = "#a8663f"; g.beginPath(); g.moveTo(-1, 0.34); g.quadraticCurveTo(-0.5, 0.18, -0.1, 0.32); g.quadraticCurveTo(0.5, 0.16, 1, 0.36); g.lineTo(1, 1); g.lineTo(-1, 1); g.fill(); const soil = g.createLinearGradient(0, 0.4, 0, 1); soil.addColorStop(0, "#b8714a"); soil.addColorStop(1, "#7c4128"); g.fillStyle = soil; g.fillRect(-1, 0.45, 2, 0.6); g.fillStyle = "rgba(70,32,20,.55)"; for (let i = 0; i < 14; i++) { g.beginPath(); g.ellipse(((i * 0.618) % 1) * 2 - 1, 0.55 + ((i * 0.37) % 1) * 0.42, 0.03 + 0.03 * ((i * 0.71) % 1), 0.014, 0, 0, TAU); g.fill(); }
+  const sky = g.createLinearGradient(0, -1, 0, 0.6); sky.addColorStop(0, "#8d6a55"); sky.addColorStop(1, "#d9ae86"); g.fillStyle = sky; g.fillRect(-1, -1, 2, 2); g.fillStyle = "#a8663f"; g.beginPath(); g.moveTo(-1, 0.34); g.quadraticCurveTo(-0.5, 0.18, -0.1, 0.32); g.quadraticCurveTo(0.5, 0.16, 1, 0.36); g.lineTo(1, 1); g.lineTo(-1, 1); g.fill(); const soil = g.createLinearGradient(0, 0.4, 0, 1); soil.addColorStop(0, "#b8714a"); soil.addColorStop(1, "#7c4128"); g.fillStyle = soil; g.fillRect(-1, 0.45, 2, 0.6); g.fillStyle = "rgba(70,32,20,.55)"; for (let i = 0; i < 14; i++) { g.beginPath(); g.ellipse(chance(i) * 2 - 1, 0.55 + chance(i, 1) * 0.42, 0.03 + 0.03 * chance(i, 2), 0.014, 0, 0, TAU); g.fill(); }
   g.fillStyle = `rgba(60,26,16,${0.5 - 0.25 * up})`; g.beginPath(); g.ellipse(0.02, 0.74, 0.34 - 0.08 * up, 0.045, 0, 0, TAU); g.fill();
   g.translate(0, 0.5 - up); g.strokeStyle = "#2c2a2c"; g.lineWidth = 0.026; g.lineCap = "round"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 0.06, 0.02); g.lineTo(s * 0.3, 0.23); g.moveTo(s * 0.04, 0.02); g.lineTo(s * 0.14, 0.21); g.stroke(); } g.fillStyle = "#c4c0b6"; g.fillRect(-0.09, -0.06, 0.18, 0.15); g.fillStyle = "#6f6c69"; g.fillRect(0.02, -0.06, 0.07, 0.15); g.fillStyle = "#3a3838"; g.fillRect(-0.018, -0.36, 0.036, 0.3); g.fillStyle = "#27406f"; g.fillRect(-0.1, -0.385, 0.2, 0.03);
   for (const Y of [-0.16, -0.27]) { g.fillStyle = "rgba(240,240,244,.24)"; g.beginPath(); g.ellipse(0, Y, 0.62, 0.035, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(250,250,252,.5)"; g.lineWidth = 0.008; g.stroke(); }

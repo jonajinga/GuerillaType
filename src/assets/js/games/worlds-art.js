@@ -35,6 +35,8 @@ export function job(c, run) {
 
 /* The light: from the left, a little above, and somewhat toward us. */
 export const SUN = (() => { const e = (21 * Math.PI) / 180, a = (-44 * Math.PI) / 180; return [Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)]; })();
+/* The same light on a picture that will be turned by `roll`. */
+export const leaning = (roll) => { const c = Math.cos(roll), s = Math.sin(roll), up = SUN[2], x = SUN[0]; return [x * c - up * s, SUN[1], x * s + up * c]; };
 /* Room round a ball for its air and its haze. */
 export const ROOM = 1.22;
 export function ball(R, { skin, tilt = 0, flat = 1, light = SUN, holes = [], rough = 0, air = null, glow = false, shade = null, shape = null, dusk = [0, 0.1, 0.2] }) {

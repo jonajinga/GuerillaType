@@ -2,9 +2,10 @@
    and its largest craters are laid where they are, by latitude and longitude
    (art/worlds/sources.json); the small craters are chance. */
 import { fbm, mix, smooth, TAU, craters, place, clamp, noise, rng } from "../worlds-art.js";
-import { craft, earth, smallMoon, brief } from "../worlds-pencil.js";
+import { craft, earth, smallMoon, brief, strew } from "../worlds-pencil.js";
 import { tale } from "../constellations-rules.js";
 
+const chance = strew(79);
 export const story = tale("moon", `
   a The Moon keeps the same side turned toward us.
   b It is less than a third as wide as Earth.
@@ -46,7 +47,7 @@ function struck(g, k) {
   if (hit > 0) { g.fillStyle = "#ffb066"; const v = rng(4); for (let i = 0; i < 70; i++) { const b = -0.45 + (v() + v() - 1) * 1.5, d = r * (1.02 + hit * 1.9 * v() ** 1.6), z = r * 0.034 * (0.4 + v()); g.globalAlpha = a * (0.3 + 0.6 * v()) * hit; g.beginPath(); g.arc(x + Math.cos(b) * d, y + Math.sin(b) * d, z, 0, TAU); g.fill(); } }
 }
 /* The ice, blue in the dark at each pole. */
-function ice(g) { for (const [y, w] of [[-0.975, 0.2], [0.975, 0.2]]) for (let i = 0; i < 16; i++) { const u = ((i * 0.618) % 1) * 2 - 1, x = u * w, Y = y * Math.sqrt(1 - (x * 0.98) ** 2) * (1 - 0.03 * ((i * 0.37) % 1)); g.fillStyle = "rgba(120,205,255,.9)"; g.beginPath(); g.ellipse(x, Y, 0.022 * (0.6 + ((i * 0.53) % 1)), 0.007, 0, 0, TAU); g.fill(); } }
+function ice(g) { for (const [y, w] of [[-0.975, 0.2], [0.975, 0.2]]) for (let i = 0; i < 16; i++) { const u = chance(i) * 2 - 1, x = u * w, Y = y * Math.sqrt(1 - (x * 0.98) ** 2) * (1 - 0.03 * chance(i, 1)); g.fillStyle = "rgba(120,205,255,.9)"; g.beginPath(); g.ellipse(x, Y, 0.022 * (0.6 + chance(i, 2)), 0.007, 0, 0, TAU); g.fill(); } }
 /* The space between, to scale: thirty Earths in a row, and the Moon. */
 function row(g, k) {
   const a = brief(k); if (a <= 0) return; const D = (k.w * 0.9) / 31.3, x = k.w * 0.05, y = k.h * 0.94, n = Math.min(30, Math.floor(k.p * 31)); g.globalAlpha = a; earth(g, x + D / 2, y, D / 2, k); smallMoon(g, x + D * 31.15, y, Math.max(1.3, D * 0.136)); g.strokeStyle = "rgba(150,196,255,.85)"; g.fillStyle = "rgba(90,146,220,.28)"; g.lineWidth = 1; for (let i = 0; i < n; i++) { g.beginPath(); g.arc(x + D * (1.5 + i), y, Math.max(1, D / 2 - 0.7), 0, TAU); g.fill(); g.stroke(); }

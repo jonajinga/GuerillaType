@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-six-more-worlds: six more worlds (2026-12-24)
+
+- World by World: Mercury, Venus, Earth, Uranus, Neptune, and Pluto, ten lines each, so eleven worlds in all, offered in their order out from the Sun (plans/worlds.md). Every line was read again against its page by a reader who had not written it: one was wrong and seven were loosened or made plainer (art/worlds/sources.json).
+- Uranus lies on its side: its whole picture is turned, and the light with it (`light` in games/worlds-scene.js). The lands of Earth are our own rough drawing (games/worlds-land.js).
+- Dots that were placed by fixed steps fell into rows, on the Moon and on Mars too; they are now strewn (games/worlds-pencil.js, strew).
+
 ## Release tba-world-by-world: five worlds out of the dark (2026-12-24)
 
 - World by World, at /practice/world-by-world/ (plans/worlds.md): a typed story brings a world out of the dark, a thing for each line. The owner asked for "a planet offshoot" of Star by Star on December 24, 2026, and said "yes build it whole" of the sketch. The first five worlds are the Sun, the Moon, Mars, Jupiter, and Saturn. The other planets, the great moons, and one long trip come in batches.

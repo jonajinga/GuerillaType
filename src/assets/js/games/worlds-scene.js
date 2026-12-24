@@ -4,9 +4,13 @@
    WHAT A WORLD SAYS OF ITSELF (games/worlds/<name>.js, `scene`):
      tilt, roll, flat   how it leans toward us and to the side, and how much
                         it is flattened
+     light              where the light comes from, for a world that leans far
+                        to the side, whose picture is turned (leaning())
      big, small         its radius in the sky, of the smaller side: `big` alone,
                         and `small` once there are things around it
      earth              true where a small Earth is wanted (k.earth)
+     behind             a planet that stands in the sky behind a moon: { scene,
+                        size, x, y }, its size out of the height
      look(n)            what ball() is given for skin n
      things             one for each line, in order:
        { skin: n, sweep }      the ball comes on in skin n. The first comes out
@@ -46,7 +50,7 @@
    again then held the last key for more than half a second. A device that
    proves slow gets its big pictures turned and sized once and laid down dot
    for dot, at 30 or 20 pictures a second. */
-import { TAU, ball, haze, mix, clamp, plate, rings, rng, sheet, smooth } from "./worlds-art.js";
+import { TAU, ball, haze, mix, clamp, plate, rings, SUN, rng, sheet, smooth } from "./worlds-art.js";
 import { EARTH } from "./worlds-pencil.js";
 
 export const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
@@ -59,7 +63,7 @@ export function createWorld(box, world, { reduced = false } = {}) {
   const make = () => { const c = sheet(1, 1); c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); return c; };
   const bg = make(), cv = make(), G = cv.getContext("2d"), S = world, T = S.things, n = T.length, SB = Math.sin(S.tilt || 0), flat = S.flat || 1, moons = T.flatMap((v, i) => (v.moon ? [v] : v.moons || []).map((m) => ({ ...m, i })));
   const p = new Float32Array(n), gone = new Float32Array(n), clears = []; let line = 0, part = 0, whole = false, w = 0, h = 0, dpr = 1, t = 0, R = 0, cx = 0, cy = 0, far = 0, drawn = 0, grade = known, slow = 0, pace = 0.016, held = 0, drew = 0, last = 0, wholeAt = 0, showAll = false;
-  const roll = S.roll || 0, oblate = Math.hypot(flat * Math.cos(S.tilt || 0), SB), firstAway = T.findIndex((v) => v.moon || v.moons || v.away), away = firstAway < 0 ? n : firstAway;
+  const roll = S.roll || 0, light = S.light || SUN, oblate = Math.hypot(flat * Math.cos(S.tilt || 0), SB), firstAway = T.findIndex((v) => v.moon || v.moons || v.away), away = firstAway < 0 ? n : firstAway;
   const Rbig = () => Math.min(h * (S.big?.[0] || 0.315), w * (S.big?.[1] || 0.3)), Rfar = () => (away === n ? Rbig() : Math.min(h * (S.small?.[0] || 0.27), w * (S.small?.[1] || 0.104))), Rmoon = () => Math.min(h * 0.17, w * 0.125);
 
   /* ---- the pictures, made once */
@@ -68,11 +72,12 @@ export function createWorld(box, world, { reduced = false } = {}) {
   function draw0() {
     jobs.length = 0; art.earth = null; art.r = Math.min(360, Rbig() * dpr); art.m = Math.min(130, Rmoon() * dpr); made++;
     const kinds = [...new Set(T.filter((v) => v.skin != null).map((v) => v.skin))], soft = (key, k, c) => add(haze(c), (q) => { art[key][k] = q; });
+    if (S.behind) { const { scene: P, size } = S.behind, r = Math.min(150, h * size * dpr), look = P.look(P.things.filter((v) => v.skin != null).pop().skin), b = {}; if (P.wide) add(rings(r, { tilt: P.tilt, flat: P.flat, at: P.ringAt, from: 1, to: P.wide, reach: P.wide + 0.05 }), (c) => { b.ring = c; }); add(ball(r, { tilt: P.tilt, flat: P.flat || 1, ...look }), (c) => { art.behind = { ...b, c, r }; stars(); }); }
     if (S.earth) add(ball(Math.min(110, h * 0.1 * dpr), EARTH), (c) => { art.earth = c; });
     T.forEach((v, i) => {
-      if (v.skin != null && kinds.includes(v.skin)) { const k = v.skin; kinds.splice(kinds.indexOf(k), 1); add(ball(art.r, { tilt: S.tilt, flat, ...S.look(k) }), (c) => { art.skins[k] = c; jobs.unshift({ j: haze(c), then: (q) => { art.hazy[k] = q; } }); }); }
+      if (v.skin != null && kinds.includes(v.skin)) { const k = v.skin; kinds.splice(kinds.indexOf(k), 1); add(ball(art.r, { tilt: S.tilt, flat, light, ...S.look(k) }), (c) => { art.skins[k] = c; jobs.unshift({ j: haze(c), then: (q) => { art.hazy[k] = q; } }); }); }
       if (v.plate) add(plate(art.r, v.reach || 1.1, v.plate), (c) => { art.plates[i] = { c }; jobs.unshift({ j: haze(c), then: (q) => { art.plates[i].h = q; } }); });
-      if (v.ring) add(rings(art.r, { tilt: S.tilt, flat, at: S.ringAt, reach: 2.52, ...v.ring }), (c) => { art.rings[i] = { c }; jobs.unshift({ j: haze(c), then: (q) => { art.rings[i].h = q; } }); });
+      if (v.ring) add(rings(art.r, { tilt: S.tilt, flat, light, at: S.ringAt, reach: 2.52, ...v.ring }), (c) => { art.rings[i] = { c }; jobs.unshift({ j: haze(c), then: (q) => { art.rings[i].h = q; } }); });
       for (const m of moons.filter((q) => q.i === i)) {
         const size = art.m * (m.stand?.[2] || 1), tiny = Math.max(6, Math.max(4, m.orbit[3] * Rfar()) * dpr * 1.5); art.moons[m.moon] = {};
         add(ball(size, m.look), (c) => { Object.assign(art.moons[m.moon], { c, r: size }); jobs.unshift({ j: haze(c, 10), then: (q) => { art.moons[m.moon].h = q; } }); }); add(ball(tiny, m.look), (c) => { Object.assign(art.moons[m.moon], { d: c, dr: tiny }); jobs.unshift({ j: haze(c, 4), then: (q) => { art.moons[m.moon].dh = q; } }); });
@@ -91,7 +96,9 @@ export function createWorld(box, world, { reduced = false } = {}) {
   function stars() {
     const g = bg.getContext("2d"), r = rng(S.seed || 31), W = bg.width, H = bg.height, u = Math.max(W, H), q = g.createLinearGradient(0, 0, W * 0.4, H); q.addColorStop(0, "#0b1022"); q.addColorStop(0.5, "#070a16"); q.addColorStop(1, "#04060d"); g.fillStyle = q; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = "lighter"; for (let i = 0; i < 150; i++) { const k = r(), x = k * W * 1.1, y = H * (0.95 - 0.75 * k) + (r() + r() + r() - 1.5) * H * 0.2, s = u * (0.025 + r() ** 2 * 0.09), e = g.createRadialGradient(x, y, 0, x, y, s), c = r() < 0.7 ? "92,108,176" : "150,112,128"; e.addColorStop(0, `rgba(${c},.036)`); e.addColorStop(1, `rgba(${c},0)`); g.fillStyle = e; g.fillRect(x - s, y - s, s * 2, s * 2); } g.globalCompositeOperation = "source-over";
+    const beyond = () => { const b = art.behind; if (!b) return; const { scene: P, x, y } = S.behind, lay = (c) => g.drawImage(c, -c.width / 2, -c.height / 2); g.save(); g.translate(W * x[w > 700 ? 0 : 1], H * y[w > 700 ? 0 : 1]); g.rotate(P.roll || 0); const k = (h * S.behind.size * dpr) / b.r; g.scale(k, k); if (b.ring) lay(b.ring); lay(b.c); if (b.ring) { g.beginPath(); g.ellipse(0, 0, b.r, b.r * Math.hypot((P.flat || 1) * Math.cos(P.tilt || 0), Math.sin(P.tilt || 0)), 0, 0, Math.PI); g.clip(); lay(b.ring); } g.restore(); g.globalAlpha = 1; };
     for (let i = 0, m = Math.round((w * h) / 900); i < m; i++) { const k = r(), band = r() < 0.5, x = r() * W, y = band ? H * (0.95 - (0.75 * x) / W / 1.1) + (r() + r() - 1) * H * 0.2 : r() * H, b = r() ** 5; g.fillStyle = `rgba(${k < 0.2 ? "255,214,170" : k < 0.5 ? "190,210,255" : "255,250,240"},${0.2 + 0.75 * b})`; g.beginPath(); g.arc(x, y, (0.35 + 1.15 * b) * dpr, 0, TAU); g.fill(); }
+    beyond();
   }
 
   /* ---- laying the pictures down */
@@ -143,7 +150,7 @@ export function createWorld(box, world, { reduced = false } = {}) {
   function stand(m) { const q = Rmoon(), wide = w > 700, X = wide ? w * 0.17 : w * 0.2, Y = wide ? h * 0.32 : h * 0.24, o = m.stand; return o ? [X + q * (wide ? o[0][0] : o[1][0]), Y + q * (wide ? o[0][1] : o[1][1])] : [X, Y]; }
   /* ---- anything else a line brings */
   function plates(g, layer) { T.forEach((v, i) => { const a = art.plates[i]; if (!v.plate || !a || (v.layer || "front") !== layer || p[i] <= 0.001) return; const k = ease(p[i]) * (v.brief ? 1 - ease(gone[i] * 1.6) : 1); if (k > 0) lay(g, (hazy(i) && a.h) || a.c, k); }); }
-  function others(g, layer) { plates(g, layer); T.forEach((v, i) => { const mine = v.layer || "front"; if (!v.draw || !(mine === layer || (mine === "both" && (layer === "through" || layer === "front")) || (mine === "last" && (layer === "front" || layer === "top"))) || p[i] <= 0.001) return; g.save(); if (layer !== "top") g.scale(R, R); v.draw(g, { p: p[i], gone: gone[i], hazy: hazy(i), t: reduced ? 4 : t, still: reduced, w, h, x: cx, y: cy, R, wide: w > 700, now: i === line, unit: 1 / R, earth: art.earth, whole: wholeAt }, layer); g.restore(); g.globalAlpha = 1; }); }
+  function others(g, layer) { plates(g, layer); T.forEach((v, i) => { const mine = v.layer || "front"; if (!v.draw || !(mine === layer || (mine === "both" && (layer === "through" || layer === "front")) || (mine === "last" && (layer === "front" || layer === "top"))) || p[i] <= 0.001) return; g.save(); if (layer !== "top") g.scale(R, R); v.draw(g, { p: p[i], gone: gone[i], hazy: hazy(i), t: reduced ? 4 : t, still: reduced, w, h, x: cx, y: cy, R, wide: w > 700, now: i === line, unit: 1 / R, earth: art.earth, moon: (id) => { const m = art.moons[id]; return m && m.c ? m : null; }, moonAt: (id) => { const m = moons.find((q) => q.moon === id); return m ? at(m) : null; }, whole: wholeAt }, layer); g.restore(); g.globalAlpha = 1; }); }
 
   function paint(dt) {
     if (!w || !art.r) return; const all = showAll, set = reduced ? 1 : 1 - Math.exp(-dt * 7);
