@@ -936,11 +936,13 @@ if (WORDS.length) {
     await p.evaluate(() => { window.__ttGameRate = 2; });
     await p.click("#game-start");
     await waitState(p, "play");
-    const words = new Set();
+    /* The Stuck Shift, the third boss, asks for its words in capitals, and a
+       quick machine reaches it in time. Its words alone are matched by letter. */
+    const words = new Set(), shifted = new Set(), fold = (w) => w.toLocaleLowerCase(), folded = new Set([...list].map(fold));
     const t0 = Date.now();
     while (Date.now() - t0 < 6000 && (await stateOf(p)) === "play") {
       const s = await snap(p);
-      for (const w of seen(s)) words.add(w.normalize("NFC"));
+      for (const w of seen(s)) (s.bossId === "shift" ? shifted : words).add(w.normalize("NFC"));
       const t = nextText(s);
       if (!t) { await p.waitForTimeout(60); continue; }
       const typed = plain(t);
@@ -955,8 +957,8 @@ if (WORDS.length) {
       }
     }
     const s = await snap(p);
-    const foreign = [...words].filter((w) => !["freeze", "clear"].includes(w) && !list.has(w));
-    chk(words.size >= 3 && foreign.length === 0, `L. ${tag}: the words are from ${want}-1k`, `${words.size} words; not in it: ${foreign.slice(0, 5).join(", ")}`);
+    const foreign = [...[...words].filter((w) => !["freeze", "clear"].includes(w) && !list.has(w)), ...[...shifted].filter((w) => !folded.has(fold(w)))];
+    chk(words.size >= 3 && foreign.length === 0, `L. ${tag}: the words are from ${want}-1k`, `${words.size + shifted.size} words, ${shifted.size} of them The Stuck Shift's; not in it: ${foreign.slice(0, 5).join(", ")}`);
     chk(s.right >= 10 && s.wrong === 0, `L. ${tag}: plain letters type every word, with no wrong key`, `${s.right} right, ${s.wrong} wrong`);
     chk(p.errors.length === 0, `L. ${tag}: no console errors`, p.errors.join(" | "));
     await ctx.close();
