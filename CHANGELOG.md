@@ -2,7 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 827: choices side by side are keys when touched (2026-12-23)
+## Release tba: Keep the Fire's clearing, mended before it ships (2026-12-24)
+
+- Four mends to release 826, on review, in `games/fire-stage.js`: the bank is short broken lengths of earth with gaps and fallen stones, not two rails; the fall comes over a face of rock from a spring above the pool; the Elder has a pale edge of moon and a lantern's glow within, whatever the ring of light says, so it is known at a glance on a phone; trees and ferns overlap the frame's edges, shadows are longer, and a few fireflies drift.
+- The four kinds no night uses yet (fox, wolf, hedgehog, toad) move to `games/fire-figures-more.js`, which nothing loads until a night has them. `fire-figures.js` goes from 47 KB to 28.
+- `scripts/check-figure.mjs` (`npm run figure`), the gate owed for `lib/og/figure.js`: every character, view, pose, turn and crop; every item a picture can wear, in every view; a flag keeps its hand; no worn piece outside the figure's box. It found that wide items reached outside the box, and the box is widened.
+
+ choices side by side are keys when touched (2026-12-23)
 
 - The second release of plans/keys.md. Every segmented choice (Stats, Settings, the games, the Shop, the lists), the mode bar with the sheet it becomes on a phone, and a run's tools come up as keys under the pointer or the focus and go flat with the press. The chosen one is a key held down.
 - One rule in `segmented.css` draws them all. Its front edge is inside the cap, since the well cuts what leaves it, so nothing moves and nothing is cut. `wireKeys` in `nav.js` answers the press.
