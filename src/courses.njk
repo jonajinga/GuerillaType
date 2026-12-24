@@ -6,29 +6,35 @@ permalink: /courses/
 pageSlug: courses
 ---
 {#- Subjects (plans/stories-and-courses.md, C1): each with its units in
-    groups, every unit by its own small picture. A unit says how its check
-    went here, or that it has come back (pages/courses-page.js;
-    story/check.js, dueUnits). The switch keeps checks from coming back. -#}
+    groups, folded to one card with a picture that never changes and the
+    count of its units done. While there is one subject it stands open. A
+    unit done has a check, the next one a dot, and one whose check has come
+    back says so (pages/courses-page.js; story/check.js, dueUnits). The
+    switch keeps checks from coming back. -#}
 {% import "partials/apple.njk" as apple %}
 <div class="subjects">
 {{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Type a sentence, and the picture gains the part it speaks of.", more: ["A short check follows. It comes back in two days, and again a week after that, since coming back is where most of the learning is."], info: { label: "About subjects", guide: "subjects", tip: true } }) }}
 <style>{% for s in subjects %}{{ s.css | safe }}{% endfor %}</style>
 {%- for s in subjects %}
-<section class="subject" aria-labelledby="subject-{{ s.id }}">
-  <h2 class="subject__title" id="subject-{{ s.id }}">{{ s.title }}</h2>
-  <p class="subject__done" data-subject-done hidden></p>
+<details class="subject" data-subject="{{ s.id }}"{% if subjects.length == 1 %} open{% endif %}>
+  <summary class="subject__card">
+    <span class="unit-card__pic" aria-hidden="true">{{ s.cover | safe }}</span>
+    <span class="subject__words"><h2 class="subject__title" id="subject-{{ s.id }}">{{ s.title }}</h2><span class="subject__done" data-subject-done>0/{{ s.units.length }}</span><span class="subject__due" data-subject-due hidden>Check due</span></span>
+    {% inlineSvg "chevron-down" %}
+  </summary>
   {%- for g in s.groups %}
   {% if g.title %}<h3 class="subject__group" id="{{ s.id }}-{{ loop.index }}">{{ g.title }}</h3>{% endif %}
   <ul class="unit-shelf"{% if g.title %} aria-labelledby="{{ s.id }}-{{ loop.index }}"{% endif %}>
     {%- for i in g.at %}{% set u = s.units[i] %}
     <li><a class="unit-card" href="{{ u.href }}" data-unit="{{ u.id }}">
       <span class="unit-card__pic" aria-hidden="true">{{ u.cover | safe }}</span>
-      <span class="unit-card__words"><span class="unit-card__title">{{ u.title }}</span><span class="unit-card__ages">{{ u.ages }}</span><span class="unit-card__state" data-unit-state></span></span>
+      <span class="unit-card__title">{{ u.title }}</span>
+      <span class="unit-card__mark" data-unit-state><span class="unit-card__tick" aria-hidden="true">{% inlineSvg "check" %}</span><span data-unit-word></span></span>
     </a></li>
     {%- endfor %}
   </ul>
   {%- endfor %}
-</section>
+</details>
 {%- endfor %}
 <div class="glist subjects__set"><div class="glist__group"><div class="glist__rows">
   <button type="button" class="glist__row" role="switch" id="checks-back" aria-checked="true"><span class="glist__label">Checks come back</span><span class="switch__track" aria-hidden="true"></span></button>

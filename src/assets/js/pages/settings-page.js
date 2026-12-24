@@ -201,6 +201,8 @@ export function mountSettingsPage({ signal } = {}) {
     return o ? o.value : "";
   }
   function isChanged(c) {
+    /* At rest on a build, which nobody changed (settings-keyboard.js). */
+    if (c.dataset.resting !== undefined) return false;
     const d = defaultOf(c);
     if (d === AUTO) {
       /* Unset is Automatic. 0 is Automatic for a size or a width, and a

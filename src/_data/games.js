@@ -248,9 +248,12 @@ export default withPlaceIcons([
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
     why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
     modes: [
-      { id: "square", key: "fireworks-square", label: "Town square", pace: true, line: "The square, the streets and the rooftops of a small town." },
-      { id: "harbor", key: "fireworks-harbor", label: "Harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
-      { id: "fair", key: "fireworks-fair", label: "Hill fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      { id: "square", key: "fireworks-square", label: "Town square", icon: "town-square", pace: true, line: "The square, the streets and the rooftops of a small town." },
+      { id: "harbor", key: "fireworks-harbor", label: "Harbor", icon: "harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
+      { id: "fair", key: "fireworks-fair", label: "Hill fair", icon: "hill-fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      /* `times`: a mode with two bests, how long a round lasted and its
+         score (games/shell.js). */
+      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
     ],
     aliases: {},
     howto: [
@@ -262,12 +265,22 @@ export default withPlaceIcons([
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
       "The finale is ten seconds in which every right key is a rocket.",
       "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
-      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good.",
+      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. The place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
+      "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good. Endless flies the ones you have, and earns none.",
     ],
   },
   {
     id: "fire",
     title: "Keep the Fire",
+    /* The fires to choose from on the start screen, each with the colors its
+       small picture is drawn in. A fire is a look and changes no rule
+       (games/fire-stage.js FIRES; plans/keep-the-fire.md, section 33). */
+    fires: [
+      { id: "wood", label: "Wood", colors: ["#c9321c", "#ffa826", "#fff6d6"] },
+      { id: "copper", label: "Copper", colors: ["#0f6b4a", "#4fd07a", "#f1ffe0"] },
+      { id: "driftwood", label: "Driftwood", colors: ["#1c4a9a", "#58b8f0", "#f0fbff"] },
+      { id: "charcoal", label: "Charcoal", colors: ["#a8482a", "#f4dcc0", "#ffffff"] },
+    ],
     /* The newest game. One game only carries the mark; check-games
        holds that. Keep the Fire took it from Fireworks (plans/games.md). */
     newest: true,

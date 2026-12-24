@@ -39,7 +39,7 @@ What was mended, for every poem:
 
 The twelve books added after release 803 were read by a draw of their own, 100 poems. No serious fault was found. The small ones pointed at more than themselves:
 
-- Two of Cory's lines had been broken where the printed page turned a long line over. A rule now finds such lines (`unturn` in `scripts/verse/mended.mjs`): in a poem whose lines start with a capital, a line that starts with a small letter after a long one is the end of that line. It made about 2,400 lines whole in 28 books, Whittier, Edgar Guest and D. H. Lawrence most of all.
+- Two of Cory's lines had been broken where the printed page turned a long line over. A rule now finds such lines (`unturn` in `scripts/verse/mended.mjs`): in a poem whose lines start with a capital, a line that starts with a small letter after a long one is the end of that line. It made 2,472 lines whole, in 224 poems of 28 books, Whittier, Edgar Guest and D. H. Lawrence most of all.
 - A footnote's number, a stray quotation mark, and a printer's initials were left in a few poems. Those are mended one by one in the same file, with plain misprints of the pages, and the importer stops when a page no longer has what a mend names.
 - Two poems had another run on at the end, and one had a second poem after it that its book gives no name.
 

@@ -21,7 +21,7 @@ The chart counts the {{ keyboardsGuide.earnedCount }} earned things with the res
 A keyboard {% if site.quarters.on %}on your desk{% else %}in use{% endif %} shows in these places.
 
 {% if site.quarters.on %}- On the desk in your room.
-{% else %}{% endif %}- Under your typing text, in its own form and colors: a split keyboard is split, and a full size one has its number pad. The keys keep the layout you type on, whatever it is: QWERTY, Dvorak, Colemak or any other the site offers. On a phone, only its typing keys are drawn, so the letters stay large enough to read.
+{% else %}{% endif %}- Under your typing text, in its own form and colors: a split keyboard is split, and a full size one has its number pad. The keys keep the layout you type on, whatever it is: QWERTY, Dvorak, Colemak or any other the site offers. A phone draws all of it, smaller.
 - In the workbench, and in the picture you save there, with its cable, wrist rest and mat.
 - In the key map in [Stats](/stats/), which takes the form, the caps and the case only, so its colors still mean what they did.
 {% if site.accounts.enabled %}- On your [public page](/you/page/), on its own card, with its cable, wrist rest and mat, while **Show my keyboard** is on.

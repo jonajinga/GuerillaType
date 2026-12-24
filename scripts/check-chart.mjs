@@ -46,6 +46,10 @@
         them all.
      L. When the chart's code does not come, a line says so, and Try again
         draws it.
+     O. Compare with: the runs there are, one at a time, each drawn from its
+        own keystrokes, read, spoken, and in the table; the usual, a level
+        line that can be turned off; the choice told, and kept; and a run
+        whose keystrokes are gone left out.
 
    Usage: BASE_URL=http://127.0.0.1:8765 npm run chart
    SHOT_DIR=<folder> keeps pictures. */
@@ -112,12 +116,15 @@ console.log("\nThe drawing's own parts, and what is kept");
   CC.putRunChoices(p2, { off: [], table: false, sort: { by: "time", dir: "asc" } });
   chk(same(full, { charts: { run: { off: ["raw"], table: true, sort: { by: "speed", dir: "desc" } } } }) && same(p2, {}), "E. a choice at its default is left out, and so is an empty list of charts", JSON.stringify([full, p2]));
   const odd = CC.runChoices({ charts: { run: { off: ["raw", "wind", 7], table: "yes", sort: { by: "wind", dir: "up" } } } });
-  chk(same(odd, { off: ["raw"], view: "seconds", table: false, sort: { by: "time", dir: "asc" } }) && same(CC.runChoices({ charts: 4 }).off, []), "E. what it cannot read is dropped", JSON.stringify(odd));
+  chk(same(odd, { off: ["raw"], view: "seconds", compare: "", table: false, sort: { by: "time", dir: "asc" } }) && same(CC.runChoices({ charts: 4 }).off, []), "E. what it cannot read is dropped", JSON.stringify(odd));
   chk(L.cardLayout({ ...old, charts: { run: { off: ["speed"] } } }).chart.raw === true && L.cardLayout({ ...old, charts: { run: { off: ["speed"] } } }).chart.speed === false && L.cardLayout(old).chart.height === "tall", "E. once the chart keeps its own lines the layout's are not read, and its height still is");
   const w1 = {};
   CC.putRunChoices(w1, { view: "words" });
   const w2 = structuredClone(w1);
   CC.putRunChoices(w2, { view: "seconds" });
+  const c1 = {};
+  CC.putRunChoices(c1, { compare: "last", off: ["usual"] });
+  chk(same(c1, { charts: { run: { off: ["usual"], compare: "last" } } }) && CC.runChoices(c1).compare === "last" && CC.runChoices({ charts: { run: { compare: "worst" } } }).compare === "", "O. the run compared with is kept, and one it does not know is not", JSON.stringify(c1));
   chk(same(w1, { charts: { run: { view: "words" } } }) && CC.runChoices(w1).view === "words" && same(w2, {}), "N. Words is kept, and Seconds, the default, is left out", JSON.stringify([w1, w2]));
   const { mergeDeep } = await import("../src/assets/js/sync/merge.js");
   const ts = {}, both = mergeDeep("charts", { run: { off: ["raw"] } }, { run: { table: true } }, { charts: "2026-12-23T01:00:00.000Z", "charts.run": "2026-12-23T01:00:00.000Z", "charts.run.off": "2026-12-23T01:00:00.000Z" }, { charts: "2026-12-23T02:00:00.000Z", "charts.run": "2026-12-23T02:00:00.000Z", "charts.run.table": "2026-12-23T02:00:00.000Z" }, ts);
@@ -146,8 +153,10 @@ const draw = (p, run, extra = {}) => p.evaluate(async ([r, x]) => {
   host.id = "chart-gate"; host.className = "results results--run"; host.style.margin = "0 auto";
   host.innerHTML = `<div class="results__chart" id="gate-slot"></div>`;
   document.querySelector("main").prepend(host);
-  window.gateTold = [];
-  mountRunDetail(null, { ...r, ...x, onChoice: (c) => window.gateTold.push(c), slots: { chart: host.firstElementChild } });
+  window.gateTold = []; window.gateAsked = 0;
+  const { beside, ...more } = x;
+  if (beside) more.others = async () => { window.gateAsked++; return beside; };
+  mountRunDetail(null, { ...r, ...more, onChoice: (c) => window.gateTold.push(c), slots: { chart: host.firstElementChild } });
   for (let k = 0; k < 200 && !host.querySelector("svg, table"); k++) await new Promise((d) => setTimeout(d, 25));
   scrollTo(0, 0);
 }, [run, extra]);
@@ -291,6 +300,50 @@ tasks.push(async () => {
   await p.keyboard.press("Escape"); await p.click(`${G} [data-chart-table]`);
   const chartBack = await read(p);
   chk(!!chartBack.speed && !chartBack.raw && !(await tab()), "F. and Table, pressed again, brings the chart back", JSON.stringify(chartBack.keys));
+  chk(!p.errs.length, "no page errors", p.errs.join("; "));
+  await p.context().close();
+});
+/* ---- O, another run beside this one ---- */
+tasks.push(async () => {
+  const p = await open(1440), G = "#chart-gate", f = figures(truth.minute, "wpm"), n = truth.minute.series.seconds;
+  const other = made(100, 120, 0), theirs = analyseRun(other.keylog, other.target, { ms: other.ms, deadline: 0, prefs: {}, mode: "words", smooth: 3 }).series.wpm;
+  const beside = [{ id: "best", name: "Your best run", short: "best", run: other }, { id: "last", name: "Your last run", short: "last", run: RUNS.ten }];
+  await draw(p, RUNS.minute, { usual: 71.5, beside });
+  await p.waitForSelector(`${G} [data-other]`, { state: "attached", timeout: 10000 });
+  await p.click(`${G} .run-chart__show`);
+  const parts = () => p.evaluate(() => { const l = document.querySelector("#chart-gate .run-chart__list"), g = l.querySelector('[role="radiogroup"]'); return { lines: [...l.querySelectorAll('[role="switch"]')].map((b) => b.textContent.trim()), group: g ? g.getAttribute("aria-label") : "", others: g ? [...g.querySelectorAll('[role="radio"]')].map((b) => `${b.textContent.trim()} ${b.getAttribute("aria-checked")}`) : [], open: l.checkVisibility() }; });
+  const at0 = await parts();
+  chk(same(at0, { lines: ["Speed", "Raw speed", "Mistakes", "Your usual"], group: "Compare with", others: ["Nothing true", "Your best run false", "Your last run false"], open: true }), "O. Show has the usual as a fourth line, and under Compare with the runs there are, with nothing chosen", JSON.stringify(at0));
+  const level = await p.evaluate(() => { const q = (s) => document.querySelector(`#chart-gate ${s}`), l = q(".run-chart__level"), a = [...document.querySelectorAll("#chart-gate .chart__axis")].pop(), b = l.getBBox(); return [b.y, Number(a.getAttribute("y1")), getComputedStyle(l).strokeDasharray, getComputedStyle(q(".run-chart__raw")).strokeDasharray]; });
+  const before = await read(p), top = before.side.at(-1), perY = (before.axis[2] - (top.y - 4)) / Number(top.t);
+  chk(Math.abs((level[1] - level[0]) / perY - 71.5) < 0.3 && level[2] !== level[3], "O. the usual is a level line at its speed, with a stroke of its own", JSON.stringify([level, (level[1] - level[0]) / perY]));
+  await p.focus(`${G} [data-other=""]`); await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter");
+  await p.waitForSelector(`${G} .run-chart__other`, { state: "attached", timeout: 10000 });
+  const on = await parts(), both = await read(p);
+  const drawn = await p.evaluate(() => [...document.querySelector("#chart-gate .run-chart__other").getAttribute("d").matchAll(/(?:M|L)([\d.-]+) ([\d.-]+)|C[\d.-]+ [\d.-]+ [\d.-]+ [\d.-]+ ([\d.-]+) ([\d.-]+)/g)].map((m) => [Number(m[1] ?? m[3]), Number(m[2] ?? m[4])]));
+  const t2 = both.side.at(-1), per = (both.axis[2] - (t2.y - 4)) / Number(t2.t), back = drawn.map(([x, y]) => [((x - both.axis[0]) / (both.axis[1] - both.axis[0])) * n, (both.axis[2] - y) / per]);
+  const from = theirs.findIndex((v) => v > 0), want = theirs.slice(0, n).map((v, i) => [i + 1, v]).slice(from);
+  chk(on.open && on.others[1] === "Your best run true" && on.others[0] === "Nothing false" && back.length === want.length && back.every((q, i) => Math.abs(q[0] - want[i][0]) < 0.05 && Math.abs(q[1] - want[i][1]) < 0.12 / per + 0.05), "O. the best run chosen is drawn from its own keystrokes, second for second, and ends where it ended", JSON.stringify([back.length, want.length, back.slice(0, 3), want.slice(0, 3)]));
+  await p.keyboard.press("Escape");
+  await p.focus(`${G} .run-detail__chart`); await p.keyboard.press("Home");
+  for (let k = 1; k < 10; k++) await p.keyboard.press("ArrowRight");
+  const ten = await read(p), sayBest = `${unitValueText(theirs[9], "wpm")} best`;
+  await p.click(`${G} [data-chart-table]`);
+  const tbl = await p.evaluate(() => { const t = document.querySelector("#chart-gate table"), r = t.tBodies[0].rows[9]; return [[...t.tHead.rows[0].cells].map((c) => c.textContent).join(), [...r.cells].map((c) => c.textContent)]; });
+  chk(ten.out.includes(sayBest) && ten.said === ten.out && /best/i.test(tbl[0]) && tbl[1].includes(unitValueText(theirs[9], "wpm")), "O. its speed is in the reading, in what is spoken, and in a column of the table", JSON.stringify([ten.out, tbl]));
+  await p.click(`${G} [data-chart-table]`);
+  const told = await p.evaluate(() => [window.gateTold.map((c) => c.compare), window.gateAsked]);
+  await p.click(`${G} .run-chart__show`); await p.click(`${G} [data-other=""]`);
+  const none = await p.evaluate(() => [!!document.querySelector("#chart-gate .run-chart__other"), window.gateTold.at(-1).compare]);
+  chk(told[0].includes("best") && told[1] === 1 && same(none, [false, ""]), "O. the choice is told, to be kept; the runs are asked for once; and Nothing takes the line away", JSON.stringify([told, none]));
+  await draw(p, RUNS.minute, { usual: 71.5, beside: beside.slice(1), choices: { off: ["usual"], compare: "best", view: "seconds", table: false } });
+  await p.waitForSelector(`${G} [data-other]`, { state: "attached", timeout: 10000 });
+  await p.click(`${G} .run-chart__show`);
+  const gone = await parts(), clean = await p.evaluate(() => [!!document.querySelector("#chart-gate .run-chart__other"), !!document.querySelector("#chart-gate .run-chart__level")]);
+  await draw(p, RUNS.minute, { beside: [] });
+  await p.waitForTimeout(200);
+  const alone = await parts();
+  chk(same(gone.others, ["Nothing true", "Your last run false"]) && same(clean, [false, false]) && alone.group === "" && alone.lines.length === 3 && f.speed.length === n, "O. a run that is not there is left out with no word about it, a usual turned off stays off, and with nothing to offer the list has no such part", JSON.stringify([gone, clean, alone]));
   chk(!p.errs.length, "no page errors", p.errs.join("; "));
   await p.context().close();
 });

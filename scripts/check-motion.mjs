@@ -1180,6 +1180,7 @@ const OWN = {
   "pages/quarters-art.css": "pictures that move", "pages/quarters.css": "the room's sky, a drawn scene",
   "pages/game.css": "the games are drawn scenes", "pages/game-boss.css": "the games are drawn scenes", "pages/together.css": "the games are drawn scenes",
   "pages/live-aids.css": "the on-screen keyboard has times of its own, one for a key going down and one for it coming up",
+  "pages/tapped-keys.css": "the same keyboard's times, on the one tapped on a phone",
 };
 /* A time outside the set has a name in the rule that uses it, and only these: a
    rhythm (the cursor's blink), a time to read by, and the step between two

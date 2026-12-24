@@ -56,6 +56,7 @@
    round posts itself when it ends, under Post my runs to the boards,
    and one line under the end card's buttons says where it went. */
 
+import { lastedText, lastedSpoken } from "./lasted.js";
 import { bestChipHtml } from "../util/best-chip.js";
 import { reducedMotion } from "../util/motion.js";
 import { attachInput } from "../engine/input-capture.js";
@@ -204,13 +205,15 @@ export function runGame(game) {
   function readBest(id) {
     const p = getActive() || {};
     const m = ((p.gameStats || {}).byMode || {})[keyOf(id)] || {};
-    return { score: Number(m.highScore) || 0, streak: Number(m.bestStreak) || 0, wins: Number(m.wins) || 0, count: Number(m.bestCount) || 0 };
+    return { score: Number(m.highScore) || 0, streak: Number(m.bestStreak) || 0, wins: Number(m.wins) || 0, count: Number(m.bestCount) || 0, seconds: Number(m.bestSeconds) || 0 };
   }
   /* Each mode's tab carries the mode and your personal best in it (the
      quiet sweep, plans/quiet.md, section 7): the best under the name,
      and nothing there before there is one. The line under the tabs is
      shown only to say why a mode cannot start yet. */
   const scoreText = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
+  /* Modes drawn as icons name the chosen one, and its bests, under the row. */
+  const nowLine = $("gx-now");
   function paintModes() {
     el.modes.forEach((b) => {
       const id = formOf(b.dataset.gxMode);
@@ -219,9 +222,12 @@ export function runGame(game) {
       const block = game.modeBlocked && game.modeBlocked(id, { readBest });
       b.toggleAttribute("data-blocked", !!block);
       const slot = b.querySelector("[data-gx-best]");
-      const score = readBest(id).score;
+      const { score, seconds } = readBest(id);
       const html = score ? `<span class="visually-hidden">, personal best </span>${esc(scoreText(score))}` : "";
-      if (slot && slot.innerHTML !== html) slot.innerHTML = html;
+      /* A mode with two bests shows the longest round over the score. */
+      const long = seconds ? `<span class="gx-mode__long"><span class="visually-hidden">, longest show </span>${lastedText(seconds)}</span>` : "";
+      if (slot && slot.innerHTML !== long + html) slot.innerHTML = long + html;
+      if (on && nowLine) nowLine.innerHTML = [`<b>${esc(modeOf(id).label)}</b>`, score ? `<span>Best ${esc(scoreText(score))}</span>` : "", seconds ? `<span>Longest ${lastedText(seconds)}</span>` : ""].filter(Boolean).join(" ");
     });
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
     if (lengthBox) {
@@ -518,7 +524,7 @@ export function runGame(game) {
     tally.right++;
     tally.rights.push(gameMs);
     if (!buffer) tally.burstAt = gameMs;
-    playKey();
+    playKey(ch);
     bad = false;
     if (res === "done") {
       /* The speed of the keys alone: a word's letters after its first,
@@ -671,6 +677,7 @@ export function runGame(game) {
     layout();
     el.arena.querySelector(".gx-hud__mode").textContent = modeOf(mode).label;
     el.hudBest.textContent = readBest(mode).score ? (game.formatScore ? game.formatScore(readBest(mode).score, UNIT) : readBest(mode).score.toLocaleString()) : "None yet";
+    if (modeOf(mode).times && readBest(mode).seconds) el.hudBest.textContent = `${lastedText(readBest(mode).seconds)}, ${readBest(mode).score.toLocaleString()}`;
     buffer = ""; bad = false;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {}, rights: [], lost: [], missed: {} };
     api.pace = hasPace(mode) ? paceOf(getActive(), keyOf(mode)) : null;
@@ -854,7 +861,8 @@ export function runGame(game) {
     const even = clock ? clock.even : false;
     clock = null;
     /* The round's speed, the one speed a person is shown. */
-    const wpm = gameMs > 0 ? (tally.right / 5) / (gameMs / 60000) : 0;
+    const roundMs = sum.typedMs || gameMs;          // without the rests a game gives
+    const wpm = roundMs > 0 ? (tally.right / 5) / (roundMs / 60000) : 0;
     /* The fastest the keys themselves came, for the flag limit only. */
     const typingMin = tally.typingMs / 60000;
     const burst = Math.max(wpm, sum.burstWpm != null ? sum.burstWpm : (typingMin > 0 ? (tally.typedChars / 5) / typingMin : 0));
@@ -871,7 +879,10 @@ export function runGame(game) {
     const isBest = save && kept && counts && score > 0 && score > before.score;
     /* The heading and the fireworks: a best was beaten, or the round was
        won. A first round that was lost beat nothing. */
-    const newBest = isBest && (before.score > 0 || !!sum.won);
+    /* The other best of a mode with two: the longest round, in whole seconds. */
+    const seconds = modeOf(mode).times ? Math.floor((sum.typedMs || 0) / 1000) : 0;
+    const isLongest = save && kept && seconds > before.seconds;
+    const newBest = (isBest && (before.score > 0 || !!sum.won)) || (isLongest && before.seconds > 0);
     /* A round given up makes no sound; one that ran its time closes softly. */
     if (!outcome.quit) {
       const lost = sum.won === false || !!sum.lost;
@@ -897,6 +908,7 @@ export function runGame(game) {
           const k = keyOf(mode);
           const m = p.gameStats.byMode[k] || { highScore: 0, bestStreak: 0, rounds: 0, totalCaught: 0 };
           if (counts && score > (m.highScore || 0)) m.highScore = score;
+          if (seconds > (Number(m.bestSeconds) || 0)) m.bestSeconds = seconds;
           if (tally.bestStreak > (m.bestStreak || 0)) m.bestStreak = tally.bestStreak;
           m.bestCount = Math.max(Number(m.bestCount) || 0, sum.count || 0);
           if (sum.won) m.wins = (m.wins || 0) + 1;
@@ -948,17 +960,18 @@ export function runGame(game) {
     /* The end screen. */
     el.arena.hidden = true;
     el.end.hidden = false;
-    const title = newBest ? "New personal best" : sum.title || "Round over";
+    const title = newBest && seconds ? (isLongest && isBest ? "Your longest show and highest score" : isLongest ? "Your longest show" : "Your highest score") : newBest ? "New personal best" : sum.title || "Round over";
     el.endTitle.textContent = title;
     /* Typing Race's score is its speed, so the card says it once, exact,
        and has no row for it. */
     el.endScore.innerHTML = game.formatScore
       ? `<span class="gx-end__big">${esc(speedText(wpm, UNIT))}</span>`
       : `<span class="gx-end__big">${score.toLocaleString()}<span class="gx-end__unit"> points</span></span>`;
-    const scoreSaid = el.endScore.textContent.trim();
+    if (seconds) el.endScore.innerHTML = `<span class="gx-end__big">${lastedText(seconds)}</span>`;
+    const scoreSaid = seconds ? `It lasted ${lastedSpoken(seconds)}, and scored ${score.toLocaleString()} points` : el.endScore.textContent.trim();
     /* The score counts up as the card comes, and it alone: a setting such as
        the pace is not earned (plans/motion-2.md, M8). */
-    countUp([el.endScore.querySelector(".gx-end__big")]);
+    if (!seconds) countUp([el.endScore.querySelector(".gx-end__big")]);
     const rows = [
       ["Accuracy", keys ? acc + "%" : "Nothing typed"],
       ...(game.formatScore ? [] : [["Speed", speedText(wpm, UNIT)]]),
@@ -970,7 +983,7 @@ export function runGame(game) {
     const next = sum.won && api.pace ? nextPace(api.pace) : null;
     el.nextBtn.hidden = !next;
     if (next) { el.nextBtn.dataset.pace = String(next); el.nextBtn.textContent = `Try ${ruleText(next, UNIT)}`; }
-    if (api.pace) el.endStats.insertAdjacentHTML("beforeend", `<div class="gx-end__stat"><dt>Pace</dt><dd>${esc(ruleText(api.pace, UNIT))}</dd></div>`);
+    if (api.pace) el.endStats.insertAdjacentHTML("beforeend", `<div class="gx-end__stat"><dt>Pace</dt><dd>${esc(sum.pace || ruleText(api.pace, UNIT))}</dd></div>`);
     paintLook(sum);
     /* A game may add a table of its round (Typing Golf's scorecard):
        { caption, head, rows, foot }, text only. */
@@ -998,7 +1011,9 @@ export function runGame(game) {
        with its figure in bold; and the service points, the gain in
        bold. The words and the space between the two are as before. */
     const svc = sentences(service.text, service.line);
-    const bestHtml = !bestText ? ""
+    const chip = (name, is, was, now, f) => (is && was ? `<span class="results__chip results__chip--best is-new">${name}. The last was <b class="results__chip-v">${esc(f(was))}</b>.</span>` : is ? "" : bestChipHtml(`${name}: ${f(now)}.`));
+    const bestHtml = seconds ? [chip("Longest show", isLongest, before.seconds, after.seconds, lastedText), chip("Highest score", isBest, before.score, after.score, (n) => n.toLocaleString())].filter(Boolean).join(" ") || "Your first show in this mode."
+      : !bestText ? ""
       : newBest ? `<span class="results__chip results__chip--best is-new">${before.score ? `Your last best was <b class="results__chip-v">${esc(fmt(before.score))}</b>.` : esc(bestText)}</span>`
         : bestChipHtml(bestText);
     const svcHtml = svc ? `<span class="results__chip gx-end__svc">${esc(svc).replace(/^(\+[\d,.]+)/, '<b class="results__chip-v">$1</b>')}</span>` : "";

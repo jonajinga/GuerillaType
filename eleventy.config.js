@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
+import { footFiles, footLineSets } from "./lib/foot-camp.js";
 import { shareData, letPagesGo } from "./lib/build-memory.js";
 import { iconMarkup } from "./lib/icon-family.js";
 import { menuIcon, tabIcon, menuIconsAddress } from "./lib/menu-icons.js";
@@ -215,6 +216,7 @@ const CSS_ORDER = [
   /* Picture stories: the shelf and the page that plays one. */
   "pages/story.css",
   "pages/course.css",
+  "pages/first-keys.css",
   "pages/article.css",
   /* The guide's pictures, tabs, charts and flow charts (shortcodes in
      scripts/lib/guide/): a page partial of the article bundle, so only
@@ -232,6 +234,7 @@ const CSS_ORDER = [
      practice page and the games draw it. Out of global.css for its
      budget too. */
   "pages/virtual-keyboard.css",
+  "pages/tapped-keys.css",
   /* Pinned and recent on the typing page, and You, then Pinned: out of
      global.css for its budget (batch 6a). */
   "pages/pins.css",
@@ -397,17 +400,19 @@ const PAGE_BUNDLES = {
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
-  practice: ["pages/apple.css", "pages/modifiers.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/modifiers.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
   keyboard: ["pages/apple.css", "pages/live-aids.css", "pages/keyboard.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
-  game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css"],
-  together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
+  game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/game.css", "pages/game-boss.css"],
+  together: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/game.css", "pages/game-boss.css", "pages/racer-mark.css", "pages/together.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
-  story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css"],
-  course: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css", "pages/course.css"],
+  story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/story.css"],
+  /* First keys, and the page a child's place opens on. */
+  firstkeys: ["pages/apple.css", "pages/first-keys.css"],
+  course: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/tapped-keys.css", "pages/story.css", "pages/course.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
@@ -476,6 +481,7 @@ const PAGE_CSS_RULES = [
   [/^\/games\/$/, "games"],
   [/^\/picture-stories\/(play\/)?$/, "story"],
   [/^\/courses\/(unit\/)?$/, "course"],
+  [/^\/(first-keys|child)\/$/, "firstkeys"],
   [/^\/games\/together\/$/, "together"],
   [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.
@@ -1095,6 +1101,7 @@ export default async function (eleventyConfig) {
   const readSiteRelease = () => { siteRelease = readRelease("./src/changelog", process.env.GT_ACCOUNTS === "1"); };
   readSiteRelease();
   eleventyConfig.on("eleventy.before", readSiteRelease);
+  eleventyConfig.addGlobalData("footLines", () => footLineSets());
   eleventyConfig.addGlobalData("siteRelease", () => (siteRelease ? { ...siteRelease, mark: RELEASE_MARK } : null));
   eleventyConfig.addPlugin((config) => {
     config.addTransform("release-number", (content, outputPath) =>
@@ -1173,6 +1180,12 @@ export default async function (eleventyConfig) {
         fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
       }
     } catch (e) { if (/minify failed/.test(String(e && e.message))) throw e; console.warn("[11ty:page-css] failed:", e && e.message); }
+    /* The footer's camp (partials/footer/site-footer.njk): its stylesheet,
+       linked above the footer on every page, and what assets/js/foot/camp.js
+       fetches when the footer is near (lib/foot-camp.js). */
+    fs.writeFileSync(path.resolve("_site/assets/css/foot.css"), minifyCss("foot.css", readPartial("foot.css")));
+    fs.mkdirSync(path.resolve("_site/assets/foot"), { recursive: true });
+    for (const [name, data] of Object.entries(footFiles())) fs.writeFileSync(path.resolve("_site/assets/foot", `${name}.json`), JSON.stringify(data));
     /* Every theme but Light and Dark, one small file each, loaded only
        while it is in use (see the comment above DEFAULT_THEMES in
        src/_data/themes.js). Written as generated: each is one rule set

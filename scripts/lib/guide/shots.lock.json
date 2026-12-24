@@ -4478,16 +4478,17 @@
   "game-fireworks-computer-dark": {
     "file": "game-fireworks-computer-dark.webp",
     "width": 1568,
-    "height": 732,
-    "bytes": 18486,
-    "sha": "f2fbac488e5ac86dd1560e839ca12f8791077a1c0beec7b71b3d2d232959cace",
+    "height": 826,
+    "bytes": 20452,
+    "sha": "9ae77cf57715d97125a5275293e3e00a306216aa19f19150d8aa252b26f39e17",
     "fp": {
       "off": {
-        "hash": "9d7ad7eb8fcf04344cf95e477a44b62507c9ca3ff31c00eff509b7526e6c39cc",
-        "n": 42,
+        "hash": "5f437239a16c87c2751cb08c0bb57e674e0a710412d4b40864add50347db9e19",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4496,14 +4497,15 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       },
       "on": {
-        "hash": "9d7ad7eb8fcf04344cf95e477a44b62507c9ca3ff31c00eff509b7526e6c39cc",
-        "n": 42,
+        "hash": "5f437239a16c87c2751cb08c0bb57e674e0a710412d4b40864add50347db9e19",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4512,23 +4514,24 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       }
     }
   },
   "game-fireworks-computer-light": {
     "file": "game-fireworks-computer-light.webp",
     "width": 1568,
-    "height": 732,
-    "bytes": 19318,
-    "sha": "2ee68c9e14eaf8462cccc7793444faad6f1a7f9cade1d52c42b9fd0e115ba6ed",
+    "height": 826,
+    "bytes": 20962,
+    "sha": "bdcc31350dbdc0e3df16225fe23b6019f4c5bc9922893162275b807deac9a537",
     "fp": {
       "off": {
-        "hash": "696364ac0fb40afb02e80f20e6f86f943cae44526ce7fa350842bdacccd75282",
-        "n": 42,
+        "hash": "48feb7239828bf72df8b535648a339a8abab5e99fadac0444883aa34e838b93e",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4537,14 +4540,15 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       },
       "on": {
-        "hash": "696364ac0fb40afb02e80f20e6f86f943cae44526ce7fa350842bdacccd75282",
-        "n": 42,
+        "hash": "48feb7239828bf72df8b535648a339a8abab5e99fadac0444883aa34e838b93e",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4553,23 +4557,24 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       }
     }
   },
   "game-fireworks-phone-dark": {
     "file": "game-fireworks-phone-dark.webp",
     "width": 748,
-    "height": 786,
-    "bytes": 17470,
-    "sha": "2b4fff6346a4e23624382e6f26c8274c23ef8c0c6eb03f9df03a388822c0d8d1",
+    "height": 880,
+    "bytes": 18638,
+    "sha": "72a6b87f37da0ccefc54d8523a3458c1c85eb36a09ec6d48131825545ec08628",
     "fp": {
       "off": {
-        "hash": "d5ee9240a8d4094f12f95867169b07810def43922bbfc5c83f54d55e466bf19b",
-        "n": 42,
+        "hash": "e2bdd12d1ae26087cc610cd1b67a18e550da83c1fe504febbb5eb5db5f52db99",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4578,14 +4583,15 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       },
       "on": {
-        "hash": "d5ee9240a8d4094f12f95867169b07810def43922bbfc5c83f54d55e466bf19b",
-        "n": 42,
+        "hash": "e2bdd12d1ae26087cc610cd1b67a18e550da83c1fe504febbb5eb5db5f52db99",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4594,23 +4600,24 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       }
     }
   },
   "game-fireworks-phone-light": {
     "file": "game-fireworks-phone-light.webp",
     "width": 748,
-    "height": 786,
-    "bytes": 17968,
-    "sha": "4522571102ddbf48fb81ed9cdb062ad10bbb9cc2d00f4c24c44a237fdd6937af",
+    "height": 880,
+    "bytes": 19274,
+    "sha": "8466ba0884f5461c3c91a056fd35a4394ab8d1c68d2b9cb2d8ee6eb52b57aee7",
     "fp": {
       "off": {
-        "hash": "6c07cea7257cab1bfd6aa03135a1e4ecc57c9adea330677313cbd1a205cd3836",
-        "n": 42,
+        "hash": "a8df57ff2958b819e6f63b82a86e97881b997f2c3db5eb6e3c4d1947a375a49b",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4619,14 +4626,15 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       },
       "on": {
-        "hash": "6c07cea7257cab1bfd6aa03135a1e4ecc57c9adea330677313cbd1a205cd3836",
-        "n": 42,
+        "hash": "a8df57ff2958b819e6f63b82a86e97881b997f2c3db5eb6e3c4d1947a375a49b",
+        "n": 54,
         "texts": [
           "40 wpm",
           "Each clean word launches a rocket. Set t",
+          "Endless",
           "Fireworks",
           "Games",
           "Harbor",
@@ -4635,7 +4643,7 @@
           "Start",
           "Town square"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
       }
     }
   },
@@ -6207,12 +6215,12 @@
     "file": "lesson-page-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31436,
-    "sha": "239835e8fb7e2d4ecc2b8d354e90ad69facb0d7fcec6c56ccde391d0301b5ad1",
+    "bytes": 31606,
+    "sha": "0c7807b492b39dd23c04ffdce0cc2deb9460962d434e01a1eb0689f4b7d266d2",
     "fp": {
       "off": {
-        "hash": "4c7740143bbf28de1d726abaa3e16d4470528f40a8fbdd0e20bb2bd9e3a1e0f8",
-        "n": 312,
+        "hash": "7f0abb1697e81a4ce568d443d89ba46b61328348cfd02425954113fa4cb0f400",
+        "n": 317,
         "texts": [
           "12 wpm",
           "95%",
@@ -6228,8 +6236,8 @@
         "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "d99d52f1c8d520da2ef028fe3780fc87958451651416bd4ed0901ba42e9fcc59",
-        "n": 312,
+        "hash": "8219bcf80881de8f4d23936d19c04938c28f0d9da1a7007643efb16dd5d18ec5",
+        "n": 317,
         "texts": [
           "12 wpm",
           "95%",
@@ -6250,12 +6258,12 @@
     "file": "lesson-page-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 33230,
-    "sha": "02f26fe5ec4e4382464df53cc677e16b6de2627ab7517d7db319f0b9caba697e",
+    "bytes": 33410,
+    "sha": "7f3039ddb510c8a81f3ba1f6cdddcd2ca8a7708d3056e08d7ac2bb7d0990014c",
     "fp": {
       "off": {
-        "hash": "b0b922adaf379ced71abbcd25c7c0e35e126ddffb92405df54f9b0fee4328b93",
-        "n": 312,
+        "hash": "49ed4d0b2f8c63217a868781973cd36c0a138a87ed97384cf03eaeb98ea8fbd8",
+        "n": 317,
         "texts": [
           "12 wpm",
           "95%",
@@ -6271,8 +6279,8 @@
         "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "84bbd54afd4b65eb70c052f33bf0e0723403b516064cea9322405a2775af68e2",
-        "n": 312,
+        "hash": "82ba0500dc261040351468e5fb4b5c57d1ce59af3c95306f9974f7146a7541f4",
+        "n": 317,
         "texts": [
           "12 wpm",
           "95%",
@@ -6293,12 +6301,12 @@
     "file": "lesson-page-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23516,
-    "sha": "6d45459952958b9ff1311f727753941681fee7f94bf12176d9b18d3bfa5f01cc",
+    "bytes": 23774,
+    "sha": "a1836e98f6de35a74e0c40793111c428171a2a0394f4e585e5c528e8d95aabbd",
     "fp": {
       "off": {
-        "hash": "ab37dedb0bd14e19b38f6fae4cc3b069c403f516aa4a9bdd6d94cbd1ea8e260c",
-        "n": 334,
+        "hash": "61c2dd100165705436e2beda052ee6ce7b783f25e6bbc2950a8c32141339d79b",
+        "n": 339,
         "texts": [
           "12 wpm",
           "95%",
@@ -6312,8 +6320,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "ab37dedb0bd14e19b38f6fae4cc3b069c403f516aa4a9bdd6d94cbd1ea8e260c",
-        "n": 334,
+        "hash": "61c2dd100165705436e2beda052ee6ce7b783f25e6bbc2950a8c32141339d79b",
+        "n": 339,
         "texts": [
           "12 wpm",
           "95%",
@@ -6332,12 +6340,12 @@
     "file": "lesson-page-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24688,
-    "sha": "918f1d0eebe9fd11de53f4bcd9175dccd7199494a991ea4f990018e387e9b3e1",
+    "bytes": 25142,
+    "sha": "0af5bc8f4c505db43b354a4de90612f0b28e9d59be0678ef9a93cfe76488d4d8",
     "fp": {
       "off": {
-        "hash": "a04c4e453fa720990dff842d51ed7072e88cef716b556bc717312ca406a8972b",
-        "n": 334,
+        "hash": "31e2921f912e2d063ba7008de5ea6f6403d61d71f3c6e2c7a62e72f9bcd4117e",
+        "n": 339,
         "texts": [
           "12 wpm",
           "95%",
@@ -6351,8 +6359,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "a04c4e453fa720990dff842d51ed7072e88cef716b556bc717312ca406a8972b",
-        "n": 334,
+        "hash": "31e2921f912e2d063ba7008de5ea6f6403d61d71f3c6e2c7a62e72f9bcd4117e",
+        "n": 339,
         "texts": [
           "12 wpm",
           "95%",
@@ -16907,11 +16915,11 @@
     "file": "workbench-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 50012,
-    "sha": "831c2169d9b29791dd890a7e6800b1d98730ef4c145157d16b2bcfa7d812d0e5",
+    "bytes": 49982,
+    "sha": "69d7089c883af77a700e7ccb55c7a2b293294a7dd5dd547037fdc30a83e0b5ae",
     "fp": {
       "off": {
-        "hash": "580ffa77a19efa35f53f7bff146ad4535a7185e04bc4743db073c021be5c7d01",
+        "hash": "5ecfeac8449e7d6ee94e7818b138d40e07f75c956624599280b13592a0d45483",
         "n": 807,
         "texts": [
           "'",
@@ -16978,7 +16986,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "b9598ee2047c6293ebad47f0035ba1e162d24e816635ac55f7be6c447176c6bc",
+        "hash": "bb06465082d0e60fdf4172654389c65665ed2bc07ff9e530e1bdf2f276935377",
         "n": 807,
         "texts": [
           "'",
@@ -17050,11 +17058,11 @@
     "file": "workbench-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 52146,
-    "sha": "d7ba932322b5b97a16559d3eb59913854b072203abdab966b3660514d3a21a30",
+    "bytes": 52158,
+    "sha": "e74cf880b3f7ce03b0a4d7bcfc95a5b68db4c66066f8f21aeea682cd5b204d2a",
     "fp": {
       "off": {
-        "hash": "615baee4f39ce5157e2d3deef88207d31d520d9b5dd796c599fd559f847a80dc",
+        "hash": "5b228afd54f56bdc574b94383c48cd4f42f078dc747be01e2d24cff778146da5",
         "n": 807,
         "texts": [
           "'",
@@ -17121,7 +17129,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "c7b77002f1c174b245fe82ab468863c1118ca53262359e732a427287ae142528",
+        "hash": "b00648064384223b002254fa254e6bee6f6ba354e0006896820e393a5e5f0c17",
         "n": 807,
         "texts": [
           "'",
@@ -17193,11 +17201,11 @@
     "file": "workbench-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 37728,
-    "sha": "0d02d5809431f58ef3894fe7e11f3e148c749c9c46174f78119b1482a64db234",
+    "bytes": 37452,
+    "sha": "d56e34c0357bf42ba1c2cdb16ba735a9a35cafd4c5f6a8b48b88070590cb2fc3",
     "fp": {
       "off": {
-        "hash": "0be470fcc5ee0611eb648b4f2a9aa2e3aff4c9220b59e6dcc90ff4b3a647f015",
+        "hash": "2b09cbab1fac9118de5c9f8b80a1f0fc5a59705ae38fee2dbaf8a20fca54a71a",
         "n": 471,
         "texts": [
           "'",
@@ -17264,7 +17272,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "d834c7481018e9936b1573a66bc777cf46e0e3cdbbab21d53331e7d5686cdebb",
+        "hash": "ef91eef88d6a395ce15da800c05b90d267b1b70567bf4b27e65e53040a9721c4",
         "n": 471,
         "texts": [
           "'",
@@ -17336,11 +17344,11 @@
     "file": "workbench-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 39274,
-    "sha": "eb400a377dcd12bf8bc08d5fba9b089fa3e95e75314043e05889d9a2deb3847a",
+    "bytes": 39020,
+    "sha": "27067f710155dc53e6fef87d8b80c4dcddebd906e95ec497e6ecde8b970e8ae1",
     "fp": {
       "off": {
-        "hash": "8d50201ce6756e829b3a95620494f8c2159174b53995824738c5c60092f15153",
+        "hash": "9c12332351dac6daa9568578f9e8dbedbcaec9c33d5468fdc769a5481ed1d1b0",
         "n": 471,
         "texts": [
           "'",
@@ -17407,7 +17415,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "f027c0480c7eb47a8b5c10aefb04ac968b258837537a6ffb76337db58e14fdfe",
+        "hash": "104e8cb2232b076984343a035569562cfed89a4d5324dfee81ab868429aa707c",
         "n": 471,
         "texts": [
           "'",

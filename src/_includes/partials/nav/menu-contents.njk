@@ -44,7 +44,7 @@
     </a>
     {%- endif %}
     {%- if pn.quick %}
-    <section class="mc-start"{% if pn.quick.title %} aria-labelledby="{{ ns }}-start"{% else %} aria-label="Quick choices"{% endif %}>
+    <section class="mc-start"{% if pn.quick.join %} data-not-for-a-child{% endif %}{% if pn.quick.title %} aria-labelledby="{{ ns }}-start"{% else %} aria-label="Quick choices"{% endif %}>
       {%- if pn.quick.title %}
       <{{ h }} class="mc-start__title" id="{{ ns }}-start"><a class="mc-start__link{{ link }}" href="{{ pn.quick.href }}"{% if url == pn.quick.href %} aria-current="page"{% endif %}>{{ pn.quick.title }}{% inlineSvg "chevron-right" %}</a></{{ h }}>
       {%- endif %}

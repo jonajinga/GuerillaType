@@ -1,7 +1,7 @@
 ---
-release: tba-poem-of-the-day
-date: 2026-12-23
-order: 9833
+release: 838
+date: 2026-12-24
+order: 870
 title: "A poem for every day, and a search by any line"
 labels: [library]
 ---

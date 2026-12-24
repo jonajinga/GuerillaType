@@ -36,6 +36,11 @@ for (const [id, b] of Object.entries(readBooks())) if (b.done >= words[id]) done
 for (const e of document.querySelectorAll("[data-story-done]")) {
   const kept = done[e.dataset.storyDone];
   e.hidden = !kept;
-  if (kept) e.lastElementChild.textContent = speed && kept.wpm > 0 ? `Best: ${speedText(kept.wpm, speedUnit())}` : "Typed";
+  if (kept) {
+    /* The check says it is typed; the word is for a reader who cannot see it. */
+    const best = speed && kept.wpm > 0;
+    e.lastElementChild.textContent = best ? `Best: ${speedText(kept.wpm, speedUnit())}` : "Typed";
+    e.lastElementChild.classList.toggle("visually-hidden", !best);
+  }
 }
 </script>
