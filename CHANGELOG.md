@@ -7,6 +7,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
 - Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
 - The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
+- The site's own Goldberg pieces and the Nocturne Op. 9 No. 2 are credited to their collections too. Their files and ids stay.
 - `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
 - A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
 
@@ -8168,7 +8169,7 @@ All of this shows only with accounts on.
 
 ## Background sound (2026-11-08)
 
-- A steady sound to type to, under Settings, then Sound, then Background sound, and in the More menu's Sound list: brown, pink or white noise, rain, a fan or waves made in your browser; recordings of rain, a forest, a cafe and waves on a pebble beach; and ten calm pieces of music (lo-fi by HoliznaCC0, ambient piano by The Cynic Project, Bach's Goldberg Aria and a variation played by Kimiko Ishizaka, two Chopin nocturnes from Musopen), one at a time or all of them shuffled. Every recording is CC0 or in the public domain, and each is credited where it plays and on the license page.
+- A steady sound to type to, under Settings, then Sound, then Background sound, and in the More menu's Sound list: brown, pink or white noise, rain, a fan or waves made in your browser; recordings of rain, a forest, a cafe and waves on a pebble beach; and ten calm pieces of music (lo-fi by HoliznaCC0, ambient piano by The Cynic Project, Bach's Goldberg Aria and a variation from Open Goldberg Variations, two Chopin nocturnes from Musopen), one at a time or all of them shuffled. Every recording is CC0 or in the public domain, and each is credited where it plays and on the license page.
 - Nothing plays by itself. Press play in Settings or in the menu, or the new sound button beside More, which shows only while a sound is chosen. It has its own volume, 30% at first, apart from the key sounds'.
 - The sounds made in your browser download nothing and work offline. A recording downloads from this site only when you play it, and the browser keeps it for next time; music streams as it plays.
 - Leaving a page stops the sound; the next typing page or the reader offers it again with one press, and music goes on from the same track. Turn on Start with my first key and the first key of a test starts it instead. Pausing it keeps it paused in that tab.

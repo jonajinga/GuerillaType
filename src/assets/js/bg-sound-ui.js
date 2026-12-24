@@ -154,7 +154,7 @@ let lastTrack = null;
 controls.add((s) => {
   if (s.st.status === "failed" && s.st.error) say(s.st.error);
   const t = s.playing && s.st.track ? s.st.track.id : null;
-  if (t && lastTrack && t !== lastTrack) say(`Now playing: ${bgName(s.st.track)} ${bgFrom(s.st.track) === "from" ? "from" : "by"} ${s.st.track.artist}.`);
+  if (t && lastTrack && t !== lastTrack) say(`Now playing: ${bgName(s.st.track)} ${bgFrom(s.st.track)} ${s.st.track.artist}.`);
   lastTrack = t;
 });
 

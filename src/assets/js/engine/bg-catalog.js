@@ -80,11 +80,11 @@ export function bgPrefsOf(prefs) {
   };
 }
 
-/* Who a piece is by, in words. A classical piece from the data host is
-   credited to its composer and the collection it comes from: the
-   collection's page names who plays. */
-export const bgFrom = (t) => (t.hosted && t.composer ? "from" : t.composer ? "played by" : "by");
-export const bgBy = (t) => (t.composer ? `${t.composer}, ${bgFrom(t)} ${t.artist}` : t.artist);
+/* Who a piece is by, in words. A classical piece is credited to its
+   composer and the collection it comes from: the page it links to names
+   who plays. */
+export const bgFrom = (t) => (t.composer ? "from" : "by");
+export const bgBy = (t) => (t.composer ? `${t.composer}, from ${t.artist}` : t.artist);
 
 /* What plays, and who made it, as parts the page puts together: plain
    text, and a link where a source page exists. */
@@ -97,7 +97,7 @@ export function bgCreditParts(row) {
   const lic = c.license === "CC0" ? "CC0" : c.license === "Public domain" ? "Public domain" : c.license;
   if (row.kind === "music") {
     const what = row.composer ? `${row.name} (${row.composer})` : row.name;
-    return [`${what} ${bgFrom(row) === "from" ? "from" : "by"} `, { href: c.url, text: row.artist || c.by }, `. ${lic}.`];
+    return [`${what} ${bgFrom(row)} `, { href: c.url, text: row.artist || c.by }, `. ${lic}.`];
   }
   return [`${row.name}, recorded by `, { href: c.url, text: c.by }, ` (${c.site}). ${lic}.`];
 }
