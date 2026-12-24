@@ -9,14 +9,15 @@
    read, and nothing from them is run. scripts/check-verse-source.mjs then
    compares every poem with its book by a reading of its own, and holds
    back what does not agree (src/data/poems-held.json). */
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { MOVED_POEMS, GONE_POEMS } from "../src/assets/js/engine/poem-id.js";
 import { sePoems } from "./verse/se.mjs";
 import { htmlLines, textLines } from "./verse/lines.mjs";
 import { cut, tidyTitle, typeset, ROMAN } from "./verse/cut.mjs";
 import { SE, PG, MANY } from "./verse/sources.mjs";
 import { JOINED, RETITLE, NO_POEM } from "./verse/joined.mjs";
-import { COUNTED, MENDED, TURNED, unturn } from "./verse/mended.mjs";
+import { COUNTED, MENDED, STEADY, TURNED, unturn, unturnNames } from "./verse/mended.mjs";
 import { MORE } from "./verse/more.mjs";
 import { POETS } from "./verse/poets.mjs";
 import { FORMS, SUBJECTS, subjectsOf, formOf } from "./verse/shelves.mjs";
@@ -116,6 +117,7 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
     body.splice(i, 1, ...parts.filter((x) => x.length));
   }
   if (TURNED.has(book.ref)) body.splice(0, body.length, ...unturn(body, LEXICON));
+  if (STEADY.has(book.ref)) body.splice(0, body.length, ...unturnNames(body));
   /* The sisters who wrote a book together set their letters under their poems. */
   const end = body.at(-1);
   if (book.ref === 77549 && Array.isArray(end) && /^[aj]\.t\.$/i.test(end.at(-1).trim())) end.pop();
@@ -277,6 +279,7 @@ for (let i = poems.length - 1; i >= 0; i--) { const k = pieceOf(poems[i]); if (k
 
 /* Poems whose names have grown since they were given an address. */
 const ADDRESS = /** @type {Record<string, string>} */ ({
+  "james-russell-lowell--the-vision-of-sir-launfal-part-second": "james-russell-lowell--prelude-to-part-second",
   "stephen-crane--i-have-heard-the-sunset-song-of-the-birches": "stephen-crane--i-have-heard-the-sunset-song-of-the",
   "stephen-crane--there-was-a-land-where-lived-no-violets": "stephen-crane--there-was-a-land-where-lived-no",
   "stephen-crane--when-the-prophet-a-complacent-fat-man": "stephen-crane--when-the-prophet-a-complacent-fat",
@@ -309,10 +312,17 @@ poems.sort((a, b) => (order.get(a.poet) || 0) - (order.get(b.poet) || 0) || a.wa
 
 // --- writing -------------------------------------------------------------------------------------------------------------------
 
+/* An address the site has given is not lost: a poem that goes or takes
+   another name is written down in engine/poem-id.js, where old links look. */
+const before = existsSync(OUT) ? readdirSync(OUT).flatMap((f) => JSON.parse(readFileSync(join(OUT, f), "utf8")).poems.map((/** @type {any} */ p) => p.id)) : [];
+const lostIds = before.filter((/** @type {string} */ id) => !ids.has(id) && !MOVED_POEMS[id] && !GONE_POEMS[id]);
+if (lostIds.length) throw new Error(`These poems would lose their addresses. Name each in MOVED_POEMS or GONE_POEMS (src/assets/js/engine/poem-id.js): ${lostIds.join(", ")}`);
 for (const [id, was, is] of MENDED) {
   const p = poems.find((x) => x.id === id), text = p?.body.map((x) => (Array.isArray(x) ? x.join("\n") : `\0${JSON.stringify(x)}`)).join("\n\n");
-  if (!text?.includes(was)) throw new Error(`${id}: "${was}" is not in its book any more; take its mend out of scripts/verse/mended.mjs`);
-  p.body = text.replace(was, is).split("\n\n").map((x) => (x[0] === "\0" ? JSON.parse(x.slice(1)) : x.split("\n")));
+  /* A mend that joins two lines holds whatever the second one's indent. */
+  const seen = text && new RegExp(was.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\n(?![\n\t])/g, "\n\t*")).exec(text)?.[0];
+  if (!text || !seen) throw new Error(`${id}: "${was}" is not in its book any more; take its mend out of scripts/verse/mended.mjs`);
+  p.body = text.replace(seen, () => is).split("\n\n").map((x) => (x[0] === "\0" ? JSON.parse(x.slice(1)) : x.split("\n")));
 }
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

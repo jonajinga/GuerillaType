@@ -39,7 +39,7 @@ What was mended, for every poem:
 
 The twelve books added after release 803 were read by a draw of their own, 100 poems. No serious fault was found. The small ones pointed at more than themselves:
 
-- Two of Cory's lines had been broken where the printed page turned a long line over. A rule now finds such lines (`unturn` in `scripts/verse/mended.mjs`): in a poem whose lines start with a capital, a line that starts with a small letter after a long one is the end of that line. It made about 2,580 lines whole, in 244 poems of 28 books, Whittier, Edgar Guest, and D. H. Lawrence most of all.
+- Two of Cory's lines had been broken where the printed page turned a long line over. A rule now finds such lines (`unturn` in `scripts/verse/mended.mjs`): in a poem whose lines start with a capital, a line that starts with a small letter after a long one is the end of that line. It made about 2,710 lines whole, in 244 poems of 28 books, Whittier, Edgar Guest, and D. H. Lawrence most of all.
 - A footnote's number, a stray quotation mark, and a printer's initials were left in a few poems. Those are mended one by one in the same file, with plain misprints of the pages, and the importer stops when a page no longer has what a mend names.
 - Two poems had another run on at the end, and one had a second poem after it that its book gives no name.
 
@@ -49,6 +49,10 @@ Because the rule changes verse that was already on the site, 20 of the 224 poems
 - The number of a line, printed at its end: 38 in Lowell's poems, and a few elsewhere. They are out.
 - A star standing alone between stanzas, set as a line of the stanza. It parts them now.
 - Two poems that were pieces of plays, from Dowson's "The Pierrot of the Minute" and Milton's "Samson Agonistes". They are off the site.
+
+Those mends changed 65 poems after the 20 were read, so ten of them were drawn (seed `2026-12-24-later`) and read in their turn. No word was wrong or out of place but one: a date under a poem by Felicia Hemans had been joined to its last line. Eleven turned ends still stood alone, five of them in one poem, because the rule measured a line only by lines that had never been broken, and passed over an end that starts with an apostrophe or a capital. It now measures again after each joining, takes the apostrophe, and in six books of steady meter knows a turned name by its length. The session read each of the lines this last form changed, about 80, and took back six.
+
+An address once given is kept: `MOVED_POEMS` and `GONE_POEMS` in `src/assets/js/engine/poem-id.js` say where an old one leads, and the importer stops if a poem would lose its address without a word there.
 
 ## The poem of the day
 
@@ -275,3 +279,5 @@ kabir--beneath-the-great-umbrella-of-my-king-millions-of, violet-jacob--the-lila
 friedrich-schiller--the-invincible-armada
 
 The 20 whose turned lines were read: rudyard-kipling--the-ballad-of-fishers-boarding-house, d-h-lawrence--coming-awake, herbert-kaufman--the-hell-gate-of-soissons, henry-wadsworth-longfellow--king-christian, d-h-lawrence--winter-in-the-boulevard, d-h-lawrence--elegy, d-h-lawrence--ballad-of-another-ophelia, ernest-dowson--the-scene, edgar-a-guest--the-neighborly-man, stephen-crane--the-chatter-of-a-death-demon-from-a-tree, james-whitcomb-riley--when-the-frost-is-on-the-punkin, edgar-a-guest--the-man-who-couldnt-save, d-h-lawrence--a-spiritual-woman, edgar-a-guest--success-and-failure, d-h-lawrence--narcissus, edgar-a-guest--ma-and-her-check-book, stephen-crane--a-slant-of-sun-on-dull-brown-walls, rudyard-kipling--certain-maxims-of-hafiz, edgar-a-guest--an-easy-world, james-russell-lowell--fragments-of-an-unfinished-poem.
+
+The ten read after them: james-russell-lowell--ode-recited-at-the-harvard-commemoration, vachel-lindsay--the-last-song-of-lucifer, rudyard-kipling--the-ballad-of-east-and-west, stephen-crane--when-the-prophet-a-complacent-fat, sarojini-naidu--coromandel-fishers, james-russell-lowell--prelude-to-part-second, alfred-lord-tennyson--northern-farmer, felicia-hemans--records-of-the-spring-of-1834, james-russell-lowell--ode-3, oliver-goldsmith--vidas-game-of-chess.

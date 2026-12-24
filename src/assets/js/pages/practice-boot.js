@@ -2815,6 +2815,7 @@ async function buildText() {
          that holds the spot it names, or the one left last time. */
       const pid = params.get("pid"), store = await import("../engine/poem-store.js");
       let item = null;
+      if (store.gonePoem(pid)) { location.replace(store.poemMovedTo(pid)); return await new Promise(() => {}); }
       if (store.isShared(pid)) {
         const whole = await store.poemById(pid);
         if (whole && whole.parts && !params.get("part") && startAt && startAt.key === spotKey({ kind: "poem", id: pid })) {
