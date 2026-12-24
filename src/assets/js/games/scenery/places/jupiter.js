@@ -17,7 +17,10 @@ function ships(g, e, list) { const t = e.reduced ? 5 : e.t; for (const [x0, y0, 
 export default {
   id: "jupiter", name: "Over Jupiter", group: "worlds", seed: 131, foot: 46, falls: false, always: { hour: "night", season: "summer", weather: "clear" },
   hours: { night: { sky: ["#0b0a16", "#241a28", "#5a3c38"], haze: "#5d4440", on: [0.46, 0.4, 0.44], lamps: 1, stars: 1 } },
-  pull: 2.5,
+  /* Things weigh two and a half times as much, but a spark falls through air at
+     a speed that goes by the square root of its weight. At the full 2.5 the
+     streaks crossed the same sky often enough to count as three flashes. */
+  pull: 1.6,
   heaven(g, { w, h, S, r }) {
     steadyStars(g, { w, h, S, r }, 0.8, 260); const q = Math.max(0.74, S);
     /* The four moons, in a line as they are: a yellow one, a pale one with fine
