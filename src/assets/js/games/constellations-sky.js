@@ -33,7 +33,7 @@ export const MILKY = Array.from({ length: 180 }, (_, i) => { const l = i * 2, po
 const GRAIN = (() => { const rand = mulberry32(41), out = []; for (let i = 0; i < 5200; i++) { const [ra, dec, wide, much] = MILKY[Math.floor(rand() * 180)]; if (rand() > much) continue; const n = (rand() + rand() + rand() - 1.5) * wide * 1.5, m = (rand() - 0.5) * 4, a = rand() * TAU; out.push([ra + (Math.cos(a) * n + m) / Math.max(0.25, Math.cos(dec * D)), dec + Math.sin(a) * n, 0.1 + rand() * 0.22]); } return out; })();
 
 let known = 0;   // how slow this device has proved, for the next round
-export function createHeavens(box, { reduced = false, still = false } = {}) {
+export function createHeavens(box, { reduced = false, still = false, later = false } = {}) {
   const make = (shown = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (shown) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
   const back = make(), hang = make(), air = make(), front = make(), low = make(false), bg = back.getContext("2d"), hg = hang.getContext("2d");
   let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], lastGlow = -9, busyLow = false, slow = 0;
@@ -42,9 +42,10 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
   const rand = mulberry32(Math.floor(Math.random() * 2 ** 31));
 
   /* Dots to a point: fewer on a device that has proved slow. */
-  let sharp = 2, lean = 0;
+  let sharp = 2, lean = 0, built = "", builds = 0, waiting = null;
   function resize(nw, nh) {
-    if (!nw || !nh) return;
+    const as = `${nw} ${nh} ${sharp} ${window.devicePixelRatio}`; if (!nw || !nh || built === as) return;
+    built = as; builds++;
     w = nw; h = nh; u = Math.max(240, Math.min(760, Math.min(w * 1.05, h * 1.1))); dpr = Math.min(sharp, window.devicePixelRatio || 1); thick = Math.max(1.35, Math.min(2.2, u / 330));
     for (const c of [back, hang, front]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     /* `shared` keeps a dying spark from glittering fast: the willows beside a
@@ -53,11 +54,12 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
     sky = engine(air); ground = engine(low); low.style.width = low.style.height = ""; glows = []; lastGlow = -9;
     land = createScenery(hill, { w, h, dpr, hour: "night", season: "summer", weather: "clear", reduced, people: Math.max(5, Math.min(11, Math.round(w / 130))) });
     cut = null; if (fig) { view = frameOf(fig); from = null; paintSky(view); }
+    if (waiting) { const f = waiting; waiting = null; open(...f); }
     land.draw(front.getContext("2d"), t, 0.016, { u, under: [back, air] });
   }
   /* The part of the sky a figure stands in, so that its picture fits above
      the hill. */
-  const floor = () => h - Math.min(158 * land.S, h * 0.32);
+  const floor = () => h - Math.min(158 * (land ? land.S : 1), h * 0.32);
   function frameOf(f) {
     /* The four sides of the figure and its picture, as they lean. */
     const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), room = PICTURES[f.con] ? roomOf(PICTURES[f.con]) : null;
@@ -92,6 +94,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
 
   /* Another figure: the sky turns to it. `go` is the order its stars go up. */
   function open(f, go, leans = 0) {
+    if (!land) { waiting = [f, go, leans]; return; }
     lean = leans;
     const old = fig && view; fig = f; L = flat(f); cut = null; view = frameOf(f); order = go; placed = f.stars.map(() => null); next = 0; whole = 0; sparks = []; Object.assign(rocket, { on: false, want: 0, at: 0, knock: 0 });
     /* The short way round, and no pole in the middle of the picture. */
@@ -182,6 +185,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
   }
   let owed = 0;
   function step(dt) {
+    if (!land) return;
     /* Thirty pictures a second on a slow device, and the rest of the time is
        the keys'. */
     const now = performance.now(); if (calm === 2 && !reduced && owed === 0 && now - drawnAt < 25) { owed = dt; return; }
@@ -198,6 +202,8 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
     held += dt; if (reduced ? beat++ < 1 : ++beat % [1, 3, glows.length ? 12 : 40][calm] === 0) { land.draw(front.getContext("2d"), t, held, { glows, u, under: calm === 2 ? [back] : [back, air], low: busyLow ? low : null }); held = 0; }
     watch();
   }
-  resize(box.clientWidth, box.clientHeight);
-  return { resize, light, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front, glow]) if (c) c.remove(); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
+  /* A sky is dear to build. `later`: whoever asked for it gives its size
+     once the page has settled, and it is built then, once. */
+  if (!later) resize(box.clientWidth, box.clientHeight);
+  return { resize, light, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front, glow]) if (c) c.remove(); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, get builds() { return builds; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
 }

@@ -78,7 +78,7 @@ export default {
     let con, story, fig, game, s, of, from = 0; const told = [], all = { stars: 0, clear: 0 };
     const hour = () => (night ? Math.min(1, typedMs / NIGHT_MS) : 0);
     stage.classList.add("gx-sbs");
-    const sky = createHeavens(stage, { reduced: api.reduced });
+    const sky = createHeavens(stage, { reduced: api.reduced, later: true });
     let typedMs = 0, looked = 0, over = false;
     function tell(which) {
       con = which; story = STORY[con]; fig = FIGURE[con]; game = telling(story); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
@@ -127,8 +127,12 @@ export default {
     }
     function dawn() { if (over) return; over = true; setTimeout(() => { over = false; api.end({ dawn: true }); }, 0); }
 
+    /* The press shows at once, and the sky is built behind the 3, 2, 1. */
+    let up = false, ended = false; const build = () => { up = true; sky.resize(stage.clientWidth, stage.clientHeight); };
+    requestAnimationFrame(() => setTimeout(() => { if (!up && !ended) build(); }, 0));
+
     return {
-      start() { begun = true; cancelAnimationFrame(warm); stars(); paint(); api.nextKey(game.want()); api.say(game.text); },
+      start() { if (!up) build(); begun = true; cancelAnimationFrame(warm); stars(); paint(); api.nextKey(game.want()); api.say(game.text); },
       frame(dt, ms, lastPiece = true) {
         if (!s.done) typedMs = night ? typedMs + dt : ms; else { looked += dt / 1000; if (looked > (night ? STAND_S : LOOK_S)) leave(); }
         if (night && lastPiece) { api.hud("hour", night.clock(hour())); dim(); if (!s.done && hour() >= 1) dawn(); }
@@ -163,7 +167,8 @@ export default {
       backspace() {},
       enter() { if (s.done && looked > 0.4) leave(); return "handled"; },
       paintLine() {},
-      resize(w, h) { room(); sky.resize(w, h); },
+      /* The lines take their room first, and the sky what is left. */
+      resize() { room(); if (up) build(); },
       summary(out) {
         const before = foundNow(); let found = before;
         for (const v of told) found = withRound(found, v.con, { wpm: (v.chars / 5) / (v.ms / 60000), clear: v.clear });
@@ -189,8 +194,8 @@ export default {
           keep,
         };
       },
-      destroy() { begun = true; cancelAnimationFrame(warm); sky.remove(); stage.classList.remove("gx-sbs"); line.classList.remove("gx-sbs-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.innerHTML = ""; },
-      snapshot() { return { con, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, calm: sky.calm, ...(night ? { hour: hour(), told: told.map((v) => v.con), stars: all.stars } : {}) }; },
+      destroy() { begun = ended = true; cancelAnimationFrame(warm); sky.remove(); stage.classList.remove("gx-sbs"); line.classList.remove("gx-sbs-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.innerHTML = ""; },
+      snapshot() { return { con, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, calm: sky.calm, builds: sky.builds, ...(night ? { hour: hour(), told: told.map((v) => v.con), stars: all.stars } : {}) }; },
     };
   },
   afterEnd() { heard(last); },
