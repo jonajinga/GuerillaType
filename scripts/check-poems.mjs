@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { sharedPoems, poemDays, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
-import { shardOf, poemHref, idFromPath, partId, splitPart, findKey, poemWords, wordKey, placesOf } from "../src/assets/js/engine/poem-id.js";
+import { shardOf, poemHref, idFromPath, partId, splitPart, findKey, poemWords, wordKey, placesOf, MOVED_POEMS, GONE_POEMS, poemMovedTo } from "../src/assets/js/engine/poem-id.js";
 import { partOf, partAt } from "../src/assets/js/engine/poem-store.js";
 import { foldText } from "../src/assets/js/util/fold.js";
 import { poemToLines } from "../src/assets/js/engine/piece-target.js";
@@ -38,6 +38,10 @@ console.log("## A. The data");
   none("every poem names its poet, its book and the page its text is from", poems.filter((p) => !p.author || !p.source || !/^https:\/\/(www\.gutenberg\.org|github\.com\/standardebooks|en\.wikisource\.org)\//.test(p.at)));
   none("every id is the site's shape and leads back to itself", poems.filter((p) => !/^[a-z0-9-]{3,75}$/.test(p.id) || idFromPath(poemHref(p.id)) !== p.id || splitPart(partId(p.id, 9))[0] !== p.id || partId(p.id, 99).length > 80));
   chk(new Set(poems.map((p) => p.id)).size === poems.length, "no two poems share an id");
+  /* An address once given leads somewhere: to the poem's new one, or to its poet. */
+  const now = new Set(poems.map((p) => p.id)), poets = new Set(poems.map((p) => p.poet));
+  const astray = [...Object.entries(MOVED_POEMS).filter(([was, is]) => now.has(was) || !now.has(is)), ...Object.keys(GONE_POEMS).filter((id) => now.has(id) || !poets.has(id.split("--")[0]))];
+  chk(!astray.length, "a poem renamed leads to its new name, and one taken off the site to a poet who is here", some(astray));
   const held = new Set([...Object.keys(json("src/data/poems-held.json")), ...Object.keys(json("src/data/poems-left-out.json"))]);
   none("none that is held back is published", poems.filter((p) => held.has(p.id)));
   /* The faults a reader found, each now a rule of scripts/verse/cut.mjs. */
@@ -132,6 +136,8 @@ const built = await fetch(`${BASE}/poem/`).then((r) => (r.ok ? r.text() : "")).c
   chk(html.includes(`rel="canonical"`) && html.includes(poemHref(p.id)) && !/noindex/.test((html.match(/<meta[^>]*name="?robots[^>]*>/) || [""])[0]) && !r.headers.get("X-Robots-Tag"), "with its own address, open to search engines");
   chk((await ask("/poem/robert-frost/no-such-poem/")).status === 404 && (await ask("/poem/")).status === 404, "an address with no poem is a 404");
   chk((await ask("/poem/robert-frost/the-road-not-taken")).status === 301, "an address with no last slash is sent to the one with it");
+  const led = await Promise.all([...Object.keys(MOVED_POEMS), ...Object.keys(GONE_POEMS)].map(async (id) => { const a = await ask(poemHref(id)); return a.status === 301 && a.headers.get("Location") === BASE + poemMovedTo(id); }));
+  chk(led.length && led.every(Boolean), "the old address of a poem renamed or taken off is a redirect, never a 404", `${led.length}`);
   const b = await ask(poemHref(p.id), true);
   chk(b.status === 200 && b.headers.get("Cache-Control") === "no-store", "a file that cannot be had is not called a missing poem, and is not kept");
   /* The finished page is kept a day. A deploy changes the built page, by a
@@ -209,6 +215,23 @@ console.log("\n## D. The pages");
       chk(await page.evaluate(() => /part 2 of/.test(document.body.innerText)), "and at the part its address names");
       await page.goto(`${BASE}/read/?poem=${long.id}`); await page.waitForFunction(() => document.querySelector("#reader, main")?.innerText.length > 2500, null, { timeout: 15000 }).catch(() => {});
       chk((await page.evaluate(() => document.querySelector("main").innerText.length)) > 2500, "and the reader has the whole of it");
+      await page.context().close();
+    })(),
+    /* An old link, a favorite and a best of a poem renamed or taken off. */
+    (async () => {
+      const [was, is] = Object.entries(MOVED_POEMS)[0], gone = Object.keys(GONE_POEMS)[0], at = `/poetry/?by=${gone.split("--")[0]}`;
+      const page = await open(`/poem/?id=${was}`, () => location.pathname.startsWith("/poem/") && document.querySelectorAll(".poem-line").length > 4).catch(() => null);
+      chk(!!page, "an old address opens the poem under its new name with no function either");
+      const names = await page.evaluate(async (ids) => { const m = await (await import("/assets/js/engine/poem-store.js")).poemsByIds(ids); return ids.map((id) => m.get(id)?.title || ""); }, [was, gone]);
+      chk(names.every(Boolean), "a list that holds one still has its name", names.join("; "));
+      for (const [url, to] of [[`/read/?poem=${was}`, is], [`/practice/?mode=poem&pid=${was}&from=poem`, ""]]) {
+        await page.goto(BASE + url); await page.waitForFunction((t) => document.body.innerText.includes(t), names[0], { timeout: 15000 }).catch(() => {});
+        chk(await page.evaluate(([t, id]) => document.body.innerText.includes(t) && location.search.includes(id), [names[0], to]), `${url} opens it`);
+      }
+      for (const url of [`/poem/?id=${gone}`, `/read/?poem=${gone}`, `/practice/?mode=poem&pid=${gone}&from=poem`]) {
+        await page.goto(BASE + url).catch(() => {}); await page.waitForURL(BASE + at, { timeout: 15000 }).catch(() => {});
+        chk(page.url() === BASE + at, `${url} leads to the poet's poems`, page.url());
+      }
       await page.context().close();
     })(),
     (async () => {
