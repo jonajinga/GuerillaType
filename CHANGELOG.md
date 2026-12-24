@@ -21,9 +21,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - How computers work's third unit, Logic, for age 11 and up (art/stories/logic.mjs, art/subjects/computers-logic.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies and one old book, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-logic.md). Every button, path, lamp, and bit is worked out from the tables of NOT, AND, and OR, and no wire is bright up to a gap. The adder is a true one of four gates.
 - The courses gate takes one book from a library of old books as a source for this subject (scripts/check-courses.mjs, BOOKS), since no public body's page says that true is 1 and false is 0.
 
-## Release tba-computers-memory: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
+## Release 907: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
 
 - How computers work's second unit, Memory, for age 11 and up (art/stories/memory.mjs, art/subjects/computers-memory.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-memory.md). The 16 boxes hold real bytes, which spell a line; the magnetism runs around each ring and never out of it; a woven wire passes each rim on its true side; and each square of 1,000 dots is one dot of the next.
+
+## Release 906: when nothing loads, and when nothing is there yet (2026-12-24)
+
+- Search stood on "Searching…" for good when its lists did not come, and said "Nothing matches" once the connection was back, since it never asked for the texts again. It says that they did not load, and the next key asks again. Today left six blank rows; one line now says why.
+- Coach draws ten empty marks for a new visitor, as it did from the first run on. Three empty pages lose what the button beneath them says.
+- On Leaderboards the line about a lost connection stands clear of the board's name.
+- New gate `nothing-loads`.
 
 ## Release 905: a raccoon, a toad, and eight lamps (2026-12-24)
 
@@ -118,6 +125,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
+## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
+
+- Cloudflare Pages answers a request for part of a file with the whole of it, and a browser cannot start such a file in the middle. So on the live site, from release 797 on, the two stations made of the site's own pieces began each piece at 0:00, and music did not go on from its place over a link. Pieces on the data host were never touched by it.
+- The site's own 17 pieces are sent to the data host too, by `scripts/music-sync.mjs`, and a build that names a host plays them from there. The files stay in `src/assets/audio/`: a build with no host plays those, and so does a page the host does not answer.
+- Where only the whole file comes, the player fetches it in silence and then starts at the second it should (`put` in `engine/bg-sound.js`).
+- `background-sound` said that Pages gives parts, and its server did, so it passed. Part W plays a station and a piece three ways: from a host that gives parts, whole as Pages does, and with the host gone. `npm run live-audio` asks the live host for part of each kind of file, after a deploy.
+- Tried in Chromium. Not tried on an iPhone or in Safari.
 
 ## Release 886c: two more stations, and more Lo-fi (2026-12-24)
 

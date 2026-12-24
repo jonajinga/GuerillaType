@@ -215,7 +215,10 @@ export function sourcesFrom(data) {
    titles come from the reading data's base; the account service's
    functions, which also import this module, never call it. */
 export async function readFiles(url = (u) => u) {
-  const data = await Promise.all(TEXT_URLS.map((u) => fetch(url(u)).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
+  let had = 0;
+  const data = await Promise.all(TEXT_URLS.map((u) => fetch(url(u)).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { had++; return d; }).catch(() => [])));
+  /* One lost is searched without; all of them lost is no answer. */
+  if (!had) throw new Error("texts");
   return { sources: sourcesFrom(data) };
 }
 /* The titles file, as titleEntries reads it; null if it cannot be had. */

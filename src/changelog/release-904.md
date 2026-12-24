@@ -1,7 +1,7 @@
 ---
 release: 904
 date: 2026-12-24
-order: 941
+order: 942
 title: "Ten more star stories"
 labels: [games]
 ---
