@@ -32,7 +32,7 @@ let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); ok ? pass++ : fail++; };
 const { outputFiles } = await build({
   stdin: { contents: `export { default as skyline } from "${SRC}/games/skyline.js"; export { default as stars } from "${SRC}/games/stars.js"; export { layout } from "${SRC}/games/stars-place.js"; export { counter } from "${at("./lib/flash.mjs")}"; export { mulberry32 } from "${SRC}/util/rng.js";`, resolveDir: at("..") },
-  bundle: true, write: false, format: "iife", globalName: "Sky", logLevel: "error",
+  bundle: true, write: false, format: "iife", globalName: "Sky", logLevel: "error", banner: { js: '"use strict";' }, // as the site's modules are
   plugins: [{ name: "og", setup(b) { b.onResolve({ filter: /^\.\.\/og\// }, (a) => ({ path: at("../lib/og/" + a.path.slice(6)) })); } }],
 });
 const THEMES = { light: "--bg-0:#fff;--fg-0:#111;--fg-2:#3a3a3f", dark: "--bg-0:#111;--fg-0:#ededed;--fg-2:#c8c8cc" };
