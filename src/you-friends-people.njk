@@ -47,8 +47,9 @@
     <div class="glist__group">
       <h2 class="glist__title"><label for="friends-add-handle">Add by codename</label></h2>
       <form class="glist__rows" id="friends-add-form" novalidate>
-        <div class="glist__row you-field">
-          <input type="text" id="friends-add-handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="For example, BrassKestrel482">
+        <div class="glist__row you-field you-field--hint">
+          <span id="friends-add-hint">For example, BrassKestrel482</span>
+          <input type="text" id="friends-add-handle" aria-describedby="friends-add-hint" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
           <button type="submit" class="btn btn--small" id="friends-add">Add friend</button>
         </div>
       </form>
@@ -79,9 +80,9 @@
         </div>
       </div>
       <form class="glist__rows" id="invite-use-form" novalidate>
-        <div class="glist__row you-field">
-          <label class="visually-hidden" for="invite-use">A friend's code</label>
-          <input type="text" id="invite-use" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="A friend's code, such as ABCD-EFGH">
+        <div class="glist__row you-field you-field--hint">
+          <label for="invite-use">A friend's code, such as ABCD-EFGH</label>
+          <input type="text" id="invite-use" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
           <button type="submit" class="btn btn--small" id="invite-use-go">Open</button>
         </div>
       </form>

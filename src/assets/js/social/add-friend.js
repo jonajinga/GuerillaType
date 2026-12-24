@@ -119,7 +119,9 @@ export function friendButton(handle, states, say) {
   if (!state || !signedInHandle() || handle === signedInHandle()) return null;
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "btn btn--small btn--primary";
+  /* Quiet: it stands in a list, one for each person (one black button
+     on a page). */
+  b.className = "btn btn--small";
   b.dataset.addFriend = handle;
   wireFriendButton(b, handle, state, say);
   return b;

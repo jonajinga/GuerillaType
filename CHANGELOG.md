@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Friends, and small faults on signed-in pages (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`, signed in. Friends had a black Duel button for each friend; they are quiet, as are Add friend in every list and Accept when more than one person asks. Each friend's best of the week is a bar as well, with a mark at your own.
+- `npm run one-button-signed` counts the black buttons on the pages of a person signed in, from the gates' own local service filled with made-up people (`scripts/lib/made-up-people.mjs`).
+- The link back stands at the left on a class, a family, Camp race, Reading together, Flags, and Service; the count beside the chosen tab can be read; the rows of People are even, and its two hints wrap; Game boards, Endless boards, Classes, and Families have their gaps; "None yet" on Ranked runs is one phrase.
+
 ## Release 862: ice, water, and vapor (2026-12-24)
 
 - Chemistry's sixth and last unit, States of matter, for age 11 and up (art/stories/states.mjs, art/subjects/chemistry-states.mjs). Ten sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-states-of-matter.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
