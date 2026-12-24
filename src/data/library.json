@@ -1165,6 +1165,17 @@
     "charCount": 1667096
   },
   {
+    "slug": "the-romance-of-the-forest",
+    "title": "The Romance of the Forest",
+    "author": "Ann Radcliffe",
+    "year": "1791",
+    "pubYear": 1791,
+    "genre": "gothic",
+    "chapterCount": 26,
+    "paragraphCount": 2444,
+    "charCount": 772585
+  },
+  {
     "slug": "a-voice-from-the-south",
     "title": "A Voice from the South",
     "author": "Anna Julia Cooper",
@@ -1924,6 +1935,28 @@
     "charCount": 418189
   },
   {
+    "slug": "buried-alive",
+    "title": "Buried Alive",
+    "author": "Arnold Bennett",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "fiction",
+    "chapterCount": 48,
+    "paragraphCount": 1671,
+    "charCount": 325498
+  },
+  {
+    "slug": "clayhanger",
+    "title": "Clayhanger",
+    "author": "Arnold Bennett",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "fiction",
+    "chapterCount": 68,
+    "paragraphCount": 5094,
+    "charCount": 1045988
+  },
+  {
     "slug": "how-to-live-on-24-hours-a-day",
     "title": "How to Live on 24 Hours a Day",
     "author": "Arnold Bennett",
@@ -2625,6 +2658,17 @@
     "charCount": 301295
   },
   {
+    "slug": "coningsby",
+    "title": "Coningsby",
+    "author": "Benjamin Disraeli",
+    "year": "1844",
+    "pubYear": 1844,
+    "genre": "fiction",
+    "chapterCount": 77,
+    "paragraphCount": 3592,
+    "charCount": 922960
+  },
+  {
     "slug": "sybil",
     "title": "Sybil",
     "author": "Benjamin Disraeli",
@@ -3213,6 +3257,17 @@
     }
   },
   {
+    "slug": "edgar-huntly",
+    "title": "Edgar Huntly",
+    "author": "Charles Brockden Brown",
+    "year": "1799",
+    "pubYear": 1799,
+    "genre": "mystery",
+    "chapterCount": 29,
+    "paragraphCount": 1639,
+    "charCount": 536188
+  },
+  {
     "slug": "wieland",
     "title": "Wieland",
     "author": "Charles Brockden Brown",
@@ -3477,6 +3532,28 @@
     "charCount": 114382
   },
   {
+    "slug": "the-algonquin-legends-of-new-england",
+    "title": "The Algonquin Legends of New England",
+    "author": "Charles Godfrey Leland",
+    "year": "1884",
+    "pubYear": 1884,
+    "genre": "nonfiction",
+    "chapterCount": 12,
+    "paragraphCount": 1711,
+    "charCount": 474341
+  },
+  {
+    "slug": "hereward",
+    "title": "Hereward, the Last of the English",
+    "author": "Charles Kingsley",
+    "year": "1866",
+    "pubYear": 1866,
+    "genre": "adventure",
+    "chapterCount": 44,
+    "paragraphCount": 4731,
+    "charCount": 884580
+  },
+  {
     "slug": "hypatia",
     "title": "Hypatia",
     "author": "Charles Kingsley",
@@ -3521,6 +3598,17 @@
     "charCount": 130977
   },
   {
+    "slug": "griffith-gaunt",
+    "title": "Griffith Gaunt",
+    "author": "Charles Reade",
+    "year": "1866",
+    "pubYear": 1866,
+    "genre": "mystery",
+    "chapterCount": 46,
+    "paragraphCount": 4422,
+    "charCount": 760828
+  },
+  {
     "slug": "the-cloister-and-the-hearth",
     "title": "The Cloister and the Hearth",
     "author": "Charles Reade",
@@ -3541,6 +3629,17 @@
     "chapterCount": 39,
     "paragraphCount": 4483,
     "charCount": 1348183
+  },
+  {
+    "slug": "the-colonels-dream",
+    "title": "The Colonel’s Dream",
+    "author": "Charles W. Chesnutt",
+    "year": "1905",
+    "pubYear": 1905,
+    "genre": "fiction",
+    "chapterCount": 39,
+    "paragraphCount": 1916,
+    "charCount": 464751
   },
   {
     "slug": "the-conjure-woman",
@@ -3911,6 +4010,17 @@
     "charCount": 635944
   },
   {
+    "slug": "sea-and-sardinia",
+    "title": "Sea and Sardinia",
+    "author": "D. H. Lawrence",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "travel",
+    "chapterCount": 8,
+    "paragraphCount": 1517,
+    "charCount": 421411
+  },
+  {
     "slug": "sons-and-lovers",
     "title": "Sons and Lovers",
     "author": "D. H. Lawrence",
@@ -3942,6 +4052,28 @@
     "chapterCount": 17,
     "paragraphCount": 5047,
     "charCount": 1018699
+  },
+  {
+    "slug": "the-white-peacock",
+    "title": "The White Peacock",
+    "author": "D. H. Lawrence",
+    "year": "1911",
+    "pubYear": 1911,
+    "genre": "fiction",
+    "chapterCount": 26,
+    "paragraphCount": 4606,
+    "charCount": 668383
+  },
+  {
+    "slug": "twilight-in-italy",
+    "title": "Twilight in Italy",
+    "author": "D. H. Lawrence",
+    "year": "1916",
+    "pubYear": 1916,
+    "genre": "travel",
+    "chapterCount": 10,
+    "paragraphCount": 1277,
+    "charCount": 313921
   },
   {
     "slug": "women-in-love",
@@ -5575,6 +5707,17 @@
     "charCount": 780457
   },
   {
+    "slug": "the-glimpses-of-the-moon",
+    "title": "The Glimpses of the Moon",
+    "author": "Edith Wharton",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "fiction",
+    "chapterCount": 30,
+    "paragraphCount": 1963,
+    "charCount": 460902
+  },
+  {
     "slug": "house-of-mirth",
     "title": "The House of Mirth",
     "author": "Edith Wharton",
@@ -5705,6 +5848,17 @@
     "chapterCount": 56,
     "paragraphCount": 3754,
     "charCount": 847602
+  },
+  {
+    "slug": "zanoni",
+    "title": "Zanoni",
+    "author": "Edward Bulwer-Lytton",
+    "year": "1842",
+    "pubYear": 1842,
+    "genre": "fantasy",
+    "chapterCount": 87,
+    "paragraphCount": 3223,
+    "charCount": 827587
   },
   {
     "slug": "the-hoosier-schoolmaster",
@@ -6607,6 +6761,17 @@
     "charCount": 1177907
   },
   {
+    "slug": "tales-of-the-punjab",
+    "title": "Tales of the Punjab",
+    "author": "Flora Annie Steel",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "children",
+    "chapterCount": 43,
+    "paragraphCount": 1691,
+    "charCount": 366138
+  },
+  {
     "slug": "notes-on-nursing",
     "title": "Notes on Nursing",
     "author": "Florence Nightingale",
@@ -6847,6 +7012,17 @@
     "chapterCount": 23,
     "paragraphCount": 678,
     "charCount": 260797
+  },
+  {
+    "slug": "atala",
+    "title": "Atala",
+    "author": "François-René de Chateaubriand",
+    "year": "1801",
+    "pubYear": 1801,
+    "genre": "fiction",
+    "chapterCount": 6,
+    "paragraphCount": 403,
+    "charCount": 134754
   },
   {
     "slug": "short-fiction-long",
@@ -8165,6 +8341,17 @@
     "charCount": 1127779
   },
   {
+    "slug": "born-in-exile",
+    "title": "Born in Exile",
+    "author": "George Gissing",
+    "year": "1892",
+    "pubYear": 1892,
+    "genre": "fiction",
+    "chapterCount": 30,
+    "paragraphCount": 4550,
+    "charCount": 897383
+  },
+  {
     "slug": "new-grub-street",
     "title": "New Grub Street",
     "author": "George Gissing",
@@ -8174,6 +8361,17 @@
     "chapterCount": 37,
     "paragraphCount": 6043,
     "charCount": 1013780
+  },
+  {
+    "slug": "the-nether-world",
+    "title": "The Nether World",
+    "author": "George Gissing",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "fiction",
+    "chapterCount": 40,
+    "paragraphCount": 3909,
+    "charCount": 884294
   },
   {
     "slug": "the-odd-women",
@@ -8383,6 +8581,17 @@
     "chapterCount": 48,
     "paragraphCount": 3770,
     "charCount": 734179
+  },
+  {
+    "slug": "indiana",
+    "title": "Indiana",
+    "author": "George Sand",
+    "year": "1832",
+    "pubYear": 1832,
+    "genre": "fiction",
+    "chapterCount": 31,
+    "paragraphCount": 1917,
+    "charCount": 535232
   },
   {
     "slug": "mauprat",
@@ -9615,6 +9824,17 @@
     "charCount": 638251
   },
   {
+    "slug": "cape-cod",
+    "title": "Cape Cod",
+    "author": "Henry David Thoreau",
+    "year": "1865",
+    "pubYear": 1865,
+    "genre": "travel",
+    "chapterCount": 10,
+    "paragraphCount": 1190,
+    "charCount": 419267
+  },
+  {
     "slug": "essays-thoreau",
     "title": "Essays",
     "author": "Henry David Thoreau",
@@ -9635,6 +9855,17 @@
     "chapterCount": 1,
     "paragraphCount": 141,
     "charCount": 51031
+  },
+  {
+    "slug": "the-maine-woods",
+    "title": "The Maine Woods",
+    "author": "Henry David Thoreau",
+    "year": "1864",
+    "pubYear": 1864,
+    "genre": "travel",
+    "chapterCount": 3,
+    "paragraphCount": 1483,
+    "charCount": 522817
   },
   {
     "slug": "walden",
@@ -9931,6 +10162,17 @@
     "charCount": 442839
   },
   {
+    "slug": "the-naturalist-on-the-river-amazons",
+    "title": "The Naturalist on the River Amazons",
+    "author": "Henry Walter Bates",
+    "year": "1863",
+    "pubYear": 1863,
+    "genre": "travel",
+    "chapterCount": 14,
+    "paragraphCount": 2589,
+    "charCount": 979113
+  },
+  {
     "slug": "pan-michael",
     "title": "Pan Michael",
     "author": "Henryk Sienkiewicz",
@@ -10006,6 +10248,17 @@
     "chapterCount": 29,
     "paragraphCount": 554,
     "charCount": 178603
+  },
+  {
+    "slug": "israel-potter",
+    "title": "Israel Potter",
+    "author": "Herman Melville",
+    "year": "1855",
+    "pubYear": 1855,
+    "genre": "adventure",
+    "chapterCount": 27,
+    "paragraphCount": 1575,
+    "charCount": 369447
   },
   {
     "slug": "moby-dick",
@@ -10589,6 +10842,17 @@
     "chapterCount": 12,
     "paragraphCount": 421,
     "charCount": 163744
+  },
+  {
+    "slug": "prolegomena-to-any-future-metaphysics",
+    "title": "Prolegomena to Any Future Metaphysics",
+    "author": "Immanuel Kant",
+    "year": "1783",
+    "pubYear": 1783,
+    "genre": "philosophy",
+    "chapterCount": 7,
+    "paragraphCount": 803,
+    "charCount": 258428
   },
   {
     "slug": "bushido",
@@ -11214,6 +11478,17 @@
     "chapterCount": 7,
     "paragraphCount": 553,
     "charCount": 173921
+  },
+  {
+    "slug": "the-cruise-of-the-snark",
+    "title": "The Cruise of the Snark",
+    "author": "Jack London",
+    "year": "1911",
+    "pubYear": 1911,
+    "genre": "adventure",
+    "chapterCount": 18,
+    "paragraphCount": 1289,
+    "charCount": 432623
   },
   {
     "slug": "the-iron-heel",
@@ -12171,6 +12446,17 @@
     }
   },
   {
+    "slug": "the-country-house",
+    "title": "The Country House",
+    "author": "John Galsworthy",
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "fiction",
+    "chapterCount": 31,
+    "paragraphCount": 2563,
+    "charCount": 429252
+  },
+  {
     "slug": "the-dark-flower",
     "title": "The Dark Flower",
     "author": "John Galsworthy",
@@ -12257,6 +12543,17 @@
     "chapterCount": 377,
     "paragraphCount": 1460,
     "charCount": 517101
+  },
+  {
+    "slug": "second-treatise-of-government",
+    "title": "Second Treatise of Government",
+    "author": "John Locke",
+    "year": "1689",
+    "pubYear": 1689,
+    "genre": "philosophy",
+    "chapterCount": 19,
+    "paragraphCount": 786,
+    "charCount": 304947
   },
   {
     "slug": "some-thoughts-concerning-education",
@@ -12677,6 +12974,17 @@
     "chapterCount": 1,
     "paragraphCount": 56,
     "charCount": 19401
+  },
+  {
+    "slug": "a-tale-of-a-tub",
+    "title": "A Tale of a Tub",
+    "author": "Jonathan Swift",
+    "year": "1704",
+    "pubYear": 1704,
+    "genre": "fiction",
+    "chapterCount": 20,
+    "paragraphCount": 671,
+    "charCount": 245946
   },
   {
     "slug": "gullivers-travels",
@@ -15345,6 +15653,17 @@
     "charCount": 391486
   },
   {
+    "slug": "ditte-girl-alive",
+    "title": "Ditte: Girl Alive!",
+    "author": "Martin Andersen Nexo",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "fiction",
+    "chapterCount": 32,
+    "paragraphCount": 1835,
+    "charCount": 418603
+  },
+  {
     "slug": "pelle-the-conqueror",
     "title": "Pelle the Conqueror",
     "author": "Martin Andersen Nexo",
@@ -15431,6 +15750,17 @@
     "chapterCount": 9,
     "paragraphCount": 833,
     "charCount": 226660
+  },
+  {
+    "slug": "pembroke",
+    "title": "Pembroke",
+    "author": "Mary E. Wilkins Freeman",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "fiction",
+    "chapterCount": 15,
+    "paragraphCount": 2363,
+    "charCount": 437738
   },
   {
     "slug": "hans-brinker",
@@ -15768,6 +16098,17 @@
     "charCount": 701472
   },
   {
+    "slug": "the-life-of-the-bee",
+    "title": "The Life of the Bee",
+    "author": "Maurice Maeterlinck",
+    "year": "1901",
+    "pubYear": 1901,
+    "genre": "philosophy",
+    "chapterCount": 8,
+    "paragraphCount": 899,
+    "charCount": 331956
+  },
+  {
     "slug": "the-blue-bird",
     "title": "The Blue Bird",
     "author": "Maurice Maeterlinck and Georgette Leblanc",
@@ -15942,6 +16283,17 @@
     "chapterCount": 89,
     "paragraphCount": 643,
     "charCount": 89689
+  },
+  {
+    "slug": "roumanian-fairy-tales",
+    "title": "Roumanian Fairy Tales",
+    "author": "Mite Kremnitz",
+    "year": "1882",
+    "pubYear": 1882,
+    "genre": "children",
+    "chapterCount": 18,
+    "paragraphCount": 1608,
+    "charCount": 330592
   },
   {
     "slug": "tartuffe",
@@ -16357,6 +16709,17 @@
     "chapterCount": 66,
     "paragraphCount": 1825,
     "charCount": 341535
+  },
+  {
+    "slug": "the-autocrat-of-the-breakfast-table",
+    "title": "The Autocrat of the Breakfast-Table",
+    "author": "Oliver Wendell Holmes",
+    "year": "1858",
+    "pubYear": 1858,
+    "genre": "nonfiction",
+    "chapterCount": 13,
+    "paragraphCount": 1656,
+    "charCount": 497021
   },
   {
     "slug": "the-rubaiyat-of-omar-khayyam",
@@ -17284,6 +17647,17 @@
     "charCount": 208979
   },
   {
+    "slug": "carmen",
+    "title": "Carmen",
+    "author": "Prosper Mérimée",
+    "year": "1845",
+    "pubYear": 1845,
+    "genre": "fiction",
+    "chapterCount": 4,
+    "paragraphCount": 482,
+    "charCount": 121162
+  },
+  {
     "slug": "colomba",
     "title": "Colomba",
     "author": "Prosper Mérimée",
@@ -17422,6 +17796,17 @@
     "chapterCount": 35,
     "paragraphCount": 1970,
     "charCount": 533047
+  },
+  {
+    "slug": "cossack-fairy-tales",
+    "title": "Cossack Fairy Tales and Folk Tales",
+    "author": "R. Nisbet Bain",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "children",
+    "chapterCount": 27,
+    "paragraphCount": 879,
+    "charCount": 306578
   },
   {
     "slug": "gitanjali",
@@ -17961,6 +18346,17 @@
     "charCount": 443659
   },
   {
+    "slug": "an-inland-voyage",
+    "title": "An Inland Voyage",
+    "author": "Robert Louis Stevenson",
+    "year": "1878",
+    "pubYear": 1878,
+    "genre": "travel",
+    "chapterCount": 24,
+    "paragraphCount": 609,
+    "charCount": 197851
+  },
+  {
     "slug": "catriona",
     "title": "Catriona",
     "author": "Robert Louis Stevenson",
@@ -17970,6 +18366,17 @@
     "chapterCount": 31,
     "paragraphCount": 2355,
     "charCount": 515849
+  },
+  {
+    "slug": "in-the-south-seas",
+    "title": "In the South Seas",
+    "author": "Robert Louis Stevenson",
+    "year": "1896",
+    "pubYear": 1896,
+    "genre": "travel",
+    "chapterCount": 35,
+    "paragraphCount": 1539,
+    "charCount": 564777
   },
   {
     "slug": "kidnapped",
@@ -18036,6 +18443,17 @@
     "chapterCount": 13,
     "paragraphCount": 1772,
     "charCount": 450278
+  },
+  {
+    "slug": "the-silverado-squatters",
+    "title": "The Silverado Squatters",
+    "author": "Robert Louis Stevenson",
+    "year": "1883",
+    "pubYear": 1883,
+    "genre": "travel",
+    "chapterCount": 15,
+    "paragraphCount": 498,
+    "charCount": 171488
   },
   {
     "slug": "jekyll-and-hyde",
@@ -19489,6 +19907,17 @@
     "charCount": 73488
   },
   {
+    "slug": "a-group-of-noble-dames",
+    "title": "A Group of Noble Dames",
+    "author": "Thomas Hardy",
+    "year": "1891",
+    "pubYear": 1891,
+    "genre": "stories",
+    "chapterCount": 11,
+    "paragraphCount": 1549,
+    "charCount": 383296
+  },
+  {
     "slug": "a-pair-of-blue-eyes",
     "title": "A Pair of Blue Eyes",
     "author": "Thomas Hardy",
@@ -19531,6 +19960,17 @@
     "chapterCount": 59,
     "paragraphCount": 4065,
     "charCount": 788015
+  },
+  {
+    "slug": "lifes-little-ironies",
+    "title": "Life’s Little Ironies",
+    "author": "Thomas Hardy",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "stories",
+    "chapterCount": 37,
+    "paragraphCount": 1792,
+    "charCount": 425525
   },
   {
     "slug": "short-fiction-hardy",
@@ -19586,6 +20026,17 @@
     "chapterCount": 42,
     "paragraphCount": 3111,
     "charCount": 622623
+  },
+  {
+    "slug": "the-well-beloved",
+    "title": "The Well-Beloved",
+    "author": "Thomas Hardy",
+    "year": "1897",
+    "pubYear": 1897,
+    "genre": "fantasy",
+    "chapterCount": 33,
+    "paragraphCount": 1568,
+    "charCount": 343943
   },
   {
     "slug": "the-woodlanders",
@@ -19883,6 +20334,17 @@
     "chapterCount": 5,
     "paragraphCount": 662,
     "charCount": 176824
+  },
+  {
+    "slug": "the-cabala",
+    "title": "The Cabala",
+    "author": "Thornton Wilder",
+    "year": "1926",
+    "pubYear": 1926,
+    "genre": "fantasy",
+    "chapterCount": 5,
+    "paragraphCount": 889,
+    "charCount": 237808
   },
   {
     "slug": "the-woman-of-andros",
@@ -20366,6 +20828,28 @@
     "charCount": 455219
   },
   {
+    "slug": "a-shepherds-life",
+    "title": "A Shepherd’s Life",
+    "author": "W. H. Hudson",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "nonfiction",
+    "chapterCount": 24,
+    "paragraphCount": 1408,
+    "charCount": 459824
+  },
+  {
+    "slug": "far-away-and-long-ago",
+    "title": "Far Away and Long Ago",
+    "author": "W. H. Hudson",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "autobiography",
+    "chapterCount": 24,
+    "paragraphCount": 1459,
+    "charCount": 512936
+  },
+  {
     "slug": "green-mansions",
     "title": "Green Mansions",
     "author": "W. H. Hudson",
@@ -20496,6 +20980,17 @@
     "chapterCount": 80,
     "paragraphCount": 2209,
     "charCount": 376721
+  },
+  {
+    "slug": "the-trembling-of-a-leaf",
+    "title": "The Trembling of a Leaf",
+    "author": "W. Somerset Maugham",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "stories",
+    "chapterCount": 8,
+    "paragraphCount": 2245,
+    "charCount": 400877
   },
   {
     "slug": "the-lady-of-the-barge",
@@ -20680,6 +21175,28 @@
     "chapterCount": 41,
     "paragraphCount": 3834,
     "charCount": 1024248
+  },
+  {
+    "slug": "old-mortality",
+    "title": "Old Mortality",
+    "author": "Walter Scott",
+    "year": "1816",
+    "pubYear": 1816,
+    "genre": "adventure",
+    "chapterCount": 44,
+    "paragraphCount": 3436,
+    "charCount": 954171
+  },
+  {
+    "slug": "quentin-durward",
+    "title": "Quentin Durward",
+    "author": "Walter Scott",
+    "year": "1823",
+    "pubYear": 1823,
+    "genre": "adventure",
+    "chapterCount": 37,
+    "paragraphCount": 3619,
+    "charCount": 1030151
   },
   {
     "slug": "rob-roy",
@@ -21067,6 +21584,17 @@
     "charCount": 687177
   },
   {
+    "slug": "welsh-fairy-tales",
+    "title": "Welsh Fairy Tales",
+    "author": "William Elliot Griffis",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "children",
+    "chapterCount": 24,
+    "paragraphCount": 1098,
+    "charCount": 226863
+  },
+  {
     "slug": "the-life-of-buffalo-bill",
     "title": "The Life of Buffalo Bill",
     "author": "William F. Cody",
@@ -21219,6 +21747,17 @@
     "chapterCount": 11,
     "paragraphCount": 1504,
     "charCount": 544640
+  },
+  {
+    "slug": "the-book-of-snobs",
+    "title": "The Book of Snobs",
+    "author": "William Makepeace Thackeray",
+    "year": "1848",
+    "pubYear": 1848,
+    "genre": "nonfiction",
+    "chapterCount": 46,
+    "paragraphCount": 1079,
+    "charCount": 357813
   },
   {
     "slug": "the-history-of-henry-esmond",

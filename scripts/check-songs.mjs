@@ -241,7 +241,7 @@ if (B) {
 
   /* The site search finds a song by its title, and opens it in the reader. */
   await page.goto(`${B}/search/?q=${encodeURIComponent("Widdecombe Fair")}`, { waitUntil: "load" });
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => [...document.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/read/?song=widdecombe-fair"), null, { timeout: 8000 }).catch(() => {});
   const hit = await page.evaluate(() => [...document.querySelectorAll("a")].some((a) => a.getAttribute("href") === "/read/?song=widdecombe-fair"));
   chk(hit, "the site search finds a song by its title and opens it in the reader");
 

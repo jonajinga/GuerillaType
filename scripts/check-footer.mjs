@@ -247,8 +247,9 @@ console.log("\nF. what moves, and when");
     }
     chk(went, "a phone slowed four times sees it move", await moving(x.p));
     await cdp.send("Performance.enable"); const read = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
-    const a = await read(); await x.p.waitForTimeout(2500); const b = await read(), share = Math.round((100 * (b.TaskDuration - a.TaskDuration)) / (b.Timestamp - a.Timestamp));
-    chk(share < 20, `and the page's thread is busy ${share}% of the time with it, under 20`); await x.done();
+    /* The quietest of three looks: what else the machine does in one of them is not the camp's. */
+    let share = 100; for (let k = 0; k < 3; k++) { const a = await read(); await x.p.waitForTimeout(2000); const b = await read(); share = Math.min(share, Math.round((100 * (b.TaskDuration - a.TaskDuration)) / (b.Timestamp - a.Timestamp))); }
+    chk(share < 15, `and the page's thread is busy ${share}% of the time with it, under 15`); await x.done();
   }
   /* The fire's light: a change of a tenth or more, counted each time it turns, at most twice in any second. */
   {

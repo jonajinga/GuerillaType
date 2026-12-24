@@ -29,7 +29,7 @@ async function draw() {
 function fresh() {
   const found = foundNow(), n = Object.keys(found).length; word.textContent = `Start with ${inLine(world())}`;
   $("wbw-found").innerHTML = short(`${n}/${ORDER.length}`, `${n} of ${ORDER.length} worlds found`);
-  for (const b of cells) { const id = b.dataset.world, f = found[id]; b.lastElementChild.innerHTML = f ? `${short(`${f.c}/${COUNTS[id]}`, `${f.c} of ${COUNTS[id]} lines clear`)}<b>${speedText(f.w)}</b>` : short(`0/${COUNTS[id]}`, `${COUNTS[id]} lines, not found yet`); }
+  for (const b of cells) { const id = b.dataset.world, f = found[id]; b.lastElementChild.innerHTML = f ? `${short(`${f.c}/${COUNTS[id]}`, `${f.c} of ${COUNTS[id]} lines clear`)}<b>${speedText(f.w)}</b>` : `<span class="visually-hidden">${COUNTS[id]} lines, not found yet</span>`; }
   requestAnimationFrame(draw);
 }
 onWorld(fresh); fresh();

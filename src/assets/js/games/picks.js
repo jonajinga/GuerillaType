@@ -10,8 +10,8 @@ export function gamePicks(root = globalThis.document) {
   for (const b of all) b.addEventListener("click", () => { held = true; set(b.dataset.gxPick); });
   draw();
   return {
-    get now() { return now; },
+    get now() { return now || undefined; },
     /* For a round: the one shown, then another after it. */
-    take() { if (used && !held) draw(); used = true; return now; },
+    take() { if (used && !held) draw(); used = true; return now || undefined; },
   };
 }

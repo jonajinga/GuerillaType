@@ -4,22 +4,22 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-stars", "phone", "The Star Shooter start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a phone." %}
+{% guideShot "game-stars", "phone", "The Star Shooter start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a great asteroid named Classic and a ship named for its kind, each with an arrow that opens the others, and a wide Start button.", "The Star Shooter start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-stars", "computer", "The Star Shooter start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a computer." %}
+{% guideShot "game-stars", "computer", "The Star Shooter start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a great asteroid named Classic and a ship named for its kind, each with an arrow that opens the others, and a wide Start button.", "The Star Shooter start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
 ### What you do in Star Shooter
 
-Your ship sits in the middle, and each asteroid has a word on a plate beside it. The first letter you type picks the asteroid whose word starts with it, and your ship turns to it. No two asteroids on screen start with the same letter. Each right key fires a shot, and the last letter destroys the asteroid.
+Your ship sits in the middle, over a ringed planet, with your own gorilla at the controls. Each asteroid has a word on a plate beside it. The first letter you type picks the asteroid whose word starts with it, and your ship turns to it. No two asteroids on screen start with the same letter. Each right key fires a shot, and the last letter destroys the asteroid. What an asteroid is made of follows the length of its word: stone, ice, crystal, or iron.
 
-A word of 7 letters or more is a big asteroid. Destroyed, it usually splits into two smaller ones that each carry part of the word.
+A word of 7 letters or more is a big asteroid, with a glowing seam. Destroyed, it usually splits into two smaller ones that each carry part of the word.
 
 ### How a round of Star Shooter begins and ends
 
-Choose a mode and press **Start**. After the countdown the asteroids come. In Classic you have 3 lives, an asteroid that reaches your ship costs one, and the round ends with the third. In Sprint it ends when 60 seconds are up. Pause, then **End round**, ends it early.
+The first picture is the mode, and the second is your ship: Dart, Beetle, or Skiff. Press either to choose another, then press **Start**. The ship is drawn by chance before each round until you choose one. The three turn differently and play the same. After the countdown the asteroids come. In Classic you have 3 lives, the three parts of the ring round your ship. An asteroid that reaches your ship costs one, and the round ends with the third. In Sprint it ends when 60 seconds are up. Pause, then **End round**, ends it early.
 
 ### How Star Shooter is scored
 

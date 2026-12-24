@@ -152,9 +152,11 @@ export default withPlaceIcons([
     url: "/practice/star-shooter/",
     icon: "rocket",
     words: true,
-    rule: "Type the word on an asteroid to destroy it before it reaches you.",
-    goal: "Shoot down the asteroids before they reach your ship.",
+    rule: "Type a word before it hits your ship.",
+    goal: "Type a word before it hits your ship.",
     hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
+    folds: ["modes", "picks"],
+    picks: { name: "Ship", list: [{ id: "dart", label: "Dart" }, { id: "beetle", label: "Beetle" }, { id: "skiff", label: "Skiff" }] },
     why: "It trains you to find a word anywhere on the screen and type it without looking away.",
     modes: [
       { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },
@@ -204,19 +206,23 @@ export default withPlaceIcons([
     /* A mode of Catch the Word for a day, December 22 and 23, 2026, and its
        own game again since: the owner likes it better so. The address is
        new, since browsers may keep the redirect the old one had. */
-    rule: "Type a falling word before it lands on a city.",
-    goal: "Shoot down the falling words before they reach the cities.",
-    hook: "Words fall toward six cities. Type one to fire a missile that bursts it in the sky.",
+    rule: "Type a word before it lands.",
+    goal: "Type a word before it lands.",
+    hook: "Words fall toward six towers. Type one to shoot it down.",
+    /* The pictures on the start screen (games/picks.js), drawn from the stage
+       itself by scripts/draw-game-picks.mjs. */
+    folds: ["modes", "picks"],
+    picks: { name: "Hour", list: [{ id: "dusk", label: "Dusk" }, { id: "snow", label: "Snow" }, { id: "rain", label: "Rain" }, { id: "dawn", label: "Dawn" }] },
     why: "It trains you to choose the most urgent word on the screen and type it cleanly under pressure.",
     modes: [
-      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every city is down. Every third wave you clear brings one back." },
-      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A city that falls comes back after 10 seconds." },
+      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every tower is down. Every third wave you clear brings one back." },
+      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A tower that falls comes back after 10 seconds." },
     ],
     aliases: {},
     howto: [
       "The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter.",
-      "The word's last letter fires a missile from the launcher, and the word bursts. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
-      "A word that reaches the ground knocks down the city under it and breaks your combo.",
+      "The word's last letter fires the launcher, and the word breaks. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
+      "A word that reaches a tower brings it down and breaks your combo.",
       "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
       "The words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves. Your missed words from tests come up too.",
     ],
@@ -331,7 +337,7 @@ export default withPlaceIcons([
     /* The places a fire can be kept (games/fire-stage.js PLACES). A place is
        a look, as a fire is. Tonight is always in the clearing, so that it is
        one night for everyone. */
-    places: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
+    firePlaces: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
     /* The words a watch may be kept on (games/fire.js): the first is the
        person's own common words, and each other is one of the site's lists
        (src/data/words/<id>.json), which keeps a best of its own. */

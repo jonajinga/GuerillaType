@@ -526,7 +526,7 @@
  },
  "/practice/guard/": {
   "title": "Skyline Guard typing game",
-  "description": "Type the falling words to fire missiles and shoot them down before they reach your six cities, in Classic or Sprint mode."
+  "description": "Type the falling words to shoot them down before they reach your six towers, in Classic or Sprint mode."
  },
  "/practice/star-shooter/": {
   "title": "Star Shooter typing game",
