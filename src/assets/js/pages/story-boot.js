@@ -5,11 +5,13 @@
    The parts: story/player.js types the words, story/scene.js moves the
    picture, story/tell.js says what happened, under the picture and to a
    screen reader. This page joins them, keeps the person's choices (the
-   sounds, and Picture, Captions or Words only), and writes down that a
-   story was finished: profile.storiesDone, { <id>: { at, wpm, acc } },
-   the best run's speed and accuracy, and nothing else about it. In a
-   child's place it keeps the day alone. A story told by the verse is a
-   picture book, which belongs to the computer and to no profile
+   sounds, and Picture, Captions or Words only), and draws the last page
+   (story/last-page.js). A finished story is a run in Stats
+   (story/save-run.js), and its best is kept by itself:
+   profile.storiesDone, { <id>: { at, wpm, acc, ms } }. In a child's place
+   that is the day alone, so no best is ever shown there. A story told by
+   the verse is a picture book, which belongs to the computer and to no
+   profile: it has an ending of its own, with no figures, and is no run
    (story/book.js; pages/story-book.js).
 
    A unit of a subject is played here too (src/course-unit.njk): its
@@ -28,9 +30,10 @@ import { showDepotCursor } from "../util/depot-cursor.js";
 import { createEmulator } from "../engine/layout-emulation.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { writePreference } from "../util/pref-write.js";
-import { speedText, speedUnit } from "../util/speed-unit.js";
-import { shownAccuracy, showDecimals } from "../util/number-look.js";
 import { icon } from "../util/icons.js";
+import { lastPage } from "../story/last-page.js";
+import { against, readRun } from "../story/last-run.js";
+import { FLAG_WPM } from "../engine/limits.js";
 import { inChildRoom } from "../room.js";
 
 const $ = (id) => document.getElementById(id);
@@ -40,6 +43,7 @@ const prefs = () => (getActive() || {}).preferences || {};
 
 let unit = null;                             // a unit of a subject: pages/unit-boot.js
 let story = null, scene = null, player = null, tell = null, reader = null, sounds = null, book = null, reached = 0;
+let last = null, presses = [], saving = null;      // the last page; each press of this run; story/save-run.js
 
 /* ---- the person's choices ---- */
 function paintView() {
@@ -127,7 +131,7 @@ addEventListener("gt:outfit", paintCursor);
 function engineOptions() {
   const p = getActive() || {}, c = testConfig(p), pr = prefs(), out = {};
   /* Another layout than the computer's own, when Settings translates it. */
-  if (pr.layoutEmulate) out.emulateKey = createEmulator({ getLayoutId: () => (getActive() || {}).preferences?.layout || "qwerty", isEnabled: () => true }).translate;
+  if (pr.layoutEmulate) out.emulateKey = createEmulator({ getLayoutId: () => (getActive() || {}).settings?.layout || "qwerty", isEnabled: () => true }).translate;
   return {
     ...out,
     ignoreCapitalization: pr.ignoreCapitalization === true,
@@ -137,12 +141,15 @@ function engineOptions() {
     cursor: rendererCursor(cursorLook(pr, p.settings)),
     autoScroll: false,                          // the page is one screen, and never scrolls by itself
     physicalKeyboard: () => physicalKeyboardOn(),
+    adaptive: { onChar: (prev, ch, ok, ms, prev2) => { if (presses.length < 20000) presses.push([prev, ch, ok, ms, prev2]); } },
   };
 }
 
 function start() {
   if (book && book.finished) { end(); return; }
   go("run");
+  presses = [];
+  if (!book && !saving && prefs().saveResults !== false) saving = import("../story/save-run.js").catch(() => (saving = null));
   play(book ? book.begin() : 0);
 }
 /* The words from `from` on: the whole story, or one person's turn. */
@@ -158,7 +165,7 @@ function play(from) {
   tell.from(from);
   place();
   if (prefs().mobileKeyboard === true) {
-    mountVirtualKeyboard({ layout: prefs().layout || "qwerty", needed: linesOf(story).join(""), input });
+    mountVirtualKeyboard({ layout: (getActive() || {}).settings?.layout || "qwerty", needed: linesOf(story).join(""), input });
     highlightNextKey(player.engine.targetArr[0]);
   }
   scrollTo(0, 0);
@@ -166,32 +173,39 @@ function play(from) {
   player.focus();
 }
 
-/* The last page, over the whole story. */
-function end() {
+/* The run is kept once the last page is drawn, so nothing waits for it. */
+function keep(result, run) {
+  if (prefs().saveResults === false) return;
+  const pressed = presses, mode = unit ? "subject" : "story", id = unit ? unit.id : story.id;
+  Promise.resolve(saving || import("../story/save-run.js")).then((m) => m && m.saveRun({ result, run, presses: pressed, mode, id })).catch((err) => console.warn("[story] the run was not kept", err));
+}
+
+/* The last page, over the whole story: a book's own, or the figures of
+   the run that `what` holds. */
+function end(what) {
   unmountVirtualKeyboard();
   go("end");
   place();
   if (book) book.end();
+  else last.show(what);
   $("story-whole").replaceChildren(...linesOf(story).map((l) => { const p = document.createElement("p"); p.textContent = l; return p; }));
   $("story-end-title").focus({ preventScroll: true });
 }
-function finish(result) {
+function finish({ result }) {
   if (book) { end(); return; }
-  if (unit) { unmountVirtualKeyboard(); go("study"); place(); unit.typed(); return; }
-  const before = (getActive() || {}).storiesDone || {};
-  const run = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 100) / 100, at: new Date().toISOString() };
-  const kept = before[story.id];
-  if (inChildRoom()) { delete run.wpm; delete run.acc; }
-  if (prefs().saveResults !== false && !(kept && (kept.wpm || 0) >= run.wpm)) {
-    updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: run }; return p; });
+  const run = readRun(story, result);
+  if (unit) { unmountVirtualKeyboard(); go("study"); place(); unit.typed(run); keep(result, run); return; }
+  const child = inChildRoom(), beat = against(child ? null : ((getActive() || {}).storiesDone || {})[story.id], run);
+  if (prefs().saveResults !== false && !result.suspect && run.wpm <= FLAG_WPM && (beat.best || !beat.was)) {
+    const best = { at: new Date().toISOString(), ...(child ? {} : { wpm: Math.round(run.wpm * 100) / 100, acc: Math.round(run.acc * 100) / 100, ms: Math.round(run.ms) }) };
+    updateActive((p) => { p.storiesDone = { ...(p.storiesDone || {}), [story.id]: best }; return p; });
   }
-  const line = `${result.words} words at ${speedText(result.wpm, speedUnit())}, ${shownAccuracy(result.accuracy, showDecimals(prefs()))}% accuracy.`;
-  $("story-end-line").textContent = line;
-  end();
+  end({ run, against: beat, cards: run.missed.map((m) => ({ word: m.word, note: m.slips > 1 ? `${m.slips} slips` : "", done: m.done })) });
+  keep(result, run);
 }
 
 $("story-go").addEventListener("click", start);
-$("story-again").addEventListener("click", start);
+if ($("story-again")) $("story-again").addEventListener("click", start);
 document.addEventListener("visibilitychange", () => { if (document.hidden && player) player.rest(); });
 input.addEventListener("blur", () => { if (player) player.rest(); });
 input.addEventListener("keydown", () => { if (sounds) sounds.key(); });
@@ -254,10 +268,11 @@ async function boot() {
   const work = document.createElement("cite");
   work.className = "work";
   if (story.from) work.textContent = story.from.work;
-  $("story-by").replaceChildren(...(story.from ? ["From ", work, `, ${story.from.year}.`] : story.after ? [`${story.poem ? "By" : "After"} ${story.after}.`] : []), `${story.from || story.after ? " " : ""}${countWords(story)} words.`);
+  $("story-by").replaceChildren(...(story.from ? ["From ", work, `, ${story.from.year}.`] : story.after ? [`${story.poem ? "By" : "After"} ${story.after}.`] : []), `${story.from || story.after ? " " : ""}${data.unit ? `${story.ages}. ` : ""}${countWords(story)} words.`);
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);
+  const full = stateAt(story, countWords(story)).set;
   if (story.grain === "verse") {
     /* A turn that changes hands goes on from the last whole word. */
     const onTurn = (from) => { if (from !== null) { player.stop(); play(from); } else if (root.dataset.state === "run") player.focus(); };
@@ -266,8 +281,10 @@ async function boot() {
     /* Deleted from its last page or its first, a book is back at the start. */
     root.addEventListener("book:gone", () => { go("start"); scrollTo(0, 0); show(); $("story-title").focus({ preventScroll: true }); });
     show();
-  }
-  if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, scene, go, full: stateAt(story, countWords(story)).set, whole: story.cover });
+  } else last = lastPage({ story, drawing: data.scene, scene, whole: learn ? { ...full, names: "on" } : full });
+  if (data.unit) unit = (await import("./unit-boot.js")).openUnit({ root, unit: data.unit, story, scene, go, last, full, whole: story.cover });
+  else if (data.next) { $("story-on").textContent = `Next: ${data.next.title}`; $("story-on").href = data.next.href; $("story-on").hidden = false; }
+  else if (!book) $("story-all").classList.add("btn--primary");
   $("story-go").disabled = false;
   root.dataset.ready = "";
 }

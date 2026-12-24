@@ -197,13 +197,10 @@
 /* The chart has the whole width of its section (Chart, in More about
    this run), so its row has no title column. */
 .results__row.results__row--wide{grid-template-columns:minmax(0,1fr)}
-.results__words-chart{height:140px}
-.results__words-chart svg{width:100%;height:100%;display:block}
 @media (max-width:639.98px){
   /* 120 px is the least the chart is drawn at (stats/run-detail.js), so
      its tick text is shown at its own 12 px. */
   .results__chart .run-detail__chart{height:170px}
-  .results__chart .results__words-chart{height:120px}
 }
 
 /* ---- The actions ---- */
@@ -360,6 +357,7 @@
 .results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .results__weakkey-miss{color:var(--bad)}
 .results__weakavg{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+[data-keys-table]:not([hidden]) + .results__weakavg{margin-top:var(--space-4)}
 /* A row's title with an i beside it. The i keeps its 44 px and adds no height. */
 .results__row-head{display:flex;align-items:center;gap:var(--space-1)}
 .results__row-head .info-btn{margin-block:-12px}
@@ -408,8 +406,6 @@
 #results-typed-row .results__fig{white-space:normal}
 .results__facts .info-btn{margin:-12px 0 -12px calc(var(--space-3) * -1)}
 .results #results-words-all{margin-bottom:var(--space-2)}
-.results__details .results__words-chart{height:auto;max-width:640px;margin:0 0 var(--space-3)}
-.results__details .results__words-chart svg{height:auto}
 .results__details .results__xp{margin:0}
 /* Where the text came from (practice-boot.js, sourceCreditLines): the
    word list's credit, quiet, in Details rather than under the text. */
@@ -799,21 +795,6 @@
    column count comes from how many there are: --cols), and one short
    line. The detail it used to hold is a row of Details. */
 
-/* Against your record: the last runs of the same test as a line, the usual
-   speed dashed across it and this run its last, marked point
-   (viz/trend-line.js), with a key that names both and gives their figures. */
-.results__trend{max-width:26rem}
-.results__trend-line{display:block;width:100%;height:auto;overflow:visible}
-.results__trend-runs{fill:none;stroke:var(--fg-2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.results__trend-usual{stroke:var(--fg-1);stroke-width:1.5;stroke-dasharray:5 4}
-.results__trend-now{fill:var(--fg-0)}
-.results__trend-key{display:flex;flex-wrap:wrap;gap:.25rem var(--space-4);margin:.35rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
-.results__trend-item{display:inline-flex;align-items:center;gap:.4rem}
-.results__trend-item b{font-weight:var(--fw-semibold);color:var(--fg-0)}
-.results__trend-item::before{content:"";flex:none}
-.results__trend-item--usual::before{width:16px;border-top:2px dashed var(--fg-1)}
-.results__trend-item--now::before{width:10px;height:10px;border-radius:50%;background:var(--fg-0)}
-@media (forced-colors:active){.results__trend-runs,.results__trend-usual{stroke:CanvasText}.results__trend-now{fill:Highlight}.results__trend-item--now::before{forced-color-adjust:none;background:Highlight}}
 
 /* The duel sheet (social/duel-sheet.js, D1): the test it would be, and
    the sentence a signed-out visitor reads. */

@@ -26,6 +26,8 @@ high -> best
 
 The score is the same number the round showed: points in every game but two. In Typing Race it is your speed in a win, and in Star by Star's One constellation your speed over the whole figure, both in your speed unit. A night in Star by Star scores its stars. Typing Golf's best is the points of the round, up to a perfect card.
 
+Endless in Fireworks keeps two bests: the highest score, and the longest show. Each is its own, so one show can set either or both, and the last screen says which.
+
 ### What a game best is not
 
 A game's best belongs to its mode alone. Your word list, punctuation, and the rules of a test do not split it, and it is not a test's [personal best](/guide/personal-bests/).

@@ -28,6 +28,18 @@
 .run-tags__note,.quote-marks__note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .run-tags__note:empty,.quote-marks__note:empty{display:none}
 
+/* ---- a note on a run ----
+   On the results card and in Stats (run-note-ui.js). The field is as tall as
+   its text, so nothing scrolls inside it. */
+.run-note__label{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.run-note__label label{display:inline;margin:0;font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
+.run-note__box{min-width:0;max-width:62ch;font-family:var(--font-sans);font-size:1rem}
+textarea.run-note__field{display:block;box-sizing:border-box;width:100%;min-height:calc(2 * 1.5em + 1.1rem + 2px);margin:0;padding:.5rem .75rem;font-family:var(--font-sans);font-size:1rem;line-height:1.5;resize:none;overflow:hidden;overflow-wrap:anywhere}
+.run-note__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--space-3);margin:.25rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;font-variant-numeric:tabular-nums;color:var(--fg-2)}
+.day-run__noted{margin-left:.35em;font-size:var(--fs-150,.8125rem);color:var(--fg-2)}
+.history__note{display:inline-flex;align-items:center;min-height:var(--tap-target);padding-inline:.35rem}
+@media print{.run-note__foot{display:none}}
+
 /* ---- favorite and rating ----
    The heart and star (util/icons.js, and the quote page's own
    markup): an outline at rest, filled when on. */
@@ -208,6 +220,7 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 /* ---- history (stats) ---- */
 .history__tags{white-space:normal}
 .history__tag{display:inline-block;padding:0 .35rem;border:1px solid var(--rule);font-size:.75rem;color:var(--fg-1);margin:0 .15rem .15rem 0}
+.history__of{display:block;font-size:.75rem;color:var(--fg-1)}
 
 /* The flat and quiet look (the owner's decisions of 31 October 2026,
    plans/app.md 3 to 5), folded in from look.css on 1 November. */

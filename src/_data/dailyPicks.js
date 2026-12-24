@@ -36,6 +36,9 @@
         comes twice until its kind has been all used, and every text of
         a kind can have its day. A text the date brought is not counted
         against its kind.
+        A poem dealt for the verse gives way to the poem of the day
+        (lib/poems-shared.js, poemDays) from the date that list names,
+        where that poem fits; its own turn is counted as taken.
      3. The quote is not dealt: it is Today's quote, the one Practice
         types for "Today's" (engine/quotes.js, quoteOfDay), so one name
         means one quote (decision 7).
@@ -98,6 +101,7 @@ import riddles from "./riddles.js";
 import twisters from "./twisters.js";
 import selfTalk from "./selfTalk.js";
 import poems from "./poems.js";
+import { poemDays } from "../../lib/poems-shared.js";
 import { poemBefore } from "../assets/js/engine/poem-before.js";
 import songs from "./songs.js";
 import rhymes from "./rhymes.js";
@@ -455,6 +459,7 @@ function load({ themes = true } = {}) {
     return null;
   };
   const themeQuotes = {};
+  const poemOfDay = poemDays();
   let themed = 0;
 
   const first = dayNumber(EPOCH);
@@ -493,6 +498,8 @@ function load({ themes = true } = {}) {
       if (slot.id === "passage") { const q = quoteFor(n); return q ? finish("passage", "quote", q, reasonOf("quote", q.x, year)) : null; }
       const kind = slot.kinds[i % slot.kinds.length];
       const made = next(kind);
+      const ofDay = kind === "poem" && today >= poemOfDay.from ? poemOfDay.days.get(md) : null;
+      if (ofDay && fits(countWords(ofDay.text), ofDay.text.length) && ok("poem", ofDay.id)) return finish(slot.id, kind, K.poem.make(ofDay), "The poem of the day");
       return made ? finish(slot.id, kind, made, reasonOf(kind, made.x, year)) : null;
     });
     /* An author's day: the slots the date did not fill, given to the

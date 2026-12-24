@@ -25,7 +25,7 @@
  * Imports: engine/poem-id.js and engine/poem-page.js, which import
  * nothing; scripts/check-share-page.mjs holds that list.
  */
-import { idFromPath, shardOf, poemHref } from "../../src/assets/js/engine/poem-id.js";
+import { idFromPath, shardOf, poemHref, poemMovedTo } from "../../src/assets/js/engine/poem-id.js";
 import { poemHtml, poemMeta, typeHref, readHref, esc } from "../../src/assets/js/engine/poem-page.js";
 
 const DAY = 86400;
@@ -62,6 +62,8 @@ export async function onRequestGet(context) {
   };
   const id = idFromPath(url.pathname);
   if (!id) return missing();
+  const moved = poemMovedTo(id);
+  if (moved) return Response.redirect(url.origin + moved, 301);
   if (url.pathname !== poemHref(id)) return Response.redirect(url.origin + poemHref(id) + url.search, 301);
 
   /* The built page first: it is an asset beside this code, and its sum is

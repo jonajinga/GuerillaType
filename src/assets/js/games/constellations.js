@@ -11,7 +11,7 @@
 
    THE SCORE IS THE SPEED, as in Typing Race, over the time from the first
    key to the last star: the picture may be looked at for as long as a person
-   likes, and the clock has stopped (`ms` in the summary, games/shell.js).
+   likes, and the clock has stopped (`typedMs` in the summary, games/shell.js).
 
    A NIGHT'S SKY (constellations-night.js) is the same game, one figure after
    another, from nightfall to dawn. Five minutes of typing are a night, and
@@ -156,7 +156,7 @@ export default {
         if (night) {
           const names = [...new Set(told.map((v) => v.con))].map(inLine); last = { night: true, found };
           return {
-            score: all.stars, unit: all.stars === 1 ? "star" : "stars", count: all.stars, ms: typedMs, won: out.dawn ? true : null, title: out.dawn ? "Dawn" : "Round ended",
+            score: all.stars, unit: all.stars === 1 ? "star" : "stars", count: all.stars, typedMs, won: out.dawn ? true : null, title: out.dawn ? "Dawn" : "Round ended",
             rows: [["Stars clear", `${all.clear} of ${all.stars}`], ["Constellations", String(names.length)], kept],
             tip: names.length ? `Tonight: ${names.length > 1 ? `${names.slice(0, -1).join(", ")}${names.length > 2 ? "," : ""} and ${names.at(-1)}` : names[0]}.` : "A figure is kept when its last star is up.",
             keep,
@@ -166,7 +166,7 @@ export default {
         last = { con, done, clear, of, found, first: done && !before[con] };
         const then = done ? nextFigure(ORDER, found, con) : null;
         return {
-          score: wpm, count: s.clears.length, counts: done, ms: typedMs,
+          score: wpm, count: s.clears.length, counts: done, typedMs, untilMs: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
           rows: [["Stars clear", `${clear} of ${of}`], kept],
           tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "Every star is clear.",

@@ -69,10 +69,13 @@ export function firstPaintLook(prefs, extra) {
   const z = Number(p.keyboardSize);
   if (Number.isFinite(z) && z >= 0.5 && z < 1) out.z = Math.round(z * 100) / 100;
   /* f: finger colors, whose legend strip sits above the keyboard. */
-  if (p.showVirtualKeyboard && p.keyboardFingerColors) out.f = 1;
+  const rest = !!(extra && extra.fingers === "rest");
+  if (p.showVirtualKeyboard && p.keyboardFingerColors && !rest) out.f = 1;
   /* nf: no finger colors, for the keyboard a lesson shows with the hands
      (viz/hand-guide.js, lessonKeyboardWanted), which has them otherwise. */
-  if (!p.showVirtualKeyboard && p.keyboardFingerColors === false) out.nf = 1;
+  if (!p.showVirtualKeyboard && (p.keyboardFingerColors === false || rest)) out.nf = 1;
+  /* fm: they rest on the build, and a lesson shows them as marks (keyboards/aids.js). */
+  if (rest) out.fm = 1;
   const r = readoutTokens(p, extra);
   if (r) out.r = r;
   if (p.hideUI === true) out.h = 1;

@@ -20,6 +20,8 @@ import plays from "./plays.js";
 import parables from "./parables.js";
 import speeches from "./speeches.js";
 import poems from "./poems.js";
+import { poemDays } from "../../lib/poems-shared.js";
+import { poemHref } from "../assets/js/engine/poem-id.js";
 import songs from "./songs.js";
 import rhymes from "./rhymes.js";
 import { loadCovers, coverOf } from "../../lib/covers.js";
@@ -70,7 +72,10 @@ const parableShelf = shelf("parables-short", "Under 600 characters", "/parables/
 const find = (list, key, ids) => ids.map((id) => list.find((x) => x[key] === id)).find(Boolean) || list[0] || null;
 
 const sp = find(speeches, "slug", ["gettysburg-address"]);
-const po = find(poems, "id", ["p-shelley-ozymandias", "p-blake-tyger"]);
+/* The poem of the day the site is built; pages/poems-boot.js puts the
+   reader's own day in its place. */
+const builtOn = new Date().toISOString().slice(5, 10);
+const po = poemDays().days.get(builtOn) || find(poems, "id", ["p-shelley-ozymandias", "p-blake-tyger"]);
 const so = find(songs, "id", ["auld-lang-syne"]);
 const rh = find(rhymes, "id", ["humpty-dumpty", "jack-and-jill"]);
 /* When a song or a rhyme is dated, as its list row says it. */
@@ -87,7 +92,7 @@ export default {
     type: `/practice/?book=${sp.slug}`, read: `/read/?book=${sp.slug}&zen=1`,
   } } : {},
   poetry: po ? { feature: {
-    id: po.id, title: po.title, by: po.year ? `${po.author}, ${po.year}` : po.author, line: firstLines(po.text, 2), href: `/poetry/${po.id}/`,
+    id: po.id, day: builtOn, over: "Poem of the day", title: po.title, by: po.author, line: firstLines(po.text, 2), href: poemHref(po.id),
     type: `/practice/?mode=poem&pid=${po.id}&from=poem`, read: `/read/?poem=${po.id}&zen=1`,
   } } : {},
   songs: so ? { feature: {

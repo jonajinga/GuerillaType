@@ -1,0 +1,17 @@
+/* The bend in the river, for Endless, which passes through hours, weather, and
+   seasons, so that no two parts are alike. The planes run from far to near (../engine.js). */
+import { afloat, bench, cat, dog, faraway, grass, hills, oak, row, rug, train, viaduct, windmill } from "../parts.js";
+import { house, tree, pine, lamp, poly } from "../kit.js";
+
+export default {
+  id: "endless", name: "Endless", seed: 53, foot: 46, moon: [0.74, 0.17],
+  /* A part of the show to each, round and round. */
+  passes: [{ hour: "dusk", season: "summer" }, { hour: "night", season: "summer" }, { hour: "night", season: "fall" }, { hour: "night", season: "fall", weather: "rain" }, { hour: "night", season: "winter" }, { hour: "night", season: "winter", weather: "snow" }, { hour: "dawn", season: "spring" }, { hour: "day", season: "spring" }],
+  planes: [
+    { up: 150, far: 0.9, drift: 2, tall: 220, paint(p) { const c = p.c; for (const [x, h, w] of [[-620, 150, 260], [-330, 118, 220], [-60, 172, 280], [220, 128, 240], [520, 164, 280], [860, 130, 260], [-930, 126, 250]]) { p.f("#5b6f8a"); poly(c, [[x - w, 8], [x - w * 0.42, -h * 0.58], [x, -h], [x + w * 0.4, -h * 0.6], [x + w, 8]]); c.fill(); p.f("#8296b0"); poly(c, [[x, -h], [x - w * 0.42, -h * 0.58], [x - w, 8], [x - w * 0.26, 8], [x - w * 0.12, -h * 0.5]]); c.fill(); p.f("#eef4f9"); poly(c, [[x, -h], [x - w * 0.18, -h * 0.8], [x - w * 0.07, -h * 0.84], [x + w * 0.02, -h * 0.74], [x + w * 0.09, -h * 0.84], [x + w * 0.17, -h * 0.8]]); c.fill(); } } },
+    { up: 146, far: 0.56, drift: 4, tall: 160, paint(p) { const at = hills(p, 12, 26, 1.7, "#41645c", 15); faraway(p, at, -260, 40, 9); viaduct(p, 0); }, live(g, e) { train(g, e, -54); } },
+    { up: 0, far: 0.2, drift: 7, tall: 330, water: 146, paint(p) { const c = p.c; for (const s of [-1, 1]) { p.f(p.L.grass[0]); c.beginPath(); c.moveTo(s * (p.half + 20), 60); c.lineTo(s * (p.half + 20), -154); c.quadraticCurveTo(s * 300, -156, s * 172, -140); c.quadraticCurveTo(s * 90, -126, s * 176, -100); c.quadraticCurveTo(s * 262, -72, s * 150, -40); c.lineTo(s * 150, 60); c.fill(); p.f(p.L.grass[1]); c.beginPath(); c.moveTo(s * (p.half + 20), -154); c.quadraticCurveTo(s * 300, -156, s * 172, -140); c.quadraticCurveTo(s * 116, -130, s * 128, -118); c.quadraticCurveTo(s * 220, -138, s * (p.half + 20), -142); c.fill(); } for (const x of [-236, -300, -420, -470, -640, -720, 330, 390, 520, 600, 780]) pine(p, x, -138 + p.rand() * 14, 54 + p.rand() * 30); house(p, 214, 62, 50, { y: -112, wall: "#d8b48a", kind: "gable", floors: 1, cols: 2 }); house(p, -372, 70, 54, { y: -104, wall: "#c7a0a0", kind: "side", floors: 1, cols: 2 }); for (let i = 0; i < p.W / 14; i++) { const s = p.rand() < 0.5 ? -1 : 1, x = s * (150 + p.rand() * 90), y = -44 - p.rand() * 16; p.s(p.L.snow ? "#b7a98a" : "#7d9a4e", 1.5); c.beginPath(); c.moveTo(x, y); c.lineTo(x + p.rand() * 5, y - 14 - p.rand() * 9); c.stroke(); } }, live(g, e) { windmill(g, e, 168, -128); afloat([{ kind: "row", x: -20, y: -92, s: 0.92 }])(g, e); } },
+    { up: 0, far: 0, drift: 12, tall: 330, paint(p) { const at = grass(p, 34, 14); oak(p, -168, at(-168) + 14); lamp(p, 226, at(226) + 10, 92); lamp(p, 620, at(620) + 10, 92); lamp(p, -640, at(-640) + 10, 92); tree(p, 480, at(480) + 6, 150); tree(p, -900, at(-900) + 6, 150); tree(p, 900, at(900) + 6, 146); bench(p, 178, at(178) + 14); rug(p, 74, -8, "#a63a34", [[-10, "#3f5670", "#2a1f1c", 1], [8, "#c98a2e", "#8a5a34", 1]]); }, live(g, e) { dog(g, e, 118, -8); cat(g, e, 190, -66); } },
+  ],
+  crowd: { on: 3, from: 6, deep: 28, size: 48 },
+};

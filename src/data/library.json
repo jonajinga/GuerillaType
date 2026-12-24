@@ -130,6 +130,17 @@
     }
   },
   {
+    "slug": "manon-lescaut",
+    "title": "Manon Lescaut",
+    "author": "Abbé Prévost",
+    "year": "1731",
+    "pubYear": 1731,
+    "genre": "fiction",
+    "chapterCount": 13,
+    "paragraphCount": 994,
+    "charCount": 339365
+  },
+  {
     "slug": "the-luzumiyat",
     "title": "The Luzumiyat",
     "author": "Abu al-ʻAla’ al-Maʻarri",
@@ -328,6 +339,17 @@
     "charCount": 314014
   },
   {
+    "slug": "the-mysterious-mr-quin",
+    "title": "The Mysterious Mr. Quin",
+    "author": "Agatha Christie",
+    "year": "1930",
+    "pubYear": 1930,
+    "genre": "mystery",
+    "chapterCount": 12,
+    "paragraphCount": 2916,
+    "charCount": 440359
+  },
+  {
     "slug": "the-mystery-of-the-blue-train",
     "title": "The Mystery of the Blue Train",
     "author": "Agatha Christie",
@@ -482,6 +504,17 @@
     "charCount": 720280
   },
   {
+    "slug": "the-betrothed",
+    "title": "The Betrothed",
+    "author": "Alessandro Manzoni",
+    "year": "1827",
+    "pubYear": 1827,
+    "genre": "fiction",
+    "chapterCount": 37,
+    "paragraphCount": 3635,
+    "charCount": 921748
+  },
+  {
     "slug": "the-bolshevik-myth",
     "title": "The Bolshevik Myth",
     "author": "Alexander Berkman",
@@ -524,6 +557,17 @@
     "chapterCount": 379,
     "paragraphCount": 412,
     "charCount": 175479
+  },
+  {
+    "slug": "marguerite-de-valois",
+    "title": "Marguerite de Valois",
+    "author": "Alexandre Dumas",
+    "year": "1845",
+    "pubYear": 1845,
+    "genre": "adventure",
+    "chapterCount": 66,
+    "paragraphCount": 8959,
+    "charCount": 1104704
   },
   {
     "slug": "black-tulip",
@@ -603,6 +647,39 @@
     "charCount": 1337124
   },
   {
+    "slug": "camille",
+    "title": "Camille",
+    "author": "Alexandre Dumas fils",
+    "year": "1848",
+    "pubYear": 1848,
+    "genre": "fiction",
+    "chapterCount": 27,
+    "paragraphCount": 2230,
+    "charCount": 343541
+  },
+  {
+    "slug": "democracy-in-america-1",
+    "title": "Democracy in America, Volume 1",
+    "author": "Alexis de Tocqueville",
+    "year": "1835",
+    "pubYear": 1835,
+    "genre": "nonfiction",
+    "chapterCount": 45,
+    "paragraphCount": 2890,
+    "charCount": 984121
+  },
+  {
+    "slug": "democracy-in-america-2",
+    "title": "Democracy in America, Volume 2",
+    "author": "Alexis de Tocqueville",
+    "year": "1840",
+    "pubYear": 1840,
+    "genre": "nonfiction",
+    "chapterCount": 76,
+    "paragraphCount": 1978,
+    "charCount": 713410
+  },
+  {
     "slug": "idylls-of-the-king",
     "title": "Idylls of the King",
     "author": "Alfred, Lord Tennyson",
@@ -623,6 +700,17 @@
     "chapterCount": 20,
     "paragraphCount": 2501,
     "charCount": 637134
+  },
+  {
+    "slug": "the-empty-house-and-other-ghost-stories",
+    "title": "The Empty House, and Other Ghost Stories",
+    "author": "Algernon Blackwood",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "gothic",
+    "chapterCount": 10,
+    "paragraphCount": 1431,
+    "charCount": 365556
   },
   {
     "slug": "short-fiction-budrys",
@@ -934,6 +1022,61 @@
     }
   },
   {
+    "slug": "autobiography-of-andrew-carnegie",
+    "title": "Autobiography of Andrew Carnegie",
+    "author": "Andrew Carnegie",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "autobiography",
+    "chapterCount": 31,
+    "paragraphCount": 2081,
+    "charCount": 592380
+  },
+  {
+    "slug": "the-arabian-nights-entertainments",
+    "title": "The Arabian Nights Entertainments",
+    "author": "Andrew Lang",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 2271,
+    "charCount": 588119
+  },
+  {
+    "slug": "the-blue-fairy-book",
+    "title": "The Blue Fairy Book",
+    "author": "Andrew Lang",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "children",
+    "chapterCount": 41,
+    "paragraphCount": 2677,
+    "charCount": 721431
+  },
+  {
+    "slug": "the-olive-fairy-book",
+    "title": "The Olive Fairy Book",
+    "author": "Andrew Lang",
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "children",
+    "chapterCount": 30,
+    "paragraphCount": 2079,
+    "charCount": 482783
+  },
+  {
+    "slug": "the-red-fairy-book",
+    "title": "The Red Fairy Book",
+    "author": "Andrew Lang",
+    "year": "1890",
+    "pubYear": 1890,
+    "genre": "children",
+    "chapterCount": 38,
+    "paragraphCount": 3425,
+    "charCount": 641581
+  },
+  {
     "slug": "a-popular-schoolgirl",
     "title": "A Popular Schoolgirl",
     "author": "Angela Brazil",
@@ -1143,6 +1286,17 @@
     "charCount": 109393
   },
   {
+    "slug": "the-dhammapada",
+    "title": "The Dhammapada",
+    "author": "Anonymous",
+    "year": "-300",
+    "pubYear": -300,
+    "genre": "philosophy",
+    "chapterCount": 26,
+    "paragraphCount": 414,
+    "charCount": 64111
+  },
+  {
     "slug": "the-life-of-lazarillo-de-tormes",
     "title": "The Life of Lazarillo de Tormes",
     "author": "Anonymous",
@@ -1152,6 +1306,17 @@
     "chapterCount": 9,
     "paragraphCount": 246,
     "charCount": 88878
+  },
+  {
+    "slug": "the-mabinogion",
+    "title": "The Mabinogion",
+    "author": "Anonymous",
+    "year": "1410",
+    "pubYear": 1410,
+    "genre": "fantasy",
+    "chapterCount": 13,
+    "paragraphCount": 1608,
+    "charCount": 565748
   },
   {
     "slug": "the-nibelungenlied",
@@ -1176,6 +1341,17 @@
     "charCount": 44213
   },
   {
+    "slug": "the-story-of-the-volsungs",
+    "title": "The Story of the Volsungs",
+    "author": "Anonymous",
+    "year": "1270",
+    "pubYear": 1270,
+    "genre": "fiction",
+    "chapterCount": 54,
+    "paragraphCount": 1239,
+    "charCount": 246812
+  },
+  {
     "slug": "the-layton-court-mystery",
     "title": "The Layton Court Mystery",
     "author": "Anthony Berkeley",
@@ -1198,6 +1374,17 @@
     "charCount": 375920
   },
   {
+    "slug": "rupert-of-hentzau",
+    "title": "Rupert of Hentzau",
+    "author": "Anthony Hope",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "adventure",
+    "chapterCount": 21,
+    "paragraphCount": 2510,
+    "charCount": 444878
+  },
+  {
     "slug": "prisoner-of-zenda",
     "title": "The Prisoner of Zenda",
     "author": "Anthony Hope",
@@ -1207,6 +1394,17 @@
     "chapterCount": 22,
     "paragraphCount": 1921,
     "charCount": 282403
+  },
+  {
+    "slug": "an-autobiography-anthony-trollope",
+    "title": "An Autobiography",
+    "author": "Anthony Trollope",
+    "year": "1883",
+    "pubYear": 1883,
+    "genre": "autobiography",
+    "chapterCount": 21,
+    "paragraphCount": 1440,
+    "charCount": 528839
   },
   {
     "slug": "barchester-towers",
@@ -1473,6 +1671,17 @@
     "charCount": 123224
   },
   {
+    "slug": "letters-of-anton-chekhov",
+    "title": "Letters of Anton Chekhov",
+    "author": "Anton Chekhov",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "nonfiction",
+    "chapterCount": 254,
+    "paragraphCount": 2205,
+    "charCount": 593051
+  },
+  {
     "slug": "short-fiction-chekhov",
     "title": "Short Fiction",
     "author": "Anton Chekhov",
@@ -1537,6 +1746,17 @@
     "chapterCount": 4,
     "paragraphCount": 660,
     "charCount": 90748
+  },
+  {
+    "slug": "hungry-hearts",
+    "title": "Hungry Hearts",
+    "author": "Anzia Yezierska",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "stories",
+    "chapterCount": 10,
+    "paragraphCount": 1611,
+    "charCount": 287621
   },
   {
     "slug": "the-argonautica",
@@ -1627,6 +1847,17 @@
     "charCount": 418189
   },
   {
+    "slug": "how-to-live-on-24-hours-a-day",
+    "title": "How to Live on 24 Hours a Day",
+    "author": "Arnold Bennett",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "nonfiction",
+    "chapterCount": 13,
+    "paragraphCount": 226,
+    "charCount": 69816
+  },
+  {
     "slug": "riceyman-steps",
     "title": "Riceyman Steps",
     "author": "Arnold Bennett",
@@ -1658,6 +1889,17 @@
     "chapterCount": 27,
     "paragraphCount": 5891,
     "charCount": 1222072
+  },
+  {
+    "slug": "the-anabasis-of-alexander",
+    "title": "The Anabasis of Alexander",
+    "author": "Arrian",
+    "year": "145",
+    "pubYear": 145,
+    "genre": "nonfiction",
+    "chapterCount": 205,
+    "paragraphCount": 1620,
+    "charCount": 609212
   },
   {
     "slug": "craig-kennedy-stories",
@@ -1713,6 +1955,17 @@
     "chapterCount": 27,
     "paragraphCount": 2847,
     "charCount": 688676
+  },
+  {
+    "slug": "tales-of-terror-and-mystery",
+    "title": "Tales of Terror and Mystery",
+    "author": "Arthur Conan Doyle",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "mystery",
+    "chapterCount": 12,
+    "paragraphCount": 1625,
+    "charCount": 406451
   },
   {
     "slug": "sherlock-holmes",
@@ -1902,6 +2155,17 @@
     "charCount": 364300
   },
   {
+    "slug": "old-peters-russian-tales",
+    "title": "Old Peter’s Russian Tales",
+    "author": "Arthur Ransome",
+    "year": "1916",
+    "pubYear": 1916,
+    "genre": "children",
+    "chapterCount": 22,
+    "paragraphCount": 2040,
+    "charCount": 347182
+  },
+  {
     "slug": "racundras-first-cruise",
     "title": "Racundra’s First Cruise",
     "author": "Arthur Ransome",
@@ -1922,6 +2186,17 @@
     "chapterCount": 31,
     "paragraphCount": 3799,
     "charCount": 522898
+  },
+  {
+    "slug": "the-basis-of-morality",
+    "title": "The Basis of Morality",
+    "author": "Arthur Schopenhauer",
+    "year": "1840",
+    "pubYear": 1840,
+    "genre": "philosophy",
+    "chapterCount": 24,
+    "paragraphCount": 981,
+    "charCount": 369927
   },
   {
     "slug": "the-second-mrs-tanqueray",
@@ -2152,6 +2427,17 @@
     }
   },
   {
+    "slug": "a-brief-account-of-the-destruction-of-the-indies",
+    "title": "A Brief Account of the Destruction of the Indies",
+    "author": "Bartolomé de las Casas",
+    "year": "1552",
+    "pubYear": 1552,
+    "genre": "nonfiction",
+    "chapterCount": 22,
+    "paragraphCount": 383,
+    "charCount": 178050
+  },
+  {
     "slug": "short-fiction-potter",
     "title": "Short Fiction",
     "author": "Beatrix Potter",
@@ -2172,6 +2458,39 @@
     "chapterCount": 12,
     "paragraphCount": 1969,
     "charCount": 161278
+  },
+  {
+    "slug": "aesthetic",
+    "title": "Aesthetic",
+    "author": "Benedetto Croce",
+    "year": "1902",
+    "pubYear": 1902,
+    "genre": "philosophy",
+    "chapterCount": 45,
+    "paragraphCount": 2448,
+    "charCount": 948451
+  },
+  {
+    "slug": "ethics-spinoza",
+    "title": "Ethics",
+    "author": "Benedict de Spinoza",
+    "year": "1677",
+    "pubYear": 1677,
+    "genre": "philosophy",
+    "chapterCount": 4,
+    "paragraphCount": 1724,
+    "charCount": 493191
+  },
+  {
+    "slug": "dona-perfecta",
+    "title": "Doña Perfecta",
+    "author": "Benito Pérez Galdós",
+    "year": "1876",
+    "pubYear": 1876,
+    "genre": "fiction",
+    "chapterCount": 32,
+    "paragraphCount": 2093,
+    "charCount": 402948
   },
   {
     "slug": "saragossa",
@@ -2218,6 +2537,17 @@
     "charCount": 344205
   },
   {
+    "slug": "the-way-to-wealth",
+    "title": "The Way to Wealth",
+    "author": "Benjamin Franklin",
+    "year": "1758",
+    "pubYear": 1758,
+    "genre": "nonfiction",
+    "chapterCount": 1,
+    "paragraphCount": 56,
+    "charCount": 15898
+  },
+  {
     "slug": "lay-down-your-arms",
     "title": "Lay Down Your Arms",
     "author": "Bertha von Suttner",
@@ -2229,6 +2559,17 @@
     "charCount": 834473
   },
   {
+    "slug": "mysticism-and-logic",
+    "title": "Mysticism and Logic, and Other Essays",
+    "author": "Bertrand Russell",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "philosophy",
+    "chapterCount": 11,
+    "paragraphCount": 1181,
+    "charCount": 406669
+  },
+  {
     "slug": "roads-to-freedom",
     "title": "Roads to Freedom",
     "author": "Bertrand Russell",
@@ -2238,6 +2579,17 @@
     "chapterCount": 8,
     "paragraphCount": 800,
     "charCount": 280643
+  },
+  {
+    "slug": "the-analysis-of-mind",
+    "title": "The Analysis of Mind",
+    "author": "Bertrand Russell",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "philosophy",
+    "chapterCount": 16,
+    "paragraphCount": 1451,
+    "charCount": 502001
   },
   {
     "slug": "the-practice-and-theory-of-bolshevism",
@@ -2271,6 +2623,17 @@
     "chapterCount": 18,
     "paragraphCount": 942,
     "charCount": 313741
+  },
+  {
+    "slug": "pascals-pensees",
+    "title": "Pensées",
+    "author": "Blaise Pascal",
+    "year": "1670",
+    "pubYear": 1670,
+    "genre": "philosophy",
+    "chapterCount": 14,
+    "paragraphCount": 2326,
+    "charCount": 515474
   },
   {
     "slug": "the-consolation-of-philosophy",
@@ -2370,6 +2733,39 @@
     "chapterCount": 28,
     "paragraphCount": 3025,
     "charCount": 827730
+  },
+  {
+    "slug": "draculas-guest-and-other-weird-stories",
+    "title": "Dracula’s Guest, and Other Weird Stories",
+    "author": "Bram Stoker",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "gothic",
+    "chapterCount": 10,
+    "paragraphCount": 1081,
+    "charCount": 304055
+  },
+  {
+    "slug": "the-jewel-of-seven-stars",
+    "title": "The Jewel of Seven Stars",
+    "author": "Bram Stoker",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "gothic",
+    "chapterCount": 19,
+    "paragraphCount": 1717,
+    "charCount": 475732
+  },
+  {
+    "slug": "the-practice-of-the-presence-of-god",
+    "title": "The Practice of the Presence of God",
+    "author": "Brother Lawrence",
+    "year": "1692",
+    "pubYear": 1692,
+    "genre": "philosophy",
+    "chapterCount": 19,
+    "paragraphCount": 207,
+    "charCount": 56329
   },
   {
     "slug": "disenchantment",
@@ -2499,6 +2895,17 @@
       ],
       "checked": "2026-12-22"
     }
+  },
+  {
+    "slug": "on-war",
+    "title": "On War",
+    "author": "Carl von Clausewitz",
+    "year": "1832",
+    "pubYear": 1832,
+    "genre": "philosophy",
+    "chapterCount": 133,
+    "paragraphCount": 5175,
+    "charCount": 1651433
   },
   {
     "slug": "pinocchio",
@@ -2674,6 +3081,17 @@
     "charCount": 465516
   },
   {
+    "slug": "the-autobiography-of-charles-darwin",
+    "title": "The Autobiography of Charles Darwin",
+    "author": "Charles Darwin",
+    "year": "1887",
+    "pubYear": 1887,
+    "genre": "autobiography",
+    "chapterCount": 7,
+    "paragraphCount": 268,
+    "charCount": 95904
+  },
+  {
     "slug": "descent-of-man",
     "title": "The Descent of Man",
     "author": "Charles Darwin",
@@ -2683,6 +3101,17 @@
     "chapterCount": 81,
     "paragraphCount": 7290,
     "charCount": 1820759
+  },
+  {
+    "slug": "the-expression-of-the-emotions",
+    "title": "The Expression of the Emotions in Man and Animals",
+    "author": "Charles Darwin",
+    "year": "1872",
+    "pubYear": 1872,
+    "genre": "nonfiction",
+    "chapterCount": 15,
+    "paragraphCount": 1522,
+    "charCount": 574033
   },
   {
     "slug": "origin-of-species",
@@ -2727,6 +3156,17 @@
     "chapterCount": 45,
     "paragraphCount": 3767,
     "charCount": 745697
+  },
+  {
+    "slug": "american-notes",
+    "title": "American Notes",
+    "author": "Charles Dickens",
+    "year": "1842",
+    "pubYear": 1842,
+    "genre": "travel",
+    "chapterCount": 20,
+    "paragraphCount": 1800,
+    "charCount": 574988
   },
   {
     "slug": "barnaby-rudge",
@@ -2883,6 +3323,17 @@
     "charCount": 1712709
   },
   {
+    "slug": "three-ghost-stories",
+    "title": "Three Ghost Stories",
+    "author": "Charles Dickens",
+    "year": "1866",
+    "pubYear": 1866,
+    "genre": "gothic",
+    "chapterCount": 3,
+    "paragraphCount": 457,
+    "charCount": 114382
+  },
+  {
     "slug": "hypatia",
     "title": "Hypatia",
     "author": "Charles Kingsley",
@@ -2905,6 +3356,39 @@
     "charCount": 357265
   },
   {
+    "slug": "extraordinary-popular-delusions",
+    "title": "Extraordinary Popular Delusions and the Madness of Crowds",
+    "author": "Charles Mackay",
+    "year": "1841",
+    "pubYear": 1841,
+    "genre": "nonfiction",
+    "chapterCount": 17,
+    "paragraphCount": 4111,
+    "charCount": 1480336
+  },
+  {
+    "slug": "the-fairy-tales-of-charles-perrault",
+    "title": "The Fairy Tales of Charles Perrault",
+    "author": "Charles Perrault",
+    "year": "1697",
+    "pubYear": 1697,
+    "genre": "children",
+    "chapterCount": 10,
+    "paragraphCount": 548,
+    "charCount": 130977
+  },
+  {
+    "slug": "the-cloister-and-the-hearth",
+    "title": "The Cloister and the Hearth",
+    "author": "Charles Reade",
+    "year": "1861",
+    "pubYear": 1861,
+    "genre": "adventure",
+    "chapterCount": 100,
+    "paragraphCount": 8249,
+    "charCount": 1502684
+  },
+  {
     "slug": "melmoth-the-wanderer",
     "title": "Melmoth the Wanderer",
     "author": "Charles Robert Maturin",
@@ -2925,6 +3409,17 @@
     "chapterCount": 11,
     "paragraphCount": 1154,
     "charCount": 286021
+  },
+  {
+    "slug": "the-house-behind-the-cedars",
+    "title": "The House Behind the Cedars",
+    "author": "Charles W. Chesnutt",
+    "year": "1900",
+    "pubYear": 1900,
+    "genre": "fiction",
+    "chapterCount": 33,
+    "paragraphCount": 1428,
+    "charCount": 382043
   },
   {
     "slug": "the-marrow-of-tradition",
@@ -3026,6 +3521,17 @@
     "charCount": 421016
   },
   {
+    "slug": "four-arthurian-romances",
+    "title": "Four Arthurian Romances",
+    "author": "Chrétien de Troyes",
+    "year": "1180",
+    "pubYear": 1180,
+    "genre": "fiction",
+    "chapterCount": 5,
+    "paragraphCount": 2387,
+    "charCount": 957141
+  },
+  {
     "slug": "edward-ii",
     "title": "Edward II",
     "author": "Christopher Marlowe",
@@ -3101,6 +3607,17 @@
     "chapterCount": 18,
     "paragraphCount": 1099,
     "charCount": 345783
+  },
+  {
+    "slug": "on-friendship-and-on-old-age",
+    "title": "On Friendship and On Old Age",
+    "author": "Cicero",
+    "year": "-44",
+    "pubYear": -44,
+    "genre": "philosophy",
+    "chapterCount": 3,
+    "paragraphCount": 467,
+    "charCount": 163346
   },
   {
     "slug": "tusculan-disputations",
@@ -3227,6 +3744,17 @@
     "chapterCount": 12,
     "paragraphCount": 690,
     "charCount": 109413
+  },
+  {
+    "slug": "the-wonders-of-the-invisible-world",
+    "title": "The Wonders of the Invisible World",
+    "author": "Cotton Mather",
+    "year": "1693",
+    "pubYear": 1693,
+    "genre": "nonfiction",
+    "chapterCount": 42,
+    "paragraphCount": 1212,
+    "charCount": 433925
   },
   {
     "slug": "lady-chatterleys-lover",
@@ -3438,6 +3966,28 @@
     "charCount": 281434
   },
   {
+    "slug": "an-enquiry-concerning-the-principles-of-morals",
+    "title": "An Enquiry Concerning the Principles of Morals",
+    "author": "David Hume",
+    "year": "1751",
+    "pubYear": 1751,
+    "genre": "philosophy",
+    "chapterCount": 18,
+    "paragraphCount": 715,
+    "charCount": 246259
+  },
+  {
+    "slug": "dialogues-concerning-natural-religion",
+    "title": "Dialogues Concerning Natural Religion",
+    "author": "David Hume",
+    "year": "1779",
+    "pubYear": 1779,
+    "genre": "philosophy",
+    "chapterCount": 13,
+    "paragraphCount": 619,
+    "charCount": 212240
+  },
+  {
     "slug": "a-voyage-to-arcturus",
     "title": "A Voyage to Arcturus",
     "author": "David Lindsay",
@@ -3469,6 +4019,17 @@
     "chapterCount": 51,
     "paragraphCount": 1764,
     "charCount": 439820
+  },
+  {
+    "slug": "in-praise-of-folly",
+    "title": "In Praise of Folly",
+    "author": "Desiderius Erasmus",
+    "year": "1511",
+    "pubYear": 1511,
+    "genre": "philosophy",
+    "chapterCount": 4,
+    "paragraphCount": 609,
+    "charCount": 251934
   },
   {
     "slug": "the-lives-and-opinions-of-eminent-philosophers",
@@ -3713,6 +4274,17 @@
     "charCount": 520530
   },
   {
+    "slug": "the-marvellous-land-of-snergs",
+    "title": "The Marvellous Land of Snergs",
+    "author": "E. A. Wyke-Smith",
+    "year": "1927",
+    "pubYear": 1927,
+    "genre": "children",
+    "chapterCount": 81,
+    "paragraphCount": 1325,
+    "charCount": 290411
+  },
+  {
     "slug": "trents-last-case",
     "title": "Trent’s Last Case",
     "author": "E. C. Bentley",
@@ -3817,6 +4389,17 @@
     "charCount": 543443
   },
   {
+    "slug": "myths-and-legends-of-ancient-greece-and-rome",
+    "title": "Myths and Legends of Ancient Greece and Rome",
+    "author": "E. M. Berens",
+    "year": "1880",
+    "pubYear": 1880,
+    "genre": "fiction",
+    "chapterCount": 121,
+    "paragraphCount": 1910,
+    "charCount": 589750
+  },
+  {
     "slug": "a-passage-to-india",
     "title": "A Passage to India",
     "author": "E. M. Forster",
@@ -3916,6 +4499,17 @@
     "charCount": 361374
   },
   {
+    "slug": "the-book-of-dragons",
+    "title": "The Book of Dragons",
+    "author": "E. Nesbit",
+    "year": "1900",
+    "pubYear": 1900,
+    "genre": "children",
+    "chapterCount": 8,
+    "paragraphCount": 1081,
+    "charCount": 219523
+  },
+  {
     "slug": "the-enchanted-castle",
     "title": "The Enchanted Castle",
     "author": "E. Nesbit",
@@ -3991,6 +4585,17 @@
     "chapterCount": 16,
     "paragraphCount": 1434,
     "charCount": 269158
+  },
+  {
+    "slug": "the-wouldbegoods",
+    "title": "The Wouldbegoods",
+    "author": "E. Nesbit",
+    "year": "1901",
+    "pubYear": 1901,
+    "genre": "children",
+    "chapterCount": 14,
+    "paragraphCount": 2214,
+    "charCount": 408401
   },
   {
     "slug": "wet-magic",
@@ -4794,6 +5399,17 @@
     "charCount": 571246
   },
   {
+    "slug": "the-custom-of-the-country",
+    "title": "The Custom of the Country",
+    "author": "Edith Wharton",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "fiction",
+    "chapterCount": 46,
+    "paragraphCount": 3225,
+    "charCount": 780457
+  },
+  {
     "slug": "house-of-mirth",
     "title": "The House of Mirth",
     "author": "Edith Wharton",
@@ -4814,6 +5430,17 @@
     "chapterCount": 70,
     "paragraphCount": 1299,
     "charCount": 391942
+  },
+  {
+    "slug": "heart",
+    "title": "Heart",
+    "author": "Edmondo De Amicis",
+    "year": "1886",
+    "pubYear": 1886,
+    "genre": "children",
+    "chapterCount": 100,
+    "paragraphCount": 2184,
+    "charCount": 517098
   },
   {
     "slug": "reflections-on-the-revolution-in-france",
@@ -5025,6 +5652,17 @@
     "charCount": 26663
   },
   {
+    "slug": "eighty-years-and-more",
+    "title": "Eighty Years and More",
+    "author": "Elizabeth Cady Stanton",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "autobiography",
+    "chapterCount": 28,
+    "paragraphCount": 2136,
+    "charCount": 758364
+  },
+  {
     "slug": "cranford",
     "title": "Cranford",
     "author": "Elizabeth Gaskell",
@@ -5036,6 +5674,17 @@
     "charCount": 381545
   },
   {
+    "slug": "mary-barton",
+    "title": "Mary Barton",
+    "author": "Elizabeth Gaskell",
+    "year": "1848",
+    "pubYear": 1848,
+    "genre": "fiction",
+    "chapterCount": 39,
+    "paragraphCount": 3630,
+    "charCount": 863958
+  },
+  {
     "slug": "north-and-south",
     "title": "North and South",
     "author": "Elizabeth Gaskell",
@@ -5045,6 +5694,28 @@
     "chapterCount": 52,
     "paragraphCount": 4106,
     "charCount": 977959
+  },
+  {
+    "slug": "sylvias-lovers",
+    "title": "Sylvia’s Lovers",
+    "author": "Elizabeth Gaskell",
+    "year": "1863",
+    "pubYear": 1863,
+    "genre": "fiction",
+    "chapterCount": 45,
+    "paragraphCount": 4077,
+    "charCount": 1028373
+  },
+  {
+    "slug": "wives-and-daughters",
+    "title": "Wives and Daughters",
+    "author": "Elizabeth Gaskell",
+    "year": "1866",
+    "pubYear": 1866,
+    "genre": "fiction",
+    "chapterCount": 61,
+    "paragraphCount": 5728,
+    "charCount": 1459233
   },
   {
     "slug": "elizabeth-and-her-german-garden",
@@ -5100,6 +5771,28 @@
     "chapterCount": 24,
     "paragraphCount": 1639,
     "charCount": 339317
+  },
+  {
+    "slug": "folk-stories-from-southern-nigeria",
+    "title": "Folk Stories from Southern Nigeria",
+    "author": "Elphinstone Dayrell",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "fiction",
+    "chapterCount": 41,
+    "paragraphCount": 701,
+    "charCount": 213562
+  },
+  {
+    "slug": "tales-of-giants-from-brazil",
+    "title": "Tales of Giants from Brazil",
+    "author": "Elsie Spicer Eells",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "children",
+    "chapterCount": 13,
+    "paragraphCount": 424,
+    "charCount": 111724
   },
   {
     "slug": "file-no-113",
@@ -5179,6 +5872,28 @@
     "charCount": 805804
   },
   {
+    "slug": "lassommoir",
+    "title": "L’Assommoir",
+    "author": "Émile Zola",
+    "year": "1877",
+    "pubYear": 1877,
+    "genre": "fiction",
+    "chapterCount": 13,
+    "paragraphCount": 3229,
+    "charCount": 864726
+  },
+  {
+    "slug": "the-fortune-of-the-rougons",
+    "title": "The Fortune of the Rougons",
+    "author": "Émile Zola",
+    "year": "1871",
+    "pubYear": 1871,
+    "genre": "fiction",
+    "chapterCount": 8,
+    "paragraphCount": 2409,
+    "charCount": 724724
+  },
+  {
     "slug": "therese-raquin",
     "title": "Thérèse Raquin",
     "author": "Émile Zola",
@@ -5201,6 +5916,17 @@
     "charCount": 639599
   },
   {
+    "slug": "anarchism-and-other-essays",
+    "title": "Anarchism and Other Essays",
+    "author": "Emma Goldman",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "philosophy",
+    "chapterCount": 13,
+    "paragraphCount": 1038,
+    "charCount": 336590
+  },
+  {
     "slug": "my-disillusionment-in-russia",
     "title": "My Disillusionment in Russia",
     "author": "Emma Goldman",
@@ -5210,6 +5936,17 @@
     "chapterCount": 36,
     "paragraphCount": 1351,
     "charCount": 481454
+  },
+  {
+    "slug": "my-own-story",
+    "title": "My Own Story",
+    "author": "Emmeline Pankhurst",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "autobiography",
+    "chapterCount": 24,
+    "paragraphCount": 1530,
+    "charCount": 540015
   },
   {
     "slug": "discourses",
@@ -5331,6 +6068,17 @@
     "chapterCount": 8,
     "paragraphCount": 965,
     "charCount": 270764
+  },
+  {
+    "slug": "gadsby",
+    "title": "Gadsby",
+    "author": "Ernest Vincent Wright",
+    "year": "1939",
+    "pubYear": 1939,
+    "genre": "fiction",
+    "chapterCount": 44,
+    "paragraphCount": 1232,
+    "charCount": 280634
   },
   {
     "slug": "the-storm-of-steel",
@@ -5553,6 +6301,50 @@
     "charCount": 424767
   },
   {
+    "slug": "against-apion",
+    "title": "Against Apion",
+    "author": "Flavius Josephus",
+    "year": "97",
+    "pubYear": 97,
+    "genre": "nonfiction",
+    "chapterCount": 2,
+    "paragraphCount": 471,
+    "charCount": 203750
+  },
+  {
+    "slug": "the-antiquities-of-the-jews",
+    "title": "The Antiquities of the Jews",
+    "author": "Flavius Josephus",
+    "year": "94",
+    "pubYear": 94,
+    "genre": "nonfiction",
+    "chapterCount": 257,
+    "paragraphCount": 6426,
+    "charCount": 2556923
+  },
+  {
+    "slug": "the-wars-of-the-jews",
+    "title": "The Wars of the Jews",
+    "author": "Flavius Josephus",
+    "year": "75",
+    "pubYear": 75,
+    "genre": "nonfiction",
+    "chapterCount": 118,
+    "paragraphCount": 3012,
+    "charCount": 1177907
+  },
+  {
+    "slug": "notes-on-nursing",
+    "title": "Notes on Nursing",
+    "author": "Florence Nightingale",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "nonfiction",
+    "chapterCount": 16,
+    "paragraphCount": 594,
+    "charCount": 187648
+  },
+  {
     "slug": "a-man-could-stand-up",
     "title": "A Man Could Stand Up—",
     "author": "Ford Madox Ford",
@@ -5707,6 +6499,50 @@
     "charCount": 596156
   },
   {
+    "slug": "the-essays-of-francis-bacon",
+    "title": "Essays",
+    "author": "Francis Bacon",
+    "year": "1625",
+    "pubYear": 1625,
+    "genre": "philosophy",
+    "chapterCount": 59,
+    "paragraphCount": 791,
+    "charCount": 290830
+  },
+  {
+    "slug": "novum-organum",
+    "title": "Novum Organum",
+    "author": "Francis Bacon",
+    "year": "1620",
+    "pubYear": 1620,
+    "genre": "philosophy",
+    "chapterCount": 3,
+    "paragraphCount": 1285,
+    "charCount": 449490
+  },
+  {
+    "slug": "the-advancement-of-learning",
+    "title": "The Advancement of Learning",
+    "author": "Francis Bacon",
+    "year": "1605",
+    "pubYear": 1605,
+    "genre": "philosophy",
+    "chapterCount": 2,
+    "paragraphCount": 1266,
+    "charCount": 472896
+  },
+  {
+    "slug": "the-new-atlantis",
+    "title": "The New Atlantis",
+    "author": "Francis Bacon",
+    "year": "1626",
+    "pubYear": 1626,
+    "genre": "philosophy",
+    "chapterCount": 2,
+    "paragraphCount": 232,
+    "charCount": 85617
+  },
+  {
     "slug": "the-middle-five",
     "title": "The Middle Five",
     "author": "Francis La Flesche",
@@ -5749,6 +6585,17 @@
     "chapterCount": 40,
     "paragraphCount": 2803,
     "charCount": 634668
+  },
+  {
+    "slug": "edison-his-life-and-inventions",
+    "title": "Edison: His Life and Inventions",
+    "author": "Frank Lewis Dyer and Thomas Commerford Martin",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "autobiography",
+    "chapterCount": 49,
+    "paragraphCount": 3901,
+    "charCount": 1431806
   },
   {
     "slug": "mcteague",
@@ -5916,6 +6763,17 @@
     "charCount": 216416
   },
   {
+    "slug": "my-bondage-and-my-freedom",
+    "title": "My Bondage and My Freedom",
+    "author": "Frederick Douglass",
+    "year": "1855",
+    "pubYear": 1855,
+    "genre": "autobiography",
+    "chapterCount": 34,
+    "paragraphCount": 1840,
+    "charCount": 706732
+  },
+  {
     "slug": "frederick-douglass",
     "title": "Narrative of the Life of Frederick Douglass",
     "author": "Frederick Douglass",
@@ -5927,6 +6785,17 @@
     "charCount": 184632
   },
   {
+    "slug": "the-frontier-in-american-history",
+    "title": "The Frontier in American History",
+    "author": "Frederick Jackson Turner",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "nonfiction",
+    "chapterCount": 14,
+    "paragraphCount": 1752,
+    "charCount": 623219
+  },
+  {
     "slug": "hadrian-the-seventh",
     "title": "Hadrian the Seventh",
     "author": "Frederick Rolfe",
@@ -5936,6 +6805,17 @@
     "chapterCount": 25,
     "paragraphCount": 3086,
     "charCount": 711371
+  },
+  {
+    "slug": "the-principles-of-scientific-management",
+    "title": "The Principles of Scientific Management",
+    "author": "Frederick Winslow Taylor",
+    "year": "1911",
+    "pubYear": 1911,
+    "genre": "nonfiction",
+    "chapterCount": 2,
+    "paragraphCount": 641,
+    "charCount": 196928
   },
   {
     "slug": "plague-of-pythons",
@@ -6083,6 +6963,17 @@
     "charCount": 484370
   },
   {
+    "slug": "undine",
+    "title": "Undine",
+    "author": "Friedrich de la Motte Fouqué",
+    "year": "1811",
+    "pubYear": 1811,
+    "genre": "fantasy",
+    "chapterCount": 12,
+    "paragraphCount": 646,
+    "charCount": 184267
+  },
+  {
     "slug": "the-condition-of-the-working-class-in-england",
     "title": "The Condition of the Working Class in England",
     "author": "Friedrich Engels",
@@ -6103,6 +6994,28 @@
     "chapterCount": 300,
     "paragraphCount": 1007,
     "charCount": 371422
+  },
+  {
+    "slug": "the-antichrist",
+    "title": "The Antichrist",
+    "author": "Friedrich Nietzsche",
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "philosophy",
+    "chapterCount": 2,
+    "paragraphCount": 444,
+    "charCount": 160098
+  },
+  {
+    "slug": "the-birth-of-tragedy",
+    "title": "The Birth of Tragedy",
+    "author": "Friedrich Nietzsche",
+    "year": "1872",
+    "pubYear": 1872,
+    "genre": "philosophy",
+    "chapterCount": 37,
+    "paragraphCount": 836,
+    "charCount": 320532
   },
   {
     "slug": "the-genealogy-of-morals",
@@ -6264,6 +7177,17 @@
     "charCount": 1333791
   },
   {
+    "slug": "white-nights-and-other-stories",
+    "title": "White Nights, and Other Stories",
+    "author": "Fyodor Dostoevsky",
+    "year": "1848",
+    "pubYear": 1848,
+    "genre": "stories",
+    "chapterCount": 7,
+    "paragraphCount": 2545,
+    "charCount": 640500
+  },
+  {
     "slug": "short-fiction-sologub",
     "title": "Short Fiction",
     "author": "Fyodor Sologub",
@@ -6328,6 +7252,28 @@
     "chapterCount": 6,
     "paragraphCount": 1374,
     "charCount": 508126
+  },
+  {
+    "slug": "a-short-history-of-england",
+    "title": "A Short History of England",
+    "author": "G. K. Chesterton",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "nonfiction",
+    "chapterCount": 18,
+    "paragraphCount": 885,
+    "charCount": 341761
+  },
+  {
+    "slug": "all-things-considered",
+    "title": "All Things Considered",
+    "author": "G. K. Chesterton",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "nonfiction",
+    "chapterCount": 35,
+    "paragraphCount": 868,
+    "charCount": 329757
   },
   {
     "slug": "heretics",
@@ -6451,6 +7397,17 @@
     "charCount": 395748
   },
   {
+    "slug": "tremendous-trifles",
+    "title": "Tremendous Trifles",
+    "author": "G. K. Chesterton",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "nonfiction",
+    "chapterCount": 40,
+    "paragraphCount": 909,
+    "charCount": 300862
+  },
+  {
     "slug": "whats-wrong-with-the-world",
     "title": "What’s Wrong with the World",
     "author": "G. K. Chesterton",
@@ -6482,6 +7439,17 @@
     "chapterCount": 28,
     "paragraphCount": 2629,
     "charCount": 449164
+  },
+  {
+    "slug": "a-girl-of-the-limberlost",
+    "title": "A Girl of the Limberlost",
+    "author": "Gene Stratton-Porter",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "children",
+    "chapterCount": 25,
+    "paragraphCount": 3422,
+    "charCount": 635222
   },
   {
     "slug": "freckles",
@@ -6526,6 +7494,17 @@
     "chapterCount": 34,
     "paragraphCount": 1636,
     "charCount": 345040
+  },
+  {
+    "slug": "three-dialogues-between-hylas-and-philonous",
+    "title": "Three Dialogues Between Hylas and Philonous",
+    "author": "George Berkeley",
+    "year": "1713",
+    "pubYear": 1713,
+    "genre": "philosophy",
+    "chapterCount": 3,
+    "paragraphCount": 1019,
+    "charCount": 202784
   },
   {
     "slug": "arms-and-the-man",
@@ -6781,6 +7760,17 @@
     "charCount": 1721507
   },
   {
+    "slug": "felix-holt-the-radical",
+    "title": "Felix Holt, the Radical",
+    "author": "George Eliot",
+    "year": "1866",
+    "pubYear": 1866,
+    "genre": "fiction",
+    "chapterCount": 53,
+    "paragraphCount": 3647,
+    "charCount": 1008583
+  },
+  {
     "slug": "middlemarch",
     "title": "Middlemarch",
     "author": "George Eliot",
@@ -6979,6 +7969,17 @@
     "charCount": 186730
   },
   {
+    "slug": "the-egoist",
+    "title": "The Egoist",
+    "author": "George Meredith",
+    "year": "1879",
+    "pubYear": 1879,
+    "genre": "fiction",
+    "chapterCount": 51,
+    "paragraphCount": 6253,
+    "charCount": 1033963
+  },
+  {
     "slug": "the-shaving-of-shagpat",
     "title": "The Shaving of Shagpat",
     "author": "George Meredith",
@@ -7142,6 +8143,17 @@
     "charCount": 164766
   },
   {
+    "slug": "the-box-car-children",
+    "title": "The Box-Car Children",
+    "author": "Gertrude Chandler Warner",
+    "year": "1924",
+    "pubYear": 1924,
+    "genre": "children",
+    "chapterCount": 17,
+    "paragraphCount": 866,
+    "charCount": 132727
+  },
+  {
     "slug": "three-lives",
     "title": "Three Lives",
     "author": "Gertrude Stein",
@@ -7173,6 +8185,17 @@
     "chapterCount": 23,
     "paragraphCount": 850,
     "charCount": 310836
+  },
+  {
+    "slug": "the-bitter-tea-of-general-yen",
+    "title": "The Bitter Tea of General Yen",
+    "author": "Grace Zaring Stone",
+    "year": "1930",
+    "pubYear": 1930,
+    "genre": "fiction",
+    "chapterCount": 24,
+    "paragraphCount": 1552,
+    "charCount": 326861
   },
   {
     "slug": "the-man-within",
@@ -7305,6 +8328,28 @@
     "chapterCount": 372,
     "paragraphCount": 24825,
     "charCount": 4393835
+  },
+  {
+    "slug": "myths-of-the-norsemen",
+    "title": "Myths of the Norsemen",
+    "author": "H. A. Guerber",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "fiction",
+    "chapterCount": 30,
+    "paragraphCount": 2376,
+    "charCount": 570569
+  },
+  {
+    "slug": "the-story-of-the-greeks",
+    "title": "The Story of the Greeks",
+    "author": "H. A. Guerber",
+    "year": "1896",
+    "pubYear": 1896,
+    "genre": "children",
+    "chapterCount": 116,
+    "paragraphCount": 1319,
+    "charCount": 353003
   },
   {
     "slug": "four-day-planet",
@@ -7487,6 +8532,28 @@
     "charCount": 333228
   },
   {
+    "slug": "a-short-history-of-the-world",
+    "title": "A Short History of the World",
+    "author": "H. G. Wells",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "nonfiction",
+    "chapterCount": 67,
+    "paragraphCount": 1724,
+    "charCount": 607932
+  },
+  {
+    "slug": "ann-veronica",
+    "title": "Ann Veronica",
+    "author": "H. G. Wells",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "fiction",
+    "chapterCount": 17,
+    "paragraphCount": 2929,
+    "charCount": 538155
+  },
+  {
     "slug": "in-the-days-of-the-comet",
     "title": "In the Days of the Comet",
     "author": "H. G. Wells",
@@ -7507,6 +8574,17 @@
     "chapterCount": 18,
     "paragraphCount": 3384,
     "charCount": 613745
+  },
+  {
+    "slug": "little-wars",
+    "title": "Little Wars",
+    "author": "H. G. Wells",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "nonfiction",
+    "chapterCount": 7,
+    "paragraphCount": 292,
+    "charCount": 81357
   },
   {
     "slug": "mr-britling-sees-it-through",
@@ -7822,6 +8900,17 @@
     "charCount": 662418
   },
   {
+    "slug": "the-practice-and-science-of-drawing",
+    "title": "The Practice and Science of Drawing",
+    "author": "Harold Speed",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "nonfiction",
+    "chapterCount": 22,
+    "paragraphCount": 1161,
+    "charCount": 395536
+  },
+  {
     "slug": "uncle-toms-cabin",
     "title": "Uncle Tom’s Cabin",
     "author": "Harriet Beecher Stowe",
@@ -7923,6 +9012,17 @@
     "charCount": 736187
   },
   {
+    "slug": "optimism",
+    "title": "Optimism",
+    "author": "Helen Keller",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "philosophy",
+    "chapterCount": 3,
+    "paragraphCount": 136,
+    "charCount": 48087
+  },
+  {
     "slug": "the-story-of-my-life",
     "title": "The Story of My Life",
     "author": "Helen Keller",
@@ -7932,6 +9032,61 @@
     "chapterCount": 30,
     "paragraphCount": 2545,
     "charCount": 723544
+  },
+  {
+    "slug": "the-world-i-live-in",
+    "title": "The World I Live In",
+    "author": "Helen Keller",
+    "year": "1908",
+    "pubYear": 1908,
+    "genre": "autobiography",
+    "chapterCount": 17,
+    "paragraphCount": 456,
+    "charCount": 142419
+  },
+  {
+    "slug": "the-story-of-mankind",
+    "title": "The Story of Mankind",
+    "author": "Hendrik Willem van Loon",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "children",
+    "chapterCount": 65,
+    "paragraphCount": 2139,
+    "charCount": 708316
+  },
+  {
+    "slug": "creative-evolution",
+    "title": "Creative Evolution",
+    "author": "Henri Bergson",
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "philosophy",
+    "chapterCount": 6,
+    "paragraphCount": 1850,
+    "charCount": 690254
+  },
+  {
+    "slug": "laughter",
+    "title": "Laughter",
+    "author": "Henri Bergson",
+    "year": "1900",
+    "pubYear": 1900,
+    "genre": "philosophy",
+    "chapterCount": 4,
+    "paragraphCount": 632,
+    "charCount": 225496
+  },
+  {
+    "slug": "time-and-free-will",
+    "title": "Time and Free Will",
+    "author": "Henri Bergson",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "philosophy",
+    "chapterCount": 5,
+    "paragraphCount": 944,
+    "charCount": 339657
   },
   {
     "slug": "dolls-house",
@@ -8108,6 +9263,17 @@
     "chapterCount": 36,
     "paragraphCount": 3810,
     "charCount": 854211
+  },
+  {
+    "slug": "the-american",
+    "title": "The American",
+    "author": "Henry James",
+    "year": "1877",
+    "pubYear": 1877,
+    "genre": "fiction",
+    "chapterCount": 26,
+    "paragraphCount": 3462,
+    "charCount": 730970
   },
   {
     "slug": "golden-bowl",
@@ -8382,6 +9548,17 @@
     "charCount": 1166336
   },
   {
+    "slug": "omoo",
+    "title": "Omoo",
+    "author": "Herman Melville",
+    "year": "1847",
+    "pubYear": 1847,
+    "genre": "adventure",
+    "chapterCount": 82,
+    "paragraphCount": 2040,
+    "charCount": 572489
+  },
+  {
     "slug": "short-fiction-melville",
     "title": "Short Fiction",
     "author": "Herman Melville",
@@ -8402,6 +9579,17 @@
     "chapterCount": 35,
     "paragraphCount": 1839,
     "charCount": 608922
+  },
+  {
+    "slug": "white-jacket",
+    "title": "White-Jacket",
+    "author": "Herman Melville",
+    "year": "1850",
+    "pubYear": 1850,
+    "genre": "adventure",
+    "chapterCount": 93,
+    "paragraphCount": 2695,
+    "charCount": 794262
   },
   {
     "slug": "the-mystery-of-the-barranca",
@@ -8745,6 +9933,17 @@
     "charCount": 575292
   },
   {
+    "slug": "the-magic-skin",
+    "title": "The Magic Skin",
+    "author": "Honoré de Balzac",
+    "year": "1831",
+    "pubYear": 1831,
+    "genre": "fantasy",
+    "chapterCount": 4,
+    "paragraphCount": 2150,
+    "charCount": 538179
+  },
+  {
     "slug": "ursule-mirouet",
     "title": "Ursule Mirouët",
     "author": "Honoré de Balzac",
@@ -8787,6 +9986,39 @@
     "chapterCount": 28,
     "paragraphCount": 2015,
     "charCount": 259885
+  },
+  {
+    "slug": "the-merry-adventures-of-robin-hood",
+    "title": "The Merry Adventures of Robin Hood",
+    "author": "Howard Pyle",
+    "year": "1883",
+    "pubYear": 1883,
+    "genre": "children",
+    "chapterCount": 23,
+    "paragraphCount": 2101,
+    "charCount": 578445
+  },
+  {
+    "slug": "the-story-of-king-arthur-and-his-knights",
+    "title": "The Story of King Arthur and His Knights",
+    "author": "Howard Pyle",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 1926,
+    "charCount": 582042
+  },
+  {
+    "slug": "ten-thousand-miles-with-a-dog-sled",
+    "title": "Ten Thousand Miles with a Dog Sled",
+    "author": "Hudson Stuck",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "travel",
+    "chapterCount": 16,
+    "paragraphCount": 1813,
+    "charCount": 654037
   },
   {
     "slug": "the-story-of-doctor-dolittle",
@@ -8833,6 +10065,50 @@
     "charCount": 681866
   },
   {
+    "slug": "southern-horrors",
+    "title": "Southern Horrors",
+    "author": "Ida B. Wells",
+    "year": "1892",
+    "pubYear": 1892,
+    "genre": "nonfiction",
+    "chapterCount": 8,
+    "paragraphCount": 169,
+    "charCount": 54445
+  },
+  {
+    "slug": "the-red-record",
+    "title": "The Red Record",
+    "author": "Ida B. Wells",
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "nonfiction",
+    "chapterCount": 11,
+    "paragraphCount": 711,
+    "charCount": 192039
+  },
+  {
+    "slug": "groundwork-of-the-metaphysics-of-morals",
+    "title": "Fundamental Principles of the Metaphysic of Morals",
+    "author": "Immanuel Kant",
+    "year": "1785",
+    "pubYear": 1785,
+    "genre": "philosophy",
+    "chapterCount": 12,
+    "paragraphCount": 421,
+    "charCount": 163744
+  },
+  {
+    "slug": "bushido",
+    "title": "Bushido, the Soul of Japan",
+    "author": "Inazo Nitobe",
+    "year": "1900",
+    "pubYear": 1900,
+    "genre": "philosophy",
+    "chapterCount": 19,
+    "paragraphCount": 583,
+    "charCount": 191906
+  },
+  {
     "slug": "short-science-fiction-asimov",
     "title": "Short Science Fiction",
     "author": "Isaac Asimov",
@@ -8851,6 +10127,17 @@
       ],
       "checked": "2026-12-22"
     }
+  },
+  {
+    "slug": "unbeaten-tracks-in-japan",
+    "title": "Unbeaten Tracks in Japan",
+    "author": "Isabella L. Bird",
+    "year": "1880",
+    "pubYear": 1880,
+    "genre": "travel",
+    "chapterCount": 58,
+    "paragraphCount": 1928,
+    "charCount": 627921
   },
   {
     "slug": "the-big-bow-mystery",
@@ -8897,6 +10184,17 @@
     "charCount": 383051
   },
   {
+    "slug": "oblomov",
+    "title": "Oblomov",
+    "author": "Ivan Goncharov",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "fiction",
+    "chapterCount": 18,
+    "paragraphCount": 1551,
+    "charCount": 326165
+  },
+  {
     "slug": "a-house-of-gentlefolk",
     "title": "A House of Gentlefolk",
     "author": "Ivan Turgenev",
@@ -8906,6 +10204,17 @@
     "chapterCount": 46,
     "paragraphCount": 1548,
     "charCount": 343587
+  },
+  {
+    "slug": "a-noblemans-nest",
+    "title": "A Nobleman’s Nest",
+    "author": "Ivan Turgenev",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "fiction",
+    "chapterCount": 45,
+    "paragraphCount": 1549,
+    "charCount": 356905
   },
   {
     "slug": "fathers-and-sons",
@@ -8928,6 +10237,28 @@
     "chapterCount": 35,
     "paragraphCount": 1584,
     "charCount": 313094
+  },
+  {
+    "slug": "smoke",
+    "title": "Smoke",
+    "author": "Ivan Turgenev",
+    "year": "1867",
+    "pubYear": 1867,
+    "genre": "fiction",
+    "chapterCount": 28,
+    "paragraphCount": 1668,
+    "charCount": 361436
+  },
+  {
+    "slug": "virgin-soil",
+    "title": "Virgin Soil",
+    "author": "Ivan Turgenev",
+    "year": "1877",
+    "pubYear": 1877,
+    "genre": "fiction",
+    "chapterCount": 38,
+    "paragraphCount": 2999,
+    "charCount": 532125
   },
   {
     "slug": "pastors-and-masters",
@@ -9038,6 +10369,17 @@
     "chapterCount": 8,
     "paragraphCount": 603,
     "charCount": 92908
+  },
+  {
+    "slug": "the-aran-islands",
+    "title": "The Aran Islands",
+    "author": "J. M. Synge",
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "travel",
+    "chapterCount": 5,
+    "paragraphCount": 1147,
+    "charCount": 255132
   },
   {
     "slug": "the-playboy-of-the-western-world",
@@ -9348,6 +10690,17 @@
     "charCount": 421839
   },
   {
+    "slug": "the-people-of-the-abyss",
+    "title": "The People of the Abyss",
+    "author": "Jack London",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "autobiography",
+    "chapterCount": 28,
+    "paragraphCount": 1244,
+    "charCount": 339093
+  },
+  {
     "slug": "sea-wolf",
     "title": "The Sea-Wolf",
     "author": "Jack London",
@@ -9403,6 +10756,17 @@
     "charCount": 393182
   },
   {
+    "slug": "the-civilization-of-the-renaissance-in-italy",
+    "title": "The Civilisation of the Renaissance in Italy",
+    "author": "Jacob Burckhardt",
+    "year": "1860",
+    "pubYear": 1860,
+    "genre": "nonfiction",
+    "chapterCount": 47,
+    "paragraphCount": 2382,
+    "charCount": 875097
+  },
+  {
     "slug": "household-tales",
     "title": "Household Tales",
     "author": "Jacob Grimm and Wilhelm Grimm",
@@ -9423,6 +10787,28 @@
     "chapterCount": 25,
     "paragraphCount": 1170,
     "charCount": 427725
+  },
+  {
+    "slug": "the-problem-of-cell-13",
+    "title": "The Problem of Cell 13",
+    "author": "Jacques Futrelle",
+    "year": "1907",
+    "pubYear": 1907,
+    "genre": "mystery",
+    "chapterCount": 7,
+    "paragraphCount": 2746,
+    "charCount": 432130
+  },
+  {
+    "slug": "as-a-man-thinketh",
+    "title": "As a Man Thinketh",
+    "author": "James Allen",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "philosophy",
+    "chapterCount": 8,
+    "paragraphCount": 140,
+    "charCount": 43572
   },
   {
     "slug": "chivalry",
@@ -9513,6 +10899,17 @@
     "charCount": 468556
   },
   {
+    "slug": "the-deerslayer",
+    "title": "The Deerslayer",
+    "author": "James Fenimore Cooper",
+    "year": "1841",
+    "pubYear": 1841,
+    "genre": "adventure",
+    "chapterCount": 32,
+    "paragraphCount": 3808,
+    "charCount": 1171850
+  },
+  {
     "slug": "last-of-the-mohicans",
     "title": "The Last of the Mohicans",
     "author": "James Fenimore Cooper",
@@ -9522,6 +10919,17 @@
     "chapterCount": 33,
     "paragraphCount": 3051,
     "charCount": 822035
+  },
+  {
+    "slug": "the-golden-bough",
+    "title": "The Golden Bough",
+    "author": "James George Frazer",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "nonfiction",
+    "chapterCount": 70,
+    "paragraphCount": 6152,
+    "charCount": 2251849
   },
   {
     "slug": "the-private-memoirs-and-confessions-of-a-justified-sinner",
@@ -9588,6 +10996,17 @@
     "chapterCount": 18,
     "paragraphCount": 8209,
     "charCount": 1491892
+  },
+  {
+    "slug": "the-legends-of-king-arthur-and-his-knights",
+    "title": "The Legends of King Arthur and His Knights",
+    "author": "James Knowles",
+    "year": "1862",
+    "pubYear": 1862,
+    "genre": "children",
+    "chapterCount": 15,
+    "paragraphCount": 1971,
+    "charCount": 483692
   },
   {
     "slug": "poetry-mcintyre",
@@ -9700,6 +11119,17 @@
     "charCount": 871782
   },
   {
+    "slug": "lady-susan",
+    "title": "Lady Susan",
+    "author": "Jane Austen",
+    "year": "1871",
+    "pubYear": 1871,
+    "genre": "fiction",
+    "chapterCount": 42,
+    "paragraphCount": 431,
+    "charCount": 126099
+  },
+  {
     "slug": "mansfield-park",
     "title": "Mansfield Park",
     "author": "Jane Austen",
@@ -9755,6 +11185,17 @@
     "charCount": 663283
   },
   {
+    "slug": "the-letters-of-jane-austen",
+    "title": "The Letters of Jane Austen",
+    "author": "Jane Austen",
+    "year": "1892",
+    "pubYear": 1892,
+    "genre": "nonfiction",
+    "chapterCount": 80,
+    "paragraphCount": 1557,
+    "charCount": 412365
+  },
+  {
     "slug": "the-mummy",
     "title": "The Mummy!",
     "author": "Jane C. Loudon",
@@ -9788,6 +11229,28 @@
     "charCount": 220558
   },
   {
+    "slug": "daddy-long-legs",
+    "title": "Daddy-Long-Legs",
+    "author": "Jean Webster",
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "children",
+    "chapterCount": 2,
+    "paragraphCount": 1231,
+    "charCount": 200816
+  },
+  {
+    "slug": "emile",
+    "title": "Emile",
+    "author": "Jean-Jacques Rousseau",
+    "year": "1762",
+    "pubYear": 1762,
+    "genre": "philosophy",
+    "chapterCount": 6,
+    "paragraphCount": 3846,
+    "charCount": 1315814
+  },
+  {
     "slug": "the-social-contract",
     "title": "The Social Contract",
     "author": "Jean-Jacques Rousseau",
@@ -9797,6 +11260,17 @@
     "chapterCount": 50,
     "paragraphCount": 693,
     "charCount": 232452
+  },
+  {
+    "slug": "idle-thoughts-of-an-idle-fellow",
+    "title": "Idle Thoughts of an Idle Fellow",
+    "author": "Jerome K. Jerome",
+    "year": "1886",
+    "pubYear": 1886,
+    "genre": "nonfiction",
+    "chapterCount": 15,
+    "paragraphCount": 710,
+    "charCount": 224994
   },
   {
     "slug": "three-men-in-boat",
@@ -10030,6 +11504,17 @@
     "charCount": 816930
   },
   {
+    "slug": "how-we-think",
+    "title": "How We Think",
+    "author": "John Dewey",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "philosophy",
+    "chapterCount": 17,
+    "paragraphCount": 1071,
+    "charCount": 368199
+  },
+  {
     "slug": "human-nature-and-conduct",
     "title": "Human Nature and Conduct",
     "author": "John Dewey",
@@ -10050,6 +11535,28 @@
     "chapterCount": 6,
     "paragraphCount": 855,
     "charCount": 321670
+  },
+  {
+    "slug": "the-school-and-society",
+    "title": "The School and Society",
+    "author": "John Dewey",
+    "year": "1899",
+    "pubYear": 1899,
+    "genre": "nonfiction",
+    "chapterCount": 5,
+    "paragraphCount": 353,
+    "charCount": 128843
+  },
+  {
+    "slug": "devotions-upon-emergent-occasions",
+    "title": "Devotions Upon Emergent Occasions",
+    "author": "John Donne",
+    "year": "1624",
+    "pubYear": 1624,
+    "genre": "philosophy",
+    "chapterCount": 23,
+    "paragraphCount": 1055,
+    "charCount": 381491
   },
   {
     "slug": "poetry-donne",
@@ -10116,6 +11623,17 @@
     "charCount": 89526
   },
   {
+    "slug": "apologia-pro-vita-sua",
+    "title": "Apologia Pro Vita Sua",
+    "author": "John Henry Newman",
+    "year": "1864",
+    "pubYear": 1864,
+    "genre": "autobiography",
+    "chapterCount": 25,
+    "paragraphCount": 2220,
+    "charCount": 738849
+  },
+  {
     "slug": "verses-on-various-occasions",
     "title": "Verses on Various Occasions",
     "author": "John Henry Newman",
@@ -10125,6 +11643,17 @@
     "chapterCount": 184,
     "paragraphCount": 1177,
     "charCount": 173974
+  },
+  {
+    "slug": "letters-of-john-keats",
+    "title": "Letters of John Keats to His Family and Friends",
+    "author": "John Keats",
+    "year": "1891",
+    "pubYear": 1891,
+    "genre": "nonfiction",
+    "chapterCount": 165,
+    "paragraphCount": 2261,
+    "charCount": 691487
   },
   {
     "slug": "poetry-keats",
@@ -10160,6 +11689,17 @@
     "charCount": 555004
   },
   {
+    "slug": "the-travels-of-sir-john-mandeville",
+    "title": "The Travels of Sir John Mandeville",
+    "author": "John Mandeville",
+    "year": "1357",
+    "pubYear": 1357,
+    "genre": "travel",
+    "chapterCount": 36,
+    "paragraphCount": 1235,
+    "charCount": 425848
+  },
+  {
     "slug": "the-economic-consequences-of-the-peace",
     "title": "The Economic Consequences of the Peace",
     "author": "John Maynard Keynes",
@@ -10169,6 +11709,17 @@
     "chapterCount": 15,
     "paragraphCount": 1165,
     "charCount": 351447
+  },
+  {
+    "slug": "andersonville",
+    "title": "Andersonville",
+    "author": "John McElroy",
+    "year": "1879",
+    "pubYear": 1879,
+    "genre": "autobiography",
+    "chapterCount": 85,
+    "paragraphCount": 3764,
+    "charCount": 1064626
   },
   {
     "slug": "moonfleet",
@@ -10204,6 +11755,17 @@
     "charCount": 641801
   },
   {
+    "slug": "areopagitica",
+    "title": "Areopagitica",
+    "author": "John Milton",
+    "year": "1644",
+    "pubYear": 1644,
+    "genre": "nonfiction",
+    "chapterCount": 1,
+    "paragraphCount": 268,
+    "charCount": 101255
+  },
+  {
     "slug": "paradise-lost",
     "title": "Paradise Lost",
     "author": "John Milton",
@@ -10224,6 +11786,39 @@
     "chapterCount": 11,
     "paragraphCount": 999,
     "charCount": 323649
+  },
+  {
+    "slug": "the-mountains-of-california",
+    "title": "The Mountains of California",
+    "author": "John Muir",
+    "year": "1894",
+    "pubYear": 1894,
+    "genre": "travel",
+    "chapterCount": 16,
+    "paragraphCount": 1481,
+    "charCount": 521580
+  },
+  {
+    "slug": "the-story-of-my-boyhood-and-youth",
+    "title": "The Story of My Boyhood and Youth",
+    "author": "John Muir",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "autobiography",
+    "chapterCount": 8,
+    "paragraphCount": 846,
+    "charCount": 285937
+  },
+  {
+    "slug": "travels-in-alaska",
+    "title": "Travels in Alaska",
+    "author": "John Muir",
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "travel",
+    "chapterCount": 20,
+    "paragraphCount": 1350,
+    "charCount": 470894
   },
   {
     "slug": "olney-hymns",
@@ -10259,6 +11854,17 @@
     "charCount": 440929
   },
   {
+    "slug": "the-seven-lamps-of-architecture",
+    "title": "The Seven Lamps of Architecture",
+    "author": "John Ruskin",
+    "year": "1849",
+    "pubYear": 1849,
+    "genre": "nonfiction",
+    "chapterCount": 9,
+    "paragraphCount": 1125,
+    "charCount": 436649
+  },
+  {
     "slug": "unto-this-last",
     "title": "Unto This Last",
     "author": "John Ruskin",
@@ -10279,6 +11885,17 @@
     "chapterCount": 35,
     "paragraphCount": 1753,
     "charCount": 367614
+  },
+  {
+    "slug": "considerations-on-representative-government",
+    "title": "Considerations on Representative Government",
+    "author": "John Stuart Mill",
+    "year": "1861",
+    "pubYear": 1861,
+    "genre": "philosophy",
+    "chapterCount": 19,
+    "paragraphCount": 1451,
+    "charCount": 551050
   },
   {
     "slug": "on-liberty-mill",
@@ -10312,6 +11929,17 @@
     "chapterCount": 4,
     "paragraphCount": 640,
     "charCount": 250901
+  },
+  {
+    "slug": "utilitarianism",
+    "title": "Utilitarianism",
+    "author": "John Stuart Mill",
+    "year": "1861",
+    "pubYear": 1861,
+    "genre": "philosophy",
+    "chapterCount": 5,
+    "paragraphCount": 418,
+    "charCount": 159488
   },
   {
     "slug": "ashton-kirk-investigator",
@@ -10490,6 +12118,39 @@
     "chapterCount": 64,
     "paragraphCount": 3919,
     "charCount": 831952
+  },
+  {
+    "slug": "the-indolence-of-the-filipino",
+    "title": "The Indolence of the Filipino",
+    "author": "José Rizal",
+    "year": "1890",
+    "pubYear": 1890,
+    "genre": "nonfiction",
+    "chapterCount": 5,
+    "paragraphCount": 248,
+    "charCount": 86036
+  },
+  {
+    "slug": "the-philippines-a-century-hence",
+    "title": "The Philippines a Century Hence",
+    "author": "José Rizal",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "nonfiction",
+    "chapterCount": 6,
+    "paragraphCount": 299,
+    "charCount": 90954
+  },
+  {
+    "slug": "the-romance-of-tristan-and-iseult",
+    "title": "The Romance of Tristan and Iseult",
+    "author": "Joseph Bédier",
+    "year": "1900",
+    "pubYear": 1900,
+    "genre": "fiction",
+    "chapterCount": 15,
+    "paragraphCount": 705,
+    "charCount": 131774
   },
   {
     "slug": "a-personal-record",
@@ -10754,6 +12415,17 @@
     "chapterCount": 7,
     "paragraphCount": 3609,
     "charCount": 907141
+  },
+  {
+    "slug": "english-fairy-tales",
+    "title": "English Fairy Tales",
+    "author": "Joseph Jacobs",
+    "year": "1890",
+    "pubYear": 1890,
+    "genre": "children",
+    "chapterCount": 44,
+    "paragraphCount": 1288,
+    "charCount": 268359
   },
   {
     "slug": "indian-fairy-tales",
@@ -11042,6 +12714,17 @@
     "charCount": 374011
   },
   {
+    "slug": "revelations-of-divine-love",
+    "title": "Revelations of Divine Love",
+    "author": "Julian of Norwich",
+    "year": "1395",
+    "pubYear": 1395,
+    "genre": "philosophy",
+    "chapterCount": 92,
+    "paragraphCount": 1177,
+    "charCount": 374011
+  },
+  {
     "slug": "commentaries-on-the-gallic-war",
     "title": "Commentaries on the Gallic War",
     "author": "Julius Caesar",
@@ -11174,6 +12857,17 @@
     "charCount": 277374
   },
   {
+    "slug": "rebecca-of-sunnybrook-farm",
+    "title": "Rebecca of Sunnybrook Farm",
+    "author": "Kate Douglas Wiggin",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "children",
+    "chapterCount": 31,
+    "paragraphCount": 1617,
+    "charCount": 404286
+  },
+  {
     "slug": "with-the-empress-dowager-of-china",
     "title": "With the Empress Dowager of China",
     "author": "Katharine A. Carl",
@@ -11194,6 +12888,50 @@
     "chapterCount": 35,
     "paragraphCount": 2665,
     "charCount": 551125
+  },
+  {
+    "slug": "bliss-and-other-stories",
+    "title": "Bliss, and Other Stories",
+    "author": "Katherine Mansfield",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "stories",
+    "chapterCount": 14,
+    "paragraphCount": 1825,
+    "charCount": 346890
+  },
+  {
+    "slug": "the-garden-party-and-other-stories",
+    "title": "The Garden Party, and Other Stories",
+    "author": "Katherine Mansfield",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "stories",
+    "chapterCount": 15,
+    "paragraphCount": 1710,
+    "charCount": 314334
+  },
+  {
+    "slug": "dream-days",
+    "title": "Dream Days",
+    "author": "Kenneth Grahame",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "stories",
+    "chapterCount": 8,
+    "paragraphCount": 726,
+    "charCount": 212267
+  },
+  {
+    "slug": "the-golden-age",
+    "title": "The Golden Age",
+    "author": "Kenneth Grahame",
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "stories",
+    "chapterCount": 18,
+    "paragraphCount": 741,
+    "charCount": 202920
   },
   {
     "slug": "wind-in-the-willows",
@@ -11240,6 +12978,17 @@
     "charCount": 221414
   },
   {
+    "slug": "glinda-of-oz",
+    "title": "Glinda of Oz",
+    "author": "L. Frank Baum",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "children",
+    "chapterCount": 24,
+    "paragraphCount": 1079,
+    "charCount": 213494
+  },
+  {
     "slug": "ozma-of-oz",
     "title": "Ozma of Oz",
     "author": "L. Frank Baum",
@@ -11249,6 +12998,61 @@
     "chapterCount": 21,
     "paragraphCount": 1271,
     "charCount": 206800
+  },
+  {
+    "slug": "rinkitink-in-oz",
+    "title": "Rinkitink in Oz",
+    "author": "L. Frank Baum",
+    "year": "1916",
+    "pubYear": 1916,
+    "genre": "children",
+    "chapterCount": 25,
+    "paragraphCount": 1187,
+    "charCount": 263716
+  },
+  {
+    "slug": "the-emerald-city-of-oz",
+    "title": "The Emerald City of Oz",
+    "author": "L. Frank Baum",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "children",
+    "chapterCount": 31,
+    "paragraphCount": 1794,
+    "charCount": 288913
+  },
+  {
+    "slug": "the-life-and-adventures-of-santa-claus",
+    "title": "The Life and Adventures of Santa Claus",
+    "author": "L. Frank Baum",
+    "year": "1902",
+    "pubYear": 1902,
+    "genre": "children",
+    "chapterCount": 22,
+    "paragraphCount": 797,
+    "charCount": 160615
+  },
+  {
+    "slug": "the-lost-princess-of-oz",
+    "title": "The Lost Princess of Oz",
+    "author": "L. Frank Baum",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "children",
+    "chapterCount": 26,
+    "paragraphCount": 1293,
+    "charCount": 251258
+  },
+  {
+    "slug": "the-magic-of-oz",
+    "title": "The Magic of Oz",
+    "author": "L. Frank Baum",
+    "year": "1919",
+    "pubYear": 1919,
+    "genre": "children",
+    "chapterCount": 24,
+    "paragraphCount": 1195,
+    "charCount": 206198
   },
   {
     "slug": "land-of-oz",
@@ -11262,6 +13066,17 @@
     "charCount": 227406
   },
   {
+    "slug": "the-patchwork-girl-of-oz",
+    "title": "The Patchwork Girl of Oz",
+    "author": "L. Frank Baum",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "children",
+    "chapterCount": 29,
+    "paragraphCount": 1891,
+    "charCount": 306147
+  },
+  {
     "slug": "the-road-to-oz",
     "title": "The Road to Oz",
     "author": "L. Frank Baum",
@@ -11273,6 +13088,28 @@
     "charCount": 212128
   },
   {
+    "slug": "the-scarecrow-of-oz",
+    "title": "The Scarecrow of Oz",
+    "author": "L. Frank Baum",
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "children",
+    "chapterCount": 24,
+    "paragraphCount": 1317,
+    "charCount": 242325
+  },
+  {
+    "slug": "the-tin-woodman-of-oz",
+    "title": "The Tin Woodman of Oz",
+    "author": "L. Frank Baum",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "children",
+    "chapterCount": 25,
+    "paragraphCount": 1247,
+    "charCount": 236108
+  },
+  {
     "slug": "wizard-of-oz",
     "title": "The Wonderful Wizard of Oz",
     "author": "L. Frank Baum",
@@ -11282,6 +13119,17 @@
     "chapterCount": 24,
     "paragraphCount": 1171,
     "charCount": 202127
+  },
+  {
+    "slug": "tik-tok-of-oz",
+    "title": "Tik-Tok of Oz",
+    "author": "L. Frank Baum",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "children",
+    "chapterCount": 26,
+    "paragraphCount": 1550,
+    "charCount": 260989
   },
   {
     "slug": "anne-of-avonlea",
@@ -11317,6 +13165,17 @@
     "charCount": 417413
   },
   {
+    "slug": "annes-house-of-dreams",
+    "title": "Anne’s House of Dreams",
+    "author": "L. M. Montgomery",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "children",
+    "chapterCount": 40,
+    "paragraphCount": 1901,
+    "charCount": 428095
+  },
+  {
     "slug": "emily-of-new-moon",
     "title": "Emily of New Moon",
     "author": "L. M. Montgomery",
@@ -11326,6 +13185,28 @@
     "chapterCount": 31,
     "paragraphCount": 2882,
     "charCount": 612231
+  },
+  {
+    "slug": "rainbow-valley",
+    "title": "Rainbow Valley",
+    "author": "L. M. Montgomery",
+    "year": "1919",
+    "pubYear": 1919,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 1948,
+    "charCount": 436311
+  },
+  {
+    "slug": "rilla-of-ingleside",
+    "title": "Rilla of Ingleside",
+    "author": "L. M. Montgomery",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 2191,
+    "charCount": 558422
   },
   {
     "slug": "the-blue-castle",
@@ -11339,6 +13220,17 @@
     "charCount": 382763
   },
   {
+    "slug": "the-story-girl",
+    "title": "The Story Girl",
+    "author": "L. M. Montgomery",
+    "year": "1911",
+    "pubYear": 1911,
+    "genre": "children",
+    "chapterCount": 32,
+    "paragraphCount": 2364,
+    "charCount": 468235
+  },
+  {
     "slug": "liberalism",
     "title": "Liberalism",
     "author": "L. T. Hobhouse",
@@ -11350,6 +13242,17 @@
     "charCount": 275165
   },
   {
+    "slug": "gods-and-fighting-men",
+    "title": "Gods and Fighting Men",
+    "author": "Lady Gregory",
+    "year": "1904",
+    "pubYear": 1904,
+    "genre": "fiction",
+    "chapterCount": 91,
+    "paragraphCount": 2750,
+    "charCount": 840966
+  },
+  {
     "slug": "the-unicorn-from-the-stars",
     "title": "The Unicorn from the Stars",
     "author": "Lady Gregory and W. B. Yeats",
@@ -11359,6 +13262,28 @@
     "chapterCount": 3,
     "paragraphCount": 438,
     "charCount": 76780
+  },
+  {
+    "slug": "kwaidan",
+    "title": "Kwaidan",
+    "author": "Lafcadio Hearn",
+    "year": "1904",
+    "pubYear": 1904,
+    "genre": "stories",
+    "chapterCount": 20,
+    "paragraphCount": 675,
+    "charCount": 188168
+  },
+  {
+    "slug": "folk-tales-of-bengal",
+    "title": "Folk-Tales of Bengal",
+    "author": "Lal Behari Day",
+    "year": "1883",
+    "pubYear": 1883,
+    "genre": "fiction",
+    "chapterCount": 23,
+    "paragraphCount": 1171,
+    "charCount": 387500
   },
   {
     "slug": "not-without-laughter",
@@ -11412,6 +13337,17 @@
     "chapterCount": 81,
     "paragraphCount": 260,
     "charCount": 56465
+  },
+  {
+    "slug": "a-sentimental-journey",
+    "title": "A Sentimental Journey Through France and Italy",
+    "author": "Laurence Sterne",
+    "year": "1768",
+    "pubYear": 1768,
+    "genre": "travel",
+    "chapterCount": 66,
+    "paragraphCount": 683,
+    "charCount": 205240
   },
   {
     "slug": "tristram-shandy",
@@ -11489,6 +13425,17 @@
     "chapterCount": 17,
     "paragraphCount": 2084,
     "charCount": 694712
+  },
+  {
+    "slug": "the-kreutzer-sonata-and-other-stories",
+    "title": "The Kreutzer Sonata, and Other Stories",
+    "author": "Leo Tolstoy",
+    "year": "1889",
+    "pubYear": 1889,
+    "genre": "stories",
+    "chapterCount": 50,
+    "paragraphCount": 1489,
+    "charCount": 347262
   },
   {
     "slug": "the-power-of-darkness",
@@ -11678,6 +13625,17 @@
     "charCount": 697686
   },
   {
+    "slug": "letters-to-his-son",
+    "title": "Letters to His Son",
+    "author": "Lord Chesterfield",
+    "year": "1774",
+    "pubYear": 1774,
+    "genre": "nonfiction",
+    "chapterCount": 318,
+    "paragraphCount": 4549,
+    "charCount": 1582685
+  },
+  {
     "slug": "fifty-one-tales",
     "title": "Fifty-One Tales",
     "author": "Lord Dunsany",
@@ -11788,6 +13746,17 @@
     "charCount": 436364
   },
   {
+    "slug": "an-old-fashioned-girl",
+    "title": "An Old-Fashioned Girl",
+    "author": "Louisa May Alcott",
+    "year": "1870",
+    "pubYear": 1870,
+    "genre": "children",
+    "chapterCount": 20,
+    "paragraphCount": 2573,
+    "charCount": 542628
+  },
+  {
     "slug": "behind-a-mask",
     "title": "Behind a Mask",
     "author": "Louisa May Alcott",
@@ -11799,6 +13768,39 @@
     "charCount": 217870
   },
   {
+    "slug": "eight-cousins",
+    "title": "Eight Cousins",
+    "author": "Louisa May Alcott",
+    "year": "1875",
+    "pubYear": 1875,
+    "genre": "children",
+    "chapterCount": 25,
+    "paragraphCount": 1917,
+    "charCount": 386069
+  },
+  {
+    "slug": "jos-boys",
+    "title": "Jo’s Boys",
+    "author": "Louisa May Alcott",
+    "year": "1886",
+    "pubYear": 1886,
+    "genre": "children",
+    "chapterCount": 22,
+    "paragraphCount": 2049,
+    "charCount": 536191
+  },
+  {
+    "slug": "little-men",
+    "title": "Little Men",
+    "author": "Louisa May Alcott",
+    "year": "1871",
+    "pubYear": 1871,
+    "genre": "children",
+    "chapterCount": 21,
+    "paragraphCount": 2732,
+    "charCount": 552599
+  },
+  {
     "slug": "little-women",
     "title": "Little Women",
     "author": "Louisa May Alcott",
@@ -11808,6 +13810,28 @@
     "chapterCount": 47,
     "paragraphCount": 4658,
     "charCount": 1000181
+  },
+  {
+    "slug": "rose-in-bloom",
+    "title": "Rose in Bloom",
+    "author": "Louisa May Alcott",
+    "year": "1876",
+    "pubYear": 1876,
+    "genre": "children",
+    "chapterCount": 23,
+    "paragraphCount": 2120,
+    "charCount": 500304
+  },
+  {
+    "slug": "a-true-history",
+    "title": "A True History",
+    "author": "Lucian of Samosata",
+    "year": "160",
+    "pubYear": 160,
+    "genre": "scifi",
+    "chapterCount": 3,
+    "paragraphCount": 274,
+    "charCount": 107397
   },
   {
     "slug": "orlando-furioso",
@@ -11841,6 +13865,17 @@
     "chapterCount": 10,
     "paragraphCount": 2225,
     "charCount": 392689
+  },
+  {
+    "slug": "the-american-frugal-housewife",
+    "title": "The American Frugal Housewife",
+    "author": "Lydia Maria Child",
+    "year": "1829",
+    "pubYear": 1829,
+    "genre": "nonfiction",
+    "chapterCount": 22,
+    "paragraphCount": 871,
+    "charCount": 232497
   },
   {
     "slug": "no-treason",
@@ -11942,6 +13977,17 @@
     "charCount": 777713
   },
   {
+    "slug": "hero-myths-and-legends-of-the-british-race",
+    "title": "Hero-Myths and Legends of the British Race",
+    "author": "M. I. Ebbutt",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "fiction",
+    "chapterCount": 18,
+    "paragraphCount": 2309,
+    "charCount": 588921
+  },
+  {
     "slug": "the-purple-cloud",
     "title": "The Purple Cloud",
     "author": "M. P. Shiel",
@@ -11951,6 +13997,17 @@
     "chapterCount": 1,
     "paragraphCount": 1816,
     "charCount": 546136
+  },
+  {
+    "slug": "ghost-stories-of-an-antiquary",
+    "title": "Ghost Stories of an Antiquary",
+    "author": "M. R. James",
+    "year": "1904",
+    "pubYear": 1904,
+    "genre": "gothic",
+    "chapterCount": 8,
+    "paragraphCount": 902,
+    "charCount": 244505
   },
   {
     "slug": "short-fiction-james",
@@ -12023,6 +14080,17 @@
     "chapterCount": 26,
     "paragraphCount": 16586,
     "charCount": 6687947
+  },
+  {
+    "slug": "swanns-way",
+    "title": "Swann’s Way",
+    "author": "Marcel Proust",
+    "year": "1913",
+    "pubYear": 1913,
+    "genre": "fiction",
+    "chapterCount": 4,
+    "paragraphCount": 2684,
+    "charCount": 1079874
   },
   {
     "slug": "meditations",
@@ -12146,6 +14214,17 @@
     "charCount": 369031
   },
   {
+    "slug": "five-little-peppers-and-how-they-grew",
+    "title": "Five Little Peppers and How They Grew",
+    "author": "Margaret Sidney",
+    "year": "1881",
+    "pubYear": 1881,
+    "genre": "children",
+    "chapterCount": 25,
+    "paragraphCount": 2480,
+    "charCount": 381600
+  },
+  {
     "slug": "the-able-mclaughlins",
     "title": "The Able McLaughlins",
     "author": "Margaret Wilson",
@@ -12166,6 +14245,17 @@
     "chapterCount": 29,
     "paragraphCount": 2283,
     "charCount": 377963
+  },
+  {
+    "slug": "the-velveteen-rabbit",
+    "title": "The Velveteen Rabbit",
+    "author": "Margery Williams Bianco",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "children",
+    "chapterCount": 1,
+    "paragraphCount": 101,
+    "charCount": 20315
   },
   {
     "slug": "yashka",
@@ -12199,6 +14289,17 @@
     "chapterCount": 20,
     "paragraphCount": 163,
     "charCount": 26074
+  },
+  {
+    "slug": "the-montessori-method",
+    "title": "The Montessori Method",
+    "author": "Maria Montessori",
+    "year": "1909",
+    "pubYear": 1909,
+    "genre": "nonfiction",
+    "chapterCount": 25,
+    "paragraphCount": 2132,
+    "charCount": 665041
   },
   {
     "slug": "the-chink-in-the-armour",
@@ -12289,6 +14390,17 @@
     "charCount": 627229
   },
   {
+    "slug": "a-tramp-abroad",
+    "title": "A Tramp Abroad",
+    "author": "Mark Twain",
+    "year": "1880",
+    "pubYear": 1880,
+    "genre": "travel",
+    "chapterCount": 57,
+    "paragraphCount": 3168,
+    "charCount": 841763
+  },
+  {
     "slug": "following-the-equator",
     "title": "Following the Equator",
     "author": "Mark Twain",
@@ -12298,6 +14410,17 @@
     "chapterCount": 81,
     "paragraphCount": 3643,
     "charCount": 1052173
+  },
+  {
+    "slug": "mark-twains-speeches",
+    "title": "Mark Twain’s Speeches",
+    "author": "Mark Twain",
+    "year": "1910",
+    "pubYear": 1910,
+    "genre": "nonfiction",
+    "chapterCount": 105,
+    "paragraphCount": 1713,
+    "charCount": 489571
   },
   {
     "slug": "joan-of-arc-twain",
@@ -12331,6 +14454,17 @@
     "chapterCount": 79,
     "paragraphCount": 2745,
     "charCount": 844260
+  },
+  {
+    "slug": "sketches-new-and-old",
+    "title": "Sketches New and Old",
+    "author": "Mark Twain",
+    "year": "1875",
+    "pubYear": 1875,
+    "genre": "stories",
+    "chapterCount": 62,
+    "paragraphCount": 2059,
+    "charCount": 535749
   },
   {
     "slug": "huckleberry-finn",
@@ -12410,6 +14544,17 @@
     "charCount": 155526
   },
   {
+    "slug": "what-is-man-and-other-essays",
+    "title": "What Is Man? and Other Essays",
+    "author": "Mark Twain",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "philosophy",
+    "chapterCount": 15,
+    "paragraphCount": 2338,
+    "charCount": 514526
+  },
+  {
     "slug": "life-on-mississippi",
     "title": "Life on the Mississippi",
     "author": "Mark Twain (Samuel Clemens)",
@@ -12419,6 +14564,17 @@
     "chapterCount": 101,
     "paragraphCount": 3000,
     "charCount": 797054
+  },
+  {
+    "slug": "the-gilded-age",
+    "title": "The Gilded Age",
+    "author": "Mark Twain and Charles Dudley Warner",
+    "year": "1873",
+    "pubYear": 1873,
+    "genre": "fiction",
+    "chapterCount": 64,
+    "paragraphCount": 3684,
+    "charCount": 866939
   },
   {
     "slug": "said-the-fisherman",
@@ -12452,6 +14608,17 @@
     "chapterCount": 110,
     "paragraphCount": 9115,
     "charCount": 2291510
+  },
+  {
+    "slug": "the-promised-land",
+    "title": "The Promised Land",
+    "author": "Mary Antin",
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "autobiography",
+    "chapterCount": 22,
+    "paragraphCount": 1824,
+    "charCount": 611006
   },
   {
     "slug": "lady-roses-daughter",
@@ -12553,6 +14720,17 @@
     "charCount": 570001
   },
   {
+    "slug": "the-history-of-mary-prince",
+    "title": "The History of Mary Prince",
+    "author": "Mary Prince",
+    "year": "1831",
+    "pubYear": 1831,
+    "genre": "autobiography",
+    "chapterCount": 4,
+    "paragraphCount": 378,
+    "charCount": 131560
+  },
+  {
     "slug": "the-circular-staircase",
     "title": "The Circular Staircase",
     "author": "Mary Roberts Rinehart",
@@ -12573,6 +14751,17 @@
     "chapterCount": 31,
     "paragraphCount": 1803,
     "charCount": 347389
+  },
+  {
+    "slug": "captivity-and-restoration",
+    "title": "Narrative of the Captivity and Restoration of Mrs. Mary Rowlandson",
+    "author": "Mary Rowlandson",
+    "year": "1682",
+    "pubYear": 1682,
+    "genre": "autobiography",
+    "chapterCount": 21,
+    "paragraphCount": 268,
+    "charCount": 103499
   },
   {
     "slug": "wonderful-adventures-of-mrs-seacole-in-many-lands",
@@ -12910,6 +15099,17 @@
     "charCount": 490409
   },
   {
+    "slug": "the-chemical-history-of-a-candle",
+    "title": "The Chemical History of a Candle",
+    "author": "Michael Faraday",
+    "year": "1861",
+    "pubYear": 1861,
+    "genre": "nonfiction",
+    "chapterCount": 7,
+    "paragraphCount": 557,
+    "charCount": 209900
+  },
+  {
     "slug": "the-patient-in-room-18",
     "title": "The Patient in Room 18",
     "author": "Mignon G. Eberhart",
@@ -12930,6 +15130,17 @@
     "chapterCount": 128,
     "paragraphCount": 6522,
     "charCount": 2154552
+  },
+  {
+    "slug": "tragic-sense-of-life",
+    "title": "Tragic Sense of Life",
+    "author": "Miguel de Unamuno",
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "philosophy",
+    "chapterCount": 14,
+    "paragraphCount": 2058,
+    "charCount": 671847
   },
   {
     "slug": "sanine",
@@ -13009,6 +15220,28 @@
     "charCount": 479188
   },
   {
+    "slug": "the-tale-of-genji",
+    "title": "The Tale of Genji",
+    "author": "Murasaki Shikibu",
+    "year": "1010",
+    "pubYear": 1010,
+    "genre": "fiction",
+    "chapterCount": 9,
+    "paragraphCount": 1390,
+    "charCount": 505114
+  },
+  {
+    "slug": "mosses-from-an-old-manse",
+    "title": "Mosses from an Old Manse",
+    "author": "Nathaniel Hawthorne",
+    "year": "1846",
+    "pubYear": 1846,
+    "genre": "stories",
+    "chapterCount": 26,
+    "paragraphCount": 2877,
+    "charCount": 897172
+  },
+  {
     "slug": "the-blithedale-romance",
     "title": "The Blithedale Romance",
     "author": "Nathaniel Hawthorne",
@@ -13040,6 +15273,17 @@
     "chapterCount": 24,
     "paragraphCount": 1263,
     "charCount": 391695
+  },
+  {
+    "slug": "twice-told-tales",
+    "title": "Twice-Told Tales",
+    "author": "Nathaniel Hawthorne",
+    "year": "1837",
+    "pubYear": 1837,
+    "genre": "stories",
+    "chapterCount": 39,
+    "paragraphCount": 2644,
+    "charCount": 833314
   },
   {
     "slug": "kusamakura",
@@ -13358,6 +15602,17 @@
     "charCount": 256124
   },
   {
+    "slug": "intentions",
+    "title": "Intentions",
+    "author": "Oscar Wilde",
+    "year": "1891",
+    "pubYear": 1891,
+    "genre": "philosophy",
+    "chapterCount": 5,
+    "paragraphCount": 943,
+    "charCount": 327543
+  },
+  {
     "slug": "lady-windermeres-fan",
     "title": "Lady Windermere’s Fan",
     "author": "Oscar Wilde",
@@ -13411,6 +15666,17 @@
     "chapterCount": 20,
     "paragraphCount": 1865,
     "charCount": 422808
+  },
+  {
+    "slug": "the-soul-of-man-under-socialism",
+    "title": "The Soul of Man Under Socialism",
+    "author": "Oscar Wilde",
+    "year": "1891",
+    "pubYear": 1891,
+    "genre": "philosophy",
+    "chapterCount": 1,
+    "paragraphCount": 211,
+    "charCount": 80535
   },
   {
     "slug": "metamorphoses",
@@ -13554,6 +15820,17 @@
     "chapterCount": 9,
     "paragraphCount": 2132,
     "charCount": 292864
+  },
+  {
+    "slug": "my-man-jeeves",
+    "title": "My Man Jeeves",
+    "author": "P. G. Wodehouse",
+    "year": "1919",
+    "pubYear": 1919,
+    "genre": "stories",
+    "chapterCount": 8,
+    "paragraphCount": 2058,
+    "charCount": 267629
   },
   {
     "slug": "piccadilly-jim",
@@ -13785,6 +16062,28 @@
     "charCount": 621557
   },
   {
+    "slug": "the-children-of-odin",
+    "title": "The Children of Odin",
+    "author": "Padraic Colum",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "children",
+    "chapterCount": 35,
+    "paragraphCount": 1423,
+    "charCount": 333982
+  },
+  {
+    "slug": "the-yoga-sutras-of-patanjali",
+    "title": "The Yoga Sutras of Patanjali",
+    "author": "Patanjali",
+    "year": "400",
+    "pubYear": 400,
+    "genre": "philosophy",
+    "chapterCount": 8,
+    "paragraphCount": 665,
+    "charCount": 174597
+  },
+  {
     "slug": "red-dusk-and-the-morrow",
     "title": "Red Dusk and the Morrow",
     "author": "Paul Dukes",
@@ -13880,6 +16179,39 @@
     "chapterCount": 27,
     "paragraphCount": 1715,
     "charCount": 400092
+  },
+  {
+    "slug": "letters-of-abelard-and-heloise",
+    "title": "Letters of Abelard and Heloise",
+    "author": "Peter Abelard and Heloise",
+    "year": "1132",
+    "pubYear": 1132,
+    "genre": "nonfiction",
+    "chapterCount": 10,
+    "paragraphCount": 696,
+    "charCount": 260824
+  },
+  {
+    "slug": "east-of-the-sun-and-west-of-the-moon",
+    "title": "East of the Sun and West of the Moon",
+    "author": "Peter Christen Asbjornsen and Jorgen Moe",
+    "year": "1914",
+    "pubYear": 1914,
+    "genre": "children",
+    "chapterCount": 16,
+    "paragraphCount": 970,
+    "charCount": 196894
+  },
+  {
+    "slug": "popular-tales-from-the-norse",
+    "title": "Popular Tales from the Norse",
+    "author": "Peter Christen Asbjornsen and Jorgen Moe",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "fiction",
+    "chapterCount": 78,
+    "paragraphCount": 3992,
+    "charCount": 839097
   },
   {
     "slug": "memoirs-of-a-revolutionist",
@@ -14088,6 +16420,17 @@
     "charCount": 630688
   },
   {
+    "slug": "letters-of-pliny",
+    "title": "Letters",
+    "author": "Pliny the Younger",
+    "year": "109",
+    "pubYear": 109,
+    "genre": "nonfiction",
+    "chapterCount": 231,
+    "paragraphCount": 1224,
+    "charCount": 450880
+  },
+  {
     "slug": "plutarchs-lives",
     "title": "Plutarch's Lives",
     "author": "Plutarch",
@@ -14097,6 +16440,17 @@
     "chapterCount": 15,
     "paragraphCount": 3275,
     "charCount": 1114622
+  },
+  {
+    "slug": "plutarchs-morals",
+    "title": "Plutarch’s Morals",
+    "author": "Plutarch",
+    "year": "100",
+    "pubYear": 100,
+    "genre": "philosophy",
+    "chapterCount": 27,
+    "paragraphCount": 2450,
+    "charCount": 804884
   },
   {
     "slug": "short-fiction-anderson",
@@ -14127,6 +16481,17 @@
     "chapterCount": 30,
     "paragraphCount": 621,
     "charCount": 208979
+  },
+  {
+    "slug": "strange-stories-from-a-chinese-studio",
+    "title": "Strange Stories from a Chinese Studio",
+    "author": "Pu Songling",
+    "year": "1740",
+    "pubYear": 1740,
+    "genre": "fantasy",
+    "chapterCount": 165,
+    "paragraphCount": 2283,
+    "charCount": 908104
   },
   {
     "slug": "short-fiction-lafferty",
@@ -14269,6 +16634,28 @@
     "charCount": 311521
   },
   {
+    "slug": "nationalism",
+    "title": "Nationalism",
+    "author": "Rabindranath Tagore",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "philosophy",
+    "chapterCount": 4,
+    "paragraphCount": 423,
+    "charCount": 150802
+  },
+  {
+    "slug": "stories-from-tagore",
+    "title": "Stories from Tagore",
+    "author": "Rabindranath Tagore",
+    "year": "1918",
+    "pubYear": 1918,
+    "genre": "stories",
+    "chapterCount": 11,
+    "paragraphCount": 994,
+    "charCount": 240534
+  },
+  {
     "slug": "the-home-and-the-world",
     "title": "The Home and the World",
     "author": "Rabindranath Tagore",
@@ -14357,6 +16744,17 @@
     "charCount": 733428
   },
   {
+    "slug": "nature-emerson",
+    "title": "Nature",
+    "author": "Ralph Waldo Emerson",
+    "year": "1836",
+    "pubYear": 1836,
+    "genre": "philosophy",
+    "chapterCount": 9,
+    "paragraphCount": 256,
+    "charCount": 85451
+  },
+  {
     "slug": "representative-men",
     "title": "Representative Men",
     "author": "Ralph Waldo Emerson",
@@ -14366,6 +16764,28 @@
     "chapterCount": 8,
     "paragraphCount": 900,
     "charCount": 330006
+  },
+  {
+    "slug": "society-and-solitude",
+    "title": "Society and Solitude",
+    "author": "Ralph Waldo Emerson",
+    "year": "1870",
+    "pubYear": 1870,
+    "genre": "philosophy",
+    "chapterCount": 12,
+    "paragraphCount": 1019,
+    "charCount": 366351
+  },
+  {
+    "slug": "the-conduct-of-life",
+    "title": "The Conduct of Life",
+    "author": "Ralph Waldo Emerson",
+    "year": "1860",
+    "pubYear": 1860,
+    "genre": "philosophy",
+    "chapterCount": 9,
+    "paragraphCount": 1280,
+    "charCount": 374841
   },
   {
     "slug": "short-fiction-bradbury",
@@ -14529,6 +16949,17 @@
     "chapterCount": 7,
     "paragraphCount": 890,
     "charCount": 135002
+  },
+  {
+    "slug": "the-chinese-fairy-book",
+    "title": "The Chinese Fairy Book",
+    "author": "Richard Wilhelm",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "fiction",
+    "chapterCount": 75,
+    "paragraphCount": 1841,
+    "charCount": 480573
   },
   {
     "slug": "just-william",
@@ -14705,6 +17136,17 @@
     "chapterCount": 30,
     "paragraphCount": 1769,
     "charCount": 405554
+  },
+  {
+    "slug": "new-arabian-nights",
+    "title": "New Arabian Nights",
+    "author": "Robert Louis Stevenson",
+    "year": "1882",
+    "pubYear": 1882,
+    "genre": "mystery",
+    "chapterCount": 24,
+    "paragraphCount": 2473,
+    "charCount": 557551
   },
   {
     "slug": "poetry-stevenson",
@@ -14990,6 +17432,17 @@
     "charCount": 569387
   },
   {
+    "slug": "puck-of-pooks-hill",
+    "title": "Puck of Pook’s Hill",
+    "author": "Rudyard Kipling",
+    "year": "1906",
+    "pubYear": 1906,
+    "genre": "children",
+    "chapterCount": 25,
+    "paragraphCount": 2035,
+    "charCount": 305766
+  },
+  {
     "slug": "the-jungle-book",
     "title": "The Jungle Book",
     "author": "Rudyard Kipling",
@@ -15001,6 +17454,28 @@
     "charCount": 268444
   },
   {
+    "slug": "the-light-that-failed",
+    "title": "The Light That Failed",
+    "author": "Rudyard Kipling",
+    "year": "1891",
+    "pubYear": 1891,
+    "genre": "fiction",
+    "chapterCount": 15,
+    "paragraphCount": 2271,
+    "charCount": 387054
+  },
+  {
+    "slug": "the-second-jungle-book",
+    "title": "The Second Jungle Book",
+    "author": "Rudyard Kipling",
+    "year": "1895",
+    "pubYear": 1895,
+    "genre": "children",
+    "chapterCount": 16,
+    "paragraphCount": 1427,
+    "charCount": 340816
+  },
+  {
     "slug": "murder-by-the-clock",
     "title": "Murder by the Clock",
     "author": "Rufus King",
@@ -15010,6 +17485,17 @@
     "chapterCount": 31,
     "paragraphCount": 2175,
     "charCount": 298723
+  },
+  {
+    "slug": "acres-of-diamonds",
+    "title": "Acres of Diamonds",
+    "author": "Russell H. Conwell",
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "nonfiction",
+    "chapterCount": 13,
+    "paragraphCount": 721,
+    "charCount": 233721
   },
   {
     "slug": "doctor-syn",
@@ -15078,6 +17564,17 @@
     "charCount": 524135
   },
   {
+    "slug": "the-confessions",
+    "title": "The Confessions",
+    "author": "Saint Augustine",
+    "year": "400",
+    "pubYear": 400,
+    "genre": "philosophy",
+    "chapterCount": 13,
+    "paragraphCount": 1587,
+    "charCount": 600344
+  },
+  {
     "slug": "short-fiction-saki",
     "title": "Short Fiction",
     "author": "Saki",
@@ -15087,6 +17584,17 @@
     "chapterCount": 142,
     "paragraphCount": 5735,
     "charCount": 1288597
+  },
+  {
+    "slug": "hudibras",
+    "title": "Hudibras",
+    "author": "Samuel Butler (1612)",
+    "year": "1663",
+    "pubYear": 1663,
+    "genre": "poetry",
+    "chapterCount": 12,
+    "paragraphCount": 1029,
+    "charCount": 403422
   },
   {
     "slug": "erewhon",
@@ -15109,17 +17617,6 @@
     "chapterCount": 28,
     "paragraphCount": 1753,
     "charCount": 447153
-  },
-  {
-    "slug": "hudibras",
-    "title": "Hudibras",
-    "author": "Samuel Butler (1612)",
-    "year": "1663",
-    "pubYear": 1663,
-    "genre": "poetry",
-    "chapterCount": 12,
-    "paragraphCount": 1029,
-    "charCount": 403422
   },
   {
     "slug": "way-of-all-flesh",
@@ -15185,6 +17682,28 @@
     "charCount": 4885179
   },
   {
+    "slug": "pamela",
+    "title": "Pamela",
+    "author": "Samuel Richardson",
+    "year": "1740",
+    "pubYear": 1740,
+    "genre": "fiction",
+    "chapterCount": 32,
+    "paragraphCount": 3644,
+    "charCount": 1134228
+  },
+  {
+    "slug": "self-help",
+    "title": "Self-Help",
+    "author": "Samuel Smiles",
+    "year": "1859",
+    "pubYear": 1859,
+    "genre": "nonfiction",
+    "chapterCount": 15,
+    "paragraphCount": 2110,
+    "charCount": 789328
+  },
+  {
     "slug": "the-fall-of-robespierre",
     "title": "The Fall of Robespierre",
     "author": "Samuel Taylor Coleridge and Robert Southey",
@@ -15194,6 +17713,17 @@
     "chapterCount": 3,
     "paragraphCount": 179,
     "charCount": 36406
+  },
+  {
+    "slug": "scenes-in-the-life-of-harriet-tubman",
+    "title": "Scenes in the Life of Harriet Tubman",
+    "author": "Sarah H. Bradford",
+    "year": "1869",
+    "pubYear": 1869,
+    "genre": "autobiography",
+    "chapterCount": 5,
+    "paragraphCount": 525,
+    "charCount": 145334
   },
   {
     "slug": "poetry-purvis",
@@ -15438,6 +17968,28 @@
     "charCount": 932941
   },
   {
+    "slug": "the-trail-of-the-hawk",
+    "title": "The Trail of the Hawk",
+    "author": "Sinclair Lewis",
+    "year": "1915",
+    "pubYear": 1915,
+    "genre": "adventure",
+    "chapterCount": 42,
+    "paragraphCount": 2934,
+    "charCount": 693231
+  },
+  {
+    "slug": "heimskringla",
+    "title": "Heimskringla",
+    "author": "Snorri Sturluson",
+    "year": "1230",
+    "pubYear": 1230,
+    "genre": "nonfiction",
+    "chapterCount": 846,
+    "paragraphCount": 5218,
+    "charCount": 1628472
+  },
+  {
     "slug": "twelve-years-a-slave",
     "title": "Twelve Years a Slave",
     "author": "Solomon Northup",
@@ -15575,6 +18127,17 @@
     "charCount": 588731
   },
   {
+    "slug": "on-love",
+    "title": "On Love",
+    "author": "Stendhal",
+    "year": "1822",
+    "pubYear": 1822,
+    "genre": "philosophy",
+    "chapterCount": 66,
+    "paragraphCount": 1706,
+    "charCount": 452083
+  },
+  {
     "slug": "the-charterhouse-of-parma",
     "title": "The Charterhouse of Parma",
     "author": "Stendhal",
@@ -15606,6 +18169,17 @@
     "chapterCount": 19,
     "paragraphCount": 752,
     "charCount": 127090
+  },
+  {
+    "slug": "the-open-boat-and-other-stories",
+    "title": "The Open Boat, and Other Stories",
+    "author": "Stephen Crane",
+    "year": "1898",
+    "pubYear": 1898,
+    "genre": "stories",
+    "chapterCount": 17,
+    "paragraphCount": 1588,
+    "charCount": 357676
   },
   {
     "slug": "red-badge-of-courage",
@@ -15650,6 +18224,17 @@
     "chapterCount": 12,
     "paragraphCount": 1988,
     "charCount": 690816
+  },
+  {
+    "slug": "mrs-spring-fragrance",
+    "title": "Mrs. Spring Fragrance",
+    "author": "Sui Sin Far",
+    "year": "1912",
+    "pubYear": 1912,
+    "genre": "stories",
+    "chapterCount": 37,
+    "paragraphCount": 2282,
+    "charCount": 381101
   },
   {
     "slug": "art-of-war",
@@ -15707,6 +18292,17 @@
     "charCount": 79290
   },
   {
+    "slug": "germania",
+    "title": "Germania",
+    "author": "Tacitus",
+    "year": "98",
+    "pubYear": 98,
+    "genre": "nonfiction",
+    "chapterCount": 2,
+    "paragraphCount": 174,
+    "charCount": 65705
+  },
+  {
     "slug": "short-fiction-junichiro",
     "title": "Short Fiction",
     "author": "Tanizaki Jun’ichirō",
@@ -15738,6 +18334,17 @@
     "chapterCount": 25,
     "paragraphCount": 2725,
     "charCount": 398574
+  },
+  {
+    "slug": "the-jewish-state",
+    "title": "The Jewish State",
+    "author": "Theodor Herzl",
+    "year": "1896",
+    "pubYear": 1896,
+    "genre": "nonfiction",
+    "chapterCount": 7,
+    "paragraphCount": 599,
+    "charCount": 152508
   },
   {
     "slug": "an-american-tragedy",
@@ -15861,6 +18468,17 @@
     "charCount": 1714505
   },
   {
+    "slug": "on-heroes-and-hero-worship",
+    "title": "On Heroes, Hero-Worship, and the Heroic in History",
+    "author": "Thomas Carlyle",
+    "year": "1841",
+    "pubYear": 1841,
+    "genre": "nonfiction",
+    "chapterCount": 6,
+    "paragraphCount": 1324,
+    "charCount": 496046
+  },
+  {
     "slug": "sartor-resartus",
     "title": "Sartor Resartus",
     "author": "Thomas Carlyle",
@@ -15870,6 +18488,17 @@
     "chapterCount": 33,
     "paragraphCount": 1298,
     "charCount": 466779
+  },
+  {
+    "slug": "the-french-revolution",
+    "title": "The French Revolution",
+    "author": "Thomas Carlyle",
+    "year": "1837",
+    "pubYear": 1837,
+    "genre": "nonfiction",
+    "chapterCount": 162,
+    "paragraphCount": 4901,
+    "charCount": 1746218
   },
   {
     "slug": "confessions-of-an-english-opium-eater",
@@ -15914,6 +18543,17 @@
     "chapterCount": 40,
     "paragraphCount": 4082,
     "charCount": 721247
+  },
+  {
+    "slug": "desperate-remedies",
+    "title": "Desperate Remedies",
+    "author": "Thomas Hardy",
+    "year": "1871",
+    "pubYear": 1871,
+    "genre": "mystery",
+    "chapterCount": 23,
+    "paragraphCount": 4077,
+    "charCount": 784810
   },
   {
     "slug": "far-from-the-madding-crowd",
@@ -15993,6 +18633,28 @@
     "charCount": 750792
   },
   {
+    "slug": "two-on-a-tower",
+    "title": "Two on a Tower",
+    "author": "Thomas Hardy",
+    "year": "1882",
+    "pubYear": 1882,
+    "genre": "fiction",
+    "chapterCount": 41,
+    "paragraphCount": 2426,
+    "charCount": 524478
+  },
+  {
+    "slug": "under-the-greenwood-tree",
+    "title": "Under the Greenwood Tree",
+    "author": "Thomas Hardy",
+    "year": "1872",
+    "pubYear": 1872,
+    "genre": "fiction",
+    "chapterCount": 31,
+    "paragraphCount": 1702,
+    "charCount": 319616
+  },
+  {
     "slug": "leviathan",
     "title": "Leviathan",
     "author": "Thomas Hobbes",
@@ -16037,6 +18699,17 @@
     "charCount": 1766180
   },
   {
+    "slug": "an-essay-on-the-principle-of-population",
+    "title": "An Essay on the Principle of Population",
+    "author": "Thomas Malthus",
+    "year": "1798",
+    "pubYear": 1798,
+    "genre": "nonfiction",
+    "chapterCount": 20,
+    "paragraphCount": 889,
+    "charCount": 315338
+  },
+  {
     "slug": "buddenbrooks",
     "title": "Buddenbrooks",
     "author": "Thomas Mann",
@@ -16068,6 +18741,17 @@
     "chapterCount": 51,
     "paragraphCount": 5849,
     "charCount": 1845511
+  },
+  {
+    "slug": "utopia",
+    "title": "Utopia",
+    "author": "Thomas More",
+    "year": "1516",
+    "pubYear": 1516,
+    "genre": "philosophy",
+    "chapterCount": 9,
+    "paragraphCount": 505,
+    "charCount": 228491
   },
   {
     "slug": "common-sense",
@@ -16125,6 +18809,17 @@
     "charCount": 439589
   },
   {
+    "slug": "best-russian-short-stories",
+    "title": "Best Russian Short Stories",
+    "author": "Thomas Seltzer",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "stories",
+    "chapterCount": 22,
+    "paragraphCount": 2407,
+    "charCount": 528294
+  },
+  {
     "slug": "look-homeward-angel",
     "title": "Look Homeward, Angel",
     "author": "Thomas Wolfe",
@@ -16158,6 +18853,17 @@
     "charCount": 451512
   },
   {
+    "slug": "the-burgess-animal-book-for-children",
+    "title": "The Burgess Animal Book for Children",
+    "author": "Thornton W. Burgess",
+    "year": "1920",
+    "pubYear": 1920,
+    "genre": "children",
+    "chapterCount": 41,
+    "paragraphCount": 1539,
+    "charCount": 398516
+  },
+  {
     "slug": "the-bridge-of-san-luis-rey",
     "title": "The Bridge of San Luis Rey",
     "author": "Thornton Wilder",
@@ -16167,6 +18873,17 @@
     "chapterCount": 5,
     "paragraphCount": 662,
     "charCount": 176824
+  },
+  {
+    "slug": "the-woman-of-andros",
+    "title": "The Woman of Andros",
+    "author": "Thornton Wilder",
+    "year": "1930",
+    "pubYear": 1930,
+    "genre": "fiction",
+    "chapterCount": 1,
+    "paragraphCount": 486,
+    "charCount": 120059
   },
   {
     "slug": "the-theory-of-the-leisure-class",
@@ -16189,6 +18906,39 @@
     "chapterCount": 26,
     "paragraphCount": 3291,
     "charCount": 1171486
+  },
+  {
+    "slug": "ferdinand-count-fathom",
+    "title": "The Adventures of Ferdinand Count Fathom",
+    "author": "Tobias Smollett",
+    "year": "1753",
+    "pubYear": 1753,
+    "genre": "adventure",
+    "chapterCount": 67,
+    "paragraphCount": 2427,
+    "charCount": 916933
+  },
+  {
+    "slug": "the-adventures-of-roderick-random",
+    "title": "The Adventures of Roderick Random",
+    "author": "Tobias Smollett",
+    "year": "1748",
+    "pubYear": 1748,
+    "genre": "fiction",
+    "chapterCount": 71,
+    "paragraphCount": 2661,
+    "charCount": 1067140
+  },
+  {
+    "slug": "the-expedition-of-humphry-clinker",
+    "title": "The Expedition of Humphry Clinker",
+    "author": "Tobias Smollett",
+    "year": "1771",
+    "pubYear": 1771,
+    "genre": "fiction",
+    "chapterCount": 79,
+    "paragraphCount": 1959,
+    "charCount": 822987
   },
   {
     "slug": "the-survivors",
@@ -16342,6 +19092,17 @@
     "charCount": 310255
   },
   {
+    "slug": "monday-or-tuesday",
+    "title": "Monday or Tuesday",
+    "author": "Virginia Woolf",
+    "year": "1921",
+    "pubYear": 1921,
+    "genre": "stories",
+    "chapterCount": 8,
+    "paragraphCount": 373,
+    "charCount": 101254
+  },
+  {
     "slug": "mrs-dalloway",
     "title": "Mrs. Dalloway",
     "author": "Virginia Woolf",
@@ -16375,6 +19136,17 @@
     "charCount": 433476
   },
   {
+    "slug": "the-common-reader",
+    "title": "The Common Reader",
+    "author": "Virginia Woolf",
+    "year": "1925",
+    "pubYear": 1925,
+    "genre": "nonfiction",
+    "chapterCount": 27,
+    "paragraphCount": 1284,
+    "charCount": 459174
+  },
+  {
     "slug": "the-voyage-out",
     "title": "The Voyage Out",
     "author": "Virginia Woolf",
@@ -16395,6 +19167,17 @@
     "chapterCount": 42,
     "paragraphCount": 1079,
     "charCount": 380633
+  },
+  {
+    "slug": "the-ten-books-on-architecture",
+    "title": "The Ten Books on Architecture",
+    "author": "Vitruvius",
+    "year": "-25",
+    "pubYear": -25,
+    "genre": "nonfiction",
+    "chapterCount": 105,
+    "paragraphCount": 1587,
+    "charCount": 513186
   },
   {
     "slug": "short-fiction-korolenko",
@@ -16463,6 +19246,17 @@
     "charCount": 330332
   },
   {
+    "slug": "1066-and-all-that",
+    "title": "1066 and All That",
+    "author": "W. C. Sellar and R. J. Yeatman",
+    "year": "1930",
+    "pubYear": 1930,
+    "genre": "fiction",
+    "chapterCount": 66,
+    "paragraphCount": 653,
+    "charCount": 117812
+  },
+  {
     "slug": "dark-princess",
     "title": "Dark Princess",
     "author": "W. E. B. Du Bois",
@@ -16505,6 +19299,17 @@
     "chapterCount": 14,
     "paragraphCount": 1143,
     "charCount": 392280
+  },
+  {
+    "slug": "west-african-folk-tales",
+    "title": "West African Folk-Tales",
+    "author": "W. H. Barker and Cecilia Sinclair",
+    "year": "1917",
+    "pubYear": 1917,
+    "genre": "fiction",
+    "chapterCount": 37,
+    "paragraphCount": 522,
+    "charCount": 142882
   },
   {
     "slug": "the-autobiography-of-a-super-tramp",
@@ -16661,6 +19466,17 @@
     "charCount": 693954
   },
   {
+    "slug": "lombard-street",
+    "title": "Lombard Street",
+    "author": "Walter Bagehot",
+    "year": "1873",
+    "pubYear": 1873,
+    "genre": "nonfiction",
+    "chapterCount": 14,
+    "paragraphCount": 1268,
+    "charCount": 439855
+  },
+  {
     "slug": "the-english-constitution",
     "title": "The English Constitution",
     "author": "Walter Bagehot",
@@ -16692,6 +19508,17 @@
     "chapterCount": 23,
     "paragraphCount": 1841,
     "charCount": 445956
+  },
+  {
+    "slug": "public-opinion",
+    "title": "Public Opinion",
+    "author": "Walter Lippmann",
+    "year": "1922",
+    "pubYear": 1922,
+    "genre": "nonfiction",
+    "chapterCount": 28,
+    "paragraphCount": 1601,
+    "charCount": 572433
   },
   {
     "slug": "short-fiction-jr",
@@ -16735,6 +19562,17 @@
     "charCount": 615055
   },
   {
+    "slug": "the-renaissance",
+    "title": "The Renaissance",
+    "author": "Walter Pater",
+    "year": "1873",
+    "pubYear": 1873,
+    "genre": "nonfiction",
+    "chapterCount": 11,
+    "paragraphCount": 901,
+    "charCount": 339105
+  },
+  {
     "slug": "the-wrong-letter",
     "title": "The Wrong Letter",
     "author": "Walter S. Masterman",
@@ -16755,6 +19593,28 @@
     "chapterCount": 44,
     "paragraphCount": 3735,
     "charCount": 999101
+  },
+  {
+    "slug": "kenilworth",
+    "title": "Kenilworth",
+    "author": "Walter Scott",
+    "year": "1821",
+    "pubYear": 1821,
+    "genre": "fiction",
+    "chapterCount": 41,
+    "paragraphCount": 3834,
+    "charCount": 1024248
+  },
+  {
+    "slug": "rob-roy",
+    "title": "Rob Roy",
+    "author": "Walter Scott",
+    "year": "1817",
+    "pubYear": 1817,
+    "genre": "adventure",
+    "chapterCount": 39,
+    "paragraphCount": 3073,
+    "charCount": 897234
   },
   {
     "slug": "waverley",
@@ -17175,6 +20035,17 @@
     "charCount": 293786
   },
   {
+    "slug": "talks-to-teachers-on-psychology",
+    "title": "Talks to Teachers on Psychology",
+    "author": "William James",
+    "year": "1899",
+    "pubYear": 1899,
+    "genre": "nonfiction",
+    "chapterCount": 19,
+    "paragraphCount": 1067,
+    "charCount": 347713
+  },
+  {
     "slug": "the-varieties-of-religious-experience",
     "title": "The Varieties of Religious Experience",
     "author": "William James",
@@ -17184,6 +20055,17 @@
     "chapterCount": 20,
     "paragraphCount": 2597,
     "charCount": 868211
+  },
+  {
+    "slug": "the-will-to-believe",
+    "title": "The Will to Believe",
+    "author": "William James",
+    "year": "1897",
+    "pubYear": 1897,
+    "genre": "philosophy",
+    "chapterCount": 11,
+    "paragraphCount": 1504,
+    "charCount": 544640
   },
   {
     "slug": "the-history-of-henry-esmond",
@@ -17736,6 +20618,17 @@
     "charCount": 137201
   },
   {
+    "slug": "memoirs-of-general-william-t-sherman",
+    "title": "Memoirs of General William T. Sherman",
+    "author": "William T. Sherman",
+    "year": "1875",
+    "pubYear": 1875,
+    "genre": "autobiography",
+    "chapterCount": 28,
+    "paragraphCount": 5479,
+    "charCount": 2015524
+  },
+  {
     "slug": "clotel",
     "title": "Clotel",
     "author": "William Wells Brown",
@@ -17835,6 +20728,61 @@
     "charCount": 404743
   },
   {
+    "slug": "anabasis",
+    "title": "Anabasis",
+    "author": "Xenophon",
+    "year": "-370",
+    "pubYear": -370,
+    "genre": "nonfiction",
+    "chapterCount": 56,
+    "paragraphCount": 1330,
+    "charCount": 491251
+  },
+  {
+    "slug": "cyropaedia",
+    "title": "Cyropaedia",
+    "author": "Xenophon",
+    "year": "-370",
+    "pubYear": -370,
+    "genre": "philosophy",
+    "chapterCount": 9,
+    "paragraphCount": 1798,
+    "charCount": 567337
+  },
+  {
+    "slug": "hellenica",
+    "title": "Hellenica",
+    "author": "Xenophon",
+    "year": "-362",
+    "pubYear": -362,
+    "genre": "nonfiction",
+    "chapterCount": 7,
+    "paragraphCount": 1702,
+    "charCount": 618858
+  },
+  {
+    "slug": "memorabilia",
+    "title": "The Memorabilia",
+    "author": "Xenophon",
+    "year": "-371",
+    "pubYear": -371,
+    "genre": "philosophy",
+    "chapterCount": 4,
+    "paragraphCount": 1513,
+    "charCount": 317806
+  },
+  {
+    "slug": "japanese-fairy-tales",
+    "title": "Japanese Fairy Tales",
+    "author": "Yei Theodora Ozaki",
+    "year": "1903",
+    "pubYear": 1903,
+    "genre": "children",
+    "chapterCount": 22,
+    "paragraphCount": 1592,
+    "charCount": 364758
+  },
+  {
     "slug": "we-zamyatin",
     "title": "We",
     "author": "Yevgeny Zamyatin",
@@ -17888,6 +20836,17 @@
     "chapterCount": 24,
     "paragraphCount": 458,
     "charCount": 71044
+  },
+  {
+    "slug": "chuang-tzu",
+    "title": "Chuang Tzŭ",
+    "author": "Zhuangzi",
+    "year": "-300",
+    "pubYear": -300,
+    "genre": "philosophy",
+    "chapterCount": 34,
+    "paragraphCount": 2683,
+    "charCount": 505978
   },
   {
     "slug": "american-indian-stories",

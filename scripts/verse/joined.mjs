@@ -11,9 +11,9 @@ export const JOINED = {
   1279: ["ah woe is me my mother dear", "epitaph for robert aiken esq", "epitaph for gavin hamilton esq", "inscribed under fergussons portrait", "boat song hey ca thro", "how long and dreary is the night", "it is na jean thy bonie face", "youre welcome willie stewart", "lines written under the picture of the celebrated miss burns"],
   11986: ["the negro soldiers"],
   1247: ["memorial to d c"],
-  12843: ["etienne de la boece"],
+  12843: ["etienne de la boece", "s h"],
   15652: ["ii ode to peace", "iii a few lines on completing forty seven", "iv to mary housemaid on valentines day", "iii a parental ode to my son aged three years and five months", "iv a serenade", "ode to peace", "a few lines on completing forty seven", "to mary housemaid on valentines day"],
-  1612: ["a thing forgotten", "i went to sea"],
+  1612: ["a thing forgotten", "i went to sea", "i am"],
   2619: [["the raggedy man", "Anna Maria Pratt"]],
   2620: [["good night", "Norman Gale"]],
   30501: ["in the cool of the evening"],
@@ -39,6 +39,7 @@ export const JOINED = {
 };
 /** A poem that goes by the name of what stands over it. */
 export const RETITLE = {
+  "13310|prelude to part second": ["The Vision of Sir Launfal: Part Second", "With its prelude"],
   "4800|the cenci a tragedy in five acts": ["Peter Bell the Third"],
   "7400|and other poems": ["Grandmother’s Story of Bunker-Hill Battle", "As She Saw It from the Belfry"],
   "7400|rhymes of an hour": ["Address", "For the Opening of the Fifth Avenue Theatre, New York, December 3, 1873"],
@@ -50,5 +51,5 @@ export const RETITLE = {
 /** Not a poem, or not a whole one: a title page, a letter, a publisher's list. */
 export const NO_POEM = {
   1279: /^after \d+(st|th) stanza/,
-  36098: /^cyril scott/, 353: /^(three weeks later|a few strokes)/, 214: /^when the world was wide$/, 8497: /^in preface for adelaide/, 66785: /^(things a lady|the night before the holidays|the little folks)/, 8187: /^(juvenile poems)$/, 4800: /^(the cyclops)$/,
+  36098: /^cyril scott/, 353: /^(three weeks later|a few strokes)/, 214: /^when the world was wide$/, 8497: /^(in preface for adelaide|the scene$)/, 66785: /^(things a lady|the night before the holidays|the little folks)/, 8187: /^(juvenile poems)$/, 4800: /^(the cyclops)$/,
 };
