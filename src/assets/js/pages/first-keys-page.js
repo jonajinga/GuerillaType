@@ -14,7 +14,7 @@ import { writePreference } from "../util/pref-write.js";
 
 const $ = (id) => document.getElementById(id);
 const root = $("fk"), board = $("fk-board"), prefs = () => (getActive() || {}).preferences || {};
-const layout = getLayout(prefs().layout) && drawnRows(prefs().layout).length ? prefs().layout : "qwerty";
+const typed = ((getActive() || {}).settings || {}).layout, layout = getLayout(typed) && drawnRows(typed).length ? typed : "qwerty";
 /* A tablet with no keyboard of its own: the drawn keys are pressed. */
 const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const HAND = `<svg class="fk__hand" aria-hidden="true" viewBox="0 0 100 120"><path fill="var(--bg-0)" stroke="var(--fg-0)" stroke-width="6" stroke-linejoin="round" d="M26 16C26 4 44 4 44 16V48C46 40 60 41 61 50C64 44 77 46 77 55C81 51 92 54 92 64V84C92 104 80 116 60 116H48C36 116 30 110 24 100L8 74C3 64 14 57 21 65L26 71Z"/><path stroke="var(--fg-0)" stroke-width="5" stroke-linecap="round" d="M44 48V66M61 52V68M77 57V70"/></svg>`;
