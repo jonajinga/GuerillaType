@@ -1,6 +1,6 @@
 # Handoff: the sky games' new stages (December 24, 2026)
 
-Branch `task/art-sky`, with `task/art-bout` merged in, which holds `task/train-16`, the race, and the golf. The brief is `plans/games-art.md`. The owner approved both games on December 24, 2026, as they stood on the trial page. Skyline Guard and Star Shooter are both built into the site on this branch. They join the train after the bouts and before the word games. Fireworks and its scenery are the train's own, whole.
+Branch `task/art-sky`, with `task/train-16` merged in at release 912, the race, the golf, and the boss games included. The brief is `plans/games-art.md`. The owner approved both games on December 24, 2026, as they stood on the trial page. Skyline Guard and Star Shooter are both built into the site on this branch. They join the train next, before the word games. Fireworks and its scenery are the train's own, whole.
 
 ## What is here
 
@@ -23,6 +23,6 @@ Branch `task/art-sky`, with `task/art-bout` merged in, which holds `task/train-1
 ## Open
 
 - The start screen's shared part is the race's and the bouts'. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.
-- The two What's new files are `release-tba-*`; whoever merges gives them their numbers.
+- Skyline Guard is release 913 and Star Shooter 914.
 - Nobody has listened to the sounds, played on a real phone, or gone through either game by hand with a screen reader.
 - Several players in Guard: the stage takes any list of words, but it draws one launcher.

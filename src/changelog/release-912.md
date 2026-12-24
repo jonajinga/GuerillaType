@@ -1,7 +1,7 @@
 ---
-release: tba-art-bout
+release: 912
 date: 2026-12-24
-order: 9900
+order: 950
 title: "Boss Battle, with five beasts to face"
 labels: [games]
 ---

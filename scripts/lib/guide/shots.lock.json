@@ -4502,172 +4502,164 @@
   "game-fireworks-computer-dark": {
     "file": "game-fireworks-computer-dark.webp",
     "width": 1568,
-    "height": 826,
-    "bytes": 20452,
-    "sha": "9ae77cf57715d97125a5275293e3e00a306216aa19f19150d8aa252b26f39e17",
+    "height": 958,
+    "bytes": 20454,
+    "sha": "7a9d52e2cd8f6113997e766ea34afbb00581c91ada1f65f33ccaac13c54dbe1f",
     "fp": {
       "off": {
-        "hash": "5f437239a16c87c2751cb08c0bb57e674e0a710412d4b40864add50347db9e19",
-        "n": 54,
+        "hash": "317533f8ac1dcbb86c261ba21bf3f28b8fed7eca4342c3433ec89e763f25bf5f",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "5f437239a16c87c2751cb08c0bb57e674e0a710412d4b40864add50347db9e19",
-        "n": 54,
+        "hash": "317533f8ac1dcbb86c261ba21bf3f28b8fed7eca4342c3433ec89e763f25bf5f",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fireworks-computer-light": {
     "file": "game-fireworks-computer-light.webp",
     "width": 1568,
-    "height": 826,
-    "bytes": 20962,
-    "sha": "bdcc31350dbdc0e3df16225fe23b6019f4c5bc9922893162275b807deac9a537",
+    "height": 958,
+    "bytes": 21214,
+    "sha": "e98bf4412c328b17b4e9674d3132076eb23aa3c0f1c9320cfc7c5d307ee7a8fa",
     "fp": {
       "off": {
-        "hash": "48feb7239828bf72df8b535648a339a8abab5e99fadac0444883aa34e838b93e",
-        "n": 54,
+        "hash": "b9f7015ff6007cccfde86cec6cc36a4e7ea93db9e958081217bfedc9a3e84e4d",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "48feb7239828bf72df8b535648a339a8abab5e99fadac0444883aa34e838b93e",
-        "n": 54,
+        "hash": "b9f7015ff6007cccfde86cec6cc36a4e7ea93db9e958081217bfedc9a3e84e4d",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fireworks-phone-dark": {
     "file": "game-fireworks-phone-dark.webp",
     "width": 748,
-    "height": 880,
-    "bytes": 18638,
-    "sha": "72a6b87f37da0ccefc54d8523a3458c1c85eb36a09ec6d48131825545ec08628",
+    "height": 1012,
+    "bytes": 18772,
+    "sha": "f8e177519cb316c3584aefca1bdf52fda4c8f233dedcd7af8d7b33ad93807f23",
     "fp": {
       "off": {
-        "hash": "e2bdd12d1ae26087cc610cd1b67a18e550da83c1fe504febbb5eb5db5f52db99",
-        "n": 54,
+        "hash": "9719ecc5c50f60233a5f3885d1b6497bbe9bf0c6cd4b965a112a6b670a5f6efa",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "e2bdd12d1ae26087cc610cd1b67a18e550da83c1fe504febbb5eb5db5f52db99",
-        "n": 54,
+        "hash": "9719ecc5c50f60233a5f3885d1b6497bbe9bf0c6cd4b965a112a6b670a5f6efa",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fireworks-phone-light": {
     "file": "game-fireworks-phone-light.webp",
     "width": 748,
-    "height": 880,
-    "bytes": 19274,
-    "sha": "8466ba0884f5461c3c91a056fd35a4394ab8d1c68d2b9cb2d8ee6eb52b57aee7",
+    "height": 1012,
+    "bytes": 19462,
+    "sha": "9da7b6aca9d705fb96c60d91f720fe073add519dc4b05f231c5f1a6d269d4563",
     "fp": {
       "off": {
-        "hash": "a8df57ff2958b819e6f63b82a86e97881b997f2c3db5eb6e3c4d1947a375a49b",
-        "n": 54,
+        "hash": "9bffe3145a1544700a716b69fed1a55295942f79593c2cec3f0d9afbdfedc156",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "a8df57ff2958b819e6f63b82a86e97881b997f2c3db5eb6e3c4d1947a375a49b",
-        "n": 54,
+        "hash": "9bffe3145a1544700a716b69fed1a55295942f79593c2cec3f0d9afbdfedc156",
+        "n": 52,
         "texts": [
           "40 wpm",
-          "Each clean word launches a rocket. Set t",
+          "Clean words launch rockets. Set them off",
           "Endless",
           "Fireworks",
           "Games",
-          "Harbor",
-          "Hill fair",
           "Pace",
-          "Start",
-          "Town square"
+          "Place",
+          "Show",
+          "Start"
         ],
-        "icons": "chevron-left:bdd5d53b endless:92760f5f harbor:315f7564 hill-fair:749763fa info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af town-square:22ef60b3 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b endless:92760f5f fireworks:df7812a1 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },

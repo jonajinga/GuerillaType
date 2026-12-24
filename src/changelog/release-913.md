@@ -1,7 +1,7 @@
 ---
-release: tba-guard-stage
+release: 913
 date: 2026-12-24
-order: 9834
+order: 951
 title: "Skyline Guard, in a city"
 labels: [games]
 ---

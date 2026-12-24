@@ -1,7 +1,7 @@
 ---
-release: tba-stars-stage
+release: 914
 date: 2026-12-24
-order: 9835
+order: 952
 title: "Star Shooter, over a ringed planet"
 labels: [games]
 ---
