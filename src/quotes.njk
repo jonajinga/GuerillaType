@@ -35,17 +35,18 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
    JavaScript the list is a hundred and fifty to a page with a pager
    (every quote in one page's HTML was 3.7 MB; two hundred a page took
    the first page past 300 KB in the build with accounts, December 5,
-   2026). With it, quotes-boot.js draws every other
-   quote from /data/quotes-list.json (src/quotes-list-data.njk), in the
-   same order and with the same words, as /library/ does, and the
-   controls run over all of them, 200 at a time. A page past the first
-   shows its own hundred and fifty and the pager until something is chosen. #}
+   2026). With it, /quotes/ shows 80 at a time, and quotes-boot.js draws a
+   quote that is not in this HTML from /data/quotes-list.json
+   (src/quotes-list-data.njk) when it is first shown, in the same order and
+   with the same words; the controls run over all of them. A page past the
+   first shows its own hundred and fifty and the pager until something is
+   chosen. #}
 {% import "partials/list-controls.njk" as lc %}
 {%- set authorOpts = [] %}{% for a in quoteFacets.authors %}{% set authorOpts = (authorOpts.push([a | slugify, a]), authorOpts) %}{% endfor %}
 {% set FROM = pagination.pageNumber * pagination.size %}
 {% set countText = (quotes.length | num) + " quotes" %}
 {% if pagination.pages.length > 1 %}{% set countText = countText + ", " + ((FROM + 1) | num) + " to " + ((FROM + shelf.length) | num) + " on this page" %}{% endif %}
-{% set cfg = { key: "quotes", one: "quote", many: "quotes", search: "Search words, authors, works and years", placeholder: "Search quotes", searchId: "quote-search", countId: "quotes-count", total: quotes.length, countText: countText,
+{% set cfg = { key: "quotes", page: 80 if pagination.pageNumber == 0 else 150, one: "quote", many: "quotes", search: "Search words, authors, works and years", placeholder: "Search quotes", searchId: "quote-search", countId: "quotes-count", total: quotes.length, countText: countText,
   filters: [
     { key: "era", label: "Published", all: "Any time", options: quoteFacets.eras },
     { key: "by", label: "Author", all: "Every author", options: authorOpts },
@@ -74,7 +75,7 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
 
 <div id="quotes-list" class="lib-list-host lc-results" data-lc-results>
   {{ lc.wait(cfg) }}
-  <ul class="lib-list" id="quotes-rows" data-from="{{ FROM }}" data-pages="{{ pagination.pages.length }}">
+  <ul class="lib-list" id="quotes-rows" data-from="{{ FROM }}" data-total="{{ quotes.length }}" data-pages="{{ pagination.pages.length }}">
     {%- for q in shelf %}
     {#- The practice page's own lengths (engine/quotes.js, bucket). A
         passage shows its opening; the reader has it whole. #}
@@ -104,6 +105,8 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
 </nav>
 {% endif %}
 
-{# The list of every quote is asked for at once, before the page's
-   scripts arrive; pages/quotes-boot.js waits for it. #}
-<script>try{window.__quotesList=fetch("/data/quotes-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__quotesList.catch(function(){})}catch(e){}</script>
+{# The list of every quote is over 2 MB, so it comes only when it is
+   needed (pages/quotes-boot.js). A page opened with a search or a filter,
+   in its address or remembered, needs it at once, and asks for it before
+   the scripts arrive. #}
+<script>try{if(document.getElementById("quotes-list").hasAttribute("data-lc-wait"))window.__quotesList=fetch("/data/quotes-list.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});if(window.__quotesList)window.__quotesList.catch(function(){})}catch(e){}</script>
