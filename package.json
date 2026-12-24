@@ -42,6 +42,7 @@
     "typing-perf": "node scripts/check-typing-perf.mjs",
     "long-text": "node scripts/check-long-text.mjs",
     "first-key": "node scripts/check-first-key.mjs",
+    "first-load": "node scripts/check-first-load.mjs",
     "modifiers": "node scripts/check-modifiers.mjs",
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "cursor-options": "node scripts/check-cursor-options.mjs",
