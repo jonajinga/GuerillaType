@@ -1,5 +1,5 @@
 ---
-release: 927
+release: 932
 date: 2026-12-24
 order: 965
 title: "The whole photograph of a race's finish"

@@ -23,6 +23,6 @@ Branch `task/art-sky`, level with `task/train-16` at release 926. The brief is `
 ## Open
 
 - The start screen's shared part is the race's and the bouts'. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.
-- Release 927 on this branch mends the race's end card on a phone, and has still to join the train.
+- Release 932 on this branch mends the race's end card on a phone, and has still to join the train.
 - Nobody has listened to the sounds, played on a real phone, or gone through either game by hand with a screen reader.
 - Several players in Guard: the stage takes any list of words, but it draws one launcher.
