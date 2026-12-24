@@ -50,23 +50,18 @@ Files in the site now: `games/fire-stage.js` (the kept picture and a frame; `FIR
 
 The working tree for the build is a git worktree on a branch from the newest train. Each step so far has gone: branch from the train, build, `npm run release-check -- --only=<the gates the change touches>` (it builds both sites; the accounts build is at `.cache/release-check/accounts/_site`), push the branch, send the commit to the coordinating session, which joins it and numbers the release. A What's new entry is written with `release: tba`; the changelog gate fails on that until it is numbered.
 
-## Step 4, not started: Tonight and the watch
+## Step 4, built on `task/fire-tonight`: Tonight and the watch
 
-Branch `task/fire-tonight` from `task/train-14` exists with nothing in it.
+Branch `task/fire-tonight`, from `task/train-14` with the icon session's `task/icon-fire-nights` merged in. Worktree at the session's scratchpad, `t11`.
 
-What I learned reading `games/fire-rules.js`: `night()` is one closed function that takes `long` and reads its waves from `NIGHTS` and its kinds from `KINDS`. There is no way to give it other waves or kinds without editing it. So step 4 does edit that file, and the rule to hold is narrower than "untouched": **with the arguments the three present ways pass, `night()` must behave exactly as before.** The gate's scripted nights (parts 3 to 5 of `check-keep-the-fire.mjs`) are the proof; they must pass unchanged.
-
-The plan I would follow:
-
-1. Give `night()` optional arguments whose defaults are today's behaviour: a plan of waves (levels and Elder waves), extra kinds, and an endless flag (after the last level the waves go on, each a little harder, until the fire is out).
-2. The four new kinds enter as plain kinds first (letters and speed only), in a table of their own beside `KINDS`. Their tricks from section 28 of the plan wait.
-3. **Tonight:** a Short night's shape with the new kinds, its chances drawn from the date, so everyone meets the same night. Check that the word picker takes the same seeded chance.
-4. **The watch:** endless.
-5. Two more modes in `src/_data/games.js` (`fire-tonight`, `fire-watch`), saved on the device by the shell like any mode. `fire.js` imports `fire-figures-more.js` only for these two.
-6. The choice of word list, for these two only.
-7. The gate gains scripted nights for both, to hold that a typist at the pace sees dawn in Tonight about as often as in a Short night.
-
-Known costs to raise with the coordinating session before building the start screen: two more mode tabs add two controls and about three words to a page whose calm ceilings were just raised; `check-games.mjs` and `check-games-more.mjs` name this game's modes and must gain the two.
+- **The rules.** `night()` takes an optional `plan` (`games/fire-rules.js`): `{ levels, elders, more, endless, long, rise, every, dim, least }`. Without one it is the short or long night as before. Proof kept in the changelog entry: 360 nights, 704,014 events, none different from the old file; the gate's parts 3 to 5 print the same figures. The comparison script is `same.mjs` in the scratchpad's `play` folder; it needs the old file copied beside the new for its imports.
+- **Tonight.** `tonightPlan(day)`: six waves from the UTC date, two of the four kinds in `MORE`, a seed for the night's own draws. The page uses the common English words (`commonWords()` in `games/words.js`) and a seeded picker, so the same keys give the same night.
+- **The watch.** `WATCH`: no dawn. A quick typist could go on for an hour, since the widened light holds creatures still and the load is capped; so past the eighth wave the light draws in (`dim`, `least`) and kindle can be taken three times. At 1.6 of the pace it now ends in 20 to 27 minutes.
+- **The page.** `games/fire.js`: `plan`, the seeded picker, `nowOf` (the date under Tonight), `skipBoard` and `notCounted` (Tonight counts once a day on a device, key `gt:fire-tonight`). `games/shell.js` gained `keepsMode` (the start screen opens on the way last played, `preferences.gameMode`) and `nowOf`.
+- **The boards.** `fire-tonight` (day, one ticket a day) and `fire-watch` (week) in `games/game-boards.js`, held to bounds: 90 a right key and 1,000 an Elder, with `bonusEvery` for the watch (`games/game-check.js`). No migration was needed; 0127 was not used. A round played again from its keys is not built.
+- **Gate.** Parts 13 (Node) and 14 (browser) in `scripts/check-keep-the-fire.mjs`. The service's tests: `workers/api/test/game-boards.test.ts`, "Keep the Fire's boards".
+- **Not built, by decision put to the coordinator:** a choice of word list. Tonight must have one list; the watch uses the person's own. A chooser for the watch would come after, as practice that keeps no best.
+- **Known and not mine:** `check-motion` part A fails on `pages/first-keys.css` in the train.
 
 ## Owed to other sessions, after step 4
 
