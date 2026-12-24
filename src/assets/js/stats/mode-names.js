@@ -14,6 +14,8 @@ export const MODE_NAMES = {
   /* Release 262. */
   correspondence: "Letter", myth: "Myth",
   recipe: "Recipe",
+  /* A picture story, and a unit of a subject (story/save-run.js). */
+  story: "Picture story", subject: "Subject",
 };
 
 /* A mode this map does not know yet is shown with a capital letter

@@ -25,7 +25,7 @@
      ends; one track chosen alone repeats. The track and artist go to
      the system's media controls (Media Session).
 
-   - station: music that keeps to the clock (engine/bg-stations.js). It
+   - station: music that keeps to the clock (engine/bg-running.js). It
      joins the piece that is on at the second it has reached, goes on to
      the next when it ends, and after a pause joins what is on then. The
      device's clock is held to the site's own (clockSkew).
@@ -46,7 +46,9 @@
    tab in the background keeps playing: the person chose it. No analytics
    event is sent, ever (question 37). */
 import { liveContext, existingContext, bgOutput, keySoundsOn } from "./audio-context.js";
-import { bgById, BG_MUSIC, BG_DEFAULT_VOLUME, bgName, bgOnAir } from "./bg-catalog.js";
+import { bgById, BG_MUSIC, BG_DEFAULT_VOLUME, bgName, bgBy } from "./bg-catalog.js";
+import { bgOnAir, bgPiece } from "./bg-running.js";
+export { bgPiece };
 
 const FADE_IN = 1.0;
 /* Going on from the last page: short, so the change of page is barely
@@ -238,7 +240,7 @@ function setMediaSession(track, album = "GuerillaType") {
   if (!ms || typeof window.MediaMetadata !== "function") return;
   try {
     ms.metadata = track ? new window.MediaMetadata({
-      title: track.name, artist: track.composer ? `${track.composer}, played by ${track.artist}` : track.artist, album,
+      title: track.name, artist: bgBy(track), album,
       artwork: [{ src: "/assets/img/gt-apple-touch-180.png", sizes: "180x180", type: "image/png" }],
     }) : null;
   } catch {}

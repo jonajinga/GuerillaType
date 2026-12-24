@@ -2,6 +2,34 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
+
+- 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
+- The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
+- `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
+- A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
+
+## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
+
+- `viz/chart.js` takes one or more views, each a way to measure along the foot; the run's are Seconds and Words (`stats/run-detail.js`). Along the words each point is the word's own speed, with a gap where it has none. The second chart, in Words, is gone (`drawSessionChart` in practice-boot.js).
+- A strip under a chart of more than 30 places shows the whole and the stretch in view, between two handles, each a slider that speaks its place. A drag, a pinch, a pulled handle, and plus and minus all change the stretch, of five places at least; 0, a double click, and Whole run show all of it. The table holds the stretch in view. In 30 seconds or fewer each second with a mistake has its own cross.
+- The view is kept as `preferences.charts.run.view`; the stretch is not, so each run opens whole.
+- check-chart gains look closer (M) and Seconds or Words (N). Gates that read the second chart read the first.
+
+## Release 831: how cells get energy, and a shelf for the units (2026-12-23)
+
+- Biology's fourth unit, How cells get energy, for age 14 and up (art/stories/how-cells-get-energy.mjs, art/subjects/biology-energy.mjs). Nine sentences, six terms, and six questions, read three times at their sources and signed (notes/boards/stories/unit-how-cells-get-energy.md). Approved by the coordinating session in the owner's place.
+- The Subjects page shows each unit by its own picture, in named groups, and counts the units done of those on the page.
+
+## Release 830: what a story says when it ends (2026-12-23)
+
+- The owner approved the drawings: "yes to both, build the keys and the last page". Speed, accuracy, and time beside the story's best, or the gentler form, words typed and how many without a slip, which a child's place shows first (story/last-page.js, story/last-run.js).
+- A finished story, and the sentences of a unit, are runs: mode "story" or "subject", with `st` for which (story/save-run.js, engine/session-recorder.js). They count as other practice does, set no best of a test, and feed no measured speed. History names them, and By kind of typing has a row for each.
+- A slip is a letter wrong at the first press; a stop counts as three seconds at most; time typed keeps its one second.
+- storiesDone keeps the time of the best run beside its speed and accuracy. The privacy page says so.
+- A unit's last page is the same page, with what to look at again beside its picture.
+
 ## Release 829: 53 more books (2026-12-23)
 
 - The next 53 books from Project Gutenberg, by `scripts/import-gutenberg.mjs`, which has learned four things: a paragraph of short lines that begin with capitals is verse, and keeps its lines; a table of one cell is only a way to center a verse; notes gathered at a chapter's end behind "(return)" are left out; and a long paragraph is not cut after "p." or "vol.". A book's row may now say `marks`, what is taken out wherever it stands, and `leave`, paragraphs that are left out.

@@ -133,7 +133,9 @@ export function openBook({ root, data, onTurn }) {
       $("book-print").hidden = $("book-fold").hidden = $("book-delete-end").hidden = $("book-stays").hidden = false;
       $("book-stays").textContent = STAYS;
       $("story-again").hidden = true;
-      root.querySelector('.story__acts a').classList.remove("btn--primary");
+      /* A book has no figures, and one black button: Print. */
+      $("story-figs").hidden = $("story-form").hidden = true;
+      $("story-on").classList.remove("btn--primary");
     },
   };
 }

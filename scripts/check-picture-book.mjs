@@ -160,8 +160,9 @@ else {
 
   console.log("\n## G. The end");
   chk(await text(p, "#story-end-title") === "The book is done" && await text(p, "#story-end-line") === "Made by Mia and Dad" && await readUntil(() => verse(p), (v) => v === "4") === "4", "the last page says who made it, over the whole picture", await text(p, "#story-end-line"));
-  chk(!/wpm|accuracy/.test(await text(p, "#story-end")), "and gives no speed");
-  chk(await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); return !JSON.stringify(x).match(/Mia|Dad/) && !x.some((q) => (q.storiesDone || {}).ship); }), "nothing of it is in a profile");
+  chk(!/wpm|accuracy|words typed/i.test(await text(p, "#story-end")) && !(await text(p, "#story-form")) && !(await text(p, "#story-again-look")), "and gives no speed, no figures, and no choice of them");
+  chk(await p.evaluate(() => [...document.querySelectorAll("#story-end .btn--primary")].filter((e) => e.getClientRects().length).map((e) => e.id).join()) === "book-print", "its one black button prints it");
+  chk(await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); return !JSON.stringify(x).match(/Mia|Dad/) && !x.some((q) => (q.storiesDone || {}).ship || (q.sessions || []).some((s) => s.st === "ship")); }), "nothing of it is in a profile");
   await p.click("#book-print");
   chk(await readUntil(() => p.evaluate(() => window.__printed || 0), (n) => n === 1) === 1, "Print the book opens the browser's print");
   const paper = await p.evaluate(() => { const d = document.getElementById("book-paper").contentDocument; return { sides: d.querySelectorAll(".side").length, over: [...d.querySelectorAll(".lines,.by,h1,.made p")].filter((e) => { const s = e.closest("section").getBoundingClientRect(), r = e.getBoundingClientRect(); return r.right > s.right + 1 || r.bottom > s.bottom + 1; }).length, spot: d.querySelectorAll(".spot svg").length, cut: [...d.querySelectorAll(".pic svg")].filter((e) => !/meet/.test(e.getAttribute("preserveAspectRatio"))).length }; });
