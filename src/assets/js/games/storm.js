@@ -95,6 +95,7 @@ export default {
     /* A hand is named only where there is a keyboard under it. */
     const hands = matchMedia("(any-pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches;
     const layout = ((getActive() || {}).settings || {}).layout || "qwerty";
+    let shownLeft = -1;
     let hint = null;        // { f, el, w }
 
     stage.classList.add("gx-storm");
@@ -125,9 +126,12 @@ export default {
     }
     /* The fragment the beam rests on. */
     function aimed() {
-      const begun = api.buffer ? storm.live.filter((o) => o.text.startsWith(api.buffer)) : [];
-      const f = (begun.length ? begun : storm.live).slice().sort((a, b) => b.p - a.p)[0];
-      return f ? { x: f.ux, y: f.uy, typed: begun.length > 0, text: f.text } : null;
+      let f = null, typed = false;
+      for (const o of storm.live) {
+        const t = !!api.buffer && o.text.startsWith(api.buffer);
+        if (!f || (t && !typed) || (t === typed && o.p > f.p)) { f = o; typed = t; }
+      }
+      return f ? { x: f.ux, y: f.uy, typed, text: f.text } : null;
     }
     /* A mark strikes as it is typed; every key plucks a string. */
     function strike(ch, f) {
@@ -233,7 +237,9 @@ export default {
         storm.step(dt, api.gameMs, Math.min(STORM.MAX_ON_SCREEN, lanes * 2));
         if (storm.over) return;
         for (const f of storm.live) place(f);
-        paintHud();
+        /* The clock is written when its second changes, not in every frame. */
+        const left = Math.ceil((STORM.LENGTH_MS - api.gameMs) / 1000);
+        if (left !== shownLeft) { shownLeft = left; paintHud(); }
         /* The sky darkens with what is asked and what is let by, and lifts
            with a combo. */
         const load = Math.min(1, 0.22 + loadAt(api.gameMs, api.pace) * 0.24 + storm.live.reduce((n, f) => n + f.p, 0) * 0.13 + (STORM.SHIELDS - storm.shields) * 0.14 - Math.min(0.3, combo * 0.025));

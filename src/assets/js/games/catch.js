@@ -69,7 +69,7 @@ export default {
       + `<div class="gx-catch__banner" hidden></div>`;
     const scene = openOrchard(stage.querySelector(".gx-catch__place"), { dark: onDark(), reduced: api.reduced }), st = scene.st;
     const S = createSound({ bus: api.soundBus, level: 1 }), N = scale(196, [0, 2, 4, 7, 9]), walk = walker(11);
-    let root = 0;
+    let root = 0, shownLeft = -1;
     S.start(GROUND_SOUND);
     const banner = stage.querySelector(".gx-catch__banner");
 
@@ -253,7 +253,9 @@ export default {
           if (w.fill) w.fill.style.transform = `scaleX(${Math.max(0, w.left / w.total).toFixed(3)})`;
           w.el.classList.toggle("is-late", w.left / w.total < 0.3);
         }
-        if (sprint) paintHud();
+        /* The clock is written when its second changes, not in every frame. */
+        const left = sprint ? Math.ceil((round.lasts - api.gameMs) / 1000) : 0;
+        if (sprint && left !== shownLeft) { shownLeft = left; paintHud(); }
         const came = Math.min(1, api.gameMs / (timed ? round.lasts : EVENING_MS));
         scene.evening(Math.max(0, (came - 0.12) / 0.8));
         S.alive();
