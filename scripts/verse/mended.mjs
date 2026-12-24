@@ -61,6 +61,21 @@ export const MENDED = [
   ["william-johnson-cory--school-fencibles", "pierce our\nQueen", "pierce our Queen"],
   ["william-johnson-cory--school-fencibles", "corsair crews?", "corsair crews?”"],
   ["william-shakespeare--when-daffodils-begin-to-peer", "The, lark", "The lark"],
+  ["alfred-lord-tennyson--northern-farmer", "I’ve ‘ed", "I’ve ’ed"],
+  ["alfred-lord-tennyson--northern-farmer", "‘a said", "’a said"],
+  ["edgar-a-guest--james-whitcomb-riley", "ever-lasting", "everlasting"],
+  ["james-whitcomb-riley--how-john-quit-the-farm", "better chance-\n", "better chance—\n"],
+  ["john-greenleaf-whittier--cassandra-southwick", "Cassandra?-Bethink", "Cassandra?—Bethink"],
+  ["john-greenleaf-whittier--marguerite", "work of her bands", "work of her hands"],
+  ["john-greenleaf-whittier--mary-garvin", "Saco’s’ falls", "Saco’s falls"],
+  ["john-greenleaf-whittier--mary-garvin", "pararphrase", "paraphrase"],
+  ["john-greenleaf-whittier--mary-garvin", "maiden-hood", "maidenhood"],
+  ["john-greenleaf-whittier--mary-garvin", "Oh, forbear to chide", "“Oh, forbear to chide"],
+  ["john-greenleaf-whittier--the-frost-spirit", "Frost Spirit comes\nYou may trace", "Frost Spirit comes! You may trace"],
+  ["john-greenleaf-whittier--the-frost-spirit", "Frost Spirit comes!\nLet us meet", "Frost Spirit comes! Let us meet"],
+  ["rudyard-kipling--screw-guns", "field-guns?\nBy God", "field-guns? By God"],
+  ["rudyard-kipling--screw-guns", "old darlin’s!\nOut drag-ropes", "old darlin’s! Out drag-ropes"],
+  ["walter-de-la-mare--the-song-of-the-soldiers", "but ten —-", "but ten—"],
   // Another poem follows this one in its book, with no name over it.
   ["william-wordsworth--she-dwelt-among-th-untrodden-ways", "\n\nA slumber did my spirit seal;\n\tI had no human fears:\nShe seemed a thing that could not feel\n\tThe touch of earthly years.\n\nNo motion has she now, no force;\n\tShe neither hears nor sees,\nRolled round in earth’s diurnal course\n\tWith rocks and stones and trees!", ""],
 ];
@@ -95,7 +110,7 @@ export function unturn(/** @type {any[]} */ body, /** @type {{ has(w: string): b
         whole++;
         /* A word parted at the turn is one word; "land-breeze" keeps its hyphen. */
         if (one) lines[at] = lines[at].slice(0, -1);
-        lines[at] += (half ? "" : " ") + end;
+        lines[at] += (half || lines[at].endsWith("—") ? "" : " ") + end;
         longest = Math.max(longest, lines[at].trim().length);
       });
       return lines;

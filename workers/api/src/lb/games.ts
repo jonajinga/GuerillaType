@@ -152,7 +152,7 @@ export async function issueGameTicket(env: Env, userId: string, board: string, n
       `INSERT INTO game_daily (user_id, day, at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
        ON CONFLICT (user_id, day) DO NOTHING`,
     ).bind(userId, key, new Date(nowMs).toISOString()).run();
-    const what = board === "ciphers-daily" ? "dispatch" : board === "golf-daily" ? "course" : "ladder";
+    const what = board === "ciphers-daily" ? "dispatch" : board === "golf-daily" ? "course" : board === "fire-tonight" ? "night" : "ladder";
     if (!r.meta.changes) throw new HttpError(409, "played_today", `You have had today's ${what} on this account. It counts once a day.`);
   }
   const payload: GameTicket = { v: 1, n: randomToken(16), u: userId, b: board, s: crypto.getRandomValues(new Uint32Array(1))[0]!, i: nowMs, d: day };

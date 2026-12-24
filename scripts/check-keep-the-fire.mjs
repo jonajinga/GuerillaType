@@ -34,6 +34,17 @@
     12. The fires: four picture keys on the start screen, each with its
         name for a screen reader; only the chosen one's name is written;
         the choice is kept; and the fire chosen is the fire that burns.
+    14. The ways: five picture keys, only the chosen way's name written,
+        with the date under Tonight; the way last played opens next
+        time; Tonight and the watch play, with their creatures drawn;
+        the watch alone offers a choice of words, and a watch on a list
+        chosen is drawn from that list and asks for no place on the board.
+   And in Node again, before the browser:
+    13. Tonight and the watch: a date gives one night, and another date
+        another; the same keys give the same night; Tonight's balance;
+        the watch has no dawn, ends for every typist, draws its light in
+        and has wood for three kindlings; the four creatures come only
+        in these two ways; and the three older ways are as they were.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-keep-the-fire.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -58,7 +69,7 @@ const avg = (a) => a.reduce((n, x) => n + x, 0) / Math.max(1, a.length);
 
 const raw = JSON.parse(readFileSync(join(ROOT, "src/data/words/en-1k.json"), "utf8"));
 const POOL = cleanWords(Array.isArray(raw) ? raw : raw.words);
-const BY = Object.fromEntries(["moth", "beetle", "boar"].map((k) => [k, POOL.filter((w) => w.length >= R.KINDS[k].letters[0] && w.length <= R.KINDS[k].letters[1])]));
+const BY = Object.fromEntries(["moth", "beetle", "boar", ...Object.keys(R.MORE)].map((k) => [k, POOL.filter((w) => w.length >= R.kindOf(k).letters[0] && w.length <= R.kindOf(k).letters[1])]));
 function nightOf({ seed = 1, on = () => {}, ...o }) {
   const rand = mulberry32(seed), recent = [];
   const word = (kind, taken) => { for (let i = 0; i < 60; i++) { const w = BY[kind][Math.floor(rand() * BY[kind].length)]; if (!taken(w) && !recent.includes(w)) { recent.push(w); if (recent.length > 30) recent.shift(); return w; } } return null; };
@@ -192,6 +203,38 @@ console.log("\n## 6. The phrases and the colors");
   const stage = Object.keys(v).filter((k) => /^\d$/.test(k));
   const low = stage.flatMap((k) => ["wood", "glow", "dawn"].map((g) => [k, g, ratio(v[k], v[g])])).filter((x) => x[2] < 3);
   chk(stage.length === 5 && !low.length, "five stage colors, each 3 to 1 or better on the dark, in the light and at dawn", low.map((x) => `${x[0]} on ${x[1]} ${x[2].toFixed(2)}`).join(", ") || stage.map((k) => `${v[k]} ${ratio(v[k], v.wood).toFixed(1)}`).join(", "));
+}
+
+console.log("\n## 13. Tonight and the watch");
+{
+  const days = Array.from({ length: 28 }, (_, i) => `2027-02-${String(i + 1).padStart(2, "0")}`), plans = days.map((d) => R.tonightPlan(d));
+  const again = R.tonightPlan(days[3]);
+  chk(JSON.stringify(again) === JSON.stringify(plans[3]) && new Set(plans.map((x) => x.seed)).size === 28 && new Set(plans.map((x) => x.kinds.join())).size >= 6, "a date gives one night, and other dates give others", `${new Set(plans.map((x) => x.kinds.join())).size} pairs of creatures in 28 days`);
+  const tops = plans.map((x) => x.levels[5]).sort((a, b) => a - b);
+  chk(plans.every((x) => x.levels.length === 6 && x.levels[0] === 1 && x.levels.every((l, i) => !i || l > x.levels[i - 1]) && x.levels[5] >= 5.6 && x.levels[5] <= 8.5 && x.elders.includes(6) && x.kinds[0] !== x.kinds[1] && x.kinds.every((k) => R.MORE[k])), "Tonight has six waves, each harder than the one before, an Elder in the last, and two of the four creatures", `${tops[0]} to ${tops[27]}`);
+  const events = (plan) => { const log = [], g = nightOf({ seed: plan.seed, plan, on: (k, d) => log.push(`${k} ${d && d.text ? d.text : d && d.c ? d.c.text : ""}`) }), t = typist(g, 50, mulberry32(5), {}); while (!g.state.over && g.state.t < 3600) { t(1 / 30); g.step(1 / 30); } return log.join("|") + g.state.score; };
+  chk(events(plans[0]) === events(R.tonightPlan(days[0])) && events(plans[0]) !== events(plans[1]), "the same keys on the same date give the same night, word for word");
+  const tonight = (pace, f, phone) => { const all = plans.flatMap((plan) => [0, 1].map((k) => play({ plan, pace, wpm: pace * f, phone, seed: plan.seed + k }))); return { p: all.filter((s) => s.phase === "dawn").length / all.length, mins: avg(all.filter((s) => s.phase === "dawn").map((s) => s.t)) / 60 }; };
+  for (const phone of [false, true]) {
+    const at = [15, 25, 50, 90, 130].map((pace) => tonight(pace, 1, phone)), slow = [25, 50, 90].map((pace) => tonight(pace, 0.85, phone).p), quick = [25, 50, 90].map((pace) => tonight(pace, 1.15, phone).p), pct = (a) => a.map((x) => Math.round(x * 100)).join(" ");
+    chk(at.every((x) => x.p >= 0.38 && x.p <= 0.78), `Tonight, ${phone ? "phone" : "wide screen"}: at the pace, dawn in 38 to 78 of 100 nights`, pct(at.map((x) => x.p)));
+    chk(slow.every((x) => x <= 0.3) && quick.every((x) => x >= 0.75) && at.every((x) => x.mins >= 4 && x.mins <= 6.6), `Tonight, ${phone ? "phone" : "wide screen"}: at 0.85 of the pace few, at 1.15 of it most, and a night won lasts 4 to 6.6 minutes`, `${pct(slow)}; ${pct(quick)}; ${at.map((x) => x.mins.toFixed(1)).join(" ")}`);
+  }
+  const mid = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  const watches = [25, 50, 90].flatMap((pace) => [false, true].map((phone) => Array.from({ length: 24 }, (_, i) => play({ plan: R.WATCH, pace, wpm: pace, phone, seed: i * 13 + 7 }))));
+  chk(watches.every((all) => all.every((s) => s.phase === "out")), "the watch has no dawn: every watch ends with the fire out");
+  chk(watches.every((all) => mid(all.map((s) => s.wave)) >= 6 && mid(all.map((s) => s.wave)) <= 14), "the watch: at the pace, half of watches end between the sixth wave and the fourteenth", watches.map((all) => mid(all.map((s) => s.wave))).join(" "));
+  let lit = [], kindled = 0, seen = new Set();
+  const quick = [25, 90].flatMap((pace) => Array.from({ length: 6 }, (_, i) => play({ plan: R.WATCH, pace, wpm: pace * 1.6, seed: i * 17 + 3, prefer: "kindle" }, (g) => { const s = g.state; if (s.phase === "wave") lit[s.wave] = Math.max(lit[s.wave] || 0, g.light() / Math.min(0.9, 0.45 * 1.25 ** (s.has.wider || 0))); kindled = Math.max(kindled, s.has.kindle || 0); for (const c of s.creatures) seen.add(c.kind); })));
+  chk(quick.every((s) => s.phase === "out" && s.t < 45 * 60), "the watch ends for a typist well over the pace too, inside 45 minutes", quick.map((s) => `${s.wave} waves, ${Math.round(s.t / 60)} min`).join("; "));
+  const least = Math.min(...lit.filter(Boolean));
+  chk(lit[8] > 0.999 && lit[12] < lit[9] && lit[12] > 0.8 && least >= 0.3 - 1e-9 && kindled === 3, "past the eighth wave the light draws in, never below three tenths, and there is wood for three kindlings", JSON.stringify({ 8: lit[8], 12: lit[12] && +lit[12].toFixed(2), least: +least.toFixed(2), kindled }));
+  chk(Object.keys(R.MORE).every((k) => seen.has(k)), "all four creatures come in the watch", [...seen].join(" "));
+  const b = bare({ plan: R.WATCH });
+  for (const [kind, takes] of Object.entries(R.MORE).map(([k, v]) => [k, v.takes])) { b.s.logs = 5; b.s.creatures.length = 0; b.put(kind, "zebra", 0.0001); b.g.step(1 / 30); chk(5 - b.s.logs === takes && takes === (kind === "wolf" ? 2 : 1), `a ${kind} that reaches the fire takes ${takes} ${takes === 1 ? "log" : "logs"}`); }
+  const old = new Set();
+  for (const o of [{}, { long: true }, { calm: true }]) for (let seed = 1; seed <= 8; seed++) play({ ...o, wpm: 50, seed }, (g) => { for (const c of g.state.creatures) old.add(c.kind); });
+  chk([...old].sort().join() === "beetle,boar,elder,gnats,moth", "the short night, the long night and One at a time have the five creatures they had, and no other", [...old].sort().join(" "));
 }
 
 if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
@@ -359,6 +402,56 @@ console.log("\n## 12. The fires");
   chk(b.pressed.join() === "Driftwood" && b.shown === "Driftwood" && c.pressed.join() === "Driftwood" && c.shown === "Driftwood", "a fire chosen is shown as chosen, and is kept when the page is opened again", JSON.stringify({ after: b.pressed, again: c.pressed }));
   await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 }); const s = await snap(p);
   chk(s && s.fireKind === "driftwood" && !errors.length, "and it is the fire that burns in the night", `${s && s.fireKind} ${errors.join("; ")}`);
+  await ctx.close();
+}
+
+console.log("\n## 14. The ways");
+{
+  const ctx = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  const go = async (q = "") => { await p.goto(`${B}/practice/keep-the-fire/${q}`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); };
+  const read = () => p.evaluate(() => { const keys = [...document.querySelectorAll("[data-gx-mode]")], now = document.getElementById("gx-now"); return { ids: keys.map((k) => k.dataset.gxMode), pictures: keys.map((k) => [...k.querySelectorAll("svg path")].map((x) => x.getAttribute("d")).join("")), names: keys.map((k) => k.querySelector(".gx-mode__label").textContent.trim()), seen: keys.map((k) => [...k.querySelectorAll("*")].filter((e) => e.children.length === 0 && e.textContent.trim() && !e.closest(".visually-hidden") && !e.closest("svg")).length), pressed: keys.filter((k) => k.getAttribute("aria-pressed") === "true").map((k) => k.dataset.gxMode), now: now ? now.textContent.trim() : "" }; });
+  await go();
+  const a = await read();
+  chk(a.ids.join() === "short,long,calm,tonight,watch" && a.names.join("|") === "Short night|Long night|One at a time|Tonight|The watch", "five ways, each key with its name for a screen reader", a.names.join(", "));
+  chk(new Set(a.pictures).size === 5 && a.pictures.every(Boolean), "each way has a picture of its own", `${new Set(a.pictures).size} pictures`);
+  chk(a.seen.every((n) => n === 0) && a.pressed.join() === "short" && a.now.startsWith("Short night"), "only the chosen way's name is written, under the row, and a newcomer starts on the short night", a.now);
+  await p.click('[data-gx-mode="tonight"]');
+  const b = await read(), today = new Date(`${new Date().toISOString().slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  chk(b.now === `Tonight ${today}`, "under Tonight stands the date", b.now);
+  await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+  await p.evaluate(() => { window.__ttGameRate = 6; });
+  let s = await snap(p); const kinds = new Set(), words = [];
+  const plan = R.tonightPlan(new Date().toISOString().slice(0, 10));
+  for (let i = 0; i < 4000 && s && s.state === "play" && !(s.wave >= 3 && plan.kinds.some((k) => kinds.has(k))); i++) { s = await turn(p, ["kindle", "wider"]); if (s) for (const c of s.creatures || []) { kinds.add(c.kind); if (c.text && !words.includes(c.text) && c.kind !== "elder") words.push(c.text); } }
+  chk(s && s.day === plan.day && s.waves === 6 && String(s.kinds) === String(plan.kinds) && plan.kinds.some((k) => kinds.has(k)), "Tonight is today's night: six waves, and its own creatures come", `${s && s.day} ${[...kinds].join(" ")}`);
+  const first = await (async () => { const c2 = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" }), q = await c2.newPage(); await q.goto(`${B}/practice/keep-the-fire/?mode=tonight`, { waitUntil: "load" }); await q.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); await q.click("#game-start"); await q.waitForFunction(() => window.__ttGame.state === "play" && window.__ttGame.snapshot().creatures.length > 0, null, { timeout: 15000 }); const t = (await snap(q)).creatures[0].text; await c2.close(); return t; })();
+  chk(first === words[0], "and it opens with the same word for another visitor", `${first} and ${words[0]}`);
+  await go();
+  const c = await read();
+  chk(c.pressed.join() === "tonight", "the way last played is the way the start screen opens on", c.pressed.join());
+  await p.click('[data-gx-mode="watch"]'); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+  const hud = await p.evaluate(() => document.querySelector('[data-hud="wave"] [data-hud-value]').textContent.trim()), w = await snap(p);
+  chk(w && w.endless === true && hud === "1", "the watch counts its waves and names no last one", hud);
+  await go("?mode=short");
+  const hid = await p.evaluate(() => document.getElementById("gx-firewords").hidden);
+  await p.click('[data-gx-mode="tonight"]'); const hid2 = await p.evaluate(() => document.getElementById("gx-firewords").hidden);
+  await p.click('[data-gx-mode="watch"]');
+  const lists = await p.evaluate(() => ({ hidden: document.getElementById("gx-firewords").hidden, names: [...document.querySelectorAll("#gx-firewords-in option")].map((o) => o.textContent.trim()), now: document.getElementById("gx-firewords-in").value, named: document.getElementById("gx-firewords-in").getAttribute("aria-labelledby") === "gx-firewords-name" }));
+  chk(hid && hid2 && !lists.hidden && lists.named && lists.names.join("|") === "Common words|5,000 words|10,000 words|Mammals|Birds" && lists.now === "", "the watch alone offers a choice of words, five lists, and starts on the common words", JSON.stringify(lists));
+  await p.selectOption("#gx-firewords-in", "en-birds");
+  const birds = new Set(JSON.parse(readFileSync(join(ROOT, "src/data/words/en-birds.json"), "utf8")).words || JSON.parse(readFileSync(join(ROOT, "src/data/words/en-birds.json"), "utf8")));
+  await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
+  await p.evaluate(() => { window.__ttGameRate = 6; });
+  const typed = new Set(); let bs = await snap(p);
+  for (let i = 0; i < 1500 && bs && bs.state === "play" && typed.size < 12; i++) { bs = await turn(p, ["kindle"]); if (bs) for (const c of bs.creatures || []) if (c.text && c.kind !== "elder") typed.add(c.text); }
+  const skipped = await p.evaluate(() => { const g = window.__ttGame; return g && g.snapshot().list; });
+  chk(typed.size >= 12 && [...typed].every((t) => birds.has(t)) && skipped === "en-birds", "a watch on Birds is drawn from the birds' names", [...typed].slice(0, 8).join(" "));
+  await go("?mode=watch");
+  const keptList = await p.evaluate(() => document.getElementById("gx-firewords-in").value);
+  await p.selectOption("#gx-firewords-in", "");
+  chk(keptList === "en-birds", "and the list chosen is kept for the next watch", keptList);
+  chk(!errors.length, "no error", errors.join("; "));
   await ctx.close();
 }
 

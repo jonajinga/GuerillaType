@@ -366,6 +366,8 @@ const BOTH_BUILDS = ["boot-recovery", "keyboard-one-for-one", "page-marks", "sma
   "race-chart",
   /* The chart of a run, its Show list, and its table. */
   "chart",
+  /* A note on a run: private, and the privacy page says so in both builds. */
+  "run-note",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",
