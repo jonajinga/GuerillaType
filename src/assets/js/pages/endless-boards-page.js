@@ -84,7 +84,7 @@ function place(e) {
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   el.entries.replaceChildren(...entries.map(place));
-  el.empty.textContent = specOf().piDay || win === "all" ? "Nobody is on this board yet." : "Nobody is on this week's board yet. Be the first.";
+  el.empty.textContent = specOf().piDay || win === "all" ? "Nobody is on this board yet." : "Nobody is on this board yet. Be the first.";
   el.empty.hidden = entries.length > 0;
   el.list.hidden = false;
   const n = Number(data.total) || 0;
@@ -100,7 +100,7 @@ async function load() {
   const mine = ++seqN;
   paintControls();
   if (!document.querySelector('meta[name="gt-api"]')) return;
-  say("Loading the board…");
+  say("Loading…");
   try {
     const lb = await import("../net/lb-api.js");
     const data = await lb.getSeqBoard(board, specOf().piDay ? { year, anonymous: !signedIn() } : { window: win, anonymous: !signedIn() });
@@ -111,10 +111,10 @@ async function load() {
     if (mine !== seqN) return;
     el.list.hidden = true;
     el.mine.hidden = true;
-    say(err && (err.status === 404 || err.code === "no_board") ? "The endless boards are not open yet. Try again later."
-      : err && err.offline ? "The board could not be reached. Check the connection and try again."
+    say(err && (err.status === 404 || err.code === "no_board") ? "This is not ready yet. Try again later."
+      : err && err.offline ? "The service could not be reached. Check your connection and try again."
         : err && err.code === "rate_limited" ? "Too many requests just now. Wait a minute and try again."
-          : "The board could not be loaded. Try again in a minute.");
+          : "This did not load. Try again later.");
   }
 }
 

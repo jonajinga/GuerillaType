@@ -25,7 +25,7 @@ The cursor marks the next character to type. You choose its shape under [Cursor 
 
 ### Size and extras
 
-- [**Cursor thickness**](/settings/while-you-type/#pref-cursorThickness) is As the style draws it, or 1, 2, 3, 4 or 6 pixels. It applies to the bars, the I-beam, the outline, the box, the brackets and the underline.
+- [**Cursor thickness**](/settings/while-you-type/#pref-cursorThickness) is Automatic, or 1, 2, 3, 4 or 6 pixels. It applies to the bars, the I-beam, the outline, the box, the brackets and the underline.
 - [**Cursor height**](/settings/while-you-type/#pref-cursorHeight) is Text, Full line or Letter, a capital letter's height. It applies to the bars and the shapes around the character.
 - [**Color the next character**](/settings/while-you-type/#pref-cursorLetter) gives the character under the cursor the cursor's color, or the nearest color to it that is easy to read. It works with any style, None included.
 - [**Show a mistake in the cursor**](/settings/while-you-type/#pref-cursorShowsErrors) turns the cursor the error color while the word you are typing holds a mistake.

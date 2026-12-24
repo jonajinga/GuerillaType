@@ -39,7 +39,7 @@ async function boot() {
       say("");
     } catch (e) {
       if (e && e.status === 404) { if (group) group.hidden = true; return; }
-      say("The switch could not be loaded. Try again later.");
+      say("This did not load. Try again later.");
     }
   }
   input.addEventListener("change", async () => {

@@ -6078,7 +6078,16 @@
     "genre": "fiction",
     "chapterCount": 44,
     "paragraphCount": 1232,
-    "charCount": 280634
+    "charCount": 280634,
+    "basis": {
+      "kind": "not-renewed",
+      "why": "Published in the United States in 1939, so a renewal was due in 1966 or 1967. The renewal records from 1950 to 1977 hold none under its title, its author, or its publisher, and Project Gutenberg gives its edition as in the public domain in the United States.",
+      "source": [
+        "https://www.gutenberg.org/ebooks/11800",
+        "https://www.gutenberg.org/ebooks/47342"
+      ],
+      "checked": "2026-12-24"
+    }
   },
   {
     "slug": "the-storm-of-steel",

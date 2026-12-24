@@ -89,7 +89,7 @@ async function start() {
   } else if (copyDay) {
     state.textContent = `This is the list as of ${dayText(Date.parse(copyDay + "T12:00:00Z"))}. The latest could not be loaded.`;
   } else {
-    state.textContent = "The roadmap could not be loaded. Try again later.";
+    state.textContent = "This did not load. Try again later.";
   }
   root.dataset.roadmapLoaded = posts ? "latest" : "copy";
 }

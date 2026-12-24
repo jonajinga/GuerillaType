@@ -148,7 +148,7 @@ export function mountDiscover() {
       if (mine !== seq) return;
       box.removeAttribute("aria-busy");
       empty.hidden = true;
-      say(e && e.offline ? "Discover could not be reached: the server could not be reached." : "Discover could not be loaded. Try again later.");
+      say(e && e.offline ? "Discover could not be reached: the server could not be reached." : "This did not load. Try again later.");
       return;
     }
     if (mine !== seq) return;

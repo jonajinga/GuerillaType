@@ -153,7 +153,7 @@ setInterval(() => { if (!document.hidden && current) paintReset(); }, 60000);
 
 async function load() {
   const mine = ++seq;
-  say("Loading the board…");
+  say("Loading…");
   try {
     const lb = await import("../net/lb-api.js");
     const anonymous = !signedIn();
@@ -173,8 +173,8 @@ async function load() {
     el.boardBox.hidden = true;
     el.play.hidden = true;
     say(err && (err.status === 404 || err.code === "no_board")
-      ? `${kind === "time" ? "Time typed" : "Skill"} is not ready yet. Try again later.`
-      : err && err.offline ? "The boards could not be reached. Check the connection and try again." : errorText(err));
+      ? "This is not ready yet. Try again later."
+      : err && err.offline ? "The service could not be reached. Check your connection and try again." : errorText(err));
   }
 }
 
@@ -374,7 +374,7 @@ async function boot() {
   writeAddress();
   paintControls();
   if (!document.querySelector('meta[name="gt-api"]')) {
-    say("Leaderboards are not available on this version of the site.");
+    say("This is not part of this version of the site.");
     return;
   }
   try {

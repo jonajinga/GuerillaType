@@ -142,7 +142,7 @@ async function draw(from, to, atStart) {
   const s = shown;
   const slice = s.ex.slice(from, to);
   const my = ++busy;
-  status.textContent = "Loading the conversations.";
+  status.textContent = "Loading…";
   const words = await wordsOf(s.work, slice);
   if (my !== busy || shown !== s) return false;
   const failed = words.filter((w) => !w.every(Boolean)).length;
@@ -151,7 +151,7 @@ async function draw(from, to, atStart) {
   } else {
     slice.forEach((e, i) => chapterBox(e.c, false).append(row(s.work, e, words[i])));
   }
-  status.textContent = failed === slice.length ? "The conversations did not load. Check your connection, then open the work again." : "";
+  status.textContent = failed === slice.length ? "This did not load. Check your connection and try again." : "";
   before.hidden = s.from <= 0;
   after.hidden = s.to >= s.ex.length;
   if (!after.hidden) $("dlg-next").textContent = `Show ${fmt(Math.min(PAGE, s.ex.length - s.to))} more`;
@@ -184,7 +184,7 @@ async function openWork(want) {
     lineEl.textContent = "";
     chapters.hidden = true;
     before.hidden = after.hidden = true;
-    status.textContent = "Loading the work.";
+    status.textContent = "Loading…";
     let work = null, outline = null;
     try {
       work = await dialogueWork(want.slug);
@@ -194,7 +194,7 @@ async function openWork(want) {
     if (!now || now.slug !== want.slug) return;
     const ex = work ? dialogueExchanges(work) : [];
     if (!work || !ex.length) {
-      status.textContent = work ? "This work has no conversations." : "That work did not load. Check your connection, then try again.";
+      status.textContent = work ? "This work has no conversations." : "This did not load. Check your connection and try again.";
       return;
     }
     shown = { slug: want.slug, work, ex, from: 0, to: 0, outline };
@@ -287,7 +287,7 @@ document.addEventListener("click", (ev) => {
 
 function route() {
   const want = wanted();
-  if (want) openWork(want).catch((e) => { console.warn("[dialogue]", e); status.textContent = "That work did not load. Check your connection, then try again."; });
+  if (want) openWork(want).catch((e) => { console.warn("[dialogue]", e); status.textContent = "This did not load. Check your connection and try again."; });
   else { const slug = shown && shown.slug; cameFromList = false; showList(slug); }
 }
 window.addEventListener("hashchange", route);

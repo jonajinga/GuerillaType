@@ -19,8 +19,8 @@
      E. The input is described by the word to type and the next one,
         and the description moves with you.
      F. "Each word": the start, then each new word, and no mistakes.
-     G. "Each word, and every mistake" says the mistake and the key.
-     H. "Nothing while you type": the start, then silence, then the
+     G. "Words and mistakes" says the mistake and the key.
+     H. "Nothing": the start, then silence, then the
         result. The result's heading takes focus.
      I. A run too short to count says so.
      J. A Spanish list marks its words as Spanish.
@@ -224,7 +224,7 @@ if (!B) {
   });
   chk(speedQuiet, "the live speed is in no spoken region");
 
-  console.log("\nG. \"Each word, and every mistake\"");
+  console.log("\nG. \"Words and mistakes\"");
   await open("/practice/?mode=time&duration=30", "words-errors");
   const gText = await surfaceText();
   const g1 = words(gText)[0];
@@ -235,7 +235,7 @@ if (!B) {
   s = await sr();
   chk(s.live === `Mistake. Expected ${g1[1]}.`, "a wrong key is spoken with the key that was wanted", JSON.stringify(s.live));
 
-  console.log("\nH. \"Nothing while you type\", then the result");
+  console.log("\nH. \"Nothing\", then the result");
   await open("/practice/?mode=words&words=10", "results");
   const hText = await surfaceText();
   await page.keyboard.type(hText.slice(0, 1), { delay: 40 });

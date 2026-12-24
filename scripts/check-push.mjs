@@ -346,7 +346,7 @@ async function open(path, { notices = [NOTICE], push = "ready", owner = false, d
     if (u.pathname === "/inbox/seen") return send(200, { ok: true });
     if (u.pathname === "/push/subscription") {
       if (push === "old") return send(404, { error: "not_found", message: "No such endpoint." });
-      if (push === "not-ready") return send(503, { error: "push_not_ready", message: "Notifications are not ready yet. Try again later." });
+      if (push === "not-ready") return send(503, { error: "push_not_ready", message: "This is not ready yet. Try again later." });
       if (req.method() === "GET") return send(200, { key: KEY, owner, device, defaults: { groups: { duels: true, replies: true, asks: true, social: true, board: true, boards: true, owner: true }, quiet: { on: true, from: 1320, to: 480 } } });
       if (req.method() === "PUT") return send(200, { device: { endpoint: body.endpoint, groups: body.groups, quiet: body.quiet, tz: body.tz } });
       if (req.method() === "DELETE") return send(200, { ok: true });
@@ -380,7 +380,6 @@ const offerOf = (p) => p.evaluate(() => {
   return {
     shown: !!box && !box.hidden && box.getClientRects().length > 0,
     q: (document.getElementById("inbox-push-q") || {}).textContent,
-    sub: vis("inbox-push-sub") ? document.getElementById("inbox-push-sub").textContent : null,
     steps: vis("inbox-push-steps") ? document.getElementById("inbox-push-steps").textContent : null,
     on: vis("inbox-push-on") ? document.getElementById("inbox-push-on").textContent : null,
     later: vis("inbox-push-later") ? document.getElementById("inbox-push-later").textContent : null,
@@ -394,7 +393,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
 {
   const { ctx, p } = await open("/you/inbox/");
   const o = await offerOf(p);
-  chk(o.shown && o.first && o.q === "Get these on this device?" && o.sub === "I will tell you when a notice arrives. Settings chooses which." && o.on === "Turn on" && o.later === "Not now",
+  chk(o.shown && o.first && o.q === "Get these on this device?" && o.on === "Turn on" && o.later === "Not now",
     "the offer at the top of the inbox, as drawn (P.2 A)", JSON.stringify(o));
   chk(o.asked === 0, "the browser has not been asked for its permission");
   await p.click("#inbox-push-on");
@@ -441,7 +440,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
   const IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
   const { ctx, p } = await open("/you/inbox/", { ua: IOS });
   const o = await offerOf(p);
-  chk(o.shown && o.steps === "Share, then Add to Home Screen. Open GuerillaType from there to turn these on." && o.on === null && o.later === "Not now" && o.sub === null,
+  chk(o.shown && o.steps === "Share, then Add to Home Screen. Open GuerillaType from there to turn these on." && o.on === null && o.later === "Not now",
     "on an iPhone in Safari, the two steps in place of Turn on (P.5 A)", JSON.stringify(o));
   await ctx.close();
   const s = await open("/settings/#notifications", { ua: IOS });
@@ -517,7 +516,7 @@ console.log("\n   Settings");
   for (const push of ["not-ready", "old"]) {
     const { ctx, p } = await open("/settings/#notifications", { push });
     const st = await p.evaluate(() => ({ say: document.getElementById("push-status").textContent, off: document.getElementById("push-on").disabled, kinds: document.getElementById("push-kinds").hidden }));
-    chk(st.say === "Notifications are not ready yet. Try again later." && st.off && st.kinds, `not ready (${push}): Settings says so and offers nothing to press`, JSON.stringify(st));
+    chk(st.say === "This is not ready yet. Try again later." && st.off && st.kinds, `not ready (${push}): Settings says so and offers nothing to press`, JSON.stringify(st));
     await ctx.close();
   }
 }

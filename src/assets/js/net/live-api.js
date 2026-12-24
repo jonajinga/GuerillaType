@@ -130,6 +130,6 @@ export function liveSocketUrl(code, guestToken, watchOnly = false) {
 /* Why a call failed, in the site's words. */
 export function liveErrorText(e) {
   if (e && e.code === "daily_limit") return e.message || "You have made all the live races a day allows. Try again tomorrow.";
-  if (e && e.offline) return "The account service could not be reached. Check your connection, then try again.";
+  if (e && e.offline) return "The service could not be reached. Check your connection and try again.";
   return (e && e.message) || "That did not work. Try again.";
 }

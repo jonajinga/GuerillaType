@@ -403,7 +403,7 @@ if (BASE && on) {
     const v = await visit({ path: "/practice/?dailyduel=1", signed: false });
     await v.page.waitForSelector("#tt-daily:not([hidden])", { timeout: 20000 });
     const t = await v.page.evaluate(() => (document.getElementById("tt-daily-title") || {}).textContent);
-    chk(t === "Today's duel needs an account" && !v.asked.some((a) => /\/duels\/daily/.test(a)), "signed out, the panel says it needs an account, and nothing is asked", `${t} ${v.asked.join(", ")}`);
+    chk(t === "This needs an account" && !v.asked.some((a) => /\/duels\/daily/.test(a)), "signed out, the panel says it needs an account, and nothing is asked", `${t} ${v.asked.join(", ")}`);
     await v.ctx.close();
   }
   await browser.close();
