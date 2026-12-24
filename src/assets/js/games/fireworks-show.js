@@ -36,7 +36,7 @@ const HEARD_AHEAD_S = 0.25;
    the largest crowd has, or as many as there is room for. */
 export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, people = null, bus = () => null }) {
   const stage = createStage(box, { place, hour, season, weather, reduced, people });
-  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0, fresh = false;
+  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0, fresh = false, late = false;
 
   function up(events, { room = true } = {}) {
     if (!events.length) return;
@@ -131,9 +131,11 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
       for (const l of later.filter((v) => v.t <= now)) l.run();
       later = later.filter((v) => v.t > now);
       /* On a slow machine the light answers the key, and the sound comes in the
-         frame after, before the ground takes its share. */
+         frame after, before the ground takes its share. Never later than that,
+         however many rockets follow one another. */
       const from = performance.now();
-      if (fresh && stage.spare) fresh = false; else hear(dt);
+      if (fresh && stage.spare && !late) late = true; else { late = false; hear(dt); }
+      fresh = false;
       stage.step(dt, draw, spent + performance.now() - from);
     },
     groundIn,
