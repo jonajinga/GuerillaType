@@ -1,7 +1,7 @@
 ---
-release: tba-subject-bonds
+release: 857
 date: 2026-12-24
-order: 9838
+order: 889
 title: "What holds water, salt, and copper together"
 labels: [lessons]
 ---

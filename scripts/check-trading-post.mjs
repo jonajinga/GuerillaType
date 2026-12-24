@@ -446,7 +446,8 @@ if (B && built && API) {
     const got = await layout(p);
     chk(!got.small.length && !got.cut.length && !got.wide, `${tag}: rows and buttons of 44 px or more, no text cut off, no sideways scroll`, JSON.stringify(got));
     if (theme === "dark") {
-      const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      /* With a picture behind the page the body is clear, and <html> has the paper. */
+      const bg = await p.evaluate(() => getComputedStyle(document.documentElement.hasAttribute("data-backdrop") ? document.documentElement : document.body).backgroundColor);
       chk(/rgb\((\d{1,2}), (\d{1,2}), (\d{1,2})\)/.test(bg), `${tag}: the page in Dark`, bg);
     }
     await shot(p, `trading-list-${width}-${theme}`);

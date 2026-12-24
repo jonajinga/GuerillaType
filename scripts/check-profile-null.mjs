@@ -341,6 +341,9 @@ console.log("\n## G. Census: who reads the raw storage key");
        only compares the event's key with the name. */
     "src/assets/js/social/you-button.js",
     "src/assets/js/storage.js",
+    /* Since the picture of the day: it asks only whether the list is
+       stored at all, and reads nothing in it. */
+    "src/assets/js/util/paint-mirror.js",
     /* Since release 156: Learn's pre-paint reader marks each stage and
        names the next lesson. It skips a null element and null-checks
        the profile it settles on, inside a try. */

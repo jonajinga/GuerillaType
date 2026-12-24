@@ -37,6 +37,12 @@
  * are worked out the same way. A key the list does not have (a cover
  * since removed) counts as none.
  *
+ * A picture of the library (background "pic:<id>-<v>") and the day's
+ * picture (background "daily", put here by daily.js and never saved) are
+ * found by their file's name on the data host, with no list read
+ * (engine/daily-picture.js). Their colors are worked out as a museum
+ * picture's are, for a picture that may hold anything from white to black.
+ *
  * A picture from an address (background "url", the address in
  * backgroundUrl; the owner's decision of 9 November 2026) is loaded by
  * the browser straight from that site, with no referrer, only when the
@@ -44,8 +50,15 @@
  * worked out as a cover's are. The fit (backgroundFit: cover, contain or
  * stretch) applies to every picture, through data-backdrop-fit. */
 
-import { backgroundById, backgroundFiles, dimValue, blurPx, contrastPlan, CHECKED_TOKENS, parseColor, toHex, isOwnBackground, isCoverBackground, pictureFilters, pictureExtremes } from "./engine/backgrounds.js";
+import { dimValue, blurPx, contrastPlan, CHECKED_TOKENS, parseColor, toHex, pictureFilters, pictureExtremes } from "./engine/picture-look.js";
+import { isLibraryBackground, libraryKey, LIBRARY_DIR } from "./engine/daily-picture.js";
+import { dataUrl } from "./engine/data-url.js";
 import { getActiveId } from "./profiles.js";
+
+/* engine/backgrounds.js OWN_BACKGROUND and COVER_PREFIX, written out so
+   that a page with a daily or a library picture does not load the lists. */
+const isOwnBackground = (id) => id === "own";
+const isCoverBackground = (id) => typeof id === "string" && id.startsWith("cover:");
 
 const root = document.documentElement;
 const STYLE_ID = "backdrop-style";
@@ -191,13 +204,12 @@ function placeholderOf(img) {
   return null;
 }
 
-function showPicture(b) {
+function showPicture(b, f) {
   const el = layer();
   if (el.dataset.picture === b.id) return;
   freeOwn();
   delete el.dataset.early;
   el.dataset.picture = b.id;
-  const f = backgroundFiles(b);
   const picture = document.createElement("picture");
   const source = (type, media, src) => {
     const s = document.createElement("source");
@@ -272,6 +284,7 @@ function clear() {
   root.removeAttribute("data-backdrop-blur");
   root.removeAttribute("data-backdrop-filter");
   root.removeAttribute("data-backdrop-ph");
+  root.removeAttribute("data-backdrop-day");
 }
 
 /* prefs: the profile's preferences. An unknown id (a picture since
@@ -282,6 +295,23 @@ export async function applyBackdrop(prefs) {
   const call = ++asked;
   const p = prefs || {};
   setFit(p);
+  /* The day's picture (daily.js passes its file's name, folder and day),
+     or a picture of the library, both found by their file's name alone. */
+  const day = p.background === "daily" && p.daily;
+  if (day || isLibraryBackground(p.background)) {
+    const key = day ? day.key : libraryKey(p.background);
+    if (!document.body) { clear(); return; }
+    const base = dataUrl((day ? day.dir : LIBRARY_DIR) + key);
+    const filters = pictureFilters(p);
+    current = { id: p.background, dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(null, filters) };
+    if (day) root.setAttribute("data-backdrop-day", String(day.day)); else root.removeAttribute("data-backdrop-day");
+    root.setAttribute("data-backdrop", day ? "daily" : p.background);
+    showPicture({ id: day ? "daily:" + key : p.background }, { wideAvif: base + "-wide.avif", tallAvif: base + "-tall.avif" });
+    paint();
+    watchTheme();
+    return;
+  }
+  root.removeAttribute("data-backdrop-day");
   if (p.background === "url") {
     const url = safeUrl(p.backgroundUrl);
     if (!url || !document.body) { clear(); return; }
@@ -321,12 +351,14 @@ export async function applyBackdrop(prefs) {
     watchTheme();
     return;
   }
-  const b = backgroundById(p.background);
+  const { backgroundById, backgroundFiles } = p.background ? await import("./engine/backgrounds.js") : {};
+  if (call !== asked) return;
+  const b = p.background && backgroundById(p.background);
   if (!b || !document.body) { clear(); return; }
   const filters = pictureFilters(p);
   current = { id: b.id, dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(null, filters) };
   root.setAttribute("data-backdrop", b.id);
-  showPicture(b);
+  showPicture(b, backgroundFiles(b));
   paint();
   watchTheme();
 }
