@@ -55,9 +55,12 @@ The shell does the rest.
 | --- | --- | --- | --- |
 | Keep the Fire | How near the nearest creature is, and two logs or fewer | None | One log, or the Elder of the last wave: a heartbeat joins |
 | Boss Battle | The wind-up | The boss's health: a drum at each third | One heart, or the end of the fifth boss |
+| Skyline Guard | The lowest word over a tower that stands | None | The last tower, or the last 20 seconds of a Sprint |
 | Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
 
 Each lair keeps the chords it has now, with a gait of its own.
+
+**A new best ends brightly**, though the round was lost. Skyline Guard's Classic can end no other way than with every tower down.
 
 ## The games played together
 
@@ -74,7 +77,6 @@ Each lair keeps the chords it has now, with a gait of its own.
 
 | Game | What the music would do |
 | --- | --- |
-| Skyline Guard | Danger is the lowest thing still falling. Last is the last city, or the end of the timed round. |
 | Star Shooter | Danger is the nearest asteroid. Last is the last life. |
 | Catch the Word | Danger is the lowest word. Last is the last life, or the last seconds. |
 | Punctuation Storm | Danger is the lowest fragment. Last is the last shield, or the last seconds before the storm blows out. |

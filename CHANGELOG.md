@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-guard-music: Skyline Guard has music (2026-12-24)
+
+- The theme CITY stands on the four chords the game's keys and its ground play (sky-sound.js, TABLES), which take the music's chord while it plays.
+- mood() reads the lowest word over a tower that stands. A word over a fallen one is no danger.
+- A Classic round always ends with every tower down, so only a new best has the bright end there.
+
 ## Release tba-tug-music: Tug of War pulls in time with its music (2026-12-24)
 
 - A theme for each of the three places, over the place's own chords, with eight beats to a heave of 3.8 seconds. A drum's line in a theme may now differ from bar to bar.

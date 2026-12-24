@@ -30,6 +30,24 @@ const LAIRS = {
   /* The clock of the belfry ticks on this beat. */
   belfry: { bpm: 120, beat: "9 . . . . . . . 6 . . . . . . .", more: ". . . . 7 . . . . . . . 7 . . 4", most: "5 . 3 . 5 . 3 . 5 . 3 . 5 . 3 3" },
 };
+/* Skyline Guard: D minor, in the four chords its keys play (games/sky-sound.js,
+   TABLES), walking. */
+export const CITY = {
+  name: "city", bpm: 104, level: 1.1, push: 0.66, sing: 0.9,
+  chords: [[38, 62, 65, 69, 72, 74], [34, 62, 65, 70, 72, 74], [41, 60, 65, 69, 72, 77], [36, 62, 67, 71, 72, 74]],
+  far: ["1 . . . . . 3 . . . . . 2 . . .", ". . . . 4 . . . . . . . . . . ."],
+  walk: "7 . . . . . . . 5 . . . . . 3 .",
+  pulse: "9 . . 5 . . 7 . 8 . . 5 . . 6 .",
+  bright: ["3 . 4 . 5 . . 4 3 . 4 . 2 . . .", "5 . 4 . 3 . . 4 5 . 3 . 4 . . ."], brush: "5 . 3 2 6 . 3 2 5 . 3 2 6 . 4 3",
+};
+/* Star Shooter: slower and open, over the chords of its glass. */
+export const SPACE = {
+  name: "space", bpm: 84, level: 0.8, push: 0.7, sing: 0.95,
+  chords: [[40, 59, 64, 66, 71, 73], [33, 57, 62, 64, 69, 71], [42, 57, 61, 66, 69, 73], [37, 56, 61, 64, 68, 71]],
+  far: ["5 . . . . . . . . . 3 . . . . .", ". . . . . . 4 . . . . . . . 2 ."],
+  pulse: "9 . . . 6 . 4 . 8 . . . 6 . 4 .",
+  bright: ["2 . 4 . 5 . 4 . 3 . 5 . 4 . 2 .", "3 . 5 . 4 . 2 . 4 . 5 . 3 . . ."], brush: "4 . 2 . 5 . 2 3 4 . 2 . 5 . 3 3",
+};
 /* Tug of War: eight beats to a heave, which is 3.8 seconds (games/tug-rules.js,
    BEAT_MS), so that each heave falls on the first beat of a chord. The one great
    drum is the heave's; the rest walk up to it. The chords are the place's own. */

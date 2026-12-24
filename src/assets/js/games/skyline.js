@@ -28,6 +28,7 @@ import {
 } from "./skyline-rules.js";
 import { createGuardStage, kindOf } from "./skyline-stage.js";
 import { createSkySound } from "./sky-sound.js";
+import { CITY } from "./score/themes.js";
 import { gamePicks } from "./picks.js";
 import { gameFolds } from "./folds.js";
 import { lookOf } from "./scenery/look.js";
@@ -39,6 +40,8 @@ const plural = (n) => `${n} ${n === 1 ? "tower" : "towers"}`;
 const SLOTS = Array.from({ length: CITIES }, (_, i) => slotX(i));
 /* A word stopped this far down its fall, over a tower that stands, was close. */
 const CLOSE = 0.72;
+/* The end of a Sprint, for the music. */
+const FINAL_MS = 20000;
 
 const picks = gamePicks();
 gameFolds();
@@ -54,6 +57,7 @@ export default {
     mode === "sprint" ? { id: "time", label: "Time" } : { id: "cities", label: "Towers" },
     { id: "combo", label: "Combo" },
   ],
+  score: () => CITY,
   startSay: () => "Type a word before it lands.",
 
   async create(api, mode) {
@@ -65,7 +69,7 @@ export default {
     box.innerHTML = "";
     const look = lookOf(box, () => stage.colors(look.now));
     const stage = createGuardStage(box, { hour, reduced, slots: SLOTS, launcherX: launcherX(), figureOf, look: look.now });
-    const sound = createSkySound("city", api.soundBus);
+    const sound = createSkySound("city", api.soundBus, api.score && api.score.chord);
     const pen = document.createElement("canvas").getContext("2d");
 
     let W = api.width, H = api.height, fs = 20;
@@ -269,6 +273,12 @@ export default {
         const rows = [["Destroyed", String(destroyed)], ["Towers lost", String(lost)], ["Longest combo", String(bestCombo)]];
         if (!sprint) rows.push(["Waves", String(wave)]);
         return { score, count: destroyed, missed: landed, lost: over, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
+      },
+      /* The lowest word over a tower that stands, and the last tower or the end of
+         the Sprint (score/music.js). */
+      mood() {
+        const low = words.reduce((m, w) => (standing[w.city] ? Math.max(m, w.p) : m), 0);
+        return { danger: Math.max(0, Math.min(1, (low - 0.5) / 0.45)), last: sprint ? api.gameMs > SPRINT_MS - FINAL_MS : standingCount() === 1 };
       },
       destroy() {
         look.stop();

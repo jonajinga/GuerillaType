@@ -203,6 +203,7 @@ export default withPlaceIcons([
   },
   {
     id: "skyline",
+    music: true,
     title: "Skyline Guard",
     url: "/practice/guard/",
     icon: "skyline",

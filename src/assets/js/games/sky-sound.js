@@ -24,8 +24,10 @@ function reckon(T) {
 }
 const laid = (c, sides) => { const b = c.createBuffer(sides.length, sides[0].length, c.sampleRate); sides.forEach((d, i) => b.copyToChannel(d, i)); return b; };
 /* `bus` is the shell's (games/sounds.js, bus): the context and where sounds go,
-   under the Game sounds switch and its volume, or null while none may play. */
-export function createSkySound(set = "city", bus0 = () => null) {
+   under the Game sounds switch and its volume, or null while none may play.
+   `chordNow` is the music's chord while it plays (games/score/music.js), which
+   the keys and the ground then take. */
+export function createSkySound(set = "city", bus0 = () => null, chordNow = () => null) {
   const T = TABLES[set], raw = reckon(T); let c = null, bus, wet, noise, voices = 0, bed = null, t0 = 0, fed = 0, due = 0, dry = false;
   /* The echo joins a moment after the first key, for the same reason. */
   function ready(early = false) {
@@ -36,7 +38,7 @@ export function createSkySound(set = "city", bus0 = () => null) {
     bus.connect(squeeze); const ctx = c; wet = c.createGain(); wet.gain.value = set === "city" ? 0.5 : 0.85; setTimeout(() => { const echo = ctx.createConvolver(); echo.buffer = laid(ctx, raw.echo); wet.connect(echo); echo.connect(squeeze); }, 250); squeeze.connect(lid); lid.connect(to.out);
     noise = laid(c, [raw.noise]); return true;
   }
-  const chordAt = (at) => Math.floor(Math.max(0, at - t0) / 6.4) % 4, chord = () => T.chords[chordAt(c.currentTime)];
+  const chordAt = (at) => chordNow() ?? Math.floor(Math.max(0, at - t0) / 6.4) % 4, chord = () => T.chords[chordAt(c.currentTime)];
   const env = (at, peak, attack, ms, pan, send) => { const e = c.createGain(); e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + attack); e.gain.exponentialRampToValueAtTime(0.0001, at + ms); let out = e; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); e.connect(p); out = p; } out.connect(bus); if (send) { const s = c.createGain(); s.gain.value = send; out.connect(s); s.connect(wet); } return e; };
   const track = (n, end) => { voices++; n.onended = () => { voices--; }; n.stop(end); };
   function tone(f, at, ms, peak, { to = f, wave = "sine", attack = 0.004, pan = 0, send = 0.3 } = {}) { const o = c.createOscillator(); o.type = wave; o.frequency.setValueAtTime(f, at); if (to !== f) o.frequency.exponentialRampToValueAtTime(Math.max(18, to), at + ms * 0.8); o.connect(env(at, peak, attack, ms, pan, send)); o.start(at); track(o, at + ms + 0.02); }
