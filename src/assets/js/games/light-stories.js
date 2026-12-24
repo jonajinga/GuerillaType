@@ -273,7 +273,7 @@ export const STORIES = Object.freeze([
     ],
   },
   {
-    id: "europa", pic: "nasa-pia19048-1", title: "Europa", date: "November 21, 2014",
+    id: "europa", pic: "nasa-pia19048-1", title: "Europa", date: "released November 21, 2014",
     holder: "NASA", page: "https://images.nasa.gov/details/PIA19048", soft: 6,
     lines: [
       ["space", "This is Europa, an icy moon of Jupiter."],
@@ -359,7 +359,7 @@ export const STORIES = Object.freeze([
     ],
   },
   {
-    id: "spoonbill", pic: "nasa-ksc-2009-2854-1", title: "Roseate spoonbill in the water", date: "April 20, 2009",
+    id: "spoonbill", pic: "nasa-ksc-2009-2854-1", title: "Roseate spoonbill in the water", date: "2009",
     holder: "NASA", page: "https://images.nasa.gov/details/KSC-2009-2854", soft: 3,
     lines: [
       ["back", "This roseate spoonbill was feeding in Florida."],
@@ -427,7 +427,7 @@ export const STORIES = Object.freeze([
     ],
   },
   {
-    id: "ospreys", pic: "nasa-2010-3209-1", title: "Young ospreys in the nest", date: "May 8, 2010",
+    id: "ospreys", pic: "nasa-2010-3209-1", title: "Young ospreys in the nest", date: "2010",
     holder: "NASA", page: "https://images.nasa.gov/details/2010-3209", soft: 3,
     lines: [
       ["sky", "These three young ospreys hatched in one nest."],

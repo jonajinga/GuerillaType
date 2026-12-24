@@ -7,7 +7,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - plans/coming-to-light.md. A game in which a picture comes up as its true story is typed: games/light.js, light-sheet.js, light-stories.js, light-day.js, light-sounds.js, and pages/coming-to-light-boot.js. Three ways to take shape (`preferences.lightWay`), and mistakes kept blurred if asked (`preferences.lightBlur`, off). The last frame is the picture's own file, which `npm run coming-to-light` compares point for point in each way.
 - Twenty stories, each line with its source in art/coming-to-light/sources.json and a second reader. The pictures are the library's, 960 px, in src/assets/img/coming-to-light/ (scripts/light-pictures.mjs).
 - The shell has `resting`: a round that is only being looked at is not paused. constellations-day.js gives its dealing to both games (`dealOfDay`). Today names the day's picture, and a credit in Settings links to its story.
-- The picture library: five of NASA's dates were the day a file was posted, and now are the day the picture was taken or released; four works are "Attributed to" their painter, as the museum has them.
+
+## Release tba: the last of the picture library's credits (2026-12-24)
+
+- A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
 
 ## Release 898: an otter, a tortoise, and two shadows (2026-12-24)
 
