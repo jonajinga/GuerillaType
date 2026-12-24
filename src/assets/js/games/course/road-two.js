@@ -80,7 +80,7 @@ export function createRoadForTwo(host, { drivers, paints, reduced = false }) {
       o.tilt += (Math.max(-1, Math.min(1, dv / 420)) * -0.05 + (reduced ? 0 : Math.sin(t * 34 + i) * 0.03 * o.slip) - o.tilt) * Math.min(1, dt * 16);
     });
     const was = train.u; train.u = tr * LEN; train.v = dt > 0 ? (train.u - was) / dt : 0; lead = Math.max(two[0].u, two[1].u); state.v = Math.max(two[0].v, two[1].v); state.near = Math.max(0, 1 - Math.abs(LEN - lead) / 700);
-    const aim = lead - Math.min(Math.abs(two[0].u - two[1].u), W * 0.4); cam += (Math.max(0, aim) - cam) * Math.min(1, dt * 2.6);
+    /* The first car is kept whole, on a narrow stage too. */ const aim = lead - Math.min(Math.abs(two[0].u - two[1].u), W * 0.4, W * (1 - AT) - 150); cam += (Math.max(0, aim) - cam) * Math.min(1, dt * 2.6);
     /* With less motion the land stands still: the cars drive across a view,
        and near its edge the next view takes its place. */
     if (reduced && !over) { const span = W * 0.4; cam = Math.max(0, Math.floor(Math.min(lead, LEN) / span) * span - W * 0.1); }
