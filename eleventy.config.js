@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
+import { shareData, letPagesGo } from "./lib/build-memory.js";
 import { iconMarkup } from "./lib/icon-family.js";
 import { menuIcon, tabIcon, menuIconsAddress } from "./lib/menu-icons.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
@@ -372,7 +373,7 @@ const PAGE_BUNDLES = {
   /* The search page (16 November 2026), out of global.css. */
   search: ["pages/apple.css", "pages/search.css"],
   /* The ranks page (release 211). */
-  ranks: ["pages/apple.css", "pages/ranks.css"],
+  ranks: ["pages/apple.css", "pages/figures.css", "pages/ranks.css"],
   /* The Coach (release 408). */
   coach: ["pages/apple.css", "pages/figures.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
@@ -380,7 +381,7 @@ const PAGE_BUNDLES = {
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/figures.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
   /* A public page itself (/u/): the same, with the live keyboard's own
      rules (live-aids.css) for the build it draws, without which every key
      is solid black, and the room's two sheets only while the room is
@@ -605,7 +606,10 @@ export function keepUntranslated(html) {
     .join("");
 }
 
-export default function (eleventyConfig) {
+export default async function (eleventyConfig) {
+  shareData(eleventyConfig, "src/_data");
+  /* A server that builds again keeps its pages, to build only what changed. */
+  if (!process.argv.some((a) => /^--(serve|watch|incremental)\b/.test(a))) await letPagesGo();
   // Passthrough
   /* The covers (src/assets/img/covers) go to the data host in the
      production build (lib/data-origin.js): there they are copied to

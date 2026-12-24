@@ -308,8 +308,9 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .mode-sheet :is(.mode-bar__options,.mode-bar__cluster)[hidden]{display:none}
 .mode-sheet .mode-bar__label{position:absolute;left:var(--space-1);top:-1.625rem;width:auto;height:auto;margin:0;padding:0;clip:auto;overflow:visible;color:var(--fg-2);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.5rem}
 .mode-sheet .mode-bar__opt{min-height:var(--tap-target);padding:0 .25rem;border:0;border-radius:var(--radius);font-size:var(--fs-200);background-color:transparent;color:var(--fg-0)}
-.mode-sheet .mode-bar__opt:hover{background-color:var(--bg-3)}
-.mode-sheet .mode-bar__opt[aria-checked="true"]{background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
+@media (hover:hover){.mode-sheet .mode-bar__opt:hover{background-color:var(--key-cap);color:var(--key-word)}}
+.mode-sheet .mode-bar__opt[data-down]{background-color:var(--key-cap);color:var(--key-word)}
+.mode-sheet .mode-bar__opt[aria-checked="true"]{background-color:var(--fg-0);color:var(--bg-0);box-shadow:none;font-weight:var(--fw-semibold)}
 .mode-sheet .mode-bar input.mode-bar__custom{width:100%;height:var(--tap-target);line-height:var(--tap-target);border:0;border-radius:var(--radius);background-color:transparent;color:var(--fg-0);font-size:var(--fs-300)}
 .mode-sheet .mode-bar input.mode-bar__custom::placeholder{color:var(--fg-0)}
 .mode-sheet .mode-bar input.mode-bar__custom[data-active="true"]:not(:focus){background-color:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
@@ -471,7 +472,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    buttons beside it; its icon says whether it is on. Sound is on from
    the first visit since the games have sounds (December 22, 2026), and
    the bar's look for a pressed button made it the darkest thing there. */
-.tt-live-acts .test-bar__btn[aria-pressed="true"]:not(:hover,:focus-visible){color:var(--fg-2);background:transparent}
+.tt-live-acts .test-bar__btn[aria-pressed="true"]:not(:hover,:focus-visible,[data-down]){color:var(--fg-2);background:transparent;box-shadow:none}
 html[data-page-has~="bar"] body[data-running]:not([data-paused]):not([data-live-fade]) :is(#tt-live,.tt-progress){opacity:.75}
 @media (min-width:768px){
   html[data-page-has~="bar"]:not([data-held-header], [data-held-bar]) body[data-running]:not([data-paused]) :is(.site-header,.test-bar,.tt-live-acts,.tt-mode-row,.tt-caption,.tt-test-link,.practice-page__bottom,.announce,.site-footer):not(:focus-within){opacity:0;pointer-events:none}

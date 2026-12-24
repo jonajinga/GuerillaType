@@ -5,10 +5,10 @@
 import { STORIES } from "../../art/stories/index.mjs";
 import { countWords, draw } from "../../art/stories/shape.mjs";
 
-export default STORIES.map(({ story, scene }) => ({
+export default STORIES.map(({ story, scene }, i) => ({
   id: story.id,
   title: story.title,
-  after: story.after,
+  after: story.after || story.from?.work || "",
   about: story.about,
   ages: story.ages,
   /* The lesson it stands after on the lessons page, when it is typed with
@@ -19,5 +19,6 @@ export default STORIES.map(({ story, scene }) => ({
   css: scene.css,
   cover: draw(scene, story.cover, { box: "cover", uid: `cover-${story.id}` }),
   first: draw(scene, story.start.set, { box: "wide", uid: `first-${story.id}` }),
-  data: JSON.stringify({ story, scene }),
+  /* The story after it on the shelf, for its last page. */
+  data: JSON.stringify({ story, scene, next: STORIES[i + 1] ? { title: STORIES[i + 1].story.title, href: `/picture-stories/play/?s=${STORIES[i + 1].story.id}` } : null }),
 }));
