@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (child-songs): the songs of a child's place, by reading (2026-12-24)
+
+- Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.
+- The 254 old ballads stay closed there as a kind. They were not read one by one.
+
 ## Release TBA (child-library): a child's place has the children's books alone (2026-12-24)
 
 - A child's place opened every book in the library, those for grown people with the rest. Only its poems were limited. Found by trying it in a browser; decided in the owner's place.

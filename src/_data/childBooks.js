@@ -8,8 +8,9 @@
                those out of children's books
      quotes    the quotes out of a children's book of the library
      shut      the old ballads, which are of murder and seduction more often
-               than not, and the songs and rhymes with a coarse word, until
-               the songs have been read one by one
+               than not; the songs of such things, and of drink, that a
+               reading found (src/data/songs-grown.json); and the songs and
+               rhymes with a coarse word
      authors   whose page has something of these, or of the kinds a child
                has whole
      weights   the quotes' files, weighed for these quotes alone
@@ -47,8 +48,11 @@ const fit = stories.filter((s) => urls.has(String(s.sourceUrl || "").replace(/\/
 const list = (Array.isArray(quotes) ? quotes : quotes.all || quotes.list || []);
 const said = list.filter((q) => names.has(`${plain(q.source)}|${plain(q.author)}`) && !COARSE.test(q.text));
 /* The words of the songs and the rhymes are in their files. */
+/* Songs of murder, seduction, and drink, found by reading each of the 800
+   that are no ballads. */
+const GROWN = new Set(JSON.parse(readFileSync("src/data/songs-grown.json", "utf8")));
 const shutOf = (kind, dir) => readdirSync(dir).filter((f) => f.endsWith(".json")).flatMap((f) => { const d = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")); return Array.isArray(d) ? d.map((x) => [x.id || x.slug, x]) : d.id || d.slug ? [[d.id || d.slug, d]] : Object.entries(d); })
-  .filter(([id, x]) => id && x && x.chapters && (x.kind === "ballad" || words(x.chapters).some((t) => COARSE.test(t)))).map(([id]) => `${kind}:${id}`);
+  .filter(([id, x]) => id && x && x.chapters && (x.kind === "ballad" || GROWN.has(id) || words(x.chapters).some((t) => COARSE.test(t)))).map(([id]) => `${kind}:${id}`);
 const shut = [...shutOf("song", "src/data/songs"), ...shutOf("rhyme", "src/data/rhymes")];
 
 /* The kinds a child has whole, or by the poems' own rule. */
