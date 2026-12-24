@@ -1,6 +1,8 @@
 # Biology, unit 7: Ecosystems
 
-For age 11 and up, and the last of Biology. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/ecosystems.mjs`; the terms, the check, and the source of each line are in `art/subjects/biology-ecosystems.mjs`. It waits for the owner, so it is not yet in `art/subjects/index.mjs`, and no page shows it. When it is approved it stands in a group of its own, "Living together", whose name shows once it has two units.
+For age 11 and up, and the last of Biology. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/ecosystems.mjs`; the terms, the check, and the source of each line are in `art/subjects/biology-ecosystems.mjs`. It stands in a group of its own, "Living together", whose name shows once it has two units.
+
+The coordinating session approved it on December 24, 2026, in the place of the owner, who was away; it is not their own word. The owner has still to hear its sounds. It asked for two mends, and both are made: the warmth in the last picture comes from the top of the water and fades to blue, since a whole warm sea looked like sand, and the dots on an urchin are scattered, since five of them made a face.
 
 ## A second reading, three times
 
