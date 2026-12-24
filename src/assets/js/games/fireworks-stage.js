@@ -21,7 +21,7 @@ import { createScenery } from "./scenery/engine.js";
 
 /* `place` is a place's own drawing (scenery/places/), which the caller
    fetches, so that only the chosen one is ever loaded. */
-export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false } = {}) {
+export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false, people = null } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
   const back = make(), air = make(), front = make(), low = make(false);
   let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
@@ -39,7 +39,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     build();
   }
   function build() {
-    land = createScenery(look.place, { w, h, dpr, hour: look.hour, season: look.season, weather: look.weather, reduced });
+    land = createScenery(look.place, { w, h, dpr, hour: look.hour, season: look.season, weather: look.weather, reduced, people });
     land.crowd(share);
     const b = back.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); land.sky(b);
     paint(0);

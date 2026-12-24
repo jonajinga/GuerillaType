@@ -31,9 +31,10 @@ import { mulberry32 } from "../util/rng.js";
 const HEARD_AHEAD_S = 0.25;
 
 /* `place` is the drawing (games/scenery/places/), `id` its name. `bus`
-   gives { c, out } while sounds are on, or null. */
-export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, bus = () => null }) {
-  const stage = createStage(box, { place, hour, season, weather, reduced });
+   gives { c, out } while sounds are on, or null. `people`: how many figures
+   the largest crowd has, or as many as there is room for. */
+export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, people = null, bus = () => null }) {
+  const stage = createStage(box, { place, hour, season, weather, reduced, people });
   let here = id, opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0;
 
   function up(events, { room = true } = {}) {

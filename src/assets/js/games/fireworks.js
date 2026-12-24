@@ -100,7 +100,7 @@ export default {
     const el = (k) => (k === "title" ? stage : typed).querySelector(`[data-fw="${k}"]`);
     const ui = { title: el("title"), volley: el("volley"), points: el("points"), fuse: el("fuse"), now: el("now"), next: el("next"), pips: [...typed.querySelectorAll(".gx-fw__fuses i")] };
 
-    const sky = createShow(stage.querySelector(".gx-fw__sky"), { place: art, id: endless ? places[0].id : place.id, ...(endless ? passOf(1) : {}), reduced: api.reduced, bus: api.soundBus });
+    const sky = createShow(stage.querySelector(".gx-fw__sky"), { place: art, id: endless ? places[0].id : place.id, ...(endless ? { ...passOf(1), people: 50 } : {}), reduced: api.reduced, bus: api.soundBus });
     const record = [], seen = new Set(), typedWords = [];
     const tell = (kind, o = {}) => { o = { seed: Math.floor(rand() * 2 ** 31), ...o }; if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); return sky.tell(kind, o); };
     const locked = () => new Set(SHELLS.map((k) => k.id).filter((id) => !owned.includes(id)).map(staged));
