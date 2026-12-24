@@ -93,17 +93,8 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
   {{ lc.tail(cfg) }}
 </div>
 
-{% if pagination.pages.length > 1 %}
-<nav class="lib-pager" id="quotes-pager" aria-label="Pages of the quotes">
-  {% if pagination.href.previous %}<a class="btn" href="{{ pagination.href.previous }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
-  <ol class="lib-pager__list">
-    {% for href in pagination.hrefs %}
-    <li>{% if loop.index0 == pagination.pageNumber %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
-    {% endfor %}
-  </ol>
-  {% if pagination.href.next %}<a class="btn" href="{{ pagination.href.next }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
-</nav>
-{% endif %}
+{% import "partials/list-pager.njk" as lp %}
+{{ lp.pager("quotes-pager", "Pages of the quotes", pagination.hrefs, pagination.pageNumber) }}
 
 {# The list of every quote is over 2 MB, so it comes only when it is
    needed (pages/quotes-boot.js). A page opened with a search or a filter,

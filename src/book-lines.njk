@@ -1,19 +1,20 @@
 ---
 layout: layouts/base.njk
 pagination:
-  data: bookLines
+  data: bookLinePages
   size: 1
   alias: bl
   addAllPagesToCollections: true
-permalink: "/{{ bl.which }}-lines/"
+permalink: "{{ bl.url }}"
 eleventyComputed:
-  title: "{{ 'First lines' if bl.which == 'first' else 'Last lines' }}"
-  description: "{{ 'The first sentence of ' if bl.which == 'first' else 'The last sentence of ' }}{{ bl.rows.length | num }} books in the library. Read how each one {{ 'begins' if bl.which == 'first' else 'ends' }}, and type it."
+  title: "{{ 'First lines' if bl.which == 'first' else 'Last lines' }}{% if bl.at %}, page {{ bl.at + 1 }}{% endif %}"
+  metaDescription: "{% if bl.at %}Page {{ bl.at + 1 }} of the {{ bl.which }} lines of the library's books, to read or type.{% endif %}"
+  description: "{{ 'The first sentence of ' if bl.which == 'first' else 'The last sentence of ' }}{{ bl.total | num }} books in the library. Read how each one {{ 'begins' if bl.which == 'first' else 'ends' }}, and type it."
 ---
 {% set FIRST = bl.which == "first" %}
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("First and last lines", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: ("The first sentence of " if FIRST else "The last sentence of ") + (bl.rows.length | num) + " books in the library.", info: { label: "About first and last lines", guide: "first-lines-and-last-lines", tip: true } }) }}
+{{ apple.title("First and last lines", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: ("The first sentence of " if FIRST else "The last sentence of ") + (bl.total | num) + " books in the library.", info: { label: "About first and last lines", guide: "first-lines-and-last-lines", tip: true } }) }}
 
 {# First and last lines (plans/content-modes.md, section 1; release 27):
    the first sentence of each book's first paragraph and the last of its
@@ -24,13 +25,21 @@ eleventyComputed:
    /first-lines/ and /last-lines/, and its own remembered search and
    filters. No line has a page of its own: a row opens the paragraph the
    line belongs to, ready to type (?book=<slug>&ch=<n>&p=<id>), which
-   counts toward the book. #}
+   counts toward the book.
+
+   The HTML holds a hundred and fifty rows to a page, with a pager to the
+   rest (/first-lines/page/2/ and on; src/_data/bookLinePages.js); with
+   JavaScript the first page goes on through them all, as the quotes do
+   (pages/lines-boot.js, util/file-list.js). All of some 1,500 rows in one
+   page came to 1 MB and kept a phone busy for most of a second. #}
 {% import "partials/list-controls.njk" as lc %}
 <nav class="seg seg--full lines-switch" aria-label="First or last lines">
   <a class="seg__opt" href="/first-lines/"{% if FIRST %} aria-current="page"{% endif %}>First lines</a>
   <a class="seg__opt" href="/last-lines/"{% if not FIRST %} aria-current="page"{% endif %}>Last lines</a>
 </nav>
-{% set cfg = { key: bl.which + "-lines", page: 80, one: "line", many: "lines", search: "Search lines, titles and authors", placeholder: "Search lines", searchId: "lines-search", countId: "lines-count", total: bl.rows.length,
+{% set countText = (bl.total | num) + " lines" %}
+{% if bl.pages.length > 1 %}{% set countText = countText + ", " + ((bl.from + 1) | num) + " to " + ((bl.from + bl.rows.length) | num) + " on this page" %}{% endif %}
+{% set cfg = { key: bl.which + "-lines", page: 150 if bl.at else 80, countText: countText, one: "line", many: "lines", search: "Search lines, titles and authors", placeholder: "Search lines", searchId: "lines-search", countId: "lines-count", total: bl.total,
   filters: [
     { key: "genre", label: "Genre", all: "Every genre", options: bl.genres },
     { key: "length", label: "Length", all: "Any length", options: [["short", "Under 15 words"], ["medium", "15 to 39 words"], ["long", "40 words or more"]] }
@@ -40,7 +49,7 @@ eleventyComputed:
 {{ lc.bar(cfg) }}
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
-<ul class="lib-list" id="lines-list">
+<ul class="lib-list" id="lines-list" data-which="{{ bl.which }}" data-from="{{ bl.from }}" data-total="{{ bl.total }}">
   {%- for r in bl.rows %}
   <li class="lib-item lc-row short-row" data-id="{{ r.slug }}" data-f-genre="{{ r.genre }}" data-f-length="{{ 'short' if r.words < 15 else ('medium' if r.words < 40 else 'long') }}" data-s-length="{{ r.words }}" data-s-year="{{ r.pubYear }}" data-more="{{ r.title }} {{ r.author }}">
     <div class="lib-item__main">
@@ -53,25 +62,10 @@ eleventyComputed:
 {{ lc.tail(cfg) }}
 </div>
 
-<script type="module">
-  import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";
-  const list = mountListControls({
-    root: document.querySelector('[data-lc="{{ bl.which }}-lines"]'),
-    results: document.querySelector("[data-lc-results]"),
-    progress() { return new Map(); },
-  });
-  const rnd = document.getElementById("lines-random");
-  if (rnd && list) rnd.addEventListener("click", () => {
-    const pool = list.matched().length ? list.matched() : list.rows;
-    const r = pool[Math.floor(Math.random() * pool.length)];
-    const a = r && r.el.querySelector(".lib-item__title");
-    if (a) location.href = a.href;
-  });
-  /* The other list keeps the search you typed here. */
-  for (const a of document.querySelectorAll(".lines-switch a:not([aria-current])")) {
-    a.addEventListener("click", () => {
-      const q = new URLSearchParams(location.search).get("q");
-      if (q) a.href = `${a.pathname}?q=${encodeURIComponent(q)}`;
-    });
-  }
-</script>
+{% import "partials/list-pager.njk" as lp %}
+{{ lp.pager("lines-pager", "Pages of the " + bl.which + " lines", bl.pages, bl.at) }}
+
+{# Opened with a search or a filter, the page needs every row at once, and
+   asks for them before its script arrives. #}
+<script>try{if(document.querySelector("[data-lc-results]").hasAttribute("data-lc-wait")){window.__linesList=fetch("/data/{{ bl.which }}-lines.json").then(function(r){if(!r.ok)throw new Error(String(r.status));return r.json()});window.__linesList.catch(function(){})}}catch(e){}</script>
+<script type="module" src="/assets/js/pages/lines-boot.js?v={{ cssVersion }}"></script>

@@ -1,0 +1,19 @@
+{# The pages of a list that is longer than one page (the quotes, the first
+   and last lines), for a reader without JavaScript and for search engines.
+   With JavaScript the first page goes on by Show more, and
+   util/file-list.js puts this away until it is of use.
+     pages   the address of each page, in order
+     at      this page's place among them, from 0 #}
+{% macro pager(id, label, pages, at) %}
+{% if pages.length > 1 %}
+<nav class="lib-pager" id="{{ id }}" aria-label="{{ label }}" data-list-pager>
+  {% if at > 0 %}<a class="btn" href="{{ pages[at - 1] }}" rel="prev">{% inlineSvg "chevron-left" %}<span>Previous</span></a>{% endif %}
+  <ol class="lib-pager__list">
+    {% for href in pages %}
+    <li>{% if loop.index0 == at %}<span class="lib-pager__here" aria-current="page">{{ loop.index }}</span>{% else %}<a href="{{ href }}">{{ loop.index }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if at < pages.length - 1 %}<a class="btn" href="{{ pages[at + 1] }}" rel="next"><span>Next</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

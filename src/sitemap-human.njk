@@ -155,7 +155,13 @@ description: "Every page and section on GuerillaType, in one list."
     <ul>
       <li><a href="/library/">Books</a>: {{ books.length | num }} whole public-domain books from Standard Ebooks and Project Gutenberg, a page at a time.</li>
       <li><a href="/first-lines/">First lines</a>: how {{ bookLines[0].rows.length | num }} of the books begin, one sentence each.</li>
+      {% for bl in bookLinePages %}{% if bl.which == "first" and bl.at %}
+      <li><a href="{{ bl.url }}">First lines, page {{ bl.at + 1 }}</a></li>
+      {% endif %}{% endfor %}
       <li><a href="/last-lines/">Last lines</a>: how {{ bookLines[1].rows.length | num }} of the books end, one sentence each.</li>
+      {% for bl in bookLinePages %}{% if bl.which == "last" and bl.at %}
+      <li><a href="{{ bl.url }}">Last lines, page {{ bl.at + 1 }}</a></li>
+      {% endif %}{% endfor %}
       <li><a href="/authors/">Authors</a>: {{ authorIndex.authors.length | num }} authors with two texts or more here, each with everything of theirs in one place.</li>
       <li><a href="/stories/">Short stories</a>: {{ stories.length | num }} public-domain stories, each whole.</li>
       <li><a href="/dialogue/">Dialogue</a>: the conversations in {{ dialogueWorks.list.length | num }} novels and short stories, work by work, each ready to type.</li>
@@ -372,6 +378,7 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/data/quotes.json">/data/quotes.json</a>: quotes catalog.</li>
       <li><a href="/data/quotes-list.json">/data/quotes-list.json</a>: the quotes list's rows.</li>
       <li><a href="/data/quotes-passages.json">/data/quotes-passages.json</a>: the whole words of each passage.</li>
+      <li><a href="/data/first-lines.json">/data/first-lines.json</a> and <a href="/data/last-lines.json">/data/last-lines.json</a>: the first and last lines of the books.</li>
       <li><a href="/data/quote-sources.json">/data/quote-sources.json</a>: where each quote was found.</li>
       <li><a href="/data/library.json">/data/library.json</a>: library book index.</li>
       <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>

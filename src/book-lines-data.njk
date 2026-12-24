@@ -1,0 +1,16 @@
+---
+pagination:
+  data: bookLines
+  size: 1
+  alias: bl
+permalink: "/data/{{ bl.which }}-lines.json"
+eleventyExcludeFromCollections: true
+---
+{#- Every first line, or every last one, in the list's order, for the rows
+    src/book-lines.njk draws beyond the page's own (pages/lines-boot.js):
+      rows: [[book, the line, its title, its author, year or 0, genre,
+              words in the line, chapter, paragraph], ...]
+    The same fields as the page's own rows. -#}
+{%- set rows = [] -%}
+{%- for r in bl.rows -%}{%- set rows = (rows.push([r.slug, r.text, r.title, r.author, r.pubYear, r.genre, r.words, r.ch, r.p]), rows) -%}{%- endfor -%}
+{{ { rows: rows } | dump | safe }}

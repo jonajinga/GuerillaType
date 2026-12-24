@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (lines-light): First and Last lines are light (2026-12-24)
+
+- Each list kept some 1,600 rows in its HTML, 1 MB, and hid all but 80. The HTML now holds 150 to a page, with a pager to the rest (`/first-lines/page/2/` and on, `src/_data/bookLinePages.js`), and the first page goes on through them all from `/data/first-lines.json` or `/data/last-lines.json`, as the quotes do. 1,400 elements at rest. The old addresses, their searches, and every row's link are as they were.
+- What the two share is now one module and one macro: `util/file-list.js` (rows from a file, asked for when needed, drawn when shown) and `partials/list-pager.njk`. `quotes-boot.js` keeps only what is about quotes.
+- `book-lines` reads every page of both lists, and holds the pager and the file to them row for row. Part Q of `mode-pages` asks the same of all three lists.
+
 ## One way to say a thing (2026-12-24)
 
 - The words of the interface had passed their ceiling with the new games. About twenty sentences that were said in two or more ways are said in one: a file that could not be read, a full browser, a link to something gone, the eight achievements for every mode of a game, the way on to the next part, and the notes of the readers and the Ciphers.

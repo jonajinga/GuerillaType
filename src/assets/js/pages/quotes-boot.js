@@ -11,11 +11,9 @@
    until a search, a filter or a sort is chosen.
 
    The other quotes are in /data/quotes-list.json (src/quotes-list-data
-   .njk), in the same order and with the same words. It is over 2 MB, so
-   it is asked for when something needs it (a search, a filter, a sort, a
-   random one, Show more), and a row is drawn when it is first shown: some
-   nine thousand rows drawn and hidden kept a phone busy for seconds
-   (December 24, 2026).
+   .njk), over 2 MB; util/file-list.js, which the first and last lines
+   use too, asks for it when it is needed and draws a row when it is first
+   shown.
    This adds a check to the quotes this profile has typed, an open book
    to the ones it has read in the reader (engine/reading.js) and a heart
    to its favorites, runs the search and the filters, picks one at
@@ -30,6 +28,7 @@
    Remove until Done, which goes back there. */
 
 import { mountListControls } from "../util/list-controls.js";
+import { fileList } from "../util/file-list.js";
 import { addToCollection, removeFromCollection, getCollection } from "../engine/collections.js";
 import { quoteIdsOf, countLabel, COLLECTION_CAP } from "../engine/collection-items.js";
 import { foldText } from "../util/fold.js";
@@ -51,14 +50,6 @@ const activeCollCount = document.getElementById("active-collection-count");
 const lcRoot = document.querySelector('[data-lc="quotes"]');
 const results = document.getElementById("quotes-list");
 const rowsEl = document.getElementById("quotes-rows");
-const pager = document.getElementById("quotes-pager");
-const FROM = Number(rowsEl.dataset.from) || 0;
-
-const ownEls = new Map([...rowsEl.querySelectorAll(".lib-item")].map((el) => [el.dataset.id, el]));
-const TOTAL = Number(rowsEl.dataset.total) || 0;
-/* A child's place (src/child-place-js.njk): its quotes alone are in the
-   file, and few or none of them on the page, so the file is the list. */
-const child = !!window.__childBooks;
 
 let collectingFor = null; // the collection "Add quotes" is filling
 let favSet = new Set();
@@ -74,12 +65,9 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
    back. The marks go in the space each row keeps for them, so nothing
    moves. */
 let list = null;
-const countEl = lcRoot.querySelector("[data-lc-count]");
-const pageCount = countEl.textContent;
 const searchEl = lcRoot.querySelector("[data-lc-q]");
 
-/* A row as the page's HTML has it (src/quotes.njk), as the list controls
-   take one: its element is drawn when it is first shown. */
+/* A row as the page's HTML has it (src/quotes.njk). */
 const esc = (t) => String(t == null ? "" : t).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "\"": "&quot;" }[c]));
 function rowOf(q, authors) {
   /* A passage's whole length is at 10, since its text is only its
@@ -93,56 +81,20 @@ function rowOf(q, authors) {
      standard, 2). */
   const line = esc(author) + (cite ? ` · ${cite}` : "") + (year ? ` · ${year}` : "");
   const e = esc(id), said = text.replace(/[ \t]*\n+[ \t]*/g, " / "), has = (v) => String(v || "").split(" ").filter(Boolean);
-  let hay = null;
   return {
     id,
     facets: { era: has(era), by: has(by), from: has(from), length: [n < 80 ? "short" : n < 200 ? "medium" : n < 400 ? "long" : "very-long"] },
     sv: { year: y ?? null, newest: y ?? null, length: n },
-    /* The words the search reads, folded at the first search. */
-    get hay() { return hay ?? (hay = foldText(`${said} ${author} ${source || ""} ${year || ""}`.replace(/\s+/g, " "))); },
-    set hay(v) { hay = v; },
-    make() {
-      if (ownEls.has(id)) return ownEls.get(id);
-      const li = document.createElement("li");
-      li.className = "lib-item lc-row";
-      li.dataset.id = id;
-      li.innerHTML = `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/practice/?mode=quote&amp;quote=id&amp;qid=${e}&amp;from=quote"${whole ? ` data-passage="${n}"` : ""}>${esc(said)}</a><p class="lib-item__line">${line}</p></div>`
-        + `<span class="lib-item__marks"></span> <a class="btn btn--small lib-item__type" href="/read/?quote=${e}" aria-describedby="t-${e}">Read</a>`;
-      return li;
-    },
+    words: () => `${said} ${author} ${source || ""} ${year || ""}`,
+    html: () => `<div class="lib-item__main"><a class="lib-item__title" id="t-${e}" href="/practice/?mode=quote&amp;quote=id&amp;qid=${e}&amp;from=quote"${whole ? ` data-passage="${n}"` : ""}>${esc(said)}</a><p class="lib-item__line">${line}</p></div>`
+      + `<span class="lib-item__marks"></span> <a class="btn btn--small lib-item__type" href="/read/?quote=${e}" aria-describedby="t-${e}">Read</a>`,
   };
 }
-
-/* Every quote, in the list's order, once it is asked for. */
-let every = null;
-function everyQuote() {
-  if (!every) {
-    const got = window.__quotesList || fetch("/data/quotes-list.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
-    window.__quotesList = null;
-    every = got.then((d) => (d.rows || []).map((q) => rowOf(q, d.authors || [])));
-    every.catch(() => { every = null; });
-  }
-  return every;
-}
-
-/* Nothing chosen and no more asked for than the page holds: the page's
-   own rows stand, and the file is left alone. */
-let resting = false;
-async function load(state, n) {
-  const chosen = !!state.q.trim() || Object.keys(state.f).length > 0 || !!state.sort;
-  resting = !chosen;
-  if (!chosen && !child && (FROM > 0 || n <= ownEls.size)) return null;
-  /* Opened with a search: its first draw has the passages' words too, so
-     no row joins above the one Back returned to. */
-  const opening = !list && !!state.q.trim();
-  try { const all = await everyQuote(); if (opening) await wholePassages(); return all; } catch (e) {
-    if (chosen || child) throw e;
-    /* Show more, with no connection: the page's own rows stay. */
-    console.warn("[quotes] list", e);
-    toast("This did not load. Check your connection and reload the page.", "bad");
-    return null;
-  }
-}
+const file = fileList({
+  root: lcRoot, results, box: rowsEl, url: "/data/quotes-list.json", early: window.__quotesList,
+  rowsOf: (d) => (d.rows || []).map((q) => rowOf(q, d.authors || [])),
+  first: () => wholePassages(),
+});
 
 /* A passage's row shows its opening; the search reads its whole words,
    from /data/quotes-passages.json (src/quotes-passages-data.njk), which
@@ -150,7 +102,7 @@ async function load(state, n) {
 let passages = null;
 function wholePassages() {
   if (!passages) {
-    passages = Promise.all([everyQuote(), fetch("/data/quotes-passages.json", { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })])
+    passages = Promise.all([file.every(), fetch("/data/quotes-passages.json", { cache: "default" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })])
       .then(([rows, d]) => { for (const r of rows) if (typeof d[r.id] === "string") r.hay = `${r.hay} ${foldText(d[r.id])}`; })
       .catch(() => { passages = null; });
   }
@@ -158,19 +110,10 @@ function wholePassages() {
 }
 
 const typedEarly = searchEl.value;
-list = mountListControls({
-  root: lcRoot,
-  results,
-  box: rowsEl,
-  load,
-  total: child ? 0 : TOTAL,
-  goesOn: !child && FROM === 0,
+list = file.mounted(mountListControls({
+  ...file.opts,
   /* The reader's Previous and Next follow this list (reader/siblings.js). */
   keepOrder: true,
-  /* A page past the first shows its own hundred and fifty until something is
-     chosen, with its pager; /quotes/ goes on to them all. */
-  idle: FROM > 0 && !child ? (r) => ownEls.has(r.id) : null,
-  idleCount: pageCount,
   progress() {
     const p = getActive(), done = progress();
     favSet = new Set(favoriteIds(p));
@@ -186,7 +129,7 @@ list = mountListControls({
   tally(matched) {
     /* At rest the first page counts every quote, so its marks are counted
        from the record and not from the rows it holds. */
-    const all = resting && FROM === 0 && !child;
+    const all = file.atRest();
     const typed = all ? Object.keys(progress()).length : matched.filter((r) => r.prog && r.prog.status.includes("done")).length;
     const read = all ? readSet.size : matched.filter((r) => r.prog && r.prog.status.includes("read")).length;
     return (typed ? ` · ${typed} typed` : "") + (read ? ` · ${read} read` : "");
@@ -209,26 +152,17 @@ list = mountListControls({
     }
     setActions(shown);
     favLink.hidden = !(lcRoot.querySelector('[data-lc-filter="status"]').value === "fav" && favSet.size && matched.length);
-    if (pager) pager.hidden = !(idle && FROM > 0);
+    file.pager(idle);
   },
-});
+}));
 function mark() { if (list) list.refresh(); }
-/* The file, asked for a moment before it is needed. */
-const soon = () => { everyQuote().catch(() => {}); };
-searchEl.addEventListener("focus", soon, { once: true });
-lcRoot.querySelector("[data-lc-open]").addEventListener("click", soon, { once: true });
-if (FROM === 0 && window.IntersectionObserver) {
-  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); soon(); } }, { rootMargin: "600px" });
-  near.observe(results.querySelector(".lc-more"));
-}
 let searched = false;
 searchEl.addEventListener("input", () => { if (!searched && searchEl.value.trim()) { searched = true; wholePassages().then(() => list.redraw()); } });
 /* Letters typed into the search before this page's script arrived. */
 if (typedEarly && !searchEl.value) { searchEl.value = typedEarly; searchEl.dispatchEvent(new Event("input")); }
 
 randomBtn.addEventListener("click", async () => {
-  let from = list ? list.matched() : [];
-  if (resting && FROM === 0) from = await everyQuote().catch(() => from);
+  const from = await file.pool();
   if (!from.length) return;
   window.location.href = `/practice/?mode=quote&quote=id&qid=${encodeURIComponent(from[Math.floor(Math.random() * from.length)].id)}&from=quote`;
 });
@@ -345,7 +279,7 @@ setCollecting(new URLSearchParams(location.search).get("collect"));
    profile holds an id that is not on this page. */
 if (new URLSearchParams(location.search).has("gone")) document.getElementById("quotes-gone").hidden = false;
 function forgetGoneMarks() {
-  if (![...heldQuoteIds(getActive())].some((id) => !ownEls.has(id))) return;
+  if (![...heldQuoteIds(getActive())].some((id) => !file.own.has(id))) return;
   goneQuoteIds().then((gone) => {
     if (forgetGone(gone)) mark();
   });
