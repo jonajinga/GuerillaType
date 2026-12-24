@@ -79,6 +79,14 @@ Branch `task/fire-tonight`, from `task/train-14` with the icon session's `task/i
 - A slowed phone, one page alone, at 390 px with the processor slowed four times, wave 6 of a watch: the round's own work is 2.1 to 2.5 ms a frame at the middle and 3.5 (clearing) to 4.6 ms (river, snow) at the 95th percentile; one frame in ten to twenty comes late. The kept picture takes 0.24 s to paint in the snow, 0.33 s in the clearing and 0.64 s at the river, once at the start. Slowed six times, my typist lost the night before anything could be measured.
 - The next place is sketched in plans/keep-the-fire.md, section 31h: the ridge. Nothing of it is built.
 
+## The summit, and the kept picture in pieces (December 24, 2026)
+
+- `task/fire-places-2` ends at b4b4a895e: the river's banks as shapes, and the kept picture painted once and in pieces while a round loads (`prepare` in `games/fire-stage.js`; `fire.js` measures its own stage, since the shell measures it before it is the fire's and as wide as the page, which had the picture painted twice).
+- **The summit** is `task/fire-summit` at ed2ebaedb, one commit on that. The owner: "yes, make the summit the fourth place". `PLACES.summit`: `summitGround` (cracks), `summitSky` (the drop, the lip, the far ranges), `paintClouds` (two layers, moved by `element.animate`, clipped by a polygon, none with motion reduced), hours (`duskEl`, a second kept picture; `hourIs`), `coat`, and two gusts in `games/fire-sounds.js`. The stage tells of its layers in `layers`, for the scripts that put a frame together.
+- Figures: the game's gate 116 of 116. Flashes: one a second at worst on the private page (112 windows), two a second once on the game's own page (18 windows, 390, 768 and 1440 px). Slowed four times at 390 px: its own work 2.2 ms a frame at the middle and 3.7 at the 95th percentile, as the river's; its first picture 0.12 to 0.14 s where the river's is 0.21. The day's-end picture is taken off the page once it has faded: left on, nearly clear, it cost frames.
+- The private page plays all four: https://claude.ai/artifact/JDHYDndK32eiwUPwtYg27f. `task/fire-ridge` holds the first sketch and is superseded.
+- Not mine, and failing on the train as I last built it: calm on /changelog/ (height for its words), and changelog until the entries are numbered.
+
 ## Owed to other sessions, after step 4
 
 `lib/og/figure.js`: a pulling pose from the side (`pose: "pull"`, a `lean` in degrees, points for hands and feet) and a side body in each character's own fur, for Tug of War. The bout session's own drawing is in `art/bout/tug-stage.js`, `puller()`; take its proportions.
