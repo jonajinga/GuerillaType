@@ -54,6 +54,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## Release 886b: what was put away is offered back (2026-12-24)
+
+- A browser can hold an adult's things put aside for a child's place with nothing left that says so. `room-recover.js` looks for them once a page is at rest, and only where such a place has been. It says so in a sentence, once in a tab, and on Who is typing? for as long as they wait. Nothing is done unasked.
+- A press copies what is there now into the same database, puts the older things back, and joins the newer to them: profiles as an import does, lists by their entries. Any failure leaves everything as it was. Where an account was signed in, the same account is asked for.
+- A new child's place no longer writes over them, and Delete everything deletes them too.
+
+## Release tba: eighteen credits in the picture library (2026-12-24)
+
+- Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, and the National Park Service's 301 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
+
 ## Release 886a: the songs of a child's place, by reading (2026-12-24)
 
 - Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.

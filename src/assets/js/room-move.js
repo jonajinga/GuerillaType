@@ -46,9 +46,9 @@ async function run(mode, fn) {
 /* A room put aside: { keys: { name: text }, highlights? }. */
 export const readAside = async (room) => (await run("readonly", (s) => s.get(room))) || null;
 export const writeAside = (room, value) => run("readwrite", (s) => s.put(value, room));
-const dropAside = (room) => run("readwrite", (s) => s.delete(room));
+export const dropAside = (room) => run("readwrite", (s) => s.delete(room));
 
-function keysNow() {
+export function keysNow() {
   const out = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -67,7 +67,9 @@ export function writeRoom(patch) {
 }
 /* From the adult's place alone: with the line gone, a place put aside
    could not be found again. */
-export const forgetRooms = async () => { adultsOnly(); localStorage.removeItem(KEY_ROOM); localStorage.removeItem(KEY_LAST); await dropAside("child").catch(() => {}); };
+export const forgetRooms = async () => { adultsOnly(); localStorage.removeItem(KEY_ROOM); localStorage.removeItem(KEY_LAST); for (const room of ["child", "own"]) await dropAside(room).catch(() => {}); };
+/* All of it, with what waits to be put back (room-recover.js). */
+export const forgetAside = () => { adultsOnly(); return new Promise((done) => { try { const r = indexedDB.deleteDatabase(DB); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); } }); };
 
 /* The adult's notifications: the service has dropped this device once it
    knows (auth/place.ts), and until then the browser itself forgets the
@@ -89,7 +91,7 @@ const alone = (fn) => (navigator.locks && navigator.locks.request ? navigator.lo
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* The whole of a room's keys in place of what is there, or false. */
-function put(keys) {
+export function put(keys) {
   try {
     for (const k of Object.keys(keysNow())) raw.remove(k);
     for (const [k, v] of Object.entries(keys)) raw.set(k, v);

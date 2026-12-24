@@ -1,7 +1,7 @@
 ---
 release: 897
 date: 2026-12-24
-order: 932
+order: 933
 title: "A badger, a bat, and one month of the Moon"
 labels: [lessons]
 ---

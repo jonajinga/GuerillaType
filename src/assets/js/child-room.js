@@ -5,7 +5,7 @@
 
 import { deleteProfile, getActive, getProfiles, newProfile, runningProfileId } from "./profiles.js";
 import { adultsOnly, readRoom } from "./room.js";
-import { forgetRooms, readAside, writeAside, writeRoom } from "./room-move.js";
+import { dropAside, forgetRooms, readAside, writeAside, writeRoom } from "./room-move.js";
 
 const PROFILES = "tt:profiles", ACTIVE = "tt:active-profile", META = "tt:meta";
 const DBS = ["tt-texts", "tt-custom", "tt-replays", "gt-highlights", "gt-own-picture", "gt-own-font", "gt-wikipedia"];
@@ -24,6 +24,13 @@ export const couldMove = () => {
 export async function addChild({ name, from = null }) {
   adultsOnly();
   if (runningProfileId()) throw new Error("A run is going on in another tab. Finish it first.");
+  /* Things of the adult's that were never put back (room-recover.js) keep a
+     name of their own, or the first move would be written over them. */
+  if (!readRoom()) {
+    const old = await readAside("own");
+    if (old && !(await readAside("stray"))) await writeAside("stray", old);
+    if (old) await dropAside("own");
+  }
   const me = getActive();
   let child = from ? getProfiles().find((p) => p.id === from) : null;
   if (!child) {
