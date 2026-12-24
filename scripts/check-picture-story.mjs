@@ -196,11 +196,11 @@ if (!B) {
         cards: [...document.querySelectorAll("#story-cards .story-card")].map((e) => [e.querySelector("strong").textContent, (e.querySelector(".story-card__note") || {}).textContent || "", e.getAttribute("aria-pressed"), e.querySelectorAll("svg").length, e.querySelectorAll("text").length]),
         on: (document.querySelector("[data-story-figures][aria-pressed=true]") || {}).dataset?.storyFigures,
       }));
-      const end = await p.evaluate(() => ({ state: document.getElementById("story").dataset.state, on: document.activeElement.id, whole: document.getElementById("story-whole").innerText }));
-      out.push([end.state === "end" && end.on === "story-end-title" && LINES.every((l) => end.whole.includes(l)) && await shows(p, countWords(story)), "D. the last word ends it: The end has the focus, over the whole picture and the whole story", J(end)]);
+      const end = await p.evaluate(() => ({ state: document.getElementById("story").dataset.state, on: document.activeElement.id, whole: document.getElementById("story-whole").textContent, shut: !document.querySelector(".story-fold").open }));
+      out.push([end.state === "end" && end.on === "story-end-title" && LINES.every((l) => end.whole.includes(l)) && end.shut && await shows(p, countWords(story)), "D. the last word ends it: The end has the focus, over the whole picture, with the whole story closed under it", J(end)]);
       const one = await last(), slipped = bare(TEXT.split(" ")[2]);
       out.push([J(one.figs.map((f) => f[0])) === J(["Speed", "Accuracy", "Time"]) && /^[\d.]+ wpm$/.test(one.figs[0][1]) && /^[\d.]+%$/.test(one.figs[1][1]) && /^\d+:\d\d$/.test(one.figs[2][1]) && one.figs.every((f) => !f[2]) && one.on === "speed", "K. the last page gives the speed, the accuracy, and the time, and claims no best the first time", J(one)]);
-      out.push([J(one.cards) === J([[slipped, "1 slip", "false", 1, 0]]), "K. the word that slipped stands beside a small picture of its moment", J(one.cards)]);
+      out.push([J(one.cards) === J([[slipped, "", "false", 1, 0]]), "K. the word that slipped stands beside a small picture of its moment", J(one.cards)]);
       await p.click(".story-card");
       const back = await shows(p, 3), told = await p.locator("#story-moment").textContent();
       await p.click(".story-card");

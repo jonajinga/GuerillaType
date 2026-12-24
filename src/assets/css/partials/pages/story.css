@@ -65,7 +65,7 @@
 /* ---- the last page (story/last-page.js) ---- */
 .story-figs{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3) clamp(1rem,6vw,4.5rem);margin:0}
 .story-figs[hidden],.story-form[hidden],.story-look[hidden]{display:none}
-.story-fig{display:grid;justify-items:center}
+.story-fig{display:grid;justify-items:center;align-content:start}
 .story-fig dt{order:2;font-size:var(--fs-300);color:var(--fg-1)}
 .story-fig__n{order:1;margin:0;font-size:clamp(1.75rem,5vw,3rem);font-weight:var(--fw-semibold);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .story-fig__n small{font-size:var(--fs-300);font-weight:var(--fw-medium,500);letter-spacing:0}
@@ -91,7 +91,9 @@
 .story[data-view="words"] .story-card__pic{display:none}
 
 .story-fold{width:min(100%,46rem);margin-top:var(--space-3)}
-.story-fold summary{min-height:var(--tap-target);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fg-1)}
+.story-fold summary{min-height:var(--tap-target);display:flex;align-items:center;justify-content:center;gap:var(--space-1);cursor:pointer;color:var(--fg-1)}
+.story-fold summary svg{width:1.25em;height:1.25em;flex:none}
+.story-fold[open] summary svg{transform:rotate(180deg)}
 .story__whole{margin-top:var(--space-3);font-family:var(--font-book);font-size:var(--fs-600);line-height:1.5;color:var(--fg-0)}
 .story__whole p{margin:0 0 .2em}
 
