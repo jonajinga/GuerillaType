@@ -37,7 +37,8 @@
    A line with a wrong key leaves its thing in haze.
 
    NOTHING FLICKERS. The view never slides over fine ground: it is still, or it
-   draws back once. Nothing pulses.
+   draws back once, slowly at first: bright rings that pass a point quickly
+   flash. Nothing pulses.
 
    NO KEY WAITS. The pictures are made by jobs (worlds-art.js) a slice at a
    time, once, for the size they will be seen at, and kept when the size
@@ -57,7 +58,7 @@ const DAY = 27.6;
 export function createWorld(box, world, { reduced = false } = {}) {
   const make = () => { const c = sheet(1, 1); c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); return c; };
   const bg = make(), cv = make(), G = cv.getContext("2d"), S = world, T = S.things, n = T.length, SB = Math.sin(S.tilt || 0), flat = S.flat || 1, moons = T.flatMap((v, i) => (v.moon ? [v] : v.moons || []).map((m) => ({ ...m, i })));
-  const p = new Float32Array(n), gone = new Float32Array(n), clears = []; let line = 0, part = 0, whole = false, w = 0, h = 0, dpr = 1, t = 0, R = 0, cx = 0, cy = 0, far = 0, grade = known, slow = 0, pace = 0.016, held = 0, drew = 0, last = 0, wholeAt = 0, showAll = false;
+  const p = new Float32Array(n), gone = new Float32Array(n), clears = []; let line = 0, part = 0, whole = false, w = 0, h = 0, dpr = 1, t = 0, R = 0, cx = 0, cy = 0, far = 0, drawn = 0, grade = known, slow = 0, pace = 0.016, held = 0, drew = 0, last = 0, wholeAt = 0, showAll = false;
   const roll = S.roll || 0, oblate = Math.hypot(flat * Math.cos(S.tilt || 0), SB), firstAway = T.findIndex((v) => v.moon || v.moons || v.away), away = firstAway < 0 ? n : firstAway;
   const Rbig = () => Math.min(h * (S.big?.[0] || 0.315), w * (S.big?.[1] || 0.3)), Rfar = () => (away === n ? Rbig() : Math.min(h * (S.small?.[0] || 0.27), w * (S.small?.[1] || 0.104))), Rmoon = () => Math.min(h * 0.17, w * 0.125);
 
@@ -147,7 +148,7 @@ export function createWorld(box, world, { reduced = false } = {}) {
   function paint(dt) {
     if (!w || !art.r) return; const all = showAll, set = reduced ? 1 : 1 - Math.exp(-dt * 7);
     for (let i = 0; i < n; i++) { const want = all || i < line ? 1 : i === line ? part * 0.985 : 0; p[i] += (want - p[i]) * (all ? 1 : set); if (Math.abs(want - p[i]) < 0.002) p[i] = want; const g1 = all || i < line ? 1 : 0; gone[i] = reduced || all ? g1 : g1 ? Math.min(1, gone[i] + dt / 4.6) : 0; }
-    const back = all || line >= away ? 1 : 0; far = reduced || all ? back : far + (back - far) * (1 - Math.exp(-dt * 1.5)); if (Math.abs(back - far) < 0.002) far = back;
+    const back = all || line >= away ? 1 : 0; drawn = reduced || all ? back : Math.min(back, drawn + dt / 3); far = ease(drawn);
     R = mix(Rbig(), Rfar(), far) * (calm() ? 1 : 1 + 0.006 * Math.sin(t * 0.21)); cx = w / 2 + (calm() ? 0 : Math.sin(t * 0.13) * w * 0.004) + (w > 700 && away < n ? w * 0.03 * far : 0); cy = h * mix(0.5, away === n || w > 700 ? 0.51 : 0.6, far);
     const g = G; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = "medium"; g.save(); g.translate(cx, cy); g.rotate(roll + (calm() ? 0 : 0.012 * Math.sin(t * 0.17)));
     orbits(g, true); const near = []; for (const m of moons) { if (gone[m.i] < 1) continue; const o = at(m); if (o.back) orb(g, m, o.x * R, o.y * R, o.r, 1, true, -roll); else near.push([m, o]); }
