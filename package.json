@@ -466,6 +466,7 @@
     "guide-shots": "node scripts/guide-shots.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs",
     "coach": "node scripts/check-coach.mjs",
+    "live-audio": "node scripts/live-audio.mjs",
     "one-button": "node scripts/check-one-button.mjs",
     "one-button-signed": "node scripts/check-one-button-signed.mjs",
     "words": "node scripts/check-words.mjs",

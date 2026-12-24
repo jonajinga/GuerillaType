@@ -96,6 +96,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
+
+- Cloudflare Pages answers a request for part of a file with the whole of it, and a browser cannot start such a file in the middle. So on the live site, from release 797 on, the two stations made of the site's own pieces began each piece at 0:00, and music did not go on from its place over a link. Pieces on the data host were never touched by it.
+- The site's own 17 pieces are sent to the data host too, by `scripts/music-sync.mjs`, and a build that names a host plays them from there. The files stay in `src/assets/audio/`: a build with no host plays those, and so does a page the host does not answer.
+- Where only the whole file comes, the player fetches it in silence and then starts at the second it should (`put` in `engine/bg-sound.js`).
+- `background-sound` said that Pages gives parts, and its server did, so it passed. Part W plays a station and a piece three ways: from a host that gives parts, whole as Pages does, and with the host gone. `npm run live-audio` asks the live host for part of each kind of file, after a deploy.
+- Tried in Chromium. Not tried on an iPhone or in Safari.
+
 ## Release 886c: two more stations, and more Lo-fi (2026-12-24)
 
 - 227 more pieces by the maker of most of Lo-fi join from the data host, 11.5 hours, each CC0 on its own page. Two new stations: Old games (109 pieces) and Synths (70). Lo-fi goes from 85 pieces to 133 on December 30, by a new entry in its lists. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
