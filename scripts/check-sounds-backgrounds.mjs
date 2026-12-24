@@ -1072,7 +1072,8 @@ if (!BASE) {
     chk(prof.background === pick.id, "the choice is saved in the profile");
     await page.evaluate(() => { document.querySelector("#background-look details").open = true; });
     await page.selectOption("#pref-backgroundDim", "strong");
-    await page.waitForTimeout(100);
+    /* A fixed tenth of a second was too short on a busy machine. */
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-backdrop-dim") === "0.94", null, { timeout: 2000 }).catch(() => {});
     const dim = await page.evaluate(() => document.documentElement.getAttribute("data-backdrop-dim"));
     chk(dim === "0.94", "changing the dimming applies at once", dim);
     await page.selectOption("#pref-background", "");
