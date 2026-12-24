@@ -274,7 +274,7 @@ export const GAME_KEYS = {
   golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
-  fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair", "fireworks-endless"],
+  fireworks: ["fireworks-show", "fireworks-endless"],
   fire: ["fire-short", "fire-long", "fire-calm", "fire-tonight", "fire-watch"],
   starbystar: ["starbystar-figure", "starbystar-daily", "starbystar-north", "starbystar-south"],
   worldbyworld: ["worldbyworld-world"],
@@ -284,9 +284,11 @@ export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprin
 /* Punctuation Storm's four modes, each in either length: 90 seconds, or
    endless, as every storm was until December 22, 2026. */
 export const STORM_MODES = [["storm", "storm-mixed-90"], ["storm-prose", "storm-prose-90"], ["storm-code", "storm-code-90"], ["storm-numbers"]];
+/* Fireworks' two: a show, which took the place of three, and Endless. */
+export const FIREWORKS_MODES = [["fireworks-show", "fireworks-square", "fireworks-harbor", "fireworks-fair"], ["fireworks-endless"]];
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
 /* Every mode of every game, a mode of two lengths being one. */
-export const ALL_MODES = Object.entries(GAME_KEYS).flatMap(([g, keys]) => (g === "catch" ? CATCH_MODES : g === "storm" ? STORM_MODES : keys.map((k) => [k])));
+export const ALL_MODES = Object.entries(GAME_KEYS).flatMap(([g, keys]) => (g === "catch" ? CATCH_MODES : g === "storm" ? STORM_MODES : g === "fireworks" ? FIREWORKS_MODES : keys.map((k) => [k])));
 /* The modes of the games that were retired (Word Stack and Word Snake,
    release 127). Their bests stay in a profile as they were saved; their
    achievements stay in the catalog, marked `retired` (below). */
@@ -298,7 +300,10 @@ export const RETIRED_GAME_KEYS = {
    which gave way to Keep the Fire, and Boss Battle's Normal and Hard, which
    its rebuilding replaced. What was done in one still counts toward its
    game's bests and totals; no achievement asks for it. */
-export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"] };
+export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"], fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"] };
+/* Fireworks' Show took the place of a show in each of three places, and a
+   round in any of those was one in it (games/kept.js). */
+const placesOf = (p) => { const f = ((p && p.gameStats) || {}).fireworks; return new Set([...(f && Array.isArray(f.places) ? f.places : []), ...RETIRED_MODE_KEYS.fireworks.filter((k) => gameSum(p, [k], "rounds") > 0).map((k) => k.slice(10))]).size; };
 /* The record, Typing Race's ghost that is the fastest run posted on a text.
    Only the build with accounts has it, so it stands apart: no achievement
    asks for it, and a round or a win there counts toward Typing Race's. */
@@ -1558,7 +1563,7 @@ export const ALL_ACHIEVEMENTS = [
      kept in gameStats.fireworks. */
   { id: "fireworks-shells-4", name: "Four shells", desc: "Earn four of the twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 4, requires: fromGame },
   { id: "fireworks-shells-12", name: "The full box", desc: "Earn all twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 12, requires: fromGame },
-  { id: "fireworks-all-modes", name: "Every sky", desc: `Finish a show in each of the three places of Fireworks.`, group: "Fireworks", test: (p) => playedAll(p, ["fireworks-square", "fireworks-harbor", "fireworks-fair"]), requires: fromGame },
+  { id: "fireworks-all-modes", name: "Every sky", desc: "Finish a show in three places of Fireworks.", group: "Fireworks", test: (p) => placesOf(p) >= 3, requires: fromGame },
   { id: "fire-dawn", name: "Still burning", desc: "Keep the fire until dawn in a short or long night of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 1, requires: fromGame },
   { id: "fire-dawn-10", name: "Ten dawns", desc: "Keep the fire until dawn on ten nights of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 10, requires: fromGame },
   { id: "fire-all-modes", name: "Every night", desc: `Finish a night in each of the ${countWord(GAME_KEYS.fire.length)} modes of Keep the Fire.`, group: "Keep the Fire", test: (p) => playedAll(p, GAME_KEYS.fire), requires: fromGame },

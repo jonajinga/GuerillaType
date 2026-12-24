@@ -1092,8 +1092,8 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    link of the same words over it said nothing new. So do the drills of
    a language (/drills/fr/), whose title has "Drills" over it. The page
    that plays a picture story, or a unit of a subject, leaves by the button
-   at its top. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/first-keys/", "/picture-stories/", "/courses/"]);
+   at its top, and so does a race of two, under Games. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/first-keys/", "/picture-stories/", "/courses/", "/games/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

@@ -1,0 +1,64 @@
+/* A race of two (src/race-of-two.njk): the road over two plates, one to a
+   half of the keyboard. The gold and the blue are the two cars', the same in
+   both themes. */
+.duo{width:100%;max-width:77.5rem;margin-inline:auto}
+.duo [hidden]{display:none !important}
+.duo__bar{display:flex;align-items:center;gap:var(--space-2);min-height:3.25rem;margin-bottom:var(--space-2)}
+.duo__title{flex:1;margin:0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.1;letter-spacing:-.02em}
+#duo-sound[aria-pressed="true"] [data-off],#duo-sound[aria-pressed="false"] [data-on]{display:none}
+#duo-sound span{display:inline-flex}
+.duo__stage{position:relative;height:26rem;border-radius:var(--radius-lg);overflow:hidden;background:#6d8fa4;touch-action:manipulation}
+.duo__scene{position:absolute;inset:0;overflow:hidden;contain:strict}
+.duo__count,.duo__who{position:absolute;inset:0;display:grid;place-items:center;max-width:none;margin:0;color:#fff;font-size:7rem;font-weight:var(--fw-bold);line-height:1;text-align:center;-webkit-text-stroke:.09em #17120f;paint-order:stroke fill;pointer-events:none;overflow-wrap:anywhere}
+.duo__who{font-size:clamp(3.25rem,10vw,6.75rem)}
+.duo:not([data-phase="hand"]) .duo__who,.duo:not([data-phase="warm"],[data-phase="race"]) .duo__count{display:none}
+.duo__cue{position:absolute;left:50%;top:max(4.1rem,17%);translate:-50% 0;margin:0;padding:.35rem 1.1rem;border-radius:999px;background:var(--bg-0);color:var(--fg-0);font-size:1.25rem;font-weight:var(--fw-bold);white-space:nowrap;display:none}
+.duo[data-phase="warm"] .duo__cue,.duo[data-phase="race"]:is([data-count="3"],[data-count="2"],[data-count="1"]) .duo__cue{display:block}
+.duo__left{position:absolute;inset:auto 0 0;height:.5rem;background:#fff;transform:scaleX(var(--p,0));transform-origin:0 0}
+.duo:not(.is-held,[data-phase="hand"][data-how="turns"]) .duo__held{display:none}
+.duo__held{position:absolute;margin:0;left:50%;top:48%;translate:-50% -50%;padding:.6rem 1.25rem;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font-weight:var(--fw-bold)}
+/* By turns, the name of the one who drives next, and under it what to do. */
+.duo[data-phase="hand"] .duo__held{inset:auto auto .75rem 50%;translate:-50% 0}
+.duo__plates{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-3)}
+.duo__p{--c:#e0a02a;--ci:#17120f;display:grid;justify-items:center;align-content:start;gap:var(--space-2);padding:var(--space-3) var(--space-3) var(--space-4);border-top:.5rem solid var(--c);border-radius:var(--radius-lg);background:var(--bg-2)}
+#duo-p1{--c:#2f6fae;--ci:#fff}
+.duo__name{width:min(100%,15rem);min-height:var(--tap-target);border:2px solid var(--rule);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:var(--fw-bold) 1.4rem/1.2 var(--font-sans);text-align:center}
+.duo:not([data-phase="start"]) .duo__name{min-height:0;border-color:transparent;background:none;font-size:1.1rem;pointer-events:none}
+.duo__name:not(:focus)::placeholder{color:var(--fg-2)}
+.duo:not([data-phase="start"]) .duo__name::placeholder{color:transparent}
+.duo__swap{position:absolute;left:50%;top:1.4rem;translate:-50% 0;z-index:1;background:var(--bg-0)}
+.duo:not([data-phase="start"]) .duo__swap,.duo[data-how="turns"] .duo__swap{display:none}
+.duo__words{display:none;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 1.1rem;max-width:none;min-height:3.6rem;margin:0;font-family:var(--font-typing);font-weight:var(--fw-bold)}
+.duo:is([data-phase="warm"],[data-phase="race"]) .duo__words{display:flex}
+.duo__word{font-size:clamp(2.1rem,4vw,3rem);line-height:1.2;letter-spacing:.02em}
+.duo__word .is-done{color:var(--fg-2)}
+.duo__word .is-now{box-shadow:inset 0 -.3rem 0 var(--c)}
+.duo__word .is-wrong{border-radius:.25rem;background:var(--bad);color:var(--bg-0);text-decoration:underline;box-shadow:none}
+.duo__next{color:var(--fg-2);font-size:clamp(1.25rem,2.2vw,1.6rem)}
+.duo__keys{--cap:clamp(1.6rem,min(3.2vw,4.6svh),2.5rem);display:grid;gap:.25rem}
+.duo__row{display:flex;gap:.25rem;padding-left:calc(var(--in) * var(--cap))}
+.duo__cap{display:grid;place-items:center;width:var(--cap);height:var(--cap);min-height:0;padding:0;border:0;border-radius:.5rem;background:var(--bg-3,var(--rule));color:var(--fg-0);font-family:var(--font-sans);font-size:calc(var(--cap) * .42);font-weight:var(--fw-bold);line-height:1;touch-action:none}
+.duo__cap.is-lit{background:var(--c);color:var(--ci)}
+@media (hover:none) and (pointer:coarse) and (min-width:700px){.duo__keys{--cap:min(7.4vw,4rem)}}
+.duo[data-turn="0"] #duo-p1,.duo[data-turn="1"] #duo-p0,.duo[data-phase="end"] .duo__plates{display:none}
+.duo:is([data-turn="0"],[data-turn="1"]) .duo__plates{grid-template-columns:minmax(0,1fr)}
+.duo[data-phase="start"][data-how="turns"] .duo__keys{display:none}
+.duo__start{display:none;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-3) var(--space-5);margin-top:var(--space-4)}
+.duo[data-phase="start"] .duo__start{display:flex}
+#duo-go{min-width:10rem;justify-content:center}
+.duo__end{display:grid;justify-items:center;align-content:center;gap:var(--space-4);min-height:12.5rem;padding:var(--space-4) var(--space-3);text-align:center}
+.duo__told{margin:0;font-size:clamp(1.75rem,4.4vw,2.75rem);line-height:1.12;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.duo__told:focus{outline:none}
+.duo__lost{margin:0;font-size:var(--fs-400)}
+.duo__acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3)}
+.duo__field{position:fixed;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:1rem}
+@media (max-width:699px){
+  .duo__stage{margin-inline:calc(var(--space-4) * -1);border-radius:0}
+  .duo__p{padding:var(--space-2) var(--space-2) var(--space-3)}
+  .duo__name{font-size:1.25rem}
+  .duo__count{font-size:6rem}
+  .duo__keys{--cap:min(6.4vw,1.9rem)}
+  .duo:not([data-phase="start"]) .duo__keys{display:none}
+}
+/* While they race, a small screen is all theirs. */
+@media (max-width:767.98px),(max-height:520px){html[data-story-run] .site-header{display:none}html[data-story-run] .site-main{padding-top:var(--space-1);padding-bottom:0}}

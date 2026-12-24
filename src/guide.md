@@ -142,7 +142,7 @@ crumbs:
 {% include "partials/guide/ciphers.md" %}
 {% include "partials/guide/fireworks.md" %}
 {% include "partials/guide/keep-the-fire.md" %}
-
+{% include "partials/guide/a-race-of-two.md" %}
 {% include "partials/guide/star-by-star.md" %}
 
 {% include "partials/guide/world-by-world.md" %}

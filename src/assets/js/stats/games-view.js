@@ -16,6 +16,7 @@
    textContent. */
 import { inUnit } from "../util/speed-unit.js";
 import { lastedText } from "../games/lasted.js";
+import { keptOf, keysOf } from "../games/kept.js";
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -35,10 +36,9 @@ export function modeRow(m) {
 /* Every game with a kept round: [{ game, rows: [{ mode, row }] }], in
    the games' own order, each game's modes in theirs. */
 export function gameRows(profile, games) {
-  const by = ((profile && profile.gameStats) || {}).byMode || {};
   return (Array.isArray(games) ? games : []).map((game) => ({
     game,
-    rows: (game.modes || []).map((mode) => ({ mode, row: modeRow(by[mode.key]) })).filter((r) => r.row),
+    rows: (game.modes || []).map((mode) => ({ mode, row: modeRow(keptOf(profile, mode)) })).filter((r) => r.row),
   })).filter((g) => g.rows.length);
 }
 
@@ -57,7 +57,7 @@ export function retiredName(key, games) {
    listed too, under Retired. [{ key, label, row }] by name. */
 export function retiredRows(profile, games) {
   const by = ((profile && profile.gameStats) || {}).byMode || {};
-  const known = new Set((Array.isArray(games) ? games : []).flatMap((g) => (g.modes || []).map((m) => m.key)));
+  const known = new Set((Array.isArray(games) ? games : []).flatMap((g) => (g.modes || []).flatMap((m) => keysOf(m))));
   return Object.keys(by).filter((k) => !known.has(k)).map((key) => ({ key, label: retiredName(key, games), row: modeRow(by[key]) }))
     .filter((r) => r.row).sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
 }

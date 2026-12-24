@@ -44,7 +44,9 @@ let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 const R = await mod("src/assets/js/games/fireworks-rules.js");
-const L = await mod("src/assets/js/games/fireworks-lines.js");
+const L0 = await mod("src/assets/js/games/fireworks-lines.js"), { MORE_PLACES } = await mod("src/assets/js/games/fireworks-far.js"), L = { ...L0, PLACES: [...L0.PLACES, ...MORE_PLACES] };
+const { keptOf } = await mod("src/assets/js/games/kept.js");
+const GAME = (await mod("src/_data/games.js")).default;
 const S = await mod("src/assets/js/games/fireworks-shapes.js");
 const T = await mod("src/assets/js/games/fireworks-shells.js");
 const { blockedIn } = await mod("src/assets/js/engine/wordfilter.js");
@@ -155,7 +157,7 @@ console.log("\n## 3. The shells");
 console.log("\n## 4. The sentences");
 {
   const all = L.PLACES.flatMap((p) => p.acts.flatMap((a) => a.lines));
-  chk(L.PLACES.length === 3 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "three places of three acts, 14 sentences or more in each", all.length);
+  chk(L.PLACES.length === 10 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "ten places of three acts, 14 sentences or more in each", all.length);
   const odd = all.filter((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52);
   chk(!odd.length, "each is five to nine words of letters and one period", odd.join(" | "));
   chk(new Set(all).size === all.length, "none comes twice");
@@ -171,7 +173,7 @@ console.log("\n## 5. The drawings and the colors");
   const twelve = R.SHELLS.map((k) => ({ ring: "two-hoops", cross: "crossette" })[k.id] || k.id), locked = new Set(twelve), rand = mulberry32(77), sent = new Set(), early = new Set();
   chk(twelve.every((id) => T.SHELL[id]), "each of the twelve is a shell of the stage", twelve.filter((id) => !T.SHELL[id]).join());
   const words = L.PLACES.flatMap((q) => q.acts.flatMap((c) => c.lines)).flatMap((v) => v.replace(".", "").split(" ")).concat("jazz", "quiet", "extraordinary");
-  for (const place of ["square", "harbor", "fair", "endless"]) for (let i = 0; i < 4000; i++) {
+  for (const place of Object.keys(T.OWN)) for (let i = 0; i < 4000; i++) {
     const o = { chain: i % 7, fast: i % 5 === 0, place, rand }, w = words[Math.floor(rand() * words.length)];
     early.add(T.shellFor(w, { ...o, seen: early, locked }).id); sent.add(T.shellFor(w, { ...o, seen: sent }).id);
   }
@@ -189,6 +191,18 @@ console.log("\n## 5. The drawings and the colors");
   chk(stage.length === 5 && !low.length, "five stage colors, each 3 to 1 or better on the sky and the ground", stage.map((k) => `${v[k]} ${ratio(v[k], v.sky).toFixed(1)}`).join(", "));
 }
 
+console.log("\n## 5b. The places, and the bests from before them");
+{
+  const list = typeof GAME === "function" ? await GAME() : GAME, g = list.find((v) => v.id === "fireworks"), ids = g.places.flatMap((v) => v.list.map((p) => p.id));
+  chk(ids.length === 10 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
+  chk(ids.every((id) => T.OWN[id] && T.OWN[id].some((k) => T.LOW.has(k)) && T.OWN[id].every((k) => T.SHELL[k])), "each place has shells of its own, one of them on the ground");
+  const m = g.modes.find((v) => v.id === "show"), old = { "fireworks-square": { highScore: 900, rounds: 4, wins: 1, bestCount: 40, topPace: 55, lastPlayedAt: "2026-12-22T10:00:00.000Z" }, "fireworks-harbor": { highScore: 2400, rounds: 2, wins: 2, bestCount: 31, topPace: 40, lastPlayedAt: "2026-12-23T10:00:00.000Z" }, "fireworks-fair": { highScore: 100, rounds: 1, lastPlayedAt: "2026-12-20T10:00:00.000Z" } };
+  const was = JSON.stringify(old), a = keptOf({ gameStats: { byMode: old } }, m), b = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 1200, rounds: 3 } } } }, m), c = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 5000, rounds: 3 } } } }, m);
+  chk(a.highScore === 2400 && a.rounds === 7 && a.wins === 3 && a.bestCount === 40 && a.topPace === 55 && a.lastPlayedAt.startsWith("2026-12-23"), "every old best is found: the highest of the three places is the show's, and their rounds add up", JSON.stringify(a));
+  chk(b.highScore === 2400 && b.rounds === 10 && c.highScore === 5000 && JSON.stringify(old) === was, "a lower score since does not hide it, a higher one passes it, and the old records are not touched");
+  chk(Object.keys(old).every((k) => m.was.includes(k)) && ["square", "harbor", "fair"].every((k) => g.aliases[k] === "show"), "an old address of a place opens the show");
+}
+
 if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 const browser = await chromium.launch();
@@ -198,7 +212,7 @@ async function open(mode, { view = { width: 1440, height: 900 }, mobile = false,
   const p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
-  await p.goto(`${B}/practice/fireworks/${mode === "square" ? "" : `?mode=${mode}`}`, { waitUntil: "load" });
+  await p.goto(`${B}/practice/fireworks/${mode === "square" ? "" : `?place=${mode}`}`, { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
   await p.evaluate((r) => {
     window.__ttGameRate = r; window.__gtLive = [];
@@ -218,7 +232,7 @@ async function typeWord(p, slip = false) {
 }
 
 console.log("\n## 6, 10, 11. A show in each place");
-await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["harbor", { width: 390, height: 844 }, true, "dark"], ["fair", { width: 1440, height: 900 }, false, "dark"]].map(async ([place, view, mobile, scheme]) => {
+await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["harbor", { width: 390, height: 844 }, true, "dark"], ["fair", { width: 1440, height: 900 }, false, "dark"], ["moon", { width: 390, height: 844 }, true, "light"], ["mars", { width: 1440, height: 900 }, false, "light"]].map(async ([place, view, mobile, scheme]) => {
   const { ctx, p, errors } = await open(place, { view, mobile, scheme });
   for (let i = 0; i < 3; i++) await typeWord(p);
   const a = await snap(p);
@@ -264,7 +278,7 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
     kept: (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats,
   }));
   chk(ended && finale && /Largest volley/.test(e.stats) && /Best set off/.test(e.stats), `${place}: the finale and the end come by themselves`, e.title);
-  const mode = (e.kept.byMode || {})[`fireworks-${place}`] || {};
+  const mode = (e.kept.byMode || {})["fireworks-show"] || {};
   chk(mode.highScore > 0 && e.kept.fireworks && e.kept.fireworks.places.join() === place && e.kept.fireworks.shells.length === e.mine, `${place}: its best and the shells are kept in the profile`, JSON.stringify(e.kept.fireworks));
   chk(e.shells === 12 && /earns the|All twelve/.test(e.tip) && !e.wide, `${place}: the card shows the twelve shells and names the nearest one left`);
   chk(sent >= 24, `${place}: a show sends many kinds of shell`, `${sent} kinds`);
@@ -293,6 +307,43 @@ console.log("\n## 7. The frame, one show alone");
   const c = await p.evaluate(() => window.__ttGame.frameCosts().sort((x, y) => x - y));
   const at = (q) => c[Math.floor(c.length * q)];
   chk(from && c.length > 200 && at(0.95) < 4, "the round's own work is under 4 ms a frame at the 95th percentile", `median ${at(0.5).toFixed(2)}, 95th ${at(0.95).toFixed(2)} ms, ${c.length} frames`);
+  await ctx.close();
+}
+
+console.log("\n## 7a. The first word on a slow phone");
+{
+  /* What the first rocket needs, the lit houses, the lights of the shells and
+     their sound desk, is made while the count goes down. Each round is in a
+     browser of its own, at 390 by 500 slowed four times; the slowest key of
+     the first word, from the press to the screen, by the middle of seven. */
+  const worst = [];
+  for (let i = 0; i < 7; i++) {
+    const own = await chromium.launch(), ctx = await own.newContext({ viewport: { width: 390, height: 500 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await ctx.newPage();
+    await p.goto(`${B}/practice/fireworks/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+    await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.tap("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 });
+    await p.evaluate(() => { window.__waits = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "keydown") window.__waits.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); });
+    for (const ch of (await snap(p)).word) { await p.keyboard.press(ch.toLowerCase()); await p.waitForTimeout(220); }
+    await p.waitForTimeout(300); worst.push(Math.max(...await p.evaluate(() => window.__waits))); await own.close();
+  }
+  const mid = worst.slice().sort((x, y) => x - y)[3];
+  chk(mid <= 60, "each key of the first word, its rocket's too, shows within 60 ms", `middle ${mid} ms of ${worst.join(", ")}`);
+}
+
+console.log("\n## 7b. The place, and an old best, on the start screen");
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await ctx.newPage();
+  await ctx.addInitScript(() => { if (!localStorage.getItem("tt:profiles")) { localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, settings: {}, sessions: [], achievements: [], gameStats: { rounds: 3, byMode: { "fireworks-square": { highScore: 900, rounds: 1 }, "fireworks-harbor": { highScore: 2468, rounds: 1, topPace: 55 }, "fireworks-fair": { highScore: 5, rounds: 1 } } } }])); localStorage.setItem("tt:active-profile", JSON.stringify("p_gate")); } });
+  const at = () => p.evaluate(() => ({ now: document.getElementById("gx-now").textContent, place: document.getElementById("gx-place-in").value, top: document.getElementById("gx-pace-top").textContent, url: location.search }));
+  await p.goto(`${B}/practice/fireworks/?mode=harbor`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+  const a = await at();
+  chk(/Show/.test(a.now) && /2,468/.test(a.now) && a.place === "harbor" && /55/.test(a.top), "an old address opens the show at its place, with the best and the pace from before", JSON.stringify(a));
+  await p.selectOption("#gx-place-in", "moon"); const b = await at();
+  await p.goto(`${B}/practice/fireworks/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame); const c = await at();
+  chk(/place=moon/.test(b.url) && c.place === "moon", "the place chosen is in the address, and is kept for next time", JSON.stringify([b.url, c.place]));
+  await p.goto(`${B}/stats/`, { waitUntil: "load" });
+  const row = await p.waitForFunction(() => { const r = document.querySelector('.game-stats__game[data-game="fireworks"]'); return r && r.textContent; }, null, { timeout: 15000 }).then((h) => h.jsonValue(), () => "");
+  chk(/Show/.test(row) && /2,468/.test(row) && !(await p.evaluate(() => !!document.querySelector('.game-stats__game[data-game="retired"]'))), "Stats shows the same best under Show, and none as retired", row);
   await ctx.close();
 }
 
