@@ -37,6 +37,39 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
 - A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
 
+## Release 890: 47 more books, 1,900 in all (2026-12-24)
+
+- The next 47 books from Project Gutenberg. First books by Lermontov, D'Annunzio, Blasco Ibáñez, Freud, Kandinsky, Longinus, Margaret Fuller, Crèvecoeur, Eastman, Rebecca West, Marcus Clarke, Emily Post, Crane, and Werner; and gaps in Cooper, Scott, Hardy, Zola, Melville, Kipling, Wharton, Haggard, Meredith, Gissing, Tagore, Hearn, Nietzsche, and Aristotle.
+- Every book holds every word it was given (0 missing, 0 extra), and `npm run typed-text` finds nothing in them. Two second readers (coding agents, not people) read samples of all 47; what they found was mended in the books' rows. The books were not read whole.
+- Left out, the novels among them by what is known of them and not by a reading here: _The Hungry Stones_, some of whose stories are in _Stories from Tagore_; _The Bible in Spain_, _Roughing It in the Bush_, _The Valley of the Moon_, and _The Four Horsemen of the Apocalypse_ for contempt of a people; and Goethe's _Theory of Colours_, which cannot be followed without its plates.
+- `scripts/import-gutenberg.mjs` joined a large first letter to the word after it even where the letter is a word: "Ihad served". It now keeps the space where the joined word is no word of the book. Of the books already here, only the _Autobiography of Andrew Carnegie_ had it, in two paragraphs. Each is a letter longer for the space, so a place kept in one of those two paragraphs starts it again.
+- The 14 authors new to the library have their notes, read and checked as in the entry below.
+## Release 889: three mice on a roller coaster (2026-12-24)
+
+- Physics' third unit, Energy, for age 11 and up (art/stories/energy.mjs, art/subjects/physics-energy.mjs). Twelve lines, six terms, and six questions, from five pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-energy.md). The track and the columns are drawn from one table of heights, so that the sum is always the same.
+
+## Release 888: a bear, a cub, and a cart (2026-12-24)
+
+- Physics' second unit, Forces, for age 11 and up (art/stories/forces.mjs, art/subjects/physics-forces.mjs). Twelve lines, six terms, and six questions, from eleven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-forces.md).
+
+## Release 887: a hare, a penguin, and a clock (2026-12-24)
+
+- A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
+- The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
+- The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
+## Release 886: fewer words in Account and Settings (2026-12-24)
+
+- Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
+- The word count leaves out the groups' descriptions in `util/settings-copy.js`, which only search reads, as it already left out the explanations. A description that a page prints is still counted from the page.
+
+## Release 885: the first key of a game (2026-12-24)
+
+- A game makes no sound until a key is typed, and so it made the browser's audio context under that first key, which cost it 30 ms or more on a slow phone. The shell now makes the context at the start of a round, in silence, and only with game sounds on (`ready` in games/sounds.js). It waits for the next painted frame, so the press itself answers first.
+- Measured at 390 by 500 with the processor slowed four times, the middle of seven rounds, each in a new browser: Star by Star 64 ms to 24, Boss Battle 56 to 32. Fireworks stayed near 130, which is its own drawing and not the sound.
+- The first key wakes a context that a phone has put to sleep, and its sound waits for nothing.
+- Play together does the same for its rooms. The game-sounds gate holds all of it (C2).
+
 ## Release 884: fewer words among friends and camps (2026-12-24)
 
 - Notes on Friends, Camp race, Reading together, Relay, Bracket, a family, gifts, live races, and the Service board lose what the page or its guide already says.
@@ -177,7 +210,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - After the typed finale comes a great one made from the show's own words, about 20 seconds. The score is already made, so Enter or See the score ends it at once.
 - Only the place being played is fetched; Endless fetches the next one in its rest.
 - The sound is the shells' own (fx/shell-sound.js), played into the games' own bus, so the Game sounds switch and volume rule it. A sound is handed over a quarter of a second ahead at most, so a pause stops both.
-- Nothing flashes more than twice in a second, where three is the most that is safe. New gates: fireworks-pieces counts each shell alone, and fireworks-flash plays the game itself with a scripted typist, counts with scripts/lib/flash.mjs, and fails if the stage left anything out while it counted, since a slow machine draws a calmer show than a fast one. What holds it: no part of the sky opens more than twice in a second, the ground takes one piece at a time in a place, and a shell among others has half its sparks.
+- Nothing flashes more than twice in a second, where three is the most that is safe. New gates: fireworks-pieces counts each shell alone, and fireworks-flash plays the game itself with a scripted typist, counts with scripts/lib/flash.mjs, and fails if the stage left anything out while it counted, since a slow machine draws a calmer show than a fast one. What holds it: no part of the sky opens more than twice in a second, the ground takes one piece at a time in a place, a shell keeps clear of a fire below it, a shell among others has half its sparks, and past one opening in a second for each 340 px of width a shell is smaller and fainter.
 - On a slow machine the stage drops its wide glows and smoke first, then sharpness, and draws the ground a piece at a time out of sight while the shells keep every frame. The scene's work is under 4 ms a frame at the 95th percentile with no graphics chip.
 - Gates: fireworks and fireworks-endless know the new stage; fireworks also holds that every shell can be sent and none of the twelve before its time.
 

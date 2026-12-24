@@ -515,7 +515,10 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fw__fuse{height:5px;border-radius:3px;background:var(--bg-3);overflow:hidden}
 .gx-fw__fuse i{display:block;height:100%;background:var(--fg-0);transform:scaleX(0);transform-origin:left}
 .gx-fw-line[data-low] .gx-fw__fuse i{background:var(--bad)}
-.gx-fw__now{margin-top:var(--space-3);min-height:1.5em;font-size:clamp(1.25rem,2.6vw,1.75rem);line-height:1.5;text-align:center;color:var(--fg-0)}
+/* Each row's height with the underline of a word in it, so the stage over
+   the line does not change size as the first line appears: it would be
+   painted again whole. */
+.gx-fw__now{margin-top:var(--space-3);min-height:calc(1.5em + 3px);font-size:clamp(1.25rem,2.6vw,1.75rem);line-height:1.5;text-align:center;color:var(--fg-0)}
 .gx-fw__w{display:inline-block;border-bottom:3px solid transparent}
 .gx-fw__w.is-now{border-bottom-color:var(--fg-0)}
 .gx-fw__w.is-done,.gx-fw__w .is-done{color:var(--fg-2)}
@@ -535,6 +538,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-fw__fuses{gap:2px}
   .gx-fw__fuses i{width:5px}
   .gx-fw__now,.gx-fw__next{min-height:3em;text-align:left}
+  .gx-fw__now{min-height:calc(3em + 6px)}
 }
 .gx-arena[data-compact] .gx-fw__next,.gx-arena[data-compact] .gx-fw__title{display:none}
 .gx-arena[data-compact] .gx-fw__now{margin-top:var(--space-1)}

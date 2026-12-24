@@ -5,8 +5,8 @@ order: 9837
 title: "Catch the Word goes to the orchard"
 labels: [games]
 ---
-- New: Catch the Word is played in an orchard. Each word hangs with a fruit under it, a larger one for a longer word, and your own gorilla catches it from a cart, in what it wears.
-- New: The crates fill with what you catch, the evening comes on as you play, and the round's end shows how it went before its score.
-- New: Your typing makes a tune, which rises as your combo grows. The Game sounds switch turns it off.
+- New: Catch the Word is played in an orchard. Your own gorilla, in what it wears, catches each word's fruit from a cart.
+- New: A longer word has a larger fruit. The crates fill, and the evening comes on as you play.
+- New: Your typing plays a tune that rises with your combo. The Game sounds switch turns it off.
 - New: In Defuse the fruit hangs on a thread, and falls when the bar runs out.
 - Better: Each mode has a picture on the start screen. Press it to choose another.

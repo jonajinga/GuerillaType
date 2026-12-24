@@ -136,7 +136,7 @@ export function mountFind({ signal } = {}) {
     results.hidden = !shown.length;
     const q = `“${raw}”`;
     const line = shown.length ? `${shown.length} ${shown.length === 1 ? "setting matches" : "settings match"} ${q}.` : `No settings match ${q}.`;
-    if (!shown.length) emptyText.textContent = `${line} Try a shorter word, or another word for the same thing, such as font, sound or keyboard.`;
+    if (!shown.length) emptyText.textContent = `${line} Try a shorter word, or another word for the same thing.`;
     empty.hidden = !!shown.length;
     say(line, now);
     return shown.length;
