@@ -212,7 +212,8 @@ try {
   const run = pR.sessions[0];
   chk(JSON.stringify(run.tags) === JSON.stringify(["tired", "coffee"]) && /^\d{4}-/.test(run.tagsAt || ""), "pressing them files the tags on that run, with a time", JSON.stringify({ tags: run.tags, tagsAt: run.tagsAt }));
   chk(await page.$eval('#tt-run-tags [data-tag][data-tag="tired"]', (b) => b.getAttribute("aria-pressed")) === "true", "the row shows it is on");
-  chk(await page.$eval("#tt-run-tags .run-tags__btn", (b) => `${b.textContent.trim()} | ${b.getAttribute("aria-label")}`) === "tired, after coffee | Tags on this run: tired, after coffee", "and the button says the run's tags", await page.$eval("#tt-run-tags .run-tags__btn", (b) => b.outerHTML.replace(/<svg.*?<\/svg>/g, "")));
+  const quickOn = await page.$$eval("#tt-run-tags .run-tags__quick", (els) => els.filter((b) => b.getAttribute("aria-pressed") === "true" && b.offsetWidth > 0).map((b) => b.querySelector(".run-tags__name").textContent.trim()));
+  chk(JSON.stringify(quickOn) === JSON.stringify(["tired", "after coffee"]) && await page.$eval("#tt-run-tags .run-tags__btn", (b) => b.textContent.trim()) === "More tags", "and each of the run's tags stands on the card, pressed, beside More tags", JSON.stringify(quickOn));
   await page.click('#tt-run-tags [data-tag][data-tag="coffee"]');
   pR = await profileOf(page);
   chk(JSON.stringify(pR.sessions[0].tags) === JSON.stringify(["tired"]) && pR.sessions[0].tagsAt >= run.tagsAt, "pressing one again takes it off, with a new time", JSON.stringify(pR.sessions[0].tags));
