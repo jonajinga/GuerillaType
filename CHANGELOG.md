@@ -18,6 +18,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The guide says "some of the games", so that it need not name each.
 - New gate: together-music, with accounts on only. It plays the page.
 
+## Release 935: the quotes page is light (2026-12-24)
+
+- /quotes/ drew every one of its rows and hid all but 200: some 57,000 elements, and a file of 2.4 MB on every visit. It now draws a row when it is first shown, 80 at a time, and asks for the file only when a search, a filter, a sort, a random quote or Show more needs it. About 2,300 elements at rest. The HTML is as it was, 150 quotes to a page and a pager to the rest, so every quote is still a plain link for a search engine and without JavaScript.
+- `util/list-controls.js`, for every list page: the first draw leaves the rows where they stand when they are in order already. It lifted them out and put them back, so a phone painted the list twice, the second time late. `/myths/` and `/proverbs/` gained more than 20 points in Lighthouse by this alone.
+- Also for every list: with more shown than a page, the browser's history keeps how many and the row at the top, so Back returns to the row that was opened. Focus goes to the first new row after Show more where the rows come from files (the poems too).
+- `mode-pages`, part Q, holds it: the rows in the page, the files asked for, the order, the focus, and Back. What each filter, sort and search of the quotes must give is now worked out from the HTML of all their pages.
+
 ## Release 934: Music that follows the round (2026-12-24)
 
 - The owner asked how sound could add intensity to a round, and said of the trial, "The scores are fantastic". Typing Race, Boss Battle, and Keep the Fire have it first.

@@ -205,7 +205,9 @@ if (doing("C")) {
     async () => { for (const url of ["/practice/boss/?mode=calm", "/practice/keep-the-fire/?mode=calm"]) { const { ctx, p } = await open(url); await begin(p); await p.waitForTimeout(url.includes("boss") ? 2600 : 1500); await type(p, { keys: 4, gap: 60 }); await p.waitForTimeout(500); const m = await music(p); chk(!m.playing && !m.heard.length, `${url}: One at a time has no music`); await ctx.close(); } },
   ];
   const played = (name, url, prefs, how, want) => async () => {
-    const { ctx, p, errors } = await open(url, prefs); await begin(p); if (how.rate) await p.evaluate((r) => { window.__ttGameRate = r; }, how.rate);
+    const { ctx, p, errors } = await open(url, prefs);
+    if (how.best) { await p.evaluate((key) => { const all = JSON.parse(localStorage.getItem("tt:profiles")); all[0].gameStats.byMode = { [key]: { highScore: 1, rounds: 1 } }; localStorage.setItem("tt:profiles", JSON.stringify(all)); }, how.best); await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame); }
+    await begin(p); if (how.rate) await p.evaluate((r) => { window.__ttGameRate = r; }, how.rate);
     await type(p, how); await stateIs(p, "end", 60000).catch(() => {});
     const m = await music(p), end = m.heard.slice(-2).join(), last = await p.evaluate(() => window.__ttGame.sounds().last);
     chk(end === `hush,${want}` && !["win", "lose", "best", "wave"].includes(last), `${name}: ${want === "win" ? "won" : "lost"}, with the silence and the end, and no other end`, `${m.heard.slice(-8).join(" ")}; ${last}`);
@@ -217,6 +219,9 @@ if (doing("C")) {
     played("Typing Race", "/practice/race/?mode=pro", {}, { gap: 260 }, "loss"),
     played("Boss Battle", "/practice/boss/", pace("boss-battle", 15), { rate: 3, gap: 0, limit: 150000 }, "win"),
     played("Boss Battle", "/practice/boss/", pace("boss-battle", 100), { rate: 2, gap: 700 }, "loss"),
+    /* Lost, but the best yet: the bright end. */
+    played("Boss Battle, lost with a new best", "/practice/boss/", pace("boss-battle", 100), { rate: 2, gap: 700, best: "boss-battle" }, "win"),
+    played("Keep the Fire, the watch lost with a new best", "/practice/keep-the-fire/?mode=watch", pace("fire-watch", 100), { rate: 2, gap: 250, best: "fire-watch" }, "win"),
     played("Keep the Fire", "/practice/keep-the-fire/", pace("fire-short", 15), { rate: 5, gap: 0, limit: 150000 }, "win"),
     played("Keep the Fire", "/practice/keep-the-fire/", pace("fire-short", 100), { rate: 2, gap: 900 }, "loss"),
   );

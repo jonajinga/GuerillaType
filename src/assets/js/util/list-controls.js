@@ -28,12 +28,14 @@
                       the count's words (a library page shows its own
                       hundred books until something is chosen).
 
-     load(state)      for a list too long for one page (the poems): the
-                      rows live in data files, and this returns the ones
-                      that could match what is chosen, as a promise of
-                      [{ id, facets, hay, sv, make }], `make` drawing the
-                      row when it is first shown; null leaves the page's
-                      own rows. `total` is then how many there are in all.
+     load(state, n)   for a list too long for one page (the poems, the
+                      quotes): the rows live in data files, and this
+                      returns the ones that could match what is chosen, as
+                      a promise of [{ id, facets, hay, sv, make }], `make`
+                      drawing the row when it is first shown; null leaves
+                      the page's own rows. `n` is how many are to be shown.
+                      `total` is then how many there are in all, and with
+                      `goesOn` Show more counts to it with nothing chosen.
 
    With `keepOrder` (the quotes, poems, idioms, parables and songs),
    the order of the rows a search, a filter or a sort leaves is kept in
@@ -43,7 +45,10 @@
 
    What is chosen lives in the address (?q=…&kind=…&sort=…), so a list
    can be shared and Back undoes a filter, and in this browser
-   (tt:list:<page>), so the page opens as it was left. A list with groups
+   (tt:list:<page>), so the page opens as it was left. How many rows Show
+   more has shown, and the row at the top of the screen, are kept with the
+   page's place in the browser's history, so Back to a list finds the row
+   that was opened. A list with groups
    (the lessons' stages, the word lists' kinds) keeps them in its own
    order and drops them for any other sort.
 
@@ -129,19 +134,20 @@ export function mountListControls(opts) {
   const rows = readRows();
   const ownRows = rows.slice();
   /* Rows from data files, asked for before a draw (opts.load). */
-  let loadedFor = null;
+  let loadedFor = null, lastGot = null;
+  if (opts.load) rows.now = ownRows;
   async function loadRows() {
     const mine = (loadedFor = {});
     let got = null, failed = false;
-    try { got = await opts.load(state); } catch (e) { console.warn("[list] load", e); failed = true; }
+    try { got = await opts.load(state, limit); } catch (e) { console.warn("[list] load", e); failed = true; }
     if (loadedFor !== mine) return false;
     results.toggleAttribute("data-lc-failed", failed);
-    const next = got ? got.map((r, i) => (r.i = i, "el" in r ? r : Object.defineProperty(Object.assign(r, { home: null, group: null, prog: null, slot: null }), "el", { configurable: true, get() { const el = r.make(); Object.defineProperty(r, "el", { value: el }); return el; } }))) : failed ? [] : ownRows;
+    const next = got && got === lastGot && rows.got ? rows.got : got ? got.map((r, i) => (r.i = i, "el" in r ? r : Object.defineProperty(Object.assign(r, { home: null, group: null, prog: null, slot: null }), "el", { configurable: true, get() { const el = r.make(); Object.defineProperty(r, "el", { value: el }); return el; } }))) : failed ? [] : ownRows;
+    if (got) { lastGot = got; rows.got = next; }
     if (next !== rows.now) {
       for (const el of results.querySelectorAll(opts.rowSelector || ".lc-row")) el.remove();
       rows.splice(0, rows.length, ...next);
       rows.now = next;
-      lastOrder = null;
       loadProgress();
     }
     return true;
@@ -193,6 +199,25 @@ export function mountListControls(opts) {
     const qs = query(state);
     try { if (qs) localStorage.setItem(NS + page, qs); else localStorage.removeItem(NS + page); } catch {}
   }
+  /* What the browser keeps with this place in its history: how many rows
+     are shown, when Show more has shown more than a page. */
+  function placeState() {
+    const { lcShown, lcRow, ...rest } = history.state || {};
+    return limit > pageSize ? { ...rest, lcShown: limit } : Object.keys(rest).length ? rest : null;
+  }
+  /* A list with more shown than a page is drawn after the browser has
+     looked for the old place on it, so the place is kept as a row. */
+  function keepRow() {
+    if (limit <= pageSize) return;
+    const at = shown.find((r) => r.el.getBoundingClientRect().bottom > 0);
+    try { history.replaceState({ ...placeState(), ...(at && scrollY > 0 ? { lcRow: [at.id, Math.round(at.el.getBoundingClientRect().top)] } : {}) }, ""); } catch {}
+  }
+  function backToRow() {
+    const [id, top] = (history.state && history.state.lcRow) || [];
+    const r = id && shown.find((x) => x.id === id);
+    if (r) window.scrollBy(0, r.el.getBoundingClientRect().top - top);
+  }
+  const keptLimit = () => Math.max(pageSize, Number(history.state && history.state.lcShown) || 0);
   /* The address follows the controls. A new filter or sort is a step
      Back can undo; typing in the search changes the step it is on. */
   function commit(push) {
@@ -202,7 +227,7 @@ export function mountListControls(opts) {
     const s = sp.toString();
     const url = location.pathname + (s ? "?" + s : "") + location.hash;
     if (url !== location.pathname + location.search + location.hash) {
-      try { history[push ? "pushState" : "replaceState"](history.state, "", url); } catch {}
+      try { history[push ? "pushState" : "replaceState"](placeState(), "", url); } catch {}
     }
     save();
   }
@@ -247,7 +272,7 @@ export function mountListControls(opts) {
 
   /* ── drawing ─────────────────────────────────────────────────────── */
   let skipped = 0;
-  let limit = pageSize, matched = [], shown = [], mode = groups.length ? "grouped" : "flat", lastOrder = null;
+  let limit = keptLimit(), matched = [], shown = [], mode = groups.length ? "grouped" : "flat";
   function draw() {
     if (!opts.load) return drawNow();
     return loadRows().then((ok) => { if (ok) drawNow(); });
@@ -281,29 +306,28 @@ export function mountListControls(opts) {
         const h = !rows.some((r) => r.group === g && on.has(r));
         if (g.hidden !== h) g.hidden = h;
       }
-      lastOrder = null;
     } else {
       const box = flat || opts.box || (rows[0] && rows[0].home);
       if (mode !== "flat" && flat) {
         if (groupsWrap) groupsWrap.hidden = true;
         flat.hidden = false;
-        lastOrder = null;
       }
       mode = "flat";
-      if (opts.load) for (const el of [...box.children]) el.remove();
+      if (opts.load) { const els = new Set(shown.map((r) => r.el)); for (const el of [...box.children]) if (!els.has(el)) el.remove(); }
       else for (const r of rows) if (!on.has(r) && !r.el.hidden) r.el.hidden = true;
-      /* Move only the rows shown, and only when their order changed. */
-      const same = lastOrder && lastOrder.length === shown.length && lastOrder.every((r, i) => r === shown[i]);
-      if (box && !same) {
+      /* Move only the rows shown, and only when their order changed: rows
+         already in order where they stand, with hidden ones between, stay.
+         To lift them out and put them back painted the list twice. */
+      const inOrder = () => { let k = 0; for (const el of box.children) if (k < shown.length && shown[k].el === el) k++; return k === shown.length; };
+      if (box && !inOrder()) {
         const frag = document.createDocumentFragment();
         for (const r of shown) frag.appendChild(r.el);
         box.appendChild(frag);
       }
-      lastOrder = shown;
       for (const r of shown) if (r.el.hidden) r.el.hidden = false;
     }
     if (moreWrap) {
-      const left = matched.length - shown.length;
+      const left = (opts.goesOn && !filtered() && !state.sort ? Math.max(opts.total, matched.length) : matched.length) - shown.length;
       moreWrap.hidden = left <= 0;
       if (left > 0) moreBtn.textContent = `Show ${fmt(Math.min(pageSize, left))} more`;
     }
@@ -416,11 +440,19 @@ export function mountListControls(opts) {
   if (moreBtn) moreBtn.addEventListener("click", () => {
     const from = shown.length;
     limit += pageSize;
-    draw();
-    const first = shown[from];
-    const link = first && first.el.querySelector("a[href]");
-    if (link) link.focus();
+    const drawn = draw();
+    const goOn = () => {
+      const first = shown[from];
+      const link = first && first.el.querySelector("a[href]");
+      if (link) link.focus();
+      try { history.replaceState(placeState(), ""); } catch {}
+    };
+    /* Rows from data files come a moment later. */
+    if (drawn) drawn.then(goOn); else goOn();
   });
+
+  results.addEventListener("click", (e) => { if (e.target.closest("a[href]")) keepRow(); }, true);
+  window.addEventListener("pagehide", keepRow);
 
   /* ── the sheet: the sort and the filters, at every width ─────────── */
   let returnFocus = false;
@@ -471,7 +503,7 @@ export function mountListControls(opts) {
   /* ── Back and Forward, and a page shown again from memory ────────── */
   window.addEventListener("popstate", () => {
     Object.assign(state, fromParams(new URLSearchParams(location.search)));
-    limit = pageSize;
+    limit = keptLimit();
     toControls();
     draw();
     save();
@@ -500,8 +532,11 @@ export function mountListControls(opts) {
   if (stored) commit(false);
   showNamed();
   /* Ready when the first draw is: with rows from data files, when they come. */
-  if (first) first.then(() => { root.dataset.lcReady = ""; });
-  else root.dataset.lcReady = "";
+  const ready = () => {
+    root.dataset.lcReady = "";
+    if (limit > pageSize) requestAnimationFrame(backToRow);
+  };
+  if (first) first.then(ready); else ready();
 
   return {
     rows, state,
@@ -516,7 +551,6 @@ export function mountListControls(opts) {
     reread() {
       rows.splice(0, rows.length, ...readRows());
       for (const el of filterEls) { const k = el.dataset.lcFilter; if (state.f[k] && !hasOption(el, state.f[k])) delete state.f[k]; }
-      lastOrder = null;
       loadProgress();
       toControls();
       draw();

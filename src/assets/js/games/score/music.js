@@ -20,6 +20,8 @@
      over      true or false once the round is won or lost: the music is silent
                for a moment and then plays its end, which takes the place of the
                shell's win and lose
+     score     with `over`, the round's score, where a lost round can be a new
+               best: that has the bright end
 
    Each number must be something the picture already shows: the music is never the
    only sign of anything.
