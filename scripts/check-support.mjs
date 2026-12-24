@@ -112,7 +112,12 @@ function* walk(dir) {
 const KOFI = /(?<![A-Za-z])(?:[Kk][Oo][\s._-][Ff][Ii]|kofi|KOFI|KoFi)(?![a-z])/;
 const KOFI_BYTES = /(?<![A-Za-z])ko-fi/i;
 const BYTES = /\.(png|jpe?g|webp|avif|gif|ico|woff2?|ttf|otf|m4a|mp3|ogg|wav|mp4|webm|pdf|zip|gz|br|wasm|bin)$/i;
-const kofiIn = (rel, text) => (BYTES.test(rel) ? KOFI_BYTES : KOFI).exec(text);
+/* Find a poem's index gives each word the poems that hold it, as numbers in
+   base 36 with a dot between them (engine/poem-id.js, placesOf), and one such
+   list has "ko.fi" in it. Those lists alone are left out: a word of the index,
+   or a value with anything else in it, is read as every file is. */
+const POEM_WORDS = /^data\/poems\/w\/[^/]+\.json$/, PLACES = /(?<=":\s*")[0-9a-z]{1,4}(?:\.[0-9a-z]{1,4})+(?=")/g;
+const kofiIn = (rel, text) => (BYTES.test(rel) ? KOFI_BYTES : KOFI).exec(POEM_WORDS.test(rel) ? text.replace(PLACES, (m) => "0".repeat(m.length)) : text);
 
 /* Every string of the words, however deep. */
 function strings(v, out = []) {
