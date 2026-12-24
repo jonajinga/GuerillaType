@@ -135,7 +135,7 @@ export const DEFAULTS = {
   "pref-keyboardStill": false,
   "pref-motion": true,
   "pref-keyboardHidden": false,
-  "pref-keyboardEffects": "calm",
+  "pref-keyboardEffects": "effects",
   "pref-plainKeyboard": false,
   "pref-handGuide": "lessons",
   "pref-showTicker": false,

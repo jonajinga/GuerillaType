@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /* The Fireworks game does not flash (the owner's safety rule, December 23,
    2026). WCAG 2.3.1 allows three flashes in a second over a quarter of any
-   part of the view 10 degrees across; this fails at three with less than a
-   little room before a fourth, or at more, and says where each show stands,
-   two being the aim.
+   part of the view 10 degrees across; this allows two, so that a machine that
+   draws unevenly stays within three.
 
    It plays the game itself (games/fireworks.js) in a page of its own, with
    a scripted typist, one frame for each sixtieth of a second, however long
@@ -25,7 +24,7 @@ const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.
 const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 90 3", "square 1024 640 120 4", "endless 390 560 100 5", "endless 1440 640 60 6"];
 const ALL = ["square", "harbor", "fair", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
-const MOST = 3, ROOM = 0.24, TYPED_S = Number(process.env.TYPED) || 26;
+const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); ok ? pass++ : fail++; };
 
@@ -69,15 +68,13 @@ async function play(what) {
   }, { mode, w, h, wpm, seed, secs: TYPED_S });
   await ctx.close();
   if (process.env.TOLD) console.log(`  ${what}: worst from ${light0(out)}\n${out.told.filter(([v]) => v > out.light.at - 2 && v < out.light.at + 1).map((v) => "    " + v.join(" ")).join("\n")}`);
-  const { light, red } = out, bad = light.most > MOST || (light.most === MOST && light.next >= ROOM) || red.most > MOST;
+  const { light, red } = out, bad = light.most > MOST || red.most > MOST;
   chk(!bad && !errors.length && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
-  return light.most;
 }
 
 console.log("## The Fireworks game, played");
-const left = shows.slice(), worst = [];
-await Promise.all(Array.from({ length: Math.min(Number(process.env.JOBS) || 3, left.length) }, async () => { while (left.length) worst.push(await play(left.shift())); }));
-console.log(`  ${worst.filter((n) => n <= 2).length} of ${worst.length} shows keep to two or fewer`);
+const left = shows.slice();
+await Promise.all(Array.from({ length: Math.min(Number(process.env.JOBS) || 3, left.length) }, async () => { while (left.length) await play(left.shift()); }));
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

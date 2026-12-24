@@ -525,7 +525,7 @@ export function runGame(game) {
     tally.right++;
     tally.rights.push(gameMs);
     if (!buffer) tally.burstAt = gameMs;
-    playKey();
+    playKey(ch);
     bad = false;
     if (res === "done") {
       /* The speed of the keys alone: a word's letters after its first,

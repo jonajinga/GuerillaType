@@ -51,6 +51,19 @@
       <p class="gx-now" id="gx-now" aria-hidden="true"><b>{{ tabs[0].label }}</b></p>
       {%- endif %}
       <p class="gx-start__line" id="gx-mode-line" role="status" hidden></p>
+      {%- if g.fires %}
+      {#- Which fire burns (Keep the Fire): a small picture of each. It is a look and changes no rule, so it has no sentence. -#}
+      <div class="gx-fires" role="group" aria-label="Fire">
+        {%- for f in g.fires %}
+        <button type="button" class="gx-firekey" data-gx-fire="{{ f.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-label="{{ f.label }}" data-gx-fire-name="{{ f.label }}"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path fill="#33241c" d="M5 27.5h22a1.5 1.5 0 0 1 0 3H5a1.5 1.5 0 0 1 0-3z"/><path fill="{{ f.colors[0] }}" d="M16 2c1 5 8 8 8 16a8 8 0 0 1-16 0c0-4 2-6 3-9 1 2 2 3 3 3 0-4 1-7 2-10z"/><path fill="{{ f.colors[1] }}" d="M16 10c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 1 1 1 2 2 2 0-3 0-5 1-7z"/><path fill="{{ f.colors[2] }}" d="M16 18c1 1 2 2 2 4a2 2 0 0 1-4 0c0-2 1-3 2-4z"/></svg></button>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+      {%- if g.fires %}
+      {#- Only the chosen fire's name is written, under the row, as the
+          Fireworks row does; each key keeps its name for a screen reader. -#}
+      <p class="gx-now gx-firenow" id="gx-firenow" aria-hidden="true"><b>{{ g.fires[0].label }}</b></p>
+      {%- endif %}
       {#- Save results off (release 517): one plain line, so nobody forgets. -#}
       <p class="gx-start__line" id="gx-save-off" hidden>Results are not being saved. <a href="/settings/after-a-run/#pref-saveResults">Save results</a> is off.</p>
       {%- if g.words %}

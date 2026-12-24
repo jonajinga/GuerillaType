@@ -1,0 +1,95 @@
+/* The footer as the mark's own keyboard (plans/footer.md, direction 1),
+   as it would stand in a stylesheet of its own. The one difference:
+   the prototype asks its stage for its width (@container site), and the
+   site would ask the window (@media). */
+.gf{--k:.62px;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m10.7 14 6.7-6.6q.3-.3.3-.7l-.3-.8a1 1 0 0 0-1.5 0L10 12 4 6l-.7-.3-.7.3a1 1 0 0 0 0 1.5l6.7 6.7q.7.6 1.4 0'/%3E%3C/svg%3E");position:relative;margin-top:var(--space-4);padding:0 0 var(--space-4);font-family:var(--font-sans);color:var(--fg-0);
+  --key-cap:var(--key-cap-c);--word:var(--key-word,var(--fg-0));--gf-ink:var(--fg-0);--gf-paper:var(--bg-0)}
+/* Room for the head above the board, for the frame round it, and for the
+   feet: set here, so that the drawing moves nothing when it comes. */
+.gf__body{position:relative;box-sizing:border-box;width:min(100% - 20px, 1216px);margin-inline:auto;
+  padding:calc(123 * var(--k)) calc(50 * var(--k)) 0 calc(51 * var(--k))}
+.gf__art{position:absolute;inset:0;pointer-events:none}
+.gf__art svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.gf__board{position:relative;padding:12px 10px 16px;border-radius:calc(17 * var(--k))}
+/* Before the drawing comes, and without scripts: the board alone. */
+.gf:not([data-drawn]) .gf__board{background:var(--key-plate);box-shadow:0 0 0 calc(15 * var(--k)) var(--gf-ink)}
+.gf__row{margin:0 0 8px}
+.gf__row:nth-child(1){margin-right:calc(58 * var(--k))}
+.gf__row:nth-child(2){margin-right:calc(97 * var(--k))}
+.gf__title{margin:0;font-size:1rem;font-weight:600;line-height:1.25}
+.gf__name{display:none}
+.gf__links{list-style:none;margin:0;padding:8px 0 4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 6px}
+.gf__group,.gf__links a,.gf__bar,.gf__next{box-sizing:border-box;display:flex;align-items:center;min-height:48px;margin:0;border:0;border-radius:10px;
+  background:var(--key-cap);color:var(--word);box-shadow:0 4px 0 var(--key-side);font:600 1rem/1.25 var(--font-sans);text-decoration:none;text-align:left;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform var(--t-key) ease-out,box-shadow var(--t-key) ease-out}
+.gf__group{width:100%;gap:8px;padding:6px 14px}
+.gf__group span{flex:1}
+/* The chevron is one mask here, not a drawing in every page's markup. */
+.gf__group::after{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--chev) center/20px no-repeat;mask:var(--chev) center/20px no-repeat;transition:transform 150ms var(--ease)}
+.gf__group[aria-expanded=true]::after{transform:rotate(180deg)}
+.gf__links a{justify-content:center;padding:4px 6px;font-weight:500;font-size:.9375rem;text-align:center}
+.gf :is(.gf__group,.gf__links a,.gf__next,button.gf__bar):active,.gf__group[aria-expanded=true]{transform:translateY(3px);box-shadow:0 1px 0 var(--key-side);transition:none}
+.gf__links a[aria-current]{background:var(--fg-0);color:var(--bg-0);font-weight:600;transform:translateY(3px);box-shadow:0 1px 0 var(--key-on-side)}
+.gf :is(a,button,input):focus-visible{outline:2px solid var(--fg-0);outline-offset:2px}
+[data-rows] :where(.gf__title:has([aria-expanded=false]))+.gf__links{display:none}
+.gf:not([data-rows]) .gf__group{display:none}
+.gf:not([data-rows]) .gf__name{display:block;padding:6px 4px}
+/* The last row: the space bar with the day's line, and where to go next. */
+.gf__last{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.gf__bar{position:relative;width:100%;min-height:84px;padding:10px 14px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.gf__cue{font-size:.8125rem;font-weight:500;color:var(--fg-2)}
+.gf__line{font:400 1.0625rem/1.45 var(--font-mono);white-space:pre-wrap;color:var(--fg-0)}
+.gf__bar[data-on] .gf__line{color:var(--fg-2)}
+.gf__line i{font-style:normal}
+.gf__line .ok{color:var(--fg-0);font-weight:600}
+.gf__line .no{color:var(--bg-0);background:var(--fg-0);text-decoration:line-through}
+.gf__line .at{box-shadow:-2px 0 0 var(--fg-0)}
+.gf__bar input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px}
+.gf__bar:has(input:focus){outline:2px solid var(--fg-0);outline-offset:2px;transform:translateY(3px);box-shadow:0 1px 0 var(--key-side)}
+.gf__next{gap:10px;padding:8px 14px;justify-content:space-between}
+.gf__next small{display:block;font-size:.8125rem;font-weight:500;color:var(--fg-2)}
+.gf__next svg{flex:none}
+/* The feet, and the maker's plate that stands between them. */
+.gf__feet{position:relative;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;min-height:calc(max(79 * var(--k), 15 * var(--k) + 54px));
+  padding:calc(15 * var(--k) + 8px) calc(20 * var(--k)) 0 calc(126 * var(--k));margin:0}
+.plate{display:inline-flex;align-items:stretch;min-height:44px;border:1px solid var(--fg-0);border-radius:6px;background:var(--bg-0);color:var(--fg-0);text-decoration:none;line-height:1}
+.plate>*{display:flex;align-items:center}
+.plate>span{padding:0 12px;background:var(--fg-0);color:var(--bg-0);border-radius:4px 0 0 4px;font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.plate>b{padding:0 16px;font-size:1.25rem;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.gf__end{box-sizing:border-box;width:min(100% - 32px, 1072px);margin:0 auto;padding-top:14px;border-top:1px solid var(--rule-soft);font-size:.9375rem;line-height:1.5;color:var(--fg-2)}
+.gf__end p{margin:0 0 6px;max-width:none}
+.gf__end a{color:var(--fg-0)}
+@container site (min-width:768px){
+  .gf{margin-top:var(--space-6)}
+  .gf__body{width:min(100% - 24px, 1216px)}
+  .gf__board{padding:14px 12px 18px}
+  .gf__row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .gf .gf__group{display:none}
+  .gf .gf__name{display:block;padding:0}
+  .gf__title{flex:none;width:5.25rem;font-size:.875rem}
+  .gf .gf__title+.gf__links{display:flex;flex:1;gap:6px;padding:0}
+  .gf__links li{flex:1 1 auto}
+  .gf__links a{min-height:46px;padding:4px 7px;font-size:.875rem}
+  .gf__last{flex-direction:row;gap:6px;margin-top:14px}
+  .gf__bar{flex:1;width:auto;min-height:66px;padding:8px 18px}
+  .gf__next{flex:0 0 auto;min-width:10rem}
+}
+@container site (min-width:1024px){
+  .gf{--k:1.1px}
+  .gf__board{padding:16px 16px 20px}
+  .gf__title{width:9.5rem;font-size:.9375rem;padding-left:4px}
+  .gf__links a{min-height:48px;font-size:.9375rem;padding:4px 10px}
+  .gf .gf__title+.gf__links{gap:8px}
+  .gf__last{gap:8px}
+  .gf__bar{min-height:72px;padding:8px 22px}
+  .gf__line{font-size:1.25rem}
+  .gf__next{min-width:13rem;padding-inline:18px}
+  .gf__end{display:flex;flex-wrap:wrap;gap:0 24px;justify-content:space-between}
+}
+@media (hover:hover){.gf__links a:not([aria-current]):hover,.gf__next:hover{text-decoration:underline;text-underline-offset:3px}}
+.gf__new{margin-left:16px;min-height:44px;align-items:center;font-size:.9375rem;line-height:1.35;color:var(--fg-2);display:none}
+@container site (min-width:1024px){.gf__new{display:flex}}
+/* The system's own colors: the board alone, each key with an edge. */
+@media (forced-colors:active){.gf__art{display:none}.gf :is(.gf__group,.gf__links a,.gf__bar,.gf__next){border:1px solid ButtonText}.gf__links a[aria-current]{border:3px solid Highlight}.gf__group::after{background:ButtonText}}
+@media (prefers-reduced-motion:reduce){.gf *{transition:none!important}}
+.still .gf *,.still .cf *{transition:none!important;animation:none!important}

@@ -16,9 +16,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { sharedPoems, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
-import { shardOf, poemHref, idFromPath, partId, splitPart, findKey } from "../src/assets/js/engine/poem-id.js";
+import { sharedPoems, poemDays, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
+import { shardOf, poemHref, idFromPath, partId, splitPart, findKey, poemWords, wordKey, placesOf, MOVED_POEMS, GONE_POEMS, poemMovedTo } from "../src/assets/js/engine/poem-id.js";
 import { partOf, partAt } from "../src/assets/js/engine/poem-store.js";
+import { foldText } from "../src/assets/js/util/fold.js";
 import { poemToLines } from "../src/assets/js/engine/piece-target.js";
 
 const BASE = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -37,6 +38,10 @@ console.log("## A. The data");
   none("every poem names its poet, its book and the page its text is from", poems.filter((p) => !p.author || !p.source || !/^https:\/\/(www\.gutenberg\.org|github\.com\/standardebooks|en\.wikisource\.org)\//.test(p.at)));
   none("every id is the site's shape and leads back to itself", poems.filter((p) => !/^[a-z0-9-]{3,75}$/.test(p.id) || idFromPath(poemHref(p.id)) !== p.id || splitPart(partId(p.id, 9))[0] !== p.id || partId(p.id, 99).length > 80));
   chk(new Set(poems.map((p) => p.id)).size === poems.length, "no two poems share an id");
+  /* An address once given leads somewhere: to the poem's new one, or to its poet. */
+  const now = new Set(poems.map((p) => p.id)), poets = new Set(poems.map((p) => p.poet));
+  const astray = [...Object.entries(MOVED_POEMS).filter(([was, is]) => now.has(was) || !now.has(is)), ...Object.keys(GONE_POEMS).filter((id) => now.has(id) || !poets.has(id.split("--")[0]))];
+  chk(!astray.length, "a poem renamed leads to its new name, and one taken off the site to a poet who is here", some(astray));
   const held = new Set([...Object.keys(json("src/data/poems-held.json")), ...Object.keys(json("src/data/poems-left-out.json"))]);
   none("none that is held back is published", poems.filter((p) => held.has(p.id)));
   /* The faults a reader found, each now a rule of scripts/verse/cut.mjs. */
@@ -53,14 +58,35 @@ console.log("## A. The data");
   }));
 }
 
+console.log("\n## A2. The poem of the day");
+{
+  const { from, days, names } = poemDays(), all = [];
+  for (let i = 0; i < 366; i++) all.push(new Date(Date.UTC(2028, 0, 1 + i)).toISOString().slice(5, 10));
+  const lost = all.filter((d) => !days.has(d)), per = new Map();
+  for (const p of days.values()) per.set(p.author, (per.get(p.author) || 0) + 1);
+  chk(/^\d{4}-\d\d-\d\d$/.test(from) && !lost.length && Object.keys(names).length === 366, "every date of the year has its poem", lost.map((d) => `${d} ${names[d] || ""}`).slice(0, 6).join(", "));
+  chk(new Set([...days.values()].map((p) => p.id)).size === days.size, "no poem has two dates");
+  const many = [...per].filter(([, n]) => n > 12);
+  chk(!many.length, "no poet has more than 12 of them", many.map((x) => x.join(" ")).join(", "));
+  chk([...days.values()].every((p) => p.text.length < 3000 && !p.mute), "each is short, and every key of it can be typed");
+}
+
 console.log("\n## B. The files");
 {
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "poems-"));
   const { files } = writeSharedPoems(dir);
-  chk(files <= 480, "the shared files are few", `${files}`);
+  chk(files <= 640, "the shared files are few", `${files}`);
   const all = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json"));
   const { gzipSync } = createRequire(import.meta.url)("node:zlib");
   const big = all.filter((f) => f !== "index.json").map((f) => [gzipSync(fs.readFileSync(path.join(dir, f))).length, f]).sort((a, b) => b[0] - a[0])[0];
+  /* A line half remembered: each word's list, unpacked, holds the poem. */
+  const index = json(path.join(dir, "index.json")), line = (q) => {
+    const lists = poemWords(foldText(q)).map((w) => json(path.join(dir, `w/${wordKey(w)}.json`))[w]).filter(Boolean).map((s) => new Set(placesOf(s)));
+    return [...lists[0]].filter((n) => lists.every((s) => s.has(n))).map((n) => index[n][0]);
+  };
+  const lines = [["miles to go before sleep woods", "robert-frost--stopping-by-woods-on-a-snowy-evening"], ["tirra lirra river lancelot", "alfred-lord-tennyson--the-lady-of-shalott"], ["wandered lonely cloud daffodils", "p-wordsworth-daffodils"]].map(([q, id]) => [q, id, line(q)]);
+  chk(lines.every(([, id, got]) => got.includes(id) && got.length < 40), "a few words of a poem find it", lines.map(([q, , got]) => `${q}: ${got.length}`).join("; "));
+  chk(index.every((r, i) => i % 5000 || json(path.join(dir, `r/${i >> 8}.json`))[i & 255][0] === r[0]), "and its row is in the file its place names");
   chk(big[0] < 200 * 1024, "none is large, compressed", `${big[1]}, ${Math.round(big[0] / 1024)} KB`);
   const shard = {};
   const lost = poems.filter((p) => !(shard[shardOf(p.id)] ??= json(path.join(dir, `t/${shardOf(p.id)}.json`)))[p.id]);
@@ -110,6 +136,8 @@ const built = await fetch(`${BASE}/poem/`).then((r) => (r.ok ? r.text() : "")).c
   chk(html.includes(`rel="canonical"`) && html.includes(poemHref(p.id)) && !/noindex/.test((html.match(/<meta[^>]*name="?robots[^>]*>/) || [""])[0]) && !r.headers.get("X-Robots-Tag"), "with its own address, open to search engines");
   chk((await ask("/poem/robert-frost/no-such-poem/")).status === 404 && (await ask("/poem/")).status === 404, "an address with no poem is a 404");
   chk((await ask("/poem/robert-frost/the-road-not-taken")).status === 301, "an address with no last slash is sent to the one with it");
+  const led = await Promise.all([...Object.keys(MOVED_POEMS), ...Object.keys(GONE_POEMS)].map(async (id) => { const a = await ask(poemHref(id)); return a.status === 301 && a.headers.get("Location") === BASE + poemMovedTo(id); }));
+  chk(led.length && led.every(Boolean), "the old address of a poem renamed or taken off is a redirect, never a 404", `${led.length}`);
   const b = await ask(poemHref(p.id), true);
   chk(b.status === 200 && b.headers.get("Cache-Control") === "no-store", "a file that cannot be had is not called a missing poem, and is not kept");
   /* The finished page is kept a day. A deploy changes the built page, by a
@@ -162,6 +190,11 @@ console.log("\n## D. The pages");
       chk(s.front && s.rows.length >= 20 && s.rows.length < 50, "and clearing it brings the front back", `${s.rows.length} rows`);
       await page.context().close();
     })(),
+    (async () => {
+      const page = await open("/poetry/?q=miles+to+go+before+I+sleep", () => /Stopping by Woods/.test(document.querySelector("#corpus-list").innerText)), s = await see(page);
+      chk(s.rows.some((r) => /Stopping by Woods on a Snowy Evening/.test(r)) && s.rows.length < 60, "a search for a line finds the poem it is in", s.n);
+      await page.context().close();
+    })(),
     ...[["subject=the-sea", /./, "a subject"], ["for=children&form=limericks", /./, "a form, for children"], ["by=robert-frost", /Robert Frost/, "a poet"], ["by=henry-abbey", /Henry Abbey/, "a poet with one poem"]].map(async ([q, re, name]) => {
       const page = await open(`/poetry/?${q}`, ready, { viewport: { width: 390, height: 844 } }), s = await see(page);
       chk(s.rows.length > 0 && s.rows.every((r) => re.test(r)) && / of /.test(s.n) && !s.wide, `${name} opens from its address`, `${s.n}`);
@@ -182,6 +215,23 @@ console.log("\n## D. The pages");
       chk(await page.evaluate(() => /part 2 of/.test(document.body.innerText)), "and at the part its address names");
       await page.goto(`${BASE}/read/?poem=${long.id}`); await page.waitForFunction(() => document.querySelector("#reader, main")?.innerText.length > 2500, null, { timeout: 15000 }).catch(() => {});
       chk((await page.evaluate(() => document.querySelector("main").innerText.length)) > 2500, "and the reader has the whole of it");
+      await page.context().close();
+    })(),
+    /* An old link, a favorite and a best of a poem renamed or taken off. */
+    (async () => {
+      const [was, is] = Object.entries(MOVED_POEMS)[0], gone = Object.keys(GONE_POEMS)[0], at = `/poetry/?by=${gone.split("--")[0]}`;
+      const page = await open(`/poem/?id=${was}`, () => location.pathname.startsWith("/poem/") && document.querySelectorAll(".poem-line").length > 4).catch(() => null);
+      chk(!!page, "an old address opens the poem under its new name with no function either");
+      const names = await page.evaluate(async (ids) => { const m = await (await import("/assets/js/engine/poem-store.js")).poemsByIds(ids); return ids.map((id) => m.get(id)?.title || ""); }, [was, gone]);
+      chk(names.every(Boolean), "a list that holds one still has its name", names.join("; "));
+      for (const [url, to] of [[`/read/?poem=${was}`, is], [`/practice/?mode=poem&pid=${was}&from=poem`, ""]]) {
+        await page.goto(BASE + url); await page.waitForFunction((t) => document.body.innerText.includes(t), names[0], { timeout: 15000 }).catch(() => {});
+        chk(await page.evaluate(([t, id]) => document.body.innerText.includes(t) && location.search.includes(id), [names[0], to]), `${url} opens it`);
+      }
+      for (const url of [`/poem/?id=${gone}`, `/read/?poem=${gone}`, `/practice/?mode=poem&pid=${gone}&from=poem`]) {
+        await page.goto(BASE + url).catch(() => {}); await page.waitForURL(BASE + at, { timeout: 15000 }).catch(() => {});
+        chk(page.url() === BASE + at, `${url} leads to the poet's poems`, page.url());
+      }
       await page.context().close();
     })(),
     (async () => {

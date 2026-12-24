@@ -10,8 +10,111 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - After the typed finale comes a great one made from the show's own words, about 20 seconds. The score is already made, so Enter or See the score ends it at once.
 - Only the place being played is fetched; Endless fetches the next one in its rest.
 - The sound is the shells' own (fx/shell-sound.js), played into the games' own bus, so the Game sounds switch and volume rule it. A sound is handed over a quarter of a second ahead at most, so a pause stops both.
-- Nothing flashes more than three times in a second. New gate: fireworks-flash plays the game itself with a scripted typist and counts with scripts/lib/flash.mjs.
+- Nothing flashes more than twice in a second, where three is the most that is safe. New gate: fireworks-flash plays the game itself with a scripted typist, counts with scripts/lib/flash.mjs, and fails if the stage left anything out while it counted, since a slow machine draws a calmer show than a fast one. What holds it: no part of the sky opens more than twice in a second, the ground takes one piece at a time in a place, and a shell among others has half its sparks.
+- On a slow machine the stage drops its wide glows and smoke first, then sharpness, and draws the ground a piece at a time out of sight while the shells keep every frame. The scene's work is under 4 ms a frame at the 95th percentile with no graphics chip.
 - Gates: fireworks and fireworks-endless know the new stage; fireworks also holds that every shell can be sent and none of the twelve before its time.
+
+## Release 851: eleven more poets (2026-12-23)
+
+- About 580 poems from 12 more books: Schiller, Hafiz in Gertrude Bell's English, Kabir, Toru Dutt, Adam Lindsay Gordon, Melville, William Johnson Cory, Violet Jacob, Ruth Pitter, Harriet Beecher Stowe, and Susanna Moodie. All but one of the 580 agreed with their books, and about 45 were read whole by the coding agent that added them.
+- About 2,710 lines that a printed page had turned over are whole again, in 244 poems of 28 books, so a line of verse is typed as one line (`unturn` in `scripts/verse/mended.mjs`). Some 35 plain misprints are mended in the same file. Twenty of the changed poems were read beside their books (`notes/poem-readings.md`), which led to three more mends: printed line numbers are out of Lowell's verse, stars part stanzas, and two pieces of plays, by Dowson and Milton, are no longer listed as poems. Alice Cary's "November" is under her name; its book printed "Gary".
+- An old address of a poem never ends at an error. "November" under Alice Gary leads to Alice Cary's, the two pieces of plays lead to their poets' poems, and a list that holds one keeps its name (`engine/poem-id.js`). The importer stops if a poem would lose its address.
+- 100 poems of the new books were read beside them by second readers, who found no serious fault (`notes/poem-readings.md`).
+- How many more there could be: Project Gutenberg's catalog lists about 4,000 books of verse in English, and 222 are used. Of the rest, about 1,300 are by some 670 poets the site does not have. Most are epics and long poems (Homer, Dante, Virgil, Ovid), which belong in the library as books; school readers and magazines; and one-book poets of the last century whom few would look for. Perhaps 100 books more, some 6,000 poems, would be worth a reader's while.
+- Tried and left out: Goethe in Bowring's English, whose page runs sonnets together; Conington's Horace, whose stanza breaks are lost; Petrarch, whose sonnets come in several versions at once; and Michelangelo, whose sonnets are mixed with notes.
+- The importer's `from` option never worked, for a name used twice; it does now.
+
+## Release 850: Together has an icon of its own (2026-12-24)
+
+- /together/ had borrowed the tent of Camps since the page was made. It has three people, hand in hand.
+- The page is in the menus only with accounts, so the `icons` gate, run without them, never saw the borrowed icon. The gate now runs its checks for both builds each time.
+
+## Release 849: the chart and the replay follow each other (2026-12-23)
+
+- `chart.js` tells its caller each place a person reads (`onPlace`) and can be moved from outside (`follow`), which it ignores while a person reads it. `share/replay.js` gains `seekTime(ms)` and `onMove`. `stats/run-detail.js` turns a place into a moment and back, by the second or by the word; a word now carries the moment it began (`at`, engine/metrics.js).
+- While the replay plays, a mouse passing over the chart leaves it alone; a press or an arrow key moves it. Nothing is spoken as the line moves, and a replay whose section is closed is not moved.
+- results-details gains L.
+
+## Release 848: tables in Words and What to train (2026-12-23)
+
+- `stats/run-tables.js`, new, puts the shared table under Every word (it was Each word) and Keys to work on. It is asked for when a section that has one opens.
+- Missed or Slow says what the small keyboard is tinted by, where a run has both; until now one tint stood for either. The sentence under it is two figures, Average key and Slowest. Which keys are named, and the presses that takes, did not change.
+- What is chosen is kept as `preferences.charts.keys` and `charts.words`; the four places on the card share one reader and one writer (`choicesOf`, `keepChoices` in util/chart-choices.js).
+- results-details gains K. onscreen-keyboard, results-card (H), coach, engine-math, and tooltips read the new row.
+
+## Release 847: what is a person's own at the camp (2026-12-23)
+
+- `assets/js/foot/mine.js`, asked for only by somebody whose profile wears something, uses a keyboard, or has friends kept. It draws the keyboard's own portrait (`keyboards/draw.js`), the beret, a medal, and the flag worn beside the codename.
+- `foot/mates.js` keeps up to two friends' pictures in the tab when a page reads `/friends`, so the camp asks the service for nothing. They are the pictures the service already sends, of people who follow back and have a public page. They show for that account alone, and never in a child's place, which has no flag or beret at the camp either. A build without accounts has no friends or flag there.
+- The gate `footer`, part I, holds it.
+
+## Release 846: four fires to choose in Keep the Fire (2026-12-24)
+
+- Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.
+- The start screen has four picture keys under the ways to play, with only the chosen fire's name written beneath; each key keeps its name for a screen reader. The choice is kept with the profile as `preferences.fire`.
+- Flashing, counted for each fire over a busy twenty seconds: one flash a second at most over a quarter of any part of the picture. The limit is three.
+- The game's gate has a twelfth part for the fires. The page's calm ceilings rise by four controls and one word, by a decision recorded in plans/quiet.md.
+- `lib/og/figure.js`: a head and shoulders holds all of what is worn, and `body: false` gives the head alone, for games that draw a body of their own. Its gate holds both.
+
+## Release 845: Against your record is a chart of the runs (2026-12-23)
+
+- `stats/record-chart.js`, new, hands the shared chart every kept run of the test, this one last. `viz/chart.js` learned dots, a level line of a second kind, a view with a fixed top and foot, and a further choice in the Show list (`sets`). Its code is asked for when the section opens.
+- The three rows of sentences are one line of figures: This run, Usual, Best, Accuracy and its usual, Typed today. `viz/trend-line.js` is gone.
+- What is chosen is kept as `preferences.charts.record`: the lines turned off, Speed or Accuracy, 10, 30, or all, the table and its sort.
+- results-details (D), results-card (M and Q), results-faults (E), and stats-additions read the new figures, and hold the chart's dots, its spoken summary, and its table.
+
+## Release 844: a run beside the best, the last, and the usual (2026-12-23)
+
+- `chart.offer()` adds Compare with to the Show list: the best run of the same test, and the one typed before. Each is worked out from the keystrokes this browser keeps (`otherRuns` in practice-boot.js, engine/replay-store.js), when it is chosen, and drawn for as many seconds as this run has. One whose keystrokes are gone is not in the list.
+- The usual speed is a level line, a fourth switch, from three earlier runs of the test, by the card's own figure.
+- The choice is kept as `preferences.charts.run.compare`, and the usual turned off as `off: ["usual"]`. check-chart gains O.
+
+## Release 843: Chemistry begins, with atoms (2026-12-24)
+
+- A second subject, Chemistry, and its first unit, Atoms, for age 11 and up (art/stories/atoms.mjs, art/subjects/chemistry-atoms.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-atoms.md). Approved by the coordinating session in the owner's place.
+- With two subjects on the page, each begins folded, unless a check in it is due.
+
+## Release 842: a subject folded to one card (2026-12-24)
+
+- Subjects shows each subject as one card, with its picture and its count of units done, which opens its units in place. Biology stands open while it is alone. Approved by the coordinating session in the owner's place, after the owner's word that the fewer words on a page, the better.
+- A unit's mark stands at the right of its card: a check, a dot for the next one, or Check due. Its ages moved to its first page.
+- What is folded is the preference `subjectsOpen`.
+
+## Release 841: how a population changes (2026-12-24)
+
+- Biology's sixth unit, Evolution, for age 14 and up (art/stories/evolution.mjs, art/subjects/biology-evolution.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-evolution.md). Approved by the coordinating session in the owner's place.
+- With Heredity it makes the group "From parent to child", whose name now shows.
+
+## Release 840: a camp at the foot of every page (2026-12-23)
+
+- The owner's choice of December 23, 2026, and their approval of plans/footer.md. The footer keeps its class names, its five groups, and every link, so the gates that read it hold it as before.
+- `partials/foot.css` is a stylesheet of its own, /assets/css/foot.css, linked just above the footer and kept offline with global.css, which had no room for it and is about 0.4 KB smaller compressed.
+- `assets/js/foot/`: `camp.js` is asked for by `main.js` when the footer comes within 600 px of the window, and never on the home page while a test shows. `light.js` works out every color from the hour, month, weather, and theme; `paint.js` paints the country and the camp's goods on canvases, one plane at a time with a rest between, to the standard of the Fireworks game's places (the owner's word); `scene.js` draws the sky, the gorilla, the fire, and the visitors; `log.js` is the line to type, which saves nothing to the profile.
+- `lib/foot-camp.js` writes /assets/foot/ at the build: the mark's own paths, and 215 of the site's short quotes, chosen by hand (`src/data/foot-lines.json`), 31 to a file.
+- The fire reads the day in the profile (`dayTotals`, `goalToday`). A typed log is remembered in the tab alone.
+- Everything that loops is a layer moved or faded, and it stops out of view and on a hidden page. A device where more than a quarter of 60 frames come late has the scene still for that visit.
+- The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
+- New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
+
+## Release 839: the keyboard you build is the one you type on (2026-12-23)
+
+- The owner: "I'd really like it if the keyboard a user designs is used one for one (look and act like) it on typing sessions and not a dumbed down version."
+- One function draws a build for the workbench and for every page that is typed on (keyboards/shown.js). The typing page gains the case of a plain shape, the mat, the rest, the cable, the Fn key with its jobs, and the knob (keyboards/controls.js), and a phone draws the whole board. The number row is drawn for anyone with a build, whatever Keys to draw says.
+- Lights while you type starts at Effects. It joined ON_BY_DEFAULT (profiles.js), so a stamp tells a choice from the old default: a person who set Calm keeps it.
+- The finger colors and Fading start on, and would hide the colors and names of a build. They rest on a build with a look of its own until the person sets them (keyboards/aids.js), and writePreference stamps that choice even where the value is the same. In a lesson that teaches the keys, each finger's color is a mark at the foot of the cap.
+- On a low screen the drawing is made smaller so that the text and the whole board are in view together (live-aids.css). The edge light hugs the drawing and not its box.
+- The site's Typing keyboard wears the build too (keyboards/tapped.js), and sends a key coming up, so Your keyboard sounds as it is let go.
+- A name on a key is measured in the face it is drawn in, against the face of its cap and not its base. One with no room for 6 px has a mark or a shorter name, and keys that belong together change together (STANDS and TOGETHER, viz/live-keyboard.js). `onscreen-keyboard` has a part K, which holds every name inside its cap at 390 and 360 px.
+- `typing-perf` has the heaviest build there is ("whole").
+- New gate: `keyboard-one-for-one`. It draws the same builds on both pages, for each form, at 390 and 1440 px, in both themes, and compares them part by part.
+
+## Release 838: a poem for every date (2026-12-23)
+
+- `src/data/poem-days.json` names one poem for each of the 366 dates, short and in season, no poet more than 12 times. Coding agents chose them, not a person, and the 49 chosen last were each read whole; a person is still wanted for the list.
+- The front of /poetry/ shows it. The page is built with the poem of the build's day; where the reader's date is another, the words wait in their room until `/data/poems/days.json` answers, so no other poem flashes.
+- Today deals it as the verse, with the reason "The poem of the day", from January 1, 2027, on a day when a poem is dealt and it fits one sitting. A poem of an author born or died on the date, and an author's day, stand. No day before is changed, and each poem's own turn in the deal is counted as before.
+- The search reads the words of every poem. `/data/poems/w/` holds, in 128 files of about 27 KB compressed, the poems each word is in, and `/data/poems/r/` the rows in files of 256, so a search for a line asks for three or four small files. It starts at two words, comes after the titles and the poets, and shows at most 200. It finds poems that hold all the words, not the words in their order.
+- `npm run poems` holds the list and the search, and `npm run today` the rule.
 
 ## 924 pictures leave the deploy (2026-12-24)
 

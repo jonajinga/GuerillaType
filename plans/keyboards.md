@@ -10,8 +10,19 @@ What comes next, from the morph to the real keyboard on a desk, is in [a keyboar
 
 1. **Coins.** A keyboard is personal, like a Supply Depot item, so its parts may be bought with GuerillaCoin, which is earned by typing and never bought with money. "I want this world class." The rule that every feature is free still holds for everything that helps a person type, read or learn (below, "What is never sold").
 2. **Sound during runs.** Yes, under Sound. A keyboard's own sound becomes one choice among the key sounds in Settings, and plays during runs when Sound is on and that choice is picked. This replaces the decision of November 28, 2026 (art/items-1, board.mjs) that a keyboard's sound plays only in Your quarters and the showcase.
-3. **Lights during runs.** Calm by default. During a run the keyboard may show a steady light, the next key, a soft glow where you press, a fading trail, finger zones and the heat of your mistakes. The livelier effects play in the workbench, between runs, and during runs only when the person turns on Effects while typing. Nothing ever flashes more than three times a second, and nothing moves when motion is reduced.
+3. **Lights during runs.** Replaced December 23, 2026 (One for one, below): every light plays, and Calm is a choice. As first answered: Calm by default. During a run the keyboard may show a steady light, the next key, a soft glow where you press, a fading trail, finger zones and the heat of your mistakes. The livelier effects play in the workbench, between runs, and during runs only when the person turns on Effects while typing. Nothing ever flashes more than three times a second, and nothing moves when motion is reduced.
 4. **Teaching.** All four, made as good as they can be: mistakes on the keys, the home row and fingers, the fading keyboard, and blank caps with a hidden board.
+
+## One for one (the owner, December 23, 2026)
+
+"I'd really like it if the keyboard a user designs is used one for one (look and act like) it on typing sessions and not a dumbed down version."
+
+The keyboard under the typing text is the build, whole: the case of a plain shape, the mat, the rest and the cable, the number row, the Fn key and the jobs, the knob, every light, what is alive, the wear, and the feel, at every width. One function draws it for the workbench and for every page that is typed on (keyboards/shown.js), and `npm run keyboard-one-for-one` holds the two together, part by part. This replaces three older decisions: extras never under the typing text, Calm to begin with, and the typing keys alone on a phone.
+
+- **What lies over it:** the teaching aids (the next key, the finger colors, Fading, Blank, the hidden board), which are the person's and not the build's. The finger colors and Fading start on, so on a build with keycaps, a case, a board, or legends of its own they rest until the person sets them (keyboards/aids.js; `preferencesAt` tells). Settings says so under each. In a lesson that teaches the keys, the resting finger colors are a mark at the foot of each cap, and the cap keeps its color.
+- **What still quiets it:** Calm, Keep the keyboard still, and reduced motion. A person who set Calm themselves keeps it; everyone else moved to Effects (`ON_BY_DEFAULT`, profiles.js).
+- **Its room:** the text never moves. On a low screen the whole drawing is made smaller, and nothing is cut off (live-aids.css).
+- **The site's Typing keyboard on a phone** (engine/virtual-keyboard.js), tapped in place of the phone's, wears the build's colors, caps, legends, press, lights, wear, and sound (keyboards/tapped.js). Its keys keep the size a thumb needs, so its form stays its own.
 
 ## What is never sold
 
@@ -61,7 +72,7 @@ The owner approved this plan on December 5, 2026, on the condition that the work
 
 Today's seven shapes stay free. Owned forms add the case around them: 60 percent, 75 percent (with a knob), tenkeyless, full size, split, ortholinear, and the typewriter. Keys always follow the person's layout (QWERTY, Dvorak, Colemak and the other 65), ANSI or ISO.
 
-A whole keyboard draws in its own form (December 22, 2026): 60 percent, 75 percent, tenkeyless, full size, split, straight columns or typewriter, for every layout the site offers. One table, viz/board-forms.js, sets out the keys for the typing page, Stats, the workbench, the public page and the pictures in the Shop. Under the typing text a screen narrower than 640 px gets the board's typing keys alone, and no letter is under 12 px anywhere.
+A whole keyboard draws in its own form (December 22, 2026): 60 percent, 75 percent, tenkeyless, full size, split, straight columns or typewriter, for every layout the site offers. One table, viz/board-forms.js, sets out the keys for the typing page, Stats, the workbench, the public page and the pictures in the Shop. A phone draws the whole board too, with each name as large as its cap holds and none under 6 px; on a computer none is under 12 px.
 
 ### Case
 
@@ -89,13 +100,13 @@ Position (top left, center, front edge), size (three), case (lower, upper), shif
 
 Modes: Off, Steady, Glow on press, Trail, Ripple, Wave, Breathing, Color cycle, Finger zones, Heat and Next key. A color (two for Wave), brightness up to 45 percent of the cap, and speed. Light is drawn as a soft glow under and around each cap, never by flooding it, so legends stay readable.
 
-- **While typing a test:** Calm (the default) allows Steady, Glow on press, Trail, Next key, Finger zones and Heat. Any other mode rests on Steady while a run is going and comes back when it ends. Effects lets every mode play during runs.
+- **While typing a test:** Effects (the default since December 23, 2026) lets every mode play during runs. Calm allows Steady, Glow on press, Trail, Next key, Finger zones and Heat; any other mode rests on Steady while a run is going and comes back when it ends.
 - **Flashing.** No part of the keyboard may change brightness sharply more than three times in any one second, in any mode, at any typing speed, and no saturated red may flash at all. One guard in the drawing loop holds a key steady rather than let it flash a fourth time. This follows the general flash threshold of the accessibility guidelines (WCAG 2.3.1), and a new gate proves it.
 - **Reduced motion.** When the person's system asks for it, or the site's own switch is on, no light moves: Ripple, Wave, Breathing and Color cycle show one still frame, and a press shows only a steady glow.
 
 ### Settings keys
 
-A **Fn key** on the bottom row. Held, it shows second legends on the number row and the arrows: brightness down and up, effect back and forward, volume down and up, and sound on and off; pressed with Fn, they change the setting at once. A browser cannot read a real keyboard's Fn key, so the layer opens by holding the drawn Fn key, or from a switch in the workbench; no real key is borrowed for it, so no shortcut a person already uses is lost. The 75 percent form's **knob** turns the volume when dragged, or with the arrow keys when it has focus, and says its value to a screen reader. Fn shortcuts never act during a run, so they cannot cost a keystroke.
+A **Fn key** on the bottom row. Held, it shows second legends on the number row and the arrows: brightness down and up, effect back and forward, volume down and up, and sound on and off; pressed with Fn, they change the setting at once. A browser cannot read a real keyboard's Fn key, so the layer opens by holding the drawn Fn key, or from a switch in the workbench; no real key is borrowed for it, so no shortcut a person already uses is lost. The Fn key and the knob are on the typing page too (keyboards/controls.js). The 75 percent form's **knob** turns the volume when dragged, or with the arrow keys when it has focus, and says its value to a screen reader. Fn shortcuts never act during a run, so they cannot cost a keystroke.
 
 ### Teaching
 
@@ -108,13 +119,13 @@ The teaching aids are switches in Settings, Keyboard (rule 5 above); the workben
 
 ### Extras
 
-Cables, wrist rests and mats, as items. They show in the workbench, on the Quarters desk, on the public page and in a saved picture, and never under the typing text, where only the keyboard is drawn (`look.stage`, viz/keyboard-geometry.js).
+Cables, wrist rests and mats, as items. They show in the workbench, under the typing text, on the Quarters desk, on the public page and in a saved picture (`look.stage`, viz/keyboard-geometry.js).
 
 ## Where the keyboard shows
 
 | Place | What shows | Lights | Sound |
 |---|---|---|---|
-| Under the typing text | the active build | Calm or Effects | under Sound |
+| Under the typing text | the active build, whole | every mode, or Calm | under Sound |
 | The workbench | the build being made | every mode | when Sound is on there |
 | Stats key map | form, caps and case only | none: the colors are data | none |
 | Results | the keys where you slowed or slipped | Heat only | none |
