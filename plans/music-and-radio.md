@@ -39,14 +39,14 @@ On December 24, 2026 the other 600 pieces by HoliznaCC0 were measured the same w
 
 | Shelf | Pieces | Hours | Proposed |
 |---|---|---|---|
-| Old games | 113 | 6.0 | A new station of game music and chip tunes |
+| Old games | 109 | 5.8 | A new station of game music and chip tunes. Four more were left out: their titles hint at a product |
 | Synths | 70 | 3.4 | A new station |
 | Lo-fi | 48 | 2.4 | Join Lo-fi on December 30, 2026, in a new entry |
 | The seasons | 24 | 1.3 | Hold, for the rule below |
 | None yet | 85 | 3.8 | Hold for the Music page |
 | Left out for a title | 15 | 0.7 | Leave out: a drug, a death, or a joke not for a child |
 
-At 96 kbps the 231 pieces of the first three come to about 510 MB, and all the music to about 1.5 GB of the 8 allowed.
+The 227 pieces of the first three are made: 511 MB, which brings all the music to 1.48 GB of the 8 allowed. A checksum for each is in `notes/data/music-more-sha256.txt`.
 
 ### Stations for a season: a rule, not built
 
