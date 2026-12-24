@@ -86,6 +86,8 @@ for (const { s, u } of UNITS) {
   chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') && /class="(?:[^"]* )?[a-z]+-names"/.test(scene.svg), "nothing runs by itself, and the names can be taken away");
   const kb = gzipSync(J({ story, scene, unit: { ...u, story: 0, scene: 0 } }), { level: 9 }).length / 1024;
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
+  /* A card's style sheet sizes every svg in it, so one inside another would be stretched over the whole card. */
+  chk((u.scene.svg.match(/<svg\b/g) || []).length === 1, "it is one svg, with none inside it");
 
   console.log("C. the check");
   const wrong = u.check.filter((q) => !mark(q.answer, q).right || mark("", q).right || mark("I do not know", q).right || mark(q.ask.replace(/.*"(.+)".*/, "$1"), q).right || mark(q.seen || "", q).right);
