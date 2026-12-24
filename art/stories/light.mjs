@@ -95,7 +95,7 @@ const PR = (() => {
 const PRISM = k("li-prismv", `${ATTIC}${BOXY(548, 474, 208, 76)}<path d="${PR.tri}" fill="${v("glass")}" fill-opacity=".62" stroke="${v("glassd")}" stroke-width="7" stroke-linejoin="round"/>${l("glowl", 11, PR.beam)}${k("li-fan", PR.rows)}${HAND(PR.bx, PR.by, -PR.rise, 372, 560)}${g("translate(780 190)", OWL)}`);
 
 /* ---------- Long waves and short ---------- */
-const SINE = (c, y, L, w = 9, x0 = 372, x1 = 888) => { const n = Math.max(24, Math.round((x1 - x0) / L * 10)); return l(c, w, list(n + 1, (i) => { const x = x0 + ((x1 - x0) * i) / n; return `${i ? "L" : "M"}${r1(x)} ${r1(y - 34 * Math.cos((2 * Math.PI * (x - x0 - 40)) / L))}`; })); };
+const SINE = (c, y, L, w = 9, x0 = 372, x1 = 888) => { const n = Math.max(24, Math.round((x1 - x0) / L * (L > 50 ? 32 : 10))); return l(c, w, list(n + 1, (i) => { const x = x0 + ((x1 - x0) * i) / n; return `${i ? "L" : "M"}${r1(x)} ${r1(y - 34 * Math.cos((2 * Math.PI * (x - x0 - 40)) / L))}`; })); };
 const BARR = (y, x, L) => l("ink", 4, `M${x} ${y}H${x + L}M${x} ${y - 9}V${y + 9}M${x + L} ${y - 9}V${y + 9}`);
 const WAVES = k("li-wavesv", `${rect("panel", -1500, -900, 4200, 2600)}${SINE("c0", 252, 184)}${BARR(200, 412, 184)}${SINE("c5", 396, 100)}${BARR(344, 412, 100)}${k("li-unseen", `${SINE("gone", 102, 1900, 7)}${SINE("gone", 536, 9, 3)}${k("li-names", `${T(630, 160, 25, "radio")}${T(630, 602, 25, "x-ray")}`)}`)}`);
 
