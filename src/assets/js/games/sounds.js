@@ -72,6 +72,9 @@ function voices(c, out, t0, scale, pitch) {
   const env = (t, ms, peak) => {
     const g = c.createGain();
     const end = t + ms / 1000;
+    /* Quiet until `t`: a source may begin a sample before the envelope does,
+       and at a gain's own full loudness that one sample is a click. */
+    g.gain.value = 0.0001;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * scale), t + Math.min(0.004, ms / 4000));
     g.gain.exponentialRampToValueAtTime(0.0001, end);
