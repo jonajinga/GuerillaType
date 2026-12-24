@@ -204,3 +204,14 @@ Each with a reason and my choice. Where a rule of the site stands in the way, it
 7. **No coins and no XP in the course.** They are a prize, and the course has none. *My choice: none, in a child's place and out of it.*
 8. **Done for today, after three lessons.** A kind stop that can be passed. *My choice: yes.*
 9. **Research.** Allow the hosts of research in this container's network so that the second pass can cite what it read. *My choice: yes.*
+
+## The second pass
+
+Notes from the coordinating session's reading of the first pass, December 24, 2026. Work begins when the week's allowance returns, December 26, 3:00 UTC.
+
+1. **The art is plainer than the best of the site.** Bring the path to the standard of the picture stories at the least, and draw one direction painted in full light, as the camp at the foot and the games' stages are. That bends the rule of a dozen flat colors: name it, and put the two side by side for the owner.
+2. **The phone needs a path of its own**: tall, filling the screen, one or two stops at a time. At 390 the map is small and its signs cannot be read.
+3. **The start cannot be a word.** A child cannot read "Lanterns". The lantern itself is pressed, and Enter or any key starts it too.
+4. **Two more directions that differ in kind**: a world the child fills (a pond, a garden, a night sky), and a journey told as one long story with a character of its own.
+5. **Echo, Rest, and Word and picture** drawn as lessons that can be typed.
+6. Still owed from the brief: a mistake shown on its own board, the end of a stage, the bridge, the grown person's view, and the reading of sources.
