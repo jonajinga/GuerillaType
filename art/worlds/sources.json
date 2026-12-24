@@ -1,0 +1,399 @@
+{
+ "about": "Where each line of World by World was read. `from` names the works. `drawn` says where a picture's measures were read. All were read on December 24, 2026.",
+ "second": "December 24, 2026: every line and closing text was read again against its page by a reader who had not written it. None was false; the four that said a little more than their pages, or said it less plainly, were corrected, and one was given the page that holds it. The ten of Saturn had been read the same way earlier that day.",
+ "works": {
+  "sun": {
+   "title": "NASA, Sun: Facts",
+   "url": "https://science.nasa.gov/sun/facts/"
+  },
+  "spots": {
+   "title": "NASA, Sunspots",
+   "url": "https://science.nasa.gov/sun/sunspots/"
+  },
+  "prom": {
+   "title": "NASA, What is a solar prominence?",
+   "url": "https://www.nasa.gov/image-article/what-solar-prominence/"
+  },
+  "parker": {
+   "title": "NASA, Parker Solar Probe",
+   "url": "https://science.nasa.gov/mission/parker-solar-probe/"
+  },
+  "dist": {
+   "title": "NASA, Cosmic distances",
+   "url": "https://science.nasa.gov/solar-system/cosmic-distances/"
+  },
+  "moon": {
+   "title": "NASA, Moon: Facts",
+   "url": "https://science.nasa.gov/moon/facts/"
+  },
+  "form": {
+   "title": "NASA, How the Moon formed",
+   "url": "https://science.nasa.gov/moon/formation/"
+  },
+  "water": {
+   "title": "NASA, The Moon's water and ices",
+   "url": "https://science.nasa.gov/moon/moon-water-and-ices/"
+  },
+  "crat": {
+   "title": "NASA, Lunar craters",
+   "url": "https://science.nasa.gov/moon/lunar-craters/"
+  },
+  "tides": {
+   "title": "NASA, Tides",
+   "url": "https://science.nasa.gov/moon/tides/"
+  },
+  "lro": {
+   "title": "NASA, Lunar Reconnaissance Orbiter",
+   "url": "https://science.nasa.gov/mission/lro/"
+  },
+  "mars": {
+   "title": "NASA, Mars: Facts",
+   "url": "https://science.nasa.gov/mars/facts/"
+  },
+  "pho": {
+   "title": "NASA, Phobos",
+   "url": "https://science.nasa.gov/mars/moons/phobos/"
+  },
+  "dei": {
+   "title": "NASA, Deimos",
+   "url": "https://science.nasa.gov/mars/moons/deimos/"
+  },
+  "ing": {
+   "title": "NASA, Ingenuity Mars Helicopter",
+   "url": "https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/"
+  },
+  "jup": {
+   "title": "NASA, Jupiter: Facts",
+   "url": "https://science.nasa.gov/jupiter/jupiter-facts/"
+  },
+  "io": {
+   "title": "NASA, Io",
+   "url": "https://science.nasa.gov/jupiter/jupiter-moons/io/"
+  },
+  "eur": {
+   "title": "NASA, Europa",
+   "url": "https://science.nasa.gov/jupiter/jupiter-moons/europa/"
+  },
+  "gan": {
+   "title": "NASA, Ganymede",
+   "url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/"
+  },
+  "cal": {
+   "title": "NASA, Callisto",
+   "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/"
+  },
+  "juno": {
+   "title": "NASA, Juno",
+   "url": "https://science.nasa.gov/mission/juno/"
+  },
+  "sat": {
+   "title": "NASA, Saturn: Facts",
+   "url": "https://science.nasa.gov/saturn/facts/"
+  },
+  "mim": {
+   "title": "NASA, Mimas",
+   "url": "https://science.nasa.gov/saturn/moons/mimas/"
+  },
+  "enc": {
+   "title": "NASA, Enceladus",
+   "url": "https://science.nasa.gov/saturn/moons/enceladus/"
+  },
+  "tet": {
+   "title": "NASA, Tethys",
+   "url": "https://science.nasa.gov/saturn/moons/tethys/"
+  },
+  "dio": {
+   "title": "NASA, Dione",
+   "url": "https://science.nasa.gov/saturn/moons/dione/"
+  },
+  "rhe": {
+   "title": "NASA, Rhea",
+   "url": "https://science.nasa.gov/saturn/moons/rhea/"
+  },
+  "tit": {
+   "title": "NASA, Titan: Facts",
+   "url": "https://science.nasa.gov/saturn/moons/titan/facts/"
+  },
+  "iap": {
+   "title": "NASA, Iapetus",
+   "url": "https://science.nasa.gov/saturn/moons/iapetus/"
+  },
+  "cas": {
+   "title": "NASA, Cassini, the Grand Finale",
+   "url": "https://science.nasa.gov/mission/cassini/grand-finale/overview/"
+  },
+  "sizes": {
+   "title": "NASA, Planet sizes and locations in our solar system",
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/"
+  }
+ },
+ "worlds": {
+  "sun": {
+   "lines": [
+    {
+     "text": "The Sun is a star, a ball of hot hydrogen and helium.",
+     "from": "sun"
+    },
+    {
+     "text": "More than a million Earths would fit inside it.",
+     "from": "sun"
+    },
+    {
+     "text": "Its heat is made at the center, where atoms of hydrogen join.",
+     "from": "sun"
+    },
+    {
+     "text": "It has no ground, and its equator turns faster than its poles.",
+     "from": "sun"
+    },
+    {
+     "text": "Dark spots come and go on it, and some are larger than Earth.",
+     "from": "spots"
+    },
+    {
+     "text": "Loops of gas hang above its edge, held up by magnetic force.",
+     "from": "prom sun"
+    },
+    {
+     "text": "Around it lies the corona, which is far hotter than its face.",
+     "from": "sun"
+    },
+    {
+     "text": "A wind of tiny bits blows from it, out past all the planets.",
+     "from": "sun"
+    },
+    {
+     "text": "Its light takes about eight minutes to reach us.",
+     "from": "dist"
+    },
+    {
+     "text": "In 2021 a craft flew through the corona for the first time.",
+     "from": "parker"
+    }
+   ],
+   "after": {
+    "text": "Our own star, with its spots, its loops, and its crown.",
+    "from": "sun"
+   }
+  },
+  "moon": {
+   "lines": [
+    {
+     "text": "The Moon keeps the same side turned toward us.",
+     "from": "moon"
+    },
+    {
+     "text": "It is less than a third as wide as Earth.",
+     "from": "moon"
+    },
+    {
+     "text": "It likely began when a world the size of Mars struck Earth.",
+     "from": "form moon"
+    },
+    {
+     "text": "Its dark plains are lava that cooled long ago.",
+     "from": "moon"
+    },
+    {
+     "text": "It has almost no air, so nothing slows the rocks that strike it.",
+     "from": "moon"
+    },
+    {
+     "text": "The crater Tycho is more than fifty miles wide.",
+     "from": "crat"
+    },
+    {
+     "text": "Ice lies near the poles, in craters the Sun never reaches.",
+     "from": "water moon"
+    },
+    {
+     "text": "Thirty Earths would fit in the space between us.",
+     "from": "moon"
+    },
+    {
+     "text": "The Moon pulls at our seas, and so the tides rise and fall.",
+     "from": "tides"
+    },
+    {
+     "text": "A craft has circled it since 2009, and maps its ground.",
+     "from": "lro"
+    }
+   ],
+   "after": {
+    "text": "Our own Moon, with its plains of old lava.",
+    "from": "moon"
+   }
+  },
+  "mars": {
+   "lines": [
+    {
+     "text": "Mars is about half as wide as Earth.",
+     "from": "mars"
+    },
+    {
+     "text": "It is red because the iron in its dirt has rusted.",
+     "from": "mars"
+    },
+    {
+     "text": "It has seasons, and ice lies at both its poles.",
+     "from": "mars"
+    },
+    {
+     "text": "One canyon would reach from California to New York.",
+     "from": "mars"
+    },
+    {
+     "text": "Its volcano Olympus Mons is the largest known on any planet.",
+     "from": "mars"
+    },
+    {
+     "text": "Mars had rivers and lakes billions of years ago.",
+     "from": "mars"
+    },
+    {
+     "text": "Now and then, storms of dust cover much of the planet.",
+     "from": "mars"
+    },
+    {
+     "text": "Phobos creeps nearer, and will one day fall or break apart.",
+     "from": "pho"
+    },
+    {
+     "text": "Loose dirt in its craters makes Deimos look smoother than Phobos.",
+     "from": "mars dei"
+    },
+    {
+     "text": "In 2021 a small helicopter made the first powered flight there.",
+     "from": "ing"
+    }
+   ],
+   "after": {
+    "text": "The red planet, with its two small moons.",
+    "from": "mars"
+   }
+  },
+  "jupiter": {
+   "lines": [
+    {
+     "text": "Jupiter is the largest planet, eleven times as wide as Earth.",
+     "from": "jup"
+    },
+    {
+     "text": "Its stripes are cold clouds that winds blow east and west.",
+     "from": "jup"
+    },
+    {
+     "text": "The Great Red Spot is a storm wider than Earth.",
+     "from": "jup"
+    },
+    {
+     "text": "No planet has a shorter day: it turns in less than ten hours.",
+     "from": "jup"
+    },
+    {
+     "text": "Its rings are dark and hard to see, and were first found in 1979.",
+     "from": "jup"
+    },
+    {
+     "text": "Io has hundreds of volcanoes, and lakes of melted rock.",
+     "from": "io"
+    },
+    {
+     "text": "Under the ice of Europa there may be a salty sea.",
+     "from": "eur"
+    },
+    {
+     "text": "Ganymede is the largest moon of any planet, wider than Mercury.",
+     "from": "gan"
+    },
+    {
+     "text": "Callisto, the third largest moon, may hide a salty sea too.",
+     "from": "cal"
+    },
+    {
+     "text": "Juno flew over the poles and found great storms crowded there.",
+     "from": "juno"
+    }
+   ],
+   "after": {
+    "text": "The largest planet, with its four great moons.",
+    "from": "jup"
+   }
+  },
+  "saturn": {
+   "lines": [
+    {
+     "text": "People have watched Saturn since ancient times.",
+     "from": "sat"
+    },
+    {
+     "text": "It has no ground, and its stripes are bands of cloud.",
+     "from": "sat"
+    },
+    {
+     "text": "Bits of ice and rock make up its rings, and a few are mountain size.",
+     "from": "sat"
+    },
+    {
+     "text": "The main rings are vast, yet in most places about thirty feet thick.",
+     "from": "sat"
+    },
+    {
+     "text": "One crater on Mimas is a third as wide as the moon itself.",
+     "from": "mim"
+    },
+    {
+     "text": "Jets on Enceladus throw ice and vapor from a hidden sea into space.",
+     "from": "enc"
+    },
+    {
+     "text": "Tethys, Dione, and Rhea are cold moons made largely of ice.",
+     "from": "tet dio rhe"
+    },
+    {
+     "text": "Titan has clouds, rain, and lakes, but not of water.",
+     "from": "tit"
+    },
+    {
+     "text": "Iapetus is dark as coal on one side and bright on the other.",
+     "from": "iap"
+    },
+    {
+     "text": "Cassini flew between Saturn and its rings, where no craft had been.",
+     "from": "cas"
+    }
+   ],
+   "after": {
+    "text": "The ringed planet, with seven of its moons.",
+    "from": "sat"
+   }
+  }
+ },
+ "drawn": [
+  {
+   "what": "The places and sizes of the Moon's plains, and of Tycho, Copernicus, and Kepler",
+   "from": "Wikipedia, List of maria on the Moon, and the craters' own pages",
+   "url": "https://en.wikipedia.org/wiki/List_of_maria_on_the_Moon"
+  },
+  {
+   "what": "The volcanoes and the canyon of Mars, from the frames of NASA's pictures",
+   "from": "NASA, Mars: Facts, and its photojournal",
+   "url": "https://science.nasa.gov/mars/facts/"
+  },
+  {
+   "what": "The edges of Saturn's rings, in km from its middle",
+   "from": "Wikipedia, Rings of Saturn",
+   "url": "https://en.wikipedia.org/wiki/Rings_of_Saturn"
+  },
+  {
+   "what": "How fast the moons go round: each by its own days",
+   "from": "NASA's Jet Propulsion Laboratory, planetary satellite mean elements",
+   "url": "https://ssd.jpl.nasa.gov/sats/elem/sep.html"
+  },
+  {
+   "what": "The widths of the planets against Earth",
+   "from": "NASA, Planet sizes and locations in our solar system",
+   "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/"
+  }
+ ]
+}

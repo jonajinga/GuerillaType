@@ -18154,5 +18154,129 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       }
     }
+  },
+  "game-worldbyworld-computer-dark": {
+    "file": "game-worldbyworld-computer-dark.webp",
+    "width": 1568,
+    "height": 464,
+    "bytes": 15200,
+    "sha": "7aa33c9331366b59aa273c014f380285a401d5128af06e1fd5939905c2e52b8e",
+    "fp": {
+      "off": {
+        "hash": "fb9d7a3fd2b0b7e0cfbc570a5ac53a219d9efebc75b3d24b2dab71851fc1309e",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "fb9d7a3fd2b0b7e0cfbc570a5ac53a219d9efebc75b3d24b2dab71851fc1309e",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-worldbyworld-computer-light": {
+    "file": "game-worldbyworld-computer-light.webp",
+    "width": 1568,
+    "height": 464,
+    "bytes": 15664,
+    "sha": "a01ce145eea108980aacd1ea21c9548ba7adc0c13a3360987424e669cf612bbe",
+    "fp": {
+      "off": {
+        "hash": "f3e5e09a7fec37b4bdb49aa3d21ca46e14cb0551417d74d0fbe0870527a3faad",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "f3e5e09a7fec37b4bdb49aa3d21ca46e14cb0551417d74d0fbe0870527a3faad",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-worldbyworld-phone-dark": {
+    "file": "game-worldbyworld-phone-dark.webp",
+    "width": 748,
+    "height": 572,
+    "bytes": 14046,
+    "sha": "4085d494d267f4463069df53f053859513b49a7d82eaad009e51508623a1a36c",
+    "fp": {
+      "off": {
+        "hash": "1b237decccddebc800cfa8848fc3949d2ea6f5d97d08a28de2f361f05775dbc3",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "1b237decccddebc800cfa8848fc3949d2ea6f5d97d08a28de2f361f05775dbc3",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-worldbyworld-phone-light": {
+    "file": "game-worldbyworld-phone-light.webp",
+    "width": 748,
+    "height": 572,
+    "bytes": 14552,
+    "sha": "7d399c6031ad8840c47597cb44f70bf8597d282c7b2ead495b259a7488142ba7",
+    "fp": {
+      "off": {
+        "hash": "55690e9b837b204b515c21697dc322ffafda9b1071b51ca65e5b70d5623e119a",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "55690e9b837b204b515c21697dc322ffafda9b1071b51ca65e5b70d5623e119a",
+        "n": 23,
+        "texts": [
+          "Games",
+          "Start with the Sun",
+          "Type a line, and a part of the world com",
+          "World by World"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
   }
 }

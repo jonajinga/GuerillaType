@@ -1,0 +1,52 @@
+## World by World
+
+[World by World](/practice/world-by-world/) tells the story of a world, and each line brings a part of it out of the dark: its clouds, its rings, a moon, or a craft on its way past. {{ worldStories.length }} worlds have a story so far. It trains you to type whole sentences steadily.
+
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "game-worldbyworld", "phone", "The World by World start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, and a wide button that starts the Sun.", "The World by World start screen on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "game-worldbyworld", "computer", "The World by World start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, and a wide button that starts the Sun.", "The World by World start screen on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
+### What you do in World by World
+
+1. Press **Start with the Sun**, or the name of whichever world is offered. The next one offered is the next you have not found.
+2. Type the line under the sky, its capitals and its punctuation too. Its part of the world comes as you type.
+3. The line's last key finishes that part. The next line is ready at once.
+4. After the last line, look at the world for as long as you like, up to 14 seconds. Press <kbd>Enter</kbd> or **Go on** for the round's last screen.
+
+There is no clock, and nothing can be lost. The score is your speed from the first key to the last.
+
+### Clear lines and haze
+
+A wrong key is counted and not typed. A line with a wrong key leaves its part of the world in haze. To clear it, type the story again. Your profile keeps the most lines you have had clear in one telling.
+
+### The worlds under the start screen
+
+Each world has a picture there. One you have typed to the end shows itself, with the lines you had clear and your best speed. The rest are dark. Press any of them to type it.
+
+### What is to scale, and what is not
+
+The gaps in Saturn's rings are where they are, and so are the plains of the Moon and the great canyon of Mars. The dot beside the Sun is Earth at its true size against it, and the row of thirty Earths under the Moon is true too. The moons are drawn larger and closer than they are, so that they can be seen, but the farther ones go round more slowly, as they do. The Sun is drawn in gold, as a camera's filter shows it. To the eye it is white. Never look at it.
+
+The pictures were drawn for this game.
+
+### Where the lines come from
+
+Each line was written from a page that was opened and read, and was then checked against that page a second time.
+
+| World | Lines | Read in |
+|---|---|---|
+{% for s in worldStories %}| {{ s.name }} | {{ s.lines }} | {% for w in s.works %}{{ w.title }}{% if not loop.last %}; {% endif %}{% endfor %} |
+{% endfor %}
+
+### World by World with less motion, or by ear
+
+When your device asks for less motion, or [Motion](/settings/accessibility/#pref-motion) is off, nothing moves: each part is simply there when its line is typed. A screen reader says each line as it comes, and the world's name when it is whole, so the game can be played by ear.
+
+{% if site.gameSounds %}The sounds are few and low: a small note after each word, and a soft chord for each line. They start on. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off.{% endif %}
+
+[Star by Star](/guide/star-by-star/) tells the stories of the constellations in the same way.

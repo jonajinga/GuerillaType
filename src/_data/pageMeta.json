@@ -512,6 +512,10 @@
   "title": "Star by Star typing game",
   "description": "Type a constellation's story. Each line sends up a firework that leaves a star, until the figure shows itself on a chart of the sky."
  },
+ "/practice/world-by-world/": {
+  "title": "World by World typing game",
+  "description": "Type a world's story. Each line brings a part of it out of the dark: its clouds, its rings, a moon, or a craft on its way past."
+ },
  "/practice/game/": {
   "title": "Catch the Word typing game",
   "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."

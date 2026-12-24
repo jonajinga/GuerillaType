@@ -548,6 +548,7 @@ const map = {
   "practice-ciphers": () => import("./pages/ciphers-boot.js" + _v),
   "practice-keep-the-fire": () => import("./pages/keep-the-fire-boot.js" + _v),
   "practice-star-by-star": () => import("./pages/star-by-star-boot.js" + _v),
+  "practice-world-by-world": () => import("./pages/world-by-world-boot.js" + _v),
   "practice-fireworks": () => import("./pages/fireworks-boot.js" + _v),
   /* The home page is the typing test (plans/app.md, decision 13): the
      same partial as /practice/, booted by the same script. */

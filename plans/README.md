@@ -20,6 +20,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [coins.md](coins.md): GuerillaCoin from achievements, challenges and boards. Done in release 270.
 - [compare-sources.md](compare-sources.md): the sources behind the comparison pages. See the plan.
 - [compare.md](compare.md): the comparison pages and the About page's small table. See the plan.
+- [worlds.md](worlds.md): World by World, a game in which a typed story brings a world out of the dark, a thing for each line. The first five worlds are built; the rest of the planets, the great moons, and one long trip come next.
 - [constellations.md](constellations.md): Star by Star, a game in which a typed story puts the stars of a constellation up, one line at a time. Phase 1 is built; a night's sky and the day's constellation come next.
 - [content-modes.md](content-modes.md): plans for growing what there is to type. See the plan.
 - [copy.md](copy.md): the voice and every word on the site. In work: phases 1 and 2 are done; `npm run voice -- --report` lists the rest.

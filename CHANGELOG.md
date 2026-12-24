@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 918: five worlds out of the dark (2026-12-24)
+
+- World by World, at /practice/world-by-world/ (plans/worlds.md): a typed story brings a world out of the dark, a thing for each line. The owner asked for "a planet offshoot" of Star by Star on December 24, 2026, and said "yes build it whole" of the sketch. The first five worlds are the Sun, the Moon, Mars, Jupiter, and Saturn. The other planets, the great moons, and one long trip come in batches.
+- The pictures are drawn dot by dot, once, in small slices while the 3, 2, 1 goes by (games/worlds-scene.js). In the sketch the last key of a round waited 0.6 to 0.8 seconds on a slow phone, because the end card changed the sky's size and every ball was drawn again. The gate now counts how often they are made and times the last key.
+- The line under the sky is one file for both story games (games/story-line.js), taken out of games/constellations.js with nothing changed. What is found joins across devices by one rule for both (sync/merge.js, mergeFound).
+- New gate, world-by-world (scripts/check-world-by-world.mjs). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+
 ## Release 917: two at one keyboard (2026-12-24)
 
 - F7 of plans/families.md, for one computer. /games/race-of-two/ splits the keyboard in two halves by the keys themselves (`ROW_CODES`), whatever the layout, and gives each half words it can type (games/two/words.js, or the chosen language's commonest). A half with fewer than 24 words makes it By turns.
