@@ -22,13 +22,28 @@ export const STEP = 25;
 const NEAR = 50, FAR = 91;
 /* The gate over the line: its far post stands in the plane, its near post
    and its cloth are drawn over the cars. */
-function gate(g, k, x, t, reduced) {
+export function gate(g, k, x, t, reduced) {
   /* The cloth hangs from the near post's top to the far one's. */
   const a = [x - 30, -262], b = [x + 44, -ROAD - 172], sway = reduced ? 0 : Math.sin(t * 1.6) * 2.4;
   const at = (q, m) => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q + 5 * Math.sin(q * Math.PI) + m * (44 - q * 13) + (m ? Math.sin(q * 5 + t * 2) * (reduced ? 0 : 1.2) + sway * 0.3 : 0)];
   g.strokeStyle = k("#5b3a2a"); g.lineWidth = 4; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
   for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { g.fillStyle = k((i + j) % 2 ? "#241f25" : "#f6eedd"); g.beginPath(); g.moveTo(...at(i / 8, j / 4)); g.lineTo(...at((i + 1) / 8 + 0.004, j / 4)); g.lineTo(...at((i + 1) / 8 + 0.004, (j + 1) / 4)); g.lineTo(...at(i / 8, (j + 1) / 4)); g.fill(); }
   post(g, k, x - 30, -14, 250);
+}
+
+/* The sea with its boats, and the strip along the top: a race of two draws
+   them as well (course/road-two.js). */
+export function seaOn(g, { L, k, W, t, from, boats }) {
+  const top = -SEA, gr = g.createLinearGradient(0, top, 0, -ROAD); gr.addColorStop(0, css(mix(L.sky[2], L.paint("#5b9db0"), 0.42))); gr.addColorStop(0.4, k("#3f8da0")); gr.addColorStop(1, k("#2a6d86")); g.fillStyle = gr; g.fillRect(0, top, W, SEA - ROAD + 4);
+  const sx = W * 0.2; g.lineCap = "round"; g.strokeStyle = L.night ? "rgba(255,190,150,.75)" : "rgba(255,244,206,.9)";
+  for (let i = 0; i < 24; i++) { const e = i / 24, l = (2 + e * 22) * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1 + i * 2.3))); g.globalAlpha = 0.8 * (1 - e * 0.75); g.lineWidth = 0.8 + e * 1.5; const y = top + 2 + e * 100, x = sx + Math.sin(i * 5.1) * (4 + e * 26); g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + l, y); g.stroke(); }
+  g.globalAlpha = 1; g.strokeStyle = "rgba(255,255,255,.26)"; g.lineWidth = 1.1; g.beginPath(); for (let i = 0; i < 34; i++) { const e = ((i * 0.618) % 1) ** 1.4, y = top + 5 + e * 112, x = ((((i * 0.377) % 1) * W * 1.2 - from * (0.03 + e * 0.12)) % (W * 1.2) + W * 1.2) % (W * 1.2) - W * 0.1 + Math.sin(t * 0.6 + i) * 6, l = 4 + e * 22; g.moveTo(x - l, y); g.quadraticCurveTo(x, y - 1.6, x + l, y); } g.stroke();
+  for (const b of boats) { const x = b.x + t * b.go - from * 0.09 * (0.6 + b.s), y = b.y + Math.sin(t * 0.9 + b.x) * 1.2; if (x < -40 || x > W + 40) continue; g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.8 + b.x) * 0.025); g.scale(b.go < 0 ? -b.s : b.s, b.s); g.fillStyle = "rgba(6,30,44,.3)"; g.beginPath(); g.ellipse(0, 8, 46, 4, 0, 0, TAU); g.fill(); BOATS[b.kind](g, k, b, L.lamps > 0.4); g.restore(); }
+}
+export function stripOn(g, W) {
+  const m = 14, top = -46, x0 = m + 34, x1 = W - m - 34, y = top + 25; g.fillStyle = "rgba(250,242,226,.93)"; g.beginPath(); g.roundRect(m, top, W - m * 2, 42, 21); g.fill();
+  g.strokeStyle = "#2a2430"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); for (const q of [0.25, 0.5, 0.75]) { g.moveTo(x0 + (x1 - x0) * q, y - 4); g.lineTo(x0 + (x1 - x0) * q, y + 4); } g.stroke();
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? "#f6eedd" : "#141218"; g.fillRect(x1 + i * 4, y - 10 + j * 4, 4, 4); }
 }
 
 export function createRoad(host, { rival: who = { id: "toad" }, place = "coast", chars = 160, dark = false, own, reduced = false, onEvent = () => {} }) {
@@ -103,13 +118,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     st.haste = reduced ? 0 : smooth(108, 152, st.v); if (planes) for (const q of ["near", "town", "hills"]) planes[q].soft(st.haste);
   }
 
-  function sea(g, from) {
-    const top = -SEA, gr = g.createLinearGradient(0, top, 0, -ROAD); gr.addColorStop(0, css(mix(L.sky[2], L.paint("#5b9db0"), 0.42))); gr.addColorStop(0.4, k("#3f8da0")); gr.addColorStop(1, k("#2a6d86")); g.fillStyle = gr; g.fillRect(0, top, W, SEA - ROAD + 4);
-    const t = reduced ? 0 : st.t, sx = W * 0.2; g.lineCap = "round"; g.strokeStyle = L.night ? "rgba(255,190,150,.75)" : "rgba(255,244,206,.9)";
-    for (let i = 0; i < 24; i++) { const e = i / 24, l = (2 + e * 22) * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.1 + i * 2.3))); g.globalAlpha = 0.8 * (1 - e * 0.75); g.lineWidth = 0.8 + e * 1.5; const y = top + 2 + e * 100, x = sx + Math.sin(i * 5.1) * (4 + e * 26); g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + l, y); g.stroke(); }
-    g.globalAlpha = 1; g.strokeStyle = "rgba(255,255,255,.26)"; g.lineWidth = 1.1; g.beginPath(); for (let i = 0; i < 34; i++) { const e = ((i * 0.618) % 1) ** 1.4, y = top + 5 + e * 112, x = ((((i * 0.377) % 1) * W * 1.2 - from * (0.03 + e * 0.12)) % (W * 1.2) + W * 1.2) % (W * 1.2) - W * 0.1 + Math.sin(t * 0.6 + i) * 6, l = 4 + e * 22; g.moveTo(x - l, y); g.quadraticCurveTo(x, y - 1.6, x + l, y); } g.stroke();
-    for (const b of boats) { const x = b.x + t * b.go - from * 0.09 * (0.6 + b.s), y = b.y + Math.sin(t * 0.9 + b.x) * 1.2; if (x < -40 || x > W + 40) continue; g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.8 + b.x) * 0.025); g.scale(b.go < 0 ? -b.s : b.s, b.s); g.fillStyle = "rgba(6,30,44,.3)"; g.beginPath(); g.ellipse(0, 8, 46, 4, 0, 0, TAU); g.fill(); BOATS[b.kind](g, k, b, L.lamps > 0.4); g.restore(); }
-  }
+  const sea = (g, from) => seaOn(g, { L, k, W, t: reduced ? 0 : st.t, from, boats });
   function gull(x, y, s, f) { g.strokeStyle = L.night ? "#d9d3e2" : "#ffffff"; g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = 3.4 * s; g.beginPath(); g.moveTo(x - 17 * s, y - f * 9 * s); g.quadraticCurveTo(x - 8 * s, y - 7 * s + f * 2, x, y); g.quadraticCurveTo(x + 8 * s, y - 7 * s + f * 2, x + 17 * s, y - f * 9 * s); g.stroke(); g.fillStyle = g.strokeStyle; g.beginPath(); g.ellipse(x + 2 * s, y + s, 8 * s, 3.2 * s, 0.1, 0, TAU); g.fill(); g.strokeStyle = "#4b4a55"; g.lineWidth = 2.4 * s; g.beginPath(); g.moveTo(x - 17 * s, y - f * 9 * s); g.lineTo(x - 13 * s, y - f * 8 * s - 2 * s); g.moveTo(x + 17 * s, y - f * 9 * s); g.lineTo(x + 13 * s, y - f * 8 * s - 2 * s); g.stroke(); g.fillStyle = "#f2b33d"; g.fillRect(x + 9 * s, y, 4 * s, 1.8 * s); }
 
   const units = (q) => { q.g.setTransform(1, 0, 0, 1, 0, 0); q.g.clearRect(0, 0, q.cv.width, q.cv.height); q.g.setTransform(S * q.res, 0, 0, S * q.res, 0, q.cv.height); return q.g; };
@@ -172,11 +181,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
   function cars(c, from) { const X0 = W * at0 - from, rx = X0 + st.rival, end = X0 + len; if (end < W + 260 && end > -300) people(c, X0); if (rx > -140 && rx < W + 260) rival.draw(c, rx, -FAR, 0.94, theirs()); motes(c, X0); you.draw(c, X0 + st.you, -NEAR + st.slip * 4, 1.06, mine()); if (end < W + 260) gate(c, k, end, st.t, reduced); above(c, X0); flock(X0 + st.you, 0); }
   /* The whole way, small, with both cars on it. */
   const pips = () => { if (sp) for (const [q, car] of [["rivalPip", rival], ["youPip", you]]) sp[q].paint((c) => car.draw(c, 0, 0, 0.23, { t: 0, v: 200, roll: 0, plain: true })); };
-  function strip() {
-    const g = units({ ...way, res }), m = 14, top = -46, x0 = m + 34, x1 = W - m - 34, y = top + 25; g.fillStyle = "rgba(250,242,226,.93)"; g.beginPath(); g.roundRect(m, top, W - m * 2, 42, 21); g.fill();
-    g.strokeStyle = "#2a2430"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); for (const q of [0.25, 0.5, 0.75]) { g.moveTo(x0 + (x1 - x0) * q, y - 4); g.lineTo(x0 + (x1 - x0) * q, y + 4); } g.stroke();
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? "#f6eedd" : "#141218"; g.fillRect(x1 + i * 4, y - 10 + j * 4, 4, 4); }
-  }
+  const strip = () => stripOn(units({ ...way, res }), W);
   return {
     resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res }; }, L,
     /* The photograph: the line, as it is at this moment. */

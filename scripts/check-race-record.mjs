@@ -168,7 +168,7 @@ if (!API) {
   const none = { body: { key: null, text: null, rec: null } }, won = { gameStats: { byMode: { "race-easy": { highScore: 45, rounds: 1, wins: 1 } } } };
   for (const [what, answer, extra, mode, line] of [
     ["no record", none, won, "best", "No text has a record to race just now. Your best is chosen instead."],
-    ["no record and no win yet", none, {}, "easy", "No text has a record to race just now. The 40 wpm ghost is chosen instead."],
+    ["no record and no win yet", none, {}, "easy", "No text has a record to race just now. The toad is chosen instead."],
     ["a network at its limit", { status: 429, body: { error: "guest_limit", message: "x" } }, won, "best", "This network has raced the record as often as it may today without an account. Your best is chosen instead."],
     ["no answer", "gone", won, "best", "The record could not be reached. Your best is chosen instead."],
     ["a log that cannot be played", record(200, { log: "AAAA" }), won, "best", "The record could not be reached. Your best is chosen instead."],

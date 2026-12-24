@@ -84,12 +84,12 @@ export default {
   formatScore: (n, unit) => speedText(n, unit),
   /* The game board (lb/game-post.js): a lost race sets no best, and is not posted. */
   notCounted: () => "Not posted: only a win goes on the board.",
-  modeBlocked: (mode) => (mode === "best" && !bestWin() ? "Win a race first. This ghost types at the speed of your fastest win." : ""),
+  modeBlocked: (mode) => (mode === "best" && !bestWin() ? "Win a race first. Then you can race yourself at the speed of your fastest win." : ""),
   startSay: (mode) => `Type the text. ${NAMES[mode] || "The other car"} starts when the countdown ends.`,
 
   /* The race drawn, in the place of the shell's strip of speeds. */
   afterEnd({ root }) {
-    root.querySelectorAll(".gx-chase, .gx-race__whose, .gx-race__photo").forEach((e) => e.remove());
+    root.querySelectorAll(".gx-chase, .gx-race__whose, .gx-photo").forEach((e) => e.remove());
     if (raced && raced.whose) {
       const p = document.createElement("p");
       p.className = "gx-race__whose";
@@ -97,7 +97,7 @@ export default {
       root.querySelector("#gx-end-stats").after(p);
     }
     if (raced && raced.photo) {
-      raced.photo.className = "gx-race__photo";
+      raced.photo.className = "gx-photo";
       raced.photo.setAttribute("aria-hidden", "true");
       root.prepend(raced.photo);
     }
@@ -122,7 +122,7 @@ export default {
          says why, with a ghost chosen that can be raced. */
       if (!got.rec) {
         const best = bestWin();
-        api.instead(best ? "best" : "easy", `${got.why === "limit" ? "This network has raced the record as often as it may today without an account." : got.why === "none" ? "No text has a record to race just now." : "The record could not be reached."} ${best ? "Your best is chosen instead." : `The ${ruleText(40, api.unit)} ghost is chosen instead.`}`);
+        api.instead(best ? "best" : "easy", `${got.why === "limit" ? "This network has raced the record as often as it may today without an account." : got.why === "none" ? "No text has a record to race just now." : "The record could not be reached."} ${best ? "Your best is chosen instead." : "The toad is chosen instead."}`);
         return null;
       }
       ({ text, rec } = got);

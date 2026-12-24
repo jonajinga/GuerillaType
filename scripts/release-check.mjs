@@ -334,6 +334,7 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
      accounts, and nothing of it without them. */
   "race-record",
   "race-road",
+  "golf-links",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the
@@ -427,7 +428,7 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
 /* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames", "race-road"];
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "race-road", "golf-links"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",

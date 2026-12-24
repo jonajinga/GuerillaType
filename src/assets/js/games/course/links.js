@@ -72,7 +72,7 @@ export function createLinks(host, { own, reduced = false }) {
 
   function build(o) {
     const L = light(o.hour, o.season || "summer"), opt = { u: S, res, L }, gx = W * o.green, gw = Math.min(o.wide, W * 0.36), up = o.up, tee = Math.min(136, W * 0.2), turf = o.turf || ["#5d8a48", "#89ab58"];
-    const box = document.createElement("div"); box.style.cssText = "position:absolute;inset:0;opacity:0;transition:opacity .4s"; host.insertBefore(box, live ? live.cv : null); const sky = sheet(box, w, h, 1, false), sg = sky.g; skyOn(sg, L, w, h, { sun: o.moon ? null : [w * (o.isle ? 0.42 : 0.47), h - (SEA + (o.hour === "gold" ? 52 : o.hour === "morning" ? 120 : 15)) * S, 17 * Math.max(0.8, S)], horizon: h - SEA * S, clouds: o.moon ? 0 : 6, seed: o.seed }); if (o.moon) earth(sg, w, h);
+    const box = document.createElement("div"); box.style.cssText = "position:absolute;inset:0;opacity:0" + (reduced ? "" : ";transition:opacity .4s"); host.insertBefore(box, live ? live.cv : null); const sky = sheet(box, w, h, 1, false), sg = sky.g; skyOn(sg, L, w, h, { sun: o.moon ? null : [w * (o.isle ? 0.42 : 0.47), h - (SEA + (o.hour === "gold" ? 52 : o.hour === "morning" ? 120 : 15)) * S, 17 * Math.max(0.8, S)], horizon: h - SEA * S, clouds: o.moon ? 0 : 6, seed: o.seed }); if (o.moon) earth(sg, w, h);
     const teeTop = (x) => -92 + 5 * Math.sin(x / 40) - 9 * Math.max(0, 1 - x / 130), edge = Math.min(tee + 108, W * 0.4);
     const L0 = gx - gw * 0.56, R0 = o.isle ? gx + gw * 0.56 : W + 40, m = { W, gx, gw, up, tee, edge, L0, R0 };
     const far = plane({ ...opt, wide: W + 40, tall: 440, far: o.water ? 0.5 : 0.24, seed: o.seed, paint: (p) => o.far(p, m) });
@@ -127,7 +127,7 @@ export function createLinks(host, { own, reduced = false }) {
       st.t += dt; if (!scenes[at]) return; const o = scenes[at], to = landing(o, st.over), k = 1 - Math.exp(-dt * 6); st.land ||= to.slice(); st.land[0] += (to[0] - st.land[0]) * k; st.land[1] += (to[1] - st.land[1]) * k; st.shake = Math.max(0, st.shake - dt * 3.4);
       if (st.hit < 0) st.q += (st.q0 - st.q) * (1 - Math.exp(-dt * 9));
       else {
-        const was = st.hit; st.hit += dt; const T0 = 0.11, FLY = 0.74; if (st.hit < T0) st.q = Math.max(0, st.q * (1 - dt / Math.max(0.02, T0 - was))); else { st.q = 0; st.f = Math.min(1, (st.hit - T0) / 0.3); st.f = 1 - (1 - st.f) ** 2; }
+        const was = st.hit; st.hit += dt; const T0 = reduced ? 0.01 : 0.11, FLY = reduced ? 0.01 : 0.74; if (st.hit < T0) st.q = Math.max(0, st.q * (1 - dt / Math.max(0.02, T0 - was))); else { st.q = 0; st.f = Math.min(1, (st.hit - T0) / 0.3); st.f = 1 - (1 - st.f) ** 2; }
         const e = (st.hit - T0) / FLY; if (e >= 0) { if (st.flown < 0 && api.on) api.on("strike"); st.flown = Math.min(1, 1 - (1 - Math.min(1, e)) ** 1.35); if (e >= 1 && !st.rest) { st.rest = { t: 0 }; if (api.on) api.on(st.over <= 0 ? "cup" : st.over === 1 ? "green" : st.over === 2 ? "sand" : "sea"); if (st.over <= 1) st.joy = st.over ? 0.3 : 1; if (st.over === 2 && !reduced) for (let i = 0; i < 16; i++) st.sand.push({ x: to[0], y: to[1], vx: (Math.random() - 0.4) * 60, vy: -40 - Math.random() * 60, t: 0 }); if (st.over > 2) for (let i = 0; i < 3; i++) st.rings.push({ x: to[0], y: to[1], t: -i * 0.13 }); if (st.over > 2 && !reduced) for (let i = 0; i < 14; i++) st.sand.push({ x: to[0], y: to[1], vx: (Math.random() - 0.5) * 50, vy: -50 - Math.random() * 70, t: 0, wet: true }); } }
         if (st.rest) { st.rest.t += dt; if (st.rest.t > 0.3 && !st.readied) { st.readied = true; ready(at + 1); } }
       }
@@ -137,6 +137,12 @@ export function createLinks(host, { own, reduced = false }) {
     draw,
     /* All of it on one canvas: for the pictures of the holes, and for the checks. */
     whole(k0 = Math.max(1, 640 / w)) { const o = scenes[at], out = canvas(w * k0, h * k0), c = out.getContext("2d"); c.drawImage(o.sky.cv, 0, 0, out.width, out.height); const set = () => c.setTransform(S * k0, 0, 0, S * k0, 0, h * k0); set(); o.far.draw(c, 0, W); g = c; if (o.water) sea(o); o.land.draw(c, 0, W); ambient(o); play(o); return out; },
+  };
+
+  /* The photograph: from the tee to the green, and no wider than a print. */
+  api.photo = () => {
+    const o = scenes[at], all = api.whole(Math.max(1, 720 / w)), k = (all.height * S) / h, x0 = Math.max(0, o.tee - 92), x1 = Math.min(W, o.gx + o.gw * 0.6), y1 = 34, tall = Math.min(h / S - y1, Math.max(Math.max(o.up + 104, high(o) + 130, 290) - y1, (x1 - x0) / 2.2)), out = canvas((x1 - x0) * k, tall * k);
+    out.getContext("2d").drawImage(all, x0 * k, all.height - (y1 + tall) * k, out.width, out.height, 0, 0, out.width, out.height); return out;
   };
 
   function sea(o) {
