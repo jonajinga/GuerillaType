@@ -15,7 +15,17 @@
    Everything goes through one compressor. No more than 18 voices at once. */
 import { audioContext } from "../../engine/audio-context.js";
 
+/* Three seconds of noise, and open air: a short dark echo. */
+let RAW = null;
+function reckon() {
+  const rate = 48000, n = Math.floor(rate * 1.6), noise = new Float32Array(rate * 3), air = [new Float32Array(n), new Float32Array(n)];
+  for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 2 - 1;
+  for (const q of air) { let low = 0; for (let i = 0; i < n; i++) { const s = i / rate; low += ((Math.random() * 2 - 1) - low) * (0.5 * Math.exp(-s * 4) + 0.05); q[i] = low * Math.exp(-s * 3.6) * Math.min(1, s * 80); } }
+  return { noise, air };
+}
+
 export function createSound({ on = true, level = 0.58, bus: given = null } = {}) {
+  RAW ||= reckon();
   let waiting = null, hush = 0, quiet = false, armed = 0;
   let c = null, bus = null, out = null, air = null, layers = {}, live = 0, noise = null;
   function open() {
@@ -24,11 +34,12 @@ export function createSound({ on = true, level = 0.58, bus: given = null } = {})
     out = c.createGain(); out.gain.value = on ? level : 0; const lim = c.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.2;
     bus = c.createGain(); bus.connect(lim); lim.connect(out); out.connect(c.destination); airOf(); return c;
   }
+  /* The samples are reckoned as the round loads (RAW), so the first key only
+     copies them in; the echo joins a moment after that key. */
   function airOf() {
-    noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    /* Open air: a short dark echo. */
-    const n = Math.floor(c.sampleRate * 1.6), b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = b.getChannelData(ch); let low = 0; for (let i = 0; i < n; i++) { const s = i / c.sampleRate; low += ((Math.random() * 2 - 1) - low) * (0.5 * Math.exp(-s * 4) + 0.05); q[i] = low * Math.exp(-s * 3.6) * Math.min(1, s * 80); } }
-    const v = c.createConvolver(); v.buffer = b; air = c.createGain(); air.gain.value = 0.5; air.connect(v); v.connect(bus);
+    noise = c.createBuffer(1, RAW.noise.length, c.sampleRate); noise.copyToChannel(RAW.noise, 0);
+    air = c.createGain(); air.gain.value = 0.5; const mine = air, to = bus;
+    setTimeout(() => { const b = c.createBuffer(2, RAW.air[0].length, c.sampleRate); b.copyToChannel(RAW.air[0], 0); b.copyToChannel(RAW.air[1], 1); const v = c.createConvolver(); v.buffer = b; mine.connect(v); v.connect(to); }, 250);
   }
   const ready = () => { if (!on) return false; if (!open()) return false; if (c.state === "suspended") c.resume(); return live < 18; };
   const place = (node, pan, wet) => { let last = node; if (pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); node.connect(p); last = p; } last.connect(bus); if (wet) { const q = c.createGain(); q.gain.value = wet; last.connect(q); q.connect(air); } };
