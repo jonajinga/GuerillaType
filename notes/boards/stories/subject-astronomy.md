@@ -33,6 +33,11 @@ About: "What is in the sky, and why it moves as it does." For age 11 and up. Six
 - "The Sun always illuminates half of the Moon." It does not in a lunar eclipse.
 - The Moon "appears to orbit us every 29 days". It is 29.5.
 - Which side of the Moon is lit is told for the northern half of the Earth. From the south it is seen the other way up.
+- "At least two partial lunar eclipses happen every year." That is not so in every year.
+- The Moon's shadow on the Earth is "only about 300 miles wide". That is nearer the most than the usual, which is less than 150.
+- Jupiter's red spot is "twice as wide as Earth". It has shrunk, and is not much more than one Earth wide.
+- Saturn's rings go "up to 175,000 miles from the planet". That is the faint ones. The main rings end at about 137,000 kilometers from its middle.
+- Neptune is not deep blue. It is only a little bluer than Uranus.
 - One page gives a dictionary's definition of a planet, which would let in dwarf planets. Its next lines give the astronomers' one.
 
 ## Care

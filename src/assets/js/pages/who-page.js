@@ -223,7 +223,7 @@ async function ownRoom() {
       ]);
       if (here && !here.numbers && !here.ways.passkey) say("Your six numbers are not set in this browser. Choose six, or come back by email.");
     }
-    const needs = !user ? ["Sign in", "An adult signs in first, so that there is something to put away and a way to come back."]
+    const needs = !user ? ["Sign in", "An adult signs in first."]
       : asked && here && !here.ways.passkey && !here.ways.email ? ["Add a passkey", "First you need a way back that does not hang on six numbers: a passkey, or one sign-in with a link by email."] : null;
     if (needs) {
       $("#who-first-go .glist__label").textContent = needs[0];
@@ -232,7 +232,7 @@ async function ownRoom() {
     }
     first.hidden = !needs;
     make.hidden = !!needs || kids.length > 0 || !asked;
-    if (!asked) say("There is no connection, or the account service could not be reached. A child's place is made only with one.");
+    if (!asked) say("The service could not be reached. Check your connection and try again.");
   };
 
   const change = $("#who-change");
@@ -276,6 +276,25 @@ async function ownRoom() {
     });
   }
   paint();
+  kept().catch(() => {});
+}
+
+/* The adult's things that were put aside and never put back. */
+async function kept() {
+  const m = await import("../room-recover.js" + _v), things = await m.strayThings(), how = things && await m.whose(things);
+  if (!things || how === "other") return;
+  const go = $("#who-kept-go"), note = $("#who-kept-note");
+  go.firstElementChild.textContent = how === "open" ? "Put them back" : "Sign in";
+  note.textContent = how === "open" || !things.handle ? m.KEPT : `${m.KEPT} Sign in as ${things.handle} to open them.`;
+  go.addEventListener("click", async () => {
+    if (how !== "open") { location.assign("/you/account/?from=/who/"); return; }
+    go.disabled = true;
+    try { await m.putBack(); location.assign("/menu/you/"); }
+    catch (e) { note.textContent = e.message; go.disabled = false; }
+  });
+  /* One way to sign in is enough. */
+  if (how !== "open") $("#who-first").hidden = true;
+  $("#who-kept").hidden = false;
 }
 
 export function mountWho() {

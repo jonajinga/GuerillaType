@@ -11,7 +11,8 @@
         no click; no more than 5 dB of change over three seconds; at the end a
         silence, then the end, then nothing at all. A last layer held for a minute
         sinks, and rises again with danger.
-     C. In the games: nothing is started before the first key; a pause is silent;
+     C. In the games: nothing is started before the first key, and the first key
+        itself makes no part of the music; a pause is silent;
         each is played to its win and its loss, with the silence and the right
         end, and nothing sounds after. One at a time has no music.
      D. It gives way to a background sound and comes back, and is silent with Mute
@@ -166,6 +167,12 @@ if (doing("C")) {
       await type(p, { keys: 8, gap: 90 }); chk(await playing(p), "it begins with the first key");
       await p.keyboard.press("Escape"); await stateIs(p, "pause"); await p.waitForTimeout(1800); const h = await hears(p); chk(h < 0.002, "a pause is silent", h.toFixed(4));
       await p.click("#gx-resume"); await stateIs(p, "play"); chk(await playing(p), "and it goes on after one"); chk(!errors.length, "no page errors", errors.join(" | ")); await ctx.close();
+    },
+    /* With the games' sounds off, whatever the first key starts is the music's. */
+    async () => {
+      const { ctx, p } = await open("/practice/race/", { gameSounds: false }); await begin(p); await p.waitForTimeout(1500);
+      await p.evaluate(() => { const made = {}; for (const n of ["createOscillator", "createBufferSource", "createGain", "createBuffer", "createBiquadFilter"]) { const own = BaseAudioContext.prototype[n]; BaseAudioContext.prototype[n] = function (...a) { made[n] = (made[n] || 0) + 1; return own.apply(this, a); }; } window.addEventListener("keydown", () => { setTimeout(() => { window.__first ??= { ...made }; }, 0); }, { once: true, capture: true }); });
+      await type(p, { keys: 1 }); const first = await p.evaluate(() => window.__first); chk(first && !Object.keys(first).length && await playing(p), "the first key makes no part of the music, which begins just after it", JSON.stringify(first)); await ctx.close();
     },
     async () => { for (const url of ["/practice/boss/?mode=calm", "/practice/keep-the-fire/?mode=calm"]) { const { ctx, p } = await open(url); await begin(p); await p.waitForTimeout(url.includes("boss") ? 2600 : 1500); await type(p, { keys: 4, gap: 60 }); await p.waitForTimeout(500); const m = await music(p); chk(!m.playing && !m.heard.length, `${url}: One at a time has no music`); await ctx.close(); } },
   ];
