@@ -55,9 +55,9 @@ button.fk__cap:disabled{opacity:.35}
 .fk__point .fk__hand{width:1.35rem;height:auto}
 .fk__cap .fk__hand{position:absolute;z-index:2;left:56%;top:calc(50% + var(--cap) * .19);width:calc(var(--cap) * .7);height:auto}
 @media (prefers-reduced-motion:no-preference){
-  .fk__key{transition:transform .12s,box-shadow .12s}
-  .fk__cap .fk__hand{animation:fk-tap 1.6s ease-in-out infinite}
-  .fk__end .fk__gorilla{animation:fk-hop .5s cubic-bezier(.3,.7,.3,1) 2}
+  .fk__key{transition:transform var(--t-key) var(--ease),box-shadow var(--t-key) var(--ease)}
+  .fk__cap .fk__hand{--blink:1.6s;animation:fk-tap var(--blink) var(--ease) infinite}
+  .fk__end .fk__gorilla{animation:fk-hop var(--t-count) var(--ease) 2}
 }
 :root[data-motion="off"] :is(.fk__hand,.fk__gorilla){animation:none}
 @keyframes fk-tap{50%{transform:translateY(7%)}}
