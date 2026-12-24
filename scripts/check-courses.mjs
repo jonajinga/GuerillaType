@@ -28,7 +28,7 @@ import { gzipSync } from "node:zlib";
 import { SUBJECTS } from "../art/subjects/index.mjs";
 import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/shape.js";
 import { momentOf } from "../src/assets/js/story/last-run.js";
-import { heard, lineAt, mendsOf, named } from "../src/assets/js/story/mend.js";
+import { heard, labelOf, lineAt, mendsOf, named } from "../src/assets/js/story/mend.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy, SHORT, TERM_DAYS, UNIT_DAYS } from "../src/assets/js/story/check.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
@@ -245,10 +245,18 @@ else {
       const look = () => p.evaluate(() => { const on = [...document.querySelectorAll("#story-mend .is-now")], b = on[0] && on[0].getBoundingClientRect(), t = document.querySelector("#story-text").getBoundingClientRect(), pic = document.getElementById("story-picture").getBoundingClientRect(); return { n: on.length, text: on.map((e) => e.textContent).join(), fault: on.map((e) => e.querySelector("u").textContent).join(), whole: !b || (b.left >= 0 && b.right <= innerWidth && b.bottom <= t.top + 1 && b.top >= pic.bottom - 1 && b.bottom <= innerHeight), said: document.querySelector(".tt-sr-live").textContent, by: document.getElementById("story-mend-heard").textContent, tied: document.getElementById("story-input").getAttribute("aria-describedby").includes("story-mend-heard"), pic: Math.round(pic.height), typed: document.getElementById("story-text").textContent }; });
       let seen = true, told = true, detail = [];
       for (const [i, l] of lines.entries()) {
-        const m = all[i], r = await readUntil(look, (v) => (m ? v.text === `Mend this: ${m.text}` : !v.n));
+        const m = all[i], r = await readUntil(look, (v) => (m ? v.text === `${labelOf(m)} ${m.text}` : !v.n));
         tall.push(r.pic);
-        if (m ? !(r.text === `Mend this: ${m.text}` && r.fault === m.fault && r.whole && !r.typed.includes(m.text)) : r.n) { seen = false; detail.push(J(r)); }
-        if (m ? !(r.by === heard(m) && r.tied && r.said.includes(heard(m)) && !r.said.slice(r.said.lastIndexOf(heard(m)) + heard(m).length).trim().includes(" ")) : r.by) { told = false; detail.push(J([r.by, r.said.slice(-200)])); }
+        if (m ? !(r.text === `${labelOf(m)} ${m.text}` && r.fault === m.fault && r.whole && !r.typed.includes(m.text)) : r.n) { seen = false; detail.push(J(r)); }
+        const twice = m && i > 0 && all[i - 1] && all[i - 1].text === m.text;      // two lines of one page: said once, and not again
+        if (twice ? !(r.by === heard(m) && r.said.split(heard(m)).length === 2) : m ? !(r.by === heard(m) && r.tied && r.said.includes(heard(m)) && !r.said.slice(r.said.lastIndexOf(heard(m)) + heard(m).length).trim().includes(" ")) : r.by) { told = false; detail.push(J([r.by, r.said.slice(-200)])); }
+        if (m && m.talk && !twice) {
+          /* Two speeches: Enter does nothing inside a line, and makes the break at its end. */
+          await p.keyboard.type(l.slice(0, 9), { delay: 4 }); await p.keyboard.press("Enter"); await p.keyboard.type(l.slice(9), { delay: 4 }); await p.keyboard.press("Enter");
+          const two = await readUntil(() => p.evaluate(() => { const [a, b] = [...document.querySelectorAll("#story-text .is-talk")].map((e) => e.getBoundingClientRect()); return { gap: b.top - a.bottom, left: a.left - b.left, on: document.getElementById("story-place").textContent, fault: document.querySelector("#story-mend .is-now u").getClientRects().length }; }), (v) => v.on.startsWith(`${i + 2} `));
+          out.push([two.on.startsWith(`${i + 2} `) && two.gap > 8 && two.gap < 60 && Math.abs(two.left) < 1 && two.fault === 1, `G. ${name}: two speeches stand as two paragraphs, and Enter makes the break and nothing else`, J(two)]);
+          continue;
+        }
         await p.keyboard.type(i < lines.length - 1 ? `${l} ` : l, { delay: 4 });
       }
       out.push([seen, `G. ${name}: each sentence to be mended stands whole over its line on a phone, its fault underlined, and is not the text typed`, detail.join(" ")]);

@@ -109,11 +109,16 @@
 .story__mend .is-now{visibility:visible}
 .story__mend strong{color:var(--fg-0)}
 .story__mend u{color:var(--fg-0);text-decoration:underline wavy var(--bad) 1.5px;text-underline-offset:.28em}
+.story__mend .is-better{text-decoration:underline 1.5px}
+.story__mend .is-whole{white-space:nowrap}
 .story__type.tt-stage{width:100%;max-width:none;margin:var(--space-4) auto 0;padding:0}
 .story__type .tt-text{--fs-typing:max(1.25rem,min(2.5rem,8.6vw));--text-lh:1.35;--text-para-gap:0;text-align:center}
 .story__type .tt-text__inner{display:grid}
 .story__type .tt-paragraph{grid-column:1;visibility:hidden}
 .story__type .tt-paragraph.is-now{visibility:visible}
+/* Two speeches, two paragraphs: from the left, with room between. */
+.story__type .is-talk{text-align:left}
+.story__type .is-talk+.is-talk{margin-top:.6em}
 /* The Space that turns the page, shown where it is typed. */
 .story__type .tt-paragraph:not(:last-child)::after{content:"";display:inline-block;width:.5em;height:.16em;margin-inline:.08em -.58em;border:solid var(--fg-2);border-width:0 .06em .06em;vertical-align:-.06em}
 .story__type .tt-focus-prompt{position:absolute;inset-inline:0;top:calc(100% + var(--space-1));margin:0;text-align:center;font-size:var(--fs-300);color:var(--fg-1)}

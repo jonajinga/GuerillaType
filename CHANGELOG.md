@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-subject-paragraph: a train that packs lunch (2026-12-24)
+
+- Writing well's fifth unit, The paragraph, for age 11 and up (art/stories/paragraph.mjs, art/subjects/writing-paragraph.mjs). Twelve lines, five terms, and six questions, from rules 9 and 10 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-paragraph.md).
+- A line may be one that is made better and not mended: its label, what a screen reader hears, and its underline say so (story/mend.js, pages/story.css).
+- Two speeches stand as two paragraphs on one page of a unit, and Enter or the space bar makes the break (story/player.js, pages/story-boot.js). The gate types them (scripts/check-courses.mjs).
+
 ## Release tba-subject-quotes: an elephant who is late (2026-12-24)
 
 - Writing well's fourth unit, Quotation marks, for age 11 and up (art/stories/quotes.mjs, art/subjects/writing-quotes.mjs). Twelve lines, five terms, and six questions, from the 1918 book and a federal manual of 1928 with a later printing that bears it out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-quotation-marks.md).

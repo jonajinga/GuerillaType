@@ -118,8 +118,9 @@ function mendNow() {
   [...$("story-mend").children].forEach((p, i) => p.classList.toggle("is-now", i === at && !!m));
   $("story-mend-heard").textContent = m ? heard(m) : "";
   if (at <= mendSaid) return;
+  const again = m && at > 0 && mends[at - 1] && mends[at - 1].text === m.text;      // two lines of one page: said once
   mendSaid = at;
-  if (m && reader && readAloudLevel(prefs()) !== "results" && player.done > 0) reader.describe(heard(m));
+  if (m && !again && reader && readAloudLevel(prefs()) !== "results" && player.done > 0) reader.describe(heard(m));
 }
 
 const beatAt = new Map();
@@ -160,6 +161,7 @@ function engineOptions() {
     indicateTypos: c.indicateTypos,
     caret: (p.settings || {}).caret || "line",
     cursor: rendererCursor(cursorLook(pr, p.settings)),
+    enterBreaks: TALK(),
     autoScroll: false,                          // the page is one screen, and never scrolls by itself
     physicalKeyboard: () => physicalKeyboardOn(),
     adaptive: { onChar: (prev, ch, ok, ms, prev2) => { if (presses.length < 20000) presses.push([prev, ch, ok, ms, prev2]); } },
@@ -233,6 +235,14 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && pla
 input.addEventListener("blur", () => { if (player) player.rest(); });
 input.addEventListener("keydown", () => { if (sounds) sounds.key(); });
 input.addEventListener("input", () => { if (sounds) sounds.key(); });
+/* Where two speeches are two paragraphs, Enter makes the break, as Space
+   does. Anywhere else in the text it does nothing, as on every story. */
+const TALK = () => !!story && story.pages.some((p) => p.talk);
+root.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.target !== input || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !TALK() || player.breaks) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
 
 /* The picture and the words are in view together, above a phone's
    keyboard as well: the words take what they need, and the picture the
