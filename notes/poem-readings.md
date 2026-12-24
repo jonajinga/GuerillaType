@@ -39,9 +39,16 @@ What was mended, for every poem:
 
 The twelve books added after release 803 were read by a draw of their own, 100 poems. No serious fault was found. The small ones pointed at more than themselves:
 
-- Two of Cory's lines had been broken where the printed page turned a long line over. A rule now finds such lines (`unturn` in `scripts/verse/mended.mjs`): in a poem whose lines start with a capital, a line that starts with a small letter after a long one is the end of that line. It made 2,472 lines whole, in 224 poems of 28 books, Whittier, Edgar Guest and D. H. Lawrence most of all.
+- Two of Cory's lines had been broken where the printed page turned a long line over. A rule now finds such lines (`unturn` in `scripts/verse/mended.mjs`): in a poem whose lines start with a capital, a line that starts with a small letter after a long one is the end of that line. It made about 2,580 lines whole, in 244 poems of 28 books, Whittier, Edgar Guest, and D. H. Lawrence most of all.
 - A footnote's number, a stray quotation mark, and a printer's initials were left in a few poems. Those are mended one by one in the same file, with plain misprints of the pages, and the importer stops when a page no longer has what a mend names.
 - Two poems had another run on at the end, and one had a second poem after it that its book gives no name.
+
+Because the rule changes verse that was already on the site, 20 of the 224 poems its first form changed were drawn (seed `2026-12-24-turned`) and read beside their books, about 120 lines made whole. One was wrong: two short lines of a ballad stanza by Kipling had become one. The reading also found what the rule had left, and more than the rule:
+
+- Turned lines it had been too careful to join. It now also joins two pieces that together are no longer than the poem's other lines, which made 20 more poems whole.
+- The number of a line, printed at its end: 38 in Lowell's poems, and a few elsewhere. They are out.
+- A star standing alone between stanzas, set as a line of the stanza. It parts them now.
+- Two poems that were pieces of plays, from Dowson's "The Pierrot of the Minute" and Milton's "Samson Agonistes". They are off the site.
 
 ## The poem of the day
 
@@ -266,3 +273,5 @@ hafiz--the-breath-of-dawns-musk-strewing-wind-shall-blow, william-johnson-cory--
 adam-lindsay-gordon--early-adieux, kabir--my-heart-cries-aloud-for-the-house-of-my, herman-melville--lines-traced-under-an-image-of-amor-threatening,
 kabir--beneath-the-great-umbrella-of-my-king-millions-of, violet-jacob--the-lilacs, kabir--the-shadows-of-evening-fall-thick-and-deep-and,
 friedrich-schiller--the-invincible-armada
+
+The 20 whose turned lines were read: rudyard-kipling--the-ballad-of-fishers-boarding-house, d-h-lawrence--coming-awake, herbert-kaufman--the-hell-gate-of-soissons, henry-wadsworth-longfellow--king-christian, d-h-lawrence--winter-in-the-boulevard, d-h-lawrence--elegy, d-h-lawrence--ballad-of-another-ophelia, ernest-dowson--the-scene, edgar-a-guest--the-neighborly-man, stephen-crane--the-chatter-of-a-death-demon-from-a-tree, james-whitcomb-riley--when-the-frost-is-on-the-punkin, edgar-a-guest--the-man-who-couldnt-save, d-h-lawrence--a-spiritual-woman, edgar-a-guest--success-and-failure, d-h-lawrence--narcissus, edgar-a-guest--ma-and-her-check-book, stephen-crane--a-slant-of-sun-on-dull-brown-walls, rudyard-kipling--certain-maxims-of-hafiz, edgar-a-guest--an-easy-world, james-russell-lowell--fragments-of-an-unfinished-poem.

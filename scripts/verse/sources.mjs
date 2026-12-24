@@ -245,7 +245,7 @@ export const PG = [
   [845, "Poems of Henry Timrod", 1899, "timrod"],
   [33417, "Later Poems", 1921, "carman"],
   [12664, "Lyrics of Earth", 1895, "lampman"],
-  [1745, "The Poetical Works of John Milton", 1900, "milton", { lv: 2, not: /^(paradise (lost|regain).*|the (first|second|third|fourth) book|book .*|samson.*|psal.*|passages.*)$/i, fix: [[/In this Monody the Author[\s\S]{40,260}?their height\./, ""], [/Part of an entertainment presented to[\s\S]{40,260}?with this Song\./, ""]] }],
+  [1745, "The Poetical Works of John Milton", 1900, "milton", { lv: 2, not: /^(paradise (lost|regain).*|the (first|second|third|fourth) book|book .*|samson.*|psal.*|passages.*|the argument)$/i, fix: [[/In this Monody the Author[\s\S]{40,260}?their height\./, ""], [/Part of an entertainment presented to[\s\S]{40,260}?with this Song\./, ""]] }],
   [21811, "The Works of Lord Byron", 1900, "byron", { lv: 3 }],
   [20158, "The Works of Lord Byron", 1901, "byron", { lv: 3 }],
   /* The Poetical Works of Robert Bridges (37804) is left out: its long poems come in quarters that cannot say so. */

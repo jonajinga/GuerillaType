@@ -9,6 +9,7 @@ export const MENDED = [
   ["bliss-carman--a-vagabond-song", "rise and-follow", "rise and follow"],
   ["bliss-carman--winter-streams", "from there icy bells", "from their icy bells"],
   ["charlotte-druitt-cole--christmas-eve", "In Christmas Eve", "On Christmas Eve"],
+  ["christina-rossetti--a-royal-princess", "waxing higher; 91", "waxing higher;"],
   ["countee-cullen--for-a-lady-i-know", "heaven\n\nHer", "heaven\nHer"],
   ["friedrich-schiller--the-celebrated-woman", "Steinberg hock! 13", "Steinberg hock!"],
   ["g-k-chesterton--the-wife-of-flanders", "owe?34", "owe?"],
@@ -24,9 +25,17 @@ export const MENDED = [
   ["laura-e-richards--swing-song", "come work with me.\n\nLearn", "come work with me.\nLearn"],
   ["mother-goose--the-mulberry-bush", "round the mulberry bush.\nOn", "round the mulberry bush,\nOn"],
   ["mother-goose--the-mulberry-bush", "wash our clothes.\nWash", "wash our clothes,\nWash"],
+  ["rudyard-kipling--certain-maxims-of-hafiz", "young ferash?\nDoes", "young ferash? Does"],
+  ["rudyard-kipling--certain-maxims-of-hafiz", "get out!\n\tShe has", "get out! She has"],
   ["rupert-brooke--the-old-vicarage-grantchester", "\n\n* epsilon-iota’/-theta-epsilon gamma-epsilon-nu-omicron-iota /-mu-eta-nu\n\n", "\n\n"],
+  ["robert-browning--fra-lippo-lippi", "Into shreds it went, 61", "Into shreds it went,"],
   ["robert-burns--auld-lang-syne", "o’kindness", "o’ kindness"],
+  ["rudyard-kipling--the-ballad-of-east-and-west", "Judgment\nSeat;", "Judgment Seat;"],
+  ["rudyard-kipling--the-ballad-of-fishers-boarding-house", "men called her Salem", "men called\n\tHer Salem"],
+  ["rudyard-kipling--the-ballad-of-fishers-boarding-house", "his girl, I know.\n\n", "his girl, I know.\n"],
+  ["rudyard-kipling--the-ballad-of-fishers-boarding-house", "betide the man.\n\n", "betide the man.\n"],
   ["rudyard-kipling--gunga-din", "lao!1", "lao!"],
+  ["rudyard-kipling--gunga-din", "“Harry By!” 2", "“Harry By!”"],
   ["rudyard-kipling--the-way-through-the-woods", "ring-dove broods.\nAnd", "ring-dove broods,\nAnd"],
   ["rudyard-kipling--the-way-through-the-woods", "whistles his mate.\n(They fear not men in the woods.\nBecause they see so few)\n", "whistles his mate,\n(They fear not men in the woods,\nBecause they see so few.)\n"],
   ["stephen-crane--the-chatter-of-a-death-demon-from-a-tree", "from a treetop.", "from a tree-top."],
@@ -50,22 +59,28 @@ export function unturn(/** @type {any[]} */ body, /** @type {{ has(w: string): b
   const full = all.filter((l) => !low(l));
   if (all.length < 4 || full.length < all.length / 2) return body;
   const most = Math.max(...full.map((l) => l.trim().length));
-  let fit = 0, odd = 0;
+  let whole = 0, odd = 0;
   const out = body.map((b) => {
     if (!Array.isArray(b)) return b;
     /** @type {string[]} */
     const lines = [];
     b.forEach((l, i) => {
-      const was = i ? b[i - 1].trim().length : 0;
+      const was = i ? b[i - 1].trim().length : 0, end = l.trim();
       if (!i || !low(l)) return lines.push(l);
-      if (was < Math.max(36, 0.72 * most) || l.trim().length > 0.75 * was) { odd++; return lines.push(l); }
-      fit++;
-      const at = lines.length - 1, half = /(\p{L}+)-$/u.exec(lines[at])?.[1];
+      const at = lines.length - 1, half = /(\p{L}+)-$/u.exec(lines[at])?.[1], start = /^\p{L}+/u.exec(end)?.[0] || "";
+      const one = half && lexicon.has((half + start).toLowerCase());
+      /* After a long line, or where the two together are no longer than the poem's own lines. */
+      const fits = (was >= Math.max(36, 0.72 * most) && end.length <= 0.75 * was) || (was >= 24 && lines[at].trim().length + end.length < 1.1 * most);
+      if (!fits || end[0] === "…" || (half && !one && !lexicon.has(half.toLowerCase()))) { odd++; return lines.push(l); }
+      whole++;
       /* A word parted at the turn is one word; "land-breeze" keeps its hyphen. */
-      if (half && lexicon.has((half + /^\p{L}+/u.exec(l.trim())?.[0]).toLowerCase())) lines[at] = lines[at].slice(0, -1);
-      lines[at] += (half ? "" : " ") + l.trim();
+      if (one) lines[at] = lines[at].slice(0, -1);
+      lines[at] += (half ? "" : " ") + end;
     });
     return lines;
   });
-  return fit && odd <= fit * 0.15 ? out : body;
+  return whole >= odd ? out : body;
 }
+
+/* Books that print the number of every tenth line, or so, at its end. */
+export const COUNTED = new Set([3545, 13310]);

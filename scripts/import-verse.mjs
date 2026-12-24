@@ -16,7 +16,7 @@ import { htmlLines, textLines } from "./verse/lines.mjs";
 import { cut, tidyTitle, typeset, ROMAN } from "./verse/cut.mjs";
 import { SE, PG, MANY } from "./verse/sources.mjs";
 import { JOINED, RETITLE, NO_POEM } from "./verse/joined.mjs";
-import { MENDED, TURNED, unturn } from "./verse/mended.mjs";
+import { COUNTED, MENDED, TURNED, unturn } from "./verse/mended.mjs";
 import { MORE } from "./verse/more.mjs";
 import { POETS } from "./verse/poets.mjs";
 import { FORMS, SUBJECTS, subjectsOf, formOf } from "./verse/shelves.mjs";
@@ -108,6 +108,12 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
     if (!Array.isArray(one) || (i && book.from !== "pg") || !/\p{Ll}{2}/u.test(one.slice(1, 3).join(" ") + one[0])) continue;
     if (i && !/^\W*\p{Lu}{2,}[’'\p{Lu}]* \p{Ll}/u.test(one[0])) continue;
     one[0] = one[0].replace(/^(\W*)(\p{Lu}[\p{Lu}’'-]+(?:[ ,]+(?:\p{Lu}[\p{Lu}’'-]+|[IOA])(?![\p{Ll}]))*)(?=[\s,;:.!?—]|$)/u, (_m, a, b) => a + b.split(" ").map((/** @type {string} */ w, /** @type {number} */ i) => (i === 0 ? w[0] + w.slice(1).toLowerCase() : /^[IO]\b/.test(w) ? w : w.toLowerCase())).join(" "));
+  }
+  if (COUNTED.has(book.ref)) for (const b of body) if (Array.isArray(b)) b.forEach((/** @type {string} */ l, /** @type {number} */ i) => { b[i] = l.replace(/(?<=[^\s\d])\s+\d{1,4}$/, ""); });
+  /* Stars that part two stanzas, on a line of their own. */
+  for (let i = body.length - 1; i >= 0; i--) if (Array.isArray(body[i]) && body[i].some((/** @type {string} */ l) => /^[\s*]*\*[\s*]*$/.test(l))) {
+    const parts = [[]]; for (const l of body[i]) if (/^[\s*]*\*[\s*]*$/.test(l)) parts.push([]); else parts.at(-1)?.push(l);
+    body.splice(i, 1, ...parts.filter((x) => x.length));
   }
   if (TURNED.has(book.ref)) body.splice(0, body.length, ...unturn(body, LEXICON));
   /* The sisters who wrote a book together set their letters under their poems. */
@@ -269,6 +275,12 @@ const pieceOf = (p) => { const m = p.byFirst && PIECE.exec(p.sub || ""); return 
 for (const p of poems) { const k = pieceOf(p); if (k) group.set(k, (group.get(k) || 0) + 1); }
 for (let i = poems.length - 1; i >= 0; i--) { const k = pieceOf(poems[i]); if (k && group.get(k) < 4) { drop("a part that cannot say so", poems[i]); poems.splice(i, 1); } }
 
+/* Poems whose names have grown since they were given an address. */
+const ADDRESS = /** @type {Record<string, string>} */ ({
+  "stephen-crane--i-have-heard-the-sunset-song-of-the-birches": "stephen-crane--i-have-heard-the-sunset-song-of-the",
+  "stephen-crane--there-was-a-land-where-lived-no-violets": "stephen-crane--there-was-a-land-where-lived-no",
+  "stephen-crane--when-the-prophet-a-complacent-fat-man": "stephen-crane--when-the-prophet-a-complacent-fat",
+});
 const ids = new Set();
 for (const p of poems) { const k = `${p.poet}|${plain(p.first)}`; for (const [x, [t, s]] of Object.entries(RENAME)) if (k.startsWith(x)) { p.title = t; p.sub = s || ""; delete p.byFirst; } }
 for (const p of poems) {
@@ -276,7 +288,8 @@ for (const p of poems) {
      is /poem/<poet>/<title>/, and an id is at most 80 letters, digits and
      hyphens everywhere on the site. */
   const who = slug(poets[p.poet].name).slice(0, 36).replace(/-+$/, "");
-  const base = `${who}--${slug(p.title).split("-").slice(0, 9).join("-").slice(0, 71 - who.length).replace(/-+$/, "") || "poem"}`;
+  const named = `${who}--${slug(p.title).split("-").slice(0, 9).join("-").slice(0, 71 - who.length).replace(/-+$/, "") || "poem"}`;
+  const base = ADDRESS[named] || named;
   let id = base, k = 2;
   while (ids.has(id)) id = `${base}-${k++}`;
   ids.add(id); p.id = id;

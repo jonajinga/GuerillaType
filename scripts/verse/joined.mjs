@@ -50,5 +50,5 @@ export const RETITLE = {
 /** Not a poem, or not a whole one: a title page, a letter, a publisher's list. */
 export const NO_POEM = {
   1279: /^after \d+(st|th) stanza/,
-  36098: /^cyril scott/, 353: /^(three weeks later|a few strokes)/, 214: /^when the world was wide$/, 8497: /^in preface for adelaide/, 66785: /^(things a lady|the night before the holidays|the little folks)/, 8187: /^(juvenile poems)$/, 4800: /^(the cyclops)$/,
+  36098: /^cyril scott/, 353: /^(three weeks later|a few strokes)/, 214: /^when the world was wide$/, 8497: /^(in preface for adelaide|the scene$)/, 66785: /^(things a lady|the night before the holidays|the little folks)/, 8187: /^(juvenile poems)$/, 4800: /^(the cyclops)$/,
 };
