@@ -75,6 +75,8 @@ async function play(what) {
       for (const [id, v] of waits) if (v.at <= t) { waits.delete(id); v.f(); }
       g.frame(1000 / 60);
       const s = g.snapshot(); if (s.phase === "close") closed = true;
+      /* Endless is left in the middle of a line, so a picture may be on its
+         way then; a show has to end with none. */
       if (calm) {
         const { put, waiting } = s.pictures; if (!closed) before = put; last = put;
         if (s.stills && firstAt < 0) firstAt = put ? 0 : 1;
@@ -87,7 +89,7 @@ async function play(what) {
       if (n % 120 === 0) await new Promise((r) => real(r));
     }
     const sums = counts.map((k) => k.sum(t)), worst = (f) => sums.map((v) => v[f]).sort((a, b) => b.most - a.most || b.next - a.next)[0];
-    return { told: window.__ttTold, light: worst("light"), red: worst("red"), t, closed, spare: g.snapshot().spare, latest, stands: !calm || (firstAt === 0 && late === 0 && latest < 0.75 && (endless || last > before)) };
+    return { told: window.__ttTold, light: worst("light"), red: worst("red"), t, closed, spare: g.snapshot().spare, latest, stands: !calm || (firstAt === 0 && latest < 0.75 && (endless || (late === 0 && last > before))) };
   }, { mode, w, h, wpm, seed, secs: TYPED_S, calm });
   await ctx.close();
   if (process.env.TOLD) console.log(`  ${what}: worst from ${light0(out)}\n${out.told.filter(([v]) => v > out.light.at - 2 && v < out.light.at + 1).map((v) => "    " + v.join(" ")).join("\n")}`);
