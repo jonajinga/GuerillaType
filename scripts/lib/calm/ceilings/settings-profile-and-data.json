@@ -2,11 +2,11 @@
   "page": "/settings/profile-and-data/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 109, "first": 19, "screens": 3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 109, "first": 20, "screens": 3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
     "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 172, "first": 30, "screens": 2.4, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 111, "first": 19, "screens": 3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "390": { "sideways": 0, "small": 1, "tiny": 0, "words": 111, "first": 20, "screens": 3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
     "1440": { "sideways": 0, "small": 1, "tiny": 0, "words": 184, "first": 31, "screens": 2.6, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }
