@@ -194,7 +194,7 @@
  },
  "/games/": {
   "title": "Typing games",
-  "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, ciphers, fireworks, a campfire, and stars; each keeps your best."
+  "description": "Play typing games with falling words, a car race, boss battles, asteroids, golf, ciphers, fireworks, a campfire, and stars; each keeps your best."
  },
  "/guide/": {
   "title": "Guide",
@@ -268,6 +268,10 @@
  "/library/an-inquiry-into-the-accordancy-of-war-with-the-principles-of-christianity/": {
   "title": "Inquiry into the Accordancy of War by Dymond",
   "description": "Type An Inquiry Into the Accordancy of War with the Principles of Christianity by Jonathan Dymond, a paragraph at a time, with your place kept."
+ },
+ "/library/fairy-legends-and-traditions-of-the-south-of-ireland/": {
+  "title": "Fairy Legends of Ireland by T. C. Croker",
+  "description": "Type Fairy Legends and Traditions of the South of Ireland by Thomas Crofton Croker, a paragraph at a time, with your place kept."
  },
  "/library/dictionary/": {
   "title": "Dictionary of 1913",
@@ -509,8 +513,8 @@
   "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."
  },
  "/practice/race/": {
-  "title": "Typing Race against a ghost",
-  "description": "Race a ghost that types at a speed you choose, and finish the text before it does."
+  "title": "Typing Race: drive at the speed you type",
+  "description": "Drive a road at the speed you type, and finish the text before the other car does."
  },
  "/practice/guard/": {
   "title": "Skyline Guard typing game",

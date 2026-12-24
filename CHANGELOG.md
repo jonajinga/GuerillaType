@@ -11,6 +11,38 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - How computers work's third unit, Logic, for age 11 and up (art/stories/logic.mjs, art/subjects/computers-logic.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies and one old book, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-logic.md). Every button, path, lamp, and bit is worked out from the tables of NOT, AND, and OR, and no wire is bright up to a gap. The adder is a true one of four gates.
 - The courses gate takes one book from a library of old books as a source for this subject (scripts/check-courses.mjs, BOOKS), since no public body's page says that true is 1 and false is 0.
 
+## Release 910: 58 more books, 1,958 in all (2026-12-24)
+
+- The next 58 books from Project Gutenberg, chosen by the gaps in the library. First books by Mackenzie, Godwin, Galt, Inchbald, Mrs. Henry Wood, George Moore, Schreiner, La Fayette, Mérimée, Storm, Valera, Chamisso, Kúnos, Honeÿ, Croker, Ryder, Helen Hunt Jackson, Andy Adams, Foster, Parkman, Sojourner Truth, Keckley, Gilbert White, Walton, Cellini, and Gosse; and gaps in Scott, Fielding, Edgeworth, Peacock, Gaskell, George Eliot, Thackeray, Hardy, Wells, Bennett, Galsworthy, Forster, Hudson, Maugham, France, Mann, Galdós, Turgenev, Tolstoy, Hamsun, Sōseki, Howells, Dreiser, Cather, Descartes, Voltaire, Stevenson, and Bird.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all 58; what they found was mended in the books' rows. The books were not read whole.
+- The pages of Cellini and of Sojourner Truth set a dash as a hyphen between two words ("herself-but"). Some 35 of those in the one and 180 in the other are dashes again; a few may be left.
+- Left out: _Tartarin of Tarascon_, whose page does not say whose translation it is. The introduction to _A Lady's Life in the Rocky Mountains_ is of our own time and is not in the book.
+- The 26 authors new to the library have their notes, each checked at an opened page.
+
+## The last poems held back come in (2026-12-24)
+
+- The owner, December 24, 2026, on three poems held for contempt: "Put all three in". They and the two others held for the same reason are published whole, with their dates, off the children's shelf and out of a child's place. `poems-left-out.json` keeps one entry, a preface in prose. No entry in What's new: a visitor would not notice five poems in 25,000.
+- Looked for in the rest of the site: no quote, idiom, song, fact, or dictation text was left out for a slur by an importer or a list. Only the ranked and rated lists leave some out, by their own rule (notes/rated-dialogue-left-out.md, notes/rated-songs-left-out.md).
+
+## Release 909: Typing Golf's nine holes (2026-12-24)
+
+- Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
+- The whole text always shows, no smaller than before, and the picture has the room that is left. The room for the text is the most that any of the nine needs, so the picture keeps its size. On a screen too short for both, the text stands alone.
+- The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
+- A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
+
+## Release 900: a letter a child has become surer of (2026-12-24)
+
+## Release 908: Typing Race on a road (2026-12-24)
+
+- Typing Race stands on the course's road (src/assets/js/games/course/), in five places drawn by chance or chosen (`picks` in src/_data/games.js, games/picks.js, as in Skyline Guard). The start screen shows two pictures, the car to race and the place, and each opens its choices (games/folds.js), so the page keeps to its ceiling of controls. The rules, the bests, the boards, and the keys are as they were.
+- Each ghost is a creature: the mode's line, the end card, and the guide name it. The achievements name it too, under the ids they had, and the games report names a race by its speed.
+- The road loads when a race starts. After the last key the car rolls on for 650 ms before the card; the score and the board take the time of the last key.
+- The two lanes and the You and Ghost figures over the stage are gone: a strip on the road shows both. On a computer the text is two whole lines, where it was one that ran on.
+- The way from each sound to the ear is laid while the round counts down, in silence (`lay` in games/course/tunes.js), and the sea and the engine begin a moment after the first key. Measured as release 885 was, that key took 64 ms before and about 40 now.
+- The land blurs little by little as the car speeds up, and the finish is one pole with a red flag. A checkered banner, gaps in a crowd, and a sharp land at a middle speed all flickered.
+- A new gate, `npm run race-road`, holds flashing at several speeds, a key's time, and the pictures in every place.
+
 ## Release 907: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
 
 - How computers work's second unit, Memory, for age 11 and up (art/stories/memory.mjs, art/subjects/computers-memory.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-memory.md). The 16 boxes hold real bytes, which spell a line; the magnetism runs around each ring and never out of it; a woven wire passes each rim on its true side; and each square of 1,000 dots is one dot of the next.

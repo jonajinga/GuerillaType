@@ -189,6 +189,18 @@
   ],
   "commit": "51096e989afb400472a0d30cf5e68d5a7c739840"
  },
+ "a-ladys-life-in-the-rocky-mountains": {
+  "paras": [
+   "In 1873 Isabella Bird, an English clergyman’s daughter past forty, rode some eight hundred miles through Colorado, much of it alone and in snow. She climbed Longs Peak, drove cattle, and made a friend of a desperado with one eye. The book is the letters she wrote home to her sister."
+  ],
+  "ours": true
+ },
+ "a-lost-lady": {
+  "paras": [
+   "Everyone who mattered on the railroad stopped at Captain Forrester’s house, and his wife came out to meet them with her hands floury and her hair loose. Young Niel Herbert thinks her the finest thing in the prairie town of Sweet Water. He grows up, the money goes, and he learns how she means to live."
+  ],
+  "ours": true
+ },
  "a-man-could-stand-up": {
   "paras": [
    "<i>A Man Could Stand Up—</i> opens on Armistice Day, with Valentine Wannop learning that her love, Christopher Tietjens, has returned to London from the front. As she prepares to meet him, the narrative suddenly shifts time and place to earlier in the year, with Tietjens commanding a group of soldiers in a trench somewhere in the war zone. Tietjens leads his company bravely as they shelter from the constant German strafes, before the narrative again jumps to conclude with an actual Armistice Day celebration.",
@@ -204,6 +216,12 @@
    "The bulk of this short novel consists of this negotiation, as well as the aftermath of it on the relationships of all three involved: Paul, Natalie, and her mother."
   ],
   "commit": "e4733e0303b03c07b73ce38faa067d0e67dcb674"
+ },
+ "a-modern-instance": {
+  "paras": [
+   "Bartley Hubbard, who edits the paper in a small town in Maine, is good company and has no conscience to speak of. Marcia Gaylord loves him past all sense. They run off to Boston, where he does well and then less well, and the marriage comes apart a little at a time, down to a courtroom in Indiana."
+  ],
+  "ours": true
  },
  "a-negro-explorer-at-the-north-pole": {
   "paras": [
@@ -293,6 +311,12 @@
    "Radcliffe was viewed as the greatest writer of the Gothic literary style by most early 19th century critics and literary historians despite Horace Walpole seemingly “inventing” the genre in <i>The Castle of Otranto</i>. <i>A Sicilian Romance</i> was first published anonymously in 1790, making it the second of her published works."
   ],
   "commit": "2033e019a3aca81bb0aae537adbd74877697f5e6"
+ },
+ "a-simple-story": {
+  "paras": [
+   "Miss Milner, who is young and rich and likes to have her way, is left in the care of a Catholic priest and falls in love with him. That is half of the story. The other half begins seventeen years later, with a daughter who may live in her father’s house as long as he never sees her."
+  ],
+  "ours": true
  },
  "a-start-in-life": {
   "paras": [
@@ -731,6 +755,12 @@
   ],
   "commit": "f3078cb3ef3f2ced86b049ca4957dc965a5b87a0"
  },
+ "annals-of-the-parish": {
+  "paras": [
+   "The Reverend Micah Balwhidder is put into the parish of Dalmailing in 1760, against the people’s will, and has mud thrown at him. He keeps its history for fifty years, a chapter to a year. Smugglers, tea, soldiers, a cotton mill, and three wives go by, and all are given the same grave attention."
+  ],
+  "ours": true
+ },
  "anne-of-avonlea": {
   "paras": [
    "Anne Shirley, now 16, is moving from childhood into adulthood. As she begins teaching at Avonlea school she is determined to treat the children as she wishes she had been treated, and has many theories as to how that should be accomplished. She also enters the grown-up world of Avonlea in typical Anne fashion by working to beautify the landscape, and helping to form the Avonlea Village Improvement Society. Old friends are joined by new ones, including an outspoken neighbor with a rude parrot and a young-at-heart spinster who proves to be a true kindred spirit.",
@@ -1062,6 +1092,12 @@
   ],
   "commit": "6f46d11cb5b16377233b02ef8aaa185705d256ae"
  },
+ "behind-the-scenes": {
+  "paras": [
+   "Elizabeth Keckley was born a slave, bought her freedom and her son’s with money lent against her needle, and became dressmaker to Mrs. Lincoln. She was in the White House when Willie Lincoln died, and she was sent for after the president was shot. She wrote the book to defend her friend, and it cost them the friendship."
+  ],
+  "ours": true
+ },
  "bel-ami": {
   "paras": [
    "Georges Duroy returns to Paris from military service in Algeria penniless. After meeting up with an old friend, he finds journalism work at a renowned newspaper. He gradually climbs the ranks to chief-editor—but all this time, he hasn’t been using his wit as a writer, but rather the clever manipulation of the women around him, to get ahead.",
@@ -1201,6 +1237,12 @@
   ],
   "commit": "1755ed25a226041d59fca8780c548ee22ecfac0c"
  },
+ "botchan": {
+  "paras": [
+   "A hot-tempered young man from Tokyo, who has jumped out of windows on a dare since he was small, takes a post teaching mathematics in a country school. The boys put grasshoppers in his bed. He gives every master a nickname, trusts the wrong one, and writes home to the old servant who alone thinks well of him."
+  ],
+  "ours": true
+ },
  "brewsters-millions": {
   "paras": [
    "Twenty-five-year old Montgomery Brewster, after being orphaned at a young age, was taken under the wing of his elderly and extremely rich grandfather. So it’s not a total surprise to Monty that after receiving the news of his grandfather’s death, he finds himself richer to the tune of a million dollars. What <i>is</i> surprising, however, is a letter from attorneys Grant &amp; Ripley with notification of a second and dramatically larger legacy, this time from an uncle he had completely forgotten about. Even more surprising is the condition attached: he’ll only receive this fortune if he can be absolutely penniless within the year.",
@@ -1272,6 +1314,12 @@
    "Set in London during interwar years, W. Somerset Maugham skillfully weaves an engaging and sometimes humorous satire of London’s literary society. Originally published as a serial, <i>Cakes and Ale</i> drew attention for its unflattering portrayals of London literary society’s snobbery, and for the main characters, who were widely held to be based on English novelists Hugh Walpole and Thomas Hardy. (This was initially denied, but later confirmed in part, by Maugham himself.) While Maugham felt this was one of his lesser works, he noted that it was his favorite based on his portrayal of the colorful character Rosie."
   ],
   "commit": "714a5d1c13d84f10b329362bb2c02e4734be44f6"
+ },
+ "caleb-williams": {
+  "paras": [
+   "Caleb Williams, secretary to a kind and gloomy squire, cannot rest until he knows what is in the trunk that nobody may open. He learns that his master has killed a man. From then on he is hunted across England by a gentleman whose word will always be taken against his."
+  ],
+  "ours": true
  },
  "call-mr-fortune": {
   "paras": [
@@ -1491,6 +1539,12 @@
   ],
   "commit": "8cd96437bab8401bb38d8635c8f46298d49d5047"
  },
+ "colomba": {
+  "paras": [
+   "Lieutenant Orso della Rebbia comes home to Corsica half pay and half French, and does not want to kill anybody. His sister Colomba is sure who murdered their father, and has waited two years for him. She is beautiful, she makes up songs for the dead, and she leaves nothing to chance."
+  ],
+  "ours": true
+ },
  "commentaries-on-the-gallic-war": {
   "paras": [
    "<i>Commentaries on the Gallic War</i> describes the conflicts between Rome and the region of Gaul in western Europe, as well as the Germanic peoples who lived to the east of the river Rhine, and Britain to the north, in the later years of the Roman republic.",
@@ -1601,6 +1655,12 @@
   ],
   "commit": "d5b4da650d4ceb4e012f4143d3c211dec6ea62e1"
  },
+ "cousin-phillis": {
+  "paras": [
+   "Paul, a young railway clerk, visits relations on a farm, where the minister works in the fields all week and his daughter reads Latin and Dante while she peels apples. He brings his clever employer to see them. It is a short book, and most of what happens is not said aloud."
+  ],
+  "ours": true
+ },
  "craig-kennedy-stories": {
   "paras": [
    "Craig Kennedy is not just a highly intelligent chemist and scientist—he’s also a detective for hire who uses his training and laboratory full of advanced gadgets to solve crimes.",
@@ -1636,6 +1696,12 @@
    "<i>Crome Yellow</i> is Aldous Huxley’s first published novel. His inspiration for many of the characters came from his time spent at Garsington Manor, a haven for many writers and poets of the time."
   ],
   "commit": "08486dd15db1653d24ddab98a21212394529a62b"
+ },
+ "crotchet-castle": {
+  "paras": [
+   "A rich man’s guests each have one idea, which they bring to breakfast: political economy, the twelfth century, fish. The Reverend Dr. Folliott, who prefers his dinner, argues with all of them, and once beats off two robbers with a stick. In between, two couples find their way to a wedding."
+  ],
+  "ours": true
  },
  "culture-and-anarchy": {
   "paras": [
@@ -1871,6 +1937,12 @@
   ],
   "commit": "a44bceef32d629d887d5aaba9850af976d7b550e"
  },
+ "discourse-on-the-method": {
+  "paras": [
+   "Descartes tells how, shut up one winter’s day in a warm room, he resolved to doubt everything he had been taught and see what was left. What was left was the one who doubted. He gives four rules for thinking, some rules for living meanwhile, and a good deal on the working of the heart."
+  ],
+  "ours": true
+ },
  "discourses": {
   "paras": [
    "Raised a slave in Nero’s court, Epictetus would become one of the most influential philosophers in the Stoic tradition. While exiled in Greece by an emperor who considered philosophers a threat, Epictetus founded a school of philosophy at Nicopolis. His student Arrian of Nicomedia took careful notes of his sometimes cantankerous lectures, the surviving examples of which are now known as the <i>Discourses of Epictetus</i>.",
@@ -2092,6 +2164,12 @@
   ],
   "commit": "b68b0d62bc0ea0fed25204711041fb31416a3eee"
  },
+ "east-lynne": {
+  "paras": [
+   "Lady Isabel leaves a good husband and her children for a bad man, who leaves her. Her face is changed in a railway accident and she is thought dead. She comes back to her own house as the governess, to look after her own children and see another woman in her place. There is a murder to clear up too."
+  ],
+  "ours": true
+ },
  "east-of-the-sun-and-west-of-the-moon": {
   "paras": [
    "Fifteen of the Norwegian tales, chosen for a famous book of pictures. A girl rides to a castle on the back of a white bear, and goes to the end of the world to win him back. The Three Billy Goats and the troll, the Widow’s Son, and the Lad Who Went to the North Wind are of the same family."
@@ -2259,6 +2337,12 @@
   ],
   "commit": "31e2eb135dafc61b4ef558abcda8ba001c834854"
  },
+ "esther-waters": {
+  "paras": [
+   "Esther is a kitchen maid of twenty who cannot read, in a house where everybody bets on the horses. She has a child and no husband, loses her place, and sets herself to bring the boy up on what a servant earns. Moore does not punish her for it, and some libraries would not carry the book."
+  ],
+  "ours": true
+ },
  "ethan-frome": {
   "paras": [
    "Ethan Frome is a young man whose nascent ambitions were thwarted by illness and privation. Now his daily toils wring only the most meager living from his fading farm, and his marriage is as frigid as the winter that has beset his home in Starkfield, MA. Yet despite the swirling snows, a flame of passion sparked by the recent arrival of his wife’s cousin, Mattie Silver, burns desperately within him. How far will he go to pursue a forbidden love and the prospect of true happiness? What will be the cost?"
@@ -2323,6 +2407,12 @@
   ],
   "commit": "c9bec0580506918c33796957b6a2eece7d735498"
  },
+ "fairy-legends-and-traditions-of-the-south-of-ireland": {
+  "paras": [
+   "Croker gathered what the country people of Munster said of the fairies, and friends helped him to write it down. Lusmore, who has a hump on his back, hears singing in the old fort at Knockgrafton and adds a line to the song. There are cluricauns in the cellar, a banshee, a mermaid’s cap, and Daniel O’Rourke, who was left on the moon."
+  ],
+  "ours": true
+ },
  "fannys-first-play": {
   "paras": [
    "The Count O’Dowda, a hater of what he perceives as the modern vulgarity of England, hires a professional producer and actors to put on a play in his country estate, and then invites professional critics to attend. But unknown to him, his daughter Fanny, a student at Cambridge and a member of the Fabian Society, has written the play with the intent of morally shocking her father, and she hopes that the presence of professional critics will convince him of its artistic merit.",
@@ -2345,6 +2435,12 @@
    "Gabriel Oak, the faithful man and aspiring farmer; Bathsheba Everdene, the young and independent lady farmer; William Boldwood, the lonely neighbour; and Sergeant Troy, the dashing military man, all lead intertwined lives which are full of love and loss."
   ],
   "commit": "5c52cc20577bc0935777d8ba481916f1d6c45b95"
+ },
+ "father-and-son": {
+  "paras": [
+   "Gosse’s father was a naturalist of the first rank and one of the Plymouth Brethren, who looked each day for the end of the world. No story was ever told to the boy, because a story is untrue. He tells of their love for each other, the rock pools they searched together, and how in the end they parted."
+  ],
+  "ours": true
  },
  "father-goriot": {
   "paras": [
@@ -2739,6 +2835,12 @@
   ],
   "commit": "1f656de3acd48bee73ce1dc62b519c9c21b70fc5"
  },
+ "green-mansions": {
+  "paras": [
+   "Abel has fled a failed revolution in Venezuela and lives among a tribe who will not enter one wood. He goes in and hears a voice like a bird’s. It belongs to Rima, a girl who dresses in spiders’ silk and hurts nothing that lives, and who does not know where her people are."
+  ],
+  "ours": true
+ },
  "green-meadow-stories": {
   "paras": [
    "Thornton W. Burgess was an American naturalist and the author of dozens of books for children, the most enduring of which are <i>Old Mother West Wind</i> and <i>The Burgess Bird Book for Children</i>. Burgess was a passionate twentieth-century conservationist who dedicated his life to teaching children and their families about the importance of the natural life of the northern North American forest.",
@@ -2900,6 +3002,12 @@
    "<i>He Who Gets Slapped</i> was first presented in Moscow in 1915 to enthusiastic audiences, although critics at the time were confused about Leonid Andreyev’s subtexts. It is his most famous play, at least partially due to the later release in 1924 of a film adaptation by the newly formed M.G.M. Studios."
   ],
   "commit": "2a3780749d63d13e6c8a259d4a79e44a8b47d7a4"
+ },
+ "headlong-hall": {
+  "paras": [
+   "Squire Headlong invites philosophers to his house in Wales for Christmas. One is sure that the world is getting better, one that it is getting worse, and one that it stays exactly as it was. They argue over the beef, the wine, a skull, and a tower that is to be blown up, and nobody is persuaded."
+  ],
+  "ours": true
  },
  "heart": {
   "paras": [
@@ -3268,6 +3376,12 @@
   ],
   "commit": "2fe5a61b7e309480ce20c4260e2b170f4ae76c42"
  },
+ "immensee": {
+  "paras": [
+   "An old man sits in his room as the light goes, and the moon falls on a small picture. He remembers Elisabeth, the strawberries they looked for in the woods when they were children, and the lake house where he found her married to his friend. It can be read in an hour."
+  ],
+  "ours": true
+ },
  "in-darkest-london": {
   "paras": [
    "In 1925 the journalist Ada Elizabeth Chesterton decided on a dare to live on the streets of London. <i>In Darkest London</i> chronicles her two week experience.",
@@ -3505,6 +3619,12 @@
   ],
   "commit": "bb6ccb4d19e94d71588dbacbd3a48aa6cd1846ed"
  },
+ "jennie-gerhardt": {
+  "paras": [
+   "Jennie scrubs the stairs of a hotel in Columbus, Ohio, beside her mother. A senator is kind to her, and dies. Later there is a rich man’s son who keeps her and cannot bring himself to marry her. Dreiser tells it as the story of someone who gives, among people who count what they have."
+  ],
+  "ours": true
+ },
  "jenny": {
   "paras": [
    "Jenny Winge, a young Norwegian painter, seeks inspiration by joining a community of artists in Rome. But her world begins to unravel with the arrival of Helge Gram, a younger Norwegian whose romantic attention she accepts despite growing evidence of a mismatch. This precipitates a series of romantic crises that explore whether artistic ambition and moral idealism can coexist with romantic love."
@@ -3549,6 +3669,12 @@
    "John Silence is a doctor turned detective who uses his psychic training to solve strange cases sent to him by acquaintances. This collection features all six stories Algernon Blackwood wrote featuring the character. Silence is an early example of the occult detective trope, whose influence was later seen in media like <i>The X-Files</i> and the 1999 film <i>Sleepy Hollow</i>."
   ],
   "commit": "462e918f4898c6662d11d02b01ea433ea84df064"
+ },
+ "jonathan-wild": {
+  "paras": [
+   "There was a real Jonathan Wild, a London thief-taker who ran the thieves himself and was hanged in 1725. Fielding tells his life in the style kept for conquerors, and calls him a great man on every page. The joke is that greatness and goodness are seldom found in the same person."
+  ],
+  "ours": true
  },
  "jos-boys": {
   "paras": [
@@ -4064,6 +4190,12 @@
   ],
   "commit": "3e500a3ef69686197403a9335f80bba4ebb92ef2"
  },
+ "liza-of-lambeth": {
+  "paras": [
+   "Liza Kemp comes down Vere Street in a new violet dress and the whole street turns out to look. She works in a factory, dances to the barrel organ, and falls in love with a married man of forty. Maugham was a medical student who went out to the births in those streets, and this was his first book."
+  ],
+  "ours": true
+ },
  "lolly-willowes": {
   "paras": [
    "Laura Willowes endures a lonely and mostly isolated childhood in her family’s Somerset mansion. Her mother dies when she is a teenager. To the disappointment of her relatives, she shows no interest in marriage as she nears adulthood, preferring instead to read from her parents’ library and to pursue her interest in plants. When her father also dies, she moves into the London home of her brother and his family, where she’s to help with household tasks and the care of her nieces and nephews. Her life consists of this for many years, interrupted only by the First World War.",
@@ -4160,6 +4292,12 @@
    "The original edition of <i>Love Among the Chickens</i> was published in the UK in 1906. This newer edition dates from 1921 and is described as “entirely rewritten by the author.” It is the first introduction in print of the character Ukridge, who would appear again in other short stories and novels by Wodehouse."
   ],
   "commit": "a6f62b3c9787212003b0513a04bfa05dc13cd350"
+ },
+ "love-and-mr-lewisham": {
+  "paras": [
+   "Mr. Lewisham, assistant master, aged eighteen, has a plan for his whole career pinned to the wall, with the hours for French marked. Then a girl walks by under the trees. He meets her again in London, where her stepfather holds false seances, and he finds out what it costs to be married and poor."
+  ],
+  "ours": true
  },
  "loves-labours-lost": {
   "paras": [
@@ -4329,6 +4467,12 @@
    "The novel is described as a masterwork that was Canada’s entry into world literature and Quebec’s introduction to the rest of the Francophone world. An enduring work, it has served as the basis of four movies, and has been adapted into plays, an illustrated novel, a radio novel, a television series, and an opera."
   ],
   "commit": "f7271a00e3519f2eed9459fc897b50bf31f82edb"
+ },
+ "marianela": {
+  "paras": [
+   "Nela is an orphan in a mining town, small and plain, and has been told all her life that she is good for nothing. She is the eyes of Pablo, a rich man’s blind son, who is certain that she must be beautiful. Then a doctor comes who thinks that Pablo can be made to see."
+  ],
+  "ours": true
  },
  "marius-the-epicurean": {
   "paras": [
@@ -5540,6 +5684,12 @@
   ],
   "commit": "968e605b54cf29f71197857c8b25439e816154f0"
  },
+ "pepita-ximenez": {
+  "paras": [
+   "Don Luis comes home on a visit before he is made a priest, and writes to his uncle, the dean, about his soul. His father means to marry a young widow of the town. Letter by letter there is less about heaven and more about her hands, her horse, and her garden, and the uncle sees it first."
+  ],
+  "ours": true
+ },
  "pericles": {
   "paras": [
    "King Antiochus has issued a challenge to any suitor proposing marriage to his daughter: answer a seemingly impossible riddle correctly, or die. Pericles, the Prince of Tyre, discovers the answer to the puzzle, but in doing so, he unearths the incestuous relationship between the king and his daughter. Pericles decides not to reveal the truth, and King Antiochus gives him forty days before his execution. When Antiochus hears that the prince has fled back to Tyre, he sends an assassin after him.",
@@ -5579,6 +5729,12 @@
    "<i>Peter and Wendy</i>, J. M. Barrie’s most famous work, was influenced by Barrie’s relationship with the Llewelyn Davies family and the death of his older brother, who, by dying in his youth, would remain a young boy forever. It began as a play first performed in 1904, and then was later published as a novel in 1911. A large number of adaptations including plays, television, and films have since been produced."
   ],
   "commit": "968f231bebe10beac70b77cb471c29a36a06ff69"
+ },
+ "peter-schlemihl": {
+  "paras": [
+   "A man in a gray coat rolls up Peter Schlemihl’s shadow, puts it in his pocket, and gives him a purse that is never empty. Peter soon finds that people will forgive a rich man anything but having no shadow. The man in gray will sell it back, for something else."
+  ],
+  "ours": true
  },
  "phantastes": {
   "paras": [
@@ -6267,6 +6423,12 @@
   ],
   "commit": "4f312ae9a675ee6e5ecdc5e9ec24943feabb48c5"
  },
+ "ramona": {
+  "paras": [
+   "Ramona is brought up on a great ranch in California by a woman who does not love her and will not say why. When she loves Alessandro, who comes with the sheep shearers, she learns that she is part Indian. They marry, and are driven from one home after another. Jackson wrote it to make people care."
+  ],
+  "ours": true
+ },
  "rebecca-of-sunnybrook-farm": {
   "paras": [
    "Rebecca Randall is ten, one of seven children on a farm with a mortgage, and is sent by stagecoach to live with two aunts in a neat brick house. Aunt Miranda had asked for her quiet sister. Rebecca writes poems, sells soap to buy a neighbor a lamp, and talks to everyone."
@@ -6521,6 +6683,18 @@
   ],
   "commit": "038d4264f7fa33e683e014ff540d2e9089472a62"
  },
+ "royal-highness": {
+  "paras": [
+   "Prince Klaus Heinrich has a withered hand, which he hides, and a calling, which is to be looked at. His small German state is in debt and its forests are cut down. Then an American millionaire comes to take the waters, with a daughter who studies algebra and will not be impressed."
+  ],
+  "ours": true
+ },
+ "rudin": {
+  "paras": [
+   "Rudin arrives at a country house one evening in another man’s place and talks so well that the whole company is changed by it. He is asked to stay for months. The daughter of the house believes every word, and one morning she asks him what they are going to do."
+  ],
+  "ours": true
+ },
  "running-a-thousand-miles-for-freedom": {
   "paras": [
    "Ellen Craft, the child of her enslaver, poses as the owner of her husband William as they make their way north to freedom. They meet and overcome many obstacles and dangers before they reach Philadelphia. Once there, despite help from many, they find that prejudice continues to block the freedom they crave. As they make their way to their final destination in England, they continue to face racism and societal challenges.",
@@ -6661,6 +6835,12 @@
   ],
   "ours": true
  },
+ "scenes-of-clerical-life": {
+  "paras": [
+   "George Eliot’s first stories, all three about clergymen in the English Midlands. Amos Barton is poor, plain, and dull, and has a wife far too good for him. Old Mr. Gilfil keeps one locked room. Janet Dempster drinks because her husband beats her, and a new preacher whom the town hates is the one who helps."
+  ],
+  "ours": true
+ },
  "school-stories": {
   "paras": [
    "<i>School Stories</i> is a collection of humorous short stories by P. G. Wodehouse that feature the trials, tribulations and adventures of the denizens of the turn-of-the-century English boarding school.",
@@ -6758,6 +6938,12 @@
    "The manuscript of <i>Seven Pillars of Wisdom</i> has a rich history. Lawrence finished his first draft in 1919 from his notes during the war, but lost most of it when changing trains in England (it was never found). The next year, he started working on a new version from memory that ended up being sixty percent longer than the original. He then edited that version (although it was still a third longer than the original draft), finishing it in early 1922, and had eight copies of it printed to give to friends so they could review it and offer editing suggestions (and to prevent a repeat of losing his only copy). About this time he re-enlisted in the service, but friends convinced him to work on a version he could publish. In 1926, he had a first edition of approximately 200 copies published that included 125 black-and-white and color illustrations from sixteen different artists. The first edition lost money, and it was the only edition published during his lifetime. This edition uses the first edition text and includes all 125 of the original illustrations, including both endpapers."
   ],
   "commit": "f7b2166703c02eab219c2b4491a71da9e961a269"
+ },
+ "shallow-soil": {
+  "paras": [
+   "Two young merchants in Christiania work hard at rye, tar, and hides. Around them sits a set of poets and painters who talk about genius, borrow the merchants’ money, and take an interest in the women they love. Hamsun leaves little doubt about which kind of man he thinks a country needs."
+  ],
+  "ours": true
  },
  "she": {
   "paras": [
@@ -7528,6 +7714,12 @@
   ],
   "commit": "233aa69e707ecc348ceef2eb1c167ada6a28ac24"
  },
+ "south-african-folk-tales": {
+  "paras": [
+   "Forty short tales and more, most of them from the San and the Khoekhoe, gathered out of older books. Jackal cheats Lion of his dinner, and then of his dignity. Hare carries the Moon’s message to people and gets it wrong, which is why they die, and there are three other accounts of how it happened."
+  ],
+  "ours": true
+ },
  "southern-horrors": {
   "paras": [
    "In 1892 three friends of Ida B. Wells were lynched in Memphis, and the newspaper she edited there was wrecked for what she wrote of it. In this pamphlet she shows, from the white papers’ own reports, that the usual excuse for lynching was false. The facts she sets down are terrible, and she sets them down plainly."
@@ -7845,6 +8037,12 @@
   ],
   "commit": "6c362297da2258b871034588505c068b6c10fb3b"
  },
+ "thais": {
+  "paras": [
+   "Paphnutius, a monk who lives on a little bread in the Egyptian desert, remembers an actress he once saw in Alexandria and sets out to save her soul. He does. What becomes of his own is the rest of the book. Between the two journeys there is a long supper at which philosophers talk about God."
+  ],
+  "ours": true
+ },
  "that-affair-next-door": {
   "paras": [
    "When Miss Amelia Butterworth observes a couple entering the neighboring Van Burnam mansion, her instinct tells her that something isn’t right. Investigating, she discovers a woman’s body and realizes she has stumbled upon a murder, and that she’s a vitally important witness. But Miss Butterworth aspires to be more than simply a witness, however important—she sets out to solve the crime. Initially she works in competition with the famed New York detective, Ebenezer Gryce, but as the mystery deepens, nothing but their cooperation will lead to the truth.",
@@ -7858,6 +8056,12 @@
    "Margaret Wilson grew up on a farm in the small town of Traer, and her understanding of the land and its people infuses this, her first novel. <i>The Able McLaughlins</i> won the Harper Novel Prize on publication and then the Pulitzer Prize in 1924."
   ],
   "commit": "c3ad224e1d883fb4f9620415b88eb904a18e1310"
+ },
+ "the-absentee": {
+  "paras": [
+   "Lady Clonbrony lives in London, spends what the family estate in Ireland brings in, and is laughed at by the people she courts. Her son goes to Ireland under another name to see the place for himself. He finds one village that is cared for, and one that has been left to a bad agent."
+  ],
+  "ours": true
  },
  "the-absolute-at-large": {
   "paras": [
@@ -8066,6 +8270,12 @@
    "Though incomplete, this autobiography is a highly readable and fascinating insight into the legendary life of the man some people call the “First American.”"
   ],
   "commit": "9e71f1cca87cf88649de02668ccbdd9c1cf582b3"
+ },
+ "the-autobiography-of-benvenuto-cellini": {
+  "paras": [
+   "Cellini was a goldsmith and sculptor in Florence, and by his own account the best at that and at everything else. He kills men, defends the pope’s castle, breaks out of it later down a rope of sheets, quarrels with a king’s mistress, and casts his bronze Perseus by throwing in the pewter plates."
+  ],
+  "ours": true
  },
  "the-autobiography-of-calvin-coolidge": {
   "paras": [
@@ -8401,6 +8611,12 @@
   ],
   "commit": "3d4d42286ef3ef55171e1e0e67080a1d7f791e09"
  },
+ "the-bride-of-lammermoor": {
+  "paras": [
+   "Edgar Ravenswood has lost his house and lands to a lawyer, Sir William Ashton, and then falls in love with the lawyer’s daughter. Lucy Ashton gives him half of a broken gold coin as her promise. Her mother has another husband in mind for her, and does not stop until the wedding day."
+  ],
+  "ours": true
+ },
  "the-bridge-of-san-luis-rey": {
   "paras": [
    "In Lima, Peru, an ancient Incan rope bridge breaks and plunges five people to their deaths. A Franciscan monk witnesses it and decides to investigate the lives of the five people, in order to prove that God is just, that He had a purpose in choosing those five to die, on that day, on that bridge.",
@@ -8435,6 +8651,12 @@
    "S. S. Van Dine found even more success with this novel, his sophomore outing as a mystery writer. Spending months on the bestseller lists, it was also the first of his books to be made into a movie, with William Powell starring as Philo Vance. At a time when a majority of successful mystery writers were English, Van Dine’s novels evoked an atmosphere that was distinctly American, with Vance’s cultured perspective colliding with Markham’s pragmatic sensibilities and Heath’s no-nonsense street smarts."
   ],
   "commit": "b2b62eb271c799b82cbb334483807aa06666ad85"
+ },
+ "the-card": {
+  "paras": [
+   "Denry Machin, a washerwoman’s son, gets into the town ball by writing his own name on the list, and then dances with the countess. After that nothing stops him. He makes money out of a shipwreck, a mule, and a savings club, and at the end someone asks what great cause he is identified with."
+  ],
+  "ours": true
  },
  "the-case-of-charles-dexter-ward": {
   "paras": [
@@ -8706,6 +8928,12 @@
   ],
   "ours": true
  },
+ "the-compleat-angler": {
+  "paras": [
+   "An angler, a hunter, and a falconer fall in together on a May morning and argue for their sports. The angler wins, and spends the next days teaching the hunter to catch chub, trout, and pike along the River Lea. There are recipes, songs, milkmaids, and clean sheets that smell of lavender."
+  ],
+  "ours": true
+ },
  "the-condition-of-the-working-class-in-england": {
   "paras": [
    "In 1842, a young Friedrich Engels traveled to England to see the state of the working class in the nation’s rapidly expanding industrial cities. His observations over the course of the next twenty-one months lead to the 1845 publication of <i>The Condition of the Working Class in England</i>. The book reports on the dire state of the proletariat, contextualizes their struggle within the politics of the time, and makes predictions for how the fragile tension between workers and capitalists must evolve. It remains to this day a highly detailed account of the abuses the industrial revolution brought upon the English working class.",
@@ -8776,6 +9004,12 @@
   ],
   "commit": "274689ba202ec4a02ac00e55f0f16b6bf8fbba9a"
  },
+ "the-coquette": {
+  "paras": [
+   "Eliza Wharton is free of one engagement she never wanted and in no hurry for the next. A dull clergyman offers her a home, a charming major offers her nothing, and her friends write to her about it. It is told in letters, and drawn from a woman of Connecticut whose death was in the newspapers."
+  ],
+  "ours": true
+ },
  "the-coral-island": {
   "paras": [
    "Three young members of the crew of a merchant ship sailing in the South Pacific are the sole survivors of its wreck in a storm. Swept ashore an uninhabited island, their initial efforts to survive soon lead them to a settled life in what seems to be a tropical paradise. However, their enjoyment of their new island home doesn’t dampen their desire to return to England, their homeland. As their planning and preparations to escape patiently unfold, encounters with visitors both native and European dramatically alter their idyllic existence. The dangers they confront threaten not only their hopes, but their lives—and ultimately lead to unexpected results.",
@@ -8800,6 +9034,12 @@
    "As was typical for science fiction novels of the pulp era, there is little character development and women play a minor role, with romance given only a token treatment. The emphasis is on the conflicts over the spoils of the planet and the fiercely competitive search for the titular “cosmic computer.”"
   ],
   "commit": "a8850ea5c9c3c0d909f70385a3f68b11d9069399"
+ },
+ "the-cossacks": {
+  "paras": [
+   "Olenin has wasted his money and his time in Moscow, and goes as a cadet to the Caucasus to begin again. In a Cossack village he hunts with an old man who thinks nothing is a sin, and looks at Maryanka, who carries the pails and is promised to a horseman. Tolstoy had gone there himself."
+  ],
+  "ours": true
  },
  "the-council-of-justice": {
   "paras": [
@@ -8856,6 +9096,12 @@
    "Although only a supporting player here, Albert Campion would be the protagonist of another sixteen novels and over twenty short stories, contributing to Margery Allingham being considered one of the four “Queens of Crime,” along with Agatha Christie, Dorothy Sayers, and Ngaio Marsh."
   ],
   "commit": "c1880803dd8af4ca376c950bd7e0dc1633a85063"
+ },
+ "the-crime-of-sylvestre-bonnard": {
+  "paras": [
+   "An old scholar lives in Paris with his books, his cat, and a housekeeper who rules him. He crosses to Sicily after one manuscript. Then he finds the orphaned grandchild of a woman he loved when he was young, unhappy in a bad school, and at past seventy he breaks the law for her."
+  ],
+  "ours": true
  },
  "the-crimson-circle": {
   "paras": [
@@ -8934,6 +9180,12 @@
    "Although narrated by earnest junior doctor Stephen Gray, the mystery of the D’Arblay case is unraveled by renowned forensic scientist Dr. John Thorndyke, protagonist of twenty-one novels and numerous short stories by R. Austin Freeman."
   ],
   "commit": "cf0b312599a5461f5a37ffaeba0ae9f09a4fc417"
+ },
+ "the-dark-flower": {
+  "paras": [
+   "Mark Lennan is in love three times. He is a student, and she is his tutor’s wife. He is a young sculptor, and she is married to a man who will not let her go. He is nearly fifty, with a wife he loves, and a girl of seventeen throws a flower. The three parts are named for the seasons."
+  ],
+  "ours": true
  },
  "the-dark-forest": {
   "paras": [
@@ -10170,6 +10422,12 @@
   ],
   "commit": "5257a7a20c1d201161497773a1b0d65a9b8ce5fb"
  },
+ "the-laxdaela-saga": {
+  "paras": [
+   "Gudrun is the most beautiful woman in Iceland and has four husbands. Two foster brothers, Kjartan and Bolli, both love her, and what comes of it is told in short chapters without a word of comment. Asked in old age which man she loved best, she gives an answer that people still turn over."
+  ],
+  "ours": true
+ },
  "the-layton-court-mystery": {
   "paras": [
    "<i>The Layton Court Mystery</i> introduces best friends Roger Sheringham and Alexander “Alec” Grierson, who join a distinguished roster of London society guests at the country estate of wealthy bachelor Victor Stanworth. The retreat takes a grim turn when Stanworth is discovered dead in his study with a gunshot wound to the head. At first glance, the scene suggests suicide: the study is locked from the inside, there are no signs of forced entry, and nothing unusual was reported the night before. Yet Roger, ever suspicious of neat explanations, sees inconsistencies everywhere he looks. Convinced that something is amiss, he recruits Alec to help him search for clues.",
@@ -10313,12 +10571,24 @@
   ],
   "commit": "139d6f4cd0080d13c9ef18017ffd0c967190c38d"
  },
+ "the-log-of-a-cowboy": {
+  "paras": [
+   "In 1882 a crew of cowboys drives three thousand cattle from the Rio Grande to the Blackfoot Agency in Montana. There are dry drives, a stampede, quicksand, a bridge to build, and stories by the fire. Adams had driven cattle himself, and wrote the book because the ones he read were wrong."
+  ],
+  "ours": true
+ },
  "the-lone-wolf": {
   "paras": [
    "On a wet winter night in Paris, a boy is abandoned at the restaurant Troyon’s. Without even having a name, the boy makes a new life for himself under the stern eye of the restaurant’s owners, when through one of its guests he’s introduced to the criminal underworld. Years later, the boy—now named Michael Lanyard, the Lone Wolf—is a seasoned jewel thief, learned in mathematics, mechanics, and the ways of elegant society. He finds himself on the run, and returns to Paris where he must choose between the lonely life of a criminal, and the possibility of newfound love.",
    "<i>The Lone Wolf</i> is the first of many novels and movies featuring Michael Lanyard the jewel thief."
   ],
   "commit": "ce2da012e47ec7b64803287a8cf104bb902297c9"
+ },
+ "the-longest-journey": {
+  "paras": [
+   "Rickie Elliot, lame and shy, is happy at Cambridge among friends who argue about whether a cow is there when no one sees it. He marries, teaches in a school he does not believe in, and stops writing. Then he meets a half brother nobody has told him of. Forster said he was most glad to have written this one."
+  ],
+  "ours": true
  },
  "the-lost-continent": {
   "paras": [
@@ -10482,6 +10752,12 @@
    "<i>The Man of Destiny</i> was written and first performed in 1897, and has been adapted for radio and television. It was first published in the collection <i>Plays Pleasant</i>."
   ],
   "commit": "0e281076cccf4f41ceaee71985a9647f9386ab3f"
+ },
+ "the-man-of-feeling": {
+  "paras": [
+   "Harley goes up to London on business and comes home with none of it done. He weeps with a beggar, with a madwoman in Bedlam, and with a soldier come back from India, and everyone cheats him. The book is in pieces because, the editor says, a curate had been using it to load his gun."
+  ],
+  "ours": true
  },
  "the-man-who-knew": {
   "paras": [
@@ -10851,12 +11127,24 @@
   ],
   "commit": "435260ca8e6994d68969a46209140c8e1a286aba"
  },
+ "the-narrative-of-sojourner-truth": {
+  "paras": [
+   "She was born a slave in New York State, was called Isabella, and spoke Dutch before English. When her master broke his promise to free her, she walked away at dawn with her baby. Then she went to law for a son who had been sold south, and got him back. She could not write, and told it to a friend."
+  ],
+  "ours": true
+ },
  "the-national-being": {
   "paras": [
    "George William Russell, also known by the pseudonym Æ, was a prominent Irish polymath who wrote on many topics related to Irish independence. In <i>The National Being</i> Russell outlines a vision of how an independent Ireland could create a unifying national spirit. This spirit would respect the rural roots of Ireland and draw heavily on ideas from the cooperative movement. Russell is very aware of the difficulties in solving the multifaceted problem of creating a nation, and he describes in detail many of the pitfalls that could occur: from a centralized representative democracy failing to respect individual rights, to a press that would rather stir resentments than properly inform the public.",
    "Russell reiterates that such a project cannot be achieved by hate, and that the only way forward towards nationhood is for the would-be nation’s citizens to be caring. To accomplish this, the economic system based on individualism and selfishness needs to be rethought. He emphasizes the need for Ireland to choose its own destiny and to not simply copy or reject outright the examples of other countries."
   ],
   "commit": "0a7e8614c902f1375689b4495f2cfb4aa7d0ac28"
+ },
+ "the-natural-history-of-selborne": {
+  "paras": [
+   "White was a curate in a Hampshire village and looked at it closely for most of his life. In letters to two other naturalists he writes of swifts, harvest mice, earthworms, echoes, a hard frost, and an old tortoise named Timothy. He told three small brown birds apart by their songs before anyone knew they were three."
+  ],
+  "ours": true
  },
  "the-nature-of-a-crime": {
   "paras": [
@@ -10992,6 +11280,12 @@
  "the-ordeal-of-richard-feverel": {
   "paras": [
    "Sir Austin Feverel’s wife has left him, and he brings up their son by a System of his own, which allows for everything but a girl. At eighteen Richard meets Lucy by the river. It begins as a comedy about a father who is sure that he knows best, and it does not end as one."
+  ],
+  "ours": true
+ },
+ "the-oregon-trail": {
+  "paras": [
+   "Parkman was twenty-two when he rode west from Missouri in 1846. He passed the wagons of the emigrants, lived some weeks in a village of the Oglala Sioux, hunted buffalo, and was ill most of the way. He wrote well about all he saw, and had the prejudices of his time and class."
   ],
   "ours": true
  },
@@ -11257,6 +11551,12 @@
    "Bestowed with a supernatural ability to aid him on his mission, Curdie and a ferocious new companion must journey to the capital where Princess Irene and her father, the king, face a grave threat to the entire kingdom."
   ],
   "commit": "6834b9f2668165b95ce149d84bd19b1543d19e45"
+ },
+ "the-princess-of-cleves": {
+  "paras": [
+   "At the court of Henry II of France, a girl is married to a good man whom she respects. Then at a ball she dances with the Duke of Nemours. She does what no one in a book had done, and tells her husband. It is often called the first French novel to go inside a heart and stay there."
+  ],
+  "ours": true
  },
  "the-principles-of-scientific-management": {
   "paras": [
@@ -11549,6 +11849,12 @@
    "Morris’s biographer, J. W. Mackail, recorded that <i>The Roots of the Mountains</i> was, of all Morris’s books, the one “which had given him the greatest pleasure in writing.” Mackail’s own judgment was that although it lacks “strength of its predecessor, <i>The House of the Wolfings</i>, [and] the fairy charm of its successor, <i>The Wood Beyond the World</i>, [still] in its union of the gravity of the Saga with the delicate and profuse ornament of the romance it may perhaps take the first place among the three as a work of art.”"
   ],
   "commit": "18254c5678b7adbc4f198a04ceb7a7752bf055b6"
+ },
+ "the-rose-and-the-ring": {
+  "paras": [
+   "Whoever has the magic rose or the magic ring looks beautiful to everybody. Princess Angelica has one, stupid Prince Bulbo has the other, and little Betsinda, who carries the warming pan, is really a queen. Thackeray made it up for children in Rome who wanted a party at Twelfth Night."
+  ],
+  "ours": true
  },
  "the-rough-riders": {
   "paras": [
@@ -11951,6 +12257,12 @@
   ],
   "ours": true
  },
+ "the-story-of-an-african-farm": {
+  "paras": [
+   "Three children grow up on a sheep farm in the dry plains of South Africa. Em wants to be married, Waldo wants to know whether there is a God, and Lyndall wants to belong to no one. Schreiner wrote it while she was a governess on such farms, and published it under a man’s name."
+  ],
+  "ours": true
+ },
  "the-story-of-doctor-dolittle": {
   "paras": [
    "<i>The Story of Doctor Dolittle</i>, the first installment in Hugh Lofting’s beloved Doctor Dolittle series, centers on a kindhearted British physician, John Dolittle, who has an extraordinary gift: the ability to communicate with animals.",
@@ -12107,6 +12419,12 @@
  "the-tale-of-genji": {
   "paras": [
    "A lady of the Japanese court wrote it a thousand years ago, and it is often called the first novel. Genji is the emperor’s son, but not his heir, and so handsome that people fear for him. This is the first part, nine chapters of a much longer book, in which he loves often and not wisely."
+  ],
+  "ours": true
+ },
+ "the-talisman": {
+  "paras": [
+   "A poor Scottish knight and an emir fight in the desert, share a meal, and ride on as friends. King Richard lies sick in the camp of the crusaders, and the enemy’s own ruler sends him a doctor. Around the sickbed the princes quarrel, and somebody pulls down the English flag."
   ],
   "ours": true
  },
@@ -13022,6 +13340,12 @@
   ],
   "ours": true
  },
+ "travels-with-a-donkey-in-the-cevennes": {
+  "paras": [
+   "In the autumn of 1878 Stevenson walked for twelve days through the mountains of southern France with a sleeping bag, an egg whisk, and a small gray donkey named Modestine, who had her own idea of pace. He slept in the open and at a monastery, and wrote one of the best accounts there is of a night among pines."
+  ],
+  "ours": true
+ },
  "treasure-island": {
   "paras": [
    "<i>Treasure Island</i> isn’t just one of the most famous coming-of-age tales in modern storytelling, it’s also the book that invented everything you know about pirates: Peg legs, parrots, treasure chests, tropical islands, Long John Silver, maps marked with an “X,” swashbuckling adventure, and “Yo-ho-ho and a bottle of rum.”",
@@ -13073,6 +13397,12 @@
   ],
   "commit": "5be49fdc0933432ec24601aff19ec545a22da77e"
  },
+ "turkish-fairy-tales-and-folk-tales": {
+  "paras": [
+   "Kúnos, a Hungarian, went to Turkey and wrote down the tales that people told him. Here are three orange peris who must have water, a stag who was a prince, a wind demon, and a man who marries a girl he has never seen. Four Romanian tales stand at the end, one of them about a land without death."
+  ],
+  "ours": true
+ },
  "turn-of-the-screw": {
   "paras": [
    "One of the most famous ghost stories in literature, <i>The Turn of the Screw</i> earned its place in the annals of influential English novellas not for its qualities as a gothic ghost story, but rather for the many complex and subtle ways the reader can come to opposing conclusions as to tale’s very nature. Are the ghosts the governess sees real, or are they figments of her quiet insanity?",
@@ -13100,6 +13430,12 @@
    "Like <i>Incidents in the Life of a Slave Girl</i>, <i>Twelve Years a Slave</i> stands in stark contrast to the era’s bucolic propaganda that the enslaved in the south were well treated, well provided for, and made “part of the family.” As a first-hand account, it exposes slavery for what it is: barbaric, dehumanizing, and evil."
   ],
   "commit": "7629fca3f1f6606f01a04694ef1c2a427584533a"
+ },
+ "twenty-two-goblins": {
+  "paras": [
+   "A king must carry a dead body through a burning ground at night without saying a word. A goblin lives in the body, and tells him a story each time, and each story ends in a riddle: which was the cleverest, who was to blame? If the king knows and answers, he has to begin again. From the Sanskrit."
+  ],
+  "ours": true
  },
  "twenty-years-after": {
   "paras": [
@@ -13474,6 +13810,12 @@
   ],
   "commit": "b43bc73ab3f7eec92ae4f1d2d9d0bd6913e22c8e"
  },
+ "wessex-tales": {
+  "paras": [
+   "Six stories of the English countryside. A hangman and the man he is to hang come in out of the rain to the same party. A farmer’s young wife finds the marks of four fingers on her arm, and they do not fade. A preacher learns where his pretty landlady goes at night, and what is in the barrels."
+  ],
+  "ours": true
+ },
  "west-african-folk-tales": {
   "paras": [
    "Thirty-six tales gathered in the schools of the Gold Coast, now Ghana. Most are of Anansi, who wins all the stories in the world from the sky god by catching a python, hornets, and a leopard. Others tell how it came about that children were first whipped, and why the lizard moves his head up and down."
@@ -13789,6 +14131,12 @@
    "<i>You Never Can Tell</i> was written in 1897 and premiered in 1899 at the Royalty Theatre in London, after Shaw’s first commercial success but still early in his career. It was published in the collection <i>Plays Pleasant</i>."
   ],
   "commit": "441e5f41a5d05d21151a113d95f3e9d89f9c14c9"
+ },
+ "zadig": {
+  "paras": [
+   "Zadig of Babylon is wise, rich, and good, and each of these gets him into trouble. He describes the queen’s lost dog from its tracks alone, and is fined for having seen it. He is a minister, a slave, and a knight, and at last asks an angel with a long white beard why the innocent suffer."
+  ],
+  "ours": true
  },
  "zuleika-dobson": {
   "paras": [
