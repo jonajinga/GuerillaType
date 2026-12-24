@@ -27,7 +27,7 @@ import { ROOMS_ON } from "./lib/rooms-switch.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { rank, FLOOR, fold } from "../src/assets/js/help/terms.js";
+import { rank, FLOOR, fold, openPages } from "../src/assets/js/help/terms.js";
 import { helpOn, QUARTERS_SHOWN } from "./lib/help-switch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,7 +56,7 @@ if (!existsSync(indexFile)) {
    with its terms put back from their files (W6), and without the files
    of texts beside it. */
 const index = (() => {
-  const bare = JSON.parse(readFileSync(indexFile, "utf8"));
+  const bare = openPages(JSON.parse(readFileSync(indexFile, "utf8")));
   if (bare.terms || !bare.termFiles) return bare;
   const terms = {};
   for (let n = 0; n < bare.termFiles; n++) {

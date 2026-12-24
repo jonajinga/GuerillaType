@@ -116,3 +116,30 @@ export function rank(index, question, top = 5) {
 /* Under this score the best passage is not an answer: the service says
    it could not find one, and calls no model. */
 export const FLOOR = 4;
+
+/* The index as it is sent, and as it is read (December 24, 2026). Each
+   page's address and title were said again for every one of its passages,
+   which was most of the file. They are now said once: `pages` holds
+   { url, title, list }, and an entry of the list is a passage's heading
+   when its id is the heading's own (slugify), or [id, heading] when it is
+   not, with "" for the top of the page. The passages keep their order.
+   openPages gives them back; an index that already lists its passages is
+   returned as it is. */
+export function foldPages(passages) {
+  const pages = [];
+  for (const { url, title, heading } of passages) {
+    const at = url.indexOf("#"), path = at < 0 ? url : url.slice(0, at), id = at < 0 ? "" : url.slice(at + 1);
+    let page = pages[pages.length - 1];
+    if (!page || page.url !== path || page.title !== title) pages.push(page = { url: path, title, list: [] });
+    page.list.push(id && id === slugify(heading) ? heading : [id, heading]);
+  }
+  return pages;
+}
+export function openPages(index) {
+  if (!index || !Array.isArray(index.pages)) return index;
+  const { pages, ...rest } = index;
+  return { ...rest, passages: pages.flatMap((p) => p.list.map((e) => {
+    const [id, heading] = typeof e === "string" ? [slugify(e), e] : e;
+    return { url: id ? p.url + "#" + id : p.url, title: p.title, heading };
+  })) };
+}

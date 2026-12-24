@@ -89,7 +89,9 @@ One sky and one figure, with a line for each person, on different stars. A star 
 
 ## The stories, and the second reading
 
-`src/assets/js/games/constellations-lines.js` holds the stories, and `art/constellations/sources.json` holds the source of every line. Each source was opened and read. A second reader who had not written the lines opened every source again and read all of them against it, in three rounds; 36 were corrected. The next ten figures were read the same way, and 13 of their 90 texts were corrected. `npm run star-by-star` fails if a line changes without its source.
+Each constellation is one file, `src/assets/js/games/figures/<its short name>.js`, with its story and its picture. A page fetches a file when it is wanted, and `node art/constellations/index.mjs` writes the three files that know them all. A new figure goes at the end of ORDER there, and into the day's deck from a day after its release (`constellations-day.js`).
+
+`art/constellations/index.mjs` gathers the stories, and `art/constellations/sources.json` holds the source of every line. Each source was opened and read. A second reader who had not written the lines opened every source again and read all of them against it, in three rounds; 36 were corrected. The next ten figures were read the same way, and 13 of their 90 texts were corrected. `npm run star-by-star` fails if a line changes without its source.
 
 **Stories of living peoples wait.** The sketch told stories of the Mi'kmaq, the Māori, and the Boorong from books of 1858, 1871, and 1900 written by outsiders, and a Japanese one from 1905. None is in the game. Each comes back when a newer source by that people, or made with them, agrees (`art/constellations/waiting.md`).
 
