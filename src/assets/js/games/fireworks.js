@@ -49,6 +49,7 @@ const ART = { square: () => import("./scenery/places/square.js"), harbor: () => 
 const drawing = async (id) => (await (ART[id] || ART.square)()).default;
 /* The end card's twelve, by their names on the stage. */
 const ON_STAGE = { ring: "two-hoops", cross: "crossette" };
+const SMALL = ["hoop", "peony", "dahlia", "spider"];
 const staged = (id) => ON_STAGE[id] || id;
 /* Endless goes on through the evening, the night, and the year. */
 const PASSES = [{ hour: "dusk", season: "summer" }, { hour: "night", season: "summer" }, { hour: "night", season: "fall" }, { hour: "dawn", season: "fall" }, { hour: "dusk", season: "winter" }, { hour: "night", season: "winter", weather: "snow" }, { hour: "dawn", season: "spring" }, { hour: "night", season: "spring" }];
@@ -150,7 +151,9 @@ export default {
         /* The fuses stop at six; the words in a row go on being counted. */
         inARow = clean ? inARow + 1 : 0;
         if (!clean) { tell("fizz", { x, y: 0.62, from, lead }); sky.after(lead, () => sound("dud")); return; }
-        const plain = word.replace(/[^\p{L}]/gu, ""), pick = shellOf(word, inARow), tall = 0.36 - 0.018 * Math.min(9, letters);
+        const plain = word.replace(/[^\p{L}]/gu, ""), asked = shellOf(word, inARow),
+          /* The ground is still burning there: a small shell answers from the sky. */
+          pick = LOW.has(asked.id) && sky.groundIn(asked.id, x) > 0 ? { id: SMALL[lines + at & 3] } : asked, tall = 0.36 - 0.018 * Math.min(9, letters);
         seen.add(pick.id);
         typedWords.push({ id: pick.id, word: plain, colors, letter: pick.letter || plain.slice(-1) || "g" }); if (typedWords.length > 60) typedWords.shift();
         tell("throw", { id: pick.id, x, y: tall + between(-0.03, 0.05), from, size: Math.min(1.25, 0.72 + 0.045 * letters), colors, letter: pick.letter || plain.slice(-1) || "g", word: plain, held: true, lead });
@@ -164,7 +167,7 @@ export default {
         const pieces = [...(OWN[here] || []).filter((k) => LOW.has(k)), ...LINE_PIECES], fresh = pieces.filter((k) => !seen.has(k)), from = fresh.length ? fresh : pieces;
         const id = share < 1 ? lineFor(share) : cleanLines++ % 3 === 0 ? "set-piece" : from[Math.floor(rand() * from.length)];
         seen.add(id); sky.cheer(1.6);
-        tell("throw", { id, x: between(0.32, 0.68), y: 0.36, word: best, size: id === "set-piece" ? 0.62 : 1, wait: 0.3, colors: SETS[(lines * 5 + 7) % SETS.length] });
+        tell("throw", { id, x: between(0.32, 0.68), y: 0.36, word: best, size: id === "set-piece" ? 0.62 : 1, wait: 0.3 + sky.groundIn(id, 0.5), colors: SETS[(lines * 5 + 7) % SETS.length] });
       },
       off({ volley, mult, points }) {
         tell("off");
@@ -201,7 +204,7 @@ export default {
       burst({ end, u, n }) {
         const x = 0.06 + 0.88 * (((n * 7) % 11 + 0.5) / 11);
         if (end) tell("throw", { id: ["peony", "hoop", "dahlia", "spider", "harlequin", "eye"][n % 6], x, y: between(0.14, 0.42), size: 0.5 + 0.2 * u, colors: SETS[(n * 5) % SETS.length], lead: 0.34 });
-        else tell("throw", { id: "comet", x, y: between(0.4, 0.55), size: 0.34, colors: SETS[(n * 7) % SETS.length], lead: 0.26 });
+        else tell("spark", { x, y: between(0.3, 0.55), colors: SETS[(n * 7) % SETS.length], lead: 0.3 });
         if (n === 1) sound("finale");
       },
       close() {

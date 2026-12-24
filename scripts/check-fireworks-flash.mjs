@@ -15,7 +15,8 @@
      npm run fireworks-flash
      SHOWS=all npm run fireworks-flash    every size, place and seed
      SHOW="square 1440 900 100 3" npm run fireworks-flash
-       (place, width, height of the stage, wpm, seed) */
+       (place, width, height of the stage, wpm, seed); TOLD=1 lists what
+       went up round the worst second */
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -31,6 +32,7 @@ const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  
 const { outputFiles } = await build({ stdin: { contents: `export { default as game } from ${JSON.stringify(SRC + "/games/fireworks.js")}; export { counter } from ${JSON.stringify(at("./lib/flash.mjs"))}; export { mulberry32 } from ${JSON.stringify(SRC + "/util/rng.js")};`, resolveDir: SRC }, bundle: true, format: "iife", globalName: "Fw", write: false, logLevel: "error" });
 const browser = await chromium.launch(process.env.GT_CHROMIUM_PATH ? { executablePath: process.env.GT_CHROMIUM_PATH } : {});
 
+const light0 = (o) => `${o.light.from} at ${o.light.at} s`;
 async function play(what) {
   const [mode, w, h, wpm, seed] = what.split(" ").map((v, i) => (i ? Number(v) : v));
   const ctx = await browser.newContext({ viewport: { width: w, height: h + 200 } }), p = await ctx.newPage(), errors = [];
@@ -63,9 +65,10 @@ async function play(what) {
       k.see(x.getImageData(0, 0, cw, ch).data, t);
       if (n % 120 === 0) await new Promise((r) => setTimeout(r));
     }
-    return { ...k.sum(t), t, closed, spare: g.snapshot().spare };
+    return { told: window.__ttTold, ...k.sum(t), t, closed, spare: g.snapshot().spare };
   }, { mode, w, h, wpm, seed, secs: TYPED_S });
   await ctx.close();
+  if (process.env.TOLD) console.log(`  ${what}: worst from ${light0(out)}\n${out.told.filter(([v]) => v > out.light.at - 2 && v < out.light.at + 1).map((v) => "    " + v.join(" ")).join("\n")}`);
   const { light, red } = out, bad = light.most > MOST || (light.most === MOST && light.next >= ROOM) || red.most > MOST;
   chk(!bad && !errors.length && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
   return light.most;

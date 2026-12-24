@@ -5,6 +5,7 @@
 
      throw     one shell, by its name. `held`: it opens and hangs, part of
                the volley, until release
+     spark     a small rocket with a small pop, for a key of the finale
      fizz      a word with a wrong key: a poor spark that comes to nothing
      finale    the great one at the end, made from what was typed
      release   the volley set off (thrown wide) or lost (let fall)
@@ -24,7 +25,7 @@
    there is no sound of the shells. */
 
 import { createStage } from "./fireworks-stage.js";
-import { throwShell, space, lights, finale as finaleOf, SHELL, C } from "./fireworks-shells.js";
+import { throwShell, space, lights, finale as finaleOf, SHELL, LOW, C } from "./fireworks-shells.js";
 import { shellSounds } from "../fx/shell-sound.js";
 import { mulberry32 } from "../util/rng.js";
 
@@ -56,6 +57,15 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
   }
   function hush() { sounds = []; if (mix) { mix.stop(); mix = null; } }
 
+  /* THE GROUND TAKES ONE PIECE AT A TIME in any one place: two that burn
+     through each other are what flashes most. The caller asks how long
+     until a piece may burn there, and sends something else or waits. */
+  const ACROSS = new Set(["fans", "crossing", "row", "wall", "chase", "waterfall", "set-piece"]), BURNS_S = 1.7;
+  let burning = [];
+  function groundIn(pieceId, x) {
+    const now = stage.now; burning = burning.filter((v) => v.until > now);
+    return burning.reduce((n, v) => (ACROSS.has(pieceId) || ACROSS.has(v.id) || Math.abs(v.x - x) < 0.32 ? Math.max(n, v.until - now) : n), 0);
+  }
   const group = () => ++thrown;
   const show = {
     throw(o) {
@@ -63,7 +73,12 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
       const x = o.x * w, y = o.y * h, lift = o.lead || 0.5;
       const events = throwShell(o.id, { t: o.wait || 0, x, y, w, h, u, foot, at, rand, colors: o.colors, size: o.size || 1, letter: o.letter || "g", word: o.word || "", wind: 8, lift, from: o.from == null ? null : o.from * w }).map((e) => ({ ...e, group: one, ...(o.held && !low && e.kind === "shell" && !e.holds ? { held: true } : null) }));
       if (o.held) hangs++;
+      if (low || LOW.has(o.id)) burning.push({ id: o.id, x: o.x, until: stage.now + (o.wait || 0) + (o.id === "set-piece" ? 3.4 : BURNS_S) });
       up(events);
+    },
+    spark(o) {
+      const { w, h, u } = stage.size, rand = mulberry32(o.seed);
+      up([{ kind: "shell", t: 0, lift: o.lead || 0.3, from: o.x * w + (rand() - 0.5) * u * 0.1, x: o.x * w, y: o.y * h, r: u * 0.055, shape: "plain", c1: o.colors[0], c2: o.colors[1], life: 0.7, loud: 0.16, glow: false }], { room: false });
     },
     fizz(o) {
       const { w, h, u } = stage.size, x = o.x * w, y = o.y * h;
@@ -82,20 +97,21 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
   return {
     /* One thing the show was told, live or played again. Gives back how long
        the finale lasts. */
-    tell(kind, o) { return kind === "off" ? show.release(true) : kind === "lapse" ? show.release(false) : show[kind](o); },
+    tell(kind, o) { if (window.__ttFullShow) (window.__ttTold ||= []).push([+stage.now.toFixed(2), kind, o.id || "", +(o.x || 0).toFixed(2), +(o.size || 0).toFixed(2)]); return kind === "off" ? show.release(true) : kind === "lapse" ? show.release(false) : show[kind](o); },
     step(dt, draw = true) {
       const now = stage.now + dt;
       for (const l of later.filter((v) => v.t <= now)) l.run();
       later = later.filter((v) => v.t > now);
       stage.step(dt, draw); hear();
     },
+    groundIn,
     after(s, run) { later.push({ t: stage.now + s, run }); },
     /* The place changes under the show, and the people stay. */
     go(next, name) { here = name; opened = []; stage.move(next); },
     crowd(n) { watching = n; stage.crowd(n); },
     cheer(s = 0.9) { if (!reduced) stage.cheer(s); },
     resize(w, h) { stage.resize(w, h); stage.crowd(watching || 100); opened = []; },
-    clear() { hush(); later = []; opened = []; hangs = 0; stage.clear(); },
+    clear() { hush(); later = []; opened = []; burning = []; hangs = 0; stage.clear(); },
     remove() { hush(); later = []; stage.remove(); },
     get now() { return stage.now; }, get people() { return stage.people; }, get place() { return here; }, get spare() { return stage.spare; },
     get held() { return hangs; }, get stills() { return reduced && stage.now - stillAt < 3 ? stills : 0; }, get flying() { return !reduced && stage.now < ends ? 1 : 0; }, get stage() { return stage; },
