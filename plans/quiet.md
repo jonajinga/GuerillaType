@@ -444,4 +444,4 @@ Standing, with a gate each:
 
 **And Profile and data (December 24, 2026).** Decided by the coordinating session in the owner's place: 20 controls in the first screen at 390 in both builds, from 19. Shorter words above let one more switch into sight, and nothing was added.
 
-**And What's new (December 24, 2026).** Decided by the coordinating session in the owner's place: 3.6 screens for each 1,000 words at 1440 with accounts, from 3.462. The newest entries hold about 45 words each, where the older ones held 67, and a short entry has the same title and spaces as a long one. Shorter entries are what the owner asked for.
+**And What's new (December 24, 2026).** Decided by the coordinating session in the owner's place: 3.6 screens for each 1,000 words at 1440 with accounts, from 3.462, and 5.081 at 390, from 4.957. The newest entries hold about 45 words each, where the older ones held 67, and a short entry has the same title and spaces as a long one. Shorter entries are what the owner asked for.
