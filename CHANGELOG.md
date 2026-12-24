@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-computers-bits: a raccoon, a toad, and eight lamps (2026-12-24)
+
+- A sixth subject, How computers work, and its first unit, Bits, for age 11 and up (art/stories/bits.mjs, art/subjects/computers-bits.mjs). Twelve lines, six terms, and six questions, from seven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-bits.md). The board faces the reader and the toad alike, so that every byte is read from left to right; each lamp, each gray, and each of the 40 measures of the cricket's song is worked out and not drawn by eye.
+- The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-computers.md.
+
 ## Release 903: a cat on a roof, and light that left its star years ago (2026-12-24)
 
 - Astronomy's sixth and last unit, Stars and galaxies, for age 11 and up (art/stories/stars.mjs, art/subjects/astronomy-stars.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-stars.md). The sky over the roof is the true one for the middle of August at 43 degrees north; the four stars, the nearest star's distance, the line of the Sun's life, and the galaxy's width with the Sun in it are drawn to scale; and nothing in it can frighten a child.
