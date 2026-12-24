@@ -1,7 +1,7 @@
 ---
 release: 890
 date: 2026-12-24
-order: 924
+order: 925
 title: "Pompeii, Pechorin, and the first Alice"
 labels: [library]
 ---

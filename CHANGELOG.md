@@ -43,6 +43,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## Release 886a: the songs of a child's place, by reading (2026-12-24)
+
+- Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.
+- The 254 old ballads stay closed there as a kind. They were not read one by one.
+- What a second look at the place found: the challenges that draw a speech or a poem, the text of the year, and the 267 poems picked for everyone are closed; the search leaves out the guide's pages on what a child has not; and a heading, a line, and a row that promised it are gone. The speeches among the lessons stay.
 ## Release 886: fewer words in Account and Settings (2026-12-24)
 
 - Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
