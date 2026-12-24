@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 910: 58 more books, 1,958 in all (2026-12-24)
+
+- The next 58 books from Project Gutenberg, chosen by the gaps in the library. First books by Mackenzie, Godwin, Galt, Inchbald, Mrs. Henry Wood, George Moore, Schreiner, La Fayette, Mérimée, Storm, Valera, Chamisso, Kúnos, Honeÿ, Croker, Ryder, Helen Hunt Jackson, Andy Adams, Foster, Parkman, Sojourner Truth, Keckley, Gilbert White, Walton, Cellini, and Gosse; and gaps in Scott, Fielding, Edgeworth, Peacock, Gaskell, George Eliot, Thackeray, Hardy, Wells, Bennett, Galsworthy, Forster, Hudson, Maugham, France, Mann, Galdós, Turgenev, Tolstoy, Hamsun, Sōseki, Howells, Dreiser, Cather, Descartes, Voltaire, Stevenson, and Bird.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all 58; what they found was mended in the books' rows. The books were not read whole.
+- The pages of Cellini and of Sojourner Truth set a dash as a hyphen between two words ("herself-but"). Some 35 of those in the one and 180 in the other are dashes again; a few may be left.
+- Left out: _Tartarin of Tarascon_, whose page does not say whose translation it is. The introduction to _A Lady's Life in the Rocky Mountains_ is of our own time and is not in the book.
+- The 26 authors new to the library have their notes, each checked at an opened page.
+
 ## The last poems held back come in (2026-12-24)
 
 - The owner, December 24, 2026, on three poems held for contempt: "Put all three in". They and the two others held for the same reason are published whole, with their dates, off the children's shelf and out of a child's place. `poems-left-out.json` keeps one entry, a preface in prose. No entry in What's new: a visitor would not notice five poems in 25,000.
