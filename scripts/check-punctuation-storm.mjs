@@ -389,10 +389,12 @@ console.log("\n## 11. Endless");
   await p.waitForFunction(() => !!window.__ttGame);
   const kept = await face();
   chk(named.length === "90 seconds" && named.on === "prose" && kept.length === "Endless" && kept.on === "prose", "a link that names 90 seconds opens it, and one that names only a mode opens the length you chose", JSON.stringify({ named: named.length, kept: kept.length }));
-  await p.tap('[data-gx-mode="mixed"]');
-  await p.tap('[data-gx-mode="numbers"]');
+  /* The modes are behind one picture (games/folds.js). */
+  const pick = async (id) => { await p.tap('[data-gx-fold="gx-modes"]'); await p.tap(`[data-gx-mode="${id}"]`); };
+  await pick("mixed");
+  await pick("numbers");
   const n = await p.evaluate(() => ({ mode: window.__ttGame.mode, hidden: document.getElementById("gx-length").hidden }));
-  await p.tap('[data-gx-mode="mixed"]');
+  await pick("mixed");
   chk(a.length === "90 seconds" && a.pace && a.best === "" && a.h >= 44, "under 90 seconds, an old best is not shown as one of its own", JSON.stringify(a));
   chk(b.length === "Endless" && b.on === "mixed" && !b.pace && /5,120/.test(b.best) && b.url === "?mode=mixed-endless", "Endless shows the old best, and has no pace", JSON.stringify(b));
   chk(n.mode === "numbers" && n.hidden, "Numbers has no endless form, and offers none", JSON.stringify(n));

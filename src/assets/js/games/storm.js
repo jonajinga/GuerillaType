@@ -30,6 +30,9 @@ import { fingerForKey } from "../engine/layouts.js";
 import { STORM, SHIFTED, loadAt, makeEndless, makeStorm } from "./storm-rules.js";
 import { getActive } from "../profiles.js";
 import { onDark } from "./word/stage.js";
+import { gameFolds } from "./folds.js";
+
+gameFolds();
 
 const nFragments = (n) => `${n} ${n === 1 ? "fragment" : "fragments"}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

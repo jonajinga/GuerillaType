@@ -9,3 +9,4 @@ labels: [games]
 - New: The crates fill with what you catch, the evening comes on as you play, and the round's end shows how it went before its score.
 - New: Your typing makes a tune, which rises as your combo grows. The Game sounds switch turns it off.
 - New: In Defuse the fruit hangs on a thread, and falls when the bar runs out.
+- Better: Each mode has a picture on the start screen. Press it to choose another.

@@ -31,6 +31,9 @@ import {
   ALPHABET,
 } from "./ciphers-rules.js";
 import { onDark } from "./word/stage.js";
+import { gameFolds } from "./folds.js";
+
+gameFolds();
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const DAILY_KEY = "gt:ciphers-daily";

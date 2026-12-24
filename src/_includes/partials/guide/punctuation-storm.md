@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-storm", "phone", "The Punctuation Storm start screen on a phone: a Games link, the title on two lines with a pin button, a speaker button, and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a phone." %}
+{% guideShot "game-storm", "phone", "The Punctuation Storm start screen on a phone: a Games link, the title on two lines with a pin button, a speaker button, and an information button, a picture of a lighthouse whose beam falls on four marks, named Mixed, with an arrow that opens the other modes, a pace, and a wide Start button.", "The Punctuation Storm start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-storm", "computer", "The Punctuation Storm start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, four mode tabs named Mixed, Prose, Code, and Numbers with Mixed chosen, a pace, and a wide Start button.", "The Punctuation Storm start screen on a computer." %}
+{% guideShot "game-storm", "computer", "The Punctuation Storm start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a picture of a lighthouse whose beam falls on four marks, named Mixed, with an arrow that opens the other modes, a pace, and a wide Start button.", "The Punctuation Storm start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -17,7 +17,7 @@ Fragments such as `("wait,")` and `x = {a: 1};` fall in lanes. Type one exactly 
 
 ### How a round of Punctuation Storm begins and ends
 
-Choose a mode and a pace, and press **Start**. After the countdown the first fragment falls. For 20 seconds they come one at a time, and short, with the hardest key shown large beside each. You keep a lighthouse. Its beam rests on the fragment you are typing, and each mark strikes the sea in its own way. A fragment that reaches the sea puts out a lamp, and you have 3, which hang at the gallery. When the third is gone the storm wins and the round ends. Keep one for 90 seconds and you have outlasted the storm.
+Press the picture to choose a mode, set a pace, and then press **Start**. After the countdown the first fragment falls. For 20 seconds they come one at a time, and short, with the hardest key shown large beside each. You keep a lighthouse. Its beam rests on the fragment you are typing, and each mark strikes the sea in its own way. A fragment that reaches the sea puts out a lamp, and you have 3, which hang at the gallery. When the third is gone the storm wins and the round ends. Keep one for 90 seconds and you have outlasted the storm.
 
 **Length**, under the modes, is **90 seconds** or **Endless**. Endless is the storm as it was before December 22, 2026: no pace, no gentle opening, and no end but losing your third lamp. Mixed, Prose, and Code have it. A best you set before that day is an endless best, and **Endless** is chosen for you while those are the only bests you have here. After that the page remembers the length you chose last. Pause, then **End round**, ends it early.
 

@@ -23,6 +23,9 @@ import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { icon } from "../util/icons.js";
 import { onDark } from "./word/stage.js";
 import { makeRound, multiplier, points, POWER, SPRINT_MS, ROUND_MS, LIVES, catchMost, pacedMost } from "./catch-rules.js";
+import { gameFolds } from "./folds.js";
+
+gameFolds();
 
 export { POWER, SPRINT_MS, multiplier, points };
 

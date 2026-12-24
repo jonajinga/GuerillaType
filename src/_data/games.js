@@ -34,6 +34,7 @@ export default withPlaceIcons([
     hook: "Words fall from the top. Type each one before it lands.",
     why: "It trains you to react to a word you did not expect.",
     wins: true,
+    folds: ["modes"],
     modes: [
       { id: "classic", pace: true, length: "90", key: "catch-classic-90", label: "Classic", line: "Three lives, and 90 seconds to last at the pace you choose." },
       { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch a word and the next one comes; a word that lands breaks your combo." },
@@ -119,6 +120,7 @@ export default withPlaceIcons([
     goal: "Type the falling punctuation exactly before it reaches the sea.",
     hook: "Fragments full of punctuation fall faster and faster. Type each one exactly.",
     why: "It trains the punctuation keys.",
+    folds: ["modes"],
     modes: [
       { id: "mixed", pace: true, length: "90", key: "storm-mixed-90", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
       { id: "prose", pace: true, length: "90", key: "storm-prose-90", label: "Prose", line: "Quotes, brackets, citations and sentences." },
@@ -223,6 +225,7 @@ export default withPlaceIcons([
     goal: "Type the plain letters to decode an intercepted dispatch.",
     hook: "A short sentence arrives in cipher. Type it, and each letter you find shows in every place it stands.",
     why: "It trains you to keep typing while you think, and to see a word from a few of its letters.",
+    folds: ["modes"],
     modes: [
       { id: "classic", key: "ciphers-classic", label: "Classic", line: "Five dispatches, each a little harder than the last. Points for every right key, every letter you decode and your speed." },
       { id: "sprint", key: "ciphers-sprint", label: "Sprint", line: "60 seconds. Decode as many dispatches as you can." },

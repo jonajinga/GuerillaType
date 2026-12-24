@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-catch", "phone", "The Catch the Word start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Classic, Sprint, and Defuse with Classic chosen, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a phone." %}
+{% guideShot "game-catch", "phone", "The Catch the Word start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a picture of a crate heaped with fruit, named Classic, with an arrow that opens the other modes, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-catch", "computer", "The Catch the Word start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, three mode tabs named Classic, Sprint, and Defuse with Classic chosen, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a computer." %}
+{% guideShot "game-catch", "computer", "The Catch the Word start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a picture of a crate heaped with fruit, named Classic, with an arrow that opens the other modes, a Length list, a Pace slider, and a wide Start button.", "The Catch the Word start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -17,7 +17,7 @@ You are in an orchard, and each word hangs from the boughs with a fruit under it
 
 ### How a round of Catch the Word begins and ends
 
-Choose a mode and press **Start**. A countdown of 3, 2, 1 runs, and then the words fall. The evening comes on as you play. In Classic and Defuse you have three lives, and a landed word costs one. Keep a life for 90 seconds and you have won. Sprint ends when 60 seconds are up. Pause, then **End round**, ends it early, and the round is scored as it stands.
+Press the picture to choose a mode, and then press **Start**. A countdown of 3, 2, 1 runs, and then the words fall. The evening comes on as you play. In Classic and Defuse you have three lives, and a landed word costs one. Keep a life for 90 seconds and you have won. Sprint ends when 60 seconds are up. Pause, then **End round**, ends it early, and the round is scored as it stands.
 
 ### Choosing a pace and a length
 
