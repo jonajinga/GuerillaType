@@ -272,8 +272,18 @@ if (B) {
   const ALL_FLASHES = [...every(STORIES.map((s) => s.con), [130, 180], ["dark"]), ...every(["Cru", "Cas", "Ari", "Del", "CrB", "CMa"], [25, 60], ["dark"]), ...every(["CMa", "Del", "Per", "Cru"], [60, 180], ["dusk", "dawn"])];
   const FLASHES = !process.env.FLASH ? ["CMa 1440 640 180 dark", "Cru 390 610 60 dusk"] : process.env.FLASH === "all" ? ALL_FLASHES : process.env.FLASH.split(",");
 
+  /* Building the sky three times over cost the press on Start most of a
+     second on a slow phone. */
+  const once = async (view) => {
+    const p = await open(view, "Sco");
+    const first = await p.evaluate(() => { document.getElementById("game-start").click(); return window.__ttGame.snapshot().builds; });
+    await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 });
+    const then = await p.evaluate(() => window.__ttGame.snapshot());
+    chk(!first && then.builds === 1, `${view.width}: the press on Start waits for no sky, and the sky is built once`, JSON.stringify({ first, builds: then.builds, calm: then.calm }));
+    await p.context().close();
+  };
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [() => once({ width: 390, height: 844 }), () => once({ width: 1440, height: 900 }), () => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

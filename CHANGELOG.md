@@ -83,6 +83,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The shell learned two things: a round may say where its typing ended (`untilMs`, beside Fireworks' `typedMs`), so that looking at the picture costs no speed, and a game may offer its own next round (`next`). A game of one mode shows no tab for it.
 - Each figure found is kept in gameStats.starbystar and joins across devices.
 - New gate: star-by-star.
+- The press on Start built the sky three times, at three sizes, before the page had settled. The lines now take their room first, and the sky is built once, after the next painted frame, behind the 3, 2, 1.
+- The press at 390 by 500 with the processor slowed four times: about 90 ms, from about 750.
+- The star-by-star gate counts the builds.
 
 ## Release 873: shorter notes in windows and sheets (2026-12-24)
 
