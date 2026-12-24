@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-fire", "phone", "The Keep the Fire start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Short night, Long night, and One at a time with Short night chosen, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a phone." %}
+{% guideShot "game-fire", "phone", "The Keep the Fire start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, five picture keys for the ways to play with Short night chosen and its name beneath them, two pictures named Fire and Place, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-fire", "computer", "The Keep the Fire start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named Short night, Long night, and One at a time with Short night chosen, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a computer." %}
+{% guideShot "game-fire", "computer", "The Keep the Fire start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, five picture keys for the ways to play with Short night chosen and its name beneath them, two pictures named Fire and Place, a control for the pace, and a wide Start button.", "The Keep the Fire start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -20,8 +20,14 @@ The first letter you type picks the creature whose word starts with it, and the 
 | Moth | 2 to 4 letters | Comes quickly, and takes one log |
 | Beetle | 5 to 7 letters | Comes steadily, and takes one log |
 | Boar | 8 to 10 letters | Comes slowly, and takes two logs |
+| Fox | 4 to 6 letters | Comes quickly, and takes one log |
+| Toad | 3 to 5 letters | Comes slowly, and takes one log |
+| Hedgehog | 6 to 8 letters | Comes slowly, and takes one log |
+| Wolf | 7 to 9 letters | Comes steadily, and takes two logs |
 | Gnats | A bunch of single letters | One letter clears every gnat that carries it; a bunch takes one log |
 | The Elder | A phrase of three words | Each word you finish pushes it back; it takes three logs |
+
+The fox, the toad, the hedgehog, and the wolf come only in Tonight and The watch.
 
 ### The light and the flare in Keep the Fire
 
@@ -48,12 +54,20 @@ Between waves the wood is quiet and three cards are offered. Type a card's word 
 
 ### How a night begins and ends
 
-Choose a mode and press **Start**. The last wave of a night brings the Elder, and when it is over the sky pales and the night is won. If the last log goes, the night ends there. Pause, then **End round**, ends it early.
+Choose a mode and press **Start**. The last wave of a night brings the Elder, and when it is over the sky pales and the night is won. If the last log goes, the night ends there. The watch has no last wave and no dawn: it ends when the last log goes. Pause, then **End round**, ends it early.
 
 | Mode | What happens |
 |---|---|
 {% for g in games %}{% if g.id == "fire" %}{% for m in g.modes %}| {{ m.label }} | {{ m.line }} |
 {% endfor %}{% endif %}{% endfor %}
+
+**Tonight** is one night for each date, the same for everyone: six waves, the common English words, and two of the four other creatures, as the date decides. Only your first night of the date, played to its end, counts toward its personal best. It is always in the clearing.
+
+**The watch** has no dawn and all four creatures. Each wave is harder than the last, the Elder comes in every fourth, the light draws in after the eighth, and kindle can be taken three times. Stop it from the pause menu and you keep your score. With The watch chosen, **Words** offers other lists: 5,000 or 10,000 common words, or the names of mammals or birds. Each list keeps its own personal best.
+{% if site.accounts.enabled %}
+Signed in, each has a board: Tonight's for the day, the watch's for the week, for watches on the common English words.
+{% endif %}
+Two pictures on the start screen, **Fire** and **Place**, show what is chosen. Press one to see the others: wood, copper, driftwood, or charcoal, and the clearing, an island in the river, or the snow. They are looks and change no rule, so a personal best means the same with any of them.
 
 ### The pace of a night
 
@@ -78,8 +92,8 @@ Type on your keyboard. A wrong key is counted and not typed. <kbd>Enter</kbd> or
 {% endguideTab %}
 {% endguideTabs %}
 
-When your device asks for less motion, the fire does not sway, the light does not flicker, and the gorilla who tends the fire is not drawn. The creatures still come.
+When your device asks for less motion, the fire does not sway, the light does not flicker, no sparks fly, no snow falls, and the gorilla who tends the fire stands still. The creatures still come.
 
 ### What Keep the Fire saves and counts
 
-Each mode keeps your highest score in it as its personal best, and the two nights with a clock keep the highest pace at which you saw dawn. Your missed words from tests can come up on the creatures. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed.
+Each mode keeps your highest score in it as its personal best, and Short night, Long night, and Tonight keep the highest pace at which you saw dawn. Your missed words from tests can come up on the creatures, except in Tonight and on a list you chose for the watch. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed.
