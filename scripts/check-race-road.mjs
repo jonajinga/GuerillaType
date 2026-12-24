@@ -18,7 +18,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 npm run race-road   (PLACES=city)
    A sweep of the flashing alone, after a change to the scene:
-     SWEEP=768x1024,1440x900 WPM=20,75,100,180 npm run race-road
+     SWEEP=768x1024,1440x900 WPM=20,75,100,180 npm run race-road   (DARK=1 for the dark theme)
    `room` is how much of a part goes through one flash more; a quarter is
    over the line. */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -78,10 +78,11 @@ const flash = async (place, view, wpm) => {
   chk((out.light.most < 2 || (out.light.most === 2 && out.light.next <= 0.2)) && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark, lost" : "light, won"}, ${wpm} wpm: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most}; room ${out.light.most < 2 ? "ample" : out.light.next} at ${out.light.at} s ${errors.join(" ")}`); await ctx.close();
 };
 /* Three at a time, on any machine: the count is by the race's own clock. */
-const SWEEP = (process.env.SWEEP || "").split(",").filter(Boolean).map((q) => q.split("x").map(Number)), views = SWEEP.length ? SWEEP.map(([width, height]) => ({ width, height })) : [{ width: 1280, height: 800 }, { width: 390, height: 844, dark: true }], speeds = (process.env.WPM || "42,60,130").split(",").map(Number);
+const SWEEP = (process.env.SWEEP || "").split(",").filter(Boolean).map((q) => q.split("x").map(Number)), views = SWEEP.length ? SWEEP.map(([width, height]) => ({ width, height, dark: !!process.env.DARK })) : [{ width: 1280, height: 800 }, { width: 390, height: 844, dark: true }], speeds = (process.env.WPM || "42,60,130").split(",").map(Number);
 { const jobs = PLACES.flatMap((place) => speeds.flatMap((wpm) => views.map((view) => [place, view, wpm])));
-  /* Two that went over once, in open country and with a tall screen. */
-  if (!SWEEP.length) for (const place of ["coast", "pass"]) if (PLACES.includes(place)) jobs.push([place, { width: 768, height: 1024 }, 180]);
+  /* Four that went over once, each with a tall screen: open country at speed,
+     and lit windows and dark pines at an ordinary one. */
+  if (!SWEEP.length) for (const [place, wpm] of [["coast", 180], ["pass", 180], ["city", 55], ["snow", 55]]) if (PLACES.includes(place)) jobs.push([place, { width: 768, height: 1024 }, wpm]);
   await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); })); }
 if (SWEEP.length) { await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
