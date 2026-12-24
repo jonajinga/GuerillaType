@@ -431,7 +431,8 @@ for (const view of VIEWS) {
       if (touch) chk(card.buttons.every((b) => b.top >= 0 && b.bottom <= card.floor && b.left >= 0 && b.right <= 390), `C. ${tag}: Play again, Change mode and All games are on the first screen, clear of the tab bar`, JSON.stringify({ floor: card.floor, buttons: card.buttons }));
       /* The lines over the buttons vary with the round (the service points
          a fast robot is refused, a week's total), so the longest a race can
-         have are put in, and the row is measured again. */
+         have are put in, and the row is measured again. A race lost has one
+         line there and no more. */
       if (touch && g.id === "race") {
         const lines = await p.evaluate((said) => {
           const chips = [...document.querySelectorAll("#gx-end-best .results__chip")], was = chips.map((c) => c.innerHTML);
@@ -440,7 +441,7 @@ for (const view of VIEWS) {
           chips.forEach((c, i) => { c.innerHTML = was[i]; });
           return { chips: chips.length, bottom };
         }, ["Level with your personal best, to the whole wpm.", "No service points: the timing was not a person's typing."]);
-        chk((mode === "pro" || lines.chips === 2) && lines.bottom <= card.floor, `C. ${tag}: with the longest lines over them, the buttons are still clear of the tab bar`, JSON.stringify({ ...lines, floor: card.floor }));
+        chk(lines.chips > 0 && lines.bottom <= card.floor, `C. ${tag}: with the longest lines over them, the buttons are still clear of the tab bar`, JSON.stringify({ ...lines, floor: card.floor }));
       }
 
       /* E */
