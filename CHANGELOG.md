@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-mend): printer's capitals and flattened dashes in 30 books (2026-12-24)
+
+- `npm run typed-text` failed on 16 paragraphs with a hyphen for a dash and 59 chapters that opened in the printer's capitals. Both are mended in `scripts/import-gutenberg.mjs`, and in the books by importing all 269 again: 30 changed, the rest are the same to the byte, and every book holds every word (0 missing, 0 extra).
+- The gate looks only at a chapter's first paragraph. The same capitals after a section's name inside a chapter, about 210 more, are set in small letters too, where the word is a common one. A name, a sign, a speaker, and the head of a letter keep theirs.
+- No place or best is lost. A kept place fits a paragraph only while its length is the same, so the changes to books already live, 280 paragraphs in 19 of them, are letter for letter; 840 places tried in them with the site's own code were all found. The marks of what is typed go by the paragraph's id, and none moved.
+- What would shorten a line ("ape- like", "L---") is mended only in books not yet live. The 14 live books with such lines say `begun` in their rows and keep them.
+
 ## Release 862: ice, water, and vapor (2026-12-24)
 
 - Chemistry's sixth and last unit, States of matter, for age 11 and up (art/stories/states.mjs, art/subjects/chemistry-states.mjs). Ten sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-states-of-matter.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
