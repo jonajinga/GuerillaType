@@ -19,12 +19,9 @@
    is reading. anime.js (served from this site, scripts/vendor-libs.mjs)
    moves what is only decoration: the ship's turn, the shots and the
    bursts. With reduced motion none of that is drawn: the ship faces its
-   target at once and a destroyed asteroid is simply gone. fireworks-js
-   marks a new personal best on the end screen, and not with reduced
-   motion either. */
+   target at once and a destroyed asteroid is simply gone. */
 
 import { reducedMotion } from "../util/motion.js";
-import { getActive } from "../profiles.js";
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import {
@@ -33,7 +30,6 @@ import {
 } from "./stars-rules.js";
 
 export const ANIME_URL = "/assets/vendor/animejs-4.5.0/anime.js";
-export const FIREWORKS_URL = "/assets/vendor/fireworks-2.10.8/fireworks.js";
 
 let animeP = null;
 function loadAnime() {
@@ -56,31 +52,6 @@ export default {
     { id: "combo", label: "Combo" },
   ],
   startSay: () => "Asteroids drift toward your ship from every side.",
-
-  /* A new personal best: fireworks over the end screen for a few
-     seconds, never with reduced motion, and never in the way of a
-     click or a screen reader. */
-  async celebrate({ reduced }) {
-    if (reduced) return;
-    /* Settings, After a run: Fireworks on a new best (fx/best-fireworks.js). */
-    try { if (((getActive() || {}).preferences || {}).bestFireworks === false) return; } catch {}
-    let mod = null;
-    try { mod = await import(FIREWORKS_URL); } catch { return; }
-    if (!mod || !mod.Fireworks) return;
-    document.querySelectorAll(".gx-fireworks").forEach((e) => e.remove());
-    const box = document.createElement("div");
-    box.className = "gx-fireworks";
-    box.setAttribute("aria-hidden", "true");
-    document.body.appendChild(box);
-    const fw = new mod.Fireworks(box, {
-      autoresize: true, opacity: 0.5, acceleration: 1.03, friction: 0.97, gravity: 1.5,
-      particles: 60, traceLength: 3, explosion: 5, intensity: 24, flickering: 30,
-      lineWidth: { explosion: { min: 1, max: 3 }, trace: { min: 1, max: 2 } },
-      sound: { enabled: false },
-    });
-    fw.start();
-    setTimeout(() => { try { fw.waitStop(true).then(() => box.remove()); } catch { box.remove(); } }, 3200);
-  },
 
   async create(api, mode) {
     const { words, lang } = await loadWords("stars");

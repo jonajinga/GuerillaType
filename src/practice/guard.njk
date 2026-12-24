@@ -1,0 +1,13 @@
+---
+layout: layouts/base.njk
+typed: true
+permalink: /practice/guard/
+title: "Skyline Guard: type the falling words to save the cities"
+description: "Words fall toward six cities. Type one to fire a missile that bursts it in the sky; a word that lands knocks down the city under it."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-guard
+gameId: skyline
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+<script type="module" src="/assets/js/pages/guard-boot.js?v={{ cssVersion }}"></script>

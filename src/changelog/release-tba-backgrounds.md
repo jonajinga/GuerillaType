@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-23
-order: 830
+order: 844
 title: "A new picture behind the page each day"
 labels: [look-and-sound, settings]
 ---

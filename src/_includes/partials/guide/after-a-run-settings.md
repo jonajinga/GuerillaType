@@ -73,7 +73,9 @@ Each part also has arrows, or a handle to drag, that move it.
 {%- if held.teasing %}
 | **[Teasing remarks](/settings/after-a-run/#pref-teasing)** | A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. | On or off. Starts off. |{% endif %}
 | **[Results in the console](/settings/after-a-run/#pref-glarses)** | Hides your speed, accuracy and chart on the card and writes them to your browser's console instead, for when you would rather not see them after each run. The run is saved as usual, and your stats show it. | On or off. Starts off. |
-| **[Fireworks on a new best](/settings/after-a-run/#pref-bestFireworks)** | A few seconds of fireworks over the page whenever a test, an endurance length, a mode or a game sets a new personal best.{% if site.accounts.enabled %} They go off too when a ranked run takes first place on its board.{% endif %} They never come while you type or when your device asks for less motion. | On or off. Starts on. |
+| **[Fireworks on a new best](/settings/after-a-run/#pref-bestFireworks)** | A show behind the card whenever a test, an endurance length, a mode or a game sets a new personal best, larger for a larger one.{% if site.accounts.enabled %} First place on a board has one too.{% endif %} It never runs while you type. Its row opens the switch, the sound and a show to look at. Told in [The results card](/guide/the-results-card/). | On or off. Starts on. |
+| **[Sound of the fireworks](/settings/after-a-run/#pref-bestSound)** | The lift, the boom and the crackle, made in your browser at a low volume. **Mute all sounds** silences them too. | On or off. Starts on. |
+| **[Show the fireworks](/settings/after-a-run/#best-preview)** | Plays one show behind the settings, with its sound. | A button. |
 | **[Replay speed colors](/settings/after-a-run/#pref-replayColors)** | How the replay colors your speed: each letter, or each whole word, by how fast you typed it against the rest of the run. | Letters or Words. Starts on Letters. |
 
 ### Your daily goal and result tags

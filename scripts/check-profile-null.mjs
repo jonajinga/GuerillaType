@@ -317,6 +317,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        another tab. It only compares a storage event's key with the
        name, and reads the profile through getActive(). */
     "src/assets/js/bg-sound-ui.js",
+    /* Since the child's place (December 23, 2026): the profiles of the
+       place set aside, read by listOf(), inside a try, which leaves out an
+       entry that is empty or not an object. */
+    "src/assets/js/child-room.js",
     /* Since 31 October: the stored profile, read for the Sound switch
        (and, until December 20, 2026, the line beside Stats on You). */
     "src/assets/js/nav.js",
@@ -337,6 +341,9 @@ console.log("\n## G. Census: who reads the raw storage key");
        only compares the event's key with the name. */
     "src/assets/js/social/you-button.js",
     "src/assets/js/storage.js",
+    /* Since the picture of the day: it asks only whether the list is
+       stored at all, and reads nothing in it. */
+    "src/assets/js/util/paint-mirror.js",
     /* Since release 156: Learn's pre-paint reader marks each stage and
        names the next lesson. It skips a null element and null-checks
        the profile it settles on, inside a try. */

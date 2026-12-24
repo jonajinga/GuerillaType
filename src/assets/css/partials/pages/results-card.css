@@ -154,7 +154,8 @@
   .results__numbers{margin-bottom:var(--space-3)}
   .results__numbers .results__value{font-size:var(--fs-500)}
   .results[data-chart-height="short"] .results__chart .run-detail__chart{height:120px}
-  .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:220px}
+  .results[data-chart-height="tall"] /* As wide as its section: the paper's edge is the drawing's. */
+.results__chart .run-detail__chart{height:220px;padding-inline:0}
 }
 
 /* /r/ draws a shared run with its own four numbers in a row. */
@@ -184,16 +185,18 @@
 .results__challenge--fail .results__icon{color:var(--bad)}
 .results__challenge .results__icon{width:1rem;height:1rem}
 
-/* ---- The chart: the run second by second (stats/run-detail.js),
-   drawn on the card itself, with no box of its own ---- */
+/* ---- The chart: the run second by second (stats/run-detail.js,
+   viz/chart.js), in the Chart section ---- */
 .results__chart{margin:0}
 .results__chart[hidden]{display:none}
 .results__chart .run-detail__figure{margin:0}
-.results__chart .run-detail__chart{height:220px;padding:0;border:0;background:transparent}
+/* On the paper, where every theme promises its lines and its red 3 to 1
+   (check-themes); the card's own ground promises less. */
+/* As wide as its section: the paper's edge is the drawing's. */
+.results__chart .run-detail__chart{height:220px;padding-inline:0}
 /* The chart has the whole width of its section (Chart, in More about
    this run), so its row has no title column. */
 .results__row.results__row--wide{grid-template-columns:minmax(0,1fr)}
-.results__chart .run-detail__legend{margin-top:.2rem}
 .results__words-chart{height:140px}
 .results__words-chart svg{width:100%;height:100%;display:block}
 @media (max-width:639.98px){
@@ -201,7 +204,6 @@
      its tick text is shown at its own 12 px. */
   .results__chart .run-detail__chart{height:170px}
   .results__chart .results__words-chart{height:120px}
-  .results__chart .run-detail__legend{margin-top:0}
 }
 
 /* ---- The actions ---- */
@@ -498,6 +500,11 @@
 /* A new personal best, said once, in the line over the speed: words in
    the ink, no pill and no picture. */
 .results--run .results__lead .results__pr{padding:0;background:transparent;color:var(--fg-0);border-radius:0;font-size:var(--fs-200)}
+/* Where the words play the fireworks again: they look as they did, and the
+   place to press is 44 px tall. */
+.results__pr--again{position:relative;min-height:0;min-width:0;margin:0;border:0;cursor:pointer}
+.results__pr--again::after{content:"";position:absolute;inset:calc((100% - var(--tap-target)) / 2) 0}
+.results--run .results__lead .results__pr--again:hover{text-decoration:underline;text-underline-offset:.2em}
 /* The label has a line of its own, with what it beat under it, at every
    width; both wrap rather than run past the card. */
 .results--run .results__lead--best{flex-direction:column;flex-wrap:nowrap;gap:.15rem;margin:var(--space-2) 0 0;color:var(--fg-1)}

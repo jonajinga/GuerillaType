@@ -1,0 +1,40 @@
+/* The rules of a shared poem's id: which file holds it, and its address
+   (engine/poem-store.js says more). No imports: the browser, the build
+   and the Pages function that answers /poem/ (functions/poem/) all read
+   this one. */
+
+export const isShared = (id) => String(id || "").includes("--");
+
+/* Which shared file holds an id: two hexadecimal figures. */
+export function shardOf(id) {
+  let h = 2166136261;
+  const s = String(id);
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+  return ((h >>> 0) & 255).toString(16).padStart(2, "0");
+}
+
+/* The search's file for a word's first two letters; a small word is in
+   too many titles to be worth one. */
+export const findKey = (ab) => (parseInt(shardOf(`find ${ab}`), 16) & 63).toString(16).padStart(2, "0");
+export const SMALL_WORDS = new Set("the of and to in on an at by for from with".split(" "));
+
+export const poemHref = (id) => (isShared(id) ? `/poem/${String(id).split("--").map(encodeURIComponent).join("/")}/` : `/poetry/${encodeURIComponent(id)}/`);
+/* The id an address names, or "". */
+export function idFromPath(p) {
+  const m = /^\/poem\/([a-z0-9-]{1,40})\/([a-z0-9-]{1,80})\/?$/.exec(String(p));
+  return m && !m[1].includes("--") && !m[2].includes("--") ? `${m[1]}--${m[2]}` : "";
+}
+
+/* The years of a poem's book, as they are written: "1890", or "1827 to
+   1845" for poems gathered from several. Said only where the edition
+   itself says it (Standard Ebooks does, in every book's colophon);
+   Project Gutenberg seldom names the printing its text was made from. */
+export const bookYears = (p) => (!/standardebooks/.test(p.at) ? "" : p.since ? `${p.since} to ${p.year}` : p.year ? String(p.year) : "");
+
+/* What a share link calls one part of a long poem: <id>--p<n>. */
+export const partId = (id, part) => (part > 1 ? `${id}--p${part}` : id);
+export function splitPart(id) {
+  const m = /^(.*--.*)--p(\d{1,2})$/.exec(String(id));
+  return m ? [m[1], Number(m[2])] : [String(id), 1];
+}

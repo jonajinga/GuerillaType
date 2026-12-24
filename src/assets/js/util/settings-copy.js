@@ -2067,6 +2067,27 @@ const AFTER_A_RUN = {
         },
       },
     },
+    /* One level down from Numbers and charts: the show for a new best. */
+    {
+      id: "best-show",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {
+        "pref-bestFireworks": {
+          label: "Fireworks on a new best",
+          hint: "A show behind the card when a run, a game or a mode sets a new personal best, larger for a larger one. It never runs while you type. When your device asks for less motion, one still shell stands behind the number instead. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+        "pref-bestSound": {
+          label: "Sound of the fireworks",
+          hint: "The lift, the boom and the crackle of the fireworks on a new best, made in your browser at a low volume. Mute all sounds silences them too. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+      },
+    },
     {
       id: "results-numbers",
       title: "Numbers and charts",
@@ -2094,12 +2115,6 @@ const AFTER_A_RUN = {
         "pref-teasing": {
           label: "Teasing remarks",
           hint: "A short joke about the run under the numbers, by how it went: fast, slow, careful, careless, a new best or a fail. It teases the run, never you. Off by default.",
-          guide: "after-a-run-settings",
-          oldNames: [],
-        },
-        "pref-bestFireworks": {
-          label: "Fireworks on a new best",
-          hint: "A few seconds of fireworks over the page when a run, a game or a mode sets a new personal best. Never while you type, and never when your device asks for less motion. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

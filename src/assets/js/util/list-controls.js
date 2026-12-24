@@ -28,6 +28,13 @@
                       the count's words (a library page shows its own
                       hundred books until something is chosen).
 
+     load(state)      for a list too long for one page (the poems): the
+                      rows live in data files, and this returns the ones
+                      that could match what is chosen, as a promise of
+                      [{ id, facets, hay, sv, make }], `make` drawing the
+                      row when it is first shown; null leaves the page's
+                      own rows. `total` is then how many there are in all.
+
    With `keepOrder` (the quotes, poems, idioms, parables and songs),
    the order of the rows a search, a filter or a sort leaves is kept in
    this browser too (tt:list-order:<page>), so the reader's Previous and
@@ -113,6 +120,25 @@ export function mountListControls(opts) {
     return { el, i, id: el.dataset.id, home: el.parentNode, group: el.closest("[data-lc-group]"), facets, prog: null, hay: null, sv: {}, slot: el.querySelector("[data-lc-progress]") };
   });
   const rows = readRows();
+  const ownRows = rows.slice();
+  /* Rows from data files, asked for before a draw (opts.load). */
+  let loadedFor = null;
+  async function loadRows() {
+    const mine = (loadedFor = {});
+    let got = null, failed = false;
+    try { got = await opts.load(state); } catch (e) { console.warn("[list] load", e); failed = true; }
+    if (loadedFor !== mine) return false;
+    results.toggleAttribute("data-lc-failed", failed);
+    const next = got ? got.map((r, i) => (r.i = i, "el" in r ? r : Object.defineProperty(Object.assign(r, { home: null, group: null, prog: null, slot: null }), "el", { configurable: true, get() { const el = r.make(); Object.defineProperty(r, "el", { value: el }); return el; } }))) : failed ? [] : ownRows;
+    if (next !== rows.now) {
+      for (const el of results.querySelectorAll(opts.rowSelector || ".lc-row")) el.remove();
+      rows.splice(0, rows.length, ...next);
+      rows.now = next;
+      lastOrder = null;
+      loadProgress();
+    }
+    return true;
+  }
 
   /* ── the person's record ─────────────────────────────────────────── */
   function loadProgress() {
@@ -216,6 +242,10 @@ export function mountListControls(opts) {
   let skipped = 0;
   let limit = pageSize, matched = [], shown = [], mode = groups.length ? "grouped" : "flat", lastOrder = null;
   function draw() {
+    if (!opts.load) return drawNow();
+    return loadRows().then((ok) => { if (ok) drawNow(); });
+  }
+  function drawNow() {
     const words = foldText(state.q.trim()).split(/\s+/).filter(Boolean);
     matched = [];
     const idle = !!opts.idle && !filtered() && !state.sort;
@@ -246,14 +276,15 @@ export function mountListControls(opts) {
       }
       lastOrder = null;
     } else {
-      const box = flat || (rows[0] && rows[0].home);
+      const box = flat || opts.box || (rows[0] && rows[0].home);
       if (mode !== "flat" && flat) {
         if (groupsWrap) groupsWrap.hidden = true;
         flat.hidden = false;
         lastOrder = null;
       }
       mode = "flat";
-      for (const r of rows) if (!on.has(r) && !r.el.hidden) r.el.hidden = true;
+      if (opts.load) for (const el of [...box.children]) el.remove();
+      else for (const r of rows) if (!on.has(r) && !r.el.hidden) r.el.hidden = true;
       /* Move only the rows shown, and only when their order changed. */
       const same = lastOrder && lastOrder.length === shown.length && lastOrder.every((r, i) => r === shown[i]);
       if (box && !same) {
@@ -298,7 +329,7 @@ export function mountListControls(opts) {
   function say(idle) {
     const n = matched.length;
     const f = filtered();
-    const total = rows.length - skipped;
+    const total = opts.total || rows.length - skipped;
     const noun = (k) => (k === 1 ? one : many);
     let tally = "";
     try { tally = opts.tally ? opts.tally(matched) || "" : ""; } catch {}
@@ -322,7 +353,7 @@ export function mountListControls(opts) {
       emptyEl.hidden = n > 0 || (!f && total === 0);
       if (!n && emptyText) {
         const said = state.q.trim();
-        emptyText.textContent = (opts.emptyText && opts.emptyText(state)) || (said
+        emptyText.textContent = results.hasAttribute("data-lc-failed") ? "The list did not load. Check your connection and reload the page." : (opts.emptyText && opts.emptyText(state)) || (said
           ? `No ${many} match "${said}"${nChosen ? " with these filters" : ""}.`
           : `No ${many} match these filters.`);
       }
@@ -461,10 +492,12 @@ export function mountListControls(opts) {
   loadProgress();
   if (opts.prepare) { try { opts.prepare(rows); } catch (e) { console.warn("[list] prepare", e); } }
   toControls();
-  draw();
+  const first = draw();
   if (stored) commit(false);
   showNamed();
-  root.dataset.lcReady = "";
+  /* Ready when the first draw is: with rows from data files, when they come. */
+  if (first) first.then(() => { root.dataset.lcReady = ""; });
+  else root.dataset.lcReady = "";
 
   return {
     rows, state,

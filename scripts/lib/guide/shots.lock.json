@@ -26,7 +26,8 @@
           "Speed",
           "Stats",
           "of 511 earned"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
         "hash": "65c735d705f303b19358c4fc5d0069736d8cefe963bc6d1e895a4e74c333f0cb",
@@ -48,7 +49,8 @@
           "Speed",
           "Stats",
           "of 528 earned"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
     },
     "onFile": "achievements-computer-dark-on.webp",
@@ -84,7 +86,8 @@
           "Speed",
           "Stats",
           "of 511 earned"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
         "hash": "53754335d1a07dbd93eaab5cb012aa0b911cf34c4bb3318f37d1b982ad94ff30",
@@ -106,7 +109,8 @@
           "Speed",
           "Stats",
           "of 528 earned"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b gauge:c7b2aca7 info:fd2707f1"
       }
     },
     "onFile": "achievements-computer-light-on.webp",
@@ -175,7 +179,8 @@
           "Sustained speed",
           "Three-nines: 99%: not earned",
           "of 511 earned"
-        ]
+        ],
+        "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
         "hash": "2ca7c690d3144dc8038ecbe282153d53171d7f07077680867820aed62336c916",
@@ -230,7 +235,8 @@
           "Sustained speed",
           "Three-nines: 99%: not earned",
           "of 528 earned"
-        ]
+        ],
+        "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
     },
     "onFile": "achievements-phone-dark-on.webp",
@@ -299,7 +305,8 @@
           "Sustained speed",
           "Three-nines: 99%: not earned",
           "of 511 earned"
-        ]
+        ],
+        "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       },
       "on": {
         "hash": "3e00e352642affd3e8d24ece5ff8c89a439686372d5bcece8c12d1a66b3f78ea",
@@ -354,7 +361,8 @@
           "Sustained speed",
           "Three-nines: 99%: not earned",
           "of 528 earned"
-        ]
+        ],
+        "icons": "aim:38ca13a9 chevron-down:2d8bfa7b chevron-left:bdd5d53b endurance:e3a9ae56 flame:15f55906 gauge:c7b2aca7 info:fd2707f1"
       }
     },
     "onFile": "achievements-phone-light-on.webp",
@@ -401,7 +409,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56"
       },
       "on": {
         "hash": "1c6a311ae31ece2e069288943ece559900e66fe78003e61695ef66b4ab4899c5",
@@ -434,7 +443,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56"
       }
     }
   },
@@ -476,7 +486,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56"
       },
       "on": {
         "hash": "105685d6ba2f828c936ea3cf378226b7142c8cca6818f7e13ef49ebacaf8d09a",
@@ -509,7 +520,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56"
       }
     }
   },
@@ -551,7 +563,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "0041ec6ce3d5254543904a4efad56f408b0b1d627a2a3b044669be291c6e95d7",
@@ -584,7 +597,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -626,7 +640,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "45a10b75bc74b07d9f258c2e13343ffb20ce63c711abe0f21c6cc0f7c32e3469",
@@ -659,7 +674,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -682,7 +698,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "5b5e69c79d7e8eb1f523272c717d5f464a9a8a19f7c65d08ae9a2050c5e84421",
@@ -696,7 +713,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       }
     }
   },
@@ -719,7 +737,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "8b6c6f0eb499097a589c92e58d09c3add6038e36d5e4bbc9de4fe98cff4d2786",
@@ -733,7 +752,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       }
     }
   },
@@ -763,7 +783,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "f176cac5c937d55d2276bdb22db2083f184e00ca9804a96180cbe7bbf0abfde7",
@@ -784,7 +805,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       }
     }
   },
@@ -814,7 +836,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "47e738d692024f9b88d5f5128d654e6058a95499e23a965e6ffb13b797f719d6",
@@ -835,7 +858,8 @@
           "Pride and Prejudice",
           "Read",
           "Type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       }
     }
   },
@@ -873,7 +897,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "5c26546f463279fe0a335748e35289b450c0e7c143d937df1b8bd1dc0d68f840",
@@ -902,7 +927,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -940,7 +966,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "06f3626fd941fe1bdcec430d5e32b642f3291431d01985615754bd9c4b9411ac",
@@ -969,7 +996,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -1007,7 +1035,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "f49750b2d8bec94762ce7fa1085a5af9dda3f59b59d59196342bd7777afdac6a",
@@ -1036,7 +1065,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -1074,7 +1104,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "eab91e64fb77c3a372cc52f898714450e37586aa1c3fdf0889329e3180b6538f",
@@ -1103,7 +1134,8 @@
           "Speed, 1 minute",
           "Type",
           "Type for 1 minute at the tier’s speed or"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -1142,7 +1174,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "5095b5a4b6603f4adde2f7ebcb410a050a6c0ad2c14980ae22f048205cf1ad02",
@@ -1172,7 +1205,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -1211,7 +1245,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "83d69114fd33a22f4fec667063478ccd9c86bad1c140c5b473c24488cebf7b81",
@@ -1241,7 +1276,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -1280,7 +1316,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "d760b9108d8840a2e09b98132f1828dd855be6c14b94414733bc91ec0e87b7f5",
@@ -1310,7 +1347,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -1349,7 +1387,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "b2b1391251cb496728c4ad094ba19079d5655e0c77a180a8f270f7d7b21944f9",
@@ -1379,7 +1418,8 @@
           "What your stats say",
           "Working on",
           "of your mistakes are a key beside the ri"
-        ]
+        ],
+        "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -1406,7 +1446,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "bc590589d478981e4ad817922e48aac923cb5343a41cd97245656d0d946ba702",
@@ -1424,7 +1465,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -1451,7 +1493,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "cd0aa3663d0b4085107fcdec4215e5eb4fb21532a220cd0df1a1aa53375c4ee6",
@@ -1469,7 +1512,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -1496,7 +1540,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "06a31851dbb2286d05329cf8d6b95fbf5032ca588fc6f077198eeb568511b1a4",
@@ -1514,7 +1559,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -1541,7 +1587,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       },
       "on": {
         "hash": "21da1cf647cdb3753584fb7e8fac2f63cc57a65ac8125a8ad220e47df861bb44",
@@ -1559,7 +1606,8 @@
           "Suggest something to type",
           "What would you like to do?",
           "Write to me"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b"
       }
     }
   },
@@ -1580,7 +1628,8 @@
           "Plain text, Word, OpenDocument, RTF, Mar",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
         "hash": "d5ee55dac2f896aaa8ebb54a2cb57717b763594df8f467f86361eb6c216547d7",
@@ -1592,7 +1641,8 @@
           "Plain text, Word, OpenDocument, RTF, Mar",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       }
     }
   },
@@ -1613,7 +1663,8 @@
           "Plain text, Word, OpenDocument, RTF, Mar",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
         "hash": "fbfcd467899dfde120ab01379e3015d7bd04c016195335e22cca34c7943f350c",
@@ -1625,7 +1676,8 @@
           "Plain text, Word, OpenDocument, RTF, Mar",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       }
     }
   },
@@ -1647,7 +1699,8 @@
           "Save text",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
         "hash": "40bf7a951acbed493e36eee6d18fff0457bf9241f1b6b82195d84316b0857624",
@@ -1660,7 +1713,8 @@
           "Save text",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       }
     }
   },
@@ -1682,7 +1736,8 @@
           "Save text",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
         "hash": "6962b5d0a68e5dce859f8d994668e45a89052cce6ff962830ba24fa1250dc6c9",
@@ -1695,7 +1750,8 @@
           "Save text",
           "Title",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       }
     }
   },
@@ -1730,7 +1786,8 @@
           "Unique",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:70b85347 drawing:81b5b369 drawing:9c9e6722 drawing:f9a528a1 info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "b681539b1e5617bc1d60cdc17617b9073a187db5e9d67da237dd6e1a83bccd28",
@@ -1756,7 +1813,8 @@
           "Unique",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:70b85347 drawing:81b5b369 drawing:9c9e6722 drawing:f9a528a1 info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -1791,7 +1849,8 @@
           "Unique",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:70b85347 drawing:81b5b369 drawing:9c9e6722 drawing:f9a528a1 info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "a5c85122b6211bd32df8f353131e6f8cf61df72722d2d2d0a48605ed07bd8d4c",
@@ -1817,7 +1876,8 @@
           "Unique",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:70b85347 drawing:81b5b369 drawing:9c9e6722 drawing:f9a528a1 info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -1845,7 +1905,8 @@
           "Typing",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "4735cd41923a4ffd6dbb659b3df92c23d540061301ec8a961e80679429f44cd2",
@@ -1864,7 +1925,8 @@
           "Typing",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -1892,7 +1954,8 @@
           "Typing",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "9b855dbe5c4118aca416fe52f2041f5517b203a59aa539068591402d04b51a0e",
@@ -1911,7 +1974,8 @@
           "Typing",
           "You",
           "Your GuerillaCoin"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -1937,7 +2001,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "fd7b36f4467e3bc6bcd1aa38d178c198f6783187c249edae2265d9ae1c09737f",
@@ -1954,7 +2019,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -1980,7 +2046,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "2ae770bf14767db41ef0d25ef044f94f77b3b0a515b81adf51a9d5cf48eaa2d3",
@@ -1997,7 +2064,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -2023,7 +2091,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "197b6e5d28f7e652a7e889e7c93d289910abf4d99403bf7ea212b09085fbb7a1",
@@ -2040,7 +2109,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -2066,7 +2136,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "3d3c3b7fc07d4db2f820aec6edabf1c794d3aa3d6849f86f907d4d4f13610eea",
@@ -2083,7 +2154,8 @@
           "Police",
           "Practice",
           "Take a call"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -2114,7 +2186,8 @@
           "qwertasdfgzxcvb",
           "qwertyuiop",
           "zxcvbnm,./"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "8f14a9f8fc5ebaeae85c6a0d518a23b68a19b59509f214452c0fa341a56b5e57",
@@ -2136,7 +2209,8 @@
           "qwertasdfgzxcvb",
           "qwertyuiop",
           "zxcvbnm,./"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2167,7 +2241,8 @@
           "qwertasdfgzxcvb",
           "qwertyuiop",
           "zxcvbnm,./"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "7e075e0104a4600f9d00c932a8dbb71350902be16e5df301df0625d3f15ce97c",
@@ -2189,7 +2264,8 @@
           "qwertasdfgzxcvb",
           "qwertyuiop",
           "zxcvbnm,./"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2220,7 +2296,8 @@
           "er",
           "nt",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "a17c4935769b6f495e7f45d0448bc35fc99c34b19b923560f4bbf90ad6c3ce62",
@@ -2242,7 +2319,8 @@
           "er",
           "nt",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2273,7 +2351,8 @@
           "er",
           "nt",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "2f11385008b9bb2c822b5aa7b77d6f543bd3be2a123562b84a7d759bfe310f6f",
@@ -2295,7 +2374,8 @@
           "er",
           "nt",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2329,7 +2409,8 @@
           "nt",
           "on",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "2c3dd6af9ccea1de5e6427c8f04b8755958670ab49073ff97ea4a30a4b7ff577",
@@ -2354,7 +2435,8 @@
           "nt",
           "on",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2388,7 +2470,8 @@
           "nt",
           "on",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "0e2a588ea833e9a7cc20a04ef1fc3d33b34e660969e3233289d947611539a660",
@@ -2413,7 +2496,8 @@
           "nt",
           "on",
           "re"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2446,7 +2530,8 @@
           "Vowels",
           "abcdefghijklmnopqrstuvwxyz",
           "aeiou"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "095b133865da3e1dff112c4457b6bb66e84ecd417e5d759fd83b447f914a3b73",
@@ -2470,7 +2555,8 @@
           "Vowels",
           "abcdefghijklmnopqrstuvwxyz",
           "aeiou"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2503,7 +2589,8 @@
           "Vowels",
           "abcdefghijklmnopqrstuvwxyz",
           "aeiou"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "5d836ab0297d682d15b9e4139450c7c27683a8e439f15a1165d356602b44e63e",
@@ -2527,7 +2614,8 @@
           "Vowels",
           "abcdefghijklmnopqrstuvwxyz",
           "aeiou"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -2602,7 +2690,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "fbc3ecce169ae005deb2ca382506689ab44278639ea0afbe7d93b7a5e43d2a37",
@@ -2668,7 +2757,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -2743,7 +2833,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "e0ab7670943a4aba2f405a6a79e48f18584baf8cf14211491d111a358f1e419d",
@@ -2809,7 +2900,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -2884,7 +2976,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "c384b3b75f995310d7062dc7c2b1b8fe738d07f21f91f49f14c733b9515f8bea",
@@ -2950,7 +3043,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -3025,7 +3119,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
         "hash": "b90025a423b58d19d86ca175b8a53f46bde3f4e42061a46812d38028122a128c",
@@ -3091,7 +3186,8 @@
           "W",
           "X",
           "Y"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       }
     }
   },
@@ -3117,7 +3213,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "6fed9b80ee192deedb29d8ffc9da885a4ffac8077a4e0371bec8b5a29932c1e8",
@@ -3134,7 +3231,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -3160,7 +3258,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "a103ee8d78e21c9a659a3007f671313198b04a476709b3732a2b54db940a52d0",
@@ -3177,7 +3276,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -3206,7 +3306,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "773218a7823800527ba5cf4a1948ec772732c63737eedef1471eef0c006c0bf2",
@@ -3226,7 +3327,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -3255,7 +3357,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "66ed2ba779a58eeb4f533e8310d5855a57183ad69f232308f795ece65a51a3d7",
@@ -3275,7 +3378,8 @@
           "Tempo run",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -3305,7 +3409,8 @@
           "Space · 22 words",
           "Space · 9 words",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "62359199c9b8e1f3d7410172ba6fba95a5914b07652b50ef8ea8d46509ca4c92",
@@ -3326,7 +3431,8 @@
           "Space · 22 words",
           "Space · 9 words",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3356,7 +3462,8 @@
           "Space · 22 words",
           "Space · 9 words",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "b3706e9c728bdb49fa0831d422f5148fb7369d1be8ca1e3455cba00716c4ad27",
@@ -3377,7 +3484,8 @@
           "Space · 22 words",
           "Space · 9 words",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3408,7 +3516,8 @@
           "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "5d36deb2f15b4a2a4ac21d69b990afc6502bebc50f7c3f36041f6c269f4b219c",
@@ -3430,7 +3539,8 @@
           "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3461,7 +3571,8 @@
           "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "7a26afdf2a3ba20fa8539c31860c0b40643ac83e2b1e0078409d29a941b8c771",
@@ -3483,7 +3594,8 @@
           "Space · 9 words",
           "Venus takes about 243 Earth days to turn",
           "Venus turns on its axis in the opposite "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3515,7 +3627,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "2433514cf0106294ef6ed2025c0aff0238c366d59f2f14bf2ffde51f0a14279e",
@@ -3538,7 +3651,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3570,7 +3684,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "75b7ad149b03f94fca6ae7fc967318fa00eda000f817b919c9e339e28fc0412f",
@@ -3593,7 +3708,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3627,7 +3743,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "8a109c4cc5161e762581a92e0099b4206c079775f0eefda977790fb78d6f5307",
@@ -3652,7 +3769,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3686,7 +3804,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "d6a6934cbc1a7ba4da6708affeab8074ff96fd81fbf06c9ac24a9f54ed5c6b34",
@@ -3711,7 +3830,8 @@
           "The House at Pooh Corner",
           "The Red House Mystery",
           "Winnie-the-Pooh"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -3734,7 +3854,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "a7f65830d6ae9a2c19331a2fe20b38a8de76658ae699413637a0652f44100386",
@@ -3748,7 +3869,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -3771,7 +3893,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "bcdd44b85b811678b25ee3c9cb7c8d3d0c7677f9f62c80e7ca929e47db01ef24",
@@ -3785,7 +3908,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -3808,7 +3932,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "5454546aea0851cea774be0098ead9db646495f9d2701fd020805993946a0a15",
@@ -3822,7 +3947,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -3845,7 +3971,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "4450ecd66a483f3ada7677d6eff16196a5551e88a959236080461973d98bd209",
@@ -3859,7 +3986,8 @@
           "Pace",
           "Start",
           "Type to hit. Guard or counter."
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -3867,42 +3995,42 @@
     "file": "game-catch-computer-dark.webp",
     "width": 1568,
     "height": 864,
-    "bytes": 21966,
-    "sha": "e9d4f6af749b81c85cdbc48125566723265e08e596c2674f6e5bedbafe4000da",
+    "bytes": 21422,
+    "sha": "d3f43d064732a26e4c541543b36c735b87eaade521d8f67115f4e5366cb75598",
     "fp": {
       "off": {
-        "hash": "48525d3df5ae2ee48955b806f4ed9f952be07a4b6f29e39623a2a19b63778c98",
-        "n": 50,
+        "hash": "5c7283ca0533f09704695b3b128293b130fb4bf7d830d7902a3a02c3b069446a",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "48525d3df5ae2ee48955b806f4ed9f952be07a4b6f29e39623a2a19b63778c98",
-        "n": 50,
+        "hash": "5c7283ca0533f09704695b3b128293b130fb4bf7d830d7902a3a02c3b069446a",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -3910,42 +4038,42 @@
     "file": "game-catch-computer-light.webp",
     "width": 1568,
     "height": 864,
-    "bytes": 22730,
-    "sha": "6e611aa3f5ae3da2dd03804acd8419723293e01386e2ad9d85a29e9aed4ee7da",
+    "bytes": 22150,
+    "sha": "2f99fbf41e08db115cd2d7d205edb5bfa14ec7b6d703e13310742225752f4296",
     "fp": {
       "off": {
-        "hash": "1786c6ba4e636b7437c6d73b102c5a5a3fc3145749fbf7ec84aa6df561452cef",
-        "n": 50,
+        "hash": "29703a48ef4520f2fda70a0b889f98bab5d2b61670f4360c94b25ff27ba90de5",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "1786c6ba4e636b7437c6d73b102c5a5a3fc3145749fbf7ec84aa6df561452cef",
-        "n": 50,
+        "hash": "29703a48ef4520f2fda70a0b889f98bab5d2b61670f4360c94b25ff27ba90de5",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -3953,42 +4081,42 @@
     "file": "game-catch-phone-dark.webp",
     "width": 748,
     "height": 972,
-    "bytes": 20354,
-    "sha": "4efce25fde81161a803d78f8abd079d53468d571851a78f61bbe83c9f801b8a0",
+    "bytes": 19724,
+    "sha": "d11e41886a0b21595dad5e5ff8506a8fe4267d0c53069bb0c07b5f9bf3b3f96b",
     "fp": {
       "off": {
-        "hash": "579df7f078134aedb336dfe042f33e83f4b2b7cfef079c798040f4d1cbaef59d",
-        "n": 50,
+        "hash": "e63b15c839caa1b081562800d85c0db3b0ab746665d6e4d405aec46ac7adeafe",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "579df7f078134aedb336dfe042f33e83f4b2b7cfef079c798040f4d1cbaef59d",
-        "n": 50,
+        "hash": "e63b15c839caa1b081562800d85c0db3b0ab746665d6e4d405aec46ac7adeafe",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -3996,42 +4124,42 @@
     "file": "game-catch-phone-light.webp",
     "width": 748,
     "height": 972,
-    "bytes": 21140,
-    "sha": "a5c0a702c0f7d88200487c8d7b48a082ee1d6aea15ef2d126237ebe907c58281",
+    "bytes": 20468,
+    "sha": "fcbd8b8f0faea14a0aefc9051e653a178aff577da1ad772f18c684ccccbdbebb",
     "fp": {
       "off": {
-        "hash": "a2d8e59f93c473fe3231b119ef50716d5ec5f5a71131427360377ff840180c43",
-        "n": 50,
+        "hash": "836a778ebab178b561ed041d544f69e4b1eb0f11ed8dfa19d1aac2023a6f7e27",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "a2d8e59f93c473fe3231b119ef50716d5ec5f5a71131427360377ff840180c43",
-        "n": 50,
+        "hash": "836a778ebab178b561ed041d544f69e4b1eb0f11ed8dfa19d1aac2023a6f7e27",
+        "n": 48,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
           "Defuse",
           "Games",
-          "Guard",
           "Length",
           "Pace",
           "Sprint",
           "Start",
           "Type a falling word before it lands. The"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4053,7 +4181,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "4814365efca4c4a52a55efbf4124ae3abc1fa97d1470cda4db99a48d9962212b",
@@ -4066,7 +4195,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4088,7 +4218,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "1eb8efc4fd2b7a2ab6e51734422b9340504439dfcc30a182acfd27e47ffd7d83",
@@ -4101,7 +4232,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4123,7 +4255,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "4ab9185c1366d9d4e05c0ac71e59163209b58b62e292fe6ac3cac57a89e61eae",
@@ -4136,7 +4269,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4158,7 +4292,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "1262311af9ab4cc717d19b79c5bf81256d822ab52743bec9145c5954f7b8a891",
@@ -4171,7 +4306,8 @@
           "Sprint",
           "Start",
           "Type the hidden sentence. A letter you f"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4195,7 +4331,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "0a32007500744eeca85743e981278080da6bedaadc100c3c7995ceccab35fcd3",
@@ -4210,7 +4347,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4234,7 +4372,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "3b22fd02c193bbc53d5c2aa181a7a70149e38ae5783e8e7ba6a81be9a8b40c3a",
@@ -4249,7 +4388,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4273,7 +4413,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "4f8de892da7126b16a85840b48535a39e11b459a2b367059f7840b6a284a2c1d",
@@ -4288,7 +4429,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4312,7 +4454,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "43c076ba4447ff5847410134a191200c4247260e4e5ac22ff2165cf1349ee390",
@@ -4327,7 +4470,8 @@
           "Short night",
           "Start",
           "Type a creature’s word before it reaches"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4351,7 +4495,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "9d7ad7eb8fcf04344cf95e477a44b62507c9ca3ff31c00eff509b7526e6c39cc",
@@ -4366,7 +4511,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4390,7 +4536,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "696364ac0fb40afb02e80f20e6f86f943cae44526ce7fa350842bdacccd75282",
@@ -4405,7 +4552,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4429,7 +4577,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "d5ee9240a8d4094f12f95867169b07810def43922bbfc5c83f54d55e466bf19b",
@@ -4444,7 +4593,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4468,7 +4618,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "6c07cea7257cab1bfd6aa03135a1e4ecc57c9adea330677313cbd1a205cd3836",
@@ -4483,7 +4634,8 @@
           "Pace",
           "Start",
           "Town square"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -4505,7 +4657,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "0d92dc729f46306a768ffe6ecb7cc0a3284010c8d184b85fb97e87e7568d70dd",
@@ -4518,7 +4671,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4540,7 +4694,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "f696567c2ec94d76995e43437716b8e74388178a870880090b5b8b9cf9692c65",
@@ -4553,7 +4708,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4575,7 +4731,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "bf979dac0ebe7e371dea132e6d9ab050a0e789f36b0032102ea8f8f1eec9f552",
@@ -4588,7 +4745,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4610,7 +4768,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "d83038d9d7f8bd66aa4bc5df679e9a3e266e5a961ffb837b942d8eac5c75ce84",
@@ -4623,7 +4782,8 @@
           "Short",
           "Start",
           "Typing Golf"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4647,7 +4807,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "8472757e368f67f22c1b27940dc42f2c21a5e238ec9c3e97c1ebc4976595f10a",
@@ -4663,7 +4824,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     },
     "onFile": "game-race-computer-dark-on.webp",
@@ -4692,7 +4854,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "201160e3773dbac80e4086bd95431e78759425235582a88708004514558ac406",
@@ -4708,7 +4871,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     },
     "onFile": "game-race-computer-light-on.webp",
@@ -4737,7 +4901,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "117496d4c7f831186dd181e54562b249d69ba37fce4fcf1024ef25b356b6b65a",
@@ -4753,7 +4918,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     },
     "onFile": "game-race-phone-dark-on.webp",
@@ -4782,7 +4948,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "599ae3267209c6aedf8f48c1fd940964bee416fe66ad949819ec6a28d503615d",
@@ -4798,7 +4965,8 @@
           "Type the text to the finish before the g",
           "Typing Race",
           "Your best"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     },
     "onFile": "game-race-phone-light-on.webp",
@@ -4806,6 +4974,146 @@
     "onHeight": 710,
     "onBytes": 17326,
     "onSha": "d1a88838fe675c44d085271687ecaeccce9b2470c0408c131fe6ad2e698ce804"
+  },
+  "game-skyline-computer-dark": {
+    "file": "game-skyline-computer-dark.webp",
+    "width": 1568,
+    "height": 600,
+    "bytes": 14100,
+    "sha": "f2dedfb884c25d7fcf200ad39b75d9ff41fa8241a531c5555b4dcf9552c83b19",
+    "fp": {
+      "off": {
+        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-skyline-computer-light": {
+    "file": "game-skyline-computer-light.webp",
+    "width": 1568,
+    "height": 600,
+    "bytes": 14726,
+    "sha": "056233305db3c883a178688533b9807deb8f714064e46b4a64cefe37730e78f0",
+    "fp": {
+      "off": {
+        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-skyline-phone-dark": {
+    "file": "game-skyline-phone-dark.webp",
+    "width": 748,
+    "height": 654,
+    "bytes": 12876,
+    "sha": "fe0859f083fdb1b64205e4ca228792315e0562d144237a08cfc2190b95f86442",
+    "fp": {
+      "off": {
+        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
+  },
+  "game-skyline-phone-light": {
+    "file": "game-skyline-phone-light.webp",
+    "width": 748,
+    "height": 654,
+    "bytes": 13494,
+    "sha": "0f78dcb0a97699ed50c4e9a8138271375487ca5d15bfc54b0b60e02c9cffe5c9",
+    "fp": {
+      "off": {
+        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      },
+      "on": {
+        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
+        "n": 28,
+        "texts": [
+          "Classic",
+          "Games",
+          "Skyline Guard",
+          "Sprint",
+          "Start",
+          "Type a falling word before it lands on a"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+      }
+    }
   },
   "game-stars-computer-dark": {
     "file": "game-stars-computer-dark.webp",
@@ -4824,7 +5132,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "3d737813f89f927a8424063a214193eed71d715f133fa7a237b283a5a43cfd93",
@@ -4836,7 +5145,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4857,7 +5167,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "a2126aca1878d02b59f8acf30d28d1034ad61c0d1846e8676e93d24b0cac8008",
@@ -4869,7 +5180,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4890,7 +5202,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "0296289d074f6f2f676ac9cff275acfdee8b3c1a817dd6d3e842abf4c7188190",
@@ -4902,7 +5215,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4923,7 +5237,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
         "hash": "0472840436eb91ede19d133774f75e81ecc75b96a94862d85a1faf22e407e64b",
@@ -4935,7 +5250,8 @@
           "Star Shooter",
           "Start",
           "Type the word on an asteroid to destroy "
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -4961,7 +5277,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "cca60852aee0b38ea01afd103c354af64023c4a262907188425f33945a52a923",
@@ -4978,7 +5295,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -5004,7 +5322,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "8dad9f618574d1d65b0c1d0399b1a7c330320a3c1c194cb935699a076516ad08",
@@ -5021,7 +5340,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -5047,7 +5367,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "8338fe6c727d7ad4b9950d92a5b330e94d7840064b1921e4164b7537a45127a9",
@@ -5064,7 +5385,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -5090,7 +5412,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
         "hash": "b47bd5687b4046ca2a9154eef09168138e401d2d024533798354bc92aee7b5c3",
@@ -5107,7 +5430,8 @@
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
@@ -5115,12 +5439,12 @@
     "file": "games-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 27854,
-    "sha": "a3899917f3c93537f717d85258534a704cc5b7f3dc74ededeace7f2008d11963",
+    "bytes": 30214,
+    "sha": "868dd205f465802723d62fe979b68a6f2598d098415bf30e1710903f53ddf92a",
     "fp": {
       "off": {
-        "hash": "b1879c77a68ec1b98cf6772306cd0de1ae92110ed7398c71464af098bf83aa1a",
-        "n": 60,
+        "hash": "7b96b63d70154d63929f90b471137c9310d2b4a40f3377fbecb3d75f09b5fb31",
+        "n": 65,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5130,14 +5454,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "39d514190db82630b199cbfda63f546e77b5f99f00b5e470407f7d52c5538f76",
-        "n": 69,
+        "hash": "79421807e7912dfb8b5741cf3266dadd3d5d7661df47a44b1f56615c1324920d",
+        "n": 74,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5149,28 +5475,30 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 31342,
-    "onSha": "42aa2fd482a00df33ebc01932a6abf7b8744697ac64cc4ed9799b675e140db6d"
+    "onBytes": 33528,
+    "onSha": "5082b5ae6a3633f5d7184ec18c1b14535739b2c1dea3b0ced613a009f0b34e06"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 28584,
-    "sha": "aa2f28bc88d40bbad20526b1b4ae229aba0f50d57af20988f52b966542830e4f",
+    "bytes": 31040,
+    "sha": "737d688f7ff4cea6bfd2607487f473e408b523fb47b86075beb10afce53585cc",
     "fp": {
       "off": {
-        "hash": "d1c75ef6bfb29a058a8375604b794ef82555aba240097d9a871ef2272f1c7f8d",
-        "n": 60,
+        "hash": "ab74782d0e9ee66c193dd11640df66d96826043b4b457ec11c3f8e6ccbcaa949",
+        "n": 65,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5180,14 +5508,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "d9f9f8766a4a029f41fecbb0fa567a55784c2d096b6882f6c03815609e569df7",
-        "n": 69,
+        "hash": "d03ad072fe9c1dd116fb7b5d1895c6a5b041247d58d0187cddcba150333b044b",
+        "n": 74,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5199,28 +5529,30 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1166,
-    "onBytes": 32266,
-    "onSha": "f85d3093ddb72c08b035a28731b6c2cfa62c72ea756c1b75c12bfdab39afbd43"
+    "onBytes": 34512,
+    "onSha": "5501cbf7bfcb4262de11a2a9156e1f5701de6d37f188482c2cb436357e8f4c8d"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24550,
-    "sha": "03b4b07dc96010d23e948ccd393ede11b4672b280c42e8f5716a50439ace1ef6",
+    "bytes": 26416,
+    "sha": "24c0fed38a7371c7d59fa9e86706ba17a02fb4b9959c5fd910ecb0c47f12f23b",
     "fp": {
       "off": {
-        "hash": "66a3f9fa44be2a8f12bcbe5b0bdb038f1b2b6e0e9f8e4645cc5897353c05b541",
-        "n": 57,
+        "hash": "0508c517885d3ad295100924d74355a01a8c8a052777785fa3d77ca213d8d535",
+        "n": 62,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5230,14 +5562,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "353b9c31d200800ea1568a1674e43b14efd7cf4d0946311e72304cf9308bc9e6",
-        "n": 66,
+        "hash": "5bfcbfb0d0dc7c1130162420610f53a6e348b14760a724cfd61b234eeb36b150",
+        "n": 71,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5249,28 +5583,30 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 27162,
-    "onSha": "ef587ecbdac0bd53b21df3c7fafb60cf4377d5cc0efc78cc9348c6d4557859f8"
+    "onBytes": 28972,
+    "onSha": "51a1a04c2b9d3342f6818f48f6cb487136cff038f281adff85252991a053bebc"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 25270,
-    "sha": "f1a6758d8d53fbe0430a15de60016a34e25e497923e9bb6dde8be32d501c7cd6",
+    "bytes": 27144,
+    "sha": "37fdb10788571b00264a0e88f889009d9ecd0b57689395c68c4130cd226c06cc",
     "fp": {
       "off": {
-        "hash": "31c77eb1d4292ca255131aa367d7316ead70e149178a240864ea4a45408a2b3c",
-        "n": 57,
+        "hash": "2930a2a232170ef9effd4b029d38048fe98fffc881a59dea4bf2594a05802ac2",
+        "n": 62,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5280,14 +5616,16 @@
           "Keep the Fire",
           "Play a random game",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       },
       "on": {
-        "hash": "18fdb382beba7198dadd3f54390186c4821940017cf52dc4b5c174e6f6becb67",
-        "n": 66,
+        "hash": "58d5b2b8e1c9e6f99ef873863bbb39d047f98c6ac38d8862b1cbbb6ac6c2a564",
+        "n": 71,
         "texts": [
           "Boss Battle",
           "Catch the Word",
@@ -5299,17 +5637,19 @@
           "Play a random game",
           "Play together",
           "Punctuation Storm",
+          "Skyline Guard",
           "Star Shooter",
           "Typing Golf",
           "Typing Race"
-        ]
+        ],
+        "icons": "boss:ac0aa724 catchword:9d6811f3 chevron-left:bdd5d53b ciphers:7fab3356 fire:f510733c fireworks:0b1b7108 gamestogether:4286677d golf:42e57597 info:fd2707f1 shooter:e8aa32d3 shuffle:132c7633 skyline:355b41aa storm:60104f7e typingrace:90284065"
       }
     },
     "onFile": "games-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1574,
-    "onBytes": 28018,
-    "onSha": "857b996be18210ed1cc823c8a0cc03563d1aefcdf44770d6d6b1f6547ea819dd"
+    "onBytes": 29790,
+    "onSha": "b0a85a285c50e3ca8f5c7bde3e26fb9d872c2e3df465276784e057d7c368a97d"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
@@ -5323,14 +5663,16 @@
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "4a864842d4957eba457258d3f103f5004ec2862a7a1d44079f119b4eaf6b8e9e",
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -5346,14 +5688,16 @@
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "28e66a829092af30824a79ae813bf264ce0e473204d56370f6df252d6e00a03e",
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -5369,14 +5713,16 @@
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "08086206558203783f12a10e27f5b756ead58eec2fef6ad0b7da09fe234d20de",
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -5392,14 +5738,16 @@
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "693c34974560e716aae6318c917da7ce1095aad38029a03653e0ce3f6f599f8d",
         "n": 42,
         "texts": [
           "f"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -5553,7 +5901,8 @@
           "reveal a secret",
           "reveal a secret accidentally",
           "spill the beans"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "3684b4e9b233b01616ee9d419c61e29b91288cb45ba2caf7916586dd915690fa",
@@ -5574,7 +5923,8 @@
           "reveal a secret",
           "reveal a secret accidentally",
           "spill the beans"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -5604,7 +5954,8 @@
           "reveal a secret",
           "reveal a secret accidentally",
           "spill the beans"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "ecd6afa3dd1441b168f849e607c6fe8cfe6c21a5c1d7c548434e52e3691f2962",
@@ -5625,7 +5976,8 @@
           "reveal a secret",
           "reveal a secret accidentally",
           "spill the beans"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -5659,7 +6011,8 @@
           "spill the beans",
           "the grass is always greener on the other",
           "what you have is more valuable than what"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "bc7f3723d5e5d4bd9adf6860ab7acf514251afda25d8850b94b92624cf1c47a5",
@@ -5684,7 +6037,8 @@
           "spill the beans",
           "the grass is always greener on the other",
           "what you have is more valuable than what"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -5718,7 +6072,8 @@
           "spill the beans",
           "the grass is always greener on the other",
           "what you have is more valuable than what"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "894789e6f74b97c7bf5d5fc68b327ec2c498e8bd41cea27e3b84e7e00adae285",
@@ -5743,7 +6098,8 @@
           "spill the beans",
           "the grass is always greener on the other",
           "what you have is more valuable than what"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -5767,7 +6123,8 @@
           "Speed and accuracy",
           "Your teacher sees:",
           "Your teacher’s code"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -5791,7 +6148,8 @@
           "Speed and accuracy",
           "Your teacher sees:",
           "Your teacher’s code"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -5815,7 +6173,8 @@
           "Speed and accuracy",
           "Your teacher sees:",
           "Your teacher’s code"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -5839,7 +6198,8 @@
           "Speed and accuracy",
           "Your teacher sees:",
           "Your teacher’s code"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -5864,7 +6224,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "d99d52f1c8d520da2ef028fe3780fc87958451651416bd4ed0901ba42e9fcc59",
@@ -5880,7 +6241,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -5905,7 +6267,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "84bbd54afd4b65eb70c052f33bf0e0723403b516064cea9322405a2775af68e2",
@@ -5921,7 +6284,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -5944,7 +6308,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "ab37dedb0bd14e19b38f6fae4cc3b069c403f516aa4a9bdd6d94cbd1ea8e260c",
@@ -5958,7 +6323,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -5981,7 +6347,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "a04c4e453fa720990dff842d51ed7072e88cef716b556bc717312ca406a8972b",
@@ -5995,7 +6362,8 @@
           "Type: f. Next: f.",
           "f",
           "space"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -6021,7 +6389,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "b9e3f3bcf19122c0bc31bc8470fa46c492af5cf1d8b54939f9a52c0d0c3093ae",
@@ -6038,7 +6407,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -6064,7 +6434,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "3c723090f94d1120c3560be533255461a42468426b2a68ca94f881745475e952",
@@ -6081,7 +6452,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -6115,7 +6487,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "e458415551c5c68bf7928a78202127a2d2b3c25383e25836c33b3bf4db05a2a2",
@@ -6140,7 +6513,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -6174,7 +6548,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "cd5f677eddabfd85923def760ae4bf0ba8d2924ddb925068c053ffdb685e62c5",
@@ -6199,7 +6574,8 @@
           "The course",
           "Training",
           "Type"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -6226,7 +6602,8 @@
           "The Call of the Wild",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "139bc5971c5540ba3a11947f8726cb08a0210fa0e5db55031e5fb0ad604216a4",
@@ -6244,7 +6621,8 @@
           "The Call of the Wild",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -6271,7 +6649,8 @@
           "The Call of the Wild",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "049b24f6610a1a43e480db8804ceea6ab0772ed4979c03f7b1eb3114efce6fff",
@@ -6289,7 +6668,8 @@
           "The Call of the Wild",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -6320,7 +6700,8 @@
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "84495ba7b73f88c0a07d092528454e9b37033cc65748f7c8387f2047413da590",
@@ -6342,7 +6723,8 @@
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -6373,7 +6755,8 @@
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "dae3c8b779e7f10e8d13a0410e3e490bfa55df9224b4c5a20ffb03e858dde776",
@@ -6395,7 +6778,8 @@
           "Short books to start with",
           "The Strange Case of Dr. Jekyll and Mr. H",
           "The Time Machine"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -6470,7 +6854,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "e5023419860b918ba35fd9626d40a5b4f39bd4bb0b488923b23da486145111b9",
@@ -6536,7 +6921,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -6544,8 +6930,8 @@
     "file": "list-mix-computer-light.webp",
     "width": 1024,
     "height": 1152,
-    "bytes": 31458,
-    "sha": "e842153565ae8709aa69185c4e583e852202d1d075315266d753e756ecbe2df3",
+    "bytes": 31578,
+    "sha": "142f3e6697d9ac82c557213eb8d81873029fb114c75823ff25efbd0f0f8beb8e",
     "fp": {
       "off": {
         "hash": "6ade48e978afdc6aa04d778ebe1e9f16f1916a804fd54301c16b91978166582c",
@@ -6611,7 +6997,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "6ade48e978afdc6aa04d778ebe1e9f16f1916a804fd54301c16b91978166582c",
@@ -6677,7 +7064,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -6752,7 +7140,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "b8a919efbc8b6261078c413ae92ffc2407e2f9545752eea725ee87c5659155f3",
@@ -6818,7 +7207,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -6893,7 +7283,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "7a204356af7ff9b0e3369687c344e47ad5d63850921f63deaaa8f07ff7416cd5",
@@ -6959,7 +7350,8 @@
           "169 words",
           "170 words",
           "171 words"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -7015,7 +7407,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "ba709e1a8b68fc6b0060b79a1be8d901eabe3bba44b96a28c6acb23f6db096b8",
@@ -7062,7 +7455,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -7118,7 +7512,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "a38b1817a14eb27f48e8ad7ee72362c6ca450cf4d22ca51e00d3d2e6b8cda5c2",
@@ -7165,7 +7560,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -7208,7 +7604,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       },
       "on": {
         "hash": "d841856c4668e88419ca30f7069ddaa55bd31782a0745f431987593789b1880c",
@@ -7242,7 +7639,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       }
     }
   },
@@ -7285,7 +7683,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       },
       "on": {
         "hash": "95ab2addedaef5eed2a31bbeac0168eb4b7b7d001a1a88bc492e0a0c7d89f59c",
@@ -7319,7 +7718,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       }
     }
   },
@@ -7365,7 +7765,8 @@
           "W",
           "Wednesday: not done",
           "You"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       },
       "on": {
         "hash": "1f51edce671dff07d05d0a63912ca41346441ad39001938389977d951f4d7fa4",
@@ -7402,7 +7803,8 @@
           "W",
           "Wednesday: not done",
           "You"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       }
     }
   },
@@ -7448,7 +7850,8 @@
           "W",
           "Wednesday: not done",
           "You"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       },
       "on": {
         "hash": "896fa80b7f6bb9ce756167b691b2fd6e330c644f461b34d505a5cca3a2673c7f",
@@ -7485,7 +7888,8 @@
           "W",
           "Wednesday: not done",
           "You"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       }
     }
   },
@@ -7542,7 +7946,8 @@
           "Wednesday: not done",
           "You",
           "Your year"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       },
       "on": {
         "hash": "c4eabae4b9669cfac6d69f7128c7cc8e49e9da7fb954b150fe20d89496b975b1",
@@ -7590,7 +7995,8 @@
           "Wednesday: not done",
           "You",
           "Your year"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       }
     }
   },
@@ -7647,7 +8053,8 @@
           "Wednesday: not done",
           "You",
           "Your year"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       },
       "on": {
         "hash": "894939a2346b3d3893cec0d4a48947ca762ebd1324711018480f59f04b1bba6a",
@@ -7695,7 +8102,8 @@
           "Wednesday: not done",
           "You",
           "Your year"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       }
     }
   },
@@ -7770,7 +8178,8 @@
           "Words and sayings",
           "articles",
           "countries"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countries:346749a2 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
         "hash": "4ea5a05d30752602734eab673887a1045f268333986ce0bd4c1ab81d110f6e3b",
@@ -7836,7 +8245,8 @@
           "Words and sayings",
           "articles",
           "countries"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countries:346749a2 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       }
     }
   },
@@ -7911,7 +8321,8 @@
           "Words and sayings",
           "articles",
           "countries"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countries:346749a2 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
         "hash": "279a4dadb69f60c075dae2d7ad5d740fcd4bd810516b4e3be5e721c007e2390d",
@@ -7977,7 +8388,8 @@
           "Words and sayings",
           "articles",
           "countries"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countries:346749a2 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       }
     }
   },
@@ -8052,7 +8464,8 @@
           "countries",
           "e",
           "elements"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
         "hash": "7f0f0998e88d44417fd5a54e9845c59341724986f2d2cab8cccc4abe0b70c3a1",
@@ -8118,7 +8531,8 @@
           "countries",
           "e",
           "elements"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       }
     }
   },
@@ -8193,7 +8607,8 @@
           "countries",
           "e",
           "elements"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
         "hash": "2b80fb95fe6b2c745595f1a9fbc1ea4ff3cd5fd8dd5a1694b70a1f395f6dfc17",
@@ -8259,7 +8674,8 @@
           "countries",
           "e",
           "elements"
-        ]
+        ],
+        "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       }
     }
   },
@@ -8305,7 +8721,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "2a9a4459e3bc11d336d89bf3e863a9701119954f3a873a64a475de0cc66853d6",
@@ -8342,7 +8759,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       }
     }
   },
@@ -8388,7 +8806,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "2709cf8e1c3c5adcae1ecc8e53e3855b2a6960fe0607f3b4d48cb6b260eb2a38",
@@ -8425,7 +8844,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       }
     }
   },
@@ -8471,7 +8891,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "1f12b236db60ce1cf7e1505a2aa36cf40cb390846636572729cfcc079f6a781e",
@@ -8508,7 +8929,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       }
     }
   },
@@ -8554,7 +8976,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "a21be8d9953f1fe48856aad925917750e87fd315af9e870e247cc1c5761ab3de",
@@ -8591,7 +9014,8 @@
           "Upside down",
           "Words fade",
           "modifiers"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b search:a1961235 x:67ae3c08"
       }
     }
   },
@@ -8618,7 +9042,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "398bbb9544c0295ea6a5671a2ad1f0ce3f7bf63e579f58fab672cd041e9fb523",
@@ -8636,7 +9061,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -8663,7 +9089,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "e1953b8f6b8658a772226a24baba24160d3ad65a5283eda6463be83a0f894016",
@@ -8681,7 +9108,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -8709,7 +9137,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "ef1b82bf8d7046d8d4bd386b3294a20339d4e3158e5d60cc29062fdda5f8203b",
@@ -8728,7 +9157,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -8756,7 +9186,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "1a6d9100307ba36a7f48db3cabdbbb5a997b1ea12107bf86c44ac93aeebe93a0",
@@ -8775,7 +9206,8 @@
           "r",
           "v",
           "y"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -8804,7 +9236,8 @@
           "“The Old Woman and the Wine-Jar”",
           "“The Shipwrecked Man and the Sea”",
           "“The Thieves and the Cock”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "38135ee74fd85940d79bec585bf5e737633847de487b1161c5f87b70fffdefda",
@@ -8824,7 +9257,8 @@
           "“The Old Woman and the Wine-Jar”",
           "“The Shipwrecked Man and the Sea”",
           "“The Thieves and the Cock”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -8853,7 +9287,8 @@
           "“The Old Woman and the Wine-Jar”",
           "“The Shipwrecked Man and the Sea”",
           "“The Thieves and the Cock”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "27961d4ad92e5cb86c033b36345c45f9ebccb08d38f30e7023b4bfb03373fdd8",
@@ -8873,7 +9308,8 @@
           "“The Old Woman and the Wine-Jar”",
           "“The Shipwrecked Man and the Sea”",
           "“The Thieves and the Cock”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -8909,7 +9345,8 @@
           "“The Gnat and the Bull”",
           "“The Goose That Laid the Golden Eggs”",
           "“The Moon and Her Mother”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "228357ed0d5b619f3810c2aae4c072e05e0539694cfe7b997a7d9752d208772f",
@@ -8936,7 +9373,8 @@
           "“The Gnat and the Bull”",
           "“The Goose That Laid the Golden Eggs”",
           "“The Moon and Her Mother”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -8972,7 +9410,8 @@
           "“The Gnat and the Bull”",
           "“The Goose That Laid the Golden Eggs”",
           "“The Moon and Her Mother”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "343031b95b3ada169014f8a6a252cd3a005af77fda4aa86054c647fe6e84d537",
@@ -8999,7 +9438,8 @@
           "“The Gnat and the Bull”",
           "“The Goose That Laid the Golden Eggs”",
           "“The Moon and Her Mother”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -9042,7 +9482,8 @@
           "end test",
           "ends the run. starts it again.",
           "restart"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "1fb447539cf3d5aa75e2a86f832d45b40af9ad45919537a86a011ef637ce821c",
@@ -9076,7 +9517,8 @@
           "end test",
           "ends the run. starts it again.",
           "restart"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -9119,7 +9561,8 @@
           "end test",
           "ends the run. starts it again.",
           "restart"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "0ae1fafefbcd251895fed7114a50cd347a9eaaec90aae0c7f1b8955e41d7f038",
@@ -9153,7 +9596,8 @@
           "end test",
           "ends the run. starts it again.",
           "restart"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -9181,7 +9625,8 @@
           "Pi · Shown",
           "Type Pi",
           "digits"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "ee20f6aa6740c9a5937ba2e61c667dc5687ebcbfc916b932ecd9d6e6af3fe12a",
@@ -9200,7 +9645,8 @@
           "Pi · Shown",
           "Type Pi",
           "digits"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -9228,7 +9674,8 @@
           "Pi · Shown",
           "Type Pi",
           "digits"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "e45dc4c8275ae5d4abac8382796f424b5694618cce8a959bdc014e92db0644d6",
@@ -9247,7 +9694,8 @@
           "Pi · Shown",
           "Type Pi",
           "digits"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -9290,7 +9738,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "3a28a766b8ca30f74dc7a19f9431fb7c17cacd489cdd7f641f05542a3979f0a1",
@@ -9324,7 +9773,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -9367,7 +9817,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "60d5e7269faa5c194a97b9ebd4b91088df330fdf934e1f74f69e497ba10181db",
@@ -9401,7 +9852,8 @@
           "the",
           "u",
           "w"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -9440,7 +9892,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "6b6c132b0454a0cf764e3802b704ce03ee7ef8d66691af582769a760b8fc170a",
@@ -9470,7 +9923,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -9509,7 +9963,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
         "hash": "3c063ce743adf6c39791730a632dfdc71213908412c7d75efbc88cd04eabd279",
@@ -9539,7 +9994,8 @@
           "t",
           "u",
           "w"
-        ]
+        ],
+        "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -9602,7 +10058,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 share-2:73d1d380 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "18d32002c453a622d6f4434c92dae3ded88c0e6eac0194ae8907d353e7a26d63",
@@ -9656,7 +10113,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 share-2:73d1d380 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -9719,7 +10177,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 share-2:73d1d380 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "d97b4755fd8c962ceb507f4120262a48bc3869bfe7613ef8fc33c499f643edf8",
@@ -9773,7 +10232,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 share-2:73d1d380 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -9802,7 +10262,8 @@
           "“The Alchemist, Act I, Scene I”",
           "“The Tragical History of Doctor Faustus,",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "e2c022a717437b2adbc42548be02f3ac7f0d7b8cc261f8aa7e555df71f71ffbc",
@@ -9822,7 +10283,8 @@
           "“The Alchemist, Act I, Scene I”",
           "“The Tragical History of Doctor Faustus,",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -9851,7 +10313,8 @@
           "“The Alchemist, Act I, Scene I”",
           "“The Tragical History of Doctor Faustus,",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "3442a57b2cff5d7016d58e0ecb1141f2c835e3a30465e1a5224db15d59627d9f",
@@ -9871,7 +10334,8 @@
           "“The Alchemist, Act I, Scene I”",
           "“The Tragical History of Doctor Faustus,",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -9904,7 +10368,8 @@
           "“Julius Caesar, Act III, Scene II”",
           "“Romeo and Juliet, Act II, Scene II”",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "d38fd65e78851080a3e88049377f0a54b0939c4188c1fcb485fb5ee11faae9a5",
@@ -9928,7 +10393,8 @@
           "“Julius Caesar, Act III, Scene II”",
           "“Romeo and Juliet, Act II, Scene II”",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -9961,7 +10427,8 @@
           "“Julius Caesar, Act III, Scene II”",
           "“Romeo and Juliet, Act II, Scene II”",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "7ee670ec033416aed98a6b7d955f3ab7eef6daf24be8469168a79dba4af459f2",
@@ -9985,7 +10452,8 @@
           "“Julius Caesar, Act III, Scene II”",
           "“Romeo and Juliet, Act II, Scene II”",
           "“Twelfth Night, Act II, Scene V”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10018,7 +10486,8 @@
           "about 2 minutes to type",
           "·",
           "· 1891"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "e252facf796bc136add10eafc7d8b93fde18d6ad10507da99f991559a5de7f04",
@@ -10042,7 +10511,8 @@
           "about 2 minutes to type",
           "·",
           "· 1891"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10075,7 +10545,8 @@
           "about 2 minutes to type",
           "·",
           "· 1891"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "2fc995c2744ed011dc4324d8e802b02ae55e9a0289ed8005daf9b118700a020d",
@@ -10099,7 +10570,8 @@
           "about 2 minutes to type",
           "·",
           "· 1891"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10140,7 +10612,8 @@
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "a7a96430fb02081adc2c52555fd951403233f7ac84abbf7ac99a91e4cdcd2bb9",
@@ -10172,7 +10645,8 @@
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10213,7 +10687,8 @@
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "5ed3c30393ef3e0b18b28a55fbab300ed9d1d2655fb19c6a2e4d039e288ef794",
@@ -10245,7 +10720,8 @@
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10300,7 +10776,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "9fb68baaf4f0878ba09be8ea1366d4ccddcdc1b856bb7ce9a00c5c291ab69c1b",
@@ -10346,7 +10823,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -10401,7 +10879,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "c9f6599a5c7746ce626cca95457d8f834fb038f8a36b9a3de85f65d53edea7a6",
@@ -10447,7 +10926,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -10489,7 +10969,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       },
       "on": {
         "hash": "e2ac91aae17ca641b8c34455807b8e88d0eaa4a517ac88cf2154d69e67432d61",
@@ -10522,7 +11003,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       }
     }
   },
@@ -10564,7 +11046,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       },
       "on": {
         "hash": "3efa673f2499165ef64a266b2d7c70c589aae8c9ea6a89d518ee3d5aa8e3b5a5",
@@ -10597,7 +11080,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd x:67ae3c08"
       }
     }
   },
@@ -10625,7 +11109,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "5e2a3e47dd3124b32b082e7c0b08885f2d2ddd563bb1398057d5e334db1884e0",
@@ -10644,7 +11129,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10672,7 +11158,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "11d9245cd11f32b03bb7f3a06915a620e0f748d52c3cf2e2620a342a5b27e27c",
@@ -10691,7 +11178,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10719,7 +11207,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "898ef7d6efc8077d3964ec68a9d116abf0dd3dace63a8b6a65e401f2e004ec28",
@@ -10738,7 +11227,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10766,7 +11256,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "c2e04b0f542cdde2efa478ee17c50691f209e87f68218ed6b7b4b10db684c928",
@@ -10785,7 +11276,8 @@
           "Quotes",
           "Search words, authors, works and years",
           "The Education of Henry Adams"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10825,7 +11317,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:c8041c7b drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       },
       "on": {
         "hash": "fa2cb76219a05d4fca456163fc888de9621da3166f6fec58d594c31c79d9a5f1",
@@ -10856,7 +11349,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:c8041c7b drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       }
     }
   },
@@ -10896,7 +11390,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:c8041c7b drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       },
       "on": {
         "hash": "8f1e0b95aac6f8b586c18af710fc041411510f6cc171c7f4d05851b9fe5c6d16",
@@ -10927,7 +11422,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:c8041c7b drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       }
     }
   },
@@ -10976,7 +11472,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:60550219 drawing:698fc01c drawing:c8041c7b drawing:c91a5be0 drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       },
       "on": {
         "hash": "0a38c9d42b24d6ca1e711eca60f3735de697e33632305aaad552c87d85bc1c66",
@@ -11016,7 +11513,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:60550219 drawing:698fc01c drawing:c8041c7b drawing:c91a5be0 drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       }
     }
   },
@@ -11065,7 +11563,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:60550219 drawing:698fc01c drawing:c8041c7b drawing:c91a5be0 drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       },
       "on": {
         "hash": "27217571bfc793be63f180d232e388703717305215240794c1eb25c8e0ffe0c2",
@@ -11105,7 +11604,8 @@
           "You",
           "Your rank",
           "Your rank shows here after a few runs of"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:60550219 drawing:698fc01c drawing:c8041c7b drawing:c91a5be0 drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       }
     }
   },
@@ -11130,7 +11630,8 @@
           "So she was considering in her own mind (",
           "Type this book",
           "Zen"
-        ]
+        ],
+        "icons": "book:d56ea853 chevron-left:bdd5d53b ellipsis:28d790bf highlighter:6e1282cb keyboard:07fd0fce maximize:f4f3025e"
       },
       "on": {
         "hash": "3c419629e86fcc494e9eb0e1b901999d1a8e11af1d737bdf2efc3803117fc76f",
@@ -11146,7 +11647,8 @@
           "So she was considering in her own mind (",
           "Type this book",
           "Zen"
-        ]
+        ],
+        "icons": "book:d56ea853 chevron-left:bdd5d53b ellipsis:28d790bf highlighter:6e1282cb keyboard:07fd0fce maximize:f4f3025e"
       }
     }
   },
@@ -11171,7 +11673,8 @@
           "So she was considering in her own mind (",
           "Type this book",
           "Zen"
-        ]
+        ],
+        "icons": "book:d56ea853 chevron-left:bdd5d53b ellipsis:28d790bf highlighter:6e1282cb keyboard:07fd0fce maximize:f4f3025e"
       },
       "on": {
         "hash": "f5adcf8c202208c5c92a038af967b24eeea160522e54f7d327c0839c1633263b",
@@ -11187,7 +11690,8 @@
           "So she was considering in her own mind (",
           "Type this book",
           "Zen"
-        ]
+        ],
+        "icons": "book:d56ea853 chevron-left:bdd5d53b ellipsis:28d790bf highlighter:6e1282cb keyboard:07fd0fce maximize:f4f3025e"
       }
     }
   },
@@ -11216,7 +11720,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "879bda93685bc0a5f35f1f75488e11e89e46408dfc778e0b0c638de0907b6de7",
@@ -11236,7 +11741,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11265,7 +11771,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "f87445c57011ab65381fe62864b618f8e503f803a75383dcd1380a863be5771b",
@@ -11285,7 +11792,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11319,7 +11827,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "b056b5e62be71d8f5bc4372e9fb7c5a327b940515dae3d78d3f9fc22ce8d08c3",
@@ -11344,7 +11853,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11378,7 +11888,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "68143a186c905c6125c20460725e876e0ff128dddc9afa5ac1313dda9861a94a",
@@ -11403,7 +11914,8 @@
           "Traditional, published 1916",
           "a, b, c, d, e, f, g",
           "a, b, c, d, e, f, g,"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11432,7 +11944,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "40d3be989b4d11927d097f977d04fcb46a95871c494d385a5042fcaeb8cd05f7",
@@ -11452,7 +11965,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -11481,7 +11995,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "566f737b0cefc2d7585e81bd682a1648765a8974d062d00452062f8e42784f76",
@@ -11501,7 +12016,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -11532,7 +12048,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "01c9147484633669651e10a816df27579fccb49f8241fd9374953ae3256299b5",
@@ -11554,7 +12071,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -11585,7 +12103,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "5dd956a49ad5feacca2a3e6853c4a78286e7cc605ae9ca01ecf3894444f61043",
@@ -11607,7 +12126,8 @@
           "r",
           "s",
           "t"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -11634,7 +12154,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       },
       "on": {
         "hash": "7258d944de2276d9146b4fc022c6948607d76c8c1a97f1ce73f6f89cbed36608",
@@ -11652,7 +12173,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       }
     }
   },
@@ -11679,7 +12201,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       },
       "on": {
         "hash": "21d6f44fa0aaa5ff29e62a18e49b146c52e88325ab0f627013525e6401557cc1",
@@ -11697,7 +12220,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       }
     }
   },
@@ -11724,7 +12248,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       },
       "on": {
         "hash": "3066e746e4873e316bacd53c4b43f5164d86c989c76992364577b4aead23e3a0",
@@ -11742,7 +12267,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       }
     }
   },
@@ -11769,7 +12295,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       },
       "on": {
         "hash": "c08370d81e365d647911c5afc61840fd4f5ef5f75670acb491d35ece6270cf0a",
@@ -11787,7 +12314,8 @@
           "Stats",
           "Today",
           "Today's quote"
-        ]
+        ],
+        "icons": "chart-column:8ffbbfbe compass:2217a4bd lessons:8903e6fa quote:5e5c3e67 search:a1961235 settings:38aeb623 start:15cd16d7 todaypicks:ef4cf2b7"
       }
     }
   },
@@ -11813,7 +12341,8 @@
           "Self-talk",
           "The weakest soul, knowing its own weakne",
           "To put away aimlessness and weakness, an"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "cb041586b918bfc7879d48bc7c0a304f717034b7e34fa60c5a5c93eb33391623",
@@ -11830,7 +12359,8 @@
           "Self-talk",
           "The weakest soul, knowing its own weakne",
           "To put away aimlessness and weakness, an"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11856,7 +12386,8 @@
           "Self-talk",
           "The weakest soul, knowing its own weakne",
           "To put away aimlessness and weakness, an"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "4d460b273c8e2a41da067d4f17304d6dc6851463d284d7ef485999ccb9024c6f",
@@ -11873,7 +12404,8 @@
           "Self-talk",
           "The weakest soul, knowing its own weakne",
           "To put away aimlessness and weakness, an"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11898,7 +12430,8 @@
           "Search lines, writers and works",
           "Self-talk",
           "The weakest soul, knowing its own weakne"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "21984127510a562814fc40702374d3207df93da89a0bf6d435b3093e600c9b30",
@@ -11914,7 +12447,8 @@
           "Search lines, writers and works",
           "Self-talk",
           "The weakest soul, knowing its own weakne"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11939,7 +12473,8 @@
           "Search lines, writers and works",
           "Self-talk",
           "The weakest soul, knowing its own weakne"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "ac13a67d70b5605a58d2eb55d20639128ed3a97a6cbbe7389c7d8f645cc18e8d",
@@ -11955,7 +12490,8 @@
           "Search lines, writers and works",
           "Self-talk",
           "The weakest soul, knowing its own weakne"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -11986,7 +12522,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       },
       "on": {
         "hash": "572735f4ccd8e133a8ed6550c62eca24b8c3e353d15dd113e34f7381678e685a",
@@ -12008,7 +12545,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       }
     }
   },
@@ -12039,7 +12577,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       },
       "on": {
         "hash": "a5f14a110535eb2f9e7af61e9fc7b670c33c9a55bb7fce80b6cb64ac595745b0",
@@ -12061,7 +12600,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       }
     }
   },
@@ -12092,7 +12632,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       },
       "on": {
         "hash": "83496359287df273d7e48c38b2f85dd5808095c382fe1b73466e53dc3b1887e2",
@@ -12114,7 +12655,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       }
     }
   },
@@ -12145,7 +12687,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       },
       "on": {
         "hash": "6f68216a713db8d774fddbede1714cef84869a2ac8c2cf6e26e0a7c265f540f3",
@@ -12167,7 +12710,8 @@
           "mistakes",
           "raw",
           "wpm"
-        ]
+        ],
+        "icons": "ellipsis:28d790bf"
       }
     }
   },
@@ -12201,7 +12745,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "dc6744e6717a162d1633802a8f0532c01703bf719f8e795cd3fb1f98324329dd",
@@ -12226,7 +12771,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -12260,7 +12806,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "741669939b6d111abe900090d202c47d14adb3fde2d0f5238ee543a321051822",
@@ -12285,7 +12832,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -12324,7 +12872,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "0efdc0d59f8b8a50905e8cfb625a004ebdbfeb1d667e02d8b590a18ea2c686ef",
@@ -12354,7 +12903,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -12393,7 +12943,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
         "hash": "18754ff68301a5c2d4a75b76180de416a0c5f64bec3c11eda1b5982e1cf83a74",
@@ -12423,7 +12974,8 @@
           "Themes",
           "Travel",
           "Under 15 minutes"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
     }
   },
@@ -12449,7 +13001,8 @@
           "You",
           "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
       }
     }
   },
@@ -12475,7 +13028,8 @@
           "You",
           "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
       }
     }
   },
@@ -12501,7 +13055,8 @@
           "You",
           "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
       }
     }
   },
@@ -12527,7 +13082,8 @@
           "You",
           "Your public page, with your codename and",
           "Your runs, bests and settings on every d"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
       }
     }
   },
@@ -12555,7 +13111,8 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "b9a4bcef82528c6bad67595b0a7c46124f2b36be237503b4bc6d3413bd08129d",
@@ -12574,7 +13131,8 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -12602,7 +13160,8 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "9b2aedb8dedbdf6eb1ec913fc81d3ad88d0a20fd5bee64877ebda71ae1c57c1e",
@@ -12621,7 +13180,8 @@
           "Should auld acquaintance be forgot,",
           "Songs",
           "Start typing"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -12652,7 +13212,8 @@
           "Start typing",
           "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "cc9b869787f48129db6d270075d83f13573019dbf4f2980c73ae4a5d4a14e8a1",
@@ -12674,7 +13235,8 @@
           "Start typing",
           "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -12705,7 +13267,8 @@
           "Start typing",
           "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "e3e8c522086d760af726b277aec6ab7b00fa4083f6fef96865dbf2b3956d34cf",
@@ -12727,7 +13290,8 @@
           "Start typing",
           "Traditional · published 1908 · 474 words",
           "You undaunted sons of Britannia, lend an"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -12757,7 +13321,8 @@
           "Start typing",
           "The Gettysburg Address",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "55034cd9dd4fe091eca0bbbbaca359b8fa369b822299c5dc1e16d7259bc148a3",
@@ -12778,7 +13343,8 @@
           "Start typing",
           "The Gettysburg Address",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -12808,7 +13374,8 @@
           "Start typing",
           "The Gettysburg Address",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "0ac01c15194c1d38b7a8c3d44f7bc4af0dab7f5637eb558c66c04cc2f6b882ac",
@@ -12829,7 +13396,8 @@
           "Start typing",
           "The Gettysburg Address",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -12866,7 +13434,8 @@
           "about 1 hour to type",
           "about 45 minutes to type",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "fe9f8844b9a654010c9cc214876b3d60c15b1c2436790c5cbbd63b1b674810cf",
@@ -12894,7 +13463,8 @@
           "about 1 hour to type",
           "about 45 minutes to type",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -12931,7 +13501,8 @@
           "about 1 hour to type",
           "about 45 minutes to type",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "3a2de24ef6070297ce8b97ce9d8d9373594b5f5a8cc924767d690887a9fd00c6",
@@ -12959,7 +13530,8 @@
           "about 1 hour to type",
           "about 45 minutes to type",
           "about 50 minutes to type"
-        ]
+        ],
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -13011,7 +13583,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       },
       "on": {
         "hash": "d6512c7fda0ba2fed8f3aed665995903aacb3653cb6744752db444828d69e365",
@@ -13054,7 +13627,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       }
     }
   },
@@ -13106,7 +13680,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       },
       "on": {
         "hash": "7a73c812ec69fa29267e7e23fa9242af146027e8f924b14ed84a268823d738e7",
@@ -13149,7 +13724,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       }
     }
   },
@@ -13166,7 +13742,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "8bd503a4352f891e372515a990a14c42f686be1d979183e1d8d4c84ec36c1383",
@@ -13174,7 +13751,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -13191,7 +13769,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "2b88fe5a2831dfc3f6abc4a8fd27b4e0a70e9b9d6270a0724e4600cc3681664b",
@@ -13199,7 +13778,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -13216,7 +13796,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "2f6cc6f7c7c465a17a6ae7fb499f50fda7f6e9af63288bba44f06a8f226aa0ef",
@@ -13224,7 +13805,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -13241,7 +13823,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       },
       "on": {
         "hash": "7a74cee1db06934282bebc28eaa90da6bd6e7d0122038dc700293471bdd631f1",
@@ -13249,7 +13832,8 @@
         "texts": [
           "Start a 30-second test",
           "Type your first test and your stats will"
-        ]
+        ],
+        "icons": ""
       }
     }
   },
@@ -13300,7 +13884,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       },
       "on": {
         "hash": "6d347da681360d978466a08365c7eaa76d81d2a7400ed0bb36e1a0580c9f0c1f",
@@ -13342,7 +13927,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       }
     }
   },
@@ -13393,7 +13979,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       },
       "on": {
         "hash": "ab5ff558a61773da3376f45c2dfd0e8f54b2a4485450f0cf168a0583eb3e009d",
@@ -13435,7 +14022,8 @@
           "p",
           "q",
           "wpm"
-        ]
+        ],
+        "icons": "arrow-up:ecae4cc6 chevron-right:8668fd9a"
       }
     }
   },
@@ -13464,7 +14052,8 @@
           "“The Boarded Window”",
           "“The Bride of the Man-Horse”",
           "“The Cats of Ulthar”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "4d5f21ad95fd55f8403f8545681805b8d7b35595dec3a160c8d99132161bf5e4",
@@ -13484,7 +14073,8 @@
           "“The Boarded Window”",
           "“The Bride of the Man-Horse”",
           "“The Cats of Ulthar”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -13513,7 +14103,8 @@
           "“The Boarded Window”",
           "“The Bride of the Man-Horse”",
           "“The Cats of Ulthar”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "3ba4d7d1cca7826c7d2c52b8d931e75c9a0094f88b557c8265f862b76b83c28f",
@@ -13533,7 +14124,8 @@
           "“The Boarded Window”",
           "“The Bride of the Man-Horse”",
           "“The Cats of Ulthar”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -13573,7 +14165,8 @@
           "“Allez!”",
           "“The Beautiful Suit”",
           "“The Sensible Thing”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "ce340dc64d59d5934e93d61e4b5fef0ffd9bd80d68ff78413365c79f003977d3",
@@ -13604,7 +14197,8 @@
           "“Allez!”",
           "“The Beautiful Suit”",
           "“The Sensible Thing”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -13644,7 +14238,8 @@
           "“Allez!”",
           "“The Beautiful Suit”",
           "“The Sensible Thing”"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "ce3cb615ba866df405231630245a11b12d1b9a84ce7989e6bddaf8113053e026",
@@ -13675,6 +14270,475 @@
           "“Allez!”",
           "“The Beautiful Suit”",
           "“The Sensible Thing”"
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
+      }
+    }
+  },
+  "subjects-computer-dark": {
+    "file": "subjects-computer-dark.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 38628,
+    "sha": "ba880b40510c2b327a4dfa7ebeef2cca32a91a446ef9b32e403b8c3332afae45",
+    "fp": {
+      "off": {
+        "hash": "5461c45268eaca80c8bbd5a86adbeffc2f3e9c15839058cd15bd9b08680c20f8",
+        "n": 503,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cell wall",
+          "Chloroplasts",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Three yellow dots cross the membrane fro",
+          "Type: DNA. Next: inside.",
+          "Vacuole",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
+        ]
+      },
+      "on": {
+        "hash": "5461c45268eaca80c8bbd5a86adbeffc2f3e9c15839058cd15bd9b08680c20f8",
+        "n": 503,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cell wall",
+          "Chloroplasts",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Three yellow dots cross the membrane fro",
+          "Type: DNA. Next: inside.",
+          "Vacuole",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
+        ]
+      }
+    }
+  },
+  "subjects-computer-light": {
+    "file": "subjects-computer-light.webp",
+    "width": 2048,
+    "height": 1166,
+    "bytes": 44072,
+    "sha": "da78226a4d559717d5ea1ecb7c57eafed12a602ccd910736b56d88565f4bcb0c",
+    "fp": {
+      "off": {
+        "hash": "4fd440428a331c865e1a50024d40a008dc8f6c1c9c72963d077f0bfefbdef7de",
+        "n": 503,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cell wall",
+          "Chloroplasts",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Three yellow dots cross the membrane fro",
+          "Type: DNA. Next: inside.",
+          "Vacuole",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
+        ]
+      },
+      "on": {
+        "hash": "4fd440428a331c865e1a50024d40a008dc8f6c1c9c72963d077f0bfefbdef7de",
+        "n": 503,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cell wall",
+          "Chloroplasts",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Three yellow dots cross the membrane fro",
+          "Type: DNA. Next: inside.",
+          "Vacuole",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
+        ]
+      }
+    }
+  },
+  "subjects-phone-dark": {
+    "file": "subjects-phone-dark.webp",
+    "width": 780,
+    "height": 1688,
+    "bytes": 32826,
+    "sha": "2fa36f92b41536c5426730ff28e729a5061e9ed66f796099f955972b73182810",
+    "fp": {
+      "off": {
+        "hash": "076d408e455ee18d0bd959bd09977c26152ee1d256e9c615e4799ae3eb0454c4",
+        "n": 381,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Type: DNA. Next: inside.",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
+        ]
+      },
+      "on": {
+        "hash": "076d408e455ee18d0bd959bd09977c26152ee1d256e9c615e4799ae3eb0454c4",
+        "n": 381,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Type: DNA. Next: inside.",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
+        ]
+      }
+    }
+  },
+  "subjects-phone-light": {
+    "file": "subjects-phone-light.webp",
+    "width": 780,
+    "height": 1688,
+    "bytes": 38280,
+    "sha": "da633e9cc1aed3258d9af23690a3ecc8cdf3684c33f6366851984b9db7cfa023",
+    "fp": {
+      "off": {
+        "hash": "0ba9d80f9336a56ad38e55fa2f9d26a1383c669e5faf2b8fee21fb28a3058618",
+        "n": 381,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Type: DNA. Next: inside.",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
+        ]
+      },
+      "on": {
+        "hash": "0ba9d80f9336a56ad38e55fa2f9d26a1383c669e5faf2b8fee21fb28a3058618",
+        "n": 381,
+        "texts": [
+          "'",
+          ".",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5 of 9",
+          "A",
+          "Animal cell",
+          "Bacterium",
+          "Cell membrane",
+          "Cytoplasm",
+          "D",
+          "DNA",
+          "Mitochondria",
+          "N",
+          "Not to scale",
+          "Nucleus",
+          "Plant cell",
+          "Protein",
+          "T",
+          "Type: DNA. Next: inside.",
+          "a",
+          "and",
+          "b",
+          "c",
+          "cell",
+          "d",
+          "e",
+          "enter",
+          "f",
+          "h",
+          "i",
+          "l",
+          "leave.",
+          "m",
+          "n",
+          "o",
+          "ones",
+          "r",
+          "s",
+          "substances",
+          "t",
+          "the",
+          "u",
+          "which"
         ]
       }
     }
@@ -13742,7 +14806,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "c34f2691b0890e3c89daa50e517c0c07b1a49242b2d9ab99fb16cb93d24184b2",
@@ -13800,7 +14865,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -13867,7 +14933,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "520afff48476a89c9476d95c14952c7e896fa4cfa7fc022956cf5ec5cd79f9fd",
@@ -13925,7 +14992,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     }
   },
@@ -13950,7 +15018,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "8bc3cb59d7e810ef7e785d5bfb0e9e5e15837ec094380f23f14026bd5070bed9",
@@ -13966,7 +15035,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -13991,7 +15061,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "efd204aaacb0b5aa9a8276abc827ac56c5fd3a309adda5685e03d458d6aeedff",
@@ -14007,7 +15078,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -14032,7 +15104,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "e5637ff272606253c70e0272fb3d24632f29e788e4ec79de1399cddfb945eaa4",
@@ -14048,7 +15121,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -14073,7 +15147,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       },
       "on": {
         "hash": "d85fcebdf5b23b0c8fdc2691725ebe032a77962fbfa9d287bc8726035d1dfc25",
@@ -14089,7 +15164,8 @@
           "Standard",
           "Strict",
           "Test rules"
-        ]
+        ],
+        "icons": "chevron-right:8668fd9a info:fd2707f1 x:67ae3c08"
       }
     }
   },
@@ -14153,7 +15229,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "10703035564cf063dd5e3c2c1606e7c4a75d0d4c8448a867a609eea8266bbbc5",
@@ -14208,7 +15285,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
       }
     }
   },
@@ -14272,7 +15350,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "6b4860b3eac1f5539f279233a1073993c60c1ec08e1e6616c144b8ec148cca4a",
@@ -14327,7 +15406,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-right:8668fd9a compass:2217a4bd search:a1961235 x:67ae3c08"
       }
     }
   },
@@ -14399,7 +15479,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "8d674d6cf442a1a5c189ae6716628175f871cfc8cd2723fcb502cd7a685189ac",
@@ -14462,7 +15543,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     },
     "onFile": "tour-computer-dark-on.webp",
@@ -14539,7 +15621,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
         "hash": "7e28888d9ea74aad5ee55fbff551048004b79b668c069bc07dd795bef139749f",
@@ -14602,7 +15685,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       }
     },
     "onFile": "tour-computer-light-on.webp",
@@ -14663,7 +15747,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "c77cb312b89b863b5b49c9318161a4dab85f580c4d837b540a18c5540f592ee7",
@@ -14710,7 +15795,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd compete:1deb7fe4 drawing:e480fa29 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       }
     },
     "onFile": "tour-phone-dark-on.webp",
@@ -14771,7 +15857,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       },
       "on": {
         "hash": "0f85bfc929f7f6b4fa1b5c1e01c45a0f341ce2888c0314dfac255891d413de4b",
@@ -14818,7 +15905,8 @@
           "w",
           "x",
           "y"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b compass:2217a4bd compete:1deb7fe4 drawing:e480fa29 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       }
     },
     "onFile": "tour-phone-light-on.webp",
@@ -14893,7 +15981,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "9fb068cce5d1c80af849ffa440d6b456bf6ec536973032a4a449692d31907988",
@@ -14954,7 +16043,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -15024,7 +16114,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "c35ab1361262a46a72b32fbf3917052c6267b4da4177d90e796d9310df7b1032",
@@ -15085,7 +16176,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -15154,7 +16246,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "82de8fd19b60d590117c3e149999c993f8aa65cbf6f7568874e9b67b5ba138c0",
@@ -15214,7 +16307,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -15283,7 +16377,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
         "hash": "cdbf923187331a6c3ddb240ceca55d8baca90869ecaa7159b517e0205478cfde",
@@ -15343,7 +16438,8 @@
           "x",
           "y",
           "z"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -15390,7 +16486,8 @@
           "Sources and credits",
           "Themes",
           "Word lists"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "3d5b67971588193eff4f8163eeba5936be6d42692a54d18cf369c626c4260b55",
@@ -15428,7 +16525,8 @@
           "Sources and credits",
           "Themes",
           "Word lists"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -15475,7 +16573,8 @@
           "Sources and credits",
           "Themes",
           "Word lists"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "c3474a5a42590beb5c6479d1e8c0415e3cfc121fada7f887b4594284093c6690",
@@ -15513,7 +16612,8 @@
           "Sources and credits",
           "Themes",
           "Word lists"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -15588,7 +16688,8 @@
           "Source",
           "Sources and credits",
           "Tatoeba"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 outside:20654568 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "881e3e2ffe76aef43a5d9b602cf662460ae5f9c7bc1804dc3d2f4bd8f154f533",
@@ -15654,7 +16755,8 @@
           "Source",
           "Sources and credits",
           "Tatoeba"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 outside:20654568 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -15729,7 +16831,8 @@
           "Source",
           "Sources and credits",
           "Tatoeba"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 outside:20654568 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
         "hash": "810800538daccca508f4ea6321144e2845a7963f5d5bcfaced23d99bf4af0a78",
@@ -15795,7 +16898,8 @@
           "Source",
           "Sources and credits",
           "Tatoeba"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 outside:20654568 search:a1961235 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -15870,7 +16974,8 @@
           "No case",
           "None",
           "Off"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
         "hash": "b9598ee2047c6293ebad47f0035ba1e162d24e816635ac55f7be6c447176c6bc",
@@ -15936,7 +17041,8 @@
           "No case",
           "None",
           "Off"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       }
     }
   },
@@ -16011,7 +17117,8 @@
           "No case",
           "None",
           "Off"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
         "hash": "c7b77002f1c174b245fe82ab468863c1118ca53262359e732a427287ae142528",
@@ -16077,7 +17184,8 @@
           "No case",
           "None",
           "Off"
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       }
     }
   },
@@ -16152,7 +17260,8 @@
           "Your boards",
           "Your keyboard",
           "["
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
         "hash": "d834c7481018e9936b1573a66bc777cf46e0e3cdbbab21d53331e7d5686cdebb",
@@ -16218,7 +17327,8 @@
           "Your boards",
           "Your keyboard",
           "["
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       }
     }
   },
@@ -16293,7 +17403,8 @@
           "Your boards",
           "Your keyboard",
           "["
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
         "hash": "f027c0480c7eb47a8b5c10aefb04ac968b258837537a6ffb76337db58e14fdfe",
@@ -16359,7 +17470,8 @@
           "Your boards",
           "Your keyboard",
           "["
-        ]
+        ],
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       }
     }
   },
@@ -16384,7 +17496,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
         "hash": "746ba965520c8cf58c900709609f629dd7028f9ab719dad0ea5dd2da5b24120e",
@@ -16400,7 +17513,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       }
     }
   },
@@ -16425,7 +17539,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
         "hash": "4c7dbb0704fb0ab355c7edc095697596860b6e252414665160718e40d879004f",
@@ -16441,7 +17556,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       }
     }
   },
@@ -16467,7 +17583,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
         "hash": "ff7d8823a853bc6d4a66b171d44450e66e569ded604d854deeae523edb1a3038",
@@ -16484,7 +17601,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       }
     },
     "onFile": "your-picture-phone-dark-on.webp",
@@ -16515,7 +17633,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
         "hash": "85c9dfd884e97e92e8794d7888243579b509a9bf8d5f33d27c5f884e54ae8ebd",
@@ -16532,7 +17651,8 @@
           "Whole mark",
           "You",
           "Your picture"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       }
     },
     "onFile": "your-picture-phone-light-on.webp",
@@ -16564,7 +17684,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
         "hash": "9725a790d58c982e0ddd801fd2ad9c3a80596e604cf43d37b2700058d214ae9b",
@@ -16582,7 +17703,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       }
     }
   },
@@ -16609,7 +17731,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
         "hash": "0960589e640109999cea02a545f3d21c299c44bc79f3c9d845b2a3177be5c628",
@@ -16627,7 +17750,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       }
     }
   },
@@ -16654,7 +17778,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
         "hash": "841f18c47bc5749edcd158f19bd78eac5a8b9d3af6925f06b1d3af9bcb4f9a24",
@@ -16672,7 +17797,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       }
     }
   },
@@ -16699,7 +17825,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
         "hash": "481becddbf27033985ef78388fa72ee82dd9920722eb24455985aa5aad232eaa",
@@ -16717,7 +17844,8 @@
           "Type",
           "Word lists",
           "Your texts"
-        ]
+        ],
+        "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       }
     }
   }

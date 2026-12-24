@@ -1,0 +1,192 @@
+#!/usr/bin/env node
+/* Subjects (plans/stories-and-courses.md, C1; art/subjects/).
+
+     A. The words: every sentence, term, and question names sources that are
+        in the unit's list, each with a title, a publisher, an address, and
+        the day it was read, on a public body's own site; a second reader
+        has signed; a plain keyboard types it; no sentence runs long.
+     B. The drawing is held to what a story's is, by picture-story's rules
+        for its states and its words.
+     C. The check: each answer is marked right by its own keys, no question
+        is answered by nothing or by its own words, and a check comes back
+        in two days, in seven, and then for a missed word alone.
+     D. The page: a unit typed to its end, its terms, its check with a wrong
+        answer, a slip of spelling and a first letter; what is kept, what
+        is not, and that the names and Describe are put away in the check.
+     E. The check comes back, on the page of subjects and on the unit; the
+        switch stops it; Save results off keeps nothing.
+     F. On a phone with its keyboard up nothing is cut off, and a screen
+        reader is told each part, each question and each answer.
+
+   A to C are node only; the rest needs a served build. It cannot read the
+   sources: that a sentence is true is the second reader's signature.
+   Run: BASE_URL=http://127.0.0.1:8765 npm run courses */
+import { gzipSync } from "node:zlib";
+import { SUBJECTS } from "../art/subjects/index.mjs";
+import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/shape.js";
+import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy, SHORT, TERM_DAYS, UNIT_DAYS } from "../src/assets/js/story/check.js";
+import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
+
+const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
+/* Whose pages may stand behind a sentence: public bodies, free to use. */
+const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|europa\.eu|gov\.uk)\//;
+const MOST_WORDS = 16, MOST_KB = 25;
+let pass = 0, fail = 0;
+const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail ? `\n        ${detail}` : ""}`); if (ok) pass++; else fail++; };
+
+const UNITS = SUBJECTS.flatMap((s) => s.units.map((u, i) => ({ s, u, n: i + 1 })));
+chk(new Set(UNITS.map((x) => x.u.id)).size === UNITS.length && UNITS.length > 0, "each unit has an id of its own");
+for (const { s, u } of UNITS) {
+  const { story, scene } = u, lines = linesOf(story);
+  console.log(`\n## ${s.title}: ${story.title}\nA. the words`);
+  const uses = [...lines.map((l, i) => [l, u.lines[i]]), ...u.terms.map((t) => [t.term, t.from]), ...u.check.map((q) => [q.ask, q.from])];
+  const bare = uses.filter(([, from]) => !from || !from.length || from.some((id) => !u.sources[id]));
+  chk(!bare.length && u.lines.length === lines.length, "every sentence, term, and question names a source in the list", bare.map((x) => x[0]).join(" | "));
+  const poor = Object.entries(u.sources).filter(([, x]) => !x.title || !x.publisher || !PUBLIC.test(x.url) || !/^\d{4}-\d\d-\d\d$/.test(x.read));
+  chk(!poor.length, "each source has a title, a publisher, a public body's address, and its day", poor.map((x) => x[0]).join());
+  const idle = Object.keys(u.sources).filter((id) => !uses.some(([, from]) => (from || []).includes(id)));
+  chk(!idle.length, "and stands behind something", idle.join());
+  chk(/^\d{4}-\d\d-\d\d$/.test(u.read.day) && /not written/.test(u.read.by) && Object.values(u.sources).every((x) => x.read <= u.read.day), "a second reader has signed, no earlier than the sources were read", J(u.read));
+  const all = [...lines, ...u.terms.flatMap((t) => [t.term, t.means]), ...u.check.flatMap((q) => [q.ask, q.answer, q.why, q.seen || ""])].join(" ");
+  chk(/^[\x20-\x7e]+$/.test(all), "a plain keyboard types all of it", (all.match(/[^\x20-\x7e]/g) || []).join(""));
+  const long = lines.filter((l) => l.split(" ").length > MOST_WORDS);
+  chk(!long.length, `no sentence is longer than ${MOST_WORDS} words`, long.join(" | "));
+  const said = beatsOf(story).flatMap((b) => [b.say, b.look]).filter(Boolean).join(" ");
+  const bad = `${all} ${said}`.split(/[^A-Za-z']+/).filter((w) => w && isBlocked(w));
+  chk(!bad.length, "the word filter lets every word by", bad.join());
+
+  console.log("B. the drawing");
+  const unknown = beatsOf(story).flatMap((b) => Object.entries(b.set).filter(([k, v]) => !(k in story.start.set) || (String(v) !== String(story.start.set[k]) && !scene.css.includes(`[data-${k}="${v}"]`))).map((x) => x.join("=")));
+  chk(!unknown.length, "its style sheet knows every state", unknown.join());
+  const beats = beatsOf(story); let w = 0;
+  chk(lines.every((l) => { const from = w; w += l.split(" ").length; return beats.some((b) => b.say && b.after > from && b.after <= w); }) && beats.at(-1).look, "every sentence has a caption, and the last picture is told whole");
+  chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') , "nothing runs by itself, and the names can be taken away");
+  const kb = gzipSync(J({ story, scene, unit: { ...u, story: 0, scene: 0 } }), { level: 9 }).length / 1024;
+  chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
+
+  console.log("C. the check");
+  const wrong = u.check.filter((q) => !mark(q.answer, q).right || mark("", q).right || mark("I do not know", q).right || mark(q.ask.replace(/.*"(.+)".*/, "$1"), q).right);
+  chk(!wrong.length, "each answer is right by its own keys, and the question's own words are not", wrong.map((q) => q.ask).join(" | "));
+  chk(u.check.every((q) => !q.part || (q.seen || "").length > 20), "a numbered part is told in words as well");
+  chk(u.check.every((q) => !lines.some((l) => tidy(l) === tidy(q.ask)) && q.why && q.term), "no question repeats a sentence, and each says why");
+}
+{
+  console.log("\n## The rules of an answer, and of coming back");
+  const Q = { keys: [[["nucleus"], ["no", "lack"]]], not: ["wall"] };
+  chk(mark("Bacteria LACK a nucleus.", Q).right && mark("no nucleus", Q).right && !mark("nucleus", Q).right && !mark("no nucleus, a wall", Q).right, "key words decide, in any wording");
+  chk(mark("no nucleous", Q).spelled === "nucleus" && !mark("no nukleuss", Q).right, "a slip is right and shown, and two in a short word are not");
+  let u = null, now = Date.parse("2026-12-23T12:00:00Z");
+  u = afterCheck(u, { right: 5, of: 6, now });
+  const first = (Date.parse(u.due) - now) / DAY; now = Date.parse(u.due); u = afterCheck(u, { right: 4, of: 4, now });
+  const second = (Date.parse(u.due) - now) / DAY; now = Date.parse(u.due); u = afterCheck(u, { right: 4, of: 4, now });
+  chk(first === UNIT_DAYS[0] && second === UNIT_DAYS[1] && u.due === null, "a check comes back twice", J([first, second, u]));
+  let t = afterAnswers({}, "x", [{ term: "a", right: false }, { term: "b", right: true }], now), days = [];
+  chk(J(Object.keys(t)) === '["x:a"]', "a word missed is remembered, and a word known is not");
+  chk(!dueUnits({ x: u }, t, now).length && J(dueUnits({ x: u }, t, now + TERM_DAYS[0] * DAY)) === '["x"]', "then it brings the unit back by itself on its day");
+  chk(questionsFor([{ term: "b" }, { term: "c" }, { term: "a" }, { term: "d" }, { term: "e" }], { again: true, terms: t, unit: "x" }).map((q) => q.term).join("") === "abcd".slice(0, SHORT), "missed words are asked first, and few of them");
+  while (t["x:a"]) { days.push((Date.parse(t["x:a"].due) - now) / DAY); t = afterAnswers(t, "x", [{ term: "a", right: true }], now); }
+  chk(J(days) === J(TERM_DAYS), "each right answer puts it further off, and the last lets it go", J(days));
+}
+
+if (!B) console.log("\n(BASE_URL not set: the browser half was skipped)");
+else {
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const { readUntil } = await import("./lib/settled.mjs");
+  const browser = await chromium.launch();
+  const { s, u, n } = UNITS[0], TEXT = linesOf(u.story).join(" "), URL_ = `${B}/courses/unit/?c=${s.id}&u=${n}`;
+  const open = async (ctx = {}, prefs = null) => {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...ctx }), p = await c.newPage(), errors = [], sent = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("request", (r) => { if (r.method() === "POST") sent.push(r.postData() || ""); });
+    if (prefs) { await p.goto(`${B}/courses/`, { waitUntil: "load" }); await edit(p, { preferences: prefs }); }
+    await p.goto(URL_, { waitUntil: "load" });
+    await p.waitForSelector("#story[data-ready]");
+    return { p, errors, sent, close: () => c.close() };
+  };
+  const edit = (p, more) => p.evaluate(async (m) => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { for (const [k, v] of Object.entries(m)) x[k] = { ...(x[k] || {}), ...v }; return x; }); }, more);
+  const kept = (p) => p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return { u: x.courseUnits || {}, t: x.courseTerms || {}, runs: (x.sessions || []).length }; });
+  const read = (p) => p.evaluate(() => {
+    const shown = (e) => !!e && e.getClientRects().length > 0, $ = (id) => document.getElementById(id), svg = document.querySelector("#story-picture svg"), names = svg.querySelector('[class$="-names"]');
+    return { state: $("story").dataset.state, place: $("story-place").textContent, ask: $("unit-ask").textContent, told: $("unit-told").textContent, focus: document.activeElement.id, picture: shown($("story-picture")), names: getComputedStyle(names).opacity, describe: shown($("story-describe")), end: $("story-end-line").textContent, wide: document.documentElement.scrollWidth <= innerWidth };
+  });
+  const toTerms = async (p) => { await p.click("#story-go"); await p.keyboard.type(TEXT, { delay: 4 }); return readUntil(() => read(p), (r) => r.state === "study" && r.ask); };
+  const answer = async (p, t) => { await p.keyboard.type(t, { delay: 4 }); await p.keyboard.press("Enter"); const r = await read(p); await p.keyboard.press("Enter"); return r; };
+
+  const parts = await Promise.all([
+    (async () => {
+      const out = [], { p, errors, sent, close } = await open();
+      const t = await toTerms(p);
+      out.push([t.ask === u.terms[0].term && t.focus === "unit-answer" && t.picture, "D. the last sentence leads to the terms, with the keys in the field", J(t)]);
+      for (const [i, x] of u.terms.entries()) { await readUntil(() => read(p), (r) => r.ask === x.term); await p.keyboard.type(x.term.toLowerCase(), { delay: 4 }); if (i === u.terms.length - 1) await readUntil(() => read(p), (r) => /^Question/.test(r.place)); }
+      const q = await read(p);
+      out.push([q.ask === u.check[0].ask && q.place === `Question 1 of ${u.check.length}` && q.focus === "unit-answer", "D. each term typed once leads to the next, and the last to the check", J(q)]);
+      out.push([!q.picture && !q.describe, "D. in the check the drawing is gone, and Describe the picture with it", J(q)]);
+      await p.keyboard.press("Enter");
+      out.push([/Nothing typed yet/.test((await read(p)).told), "D. an empty answer is not marked"]);
+      await p.click("#unit-hint");
+      out.push([new RegExp(`First letter: ${u.check[0].answer[0]}`, "i").test((await read(p)).told) && (await read(p)).focus === "unit-answer", "D. First letter gives it, and the keys stay in the field"]);
+      const marks = [];
+      for (const [i, x] of u.check.entries()) {
+        if (x.part) { const r = await readUntil(() => read(p), (v) => v.picture && v.names === "0"); out.push([r.picture && r.names === "0", `D. part ${x.part} is asked for on the drawing, without its name`, J(r)]); }
+        const long = x.answer.split(" ").find((w) => w.length >= 7) || x.answer;
+        marks.push(await answer(p, i === 0 ? "the moon" : i === 2 ? x.answer.replace(long, long.slice(0, 3) + long.slice(4)) : x.answer));
+      }
+      out.push([/^Not this time\./.test(marks[0].told) && marks[0].told.includes(u.check[0].why) && marks.slice(1).every((m) => /^Right\./.test(m.told)), "D. a wrong answer is told why, and the others are right", J(marks.map((m) => m.told))]);
+      out.push([/It is spelled/.test(marks[2].told) && marks.every((m) => m.focus === "unit-next"), "D. a slip is right and its spelling shown; Next has the focus"]);
+      const end = await read(p), k = await kept(p);
+      out.push([end.state === "end" && end.focus === "story-end-title" && end.end.startsWith(`${u.check.length - 1} of ${u.check.length} right. The check comes back on `) && end.names === "1", "D. the end says the count and the day it comes back", J(end)]);
+      out.push([J(Object.keys(k.t)) === J([`${u.id}:${u.check[0].term}`]) && k.u[u.id].right === u.check.length - 1 && k.runs === 0, "D. the count, the day, and the word missed are kept, and no run", J(k)]);
+      out.push([!J(k).includes("the moon") && !sent.some((x) => /moon|courseTerms/.test(x)), "D. what was typed is kept nowhere and sent nowhere"]);
+      const src = await p.evaluate(() => ({ line: document.getElementById("unit-read").textContent, n: document.querySelectorAll("#unit-sources a").length }));
+      out.push([src.n === Object.keys(u.sources).length && src.line === `Checked against ${src.n} sources on ${new Date(`${u.read.day}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`, "D. the sources stand at the end, with the day", J(src)]);
+
+      await p.goto(`${B}/courses/`, { waitUntil: "load" });
+      const row = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).textContent();
+      out.push([await row() === `${u.check.length - 1} of ${u.check.length}`, "E. the unit's row says how it went"]);
+      await edit(p, { courseUnits: { [u.id]: { ...k.u[u.id], due: "2026-01-01T00:00:00.000Z" } } });
+      await p.reload({ waitUntil: "load" });
+      out.push([await row() === "Check due", "E. and on its day, that the check is due"]);
+      await p.click("#checks-back");
+      out.push([await row() !== "Check due" && await p.getAttribute("#checks-back", "aria-checked") === "false", "E. the switch stops it"]);
+      await p.click("#checks-back");
+      await p.goto(URL_, { waitUntil: "load" });
+      await p.waitForSelector("#story[data-ready]");
+      await p.click("#unit-again");
+      const back = await read(p);
+      out.push([back.place === `Question 1 of ${SHORT}` && back.ask === u.check[0].ask && back.focus === "unit-answer", "E. the unit opens on it, four questions, the word missed first", J(back)]);
+      out.push([!errors.length, "no error on the way", errors.join(" | ")]);
+      await close();
+      return out;
+    })(),
+    (async () => {
+      const out = [], { p, close } = await open({ viewport: { width: 390, height: 480 }, hasTouch: true, isMobile: true, colorScheme: "dark" }, { saveResults: false });
+      const cut = [], whole = async (id, what) => { const r = await p.evaluate((q) => { const e = document.getElementById(q); e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { b: [b.left, b.right, b.top, b.bottom], ok: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth }; }, id); if (!r.ok) cut.push(`${what} ${J(r.b)}`); };
+      await toTerms(p);
+      for (const id of ["unit-ask", "unit-means", "unit-answer"]) await whole(id, `term ${id}`);
+      await p.click("#unit-mark");
+      for (const x of u.check) { for (const id of ["unit-ask", "unit-answer"]) await whole(id, x.ask); await p.focus("#unit-answer"); await p.keyboard.type(x.answer); await p.keyboard.press("Enter"); await whole("unit-told", `why: ${x.ask}`); await p.keyboard.press("Enter"); }
+      out.push([!cut.length, "F. on a phone with its keyboard up each question, its field, and its answer can be read whole", cut.join(" | ")]);
+      const k = await kept(p), end = await read(p);
+      out.push([!Object.keys(k.u).length && !Object.keys(k.t).length && !/comes back/.test(end.end), "E. with Save results off nothing is kept, and nothing is promised", J([k, end.end])]);
+      const roles = await p.evaluate(() => ({ told: document.getElementById("unit-told").getAttribute("role"), by: document.getElementById("unit-answer").getAttribute("aria-labelledby"), more: document.getElementById("unit-answer").getAttribute("aria-describedby") }));
+      out.push([roles.told === "status" && roles.by === "unit-ask" && roles.more === "unit-means", "F. the field is named by its question, and the answer is spoken", J(roles)]);
+      await close();
+      return out;
+    })(),
+    (async () => {
+      const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
+      await p.goto(`${B}/courses/unit/?c=biology&u=99`, { waitUntil: "load" });
+      const said = await readUntil(() => p.evaluate(() => { const e = document.getElementById("story-missing"); return e.hidden ? "" : e.textContent; }), (t) => t);
+      await p.goto(`${B}/menu/learn/`, { waitUntil: "load" });
+      const link = await p.locator('main a[href="/courses/"]').count();
+      await c.close();
+      return [[/no unit at this address/.test(said), "D. an address with no unit says so", said], [link > 0, "D. Learn leads to Subjects"]];
+    })(),
+  ]);
+  console.log("\n## The page");
+  for (const row of parts.flat()) chk(...row);
+  await browser.close();
+}
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

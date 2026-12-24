@@ -39,5 +39,5 @@ export function draw(scene, set, { box = "wide", uid = "s", day = false } = {}) 
   const attrs = Object.entries(set).map(([k, v]) => `data-${k}="${v}"`).join(" ");
   return scene.svg.replaceAll("~", `${uid}-`)
     .replace(/viewBox="[^"]*"/, `viewBox="${scene.boxes[box]}"`)
-    .replace("<svg ", `<svg ${attrs}${day ? ' data-by="day"' : ""} `);
+    .replace("<svg ", `<svg data-box="${box}" ${attrs}${day ? ' data-by="day"' : ""} `);
 }

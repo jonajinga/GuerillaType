@@ -12,7 +12,7 @@ Before that you need a way back that does not hang on the numbers: a passkey, or
 
 Once a place is made, your picture's menu has **Who is typing?** Press the child's face to open their place. Yours closes in every tab, and it closes by itself after half an hour in which nobody typed, pressed, or scrolled. Nothing of yours is deleted.
 
-A child's place has the lessons, the tests, the books, and the games played alone, with stats and settings of its own. It has no leaderboards, no strangers, no friends or camps, no chat or messages, no trades, no Share, and nothing about giving. It is not counted in the visits or the site totals. It needs no connection.
+A child's place has the lessons, the tests, the books, and the games played alone, with stats and settings of its own. On its poetry page are the poems from children's books. It has no leaderboards, no strangers, no friends or camps, no chat or messages, no trades, no Share, and nothing about giving. It is not counted in the visits or the site totals. It needs no connection.
 
 ### Come back to your own
 

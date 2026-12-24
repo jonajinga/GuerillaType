@@ -1,0 +1,65 @@
+/* What a person chose on a chart, kept in the profile's preferences under
+   `charts`, one small object for each chart (plans/results-sections.md,
+   sections 3 and 9):
+
+     charts = { run: { off: ["raw"], table: true, sort: { by: "speed", dir: "desc" } } }
+
+   `off` is the lines turned off, `table` whether the table stands in the
+   chart's place, and `sort` how the table is sorted. A part at its default is
+   left out, and `charts` itself when nothing is chosen. It syncs and goes
+   into the settings file like any setting.
+
+   "run" is the chart of one run (stats/run-detail.js), on the results card,
+   in Stats, and on a shared run's page. The three switches under Settings,
+   After a run, Results card write the same `off` (util/results-layout.js), so
+   Settings and the chart cannot disagree.
+
+   Until December 23, 2026 the lines were part of the card's custom layout
+   (cardChart). A person whose card is Custom starts from those until they
+   choose again; cardChart's own three values are never changed here, since an
+   older copy of the site on another device still reads them. */
+
+import { getActive, updateActive } from "../profiles.js";
+
+export const RUN_LINES = ["speed", "raw", "errors"];
+/* The table's columns, and the sort it has when none is kept. */
+const RUN_COLUMNS = ["time", ...RUN_LINES];
+const FIRST = { by: "time", dir: "asc" };
+
+const map = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const prefsNow = () => { try { return map(map(getActive()).preferences); } catch { return {}; } };
+/* The lines the older custom layout turned off. */
+const olderOff = (prefs) => { const c = map(prefs.cardChart); return RUN_LINES.filter((id) => c[id] === false); };
+
+/* The run chart's choices, read tolerantly: an unknown line, column, or
+   direction is dropped. */
+export function runChoices(prefs = prefsNow()) {
+  const p = map(prefs), run = map(map(p.charts).run), sort = map(run.sort);
+  const off = Array.isArray(run.off) ? RUN_LINES.filter((id) => run.off.includes(id)) : p.resultsCard === "custom" ? olderOff(p) : [];
+  return {
+    off,
+    table: run.table === true,
+    sort: RUN_COLUMNS.includes(sort.by) ? { by: sort.by, dir: sort.dir === "desc" ? "desc" : "asc" } : { ...FIRST },
+  };
+}
+
+/* Write some of the run chart's choices into a profile's preferences. */
+export function putRunChoices(prefs, next) {
+  const run = { ...map(map(prefs.charts).run) };
+  if (next.off) {
+    run.off = RUN_LINES.filter((id) => next.off.includes(id));
+    /* "Every line on" is kept in words when the older layout says otherwise,
+       or that layout would turn the line off again. */
+    if (!run.off.length && !olderOff(prefs).length) delete run.off;
+  }
+  if (typeof next.table === "boolean") { if (next.table) run.table = true; else delete run.table; }
+  if (next.sort) { if (next.sort.by === FIRST.by && next.sort.dir === FIRST.dir) delete run.sort; else run.sort = { by: next.sort.by, dir: next.sort.dir }; }
+  const charts = { ...map(prefs.charts) };
+  if (Object.keys(run).length) charts.run = run; else delete charts.run;
+  if (Object.keys(charts).length) prefs.charts = charts; else delete prefs.charts;
+}
+export const keepRunChoices = (next) => !!updateActive((p) => {
+  p.preferences = p.preferences || {};
+  putRunChoices(p.preferences, next);
+  return p;
+});

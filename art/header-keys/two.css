@@ -1,0 +1,8 @@
+/* 2. The buttons at the right are keys, up at rest. The names stay words. */
+@media (min-width:768px){
+.site-header :is(.header-search,.header-pic){--ky:-1px;--ke:3px;--kc:var(--key-cap);color:var(--key-word)}
+.site-header .header-pic[aria-current],.site-header .header-pic[aria-expanded="true"]{--ky:1px;--ke:1px}
+.site-header :is(.header-search,.header-pic):is(:active,[data-down]){--ky:2px;--ke:0px}
+.site-header__tools .header-pic.header-pic{margin-right:-4px}
+}
+@media (min-width:768px) and (hover:hover){.site-header :is(.header-search,.header-pic):hover{--kc:color-mix(in srgb,var(--fg-0) 7%,var(--key-cap))}}

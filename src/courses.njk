@@ -1,0 +1,32 @@
+---
+layout: layouts/base.njk
+title: "Subjects"
+description: "Learn a subject as you type it. Each sentence draws a part of the picture, and a short check asks what you learned."
+permalink: /courses/
+pageSlug: courses
+---
+{#- Subjects (plans/stories-and-courses.md, C1): each with its units, one
+    row apiece. A row says that the unit was done here, or that its check
+    has come back (pages/courses-page.js; story/check.js, dueUnits). The
+    switch keeps checks from coming back. -#}
+{% import "partials/apple.njk" as apple %}
+<div class="subjects">
+{{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Type a sentence, and the picture gains the part it speaks of.", more: ["A short check follows. It comes back in two days, and again a week after that, since coming back is where most of the learning is."], info: { label: "About subjects", guide: "subjects", tip: true } }) }}
+<style>{% for s in subjects %}{{ s.css | safe }}{% endfor %}</style>
+{%- for s in subjects %}
+<section class="subject" aria-labelledby="subject-{{ s.id }}">
+  <div class="subject__cover" aria-hidden="true">{{ s.cover | safe }}</div>
+  <div class="subject__words">
+    <h2 class="subject__title" id="subject-{{ s.id }}">{{ s.title }}</h2>
+    <p class="subject__about">{{ s.about }}</p>
+    {% call apple.rows() %}{% for u in s.units %}
+      <li><a class="glist__row" href="{{ u.href }}" data-unit="{{ u.id }}"><span class="glist__label">{{ u.title }}<span class="glist__sub">{{ u.ages }}</span></span><span class="glist__value" data-unit-state></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+    {% endfor %}{% endcall %}
+  </div>
+</section>
+{%- endfor %}
+<div class="glist subjects__set"><div class="glist__group"><div class="glist__rows">
+  <button type="button" class="glist__row" role="switch" id="checks-back" aria-checked="true"><span class="glist__label">Checks come back</span><span class="switch__track" aria-hidden="true"></span></button>
+</div></div></div>
+</div>
+<script type="module" src="/assets/js/pages/courses-page.js?v={{ cssVersion }}"></script>

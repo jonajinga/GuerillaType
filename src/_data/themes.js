@@ -53,6 +53,7 @@
  *   bad  (wrong keystroke)       >= 3.0  (it is underlined too)
  *   accent (caret), good, warn,
  *   focus, rule, secondary       >= 3.0  (AA, non-text / UI)
+ * and focus >= 3.0 on every other surface it is drawn on (expand).
  * These are the ratios the eleven original themes met, measured
  * before the rewrite; see scripts/check-themes.mjs.
  */
@@ -501,6 +502,9 @@ const TOKEN_NAMES = [
   "good", "bad", "warn", "focus",
 ];
 
+/* How much ink is in the tinted grounds a focus ring can lie on. */
+const RING_TINTS = [0.07, 0.14];
+
 function expand(t) {
   const dark = t.mode === "dark";
   const away = dark ? "#FFFFFF" : "#000000";   // further from the paper
@@ -524,11 +528,16 @@ function expand(t) {
      and a dozen of the upstream palettes failed the game's gate. */
   const fillable = (c) => ensureContrast(ensureContrast(c, bg, 4, fg), bg1, 3, fg);
   const secondary = fillable(t.secondary || t.focus);
+  const bg3 = surface(t.bgDeep, tint(bg2, [0.12, 0.08, 0.04]));
+  /* The focus ring is drawn round things on every surface, not only on
+     the paper: the panels, and the tints of the ink that the header's row
+     (7%) and the phone bar's plate (14%) are filled with (navigation.css). It reaches 3:1 on each of them. */
+  const ring = [bg, bg1, bg2, bg3, ...RING_TINTS.map((k) => mix(bg, fg, k))].reduce((c, on) => ensureContrast(c, on, 3, fg), t.focus);
   const tokens = {
     "bg-0": bg,
     "bg-1": bg1,
     "bg-2": bg2,
-    "bg-3": surface(t.bgDeep, tint(bg2, [0.12, 0.08, 0.04])),
+    "bg-3": bg3,
     "fg-0": fg,
     "fg-1": fgSoft,
     "fg-2": muted,
@@ -543,7 +552,7 @@ function expand(t) {
     "good": fillable(t.good),
     "bad": ensureContrast(t.bad, bg, 3, fg),
     "warn": ensureContrast(t.warn, bg, 3, fg),
-    "focus": ensureContrast(t.focus, bg, 3, fg),
+    "focus": ring,
   };
   return tokens;
 }

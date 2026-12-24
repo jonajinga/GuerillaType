@@ -105,7 +105,9 @@ const later = {
     /* Earned, a part of the card (December 22) */
     "pref-cardShow-earned",
     /* Save results and your own tags (release 517) */
-    "pref-saveResults", "own-tag-new"],
+    "pref-saveResults", "own-tag-new",
+    /* The sound of the fireworks on a new best, and a show to look at (December 23) */
+    "pref-bestSound"],
   /* Race reminders, a device's notifications group for the daily race
      (release 542) */
   "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
@@ -124,6 +126,7 @@ const LATER_WITH = {
   "pref-dailyPicture": ["background-daily", "background-look", "pref-dailyPicture-note", "bg-grid-kind", "bg-grid-pictures", "own-address"],
   "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
+  "pref-bestSound": ["best-preview", "best-show", "best-show-open", "best-show-value", "best-show-page", "best-show-page-title"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
   "setting-preset-name": ["setting-presets", "setting-preset-save", "setting-presets-note", "setting-presets-status"],
 };

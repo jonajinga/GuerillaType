@@ -50,6 +50,7 @@ const KEEP_NOINDEX = [
   /* Your room's address while the room is put away (site.quarters.shown false; December 20, 2026): it carries noindex only then. */
   [/^\/you\/room\/$/, "Your room, put away for now (site.quarters.shown), which says it is away"],
   [/^\/[prsf]\/$/, "the shell of one person's private link (a progress link, a shared run, a short link, an invite), whose code is the only key to it"],
+  [/^\/poem\/$/, "the shell of a shared poem's page; functions/poem/ opens each poem's own address to search engines"],
 ];
 
 let fails = 0;

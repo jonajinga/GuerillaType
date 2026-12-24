@@ -261,14 +261,15 @@ const DEFAULT_PREFERENCES = {
        focusBlur         the words blurred while the text lacks the keyboard
                          (release 221); off shows them sharp
        glarses           the results card hidden, the numbers in the console
-       bestFireworks     a few seconds of fireworks on any new personal best
+       bestFireworks     fireworks on any new personal best
+                         (fx/best-fireworks.js); a still mark with less motion
+       bestSound         and their sound
        askCoach          the coach's field on /coach/, in the build with accounts
                          (release 433); off, the field and every word of it
                          leave the page and the account service is never asked
        coachCard         the Coaching section of the results card (release 408)
        resultsJump       the page scrolls to the results card when a run ends;
                          off, it stays where it is (polish S1)
-                         (fx/best-fireworks.js); never with reduced motion
        replayColors      "letters" | "words": how the replay colors speed
                          (share/replay.js; polish S2)
        fpsLimit          0 (none) | 60 | 30 | 15: frames a second for the
@@ -283,7 +284,7 @@ const DEFAULT_PREFERENCES = {
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
-  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, coachCard: true, resultsJump: true, replayColors: "letters", fpsLimit: 0,
+  showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, bestSound: true, coachCard: true, resultsJump: true, replayColors: "letters", fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
   commandList: "flat", recentSearches: true, teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
@@ -469,6 +470,8 @@ export function newProfile(name = "Default") {
     // every profile: tt:lesson-best-<n> and tt:collections.
     lessonBests: {},
     storiesDone: {},           // picture stories finished: { <id>: { wpm, acc, at } }, the best run of each
+    courseUnits: {},           // units of subjects typed and checked: { <id>: { typed, at, right, of, round, due } }
+    courseTerms: {},           // the words missed in a check, each with its box and its day; never synced
     collections: [],
     /* Schema 8: XP and levels, measured from skill (engine/skill.js):
        a table per layout and kind of input, the last reading of each
@@ -1222,22 +1225,25 @@ const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen"
 export const LEAVE_OUT_OF_PRESET = [...LEAVE_OUT_OF_FILE, "ownTags", "runTags", "saveResults"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 /* A value a setting can hold: a switch, a number, null, a short string,
-   or a small list or map of those (auto-advance). Anything larger is
-   no setting and is not carried in, whatever the file says. */
-function fileValue(v, nested = false) {
+   or a small list or map of those (auto-advance). What was chosen on the
+   charts is two maps deeper (util/chart-choices.js), `deep`. Anything
+   larger is no setting and is not carried in, whatever the file says. */
+const DEEP_IN_FILE = { charts: 2 };
+function fileValue(v, nested = false, deep = 0) {
   if (v === null || typeof v === "boolean") return true;
   if (typeof v === "number") return Number.isFinite(v);
   if (typeof v === "string") return v.length <= 120;
-  if (nested || !v || typeof v !== "object") return false;
+  if ((nested && !(deep > 0)) || !v || typeof v !== "object") return false;
+  const in1 = nested ? deep - 1 : deep;
   if (Array.isArray(v)) return v.length <= 100 && v.every((x) => fileValue(x, true));
   const ks = Object.keys(v);
-  return ks.length <= 100 && ks.every((k) => FILE_KEY.test(k) && fileValue(v[k], true));
+  return ks.length <= 100 && ks.every((k) => FILE_KEY.test(k) && fileValue(v[k], true, in1));
 }
 function fileGroup(src, leave) {
   const out = {};
   if (!src || typeof src !== "object" || Array.isArray(src)) return out;
   for (const k of Object.keys(src).slice(0, 300)) {
-    if (leave.includes(k) || !FILE_KEY.test(k) || !fileValue(src[k])) continue;
+    if (leave.includes(k) || !FILE_KEY.test(k) || !fileValue(src[k], false, Object.hasOwn(DEEP_IN_FILE, k) ? DEEP_IN_FILE[k] : 0)) continue;
     out[k] = src[k];
   }
   return out;

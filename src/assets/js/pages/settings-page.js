@@ -475,6 +475,7 @@ export function mountSettingsPage({ signal } = {}) {
     const daily = document.getElementById("pref-dailyPicture");
     set("pref-background-value", daily && daily.checked ? "Daily" : shortValue(document.getElementById("pref-background")));
     set("results-card-value", shortValue(document.getElementById("pref-resultsCard")));
+    { const show = document.getElementById("pref-bestFireworks"); if (show) set("best-show-value", show.checked ? "On" : "Off"); }
   }
 
   /* ---------------- Show only changed ---------------- */

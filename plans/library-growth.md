@@ -1,0 +1,161 @@
+# The library: how far it can grow
+
+Written December 23, 2026, beside [poems.md](poems.md). The owner asked whether the library of books could be greatly expanded as the poems could. This is the evaluation, with measured figures. Nothing here is built.
+
+## The short answer
+
+Yes in kind, but not in thousands, and not by a program alone. The library already holds nearly everything Standard Ebooks makes. What remains is Project Gutenberg, whose catalog is vast and whose texts need an editor. Of 22 good books put through the site's own importer, **none came out ready**. I advise a first batch of 24 books, each mended and read, and a better importer before any more.
+
+## 1. What "greatly expand" could mean
+
+| Source | What it has | What it offers us |
+|---|---|---|
+| Standard Ebooks | 1,541 of our 1,584 books are theirs | Their new releases, about 15 a month by the count in `notes/standard-ebooks.md`. The best books to add, and the easiest. |
+| Project Gutenberg | 61,705 English texts in the public domain in the United States | 52,660 that we do not have by title and author |
+| Wikisource | Books proofread against pictures of their pages | A few by hand. It refused some of my requests at ten seconds apart, and again at forty-five, so a bulk import is out. |
+
+**How many are worth having.** That a book exists is a poor test, and that it is opened is hardly better: nearly every book in the Gutenberg catalog is fetched 200 times a month. I used three tests in turn:
+
+1. Prose with an author, whole in one book, not a periodical, a reference work, verse or a play: 41,887.
+2. Opened at least 1,000 times in the catalog's last 30 days: 5,125. The newest books stand too high in this count, because every new book is opened at first.
+3. Chosen by reading the list: a book a person would look for by name, that we lack. From the 520 most opened I chose 64, about one in eight.
+
+Four of the 64 proved to be here already, inside a larger collection. If the rate held for all 5,125 there would be about 600. It will fall further down the list, so **300 to 600 is my estimate of the books worth having**, and it is an estimate.
+
+## 2. How good the texts are
+
+I put 22 of the 64, drawn at random, through `scripts/ingest-books.mjs` in a scratch copy. Second readers, coding agents who had no part in the import, read three passages of each beside the source, 29,735 words in all, and every chapter list.
+
+| | Of 22 |
+|---|---|
+| Ready to ship as it came out | 0 |
+| Chapters right | 0 |
+| Chapters mendable by hand | 6 |
+| Chapters wrong: missing, run together, or taken from a contents page | 16 |
+| With note numbers, footnotes, contents, captions or an editor's pages set as text | 18 |
+
+They found 23 misprints, or about 8 in 10,000 words, most of them already in the source: "a black threatening mad had come" for "man". That figure is a floor, since a wrong word that makes sense is not seen without the printed page, and the pictures of those pages cannot be reached from here. The importer also breaks long paragraphs in the middle of a sentence, 132 faults of that kind in the passages, and drops accents, so "à priori" is typed "a priori".
+
+By contrast every Standard Ebooks import is checked word for word, from pages whose chapters are marked. The 22 plain texts mark nothing. Gutenberg's web pages do mark headings, notes and pages, so **an importer that reads those pages** is the first thing to build.
+
+**Rights need a person too.** The copy of Pascal's *Pensées* opens with an introduction of 1931 by T. S. Eliot, and the copy of *Relativity* carries a web archive's page. The catalog's word covers the file. It does not say what each part is or when it was written.
+
+## 3. What a book costs
+
+Measured by building the site twice on this machine, as it is and with 200 more books of ordinary size (copies of ours under new names):
+
+| | As it is | With 200 more | Each book |
+|---|---|---|---|
+| Files in the whole build | 19,484 | 20,014 | 2.7, and one more with a cover picture |
+| Files sent to the site's host | 12,169 | about 12,371 | 1 |
+| Size of the build | 2,150 MB | 2,289 MB | 0.7 MB |
+| Time to build | 274 s | 296 s | 0.1 s |
+| JSON in the repository | 925 MB | 1,038 MB | 0.6 MB, about 0.2 MB packed |
+
+The builds left out the link-preview cards, and this is not the host's machine. Time is not the limit. The host gives a build 20 minutes.
+
+**The largest number the design can hold:**
+
+- **The whole build** passes our limit of 20,000 files after about 130 more books with covers, or 180 without. The poems want 350 of the same files.
+- **Files sent** leave room for about 790 books. With a margin of 500 for everything else the site will grow by, about 300.
+- **The repository** would pass 1,200 MB of book text at about 2,050 books.
+
+So the present design holds **about 1,900 books with a margin**, if the first limit is lifted (question 6 in [poems.md](poems.md)). Several thousand would need each book's page to be answered by a function, as the new poems' pages are. I would not build that for books nobody has asked for.
+
+## 4. Should the texts leave the repository?
+
+The owner decided on December 21, 2026 that the reading data stays in it ([open-source.md](open-source.md), section 3). **I recommend keeping that decision.**
+
+- *For staying:* mending a book is the easiest way in for someone who does not write code. The text is there to read, change and send back, and no build waits on another host.
+- *For leaving:* a copy of the repository without its history is already about 815 MB packed. `docs/start.md` has a lighter clone for this.
+
+**The one-time tidying of the history** should drop only what is no longer used, above all the old Gutenberg texts that the Standard Ebooks editions replaced. If the texts are ever to leave, that is the moment, since a second rewrite would break every copy a second time. So the owner should settle this question before the tidying, and not after.
+
+## 5. Covers
+
+All Standard Ebooks books have a cover picture. A book without one leaves its space empty in a list, and on a shelf shows its title on a plain ground. For new books I recommend **a cover drawn by the page itself**: the title and author in the site's reading type, between two rules, on one of six dark grounds (board 10). It is no file, needs no rights, and looks meant. A painting may take its place later, by the rules the covers have now.
+
+## 6. What I recommend
+
+1. **Keep taking every new Standard Ebooks release.** Their text comes from their repositories on GitHub. The sync tool also reads the new-releases feed on their website, and if nothing at all is to be fetched from there, it needs another way to learn of a new book.
+2. **Build the importer for Gutenberg's web pages (LG1),** with a check of every word against the source, chapters from the page's own headings, and notes, captions and editors' pages left out.
+3. **Ship a first batch of 24 (LG2),** about 13 MB, each with its chapters checked against its contents page, its rights recorded, and 5,000 words read by a second reader, with no more than 2 misprints left in 10,000 words.
+4. **Count what is typed** as the batches go on. (This first said to wait two months after the 24; section 7 has the decision.)
+
+**The first batch.** Chiefly prose, with few formulas, tables or diagrams:
+
+| Book | Author |
+|---|---|
+| *The Confessions* | St. Augustine |
+| *Narrative of the Captivity and Restoration of Mrs. Mary Rowlandson* | Mary Rowlandson |
+| *Utilitarianism* | John Stuart Mill |
+| *Extraordinary Popular Delusions and the Madness of Crowds* | Charles Mackay |
+| *Emile* | Jean-Jacques Rousseau |
+| *The Garden Party, and Other Stories* | Katherine Mansfield |
+| *How to Live on 24 Hours a Day* | Arnold Bennett |
+| *Public Opinion* | Walter Lippmann |
+| *The Chemical History of a Candle* | Michael Faraday |
+| *The Blue Fairy Book* | Andrew Lang |
+| *The Merry Adventures of Robin Hood* | Howard Pyle |
+| *Japanese Fairy Tales* | Yei Theodora Ozaki |
+| *The Fairy Tales of Charles Perrault* | Charles Perrault |
+| *The Children of Odin* | Padraic Colum |
+| *Notes on Nursing* | Florence Nightingale |
+| *Twice-Told Tales* | Nathaniel Hawthorne |
+| *Kwaidan* | Lafcadio Hearn |
+| *The History of Mary Prince* | Mary Prince |
+| *The Velveteen Rabbit* | Margery Williams Bianco |
+| *The Expedition of Humphry Clinker* | Tobias Smollett |
+| *The Adventures of Roderick Random* | Tobias Smollett |
+| *Democracy in America* | Alexis de Tocqueville |
+| *The Aran Islands* | J. M. Synge |
+| *The Open Boat, and Other Stories* | Stephen Crane |
+
+Each translator's year is still to be shown before its book is taken, and each short story checked against the stories we have.
+
+**I advise against** a bulk import of Gutenberg, books chosen by how often they are opened, books of formulas and diagrams (*Opticks*, *Relativity*, *Chess Fundamentals*), any import from Wikisource by the hundred, and a count of books as a goal.
+
+## 7. Decided
+
+The owner, December 23, 2026: "I want to maximize the music available and poems available and books available."
+
+The owner did not answer the questions one by one. The coordinating session decided these in the owner's place that day, and any of them can be changed:
+
+1. Every book worth having is wanted, 300 to 600 and more if the test in this plan allows, and not a batch of 24 followed by two months of waiting.
+2. The importer for Gutenberg's web pages comes first. The 24 are the first batch, to prove it, and batches of about 50 follow as each passes.
+3. The texts stay in the repository. Its size is measured as the books come.
+4. Covers are drawn by the page.
+5. Every new Standard Ebooks release is taken too. The site learns of them from the repositories on GitHub, never from their website.
+6. Before the library nears 1,900 books, a design comes first for pages answered by a function, with what they cost.
+
+The boards are the private page named in [poems.md](poems.md), "The boards".
+
+## A design for more than 1,900 books
+
+Measured on December 23, 2026, on a build with 1,744 books and the shared poems, accounts off.
+
+| | Now | One more book |
+|---|---|---|
+| Files sent to the site's host | 12,155 of our 13,000 | 1, its page of about 150 KB |
+| Files on the data host | 7,937 | 2 or 3 |
+| The build | 279 seconds | about 0.05 seconds |
+| The repository | 935 MB packed | about 0.2 MB packed |
+
+**The room is larger than I said.** The limit that binds is the 13,000 files sent, now that the whole may pass 20,000. It holds about 840 more books, or some 2,580 in all, if nothing else grows. So nothing need be built at 1,900. I would build the design below at about 2,300, to keep 280 files free for other work.
+
+**The design.** It is the one the poems use (`functions/poem/`).
+
+1. One page is built, `/library/book/`, from the template the books have now, with its parts empty.
+2. A function answers `/library/<slug>/`. It fetches that page and the book's `index.json` from the data host, writes the title, the description, the picture, the chapters and the first page of text into it, and keeps the answer in the cache for a day.
+3. Books keep their addresses. The 400 most opened keep a built page, so most visits never reach the function. The rest lose theirs, which frees about 1,340 files.
+4. The site map, the search, the shelves and Similar books read `library.json`, as now, and do not change.
+5. A book that is not there is the site's own 404. If the data host does not answer, the page goes out empty and the reader asks for the book itself, as it does today when a person turns to another chapter.
+
+**What it costs.**
+
+- *Requests.* The free plan answers 100,000 function calls a day for the whole account. A call is one view of a book without a built page that the cache does not hold. A crawler that reads all 2,000 of them uses 2,000.
+- *Time.* A poem's page takes under 1 ms of the 10 ms a call may use. A book's `index.json` is larger, 20 to 60 KB, so I expect 2 to 3 ms. It must be measured before it is relied on. The first view in a region waits for one fetch from the data host, about a tenth of a second.
+- *Work.* About one release: the function, the template with empty parts, the gates that read a book's built page (`books`, `book-page`, `book-reader`, `seo`, `share-page`, `item-pages`), and a check that the address of every book still answers.
+- *Risk.* A page that is wrong for one book is wrong for all of them. The poems will have run this way for some weeks by then.
+
+**The repository is the other limit.** Every book's text stays in it, by decision. At 0.2 MB a book, 500 more books add about 100 MB to a copy that is 935 MB today. GitHub asks that a repository stay under 5 GB, so this is slow to matter, but every new copy of the site takes longer to fetch.
