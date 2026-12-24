@@ -128,10 +128,10 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
      The bare planes of a pass are kept as one picture, made again twice a
      second, since they drift by less than a pixel in that time. */
   const wets = planes.findIndex((pl) => pl.water), runs = (wets > 0 ? [[0, wets - 1], [wets, planes.length - 1]] : [[0, planes.length - 1]]).map(([from, to]) => ({ from, to, at: -9, cv: null }));
+  function lay(run, t) { run.at = t; run.cv ||= canvas(tmp.width, tmp.height); const c = run.cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tmp.width, tmp.height); c.translate(0, -over * HALF); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, HALF); }
   function* shine(g, i, t) {
     const run = runs.find((v) => v.to === i); if (!run || !planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) return;
-    if (!run.cv) run.cv = canvas(tmp.width, tmp.height);
-    if (t - run.at > 0.5 || t < run.at) { run.at = t; const c = run.cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tmp.width, tmp.height); c.translate(0, -over * HALF); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, HALF); }
+    if (t - run.at > 0.5 || t < run.at) lay(run, t);
     yield;
     tc.globalCompositeOperation = "copy"; tc.drawImage(run.cv, 0, 0);
     tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, (over / h) * lh, lw, lh * (1 - over / h), 0, 0, tmp.width, tmp.height);
@@ -262,5 +262,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       for (const [k, dy, al] of [[1, 0, 0.55], [0.8, q * 0.1, 0.35]]) { g.fillStyle = css(k === 1 ? c : mix(c, L.sky[1], 0.5), al); g.beginPath(); const rr = mulberry32(i * 17 + 3); for (let j = 0; j < heads; j++) { const p2 = (j + 0.5) / heads, a = q * k * (0.2 + 0.3 * Math.sin(p2 * Math.PI) * (0.7 + rr() * 0.6)), cx = x + (p2 - 0.5) * q * 2.4, cy = y - a * 0.35 + dy; g.moveTo(cx + a, cy); g.arc(cx, cy, a, 0, TAU); } g.moveTo(x - q * 1.25, y); g.roundRect(x - q * 1.3, y - q * 0.1 + dy, q * 2.6, q * 0.24, q * 0.12); g.fill(); }
     }
   }
+  /* The kept pictures are made now and not in the first frame that wants
+     them, which would be a hitch as a round begins. */
+  for (const run of runs) if (planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) lay(run, 0);
+  planes.forEach((pl, i) => { if (pl.water || pl.wet) mirrorOf(i); });
   return { draw, parts, sky, S, L, W, planes, foot: h - (def.foot || 44) * S, at: Object.assign((x, up) => [w / 2 + x * S, h - up * S], { scale: S }), crowd: (n) => { share = Math.max(0, Math.min(1, n)); }, cheer: (s = 0.9) => { cheer = reduced ? 0 : s; }, get people() { return Math.round(share * crowd.length); } };
 }
