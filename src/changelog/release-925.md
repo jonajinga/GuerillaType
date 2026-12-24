@@ -1,7 +1,7 @@
 ---
-release: 913
+release: 925
 date: 2026-12-24
-order: 951
+order: 963
 title: "Skyline Guard, in a city"
 labels: [games]
 ---

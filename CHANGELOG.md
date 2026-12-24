@@ -2,14 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 914: Star Shooter over a ringed planet (2026-12-24)
+## Release 926: Star Shooter over a ringed planet (2026-12-24)
 
 - The second game of the sky set (plans/games-art.md), on the parts made for Skyline Guard. games/stars-stage.js draws and knows no rule; games/stars-place.js is the planet; stars-rules.js, the ids, and the bests are untouched. anime.js is no longer asked for by any game.
 - Three ships, open to everyone, that look and turn differently and play the same.
 - scenery/end.js, shared by both: a round's last picture at the head of the end card.
 - `sky-stage` holds this game too, and that an asteroid's lit side is 3 to 1 or better on its edge, over the planet as over the dark.
 
-## Release 913: Skyline Guard on a painted stage (2026-12-24)
+## Release 925: Skyline Guard on a painted stage (2026-12-24)
 
 - The owner: "Have agents apply our new art, style, design, animation, sound effects etc. to all of the other games we already have too". plans/games-art.md is the standard. The rules file, the ids, and the keys of the bests are untouched; `city` stays the word in the code.
 - games/skyline-stage.js draws and knows no rule; games/skyline-place.js is the city, on the Fireworks scenery kit; games/sky-sound.js plays into the shell's own bus, so the Game sounds switch rules it. anime.js is no longer asked for by this game.

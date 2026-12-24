@@ -1,7 +1,7 @@
 ---
-release: 914
+release: 926
 date: 2026-12-24
-order: 952
+order: 964
 title: "Star Shooter, over a ringed planet"
 labels: [games]
 ---
