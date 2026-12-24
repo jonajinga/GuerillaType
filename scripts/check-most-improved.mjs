@@ -268,7 +268,7 @@ if (B && built && API) {
   {
     const { ctx, p } = await open({ body: BOARD({ me: { runsWeek: 2, runsBefore: 7, best: 60, average: 50, gain: null, listed: false, rank: null } }) }, { signedIn: true });
     chk(await vis(p, "#mi-mine") && /^You are not on this board yet\./.test((await p.textContent("#mi-missing")).trim()), "signed in, without enough runs: what is missing (54.4 A)");
-    chk(JSON.stringify(await rows(p, "#mi-mine-rows")) === '["Runs this week = 2/5 (2 of 5)","Runs in the four weeks before = 5/5 (5 of 5)"]', "and the runs in each period", JSON.stringify(await rows(p, "#mi-mine-rows")));
+    chk(JSON.stringify(await rows(p, "#mi-mine-rows")) === '["Runs this week = 2 of 5","Runs in the four weeks before = 5 of 5"]', "and the runs in each period", JSON.stringify(await rows(p, "#mi-mine-rows")));
     chk((await p.getAttribute("#mi-play", "href")) === "/practice/?ranked=time-60" && !(await vis(p, "#mi-signed-out")), "Start a ranked run starts this board's run");
     await ctx.close();
   }

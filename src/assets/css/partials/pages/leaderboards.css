@@ -212,7 +212,7 @@
 .hour-hero.cp-hero .hour-hero__action{margin-top:var(--space-3)}
 .wl-hero{margin-bottom:var(--space-4)}
 .wl-hero .lb__reset::before{content:"\00B7";margin:0 .4em}
-.mi-hero{margin-bottom:var(--space-2)}
+.mi-hero{margin:var(--space-3) 0 var(--space-2)}
 /* "Resets in 5 d 2 h" goes to a line of its own whole. */
 #mi-reset{white-space:nowrap}
 .mi-hero .glist__rows{background:var(--bg-2)}

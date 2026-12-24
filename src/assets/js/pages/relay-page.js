@@ -73,7 +73,25 @@ export function drawParts(r) {
   const note = r.ended
     ? (r.finished ? "Every part is typed." : "The relay ended before every part was typed: nobody was left to take the next one.")
     : now && r.turnEndsAt ? `Part ${now.idx + 1} is ${turnLine(r.turnEndsAt).replace(/^Open/, "open")}.` : "";
-  return section("Parts", "relay-parts-h", rows, note);
+  const sec = section("Parts", "relay-parts-h", rows, note);
+  sec.querySelector("ul").before(track(r.list || []));
+  return sec;
+}
+
+/* The relay as a track: a block for each part, filled once typed, ringed
+   while it is open, with You under yours. The rows under it say the
+   same, so it is out of a screen reader's sight. */
+function track(parts) {
+  const el = document.createElement("div");
+  el.className = "relay-track";
+  el.setAttribute("aria-hidden", "true");
+  for (const p of parts) {
+    const b = document.createElement("span");
+    b.className = p.typed ? "is-on" : p.turn ? "is-open" : "";
+    b.textContent = nameOf(p.holder) === "You" ? "You" : "";
+    el.append(b);
+  }
+  return el;
 }
 
 export function mountRelay() {
@@ -111,7 +129,7 @@ export function mountRelay() {
       parts.push(drawParts(r));
       if (r.open && r.part != null) {
         type.href = `/practice/?relay=${encodeURIComponent(r.id)}`;
-        type.querySelector(".glist__label").textContent = `Type part ${r.part + 1}`;
+        type.textContent = `Type part ${r.part + 1}`;
         typeGroup.hidden = false;
       }
       totalLabel.textContent = r.ended && r.finished ? "Total" : "Total so far";

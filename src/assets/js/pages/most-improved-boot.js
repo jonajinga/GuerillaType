@@ -16,6 +16,7 @@
    The rules are in engine/improved.js, shared with the account service;
    every number here is the service's own. */
 
+import { marksHtml } from "../util/figures.js";
 import { boardName, isBoard, ordinal, resetText } from "../lb/boards.js";
 import { placeLabel } from "../lb/place-cell.js";
 import { codenameBits, PROVEN } from "../social/rank-tag.js";
@@ -112,7 +113,11 @@ function row(label, value) {
   if (Array.isArray(label)) placeLabel(l, ...label); else l.textContent = label;
   const v = document.createElement("span");
   v.className = "glist__value";
-  if (value && typeof value === "object") setCount(v, value.short, value.words); else v.textContent = value;
+  /* A short count is marks (util/figures.js), with its words for a screen
+     reader. */
+  const m = value && typeof value === "object" ? /^(\d+)\/(\d+)$/.exec(value.short) : null;
+  if (m && Number(m[2]) <= 7) v.innerHTML = marksHtml(Number(m[1]), Number(m[2]), { words: value.words });
+  else if (value && typeof value === "object") setCount(v, value.short, value.words); else v.textContent = value;
   r.append(l, v);
   li.append(r);
   return li;

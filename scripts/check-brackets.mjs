@@ -400,7 +400,7 @@ if (B && built && API) {
     chk((await txt(p, "#relay-lede")) === RELAY_LEDE, "the relay page's line, as drawn");
     chk(JSON.stringify(await rows(p, "#relay-list")) === JSON.stringify(["Part 1, SteadyHeron208 = 41.2 s", "Part 2, you = Your turn", "Part 3, LoudCrane55 = Waiting"]),
       "each part in order: its time once typed, Your turn, Waiting", JSON.stringify(await rows(p, "#relay-list")));
-    chk((await txt(p, "#relay-type .glist__label")) === "Type part 2" && (await p.getAttribute("#relay-type", "href")) === "/practice/?relay=relay0001", "Type part 2 opens your part on the practice page");
+    chk((await txt(p, "#relay-type")) === "Type part 2" && (await p.getAttribute("#relay-type", "href")) === "/practice/?relay=relay0001", "Type part 2 opens your part on the practice page");
     chk((await txt(p, "#relay-total-label")) === "Total so far" && (await txt(p, "#relay-total")) === "41.2 s", "the total so far, the sum of the parts typed");
     await ctx.close();
   }

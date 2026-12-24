@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Relay, Camp race, and Most improved, drawn (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. A relay has a track of its parts over the list; a camp race has checks for those who typed it, bars once you may see the speeds, and Type the race as the page's black button; runs still needed on Most improved are marks, and its button has the site's shape.
+
 ## Release tba: Teams, Your rival, Books together, Flags, and Service (2026-12-24)
 
 - The second sweep of `plans/plain-to-seen.md`. Bars for the four teams, for you and a rival with the gap hatched, for the chapters of a book two people type, and for each flag's rating, each on one scale from zero. The unit is said once. The Service board's rules leave the page, since the guide says every one of them.
