@@ -5,5 +5,5 @@ order: 9833
 title: "The pale lizards of White Sands"
 labels: [lessons]
 ---
-- New: Evolution is Biology's sixth unit. See how the lizards of a white desert came to be pale, though no lizard ever changed its own color.
-- New: It ends with fossils in layers of rock, and a tree on which all living things stand at one height.
+- New: Evolution is Biology's sixth unit. See how the lizards of a white desert came to be pale, though no lizard changed its own color to suit the sand.
+- New: It ends with fossils in layers of rock, and a tree with living things of today at its tips, all at one height.
