@@ -5,16 +5,18 @@
    Units: x 0 is the middle of the river and y 0 the ground the teams stand
    on. The river itself is drawn each frame (river()), since it rises: its
    edges are the lines the rules draw in. */
-import { litPainter, poly, ell, css, mix, tint, clamp, lerp, ease, TAU, P, mulberry32, form } from "../../src/assets/js/games/bout/lit.js";
-import { shade, house, strung } from "../../src/assets/js/games/scenery/kit.js";
-import { TREES, tuft, fern, rock, flower, bush } from "../../src/assets/js/games/scenery/woods.js";
+import { litPainter, poly, ell, css, mix, tint, clamp, lerp, ease, TAU, P, mulberry32, form } from "./lit.js";
+import { shade, house, strung } from "../scenery/kit.js";
+import { TREES, tuft, fern, rock, flower, bush } from "../scenery/woods.js";
 
 const SUN = [255, 214, 150];
 export const FORD = {
   name: "The ford", drop: "water",
   layout(w, h, size) {
     const S = Math.max(0.52, Math.min(1.35, h / 400)), half = w / S / 2, tight = clamp((half - 270) / 170), u = lerp(8.4, 16, tight), gap = lerp(size > 3 ? 34 : 43, 64, tight), first = u * 5 + lerp(44, 62, tight);
-    return { S, half, y0: h * 0.735, u, gap, first, tall: lerp(84, 104, tight) };
+    /* The last of a side that is winning still has its back in the picture. */
+    const tall = lerp(84, 104, tight), fit = Math.min(1, (half - 6) / (first + (size - 1) * gap + tall * 0.62 + u * 5));
+    return { S, half, y0: h * 0.735, u: u * fit, gap: gap * fit, first: first * fit, tall: tall * fit };
   },
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 6, mill = -Math.min(half * 0.6, 250);

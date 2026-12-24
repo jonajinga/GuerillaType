@@ -161,7 +161,7 @@ else {
     return out;
   };
   async function playOut(view, opts, name) {
-    const { ctx, p, errors } = await open(view, { rate: opts.mode === "calm" ? 4 : 2, ...opts });
+    const { ctx, p, errors } = await open(view, { rate: 2, ...opts });
     const faults = new Set(), said = [], seen = new Set();
     await p.exposeFunction("__said", (t) => said.push(t));
     await p.evaluate(() => new MutationObserver(() => { const t = document.getElementById("gx-live").textContent.trim(); if (t) window.__said(t); }).observe(document.getElementById("gx-live"), { childList: true, characterData: true, subtree: true }));
@@ -181,7 +181,7 @@ else {
       const guarding = s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3);
       const word = guarding ? [...s.guard].slice(s.guarded) : [...s.word].slice(s.typed, s.wind || s.bossId === "back" ? undefined : s.typed + 3);
       /* About 50 wpm in the round's own time, so the bosses get to wind up. */
-      for (const c of word) { await p.keyboard.press(c); if (opts.mode !== "calm") await p.waitForTimeout(95); }
+      for (const c of word) { await p.keyboard.press(c); await p.waitForTimeout(opts.mode === "calm" ? 30 : 95); }
     }
     await p.waitForTimeout(300);
     const end = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, costs: window.__ttGame.frameCosts().sort((a, b) => a - b), by: ((JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /profiles/.test(k) && localStorage.getItem(k).includes("byMode"))) || "null") || {}), JSON.stringify(localStorage)) }));

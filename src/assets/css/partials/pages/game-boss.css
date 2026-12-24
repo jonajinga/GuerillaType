@@ -120,7 +120,7 @@
 .gx-boss--lit .gx-boss__fig{display:none}
 .gx-boss--lit .gx-boss__top{position:relative;z-index:1;max-width:none;padding:var(--space-2) var(--gutter) var(--space-3);color:var(--lit-paper);text-shadow:0 1px 2px var(--lit-ink),0 0 6px var(--lit-ink);background:linear-gradient(rgb(12 15 26 / .8),rgb(12 15 26 / .66) 78%,rgb(12 15 26 / 0))}
 .gx-boss--lit .gx-boss__name{max-width:none}
-.gx-arena:has(.gx-boss--lit) .gx-count{color:#f6efdd;text-shadow:0 2px 3px #0c0f1a,0 0 18px #0c0f1a}
+.gx-arena:has(:is(.gx-boss--lit,.tw--lit)) .gx-count{color:#f6efdd;text-shadow:0 2px 3px #0c0f1a,0 0 18px #0c0f1a}
 .gx-boss--lit .gx-boss__hp{max-width:40rem;height:10px;margin-inline:auto;border-color:var(--lit-ink);background:rgb(12 15 26 / .7);box-shadow:0 0 0 1px rgb(246 239 221 / .55)}
 .gx-boss--lit :is(.gx-boss__hpfill,.gx-boss__hplag){background:#e2574a}
 .gx-boss--lit .gx-boss__rule{max-width:40rem;margin-inline:auto;color:var(--lit-paper)}

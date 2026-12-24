@@ -1,8 +1,8 @@
 /* The broken bridge: a canyon at dusk, a span of planks from either side,
    and nothing in the middle but a net. Planks drop from the ends as the
    rules draw the lines in, so the gap comes to meet the pullers. */
-import { litPainter, poly, ell, css, mix, tint, clamp, lerp, TAU } from "../../src/assets/js/games/bout/lit.js";
-import { shade } from "../../src/assets/js/games/scenery/kit.js";
+import { litPainter, poly, ell, css, mix, tint, clamp, lerp, TAU } from "./lit.js";
+import { shade } from "../scenery/kit.js";
 import { FORD } from "./ford.js";
 const PLANK = 15;
 export const CANYON = {

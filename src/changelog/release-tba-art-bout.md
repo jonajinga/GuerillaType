@@ -12,4 +12,5 @@ labels: [games]
 - Better: The first boss's name and rule show while the round counts down.
 {% if site.accounts.enabled -%}
 - New: In Boss raid, the whole party stands before the beast. Each player's blows are in the color of the mark by their name.
+- New: Tug of War is pulled at a ford, on a broken bridge, or in the snow, by the players' own gorillas. The side that loses falls in.
 {% endif -%}

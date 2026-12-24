@@ -402,7 +402,7 @@ async function begin() {
   right = wrong = ms = 0; clock = activeClock(); final = null; costs.length = 0;
   if (net) begun = info().round;
   room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
-  live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0 }) });
+  live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n) }) });
   round = live.round;
   round.resize(W, H);
   setRunning(true);
@@ -461,6 +461,7 @@ const CARD_QUIET_MS = 600;
 let endedAt = 0;
 function finish({ won = false, quit = false }) {
   if (state !== "play") return;
+  if (quit && live.ended) { quit = false; won = live.ended === "won"; }
   state = "ending";
   cancelAnimationFrame(raf);
   room.leave();

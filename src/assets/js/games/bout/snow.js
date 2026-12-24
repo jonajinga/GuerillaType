@@ -1,8 +1,8 @@
 /* The snowfield: a blue winter night under the northern lights, a cabin with
    its lamps lit, and one deep drift in the middle. It snows harder as the
    rules draw the lines in, and the drift grows. */
-import { litPainter, poly, ell, css, mix, tint, clamp, lerp, TAU } from "../../src/assets/js/games/bout/lit.js";
-import { house, pine } from "../../src/assets/js/games/scenery/kit.js";
+import { litPainter, poly, ell, css, mix, tint, clamp, lerp, TAU } from "./lit.js";
+import { house, pine } from "../scenery/kit.js";
 import { FORD } from "./ford.js";
 export const SNOW = {
   name: "The snowfield", drop: "snow", layout: FORD.layout,

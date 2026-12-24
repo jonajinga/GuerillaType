@@ -137,6 +137,7 @@ else {
     while (Date.now() - t0 < 100000) {
       s = await p.evaluate(() => window.__ttRaid.snapshot());
       if (s.state === "end") break;
+      if (game === "tug" && s.room) lairs.add(s.art ? s.art.place : "none");
       if (game === "raid" && s.phase === "fight") lairs.add(s.art && s.art.lair === s.bossId ? "" : `${s.bossId} in ${s.art ? s.art.lair : "no lair"}`);
       let key = null;
       if (game === "tug" && s.pair) { const i = s.mine ? s.mine - 1 : 1100 + s.pair[1].length * 260 < s.left ? 1 : 0; key = [...s.pair[i]][s.typed]; }
@@ -155,6 +156,7 @@ else {
     end.day = await p.evaluate(async () => Object.values((await import("/assets/js/profiles.js")).getActive().daily || {}).find((d) => d.games) || null);
     const seats = game === "raid" ? size : size * 2;
     if (game === "raid") chk([...lairs].join() === "", `D. ${name}: each boss is in its own painted lair (games/bout/)`, [...lairs].join("; "));
+    else chk(/^(ford|bridge|snow)$/.test([...lairs].join()), `D. ${name}: it is pulled in one painted place (games/bout/pull.js)`, [...lairs].join() || "none");
     chk(s.state === "end" && /won|down|side wins/.test(end.title) && end.kept.includes(`"${game}":{`) && !errors.length, `D. ${name}: played to its end and kept, with no page error`, `${s.state}, ${end.title}, ${errors[0] || ""}`);
     chk(end.day && end.day.games === 1 && end.day.gameMs > 1000 && end.day.gameChars > 10 && end.day.sessions === 0, `D. ${name}: the round counts toward the day, and as no typing test`, JSON.stringify(end.day));
     if (name === "tug, computer") {

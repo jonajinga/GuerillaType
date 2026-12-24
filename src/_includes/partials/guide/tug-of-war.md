@@ -18,7 +18,7 @@ Nobody says how fast they type. The first three beats of a match pull nothing an
 
 ### How a pull and a match are won
 
-When everyone on a side lands a word on the same beat, the side is in step, and pulls a little more. Pull the rope over your line and the pull is yours. After seven beats the lines move in, so every pull ends. The first side to two pulls wins the match.
+When everyone on a side lands a word on the same beat, the side is in step, and pulls a little more. Pull the rope over your line and the pull is yours, and the other side falls in. After seven beats the lines move in, so every pull ends. The first side to two pulls wins the match.
 
 ### Play Tug of War with friends
 

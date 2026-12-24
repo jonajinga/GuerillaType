@@ -1,7 +1,7 @@
 /* The page of the trial. */
-import { FORD } from "../ford.js"; import { CANYON } from "../canyon.js"; import { SNOW } from "../snow.js";
+import { FORD } from "../../../src/assets/js/games/bout/ford.js"; import { CANYON } from "../../../src/assets/js/games/bout/canyon.js"; import { SNOW } from "../../../src/assets/js/games/bout/snow.js";
 import { createBattleStage, FIVE } from "../../../src/assets/js/games/bout/battle-stage.js";
-import { createTugStage } from "../tug-stage.js"; import { boutSound } from "../../../src/assets/js/games/bout/sound.js";
+import { createTugStage } from "../../../src/assets/js/games/bout/tug-stage.js"; import { boutSound } from "../../../src/assets/js/games/bout/sound.js";
 import { PEOPLE } from "./people.js"; import { soloRound, raidRound, tugRound } from "./rounds.js"; import { keyMs } from "../../../src/assets/js/games/pace.js";
 import WORDS from "../../../src/data/words/en-1k.json";
 
