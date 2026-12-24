@@ -24,8 +24,8 @@ export function lineAt(story, done) {
 
 /* The fault is often one mark, which most screen readers pass over in
    silence, so each mark is said. */
-const NAMES = { ".": "period", ",": "comma", ";": "semicolon", ":": "colon", "?": "question mark", "!": "exclamation mark", "\"": "quote", "'": "apostrophe" };
-export const named = (text) => String(text).replace(/[.,;:?!"']/g, (m) => ` ${NAMES[m]} `).replace(/\s+/g, " ").trim();
+const NAMES = { ".": "period", ",": "comma", ";": "semicolon", ":": "colon", "?": "question mark", "!": "exclamation mark", "'": "apostrophe" };
+export const named = (text) => String(text).replace(/(^|[\s(])"/g, "$1 open quote ").replace(/"/g, " close quote ").replace(/[.,;:?!']/g, (m) => ` ${NAMES[m]} `).replace(/\s+/g, " ").trim();
 export const heard = (mend) => `Mend this sentence: ${named(mend.text)}.${mend.fault ? ` At fault: ${named(mend.fault)}.` : ""}`;
 
 export function paintMend(p, { text, fault }) {

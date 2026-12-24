@@ -95,7 +95,7 @@ for (const { s, u } of UNITS) {
   chk(mark(";", { keys: [[["semicolon"]]], alone: ";" }).right && !mark("a; b", { keys: [[["semicolon"]]], alone: ";" }).right, "a mark alone is an answer only by itself");
   const A = { seen: "One dogs bowl was empty.", mend: ["One dog's bowl was empty."] }, G = { seen: "The three girl's tent was dry.", mend: ["The three girls' tent was dry."] };
   chk(mark("One dog\u2019s bowl was empty", A).right && !mark("One dogs bowl was empty.", A).right && !mark("One dogs' bowl was empty.", A).right && !mark("The three girl's tent was dry.", G).right && mark("The three girls' tent was dry.", G).right && !mark("The womens choir sang.", { seen: "x", mend: ["The women's choir sang."] }).right, "an apostrophe is a mark, and leaving it out or moving it is no slip of spelling");
-  chk(named("It rained, we ran.") === "It rained comma we ran period" && named("the seals' hats, a seal's hat") === "the seals apostrophe hats comma a seal apostrophe s hat", "the marks of a sentence at fault are said by name");
+  chk(named("It rained, we ran.") === "It rained comma we ran period" && named("the seals' hats, a seal's hat") === "the seals apostrophe hats comma a seal apostrophe s hat" && named("He said, \"Go.\"") === "He said comma open quote Go period close quote", "the marks of a sentence at fault are said by name");
   let u = null, now = Date.parse("2026-12-23T12:00:00Z");
   u = afterCheck(u, { right: 5, of: 6, now });
   const first = (Date.parse(u.due) - now) / DAY; now = Date.parse(u.due); u = afterCheck(u, { right: 4, of: 4, now });
