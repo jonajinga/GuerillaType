@@ -5,8 +5,8 @@
 
    Units are the scenery's: y is 0 at the foot of the stage and up is less
    than 0, and `u` pixels go to one of them. */
-import { mulberry32 } from "../../src/assets/js/util/rng.js";
-import { lightOf, css, mix, rgb, HOURS } from "../../src/assets/js/games/scenery/light.js";
+import { mulberry32 } from "../../util/rng.js";
+import { lightOf, css, mix, rgb, HOURS } from "../scenery/light.js";
 export { css, mix, rgb, mulberry32 };
 export const TAU = Math.PI * 2;
 

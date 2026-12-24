@@ -6,9 +6,9 @@
 
    A car faces right; its ground is y 0 and its middle x 0. What does not
    move is kept as two pictures, one behind the driver and one before. */
-import { figure } from "../../src/assets/js/games/fire-figures.js";
-import { shade, poly } from "../../src/assets/js/games/scenery/kit.js";
-import { figureSvgWith } from "../../lib/og/figure.js";
+import { figure } from "../fire-figures.js";
+import { shade, poly } from "../scenery/kit.js";
+import { figureSvgWith } from "../../og/figure.js";
 import { kept, headOf, whoOf, furOf, bustOn, css, mix, TAU } from "./paint.js";
 
 /* id: the ghost's creature. body: the outline from the tail over the top to
@@ -51,7 +51,7 @@ function shell(c, k, d) {
   c.strokeStyle = k("#c7ccd4"); c.lineWidth = 3; c.lineCap = "round"; c.beginPath(); c.moveTo(22, -15); c.lineTo(-52, -13); c.stroke(); c.strokeStyle = k("#ffffff"); c.lineWidth = 0.9; c.beginPath(); c.moveTo(20, -16); c.lineTo(-50, -14); c.stroke();
   /* the lamp, and a band or a roundel */
   const [lx, ly] = d.lamp; c.fillStyle = k("#d9b04c"); c.beginPath(); c.arc(lx - 2, ly, 5.4, 0, TAU); c.fill(); c.fillStyle = k("#fff3cf"); c.beginPath(); c.ellipse(lx + 1.4, ly, 2.4, 4.4, 0, 0, TAU); c.fill();
-  if (d === CARS.own) {
+  if (d.body === CARS.own.body) {
     /* A key's cap on a roundel, for a number. */
     c.fillStyle = k(d.trim); c.beginPath(); c.arc(-47, -28, 9.4, 0, TAU); c.fill(); c.fillStyle = k("#17120f"); c.beginPath(); c.roundRect(-52.4, -33.4, 10.8, 10.8, 2.6); c.fill(); c.strokeStyle = k(d.trim); c.lineWidth = 1.7; c.lineCap = "butt"; c.beginPath(); c.arc(-47, -28, 2.9, -0.7, -5.6, true); c.moveTo(-46.6, -27.6); c.lineTo(-43.4, -27.6); c.stroke();
     c.fillStyle = k("#6b4630"); c.fillRect(33, -45, 3.4, 26); c.fillStyle = k("#d9b04c"); c.fillRect(32.4, -34, 4.6, 4);
@@ -62,8 +62,9 @@ function guards(c, k, d) { for (const [x, r] of d.wheels) { c.strokeStyle = k(sh
 
 const BOX = [-96, -130, 200, 140];
 const FOX = { fox: [66, -84, 0.62, 40], wolf: [106, -114, 0.5, 48], boar: [92, -92, 0.5, 48] };
-export function makeCar(id, { L, k: px, own = null }) {
-  const d = CARS[id], k = (q) => css(L.paint(q));
+export function makeCar(id, { L, k: px, own = null, paint = null }) {
+  /* `paint`: a color in place of the car's own, for a second driver. */
+  const d = paint ? { ...CARS[id], paint } : CARS[id], k = (q) => css(L.paint(q));
   const front = kept(BOX, px, (c) => { shell(c, k, d); guards(c, k, d); const [sx, sy] = d.seat; c.strokeStyle = k("#c9d2da"); c.lineWidth = 1.6; c.beginPath(); c.moveTo(sx + 26, sy - 6); c.lineTo(sx + 20, sy - 24); c.stroke(); c.fillStyle = "rgba(226,240,246,.42)"; poly(c, [[sx + 27, sy - 6], [sx + 21, sy - 24], [sx + 17, sy - 23], [sx + 22, sy - 5]]); c.fill(); });
   const back = kept(BOX, px, (c) => { const [sx, sy] = d.seat; c.fillStyle = k("#5b3a2a"); c.beginPath(); c.roundRect(sx - 22, sy - 14, 12, 24, 5); c.fill(); c.fillStyle = k("#7d5038"); c.beginPath(); c.roundRect(sx - 21, sy - 14, 4, 22, 2); c.fill(); });
   const wheels = d.wheels.map(([x, r]) => ({ x, r }));

@@ -7,9 +7,9 @@
 
    The shared parts below are the surface of the road, the people at the rope,
    and the gate's far post. */
-import { house, pine, tree, lamp, strung, person, poly, shade } from "../../src/assets/js/games/scenery/kit.js";
-import { faraway, lighthouse, church, windmill, BOATS, clockTower, bench, hands } from "../../src/assets/js/games/scenery/parts.js";
-import { fern, tuft, rock, flower } from "../../src/assets/js/games/scenery/woods.js";
+import { house, pine, tree, lamp, strung, person, poly, shade } from "../scenery/kit.js";
+import { faraway, lighthouse, church, windmill, BOATS, clockTower, bench, hands } from "../scenery/parts.js";
+import { fern, tuft, rock, flower } from "../scenery/woods.js";
 import { css, mix, TAU } from "./paint.js";
 
 

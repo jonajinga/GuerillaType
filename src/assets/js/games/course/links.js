@@ -11,10 +11,10 @@
 
    It knows nothing of the rules: the game tells it of each key and of the
    strokes over par, and it draws. */
-import { pine, tree, person, suited, poly, shade } from "../../src/assets/js/games/scenery/kit.js";
-import { lighthouse, BOATS, faraway } from "../../src/assets/js/games/scenery/parts.js";
-import { rock, tuft, flower, fern } from "../../src/assets/js/games/scenery/woods.js";
-import { drawFigure } from "../../src/assets/js/games/fire-figures.js";
+import { pine, tree, person, suited, poly, shade } from "../scenery/kit.js";
+import { lighthouse, BOATS, faraway } from "../scenery/parts.js";
+import { rock, tuft, flower, fern } from "../scenery/woods.js";
+import { drawFigure } from "../fire-figures.js";
 import { light, plane, sheet, sprite, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
 import { peaks, mesa, stoneArch, saguaro, chalet, ground } from "./lands.js";
 import { makeGolfer } from "./golfer.js";

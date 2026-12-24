@@ -1,10 +1,10 @@
 /* The trial of the course: both games played through on one page, with the
    rules the site has now (games/pace, games/golf-rules.js, race-look.js) and
    the new stage, sounds, and endings. */
-import { createRoad, STEP } from "../road.js";
-import { createLinks } from "../links.js";
-import { createTunes } from "../tunes.js";
-import { CARS, RIVAL } from "../cars.js";
+import { createRoad, STEP } from "../../../src/assets/js/games/course/road.js";
+import { createLinks } from "../../../src/assets/js/games/course/links.js";
+import { createTunes } from "../../../src/assets/js/games/course/tunes.js";
+import { CARS, RIVAL } from "../../../src/assets/js/games/course/cars.js";
 import { startToday, stopToday } from "./today.js";
 import { outfitSvgWith } from "../../../lib/og/outfit-core.js";
 import goggles from "../../../lib/og/depot-items/head-goggles.js";

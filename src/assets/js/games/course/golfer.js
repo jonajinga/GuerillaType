@@ -4,7 +4,7 @@
    and paper, as the mascot always is, with the G board slung on its back.
 
    Its feet are at 0, 0 and it is about 150 units tall. */
-import { figureSvgWith } from "../../lib/og/figure.js";
+import { figureSvgWith } from "../../og/figure.js";
 import { headOf, whoOf, furOf, bustOn, css, mix, TAU } from "./paint.js";
 
 const D = Math.PI / 180;

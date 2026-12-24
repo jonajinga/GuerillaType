@@ -12,8 +12,8 @@
    known and before the count, and a frame only lays down the part in view.
    Drawn anew in each frame: the cars, dust, gulls, boats, people near the
    line, and what stands nearest the eye. */
-import { person } from "../../src/assets/js/games/scenery/kit.js";
-import { BOATS } from "../../src/assets/js/games/scenery/parts.js";
+import { person } from "../scenery/kit.js";
+import { BOATS } from "../scenery/parts.js";
 import { light, plane, sheet, sprite, film, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
 import { makeCar, RIVAL } from "./cars.js";
 import { LANDS, falling, later, TALL, ROAD, SEA, COATS, HAIR, SKIN, smooth, post } from "./lands.js";
