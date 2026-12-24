@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 855: 59 more books (2026-12-24)
+
+- The next 59 books from Project Gutenberg, by `scripts/import-gutenberg.mjs` as it stands. They fill gaps by author: Cooper, Scott, Hardy, Gaskell, Eliot, Zola, Balzac, Turgenev, Melville, Kipling, Muir, Alcott, Montgomery, and Baum, with first books by Manzoni, Galdós, Proust, Murasaki, Malthus, M. R. James, and Futrelle.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of 58, and what they found was mended in each book's row: publishers' lists at the ends, and about a dozen plain misprints. The books were not read whole.
+- Chosen by hand from the books of Project Gutenberg most asked for that the library did not have. Left out: _Cousin Betty_, whose page marks no chapters; Boswell's _Johnson_ in one piece; _Fifty Famous Stories Retold_, whose words are printed in syllables; and _The Oregon Trail_, for its contempt of the people it describes.
+- The lines of verse changed last in release 851, 118 of them, were compared with their books by a second reader. None was wrongly joined; four turned ends and about ten misprints it found are mended.
+- `scripts/check-mode-pages.mjs` still took the poetry page for a list with every row in its HTML, and expected 267 poems; since release 803 the page holds only its front and asks for the rest. It now checks there what holds of the front, and `scripts/check-poems.mjs` (part E) checks the list against the data: the count without scripts, every filter's choices, every sort, the address, and how many of how many.
+
 ## Release 854: the first eighteen elements (2026-12-24)
 
 - Chemistry's second unit, The periodic table, for age 11 and up (art/stories/table.mjs, art/subjects/chemistry-table.mjs). Twelve sentences, five terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-the-periodic-table.md, which lists what is left out until its pages can be opened). Approved by the coordinating session in the owner's place.
