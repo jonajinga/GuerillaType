@@ -60,7 +60,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <p class="stats-section__note stats-cap" data-cap-note="{{ report }}" hidden></p>
 {%- endmacro -%}
 {#- The reports, in three groups (S1). A report marked hidden has its
-    row shown by its own script once it has something to show: Training
+    row shown by its own script once it has something to show: Library
+    once a text of the library is begun, and Training
     (release 40, P8) once there is a Training lesson. A report marked
     accounts is only in the build with accounts: People like you
     (release 61) draws its groups from the account service. -#}
@@ -80,7 +81,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   ] },
   { title: "Records", reports: [
     { id: "runs-and-bests", label: "Runs and bests" },
-    { id: "library-stats", label: "Library" },
+    { id: "library-stats", label: "Library", hidden: true },
     { id: "by-work", label: "By work", hidden: true },
     { id: "games", label: "Games", hidden: true },
     { id: "achievements", label: "Achievements" }

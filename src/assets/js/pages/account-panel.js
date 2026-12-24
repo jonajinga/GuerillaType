@@ -882,7 +882,7 @@ mounted.add(card);
     if (more) {
       const m = document.createElement("button");
       m.type = "button";
-      m.className = "btn btn--quiet btn--icon friends__more";
+      m.className = "btn btn--icon friends__more";
       m.dataset.action = "more";
       m.setAttribute("aria-label", `More for ${handle}`);
       m.setAttribute("aria-haspopup", "dialog");
@@ -1150,12 +1150,16 @@ mounted.add(card);
       if (!h) continue;
       fr.followers.append(frRow(h, { pub: typeof f === "object" && !!f.public, pic: typeof f === "object" ? f.pic : "", rankNo: typeof f === "object" ? f.rankNo : undefined, more: true }, ["Follow", "follow-back", () => follow(h)]));
     }
+    /* A friend follows you too: the service names them in `following`
+       alone, and with one friend this list read "Followers 0". */
+    const friendsToo = sorted.filter((f) => f.mutual);
+    for (const f of friendsToo) fr.followers.append(frRow(f.handle, { mutual: true, pub: !!f.public, pic: f.pic, rankNo: f.rankNo, more: true }, ["Following", "unfollow", () => unfollow(f.handle)]));
     for (const h of blocked) fr.blocked.append(frRow(h, {}, ["Unblock", "unblock", () => unblock(h)]));
     if (!sorted.length) frEmpty(fr.following, "Nobody yet.");
-    if (!followers.length) frEmpty(fr.followers, "Nobody you do not already follow.");
+    if (!followers.length && !friendsToo.length) frEmpty(fr.followers, "Nobody yet.");
     if (!blocked.length) frEmpty(fr.blocked, "Nobody.");
     fr.counts.following.textContent = String(sorted.length);
-    fr.counts.followers.textContent = String(followers.length);
+    fr.counts.followers.textContent = String(followers.length + friendsToo.length);
     fr.counts.blocked.textContent = String(blocked.length);
   }
 

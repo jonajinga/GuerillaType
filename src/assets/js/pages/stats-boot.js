@@ -486,9 +486,11 @@ const previewHtml = (text) => {
 /* On a phone each report is a tile, and `draw` is what it shows in place
    of the line, which stays for a screen reader and for the sidebar. A
    null text leaves the line as it is. */
-const preview = (id, text, draw = "") => {
+/* `early`: a figure that only says there is little to say yet. It fills a
+   phone's tile; the sidebar's row is a name in a list and needs none. */
+const preview = (id, text, draw = "", early = false) => {
   root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => {
-    if (text != null) el.innerHTML = `<span class="stats-line">${previewHtml(text)}</span>`;
+    if (text != null) el.innerHTML = `<span class="stats-line${early ? " stats-line--early" : ""}">${previewHtml(text)}</span>`;
     let at = el.nextElementSibling;
     if (!(at && at.matches(".stats-draw"))) { if (!draw) return; at = document.createElement("span"); at.className = "stats-draw"; at.setAttribute("aria-hidden", "true"); el.after(at); }
     at.innerHTML = draw;
@@ -1837,13 +1839,14 @@ part("#summary-svg", () => {
 
   /* The one figure on each report's row. */
   const pv = preview;
-  const m = rangeSummary(profile, "30");
+  const month = rangeSummary(profile, "30"), m = month.speed == null ? rangeSummary(profile, "all") : month;
   pv("progress", m.speedChange == null ? (m.speed == null ? "" : sp(m.speed)) : Math.abs(m.speedChange) < 0.5 ? "No change" : `${m.speedChange > 0 ? "Up" : "Down"} ${sp(Math.abs(m.speedChange))}`);
-  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "", slow.map((r) => capHtml(r.ch)).join(""));
+  const typedKeys = Object.keys(profile.perKey || {}).length;
+  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : typedKeys ? `${typedKeys} ${typedKeys === 1 ? "key" : "keys"} typed` : "", slow.map((r) => capHtml(r.ch)).join(""), !slow.length);
   const missed = Object.keys(profile.missedWords || {}).length;
-  pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`, missed ? `<b>${missed.toLocaleString("en-US")}</b><small>missed</small>` : "");
+  pv("letters-and-words", missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`, `<b>${missed.toLocaleString("en-US")}</b><small>missed</small>`, !missed);
   const best = bestTestSpeed(profile);
-  pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "", best > 0 ? `<b>${unitHtml(sp(best))}</b>` : "");
+  pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : `${sessionCount.toLocaleString("en-US")} ${sessionCount === 1 ? "run" : "runs"}`, best > 0 ? `<b>${unitHtml(sp(best))}</b>` : "", !(best > 0));
   const rounds = gameRounds(profile);
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
   if (achCount) pv("achievements", `${achCount.earned} of ${achCount.total}`);

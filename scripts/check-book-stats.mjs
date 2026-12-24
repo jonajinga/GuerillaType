@@ -403,9 +403,9 @@ if (B) {
   }));
   /* Since December 9, 2026 (the quieter You area) a report with nothing
      in it stays out of the list until it has data. This profile has
-     played no game, so Games is out and By work stands between Library
-     and Achievements. */
-  chk(/Runs and bests .*Library .*By work 3 works .*Achievements/.test(nav.records) && !/\bGames\b/.test(nav.records), "By work is a report under Records, after Library, its row counting the works, and Games, with no round played, stays out", j(nav));
+     played no game, and typed no whole paragraph of a library text, so Games and
+     Library are out and By work stands before Achievements. */
+  chk(/Runs and bests .*By work 3 works .*Achievements/.test(nav.records) && !/\b(Games|Library)\b/.test(nav.records), "By work is a report under Records, its row counting the works, and Library and Games, with nothing in them, stay out", j(nav));
   await p.click('#stats-nav a[href="#by-work"]');
   await p.waitForFunction(() => /Pride and Prejudice/.test(document.getElementById("by-work-list").innerText), null, { timeout: 15000 }).catch(() => {});
   const rep = await p.evaluate(() => ({

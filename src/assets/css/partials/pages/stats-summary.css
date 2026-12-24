@@ -47,6 +47,7 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
   .stats-nav .glist__row{border-radius:var(--radius);padding-inline:var(--space-3);gap:var(--space-2)}
   .stats-nav .glist__row::before{display:none}
   .stats-nav .glist__chevron{display:none}
+  .stats-line--early{display:none}
   .stats-nav .glist__value{flex:none;max-width:none;overflow:visible;font-size:var(--fs-150)}
   /* A report's name never breaks inside a word ("Enduranc e" at 1024 px):
      it keeps its longest word, and the figure beside it wraps instead. */
