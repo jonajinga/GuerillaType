@@ -205,7 +205,7 @@ console.log("\nG. Things put aside and never put back");
     const says2 = await toast(s.p);
     if (who === "u-2") chk(!/put away/.test(says2) && (await asides(s.p)) === "own", "another account signed in is told nothing, and they wait", `${says2} | ${await asides(s.p)}`);
     else {
-      chk(/not put back\. Put them back$/.test(says2), "the account they belong to, signed in, is offered them", says2);
+      chk(/still put away\. Put them back$/.test(says2), "the account they belong to, signed in, is offered them", says2);
       const r = await run(s.p, `try { return String(await (await m("room-recover.js")).putBack()); } catch (e) { return e.message; }`);
       const still = await s.p.evaluate(() => ((JSON.parse(localStorage.getItem("tt:session.v1")) || {}).user || {}).id);
       chk(r === "true" && /The adult/.test(await names(s.p)) && /Since/.test(await names(s.p)) && still === "u-1", "and gets them back, still signed in", `${r} | ${await names(s.p)} | ${still}`);
