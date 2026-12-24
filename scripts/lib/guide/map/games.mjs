@@ -91,7 +91,6 @@ export default {
       { slug: "a-race-of-two", title: "A race of two",
         summary: "How two people race at one keyboard, each against their own usual speed, together or by turns, and what the train is.",
         asks: ["two players one keyboard", "race my child", "race on the same computer", "play side by side", "split keyboard race", "beat the train"],
-        covers: ["page:/games/race-of-two/"],
         also: ["games", "typing-race", "first-keys"],
         open: [{ label: "Open A race of two", href: "/games/race-of-two/" }] },
       { slug: "why-games", title: "Why games",

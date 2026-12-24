@@ -12,14 +12,14 @@ import { LANDS, later, TALL, ROAD, SEA, COATS, HAIR, SKIN } from "./lands.js";
 import { gate, seaOn, stripOn } from "./road.js";
 import { layRails, drawTrain } from "./train.js";
 
-const LANE = [50, 91], SIZE = [1.06, 0.94], LEN = 4750, AT = 0.33;
+const LANE = [50, 91], SIZE = [1.06, 0.94], LEN = 3300, AT = 0.33;
 const FACTORS = { capes: 0.1, hills: 0.22, town: 0.55, rails: 1, near: 1, grass: 1.35 };
 const PAPER = ["#d8433b", "#f2b33d", "#3f8f86", "#f3e8d2", "#4c6fb5"];
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function createRoadForTwo(host, { drivers, paints, reduced = false }) {
   const land = LANDS.coast, L = light(land.hours[0], land.season), k = (q) => css(L.paint(q)), r = mulberry32(573);
-  let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, cars = [], boats = [], folk = [], water, crowd, fx, way, sp, films = null, t = 0, cam = 0, over = false, seaAt = -9, fxAt = -9, wayAt = -9, lead = 0;
+  let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, cars = [], boats = [], folk = [], water, crowd, fx, way, sky, sp, films = null, t = 0, cam = 0, over = false, seaAt = -9, fxAt = -9, wayAt = -9, lead = 0, seenAt = 0, drift = 0, haste = 0;
   const fresh = () => ({ u: 0, v: 0, tilt: 0, hop: 0, hopV: 0, slip: 0, key: 0, roll: 0, home: 0 });
   const two = [fresh(), fresh()], train = { u: 0, v: 0 }, bits = [], state = { v: 0, near: 0 };
 
@@ -27,12 +27,12 @@ export function createRoadForTwo(host, { drivers, paints, reduced = false }) {
     if (planes && width === w && height === h) return;
     w = width; h = height; res = Math.min(dpr, w < 600 ? 2 : 1.6); S = Math.max(0.6, h / TALL); W = w / S;
     const from = W * AT; host.replaceChildren(); films = null; fxAt = seaAt = wayAt = -9;
-    const sky = sheet(host, w, h, 1, false); skyOn(sky.g, L, w, h, { sun: [w * 0.2, h - (SEA + 34) * S, 15 * Math.max(0.8, S)], horizon: h - SEA * S, clouds: 6 });
+    sky = sheet(host, w, h, 1, false); skyOn(sky.g, L, w, h, { sun: [w * 0.2, h - (SEA + 34) * S, 15 * Math.max(0.8, S)], horizon: h - SEA * S, clouds: 6 });
     const lay = (f, o, paint) => { const wide = W + (LEN + 460) * f + 40, e = { wide, W, lead: from, len: LEN * f, end: from + LEN * f, X: (q) => from + q * LEN * f, at: (x) => (x - from) / (LEN * f) }; return plane({ u: S, res, L, wide, tall: 440, ...o, paint: (p) => { p.gap = W * 0.02 - 160; paint(p, e); if (o.later !== false) later(p, wide, from, LEN * f); } }); };
     planes = {
-      capes: lay(0.1, { far: 0.36, seed: 8, later: false }, land.far), hills: lay(0.22, { far: 0.2, seed: 11, tall: 480 }, land.mid),
-      town: lay(0.55, { L: { ...L, lamps: Math.max(0.85, L.lamps) }, far: 0.16, seed: 31 }, land.front), rails: lay(1, { far: 0.06, seed: 51, tall: 176 }, (p, e) => layRails(p, e.wide, e.at)),
-      near: lay(1, { seed: 21 }, land.near), grass: lay(1.35, { tall: 40, seed: 41, later: false }, land.nearest),
+      capes: lay(0.1, { far: 0.36, seed: 8, later: false }, land.far), hills: lay(0.22, { far: 0.2, seed: 11, tall: 480, blur: 16 }, land.mid),
+      town: lay(0.55, { L: { ...L, lamps: Math.max(0.85, L.lamps) }, far: 0.16, seed: 31, blur: 30 }, land.front), rails: lay(1, { far: 0.06, seed: 51, tall: 176, blur: 40 }, (p, e) => layRails(p, e.wide, e.at)),
+      near: lay(1, { seed: 21, blur: 40 }, land.near), grass: lay(1.35, { tall: 40, seed: 41, later: false }, land.nearest),
     };
     /* Far to near: the sea, the land, the train on its line, the road, the
        people at the rope, the far car, the near one, the gate, the paper. */
@@ -84,6 +84,10 @@ export function createRoadForTwo(host, { drivers, paints, reduced = false }) {
     /* With less motion the land stands still: the cars drive across a view,
        and near its edge the next view takes its place. */
     if (reduced && !over) { const span = W * 0.4; cam = Math.max(0, Math.floor(Math.min(lead, LEN) / span) * span - W * 0.1); }
+    /* The land blurs as it slides past, which keeps what is fine in it from
+       flickering, and comes clear slowly. It goes by the sight, and not by
+       a car, which leaps ahead of it at each key. */
+    const pan = dt > 0 ? Math.abs(cam - seenAt) / dt : 0; seenAt = cam; drift += (pan - drift) * Math.min(1, dt * 4); const want = reduced ? 0 : smooth(26, 70, drift); haste += (want - haste) * Math.min(1, dt * (want > haste ? 9 : 1.4)); if (planes) for (const q of ["near", "rails", "town", "hills"]) planes[q].soft(haste);
     for (const p of bits) { p.t += dt; if (p.t < 0) continue; p.x += (p.vx + Math.sin(t * 3 + p.a) * 26) * dt; p.y = Math.min(-24, p.y + p.vy * dt); p.a += dt * 4; }
   }
 
@@ -109,11 +113,20 @@ export function createRoadForTwo(host, { drivers, paints, reduced = false }) {
   function people(g, X0) { const up = state.near > 0.12 ? 1 : 0.1; for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(t * 5 + f.at)) * 5 * up * state.near; if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(t * 6 + f.at)) }); } }
   function fall(g, X0) { for (const p of bits) if (p.t > 0) { const e = Math.abs(Math.cos(p.a * 1.7)); g.save(); g.translate(X0 + p.x, p.y); g.rotate(p.a); g.fillStyle = k(p.k); g.fillRect(-4, -2.6 * e - 0.5, 8, 5.2 * e + 1); g.restore(); } }
 
+  /* All of it on one canvas, as it stands at this moment, which is how the
+     check counts whether anything flashes. */
+  function whole(c, z) {
+    const X0 = W * AT - cam, end = X0 + LEN; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sky.cv, 0, 0, w * z, h * z); c.setTransform(S * z, 0, 0, S * z, 0, h * z); const lay = (q) => planes[q].draw(c, Math.max(0, cam * FACTORS[q]), W);
+    seaOn(c, { L, k, W, t: reduced ? 0 : t, from: cam, boats }); for (const q of ["capes", "hills", "town", "rails"]) lay(q); drawTrain(c, k, X0 + train.u, { v: train.v, roll: train.u, t, W }); lay("near"); if (end > -300 && end < W + 300) people(c, X0);
+    for (const i of [1, 0]) { const o = two[i]; cars[i].draw(c, X0 + o.u + grid(i), -LANE[i] + o.slip * 4 - o.hop, SIZE[i], { t, v: o.v, roll: o.roll, tilt: o.tilt, glad: o.home ? 1 : 0, struck: o.slip, bare: true }); }
+    if (end > -120 && end < W + 120) gate(c, k, end, 0.6, true); fall(c, X0); lay("grass");
+  }
+
   return {
-    resize, step, draw, state,
+    resize, step, draw, state, whole,
     key(i) { two[i].key = 0.14; }, word(i) { two[i].hopV = Math.max(two[i].hopV, 46); }, wrong(i) { two[i].slip = 1; },
     /* Home, first or second. */
     home(i, place) { two[i].home = place; paper(place === 1 ? 90 : 50); if (two[0].home && two[1].home) over = true; },
-    reset() { two.forEach((o) => Object.assign(o, fresh())); train.u = train.v = 0; bits.length = 0; over = false; cam = 0; wayAt = -9; },
+    reset() { two.forEach((o) => Object.assign(o, fresh())); train.u = train.v = 0; bits.length = 0; over = false; cam = seenAt = drift = haste = 0; wayAt = -9; },
   };
 }

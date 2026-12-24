@@ -164,9 +164,6 @@ const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
 const GAME_ROWS = games.map((g) => ({ label: g.title, href: g.url, ...GAME_PLACE(g), icon: GAME_ICONS[g.id] || "gamepad-2", ...(BIG_GAMES[g.id] ? { big: BIG_GAMES[g.id] } : {}), keywords: GAME_WORDS[g.id] || `${g.title.toLowerCase()} game` }));
-/* Two at one keyboard (plans/families.md, F7). It keeps no best, so it is no
-   entry of games.js; the search and the games page find it. */
-const TWO_ROW = { label: "A race of two", href: "/games/race-of-two/", icon: "races", searchOnly: true, keywords: "a race of two players one keyboard same computer together side by side family child parent split halves turns train car local multiplayer" };
 
 const sections = [
   {
@@ -413,7 +410,6 @@ const sections = [
              search and on All games, and are kept off Compete's page
              and its panel (searchOnly), so the group stays four rows. */
           ...GAME_ROWS.map(({ big, panel, at, ...g }, n) => (n < 2 ? { ...g, panel: "Games", at: n + 1 } : { ...g, searchOnly: true })),
-          TWO_ROW,
           { label: "All games", href: "/games/", panel: "Games", at: 3, icon: "gamepad-2", keywords: "every game mini-games play games" },
         ],
       },
@@ -611,7 +607,6 @@ const sections = [
         line: `Every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
         items: [
           ...GAME_ROWS.map(({ panel, at, ...g }) => (at <= IN_PANEL ? { ...g, panel, at } : { ...g, searchOnly: true })),
-          TWO_ROW,
           { label: "All games", href: "/games/", under: true, panel: "last", panel: "last", keywords: "every game mini-games play" },
         ],
       },
@@ -1095,8 +1090,8 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    link of the same words over it said nothing new. So do the drills of
    a language (/drills/fr/), whose title has "Drills" over it. The page
    that plays a picture story, or a unit of a subject, leaves by the button
-   at its top. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/first-keys/", "/picture-stories/", "/courses/"]);
+   at its top, and so does a race of two, under Games. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/first-keys/", "/picture-stories/", "/courses/", "/games/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

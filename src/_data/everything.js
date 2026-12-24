@@ -164,7 +164,6 @@ const TIPS = {
   "/weekly-hour/": "One hour a week when everyone types the same text.",
   "/you/rival/": "A typist near your speed, paired with you for the week.",
   "/games/": "Every game, with your best in each.",
-  "/games/race-of-two/": "Two people, one keyboard.",
   "/you/inbox/": "Notices about your runs, duels, and friends.",
   "/you/messages/": "Messages you sent me, and my replies.",
   "/board/": "Ideas and problems, with votes.",
@@ -297,8 +296,7 @@ if (ACCOUNTS) {
       group("games", "Games", [
         /* Games once: the games page lists them, so this one does not grow
            with every game. Find still answers to each game's name. */
-        nav("compete", "/games/", { count: fig(games.length), keywords: `games ${games.map((g) => g.title).join(" ")}` }),
-        row("A race of two", "/games/race-of-two/", "races", TIPS["/games/race-of-two/"], { keywords: "two players one keyboard same computer together family child parent split keyboard train car" }),
+        nav("compete", "/games/", { count: fig(games.length), keywords: `games ${games.map((g) => g.title).join(" ")} A race of two` }),
       ]),
     ],
   });

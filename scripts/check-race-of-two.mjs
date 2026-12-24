@@ -16,6 +16,7 @@
      F. A keyboard that loses keys, a swap of sides, a pause, and Escape.
      G. Another layout: its own letters, or By turns; and a phone.
      H. All of it on one screen at five sizes, in a child's place too.
+     I. Nothing flashes more than twice in a second, slow or quick.
 
    Usage: node scripts/check-race-of-two.mjs     (npm run race-of-two)
           BASE_URL=http://localhost:8765 node scripts/check-race-of-two.mjs */
@@ -26,6 +27,7 @@ import WORDS from "../src/assets/js/games/two/words.js";
 import { ENOUGH, halvesOf, judge, loses, paceOf, picker, RACE, roadOf, said, sideOf, usualOf, wordsFor } from "../src/assets/js/games/two/rules.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
+import { counter } from "./lib/flash.mjs";
 import CHILD from "../src/_data/childAway.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -144,6 +146,29 @@ else {
   if (existsSync(join(ROOT, "_site", "child", "index.html"))) {
     const child = () => { if (localStorage.getItem("gt:room")) return; localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Mia" }] })); localStorage.setItem("gt:room-last", String(Date.now())); sessionStorage.setItem("gt:room-tab", "child"); localStorage.setItem("tt:profiles", JSON.stringify([{ id: "k1", name: "Mia", preferences: {}, settings: {} }])); localStorage.setItem("tt:active-profile", JSON.stringify("k1")); };
     const { p, c } = await open({ before: child }); chk(await p.inputValue("#duo-n0") === "Mia", "in a child's place it opens, with the child's own name"); await c.close();
+  }
+  console.log("\n## I. Nothing flashes");
+  {
+    /* Whole races at 60 frames a second, by the site's one counter: two in a
+       second is the most this site allows. The land passes at the pace of each
+       one's usual, so slow and quick are how long a race takes. A few large
+       steps are a child's keys, and many small ones a quick typist's. */
+    const { p, c } = await open({ viewport: { width: 1280, height: 800 } });
+    for (const [w, h, first, second, keys, wrong, what] of [[1240, 420, 30, 30.6, [24, 150], 0, "a close finish at the usual pace"], [1240, 420, 19, 19.4, [60, 160], 0, "a quick race and a close finish"], [1240, 420, 48, 50, [18, 60], 3, "a slow race with wrong keys"], [390, 400, 30, 33, [24, 150], 2, "a phone"]]) {
+      const n = await p.evaluate(async ({ w, h, first, second, keys, wrong, src }) => {
+        const { createRoadForTwo } = await import("/assets/js/games/course/road-two.js"), counter = new Function(`return (${src})`)(), host = document.createElement("div"); host.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;overflow:hidden`; document.body.append(host);
+        const { figureSvgWith } = await import("/assets/js/og/figure.js"), { outfitSvgLoaded } = await import("/assets/js/og/outfit-lazy.js"), of = (id) => ({ id, who: "gorilla", figureOf: (o) => figureSvgWith(outfitSvgLoaded, { who: "gorilla", ...o }) });
+        const road = createRoadForTwo(host, { drivers: [of("f0"), of("f1")], paints: ["#e0a02a", "#2f6fae"] }); road.resize(w, h, 1); await new Promise((ok) => setTimeout(ok, 700));
+        const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const g = cv.getContext("2d", { willReadFrequently: true }), count = counter(cw, ch, z), ends = [first, second], home = [0, 0], secs = second + 4; let place = 0;
+        for (let f = 0; f < secs * 60; f++) {
+          const t = f / 60, at = ends.map((e, i) => Math.min(1, Math.floor((t / e) * keys[i]) / keys[i])); at.forEach((v, i) => { if (v >= 1 && !home[i]) { home[i] = ++place; road.home(i, place); } });
+          if (wrong && f % Math.round(60 * wrong) === 30) road.wrong(f % 2); if (f % 47 === 0) road.word(f % 2); road.step(1 / 60, { cars: at, train: t / 30 }); road.whole(g, 1 / z); count.see(g.getImageData(0, 0, cw, ch).data, t); if (f % 120 === 0) await new Promise((ok) => setTimeout(ok));
+        }
+        host.remove(); return count.sum(secs);
+      }, { w, h, first, second, keys, wrong, src: counter.toString() });
+      chk(n.light.most <= 2 && n.red.most <= 2, `${what}: ${n.light.most} in a second at most`, J(n));
+    }
+    await c.close();
   }
   chk(!sent.length, "nothing was sent, and no name was in an address", sent.slice(0, 4).join(" | "));
   chk(!errors.length, "no error in the console", errors.slice(0, 4).join(" | "));
