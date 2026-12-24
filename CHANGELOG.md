@@ -8,6 +8,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The small ones stay on the site, since a page shows them at once: the 20 sheets of the backgrounds' chooser and the 136 thumbnails on /myths/. That page and the chooser reach for the data host as they open (`dataConnect`, `reachData`), so the first large picture does not wait for the connection.
 - Offline keeps what it kept: the service worker asks for these pictures by CORS and keeps the answer at its own size. A background saved before the move, in the copy the first paint reads, finds its new address.
 
+## Release tba: four fires to choose in Keep the Fire (2026-12-24)
+
+- Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.
+- The start screen has four picture keys under the ways to play, with only the chosen fire's name written beneath; each key keeps its name for a screen reader. The choice is kept with the profile as `preferences.fire`.
+- Flashing, counted for each fire over a busy twenty seconds: one flash a second at most over a quarter of any part of the picture. The limit is three.
+- The game's gate has a twelfth part for the fires. The page's calm ceilings rise by four controls and one word, by a decision recorded in plans/quiet.md.
+- `lib/og/figure.js`: a head and shoulders holds all of what is worn, and `body: false` gives the head alone, for games that draw a body of their own. Its gate holds both.
+
 ## Release 837: a young child's start (2026-12-24)
 
 - F3 of plans/families.md. /first-keys/ asks for one key at a time: the letters of a name, twice through, or the two keys with bumps and the keys beside them. firstkeys/steps.js says which key and which words, for any layout; pages/first-keys-page.js shows and listens; the voice is the device's own (a11y/speech.js).

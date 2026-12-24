@@ -358,7 +358,7 @@ console.log("\n## 12. The fires");
   await p.click('[data-gx-fire="driftwood"]'); const b = await read(); await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); const c = await read();
   chk(b.pressed.join() === "Driftwood" && b.shown === "Driftwood" && c.pressed.join() === "Driftwood" && c.shown === "Driftwood", "a fire chosen is shown as chosen, and is kept when the page is opened again", JSON.stringify({ after: b.pressed, again: c.pressed }));
   await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 }); const s = await snap(p);
-  chk(s && s.fire === "driftwood" && !errors.length, "and it is the fire that burns in the night", `${s && s.fire} ${errors.join("; ")}`);
+  chk(s && s.fireKind === "driftwood" && !errors.length, "and it is the fire that burns in the night", `${s && s.fireKind} ${errors.join("; ")}`);
   await ctx.close();
 }
 
