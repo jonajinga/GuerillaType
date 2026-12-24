@@ -148,6 +148,11 @@ else {
     const v = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth <= innerWidth, foot: Math.round(Math.max(...[...document.querySelectorAll(".duo__p")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom))) }));
     chk(v.wide && v.foot <= height && (go <= height || height < 600), `${width} by ${height}: the road and the words are in view`, J([v, go])); await c.close();
   }
+  for (const [width, height, touch, theme] of [[390, 844, 0, "light"], [390, 844, 1, "dark"], [360, 640, 0, "dark"], [360, 640, 1, "light"]]) {
+    const { p, c } = await open({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, reducedMotion: "reduce" }); await p.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme); await p.waitForTimeout(300);
+    const v = await p.evaluate(() => { const at = (s) => document.querySelector(s).getBoundingClientRect(); return { start: Math.round(at("#duo-go").bottom), bar: Math.round(at(".tab-bar").top), road: Math.round(at("#duo-stage").height), y: scrollY }; });
+    chk(v.y === 0 && v.bar > 0 && v.start <= v.bar - 8 && v.road >= 170, `${width} by ${height}, ${touch ? "a phone" : "a narrow window"}, ${theme}: Start is in view, clear of the bottom bar`, J(v)); await c.close();
+  }
   if (existsSync(join(ROOT, "_site", "child", "index.html"))) {
     const child = () => { if (localStorage.getItem("gt:room")) return; localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Mia" }] })); localStorage.setItem("gt:room-last", String(Date.now())); sessionStorage.setItem("gt:room-tab", "child"); localStorage.setItem("tt:profiles", JSON.stringify([{ id: "k1", name: "Mia", preferences: {}, settings: {} }])); localStorage.setItem("tt:active-profile", JSON.stringify("k1")); };
     const { p, c } = await open({ before: child }); chk(await p.inputValue("#duo-n0") === "Mia", "in a child's place it opens, with the child's own name"); await c.close();
