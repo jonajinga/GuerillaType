@@ -1,7 +1,7 @@
 ---
 release: 889
 date: 2026-12-24
-order: 925
+order: 926
 title: "Three mice on a roller coaster"
 labels: [lessons]
 ---

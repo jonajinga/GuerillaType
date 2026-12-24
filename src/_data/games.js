@@ -362,7 +362,7 @@ export default withPlaceIcons([
     url: "/practice/coming-to-light/",
     icon: "comingtolight",
     rule: "Type a line about a picture, and the part it speaks of appears.",
-    goal: "Type a picture's true story. Each line brings up a part of it, until the whole picture stands clear.",
+    goal: "Type the true story of a picture. Each line brings up a part of it, until the whole picture stands clear.",
     hook: "Type the true story of a picture, and it comes up out of blank paper, line by line.",
     why: "It trains you to type whole sentences steadily, because a clean line leaves its part sharp.",
     /* The three ways a picture takes shape, each with its drawing: a hill

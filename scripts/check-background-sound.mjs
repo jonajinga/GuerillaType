@@ -841,7 +841,7 @@ console.log("\nN. Settings");
   const opts = await p.$$eval("#pref-bgSound option", (os) => os.map((o) => o.value));
   const groupsN = await p.$$eval("#pref-bgSound optgroup", (gs) => gs.map((g) => g.label));
   chk(BG_SOUNDS.every((s) => opts.includes(s.id)) && opts.length === BG_SOUNDS.length, "the picker lists every sound", `${opts.length} of ${BG_SOUNDS.length}`);
-  chk(JSON.stringify(groupsN) === JSON.stringify(["Stations", "Made in your browser", "Recorded", "Music"]), "grouped: stations, made in your browser, recorded, music", groupsN.join(", "));
+  chk(JSON.stringify(groupsN) === JSON.stringify([...new Set(BG_STATIONS.map((x) => x.group)), "Made in your browser", "Recorded", "Music"]) && BG_STATIONS.every((x) => x.group), "grouped: the stations by kind, made in your browser, recorded, music", groupsN.join(", "));
   const base = await p.evaluate(() => ({ sound: document.getElementById("pref-bgSound").value, vol: document.getElementById("pref-bgVolume").value, first: document.getElementById("pref-bgFirstKey").checked, play: document.getElementById("bg-play").disabled }));
   chk(base.sound === "off" && base.vol === "30" && base.first === false && base.play, "off at first, 30%, the switch off, Play waiting for a choice", JSON.stringify(base));
   await p.selectOption("#pref-bgSound", "m-goldberg-aria").catch(() => p.selectOption("#pref-bgSound", BG_MUSIC[0].id));

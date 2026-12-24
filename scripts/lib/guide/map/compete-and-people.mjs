@@ -396,9 +396,9 @@ export default {
       {
         slug: "families", title: "Families", accounts: true,
         summary: "How an adult makes a family, how members join with a code, what the adult sees, and the weekly goal.",
-        asks: ["parent", "my child", "family code", "family goal minutes", "join a family", "kids typing"],
+        asks: ["parent", "my child", "family code", "family goal minutes", "join a family", "kids typing", "is my child getting better"],
         covers: ["page:/families/"],
-        also: ["classes", "accounts", "privacy", "daily-goal"],
+        also: ["classes", "a-childs-place", "accounts", "privacy", "daily-goal"],
         open: [{ label: "Open Families", href: "/families/" }, { label: "Join a family", href: "/families/join/" }],
       },
       {

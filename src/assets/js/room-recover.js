@@ -10,7 +10,7 @@
    lock, so where an account was signed in, that account is asked for. */
 
 import { adultsOnly, childsPlace, readRoom } from "./room.js";
-import { dropAside, keysNow, put, readAside, writeAside } from "./room-move.js";
+import { asideNames, dropAside, keysNow, put, readAside, writeAside } from "./room-move.js";
 
 const SESSION = "tt:session.v1", PROFILES = "tt:profiles", ACTIVE = "tt:active-profile", OFFERED = "gt:put-back-offered";
 export const KEPT = "Some of your things were put away in this browser and not put back.";
@@ -23,14 +23,25 @@ export async function mayHave() {
   if (childsPlace()) return false;
   try { return !indexedDB.databases || (await indexedDB.databases()).some((d) => d.name === "gt-rooms"); } catch { return false; }
 }
-/* { room, keys, user, handle }: where they are, the things, and whose. */
+/* The next to offer, the oldest first: { room, keys, user, handle, how }:
+   where they are, the things, whose, and what whose() says. One that
+   belongs to an account that is not signed in is passed over for one that
+   can be opened, and one of another account is not spoken of. */
 export async function strayThings() {
-  if (!(await mayHave())) return null;
-  for (const room of readRoom() ? ["stray"] : ["stray", "own"]) {
+  const all = [];
+  for (const t of await everyStray()) all.push({ ...t, how: await whose(t) });
+  return all.find((t) => t.how === "open") || all.find((t) => t.how === "sign-in") || null;
+}
+async function everyStray() {
+  if (!(await mayHave())) return [];
+  const out = [], names = (await asideNames().catch(() => [])).map(String).filter((n) => n.startsWith("stray")).sort();
+  for (const room of readRoom() ? names : [...names, "own"]) {
     const a = await readAside(room).catch(() => null);
-    if (a && a.keys && a.keys[PROFILES]) { const who = (parse(a.keys[SESSION]) || {}).user || {}; return { room, keys: a.keys, user: who.id || null, handle: who.handle || "" }; }
+    if (!a || !a.keys || !a.keys[PROFILES]) continue;
+    const who = (parse(a.keys[SESSION]) || {}).user || {};
+    out.push({ room, keys: a.keys, user: who.id || null, handle: who.handle || "" });
   }
-  return null;
+  return out;
 }
 /* "open": the person may have them; "sign-in"; "other": another account is signed in. */
 export async function whose(things) {
@@ -43,7 +54,9 @@ export async function whose(things) {
   return how && how.offline ? "sign-in" : "open";
 }
 
-const used = (p) => p && typeof p === "object" && ((p.sessions || []).length > 0 || Number((p.lifetime || {}).sessions) > 0 || (p.sync && p.sync.mode === "account"));
+/* All but the one every browser makes for itself and nobody has touched
+   (sync/reconcile.js decides that for an account, and here too). */
+const kept = (empty) => (p) => p && typeof p === "object" && (!empty(p) || p.nameAt || (p.name && p.name !== "Default") || (p.sync && p.sync.mode === "account"));
 const idOf = (x) => (x && typeof x === "object" && (x.id || x.slug) ? String(x.id || x.slug) : JSON.stringify(x));
 /* One key that both have: lists and maps are joined, and the older wins. */
 export function join(older, newer) {
@@ -68,7 +81,7 @@ export function putBack() {
     if (runningProfileId()) throw new Error("A run is going on in another tab. Finish it first.");
     const things = await strayThings();
     if (!things) return false;
-    if ((await whose(things)) !== "open") throw new Error("Sign in");
+    if (things.how !== "open") throw new Error("Sign in");
     const now = keysNow(), copy = `since-${Date.now()}`;
     await writeAside(copy, { keys: now });
     const back = await readAside(copy);
@@ -76,13 +89,15 @@ export function putBack() {
     adultsOnly();
     try {
       if (!put(joined(things.keys, now))) throw new Error("full");
-      const mine = (parse(now[PROFILES]) || []).filter(used);
+      const mine = (parse(now[PROFILES]) || []).filter(kept((await import("./sync/reconcile.js")).isEmptyProfile));
       if (mine.length) await importJson(new File([JSON.stringify({ profiles: mine })], "since.json", { type: "application/json" }));
     } catch {
       put(now);
       throw new Error(NO_ROOM);
     }
     await dropAside(things.room);
+    /* Another may wait behind them, and is offered in its turn. */
+    try { sessionStorage.removeItem(OFFERED); } catch {}
     return true;
   });
 }
@@ -92,8 +107,7 @@ export async function offer() {
   try { if (location.pathname === "/who/" || sessionStorage.getItem(OFFERED)) return; } catch { return; }
   const things = await strayThings();
   if (!things) return;
-  const how = await whose(things);
-  if (how === "other") return;
+  const how = things.how;
   const { toast } = await import("./util/dom.js");
   try { sessionStorage.setItem(OFFERED, "1"); } catch {}
   toast(KEPT, "bad", { action: how === "open"
