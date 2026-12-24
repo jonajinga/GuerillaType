@@ -16,7 +16,7 @@
      SHOWS=all npm run fireworks-flash    every size, place and seed
      SHOW="square 1440 900 100 3" npm run fireworks-flash
        (place, width, height of the stage, wpm, seed); TOLD=1 lists what
-       went up round the worst second
+       went up round the worst second, and TOLD=6 from six seconds before
      A sixth word, calm, plays it as a person who asked for less motion sees
      it: a still picture for each word, that fades. A last word, again,
      counts the show played back on the end card, in 18 seconds. */
@@ -26,8 +26,8 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
 /* The hardest of the many that were played: quick hands on a middling stage. */
-const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12", "square 1024 640 220 11 calm", "square 1024 640 300 33 again"];
-const ALL = ["square", "harbor", "fair", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
+const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "square 768 760 220 22", "endless 768 760 130 12", "moon 768 760 130 7", "jupiter 1024 640 130 33", "square 1024 640 220 11 calm", "square 1024 640 300 33 again"];
+const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3, 4, 5].map((s) => `${p} ${w} ${h} ${[50, 90, 130, 220, 300][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;

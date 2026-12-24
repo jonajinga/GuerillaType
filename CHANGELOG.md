@@ -9,6 +9,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
 
+## Release tba-fireworks-again: the Fireworks show played again (2026-12-24)
+
+- Watch it again played three acts back in 13 seconds with every shell in them, which for a quick show is twenty and more in a second. Now it picks one for every 0.36 s: the greatest, of another kind than the two before it, and a word in lights as soon as the last has gone, so that each word can be read. The finale is whole (`digest` in games/fireworks.js).
+- In the show itself, for hands past about 200 words a minute: a line's piece on the ground is left out when it would wait more than two seconds for the one before it, where a queue of them had burned on into the finale; a shell in a great rush is fainter; and rockets past nine in a second are smaller.
+- Gate: `fireworks-flash` counts the show played again (a last word, `again`), the three seconds of the count down, and a show at 220 words a minute. `SHOWS=all` goes up to 300.
+
 ## One way to say a thing (2026-12-24)
 
 - The words of the interface had passed their ceiling with the new games. About twenty sentences that were said in two or more ways are said in one: a file that could not be read, a full browser, a link to something gone, the eight achievements for every mode of a game, the way on to the next part, and the notes of the readers and the Ciphers.
