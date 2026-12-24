@@ -40,9 +40,10 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
    For what that book says little of, a federal manual of 1928 and a later printing of it that agrees, in the
    text of the scans that their office had made. How computers work has one old book as well, out of copyright,
    for the rule that true is 1 and false is 0: no public body's page was found that says so. And it has the
-   standards of the Internet and a page of the body that keeps the web's, each by its own address. */
+   standards of the Internet, pages of the body that keeps the web's, and a short history of the web, each
+   by its own address. */
 const RFC = "https://www.rfc-editor.org/rfc/rfc";
-const BOOKS = { computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, "https://www.w3.org/help/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
+const BOOKS = { computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 /* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
    mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens

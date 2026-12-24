@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 916: a hare, a stork, and a page about frogs (2026-12-24)
+
+- How computers work's sixth and last unit, The web, for age 11 and up (art/stories/web.mjs, art/subjects/computers-web.mjs). Twelve lines, six terms, and six questions, from six pages: three standards of the Internet, two guides to the web, and a history of it, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-web.md). The four pages in it are written once, and the text with its tags and the browser's picture are both drawn from that, so that they always agree. Its lines are the first to hold < and >, and each is typed as it stands.
+- The courses gate takes six more pages as sources for this subject, each by its own address (scripts/check-courses.mjs, BOOKS): three standards of the Internet, the web's own guide and its plan, and a short history of the web.
+
 ## Release 915: a seal, a walrus, and a fish in four parts (2026-12-24)
 
 - How computers work's fifth unit, Networks, for age 11 and up (art/stories/networks.mjs, art/subjects/computers-networks.mjs). Twelve lines, six terms, and six questions, from five pages of the bodies that keep the standards of the Internet and the web, and one of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-networks.md). The trips of the four cards over six islands and six piers were worked out by a small script, which card is lost and where among them, and every picture agrees with it.
