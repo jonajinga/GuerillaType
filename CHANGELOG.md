@@ -8,6 +8,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A press copies what is there now into the same database, puts the older things back, and joins the newer to them: profiles as an import does, lists by their entries. Any failure leaves everything as it was. Where an account was signed in, the same account is asked for.
 - A new child's place no longer writes over them, and Delete everything deletes them too.
 - Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, and the National Park Service's 301 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
+- An adult's things that were never put back each get a name of their own, whether a new child's place is made, a move begins, or the last child's place is taken out. The old copy is let go only once the new one has been read back, and they are offered one after another, the oldest first.
+- A move marks the copy it makes, so that the copy of a move cut short is told from things that were never put back.
+- A profile with a name or a choice and no runs is joined too, by the test sync uses for an empty one. Things of an account that is not signed in no longer stand in the way of others that can be opened.
 
 ## Release 886a: the songs of a child's place, by reading (2026-12-24)
 
