@@ -1,6 +1,6 @@
 # Handoff: the sky games' new stages (December 24, 2026)
 
-Branch `task/art-sky`, from `task/train-13` with `task/fireworks-shells` merged in. The brief is `plans/games-art.md`. Skyline Guard and Star Shooter are both built into the site on this branch. Nothing is merged: the owner plays the trial page first.
+Branch `task/art-sky`, with `task/train-16` merged in as far as release 890. The brief is `plans/games-art.md`. The owner approved both games on December 24, 2026, as they stood on the trial page. Skyline Guard and Star Shooter are both built into the site on this branch. They join the train after the race, the golf, and the bouts, and before the word games; when the bouts are on the train, merge it once more. Fireworks and its scenery are the train's own, whole.
 
 ## What is here
 
