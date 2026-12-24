@@ -1,0 +1,60 @@
+/* First keys (plans/families.md, "A young child's start"; F3): which key
+   comes next, and the words said for it. Pure, so that the gate reads it
+   as the page does. A key is always the layout's own: the letters of a
+   name wherever that layout has them, and the two keys with bumps
+   wherever its pointing fingers rest. */
+
+import { fingerForKey, getLayout, keyCellFor, layoutRows } from "../engine/layouts.js";
+
+/* A name longer than this is a long time for somebody of five. */
+export const MOST = 12;
+const isLetter = (c) => /^\p{L}$/u.test(c || "");
+const plain = (c) => c.normalize("NFD").replace(/\p{M}+/gu, "");
+
+/* The letters of a name that this layout can type, in order, small. A
+   letter with a mark the layout has no key for is its plain letter. */
+export function lettersOf(name, layout = "qwerty") {
+  const cells = new Map(layoutRows(layout).flat().filter((k) => isLetter(k.ch)).map((k) => [k.ch.toLowerCase(), k]));
+  return [...String(name || "").normalize("NFC").toLowerCase()].filter(isLetter)
+    .map((c) => (cells.has(c) ? c : plain(c))).filter((c) => cells.has(c) && keyCellFor(c, layout)).slice(0, MOST);
+}
+
+/* Twice through the name: first with the key lit, then without, where a
+   wrong key or Again lights it. */
+export function nameSteps(name, layout) {
+  const l = lettersOf(name, layout);
+  return [...l.map((ch, at) => ({ ch, at, lit: true })), ...l.map((ch, at) => ({ ch, at, lit: false }))];
+}
+
+/* The two keys with bumps, then the keys beside them. */
+export function bumpSteps(layout = "qwerty") {
+  const at = (code) => ((getLayout(layout) || getLayout("qwerty")).codes[code] || {}).base;
+  const [f, j, d, k] = ["KeyF", "KeyJ", "KeyD", "KeyK"].map(at);
+  const once = (ch, first = false) => ({ ch, finger: fingerForKey(ch, layout), bump: ch === f || ch === j, lit: true, first });
+  return [once(f, true), once(j, true), once(f), once(j), once(j), once(f), once(d, true), once(k, true), once(d), once(k), once(f), once(j)];
+}
+
+const FINGERS = { index: "pointing", middle: "middle", ring: "ring", pinky: "little" };
+export function fingerSaid(bucket) {
+  const [side, finger] = String(bucket || "").split("_");
+  return FINGERS[finger] ? `${side === "L" ? "left" : "right"} ${FINGERS[finger]} finger` : "";
+}
+
+/* What is said, and shown, for a key: as it is asked for, and after a
+   wrong one. No word for the mistake itself. */
+export const big = (ch) => ch.toLocaleUpperCase();
+export function asks(step) {
+  const K = big(step.ch);
+  if (step.finger) return step.first ? `${step.bump ? `${K} has a small bump. ` : ""}Press ${K} with your ${fingerSaid(step.finger)}.` : `Press ${K}.`;
+  return step.lit ? `Find the ${K}.` : `Now find the ${K} by yourself.`;
+}
+export const shows = (step) => `Here is the ${big(step.ch)}.`;
+export const ends = (name) => (name ? `You found them all, ${name}!` : "You found them all!");
+
+/* The keyboard as it is drawn: the three rows of letters, each to its last
+   letter, and how far in it begins, in widths of a key. */
+export function drawnRows(layout) {
+  const rows = layoutRows(layout).slice(1).map((r) => r.slice(0, r.length - [...r].reverse().findIndex((k) => isLetter(k.ch))));
+  const least = Math.min(...rows.map((r) => r[0].x));
+  return rows.map((r) => ({ in: r[0].x - least, keys: r.map((k) => ({ ch: k.ch.toLowerCase(), code: k.code, letter: isLetter(k.ch) })) }));
+}

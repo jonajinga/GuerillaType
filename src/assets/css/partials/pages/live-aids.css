@@ -27,6 +27,19 @@
    typing-shell.njk sets it before the first paint, so the keyboard's
    room is right from the start). */
 .live-kb__svg{display:block;width:calc(var(--kb-scale, 1) * 100%);height:auto;margin:0 auto}
+/* The whole board, with its mat, its rest and its cable, is as wide as the text
+   where the window is tall enough. On a lower one the drawing is made smaller, so
+   that the text and all of it are in view together and nothing is cut off (the
+   workbench has a limit of its own). 408 px is the bar, three lines of text and
+   the gap under them; the names of the fingers, the finger's line, and the knob
+   take their own room when they show. */
+@media (min-width:640px) and (min-height:540.02px){
+  .practice-page > .live-kb{margin-top:var(--space-3);--kb-names:0px;--kb-line:0px;--kb-knob:0px}
+  .practice-page > .live-kb[data-mode="next"]{--kb-line:30px}
+  .practice-page > .live-kb[data-knob="below"]{--kb-knob:52px;--kb-line:0px}
+  :is([data-finger-colors],[data-finger-marks]) .practice-page > .live-kb{--kb-names:36px}
+  .practice-page > .live-kb .live-kb__svg{max-height:max(38svh, calc(100svh - 408px - var(--kb-names) - var(--kb-line) - var(--kb-knob)))}
+}
 /* The numpad viewBox is nearly square, so the main board's
    width:100% would stretch it to a full-width, ~1200px-tall slab.
    Cap it at the pad's natural size and keep it centred. */
@@ -67,6 +80,7 @@
 .live-kb[data-cased] .live-kb__key .live-kb__shifted{font-size:max(12px, var(--kb-min,0px))}
 .live-kb[data-tight] .live-kb__shifted{display:none}
 .live-kb__lbl--mod[data-off]{display:none}
+.live-kb[data-skin] .live-kb__stand{fill:var(--kbs-ink)}
 /* THE KEYBOARD ON YOUR DESK (release 306, WQ7; keyboards/skin.js). The
    colors of the keyboard a person keeps on the desk of their quarters,
    as custom properties on the box (--kbs-*), drawn on the same caps: the
@@ -231,7 +245,7 @@
 .live-kb{position:relative;isolation:isolate}
 .live-kb__lights{pointer-events:none}
 .live-kb__glow{fill:transparent;fill-opacity:0;pointer-events:none}
-.live-kb__under{position:absolute;inset:4px;z-index:-1;border-radius:calc(var(--radius) + 6px);background:var(--accent);filter:blur(16px);opacity:0;pointer-events:none}
+.live-kb__under{position:absolute;inset:var(--kb-round,4px);z-index:-1;border-radius:calc(var(--radius) + 6px);background:var(--accent);filter:blur(16px);opacity:0;pointer-events:none}
 /* WHAT IS ALIVE (release K8; keyboards/alive.js). The daylight's edge light eases
    to the next color over twenty seconds; the carriage steps along the rail in
    70 ms and returns in 420 ms; neither moves when the keyboard is held still. */
@@ -249,10 +263,12 @@
 @media (forced-colors:active){
   .live-kb__lights,.live-kb__under{display:none}
 }
-/* THE SETTINGS KEYS (release K6; keyboards/fn-layer.js), in the workbench
-   only. Fn is a drawn key; with the layer shown the number row's first
-   eight keys swap their legends for the second ones, which say what the
-   key does. The knob is a slider on a 75 percent board. */
+/* THE SETTINGS KEYS (release K6; keyboards/fn-layer.js), on the workbench
+   and under the typing text. Fn is a drawn key; with the layer shown each key
+   with a job swaps its legend for the second one, which says what the key
+   does. The knob is a slider on a 75 percent board: beside the line to type on
+   at the workbench; here it stands to the right of the wrist rest, or, with no
+   rest, beside the line under the keys. */
 .live-kb__fnlbl{font-family:var(--font-sans);font-size:max(16px, var(--kb-min,0px));font-weight:600;fill:var(--fg-0);dominant-baseline:central;pointer-events:none;opacity:0}
 .live-kb[data-skin] .live-kb__fnlbl{fill:var(--kbs-ink)}
 .live-kb[data-fn="on"] .live-kb__fnlbl{opacity:1}
@@ -265,31 +281,33 @@
   .live-kb__fnlbl,.live-kb[data-fn="on"] .live-kb__fnlbl{opacity:0}
   .live-kb[data-fn="on"] [data-fn-action] .live-kb__lbl,.live-kb[data-fn="on"] [data-fn-action] .live-kb__shifted{opacity:1}
 }
-.live-kb__knob{position:absolute;top:var(--space-2);right:var(--space-3);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;touch-action:none;cursor:grab}
+.live-kb__knob{position:absolute;bottom:0;right:var(--kb-side,0px);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;touch-action:none;cursor:grab}
 .live-kb__knob:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:2px}
 /* On a keyboard with a case of its own the ring is on the case, in the ink that is read there. */
 .live-kb[data-skin] .live-kb__knob:focus-visible{outline-color:var(--ring,var(--kbs-case-ink))}
 .live-kb__knob-dial{position:relative;width:34px;height:34px;border-radius:999px;background:var(--bg-3);border:1px solid var(--fg-2);transform:rotate(var(--knob-turn, -135deg))}
 .live-kb__knob-mark{position:absolute;top:3px;left:50%;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:var(--fg-0)}
-.live-kb[data-knob]{padding-top:calc(var(--space-4) + 40px)}
+@media (min-width:640px){.live-kb[data-knob="rest"] > .live-kb__knob{bottom:calc(var(--kb-low,0px) + 6px);right:calc(var(--kb-side,0px) + 8px)}
+.live-kb[data-knob="below"] .live-kb__finger{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;margin-top:var(--space-2);padding-inline:52px}}
+@media (max-width:639.98px){.live-kb__knob{display:none}}
 /* THE PRESS. A key goes down by the build's travel while it is held and
    comes up in the feel's own time: linear 60 ms down and 120 up, tactile
    70 with a small bump, clicky 45 and 150 (keyboards/build.js, PRESS).
    Only a transform moves, so no key changes the box or the text under it. */
 .live-kb[data-feel] .live-kb__cap{transition:fill var(--t-fast), stroke var(--t-fast), transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
 .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:fill var(--t-fast), stroke .8s ease-out, stroke-opacity .8s ease-out, stroke-width .8s ease-out, transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
+.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
+.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
 /* Reduced motion, from the device or from the switch in Settings: the key
    does not move, and a fading ring is simply shown and taken away. */
 @media (prefers-reduced-motion: reduce){
-  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
+  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:none}
   .live-kb[data-feel] .live-kb__cap,.live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
 }
-:root[data-motion="off"] .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
+:root[data-motion="off"] .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:none}
 :root[data-motion="off"] .live-kb[data-feel] .live-kb__cap,
 :root[data-motion="off"] .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
-.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__artisan){transform:none}
+.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__sym,.live-kb__top,.live-kb__shine,.live-kb__mark,.live-kb__artisan){transform:none}
 .live-kb[data-still][data-feel] .live-kb__cap,.live-kb[data-still][data-feel][data-light="trail"] .live-kb__cap{transition:none}
 
 /* Pulsing ring on the next-expected key when the finger-colors view
@@ -325,6 +343,20 @@
 [data-finger-colors] .live-kb__key:not([data-finger]) .live-kb__cap,
 [data-finger-colors] .live-kb__key[data-finger=""] .live-kb__cap{ fill:var(--kbs-base, var(--bg-2)); }
 
+/* The finger's color as a mark, where the finger colors rest on a build and a
+   lesson teaches the keys (keyboards/aids.js): the cap keeps its own color. */
+.live-kb__mark{stroke:var(--kbs-ink,var(--fg-0));stroke-width:1.5;pointer-events:none}
+.live-kb__key[data-finger="L_pinky"] .live-kb__mark{fill:#c1413c}
+.live-kb__key[data-finger="L_ring"] .live-kb__mark{fill:#e58060}
+.live-kb__key[data-finger="L_middle"] .live-kb__mark{fill:#e3b873}
+.live-kb__key[data-finger="L_index"] .live-kb__mark{fill:#b58900}
+.live-kb__key[data-finger="R_index"] .live-kb__mark{fill:#859900}
+.live-kb__key[data-finger="R_middle"] .live-kb__mark{fill:#6ba9b3}
+.live-kb__key[data-finger="R_ring"] .live-kb__mark{fill:#6c71c4}
+.live-kb__key[data-finger="R_pinky"] .live-kb__mark{fill:#d33682}
+.live-kb__key[data-finger="R_thumb"] .live-kb__mark{fill:#b88930}
+.live-kb__key[data-finger="L_thumb"] .live-kb__mark{fill:#b88930}
+
 /* Mini-legend strip rendered above the keyboard when finger-colors
    are enabled. Populated by JS in live-keyboard.js. */
 .live-kb__legend{
@@ -334,7 +366,7 @@
   font-family:var(--font-sans);font-size:.75rem;letter-spacing:.06em;
   color:var(--fg-2);
 }
-[data-finger-colors] .live-kb__legend{display:flex}
+:is([data-finger-colors],[data-finger-marks]) .live-kb__legend{display:flex}
 .live-kb__legend-item{display:inline-flex;align-items:center;gap:.3em}
 .live-kb__legend-swatch{
   display:inline-block;width:14px;height:14px;border-radius:50%;
@@ -445,15 +477,15 @@ html[data-results-up] .practice-page .hands{display:none}
 .hand__finger.is-next .hand__nail,.hand__finger.is-shift .hand__nail{stroke:var(--accent);opacity:.7}
 /* With finger colors on, the lit finger takes its finger's color, as
    its keys on the keyboard do. */
-[data-finger-colors] .hand__finger.is-next[data-finger="L_pinky"] .hand__shape{fill:color-mix(in oklab, #c1413c 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="L_ring"] .hand__shape{fill:color-mix(in oklab, #e58060 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="L_middle"] .hand__shape{fill:color-mix(in oklab, #e3b873 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="L_index"] .hand__shape{fill:color-mix(in oklab, #b58900 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_index"] .hand__shape{fill:color-mix(in oklab, #859900 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_middle"] .hand__shape{fill:color-mix(in oklab, #6ba9b3 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_ring"] .hand__shape{fill:color-mix(in oklab, #6c71c4 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next[data-finger="R_pinky"] .hand__shape{fill:color-mix(in oklab, #d33682 45%, var(--bg-2))}
-[data-finger-colors] .hand__finger.is-next:is([data-finger="L_thumb"],[data-finger="R_thumb"]) .hand__shape{fill:color-mix(in oklab, #b88930 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_pinky"] .hand__shape{fill:color-mix(in oklab, #c1413c 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_ring"] .hand__shape{fill:color-mix(in oklab, #e58060 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_middle"] .hand__shape{fill:color-mix(in oklab, #e3b873 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="L_index"] .hand__shape{fill:color-mix(in oklab, #b58900 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_index"] .hand__shape{fill:color-mix(in oklab, #859900 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_middle"] .hand__shape{fill:color-mix(in oklab, #6ba9b3 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_ring"] .hand__shape{fill:color-mix(in oklab, #6c71c4 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next[data-finger="R_pinky"] .hand__shape{fill:color-mix(in oklab, #d33682 45%, var(--bg-2))}
+:is([data-finger-colors],[data-finger-marks]) .hand__finger.is-next:is([data-finger="L_thumb"],[data-finger="R_thumb"]) .hand__shape{fill:color-mix(in oklab, #b88930 45%, var(--bg-2))}
 /* The glide: from home to the key, where the finger waits. */
 .hands[data-motion="move"] .hand__finger.is-next,
 .hands[data-motion="move"] .hand__finger.is-shift{transform:translate(var(--tx, 0px), var(--ty, 0px));animation:handReach .34s var(--ease) both}

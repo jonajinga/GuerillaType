@@ -94,6 +94,10 @@
   "title": "A unit",
   "description": "Type a unit of a subject one sentence at a time. The picture gains each part as you name it, and a short check follows."
  },
+ "/first-keys/": {
+  "title": "First keys",
+  "description": "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
+ },
  "/picture-stories/": {
   "title": "Picture stories",
   "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."
@@ -190,7 +194,7 @@
  },
  "/games/": {
   "title": "Typing games",
-  "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, ciphers, fireworks, and a campfire; each keeps your best."
+  "description": "Play typing games with falling words, a car race, boss battles, asteroids, golf, ciphers, fireworks, and a campfire; each keeps your best."
  },
  "/guide/": {
   "title": "Guide",
@@ -497,8 +501,8 @@
   "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."
  },
  "/practice/race/": {
-  "title": "Typing Race against a ghost",
-  "description": "Race a ghost that types at a speed you choose, and finish the text before it does."
+  "title": "Typing Race: drive at the speed you type",
+  "description": "Drive a road at the speed you type, and finish the text before the other car does."
  },
  "/practice/guard/": {
   "title": "Skyline Guard typing game",

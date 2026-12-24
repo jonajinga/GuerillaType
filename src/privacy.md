@@ -22,6 +22,7 @@ All of it:
 - What the Coach says. It reads the stats kept in this browser to work out what to practice. Its findings and its plan are worked out here and sent nowhere{% if site.coach.askOn %}; only a question you ask the coach sends anything, as [Ask the coach](#ask-the-coach) says{% endif %}.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - The picture stories you finished, with your best speed, accuracy, and time in each{% if site.accounts.enabled %}; in a child's place, the day alone, with no best{% endif %}. A finished story, or the sentences of a unit, is also kept as a run, as any practice is, with the name of the story or the unit.
+- Whether the voice in First keys is on. A name typed there is not kept, sent, or counted, and neither is any key pressed.
 - A picture book you type: the names typed for it, and which words each person typed. It belongs to this computer and not to a profile, so anyone who uses this browser can open it and finish it{% if site.accounts.enabled %}, a child in a place of their own too{% endif %}. It is never sent, and no speed is kept of it. A finished book stays in this browser until somebody deletes it, with the names in it. An unfinished one is deleted 90 days after its last word was typed, the next time this site is open. Delete this book, on the book's own page, deletes either at once, and so does Delete everything.
 - The units you typed in Subjects, how many answers of each check were right, and the day the check comes back. A word you missed in a check is kept too, and never leaves this browser. What you type as an answer is not kept.
 - Theme preference, keyboard layout selection.
@@ -54,6 +55,7 @@ All of it:
 {%- if site.help.on %}
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
+- That you typed the line at the foot of a page today, and whether the scene there stands still because this device was slow to draw it, both kept for this tab only, in its `sessionStorage`. The scene follows your device's clock and time zone, and neither leaves your browser.
 - When you set personal bests, the times of the last few and how large each one's fireworks were, kept for this tab only, in its `sessionStorage`, so that several bests in one sitting do not each set off a long show.
 - When a page's scripts came from two versions of the site and it loaded itself again, the version it did that for, kept for this tab only, in its `sessionStorage`, so it tries once and no more.
 {%- if site.accounts.enabled %}

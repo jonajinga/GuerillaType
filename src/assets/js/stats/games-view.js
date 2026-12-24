@@ -120,7 +120,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     for (const { mode, row } of rows) {
       const tr = make("tr");
       tr.dataset.mode = mode.key;
-      const name = make("th", "game-stats__mode", mode.ghost ? `Ghost at ${inUnit(`${mode.ghost} wpm`, unit)}` : mode.label);
+      const name = make("th", "game-stats__mode", mode.ghost ? inUnit(`${mode.ghost} wpm`, unit) : mode.label);
       name.scope = "row";
       const score = !row.best ? "None yet" : game.id === "race" ? speedText(row.best, unit) : Math.round(row.best).toLocaleString();
       const cells = [

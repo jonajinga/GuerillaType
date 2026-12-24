@@ -19,6 +19,15 @@ export function shardOf(id) {
 export const findKey = (ab) => (parseInt(shardOf(`find ${ab}`), 16) & 63).toString(16).padStart(2, "0");
 export const SMALL_WORDS = new Set("the of and to in on an at by for from with".split(" "));
 
+/* The search by a poem's own words: the words of a text or a query, and
+   the file that says which poems hold one. A list of poems is their
+   places in the index, each as the step from the one before, in figures
+   of base 36 with a stop between. */
+export const poemWords = (folded) => [...new Set(folded.replace(/'/g, "").match(/[a-z0-9]{3,}/g) || [])];
+export const wordKey = (w) => (parseInt(shardOf(`word ${w}`), 16) & 127).toString(16).padStart(2, "0");
+export const packPlaces = (list) => list.map((n, i) => (i ? n - list[i - 1] : n).toString(36)).join(".");
+export function placesOf(s) { let at = 0; return s ? s.split(".").map((x) => (at += parseInt(x, 36))) : []; }
+
 export const poemHref = (id) => (isShared(id) ? `/poem/${String(id).split("--").map(encodeURIComponent).join("/")}/` : `/poetry/${encodeURIComponent(id)}/`);
 /* The id an address names, or "". */
 export function idFromPath(p) {

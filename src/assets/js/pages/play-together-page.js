@@ -435,7 +435,7 @@ function onChar(raw) {
     clock.key(ms); player.key();
     const got = round.key(plainKey(c));
     if (got === "bad") { wrong++; player.play("wrong") || playMistake(); round.paintLine("", true); }
-    else if (got === "ok" || got === "done") { right++; playKey(); round.paintLine("", false); round.afterKey(); }
+    else if (got === "ok" || got === "done") { right++; playKey(c); round.paintLine("", false); round.afterKey(); }
     if (state !== "play") return;
   }
 }

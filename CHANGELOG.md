@@ -21,6 +21,106 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The sound is the shells' own (fx/shell-sound.js), played into the games' own bus, so the Game sounds switch and volume rule it. A sound is handed over a quarter of a second ahead at most, so a pause stops both.
 - Nothing flashes more than three times in a second. New gate: fireworks-flash plays the game itself with a scripted typist and counts with scripts/lib/flash.mjs.
 - Gates: fireworks and fireworks-endless know the new stage; fireworks also holds that every shell can be sent and none of the twelve before its time.
+## Release TBA: Typing Race on a road (2026-12-24)
+
+- Typing Race stands on the course's road (src/assets/js/games/course/), in five places drawn by chance or chosen (`picks` in src/_data/games.js, games/picks.js, as in Skyline Guard). The start screen shows two pictures, the car to race and the place, and each opens its choices (games/folds.js), so the page keeps to its ceiling of controls. The rules, the bests, the boards, and the keys are as they were.
+- Each ghost is a creature: the mode's line, the end card, and the guide name it. The achievements name it too, under the ids they had, and the games report names a race by its speed.
+- The road loads when a race starts. After the last key the car rolls on for 650 ms before the card; the score and the board take the time of the last key.
+- The two lanes and the You and Ghost figures over the stage are gone: a strip on the road shows both. On a computer the text is two whole lines, where it was one that ran on.
+- The land blurs little by little as the car speeds up, and the finish is one pole with a red flag. A checkered banner, gaps in a crowd, and a sharp land at a middle speed all flickered.
+- A new gate, `npm run race-road`, holds flashing at three speeds, a key's time, and the pictures in every place.
+
+## Release TBA: Typing Golf's nine holes (2026-12-24)
+
+- Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
+- The whole text always shows, no smaller than before, and the picture has the room that is left. The room for the text is the most that any of the nine needs, so the picture keeps its size. On a screen too short for both, the text stands alone.
+- The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
+- A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
+
+## Release 845: Against your record is a chart of the runs (2026-12-23)
+
+- `stats/record-chart.js`, new, hands the shared chart every kept run of the test, this one last. `viz/chart.js` learned dots, a level line of a second kind, a view with a fixed top and foot, and a further choice in the Show list (`sets`). Its code is asked for when the section opens.
+- The three rows of sentences are one line of figures: This run, Usual, Best, Accuracy and its usual, Typed today. `viz/trend-line.js` is gone.
+- What is chosen is kept as `preferences.charts.record`: the lines turned off, Speed or Accuracy, 10, 30, or all, the table and its sort.
+- results-details (D), results-card (M and Q), results-faults (E), and stats-additions read the new figures, and hold the chart's dots, its spoken summary, and its table.
+
+## Release 844: a run beside the best, the last, and the usual (2026-12-23)
+
+- `chart.offer()` adds Compare with to the Show list: the best run of the same test, and the one typed before. Each is worked out from the keystrokes this browser keeps (`otherRuns` in practice-boot.js, engine/replay-store.js), when it is chosen, and drawn for as many seconds as this run has. One whose keystrokes are gone is not in the list.
+- The usual speed is a level line, a fourth switch, from three earlier runs of the test, by the card's own figure.
+- The choice is kept as `preferences.charts.run.compare`, and the usual turned off as `off: ["usual"]`. check-chart gains O.
+
+## Release 843: Chemistry begins, with atoms (2026-12-24)
+
+- A second subject, Chemistry, and its first unit, Atoms, for age 11 and up (art/stories/atoms.mjs, art/subjects/chemistry-atoms.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-atoms.md). Approved by the coordinating session in the owner's place.
+- With two subjects on the page, each begins folded, unless a check in it is due.
+
+## Release 842: a subject folded to one card (2026-12-24)
+
+- Subjects shows each subject as one card, with its picture and its count of units done, which opens its units in place. Biology stands open while it is alone. Approved by the coordinating session in the owner's place, after the owner's word that the fewer words on a page, the better.
+- A unit's mark stands at the right of its card: a check, a dot for the next one, or Check due. Its ages moved to its first page.
+- What is folded is the preference `subjectsOpen`.
+
+## Release 841: how a population changes (2026-12-24)
+
+- Biology's sixth unit, Evolution, for age 14 and up (art/stories/evolution.mjs, art/subjects/biology-evolution.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-evolution.md). Approved by the coordinating session in the owner's place.
+- With Heredity it makes the group "From parent to child", whose name now shows.
+
+## Release 840: a camp at the foot of every page (2026-12-23)
+
+- The owner's choice of December 23, 2026, and their approval of plans/footer.md. The footer keeps its class names, its five groups, and every link, so the gates that read it hold it as before.
+- `partials/foot.css` is a stylesheet of its own, /assets/css/foot.css, linked just above the footer and kept offline with global.css, which had no room for it and is about 0.4 KB smaller compressed.
+- `assets/js/foot/`: `camp.js` is asked for by `main.js` when the footer comes within 600 px of the window, and never on the home page while a test shows. `light.js` works out every color from the hour, month, weather, and theme; `paint.js` paints the country and the camp's goods on canvases, one plane at a time with a rest between, to the standard of the Fireworks game's places (the owner's word); `scene.js` draws the sky, the gorilla, the fire, and the visitors; `log.js` is the line to type, which saves nothing to the profile.
+- `lib/foot-camp.js` writes /assets/foot/ at the build: the mark's own paths, and 215 of the site's short quotes, chosen by hand (`src/data/foot-lines.json`), 31 to a file.
+- The fire reads the day in the profile (`dayTotals`, `goalToday`). A typed log is remembered in the tab alone.
+- Everything that loops is a layer moved or faded, and it stops out of view and on a hidden page. A device where more than a quarter of 60 frames come late has the scene still for that visit.
+- The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
+- New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
+
+## Release 839: the keyboard you build is the one you type on (2026-12-23)
+
+- The owner: "I'd really like it if the keyboard a user designs is used one for one (look and act like) it on typing sessions and not a dumbed down version."
+- One function draws a build for the workbench and for every page that is typed on (keyboards/shown.js). The typing page gains the case of a plain shape, the mat, the rest, the cable, the Fn key with its jobs, and the knob (keyboards/controls.js), and a phone draws the whole board. The number row is drawn for anyone with a build, whatever Keys to draw says.
+- Lights while you type starts at Effects. It joined ON_BY_DEFAULT (profiles.js), so a stamp tells a choice from the old default: a person who set Calm keeps it.
+- The finger colors and Fading start on, and would hide the colors and names of a build. They rest on a build with a look of its own until the person sets them (keyboards/aids.js), and writePreference stamps that choice even where the value is the same. In a lesson that teaches the keys, each finger's color is a mark at the foot of the cap.
+- On a low screen the drawing is made smaller so that the text and the whole board are in view together (live-aids.css). The edge light hugs the drawing and not its box.
+- The site's Typing keyboard wears the build too (keyboards/tapped.js), and sends a key coming up, so Your keyboard sounds as it is let go.
+- A name on a key is measured in the face it is drawn in, against the face of its cap and not its base. One with no room for 6 px has a mark or a shorter name, and keys that belong together change together (STANDS and TOGETHER, viz/live-keyboard.js). `onscreen-keyboard` has a part K, which holds every name inside its cap at 390 and 360 px.
+- `typing-perf` has the heaviest build there is ("whole").
+- New gate: `keyboard-one-for-one`. It draws the same builds on both pages, for each form, at 390 and 1440 px, in both themes, and compares them part by part.
+
+## Release 838: a poem for every date (2026-12-23)
+
+- `src/data/poem-days.json` names one poem for each of the 366 dates, short and in season, no poet more than 12 times. Coding agents chose them, not a person, and the 49 chosen last were each read whole; a person is still wanted for the list.
+- The front of /poetry/ shows it. The page is built with the poem of the build's day; where the reader's date is another, the words wait in their room until `/data/poems/days.json` answers, so no other poem flashes.
+- Today deals it as the verse, with the reason "The poem of the day", from January 1, 2027, on a day when a poem is dealt and it fits one sitting. A poem of an author born or died on the date, and an author's day, stand. No day before is changed, and each poem's own turn in the deal is counted as before.
+- The search reads the words of every poem. `/data/poems/w/` holds, in 128 files of about 27 KB compressed, the poems each word is in, and `/data/poems/r/` the rows in files of 256, so a search for a line asks for three or four small files. It starts at two words, comes after the titles and the poets, and shows at most 200. It finds poems that hold all the words, not the words in their order.
+- `npm run poems` holds the list and the search, and `npm run today` the rule.
+
+## 924 pictures leave the deploy (2026-12-24)
+
+- The large pictures of the backgrounds, of space, and of the myths are served from the data host, as the covers are (`PICTURE_DIRS` in `lib/data-origin.js`), so a deploy sends 924 files fewer. `scripts/r2-sync.mjs` must send them before the release goes live. No visitor sees a change.
+- The small ones stay on the site, since a page shows them at once: the 20 sheets of the backgrounds' chooser and the 136 thumbnails on /myths/. That page and the chooser reach for the data host as they open (`dataConnect`, `reachData`), so the first large picture does not wait for the connection.
+- Offline keeps what it kept: the service worker asks for these pictures by CORS and keeps the answer at its own size. A background saved before the move, in the copy the first paint reads, finds its new address.
+
+## With release 837, the layout is read where it is kept (2026-12-24)
+
+- First keys, the picture stories' drawn keyboard and their translated keys, and the drawing of an owned keyboard looked for the layout in `preferences`. It is in `settings`, so each took everyone for QWERTY. The gate of First keys had set the same wrong place, and so passed.
+- `child-start` now sets the layout as Settings does, and fails if any file reads it from the preferences.
+
+## Release 837: a young child's start (2026-12-24)
+
+- F3 of plans/families.md. /first-keys/ asks for one key at a time: the letters of a name, twice through, or the two keys with bumps and the keys beside them. firstkeys/steps.js says which key and which words, for any layout; pages/first-keys-page.js shows and listens; the voice is the device's own (a11y/speech.js).
+- It writes one preference, firstKeysVoice, and nothing else. It sends nothing, counts nothing, and has no clock.
+- /child/ (accounts only) is what a child's place opens on: the picture book as it stands, letters, lessons, games, and the days of this week. The adult's own place is sent on to Who is typing?
+- In a child's place Compete is Play, with the games' drawing, in the header, the bar, the menu, and the footer (partials/nav/child-play.njk). /menu/compete/ joins the pages left out there.
+- The hand is as tall as the bare part between two rows' letters, so it hides none; the gate points it to every key at five sizes.
+- The new gate, `child-start`.
+
+## Release 836: fewer words when a story ends (2026-12-23)
+
+- The owner: the fewer words on a page, the better. The last page tells the best once, by the speed that sets it, and not under each figure and in a line of its own. The story's own text is closed under Read it whole.
+- On the shelf a check stands alone for a story typed. "Typed" is for a screen reader.
 
 ## Release 835: how traits pass from parent to child (2026-12-23)
 
@@ -80,6 +180,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Left out of the batch for faults or for what they say: a treatise on color full of diagrams, a school reader printed with its words cut into syllables, a handbook of speaking whose exercises point to its own pages, and a businessman's memoir that turns on Jews.
 - The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title.
 - `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
+- First lines and Last lines open with 100 rows and not 200 (`page` in `src/book-lines.njk`), since each new book made /last-lines/ longer. Dickens's page may wrap nine titles, one more, for the new book: a title is never cut.
 
 ## Release 827: choices side by side are keys when touched (2026-12-23)
 

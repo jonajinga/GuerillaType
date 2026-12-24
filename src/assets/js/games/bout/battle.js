@@ -18,10 +18,9 @@
 import { createBattleStage } from "./battle-stage.js";
 import { boutSound, warmRoom } from "./sound.js";
 import { figureSvgWith } from "../../og/figure.js";
-import { outfitSvgLoaded, loadDepotItems } from "../../og/outfit-lazy.js";
+import { outfitSvgLoaded } from "../../og/outfit-lazy.js";
 import { parsePicture } from "../../og/picture.js";
-import { shownPicture } from "../../social/my-picture.js";
-import { ownWorn } from "../../social/worn.js";
+import { ownFigure } from "../own-figure.js";
 
 const PLACE = { typo: "press", slow: "hill", shift: "forge", back: "lock", dead: "belfry" };
 const LOUD = 0.7, SILENT = new Proxy({}, { get: () => () => {} });
@@ -32,14 +31,12 @@ const CAST = [["gorilla", "own"], ["female", "blue"], ["orangutan", "orange"], [
 const HUES = ["#f2d99a", "#6fb1e8", "#f08a5a", "#5cc79e"];
 
 export async function createBattle(host, api, { calm = false, first, party = null }) {
-  const mine = parsePicture(shownPicture()) || {}, mark = mine.kind === "mark" ? mine : {}, worn = mark.kind ? ownWorn() : [];
-  try { await loadDepotItems(worn); } catch { /* the plain gorilla will do */ }
-  const figureFor = (who, band, worn) => (o) => { try { return figureSvgWith(outfitSvgLoaded, { who, band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "bout", ...o }); } catch { return null; } };
-  const mineIs = { figureOf: figureFor(mark.who, mark.band, worn), color: HUES[0] }, me = party ? party.me : 0;
+  const figureFor = (who, band) => (o) => { try { return figureSvgWith(outfitSvgLoaded, { who, band, worn: [], ink: "#0b0f0e", paper: "#f1ead8", seed: "bout", ...o }); } catch { return null; } };
+  const mineIs = { figureOf: await ownFigure(), color: HUES[0] }, me = party ? party.me : 0;
   const players = party ? party.seats.map(({ pic, mark: k = 0 }, n) => {
     if (n === me) return mineIs;
     const p = (pic && parsePicture(pic)) || {}, [who, band] = p.kind === "mark" ? [p.who, p.band] : CAST[k % CAST.length];
-    return { figureOf: figureFor(who, band, []), color: HUES[k % HUES.length] };
+    return { figureOf: figureFor(who, band), color: HUES[k % HUES.length] };
   }) : [mineIs];
   const S = createBattleStage(host, { players, me, reduced: api.reduced, top: () => Math.max(84, host.parentNode.querySelector(".gx-boss__top").offsetHeight) - 12 });
 

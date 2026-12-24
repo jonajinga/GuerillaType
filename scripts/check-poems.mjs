@@ -16,9 +16,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { sharedPoems, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
-import { shardOf, poemHref, idFromPath, partId, splitPart, findKey } from "../src/assets/js/engine/poem-id.js";
+import { sharedPoems, poemDays, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
+import { shardOf, poemHref, idFromPath, partId, splitPart, findKey, poemWords, wordKey, placesOf } from "../src/assets/js/engine/poem-id.js";
 import { partOf, partAt } from "../src/assets/js/engine/poem-store.js";
+import { foldText } from "../src/assets/js/util/fold.js";
 import { poemToLines } from "../src/assets/js/engine/piece-target.js";
 
 const BASE = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -53,14 +54,35 @@ console.log("## A. The data");
   }));
 }
 
+console.log("\n## A2. The poem of the day");
+{
+  const { from, days, names } = poemDays(), all = [];
+  for (let i = 0; i < 366; i++) all.push(new Date(Date.UTC(2028, 0, 1 + i)).toISOString().slice(5, 10));
+  const lost = all.filter((d) => !days.has(d)), per = new Map();
+  for (const p of days.values()) per.set(p.author, (per.get(p.author) || 0) + 1);
+  chk(/^\d{4}-\d\d-\d\d$/.test(from) && !lost.length && Object.keys(names).length === 366, "every date of the year has its poem", lost.map((d) => `${d} ${names[d] || ""}`).slice(0, 6).join(", "));
+  chk(new Set([...days.values()].map((p) => p.id)).size === days.size, "no poem has two dates");
+  const many = [...per].filter(([, n]) => n > 12);
+  chk(!many.length, "no poet has more than 12 of them", many.map((x) => x.join(" ")).join(", "));
+  chk([...days.values()].every((p) => p.text.length < 3000 && !p.mute), "each is short, and every key of it can be typed");
+}
+
 console.log("\n## B. The files");
 {
   const dir = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "poems-"));
   const { files } = writeSharedPoems(dir);
-  chk(files <= 480, "the shared files are few", `${files}`);
+  chk(files <= 640, "the shared files are few", `${files}`);
   const all = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".json"));
   const { gzipSync } = createRequire(import.meta.url)("node:zlib");
   const big = all.filter((f) => f !== "index.json").map((f) => [gzipSync(fs.readFileSync(path.join(dir, f))).length, f]).sort((a, b) => b[0] - a[0])[0];
+  /* A line half remembered: each word's list, unpacked, holds the poem. */
+  const index = json(path.join(dir, "index.json")), line = (q) => {
+    const lists = poemWords(foldText(q)).map((w) => json(path.join(dir, `w/${wordKey(w)}.json`))[w]).filter(Boolean).map((s) => new Set(placesOf(s)));
+    return [...lists[0]].filter((n) => lists.every((s) => s.has(n))).map((n) => index[n][0]);
+  };
+  const lines = [["miles to go before sleep woods", "robert-frost--stopping-by-woods-on-a-snowy-evening"], ["tirra lirra river lancelot", "alfred-lord-tennyson--the-lady-of-shalott"], ["wandered lonely cloud daffodils", "p-wordsworth-daffodils"]].map(([q, id]) => [q, id, line(q)]);
+  chk(lines.every(([, id, got]) => got.includes(id) && got.length < 40), "a few words of a poem find it", lines.map(([q, , got]) => `${q}: ${got.length}`).join("; "));
+  chk(index.every((r, i) => i % 5000 || json(path.join(dir, `r/${i >> 8}.json`))[i & 255][0] === r[0]), "and its row is in the file its place names");
   chk(big[0] < 200 * 1024, "none is large, compressed", `${big[1]}, ${Math.round(big[0] / 1024)} KB`);
   const shard = {};
   const lost = poems.filter((p) => !(shard[shardOf(p.id)] ??= json(path.join(dir, `t/${shardOf(p.id)}.json`)))[p.id]);
@@ -160,6 +182,11 @@ console.log("\n## D. The pages");
       await page.waitForFunction(() => !document.querySelector("#kind-front").hidden, null, { timeout: 10000 }).catch(() => {});
       s = await see(page);
       chk(s.front && s.rows.length >= 20 && s.rows.length < 50, "and clearing it brings the front back", `${s.rows.length} rows`);
+      await page.context().close();
+    })(),
+    (async () => {
+      const page = await open("/poetry/?q=miles+to+go+before+I+sleep", () => /Stopping by Woods/.test(document.querySelector("#corpus-list").innerText)), s = await see(page);
+      chk(s.rows.some((r) => /Stopping by Woods on a Snowy Evening/.test(r)) && s.rows.length < 60, "a search for a line finds the poem it is in", s.n);
       await page.context().close();
     })(),
     ...[["subject=the-sea", /./, "a subject"], ["for=children&form=limericks", /./, "a form, for children"], ["by=robert-frost", /Robert Frost/, "a poet"], ["by=henry-abbey", /Henry Abbey/, "a poet with one poem"]].map(async ([q, re, name]) => {

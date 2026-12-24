@@ -39,9 +39,22 @@
     {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
     <div class="gx-start__panel">
       {%- set tabs = [] %}{% for m in g.modes %}{% if not m.endlessOf %}{% set tabs = (tabs.push(m), tabs) %}{% endif %}{% endfor %}
-      <div class="tabs gx-modes{% if tabs[0].icon %} gx-modes--icons{% endif %}" role="group" aria-label="Mode">
+      {%- if g.folds %}
+      {#- A choice as one picture that opens the others (games/folds.js), for
+          each row the game names in `folds`: "modes", "picks", or both. A
+          folded mode has a picture, <game>-mode-<mode>.webp. -#}
+      <div class="gx-folds">
+        {%- if "modes" in g.folds %}
+        <button type="button" class="gx-fold" data-gx-fold="gx-modes" aria-expanded="false" aria-controls="gx-modes"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">{{ "Speed" if tabs[0].ghost else "Mode" }}, </span><span class="gx-fold__name">{{ tabs[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
+        {%- endif %}
+        {%- if "picks" in g.folds %}
+        <button type="button" class="gx-fold" data-gx-fold="gx-picks" aria-expanded="false" aria-controls="gx-picks"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">{{ g.picks.name }}, </span><span class="gx-fold__name">{{ g.picks.list[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
+        {%- endif %}
+      </div>
+      {%- endif %}
+      <div class="tabs gx-modes{% if tabs[0].icon %} gx-modes--icons{% endif %}{% if g.folds and "modes" in g.folds %} gx-modes--drawn{% endif %}" id="gx-modes" role="group" aria-label="Mode"{% if g.folds and "modes" in g.folds %} hidden{% endif %}>
         {%- for m in tabs %}
-        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"{% if m.icon %} data-tip="{{ m.label }}" data-tip-quiet{% endif %}>{% if m.icon %}{% inlineSvg m.icon, 24 %}{% endif %}<span class="gx-mode__label{% if m.icon %} visually-hidden{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best{% if m.icon %} visually-hidden{% endif %}" data-gx-best></span></button>
+        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"{% if m.icon %} data-tip="{{ m.label }}" data-tip-quiet{% endif %}>{% if m.icon %}{% inlineSvg m.icon, 24 %}{% endif %}{% if g.folds and "modes" in g.folds %}<img src="/assets/img/games/{{ g.id }}-mode-{{ m.id }}.webp" alt="" width="320" height="200" decoding="async">{% endif %}<span class="gx-mode__label{% if m.icon %} visually-hidden{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best{% if m.icon %} visually-hidden{% endif %}" data-gx-best></span></button>
         {%- endfor %}
       </div>
       {%- if tabs[0].icon %}
@@ -78,6 +91,15 @@
         </div>
         <p class="gx-pace__top" id="gx-pace-top" hidden></p>
       </div>
+      {%- if g.picks %}
+      {#- A picture of each place or thing a round can have, by name
+          (games/picks.js). One is drawn by chance unless it is pressed. -#}
+      <div class="gx-picks" id="gx-picks" role="group" aria-label="{{ g.picks.name }}"{% if g.folds and "picks" in g.folds %} hidden{% endif %}>
+        {%- for p in g.picks.list %}
+        <button type="button" class="gx-pick" data-gx-pick="{{ p.id }}" aria-pressed="false"><img src="/assets/img/games/{{ g.id }}-{{ p.id }}.webp" alt="" width="320" height="200" decoding="async"><span>{{ p.label }}</span></button>
+        {%- endfor %}
+      </div>
+      {%- endif %}
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start" data-start-key>{% inlineSvg "play" %}Start</button>
     </div>
   </section>

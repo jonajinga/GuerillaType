@@ -45,7 +45,6 @@ import { charStats } from "../engine/metrics.js";
 import { errorKinds } from "../engine/error-kinds.js";
 import { keyFor, LIBRARY_MODES, typeableChar } from "../engine/plain-keys.js";
 import { readingForm } from "../util/typeset.js";
-import { wearNow } from "../keyboards/wear.js";
 import { heldMark } from "../keyboards/jobs-keys.js";
 import { fingerForKey, keyCellFor, layoutTitle } from "../engine/layouts.js";
 import { LANG_SCRIPT, LAYOUT_LANG } from "../engine/layout-langs.js";
@@ -88,19 +87,21 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive, setKeyboardWear } from "../viz/live-keyboard.js";
-import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
+import { showLiveKeyboard, highlightChar, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardTaught, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardAlive } from "../viz/live-keyboard.js";
+import { resolveBuild } from "../keyboards/build.js";
+import { showBuild, lookFor } from "../keyboards/shown.js";
+import { fingerColorsOf } from "../keyboards/aids.js";
 import { wornFor } from "../keyboards/parts.js";
-import { blankLetters, heatLetters } from "../viz/key-fade.js";
+import { blankLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml, keyNumbers } from "../viz/results-keyboard.js";
-import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
+import { skinLater, aliveOf } from "../keyboards/skin.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
-import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
+import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
-import { prefsMask, prefsFromMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
+import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
@@ -141,7 +142,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, whenWide, drawChart, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
   achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, warmReplays, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
@@ -165,7 +166,7 @@ function loadLate() {
       // Not awaited: the run is long enough, as a rule, for it to land.
       for (const l of skillLangs()) skillRef.loadReference(l);
       ({ recordSession, recheckAchievements } = rec);
-      ({ mountRunDetail } = detail);
+      ({ mountRunDetail, whenWide, drawChart } = detail);
       ({ xpEarnedFigure, xpTallyTip, levelPercent, speedChange } = xp);
       ({ mountRunTags, mountQuoteMarks, mountCardFavorite } = marks);
       achievementById = ach.byId;
@@ -491,13 +492,12 @@ import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
-import { trendHtml } from "../viz/trend-line.js";
 import { quietLines } from "../util/quiet-lines.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
-import { keepRunChoices } from "../util/chart-choices.js";
+import { keepRunChoices, recordChoices, keepRecordChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -4424,52 +4424,28 @@ function startEngine(target) {
   const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
   // target may be a string or paragraph array — derive first char.
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
+  /* The finger colors: over the caps, or resting on a build with colors of its
+     own, where a lesson that teaches the keys shows them as marks. */
+  const lessonKeys = lessonKeyboardWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId }), fingers = fingerColorsOf(freshProfile || profile), html = document.documentElement;
+  if (fingers === "on") html.setAttribute("data-finger-colors", "true"); else html.removeAttribute("data-finger-colors");
+  html.toggleAttribute("data-finger-marks", fingers === "rest" && lessonKeys);
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
-  if ((prefs.showVirtualKeyboard || lessonKeyboardWanted(prefs.handGuide, { mode: state.mode, lessonId: state.lessonId })) && !typingKb) {
-    /* Its shape, labels and key count (Settings > Keyboard), with the
-       active build's form and legends over them (keyboards/build.js). */
-    const worn = wornFor(freshProfile);
-    const look = buildLook(prefs, keyboardLook(prefs), undefined, worn);
-    mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
+  if ((prefs.showVirtualKeyboard || lessonKeys) && !typingKb) {
+    /* The build as the workbench draws it (keyboards/shown.js), with the aids
+       of the person's own over it. */
+    const { look } = drawTypedKeyboard(freshProfile || profile, runLayout());
     document.getElementById("tt-live-keyboard")?.toggleAttribute("data-lesson", !prefs.showVirtualKeyboard);
-    /* What it lights and how a key feels (the build, where it chose, and
-       Settings > Keyboard where it did not), and how wide it is. Calm or
-       Effects says which lights play during the run, and Heat reads the
-       keys you miss most, once, as the fading keyboard reads mastery. */
-    setKeyboardEffects(prefs.keyboardEffects === "effects");
-    setKeyboardHeat(resolveBuild(prefs, undefined, worn).light.mode === "heat" ? heatLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : {});
-    setKeyboardBuild(resolveBuild(prefs, undefined, worn));
-    setKeyboardSize(prefs.keyboardSize);
-    setKeyboardStill(prefs.keyboardStill === true);
-    /* Fading labels: which letters are learned, read once here, from the
-       same numbers the key map in Stats reads (viz/key-fade.js). The
-       hidden board waits for the run's first key. */
-    setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
-    setKeyboardTaught(taughtKeys(prefs));
-    setKeyboardWear(wearNow(prefs, worn));
     setKeyboardHidden(prefs.keyboardHidden === true);
-    /* The build's board, as colors (release 306; keyboards/skin.js); its form came with the look:
-       the kept skin at once, or worked out and put on when its code has
-       loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
-    const wear = skinNow(freshProfile);
-    setKeyboardSkin(wear);
-    if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
-    /* What is alive in the board, if it is a Unique one (release K8; keyboards/alive.js). */
-    setKeyboardAlive(aliveOf(freshProfile));
-    /* A partner keyboard as the board (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when a build names a board it does not know, and draws its form, the lights, the colors and the sound when it arrives. */
+    /* A partner keyboard as the board (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when a build names a board it does not know, and draws it when it arrives. */
     knowDeskPartner(freshProfile).then((known) => {
       if (!known) return;
-      const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs;
-      const w = wornFor(again), lk = buildLook(pr, keyboardLook(pr), undefined, w), at = drawnLayout(pr, runLayout());
+      const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs, w = wornFor(again);
       /* never in the middle of a run: the keys do not move under a person's hands */
-      if (lk.board !== look.board && !typingRun()) { mountLiveKeyboard(at, lk); rememberKeyboardBox(boxKey(at, lk)); }
-      setKeyboardBuild(resolveBuild(pr, undefined, w));
-      skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {});
-      setKeyboardAlive(aliveOf(again));
+      if (lookFor(again, undefined, w).board !== look.board && !typingRun()) rememberKeyboardBox(boxKey(drawnLayout(pr, runLayout()), drawTypedKeyboard(again, runLayout()).look));
+      else { setKeyboardBuild(resolveBuild(pr, undefined, w)); skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {}); setKeyboardAlive(aliveOf(again)); }
       refreshKeyboardVoice();
     }).catch(() => {});
-    showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
   } else {
@@ -4504,7 +4480,8 @@ function startEngine(target) {
     const lists = mixLists(state.language);
     typingKbOpts = {
       needed: text + lists.map(listChars).join(""),
-      lights: ["next", "react", "static"].includes(prefs.keyboardMode) ? prefs.keyboardMode : "next",
+      /* The next key is marked where that is the build's light. */
+      lights: resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
       onClose: () => {
         typingKbOpts = null;
         writePreference("mobileKeyboard", false);
@@ -4520,6 +4497,20 @@ function startEngine(target) {
     typingKbOpts = null;
     unmountVirtualKeyboard();
   }
+}
+
+/* The keyboard under the text: the active build, drawn by the workbench's own
+   function, and over it what the person chose in Settings. Fading reads which
+   letters are learned here, once, from the numbers the key map in Stats reads
+   (viz/key-fade.js); a lesson labels only the keys it has taught. */
+function drawTypedKeyboard(who, typed) {
+  const pr = (who && who.preferences) || {}, layout = drawnLayout(pr, typed), shown = showBuild(who, { layout, marks: document.documentElement.hasAttribute("data-finger-marks") });
+  setKeyboardFade(shown.look.labels === "fading" ? blankLetters(who, layout) : null);
+  setKeyboardTaught(taughtKeys(pr));
+  const host = document.getElementById("tt-live-keyboard"), svg = document.getElementById("tt-live-keyboard-svg"), knobbed = shown.look.board === "75";
+  if (host) { if (knobbed) host.dataset.knob = shown.look.stage.rest ? "rest" : "below"; else host.removeAttribute("data-knob"); }
+  if (host && layout !== "numpad") import("../keyboards/controls.js").then((m) => m.showControls(host, svg, { knobbed })).catch(() => {});
+  return shown;
 }
 
 /* What the typing keyboard was last mounted with, while it is up, so
@@ -7780,6 +7771,11 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
+  if (!r.failed && !r._notSaved) {
+    const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s));
+    if (speeds.length >= USUAL_MIN) runInput.usual = middleOf(speeds);
+    runInput.others = () => otherRuns(r, meta, runInput.locale);
+  }
   const chartNow = () => chartInput((getActive() || profile).preferences);
   /* A choice made on the chart is kept; the chart has drawn it already, so
      the card is told not to draw it again (layoutCard). */
@@ -7794,6 +7790,7 @@ function renderResults(r) {
       },
     });
   } catch (e) { console.warn("[results] run detail failed", e); }
+  drawRecord(r, meta);
   /* The chart again, alone, when Settings asks for other smoothing or other
      lines while the card shows (layoutCard). It follows its box's width and
      height by itself (viz/chart.js). */
@@ -8496,7 +8493,7 @@ function raceMeOk(r, meta) {
   return exactWpm(r) >= RACE_ME_GAIN * (recent.reduce((a, b) => a + b, 0) / recent.length);
 }
 /* The last USUAL_RUNS counted runs of the same test before this one. */
-function recentRunsOfTest(r, meta) {
+function recentRunsOfTest(r, meta, most = USUAL_RUNS) {
   const p = getActive() || profile;
   const runs = [];
   if (!meta.bestKey) return runs;
@@ -8506,7 +8503,7 @@ function recentRunsOfTest(r, meta) {
     try { key = testKey(setupOfRun(s)); } catch {}
     if (key !== meta.bestKey) continue;
     runs.push(s);
-    if (runs.length >= USUAL_RUNS) break;
+    if (runs.length >= most) break;
   }
   return runs;
 }
@@ -8530,32 +8527,63 @@ function comparedRows(r, meta, detailRow, moreBtn) {
   /* A first run or a second has nothing to stand against. */
   const recent = recentRunsOfTest(r, meta);
   if (recent.length < USUAL_MIN) return [];
-  const rows = [];
-  const prev = Number(meta.prevBest);
-  /* A new best is the line under the speed, gain and all: not said twice. */
-  if (meta.bestKey && !meta.newBest && !meta.noBest && prev > exactWpm(r)) {
-    const line = `${unitValueText(shownGap(prev, exactWpm(r), unitNow), unitNow)} ${unitNow} under your best of ${spv(prev)}`;
-    rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
-  }
-  {
-    /* The last runs of this test, oldest first, with this one at the end. */
-    const speeds = recent.map((s) => runWpm(s, unitNow));
-    rows.push(detailRow("Speed", trendHtml({ before: speeds.slice().reverse(), now: exactWpm(r), usual: middleOf(speeds), say: spv, unit: unitNow }), `id="results-recent-row"`));
-    const accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
-    if (accs.length >= USUAL_MIN) {
-      const decimals = showDecimals(resultPrefs());
-      /* From the two figures as shown, so the reader's subtraction agrees. */
-      const usual = shownAccuracy(middleOf(accs), decimals);
-      const d = Number(shownAccuracy(r.accuracy, decimals)) - Number(usual);
-      const gap = decimals ? Math.abs(d).toFixed(1) : String(Math.round(Math.abs(d)));
-      const text = Number(gap) === 0 ? `Level with your usual ${usual}%` : `${gap} ${Number(gap) === 1 ? "point" : "points"} ${d > 0 ? "over" : "under"} your usual ${usual}%`;
-      rows.push(detailRow("Accuracy", `<p class="results__note" id="tt-compare-accuracy">${htmlEscape(text)}</p>`, `id="results-accuracy-row"`));
-    }
-  }
+  /* The chart of the test's runs is drawn when the section opens (drawRecord),
+     and under it stand the figures, one quiet line. */
+  const speeds = recent.map((s) => runWpm(s)), accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v)), decimals = showDecimals(resultPrefs());
+  const usual = middleOf(speeds), usualAcc = accs.length >= USUAL_MIN ? middleOf(accs) : 0, best = bestOfTest(r, meta);
+  const fig = (name, value, id) => `<span${id ? ` id="${id}"` : ""}>${name} <b class="results__fig">${htmlEscape(value)}</b></span>`;
   const today = typedTodayText();
-  if (today) rows.push(detailRow("Today", `<p class="results__note" id="results-today">${htmlEscape(todayWords(today))}</p>`, `id="results-today-row"`));
-  rows.push(`<div class="results__row results__row--wide" data-row-last><div class="results__row-body results__more">${moreBtn("All your runs", { attrs: `href="/stats/#history"` })}</div></div>`);
-  return rows;
+  return [
+    `<div class="results__row results__row--wide" id="results-record-row"><div class="results__row-body"><div class="results__chart" id="results-record"></div></div></div>`,
+    `<div class="results__row results__row--wide" id="results-against-row"><p class="results__row-body results__facts">${[
+      fig("This run", spv(exactWpm(r)), "results-against-now"), fig("Usual", spv(usual), "results-against-usual"), fig("Best", spv(best), "results-against-best"),
+      `<span id="results-against-acc">Accuracy <b class="results__fig">${shownAccuracy(r.accuracy, decimals)}%</b>${usualAcc ? `, usual <b class="results__fig">${shownAccuracy(usualAcc, decimals)}%</b>` : ""}</span>`,
+      today ? `<span>Typed today <b class="results__fig" id="results-today">${htmlEscape(todayWords(today))}</b></span>` : "",
+    ].filter(Boolean).join(" ")}</p></div>`,
+    `<div class="results__row results__row--wide" data-row-last><div class="results__row-body results__more">${moreBtn("All your runs", { attrs: `href="/stats/#history"` })}</div></div>`,
+  ];
+}
+/* The best speed of the test, this run's when it is the best. */
+function bestOfTest(r, meta) {
+  const b = ((getActive() || profile).testBests || {})[meta.bestKey];
+  return Math.max(meta.newBest ? exactWpm(r) : 0, b ? runWpm(b) : 0, Number(meta.prevBest) || 0);
+}
+/* The chart in Against your record: every kept run of this test, this one
+   last. Its code is asked for when the section opens. */
+function drawRecord(r, meta) {
+  const slot = document.getElementById("results-record");
+  if (!slot || !whenWide) return;
+  slot.innerHTML = `<figure class="run-detail__figure" data-record-chart><div class="run-chart__bar"></div><div class="run-detail__chart"></div><figcaption class="run-detail__legend"></figcaption></figure>`;
+  const figure = slot.firstElementChild;
+  whenWide(figure, async () => {
+    const runs = recentRunsOfTest(r, meta, Infinity), recent = runs.slice(0, USUAL_RUNS), accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
+    try {
+      const { recordChart } = await import("../stats/record-chart.js");
+      if (!figure.isConnected) return;
+      drawChart(figure, recordChart({
+        runs: [...runs.reverse().map((s) => ({ at: s.at, wpm: runWpm(s), acc: Number(s.acc) || 0 })), { at: Date.now(), wpm: exactWpm(r), acc: r.accuracy }],
+        usual: middleOf(recent.map((s) => runWpm(s))), usualAcc: accs.length >= USUAL_MIN ? middleOf(accs) : 0, best: bestOfTest(r, meta),
+        unit: unitNow, decimals: showDecimals(resultPrefs()), choices: recordChoices(), onChoice: keepRecordChoices,
+      }));
+    } catch (e) { console.warn("[results] record", e); const row = document.getElementById("results-record-row"); if (row) row.hidden = true; }
+  });
+}
+/* The runs the chart can stand beside this one (stats/run-detail.js, `others`):
+   the best of the same test, unless this is it, and the one typed before.
+   Each needs its keystrokes, which this browser keeps for its newest runs and
+   for every best, and its text; one without them is not offered. */
+async function otherRuns(r, meta, locale) {
+  if (!meta.bestKey) return [];
+  const p = getActive() || profile, best = meta.newBest ? null : (p.testBests || {})[meta.bestKey], last = recentRunsOfTest(r, meta)[0];
+  const { get } = await import("../engine/replay-store.js"), out = [];
+  for (const [id, name, run] of [["best", "Your best run", best && best.id], ["last", "Your last run", last && last.id]]) {
+    if (!run || run === r._sessionId || out.some((o) => o.from === run)) continue;
+    const kept = await get(run).catch(() => null), s = (p.sessions || []).find((x) => x && x.id === run) || {};
+    const th = s.link && s.link.th;
+    if (!kept || !Array.isArray(kept.keylog) || !kept.keylog.length || typeof kept.text !== "string" || !kept.text || (th && kept.textHash && th !== kept.textHash)) continue;
+    out.push({ id, name, short: id, from: run, run: { keylog: kept.keylog, target: kept.text, ms: Number(s.ms) || undefined, prefs: s.link && s.link.prefs != null ? prefsFromMask(storedMask(s.link.prefs)) : {}, locale, mode: state.mode } });
+  }
+  return out;
 }
 /* The usual speed of this test's runs that carry a tag, for the line under
    the tag in Run log, or "" with too few of them to have a usual. */
@@ -8909,14 +8937,7 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard || lessonKeyboardWanted(pr.handGuide, { mode: state.mode, lessonId: state.lessonId })) {
-    const wornNow = wornFor(getActive() || profile);
-    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornNow));
-    if (resolveBuild(pr, undefined, wornNow).light.mode === "heat") setKeyboardHeat(heatLetters(getActive() || profile, drawnLayout(pr, next)));
-    setKeyboardBuild(resolveBuild(pr, undefined, wornNow));
-    setKeyboardSize(pr.keyboardSize);
-    setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
-    setKeyboardTaught(taughtKeys(pr));
-    showLiveKeyboard(true);
+    drawTypedKeyboard(getActive() || profile, next);
   }
   if (handGuideShown()) {
     mountHandGuide(next);
@@ -9072,7 +9093,7 @@ function writeFirstTest() {
   /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
      and the bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
-  Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p) }));
+  Object.assign(out, firstPaintLook(pr, { speed: liveSpeedOn(p), fingers: fingerColorsOf(p) }));
   /* c, x, xc, tm: the cursor's shape, look, own color and tape stop
      (util/cursor-look.js). */
   Object.assign(out, firstPaintCursor(pr, set));
@@ -9099,7 +9120,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr), undefined, pr.showVirtualKeyboard ? wornFor(p) : undefined))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), lookFor(p, undefined, wornFor(p)))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
@@ -10301,7 +10322,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard", "keyboardFingerColors", "keyboardEffects", "keyboardStill",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn",

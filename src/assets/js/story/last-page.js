@@ -41,17 +41,16 @@ export function lastPage({ story, drawing, scene, whole }) {
     const out = now.first ? [now.first] : [], { run, against } = now;
     if (run && form === "words") out.push({ figure: String(run.words), label: "Words typed" }, { figure: String(run.clean), label: "Without a slip" });
     else if (run) {
-      const unit = speedUnit(), places = showDecimals(prefs()), was = (against || {}).was, acc = (n) => `${shownAccuracy(n, places)}%`;
-      const then = (v, what) => (was && v != null ? `${against.best ? "Before" : what}: ${v}` : "");
+      /* The best is told once, by the speed that sets it. */
+      const unit = speedUnit(), { best, was } = against || {};
       out.push(
-        { figure: speedValue(run.wpm, unit), small: unit, label: "Speed", was: then(was && speedValue(was.wpm, unit), "Best") },
-        { figure: acc(run.acc), label: "Accuracy", was: then(was && was.acc != null ? acc(was.acc) : null, "Best run") },
+        { figure: speedValue(run.wpm, unit), small: unit, label: best ? "Your best" : "Speed", was: was ? `${best ? "Before" : "Best"}: ${speedValue(was.wpm, unit)}` : "" },
+        { figure: `${shownAccuracy(run.acc, showDecimals(prefs()))}%`, label: "Accuracy" },
       );
-      if (now.timed) out.push({ figure: clock(run.ms), label: "Time", was: then(was && was.ms > 0 ? clock(was.ms) : null, "Best run") });
+      if (now.timed) out.push({ figure: clock(run.ms), label: "Time" });
     }
     figs.replaceChildren(...out.map(figure));
     figs.hidden = !out.length;
-    $("story-best").hidden = !(form === "speed" && against && against.best);
   }
   function press(button, card) {
     const on = button.getAttribute("aria-pressed") !== "true";
