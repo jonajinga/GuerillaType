@@ -195,6 +195,9 @@ console.log("\nF. what moves, and when");
     const f = await open("/privacy/", { init: lit }); await down(f.p); await f.p.evaluate(() => sessionStorage.removeItem("gt:foot-still"));
     if (await f.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still"))) { await f.p.reload({ waitUntil: "load" }); await down(f.p); }
     const burns = async (p) => { let r = []; for (let k = 0; k < 8 && r[0] !== "burns"; k++) r = await flames(p); return r; }, one = await burns(f.p); chk(one.join() === "burns,true", "the fire burns", one);
+    /* The camp is as large as the room between its signs, so another width draws the fire anew. */
+    const sized = []; for (const width of [1290, 1700, 1440]) { await f.p.setViewportSize({ width, height: 900 }); await f.p.waitForTimeout(700); await f.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still")); sized.push((await burns(f.p)).join()); }
+    chk(sized.every((s) => s === "burns,true"), "and burns on when the window changes its width", sized);
     await f.p.evaluate(() => document.body.setAttribute("data-running", "")); await f.p.waitForTimeout(200);
     chk((await flames(f.p)).join() === "still,true", "and rests while a run is on", await flames(f.p)); await f.done();
     const q = await open("/privacy/", { init: lit, reducedMotion: "reduce" }); await down(q.p); await q.p.waitForTimeout(300);
