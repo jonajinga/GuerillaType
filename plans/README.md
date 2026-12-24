@@ -47,7 +47,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [navigation.md](navigation.md): how a person moves around the site. See the plan.
 - [open-source.md](open-source.md): opening the project to everyone. In work: the plan lists each release and its state.
 - [options.md](options.md): the owner's decisions of November 1, 2026 on test settings. See the plan.
-- [plain-to-seen.md](plain-to-seen.md): drawings in place of plain rows of figures, on Coach first and then ten more places, with boards. In work: Coach is built.
+- [plain-to-seen.md](plain-to-seen.md): drawings in place of plain rows of figures, on Coach first and then ten more places, with boards. Built; a second sweep, of the signed-in pages, is to come.
 - [poems.md](poems.md): from 267 poems to about 25,000, with boards. In work: the first releases are built.
 - [quarters.md](quarters.md): Your quarters, the plan to ship it. See the plan.
 - [quiet.md](quiet.md): the quiet redesign and the standard every page meets. In work: its first phases shipped on November 14, 2026.

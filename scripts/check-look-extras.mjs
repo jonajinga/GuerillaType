@@ -439,7 +439,8 @@ console.log("B, C. Decimals on the card, and charts from zero");
        longer names a measure. */
     by: (() => { const o = {}; for (const m of document.querySelectorAll("#tt-results .results__metric")) { const k = (m.dataset.measure || (m.querySelector(".results__label") || {}).textContent || "").trim().toLowerCase(); const v = (m.querySelector(".results__value") || {}).textContent; if (k && !(k in o)) o[k] = (v || "").trim(); } const even = document.querySelector("#results-consistency b"); if (even && !("consistency" in o)) o.consistency = even.textContent.trim(); return o; })(),
     chartMin: (document.querySelector("#results-speed .run-detail__chart") || {}).getAttribute?.("data-axis-min"),
-    wordMin: (document.getElementById("results-wpm-chart") || { getAttribute: () => null }).getAttribute("data-axis-min"),
+    /* The same chart, along the words, and back. */
+    wordMin: (() => { const q = (v) => document.querySelector(`#results-speed [data-view="${v}"]`); if (!q("words")) return null; q("words").click(); const m = document.querySelector("#results-speed .run-detail__chart").getAttribute("data-axis-min"); q("seconds").click(); return m; })(),
   }));
   /* The run just typed: the newest, whatever order the list keeps. */
   const lastRun = () => page.evaluate(async () => { const s = (await import("/assets/js/profiles.js")).getActive().sessions.slice(); s.sort((a, b) => String(a.at).localeCompare(String(b.at))); return s[s.length - 1]; });
@@ -457,7 +458,7 @@ console.log("B, C. Decimals on the card, and charts from zero");
      the run was saved with. */
   const acc = c.by.accuracy, raw = c.by.raw, cons = c.by.consistency;
   chk(c.wpm === two(exact(s.nc, s.ms)) && acc === one(s.acc) + "%" && raw === two(exact(s.rk, s.ms)) && cons === one(s.cons) + "%", "B. on, by default: speed and raw to two places from the exact speed, accuracy and consistency to one", JSON.stringify({ c, s: { wpm: s.wpm, nc: s.nc, rk: s.rk, ms: s.ms, acc: s.acc, raw: s.raw, cons: s.cons } }));
-  chk(c.chartMin === "0" && (c.wordMin === null || c.wordMin === "0"), "C. on, by default: the card's speed chart and the chart of each word start at 0", JSON.stringify(c));
+  chk(c.chartMin === "0" && (c.wordMin === null || c.wordMin === "0"), "C. on, by default: the card's speed chart starts at 0, by the second and by the word", JSON.stringify(c));
   /* The stats page agrees with the card. */
   await page.goto(BASE + "/stats/");
   await page.waitForSelector("#trend-svg circle, #trend-svg path", { timeout: 15000 }).catch(() => {});

@@ -11,7 +11,7 @@
 
 import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
-import { barHtml, capHtml, unitHtml, pairHtml } from "../util/figures.js";
+import { barHtml, barTile, capHtml, unitHtml, pairHtml } from "../util/figures.js";
 import { nowSummary, monthMoves, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
 import { setCount, countWords } from "../util/short-count.js";
@@ -88,7 +88,7 @@ const PARTS = {
   "../stats/viz-character-table.js": ["renderCharacterTable"],
   "../stats/viz-character-table-d3.js": ["renderCharacterTableD3"],
   "../stats/viz-missed-words-d3.js": ["renderMissedWordsD3"],
-  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
+  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows", "storyName"],
   "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
   "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml", "keyMastery"],
   "../stats/mode-names.js": ["modeName"],
@@ -150,6 +150,7 @@ const renderMissedWordsD3 = lazy("../stats/viz-missed-words-d3.js", "renderMisse
 const mountHistory = lazy("../stats/history.js", "mountHistory");
 const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
 const buildRows = lazy("../stats/history.js", "buildRows");
+const storyName = lazy("../stats/history.js", "storyName");
 const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const letterKeys = lazy("../stats/key-numbers.js", "letterKeys");
@@ -481,8 +482,18 @@ const previewHtml = (text) => {
   if (m) return `<b class="stats-line__fig">${htmlEscape(m[1])}</b>${htmlEscape(m[2])}`;
   return htmlEscape(t);
 };
-const preview = (id, text) => {
-  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.innerHTML = `<span class="stats-line">${previewHtml(text)}</span>`; });
+/* On a phone each report is a tile, and `draw` is what it shows in place
+   of the line, which stays for a screen reader and for the sidebar. A
+   null text leaves the line as it is. */
+const preview = (id, text, draw = "") => {
+  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => {
+    if (text != null) el.innerHTML = `<span class="stats-line">${previewHtml(text)}</span>`;
+    let at = el.nextElementSibling;
+    if (!(at && at.matches(".stats-draw"))) { if (!draw) return; at = document.createElement("span"); at.className = "stats-draw"; at.setAttribute("aria-hidden", "true"); el.after(at); }
+    at.innerHTML = draw;
+    at.hidden = !draw;
+  });
+  if (text == null) return;
   root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
 };
 const lt = profile.lifetime || {};
@@ -675,7 +686,7 @@ function openDay(iso) {
 function dayRunHtml(s, r) {
   let hhmm = "";
   try { hhmm = new Date(s.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); } catch {}
-  const kind = [modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
+  const kind = [r && r.story ? storyName(r.story) || modeName(s.mode) : modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
   const fact = (k, v) => (v === "" || v == null ? "" : `<div class="day-run__fact"><dt>${htmlEscape(k)}</dt><dd>${htmlEscape(v)}</dd></div>`);
   const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
   const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
@@ -1298,7 +1309,7 @@ part("#achievements-grid", () => {
   }, catalog, profile, UNIT);
   /* Its row's figure in the list of reports: written here, since this
      part may be drawn after the summary (release 395). */
-  preview("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
+  preview("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "", achCount ? barTile(achCount.earned / achCount.total, achCount.earned) : "");
   /* Ribbons and what is worn (honors/ribbons-view.js), drawn after the
      families, whose rows hold a slot for each ribbon. */
   if (document.getElementById("achievements-ribbons")) {
@@ -1457,6 +1468,8 @@ part("#game-stats-root", () => {
     games, unit: UNIT, speedText,
     dateText: (iso) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
   });
+  /* Opened by its address with nothing to show, the report says so. */
+  $("#game-stats-none").hidden = !!$("#game-stats-root").firstElementChild;
 });
 
 // ── A past run's Share button, in History's rows and the day's runs ──
@@ -1824,11 +1837,11 @@ part("#summary-svg", () => {
   const pv = preview;
   const m = rangeSummary(profile, "30");
   pv("progress", m.speedChange == null ? (m.speed == null ? "" : sp(m.speed)) : Math.abs(m.speedChange) < 0.5 ? "No change" : `${m.speedChange > 0 ? "Up" : "Down"} ${sp(Math.abs(m.speedChange))}`);
-  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "");
+  pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "", slow.map((r) => capHtml(r.ch)).join(""));
   const missed = Object.keys(profile.missedWords || {}).length;
-  pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`);
+  pv("letters-and-words", !missed ? "" : missed >= MISSED_WORDS_CAP ? `Your ${MISSED_WORDS_CAP.toLocaleString("en-US")} most-missed words` : `${missed.toLocaleString("en-US")} missed ${missed === 1 ? "word" : "words"}`, missed ? `<b>${missed.toLocaleString("en-US")}</b><small>missed</small>` : "");
   const best = bestTestSpeed(profile);
-  pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "");
+  pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "", best > 0 ? `<b>${unitHtml(sp(best))}</b>` : "");
   const rounds = gameRounds(profile);
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
   if (achCount) pv("achievements", `${achCount.earned} of ${achCount.total}`);
@@ -1866,8 +1879,8 @@ part("#by-work-list", () => mountWorks({
 }), { now: true });
 /* Endurance (release 33; stats/endurance-view.js): the speed by
    length and the long runs, with its own range, and its row's figure. */
-part("#endurance-curve-svg", () => mountEndurance({
-  root, profile, sp, spv, fromZero, signal,
+part("#endurance-lengths", () => mountEndurance({
+  root, profile, sp, spv, signal,
   onPreview: preview,
 }), { now: true });
 /* Training (release 40, P8; stats/training-view.js): Training's letters

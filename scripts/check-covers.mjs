@@ -315,7 +315,10 @@ if (!fs.existsSync(site("index.html"))) {
   /* Sampled cells drawn by pixel: the cell cut from its sheet against
      the cover's own cell, scaled the same way. The mean difference of a
      right cell stays small (the sheet is compressed once more); a wrong
-     cover is many times further off, which the neighbouring cell shows. */
+     cover is many times further off, which the neighbouring cell shows.
+     Ten, since a dark cover with much fine drawing comes to nine when it
+     is compressed again (The Insidious Dr. Fu-Manchu, first drawn as a
+     sample when the library grew by 210 books). */
   const raws = new Map();
   const sheetRaw = async (url) => { if (!raws.has(url)) raws.set(url, await sharp(site(url)).removeAlpha().raw().toBuffer({ resolveWithObject: true })); return raws.get(url); };
   const cut = (raw, col, row, [cw, ch]) => {
@@ -342,7 +345,7 @@ if (!fs.existsSync(site("index.html"))) {
       worst = Math.max(worst, dd);
       const other = list.find((x) => x.key !== d.key);
       if (other) nearest = Math.min(nearest, diff(cut(raw, other.col, other.row, other.cell), own));
-      if (dd > 8) wrong.push(`${d.url} ${d.slug} (${dd.toFixed(1)})`);
+      if (dd > 10) wrong.push(`${d.url} ${d.slug} (${dd.toFixed(1)})`);
     }
   }
   chk(tried > 0 && wrong.length === 0 && worst * 2 < nearest, `${tried} sampled cells of ${bySheet.size} sheets draw their own cover, pixel by pixel`,

@@ -50,9 +50,9 @@ const NOT_A_KEY = new Set([PAUSE, END]);
 const RULE = String.fromCharCode(0x06);
 
 /* One gap, as it counts. */
-export const gapMs = (ms) => {
+export const gapMs = (ms, cap = GAP_CAP_MS) => {
   const v = Number(ms);
-  return Number.isFinite(v) && v > 0 ? Math.min(GAP_CAP_MS, v) : 0;
+  return Number.isFinite(v) && v > 0 ? Math.min(cap, v) : 0;
 };
 
 /* A clock fed one keystroke at a time.
@@ -64,7 +64,7 @@ export const gapMs = (ms) => {
      even      true once EVEN_KEYS gaps in a row came evenly
      take()    the active ms since the last take(), for a piece
    The first key starts the clock and counts nothing. */
-export function activeClock() {
+export function activeClock(cap = GAP_CAP_MS) {
   let last = null, ms = 0, keys = 0, taken = 0, even = false;
   /* The run of gaps under study: their count, sum and sum of squares. */
   let n = 0, s = 0, s2 = 0;
@@ -76,7 +76,7 @@ export function activeClock() {
       keys++;
       if (last !== null && now >= last) {
         const gap = now - last;
-        ms += gapMs(gap);
+        ms += gapMs(gap, cap);
         if (!even) {
           if (gap > 0 && gap < EVEN_MAX_GAP_MS) {
             n++; s += gap; s2 += gap * gap;
@@ -107,10 +107,12 @@ export function activeClock() {
    first key, a pause marker or the end marker, and nothing for the key
    after a pause, whose gap the engine starts at the pause's end.
    `from` reads on from an entry (for a piece of a long run): -> { ms,
-   keys, even, next }, `next` the entry to read from next time. */
-export function readLog(log, from = 0) {
+   keys, even, next }, `next` the entry to read from next time. `cap`
+   is the most a gap may count: a picture story allows a longer look
+   than a test does (story/last-run.js), and its time typed does not. */
+export function readLog(log, from = 0, cap = GAP_CAP_MS) {
   const list = Array.isArray(log) ? log : [];
-  const clock = activeClock();
+  const clock = activeClock(cap);
   let t = 0;
   /* A piece reads on from the key before it: its first gap counts. */
   let first = !(from > 0);

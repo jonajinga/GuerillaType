@@ -91,7 +91,11 @@ const storySlugs = fs.existsSync(STORIES) ? fs.readdirSync(STORIES).filter((f) =
 const clash = Object.keys(map).filter((s) => storySlugs.includes(s));
 chk(clash.length === 0, `no book shares a short story's slug (${storySlugs.length} stories)`, clash.join(", "));
 const all = fs.readdirSync(BOOKS).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
-const unaccounted = all.filter((s) => !map[s] && !kept.includes(s));
+/* The rest came from Gutenberg's web pages, by their own list. */
+const pages = JSON.parse(fs.readFileSync("scripts/lib/gutenberg-books.json", "utf8")).map((b) => b.slug);
+const pagesLost = pages.filter((s) => !all.includes(s) || map[s] || kept.includes(s));
+chk(pagesLost.length === 0, `the ${pages.length} books of scripts/lib/gutenberg-books.json are in the library, and in no other list`, pagesLost.join(", "));
+const unaccounted = all.filter((s) => !map[s] && !kept.includes(s) && !pages.includes(s));
 chk(unaccounted.length === 0, `every book in the library is accounted for (${all.length})`, unaccounted.join(", "));
 
 console.log("\nB. every word, as checked against the source");

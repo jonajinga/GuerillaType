@@ -290,6 +290,9 @@ await typeRun(p);
 chk(!!(await p.$("#tt-share")) && !(await shown()).length, "a run's card has no Share, nor has a book, Today, or Stats", (await shown()).join(", "));
 await p.evaluate(() => { document.getElementById("tt-share")?.click(); window.ttOpenShareSheet({ title: "x", text: "x", fullUrl: "/", kind: "result" }); }); await settle(400);
 chk(!(await p.$("[data-share-heading]")), "and the sheet opens for nobody there");
+/* A picture book is the computer's: the child types in it, and the adult finishes it. */
+const BOOK = JSON.stringify({ ship: { at: new Date().toISOString(), last: new Date().toISOString(), done: 20, by: [{ from: 0, to: 20, who: CHILD_NAME }] } });
+await p.evaluate((b) => localStorage.setItem("gt:books", b), BOOK);
 chk(!forChild.length, "a child's run and visits are counted nowhere", forChild.join(", "));
 {
   const v = await browser.newContext(), q = await v.newPage(), got = counted(q);
@@ -311,6 +314,8 @@ await tryNumbers(p, "202481");
 chk(/4 tries are left/.test(await text(p, "#who-back-note")) && (await room(p)).at === "child" && await p.inputValue("#who-code") === "", "wrong numbers open nothing, and say how many tries are left", await text(p, "#who-back-note"));
 await tryNumbers(p, SIX);
 chk(await at(p, "own") === "own" && await signedIn(p), "the right ones open it, signed in", p.url());
+chk((await p.evaluate(() => localStorage.getItem("gt:books"))) === BOOK, "a picture book the child began is there for the adult to finish");
+await p.evaluate(() => localStorage.removeItem("gt:books"));
 const after = await keys(p);
 const same = ["tt:word-lists", "gt:messages", "gt:search-recent", "tt:custom-texts"].filter((k) => before[k] !== after[k]);
 chk(!same.length && JSON.parse(after["tt:profiles"]).some((x) => x.name === MARK) && !after["tt:profiles"].includes(CHILD_NAME), "everything of the adult's is as it was, and nothing of the child's is among it", same.join(", "));

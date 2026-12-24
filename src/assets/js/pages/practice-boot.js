@@ -489,13 +489,13 @@ import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
-import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
+import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
 import { trendHtml } from "../viz/trend-line.js";
 import { quietLines } from "../util/quiet-lines.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
-import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
+import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { keepRunChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -7196,6 +7196,7 @@ function renderResults(r) {
      December 23, 2026; plans/results-sections.md, section 8): `more` stands
      with the text in Run log, and `keysMore` under the keys to work on. */
   const more = [], keysMore = [];
+  let mixedKeys = "";
   /* Share, the second of the card's two main buttons (the board's card,
      plans/apple-sitewide.md, phase 3: Next test and Share, equal). The
      button is emitted bare; every data-share-* attribute on
@@ -7329,7 +7330,11 @@ function renderResults(r) {
        when a key this run typed in another's place makes a pair you
        have mixed up often enough to drill, counted with this run. */
     const mixed = mixedPairs(r);
-    if (mixed.length) keysMore.push(moreBtn("Practice the keys you mixed up", { attrs: `id="tt-practice-confusions" href="${htmlEscape(drillHref(mixed))}"` }, "A short drill of the pairs of keys you mixed up, in words that hold both."));
+    if (mixed.length) {
+      /* It has a row of its own when no key was slow enough to work on. */
+      mixedKeys = moreBtn("Practice the keys you mixed up", { attrs: `id="tt-practice-confusions" href="${htmlEscape(drillHref(mixed))}"` }, "A short drill of the pairs of keys you mixed up, in words that hold both.");
+      keysMore.push(mixedKeys);
+    }
   }
   /* A failed run in a lesson, a book or a text of its own still gets
      the same text again, the reason it can be failed at all. */
@@ -7409,7 +7414,6 @@ function renderResults(r) {
   const leftNow = errs > 0 ? leftIn(errs, csNow) : null;
   const fixedText = leftNow == null ? "" : `${(errs - leftNow).toLocaleString("en-US")} fixed`;
   const detailRow = detailRowHtml;
-  const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
   const detailsOpen = resultDetailsOpen();
   const credits = sourceCreditLines();
   /* A riddle's answer, once the riddle is typed to its end (notes/rhymes.md). */
@@ -7466,7 +7470,7 @@ function renderResults(r) {
     return `<span class="results__weakkey" data-tip="'${name}': ${keyNumbers(k)}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
   }).join("")}</div>`;
   const weakTip = `${weakBoard ? "The warmer the key, the more it slowed you down. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.`;
-  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : "";
+  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : mixedKeys && !weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-body"><div class="results__more">${mixedKeys}</div></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's
@@ -7536,7 +7540,6 @@ function renderResults(r) {
       detailRow("Characters", `<div class="results__chars"><p class="run-detail__chars" id="results-errors-row" data-errors-row><span class="run-detail__stat"><strong>${errs.toLocaleString("en-US")}</strong> ${errs === 1 ? "mistake" : "mistakes"}</span></p><div id="results-chars"></div></div>`, `id="results-chars-row"`),
       lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
       detailRow("Each word", `
-          ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
           <button type="button" class="btn btn--small results__more-btn" id="results-words-all" aria-expanded="false" aria-controls="results-words" hidden></button>
           <div id="results-words"></div>`, `id="results-words-row"`, { tip: "The darker the word, the faster you typed it. A wavy line is a mistake left in, and a dotted line is one you fixed.", label: "What the marks mean" }),
     ],
@@ -7774,8 +7777,7 @@ function renderResults(r) {
   try { (resultsHeading || resultsEl).focus({ preventScroll: true }); } catch {}
   /* The chart on the first screen, the characters and the word strip
      in Details, all from the keystroke log. A failed run gets them too:
-     the card is the one place its numbers are ever seen. Without a log
-     the per-word chart takes the first screen instead. */
+     the card is the one place its numbers are ever seen. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
   const chartNow = () => chartInput((getActive() || profile).preferences);
@@ -7845,13 +7847,10 @@ function renderResults(r) {
     }
   } catch (e) { console.warn("[results] run card", e); }
   const speedSlot = document.getElementById("results-speed");
-  const perWordChart = document.querySelector("#tt-results .results__words-chart");
   /* A run under five seconds has no shape to draw: the chart goes. */
   if (detail && detail.series && detail.series.seconds < 5 && speedSlot) speedSlot.textContent = "";
-  if (!detail && speedSlot && perWordChart) speedSlot.appendChild(perWordChart);
   if (speedSlot && !speedSlot.children.length) speedSlot.hidden = true;
   syncChartRow();
-  if (hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
   /* Laid out again now the chart and the missed words are drawn: an
      empty chart takes no room, so the personal best can sit by the
      speed. */
@@ -7866,7 +7865,7 @@ function renderResults(r) {
   const charsRow = document.getElementById("results-chars-row");
   if (charsRow) charsRow.hidden = !detail && !errs;
   const wordsRow = document.getElementById("results-words-row");
-  if (wordsRow) wordsRow.hidden = !wordsRow.querySelector(".results__words-chart, .run-words");
+  if (wordsRow) wordsRow.hidden = !wordsRow.querySelector(".run-words");
   /* The replay of the run just typed, through the same player /r/
      uses, from the keystroke log in hand. Built when Details first
      opens, not before: most cards are never opened, and the player
@@ -7899,7 +7898,6 @@ function renderResults(r) {
     details.addEventListener("toggle", () => {
       if (!details.isConnected) return;
       rememberResultDetails(details.open);
-      if (details.open && hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
       mountReplayHere();
     });
     /* Each section keeps its own choice; the chart and the replay are
@@ -7908,7 +7906,6 @@ function renderResults(r) {
       sec.addEventListener("toggle", () => {
         if (!sec.isConnected) return;
         rememberSection(sec.dataset.section, sec.open);
-        if (sec.open && sec.dataset.section === "words" && hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
         if (sec.open) mountReplayHere();
       });
     });
@@ -8726,50 +8723,6 @@ window.ttToggleDecor = async (key, viaKeyboard = false) => {
   const mine = await boot();
   if (mine && keep && keep.isConnected) keep.focus({ preventScroll: true });
 };
-
-function drawSessionChart(svg, wpms) {
-  if (!svg || !wpms || wpms.length < 2) return;
-  /* In a closed Details it would be drawn for nobody, and measured to no
-     width; opening Details or its section draws it. */
-  if (svg.closest("details:not([open])")) return;
-  /* Drawn in the person's unit, with a margin of 5 wpm above. */
-  const samples = wpms.map((w) => toUnit(w, unitNow));
-  const pad = toUnit(5, unitNow);
-  /* Drawn at the width it is shown at, so its tick text is its own
-     12 px on a phone too (plans/quiet.md, standard 3). */
-  const W = Math.max(280, Math.round(svg.getBoundingClientRect().width) || 640), H = 160, PAD_L = 48, PAD_R = 12, PAD_T = 12, PAD_B = 22;
-  /* From zero, or fitted to the words' speeds (Settings > After a run >
-     Charts start at zero; util/number-look.js). */
-  const min = axisFloor(samples, graphsFromZero(prefs));
-  svg.setAttribute("data-axis-min", String(min));
-  const max = Math.max(...samples) + pad;
-  const span = max - min || 1;
-  const x = (i) => PAD_L + (i / Math.max(1, samples.length - 1)) * (W - PAD_L - PAD_R);
-  const y = (v) => PAD_T + (1 - (v - min) / span) * (H - PAD_T - PAD_B);
-  const NS = "http://www.w3.org/2000/svg";
-  const el = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k of Object.keys(attrs)) e.setAttribute(k, attrs[k]); return e; };
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.innerHTML = "";
-  // Axes
-  svg.appendChild(el("line", { x1: PAD_L, y1: H - PAD_B, x2: W - PAD_R, y2: H - PAD_B, class: "chart__axis" }));
-  svg.appendChild(el("line", { x1: PAD_L, y1: PAD_T, x2: PAD_L, y2: H - PAD_B, class: "chart__axis" }));
-  for (const t of [min, (min + max) / 2, max]) {
-    const yt = y(t);
-    svg.appendChild(el("line", { x1: PAD_L, y1: yt, x2: W - PAD_R, y2: yt, class: "chart__axis", "stroke-dasharray": "2,4", "stroke-opacity": ".25" }));
-    const tx = el("text", { x: PAD_L - 6, y: yt + 3, "text-anchor": "end", class: "chart__tick" });
-    tx.textContent = tickText(t);
-    svg.appendChild(tx);
-  }
-  let path = "";
-  samples.forEach((s, i) => { path += (i === 0 ? "M" : "L") + x(i) + "," + y(s); });
-  const area = path + `L${x(samples.length - 1)},${H - PAD_B} L${PAD_L},${H - PAD_B} Z`;
-  svg.appendChild(el("path", { d: area, class: "chart__area" }));
-  svg.appendChild(el("path", { d: path, class: "chart__line" }));
-  // Label
-  const lab = el("text", { x: W - PAD_R, y: PAD_T + 4, "text-anchor": "end", class: "chart__tick" });
-  lab.textContent = `${unitNow} per word`;
-  svg.appendChild(lab);
-}
 
 /* ── M7b: layout emulation, mismatch hint, list locale ─────────────
    Engine options that depend on the layout setting, built fresh for
