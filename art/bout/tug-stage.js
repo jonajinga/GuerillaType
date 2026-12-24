@@ -58,7 +58,7 @@ export function createTugStage(host, { place, players, reduced = false, colors =
     },
     set({ rope: r = ropeTo, line: l = lineTo, won: n = won }) { ropeTo = r; lineTo = l; won = n; },
     /* A pull is over: the side that lost goes in. */
-    over(side, n) { took = side; tookT = 0; won = n; Q.forEach((q) => { if (q.side === side) { q.joyAt = 0.5 + q.place * 0.12; } else q.wetAt = 0.08 + q.place * 0.46; /* not close together: three dark shapes through one bright place in a second is a flash */ }); },
+    over(side, n) { took = side; tookT = 0; won = n; Q.forEach((q) => { if (q.side === side) { q.joyAt = 0.5 + q.place * 0.12; } else q.wetAt = 0.08 + q.place * 0.62; /* not close together: three dark shapes through one bright place in a second is a flash */ }); },
     next() { took = -1; ropeTo = 0; rope = 0; ropeV = 0; line = lineTo = 5; for (const q of Q) Object.assign(q, { wet: 0, joy: 0, wetAt: null, joyAt: null, sat: 0, slide: 0, lean: 0.4, leanV: 0, face: "calm", slip: 0, grip: 0 }); },
     end(v) { ended = v; }, reset() { ended = ""; won = [0, 0]; S.next(); fx.clear(); },
   };

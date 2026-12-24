@@ -26,7 +26,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { counter as plain } from "./lib/flash.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js"), MOST = 2, OG = at("../lib/og/"); // the build puts lib/og beside the scripts
-const shows = process.env.SHOW ? [process.env.SHOW] : ["strong 390 560 70 1", "strong 1440 640 90 2", "hasty 390 340 100 3", "hasty 1440 640 100 4", "struck 390 560 50 5", "struck 1440 640 60 6", "raid 390 340 60 7", "raid 1440 560 90 8", "raid-struck 1440 560 50 9"];
+const shows = process.env.SHOW ? [process.env.SHOW] : ["strong 390 560 70 1", "strong 1440 640 90 2", "hasty 390 340 100 3", "hasty 1440 640 100 4", "struck 390 560 50 5", "struck 1440 640 60 6", "raid 390 340 60 7", "raid 1440 560 90 8", "raid 1440 560 130 11", "raid-struck 1440 560 50 9"];
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); ok ? pass++ : fail++; };
 const { outputFiles } = await build({ stdin: { contents: `export { default as game } from ${JSON.stringify(SRC + "/games/boss.js")}; export { default as raid } from ${JSON.stringify(SRC + "/together/raid.js")}; export { localRoom } from ${JSON.stringify(SRC + "/together/local-room.js")}; export { counter } from ${JSON.stringify(at("./lib/flash.mjs"))}; export { mulberry32 } from ${JSON.stringify(SRC + "/util/rng.js")};`, resolveDir: SRC }, plugins: [{ name: "og", setup(b) { b.onResolve({ filter: /\/og\/[a-z-]+\.js$/ }, (a) => ({ path: OG + a.path.split("/").pop() })); } }], bundle: true, format: "iife", globalName: "Bb", write: false, logLevel: "error" });
