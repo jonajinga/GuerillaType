@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Young children's lessons boards</title>
+<meta name="claude:search" content="Design boards for a course of typing lessons for young children. One lesson, Lanterns, can be typed at a phone's size, a tablet's, and a computer's, in a light and a dark theme, with the path that is the course's home. Also shows the path a child takes today and the decisions that wait.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--fg:#141414;--dim:#5b5b57;--line:#dcdad2;--key:#E2A52B;--key-edge:#B47D18;--font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121213;--card:#1b1b1d;--fg:#f1f1ef;--dim:#a9a9a4;--line:#313135;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121213;--card:#1b1b1d;--fg:#f1f1ef;--dim:#a9a9a4;--line:#313135;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.5}
+main{max-width:1500px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:34px}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.35rem;margin:0 0 10px;text-wrap:balance}
+h3{font-size:1rem;margin:0 0 6px}
+p,li{max-width:68ch;margin:0 0 8px}
+ul,ol{margin:0;padding-left:1.2em}
+.dim{color:var(--dim)}
+.state{border-left:6px solid var(--key);padding:10px 16px;background:var(--card);border-radius:0 12px 12px 0}
+.tools{display:flex;gap:18px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:3;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;border:0;background:var(--card);color:var(--fg);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+label.sw{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px}
+label.sw input{width:22px;height:22px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.frames{display:flex;flex-direction:column;gap:26px}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.frame .hold{position:relative;margin:0 auto;overflow:hidden;border-radius:10px;border:1px solid var(--line)}
+.frame iframe{border:0;display:block;transform-origin:0 0}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.today figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.today img{max-width:100%;max-height:300px;object-fit:contain;border-radius:8px;border:1px solid var(--line);align-self:center}
+.today figcaption{font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+.scroll{overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:.85rem;color:var(--dim)}
+.pick{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Lessons for young children: the boards</h1>
+  <p class="dim">December 24, 2026. First pass. The plan is <code>plans/young-children.md</code> on the branch <code>task/young-children-plan</code>.</p>
+</header>
+
+<p class="state"><strong>What is here.</strong> One direction, the lantern path, and one lesson of it that can be typed, at three sizes and in both themes. The path a child takes today, with pictures. The decisions that wait. <strong>What is not here yet:</strong> two more directions, three more kinds of lesson, the end of a stage, the bridge, and the grown person's view. They come in the second pass. Nothing is built into the site.</p>
+
+<section>
+  <h2>The path a child takes today</h2>
+  <div class="today">
+    <figure><img src="today-1-first-keys.png" alt="First keys on a tablet: a large brass key, M, and a hand pointing to M on a drawn keyboard."><figcaption><strong>First keys.</strong> One brass key, a hand, a voice. It suits a child of four to six, and it is the standard the course keeps.</figcaption></figure>
+    <figure><img src="today-2-end.png" alt="The end of First keys: the gorilla, You found them all, Mia, and the buttons Again and Done."><figcaption><strong>Its end.</strong> After a minute there is only Again, or Done.</figcaption></figure>
+    <figure><img src="today-3-list.png" alt="The lessons page on a phone: Lesson 1 of 501, a search field, and filters."><figcaption><strong>Done leads here.</strong> A page of words, and "Lesson 1/501". This is the drop.</figcaption></figure>
+    <figure><img src="today-4-lesson.png" alt="The first ordinary lesson: rows of f and j in a small face, a percent, a red letter with an x under it, a keyboard in ten colors, and two hands."><figcaption><strong>The first lesson there.</strong> Rows of f and j, a percent, a red mark for a mistake, and a speed to pass.</figcaption></figure>
+    <figure><img src="today-5-story.png" alt="The last page of The Crow and the Pitcher: the crow on the wall, the pitcher full of pebbles, flowers, and the gorilla, over a speed, an accuracy, and a time."><figcaption><strong>The crow.</strong> Every word typed changes the picture. The course is built on that. Even here the end shows a speed and a time.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Direction A: the lantern path</h2>
+  <p>First keys becomes the whole course. Its home is a path of lanterns up a hill to a camp, and each stop's sign is a small keyboard with the keys it teaches in brass, so the map needs no words. Press <strong>Lanterns</strong>, or the stop with the ring, and type. On the boards the drawn keys can be pressed too.</p>
+  <p class="dim">To try: press a wrong key and watch the light. In the second half, wait seven seconds and the light goes to the key by itself; the voice comes only after that. The voice speaks where the device has one and the frame allows it.</p>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Theme"><button type="button" id="t-light" aria-pressed="true">Light</button><button type="button" id="t-dark" aria-pressed="false">Dark</button></div>
+    <label class="sw"><input type="checkbox" id="still"> Motion off</label>
+  </div>
+  <div class="frames">
+    <div class="frame"><h3>Phone, 390</h3><div class="hold" data-w="390" data-h="720"><iframe title="The lesson at a phone's size" src="lesson.html#light" width="390" height="720"></iframe></div></div>
+    <div class="frame"><h3>Tablet, 820</h3><div class="hold" data-w="820" data-h="1000"><iframe title="The lesson at a tablet's size" src="lesson.html#light" width="820" height="1000"></iframe></div></div>
+    <div class="frame"><h3>Computer, 1440</h3><div class="hold" data-w="1440" data-h="810"><iframe title="The lesson at a computer's size" src="lesson.html#light" width="1440" height="810"></iframe></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>When the voice speaks</h2>
+  <div class="scroll"><table>
+    <tr><th>It speaks</th><th>It is silent, and this does its work</th></tr>
+    <tr><td>One sentence when a lesson begins</td><td>A right key: the lantern lights and its note sounds</td></tr>
+    <tr><td>The name of a key the first time it is asked for</td><td>A wrong key: the key pressed dips, the light flies to the right one, the hand points</td></tr>
+    <tr><td>"Now by yourself," once</td><td>The whole second half: the light waits on the lantern that asks</td></tr>
+    <tr><td>When the child presses Again</td><td>A child who waits: the light goes to the key first</td></tr>
+    <tr><td>One sentence at the end</td><td>The end: every lantern lit, every flower open, the camp's light on</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Decisions that wait</h2>
+  <div class="scroll"><table>
+    <tr><th>Question</th><th>Why it matters</th><th>My choice</th></tr>
+    <tr><td>One name for the course, or a new one</td><td>A new name is new words on every page that links to it</td><td class="pick">First keys</td></tr>
+    <tr><td>The direction</td><td>Two more are drawn in the second pass: the keyboard as the map, and a shelf of small books</td><td class="pick">The path, so far</td></tr>
+    <tr><td>The gorilla in the course</td><td>The rules let him stand at a story's start and end. The firefly leads instead</td><td class="pick">Keep the rule</td></tr>
+    <tr><td>How the places are painted</td><td>A dozen flat colors, as the stories are, or in full, as the games are</td><td class="pick">The stories' rule</td></tr>
+    <tr><td>The ceiling on words</td><td>It only goes down, and the course adds about thirty strings</td><td class="pick">A small count of its own</td></tr>
+    <tr><td>Keep which stops are done, in that browser</td><td>Without it a child cannot see a second day</td><td class="pick">Keep it, and say so on the privacy page</td></tr>
+    <tr><td>Coins and XP in the course</td><td>They are a prize, and the course has none</td><td class="pick">None</td></tr>
+    <tr><td>Done for today after three lessons</td><td>A kind stop that a child may pass</td><td class="pick">Yes</td></tr>
+    <tr><td>Research</td><td>This container's network refused every host of research but the W3C's, so the plan cites only what could be read and marks the rest as judgment</td><td class="pick">Allow the hosts for the second pass</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>What was checked</h2>
+  <ul>
+    <li>First keys and the path after it were played in the build with accounts, at 390, 820, and 1440, in both themes.</li>
+    <li>The lesson on this page was played through at 390, 820, and 1440, in both themes, by a script that pressed every key, a wrong one among them. No errors, and no page wider than its screen.</li>
+    <li>Not checked: the voice in this frame, real children, a real slow tablet, and the fonts, which this container cannot load.</li>
+  </ul>
+</section>
+</main>
+<script>
+const frames = [...document.querySelectorAll("iframe")];
+function fit() {
+  for (const h of document.querySelectorAll(".hold")) {
+    const w = +h.dataset.w, ht = +h.dataset.h, room = h.parentElement.clientWidth - 30, k = Math.min(1, room / w);
+    h.style.width = w * k + "px"; h.style.height = ht * k + "px"; h.firstElementChild.style.transform = `scale(${k})`;
+  }
+}
+function send() {
+  const theme = document.getElementById("t-dark").getAttribute("aria-pressed") === "true" ? "dark" : "light", still = document.getElementById("still").checked;
+  for (const f of frames) try { f.contentWindow.postMessage({ theme, still }, "*"); } catch {}
+}
+for (const id of ["t-light", "t-dark"]) document.getElementById(id).addEventListener("click", () => {
+  document.getElementById("t-light").setAttribute("aria-pressed", id === "t-light"); document.getElementById("t-dark").setAttribute("aria-pressed", id === "t-dark"); send();
+});
+document.getElementById("still").addEventListener("change", send);
+for (const f of frames) f.addEventListener("load", send);
+addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>
