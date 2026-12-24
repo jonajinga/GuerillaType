@@ -374,6 +374,8 @@ Decided by the coordinating session on December 24, 2026, in the place of the ow
 - **A sentence to be mended stands over the line that mends it,** with its fault underlined. The picture draws what it says, and changes at the word that mends it. It is said to a screen reader before the line, its marks by name, and it is never the thing typed.
 - **A check may ask for a whole sentence,** and there the marks count. An answer the unit does not know may still be right: the page shows one that is, and why, and does not count the person's.
 - **One source, the 1918 text of *The Elements of Style*,** at the one address that the courses gate allows by name for this subject alone. The unit on the apostrophe may also use the Style Manual of the Government Printing Office of 1928, cited by page, once its scan is opened.
+- **"Make this better" and not "Mend this"** stands over a sentence that is not wrong, such as one in the passive, and its underline is straight.
+- **Two speeches are two typed lines on one page.** Going on to the second, with Enter or the space bar, is the new paragraph.
 - **The six units** and the rules behind each are in `notes/boards/stories/unit-the-sentence.md`.
 
 ## Not verified
