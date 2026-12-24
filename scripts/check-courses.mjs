@@ -131,7 +131,9 @@ else {
   const toTerms = async (p) => { await p.click("#story-go"); await p.keyboard.type(TEXT, { delay: 4 }); return readUntil(() => read(p), (r) => r.state === "study" && r.ask); };
   const answer = async (p, t) => { await p.keyboard.type(t, { delay: 4 }); await p.keyboard.press("Enter"); const r = await read(p); await p.keyboard.press("Enter"); return r; };
 
-  const parts = await Promise.all([
+  /* A few at a time: with a page or two for every unit, all of them at once keep a slow machine from opening any. */
+  const inTurn = async (jobs, most = 6) => { const out = [], left = [...jobs.entries()]; await Promise.all(Array.from({ length: most }, async () => { for (let j = left.shift(); j; j = left.shift()) out[j[0]] = await j[1](); })); return out; };
+  const parts = await inTurn([
     (async () => {
       const out = [], { p, errors, sent, close } = await open();
       const t = await toTerms(p);
@@ -192,7 +194,7 @@ else {
       out.push([!errors.length, "no error on the way", errors.join(" | ")]);
       await close();
       return out;
-    })(),
+    }),
     (async () => {
       const out = [], { p, close } = await open({ viewport: { width: 390, height: 480 }, hasTouch: true, isMobile: true, colorScheme: "dark" }, { saveResults: false });
       const cut = [], whole = async (id, what) => { const r = await p.evaluate((q) => { const e = document.getElementById(q); e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { b: [b.left, b.right, b.top, b.bottom], ok: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth }; }, id); if (!r.ok) cut.push(`${what} ${J(r.b)}`); };
@@ -208,7 +210,7 @@ else {
       out.push([roles.told === "status" && roles.by === "unit-ask" && roles.more === "unit-means", "F. the field is named by its question, and the answer is spoken", J(roles)]);
       await close();
       return out;
-    })(),
+    }),
     ...UNITS.slice(1).map(({ s: s2, u: u2, n: n2 }) => (async () => {
       /* Every other unit, typed and answered to its end on a small phone. */
       const c = await browser.newContext({ viewport: { width: 360, height: 640 }, serviceWorkers: "block" }), p = await c.newPage(), errors = [];
@@ -230,7 +232,7 @@ else {
         [parts.every(Boolean), `D. ${u2.story.title}: each part asked for is numbered in view, without its name`, J(parts)],
         [told.every((t) => /^Right\./.test(t)) && end.figs[0] === `Right: ${u2.check.length} of ${u2.check.length}` && !end.look.length && end.wide && !errors.length, `D. ${u2.story.title}: it is typed and answered to its end on a small phone`, `${J(end)} ${errors.join()}`],
       ];
-    })()),
+    })),
     ...UNITS.filter((x) => mendsOf(x.u.story).some(Boolean)).map(({ s: s3, u: u3, n: n3 }) => (async () => {
       /* A sentence to be mended: seen, said, and never typed. */
       const c = await browser.newContext({ viewport: { width: 390, height: 664 }, serviceWorkers: "block" }), p = await c.newPage(), out = [], name = u3.story.title;
@@ -262,7 +264,7 @@ else {
       out.push([told2.every(([q, t]) => (q.mend ? t.startsWith("One right answer:") && t.includes(q.answer) && t.includes(q.why) && t.includes("You typed: ") && t.includes(" truly ") : /^Right\./.test(t))) && end.figs[0] === `Right: ${of} of ${of}` && !end.look.length, `G. ${name}: a sentence that is not known is shown a right one, is not called wrong, and is not counted`, J([told2.map((x) => x[1]), end.figs])]);
       await c.close();
       return out;
-    })()),
+    })),
     (async () => {
       const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();
       await p.goto(`${B}/courses/unit/?c=biology&u=99`, { waitUntil: "load" });
@@ -271,7 +273,7 @@ else {
       const link = await p.locator('main a[href="/courses/"]').count();
       await c.close();
       return [[/no unit at this address/.test(said), "D. an address with no unit says so", said], [link > 0, "D. Learn leads to Subjects"]];
-    })(),
+    }),
   ]);
   console.log("\n## The page");
   for (const row of parts.flat()) chk(...row);
