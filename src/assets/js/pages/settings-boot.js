@@ -7,6 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
+import { storyOfPicture, addressOf } from "../games/light-day.js";
 import { childsPlace, dbName, NOT_HERE, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
 import { themeOf, settleTheme } from "../util/open-profile.js";
@@ -1332,6 +1333,9 @@ export async function mountSettings({ signal } = {}) {
       } else if (lib) {
         const h = library.holders[lib.h];
         creditBox("backgroundCredit", id, lib.t, [lib.w, lib.by, lib.d].filter(Boolean).join(", "), [link(lib.p, h.name), `, ${h.rights}.`]);
+        /* Its story, where Coming to Light tells one (games/light-day.js). */
+        const story = storyOfPicture(key), line = story && document.querySelector("[data-background-credit] .background-credit__line");
+        if (line) { const go = document.createElement("a"); go.className = "background-credit__story"; go.href = addressOf(story); go.textContent = "Type its story"; line.append(" ", go); }
       }
     }
     /* A cover's credit, in the same place and form as a museum

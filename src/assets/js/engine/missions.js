@@ -104,6 +104,7 @@ export const GAMES = Object.freeze({
   fireworks: { name: "Fireworks", href: "/practice/fireworks/" },
   fire: { name: "Keep the Fire", href: "/practice/keep-the-fire/" },
   starbystar: { name: "Star by Star", href: "/practice/star-by-star/" },
+  comingtolight: { name: "Coming to Light", href: "/practice/coming-to-light/" },
 });
 export const gameField = (id) => `g_${id}`;
 export const GAME_FIELDS = Object.freeze(Object.keys(GAMES).map(gameField));

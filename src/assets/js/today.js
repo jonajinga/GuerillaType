@@ -18,6 +18,7 @@
 
 import { typeTime, typeShort, typeTip, DEFAULT_WPM } from "./util/time-text.js";
 import { KINDS, SLOTS, EPOCH, dayKey, dayNumber, parseDay, monthFileOf, dayOfMonth } from "./today/set.js";
+import { storyOfDay, nameOf as pictureName } from "./games/light-day.js";
 import { marksOf, countOf, countText, countSpoken, nextSlot, withPick } from "./today/marks.js";
 
 /* The day's entry in a month's list, by the reader's own date. */
@@ -283,3 +284,8 @@ if (el) {
       .catch(() => {});
   }
 }
+
+/* The day's picture in Coming to Light, beside the six: the game's own day,
+   which is the same for everyone and changes at midnight UTC. */
+const pictureRow = typeof document !== "undefined" ? document.getElementById("today-picture-name") : null;
+if (pictureRow) pictureRow.textContent = pictureName(storyOfDay(new Date().toISOString().slice(0, 10)));

@@ -21,15 +21,17 @@ const from = (day, cons) => cons.map((con) => Object.freeze({ con, from: day }))
 export const DECK = Object.freeze([...from(FIRST, ["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del", "CMa", "Tau"]), ...from(SECOND, ["And", "Per", "Cas", "Peg", "Gem", "Aql", "CrB", "Ari", "Sgr", "Cen"])]);
 
 const dayNumber = (day) => Math.round(Date.parse(`${day}T00:00:00Z`) / 86400000);
-const START = dayNumber(FIRST);
-export function figureOfDay(day, deck = DECK) {
-  const wanted = dayNumber(day);
+export const figureOfDay = (day, deck = DECK) => dealOfDay(day, deck, FIRST, "star-by-star-day-v1");
+/* Another game's day is dealt the same way, from its own deck, first day and
+   seed (Coming to Light, games/light-day.js). */
+export function dealOfDay(day, deck, first, seed) {
+  const START = dayNumber(first), wanted = dayNumber(day);
   if (!(wanted >= START)) return deck[0].con;
   let left = [], last = "", con = deck[0].con;
   for (let d = START; d <= wanted; d++) {
     if (!left.length) {
       left = deck.filter((f) => dayNumber(f.from) <= d).map((f) => f.con);
-      const rand = seeded(hash(`star-by-star-day-v1:${d}`));
+      const rand = seeded(hash(`${seed}:${d}`));
       for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; }
       if (left.length > 1 && left[0] === last) left.push(left.shift());
     }

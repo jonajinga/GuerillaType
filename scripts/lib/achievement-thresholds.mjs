@@ -470,6 +470,9 @@ const foundP = (n) => P({ gameStats: { rounds: 1, byMode: {}, starbystar: { figu
 row("starbystar-first", "one constellation of Star by Star found", ...pp(() => foundP(1), () => foundP(0)));
 row("starbystar-8", "eight constellations of Star by Star found", ...pp(() => foundP(8), () => foundP(7)));
 gtot("starbystar-dawn", "a night of Star by Star typed until dawn (wins)", GAME_KEYS.starbystar, "wins", 1);
+const litP = (n) => P({ gameStats: { rounds: 1, byMode: {}, comingtolight: { figures: Object.fromEntries(Array.from({ length: n }, (_, i) => [`p${i}`, { w: 40, c: 5, n: 1 }])) } } });
+row("comingtolight-first", "one picture of Coming to Light brought up", ...pp(() => litP(1), () => litP(0)));
+row("comingtolight-10", "ten pictures of Coming to Light brought up", ...pp(() => litP(10), () => litP(9)));
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

@@ -82,6 +82,12 @@ export default {
         covers: ["game:starbystar", "page:/practice/star-by-star/"],
         also: ["games", "game-bests", "fireworks", "accuracy-before-speed"],
         open: [{ label: "Open Star by Star", href: "/practice/star-by-star/" }] },
+      { slug: "coming-to-light", title: "Coming to Light",
+        summary: "How typing a true story brings up its picture: the three ways it takes shape, clear lines and soft ones, the day's picture, and where the stories come from.",
+        asks: ["coming to light game", "picture typing game", "type the story of a picture", "why is part of my picture soft", "how the picture takes shape", "darkroom", "day's picture"],
+        covers: ["game:comingtolight", "page:/practice/coming-to-light/"],
+        also: ["games", "game-bests", "star-by-star", "background-pictures"],
+        open: [{ label: "Open Coming to Light", href: "/practice/coming-to-light/" }] },
     ] },
     { title: "Around the games", articles: [
       { slug: "boss-raid", title: "Boss raid", accounts: true, rooms: true,

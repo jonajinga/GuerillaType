@@ -1,0 +1,135 @@
+/* The sheet of Coming to Light: a picture that comes up out of blank paper
+   as its story is typed (plans/coming-to-light.md).
+
+   NOTHING IS DRAWN ON A KEY. Every part of the picture lies on the sheet, cut
+   out and unseen, before the first key; a key only makes one of them show more
+   strongly, which the browser does without painting. A line with a wrong key
+   leaves its part soft: the same part, drawn small and stretched.
+
+   THREE WAYS (`way`), a look that changes no rule:
+     both      a pale print from the first key, and each part with its line
+     darkroom  the whole picture from its dark parts up, a share with each line
+     parts     each part with its line, on blank paper
+
+   MISTAKES KEPT BLURRED, if a person asks for it (preferences.lightBlur): at
+   the end stand() shows the whole sheet with its soft parts, and clear()
+   brings one back as its words are typed again, until finish().
+
+   THE LAST FRAME IS THE PICTURE ITSELF. finish() lays the picture's own file
+   over everything, whole and in its own colors, and takes the rest away, so
+   no way and no wrong key leaves a mark on it.
+
+   A phone is too narrow for the whole picture, so the sheet fills the stage
+   and slides to the part being typed, and shows itself whole at the end. */
+import { dataUrl, dataBase } from "../engine/data-url.js";
+import { LIBRARY_DIR } from "../engine/daily-picture.js";
+
+const OWN = "/assets/img/coming-to-light/";
+export const smallOf = (id) => `${OWN}${id}.avif`;
+const saves = () => !!(navigator.connection && navigator.connection.saveData) || matchMedia("(prefers-reduced-data: reduce)").matches;
+/* The library's large picture where a data host has it and the screen can
+   use it; else the game's own small one. */
+export function sourcesOf(story, wide) {
+  const own = smallOf(story.id);
+  return dataBase().origin && wide && !saves() ? [dataUrl(`${LIBRARY_DIR}${story.pic}-wide.avif`), own] : [own];
+}
+const load = (src) => new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => no(new Error(src)); i.src = src; });
+async function first(list) { for (const src of list) try { return await load(src); } catch {} return null; }
+const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+
+/* The parts are outlined on a grid 900 wide and 562.5 high. They are laid
+   down in the story's order, so a later one covers an earlier; a part with
+   no outline is all that is left. */
+const MW = 240, MH = 150, G = MW / 900;
+function trace(x, [, shape, round]) {
+  x.beginPath();
+  if (!shape) x.rect(0, 0, MW, MH);
+  else if (round) x.ellipse(shape[0] * G, shape[1] * G, shape[2] * G, shape[3] * G, 0, 0, 7);
+  else for (let i = 0; i < shape.length; i += 2) x.lineTo(shape[i] * G, shape[i + 1] * G);
+  x.closePath(); x.fill();
+}
+/* One part's mask: its shape less those laid over it, grown a little and
+   softened at the edge, so that two neighbors meet with no pale seam. */
+function maskOf(story, i) {
+  const m = canvas(MW, MH), x = m.getContext("2d"); trace(x, story.parts[i]);
+  x.globalCompositeOperation = "destination-out"; for (let j = i + 1; j < story.parts.length; j++) trace(x, story.parts[j]);
+  const r = story.parts[i][3] || story.soft || 2, big = canvas(MW, MH), b = big.getContext("2d");
+  for (let a = 0; a < 8; a++) b.drawImage(m, Math.cos(a * Math.PI / 4) * r, Math.sin(a * Math.PI / 4) * r); b.drawImage(m, 0, 0);
+  const tiny = canvas(MW / Math.max(1, r), MH / Math.max(1, r)), t = tiny.getContext("2d"); t.imageSmoothingQuality = "high"; t.drawImage(big, 0, 0, tiny.width, tiny.height);
+  const out = canvas(MW, MH), o = out.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(tiny, 0, 0, MW, MH);
+  const px = o.getImageData(0, 0, MW, MH).data; let x0 = MW, y0 = MH, x1 = 0, y1 = 0;
+  for (let k = 3, n = 0; k < px.length; k += 4, n++) if (px[k]) { const cx = n % MW, cy = (n / MW) | 0; if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; }
+  return { mask: out, box: [x0 / MW, y0 / MH, (x1 + 1 - x0) / MW, (y1 + 1 - y0) / MH] };
+}
+/* The darkroom's masks: the picture's tones cut at as many places as it has
+   lines, dark first. Each holds all before it, and the last is the whole.
+   Read from the game's own small picture, never from another host's. */
+function tones(small, n) {
+  const c = canvas(MW, MH), x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(small, 0, 0, MW, MH);
+  const d = x.getImageData(0, 0, MW, MH).data, l = new Float32Array(MW * MH);
+  for (let i = 0; i < l.length; i++) l[i] = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
+  const sorted = [...l].sort((a, b) => a - b);
+  return Array.from({ length: n }, (_, j) => {
+    const m = canvas(MW, MH), y = m.getContext("2d"), p = y.createImageData(MW, MH), top = j === n - 1 ? 1e4 : sorted[Math.floor(l.length * (j + 1) / n)];
+    for (let i = 0; i < l.length; i++) p.data[i * 4 + 3] = 255 * Math.min(1, Math.max(0, (top + 14 - l[i]) / 28));
+    y.putImageData(p, 0, 0); return { mask: m, box: [0, 0, 1, 1] };
+  });
+}
+
+export function createSheet(stage, { reduced = false } = {}) {
+  const box = document.createElement("div"); box.className = "gx-ctl__sheet"; box.toggleAttribute("data-still", reduced);
+  stage.append(box);
+  let story = null, way = "both", parts = [], faint = null, whole = null, ready = false, gone = false, over = false, stood = false, at = 0, begun = false, W = 0, H = 0, failed = false;
+  const marks = [];                      // what each line has come to: null, "crisp", or "soft"
+  const place = (c, [x, y, w, h]) => { c.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; return c; };
+  /* A part cut from the picture at `scale` of the sheet's own size. */
+  function cut(src, { mask, box: b }, w, h) {
+    const c = canvas(w * b[2], h * b[3]), x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+    x.drawImage(mask, b[0] * MW, b[1] * MH, b[2] * MW, b[3] * MH, 0, 0, c.width, c.height);
+    x.globalCompositeOperation = "source-in"; x.drawImage(src, b[0] * src.width, b[1] * src.height, b[2] * src.width, b[3] * src.height, 0, 0, c.width, c.height);
+    return place(c, b);
+  }
+  async function open(s, how) {
+    story = s; way = how; const wide = stage.clientWidth * Math.min(2, devicePixelRatio || 1) > 1100;
+    const [im, small] = await Promise.all([first(sourcesOf(s, wide)), way === "darkroom" ? first([smallOf(s.id)]) : null]);
+    if (gone) return; if (!im) { failed = true; return; }
+    const w = im.naturalWidth > 1200 ? 1600 : 960, h = w * 0.625, n = s.lines.length;
+    const cuts = way === "darkroom" ? tones(small || im, n) : s.lines.map(([p]) => maskOf(s, s.parts.findIndex((q) => q[0] === p)));
+    /* Small and stretched is soft. */
+    const mid = canvas(w / 3, h / 3), low = canvas(w / 11, h / 11); for (const [c, from] of [[low, im], [mid, low]]) { const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, c.width, c.height); }
+    parts = cuts.map((k) => ({ k, crisp: cut(im, k, w, h), soft: cut(mid, k, w / 3, h / 3) }));
+    if (way === "both") {
+      faint = canvas(MW * 2, MH * 2); faint.className = "gx-ctl__faint"; const f = faint.getContext("2d"); f.drawImage(im, 0, 0, faint.width, faint.height); f.globalCompositeOperation = "saturation"; f.fillStyle = "#808080"; f.fillRect(0, 0, faint.width, faint.height); box.append(faint);
+    }
+    box.append(...parts.flatMap((p) => [p.soft, p.crisp]));
+    whole = im; whole.className = "gx-ctl__whole"; whole.alt = ""; box.append(whole);
+    ready = true; if (begun) print(); marks.forEach((m, i) => m && settle(i, m === "crisp")); lift(at, 0); fit(); if (stood) stand(); if (over) finish();
+  }
+  const show = (c, v) => { c.style.visibility = v > 0 ? "visible" : "hidden"; c.style.opacity = v; };
+  function print() { begun = true; if (faint) faint.style.opacity = 0.2; }
+  /* How far line `i` is typed, from 0 to 1. With less motion its part is
+     simply there when the line is done. */
+  function lift(i, k) { at = i; if (!ready || over || !parts[i]) return; if (k) { if (!reduced) show(parts[i].crisp, k); } else { parts[i].crisp.style.visibility = "visible"; slide(); } }
+  function settle(i, clean) { marks[i] = clean ? "crisp" : "soft"; if (!ready || !parts[i]) return; const p = parts[i]; if (clean) show(p.crisp, 1); else { p.soft.style.transition = "none"; show(p.soft, 1); p.crisp.style.opacity = 0; } }
+  /* The whole sheet as it was typed, soft parts and all. */
+  function stand() { stood = true; if (ready) slide(); }
+  /* How much of a soft part has been put right, from 0 to 1. */
+  function clear(i, k) { if (ready && parts[i]) show(parts[i].crisp, k); }
+  function finish() {
+    over = true; if (!ready) return; whole.dataset.on = ""; slide();
+    const tidy = () => { if (!gone) for (const c of [faint, ...parts.flatMap((p) => [p.soft, p.crisp])]) if (c) c.remove(); };
+    if (reduced) tidy(); else setTimeout(tidy, 900);
+  }
+  let sw = 0, sh = 0;
+  function fit(w = stage.clientWidth, h = stage.clientHeight) {
+    sw = w; sh = h; if (!w || !h) return; const all = Math.min(w, h * 1.6), k = over || stood || w > h * 1.25 ? all : Math.max(w, h * 1.6);
+    W = Math.round(k); H = Math.round(k * 0.625); box.style.width = `${W}px`; box.style.height = `${H}px`; slide();
+  }
+  function slide() {
+    if (!sw) return; if ((over || stood) && (W > sw + 1 || H > sh + 1)) { fit(); return; }
+    const b = parts[at] && parts[at].k.box, n = story ? story.lines.length : 1, c = way === "darkroom" ? at / Math.max(1, n - 1) : b ? b[0] + b[2] / 2 : 0.5;
+    const x = W <= sw ? (sw - W) / 2 : Math.min(0, Math.max(sw - W, sw / 2 - c * W)), y = (sh - H) / 2;
+    box.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  }
+  return { open, print, lift, settle, stand, clear, finish, resize: fit, get ready() { return ready; }, get failed() { return failed; }, get src() { return whole ? whole.src : ""; }, remove() { gone = true; box.remove(); parts = []; } };
+}

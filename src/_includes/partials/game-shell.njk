@@ -65,6 +65,16 @@
           Fireworks row does; each key keeps its name for a screen reader. -#}
       <p class="gx-now gx-firenow" id="gx-firenow" aria-hidden="true"><b>{{ g.fires[0].label }}</b></p>
       {%- endif %}
+      {%- if g.ways %}
+      {#- How the picture takes shape (Coming to Light): a small drawing of each way, and only the chosen one's name in words, as for the fires. A look, and no rule. -#}
+      <div class="gx-fires gx-ways" role="group" aria-label="How the picture takes shape">
+        {%- for w in g.ways %}
+        <button type="button" class="gx-firekey" data-gx-way="{{ w.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-label="{{ w.label }}"><svg viewBox="0 0 48 30" width="48" height="30" aria-hidden="true" focusable="false">{{ w.d | safe }}</svg></button>
+        {%- endfor %}
+      </div>
+      <p class="gx-now gx-firenow" id="gx-waynow" aria-hidden="true"><b>{{ g.ways[0].label }}</b></p>
+      <button type="button" class="glist__row gx-blur" id="gx-blur" role="switch" aria-checked="false"><span class="glist__label">Keep mistakes blurred</span><span class="switch__track" aria-hidden="true"></span></button>
+      {%- endif %}
       {%- if g.wordLists %}
       {#- The words of Keep the Fire's watch: one list of the site's, chosen
           here and shown only while the watch is the way chosen (games/fire.js). -#}

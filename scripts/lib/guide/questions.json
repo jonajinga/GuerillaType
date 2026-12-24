@@ -59,6 +59,8 @@
   { "q": "How do I keep the crowd in endless fireworks?", "article": "fireworks" },
   { "q": "Which game lights up a constellation as I type?", "article": "star-by-star" },
   { "q": "Why is one of my stars covered in haze?", "article": "star-by-star" },
+  { "q": "Which game brings up a picture as I type its story?", "article": "coming-to-light" },
+  { "q": "Why is part of my picture soft?", "article": "coming-to-light" },
   { "q": "Which creature should I type first to keep the fire burning?", "article": "keep-the-fire" },
   { "q": "Is there a game that waits for me and has no clock?", "article": "keep-the-fire" },
   { "q": "How do I decode a sentence that is written in cipher?", "article": "ciphers" },

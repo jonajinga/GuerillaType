@@ -329,9 +329,6 @@ export default withPlaceIcons([
   {
     id: "starbystar",
     title: "Star by Star",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. */
-    newest: true,
     url: "/practice/star-by-star/",
     icon: "star",
     rule: "Type a line, and a firework leaves a star where it belongs.",
@@ -354,6 +351,40 @@ export default withPlaceIcons([
       "Daily is one constellation for everyone, and changes at midnight UTC.",
       "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
       "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
+    ],
+  },
+  {
+    id: "comingtolight",
+    title: "Coming to Light",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. */
+    newest: true,
+    url: "/practice/coming-to-light/",
+    icon: "picture",
+    rule: "Type a line about a picture, and the part it speaks of appears.",
+    goal: "Type a picture's true story. Each line brings up a part of it, until the whole picture stands clear.",
+    hook: "Type the true story of a picture, and it comes up out of blank paper, line by line.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves its part sharp.",
+    /* The three ways a picture takes shape, each with its drawing: a hill
+       and a sun, half there. A look, chosen on the start screen and kept with
+       the profile (preferences.lightWay); the first is the one it starts on. */
+    ways: [
+      { id: "both", label: "Both together", d: '<rect class="gx-way__sheet" x="1" y="1" width="46" height="28" rx="2"/><g opacity=".3"><circle cx="35" cy="8.5" r="4"/><path d="M27 14l3-3 17 13v5H27Z"/></g><path d="M1 24 13 13l8 7 6-6v15H1Z"/>' },
+      { id: "darkroom", label: "The darkroom", d: '<rect class="gx-way__sheet" x="1" y="1" width="46" height="28" rx="2"/><g opacity=".28"><circle cx="35" cy="8.5" r="4"/></g><path opacity=".55" d="M1 24 13 13l8 7 8-9 18 13v5H1Z"/><path d="M1 27l12-9 8 6 8-6 18 8v3H1Z"/>' },
+      { id: "parts", label: "Part by part", d: '<rect class="gx-way__sheet" x="1" y="1" width="46" height="28" rx="2"/><path d="M1 24 13 13l8 7 6-6v15H1Z"/>' },
+    ],
+    modes: [
+      { id: "picture", key: "comingtolight-picture", label: "One picture", line: "One story, a line for each part of the picture, with no clock. Nothing is lost." },
+      { id: "daily", key: "comingtolight-daily", label: "Daily", line: "One picture a day, the same for everyone. It changes at midnight UTC." },
+    ],
+    aliases: {},
+    howto: [
+      "Each story is true, and has a line for each part of its picture. As you type a line, its part comes up.",
+      "A wrong key is counted and not typed. A line with no wrong key leaves its part sharp, and one with a wrong key leaves it soft.",
+      "After the last line the whole picture stands clear, for as long as you like. Press <kbd>Enter</kbd> to go on.",
+      "The picture can take shape in three ways: both together, the darkroom, and part by part. The choice changes no rule.",
+      "The score is your speed from the first key to the last.",
+      "Daily is one picture for everyone, and changes at midnight UTC.",
     ],
   },
 ]);

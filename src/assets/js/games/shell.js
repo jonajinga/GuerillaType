@@ -774,6 +774,9 @@ export function runGame(game) {
 
   function pause() {
     if (state !== "play" && state !== "count") return;
+    /* A round that is only being looked at (`resting`) has no clock to stop,
+       and the Paused card would stand over the picture. */
+    if (state === "play" && round && round.resting && round.resting()) return;
     /* A pause counts nothing, however long. */
     if (clock) clock.pause();
     const wasCount = state === "count";
