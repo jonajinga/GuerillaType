@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-computers-memory: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
+
+- How computers work's second unit, Memory, for age 11 and up (art/stories/memory.mjs, art/subjects/computers-memory.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-memory.md). The 16 boxes hold real bytes, which spell a line; the magnetism runs around each ring and never out of it; a woven wire passes each rim on its true side; and each square of 1,000 dots is one dot of the next.
+
 ## Release 905: a raccoon, a toad, and eight lamps (2026-12-24)
 
 - A sixth subject, How computers work, and its first unit, Bits, for age 11 and up (art/stories/bits.mjs, art/subjects/computers-bits.mjs). Twelve lines, six terms, and six questions, from seven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-bits.md). The board faces the reader and the toad alike, so that every byte is read from left to right; each lamp, each gray, and each of the 40 measures of the cricket's song is worked out and not drawn by eye.
