@@ -224,7 +224,8 @@ export async function run(kind, spec) {
 
     /* The site search finds one by its title, and opens it in the reader. */
     await page.goto(`${B}/search/?q=${encodeURIComponent(pick.title)}`, { waitUntil: "load" });
-    await page.waitForTimeout(2500);
+    /* The answer is drawn once the search's own data has come. */
+    await page.waitForFunction((h) => [...document.querySelectorAll("a")].some((a) => a.getAttribute("href") === h), `/read/?${kind}=${pick.id}`, { timeout: 8000 }).catch(() => {});
     const hit = await page.evaluate((h) => [...document.querySelectorAll("a")].some((a) => a.getAttribute("href") === h), `/read/?${kind}=${pick.id}`);
     chk(hit, `the site search finds a ${noun} by its title and opens it in the reader`);
 

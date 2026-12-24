@@ -171,6 +171,7 @@ const room = (async () => {
     /* A best already set, so no other late line is due. */
     await p.goto(`${B}/practice/?mode=words&words=25`, { waitUntil: "load" });
     await type(p); await p.waitForTimeout(900);
+    if (spread.length) await p.waitForSelector("#tt-percentile:not(:empty)", { state: "attached", timeout: 8000 }).catch(() => {});
     const d = await p.evaluate(() => { const s = document.querySelector("#tt-results [data-late]"), l = document.getElementById("tt-percentile"); return { room: !!s, filled: !!(s && s.textContent.trim()), line: l ? l.textContent.trim() : "", best: !!document.querySelector("#tt-results .results__pr") }; });
     await p.context().close();
     return d;
