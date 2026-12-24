@@ -1,6 +1,6 @@
 ---
 release: tba-star-by-star
-date: 2026-12-23
+date: 2026-12-24
 order: 9840
 title: "Star by Star"
 labels: [games]

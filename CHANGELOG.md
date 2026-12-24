@@ -18,7 +18,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The privacy page names it beside the other daily rounds.
 - The four modes are pictures, as Fireworks' are, and only the chosen one's name is written under them: One constellation, Daily, North sky, and South sky (art/icons/signs.mjs). The gate measures that every name fits on the narrowest phone.
 
-## Release TBA: a night's sky in Star by Star (2026-12-23)
+## Release TBA: a night's sky in Star by Star (2026-12-24)
 
 - Phase 3 of plans/constellations.md. Two more modes, a night in the north and one in the south: five minutes of typing from nightfall to dawn, with the figures that are up on the day it is played.
 - games/constellations-night.js works out the sun, the hours, and how each figure stands; it draws nothing. The sky learned to lean, so a figure rises, stands, and sets as it does.
@@ -26,7 +26,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The shell learned that a game's modes may differ in kind: `speedMode` says which score a speed and which a count, and `counts` marks the same in _data/games.js for the games page and Stats.
 - The star-by-star gate now fails if any month, in either half of the world, has fewer than five figures to tell.
 
-## Release TBA: Star by Star (2026-12-23)
+## Release TBA: Star by Star (2026-12-24)
 
 - The owner: "perhaps a constellation game as a separate game where the users type something related and they send fireworks up that make the points of constellations", and then "star by star is good to go, keep building it". Phase 1 of plans/constellations.md.
 - games/constellations.js joins the parts: the rules, the stories, the sky, the pictures, the sounds, and the chart. The shells and the scenery are the ones Fireworks uses.
