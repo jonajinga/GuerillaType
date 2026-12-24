@@ -7,7 +7,7 @@ Branch `task/art-sky`, from `task/train-13` with `task/fireworks-shells` merged 
 - **Guard:** `games/skyline.js` joins the parts, `skyline-stage.js` draws, and `skyline-place.js` paints the city at its four hours. The rules file is as it was; "cities" are "towers" wherever a reader sees them, and saved bests keep their key.
 - **Star Shooter:** `games/stars.js`, `stars-stage.js`, `stars-place.js`, with three ships. The rules file is as it was.
 - **Shared by both:** `sky-sound.js` (the sounds), `picks.js` and the `g.picks` row in `game-shell.njk` (the pictures on a start screen), `own-figure.js` (the player's own gorilla), and in `scenery/` the new `flight.js`, `look.js`, and `end.js`. No scenery file that was there before is changed.
-- **The gate:** `npm run sky-stage` measures flashing, speed, the words, and the asteroids. It needs no build and takes about five minutes. `scripts/draw-game-picks.mjs` draws the start pictures again.
+- **The gate:** `npm run sky-stage` measures flashing, speed, the words, and the asteroids. It needs no build and takes about six minutes. `scripts/draw-game-picks.mjs` draws the start pictures again.
 - **The trial:** `art/trials/sky/` still builds its page, with the games as they were beside the new ones. The site's versions have moved on from it.
 
 ## Learned

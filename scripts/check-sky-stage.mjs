@@ -4,12 +4,12 @@
    is played, in a page of its own, by a scripted typist, from where it is
    fullest: the eighth wave, or the 80th second.
 
-     A. Flashing. Frame by frame at 60 a second, with a long streak and every
-        fourth word let land, in every hour and ship, at four widths and at slow,
-        middle, and fast typing, and then the picture on the end card: no
-        part of the view flashes more than twice in a second, by the one
-        counter (scripts/lib/flash.mjs). The picture must be at its fullest,
-        with no finery given up.
+     A. Flashing. Frame by frame at 60 a second, with a long streak, in every
+        hour and ship, at four widths and at slow, middle, and fast typing: in
+        Classic, with every fourth word let land, in a Sprint, with every word
+        typed, and in the picture on the end card. No part of the view flashes
+        more than twice in a second, by the one counter (scripts/lib/flash.mjs).
+        The picture must be at its fullest, with no finery given up.
      B. Speed. 390 px, the processor slowed four times, no graphics chip,
         110 wpm: a key reaches the paint in 40 ms at the median and 100 at the
         slowest twentieth, with 45 frames a second or more. It times frames, so
@@ -39,49 +39,49 @@ const { outputFiles } = await build({
 const THEMES = { light: "--bg-0:#fff;--fg-0:#111;--fg-2:#3a3a3f", dark: "--bg-0:#111;--fg-0:#ededed;--fg-2:#c8c8cc" };
 const browser = await chromium.launch();
 
-async function open(w, h, [id, hour], theme = "light", ctxOpts = {}, seed = 77) {
+async function open(w, h, [id, hour], theme = "light", ctxOpts = {}, seed = 77, mode = "classic") {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...ctxOpts }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   await p.route("http://sky.test/**", (r) => (r.request().url() === "http://sky.test/" ? r.fulfill({ contentType: "text/html", body: `<!doctype html><title>Sky</title><style>:root{${THEMES[theme]};--font-typing:monospace}body{margin:0}#stage{position:relative;width:${w}px;height:${h}px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}</style><button data-gx-pick="${hour}"></button><div id="stage"></div>` }) : r.fulfill({ status: 404, body: "" })));
   await p.goto("http://sky.test/");
   await p.evaluate(() => { document.querySelector("button").style.display = "none"; });
   await p.addScriptTag({ content: outputFiles[0].text });
-  await p.evaluate(async ({ w, h, id, seed }) => {
+  await p.evaluate(async ({ w, h, id, seed, mode }) => {
     Math.random = Sky.mulberry32(seed);
     const api = { stage: document.getElementById("stage"), width: w, height: h, reduced: false, gameMs: 0, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, setBuffer(b) { buf = b; }, end() { window.over = true; } };
-    let buf = "", skip = 0; const G = (window.G = await Sky[id].create(api, "classic")); G.resize(w, h); G.start(); await new Promise((d) => setTimeout(d, 300));
+    let buf = "", skip = 0; const G = (window.G = await Sky[id].create(api, mode)); G.resize(w, h); G.start(); await new Promise((d) => setTimeout(d, 300));
     /* The next key of the word lowest in the sky; `leave`, one word in so many is left to fall. */
     const words = (v) => v.words || v.rocks;
     window.press = (leave = 0) => { const v = G.snapshot(), t = v.target; let c = null; if (buf && t) c = [...t][buf.length]; else { buf = ""; const q = words(v).filter((o) => !(leave && (o.text.charCodeAt(0) + o.text.length) % leave === 0 && (v.cities > 3 || v.lives > 1))).sort((a, b) => b.p - a.p)[0]; if (q && q.p > 0.03) c = [...q.text][0]; } if (!c) return false; const r = G.key(c, buf); buf = r === "ok" ? buf + c : ""; G.afterKey(buf); return true; };
     window.step = (dt, draw = true) => { api.gameMs += dt; G.frame(dt, api.gameMs, draw); };
-    for (let i = 0; i < 60000 && (id === "skyline" ? G.snapshot().wave < 8 : api.gameMs < 80000); i++) { step(30, false); if (i % 2) press(); }
+    for (let i = 0; i < 60000 && !window.over && (mode === "sprint" ? api.gameMs < (id === "skyline" ? 60000 : 25000) : id === "skyline" ? G.snapshot().wave < 8 : api.gameMs < 80000); i++) { step(30, false); if (i % 2) press(); }
     for (let i = 0; i < 90; i++) step(1000 / 60);
-  }, { w, h, id, seed });
+  }, { w, h, id, seed, mode });
   return { ctx, p, errors };
 }
 
 if (only.includes("A")) {
   console.log("## A. Flashing");
   /* What is calm at one speed or one width may not be at another. A release
-     tries three speeds at four widths; SWEEP=1 tries eight, in two rounds each. */
-  const SPEEDS = process.env.SWEEP ? [30, 60, 90, 120, 144, 180, 200, 240] : [60, 144, 200], ROUNDS = process.env.SWEEP ? [77, 19] : [77], jobs = [[1440, 806], [1280, 716], [768, 700], [390, 440]].flatMap(([w, h]) => PICKS.flatMap((pick) => SPEEDS.flatMap((wpm) => ROUNDS.map((seed) => [w, h, pick, wpm, seed])))), all = new Map();
+     tries three speeds at four widths, and a Sprint at the one that moved it most; SWEEP=1 tries eight, in two rounds each. */
+  const SPEEDS = process.env.SWEEP ? [30, 60, 90, 120, 144, 180, 200, 240] : [60, 130, 200], ROUNDS = process.env.SWEEP ? [77, 19] : [77], jobs = [[1440, 806], [1280, 716], [768, 700], [390, 440]].flatMap(([w, h]) => PICKS.flatMap((pick) => ["classic", "sprint"].flatMap((mode) => (mode === "sprint" && !process.env.SWEEP ? [60] : SPEEDS).flatMap((wpm) => ROUNDS.map((seed) => [w, h, pick, wpm, seed, mode]))))), all = new Map();
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) {
-    const [w, h, pick, wpm, seed] = j, { ctx, p, errors } = await open(w, h, pick, "light", {}, seed);
-    const r = await p.evaluate(async ({ w, h, id, wpm }) => {
+    const [w, h, pick, wpm, seed, mode] = j, { ctx, p, errors } = await open(w, h, pick, "light", {}, seed, mode);
+    const r = await p.evaluate(async ({ w, h, id, wpm, leave }) => {
       const z = 5, see = (cv, cw, ch) => { const k = Sky.counter(cw, ch, z), x = Object.assign(document.createElement("canvas"), { width: cw, height: ch }).getContext("2d", { willReadFrequently: true }); return { k, look: (f) => { x.drawImage(cv, 0, 0, cw, ch); k.see(x.getImageData(0, 0, cw, ch).data, f / 60); } }; };
       const S = see(document.querySelector("#stage canvas"), Math.round(w / z), Math.round(h / z)), a = G.snapshot(), gap = 720 / wpm; let due = 0;
-      for (let f = 0; f < 20 * 60 && !window.over; f++) { if (f >= due && press(4)) due = Math.max(due, f - 1) + gap; step(1000 / 60); S.look(f); if (f % 120 === 0) await new Promise((d) => setTimeout(d)); }
-      const b = G.snapshot(), out = { ...S.k.sum(20), broke: b.destroyed - a.destroyed, spare: b.spare || 0 };
+      for (let f = 0; f < 20 * 60 && !window.over; f++) { if (f >= due && press(leave)) due = Math.max(due, f - 1) + gap; step(1000 / 60); S.look(f); if (f % 120 === 0) await new Promise((d) => setTimeout(d)); }
+      const b = G.snapshot(), out = { ...S.k.sum(20), broke: b.destroyed - a.destroyed, lost: (b.landed ?? b.missed) - (a.landed ?? a.missed), spare: b.spare || 0 };
       /* The picture on the end card, which moves for nine seconds more. */
       const root = document.createElement("div"); root.innerHTML = "<style>.gx-scene-end{position:fixed;inset:0;height:234px}</style>"; document.body.append(root);
       let now = performance.now(), due1 = null; performance.now = () => now; window.requestAnimationFrame = (f) => { due1 = f; }; G.summary({ title: "Round ended" }); Sky[id].afterEnd({ root });
       const c = root.querySelector("canvas"), box = root.querySelector(".gx-scene-end"), E = c && see(c, Math.round(box.clientWidth / z), Math.round(box.clientHeight / z)); let n = 0;
       for (; due1 && n < 600; n++) { now += 1000 / 60; const f = due1; due1 = null; f(now); if (E) E.look(n); }
       return { ...out, end: E ? E.k.sum(10) : null, n };
-    }, { w, h, id: pick[0], wpm });
-    const most = Math.max(r.light.most, r.red.most, r.end ? r.end.light.most : 9, r.end ? r.end.red.most : 9), key = `${pick[1]}, ${w} px`, o = all.get(key) || { most: 0, at: [], bad: [] };
+    }, { w, h, id: pick[0], wpm, leave: mode === "sprint" ? 0 : 4 }); // a Sprint sends the next word when one is gone, so there none is left
+    const most = Math.max(r.light.most, r.red.most, r.end ? r.end.light.most : 9, r.end ? r.end.red.most : 9), key = `${pick[1]}, ${mode}, ${w} px`, o = all.get(key) || { most: 0, at: [], bad: [] };
     o.most = Math.max(o.most, most); o.at.push(`${wpm} wpm ${r.light.most}, end ${r.end ? r.end.light.most : "none"}`);
-    if (errors.length || most > 2 || r.spare || r.broke < 2 || r.n < 300) o.bad.push(`${wpm} wpm, round ${seed}: ${JSON.stringify(r)} ${errors.join(" ")}`);
+    if (errors.length || most > 2 || r.spare || r.broke < (mode === "sprint" ? wpm / 20 : 2) || r.n < 300) o.bad.push(`${wpm} wpm, round ${seed}: ${JSON.stringify(r)} ${errors.join(" ")}`);
     all.set(key, o); await ctx.close();
   } }));
   for (const [key, o] of all) chk(!o.bad.length, `${key}: at most ${o.most} in a second`, o.bad.length ? o.bad.join(" | ") : o.at.sort().join("; "));
