@@ -66,6 +66,9 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
      trembles: a shaking coat of fur is a flicker over half the view. */
   function jolt(k) { if (reduced || t - pushAt < 0.9) return; pushAt = t; pushV += k * 130; }
   const toStage = (x, y) => [w / 2 + (L.beast.x + x * L.beast.s) * L.S, L.y0 + (L.beast.y + y * L.beast.s) * L.S];
+  /* A beast that is stopped, or falls, goes from where it is: the swing of the
+     blow before is taken out of it, or its pale parts sweep out and back. */
+  const still = () => { for (const q of Object.values(beast.body ? beast.body.s : {})) q.v *= 0.25; };
   /* Where a plate is on the stage. */
   function plateAt(q) { const o = beast.where(q); if (Array.isArray(o)) return [...toStage(o[0], o[1]), o[2]]; const m = o.m; return m ? [(m.a * o.x + m.c * o.y + m.e) / res, (m.b * o.x + m.d * o.y + m.f) / res, o.a] : [...toStage(o.x, o.y - 200), 0]; }
   const handOf = (p) => { const f = p.fig.get("back", "throw", "calm"); return f ? [p.x + (f.hand[0] - f.feet[0]) / dpr, p.y + (f.hand[1] - f.feet[1]) / dpr - p.size * 0.08] : [p.x, p.y - p.size]; };
@@ -89,7 +92,7 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
     },
     wind() { if (beast.pose !== "wind") beast.to("wind"); },
     /* The guard is up: the blow comes, and lands on the board. */
-    guard(i) { const p = P[i]; p.guard = 1; p.typed = ""; if (P.length > 1) return; /* stopped part way, so it does not sweep out and back */ beast.to("strike"); later(0.08, () => { const [x, y] = [p.x + p.dir * p.size * 0.34, p.y - p.size * 0.82]; jolt(0.55); fx.burst("spark", x, y, 14, { force: 420 * L.S, life: 0.35, r: 2.4, k: ["#fff3c4", "#ffc45a", "#ffffff"], g: 300 }); beast.to("dazed"); }); },
+    guard(i) { const p = P[i]; p.guard = 1; p.typed = ""; if (P.length > 1) return; /* stopped part way, so it does not sweep out and back */ beast.to("strike"); later(0.08, () => { const [x, y] = [p.x + p.dir * p.size * 0.34, p.y - p.size * 0.82]; jolt(0.55); fx.burst("spark", x, y, 14, { force: 420 * L.S, life: 0.35, r: 2.4, k: ["#fff3c4", "#ffc45a", "#ffffff"], g: 300 }); still(); beast.to("dazed"); }); },
     /* A raid's strike falls on everyone at once; who is safe holds a board. */
     slam(hurt) { const hits = () => { for (const p of P) if (!p.down) { if (hurt.includes(p.i)) S.hurt(p.i); else { p.guard = 1; p.kv = 60; fx.burst("spark", p.x, p.y - p.size, 9, { force: 260 * L.S, dir: -Math.PI / 2, spread: 2.4, life: 0.3, r: 2, k: "#fff3c4", g: 300 }); } } }; beast.to("strike"); later(0.15, () => { jolt(1); { const [x, y] = beast.hoof ? toStage(143, 0) : [toStage(...beast.mouth())[0], L.y0]; if (lair.water) { fx.ring(x, y + 6, 150 * L.S, { life: 0.9 }); fx.burst("drop", x, y, 14, { force: 420 * L.S, dir: -Math.PI / 2, spread: 1.6, k: "#8fc0c6", r: 3, g: 1000 * L.S, life: 0.8 }); return hits(); } fx.ring(x, y + 6, 260 * L.S, { life: 0.8, k: "rgba(255,190,110,.8)", w: 5 }); fx.burst("chip", x, y, 12, { force: 360 * L.S, dir: -Math.PI / 2, spread: 2, r: 5 * L.S, k: ["#7a5a6c", "#a07a86", "#ffb45e"], g: 1000 * L.S, life: 0.8 }); fx.burst("puff", x, y, 8, { force: 120 * L.S, dir: -Math.PI / 2, spread: 3, r: 14 * L.S, k: "#8a6a78", g: -20, life: 0.9 }); } hits(); }); later(0.5, () => { if (beast.pose === "strike") beast.to("idle"); }); },
     /* Struck: the beast has got through to one player. */
@@ -105,7 +108,7 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
     guarding(i, k) { const p = P[i]; if (k > 0) p.guard = Math.max(p.guard, 0.12 + k * 0.4); },
     /* The start: it waits. */
     wait() { S.reset(); beast.enter(lair.water ? -0.02 : 0); beast.to("lurk"); for (let i = 0; i < 120; i++) beast.step(1 / 60); },
-    beaten() { for (const p of P) { p.typed = ""; p.guard = 0; } later(0.24, () => beast.to("fall")); later(0.74, () => { jolt(0.8); const [x, y] = toStage(0, 0); if (lair.water) { fx.ring(x, y + 6, 240 * L.S, { life: 1.4 }); fx.ring(x, y + 6, 150 * L.S, { life: 1.1 }); fx.burst("drop", x, y, 26, { force: 560 * L.S, dir: -Math.PI / 2, spread: 2, k: ["#7fb2ba", "#5f98a4"], r: 3.4, g: 1100 * L.S, life: 1.2 }); } else { fx.burst("puff", x, y, 18, { force: 260 * L.S, dir: -Math.PI / 2, spread: 3.1, r: 22 * L.S, k: "#8a6a78", g: -10, life: 1.4 }); fx.ring(x, y + 8, 320 * L.S, { life: 1, k: "rgba(255,190,110,.6)", w: 5 }); } }); later(1.1, () => { for (const p of P) if (!p.down) p.joy = 1; }); },
+    beaten() { for (const p of P) { p.typed = ""; p.guard = 0; } later(0.24, () => { still(); beast.to("fall"); }); later(0.74, () => { jolt(0.8); const [x, y] = toStage(0, 0); if (lair.water) { fx.ring(x, y + 6, 240 * L.S, { life: 1.4 }); fx.ring(x, y + 6, 150 * L.S, { life: 1.1 }); fx.burst("drop", x, y, 26, { force: 560 * L.S, dir: -Math.PI / 2, spread: 2, k: ["#7fb2ba", "#5f98a4"], r: 3.4, g: 1100 * L.S, life: 1.2 }); } else { fx.burst("puff", x, y, 18, { force: 260 * L.S, dir: -Math.PI / 2, spread: 3.1, r: 22 * L.S, k: "#8a6a78", g: -10, life: 1.4 }); fx.ring(x, y + 8, 320 * L.S, { life: 1, k: "rgba(255,190,110,.6)", w: 5 }); } }); later(1.1, () => { for (const p of P) if (!p.down) p.joy = 1; }); },
     /* The end of a round, held behind the card. */
     end(won) { ended = won ? "won" : "lost"; if (won) { for (const p of P) { p.down = false; p.joy = 1; } } else { beast.to("lurk"); for (const p of P) { p.down = true; p.typed = ""; } } endT = 0; },
   };
@@ -125,7 +128,7 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
   /* The armor shows the health it is told. */
   function settle(hp, dir = 1, own = null) {
     if (hp == null || hp > kept.hp) { kept.hp = Math.max(kept.hp, hp ?? 0); return; } kept.hp = hp; const { broke } = beast.armor.health(hp);
-    for (const q of broke) { if (!drawn) continue; const [x, y, a] = plateAt(q), pic = beast.armor.pic(q, 3), u = L.S * L.beast.s; if (!reduced && !own) bits.shatter(pic.cv, x, y, pic.w * u, pic.h * u, a || 0, dir * 160 * L.S, -300 * L.S, rnd); fx.burst("chip", x, y, own ? 6 : 14, { force: 260 * L.S, r: (own ? 7 : 5) * L.S, k: own || [tint(q.col || "#d2a04c", 0.7), tint(q.col || "#d2a04c", 1.3)], g: 900 * L.S, life: 0.9 }); jolt(0.4); if (S.onBreak) S.onBreak(q); }
+    for (const q of broke) { if (!drawn) continue; const [x, y, a] = plateAt(q), pic = beast.armor.pic(q, 3), u = L.S * L.beast.s; if (!reduced && !own) bits.shatter(pic.cv, x, y, pic.w * u, pic.h * u, a || 0, dir * 160 * L.S, -300 * L.S, rnd); /* one spray, shared by all that break at once: pale chips by the dozen flicker */ fx.burst("chip", x, y, own ? 6 : Math.max(3, Math.round(12 / broke.length)), { force: 260 * L.S, r: (own ? 7 : 5) * L.S, k: own || [tint(q.col || "#d2a04c", 0.7), tint(q.col || "#d2a04c", 1.05)], g: 900 * L.S, life: 0.9 }); jolt(0.4); if (S.onBreak) S.onBreak(q); }
   }
 
   function step(dt, { windAt = 0, bite = 0, angry = 0, idle = 0, clock = 0 } = {}, gap = dt) {

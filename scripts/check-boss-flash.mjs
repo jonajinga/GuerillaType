@@ -35,16 +35,18 @@ async function play(what) {
   await p.addScriptTag({ content: outputFiles[0].text });
   const out = await p.evaluate(async ({ who, w, h, wpm, seed, only }) => {
     const $ = (id) => document.getElementById(id), rand = Bb.mulberry32(seed * 7717), rest = () => new Promise((r) => setTimeout(r)); let over = false;
+    /* The same seed gives the same round, spray and all. */
+    Math.random = Bb.mulberry32(seed + 99);
     const api = { stage: $("gx-stage"), line: $("gx-line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), weight: 1, rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
     const g = await Bb.game.create(api, "battle"), s = g.battle.s; g.start();
     const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true }), k = Bb.counter(cw, ch, z), gap = 12 / wpm, met = new Set(), lairs = new Set();
     /* Each point is the mean of the pixels it stands for, not one of them. */
     x.imageSmoothingQuality = "high";
-    let t = 0, due = 1, n = 0, keys = 0, was = ""; const log = [];
+    let t = 0, due = 1, n = 0, keys = 0, was = "", bit = 0; const log = [];
     while (!over && t < 240) {
       t += 1 / 60; n++;
       if (who === "struck") s.hearts = 3;
-      const id = g.battle.boss().id, now = `${id} ${s.phase}${s.wind ? " winds up" : ""}${s.stagger > 0 ? " dazed" : ""}, ${s.strikes} strikes, ${s.counters} counters, health ${Math.round(s.hp)}`; if (now !== was) log.push([t, (was = now)]);
+      const id = g.battle.boss().id, now = `${id} ${s.phase}${s.wind ? " winds up" : ""}${s.stagger > 0 ? " dazed" : ""}, ${s.strikes} strikes, ${s.counters} counters, health ${Math.round(s.hp)}, ${s.bite > (bit || 0) || !s.bite ? "" : "bites, "}${s.word}`; bit = s.bite; if (now !== was) log.push([t, (was = now)]);
       /* The others are passed by with a word each. */
       if (only && id !== only && s.phase === "fight") { if (id === "dead") break; s.hp = Math.min(s.hp, 0.01); }
       if (t >= due) {
