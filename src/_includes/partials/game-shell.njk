@@ -73,8 +73,8 @@
           are looks and change no rule, so they have no sentence. -#}
       <div class="gx-folds">
         <button type="button" class="gx-fold" data-gx-fold="gx-fires" aria-expanded="false" aria-controls="gx-fires"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">Fire, </span><span class="gx-fold__name">{{ g.fires[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
-        {%- if g.places %}
-        <button type="button" class="gx-fold" data-gx-fold="gx-places" aria-expanded="false" aria-controls="gx-places"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">Place, </span><span class="gx-fold__name">{{ g.places[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
+        {%- if g.firePlaces %}
+        <button type="button" class="gx-fold" data-gx-fold="gx-places" aria-expanded="false" aria-controls="gx-places"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">Place, </span><span class="gx-fold__name">{{ g.firePlaces[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
         {%- endif %}
       </div>
       <div class="gx-picks" id="gx-fires" role="group" aria-label="Fire" hidden>
@@ -82,9 +82,9 @@
         <button type="button" class="gx-pick" data-gx-fire="{{ f.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="/assets/img/games/{{ g.id }}-{{ f.id }}.webp" alt="" width="320" height="200" decoding="async"><span>{{ f.label }}</span></button>
         {%- endfor %}
       </div>
-      {%- if g.places %}
+      {%- if g.firePlaces %}
       <div class="gx-picks" id="gx-places" role="group" aria-label="Place" hidden>
-        {%- for f in g.places %}
+        {%- for f in g.firePlaces %}
         <button type="button" class="gx-pick" data-gx-place="{{ f.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="/assets/img/games/{{ g.id }}-{{ f.id }}.webp" alt="" width="320" height="200" decoding="async"><span>{{ f.label }}</span></button>
         {%- endfor %}
       </div>

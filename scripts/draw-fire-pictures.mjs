@@ -17,7 +17,7 @@ const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, ""), 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch(), p = await browser.newPage({ viewport: { width: 700, height: 460 }, deviceScaleFactor: 1 });
 await p.goto(B + "/404.html", { waitUntil: "load" });
-const jobs = [...fire.fires.map((f) => ({ name: f.id, fire: f.id, place: "clearing" })), ...fire.places.map((f) => ({ name: f.id, fire: "wood", place: f.id }))];
+const jobs = [...fire.fires.map((f) => ({ name: f.id, fire: f.id, place: "clearing" })), ...fire.firePlaces.map((f) => ({ name: f.id, fire: "wood", place: f.id }))];
 for (const j of jobs) {
   const url = await p.evaluate(async ({ fire, place }) => {
     const S = await import("/assets/js/games/fire-stage.js"), F = await import("/assets/js/og/figure.js"), O = await import("/assets/js/og/outfit-lazy.js");

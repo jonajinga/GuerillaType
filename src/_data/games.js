@@ -331,7 +331,7 @@ export default withPlaceIcons([
     /* The places a fire can be kept (games/fire-stage.js PLACES). A place is
        a look, as a fire is. Tonight is always in the clearing, so that it is
        one night for everyone. */
-    places: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
+    firePlaces: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
     /* The words a watch may be kept on (games/fire.js): the first is the
        person's own common words, and each other is one of the site's lists
        (src/data/words/<id>.json), which keeps a best of its own. */
