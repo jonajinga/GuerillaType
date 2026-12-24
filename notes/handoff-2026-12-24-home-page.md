@@ -1,0 +1,28 @@
+# Handoff: the home page, first pass (December 24, 2026)
+
+Branch `task/home-page-plan`, from `task/train-16` at 8dfb7e03. The plan is `plans/home-page.md`. Nothing in `src/` is changed, no page is built, and nothing is linked.
+
+## What is here
+
+- **The plan:** the front page as it is, its measures and a budget, the research and its limits, three directions, the figures, what a cold reader made of each, a recommendation, and ten questions for the owner.
+- **The boards:** `notes/boards/home-page/`. `index.html` is the board; `a.html`, `b.html`, and `c.html` are the sketches, each with a folder of its own; `kit.js` and `kit.css` are the small typing surface and look they share. The sketches are no part of the built site. `b/` and `c/` hold copies of the site's own scenery and picture-story modules, unchanged but for a comment naming the source.
+- **The private page** is published from those files. The coordinating session holds its address.
+
+## Recommended, and waiting on the owner
+
+A's first screen, with C's rooms and directory inside it, and B's art at the foot. A returning browser sees the quiet test at the same address. The ten questions are in section 10 of the plan.
+
+## Learned
+
+- This container's network let one of sixteen researched first pages open. The rest rests on articles. The second pass needs a machine that can reach them.
+- `/` draws no footer today (`footer.site-footer` is hidden there and the page does not scroll).
+- The page's title and description come from `src/_data/pageMeta.json`, not from `src/index.njk`.
+- The local server does not compress, and a slowed phone's first paint reads 4.3 s there against 1.1 s compressed. Measure through a server that compresses.
+- `src/assets/img/mark/mark.svg` does not load as an `<img>`: a comment in it holds two hyphens together (`--ink`). It is drawn inline on the site, so nothing shows the fault today. The mend belongs in `scripts/gen-mark.mjs`.
+- A sketch builder working from the Fireworks scenery found that the engine cannot light windows one at a time; the sketch lays a lit painting over a dark one.
+
+## Open
+
+- The second pass, after December 26, 2026, 3:00 UTC (plan, section 11).
+- Nobody has tried a sketch on a real phone, with a screen reader, or by hand.
+- The cold readers were one small model for each sketch, shown pictures.

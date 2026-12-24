@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home page boards</title>
+<meta name="claude:search" content="Design boards for a new first page of GuerillaType, a place to learn and practice typing. Three directions, each a first screen that can be typed at on a phone and a computer in light and dark, with measures, what a cold reader made of each, a recommendation, and questions to decide.">
+<style>
+/* Layout idea: one reading column; each direction is a phone and a wide frame side by side. */
+:root{
+  color-scheme:light;
+  --ground:#F6F5F1;--panel:#FFFFFF;--ink:#111111;--soft:#3A3A3F;--rule:#C9C8C2;--mark:#C8372D;
+  --sans:Inter,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --serif:"EB Garamond",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ground:#111111;--panel:#1B1B1B;--ink:#EDEDED;--soft:#C8C8CC;--rule:#3A3A3A;--mark:#E06A5E}}
+:root[data-theme="dark"]{color-scheme:dark;--ground:#111111;--panel:#1B1B1B;--ink:#EDEDED;--soft:#C8C8CC;--rule:#3A3A3A;--mark:#E06A5E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 var(--sans)}
+main{max-width:1180px;margin:0 auto;padding:2rem 1rem 5rem}
+h1{font:600 2.1rem/1.15 var(--sans);letter-spacing:-.02em;margin:0 0 .5rem;text-wrap:balance}
+h2{font:600 1.5rem/1.2 var(--sans);margin:3.5rem 0 .75rem;text-wrap:balance}
+h3{font:600 1.05rem/1.3 var(--sans);margin:1.5rem 0 .4rem}
+p,li{max-width:68ch}
+.lede{font:1.3rem/1.45 var(--serif);color:var(--soft);max-width:60ch}
+.note{color:var(--soft);font-size:.9rem}
+.pick{border-left:4px solid var(--mark);padding:.25rem 0 .25rem 1rem;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.5rem .6rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600}
+.scroll{overflow-x:auto}
+.frames{display:grid;grid-template-columns:390px minmax(0,1fr);gap:1.25rem;align-items:start;margin:1rem 0}
+@media (max-width:900px){.frames{grid-template-columns:minmax(0,1fr)}}
+.frame{background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.frame figcaption{font-size:.8rem;color:var(--soft);padding:.4rem .7rem;border-bottom:1px solid var(--rule)}
+.frame iframe{display:block;border:0;background:#fff}
+.phone iframe{width:100%;height:844px;max-width:390px;margin:0 auto}
+.wide{min-width:0}
+.wide .fit{position:relative;overflow:hidden}
+.wide iframe{width:1440px;height:900px;transform-origin:0 0;position:absolute;left:0;top:0}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+button,.tools a{font:500 .9rem var(--sans);min-height:2.4rem;padding:0 .8rem;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.tools a:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid #1E6AE8;outline-offset:2px}
+ol.q>li{margin:.9rem 0}
+ol.q b{font-weight:600}
+.rec{color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<h1>Home page boards</h1>
+<p class="lede">Three first pages that can be typed at. Nothing on the site has changed. First pass, December 24, 2026.</p>
+<p class="note">On a computer, press once inside a frame, then type. On a phone, tap the text in the frame. Each sketch has its own strip at its foot with a theme switch, "Accounts off," and its states. The sketches are small pages of their own, so their links only show where they would go.</p>
+
+<div class="pick">
+<h2 style="margin-top:0">The recommendation</h2>
+<p><b>Build A's first screen, put C's rooms and directory inside it, and keep B's art for the foot of the page.</b></p>
+<p>A was understood soonest, keeps the whole test, bends no rule, and is the lightest. Its doors should open their rooms in place, as C does, so that each door is a thing to do. C's directory replaces A's run of sections. B is the handsomest, and its place is the camp that the home page lacks at its foot, and the game's room.</p>
+<p>For a person coming back: the quiet test, once a browser has finished a run, at the same address. Nobody's bookmark or installed app changes.</p>
+</div>
+
+<h2>A. The test, and six ways on</h2>
+<p>The page stays a test. Six pictured doors stand under the text, one for each kind of person, and fade while you type. The result marks one as next.</p>
+<div class="tools" data-for="a"><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button><a href="a.html">Open alone</a></div>
+<div class="frames" data-sketch="a">
+  <figure class="frame phone" style="margin:0"><figcaption>390 px</figcaption><iframe title="Sketch A at 390 px" src="a.html" loading="lazy"></iframe></figure>
+  <figure class="frame wide" style="margin:0"><figcaption>1,440 px, drawn smaller to fit</figcaption><div class="fit"><iframe title="Sketch A at 1,440 px" src="a.html" loading="lazy"></iframe></div></figure>
+</div>
+<p><b>Costs:</b> about four releases. No rule bent. <b>Risk:</b> the least new of the three.</p>
+
+<h2>B. The place</h2>
+<p>A village painted by the scenery of Fireworks. Each word lights a window, the day turns to night as the line is typed, and one rocket goes up at the end. Try "Show the night" in its strip.</p>
+<div class="tools" data-for="b"><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button><a href="b.html">Open alone</a></div>
+<div class="frames" data-sketch="b">
+  <figure class="frame phone" style="margin:0"><figcaption>390 px</figcaption><iframe title="Sketch B at 390 px" src="b.html" loading="lazy"></iframe></figure>
+  <figure class="frame wide" style="margin:0"><figcaption>1,440 px, drawn smaller to fit</figcaption><div class="fit"><iframe title="Sketch B at 1,440 px" src="b.html" loading="lazy"></iframe></div></figure>
+</div>
+<p><b>Costs:</b> about eight releases, and three rules set aside for this page: a scene in full light outside a game and the footer, motion that goes on by itself, and a second scene on a page whose foot is the camp. On a slowed phone the rocket drops to 20 frames a second for 3 seconds. <b>Risk:</b> its reader went to a door before the text.</p>
+
+<h2>C. A minute round the site</h2>
+<p>One stage and one line. Your typing carries you through six rooms: a test, a lesson, a page of a book, a game, a race, and a picture story. Nothing moves on unless you type.</p>
+<div class="tools" data-for="c"><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button><a href="c.html">Open alone</a></div>
+<div class="frames" data-sketch="c">
+  <figure class="frame phone" style="margin:0"><figcaption>390 px</figcaption><iframe title="Sketch C at 390 px" src="c.html" loading="lazy"></iframe></figure>
+  <figure class="frame wide" style="margin:0"><figcaption>1,440 px, drawn smaller to fit</figcaption><div class="fit"><iframe title="Sketch C at 1,440 px" src="c.html" loading="lazy"></iframe></div></figure>
+</div>
+<p><b>Costs:</b> about eight releases. <b>Risk:</b> a person who wants a 30-second test meets a short line, and "room" was not understood.</p>
+
+<h2>The figures</h2>
+<div class="scroll"><table>
+<tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+<tr><td>Words on the first screen</td><td>22</td><td>12 seen, 26 with a screen reader's names</td><td>21</td></tr>
+<tr><td>Words on the whole page</td><td>119</td><td>95</td><td>86</td></tr>
+<tr><td>A key to the next frame</td><td>1 to 8 ms</td><td>under 14 ms</td><td>7 to 16 ms</td></tr>
+<tr><td>Scripts beyond the typing surface</td><td>7 KB</td><td>135 KB</td><td>64 KB</td></tr>
+<tr><td>Pictures</td><td>442 KB, 29 files</td><td>377 KB</td><td>63 KB, 3 files</td></tr>
+<tr><td>Rules bent</td><td>none</td><td>three</td><td>none in kind</td></tr>
+<tr><td>What a cold reader said it was</td><td>"A typing practice site."</td><td>"A free typing tutor with a winter-village scene."</td><td>"A place to practice typing, with lessons, books, games and races."</td></tr>
+<tr><td>What they would do first</td><td>Type</td><td>Press Lessons</td><td>Type, unsure of the rail</td></tr>
+</table></div>
+<p class="note">The cold readers were small models shown pictures, one for each sketch. They are a hint. No sketch has been tried on a real phone, with a screen reader, or by a person's hands.</p>
+
+<h2>The front page today, as the measure</h2>
+<div class="scroll"><table>
+<tr><th>On a slowed phone</th><th>Today</th><th>The budget</th></tr>
+<tr><td>First paint</td><td>1,100 ms</td><td>no later</td></tr>
+<tr><td>Largest paint (a word of the text)</td><td>1,264 ms</td><td>no later, and it is the text</td></tr>
+<tr><td>Layout shift</td><td>0</td><td>under 0.01</td></tr>
+<tr><td>A key pressed 100 ms after the first paint</td><td>typed, 5 of 5</td><td>typed, every time</td></tr>
+<tr><td>A key to the second frame</td><td>25.5 ms, worst 47.8</td><td>26 ms, worst 50, while anything moves</td></tr>
+<tr><td>Sent before load, compressed</td><td>475 KB</td><td>no more</td></tr>
+<tr><td>Sent by 8 seconds after</td><td>1,178 KB in 330 requests</td><td>less, with no more scripts than a page without the test asks for</td></tr>
+</table></div>
+<p class="note">Local build with accounts, five runs, the median. The research could open one of sixteen first pages from this container; the rest rests on articles, and the plan says so.</p>
+
+<h2>Questions for the owner</h2>
+<ol class="q">
+<li><b>Which direction?</b> <span class="rec">Recommended: A's first screen, with C's rooms and directory, and B's art at the foot.</span></li>
+<li><b>What does a returning person see at the front address?</b> <span class="rec">Recommended: the quiet test once a browser has finished a run, with one resume line, and a Front page setting of Test, Today, and Welcome.</span></li>
+<li><b>The welcome's own address?</b> <span class="rec">Recommended: /welcome/.</span></li>
+<li><b>May the first run on the welcome use a small typing surface, with the engine fetched behind it?</b> <span class="rec">Recommended: yes, if the result is the same to the figure and the run is kept.</span></li>
+<li><b>May a door's room draw a game's stage or a story's picture on the welcome?</b> <span class="rec">Recommended: yes. Nothing is drawn until a door is pressed, and no sound is made there.</span></li>
+<li><b>May the home page's calm ceiling rise once, for the welcome alone?</b> It is 8 words at 390 px; A's first screen is 22. <span class="rec">Recommended: yes.</span></li>
+<li><b>Does the welcome get the camp at its foot?</b> The front page draws no footer today. <span class="rec">Recommended: yes on the welcome, no on the quiet test.</span></li>
+<li><b>Which six doors?</b> A teacher has none. <span class="rec">Recommended: the six shown; the second pass tries "For a class" in place of "Get faster."</span></li>
+<li><b>A line of words that says what the site is?</b> <span class="rec">Recommended: still none; the second pass shows one board with six words at most, to judge it seen.</span></li>
+<li><b>May the second pass open the researched pages from a machine that can reach them?</b> <span class="rec">Recommended: yes.</span></li>
+</ol>
+
+<h2>The second pass</h2>
+<p>After December 26, 2026, 3:00 UTC: the chosen direction whole and playable; the returning person's page; a child's place; accounts off, motion off, scripts off; the measured weight; and the plan of small releases behind an address of its own. The plan is <code>plans/home-page.md</code> on the branch <code>task/home-page-plan</code>.</p>
+</main>
+<script>
+(function(){
+  function fit(){
+    document.querySelectorAll(".wide .fit").forEach(function(box){
+      var s=box.clientWidth/1440;
+      box.style.height=Math.round(900*s)+"px";
+      box.querySelector("iframe").style.transform="scale("+s+")";
+    });
+  }
+  fit(); addEventListener("resize",fit);
+  document.querySelectorAll("[data-theme-set]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var letter=b.parentElement.getAttribute("data-for"), t=b.getAttribute("data-theme-set");
+      document.querySelectorAll('[data-sketch="'+letter+'"] iframe').forEach(function(f){
+        f.src="about:blank"; setTimeout(function(){ f.src=letter+".html#"+t; },60);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
