@@ -61,27 +61,31 @@ export default withPlaceIcons([
     icon: "car",
     words: true,
     wins: true,
-    rule: "Type the text to the finish before the ghost does.",
-    goal: "Type the text to the finish before the ghost does.",
-    hook: "Race a ghost that types at a speed you choose.",
+    rule: "Type to the finish before the other car does.",
+    goal: "Type to the finish before the other car does.",
+    hook: "Drive a road at the speed you type, against a car that never slows.",
+    /* The pictures on the start screen (games/picks.js), drawn from the road
+       itself by scripts/draw-game-picks.mjs. */
+    folds: ["modes", "picks"],
+    picks: { name: "Place", list: [{ id: "coast", label: "Coast" }, { id: "pass", label: "Pass" }, { id: "desert", label: "Desert" }, { id: "city", label: "City" }, { id: "snow", label: "Snow" }] },
     why: "It trains you to hold a speed for a whole passage.",
     modes: [
-      { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The ghost types at 40 wpm." },
-      { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The ghost types at 60 wpm." },
-      { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The ghost types at 80 wpm." },
-      { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The ghost types at 100 wpm." },
-      { id: "best", key: "race-best", label: "Your best", line: "The ghost types at the speed of your fastest win." },
+      { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The toad types at 40 wpm." },
+      { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The boar types at 60 wpm." },
+      { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The wolf types at 80 wpm." },
+      { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The fox types at 100 wpm." },
+      { id: "best", key: "race-best", label: "Your best", line: "You race yourself at the speed of your fastest win." },
       /* `accounts`: a mode only the build with accounts has, so the
          achievements that ask for every mode leave it out. */
-      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The ghost is the fastest run posted on a ranked text, played back key for key." }] : []),
+      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The other car is the fastest run posted on a ranked text, played back key for key." }] : []),
     ],
     aliases: {},
     howto: [
-      "You and the ghost type the same 30 words. The ghost types at exactly its speed, counting five characters as a word, and never makes a mistake.",
+      "You and the other driver type the same 30 words. A toad drives at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, and never makes a mistake.",
       "Your car moves with every right key. A wrong key is counted and not typed: type the right one to go on.",
-      "Finish first to win. Your speed in a win is your personal best for that ghost if it is your fastest.",
-      "Your best races a ghost at the speed of your fastest win, so there is always one race you have not won yet.",
-      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The ghost is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
+      "Finish first to win. Your speed in a win is your personal best for that speed if it is your fastest.",
+      "Your best races you, in a silver car, at the speed of your fastest win, so there is always one race you have not won yet.",
+      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The other car is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
   },
   {
@@ -181,6 +185,7 @@ export default withPlaceIcons([
     howto: [
       "A round is nine holes, and each hole is a short text. Its par is its number of characters, spaces and punctuation included: the keys a clean typing takes.",
       "Every right key is a stroke, and so is every <kbd>Backspace</kbd>. Type a hole without a mistake and you make par.",
+      "The line you type is the line the ball flies. A ring shows where it will come down: in the cup at par, and farther from it with each stroke over.",
       "A wrong key is typed in red and struck through, and nothing more types until <kbd>Backspace</kbd> takes it out. So each mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again another.",
       "A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over, and none for more. Your score is the points of the round, so 27 is a perfect card.",
       "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes and the result.",
