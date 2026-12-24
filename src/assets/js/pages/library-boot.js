@@ -45,6 +45,10 @@ function start() {
     countEl.textContent = `${kid.count} books`;
     root.dataset.childBooks = "";
     if (pager) pager.hidden = true;
+    /* The short books to start with are for grown people; the row comes
+       back as Recommended for you once a book is begun. */
+    const rec = document.getElementById("library-rec");
+    if (rec && !Object.keys((getActive() || {}).bookProgress || {}).length) rec.hidden = true;
   }
   const pageCount = countEl.textContent;
   const search = root.querySelector("[data-lc-q]");
