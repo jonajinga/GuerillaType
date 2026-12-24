@@ -22,7 +22,10 @@
    is held under -1 dBTP as well. A length that is not the
    row's own, by more than 5 ms, stops the run: the stations count on it.
 
-   No sound file enters the repository. A file's name holds its version
+   The site's own music, in src/assets/audio/, is sent beside them as it
+   stands.
+
+   No other sound file enters the repository. A file's name holds its version
    and is kept a year by every cache, so a name that is on the host is
    never sent again: a sound that changes takes a new version. The host's
    list of the music is audio/manifest.json, apart from r2-sync's
@@ -34,6 +37,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { decode, trimMusic, interleave, loudness, ff, TARGET_LUFS, PEAK_CEILING } from "./make-bg-audio.mjs";
 import { DATA_HOST } from "../lib/data-origin.js";
+import { BG_MUSIC } from "../src/assets/js/engine/bg-catalog.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -49,6 +53,9 @@ const peakOf = (f) => { const e = String(ff(["-i", f, "-af", "ebur128=peak=true"
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (m) => { console.error(`music-sync: ${m}`); process.exit(1); };
 const rows = JSON.parse(fs.readFileSync(SOURCES, "utf8")).music;
+/* The site's own music, sent as it stands in src/assets/audio/: Cloudflare
+   Pages does not give part of a file, and the data host does. */
+const own = BG_MUSIC.map((t) => ({ key: `audio/${path.basename(t.file)}`, from: path.join(ROOT, "src", t.file) }));
 export const keyOf = (r) => `audio/${r.id}-${r.version}.m4a`;
 const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
@@ -168,8 +175,9 @@ async function put(key, body, type, cache) {
 async function upload(send) {
   const missing = rows.filter((r) => !fs.existsSync(path.join(DIR, keyOf(r))));
   if (missing.length) fail(`${missing.length} of ${rows.length} are not made yet (first: ${missing[0].id}). Run "make" first.`);
-  const files = rows.map((r) => { const b = fs.readFileSync(path.join(DIR, keyOf(r))); return { key: keyOf(r), size: b.length, sha256: crypto.createHash("sha256").update(b).digest("hex") }; });
-  if (new Set(files.map((f) => f.key)).size !== files.length) fail("two rows have one name");
+  const from = new Map([...rows.map((r) => [keyOf(r), path.join(DIR, keyOf(r))]), ...own.map((o) => [o.key, o.from])]);
+  if (from.size !== rows.length + own.length) fail("two pieces have one name");
+  const files = [...from].map(([key, f]) => { const b = fs.readFileSync(f); return { key, size: b.length, sha256: crypto.createHash("sha256").update(b).digest("hex") }; });
   let live = [];
   const res = await fetch(LIVE, { cache: "no-store" }).catch((e) => fail(`cannot read ${LIVE}: ${e.message}`));
   if (res.ok) live = (await res.json()).files; else if (res.status !== 404) fail(`${LIVE} answered ${res.status}`);
@@ -188,7 +196,7 @@ async function upload(send) {
   if (!send) { for (const f of news.slice(0, 8)) console.log(`  ${f.key}  ${mb(f.size)}`); console.log("music-sync: a dry run, nothing sent. Add --send to upload."); return; }
   if (!process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID) fail("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be set");
   let next = 0;
-  await Promise.all(Array.from({ length: 4 }, async () => { while (next < news.length) { const f = news[next++]; await put(f.key, fs.readFileSync(path.join(DIR, f.key)), "audio/mp4", "public, max-age=31536000, immutable"); } }));
+  await Promise.all(Array.from({ length: 4 }, async () => { while (next < news.length) { const f = news[next++]; await put(f.key, fs.readFileSync(from.get(f.key)), "audio/mp4", "public, max-age=31536000, immutable"); } }));
   await put("audio/manifest.json", JSON.stringify({ files: all }), "application/json; charset=utf-8", "public, max-age=60");
   console.log(`music-sync: uploaded ${news.length} and the list.`);
 }
