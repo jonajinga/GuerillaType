@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 899: a yellow ball, and a walnut 3 kilometers away (2026-12-24)
+
+- Astronomy's fourth unit, The Sun and its planets, for age 11 and up (art/stories/planets.mjs, art/subjects/astronomy-planets.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-planets.md). Its model is true to one scale in sizes and in distances: with the Sun a ball 1 meter wide, the Earth is a pea 108 meters off. Every picture says what in it is to scale.
+
 ## Release 898: an otter, a tortoise, and two shadows (2026-12-24)
 
 - Astronomy's third unit, Eclipses, for age 11 and up (art/stories/eclipses.mjs, art/subjects/astronomy-eclipses.mjs). Twelve lines, six terms, and six questions, from eight pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-eclipses.md). No picture has the Sun in a sky, nobody faces it, and the one rule for the eyes has no exception told: never without eclipse glasses.
