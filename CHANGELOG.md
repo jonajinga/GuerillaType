@@ -8,6 +8,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - It syncs as a run's tags do, the later `noteAt` winning, and an emptied note keeps its time so that an older one does not come back. It is in the exported data and comes back on import. It goes with its run.
 - Nothing that leaves the browser reads it but the person's own sync copy. In a child's place the field is not drawn (decision 15).
 - New gate: run-note. The privacy page says what is kept, in both builds.
+- Deleting an account always clears its name from the profiles in the browser. The page read whose account it was after the deletion came back, and its own opening check, refused meanwhile, could have cleared that first. sync-e2e forces that order.
+- combinations presses its wrong key on a letter, never on a space, where an extra letter may rightly push its word to the next line.
 
 ## Release 852: a kelp forest and its otters (2026-12-24)
 
