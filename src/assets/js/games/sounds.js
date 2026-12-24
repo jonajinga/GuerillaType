@@ -37,7 +37,7 @@
    asking: the player keeps quiet by itself. */
 
 import { GAME_SOUNDS } from "./sounds-on.js";
-import { liveContext } from "../engine/audio-context.js";
+import { liveContext, existingContext } from "../engine/audio-context.js";
 
 export const GAME_VOLUME = 0.3;
 export const MAX_VOICES = 12;
@@ -182,8 +182,10 @@ export function gamePlayer(own = {}, prefs = {}) {
     },
     get on() { return on && volume > 0; },
     /* For a game that makes sounds as its picture goes (Fireworks): where
-       they go, under the same switch and volume; null while none may play. */
-    bus() { const c = on && volume > 0 && typed ? liveContext() : null; return c ? { c, out: output(c) } : null; },
+       they go, under the same switch and volume; null while none may play.
+       `ahead`: before the first key, to make ready what will be needed, in
+       the context that ready() opened; nothing may sound in it yet. */
+    bus(ahead = false) { const c = !on || volume <= 0 ? null : typed ? liveContext() : ahead ? existingContext() : null; return c ? { c, out: output(c) } : null; },
     stats,
   };
 }

@@ -284,8 +284,15 @@ export default {
     }
     function setOff() { if (!endless && s.phase === "close") game.closeIn(0); else if (game.setOff()) paint(); }
 
+    /* While the count goes down the place is alive already. It is a pleasure to
+       look at, and a slow machine finds out how much of it to draw before the
+       first key instead of on it. */
+    let waiting = !api.reduced, idleAt = 0;
+    const idle = (now) => { if (!waiting) return; sky.ready(); sky.step(idleAt ? Math.min(0.05, (now - idleAt) / 1000) : 0); idleAt = now; requestAnimationFrame(idle); };
+    if (waiting) { sky.warm(); requestAnimationFrame(idle); }
+
     return {
-      start() { game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
+      start() { waiting = false; game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
       frame(dt, _ms, last = true) {
         const d = dt / 1000, held = s.volley, phase = s.phase;
         game.advance(d);
@@ -344,6 +351,7 @@ export default {
         };
       },
       destroy() {
+        waiting = false;
         sky.remove();
         stage.classList.remove("gx-fw");
         line.classList.remove("gx-fw-line");

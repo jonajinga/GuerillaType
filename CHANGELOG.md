@@ -9,7 +9,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - games/fireworks-far.js holds the sentences of the seven places that had none, three acts of fourteen each, fetched when one of them is chosen. What they say of the Moon and Mars is true of them.
 - Bests are by length and not by place. The three old records stay where they are saved and are never written again: a mode names those it took the place of (`was`), and games/kept.js reads them as one, for the start screen, Stats, the Games page, and the pace.
 - Every sky now asks for a show in three places, and so does the Flower. Whoever had either keeps it, and shows given before this count.
-- Gates: fireworks holds that every old best is found and none is hidden by a lower score since.
+- The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, the place is alive behind the count, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from 136 to 250 ms to about 48.
+- Gates: fireworks holds that every old best is found and none is hidden by a lower score since, and that each key of the first word shows within 60 ms on a slow phone.
 
 ## Release 886: fewer words in Account and Settings (2026-12-24)
 
