@@ -9,6 +9,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The shell has `resting`: a round that is only being looked at is not paused. constellations-day.js gives its dealing to both games (`dealOfDay`). Today names the day's picture, and a credit in Settings links to its story.
 - The picture library: five of NASA's dates were the day a file was posted, and now are the day the picture was taken or released; four works are "Attributed to" their painter, as the museum has them.
 
+## Release 898: an otter, a tortoise, and two shadows (2026-12-24)
+
+- Astronomy's third unit, Eclipses, for age 11 and up (art/stories/eclipses.mjs, art/subjects/astronomy-eclipses.mjs). Twelve lines, six terms, and six questions, from eight pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-eclipses.md). No picture has the Sun in a sky, nobody faces it, and the one rule for the eyes has no exception told: never without eclipse glasses.
+
+## Release 897: a badger, a bat, and one month of the Moon (2026-12-24)
+
+- Astronomy's second unit, The Moon, for age 11 and up (art/stories/moon.mjs, art/subjects/astronomy-moon.mjs). Twelve lines, six terms, and six questions, from nine pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-moon.md). From above the North Pole everything turns counterclockwise, and the lit half of the Moon is held still while its ground turns with its path.
+
 ## Release 896: a squirrel in the snow, and a wombat in the shade (2026-12-24)
 
 - A fifth subject, Astronomy, and its first unit, Day, night, and seasons, for age 11 and up (art/stories/seasons.mjs, art/subjects/astronomy-seasons.mjs). Twelve lines, six terms, and six questions, from twelve pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-seasons.md). The axis leans the same way in every picture, and only the Sun changes sides.
@@ -30,6 +38,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 892: the picture library's second batch (2026-12-24)
 
 - plans/background-pictures.md, phase 3: 254 pictures, 137 from the Met and 117 from the Getty, so the library holds 717. A new kind, Early photographs, takes the brown and gray ones of both batches; each keeps words for what it shows (`words`), for the search. dayPlan takes a set of rare names, and names one at most one day in any five. An entry about the library alone says `library: true` and is left out of a build with no data host. The files go up with `npm run r2-sync` before the site ships.
+- Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Eight more in the second batch: three of the Metropolitan's are "Style of", "After", and "Circle of" their painter, three of the Getty's may be by any of three photographers, one is by two, and one is by nobody known. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, the National Park Service's 301, the Metropolitan's 137, and the Getty's 117 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
 
 ## Release 891: a frog who makes waves (2026-12-24)
 
@@ -55,6 +64,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
+## Release 886b: what was put away is offered back (2026-12-24)
+
+- A browser can hold an adult's things put aside for a child's place with nothing left that says so. `room-recover.js` looks for them once a page is at rest, and only where such a place has been. It says so in a sentence, once in a tab, and on Who is typing? for as long as they wait. Nothing is done unasked.
+- A press copies what is there now into the same database, puts the older things back, and joins the newer to them: profiles as an import does, lists by their entries. Any failure leaves everything as it was. Where an account was signed in, the same account is asked for.
+- A new child's place no longer writes over them, and Delete everything deletes them too.
+- Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, and the National Park Service's 301 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
 
 ## Release 886a: the songs of a child's place, by reading (2026-12-24)
 

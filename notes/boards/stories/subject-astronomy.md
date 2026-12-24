@@ -30,6 +30,11 @@ About: "What is in the sky, and why it moves as it does." For age 11 and up. Six
 - One page puts the planets' paths on "the plane going through the Sun's equator". The two are tilted from each other by about 7 degrees.
 - The Earth's nearest and farthest are given as 91 and 95 million miles. They are 91.4 and 94.5, a difference of 3 percent.
 - The Earth spins about 366 times in a year of 365 days, so no question asks how many spins there are.
+- "The Sun always illuminates half of the Moon." It does not in a lunar eclipse.
+- The Moon "appears to orbit us every 29 days". It is 29.5.
+- Which side of the Moon is lit is told for the northern half of the Earth. From the south it is seen the other way up.
+- "At least two partial lunar eclipses happen every year." That is not so in every year.
+- The Moon's shadow on the Earth is "only about 300 miles wide". That is nearer the most than the usual, which is less than 150.
 - One page gives a dictionary's definition of a planet, which would let in dwarf planets. Its next lines give the astronomers' one.
 
 ## Care

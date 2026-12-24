@@ -1,7 +1,7 @@
 ---
 release: 887
 date: 2026-12-24
-order: 922
+order: 923
 title: "A hare, a penguin, and a clock"
 labels: [lessons]
 ---

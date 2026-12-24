@@ -11,6 +11,8 @@
         adult's left open, and the adult's things are as they were.
      F. In the adult's own place Delete everything still deletes all of it,
         the children's places too.
+     G. Things put aside and never put back are offered, not put back
+        unasked, and what was made since stays (room-recover.js).
 
    Needs a build with accounts, served. It opens Settings as it is built:
    the gates' browser lays every group on one page otherwise, which is not
@@ -114,6 +116,8 @@ for (const width of [390, 1280]) {
         try { await act(); out.push(n + " ran"); } catch (e) { if (e.code !== "child") out.push(n + ": " + e.message); }
       }
       return out.join(" | ");`;
+    const kin = await run(p, `const pr = await m("profiles.js"), other = pr.getProfiles().find((x) => x.id !== pr.getActiveId()); try { pr.deleteProfile(other.id); } catch {} return pr.getProfiles().map((x) => x.name).join();`);
+    chk(kin === "Mia,Leo", "one child cannot delete another's", kin);
     const did = await run(p, refused);
     chk(!did, "on a page of a child's place", did);
     chk(same(await kept(p)), "and everything is as it was", JSON.stringify(await kept(p)));
@@ -127,6 +131,7 @@ for (const width of [390, 1280]) {
     console.log("\nF. The adult's own Delete everything");
     const own = await family();
     await at(own.p, "/settings/profile-and-data/");
+    await own.p.waitForSelector("#reset-all", { state: "visible", timeout: 15000 }).catch(() => {});
     chk((await seen(own.p)).includes("reset-all"), "in the adult's place the page is whole", await seen(own.p));
     await own.p.click("#reset-all");
     await own.p.fill("dialog[open] input", "delete");
@@ -139,6 +144,95 @@ for (const width of [390, 1280]) {
     await own.ctx.close();
   }
   chk(!errors.length, "no error on any page", errors.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+
+console.log("\nG. Things put aside and never put back");
+{
+  /* The line that says a child's place exists is gone, with the child's
+     things, and the adult's are still aside. `session`: whose they are. */
+  const lost = async ({ session = null, since = false, big = 0 } = {}) => {
+    const f = await family();
+    if (session) await f.p.evaluate((s) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: s, handle: "Somebody" } })), session);
+    await f.p.evaluate(() => localStorage.setItem("tt:probe-list", JSON.stringify([{ id: "old", t: 1 }])));
+    await away(f.p);
+    await f.p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("tt:") || k === "gt:room" || k === "gt:room-last") Storage.prototype.removeItem.call(localStorage, k); sessionStorage.clear(); });
+    await at(f.p, "/privacy/");
+    if (since) await run(f.p, `(await m("profiles.js")).updateActive((x) => { x.name = "Since"; x.lifetime = { ...(x.lifetime || {}), sessions: 3 }; return x; }); localStorage.setItem("tt:probe-list", JSON.stringify([{ id: "new", t: 2 }]));`);
+    /* It was offered on this page; the next one is as a new tab's. */
+    await f.p.waitForTimeout(2500); await f.p.evaluate(() => sessionStorage.clear());
+    if (big) await f.p.evaluate(() => { let n = 1 << 20; for (let i = 0; n > 64;) { try { localStorage.setItem("tt:probe-big-" + i, "x".repeat(n)); i++; } catch { n >>= 1; } } });
+    return f;
+  };
+  const asides = (p) => p.evaluate(async () => { if (!(await indexedDB.databases()).some((d) => d.name === "gt-rooms")) return "none"; const d = await new Promise((r) => { const q = indexedDB.open("gt-rooms"); q.onsuccess = () => r(q.result); }); const k = await new Promise((r) => { const q = d.transaction("rooms").objectStore("rooms").getAllKeys(); q.onsuccess = () => r(q.result); }); d.close(); return k.map((x) => String(x).replace(/\d{6,}/, "N")).sort().join(); });
+  const toast = async (p) => { await p.waitForTimeout(3500); return p.evaluate(() => { const e = document.getElementById("toast"); return e && !e.hidden && e.dataset.show === "true" && e.querySelector(".toast__action") ? e.innerText.replace(/\s+/g, " ").trim() : ""; }); };
+  const names = async (p) => (await kept(p)).open;
+
+  const a = await lost({ since: true });
+  await at(a.p, "/lessons/");
+  const says = await toast(a.p);
+  chk(/^Some of your things were put away in this browser and not put back\. Put them back$/.test(says), "the person is told in a sentence, with a button", says);
+  chk((await names(a.p)) === "Since" && (await asides(a.p)) === "own", "and nothing is done before they press it", `${await names(a.p)} | ${await asides(a.p)}`);
+  await Promise.all([a.p.waitForNavigation({ timeout: 15000 }).catch(() => {}), a.p.click(".toast__action")]);
+  await a.p.waitForTimeout(1500);
+  const list = await a.p.evaluate(() => localStorage.getItem("tt:probe-list"));
+  chk((await names(a.p)).split(",").sort().join() === "Since,The adult" && list === JSON.stringify([{ id: "old", t: 1 }, { id: "new", t: 2 }]), "pressed, theirs are back, beside what was made since", `${await names(a.p)} | ${list}`);
+  chk((await asides(a.p)) === "since-N", "a copy of what was there is kept, and nothing is left to put back", await asides(a.p));
+  await at(a.p, "/privacy/");
+  chk(!(await toast(a.p)), "and it is not offered again");
+  chk(!a.errors.length, "with no error on the page", a.errors.join(" | "));
+  await a.ctx.close();
+
+  const b = await lost({ session: "u-1", since: true });
+  await at(b.p, "/lessons/");
+  const asks = await toast(b.p);
+  chk(/Sign in$/.test(asks) && !/Somebody/.test(asks), "where an account was signed in, it asks for the sign-in, and names nobody", asks);
+  const did = await run(b.p, `try { await (await m("room-recover.js")).putBack(); return "put back"; } catch (e) { return e.message; }`);
+  chk(did === "Sign in" && (await names(b.p)) === "Since" && (await asides(b.p)) === "own", "and signed out, nothing opens them", `${did} | ${await names(b.p)} | ${await asides(b.p)}`);
+  await at(b.p, "/who/"); await b.p.waitForTimeout(1200);
+  chk(await b.p.locator("#who-kept-go:visible").count() === 1 && await b.p.locator("#who-first:visible").count() === 0 && (await b.p.innerText("#who-kept-go")).trim() === "Sign in" && /Sign in as Somebody to open them\.$/.test(await b.p.innerText("#who-kept-note")), "Who is typing? says so for as long as they wait, and which account opens them");
+  await b.ctx.close();
+
+  /* The service's answer stood in for: who is signed in. */
+  for (const who of ["u-1", "u-2"]) {
+    const s = await lost({ session: "u-1", since: true });
+    const cors = { "access-control-allow-origin": B, "access-control-allow-credentials": "true", "access-control-allow-headers": "content-type,authorization,x-csrf", "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS" };
+    const api = await s.p.evaluate(() => document.querySelector('meta[name="gt-api"]').content);
+    await s.ctx.route(`${api}/**`, (r) => (r.request().method() === "OPTIONS" ? r.fulfill({ status: 204, headers: cors })
+      : new URL(r.request().url()).pathname === "/auth/me" ? r.fulfill({ status: 200, headers: { ...cors, "content-type": "application/json" }, body: JSON.stringify({ user: { id: who, handle: "Somebody", email: "a@example.com" }, expiresAt: new Date(Date.now() + 864e5).toISOString() }) })
+        : r.fulfill({ status: 503, headers: { ...cors, "content-type": "application/json" }, body: "{}" })));
+    await at(s.p, "/lessons/?auth=ok");
+    const says2 = await toast(s.p);
+    if (who === "u-2") chk(!/put away/.test(says2) && (await asides(s.p)) === "own", "another account signed in is told nothing, and they wait", `${says2} | ${await asides(s.p)}`);
+    else {
+      chk(/not put back\. Put them back$/.test(says2), "the account they belong to, signed in, is offered them", says2);
+      const r = await run(s.p, `try { return String(await (await m("room-recover.js")).putBack()); } catch (e) { return e.message; }`);
+      const still = await s.p.evaluate(() => ((JSON.parse(localStorage.getItem("tt:session.v1")) || {}).user || {}).id);
+      chk(r === "true" && /The adult/.test(await names(s.p)) && /Since/.test(await names(s.p)) && still === "u-1", "and gets them back, still signed in", `${r} | ${await names(s.p)} | ${still}`);
+    }
+    await s.ctx.close();
+  }
+
+  const c = await lost({ big: 1 });
+  const full = await run(c.p, `try { await (await m("room-recover.js")).putBack(); return "put back"; } catch (e) { return e.message; }`);
+  const still = await c.p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("tt:probe-big-")).length);
+  chk(/no room left/.test(full) && still > 0 && /own/.test(await asides(c.p)), "in a browser with no room nothing changes, and they wait", `${full} | ${still} | ${await asides(c.p)}`);
+  await c.ctx.close();
+
+  const d = await lost();
+  await run(d.p, `const k = await m("child-room.js"); await k.choose(await k.addChild({ name: "Ada" })); await (await m("room-move.js")).moveTo("child");`);
+  chk((await asides(d.p)) === "own,stray", "a new child's place is not written over them", await asides(d.p));
+  await run(d.p, `await (await m("room-move.js")).moveTo("own");`);
+  await at(d.p, "/settings/profile-and-data/");
+  await d.p.click("#reset-all"); await d.p.fill("dialog[open] input", "delete");
+  await Promise.all([d.p.waitForNavigation({ timeout: 20000 }).catch(() => {}), d.p.click('dialog[open] button:has-text("Delete everything")')]);
+  await d.p.waitForTimeout(1500);
+  chk((await asides(d.p)) === "none", "and Delete everything deletes them too", await asides(d.p));
+  await d.ctx.close();
+
+  const ctx = await browser.newContext({ serviceWorkers: "block" }), p = await ctx.newPage();
+  await p.goto(`${B}/lessons/`, { waitUntil: "load" });
+  chk(!(await toast(p)) && (await asides(p)) === "none", "a browser that never had a child's place is told nothing, and keeps nothing for it");
   await ctx.close();
 }
 await browser.close();

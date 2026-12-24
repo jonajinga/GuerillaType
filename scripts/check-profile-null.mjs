@@ -333,6 +333,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        skips a null element and null-checks the one it settles on. */
     "src/assets/js/picture-menu.js",
     "src/assets/js/profiles.js",
+    /* Since release 886b: an adult's stored profiles that were put aside
+       and never put back; `used` leaves out an entry that is empty or not
+       an object, and importJson does the joining. */
+    "src/assets/js/room-recover.js",
     /* Since release 94: the share card's picture, read without loading
        profiles.js; it skips a null element and null-checks the one it
        settles on. */

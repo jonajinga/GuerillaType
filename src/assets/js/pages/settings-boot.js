@@ -1561,6 +1561,8 @@ export async function mountSettings({ signal } = {}) {
     });
     // Any child's place on this computer (child-room.js).
     if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
+    // And an adult's things put aside and never put back (room-recover.js).
+    try { await (await import("../room-move.js")).forgetAside(); } catch {}
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).
