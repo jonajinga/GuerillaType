@@ -4314,20 +4314,23 @@
   "game-fire-computer-dark": {
     "file": "game-fire-computer-dark.webp",
     "width": 1568,
-    "height": 1056,
-    "bytes": 22994,
-    "sha": "8d711acd0664d34f81583a16e3031e06fe0b674f50ee099065972ff34d572561",
+    "height": 1250,
+    "bytes": 44758,
+    "sha": "8ae285b7ea1655d5c806befd28b135b3045d3f92df8e976d4961d98968a30bd2",
     "fp": {
       "off": {
-        "hash": "e0422c21a0dea3bc41caa32bdf62bcf874f34e50c1a1f3df150c6803f5a13f8a",
-        "n": 85,
+        "hash": "ab4660ae827859b2d8c56b1ea3d9266229b22ec8a3d1852c344b87d52d5805b7",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4335,18 +4338,21 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "e0422c21a0dea3bc41caa32bdf62bcf874f34e50c1a1f3df150c6803f5a13f8a",
-        "n": 85,
+        "hash": "ab4660ae827859b2d8c56b1ea3d9266229b22ec8a3d1852c344b87d52d5805b7",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4354,27 +4360,30 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fire-computer-light": {
     "file": "game-fire-computer-light.webp",
     "width": 1568,
-    "height": 1056,
-    "bytes": 24484,
-    "sha": "134d8d7e4edb1a16b7bc706ecf0bf3bc5c2557f136ed3e058522f84c80875ec3",
+    "height": 1250,
+    "bytes": 45674,
+    "sha": "be5d283b2397107d6d1a0cf65f32d7995d20a26ad95632b53ea7ea2b03954404",
     "fp": {
       "off": {
-        "hash": "4335af008475d1ef1dfb7131ec5d43286cb9196df82bdd621739aec4a8835fef",
-        "n": 85,
+        "hash": "d6e8f4f3ae3937b6e31e10f4fd31500f847ef45a97beb01e5de17c6876032274",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4382,18 +4391,21 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "4335af008475d1ef1dfb7131ec5d43286cb9196df82bdd621739aec4a8835fef",
-        "n": 85,
+        "hash": "d6e8f4f3ae3937b6e31e10f4fd31500f847ef45a97beb01e5de17c6876032274",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4401,27 +4413,30 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fire-phone-dark": {
     "file": "game-fire-phone-dark.webp",
     "width": 748,
-    "height": 1166,
-    "bytes": 21504,
-    "sha": "30e84443299588b199c1efe7d2b4a2fcbcf64081470ccf599e347b4c7d7bc1e2",
+    "height": 1196,
+    "bytes": 29038,
+    "sha": "b25a340273ada9f1f0e5141174530c638fa3fe666b434c948c6d406573946d2d",
     "fp": {
       "off": {
-        "hash": "d95d2e9c99761b94c63c6cf44d612efedd6813a7dfed49b813226c16e6b9ab8f",
-        "n": 85,
+        "hash": "2dfb5fa0f060f5719b0ea581685a633eb5b2fc4b7330eb3bf13dddc536dee9d1",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4429,18 +4444,21 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "d95d2e9c99761b94c63c6cf44d612efedd6813a7dfed49b813226c16e6b9ab8f",
-        "n": 85,
+        "hash": "2dfb5fa0f060f5719b0ea581685a633eb5b2fc4b7330eb3bf13dddc536dee9d1",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4448,27 +4466,30 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
   "game-fire-phone-light": {
     "file": "game-fire-phone-light.webp",
     "width": 748,
-    "height": 1166,
-    "bytes": 22732,
-    "sha": "6599cc4ae0a5e26cc25a4484e881e4437fd597c7e0b61c0817baa8abef71c38c",
+    "height": 1196,
+    "bytes": 29910,
+    "sha": "5aa0418e689e8149dbd7ff016240c6f8f6097c3800b28d51b13fc13fe80b2a18",
     "fp": {
       "off": {
-        "hash": "175564f264965c02346a99907297c6f3cacb514fbc0a529c6b18b80e93d82321",
-        "n": 85,
+        "hash": "07d718b8d43aa1b9ba6d215a18558408a55dfb646c0eb8477f769e9a8cd0e989",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4476,18 +4497,21 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "175564f264965c02346a99907297c6f3cacb514fbc0a529c6b18b80e93d82321",
-        "n": 85,
+        "hash": "07d718b8d43aa1b9ba6d215a18558408a55dfb646c0eb8477f769e9a8cd0e989",
+        "n": 73,
         "texts": [
           "40 wpm",
+          "Clearing",
+          "Fire,",
           "Games",
           "Keep the Fire",
           "Long night",
           "One at a time",
           "Pace",
+          "Place,",
           "Short night",
           "Start",
           "The watch",
@@ -4495,7 +4519,7 @@
           "Type a creature’s word before it reaches",
           "Wood"
         ],
-        "icons": "chevron-left:bdd5d53b drawing:39a8d4e8 fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b fire-calm:eada5190 fire-long:d0e5113c fire-short:bf2a0610 fire-tonight:7a84b438 fire-watch:f068a739 info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
     }
   },
