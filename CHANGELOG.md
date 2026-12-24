@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-catch-music: Catch the Word has music (2026-12-24)
+
+- The theme ORCHARD has only the five notes the game's keys wander over, so any key agrees with any chord, and word/sound.js is untouched.
+- mood() reads the lowest word, or in Defuse how little of the bar is left. A bonus word is no danger, and neither is anything while the words are frozen.
+
 ## Release tba-stars-music: Star Shooter has music (2026-12-24)
 
 - The theme SPACE, slower and open, stands on the four chords of the game's glass (sky-sound.js, TABLES), as Skyline Guard's does on its own.

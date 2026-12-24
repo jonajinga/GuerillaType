@@ -57,9 +57,12 @@ The shell does the rest.
 | Boss Battle | The wind-up | The boss's health: a drum at each third | One heart, or the end of the fifth boss |
 | Skyline Guard | The lowest word over a tower that stands | None | The last tower, or the last 20 seconds of a Sprint |
 | Star Shooter | The nearest asteroid | None | The last life, or the last 15 seconds of a Sprint |
+| Catch the Word | The lowest word, or how little of the bar is left | None | The last life, or the last 15 seconds of a round with a clock |
 | Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
 
 Each lair keeps the chords it has now, with a gait of its own.
+
+**In five notes.** The keys of the word games wander over a scale of five notes. Their music's chords use only those five, so that any key agrees with any chord, and neither needs to be told of the other.
 
 **A new best ends brightly**, though the round was lost. Skyline Guard's Classic can end no other way than with every tower down.
 
@@ -78,7 +81,6 @@ Each lair keeps the chords it has now, with a gait of its own.
 
 | Game | What the music would do |
 | --- | --- |
-| Catch the Word | Danger is the lowest word. Last is the last life, or the last seconds. |
 | Punctuation Storm | Danger is the lowest fragment. Last is the last shield, or the last seconds before the storm blows out. |
 | Fireworks | None during a show, whose bursts are its music. A ground alone could be tried under the pauses. |
 | Typing Golf, Ciphers, Star by Star, One at a time in any game, and the picture stories | None. They have no clock, and quiet is part of them. |

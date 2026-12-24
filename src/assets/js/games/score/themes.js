@@ -48,6 +48,16 @@ export const SPACE = {
   pulse: "9 . . . 6 . 4 . 8 . . . 6 . 4 .",
   bright: ["2 . 4 . 5 . 4 . 3 . 5 . 4 . 2 .", "3 . 5 . 4 . 2 . 4 . 5 . 3 . . ."], brush: "4 . 2 . 5 . 2 3 4 . 2 . 5 . 3 3",
 };
+/* Catch the Word: an evening in G. The chords use only the five notes the
+   game's keys play (games/catch.js), so that any key agrees with any of them. */
+export const ORCHARD = {
+  name: "orchard", bpm: 92, level: 0.95, push: 0.66, sing: 0.9,
+  chords: [[43, 62, 67, 71, 74, 79], [40, 62, 64, 67, 71, 76], [36, 62, 64, 67, 69, 76], [38, 62, 64, 67, 69, 74]],
+  far: ["1 . . . . . 3 . . . . . . . 4 .", ". . . . 2 . . . . . 5 . . . . ."],
+  walk: "6 . . . . . . . 5 . . . 3 . . .",
+  pulse: "9 . . . 6 . . 4 8 . . . 6 . . .",
+  bright: ["3 . 5 . 4 . 3 . . . 2 . 4 . . .", "5 . 4 . 3 . 2 . . . 3 . 4 . 5 ."], brush: "4 2 5 2 4 2 5 3 4 2 5 2 4 3 5 3",
+};
 /* Tug of War: eight beats to a heave, which is 3.8 seconds (games/tug-rules.js,
    BEAT_MS), so that each heave falls on the first beat of a chord. The one great
    drum is the heave's; the rest walk up to it. The chords are the place's own. */

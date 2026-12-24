@@ -28,7 +28,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-game-music.mjs [--keys] */
 import { chromium } from "./lib/gate-browser.mjs";
 import { compose } from "../src/assets/js/games/score/notes.js";
-import { FIRE, RACE, CITY, SPACE, LAIR_NAMES, lairTheme, tugTheme } from "../src/assets/js/games/score/themes.js";
+import { FIRE, RACE, CITY, SPACE, ORCHARD, LAIR_NAMES, lairTheme, tugTheme } from "../src/assets/js/games/score/themes.js";
 import { PLACES } from "../src/assets/js/games/bout/places.js";
 import { TUG_PLACES } from "../src/assets/js/games/tug-rules.js";
 import { loud, mean, clicks } from "./lib/loudness.mjs";
@@ -39,7 +39,7 @@ const doing = (part) => (keysOnly ? part === "E" : part !== "E" && (!only.length
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
 const f = (v) => v.toFixed(1), peak = (chans) => chans.reduce((m, d) => d.reduce((q, v) => Math.max(q, Math.abs(v)), m), 0);
-const THEMES = [FIRE, RACE, CITY, SPACE, ...LAIR_NAMES.map((n) => lairTheme(n, PLACES[n].chords)), ...TUG_PLACES.map((n) => tugTheme(n, PLACES[n].chords))];
+const THEMES = [FIRE, RACE, CITY, SPACE, ORCHARD, ...LAIR_NAMES.map((n) => lairTheme(n, PLACES[n].chords)), ...TUG_PLACES.map((n) => tugTheme(n, PLACES[n].chords))];
 const DRUMS = ["beat", "more", "most"];
 
 /* ---- A ---- */
@@ -87,6 +87,8 @@ const next = () => {
   const s = window.__ttGame.snapshot(); if (s.state !== "play") return null;
   if (s.game === "race") return s.next;
   if (s.game === "boss") { if (s.phase !== "fight" || !s.word) return null; return s.guard && (s.target === "guard" || [...s.word].length - s.typed > 1) ? [...s.guard][s.guarded] : [...s.word][s.typed]; }
+  if (s.fragments) { const f = s.fragments.filter((x) => x.text.startsWith(s.buffer)).sort((a, b) => b.p - a.p)[0]; return f ? f.text[s.buffer.length] : null; }
+  if (s.game === "catch") { const w = (s.buffer && s.words.find((x) => x.text === s.target)) || s.words.slice().sort((a, b) => b.p - a.p)[0]; return w ? w.text[s.buffer.length] : null; }
   if (s.rocks || s.standing) { const all = s.rocks || s.words, w = (s.buffer && all.find((x) => x.text === s.target)) || all.slice().sort((a, b) => b.p - a.p)[0]; return w ? [...w.text][s.buffer ? [...s.buffer].length : 0] : null; }
   if (s.phase === "rest") return (s.card || s.cards[0])[s.cardAt];
   if (s.phase !== "wave") return null; if (s.flareAt) return "flare"[s.flareAt];
@@ -109,7 +111,7 @@ if (doing("B")) {
      the context, so it is the player itself that is heard. */
   const render = async (o) => {
     const { out, log } = await p.evaluate(async ({ theme, secs, wpm, scored, plan, end, RATE, burns, air }) => {
-      const J = "/assets/js/games/", [{ createPlayer }, { compose }, S, { default: fire }, { createTunes }, { boutSound }, { createSkySound }] = await Promise.all(["score/player.js", "score/notes.js", "sounds.js", "fire-sounds.js", "course/tunes.js", "bout/sound.js", "sky-sound.js"].map((f) => import(J + f)));
+      const J = "/assets/js/games/", [{ createPlayer }, { compose }, S, { default: fire }, { createTunes }, { boutSound }, { createSkySound }, W] = await Promise.all(["score/player.js", "score/notes.js", "sounds.js", "fire-sounds.js", "course/tunes.js", "bout/sound.js", "sky-sound.js", "word/sound.js"].map((f) => import(J + f)));
       const c = new OfflineAudioContext(1, RATE * secs, RATE); Object.defineProperty(c, "state", { get: () => "running" });
       const real = { setTimeout, setInterval, clearTimeout, clearInterval }, due = new Map(); let id = 0;
       window.setTimeout = (f, ms = 0) => { due.set(++id, { f, at: c.currentTime + ms / 1000 }); return id; };
@@ -122,6 +124,11 @@ if (doing("B")) {
       const bus = () => ({ c, out: way }), chordNow = () => (scored ? player.chord() : null), hz = (n) => n - 69; let k = 0, key;
       if (theme.name === "race") { const t = createTunes({ bus, chordNow }); key = (last) => { t.key(0); if (last) t.word(0); }; }
       else if (theme.name === "fire") { const RUN = [1, 3, 2, 4, 3, 5, 4, 2], one = (n, how) => S.render(c, way, fire[n], how); key = (last) => { const t = scored && player.tones; if (last) { if (t) one("root", { shift: hz(t[1] - 12) }); one("scatter"); } else { if (t) one("note", { shift: hz(t[RUN[k++ % 8]]) }); one(burns ? `spark-${burns}` : "spark", { soft: t ? 0.3 : 0.6 }); } }; }
+      /* The word games' keys (games/catch.js, storm.js), over the ground of their place. */
+      else if (["orchard", "gale"].includes(theme.name)) {
+        const o = theme.name === "orchard", m = W.createSound({ bus, level: 1 }), N = W.scale(o ? 196 : 146.8, o ? [0, 2, 4, 7, 9] : [0, 3, 5, 7, 10]), P = o ? [[1, 1, 1], [2.98, 0.22, 0.35], [5.9, 0.08, 0.16]] : [[1, 1, 1], [2, 0.3, 0.5], [3.01, 0.12, 0.3]], RUN = [2, 3, 4, 3, 5, 6, 5, 4]; let i = 0;
+        key = (last) => { m.note(N(RUN[i++ % 8] + (o ? 5 : 4)), { ms: o ? 260 : 330, peak: 0.2, wave: o ? "sine" : "triangle", parts: P, wet: 0.4 }); if (last) [0, 2, 4].forEach((s, q) => m.note(N(s), { ms: 620, peak: 0.2, at: q * 45, parts: P, wet: 0.5 })); };
+      }
       else if (["city", "space"].includes(theme.name)) { const m = createSkySound(theme.name, bus, chordNow); let i = 0; key = (last) => { m.key(i++ % 6, 6, 0, 0); if (last) m.fire(); }; }
       else { const m = boutSound(c, theme.name, { out: way, level: 0.7, ground: false, chordNow }); key = (last) => { m.key(0); if (last) m.word(5, 0); }; }
       const gap = wpm ? 12 / wpm : 0, blows = air.slice(); let nextKey = 0.6, n = 0, ended = false;
@@ -229,6 +236,8 @@ if (doing("C")) {
     played("Skyline Guard", "/practice/guard/", {}, { rate: 6, gap: 2500 }, "loss"),
     played("Star Shooter", "/practice/star-shooter/", {}, { rate: 4, gap: 2500 }, "loss"),
     played("Star Shooter, a new best in a Sprint", "/practice/star-shooter/?mode=sprint", {}, { rate: 3, gap: 0, best: "stars-sprint" }, "win"),
+    played("Catch the Word", "/practice/game/", pace("catch-classic-90", 15), { rate: 4, gap: 0, limit: 150000 }, "win"),
+    played("Catch the Word", "/practice/game/", pace("catch-classic-90", 100), { rate: 2, gap: 1500 }, "loss"),
     /* A round that cannot be won, and one that is lost, end brightly on a new best. */
     played("Skyline Guard, a new best in a Sprint", "/practice/guard/?mode=sprint", {}, { rate: 6, gap: 0, best: "skyline-sprint" }, "win"),
     played("Skyline Guard, a new best with every tower down", "/practice/guard/", {}, { rate: 6, gap: 300, best: "skyline-classic", limit: 150000 }, "win"),
@@ -271,7 +280,7 @@ if (doing("D")) {
 /* ---- E ---- */
 if (doing("E")) {
   console.log("\nE. a key to its paint");
-  for (const [name, url, key] of [["Typing Race", "/practice/race/", null], ["Keep the Fire", "/practice/keep-the-fire/", "fire-short"], ["Boss Battle", "/practice/boss/", "boss-battle"], ["Skyline Guard", "/practice/guard/", null], ["Star Shooter", "/practice/star-shooter/", null]].filter(([, u]) => !game || u.includes(game))) {
+  for (const [name, url, key] of [["Typing Race", "/practice/race/", null], ["Keep the Fire", "/practice/keep-the-fire/", "fire-short"], ["Boss Battle", "/practice/boss/", "boss-battle"], ["Skyline Guard", "/practice/guard/", null], ["Star Shooter", "/practice/star-shooter/", null], ["Catch the Word", "/practice/game/", null]].filter(([, u]) => !game || u.includes(game))) {
     const { ctx, p } = await open(url, key ? { gamePace: { [key]: 50 } } : {}), cdp = await ctx.newCDPSession(p);
     await p.evaluate(() => { window.__late = { on: [], off: [], first: [], turned: [] }; let n = 0, was = true; addEventListener("keydown", (e) => { const on = window.__on !== false, at = e.timeStamp, to = !n++ ? "first" : on !== was ? "turned" : on ? "on" : "off"; was = on; requestAnimationFrame(() => { const m = new MessageChannel(); m.port1.onmessage = () => window.__late[to].push(performance.now() - at); m.port2.postMessage(0); }); }, true); });
     /* Silenced as a background sound silences it: a press of the switch saves the

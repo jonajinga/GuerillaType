@@ -24,6 +24,7 @@ import { icon } from "../util/icons.js";
 import { onDark } from "./word/stage.js";
 import { makeRound, multiplier, points, POWER, SPRINT_MS, ROUND_MS, LIVES, catchMost, pacedMost } from "./catch-rules.js";
 import { gameFolds } from "./folds.js";
+import { ORCHARD } from "./score/themes.js";
 
 gameFolds();
 
@@ -37,6 +38,8 @@ const WOOD = [[1, 1, 1], [2.98, 0.22, 0.35], [5.9, 0.08, 0.16]];
 const GROUND_SOUND = { wind: { hz: 420, q: 0.3, peak: 0.1, swell: [0.09, 0.45], sweep: 160 }, leaves: { hz: 3600, q: 0.6, type: "bandpass", peak: 0.024, swell: [0.17, 0.6] }, crickets: { hz: 4700, q: 22, type: "bandpass", peak: 0.09, from: 0, swell: [7.5, 0.5] }, hum: { chord: [98, 146.8], peak: 0.06 } };
 /* How long the evening takes in a round with no end. */
 const EVENING_MS = 180000;
+/* The end of a round with a clock, for the music. */
+const FINAL_MS = 15000;
 
 export default {
   id: "catch",
@@ -51,6 +54,7 @@ export default {
       : { id: "lives", label: "Lives", hearts: true },
     { id: "combo", label: "Combo" },
   ],
+  score: () => ORCHARD,
   startSay: (mode) => (mode.startsWith("defuse") ? "One word at a time." : "Words fall from the top."),
 
   async create(api, mode) {
@@ -315,6 +319,12 @@ export default {
           title: out.title || (out.quit ? "Round ended" : "Round over"),
           rows,
         };
+      },
+      /* The lowest word, or the bar of the one word; and the last life, or the
+         last seconds (score/music.js). A bonus word that lands costs nothing. */
+      mood() {
+        const near = round.frozenMs > 0 ? 0 : live().reduce((m, w) => (w.power ? m : Math.max(m, single ? (0.6 - w.left / w.total) / 0.55 : (w.p - 0.5) / 0.45)), 0);
+        return { danger: Math.max(0, Math.min(1, near)), last: (!sprint && round.lives === 1) || (timed && api.gameMs > round.lasts - FINAL_MS) };
       },
       destroy() { S.stop(); scene.remove(); stage.classList.remove("gx-catch", "is-frozen"); },
       snapshot() {

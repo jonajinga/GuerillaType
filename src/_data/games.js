@@ -25,6 +25,7 @@ const ACCOUNTS = site.accounts.enabled;
 export default withPlaceIcons([
   {
     id: "catch",
+    music: true,
     title: "Catch the Word",
     url: "/practice/game/",
     icon: "arrow-down-to-line",
