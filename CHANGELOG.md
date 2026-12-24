@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 935: Skyline Guard and Star Shooter with room to spare (2026-12-24)
+
+- `sky-stage` failed on a slower machine. The code had not slowed: the games' bundle at release 926 and at 933 is the same, byte for byte, and five rounds of each passed on one machine. The art had no room to spare.
+- What it was: a kept picture laid between two points costs sixteen times what it costs on whole ones, and the bursts' light was laid over the whole town though most of it was dark. Kept pictures are now at the size they are shown, on whole points, and the light is laid only where there is some.
+- A frame costs about 40 percent less to draw in Guard's rain, and 20 in Star Shooter. The picture is the same: fewer than 2 points in 1,000 differ to the eye.
+- Star Shooter has Guard's rule for a device that falls behind: under 51 frames a second for a second, three quarters as many points each way. It had none.
+- Guard threw its kept gorilla away when it lowered its points, and stood without one until the next was ready.
+
 ## Release 933: All Hands, alone (2026-12-24)
 
 - `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.
