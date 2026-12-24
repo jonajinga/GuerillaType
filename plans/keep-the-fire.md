@@ -397,6 +397,7 @@ For the building sessions: `KINDS`, `NIGHTS`, `CARDS`, `CROSS`, `WAVE_S`, the sc
 - No real phone, no real phone keyboard, no screen reader.
 - The figures for the two nights come from the game's own scripted typist. The browser nights confirmed the screens, the frames and the faults, not the win rates: the browser's typist was slowed by its own harness and lost more.
 - The replay's time in the service is not measured. The board for the watch depends on it.
+- **Measured, and decided (December 24, 2026).** Playing a night again from its keys needs the round moved to fixed steps in the rules, every draw taken from the ticket's seed, the words included, and the pace and the phone's narrower rules claimed with the round. In Node a Tonight is about 8,700 steps and 19 ms of processor time; a watch of 23 minutes is about 42,000 steps and 74 ms at the middle, 300 ms at the worst. The account service is on a plan that gives a request about 10 ms, so the coordinating session, deciding in the owner's place, ruled the replay out: the boards for Tonight and the watch are held to bounds, as the other action games are, and the fixed steps are left alone. If the service's plan changes, this is the work to take up; a replay that steps only from event to event would cost less and is not designed.
 - The shared watch has not been tried by two people.
 - The new creatures have no bands in the balance gate yet. The owl's veer and the fox's spring were judged by eye.
 - What the rooms hold was read in the code and its tests, not tried.
