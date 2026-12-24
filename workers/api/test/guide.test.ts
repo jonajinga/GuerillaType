@@ -16,7 +16,7 @@ import { runSweep } from "../src/sweep.js";
 import { forgetIndex } from "../src/help/index-read.js";
 import { keepUsed, GUIDE_SYSTEM } from "../src/help/guide.js";
 import { buildIndex, splitIndex } from "../../../scripts/lib/guide-index.mjs";
-import { termFile, termsOf, TERM_FILES } from "../../../src/assets/js/help/terms.js";
+import { termFile, termsOf, TERM_FILES, openPages } from "../../../src/assets/js/help/terms.js";
 import { clearAll, signIn, ORIGIN, API } from "./social-helpers.js";
 
 const DAY = 86_400_000;
@@ -346,7 +346,8 @@ describe("the index in parts", () => {
 
   it("the split index has no texts, and its files hold them in order", () => {
     expect(SPLIT.index.per).toBe(2);
-    expect(SPLIT.index.passages.every((p: Record<string, unknown>) => !("text" in p))).toBe(true);
+    expect("passages" in SPLIT.index).toBe(false);
+    expect(openPages(SPLIT.index).passages).toEqual(INDEX.passages.map(({ url, title, heading }: { url: string; title: string; heading: string }) => ({ url, title, heading })));
     expect(SPLIT.parts.flatMap((p: { texts: string[] }) => p.texts)).toEqual(INDEX.passages.map((p: { text: string }) => p.text));
     expect(SPLIT.parts.every((p: { built: string }) => p.built === INDEX.built)).toBe(true);
   });

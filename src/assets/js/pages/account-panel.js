@@ -1369,6 +1369,9 @@ mounted.add(card);
     if (!ok) return;
     try {
       await deleteAccount();
+      /* Its families went with it, and so do the counts of a child's
+         letters, which only a family's page shows (key-weeks.js). */
+      try { localStorage.removeItem("gt:key-weeks"); } catch { /* nothing kept */ }
     } catch (e) {
       // Never pretend. If the server did not confirm, the account is
       // still there and the card must keep saying so.

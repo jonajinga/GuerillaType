@@ -10,7 +10,7 @@
  *
  * It never changes while a page is open: the day is read once. Nothing is
  * saved. A browser asked to save data gets no picture. */
-import { dayOf, fromPlan, pickOfDay, LIBRARY_DIR, MUSEUM_DIR } from "./engine/daily-picture.js";
+import { dayOf, fromPlan, pickOfDay, RARE_KIND, RARE_DAYS, LIBRARY_DIR, MUSEUM_DIR } from "./engine/daily-picture.js";
 import { dataBase } from "./engine/data-url.js";
 
 const QUIET = 2000;
@@ -42,8 +42,9 @@ async function fromCatalog(kind, tone) {
     import("./engine/backgrounds.js"), import("./engine/picture-kinds.js"),
   ]);
   const wanted = (g, t) => (!kind || g === kind) && (!tone || t === tone);
+  /* With no kind asked for, an early photograph may come one day in five. */
   const dirs = new Map();
-  for (const p of (cat && cat.pictures) || []) if (wanted(p.g, p.tone) && (kind || (p.g !== "maps" && !p.q))) dirs.set(`${p.id}-${p.v}`, LIBRARY_DIR);
+  for (const p of (cat && cat.pictures) || []) if (wanted(p.g, p.tone) && (kind || (p.g !== "maps" && !p.q && (p.g !== RARE_KIND || day % RARE_DAYS === 0)))) dirs.set(`${p.id}-${p.v}`, LIBRARY_DIR);
   for (const b of BACKGROUNDS) if (wanted(MUSEUM_KINDS[b.group], b.tone)) dirs.set(`${b.id}-${b.v}`, MUSEUM_DIR);
   const key = pickOfDay([...dirs.keys()], day);
   return key ? { key, dir: dirs.get(key), day } : null;

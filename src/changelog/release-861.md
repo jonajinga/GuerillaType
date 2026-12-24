@@ -1,7 +1,7 @@
 ---
 release: 861
 date: 2026-12-24
-order: 894
+order: 895
 title: "Fireworks, with every light in town"
 labels: [games]
 ---

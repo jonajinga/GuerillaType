@@ -1,7 +1,7 @@
 ---
 release: 879
 date: 2026-12-24
-order: 912
+order: 913
 title: "The snail that was a house"
 labels: [lessons]
 ---

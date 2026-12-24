@@ -1,7 +1,7 @@
 ---
 release: 866
 date: 2026-12-24
-order: 899
+order: 900
 title: "Teams, rivals, and books, drawn"
 labels: [compete, friends]
 accounts: true

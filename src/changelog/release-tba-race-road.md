@@ -1,7 +1,7 @@
 ---
 release: tba-race-road
 date: 2026-12-24
-order: 925
+order: 937
 title: "Typing Race, on a road"
 labels: [games]
 ---

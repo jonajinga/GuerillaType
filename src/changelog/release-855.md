@@ -1,7 +1,7 @@
 ---
 release: 855
 date: 2026-12-24
-order: 888
+order: 889
 title: "Oz to its last book, and The Tale of Genji"
 labels: [library]
 ---
