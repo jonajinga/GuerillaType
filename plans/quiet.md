@@ -428,4 +428,4 @@ Standing, with a gate each:
 
 **/courses/unit/ (releases 841 to 843).** The age a unit is for moved from the Subjects page, which lost 32 words, to the unit's own first page, which gained four: 48 and 84 words, 50 and 93 with accounts, the camp footer's six among them. The coordinating session allowed it in the owner's place (December 24, 2026).
 
-**The fires and the camp together (December 24, 2026).** The camp footer adds up to six words and half a screen to every page, so /practice/keep-the-fire/ holds the sum of the two: 64 and 100 words, 66 and 109 with accounts. Nothing else is raised.
+**The fires and the camp together (December 24, 2026).** The camp footer adds up to six words and half a screen to every page, so /practice/keep-the-fire/ holds the sum of the two: 64 and 100 words, 66 and 109 with accounts. Its height at 390 with accounts is the sum as well, 2.2 screens, as it already was without them. Nothing else is raised.

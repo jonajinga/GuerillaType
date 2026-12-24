@@ -1345,12 +1345,17 @@ else {
     const p = m.getActive();
     const secs = [...document.querySelectorAll("#tt-results .results__section")].filter((s) => !s.hidden);
     const sec = document.getElementById("results-sec-coaching");
+    const wasOpen = !!(sec && sec.open);
     const items = sec && !sec.hidden ? [...sec.querySelectorAll(".coaching__item")].map((li) => ({ name: li.querySelector(".coaching__name").textContent, fig: li.querySelector(".coaching__fig").textContent.replace(/\s+/g, " ").trim(), tip: li.querySelector(".coaching__fig").getAttribute("data-tip"), label: li.querySelector(".coaching__fig").getAttribute("aria-label"), go: li.querySelector(".coaching__go").getAttribute("href"), goText: li.querySelector(".coaching__go").textContent.trim() })) : [];
-    const keys = [...document.querySelectorAll("#results-keys-row .results__weakkey")].map((k) => /'(.)': (?:(\d+) ms, )?(?:missed (\d+) of (\d+)|(\d+) typed)/.exec(k.getAttribute("data-tip") || "")).filter(Boolean)
+    /* Missed, and then Slow: the keys on the two keyboards, each once. */
+    const keysNow = () => [...document.querySelectorAll("#results-keys-row .results__weakkey")].map((k) => /'(.)': (?:(\d+) ms, )?(?:missed (\d+) of (\d+)|(\d+) typed)/.exec(k.getAttribute("data-tip") || "")).filter(Boolean)
       .map((x) => ({ k: x[1], ms: Number(x[2] || 0), n: Number(x[4] || x[5] || 0), missed: Number(x[3] || 0) }));
+    const first = keysNow(), slow = document.querySelector('[data-keys-view="slow"][aria-pressed="false"]');
+    if (slow) { document.getElementById("tt-results-details").open = true; if (sec) sec.open = true; await new Promise((r) => setTimeout(r, 400)); slow.click(); }
+    const keys = [...first, ...(slow ? keysNow() : [])].filter((k, i, l) => l.findIndex((q) => q.k === k.k) === i);
     const rec = p.sessions[0];
     const want = runCoaching(rec, p, { unit: speedUnit(p), runKeys: keys }).map((i) => ({ name: i.name, fig: `${i.strong} ${i.rest}`, tip: i.tip, go: i.go.href, goText: i.go.label }));
-    return { first: secs[0] && secs[0].dataset.section, open: !!(sec && sec.open), has: !!(sec && !sec.hidden && items.length), acc: rec.acc, items, want };
+    return { first: secs[0] && secs[0].dataset.section, open: wasOpen, has: !!(sec && !sec.hidden && items.length), acc: rec.acc, items, want };
   });
 
   for (const [size, mobile, tag] of [[{ width: 390, height: 844 }, true, "390"], [{ width: 1440, height: 900 }, false, "1440"]]) {

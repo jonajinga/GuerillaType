@@ -12,6 +12,64 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A choice of words for the watch alone (`wordLists` in `src/_data/games.js`, `listWords` in `games/words.js`, `preferences.fireWords`): the common words, the site's 5,000 and 10,000, and the one-word names of mammals and of birds. A list with too few words of each creature's own length is drawn by its own lengths, a short, a middling or a long word. Each list keeps a best of its own (`keyOf` in `games/shell.js`), and so does a watch in a language other than English; neither goes on the board, which is for the common English words, and the end card says so.
 - The game's gate has parts 13 and 14.
 - Boards, with accounts: `fire-tonight` (the day's, one ticket a day for each account, and on the device only the first night of the date played to its end counts) and `fire-watch` (the week's), both held to bounds as the other action games are: 90 points a right key before the pace's weight, where a scripted night never passed 61, and 1,000 for each Elder, two in Tonight and one for each 160 seconds of a watch (`bonusEvery` in `games/game-check.js`). No migration: the boards' tables are the ones there are. A round played again from its keys is not built; it is the larger work of plans/keep-the-fire.md.
+## Release 855: 59 more books (2026-12-24)
+
+- The next 59 books from Project Gutenberg, by `scripts/import-gutenberg.mjs` as it stands. They fill gaps by author: Cooper, Scott, Hardy, Gaskell, Eliot, Zola, Balzac, Turgenev, Melville, Kipling, Muir, Alcott, Montgomery, and Baum, with first books by Manzoni, Galdós, Proust, Murasaki, Malthus, M. R. James, and Futrelle.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of 58, and what they found was mended in each book's row: publishers' lists at the ends, and about a dozen plain misprints. The books were not read whole.
+- Chosen by hand from the books of Project Gutenberg most asked for that the library did not have. Left out: _Cousin Betty_, whose page marks no chapters; Boswell's _Johnson_ in one piece; _Fifty Famous Stories Retold_, whose words are printed in syllables; and _The Oregon Trail_, for its contempt of the people it describes.
+- The lines of verse changed last in release 851, 118 of them, were compared with their books by a second reader. None was wrongly joined; four turned ends and about ten misprints it found are mended.
+- `scripts/check-mode-pages.mjs` still took the poetry page for a list with every row in its HTML, and expected 267 poems; since release 803 the page holds only its front and asks for the rest. It now checks there what holds of the front, and `scripts/check-poems.mjs` (part E) checks the list against the data: the count without scripts, every filter's choices, every sort, the address, and how many of how many.
+
+## Release 854: the first eighteen elements (2026-12-24)
+
+- Chemistry's second unit, The periodic table, for age 11 and up (art/stories/table.mjs, art/subjects/chemistry-table.mjs). Twelve sentences, five terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-the-periodic-table.md, which lists what is left out until its pages can be opened). Approved by the coordinating session in the owner's place.
+- With Atoms it makes the group "What things are made of", whose name now shows.
+
+## Release 853: a private note on a run (2026-12-23)
+
+- The owner asked for it on December 23, 2026 (plans/results-sections.md, section 8). `engine/run-note.js` holds its limit and its cleaning, `run-note-ui.js` its field, on the card and in Stats, and `setSessionNote` in personal.js writes it: `note` and `noteAt` on the run's own record.
+- It syncs as a run's tags do, the later `noteAt` winning, and an emptied note keeps its time so that an older one does not come back. It is in the exported data and comes back on import. It goes with its run.
+- Nothing that leaves the browser reads it but the person's own sync copy. In a child's place the field is not drawn (decision 15).
+- New gate: run-note. The privacy page says what is kept, in both builds.
+
+## Release 852: a kelp forest and its otters (2026-12-24)
+
+- Biology's seventh and last unit, Ecosystems, for age 11 and up (art/stories/ecosystems.mjs, art/subjects/biology-ecosystems.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-ecosystems.md). Approved by the coordinating session in the owner's place.
+- It is the first of a third group, "Living together". A group of one now shows its name where its subject has other groups (src/_data/subjects.js), and the courses gate holds it to that.
+
+## Release 851: eleven more poets (2026-12-23)
+
+- About 580 poems from 12 more books: Schiller, Hafiz in Gertrude Bell's English, Kabir, Toru Dutt, Adam Lindsay Gordon, Melville, William Johnson Cory, Violet Jacob, Ruth Pitter, Harriet Beecher Stowe, and Susanna Moodie. All but one of the 580 agreed with their books, and about 45 were read whole by the coding agent that added them.
+- About 2,710 lines that a printed page had turned over are whole again, in 244 poems of 28 books, so a line of verse is typed as one line (`unturn` in `scripts/verse/mended.mjs`). Some 35 plain misprints are mended in the same file. Twenty of the changed poems were read beside their books (`notes/poem-readings.md`), which led to three more mends: printed line numbers are out of Lowell's verse, stars part stanzas, and two pieces of plays, by Dowson and Milton, are no longer listed as poems. Alice Cary's "November" is under her name; its book printed "Gary".
+- An old address of a poem never ends at an error. "November" under Alice Gary leads to Alice Cary's, the two pieces of plays lead to their poets' poems, and a list that holds one keeps its name (`engine/poem-id.js`). The importer stops if a poem would lose its address.
+- 100 poems of the new books were read beside them by second readers, who found no serious fault (`notes/poem-readings.md`).
+- How many more there could be: Project Gutenberg's catalog lists about 4,000 books of verse in English, and 222 are used. Of the rest, about 1,300 are by some 670 poets the site does not have. Most are epics and long poems (Homer, Dante, Virgil, Ovid), which belong in the library as books; school readers and magazines; and one-book poets of the last century whom few would look for. Perhaps 100 books more, some 6,000 poems, would be worth a reader's while.
+- Tried and left out: Goethe in Bowring's English, whose page runs sonnets together; Conington's Horace, whose stanza breaks are lost; Petrarch, whose sonnets come in several versions at once; and Michelangelo, whose sonnets are mixed with notes.
+- The importer's `from` option never worked, for a name used twice; it does now.
+
+## Release 850: Together has an icon of its own (2026-12-24)
+
+- /together/ had borrowed the tent of Camps since the page was made. It has three people, hand in hand.
+- The page is in the menus only with accounts, so the `icons` gate, run without them, never saw the borrowed icon. The gate now runs its checks for both builds each time.
+
+## Release 849: the chart and the replay follow each other (2026-12-23)
+
+- `chart.js` tells its caller each place a person reads (`onPlace`) and can be moved from outside (`follow`), which it ignores while a person reads it. `share/replay.js` gains `seekTime(ms)` and `onMove`. `stats/run-detail.js` turns a place into a moment and back, by the second or by the word; a word now carries the moment it began (`at`, engine/metrics.js).
+- While the replay plays, a mouse passing over the chart leaves it alone; a press or an arrow key moves it. Nothing is spoken as the line moves, and a replay whose section is closed is not moved.
+- results-details gains L.
+
+## Release 848: tables in Words and What to train (2026-12-23)
+
+- `stats/run-tables.js`, new, puts the shared table under Every word (it was Each word) and Keys to work on. It is asked for when a section that has one opens.
+- Missed or Slow says what the small keyboard is tinted by, where a run has both; until now one tint stood for either. The sentence under it is two figures, Average key and Slowest. Which keys are named, and the presses that takes, did not change.
+- What is chosen is kept as `preferences.charts.keys` and `charts.words`; the four places on the card share one reader and one writer (`choicesOf`, `keepChoices` in util/chart-choices.js).
+- results-details gains K. onscreen-keyboard, results-card (H), coach, engine-math, and tooltips read the new row.
+
+## Release 847: what is a person's own at the camp (2026-12-23)
+
+- `assets/js/foot/mine.js`, asked for only by somebody whose profile wears something, uses a keyboard, or has friends kept. It draws the keyboard's own portrait (`keyboards/draw.js`), the beret, a medal, and the flag worn beside the codename.
+- `foot/mates.js` keeps up to two friends' pictures in the tab when a page reads `/friends`, so the camp asks the service for nothing. They are the pictures the service already sends, of people who follow back and have a public page. They show for that account alone, and never in a child's place, which has no flag or beret at the camp either. A build without accounts has no friends or flag there.
+- The gate `footer`, part I, holds it.
 
 ## Release 846: four fires to choose in Keep the Fire (2026-12-24)
 

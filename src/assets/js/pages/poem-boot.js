@@ -5,7 +5,7 @@
 
    `poemPage` is the item the page's own script waits for (Save, the
    marks, collections: partials/corpus/detail-actions.njk). */
-import { idFromPath, poemById, poemHref, bookYears } from "../engine/poem-store.js";
+import { idFromPath, poemById, poemHref, poemMovedTo, bookYears } from "../engine/poem-store.js";
 import { poemHtml, poemMeta, typeHref, readHref } from "../engine/poem-page.js";
 
 const $ = (s) => document.querySelector(s);
@@ -22,6 +22,8 @@ async function open() {
   else {
     /* ?id= is for a host with no function behind /poem/<poet>/<title>/. */
     const id = idFromPath(location.pathname) || new URLSearchParams(location.search).get("id") || "";
+    const moved = poemMovedTo(id);
+    if (moved) { location.replace(moved); return new Promise(() => {}); }
     try { p = await poemById(id); } catch { say("This poem did not load. Check your connection and reload the page."); return new Promise(() => {}); }
     if (!p) { say('There is no such poem in the library. Find one in <a href="/poetry/">poetry</a>.'); return new Promise(() => {}); }
     const h = poemHtml(p), m = poemMeta(p);

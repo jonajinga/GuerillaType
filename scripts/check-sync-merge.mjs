@@ -968,6 +968,24 @@ test("M9 a run's tags: a tag added on the phone after both had the run reaches t
   assert.equal(phone.p.lifetime.sessions, 1, "tagging a run never makes it a second run");
 });
 
+test("A note on a run: the later one wins on each run by itself, an emptied one stays empty, and only text of 280 characters travels", () => {
+  const laptop = type(device("devL"), { day: "2026-07-01" }), phone = catchUp(device("devP"), [upload(laptop)]);
+  const id = laptop.p.sessions[0].id, put = (d, note, noteAt) => { d.p.sessions = d.p.sessions.map((s) => (s.id === id ? { ...s, note, noteAt } : s)); };
+  put(phone, "new keyboard", T(2));
+  catchUp(laptop, [upload(phone)]);
+  eq(laptop.p.sessions[0].note, "new keyboard");
+  put(laptop, "", T(3));
+  catchUp(laptop, [upload(phone)]);
+  eq(laptop.p.sessions[0].note, "", "the phone's older note does not come back");
+  catchUp(phone, [upload(laptop)]);
+  eq(phone.p.sessions[0].note, "", "and the phone's goes");
+  eq(comparable(phone.p), comparable(laptop.p));
+  put(phone, "x".repeat(500), T(4));
+  catchUp(laptop, [upload(phone)]);
+  eq(laptop.p.sessions[0].note.length, 280);
+  assert.equal(laptop.p.lifetime.sessions, 1, "a note never makes it a second run");
+});
+
 test("M9 presets: last writer per slot, a deletion travels, and a slot saved again after it wins", () => {
   const a = device("devA"), b = device("devB");
   const preset = (at, practice, extra = {}) => ({ at, practice, auto: false, settings: { language: "en-1k", ...extra }, preferences: { difficulty: "expert" } });

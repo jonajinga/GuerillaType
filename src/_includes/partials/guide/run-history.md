@@ -19,11 +19,11 @@ Each row is a run. Press a column's name to sort by it.
 | **best** | A mark on the fastest test of each setup among the runs kept here. |
 | **Setup** | The extras and rules, such as "punctuation · assisted", or "standard". A run from before they were kept says "not kept". |
 | **Time** | The length of a timed test, and the time any other run took. |
-| **Tags**, **Share** | The tags on the run, and a button that shares it. |
+| **Tags**, **Share** | The tags on the run, a button that shares it, and **Note** when you wrote one, which opens the run. The note is never part of what is shared. |
 
 ### Filters and saved filters
 
-Choose a **Mode**, **List**, **Length**, **Tag**, a **From** and **To** date, or **Personal bests only**. **Clear** removes them. Name a filter in **Save as** and press **Save preset**; **Preset** brings it back, and **Delete preset** removes it. You can keep up to 8 presets.
+Choose a **Mode**, **List**, **Length**, **Tag**, a **From** and **To** date, **Personal bests only**, or **With a note**. **Clear** removes them. Name a filter in **Save as** and press **Save preset**; **Preset** brings it back, and **Delete preset** removes it. You can keep up to 8 presets.
 
 ### The chart and the export
 

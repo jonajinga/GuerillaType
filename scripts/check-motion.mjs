@@ -755,8 +755,11 @@ async function partT(browser) {
   await attempt("T. the preview", () => withPage(browser, SIZES[0], async (p) => {
     await p.goto(`${BASE}/settings/while-you-type/`, { waitUntil: "load" });
     await p.waitForSelector(".settings-preview__play", { state: "visible", timeout: 15000 });
+    await p.waitForSelector(".settings-preview__text .tt-caret", { state: "attached", timeout: 15000 });
     await p.waitForTimeout(500);
-    const r = await p.evaluate(() => new Promise((done) => {
+    /* An error in a frame is told, or the page would be waited for without end. */
+    const r = await p.evaluate(() => new Promise((done, fail) => {
+      window.addEventListener("error", (e) => fail(new Error(e.message)), { once: true });
       const seen = new Set(), t0 = performance.now(), c = document.querySelector(".settings-preview__text .tt-caret");
       document.querySelector(".settings-preview__play").click();
       const read = () => {
