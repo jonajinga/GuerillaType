@@ -293,10 +293,26 @@ export default withPlaceIcons([
     hook: "Creatures come out of a dark wood from every side. Type a word to scatter one, and keep the fire until dawn.",
     why: "It trains you to choose the most urgent word, and to go on choosing for minutes at a time.",
     modes: [
-      { id: "short", key: "fire-short", label: "Short night", pace: true, line: "Five waves, about four minutes. The Elder comes in the last." },
-      { id: "long", key: "fire-long", label: "Long night", pace: true, line: "Eight waves, about six and a half minutes. The Elder comes twice." },
-      { id: "calm", key: "fire-calm", label: "One at a time", line: "No clock. One creature comes, and waits for you. Nothing is lost." },
+      { id: "short", key: "fire-short", label: "Short night", icon: "fire-short", pace: true, line: "Five waves, about four minutes. The Elder comes in the last." },
+      { id: "long", key: "fire-long", label: "Long night", icon: "fire-long", pace: true, line: "Eight waves, about six and a half minutes. The Elder comes twice." },
+      { id: "calm", key: "fire-calm", label: "One at a time", icon: "fire-calm", line: "No clock. One creature comes, and waits for you. Nothing is lost." },
+      /* Tonight is drawn from the date (fire-rules.js, tonightPlan), and the
+         watch has no dawn (WATCH). Both bring four more creatures. */
+      { id: "tonight", key: "fire-tonight", label: "Tonight", icon: "fire-tonight", pace: true, line: "One night for each date, the same for everyone. Six waves, about five minutes." },
+      { id: "watch", key: "fire-watch", label: "The watch", icon: "fire-watch", pace: true, line: "No dawn. Each wave is harder than the last, until the fire is out." },
     ],
+    /* The words a watch may be kept on (games/fire.js): the first is the
+       person's own common words, and each other is one of the site's lists
+       (src/data/words/<id>.json), which keeps a best of its own. */
+    wordLists: [
+      { id: "", label: "Common words" },
+      { id: "en-5k", label: "5,000 words" },
+      { id: "en-10k", label: "10,000 words" },
+      { id: "en-mammals", label: "Mammals" },
+      { id: "en-birds", label: "Birds" },
+    ],
+    /* The start screen opens on the way last played (games/shell.js). */
+    keepsMode: true,
     aliases: {},
     howto: [
       "The fire has five logs. A creature that reaches it takes one, a boar takes two and the Elder three. With no logs left the fire is out.",
@@ -306,6 +322,10 @@ export default withPlaceIcons([
       "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
       "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
       "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
+      "Tonight is one night for each date, the same for everyone, with the common English words. Two more creatures come in it, drawn from the date: a fox is quick, a toad is slow with a short word, a hedgehog is slow with a long one, and a wolf takes two logs.",
+      "The watch can be kept on another list of words, chosen on its start screen: longer lists of common words, or the names of mammals or birds. Each list keeps its own best.",
+      "The watch has no dawn, and all four of those creatures. Each wave is harder than the last and the Elder comes in every fourth. Past the eighth wave the light draws in, and there is wood for three kindlings. It ends when the fire is out.",
+      ...(ACCOUNTS ? ["Signed in, Tonight and The watch each have a board. Tonight's is for the day, and only your first night of the date, played to its end, goes on it. The watch's is for the week."] : []),
       "A night never gets harder or easier because of how you are doing. The pace and the wave set it, and you choose the pace before it starts.",
     ],
   },

@@ -10,6 +10,7 @@
 
      tagDefs       one stamp per tag ({ on, at })
      session.tags  one stamp per run (tagsAt)
+     session.note  one stamp per run (noteAt); an emptied note keeps its stamp
      presets       one stamp per slot; a deleted slot keeps its stamp
      favorites     one stamp per favourite; un-favouriting leaves a
                    reset note ("fav:<id>") that travels like any reset
@@ -30,6 +31,7 @@ import {
   isQuoteId, favoritesOf, FAVORITES_CAP, isRating,
   isItemKey, itemKey, itemFavoritesOf,
 } from "./engine/social.js";
+import { cleanNote, noteOf } from "./engine/run-note.js";
 
 const nowIso = () => new Date().toISOString();
 
@@ -67,6 +69,20 @@ export function setSessionTags(sessionId, tags) {
     return p;
   });
   return found ? saved : null;
+}
+
+/* Put a run's note, a few words of the person's own (engine/run-note.js).
+   Blank takes it off. Answers as the others do; a run not in the profile is
+   left alone, and so is one whose note is already this. */
+export function setSessionNote(sessionId, text) {
+  if (typeof sessionId !== "string" || !sessionId) return null;
+  const note = cleanNote(text), run = (getActive().sessions || []).find((s) => s && s.id === sessionId);
+  if (!run) return null;
+  if (noteOf(run) === note) return getActive();
+  return updateActive((p) => {
+    p.sessions = (p.sessions || []).map((s) => (s && s.id === sessionId ? { ...s, note, noteAt: nowIso() } : s));
+    return p;
+  });
 }
 
 /* The tags chosen before a test (the owner, December 13, 2026): the
