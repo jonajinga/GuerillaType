@@ -30,7 +30,7 @@ eleventyComputed:
   <a class="seg__opt" href="/first-lines/"{% if FIRST %} aria-current="page"{% endif %}>First lines</a>
   <a class="seg__opt" href="/last-lines/"{% if not FIRST %} aria-current="page"{% endif %}>Last lines</a>
 </nav>
-{% set cfg = { key: bl.which + "-lines", one: "line", many: "lines", search: "Search lines, titles and authors", placeholder: "Search lines", searchId: "lines-search", countId: "lines-count", total: bl.rows.length,
+{% set cfg = { key: bl.which + "-lines", page: 100, one: "line", many: "lines", search: "Search lines, titles and authors", placeholder: "Search lines", searchId: "lines-search", countId: "lines-count", total: bl.rows.length,
   filters: [
     { key: "genre", label: "Genre", all: "Every genre", options: bl.genres },
     { key: "length", label: "Length", all: "Any length", options: [["short", "Under 15 words"], ["medium", "15 to 39 words"], ["long", "40 words or more"]] }
