@@ -402,7 +402,7 @@ try {
   chk(over.status === 429, "a sixth is refused", JSON.stringify(over));
   await openBookSheet(pA);
   st = await sheetState(pA, b.handle);
-  chk(st.status === "You have sent all 5 suggestions for today. You can send more tomorrow." && !st.send, "the sheet says all five are sent, and Send cannot be pressed", JSON.stringify(st));
+  chk(st.status === "0 of 5 left today." && !st.send, "the sheet says all five are sent, and Send cannot be pressed", JSON.stringify(st));
   await pA.keyboard.press("Escape");
 
   console.log("\n## W. An account service from before release 57");

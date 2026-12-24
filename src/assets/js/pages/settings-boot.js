@@ -111,7 +111,7 @@ export async function mountSettings({ signal } = {}) {
       title: "New profile",
       label: "Profile name",
       initial: "New profile",
-      placeholder: "For example, Evenings",
+      placeholder: "",
       confirmLabel: "Create profile",
     });
     if (!name) return;
@@ -181,7 +181,7 @@ export async function mountSettings({ signal } = {}) {
       if (!n) return;
       const ok = await confirmModal({
         title: "Save your texts too?",
-        message: `The backup holds your profiles. Your texts are not in it. They can be saved as a second file, which the Your texts page reads back: ${n.toLocaleString("en-US")} ${n === 1 ? "text" : "texts"}.`,
+        message: `Your texts are not in the backup. Save them as a second file? ${n.toLocaleString("en-US")} ${n === 1 ? "text" : "texts"}.`,
         confirmLabel: "Save texts too",
         cancelLabel: "Profiles only",
       });
