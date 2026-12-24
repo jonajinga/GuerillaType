@@ -261,21 +261,20 @@ if (!B) {
   {
     const wrong = [];
     let n = 0;
-    for (const shot of SHOTS) {
-      if (!inBuild(shot, BUILD)) continue;
-      for (const size of shot.sizes) for (const theme of THEMES) {
-        const key = keyOf(shot.name, size, theme), e = lock[key];
-        if (!e) continue;
-        const o = await openShot(browser, B, shot, size, theme);
-        try {
-          const now = await o.fp();
-          const was = e.fp?.[BUILD];
-          n++;
-          if (!was) wrong.push(`${key}: the lock has no fingerprint for this build`);
-          else if (!sameState(was, now)) wrong.push(`${key}: ${describeDifference(was, now)}`);
-        } finally { await o.ctx.close(); }
-      }
-    }
+    /* Three at a time, each in a context of its own. One that differs is opened
+       again alone, so a busy machine never calls a true picture stale. */
+    const jobs = SHOTS.filter((s) => inBuild(s, BUILD)).flatMap((shot) => shot.sizes.flatMap((size) => THEMES.map((theme) => ({ shot, size, theme, key: keyOf(shot.name, size, theme) })))).filter((j) => lock[j.key]);
+    const compare = async (j) => {
+      const o = await openShot(browser, B, j.shot, j.size, j.theme);
+      try {
+        const now = await o.fp(), was = lock[j.key].fp?.[BUILD];
+        return !was ? `${j.key}: the lock has no fingerprint for this build` : sameState(was, now) ? "" : `${j.key}: ${describeDifference(was, now)}`;
+      } finally { await o.ctx.close(); }
+    };
+    const queue = [...jobs], again = [];
+    await Promise.all([1, 2, 3].map(async () => { for (let j; (j = queue.shift());) if (await compare(j).catch(() => "unread")) again.push(j); }));
+    for (const j of again) { const said = await compare(j); if (said) wrong.push(said); }
+    n = jobs.length;
     chk(n >= 2, "pictures were compared", `${n}`);
     chk(!wrong.length, "each picture shows its page as it is now", `${few(wrong, 3)}. Run npm run guide-shots -- --stale`);
 

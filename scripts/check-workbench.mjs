@@ -147,12 +147,12 @@ const nav = read("src/_data/navigation.js");
 chk(/href: "\/keyboard\/"/.test(nav), "You's menu lists the workbench");
 chk(/Build your keyboard/.test(read("src/_includes/partials/guide/on-screen-keyboard.md")), "the guide tells of the workbench");
 const lk = read("src/assets/js/viz/live-keyboard.js"), pb = read("src/assets/js/pages/practice-boot.js");
-chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBuild\(prefs, undefined, worn\)\)/.test(pb) && /buildLook\(prefs, keyboardLook\(prefs\), undefined, worn\)/.test(pb) && /setKeyboardEffects\(prefs\.keyboardEffects === "effects"\)/.test(pb), "the typing page draws the keyboard from the active build");
+chk(/export function setKeyboardBuild/.test(lk) && /showBuild\(who, \{ layout,/.test(pb) && /showBuild\(who, \{ bench: true,/.test(read("src/assets/js/pages/keyboard-page.js")) && ![pb, read("src/assets/js/pages/keyboard-page.js")].some((s) => /\bmountLiveKeyboard\(/.test(s)), "one function draws the active build for the workbench and the typing page (keyboards/shown.js)");
 const cp = read("src/assets/js/util/settings-copy.js");
 const prof = read("src/assets/js/profiles.js");
 /* Reset's list of what it keeps holds the keyboard; your tags (release
    517) follow it in the list, so the keyboard need not be the last. */
-chk(/keyboardEffects: "calm"/.test(prof) && /preferences: \[[^\]]*"quarters", "keyboard"[,\]]/.test(prof), "a reset leaves the builds alone, and Calm is the default for lights while you type");
+chk(/keyboardEffects: "effects"/.test(prof) && /preferences: \[[^\]]*"quarters", "keyboard"[,\]]/.test(prof), "a reset leaves the builds alone, and Effects is the default for lights while you type");
 chk(existsSync(join(ROOT, "src/changelog/release-313.md")), "What's new has the release's entry");
 chk(/id="wb-desk-note"/.test(page) && /desk-build\.js/.test(read("src/assets/js/pages/keyboard-page.js")) && /worn\.desk/.test(read("src/assets/js/keyboards/build.js")), "a partner keyboard's voice and lights reach a build through the one rule, build then board then plain (release K9)");
 chk(existsSync(join(ROOT, "scripts/lib/calm/ceilings/keyboard.json")), "the page has a ceiling in calm");
@@ -962,9 +962,9 @@ console.log("\nN. Lights, all of them (release K6)");
   await p.mouse.up();
   const dragged = (await prefsOf(p)).soundVolume;
   chk(dragged > 0.6 && dragged < 0.85, "N. dragging the knob around turns the volume", String(dragged));
-  /* The typing page has none of it. */
-  const fnFiles = ["src/assets/js/pages/practice-boot.js", "src/assets/js/viz/live-keyboard.js"].filter((f) => /fn-layer/.test(read(f)));
-  chk(fnFiles.length === 0 && /fn-layer/.test(read("src/assets/js/pages/keyboard-page.js")), "N. the Fn layer is loaded by the workbench alone: no shortcut can act during a run", fnFiles.join());
+  /* The typing page has them too (the owner, December 23, 2026), and a pointer opens no job in a run (keyboard-one-for-one presses it there). */
+  const ctl = read("src/assets/js/keyboards/controls.js");
+  chk(/import\("\.\.\/keyboards\/controls\.js"\)/.test(read("src/assets/js/pages/practice-boot.js")) && /mountFnLayer/.test(ctl) && /mountKnob/.test(ctl) && /busy: running/.test(ctl) && !/fn-layer\.js"/.test(read("src/assets/js/viz/live-keyboard.js")), "N. the typing page has the Fn layer and the knob, loaded after the keyboard is drawn, and opens no job by a pointer in a run");
 }
 
 /* ---- O ---- */
@@ -1102,7 +1102,7 @@ await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mou
 const link = await p.evaluate(() => { const a = document.getElementById("kb-workbench-open"); return a ? { href: a.getAttribute("href"), text: a.textContent.trim() } : null; });
 chk(link && link.href === "/keyboard/" && link.text === "Build your keyboard", "L. Settings, Keyboard has Build your keyboard, which goes to the workbench", JSON.stringify(link));
 const eff = await p.evaluate(() => { const e = document.getElementById("pref-keyboardEffects"); return e ? { v: e.value, opts: [...e.options].map((o) => o.value) } : null; });
-chk(eff && eff.v === "calm" && eff.opts.join() === "calm,effects", "L. Settings has Lights while you type, Calm to begin with, and Effects", JSON.stringify(eff));
+chk(eff && eff.v === "effects" && eff.opts.join() === "calm,effects", "L. Settings has Lights while you type, Effects to begin with, and Calm", JSON.stringify(eff));
 await p.goto(BASE + "/keyboard/");
 await settled(p);
 chk((await p.locator('.workbench a[href="/settings/keyboard/"]').count()) >= 1, "L. the workbench links back to Settings, Keyboard");

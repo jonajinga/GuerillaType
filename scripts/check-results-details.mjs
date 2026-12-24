@@ -53,7 +53,7 @@ const B = process.env.BASE_URL || "";
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => {
   if (ok) pass++; else fail++;
-  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail !== "" ? "\n        " + String(detail).slice(0, 400) : ""}`);
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail !== "" ? "\n        " + String(detail).slice(0, 1200) : ""}`);
 };
 const rd = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
 const ORDER = ["coaching", "compared", "chart", "words", "replay", "earned", "missions", "run"];
@@ -94,6 +94,8 @@ const open = async (w = 1440, phone = false) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
   const p = await ctx.newPage();
   p.errs = [];
+  p.asked = [];
+  p.on("request", (r) => p.asked.push(new URL(r.url()).pathname));
   p.on("pageerror", (e) => p.errs.push(String(e).slice(0, 160)));
   return p;
 };
@@ -110,6 +112,16 @@ const type = async (p, { delay = 60, wrongEvery = 0 } = {}) => {
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
   await p.waitForTimeout(200);
 };
+/* Against your record, opened, and its chart. */
+const asked = (p, re = /record-chart/) => p.asked.some((u) => re.test(u));
+const record = async (p) => {
+  await p.evaluate(() => { document.getElementById("tt-results-details").open = true; document.getElementById("results-sec-compared").open = true; });
+  await p.waitForSelector("#results-record .run-chart__at--now", { state: "attached", timeout: 15000 }).catch(() => {});
+};
+const recordNow = (p) => p.evaluate(() => {
+  const q = (s) => document.querySelector(`#results-record ${s}`), all = (s) => [...document.querySelectorAll(`#results-record ${s}`)], t = (e) => (e ? e.textContent.trim() : "");
+  return { sum: t(q('[id$="-sum"]')), keys: all(".run-detail__key").filter((e) => e.checkVisibility()).map(t), out: t(q(".run-detail__readout")), said: q(".run-detail__chart").getAttribute("aria-valuetext"), heads: all("thead th").map(t), rows: all("tbody tr").length, first: t(q("tbody th")) };
+});
 const card = (p) => p.evaluate(() => {
   const secs = [...document.querySelectorAll("#tt-results .results__section")].filter((s) => !s.hidden);
   const q = (s) => document.querySelector(s), t = (s) => (q(s) ? q(s).textContent.replace(/\s+/g, " ").trim() : "");
@@ -125,7 +137,7 @@ const card = (p) => p.evaluate(() => {
     keyRuns: [...document.querySelectorAll("#results-keys-row .results__more-btn")].map((b) => b.textContent.trim()), all: t("#results-sec-compared [data-row-last]"),
     gone: [...document.querySelectorAll("#tt-results button, #tt-results a")].map((b) => b.textContent.trim()).filter((x) => /^(View stats|Send feedback|Leave a review|Edit this card)$/.test(x)),
     more: [...document.querySelectorAll("#tt-results .results__row-title, #tt-results .results__details-summary")].filter((e) => /\bmore\b/i.test(e.textContent)).length,
-    best: t("#tt-compare-best"), trend: t("#tt-compare-speed .results__trend-key"), points: q("#tt-compare-speed polyline") ? q("#tt-compare-speed polyline").getAttribute("points").trim().split(/\s+/).length : 0,
+    now: t("#results-against-now b"), usual: t("#results-against-usual b"), best: t("#results-against-best b"), today: t("#results-today"), runs: document.querySelectorAll("#results-record .run-chart__at").length, filled: document.querySelectorAll("#results-record .run-chart__at--now").length,
     pr: t("#tt-results .results__pr"), head: t("#tt-results .results__title-num"), verdict: t("#tt-verdict"),
   };
 });
@@ -268,13 +280,25 @@ await Promise.all([
     await type(p, { delay: 140 });
     const slow = await card(p);
     chk(slow.order.includes("compared") && slow.all === "All your runs", "D. with three runs of the test Against your record is there, and ends in All your runs", JSON.stringify([slow.order, slow.all]));
-    const usual = (/Usual ([\d.]+)/.exec(slow.trend) || [])[1];
-    chk(slow.points === 4 && !!usual && slow.trend === `Usual ${usual} This run ${slow.head}`, "D. the last runs are one line with this run at its end, and its key gives the usual and this run", JSON.stringify(slow));
-    chk(slow.verdict.includes(`${usual} wpm`) && /under your best of/.test(slow.best), "D. the usual is the card's own, and the best is said beside it", JSON.stringify([slow.verdict, slow.best]));
+    chk(slow.runs === 0 && !asked(p), "D. nothing of its chart is there, or asked for, before the section opens", JSON.stringify(slow));
+    chk(slow.now === slow.head && slow.verdict.includes(`${slow.usual} wpm`) && Number(slow.best) > Number(slow.now) && /\S/.test(slow.today), "D. its figures are the card's own: this run, the usual, the best, and the time typed today", JSON.stringify(slow));
+    await record(p);
+    const drawn = await card(p), line = await recordNow(p);
+    chk(drawn.runs === 4 && drawn.filled === 1 && line.sum === `4 runs of this test. This run ${slow.now} wpm, your usual ${slow.usual}, your best ${slow.best}.` && line.keys.join() === `wpm,usual ${slow.usual},best ${slow.best}`, "D. open, it has a dot for each run of the test, this one filled, and the usual and the best as lines named in its key", JSON.stringify([drawn.runs, drawn.filled, line]));
+    await p.focus("#results-record .run-detail__chart"); await p.keyboard.press("End");
+    const last = await recordNow(p);
+    await p.click('#results-record [data-view="accuracy"]');
+    const acc = await recordNow(p);
+    await p.click("#results-record [data-chart-table]");
+    const tab = await recordNow(p);
+    chk(last.out.endsWith(`, this run: ${slow.now} wpm`) && last.out === last.said && acc.keys[0] === "accuracy" && tab.heads.join() === "Run,Accuracy" && tab.rows === 4 && /, this run$/.test(tab.first), "D. a run is read by its date, Accuracy is its other view, and the table has the newest run first", JSON.stringify([last, acc, tab]));
+    await p.click("#results-record [data-chart-table]"); await p.click('#results-record [data-view="speed"]');
     await again();
     await type(p, { delay: 60 });
     const best = await card(p);
-    chk(best.pr === "New personal best" && !best.best && best.points === 5, "D. a new best is said under the speed, and not again here", JSON.stringify(best));
+    await record(p);
+    const five = await card(p);
+    chk(best.pr === "New personal best" && best.best === best.head && five.runs === 5, "D. a new best is the best here too, and the runs are five", JSON.stringify(best));
     /* G and H, on this card. */
     await p.evaluate(() => { document.getElementById("tt-results-details").open = true; for (const id of ["replay", "run"]) document.getElementById(`results-sec-${id}`).open = true; });
     await p.waitForSelector("#tt-results-replay [data-replay-surface] .tt-char", { state: "attached", timeout: 15000 });

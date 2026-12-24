@@ -274,7 +274,7 @@ export const GAME_KEYS = {
   golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
-  fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
+  fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair", "fireworks-endless"],
   fire: ["fire-short", "fire-long", "fire-calm"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */
@@ -1555,7 +1555,7 @@ export const ALL_ACHIEVEMENTS = [
      kept in gameStats.fireworks. */
   { id: "fireworks-shells-4", name: "Four shells", desc: "Earn four of the twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 4, requires: fromGame },
   { id: "fireworks-shells-12", name: "The full box", desc: "Earn all twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 12, requires: fromGame },
-  { id: "fireworks-all-modes", name: "Every sky", desc: `Finish a show in each of the ${countWord(GAME_KEYS.fireworks.length)} places of Fireworks.`, group: "Fireworks", test: (p) => playedAll(p, GAME_KEYS.fireworks), requires: fromGame },
+  { id: "fireworks-all-modes", name: "Every sky", desc: `Finish a show in each of the three places of Fireworks.`, group: "Fireworks", test: (p) => playedAll(p, ["fireworks-square", "fireworks-harbor", "fireworks-fair"]), requires: fromGame },
   { id: "fire-dawn", name: "Still burning", desc: "Keep the fire until dawn in a short or long night of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 1, requires: fromGame },
   { id: "fire-dawn-10", name: "Ten dawns", desc: "Keep the fire until dawn on ten nights of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 10, requires: fromGame },
   { id: "fire-all-modes", name: "Every night", desc: `Finish a night in each of the ${countWord(GAME_KEYS.fire.length)} modes of Keep the Fire.`, group: "Keep the Fire", test: (p) => playedAll(p, GAME_KEYS.fire), requires: fromGame },

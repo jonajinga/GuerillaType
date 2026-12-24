@@ -1619,7 +1619,7 @@ const KEYBOARD = {
         "pref-keyboardKeys": {
           label: "Keys to draw",
           shortLabel: "Keys",
-          hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace. A whole keyboard on your build keeps its own keys.",
+          hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace. Once you have built a keyboard, its number row is always drawn, and a whole keyboard keeps its own keys.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
@@ -1651,7 +1651,7 @@ const KEYBOARD = {
         "pref-keyboardEffects": {
           label: "Lights while you type",
           shortLabel: "Lights while typing",
-          hint: "Calm keeps your keyboard to its quiet lights during a test: the next key, a glow where you press, a fading trail, finger zones and Heat. Any other light rests on Steady until the test ends. Effects lets every light play. The workbench always plays the light you chose, and none moves when motion is reduced.",
+          hint: "Effects plays the light you chose during a test, as the workbench does. Calm keeps your keyboard to its quiet lights: the next key, a glow where you press, a fading trail, finger zones, and Heat. Any other light rests on Steady until the test ends. No light moves when motion is reduced.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [

@@ -148,13 +148,22 @@ else {
 
       await p.goto(`${B}/courses/`, { waitUntil: "load" });
       const row = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).textContent();
-      out.push([await row() === `${u.check.length - 1} of ${u.check.length}`, "E. the unit's row says how it went"]);
-      const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => (e.hidden ? "" : e.textContent)), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, e.querySelectorAll("svg").length, e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
-      out.push([shelf.done[0] === `1 of ${SUBJECTS[0].units.length} done` && shelf.done.slice(1).every((x) => !x), "E. the subject counts the units done, of those on the page", J(shelf.done)]);
+      const badge = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).getAttribute("data-unit-state");
+      out.push([await row() === "Done" && await badge() === "done", "E. the unit's card has a check, whatever the count"]);
+      const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => `${e.textContent} ${e.getAttribute("aria-label")}`), next: [...document.querySelectorAll('[data-unit-state="next"]')].map((e) => e.closest("[data-unit]").dataset.unit), one: [...document.querySelectorAll(".unit-card__title,.unit-card__mark")].every((e) => e.scrollWidth <= e.clientWidth + 1), open: document.querySelector("[data-subject]").open, tall: Math.max(...[...document.querySelectorAll(".subject__card")].map((e) => Math.round(e.getBoundingClientRect().height))), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, e.querySelectorAll(".unit-card__pic svg").length, e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
+      out.push([shelf.done[0] === `1/${SUBJECTS[0].units.length} 1 of ${SUBJECTS[0].units.length} units done` && J(shelf.next) === J(SUBJECTS.map((x) => x.units.find((y) => y.id !== u.id).id)) && shelf.one && shelf.tall <= 200, "E. the subject is one low card, and counts the units done, of those on the page, and the next one is marked", J(shelf.done)]);
       out.push([J(shelf.cards) === J(UNITS.map((x) => [x.u.id, 1, 0])) && J(shelf.groups) === J(SUBJECTS.flatMap((x) => x.groups.filter((g) => g.units.length > 1).map((g) => [g.title, g.units.length]))) && shelf.h1 === "Subjects", "E. each unit stands by its own picture, which has no words, in groups named where they hold two or more", J(shelf)]);
       await edit(p, { courseUnits: { [u.id]: { ...k.u[u.id], due: "2026-01-01T00:00:00.000Z" } } });
       await p.reload({ waitUntil: "load" });
       out.push([await row() === "Check due", "E. and on its day, that the check is due"]);
+      const card = p.locator("[data-subject] > summary").first(), isOpen = () => p.evaluate(() => document.querySelector("[data-subject]").open);
+      out.push([shelf.open === (SUBJECTS.length === 1) && await isOpen() && await p.locator("[data-subject-due]").first().isVisible(), "E. a subject alone stands open, and so does one with a check due, which its card says"]);
+      await card.focus();
+      await p.keyboard.press("Enter");
+      out.push([await readUntil(isOpen, (v) => !v) === false, "E. Enter folds it"]);
+      await p.reload({ waitUntil: "load" });
+      out.push([await readUntil(isOpen, (v) => !v) === false && await card.isVisible(), "E. and it is folded when the page is opened again"]);
+      await card.click();
       await p.click("#checks-back");
       out.push([await row() !== "Check due" && await p.getAttribute("#checks-back", "aria-checked") === "false", "E. the switch stops it"]);
       await p.click("#checks-back");
