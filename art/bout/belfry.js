@@ -4,13 +4,13 @@
 import { litPainter, poly, ell, css, mix, tint, lerp, clamp, TAU } from "./lit.js";
 import { shade } from "../../src/assets/js/games/scenery/kit.js";
 import { ashlar } from "./lock.js";
-import { standing, vignette } from "./press.js";
+import { standing, partyAt, vignette } from "./press.js";
 const wheelsAt = (half) => [[-half * 0.5, -196, 58, 1], [-half * 0.5 + 78, -150, 34, -1.7], [half * 0.9, -90, 66, -0.9]];
 const gear = (g, r0, n) => { g.beginPath(); for (let i = 0; i < n; i++) { const a = (i / n) * TAU, d = TAU / n; for (const [q, z] of [[0, 1], [0.2, 1.12], [0.46, 1.12], [0.66, 1]]) g.lineTo(Math.cos(a + d * q) * r0 * z, Math.sin(a + d * q) * r0 * z); } g.closePath(); };
 export const BELFRY = {
   id: "belfry", water: false, name: "The clock tower", warm: [255, 170, 100], cool: [150, 140, 220], mood: ["rgba(150,40,20,0)", "rgba(160,36,16,.42)"],
-  layout: (w, h, n = 1) => { const L = standing(w, h, n, { up: 0.8, wide: 640, most: 0.84, right: 190 }); L.beast.y = -14; return L; },
-  bake(c, { w, h, S, half, y0 }) {
+  layout: (w, h, n = 1) => { if (n > 1) { const L = partyAt(w, h, n, { up: 0.74, wide: 560, most: 0.82 }); L.beast.y = -14; return L; } const L = standing(w, h, n, { up: 0.8, wide: 640, most: 0.84, right: 190 }); L.beast.y = -14; return L; },
+  bake(c, { w, h, S, half, y0, players }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 4, p = litPainter({ hour: "night", ambient: [0.22, 0.17, 0.24], gain: 0.95, seed: 90, lights: [{ x: half * 0.2, y: -130, r: half * 1.1, ry: 300, k: 0.55, c: [255, 150, 90] }, { x: -half + 26, y: -90, r: 190, k: 0.6, c: [255, 190, 110] }] }); p.c = c; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;
     let g = c.createLinearGradient(0, top, 0, 0); g.addColorStop(0, "#1c1c48"); g.addColorStop(0.45, "#54356c"); g.addColorStop(0.75, "#a8505a"); g.addColorStop(1, "#d98a4c"); c.fillStyle = g; c.fillRect(-half, top, half * 2, -top + 20); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? "rgba(226,130,100,.3)" : "rgba(70,40,90,.36)"; for (let j = 0; j < 4; j++) ell(c, (r() - 0.5) * half * 2, top + 60 + i * 34 + r() * 14, 50 + r() * 90, 4 + r() * 8); }
     /* the town */
@@ -21,7 +21,7 @@ export const BELFRY = {
     /* beams, and the bells that hang from them */
     const beam = (y, t0, k = "#5b3f2c") => { for (let x = -half; x < half; x += 40) { p.at(x, y); p.f(k); c.fillRect(x, y, 41, t0); p.f(shade(k, 1.4)); c.fillRect(x, y, 41, 3); p.f(shade(k, 0.55)); c.fillRect(x, y + t0 - 4, 41, 4); } }; beam(-292, 20); for (const [x, s] of [[-half * 0.84, 1], [half * 0.36, 0.7]]) { p.at(x, -240); p.f("#2a2a30"); c.fillRect(x - 3, -274, 6, 22); c.save(); c.translate(x, -252); c.scale(s, s); p.f("#8a6a30"); c.beginPath(); c.moveTo(-10, 0); c.bezierCurveTo(-28, 14, -22, 46, -40, 64); c.lineTo(40, 64); c.bezierCurveTo(22, 46, 28, 14, 10, 0); c.fill(); p.f("#c9a04e"); c.beginPath(); c.moveTo(-9, 2); c.bezierCurveTo(-24, 16, -18, 46, -35, 62); c.lineTo(-21, 62); c.bezierCurveTo(-8, 44, -12, 18, -3, 2); c.fill(); p.f("#6b5024"); c.fillRect(-40, 60, 80, 6); c.restore(); }
     /* the floor, with the main beam laid over it */
-    c.fillStyle = "#1c120e"; c.fillRect(-half - 4, 5, half * 2 + 8, foot); for (let y = 6, j = 0; y < foot; j++) { const hh = 9 + j * 5; for (let x = -half - r() * 100; x < half; x += 96 + j * 30) { p.at(x, -40); const k = shade("#664833", 0.74 + r() * 0.34); p.f(k); c.fillRect(x, y, 94 + j * 30, hh - 1.6); p.f(shade(k, 1.35)); c.fillRect(x, y, 94 + j * 30, 1.4); } y += hh; } { const x0 = Math.min(half - 330, 0); for (let x = x0; x < half; x += 40) { p.at(x, -20); p.f("#6d4a32"); c.fillRect(x, -18, 41, 26); p.f("#a87850"); c.fillRect(x, -18, 41, 4); p.f("#3a261a"); c.fillRect(x, 3, 41, 6); } p.f("#a88258"); ell(c, x0, -5, 6, 13); }
+    c.fillStyle = "#1c120e"; c.fillRect(-half - 4, 5, half * 2 + 8, foot); for (let y = 6, j = 0; y < foot; j++) { const hh = 9 + j * 5; for (let x = -half - r() * 100; x < half; x += 96 + j * 30) { p.at(x, -40); const k = shade("#664833", 0.74 + r() * 0.34); p.f(k); c.fillRect(x, y, 94 + j * 30, hh - 1.6); p.f(shade(k, 1.35)); c.fillRect(x, y, 94 + j * 30, 1.4); } y += hh; } { const x0 = players.length > 1 ? -half : Math.min(half - 330, 0); for (let x = x0; x < half; x += 40) { p.at(x, -20); p.f("#6d4a32"); c.fillRect(x, -18, 41, 26); p.f("#a87850"); c.fillRect(x, -18, 41, 4); p.f("#3a261a"); c.fillRect(x, 3, 41, 6); } p.f("#a88258"); ell(c, x0, -5, 6, 13); }
     { const x = -half + 26; p.at(x, -80); p.glow(x, -84, 130, 0.5, [255, 190, 110]); p.f("#2a2a30"); c.fillRect(x - 2, -128, 4, 26); c.fillRect(x - 11, -104, 22, 5); c.fillStyle = "#ffdf9a"; c.fillRect(x - 8, -99, 16, 24); c.strokeStyle = "#2a2a30"; c.lineWidth = 2; c.strokeRect(x - 8, -99, 16, 24); p.f("#2a2a30"); c.fillRect(x - 11, -76, 22, 5); }
     c.restore();
   },

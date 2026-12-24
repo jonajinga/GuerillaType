@@ -61,7 +61,7 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
   const hand = sprite([-90, -50, 170, 110], S, (c) => { const arm = P("M70,44 C66,6 40,-30 4,-34 C-26,-36 -46,-20 -50,0 C-20,2 10,14 24,50 Z"); form(c, arm, HIDE, { d: 9, light: 1.35 }); scales(c, arm, [-60, -40, 80, 60], 14, HIDE); for (const [x, y, a] of [[-46, -8, -0.1], [-32, 2, 0], [-14, 6, 0.1], [6, 14, 0.24]]) { c.save(); c.translate(x, y); c.rotate(a); const f = P("M10,-14 C-6,-16 -20,-8 -24,4 C-20,10 -4,10 10,6 Z"); form(c, f, HIDE, { d: 4, light: 1.4 }); const n = P("M-20,-2 C-32,0 -38,10 -38,22 C-32,14 -22,12 -14,8 Z"); form(c, n, HORN, { d: 3 }); c.restore(); } });
 
   const A = armor(PLATES, S, seed), body = springs({ x: [0, 34, 8], y: [0, 34, 8], rot: [0, 46, 8], jaw: [0.06, 120, 15], lid: [0.2, 90, 14], brow: [0, 90, 13], fin: [0.3, 14, 7], coil: [0, 14, 7.4], rise: [-1, 6, 4.8], heat: [0, 20, 9], look: [0, 60, 12] });
-  let hitAt = -9, t = r() * 9, pose = "idle", blink = 3, shut = 0, anger = 0, flush = 0, bite = 0, sunk = 0, wind = 0, open = 0;
+  let lite = false, hitAt = -9, t = r() * 9, pose = "idle", blink = 3, shut = 0, anger = 0, flush = 0, bite = 0, sunk = 0, wind = 0, open = 0;
 
   /* What each pose asks: where the head goes, how it looks. */
   const POSES = {
@@ -83,16 +83,16 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
     return { hx, hy, rot, up, br, pts: [[190, 40 + up], [262 + co * 34, -130 + up * 0.9 - co * 6], [J[0] + 156 * c + co * 20, J[1] + 156 * s - 70 - co * 16], J] };
   }
   const bez = (p, q) => { const m = 1 - q, a = m * m * m, b = 3 * m * m * q, c = 3 * m * q * q, d = q * q * q, x = a * p[0][0] + b * p[1][0] + c * p[2][0] + d * p[3][0], y = a * p[0][1] + b * p[1][1] + c * p[2][1] + d * p[3][1], tx = 3 * m * m * (p[1][0] - p[0][0]) + 6 * m * q * (p[2][0] - p[1][0]) + 3 * q * q * (p[3][0] - p[2][0]), ty = 3 * m * m * (p[1][1] - p[0][1]) + 6 * m * q * (p[2][1] - p[1][1]) + 3 * q * q * (p[3][1] - p[2][1]), l = Math.hypot(tx, ty) || 1; return [x, y, tx / l, ty / l]; };
-  const N = 14, wide = (q, br) => lerp(74, 50, q) * (1 + Math.sin(q * Math.PI) * 0.05 * (1 + br));
+  let N = 14; const wide = (q, br) => lerp(74, 50, q) * (1 + Math.sin(q * Math.PI) * 0.05 * (1 + br));
   function neck(g, sh) {
     const row = []; for (let i = 0; i <= N; i++) row.push([...bez(sh.pts, i / N), wide(i / N, sh.br)]);
     /* sides: a is the outer, armored edge; b the throat */
     const at = (i, k) => { const [x, y, tx, ty, w] = row[i]; return [x + ty * w * k, y - tx * w * k]; };
     const strip = (k0, k1, paint) => { g.fillStyle = paint; g.beginPath(); for (let i = 0; i <= N; i++) { const [x, y] = at(i, k0); i ? g.lineTo(x, y) : g.moveTo(x, y); } for (let i = N; i >= 0; i--) g.lineTo(...at(i, k1)); g.closePath(); g.fill(); };
     strip(-1, 1, tint(HIDE, 1)); strip(-1, -0.72, tint(HIDE, 0.55)); strip(-0.73, -0.4, tint(HIDE, 0.78)); strip(0.16, 0.44, tint(HIDE, 1.2));
-    strip(0.43, 1, tint(BELLY, 0.92)); strip(0.43, 0.56, tint(BELLY, 0.62)); strip(0.84, 1, tint(BELLY, 1.12));
+    strip(0.43, 1, tint(BELLY, 0.92)); if (!lite) strip(0.43, 0.56, tint(BELLY, 0.62)); strip(0.84, 1, tint(BELLY, 1.12));
     g.strokeStyle = tint(BELLY, 0.5); g.lineWidth = 2; g.beginPath(); for (let i = 1; i < N; i++) { const [a, b] = at(i, 0.46), [c, d] = at(Math.min(N, i), 1); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2 + 3, (b + d) / 2 + 7, c, d); } g.stroke();
-    g.strokeStyle = tint(HIDE, 0.6); g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < N; i++) for (let k = -0.6; k < 0.4; k += 0.3) { const [x, y] = at(i, k + (i % 2) * 0.15), [, , tx, ty] = row[i]; g.moveTo(x - ty * 7, y + tx * 7); g.quadraticCurveTo(x + tx * 9, y + ty * 9, x + ty * 7, y - tx * 7); } g.stroke();
+    if (!lite) { g.strokeStyle = tint(HIDE, 0.6); g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < N; i++) for (let k = -0.6; k < 0.4; k += 0.3) { const [x, y] = at(i, k + (i % 2) * 0.15), [, , tx, ty] = row[i]; g.moveTo(x - ty * 7, y + tx * 7); g.quadraticCurveTo(x + tx * 9, y + ty * 9, x + ty * 7, y - tx * 7); } g.stroke(); }
     for (const q of A.plates) if (q.on === "neck") { const [x, y, tx, ty] = bez(sh.pts, q.t), w = wide(q.t, sh.br) * 0.78; if (q.gone) scar(g, x - ty * w * 0.7, y + tx * w * 0.7, q.w * 0.42); A.draw(g, q, x - ty * w, y + tx * w, Math.atan2(ty, tx) + Math.PI / 2 + 1.57); }
   }
   /* Where a plate was: pale new hide, ragged at the edge. */
@@ -145,6 +145,8 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
     /* Struck: how hard, 0 to 1. */
     struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 0.8) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; body.kick({ x: 380 * k, rot: 2.4 * k, y: -130 * k, jaw: 4 * k, fin: 2 * k }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
     snap() { body.set({}); body.kick({ jaw: -26, rot: -0.7, x: -60 }); body.s.jaw.to = 0; open = -0.25; },
+    /* Made ahead, in a frame that is left out on a slow machine. */
+    prep() { lite = true; N = 8; HEADK(A.key("head")); BACKK(A.key("back")); },
     /* Its eyes go to whoever struck last, -1 to 1 across the stage. */
     lookAt(v) { body.s.look.to = v; },
     enter(at = -1.5) { body.set({ rise: at }); },

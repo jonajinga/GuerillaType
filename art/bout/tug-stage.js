@@ -36,7 +36,7 @@ export function createTugStage(host, { place, players, reduced = false, colors =
   }
   /* A slow machine gets the moving picture at fewer pixels, as in
      boss-stage.js. */
-  function fine() { res = tier ? Math.min(dpr, [2, 1.25, 0.85][tier]) : dpr; main.width = Math.round(w * res); main.height = Math.round(h * res); wait = 0; odd = true; }
+  function fine() { res = tier ? Math.min(dpr, [2, 1.25, 0.85][tier]) : dpr; main.width = Math.round(w * res); main.height = Math.round(h * res); wait = 0; odd = true; fx.thin([1, 0.7, 0.45][tier]); }
   function pace(dt) { if (tier > 1 || reduced) return; seen++; if (seen < 20) return; slow = Math.max(0, slow + (dt > 0.026 ? 1 : -0.2)); if (slow > 16) { tier++; slow = 0; seen = 0; fine(); } }
   /* Where a puller's front foot is, in units; its side's sign is s. */
   const sign = (q) => (q.side ? 1 : -1), footOf = (q) => sign(q) * (L.first + q.place * L.gap) - rope * L.u;
@@ -59,12 +59,12 @@ export function createTugStage(host, { place, players, reduced = false, colors =
     set({ rope: r = ropeTo, line: l = lineTo, won: n = won }) { ropeTo = r; lineTo = l; won = n; },
     /* A pull is over: the side that lost goes in. */
     over(side, n) { took = side; tookT = 0; won = n; Q.forEach((q) => { if (q.side === side) { q.joyAt = 0.5 + q.place * 0.12; } else q.wetAt = 0.08 + q.place * 0.2; }); },
-    next() { took = -1; ropeTo = 0; rope = 0; ropeV = 0; line = lineTo = 5; for (const q of Q) Object.assign(q, { wet: 0, joy: 0, wetAt: null, joyAt: null, slide: 0, lean: 0.4, leanV: 0, face: "calm", slip: 0, grip: 0 }); },
+    next() { took = -1; ropeTo = 0; rope = 0; ropeV = 0; line = lineTo = 5; for (const q of Q) Object.assign(q, { wet: 0, joy: 0, wetAt: null, joyAt: null, sat: 0, slide: 0, lean: 0.4, leanV: 0, face: "calm", slip: 0, grip: 0 }); },
     end(v) { ended = v; }, reset() { ended = ""; won = [0, 0]; S.next(); fx.clear(); },
   };
   function heave(q, got) {
-    q.landed = 0; q.got = got; if (got) { q.leanV += got === 2 ? 6 : 3.6; q.face = got === 2 ? "determined" : "calm"; q.faceT = 0.9; if (!reduced) { const [x, y] = px(footOf(q) + sign(q) * 12, 0); fx.burst("puff", x, y, got * 2, { force: 50 * L.S, dir: -Math.PI / 2, spread: 2.4, r: 6 * L.S, k: "#cdb58a", g: -10, life: 0.6 }); fx.burst("chip", x, y, got * 4, { force: (110 + 60 * got) * L.S, dir: sign(q) > 0 ? -2.3 : -0.8, spread: 1, r: 3 * L.S, k: ["#7a5f3a", "#5c7a34"], g: 800 * L.S, life: 0.6 }); } }
-    else { q.slip = 1; q.leanV -= 5; q.face = "surprised"; q.faceT = 1.2; if (!reduced) { const [x, y] = px(footOf(q), 0); fx.burst("puff", x, y, 5, { force: 90 * L.S, dir: sign(q) > 0 ? Math.PI : 0, spread: 1, r: 7 * L.S, k: "#b9a070", g: -10, life: 0.7 }); } }
+    q.landed = 0; q.got = got; if (got) { q.leanV += got === 2 ? 6 : 3.6; q.face = got === 2 ? "determined" : "calm"; q.faceT = 0.9; if (!reduced) { const [x, y] = px(footOf(q) + sign(q) * 12, 0); fx.burst("puff", x, y, got * 2, { force: 50 * L.S, dir: -Math.PI / 2, spread: 2.4, r: 6 * L.S, k: place.drop === "snow" ? "#e4eef8" : "#cdb58a", g: -10, life: 0.6 }); fx.burst("chip", x, y, got * 4, { force: (110 + 60 * got) * L.S, dir: sign(q) > 0 ? -2.3 : -0.8, spread: 1, r: 3 * L.S, k: place.drop === "snow" ? ["#eef4fb", "#b4cbe2"] : ["#7a5f3a", "#5c7a34"], g: 800 * L.S, life: 0.6 }); } }
+    else { q.slip = 1; q.leanV -= 5; q.face = "surprised"; q.faceT = 1.2; if (!reduced) { const [x, y] = px(footOf(q), 0); fx.burst("puff", x, y, 5, { force: 90 * L.S, dir: sign(q) > 0 ? Math.PI : 0, spread: 1, r: 7 * L.S, k: place.drop === "snow" ? "#e4eef8" : "#b9a070", g: -10, life: 0.7 }); } }
   }
 
   function step(dt) {
@@ -73,11 +73,11 @@ export function createTugStage(host, { place, players, reduced = false, colors =
     if (took >= 0) { const pull = took === 0 ? 1 : -1; ropeTo += pull * dt * (tookT < 0.8 ? 1.8 : 0); }
     for (const q of Q) {
       if (q.joyAt != null && tookT > q.joyAt) q.joy = Math.min(1, q.joy + dt * 4); if (q.wetAt != null && tookT > q.wetAt && !q.wet) { q.wet = 0.001; q.from = footOf(q); q.face = "surprised"; q.faceT = 9; }
-      if (q.wet) { const was = q.wet; q.wet = Math.min(1, q.wet + dt * (reduced ? 99 : 1.9)); if (was < 0.62 && q.wet >= 0.62) { const [x, y] = px(wetX(q), 6); fx.ring(x, y, 70 * L.S, { life: 1 }); fx.ring(x, y, 40 * L.S, { life: 0.7 }); fx.burst("drop", x, y, 22, { force: 330 * L.S, dir: -Math.PI / 2, spread: 1.5, k: ["#eaf8f4", "#a9d6d6"], r: 3 * L.S, g: 900 * L.S, life: 0.9 }); if (S.onSplash) S.onSplash(q); } if (q.wet >= 1 && q.faceT > 2) q.faceT = 1; if (q.wet >= 1 && q.faceT <= 0) q.face = "tired"; }
+      if (q.wet) { const was = q.wet; q.wet = Math.min(1, q.wet + dt * (reduced ? 99 : 1.9)); if (was < 0.62 && q.wet >= 0.62) { const [x, y] = px(wetX(q), 6); if (place.drop === "snow") fx.burst("puff", x, y - 10 * L.S, 9, { force: 150 * L.S, dir: -Math.PI / 2, spread: 2.6, k: "#e4eef8", r: 9 * L.S, g: 120, life: 0.8, drag: 2 }); if (place.drop === "water") { fx.ring(x, y, 70 * L.S, { life: 1 }); fx.ring(x, y, 40 * L.S, { life: 0.7 }); } if (place.drop !== "net") fx.burst("drop", x, y, 22, { force: 330 * L.S, dir: -Math.PI / 2, spread: 1.5, k: place.drop === "snow" ? ["#f2f7fd", "#c3d6ea"] : ["#eaf8f4", "#a9d6d6"], r: 3 * L.S, g: 900 * L.S, life: 0.9 }); if (S.onSplash) S.onSplash(q); } if (q.wet >= 1 && q.faceT > 2) q.faceT = 1; if (q.wet >= 1 && q.faceT <= 0) q.face = "tired"; }
       const base = q.joy ? 0 : 0.42 + q.grip * 0.26 + tense * 0.12; if (reduced) q.lean = base; else { q.leanV += ((base - q.lean) * 60 - q.leanV * 9) * dt; q.lean += q.leanV * dt; } q.lean = clamp(q.lean, -0.5, 1.25); q.slip = Math.max(0, q.slip - dt * 1.4); q.landed += dt; if (q.faceT > 0 && (q.faceT -= dt) <= 0) q.face = q.wet ? "tired" : q.joy ? "proud" : "calm"; if (q.joy) q.face = "proud";
     }
   }
-  const wetX = (q) => (q.side ? 1 : -1) * (10 + q.place * Math.min(30, L.gap * 0.6)) + (q.side ? 12 : -12);
+  const wetX = (q) => (q.side ? 1 : -1) * (place.drop === "net" ? 9 + q.place * Math.min(20, L.gap * 0.4) : 22 + q.place * Math.min(30, L.gap * 0.6));
 
   /* One puller, facing the river, its front foot at 0,0; k units to a unit
      of its height of 100. */
@@ -103,7 +103,7 @@ export function createTugStage(host, { place, players, reduced = false, colors =
     g.restore();
   }
   /* In the river, up to the chest, and not pleased. */
-  function sitWet(q, x, k, head, ph) { const s = sign(q), d = 9 + ph * 1.4; g.save(); g.translate(x, 8 + (q.place % 2) * 9); g.beginPath(); g.rect(-60, -90, 120, 92); g.clip(); g.scale(-s * k, k); g.fillStyle = q.fur; g.beginPath(); g.ellipse(0, d + 2, 19, 22, 0, 0, TAU); g.fill(); if (head) { const hs = 40 / (head.w * (180 / 250)); g.save(); g.translate(2, d - 28); g.rotate(ph * 0.05); g.scale(hs, hs); g.drawImage(head.cv, -head.cx, -head.cy); g.restore(); } limb([[-12, d - 8], [-22, d + 2], [-15, d + 12]], 10, q.fur); limb([[12, d - 8], [23, d + 1], [17, d + 12]], 10, q.fur); g.restore(); q.hx = x; q.hy = -30 * k; g.strokeStyle = "rgba(240,250,246,.8)"; g.lineWidth = 1.6; const e = (t * 0.5 + q.i * 0.3) % 1; for (const z of [e, (e + 0.5) % 1]) { g.globalAlpha = 1 - z; g.beginPath(); g.ellipse(x, 10 + (q.place % 2) * 9, (18 + z * 24) * k, (4 + z * 5) * k, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1; }
+  function sitWet(q, x, k, head, ph) { const s = sign(q), net = place.drop === "net", snow = place.drop === "snow", b = net && !reduced ? Math.exp(-(q.sat = (q.sat || 0) + 0.016) * 1.6) * Math.sin(q.sat * 9) * 16 : 0, d = net ? 12 : snow ? 5 : 9 + ph * 1.4; g.save(); g.translate(x, (net ? 32 - Math.abs(x) * 0.16 + b : snow ? 1 : 8) + (q.place % 2) * 9); if (!net) { g.beginPath(); g.rect(-60, -90, 120, 92); g.clip(); } g.scale(-s * k, k); g.fillStyle = q.fur; g.beginPath(); g.ellipse(0, d + 2, 19, 22, 0, 0, TAU); g.fill(); if (head) { const hs = 40 / (head.w * (180 / 250)); g.save(); g.translate(2, d - 28); g.rotate(ph * 0.05); g.scale(hs, hs); g.drawImage(head.cv, -head.cx, -head.cy); g.restore(); } limb([[-12, d - 8], [-22, d + 2], [-15, d + 12]], 10, q.fur); limb([[12, d - 8], [23, d + 1], [17, d + 12]], 10, q.fur); g.restore(); q.hx = x; q.hy = -30 * k; if (net) return; if (snow) { g.fillStyle = "#dfe9f5"; g.beginPath(); g.ellipse(x, 4 + (q.place % 2) * 9, 27 * k, 8 * k, 0, 0, TAU); g.fill(); return; } g.strokeStyle = "rgba(240,250,246,.8)"; g.lineWidth = 1.6; const e = (t * 0.5 + q.i * 0.3) % 1; for (const z of [e, (e + 0.5) % 1]) { g.globalAlpha = 1 - z; g.beginPath(); g.ellipse(x, 10 + (q.place % 2) * 9, (18 + z * 24) * k, (4 + z * 5) * k, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1; }
 
   function theRope() {
     const y = -44 * L.tall / 100, end = L.first + (size - 1) * L.gap + 34, x0 = -end - rope * L.u, x1 = end - rope * L.u, slack = took >= 0 ? Math.min(1, tookT * 2) : 0, sag = lerp(7 - tense * 6, 26, slack), wob = reduced ? 0 : Math.sin(t * 9) * tense * 0.4 * (1 - slack), f = L.first - 32;
@@ -121,14 +121,14 @@ export function createTugStage(host, { place, players, reduced = false, colors =
   function poles() { for (const i of [0, 1]) { const s = i ? 1 : -1, x = s * (L.half - 20), top = -168; g.fillStyle = "#6b4a32"; g.fillRect(x - 2.4, top, 4.8, -top + 4); g.fillStyle = "#a87c50"; g.fillRect(x - 2.4, top, 1.6, -top + 4); g.fillStyle = "#e2b94e"; ell(g, x, top - 3, 4.6); for (let n = 0; n < 2; n++) { const on = won[i] > n, y = top + 6 + n * 34; if (!on) { g.strokeStyle = "rgba(90,66,40,.55)"; g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(x - s * 40, y + 13); g.lineTo(x, y + 26); g.stroke(); g.setLineDash([]); continue; } g.fillStyle = colors[i]; g.beginPath(); g.moveTo(x, y); for (let j = 0; j <= 6; j++) g.lineTo(x - s * j * 7, y + j * 2.1 + (reduced ? 0 : Math.sin(t * 4 + j * 0.9 + i) * j * 0.45)); for (let j = 6; j >= 0; j--) g.lineTo(x - s * j * 7, y + 26 - j * 2.1 + (reduced ? 0 : Math.sin(t * 4 + j * 0.9 + i) * j * 0.45)); g.fill(); g.fillStyle = "rgba(255,255,255,.26)"; g.fillRect(x - (s > 0 ? 7 : 0), y + 1, 7, 24); } } }
 
   function draw() {
-    if (!L) return; if (wait > 0 && tier) { wait--; return; } if (tier > 1 && (odd = !odd)) return; g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h); const e = { t, w, h, ...L, reduced }; g.save(); g.translate(w / 2, L.y0); g.scale(L.S, L.S);
+    if (!L) return; if (wait > 0 && tier) { wait--; return; } if (tier > 1 && (odd = !odd)) return; g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h); const e = { t, w, h, ...L, reduced, lite: tier > 1 }; g.save(); g.translate(w / 2, L.y0); g.scale(L.S, L.S);
     place.behind(g, e); place.river(g, { ...e, l: waterAt(0), r: waterAt(1) }); poles();
-    place.otter(g, { t, x: 14, y: -17, look: clamp(-rope / 3 * 1, -1, 1), glad: took === 0 && tookT > 0.6, reduced });
+    place.watcher(g, { t, look: clamp(-rope / 3 * 1, -1, 1), glad: took === 0 && tookT > 0.6, reduced });
     for (const q of Q) if (q.wet >= 0.62) puller(q);
     theRope(); g.restore(); fx.drawRings(g); g.save(); g.translate(w / 2, L.y0); g.scale(L.S, L.S); for (const q of [...Q].reverse()) if (q.wet < 0.62) puller(q);
     /* which one is you */
     const me = Q[0]; if (me.hx != null) { const y = me.hy - 13 - (reduced ? 0 : Math.abs(Math.sin(t * 2.4)) * 4); g.fillStyle = PAPER; g.strokeStyle = "#14110f"; g.lineWidth = 2; g.lineJoin = "round"; poly(g, [[me.hx - 9, y - 11], [me.hx + 9, y - 11], [me.hx, y]]); g.fill(); g.stroke(); }
-    place.over(g, e); g.restore(); { const nh = 58 * L.S, cw = Math.min(w / 2, 116 * L.S), k = near.width / w; for (const x of [0, w - cw]) g.drawImage(near, x * k, 0, cw * k, near.height, x, h - nh, cw, nh); } fx.draw(g);
+    place.over(g, { ...e, l: waterAt(0), r: waterAt(1) }); g.restore(); { const nh = 58 * L.S, cw = Math.min(w / 2, 116 * L.S), k = near.width / w; for (const x of [0, w - cw]) g.drawImage(near, x * k, 0, cw * k, near.height, x, h - nh, cw, nh); } fx.draw(g);
   }
   return Object.defineProperties(S, Object.getOwnPropertyDescriptors({ resize, step, draw, pullers: Q, get layout() { return L; }, get tense() { return tense; }, get rope() { return rope; }, set reduced(v) { reduced = v; }, picture(c, cw, ch) { c.drawImage(ground, 0, 0, cw, ch); c.drawImage(main, 0, 0, cw, ch); }, keyed() { wait = 1; }, get tier() { return tier; }, destroy() { for (const c of [ground, main]) c.remove(); } }));
 }

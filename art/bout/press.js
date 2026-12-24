@@ -4,12 +4,15 @@ import { litPainter, poly, ell, css, mix, tint, lerp, clamp, mulberry32, TAU } f
 import { shade } from "../../src/assets/js/games/scenery/kit.js";
 import { ashlar } from "./lock.js";
 const LAMP = [255, 196, 110];
+/* Where a party of n stands: in a row along the front, the beast behind and
+   over them, larger than for one. */
+export const partyAt = (w, h, n, { up = 0.72, wide = 560, most = 1, x = 0 } = {}) => { const S = Math.max(0.5, Math.min(1.25, h / 470)), half = w / S / 2, b = Math.min(most, (half * 2) / wide), gap = Math.min(150, (half * 2 - 40) / n); return { S, half, y0: h * up, beast: { x: x * b, y: 0, s: b }, players: Array.from({ length: n }, (_, i) => ({ x: (i - (n - 1) / 2) * gap, y: (h * (1 - up)) / S - 14 - (i === 0 || i === n - 1 ? 5 : 0) })), size: 104 * lerp(0.84, 1, clamp((half * 2 - 500) / 300)) }; };
 export const standing = (w, h, n, { up = 0.77, wide = 640, most = 0.95, right = 180, px = 0.19 } = {}) => { const S = Math.max(0.5, Math.min(1.25, h / 460)), half = w / S / 2, b = Math.min(most, (half * 2) / wide); return { S, half, y0: h * up, beast: { x: Math.min(half - right * b, 190), y: 10, s: b }, players: Array.from({ length: n }, (_, i) => ({ x: -half + Math.max(58, half * px) + i * 70, y: 34 + (i % 2) * 8 })), size: 116 * lerp(1, 0.94, clamp((1 - b) * 2)) }; };
 export const vignette = (c, w, h, k = "6,6,12", a = 0.62) => { const v = c.createRadialGradient(w * 0.5, h * 0.46, h * 0.5, w * 0.5, h * 0.5, Math.max(w, h) * 0.76); v.addColorStop(0, `rgba(${k},0)`); v.addColorStop(1, `rgba(${k},${a})`); c.fillStyle = v; c.fillRect(0, 0, w, h); };
 const lampsAt = (half) => [-half * 0.62, half * 0.02, half * 0.7];
 export const PRESS = {
   id: "press", water: false, name: "The print shop", warm: [255, 190, 110], cool: [130, 190, 170], mood: ["rgba(120,40,16,0)", "rgba(140,40,14,.4)"],
-  layout: (w, h, n = 1) => standing(w, h, n, { wide: 620, right: 200 }),
+  layout: (w, h, n = 1) => n > 1 ? partyAt(w, h, n, { wide: 600, most: 1.02 }) : standing(w, h, n, { wide: 620, right: 200 }),
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 4, L = lampsAt(half), p = litPainter({ hour: "night", ambient: [0.2, 0.17, 0.14], gain: 0.95, seed: 12, lights: L.map((x) => ({ x, y: -210, r: 270, ry: 300, k: 0.75, c: LAMP })) }); p.c = c; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;
     ashlar(p, -half - 4, half + 4, top, 6, { size: 30, k: "#7c5a46", moss: 0 });

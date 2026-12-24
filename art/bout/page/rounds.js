@@ -66,8 +66,8 @@ export async function soloRound({ api, stage, sound, end, from = 0 }) {
   };
 }
 
-export async function raidRound({ api, stage: S, sound, end, pace, size = 4 }) {
-  const r = room({ game: "raid", size, pace, order: [2, 4] }); let tell = null, was = null, strikes = 0, busy = Array(size).fill(0);
+export async function raidRound({ api, stage: S, sound, end, pace, from = 2, size = 4 }) {
+  const r = room({ game: "raid", size, pace, order: [from, from === 4 ? 3 : 4] }); let tell = null, was = null, strikes = 0, busy = Array(size).fill(0);
   const seat = raidSeat({ n: 0, seed: r.seed, order: r.order, now: r.now, send: r.send, who: (n) => (n ? `Seat ${n + 1}` : "You") }), own = seat.on; let mineHurt = false;
   seat.on = (name, d, b) => { own(name, d, b); if (name === "strike") mineHurt = true; if (tell && name !== "beaten") tell.on(name, d, b); };
   const round = await boss.create(api, "battle", seat); tell = tellBoss({ stage: S, sound, end, raid: true }); tell.on("arrive", {}, round.battle); const s = round.battle.s;

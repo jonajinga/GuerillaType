@@ -124,6 +124,8 @@ export function createShift({ scale = 1, seed = 23, reduced = false } = {}) {
     to(name) { pose = name; if (name === "strike") body.kick({ hy: 260, hs: 0.8, lift: -5 }); if (name === "reel") body.kick({ hy: -170, rot: 0.8 }); },
     set({ anger: a = anger, wind: w = wind }) { anger = a; wind = w; },
     struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1) return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 0.8) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; const s = Math.sign(q ? PLATES[q.i].x * (q.side || 1) : 0) || (r() < 0.5 ? 1 : -1); body.kick({ hx: -s * 40 * k, rot: -s * 0.7 * k, hy: -130 * k, jaw: 1.5 + 3 * k, push: 200 * k, ring: s * 4 }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
+    /* Made ahead, in a frame that is left out on a slow machine. */
+    prep() { const h = Math.round(clamp(body.get("heat") * 1.15) * 2) / 2; BODY(`${h}${A.key("body")}`, h); HEAD(A.key("head")); LEGS[1](A.key("leg")); LEGS[-1](A.key("leg")); },
     /* Its eyes go to whoever struck last, -1 to 1 across the stage. */
     lookAt(v) { body.s.look.to = v; },
     enter(at = 1) { body.set({ rise: at }); },

@@ -45,7 +45,9 @@ export function rim(c, path, dx, dy, paint, alpha = 1) {
   c.save(); c.clip(path); const q = new Path2D(); q.rect(-4000, -4000, 8000, 8000); q.addPath(path, new DOMMatrix([1, 0, 0, 1, dx, dy]));
   c.globalAlpha *= alpha; c.fillStyle = paint; c.fill(q, "evenodd"); c.restore();
 }
-export const tint = (h, k) => css(rgb(h).map((v) => (k < 1 ? v * k : v + (255 - v) * (k - 1))));
+/* Asked for many times a frame, so each answer is kept. */
+const tints = new Map();
+export const tint = (h, k) => { const id = `${h}${k}`; let v = tints.get(id); if (!v) { if (tints.size > 4000) tints.clear(); tints.set(id, (v = css(rgb(h).map((n) => (k < 1 ? n * k : n + (255 - n) * (k - 1)))))); } return v; };
 /* Base, a broad shade away from the light, a narrow deep one, and the light. */
 export function form(c, path, col, { d = 8, dark = 0.62, deep = 0.42, light = 1.28, lx = 1, ly = 1, edge = null } = {}) {
   c.fillStyle = tint(col, 1); c.fill(path);

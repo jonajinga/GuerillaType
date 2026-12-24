@@ -7,8 +7,8 @@
    through a round typed fast, with its strikes, its breaks, and its end. */
 import { chromium } from "../../../scripts/lib/gate-browser.mjs";
 import { counter } from "../../../scripts/lib/flash.mjs";
-/* boss0 to boss4 are Boss Battle's five, each from its own arrival. */
-const [, , page, what, only] = process.argv, games = only ? only.split(",") : ["boss0", "boss1", "boss2", "boss3", "boss4", "raid", "tug"], open = async (p, g) => { await p.goto("file://" + page + "#" + g.replace(/\d/, "")); await p.waitForTimeout(1200); if (/\d/.test(g)) { await p.click(`[data-boss="${g.slice(4)}"]`); await p.waitForTimeout(900); } }, q = (a, p) => { const s = [...a].sort((x, y) => x - y); return +(s[Math.floor(s.length * p)] ?? 0).toFixed(1); };
+/* boss0 to boss4 and raid0 to raid4 are the five bosses, tug0 to tug2 the three places. */
+const [, , page, what, only] = process.argv, games = only ? only.split(",") : ["boss0", "boss1", "boss2", "boss3", "boss4", "raid0", "raid1", "raid2", "raid3", "raid4", "tug0", "tug1", "tug2"], open = async (p, g) => { await p.goto("file://" + page + "#" + g.replace(/\d/, "")); await p.waitForTimeout(1200); if (/\d/.test(g)) { await p.click(`[data-${g.startsWith("tug") ? "tug" : "boss"}="${g.slice(-1)}"]`); await p.waitForTimeout(900); } }, q = (a, p) => { const s = [...a].sort((x, y) => x - y); return +(s[Math.floor(s.length * p)] ?? 0).toFixed(1); };
 const b = await chromium.launch();
 /* The other game on the page is put away, as in the site. */
 const speed = async (g, bare) => {
@@ -28,9 +28,9 @@ const flash = async (g, near) => {
        it would have been shown, so a slow machine cannot hide a flash. */
     T.onframe = (dt) => { T.stage.picture(x, cw, ch); const d = x.getImageData(0, 0, cw, ch).data; for (const e = t + dt; t < e - 1e-6; t += Math.min(1 / 60, e - t)) f.see(d, t); n++; };
     if (near === "beaten") setTimeout(() => { const q = T.round, s = q && q.kind === "boss" && q.round.battle.s; if (s) { s.hp = Math.min(s.hp, s.hpMax * 0.2); T.stage.taken(0.2); } }, 5000);
-    T.play({ typist: true, near: near === "win" ? true : near === "loss" ? false : null }); await new Promise((r) => setTimeout(r, near === "loss" ? 13000 : near === "beaten" ? 14000 : 21000)); T.onframe = null; return { ...f.sum(t), secs: +t.toFixed(1), n, state: T.state, tier: T.stage.tier };
+    T.play({ typist: true, near: near === "win" ? true : near === "loss" ? false : null }); await new Promise((r) => setTimeout(r, near === "loss" ? 13000 : near === "beaten" ? 14000 : near === "win" ? 16000 : 21000)); T.onframe = null; return { ...f.sum(t), secs: +t.toFixed(1), n, state: T.state, tier: T.stage.tier };
   }, [counter.toString(), near]);
   console.log(`${g}, ${near}: light ${r.light.most} in a second at most (${Math.round(r.light.next * 100)}% of a part goes one further), red ${r.red.most}; worst at ${r.light.at} s, ${r.light.from}; ${r.n} frames in ${r.secs} s, ended ${r.state}, pixels, step ${r.tier}`); await c.close();
 };
-if (what === "speed") for (const g of games) await speed(g); else if (what === "floor") for (const g of games) await speed(g, true); else await Promise.all(games.flatMap((g) => (/\d/.test(g) ? ["beaten", "loss"] : ["win", "loss", "phone"]).map((k) => [g, k])).map(([g, k]) => flash(g, k)));
+if (what === "speed") for (const g of games) await speed(g); else if (what === "floor") for (const g of games) await speed(g, true); else await Promise.all(games.flatMap((g) => (/boss/.test(g) ? ["beaten", "loss"] : /\d/.test(g) ? ["win", "loss"] : ["win", "loss", "phone"]).map((k) => [g, k])).map(([g, k]) => flash(g, k)));
 await b.close();

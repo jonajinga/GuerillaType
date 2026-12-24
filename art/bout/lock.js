@@ -19,19 +19,23 @@ export function ashlar(p, x0, x1, y0, y1, { k = "#76807f", size = 34, moss = 0.4
       if (r() < moss) for (let i = 0; i < 5; i++) { p.f(i % 2 ? "#4f8a5a" : "#3a6b4a"); ell(c, a + r() * (b - a), t + 1 + r() * 3, 3 + r() * 5, 2 + r() * 2.4); }
     } x += w; }
 }
+/* The three places where the river comes through: x from the gate's middle, y, width, strength. */
+const FALLS = [[-74, -128, 20, 1], [1, -190, 7, 0.7], [58, -60, 11, 0.8]];
 const gateX = (half) => -Math.min(66, half * 0.1);
 
+import { partyAt } from "./press.js";
 export const LOCK = {
   id: "lock", water: true, up: 0.755, moon: [-0.16, -302],
   name: "The drowned lock",
   mood: ["rgba(120,20,16,.0)", "rgba(150,34,20,.5)"],
   /* Where the beast and the players are. */
-  layout(w, h) {
+  layout(w, h, n = 1) {
+    if (n > 1) { const L = partyAt(w, h, n, { up: 0.68, wide: 620, most: 0.96, x: 96 }); L.wet = h - 62 * L.S; return L; }
     const S = Math.max(0.5, Math.min(1.25, h / 460)), half = w / S / 2, b = Math.min(0.9, (half * 2) / 700);
     return { S, half, y0: h * 0.755, beast: { x: Math.min(half - 268 * b, 170), y: 0, s: b }, players: [{ x: -half + Math.max(62, half * 0.21), y: 8 }], size: 116 * lerp(1, 0.94, clamp((1 - b) * 2)) };
   },
   bake(c, { w, h, S, half, y0, players }) {
-    const quay = players[0].x + 84, lampX = Math.max(-half + 18, players[0].x - 54), gx = gateX(half), top = -y0 / S - 4;
+    const party = players.length > 1, quay = players[0].x + 84, lampX = party ? -half + 20 : Math.max(-half + 18, players[0].x - 54), gx = gateX(half), top = -y0 / S - 4;
     const p = litPainter({ hour: "night", ambient: [0.15, 0.25, 0.31], gain: 0.95, seed: 41, lights: [{ x: lampX, y: -150, r: 330, k: 1, c: WARM }, { x: half * -0.16, y: -300, r: 420, k: 0.5, c: MOON }, { x: gx - 6, y: -40, r: 170, k: 0.35, c: [120, 220, 220] }] });
     p.c = c; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;
     /* the gorge's sky */
@@ -53,6 +57,7 @@ export const LOCK = {
     /* the walk over the gates, with its rail and a wheel to work them */
     p.at(gx, -gh); p.f("#4a3c31"); c.fillRect(gx - gw - 10, -gh - 6, gw * 2 + 20, 12); p.f("#8a745c"); c.fillRect(gx - gw - 10, -gh - 6, gw * 2 + 20, 3); p.s("#36424a", 3); c.beginPath(); for (let i = 0; i <= 8; i++) { const x = gx - gw + (i * gw * 2) / 8; if (i === 2) continue; c.moveTo(x, -gh - 6); c.lineTo(x, -gh - 40); } c.moveTo(gx - gw, -gh - 40); c.lineTo(gx - gw * 0.62, -gh - 38); c.moveTo(gx - gw * 0.3, -gh - 40); c.lineTo(gx + gw, -gh - 40); c.moveTo(gx - gw * 0.24, -gh - 24); c.lineTo(gx + gw, -gh - 24); c.stroke();
     { const x = gx + 74, y = -gh - 34; p.s("#6b4a34", 5); c.beginPath(); c.arc(x, y, 21, 0, TAU); c.stroke(); p.s("#a07450", 1.6); c.beginPath(); c.arc(x, y - 1, 21, Math.PI, TAU); c.stroke(); p.s("#6b4a34", 3.4); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26); } c.stroke(); }
+    for (const [dx, y, w0, k] of FALLS) { const x = gx + dx; const l = -y + 4, q = c.createLinearGradient(0, y, 0, 6); q.addColorStop(0, `rgba(170,232,236,${0.75 * k})`); q.addColorStop(1, `rgba(214,248,250,${0.5 * k})`); c.fillStyle = q; c.beginPath(); c.moveTo(x - w0 * 0.5, y); c.bezierCurveTo(x - w0 * 0.5 - 3, y + l * 0.4, x - w0 * 0.7, y + l * 0.7, x - w0 * 0.9, 6); c.lineTo(x + w0 * 0.9, 6); c.bezierCurveTo(x + w0 * 0.7, y + l * 0.7, x + w0 * 0.5 + 3, y + l * 0.4, x + w0 * 0.5, y); c.fill(); }
     /* the side walls, coming toward us */
     for (const s of [-1, 1]) { const x0 = s < 0 ? -half : gx + gw + 70, x1 = s < 0 ? gx - gw - 70 : half; if (x1 - x0 < 10) continue; ashlar(p, x0, x1, -146, 46, { size: 42, k: "#6a7574", moss: 0.55 }); p.at((x0 + x1) / 2, -146); p.f("#8796a0"); c.fillRect(x0, -156, x1 - x0, 13); p.f("#aebcc4"); c.fillRect(x0, -156, x1 - x0, 3);
       for (let x = x0; x < x1; x += 12 + r() * 16) { p.at(x, -156); tuft(p, x, -154, 8 + r() * 12, "#5c8f4c"); } for (let x = x0 + 30; x < x1; x += 70 + r() * 80) { p.at(x, -170); fern(p, x, -152, 26 + r() * 12, { fx: lampX, n: 7 }); }
@@ -64,6 +69,9 @@ export const LOCK = {
     g = c.createLinearGradient(0, 0, 0, (h - y0) / S); g.addColorStop(0, "#1f5a66"); g.addColorStop(0.25, "#123f4e"); g.addColorStop(1, "#071c2a"); c.fillStyle = g; c.fillRect(-half, 0, half * 2, (h - y0) / S + 4);
     c.globalCompositeOperation = "lighter"; for (const [x, wd, col, a] of [[lampX + 20, 70, WARM, 0.5], [mx, 60, MOON, 0.34], [gx, 90, [90, 200, 200], 0.2]]) for (let i = 0; i < 26; i++) { const q = i / 26, l = wd * (0.3 + r() * 0.8) * (0.5 + q); c.strokeStyle = css(col, a * (1 - q) * (0.4 + r() * 0.6)); c.lineWidth = 1 + q * 2.6; c.beginPath(); c.moveTo(x - l + (r() - 0.5) * 20, 4 + q * 100); c.lineTo(x + l + (r() - 0.5) * 20, 4 + q * 100); c.stroke(); } c.globalCompositeOperation = "source-over";
     /* the quay the player stands on, its lamp, a bollard and a coil of rope */
+    if (party) { /* a quay right across the front, and a lamp at its end */
+      const f = (h - y0) / S, q = f - 62; p.at(0, 0); ashlar(p, -half - 10, half + 10, q + 10, f + 10, { size: 34, k: "#7a7f80", moss: 0.2 }); for (let x = -half - 10; x < half; x += 46) { p.at(x, q - 40); const k = shade("#8f8d84", 0.86 + r() * 0.2); p.f(k); poly(c, [[x, q], [x + 45, q], [x + 45, q + 46], [x, q + 46]]); c.fill(); p.f(shade(k, 1.3)); c.fillRect(x, q, 45, 2.4); p.f(shade(k, 0.6)); c.fillRect(x, q + 43, 45, 4); } for (let x = -half; x < half; x += 17 + r() * 30) { p.at(x, q); tuft(p, x, q + 2, 6 + r() * 6, "#6f9a52"); }
+      const x = lampX; p.at(x, -60); p.f("#232c33"); c.fillRect(x - 3, q - 118, 6, 122); p.glow(x, q - 130, 170, 0.5, WARM); c.fillStyle = "#ffdf9a"; c.fillRect(x - 9, q - 142, 18, 24); c.fillStyle = "#232c33"; c.fillRect(x - 12, q - 146, 24, 5); c.fillRect(x - 12, q - 119, 24, 4); c.restore(); return; }
     ashlar(p, -half - 10, quay, 14, 130, { size: 30, k: "#7a7f80", moss: 0.3 });
     p.at(players[0].x, 0); p.f("#8f8d84"); poly(c, [[-half - 10, 4], [quay - 14, 4], [quay + 6, 18], [-half - 10, 18]]); c.fill(); p.f("#c4bda8"); c.fillRect(-half - 10, 3, quay + half - 4, 2.4); p.f("#5a5a58"); c.fillRect(-half - 10, 16, quay + half + 16, 4);
     for (let i = 0; i < 9; i++) { const x = -half + (i * (quay + half)) / 9 + r() * 8; p.s("#66665f", 1.4); c.beginPath(); c.moveTo(x, 5); c.lineTo(x + 7, 16); c.stroke(); }
@@ -80,18 +88,18 @@ export const LOCK = {
     c.restore();
   },
   dark(c, { w, h }) { const v = c.createRadialGradient(w * 0.5, h * 0.44, h * 0.5, w * 0.5, h * 0.5, Math.max(w, h) * 0.75); v.addColorStop(0, "rgba(3,10,18,0)"); v.addColorStop(1, "rgba(3,10,18,.62)"); c.fillStyle = v; c.fillRect(0, 0, w, h); },
-  near: ({ w, h, S }) => { const bw = Math.min(w, 150 * S), bh = Math.min(h, 118 * S); return [[w - bw, h - bh, bw, bh]]; },
+  near: ({ w, h, S, wet }) => { if (wet) return []; const bw = Math.min(w, 150 * S), bh = Math.min(h, 118 * S); return [[w - bw, h - bh, bw, bh]]; },
   /* What is always alive: the water through the gate, moths at the lamp,
      and mist. In units, behind the beast. */
   behind(g, { t, half, reduced, lite }) {
     const gx = gateX(half), tt = reduced ? 0.6 : t;
-    for (const [x, y, w, k] of [[gx - 74, -128, 20, 1], [gx + 1, -190, 7, 0.7], [gx + 58, -60, 11, 0.8]]) {
-      const l = -y + 4, q = g.createLinearGradient(0, y, 0, 6); q.addColorStop(0, `rgba(170,232,236,${0.75 * k})`); q.addColorStop(1, `rgba(214,248,250,${0.5 * k})`); g.fillStyle = q; g.beginPath(); g.moveTo(x - w * 0.5, y); g.bezierCurveTo(x - w * 0.5 - 3, y + l * 0.4, x - w * 0.7, y + l * 0.7, x - w * 0.9, 6); g.lineTo(x + w * 0.9, 6); g.bezierCurveTo(x + w * 0.7, y + l * 0.7, x + w * 0.5 + 3, y + l * 0.4, x + w * 0.5, y); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.5; g.beginPath(); const gap = lite ? 4 : 1.6; for (let i = 0; i < w / gap; i++) { const a = ((tt * (0.9 + (i % 3) * 0.2) + i * 0.37) % 1), xx = x + ((i / (w / gap)) - 0.5) * w * (1 + a * 0.7); g.moveTo(xx, y + a * a * l); g.lineTo(xx, Math.min(4, y + a * a * l + 9 + a * 12)); } g.stroke();
-      g.fillStyle = "rgba(225,250,252,.5)"; for (let i = 0; i < 6; i++) { const a = (tt * 0.8 + i / 6) % 1; g.globalAlpha = (1 - a) * 0.6 * k; ell(g, x + Math.sin(i * 5) * w * 1.3 * (0.6 + a), 3 - a * 9, (5 + a * 13), 3 + a * 6); } g.globalAlpha = 1;
+    for (const [dx, y, w, k] of FALLS) { const x = gx + dx;
+      const l = -y + 4;
+      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.5; g.beginPath(); const gap = lite ? 4 : 1.6; for (let i = 0; i < w / gap; i++) { const a = ((tt * (0.9 + ((i * 5) % 7) * 0.071) + (Math.sin(i * 12.9) * 43.7 + 44)) % 1), xx = x + ((i / (w / gap)) - 0.5) * w * (1 + a * 0.7); g.moveTo(xx, y + a * a * l); g.lineTo(xx, Math.min(4, y + a * a * l + 9 + a * 12)); } g.stroke();
+      g.fillStyle = "rgba(225,250,252,.5)"; for (let i = 0; i < (lite ? 3 : 6); i++) { const a = (tt * 0.8 + i / 6) % 1; g.globalAlpha = (1 - a) * 0.6 * k; ell(g, x + Math.sin(i * 5) * w * 1.3 * (0.6 + a), 3 - a * 9, (5 + a * 13), 3 + a * 6); } g.globalAlpha = 1;
     }
   },
-  over(g, { t, reduced, players, half }) {
+  over(g, { t, reduced, players, half }) { if (players.length > 1) return;
     const x = Math.max(-half + 18, players[0].x - 54) + 22; g.fillStyle = "#fff0c8"; for (let i = 0; i < 4; i++) { const a = (reduced ? 1 : t) * (1.7 + i * 0.4) + i * 2; g.globalAlpha = 0.85; ell(g, x + Math.cos(a) * (15 + i * 5), -163 + Math.sin(a * 1.6) * (11 + i * 3), 1.5, 1); } g.globalAlpha = 1;
   },
 };

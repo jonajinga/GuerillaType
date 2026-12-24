@@ -3,10 +3,10 @@
 import { litPainter, poly, ell, css, mix, tint, lerp, clamp, TAU } from "./lit.js";
 import { shade } from "../../src/assets/js/games/scenery/kit.js";
 import { tuft, fern, flower, rock, tone } from "../../src/assets/js/games/scenery/woods.js";
-import { standing, vignette } from "./press.js";
+import { standing, partyAt, vignette } from "./press.js";
 export const HILL = {
   id: "hill", water: false, name: "The ring of stones", warm: [255, 176, 120], cool: [150, 170, 230], mood: ["rgba(150,50,30,0)", "rgba(150,40,30,.4)"],
-  layout: (w, h, n = 1) => standing(w, h, n, { wide: 780, most: 0.86, right: 196 }),
+  layout: (w, h, n = 1) => n > 1 ? partyAt(w, h, n, { wide: 640, most: 0.94, x: 84 }) : standing(w, h, n, { wide: 780, most: 0.86, right: 196 }),
   bake(c, { w, h, S, half, y0 }) {
     const top = -y0 / S - 4, foot = (h - y0) / S + 4, sun = [-half * 0.3, -118], p = litPainter({ hour: "dusk", ambient: [0.12, 0.12, 0.2], gain: 0.9, seed: 25, lights: [{ x: sun[0], y: sun[1], r: half * 1.3, ry: 340, k: 0.4, c: [255, 170, 120] }] }); p.c = c; p.topLight = 0.5; c.save(); c.translate(w / 2, y0); c.scale(S, S); const r = p.rand;
     let g = c.createLinearGradient(0, top, 0, -60); g.addColorStop(0, "#16203f"); g.addColorStop(0.45, "#3d4674"); g.addColorStop(0.78, "#a0657a"); g.addColorStop(1, "#d98f6a"); c.fillStyle = g; c.fillRect(-half, top, half * 2, -top); for (let i = 0; i < 70; i++) { c.globalAlpha = 0.2 + r() * 0.5; c.fillStyle = "#fff"; ell(c, (r() - 0.5) * half * 2, top + r() ** 1.6 * 160, 0.6 + r() ** 4 * 1.2); } c.globalAlpha = 1; p.glow(...sun, 210, 0.6, [255, 190, 130]);

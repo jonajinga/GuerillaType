@@ -11,7 +11,7 @@ import { TREES, tuft, fern, rock, flower, bush } from "../../src/assets/js/games
 
 const SUN = [255, 214, 150];
 export const FORD = {
-  name: "The ford",
+  name: "The ford", drop: "water",
   layout(w, h, size) {
     const S = Math.max(0.52, Math.min(1.35, h / 400)), half = w / S / 2, tight = clamp((half - 270) / 170), u = lerp(8.4, 16, tight), gap = lerp(size > 3 ? 34 : 43, 64, tight), first = u * 5 + lerp(44, 62, tight);
     return { S, half, y0: h * 0.735, u, gap, first, tall: lerp(84, 104, tight) };
@@ -73,7 +73,7 @@ export const FORD = {
     g.fillStyle = "rgba(255,244,220,.16)"; for (let i = 0; i < 6; i++) { const s = reduced ? 0 : Math.sin(t * 0.13 + i * 2) * 26; ell(g, (i - 2.5) * half * 0.36 + s, -70 + (i % 3) * 7, half * 0.24, 6 + (i % 2) * 3); }
   },
   /* An otter, on the stone in the middle: it watches the flag. */
-  otter(g, { t, x, y, look, glad, reduced }) {
+  watcher(g, { t, x = 14, y = -17, look, glad, reduced }) {
     const b = reduced ? 0 : Math.sin(t * 2) * 0.6, k = "#7a5234"; g.save(); g.translate(x, y); g.fillStyle = "#6f7480"; g.beginPath(); g.ellipse(0, 3, 27, 9, 0, 0, TAU); g.fill(); g.fillStyle = "#a3a6a8"; g.beginPath(); g.ellipse(-3, -0.5, 21, 5.4, 0, 0, TAU); g.fill();
     g.translate(0, glad && !reduced ? -Math.abs(Math.sin(t * 7)) * 5 : 0); g.strokeStyle = tint(k, 0.8); g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(6, -2); g.quadraticCurveTo(18, 0, 23, -5); g.stroke(); g.fillStyle = k; ell(g, 0, -13 + b * 0.3, 8.4, 13); g.fillStyle = "#d9b98c"; ell(g, look * 1.4, -12 + b * 0.3, 5, 9.6);
     g.fillStyle = tint(k, 0.86); for (const s of [-1, 1]) { ell(g, s * 5, -1, 4.4, 2.4); g.save(); g.translate(s * 5.6, -16); g.rotate(glad ? s * 2.4 : s * 0.5); ell(g, 0, 4, 2.4, 5.6); g.restore(); }
