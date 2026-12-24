@@ -17,7 +17,8 @@
 
 import { night, CARDS, MOST_LOGS, LOGS, kindOf, tonightPlan, WATCH } from "./fire-rules.js";
 import { mulberry32 } from "../util/rng.js";
-import { createWood, FIRES } from "./fire-stage.js";
+import { createWood, FIRES, PLACES } from "./fire-stage.js";
+import { gameFolds } from "./folds.js";
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
 import { figureSvgWith } from "../og/figure.js";
@@ -36,13 +37,18 @@ const same = (typed, want) => typed === want || typesLetter(typed, want);
 /* Which fire burns: a look chosen on the start screen and kept on this
    device with the profile (preferences.fire). It changes no rule. */
 const fireNow = () => { const p = getActive(), id = p && p.preferences && p.preferences.fire; return FIRES[id] ? id : "wood"; };
-function fireChoice() {
-  const keys = [...document.querySelectorAll("[data-gx-fire]")]; if (!keys.length) return;
-  const name = document.querySelector("#gx-firenow b"), show = () => { const now = fireNow(); for (const b of keys) { const on = b.dataset.gxFire === now; b.setAttribute("aria-pressed", String(on)); if (on && name) name.textContent = b.dataset.gxFireName || ""; } };
-  for (const b of keys) b.addEventListener("click", () => { if (FIRES[b.dataset.gxFire]) writePreference("fire", b.dataset.gxFire, { quiet: true }); show(); });
-  show();
+/* Where the fire is kept: a look too, kept the same way (preferences.firePlace). */
+const placeNow = () => { const p = getActive(), id = p && p.preferences && p.preferences.firePlace; return PLACES[id] ? id : "clearing"; };
+function looksChoice() {
+  const row = (attr, now, key, known) => { const keys = [...document.querySelectorAll(`[data-gx-${attr}]`)], show = () => { const v = now(); for (const b of keys) b.setAttribute("aria-pressed", String(b.dataset[`gx${attr[0].toUpperCase()}${attr.slice(1)}`] === v)); }; for (const b of keys) b.addEventListener("click", () => { const v = b.dataset[`gx${attr[0].toUpperCase()}${attr.slice(1)}`]; if (known[v]) writePreference(key, v, { quiet: true }); show(); }); show(); return keys.length; };
+  if (!row("fire", fireNow, "fire", FIRES)) return;
+  row("place", placeNow, "firePlace", PLACES);
+  /* Tonight is in the clearing for everyone, so its place is not offered. */
+  const fold = document.querySelector('[data-gx-fold="gx-places"]'), places = document.getElementById("gx-places"), tonight = document.querySelector('[data-gx-mode="tonight"]');
+  if (fold && tonight) { const show = () => { const on = tonight.getAttribute("aria-pressed") === "true"; fold.hidden = on; if (on && places) { places.hidden = true; fold.setAttribute("aria-expanded", "false"); } }; new MutationObserver(show).observe(tonight, { attributes: true, attributeFilter: ["aria-pressed"] }); show(); }
+  gameFolds();
 }
-if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fireChoice, { once: true }); else fireChoice(); }
+if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", looksChoice, { once: true }); else looksChoice(); }
 const ROOM = { moth: [22, 20], beetle: [27, 24], boar: [30, 27], elder: [106, 52], fox: [26, 24], wolf: [32, 28], hedgehog: [22, 20], toad: [20, 18] };
 const SEES = { moth: "A moth", beetle: "A beetle", boar: "A boar", elder: "The Elder", fox: "A fox", wolf: "A wolf", hedgehog: "A hedgehog", toad: "A toad" };
 /* Tonight's date, the same for everyone: the day in UTC, as the other daily rounds have it. */
@@ -146,7 +152,8 @@ export default {
     try { await loadDepotItems(worn); } catch { /* the plain gorilla will do */ }
     const keeperOf = (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...o }); } catch { return null; } };
     const fire = fireNow(), own = (name) => (fire === "wood" ? name : `${name}-${fire}`);
-    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf, fire });
+    const place = mode === "tonight" ? "clearing" : placeNow();
+    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf, fire, place });
     let titleLeft = 0, crackle = 3, hurt = 0, choosing = "";
     const title = (text, ms = 2200) => { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = ms; };
 
@@ -355,7 +362,7 @@ export default {
       },
       snapshot() {
         return {
-          baked: wood.baked, fireKind: fire, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          baked: wood.baked, fireKind: fire, place, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
           target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
         };
       },

@@ -31,9 +31,11 @@
     10. Reduced motion: no sparks, the keeper stands still by the fire,
         and the night still plays.
     11. A phone with its keyboard up: the cards and the line in view.
-    12. The fires: four picture keys on the start screen, each with its
-        name for a screen reader; only the chosen one's name is written;
-        the choice is kept; and the fire chosen is the fire that burns.
+    12. The fire and the place: two pictures on the start screen, each
+        named with what is chosen; pressed, one opens its row of four
+        fires or three places, each with a name and a picture; a choice
+        closes the row and is kept; it is the fire that burns and the
+        place it burns in; and Tonight is always in the clearing.
     14. The ways: five picture keys, only the chosen way's name written,
         with the date under Tonight; the way last played opens next
         time; Tonight and the watch play, with their creatures drawn;
@@ -394,19 +396,35 @@ console.log("\n## 11. A phone with its keyboard up");
   await ctx.close();
 }
 
-console.log("\n## 12. The fires");
+console.log("\n## 12. The fire and the place");
 {
   const ctx = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
-  await p.goto(`${B}/practice/keep-the-fire/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
-  const read = () => p.evaluate(() => { const keys = [...document.querySelectorAll("[data-gx-fire]")], now = document.querySelector("#gx-firenow"); return { ids: keys.map((k) => k.dataset.gxFire), names: keys.map((k) => k.getAttribute("aria-label") || ""), written: keys.map((k) => k.textContent.trim()), pressed: keys.filter((k) => k.getAttribute("aria-pressed") === "true").map((k) => k.getAttribute("aria-label")), shown: now ? now.textContent.trim() : "", hidden: now ? now.getAttribute("aria-hidden") : "" }; });
+  const go = async (q = "") => { await p.goto(`${B}/practice/keep-the-fire/${q}`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); };
+  const read = () => p.evaluate(() => { const row = (id, attr) => { const box = document.getElementById(id), keys = [...box.querySelectorAll("button")], fold = document.querySelector(`[data-gx-fold="${id}"]`); return { hidden: box.hidden, ids: keys.map((k) => k.dataset[attr]), names: keys.map((k) => k.textContent.trim()), pictures: keys.map((k) => { const i = k.querySelector("img"); return i && i.complete && i.naturalWidth > 0 ? i.getAttribute("src") : ""; }), pressed: keys.filter((k) => k.getAttribute("aria-pressed") === "true").map((k) => k.textContent.trim()), fold: fold ? { hidden: fold.hidden, open: fold.getAttribute("aria-expanded"), name: fold.querySelector(".gx-fold__name").textContent.trim(), says: fold.textContent.trim().replace(/\s+/g, " "), picture: fold.querySelector("img").getAttribute("src") } : null }; }; return { fires: row("gx-fires", "gxFire"), places: row("gx-places", "gxPlace") }; });
+  await go(); await p.waitForTimeout(300);
   const a = await read();
-  chk(a.ids.join() === "wood,copper,driftwood,charcoal" && a.names.every(Boolean) && new Set(a.names).size === 4, "four picture keys, each with its own name for a screen reader", a.names.join(", "));
-  chk(a.written.every((t) => t === "") && a.pressed.length === 1 && a.shown === a.pressed[0] && a.hidden === "true", "only the chosen fire's name is written, under the row, and the key itself says which is chosen", JSON.stringify({ shown: a.shown, pressed: a.pressed }));
-  await p.click('[data-gx-fire="driftwood"]'); const b = await read(); await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); const c = await read();
-  chk(b.pressed.join() === "Driftwood" && b.shown === "Driftwood" && c.pressed.join() === "Driftwood" && c.shown === "Driftwood", "a fire chosen is shown as chosen, and is kept when the page is opened again", JSON.stringify({ after: b.pressed, again: c.pressed }));
+  chk(a.fires.hidden && a.places.hidden && a.fires.fold.open === "false" && a.places.fold.open === "false" && a.fires.fold.says === "Fire, Wood" && a.places.fold.says === "Place, Clearing", "the fire and the place are two pictures, each named with what is chosen, and no row is open until one is pressed", JSON.stringify([a.fires.fold.says, a.places.fold.says]));
+  await p.click('[data-gx-fold="gx-fires"]'); await p.waitForTimeout(200);
+  const b = await read();
+  chk(!b.fires.hidden && b.places.hidden && b.fires.ids.join() === "wood,copper,driftwood,charcoal" && b.fires.names.join() === "Wood,Copper,Driftwood,Charcoal" && new Set(b.fires.pictures).size === 4 && b.fires.pictures.every(Boolean), "pressed, the fire's picture opens four fires, each with its name and a picture of its own", b.fires.names.join(", "));
+  await p.click('[data-gx-fire="driftwood"]'); await p.waitForTimeout(200);
+  const c = await read();
+  chk(c.fires.hidden && c.fires.fold.name === "Driftwood" && c.fires.fold.picture === b.fires.pictures[2], "a fire chosen closes its row, and the picture and its name are the fire chosen", c.fires.fold.name);
+  await p.click('[data-gx-fold="gx-places"]'); await p.waitForTimeout(200);
+  const d = await read();
+  chk(!d.places.hidden && d.fires.hidden && d.places.ids.join() === "clearing,river,snow" && d.places.names.join() === "Clearing,River,Snow" && new Set(d.places.pictures).size === 3 && d.places.pictures.every(Boolean), "the place's picture opens three places, and only one row is open at a time", d.places.names.join(", "));
+  await p.click('[data-gx-place="river"]'); await p.waitForTimeout(200);
+  await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); await p.waitForTimeout(300);
+  const e = await read();
+  chk(e.fires.fold.name === "Driftwood" && e.places.fold.name === "River" && e.fires.hidden && e.places.hidden, "both choices are kept when the page is opened again", JSON.stringify([e.fires.fold.name, e.places.fold.name]));
   await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 }); const s = await snap(p);
-  chk(s && s.fireKind === "driftwood" && !errors.length, "and it is the fire that burns in the night", `${s && s.fireKind} ${errors.join("; ")}`);
+  chk(s && s.fireKind === "driftwood" && s.place === "river", "and they are the fire that burns and the place it burns in", `${s && s.fireKind} ${s && s.place}`);
+  await go("?mode=tonight"); await p.waitForTimeout(300);
+  const f = await read();
+  await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 }); const t = await snap(p);
+  chk(f.places.fold.hidden && !f.fires.fold.hidden && t && t.place === "clearing" && t.fireKind === "driftwood", "Tonight offers no place and is in the clearing, with the fire chosen", `${t && t.place}`);
+  chk(!errors.length, "no error", errors.join("; "));
   await ctx.close();
 }
 

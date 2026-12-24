@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: three places in Keep the Fire (2026-12-24)
+
+- `PLACES` in `games/fire-stage.js`: the clearing, the river and the snow, read by the one painter (`createWood(canvas, { place })`). No place changes a rule. The clearing is painted as before: compared with the stage before the places at three sizes and with two fires, no pixel differs.
+- The start screen: the fire and the place are two pictures that each open their row (`games/folds.js`, the block Typing Race brought), in place of the row of four fire keys and its name. The seven pictures are drawn from the stage by `scripts/draw-fire-pictures.mjs`. The choices are kept as `preferences.fire` and `preferences.firePlace`. Tonight offers no place and is in the clearing.
+- Flashing, counted on a private page with the same stage at 60 frames to the second: four widths, four paces, three places, the short night and the watch, 336 windows; two a second at most, once, with 0.13 of a part going on to a third.
+- The game's gate: part 12 is the fire and the place, part 15 the places.
+
 ## Release TBA: Typing Race on a road (2026-12-24)
 
 - Typing Race stands on the course's road (src/assets/js/games/course/), in five places drawn by chance or chosen (`picks` in src/_data/games.js, games/picks.js, as in Skyline Guard). The start screen shows two pictures, the car to race and the place, and each opens its choices (games/folds.js), so the page keeps to its ceiling of controls. The rules, the bests, the boards, and the keys are as they were.
