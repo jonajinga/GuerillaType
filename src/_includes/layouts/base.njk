@@ -298,6 +298,11 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
     a.addEventListener("playing", function () {
       t = setInterval(function () { n++; try { a.volume = v * Math.min(1, n / 8); } catch (e) {} if (n >= 8) clearInterval(t); }, 37);
     }, { once: true });
+    /* Where only the whole file comes, it cannot start in the middle: the player sees to it. */
+    a.addEventListener("loadedmetadata", function () {
+      var s = a.seekable;
+      if (window.__gtBgEarly === early && r.time > 2 && !(s.length && s.end(s.length - 1) >= r.time - 1)) { early.stop(); a.pause(); window.__gtBgEarly = null; }
+    }, { once: true });
     early.guard = setTimeout(function () { if (window.__gtBgEarly === early) { early.stop(); a.pause(); window.__gtBgEarly = null; } }, 15000);
     var p = a.play();
     if (p && p.catch) p.catch(function () { early.stop(); if (window.__gtBgEarly === early) window.__gtBgEarly = null; a.removeAttribute("src"); a.load(); });

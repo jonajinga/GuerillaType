@@ -1433,7 +1433,7 @@ export async function mountSettings({ signal } = {}) {
     });
     if (!ok) return;
     const before = (getActive().preferences || {}).themePreset || "";
-    if (!resetSettings()) { toast("Not reset: this browser has no room left. Export a backup, then delete a profile you no longer need.", "bad"); return; }
+    if (!resetSettings()) { toast("Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.", "bad"); return; }
     settleTheme(before);
     Analytics.prefToggled({ key: "resetSettings", value: true });
     reloadWith("Every setting is back to its default.");

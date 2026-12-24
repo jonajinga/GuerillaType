@@ -1,7 +1,7 @@
 ---
-release: tba-computers-memory
+release: 907
 date: 2026-12-24
-order: 9861
+order: 945
 title: "A dormouse, a weaver bird, and a nut in a shell"
 labels: [lessons]
 ---
