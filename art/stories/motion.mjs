@@ -87,7 +87,7 @@ const ROPE = `${TOW("y-tow0", "M778 518C806 504 796 440 810 406")}${TOW("y-tow",
 const WAVE = k("y-wave", `${l("scarfd", 15, "M442 402C488 422 514 394 516 354C518 324 538 314 554 312")}${l("scarf", 10, "M440 400C486 420 512 392 514 352C516 322 536 312 552 310")}`);
 
 export const svg = `<svg class="y-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-${SKY}${FLAKES}${SNOW}${FARSKY}${FARICE}${k("y-trees", TREES)}${PATH}${BEND}${ICE}${k("y-names y-signs", `${SIGN(344, "W")}${SIGN(925, "E")}`)}${CLOCK}${BOARD}${STILL}${LANES}${MARKS}${CURVE}${STEPS}${GHOST("y-gh0", 0)}${GHOST("y-gh3", 3)}${k("y-penw", PEN)}${k("y-hare", k("y-face", `<g id="~hare">${HARE}</g>`))}${ROPE}${WAVE}${k("y-glide", k("y-roll", `${GLIDER}${FLIP}`))}${THREE}${k("y-arrow", k("y-len", ARROW))}</svg>`;
+${SKY}${FLAKES}${SNOW}${FARSKY}${FARICE}${k("y-trees", TREES)}${PATH}${BEND}${ICE}${k("y-signs", `${SIGN(344, "W")}${SIGN(925, "E")}`)}${CLOCK}${BOARD}${STILL}${LANES}${MARKS}${CURVE}${STEPS}${GHOST("y-gh0", 0)}${GHOST("y-gh3", 3)}${k("y-penw", PEN)}${k("y-hare", k("y-face", `<g id="~hare">${HARE}</g>`))}${ROPE}${WAVE}${k("y-glide", k("y-roll", `${GLIDER}${FLIP}`))}${THREE}${k("y-arrow", k("y-len", ARROW))}${k("y-names", "")}</svg>`;
 
 /* ---------- The style sheet ---------- */
 const S = ".y-pic", at = (n, ...xs) => (xs.length > 1 ? `:is(${xs.map((x) => `[data-${n}="${x}"]`).join()})` : `[data-${n}="${xs[0]}"]`);
@@ -118,7 +118,8 @@ ${on("view", ["ice"], ":is(.y-icev,.y-glide)", SHOW)}${inv("ice", "ice", [0], ".
 ${inv("ice", "ice", [2], ".y-glide", to(640, 556, 1.6))}${inv("ice", "ice", [2], ".y-tow0", SHOW)}${inv("ice", "ice", [2, 3], ".y-hare", `${SHOW};${to(866, 470, 1)}`)}${inv("ice", "ice", [2, 3], ".y-face", "transform:scaleX(-1)")}
 ${inv("ice", "ice", [3], ".y-glide", to(640, 524, 1.5))}${inv("ice", "ice", [3], ".y-roll", "transform:rotate(-30deg)")}${inv("ice", "ice", [3], ":is(.y-curve,.y-tow)", SHOW)}
 ${inv("ice", "ice", [1, 4], ".y-hare", `${SHOW};${to(400, 462, 0.9)}`)}${inv("ice", "ice", [4], ".y-glide", to(600, 556, 1.6))}${inv("ice", "ice", [1], ".y-glide", to(790, 556, 1.6))}${inv("ice", "ice", [1], ":is(.y-marks,.y-wave)", SHOW)}
-${S}:is(${at("box", "cover")},${at("names", "off")}) .y-names{opacity:0!important}`;
+${S}:is(${at("box", "cover")},${at("names", "off")}) .y-names{opacity:0}
+${on("box", ["cover"], ".y-signs", HIDE)}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
 export const scene = { css, svg, boxes };
