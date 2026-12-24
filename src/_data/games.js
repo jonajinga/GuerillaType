@@ -152,6 +152,7 @@ export default withPlaceIcons([
   },
   {
     id: "stars",
+    music: true,
     title: "Star Shooter",
     url: "/practice/star-shooter/",
     icon: "rocket",

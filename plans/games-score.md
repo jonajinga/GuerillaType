@@ -56,6 +56,7 @@ The shell does the rest.
 | Keep the Fire | How near the nearest creature is, and two logs or fewer | None | One log, or the Elder of the last wave: a heartbeat joins |
 | Boss Battle | The wind-up | The boss's health: a drum at each third | One heart, or the end of the fifth boss |
 | Skyline Guard | The lowest word over a tower that stands | None | The last tower, or the last 20 seconds of a Sprint |
+| Star Shooter | The nearest asteroid | None | The last life, or the last 15 seconds of a Sprint |
 | Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
 
 Each lair keeps the chords it has now, with a gait of its own.
@@ -77,7 +78,6 @@ Each lair keeps the chords it has now, with a gait of its own.
 
 | Game | What the music would do |
 | --- | --- |
-| Star Shooter | Danger is the nearest asteroid. Last is the last life. |
 | Catch the Word | Danger is the lowest word. Last is the last life, or the last seconds. |
 | Punctuation Storm | Danger is the lowest fragment. Last is the last shield, or the last seconds before the storm blows out. |
 | Fireworks | None during a show, whose bursts are its music. A ground alone could be tried under the pauses. |

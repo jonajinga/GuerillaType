@@ -42,7 +42,7 @@ export const CITY = {
 };
 /* Star Shooter: slower and open, over the chords of its glass. */
 export const SPACE = {
-  name: "space", bpm: 84, level: 0.8, push: 0.7, sing: 0.95,
+  name: "space", bpm: 84, level: 1.2, push: 0.7, sing: 0.95,
   chords: [[40, 59, 64, 66, 71, 73], [33, 57, 62, 64, 69, 71], [42, 57, 61, 66, 69, 73], [37, 56, 61, 64, 68, 71]],
   far: ["5 . . . . . . . . . 3 . . . . .", ". . . . . . 4 . . . . . . . 2 ."],
   pulse: "9 . . . 6 . 4 . 8 . . . 6 . 4 .",

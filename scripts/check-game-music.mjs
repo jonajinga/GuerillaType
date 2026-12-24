@@ -28,7 +28,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-game-music.mjs [--keys] */
 import { chromium } from "./lib/gate-browser.mjs";
 import { compose } from "../src/assets/js/games/score/notes.js";
-import { FIRE, RACE, CITY, LAIR_NAMES, lairTheme, tugTheme } from "../src/assets/js/games/score/themes.js";
+import { FIRE, RACE, CITY, SPACE, LAIR_NAMES, lairTheme, tugTheme } from "../src/assets/js/games/score/themes.js";
 import { PLACES } from "../src/assets/js/games/bout/places.js";
 import { TUG_PLACES } from "../src/assets/js/games/tug-rules.js";
 import { loud, mean, clicks } from "./lib/loudness.mjs";
@@ -39,7 +39,7 @@ const doing = (part) => (keysOnly ? part === "E" : part !== "E" && (!only.length
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
 const f = (v) => v.toFixed(1), peak = (chans) => chans.reduce((m, d) => d.reduce((q, v) => Math.max(q, Math.abs(v)), m), 0);
-const THEMES = [FIRE, RACE, CITY, ...LAIR_NAMES.map((n) => lairTheme(n, PLACES[n].chords)), ...TUG_PLACES.map((n) => tugTheme(n, PLACES[n].chords))];
+const THEMES = [FIRE, RACE, CITY, SPACE, ...LAIR_NAMES.map((n) => lairTheme(n, PLACES[n].chords)), ...TUG_PLACES.map((n) => tugTheme(n, PLACES[n].chords))];
 const DRUMS = ["beat", "more", "most"];
 
 /* ---- A ---- */
@@ -87,7 +87,7 @@ const next = () => {
   const s = window.__ttGame.snapshot(); if (s.state !== "play") return null;
   if (s.game === "race") return s.next;
   if (s.game === "boss") { if (s.phase !== "fight" || !s.word) return null; return s.guard && (s.target === "guard" || [...s.word].length - s.typed > 1) ? [...s.guard][s.guarded] : [...s.word][s.typed]; }
-  if (s.words && s.standing) { const w = (s.buffer && s.words.find((x) => x.text === s.target)) || s.words.slice().sort((a, b) => b.p - a.p)[0]; return w ? [...w.text][s.buffer ? [...s.buffer].length : 0] : null; }
+  if (s.rocks || s.standing) { const all = s.rocks || s.words, w = (s.buffer && all.find((x) => x.text === s.target)) || all.slice().sort((a, b) => b.p - a.p)[0]; return w ? [...w.text][s.buffer ? [...s.buffer].length : 0] : null; }
   if (s.phase === "rest") return (s.card || s.cards[0])[s.cardAt];
   if (s.phase !== "wave") return null; if (s.flareAt) return "flare"[s.flareAt];
   const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
@@ -227,6 +227,8 @@ if (doing("C")) {
     played("Keep the Fire", "/practice/keep-the-fire/", pace("fire-short", 15), { rate: 5, gap: 0, limit: 150000 }, "win"),
     played("Keep the Fire", "/practice/keep-the-fire/", pace("fire-short", 100), { rate: 2, gap: 900 }, "loss"),
     played("Skyline Guard", "/practice/guard/", {}, { rate: 6, gap: 2500 }, "loss"),
+    played("Star Shooter", "/practice/star-shooter/", {}, { rate: 4, gap: 2500 }, "loss"),
+    played("Star Shooter, a new best in a Sprint", "/practice/star-shooter/?mode=sprint", {}, { rate: 3, gap: 0, best: "stars-sprint" }, "win"),
     /* A round that cannot be won, and one that is lost, end brightly on a new best. */
     played("Skyline Guard, a new best in a Sprint", "/practice/guard/?mode=sprint", {}, { rate: 6, gap: 0, best: "skyline-sprint" }, "win"),
     played("Skyline Guard, a new best with every tower down", "/practice/guard/", {}, { rate: 6, gap: 300, best: "skyline-classic", limit: 150000 }, "win"),
@@ -269,7 +271,7 @@ if (doing("D")) {
 /* ---- E ---- */
 if (doing("E")) {
   console.log("\nE. a key to its paint");
-  for (const [name, url, key] of [["Typing Race", "/practice/race/", null], ["Keep the Fire", "/practice/keep-the-fire/", "fire-short"], ["Boss Battle", "/practice/boss/", "boss-battle"], ["Skyline Guard", "/practice/guard/", null]].filter(([, u]) => !game || u.includes(game))) {
+  for (const [name, url, key] of [["Typing Race", "/practice/race/", null], ["Keep the Fire", "/practice/keep-the-fire/", "fire-short"], ["Boss Battle", "/practice/boss/", "boss-battle"], ["Skyline Guard", "/practice/guard/", null], ["Star Shooter", "/practice/star-shooter/", null]].filter(([, u]) => !game || u.includes(game))) {
     const { ctx, p } = await open(url, key ? { gamePace: { [key]: 50 } } : {}), cdp = await ctx.newCDPSession(p);
     await p.evaluate(() => { window.__late = { on: [], off: [], first: [], turned: [] }; let n = 0, was = true; addEventListener("keydown", (e) => { const on = window.__on !== false, at = e.timeStamp, to = !n++ ? "first" : on !== was ? "turned" : on ? "on" : "off"; was = on; requestAnimationFrame(() => { const m = new MessageChannel(); m.port1.onmessage = () => window.__late[to].push(performance.now() - at); m.port2.postMessage(0); }); }, true); });
     /* Silenced as a background sound silences it: a press of the switch saves the
