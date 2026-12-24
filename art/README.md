@@ -13,4 +13,6 @@ Approved drawings, kept here so the builds that wire them into the site have the
 
 - `films/`: the scripts that film the introduction video and the short films from a local build, with their captions and the words for their posts (22 December 2026). No video file is kept here; `films/README.md` says how to run them.
 
+- `trials/sky/`: the playable trial of new stages for Skyline Guard and Star Shooter (`plans/games-art.md`, step 2). `build.mjs` makes the page into `.cache/sky-trial/`, and `measure.mjs` times its keys, counts its flashes, and measures its sound. Nothing here is in the site until the owner has played it.
+
 All drawn fresh for the site; the site's own work is dedicated to the public domain.

@@ -54,7 +54,7 @@ const shade = (s, L) => { if (s.a >= 0) return 1; const t = (-s.a * FLAT) / L[2]
 const LIGHT = [-0.6, 0.68, 0.42];
 const icy = (base, more) => (s) => { const n = 0.94 + 0.12 * fbm(s.x * 6 + 3, s.a * 6, s.b * 6 + 1, 4); return more ? more(s, base.map((v) => v * n)) : base.map((v) => v * n); };
 const over = (k, to, w) => [mix(k[0], to[0], w), mix(k[1], to[1], w), mix(k[2], to[2], w)];
-const LOOK = {
+export const LOOK = {
   mimas: { skin: icy([196, 194, 190]), rough: 0.2, holes: craters(303, 80, { big: [[-0.34, 0.12, 0.33]] }) },
   enceladus: { skin: icy([240, 246, 252], (s, k) => { let c = k; const cut = Math.exp(-(((fbm(s.x * 2.4 + 2, s.a * 2.4 + 4, s.b * 2.4, 3) - 0.5) / 0.012) ** 2)) * 0.28; c = over(c, [150, 190, 220], cut); for (let i = 0; i < 4; i++) { const off = s.a + 0.5 + i * 0.09 + 0.05 * Math.sin(s.x * 5 + i) - s.x * 0.12, w = Math.exp(-((off / 0.016) ** 2)) * (1 - smooth(0.3, 0.62, Math.abs(s.x + 0.04))); c = over(c, [92, 160, 206], w * 0.8); } return c; }), rough: 0.06, holes: craters(404, 14) },
   tethys: { skin: icy([222, 220, 214], (s, k) => { const v = s.x + 0.42 + 0.18 * s.a * s.a - 0.05 * Math.sin(s.a * 9), w = Math.exp(-((v / 0.03) ** 2)); return over(k, [120, 118, 116], w * 0.7); }), rough: 0.12, holes: craters(505, 46, { big: [[0.3, 0.34, 0.36]] }) },

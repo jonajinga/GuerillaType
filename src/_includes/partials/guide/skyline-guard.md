@@ -1,25 +1,25 @@
 ## Skyline Guard
 
-[Skyline Guard](/practice/guard/) sends words falling toward six cities, and you type one to fire a missile that bursts it in the sky. It trains you to choose the most urgent word on the screen and type it cleanly under pressure.
+[Skyline Guard](/practice/guard/) sends words falling toward six towers in a river city, and you type one to shoot it down. It trains you to choose the most urgent word on the screen and type it cleanly under pressure.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-skyline", "phone", "The Skyline Guard start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Skyline Guard start screen on a phone." %}
+{% guideShot "game-skyline", "phone", "The Skyline Guard start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a gorilla at a launcher named Classic and a city named for its hour, each with an arrow that opens the others, and a wide Start button.", "The Skyline Guard start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-skyline", "computer", "The Skyline Guard start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Skyline Guard start screen on a computer." %}
+{% guideShot "game-skyline", "computer", "The Skyline Guard start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a gorilla at a launcher named Classic and a city named for its hour, each with an arrow that opens the others, and a wide Start button.", "The Skyline Guard start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
 ### What you do in Skyline Guard
 
-Six cities stand in a row along the ground, with a launcher in the middle. The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter. The last letter fires a missile, and the word bursts.
+Six towers stand along the river, and your gorilla sits at a launcher in the middle. The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter. The last letter fires, and the word breaks. What falls follows the length of the word: an ember, ice, green fire, or a stone.
 
-A word that reaches the ground knocks down the city under it and breaks your combo. A word on its way to a city already down has a dashed edge: it can do no more harm there, though letting it land still breaks your combo.
+A word that reaches a tower brings it down and breaks your combo. A word on its way to a tower already down has a dashed edge: it can do no more harm there, though letting it land still breaks your combo.
 
 ### How a round of Skyline Guard begins and ends
 
-Choose a mode and press **Start**. After the countdown the first wave falls. Classic ends when every city is down. Sprint ends after 2 minutes. Pause, then **End round**, ends either one early.
+The first picture is the mode, and the second is the hour of the city: Dusk, Snow, Rain, or Dawn. Press either to choose another, then press **Start**. The hour is drawn by chance before each round until you choose one, and all four play the same. After the countdown the first wave falls. Classic ends when every tower is down. Sprint ends after 2 minutes. Pause, then **End round**, ends either one early.
 
 ### How Skyline Guard is scored
 
