@@ -88,6 +88,12 @@ export default {
         covers: ["game:worldbyworld", "page:/practice/world-by-world/"],
         also: ["star-by-star", "games", "game-bests", "accuracy-before-speed"],
         open: [{ label: "Open World by World", href: "/practice/world-by-world/" }] },
+      { slug: "all-hands", title: "All Hands",
+        summary: "How to crew the patched airship: calling your orders, working your controls, the line, a clean call, all hands, and the five legs.",
+        asks: ["all hands game", "airship game", "crew game", "call orders by typing", "what are the three dots", "keep the ship up", "work a control", "mail run"],
+        covers: ["game:crew", "page:/practice/all-hands/"],
+        also: ["games", "game-bests", "keep-the-fire", "typing-golf"],
+        open: [{ label: "Open All Hands", href: "/practice/all-hands/" }] },
     ] },
     { title: "Around the games", articles: [
       { slug: "boss-raid", title: "Boss raid", accounts: true, rooms: true,

@@ -337,6 +337,8 @@ const BOTH_BUILDS = ["child-settings", "boot-recovery", "keyboard-one-for-one", 
   "race-record",
   /* Ciphers (plans/guerrilla-theme.md, item 9), in both builds, as asked. */
   "ciphers",
+  /* All Hands (plans/crew-game.md), in both builds, as asked. */
+  "crew",
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the
      camp's card only with accounts, against a stand-in service. */
   "typing-golf",
@@ -429,10 +431,11 @@ const BOTH_BUILDS = ["child-settings", "boot-recovery", "keyboard-one-for-one", 
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
-/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer"];
+/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; crew times a scripted typist; quarters-perf slows the CPU four times and times the picture's draw) */
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer", "crew"];
 const LAST = "upgrade";
 const NOT_RUN = {
+  "crew-flash": "not part of this run: it counts flashes in sixteen cases in two themes and takes about an hour; run `npm run crew-flash` on its own after a change to the game's drawing",
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",
 };
 const NETWORK = {

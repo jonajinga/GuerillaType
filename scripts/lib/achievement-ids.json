@@ -585,5 +585,11 @@
  "2026-12-24, world by world": [
   "worldbyworld-first",
   "worldbyworld-5"
+ ],
+ "2026-12-23, all hands": [
+  "crew-leg",
+  "crew-mail",
+  "crew-clean",
+  "crew-early"
  ]
 }

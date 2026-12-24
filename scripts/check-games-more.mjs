@@ -4,5 +4,5 @@
    What each part checks, and which gate takes which, is at the top of
    scripts/check-games.mjs. Usage: BASE_URL=http://127.0.0.1:PORT
    npm run games-more */
-process.env.GAMES_PARTS = "golf, ciphers, fireworks, fire, starbystar, worldbyworld";
+process.env.GAMES_PARTS = "golf, ciphers, fireworks, fire, starbystar, worldbyworld, crew";
 await import("./check-games.mjs");

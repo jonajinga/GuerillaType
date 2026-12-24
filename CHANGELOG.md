@@ -6,8 +6,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Desert arches, under the reef, northern lights, lighthouse in a storm, over Jupiter, and Saturn's rings, so Fireworks has sixteen places. The owner asked for "many many more backgrounds", with "things like the moon, mars, other planets".
 - Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
-- What is true: how hard each world pulls, how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
+- What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
+
+## Release 933: All Hands, alone (2026-12-24)
+
+- `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.
+- The scenery kit (`games/scenery/`) and `lib/og/figure.js` are taken unchanged from the branches that own them.
+- `RULES.SOLO_EASE` went from 0.93 to 0.952: with the game's own three, whose speeds follow their tempers, a typist at 80 wpm brought the mail in 28 runs in 100, under the band.
+- The owner, December 24, 2026, after playing it: "yes, all hands is good to go". Before that: nothing of the scenery is drawn over a crew window (the gate draws each moment with and without it), a tilted ship is always laid from its cached picture, which was most of the flash near the limit at 1440, and `window.__ttCrew` gives a copy to read and the writing half only to a driven browser. The end card marks each seat.
+- One monthly mission from February 2027, six runs, since the missions gate asks one of every game.
+- Not built: One at a time, Today's run, the logbook, choosing the crew, and playing together.
 
 ## Release 932: The whole photograph of a race's finish (2026-12-24)
 

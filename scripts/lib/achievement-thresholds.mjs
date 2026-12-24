@@ -474,6 +474,10 @@ gtot("starbystar-dawn", "a night of Star by Star typed until dawn (wins)", GAME_
 const worldsP = (n) => P({ gameStats: { rounds: 1, byMode: {}, worldbyworld: { figures: Object.fromEntries(["sun", "moon", "mars", "jupiter", "saturn"].slice(0, n).map((c) => [c, { w: 40, c: 5, n: 1 }])) } } });
 row("worldbyworld-first", "one world of World by World typed", ...pp(() => worldsP(1), () => worldsP(0)));
 row("worldbyworld-5", "five worlds of World by World typed", ...pp(() => worldsP(5), () => worldsP(4)));
+gmax("crew-leg", "a leg of All Hands made (bestCount)", GAME_KEYS.crew, "bestCount", 1, ["stars-classic"]);
+gtot("crew-mail", "the mail brought in once in All Hands (wins)", GAME_KEYS.crew, "wins", 1);
+gtot("crew-clean", "a run of All Hands with every call clean (cleanRuns)", GAME_KEYS.crew, "cleanRuns", 1);
+gtot("crew-early", "ten controls of All Hands worked early (early)", GAME_KEYS.crew, "early", 10);
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

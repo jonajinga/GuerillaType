@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The controls</title>
+<link rel="stylesheet" href="trial.css">
+<link rel="stylesheet" href="controls.css">
+<style>
+main{padding:12px 8px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(auto-fill,220px);gap:10px;justify-content:center}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar">
+  <button class="btn s" id="theme">Theme</button>
+  <button class="btn s" id="motion">Motion: on</button>
+  <button class="btn s" id="step">Next setting</button>
+  <button class="btn s" id="ring">Ring</button>
+  <button class="btn s" id="urgent">Urgent</button>
+  <button class="btn s" id="hold">Type</button>
+  <button class="btn s" id="short">Keyboard up</button>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<script type="module">
+import { CONTROLS } from "./crew-words.js";
+import { controlTile } from "./crew-controls.js";
+
+const q = new URLSearchParams(location.search);
+const root = document.documentElement, $ = (id) => document.getElementById(id);
+if (q.get("theme")) root.dataset.theme = q.get("theme");
+const list = [...CONTROLS];
+if (q.get("sort")) list.sort((a, b) => a.kind.localeCompare(b.kind));
+const tiles = list.map((c) => {
+  const t = controlTile(c);
+  const tile = { ...t, c, s: { at: 0, wanted: -1, typed: 0, held: false, urgent: 0 } };
+  tile.draw = (more) => tile.update({ ...tile.s, ...more });
+  tile.draw();
+  $("grid").append(t.el);
+  return tile;
+});
+const all = (change, more) => tiles.forEach((t) => { change(t); t.draw(more?.(t)); });
+const other = (t) => (t.s.at + 1) % t.c.settings.length;
+$("theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; };
+$("motion").onclick = () => {
+  const off = root.dataset.motion !== "off";
+  if (off) root.dataset.motion = "off"; else delete root.dataset.motion;
+  $("motion").textContent = `Motion: ${off ? "off" : "on"}`;
+};
+$("step").onclick = () => all((t) => { t.s.at = other(t); t.s.wanted = -1; t.s.typed = 0; t.s.held = false; }, () => ({ worked: true }));
+$("ring").onclick = () => all((t) => { t.s.wanted = t.s.wanted < 0 ? other(t) : -1; });
+$("urgent").onclick = () => all((t) => { t.s.urgent = t.s.urgent ? 0 : 0.8; });
+$("hold").onclick = () => all((t) => { t.s.held = !t.s.held; t.s.typed = t.s.held ? t.c.name.length + 3 : 0; });
+$("short").onclick = () => $("grid").classList.toggle("short");
+/* ?show=1: each kind of state on a few tiles, for the pictures. */
+if (q.get("show")) {
+  tiles.forEach((t, i) => {
+    if (i % 3 === 1) t.s.at = 1;
+    if (i % 5 === 2) t.s.at = t.c.settings.length - 1;
+    if (i % 11 === 3) t.s.wanted = other(t);
+    if (i % 13 === 5) { t.s.held = true; t.s.typed = t.c.name.length + 3; }
+    t.draw();
+  });
+}
+if (q.get("at") !== null) all((t) => { t.s.at = Math.min(+q.get("at"), t.c.settings.length - 1); });
+if (q.get("short")) $("grid").classList.add("short");
+window.ready = true;
+</script>
+</body>
+</html>
