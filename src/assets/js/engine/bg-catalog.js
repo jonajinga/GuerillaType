@@ -42,9 +42,6 @@ export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
 const ALL_STATIONS = [
   { id: "st-lofi", kind: "station", name: "Lo-fi", own: true },
   { id: "st-quiet-piano", kind: "station", name: "Quiet piano", own: true },
-  { id: "st-lively-piano", kind: "station", name: "Lively piano" },
-  { id: "st-bach", kind: "station", name: "Bach at the keyboard" },
-  { id: "st-strings", kind: "station", name: "Strings" },
   { id: "st-long-still", kind: "station", name: "Long and still" },
 ];
 export const bgStationsHere = () => ALL_STATIONS.filter((s) => s.own || dataBase().origin);
