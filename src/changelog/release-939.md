@@ -1,7 +1,7 @@
 ---
-release: tba-fireworks-six
+release: 939
 date: 2026-12-24
-order: 9836
+order: 979
 title: "Fireworks under the sea and over Jupiter"
 labels: [games]
 ---
