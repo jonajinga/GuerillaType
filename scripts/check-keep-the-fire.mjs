@@ -39,6 +39,11 @@
         time; Tonight and the watch play, with their creatures drawn;
         the watch alone offers a choice of words, and a watch on a list
         chosen is drawn from that list and asks for no place on the board.
+    15. The places (games/fire-stage.js PLACES): the clearing, the river
+        and the snow each paint a picture of their own in under a quarter
+        of a second; the clearing is what the stage paints when no place
+        is named; snow falls, and not with motion reduced; and at the
+        river what wades has rings round its feet.
    And in Node again, before the browser:
     13. Tonight and the watch: a date gives one night, and another date
         another; the same keys give the same night; Tonight's balance;
@@ -451,6 +456,32 @@ console.log("\n## 14. The ways");
   const keptList = await p.evaluate(() => document.getElementById("gx-firewords-in").value);
   await p.selectOption("#gx-firewords-in", "");
   chk(keptList === "en-birds", "and the list chosen is kept for the next watch", keptList);
+  chk(!errors.length, "no error", errors.join("; "));
+  await ctx.close();
+}
+
+console.log("\n## 15. The places");
+{
+  const ctx = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await p.goto(`${B}/practice/keep-the-fire/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  const src = await p.evaluate(() => { const u = [...performance.getEntriesByType("resource")].map((r) => r.name).find((n) => /\/games\/fire\.js/.test(n)); return u ? u.replace(/fire\.js/, "fire-stage.js") : "/assets/js/games/fire-stage.js"; });
+  const r = await p.evaluate(async (url) => {
+    const S = await import(url), out = { ids: Object.keys(S.PLACES), ms: {}, sum: {}, moved: {}, ring: {} };
+    const make = (place, reduced) => { const host = document.createElement("div"); host.style.cssText = "position:fixed;left:0;top:0;width:900px;height:560px;visibility:hidden"; host.innerHTML = "<canvas></canvas>"; document.body.append(host); const wood = S.createWood(host.querySelector("canvas"), place === undefined ? { reduced } : { reduced, place }); wood.resize(900, 560); return { host, wood }; };
+    const kept = (host) => { const g = host.querySelector("canvas"), d = g.getContext("2d").getImageData(0, 0, g.width, g.height).data; let n = 0; for (let i = 0; i < d.length; i += 97) n = (n * 31 + d[i]) >>> 0; return n; };
+    const live = (host) => { const g = [...host.querySelectorAll("canvas")].pop(), d = g.getContext("2d").getImageData(0, 0, g.width, g.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+    const still = { creatures: [], logs: 5, waves: 5, wave: 1, phase: "wave", target: null };
+    for (const place of [undefined, ...out.ids]) { const { host, wood } = make(place, true); out.ms[place || "none"] = Math.round(wood.baked); out.sum[place || "none"] = kept(host); host.remove(); }
+    for (const reduced of [false, true]) { const { host, wood } = make("snow", reduced), a = make("clearing", reduced); for (const w of [wood, a.wood]) { for (let i = 0; i < 30; i++) w.step(1 / 60, 5, []); w.draw(still, { lightAt: 0.45, done: 0, mood: "calm" }); } out.moved[reduced ? "reduced" : "full"] = live(host); out.moved[reduced ? "clearingReduced" : "clearing"] = live(a.host); host.remove(); a.host.remove(); }
+    for (const place of ["river", "clearing"]) { const { host, wood } = make(place, true), c = { id: 1, kind: "beetle", text: "river", done: 0, p: 0.8, at: -0.9, seed: 1, drift: 0, speed: 0 }, s = { ...still, creatures: [c] }; wood.step(1 / 60, 5, [c]); wood.draw(still, { lightAt: 0.45, done: 0, mood: "calm" }); const none = live(host); wood.draw(s, { lightAt: 0.45, done: 0, mood: "calm" }); out.ring[place] = live(host) - none; host.remove(); }
+    return out;
+  }, src);
+  chk(r.ids.join() === "clearing,river,snow", "three places: the clearing, the river and the snow", r.ids.join(", "));
+  chk(new Set([r.sum.clearing, r.sum.river, r.sum.snow]).size === 3 && r.sum.none === r.sum.clearing, "each paints a picture of its own, and the clearing is what is painted when no place is named");
+  chk(Object.values(r.ms).every((ms) => ms < 250), "each kept picture is painted in under a quarter of a second", JSON.stringify(r.ms));
+  chk(r.moved.full > r.moved.reduced + 60 && r.moved.reduced <= r.moved.clearingReduced, "snow falls in the snow, and not with motion reduced: then it draws no more than the clearing does", JSON.stringify(r.moved));
+  chk(r.ring.river > r.ring.clearing + 20, "at the river what wades has rings round its feet", JSON.stringify(r.ring));
   chk(!errors.length, "no error", errors.join("; "));
   await ctx.close();
 }
