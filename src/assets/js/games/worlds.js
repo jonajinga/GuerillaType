@@ -108,7 +108,7 @@ export default {
           score: wpm, count: s.clears.length, counts: done, typedMs, untilMs: typedMs,
           title: done ? `${nameOf(id)} is whole` : "Round ended",
           rows: [["Lines clear", `${clear} of ${of}`], ["Found", `${Object.keys(found).length} of ${ORDER.length}`]],
-          tip: !done ? "A world is kept when its last line is typed." : clear < of ? "A line typed with a wrong key leaves its part in haze. Type the story again to clear it." : "",
+          tip: !done ? "A world is kept when its last line is typed." : clear < of ? "Type the story again to clear the haze." : "",
           ...(then ? { next: { label: `Next: ${inLine(then)}`, go: () => choose(then) } } : {}),
           keep: (p) => { if (done) p.gameStats.worldbyworld = { figures: found }; },
         };

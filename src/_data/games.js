@@ -367,8 +367,8 @@ export default withPlaceIcons([
     url: "/practice/world-by-world/",
     icon: "worldbyworld",
     changeLabel: "Choose a world",
-    rule: "Type a line, and something of the world comes out of the dark.",
-    goal: "Type the story of a world. Each line brings a part of it into the sky.",
+    rule: "Type a line, and a part of the world comes out of the dark.",
+    goal: "Type a line, and a part of the world comes out of the dark.",
     hook: "Each line of a story brings a part of a world out of the dark: its clouds, its rings, a moon, or a craft on its way past.",
     why: "It trains you to type whole sentences steadily, because a clean line leaves a clear picture.",
     modes: [

@@ -5595,27 +5595,27 @@
     "file": "game-worldbyworld-computer-dark.webp",
     "width": 1568,
     "height": 464,
-    "bytes": 15636,
-    "sha": "f86f428f478a3712a132a2d7183901a74a1782bfc9f9f87347315ad80043cbf1",
+    "bytes": 15200,
+    "sha": "7aa33c9331366b59aa273c014f380285a401d5128af06e1fd5939905c2e52b8e",
     "fp": {
       "off": {
-        "hash": "3d45ccc724e80914a0187064d9fbbccd00d26b3799afc52a6e66f7e2b6da4357",
+        "hash": "fb9d7a3fd2b0b7e0cfbc570a5ac53a219d9efebc75b3d24b2dab71851fc1309e",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "3d45ccc724e80914a0187064d9fbbccd00d26b3799afc52a6e66f7e2b6da4357",
+        "hash": "fb9d7a3fd2b0b7e0cfbc570a5ac53a219d9efebc75b3d24b2dab71851fc1309e",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
@@ -5626,27 +5626,27 @@
     "file": "game-worldbyworld-computer-light.webp",
     "width": 1568,
     "height": 464,
-    "bytes": 16132,
-    "sha": "f4fd3b8fe996e9b5368c6c31a4be34989fb3f2012c7e089ed33e6ccdb2d60717",
+    "bytes": 15664,
+    "sha": "a01ce145eea108980aacd1ea21c9548ba7adc0c13a3360987424e669cf612bbe",
     "fp": {
       "off": {
-        "hash": "960e32b80cfd65b3158f05ef8930ad45f8928962b3d186e724afb40b68a41297",
+        "hash": "f3e5e09a7fec37b4bdb49aa3d21ca46e14cb0551417d74d0fbe0870527a3faad",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "960e32b80cfd65b3158f05ef8930ad45f8928962b3d186e724afb40b68a41297",
+        "hash": "f3e5e09a7fec37b4bdb49aa3d21ca46e14cb0551417d74d0fbe0870527a3faad",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
@@ -5657,27 +5657,27 @@
     "file": "game-worldbyworld-phone-dark.webp",
     "width": 748,
     "height": 572,
-    "bytes": 14458,
-    "sha": "9a087a366ad993f2f356565fa2bdcfaaea7a76288a10ef0713b9fb4b884b6e7b",
+    "bytes": 14046,
+    "sha": "4085d494d267f4463069df53f053859513b49a7d82eaad009e51508623a1a36c",
     "fp": {
       "off": {
-        "hash": "ff1239021d5873f76a5f966b4fe8db2dc9e005e7c95aac3c928df9603f23809d",
+        "hash": "1b237decccddebc800cfa8848fc3949d2ea6f5d97d08a28de2f361f05775dbc3",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "ff1239021d5873f76a5f966b4fe8db2dc9e005e7c95aac3c928df9603f23809d",
+        "hash": "1b237decccddebc800cfa8848fc3949d2ea6f5d97d08a28de2f361f05775dbc3",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
@@ -5688,27 +5688,27 @@
     "file": "game-worldbyworld-phone-light.webp",
     "width": 748,
     "height": 572,
-    "bytes": 15262,
-    "sha": "047cf1b662faa55397f1d4e500e128fd6649d4eeaafd4eb5e478e2e2e74cb66d",
+    "bytes": 14552,
+    "sha": "7d399c6031ad8840c47597cb44f70bf8597d282c7b2ead495b259a7488142ba7",
     "fp": {
       "off": {
-        "hash": "6895c342f892f98dad308c75f038c675c162bb02feb0206ed77e7aca5357966e",
+        "hash": "55690e9b837b204b515c21697dc322ffafda9b1071b51ca65e5b70d5623e119a",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "6895c342f892f98dad308c75f038c675c162bb02feb0206ed77e7aca5357966e",
+        "hash": "55690e9b837b204b515c21697dc322ffafda9b1071b51ca65e5b70d5623e119a",
         "n": 23,
         "texts": [
           "Games",
           "Start with the Sun",
-          "Type a line, and something of the world ",
+          "Type a line, and a part of the world com",
           "World by World"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
