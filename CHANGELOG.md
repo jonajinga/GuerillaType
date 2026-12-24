@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 917: two at one keyboard (2026-12-24)
+
+- F7 of plans/families.md, for one computer. /games/race-of-two/ splits the keyboard in two halves by the keys themselves (`ROW_CODES`), whatever the layout, and gives each half words it can type (games/two/words.js, or the chosen language's commonest). A half with fewer than 24 words makes it By turns.
+- Each road is 30 seconds of its driver's usual, found in a warm-up and refined by each race, so one train is the usual of both. It takes the place of the kites and the cloud in the plan.
+- Two letters skipped into one while the other player has a key down is a key the keyboard lost: it is given back, and four or more of them, over 5 in 100, offer By turns.
+- The road and the cars are Typing Race's (games/course/), with a second driver and a train.
+- The gate counts the flashing of whole races, slow and quick, wide and narrow, by `scripts/lib/flash.mjs`: two in a second at most. The road was first five near the finish; it is shorter now, its land blurs as it passes, and the sight moves slowly.
+- `gt:two` holds the two names and the way of racing, on this computer alone, for 90 days. No speed is kept or sent. The new gate, `race-of-two`.
+
 ## Release 916: a hare, a stork, and a page about frogs (2026-12-24)
 
 - How computers work's sixth and last unit, The web, for age 11 and up (art/stories/web.mjs, art/subjects/computers-web.mjs). Twelve lines, six terms, and six questions, from six pages: three standards of the Internet, two guides to the web, and a history of it, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-web.md). The four pages in it are written once, and the text with its tags and the browser's picture are both drawn from that, so that they always agree. Its lines are the first to hold < and >, and each is typed as it stands.

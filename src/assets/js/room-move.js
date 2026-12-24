@@ -20,9 +20,10 @@ const DB = "gt-rooms", STORE = "rooms";
 /* What belongs to the browser and not to a person: the room itself, the
    device's id, the two choices about being counted, which an adult
    makes for the whole computer, the picture books begun together, which
-   anyone there may finish (story/book.js), and the counts of a child's
+   anyone there may finish (story/book.js), the two names of a race at
+   one keyboard (games/two/rules.js), and the counts of a child's
    letters, which the adult's page of a family reads (key-weeks.js). */
-const STAYS = new Set([KEY_ROOM, KEY_LAST, "tt:device-id", "tt:count-visits", "tt:count-passages", "gt:books", "gt:key-weeks"]);
+const STAYS = new Set([KEY_ROOM, KEY_LAST, "tt:device-id", "tt:count-visits", "tt:count-passages", "gt:books", "gt:two", "gt:key-weeks"]);
 
 function db() {
   return new Promise((resolve, reject) => {
