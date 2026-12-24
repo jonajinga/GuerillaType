@@ -1,7 +1,7 @@
 ---
 release: 880
 date: 2026-12-24
-order: 912
+order: 913
 title: "Who said that?"
 labels: [lessons]
 ---
