@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-/* The music of the games played together (pages/play-together-page.js;
-   plans/games-score.md), in rounds beside seats the game plays. What a theme
-   sounds like is game-music's to hold; here is what the page does with it.
+/* The games' music where it needs a build with accounts (plans/games-score.md):
+   in the games played together (pages/play-together-page.js), in rounds beside
+   seats the game plays, and in a child's place. What a theme sounds like is
+   game-music's to hold.
 
      A. Nothing is started before the first key, nor by a key of the countdown.
         The first key makes no part of the music, and the music waits for its
@@ -14,9 +15,12 @@
         turned off.
 
      D. Tug of War's own beat and the music's fall together.
+     E. In a child's place the games have their music. Turned off there it stays
+        off for that child, and another child's place and the adult's are as they
+        were.
 
    Needs a build with accounts and rooms.
-   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-together-music.mjs [--game=raid] */
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-together-music.mjs [--game=raid|tug|child] */
 import { chromium } from "./lib/gate-browser.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -128,6 +132,39 @@ for (const game of GAMES) {
     await ctx.close();
   });
   let at = 0; await Promise.all([0, 1, 2].map(async () => { while (at < jobs.length) { const j = jobs[at++]; try { await j(); } catch (e) { chk(false, "a round could not be played", String(e).split("\n")[0]); } } }));
+}
+if (!wanted || wanted === "child") {
+  console.log("\nA child's place");
+  const mods = `const v = (document.querySelector('script[src*="main.js"]')?.src.match(/\\?v=.*$/) || [""])[0], m = (f) => import("/assets/js/" + f + v);`, run = (p, body) => p.evaluate(`(async () => { ${mods} ${body} })()`);
+  const URLS = ["/practice/race/", "/practice/keep-the-fire/", "/practice/boss/"], ctx = await browser.newContext({ viewport: { width: 1280, height: 850 }, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  const key = () => {
+    const s = window.__ttGame.snapshot(); if (s.state !== "play") return null; if (s.game === "race") return s.next;
+    if (s.game === "boss") return s.phase !== "fight" || !s.word ? null : s.guard && s.target === "guard" ? [...s.guard][s.guarded] : [...s.word][s.typed];
+    if (s.phase === "rest") return (s.card || s.cards[0])[s.cardAt]; if (s.phase !== "wave") return null;
+    const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0]; return !c ? null : c.gnats ? c.gnats[0] : [...c.text][c.done];
+  };
+  /* A round begun, and what its start screen, its place, and its music are. */
+  const look = async (url) => {
+    await p.goto(B + url, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+    const at = await p.evaluate(() => ({ child: document.documentElement.hasAttribute("data-child"), shown: document.getElementById("gx-sound").checkVisibility() && document.getElementById("gx-sound").getAttribute("aria-pressed") }));
+    await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 });
+    for (let n = 0, end = Date.now() + 25000; n < 8 && Date.now() < end;) { const k = await p.evaluate(key); if (k) { n++; await p.keyboard.press(k === " " ? "Space" : k); } await p.waitForTimeout(k ? 90 : 20); }
+    const want = at.shown === "true", got = await p.waitForFunction((w) => !!window.__ttGame.music().playing === w, want, { timeout: 10000 }).then(() => true, () => false);
+    if (!want) await p.waitForTimeout(900);
+    return { ...at, plays: await p.evaluate(() => !!window.__ttGame.music().playing), got, name: await run(p, `return (await m("profiles.js")).getActive().name;`) };
+  };
+  const all = async (urls, name, child, on, what) => { const rows = []; for (const u of urls) rows.push(await look(u)); chk(rows.every((r) => r.name === name && r.child === child && r.shown === String(on) && r.plays === on), `E. ${what}`, JSON.stringify(rows)); };
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await run(p, `(await m("profiles.js")).updateActive((x) => { x.name = "The adult"; return x; }); const k = await m("child-room.js"); await k.addChild({ name: "Mia" }); await k.choose(await k.addChild({ name: "Leo" })); await (await m("room-move.js")).moveTo("child");`);
+  await all(URLS, "Leo", true, true, "in a child's place each game has its music");
+  await p.goto(B + URLS[0], { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame); await p.click("#gx-sound");
+  await all(URLS, "Leo", true, false, "turned off there on one start screen, it stays off in each");
+  await run(p, `const P = await m("profiles.js"); P.setActiveId(P.getProfiles().find((x) => x.name === "Mia").id);`);
+  await all(URLS.slice(0, 1), "Mia", true, true, "another child still has it");
+  await p.goto(`${B}/who/`, { waitUntil: "load" }); await run(p, `await (await m("room-move.js")).moveTo("own");`);
+  await all(URLS, "The adult", false, true, "and so has the adult");
+  chk(!errors.length, "E. no page errors", errors.join(" | ")); await ctx.close();
 }
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);

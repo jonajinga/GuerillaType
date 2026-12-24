@@ -61,7 +61,7 @@ Each lair keeps the chords it has now, with a gait of its own.
 
 ## The games played together
 
-`pages/play-together-page.js` owns the music there, as the shell does elsewhere. A round names its theme in `mood()`, since the room draws the order of the bosses and the place. A key of the countdown begins nothing. There is no pause, so a hidden page is what silences it. `npm run together-music` plays them.
+`pages/play-together-page.js` owns the music there, as the shell does elsewhere. A round names its theme in `mood()`, since the room draws the order of the bosses and the place. A key of the countdown begins nothing. There is no pause, so a hidden page is what silences it. `npm run together-music` plays them. It also tries a child's place, which keeps the games' music: sound is not on the list of what a child's place goes without.
 
 | Game | Danger | Progress | Last |
 | --- | --- | --- | --- |
