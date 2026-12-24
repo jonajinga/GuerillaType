@@ -189,6 +189,17 @@ main:not(:has([data-lc=recipe],[data-lc=proverb],[data-lc=songs],[data-lc=storie
 .collection__row-actions .btn--icon{color:var(--fg-2)}
 .collection__row-actions .btn--icon .icon{width:1.25rem;height:1.25rem}
 .collection__row-actions .btn--icon[disabled]{opacity:.35}
+.collection__list li + li{margin-top:var(--space-2)}
+/* One text has no place to move to: no number and no arrows. */
+.collection__list--one li::before{content:none}
+/* On a phone a long text takes the row's whole width, and its buttons go
+   under it. */
+@media (max-width:600px){
+  .collection__list:not(.collection__list--one) li{position:relative;flex-wrap:wrap;padding-left:2em}
+  .collection__list:not(.collection__list--one) li::before{position:absolute;left:0;top:0}
+  .collection__list:not(.collection__list--one) .collection__text{max-width:100%}
+  .collection__row-actions{margin-left:auto}
+}
 .collection__empty{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .collection__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:auto}
 

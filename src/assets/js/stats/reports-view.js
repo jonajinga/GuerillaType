@@ -346,22 +346,30 @@ export function libraryWanted(profile) {
 /* ── The rows' figures (S2) ───────────────────────────────────────── */
 
 const count = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-/* The four findings, each over its report's own opening range (S9). */
+/* The four findings, each over its report's own opening range (S9), or
+   over all time for somebody with no run in it. From the first run each
+   says something true, before there is enough to compare: a tile with
+   only a name on it looked broken. */
 export function reportPreviews(profile, library, now = new Date()) {
-  const e = errorsReport(profile, "30", now);
-  const h = habitsReport(profile, "30", now);
-  const t = fastestText(profile, "30", now);
+  const over = runsIn(profile, "30", now).length ? "30" : "all";
+  let e = errorsReport(profile, over, now);
+  if (!e.runs) e = errorsReport(profile, "all", now);
+  const h = habitsReport(profile, over, now);
+  const t = fastestText(profile, over, now);
+  const kinds = kindsReport(profile, over, "text", {}, now).rows;
   const out = {
-    errors: e.top ? `Most: ${KIND_NAMES[e.top][0].toLowerCase()}` : "",
-    habits: h.fastestHour ? `Fastest at ${hourWords(h.fastestHour.i)}` : "",
-    kinds: t ? `Fastest: ${t.toLowerCase()}` : "",
+    errors: e.top ? `Most: ${KIND_NAMES[e.top][0].toLowerCase()}` : e.runs ? "0 wrong keys" : "",
+    habits: h.fastestHour ? `Fastest at ${hourWords(h.fastestHour.i)}` : h.runs ? `${h.days.filter((d) => d.runs).length} of 7 days` : "",
+    kinds: t ? `Fastest: ${t.toLowerCase()}` : kinds.length > 1 ? `${kinds.length} kinds` : kinds.length ? kinds[0].label : "",
     library: "",
   };
+  /* Which of them only say there is little to say yet. */
+  out.early = { errors: !e.top, habits: !h.fastestHour, kinds: !t };
   /* What each tile draws on a phone: the commonest error's share, the
      runs on each day of the week, each kind's speed, and the speed of
      each day with a run. */
-  const speeds = kindsReport(profile, "30", "text", {}, now).rows.map((r) => r.wpm), byDay = new Map();
-  for (const x of runsIn(profile, "30", now)) { const d = new Date(x.at).setHours(0, 0, 0, 0); (byDay.get(d) || byDay.set(d, []).get(d)).push(Number(x.wpm)); }
+  const speeds = kinds.map((r) => r.wpm), byDay = new Map();
+  for (const x of runsIn(profile, over, now)) { const d = new Date(x.at).setHours(0, 0, 0, 0); (byDay.get(d) || byDay.set(d, []).get(d)).push(Number(x.wpm)); }
   out.draw = {
     errors: e.top ? e.kinds.find((k) => k.key === e.top).share : null,
     habits: h.runs ? h.days.map((d) => d.runs) : null,
@@ -371,7 +379,8 @@ export function reportPreviews(profile, library, now = new Date()) {
   if (library) {
     out.library = library.books ? `${count(library.books, "book", "books")} typed`
       : library.stories ? `${count(library.stories, "story", "stories")} typed`
-      : library.poems ? `${count(library.poems, "poem", "poems")} typed` : "";
+      : library.poems ? `${count(library.poems, "poem", "poems")} typed`
+      : library.paras ? `${count(library.paras, "paragraph", "paragraphs")} typed` : "";
   }
   return out;
 }

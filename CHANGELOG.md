@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 923: one run, one friend, one text, one collection (2026-12-24)
+
+- Each looked at with only one of it, at 390 px and at 1440 (the owner's aim: draw it, or leave it out). On Stats after one run, By kind of typing, Errors, Letters and words, and Library were tiles with only a name. Four now say something true from the first run ("1 of 7 days", "Word lists", "0 wrong keys", "0 missed words"), and Library waits until a text of the library is begun, as Endurance and Games do. With no run in the last 30 days, which left most of the tiles empty for somebody coming back, the figures are of all time. From 1024 px the reports are a list, where a name needs no figure, so the early ones show only on the tiles.
+- A collection of one text has no number and no arrows, and its button says Type. On a phone a long text has the row's width, with its buttons under it, where it had less than half.
+- With one friend, People said "Followers 0", since the service names a friend among those you follow alone. Followers now holds friends too, as the guide says it does. The three dots there have no frame, as on Friends. One text on Your texts needed nothing.
+- The words gate leaves out the last file of lines to type in Fireworks too, as it does the others.
+
 ## Release 922: the next key keeps its finger's color (2026-12-24)
 
 - On a build with keycaps, a case, or a board of its own, the rule for the next key set its cap to the plain color, over the finger's tint. So with Finger colors on, the one key whose color helps most was the one without it. The plain keyboard was right.

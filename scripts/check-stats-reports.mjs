@@ -200,7 +200,11 @@ console.log("\n## G. The rows' findings");
   const pv = reportPreviews({ sessions: S }, { books: 0, stories: 2, poems: 1 }, NOW);
   chk(pv.errors === "Most: missed key" && pv.habits === "Fastest at 9 pm" && pv.kinds === "Fastest: quotes" && pv.library === "2 stories typed", "each new row shows its report's finding", JSON.stringify(pv));
   const few = reportPreviews({ sessions: S.slice(0, 2) }, { books: 0, stories: 0, poems: 0 }, NOW);
-  chk(few.habits === "" && few.kinds === "" && few.library === "", "with too few runs, a row shows no figure", JSON.stringify(few));
+  chk(few.habits === "2 of 7 days" && few.kinds === "2 kinds" && few.library === "", "with too few runs to compare, a row still says something true, and Library waits for a text", JSON.stringify(few));
+  const one = reportPreviews({ sessions: [run("one", at(1, 9), 60, { eh: [40, 0, 40, 0], ek: [0, 0, 0, 0, 0, 0, 0] })] }, { books: 0, stories: 0, poems: 0, paras: 3 }, NOW);
+  chk(one.errors === "0 wrong keys" && one.habits === "1 of 7 days" && one.kinds === "Word lists" && one.library === "3 paragraphs typed", "after one run every row has its figure", JSON.stringify(one));
+  const old = reportPreviews({ sessions: [run("old", at(90, 9), 60, { eh: [40, 1, 40, 0], ek: [0, 1, 0, 0, 0, 0, 0] })] }, null, NOW);
+  chk(old.errors === "Most: missed key" && old.habits === "1 of 7 days" && old.kinds === "Word lists", "with no run in 30 days the figures are of all time", JSON.stringify(old));
   chk(fastestText({ sessions: S }, "30", NOW) === "Quotes", "the fastest kind of text");
 }
 
@@ -234,6 +238,18 @@ if (B) {
   const rec = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions[0]);
   chk(Array.isArray(rec.eh) && rec.eh.length === 4 && rec.eh[0] + rec.eh[2] === typed.length, "a typed run keeps the keys in each half of it", JSON.stringify(rec.eh));
   chk(typed === t || (Array.isArray(rec.ek) && rec.ek[KINDS.indexOf("swapped")] === 1 && rec.ek.reduce((a, x) => a + x, 0) === 1), "and its one swapped pair, counted once", JSON.stringify({ ek: rec.ek, ex: rec.ex }));
+
+  /* After that one run: no tile with only its name on it on a phone, no
+     early figure in the sidebar, and Library waits for a text (December
+     24, 2026). */
+  for (const width of [390, 1440]) {
+    await p.setViewportSize({ width, height: 900 });
+    await p.goto(B + "/stats/", { waitUntil: "networkidle" });
+    await p.waitForFunction(() => document.querySelector('[data-preview="achievements"]').textContent, null, { timeout: 15000 }).catch(() => {});
+    const seen = await p.evaluate(() => [...document.querySelectorAll("#stats-nav [data-preview]")].filter((e) => e.closest("li").checkVisibility()).map((e) => ({ id: e.dataset.preview, said: e.textContent.trim(), early: !!e.querySelector(".stats-line--early") && e.querySelector(".stats-line--early").checkVisibility() })));
+    chk(seen.length >= 8 && seen.every((x) => x.said) && seen.some((x) => x.early) === (width < 1024) && !seen.some((x) => x.id === "library-stats"), `after one run every report shown at ${width} px has its figure`, JSON.stringify(seen));
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
 
   /* A seeded profile on today's clock. */
   const seeded = await p.evaluate(async () => {
