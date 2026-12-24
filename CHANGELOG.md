@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-gutenberg-3): 59 more books (2026-12-24)
+
+- The next 59 books from Project Gutenberg, by `scripts/import-gutenberg.mjs` as it stands. They fill gaps by author: Cooper, Scott, Hardy, Gaskell, Eliot, Zola, Balzac, Turgenev, Melville, Kipling, Muir, Alcott, Montgomery, and Baum, with first books by Manzoni, Galdós, Proust, Murasaki, Malthus, M. R. James, and Futrelle.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of 58, and what they found was mended in each book's row: publishers' lists at the ends, and about a dozen plain misprints. The books were not read whole.
+- Chosen by hand from the books of Project Gutenberg most asked for that the library did not have. Left out: _Cousin Betty_, whose page marks no chapters; Boswell's _Johnson_ in one piece; _Fifty Famous Stories Retold_, whose words are printed in syllables; and _The Oregon Trail_, for its contempt of the people it describes.
+
 ## Release 846: four fires to choose in Keep the Fire (2026-12-24)
 
 - Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.
