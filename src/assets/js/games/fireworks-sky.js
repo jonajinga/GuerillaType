@@ -10,6 +10,10 @@
    stars are painted once for each size. The gate holds a frame to 4 ms
    at the 95th percentile.
 
+   THE CROWD (an endless show) is fifty figures at the foot of the stage,
+   one for each two people, those at the edges the first to go. The place
+   can change under them, faded through the night.
+
    REDUCED MOTION. No sparks and no rockets: a word lights one still
    burst, drawn from the same dots, which fades where it stands.
 
@@ -20,6 +24,7 @@
 
 import { shapeOf } from "./fireworks-shapes.js";
 import { placeArt } from "./fireworks-places.js";
+import { mulberry32 } from "../util/rng.js";
 
 const TAU = Math.PI * 2;
 export const MAX = 1200;
@@ -32,7 +37,7 @@ export function createSky(canvas, { place, reduced = false, rand = Math.random }
   const css = getComputedStyle(canvas);
   const ink = (n, or) => css.getPropertyValue(n).trim() || or;
   const colors = [1, 2, 3, 4, 5].map((i) => ink(`--fw-${i}`, "#fff"));
-  const night = ink("--fw-sky", "#0c1220"), dark = ink("--fw-ground", "#04060c"), edge = ink("--fw-edge", "#33415f"), sea = ink("--fw-sea", "#0a1322");
+  const night = ink("--fw-sky", "#0c1220"), dark = ink("--fw-ground", "#04060c"), edge = ink("--fw-edge", "#33415f"), sea = ink("--fw-sea", "#0a1322"), far = ink("--fw-far", "#9aa6c2");
   const between = (a, b) => a + rand() * (b - a);
 
   let w = 0, h = 0, u = 300, dpr = 1, t = 0, art = null, back = null, lit = 0, wantLit = 0, flash = 0;
@@ -107,6 +112,61 @@ export function createSky(canvas, { place, reduced = false, rand = Math.random }
     if (outward) flash = 1;
   }
 
+  /* ---- the crowd ---- */
+  const FIGURES = 50, ROW = FIGURES / 2;
+  let people = null, watching = 0, cheer = 0;
+  function seatPeople() {
+    if (!people) return;
+    const r = mulberry32(2609), k = Math.max(0.5, Math.min(1.5, (u - 130) / 300)), wide = Math.min(w - 20, ROW * 28.8 * k);
+    people.k = k; people.bank = 16 * k;
+    people.list.forEach((f, i) => {
+      const row = i % 2, n = (i - row) / 2;
+      f.row = row; f.x = (w - wide) / 2 + (wide * (n + 0.5 + row * 0.5)) / (ROW + 0.5) + (r() - 0.5) * 3 * k;
+      f.k = k * (0.92 + r() * 0.16); f.up = r() < 0.4; f.rank = Math.abs(n - ROW / 2) + r() * 7;
+    });
+    [...people.list].sort((a, b) => a.rank - b.rank).forEach((f, i) => { f.rank = i; });
+  }
+  function crowd(n) {
+    if (!people) { people = { list: Array.from({ length: FIGURES }, () => ({ here: 0 })) }; seatPeople(); watching = Math.ceil(n / 2); for (const f of people.list) f.here = f.rank < watching ? 1 : 0; return; }
+    watching = Math.ceil(n / 2);
+  }
+  /* A figure comes up from below the bank and goes down behind it. */
+  function movePeople(dt) {
+    cheer = Math.max(0, cheer - dt);
+    for (const f of people.list) { const want = f.rank < watching ? 1 : 0; f.here = reduced ? want : f.here + Math.max(-dt * 1.6, Math.min(dt * 2.4, want - f.here)); }
+  }
+  function drawPeople() {
+    ctx.fillStyle = dark; ctx.fillRect(0, h - people.bank, w, people.bank);
+    for (const row of [0, 1]) {
+      ctx.fillStyle = row ? colors[WHITE] : far; ctx.strokeStyle = dark; ctx.lineWidth = 1.4;
+      const foot = h - (row ? 0 : 10 * people.k), arms = [];
+      for (const f of people.list) {
+        if (f.row !== row || f.here <= 0.01) continue;
+        const z = f.k, y = foot + (1 - f.here) * 30 * z;
+        ctx.beginPath();
+        ctx.moveTo(f.x - 7.5 * z, y + z); ctx.lineTo(f.x - 7.5 * z, y - 9 * z);
+        ctx.quadraticCurveTo(f.x - 7.5 * z, y - 16 * z, f.x, y - 16 * z); ctx.quadraticCurveTo(f.x + 7.5 * z, y - 16 * z, f.x + 7.5 * z, y - 9 * z); ctx.lineTo(f.x + 7.5 * z, y + z); ctx.closePath();
+        ctx.moveTo(f.x + 4.7 * z, y - 21.3 * z); ctx.arc(f.x, y - 21.3 * z, 4.7 * z, 0, TAU);
+        ctx.fill(); ctx.stroke();
+        if (f.up && cheer > 0) arms.push([f.x, y, z]);
+      }
+      if (!arms.length) continue;
+      ctx.strokeStyle = row ? colors[WHITE] : far; ctx.lineWidth = 3.2 * people.k; ctx.beginPath();
+      for (const [x, y, z] of arms) { ctx.moveTo(x - 6 * z, y - 10 * z); ctx.lineTo(x - 10.5 * z, y - 22 * z); ctx.moveTo(x + 6 * z, y - 10 * z); ctx.lineTo(x + 10.5 * z, y - 22 * z); }
+      ctx.stroke();
+    }
+  }
+  /* Another place: the night closes over this one and opens on the next. */
+  let veil = 0, going = "";
+  function go(id) {
+    if (reduced || !w) { place = id; if (w) resize(w, h); return; }
+    going = id; veil = Math.max(veil, 0.001);
+  }
+  function moveVeil(dt) {
+    if (going) { veil = Math.min(1, veil + dt * 1.8); if (veil >= 1) { place = going; going = ""; resize(w, h); } }
+    else if (veil) veil = Math.max(0, veil - dt * 1.4);
+  }
+
   function resize(nw, nh) {
     if (!nw || !nh) return;
     w = nw; h = nh;
@@ -114,6 +174,7 @@ export function createSky(canvas, { place, reduced = false, rand = Math.random }
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     u = Math.max(150, Math.min(720, Math.min(w * 0.95, h)));
     art = placeArt(place, w, h, u);
+    seatPeople();
     back = document.createElement("canvas");
     back.width = canvas.width; back.height = canvas.height;
     const b = back.getContext("2d");
@@ -132,6 +193,8 @@ export function createSky(canvas, { place, reduced = false, rand = Math.random }
 
   function step(dt) {
     t += dt;
+    if (people) movePeople(dt);
+    if (veil) moveVeil(dt);
     for (let i = later.length - 1; i >= 0; i--) if (later[i].t <= t) later.splice(i, 1)[0].run();
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i], p = (t - r.t0) / r.lead;
@@ -265,6 +328,8 @@ export function createSky(canvas, { place, reduced = false, rand = Math.random }
       if (round) { ctx.moveTo(x + lw, y + lw / 2); ctx.arc(x + lw / 2, y + lw / 2, lw / 2, 0, TAU); } else ctx.rect(x, y, lw, lh);
     }
     ctx.fill();
+    if (veil) { ctx.globalAlpha = veil * veil * (3 - 2 * veil); ctx.fillStyle = night; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1; }
+    if (people) drawPeople();
   }
   /* Every fourth spark, in the water below it, as a short line. */
   function drawWater(line) {
@@ -285,7 +350,11 @@ export function createSky(canvas, { place, reduced = false, rand = Math.random }
   }
 
   return {
-    resize, launch, release, step, paint,
+    resize, launch, release, step, paint, crowd, go,
+    /* Arms go up for a moment. */
+    cheer(s = 0.9) { cheer = reduced ? 0 : s; },
+    get people() { return people ? people.list.filter((f) => f.here > 0.5).length : 0; },
+    get place() { return going || place; },
     after(s, run) { later.push({ t: t + s, run }); },
     stand(v) { stand = v; },
     /* A volley lights the town, all of it by fourteen rockets. */

@@ -21,6 +21,14 @@
    has a wrong key in it (a dud), part of what was held is lost and the
    rest is banked plain. That is the choice: hold, or set it off.
 
+   ENDLESS is the same show with no last act. It runs in parts of a
+   minute, a place to each in turn, with a rest between, and each part's
+   pace is a little faster than the last. A crowd watches: it drifts away
+   all the time, and a clean word brings some of it back. When nobody is
+   left the show is over, and it may be stopped at any moment. How far a
+   word moves the crowd is measured in time at the pace, never in words,
+   so a show is as long at 20 wpm as at 130.
+
    Time is the round's own, in seconds, handed in by advance(). Nothing
    here touches a page, and every draw comes from `rand`. */
 
@@ -42,9 +50,23 @@ export const SALUTE = 50;
 export const ALONE = 0.5;              // the most a rocket is weighted before another joins it
 export const FINALE_PAYS = 1.5;
 
+/* Endless. ASK is the share of the pace that holds the crowd, typed
+   cleanly; a dud brings nobody and costs DUD keys' worth besides.
+   A simulated typist with one mistake in 30 keys keeps a crowd about 9
+   minutes from their own pace, and 18 from four fifths of it
+   (scripts/check-fireworks-endless.mjs). */
+export const PART_S = 60;
+export const REST_S = 8;
+export const RISE = 0.04;              // of the first pace, each part
+export const CROWD = Object.freeze({ START: 60, FULL: 100, LEAVE: 1, ASK: 0.72, DUD: 2 });
+export const HOME_S = 1.6;             // the empty hill, before the card
+/* The pace of a part, the first being 1. */
+export const partPace = (pace, part) => Math.round(clampPace(pace) * (1 + RISE * (part - 1)));
+
 /* What a pace (games/pace.js) asks for. `key` is a key's time at it. */
-export function paceTimes(pace) {
-  const p = clampPace(pace), key = keyMs(p) / 1000;
+export function paceTimes(pace, exact = false) {
+  /* An endless show may pass the fastest pace there is to choose. */
+  const p = exact ? pace : clampPace(pace), key = keyMs(p) / 1000;
   const climb = 0.4 + 0.2 * key;       // from the last letter to the burst
   return {
     pace: p, key, climb,
@@ -150,10 +172,16 @@ export function afterShow(career, { place, pace, noDuds, score, best }, places =
        shell { id }
        finale, burst { end, u }       a right key in the finale
        close, end
+     and in an endless show, given `places` ([{ id, lines }]) for `acts`:
+       part { n, place, pace }        a part begins, the first is 1
+       rest { n, place, pace, s }     the rest before part n
+       crowd { n }                    how many watch, when the number changes
+       home                           nobody is left
 
    The caller hands in keys and time, and reads the rest from the state. */
-export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) {
-  const P = paceTimes(pace);
+export function show({ pace, acts, finale, places = null, rand = Math.random, on = () => {} }) {
+  const endless = !!places;
+  let P = paceTimes(pace);
   const parse = (text) => text.split(" ").map((t) => ({ text: t, letters: [...t].filter((c) => /[\p{L}\p{N}]/u.test(c)).length, bad: false, done: false }));
   const decks = new Map();
   const draw = (key, list) => {
@@ -168,12 +196,16 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
     joins: 0, bursts: 0, finaleAt: 0, finaleWrong: 0, finaleKeys: 0, shells: [], run: 0,
     actDuds: 0, actWords: 0, duds: 0,
     err: null,                        // the wrong key that stands
+    /* Endless: the part and its place, the crowd and what was said of it,
+       and when the rest is over. */
+    endless, part: 1, place: endless ? places[0].id : "", crowd: endless ? CROWD.START : 0, seen: endless ? CROWD.START : 0, restAt: 0,
   };
   const word = () => s.words[s.wi] || null;
   /* The pace's weight is for rockets that joined in time, so naming a pace
      past one's hands, where nothing joins, pays no more for it. */
   const weightNow = () => (s.volley > 1 ? P.weight : Math.min(ALONE, P.weight));
-  const earn = (id) => { if (!s.shells.includes(id)) { s.shells.push(id); on("shell", { id }); } };
+  /* Shells are earned in a show with an end; here waiting would earn them. */
+  const earn = (id) => { if (endless) return; if (!s.shells.includes(id)) { s.shells.push(id); on("shell", { id }); } };
   const pick = (act) => ({ act, text: draw("act" + act, acts[act]) });
   /* The typist's keys a second, so the next line is chosen to end near
      the act's end: the pace at first, then mostly their own. */
@@ -183,7 +215,45 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
     if (s.actWords && !s.actDuds) earn("palm");
     s.actDuds = 0; s.actWords = 0;
   }
+  /* ---- Endless ---- */
+  /* The lines of a place come from its deck, so none comes twice until
+     all have been used. */
+  const placeAt = (part) => places[(part - 1) % places.length];
+  const lineAt = (part) => ({ act: 0, text: draw("place" + placeAt(part).id, placeAt(part).lines) });
+  function setLine(n) { s.line = n.text; s.words = parse(n.text); s.wi = 0; s.ci = 0; s.run = 0; s.gap = false; s.err = null; }
+  function watch(change) {
+    if (!endless) return;
+    s.crowd = Math.max(0, Math.min(CROWD.FULL, s.crowd + change));
+    const n = Math.ceil(s.crowd);
+    if (n !== s.seen) { s.seen = n; on("crowd", { n }); }
+  }
+  const worth = (keys) => (keys * P.key * CROWD.LEAVE) / CROWD.ASK;
+  function bankHeld() { if (s.volley) { s.score += s.held; letGo(); } }
+  function nextPart() {
+    /* What still hangs is scored as it stands, as before a finale. */
+    bankHeld();
+    s.part++;
+    s.place = placeAt(s.part).id;
+    P = s.P = paceTimes(partPace(pace, s.part), true);
+    s.phase = "rest"; s.restAt = s.t + REST_S;
+    setLine(lineAt(s.part)); s.next = lineAt(s.part);
+    on("rest", { n: s.part, place: s.place, pace: P.pace, s: REST_S });
+    on("line", { text: s.line, next: "" });
+  }
+  function endlessLine() {
+    if (!s.line) on("part", { n: 1, place: s.place, pace: P.pace });
+    else if (s.typed >= s.part * PART_S) { nextPart(); return; }
+    setLine(s.next); s.next = lineAt(s.part);
+    on("line", { text: s.line, next: s.next.text });
+  }
+  function goHome() {
+    bankHeld();
+    s.phase = "close"; s.closeAt = s.t + HOME_S; s.words = []; s.wi = 0; s.err = null;
+    on("home", {});
+  }
+
   function advanceLine() {
+    if (endless) { endlessLine(); return; }
     const n = s.next;
     if (!n) { endAct(); startFinale(); return; }
     const newAct = !s.line || n.act !== s.act;
@@ -214,6 +284,8 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
     const lit = s.volley > 0;
     s.total++; s.actWords++;
     w.done = true;
+    /* A clean word is worth its keys and its space at the pace. */
+    watch(w.bad ? -worth(CROWD.DUD) : worth([...w.text].length + 1));
     const at = s.wi, of = s.words.length;
     if (w.bad) {
       s.duds++; s.actDuds++; s.chain = 0;
@@ -285,7 +357,7 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
   function backspace() { const had = s.err !== null; s.err = null; return had; }
   /* A key. "ok", "bad", or "ignore" for one that costs nothing. */
   function key(ch) {
-    if (s.phase === "close" || s.phase === "end" || !word() || s.err !== null) return "ignore";
+    if (s.phase === "close" || s.phase === "end" || s.phase === "rest" || !word() || s.err !== null) return "ignore";
     const inFinale = s.phase !== "acts";
     const same = (a, b) => a.toLowerCase() === b.toLowerCase();
     const wrong = () => { s.wrong++; s.err = ch; if (inFinale) s.finaleWrong++; return "bad"; };
@@ -326,14 +398,23 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
       /* The acts' clock waits for the first key. */
       if (s.begun) s.typed += dt;
       if (s.volley && s.t > s.deadline) lapse(false);
+      if (endless) {
+        if (s.begun) watch(-dt * CROWD.LEAVE);
+        if (s.crowd <= 0) goHome();
+        return;
+      }
       /* Someone who has stopped typing is carried on to the finale, so a
          show always ends. */
       if (s.begun && s.typed > ACTS * ACT_S + 20) { endAct(); startFinale(); }
+    } else if (s.phase === "rest") {
+      if (s.t < s.restAt) return;
+      s.phase = "acts";
+      on("part", { n: s.part, place: s.place, pace: P.pace });
     } else if (s.phase === "wait") { if (s.t >= s.finaleAt) { s.phase = "finale"; s.finaleAt = s.t; } }
     else if (s.phase === "finale") { if (s.t - s.finaleAt >= FINALE_S) close(); }
     else if (s.phase === "close") { if (s.t >= s.closeAt) { s.phase = "end"; on("end", {}); } }
   }
-  s.next = pick(0);
+  s.next = endless ? lineAt(1) : pick(0);
   return {
     state: s, key, backspace, advance, setOff,
     /* The show's own speed: right keys over the time there was a line to
@@ -341,9 +422,12 @@ export function show({ pace, acts, finale, rand = Math.random, on = () => {} }) 
        counts as one won at it, and the next pace is offered. */
     speed: () => { const secs = s.typed + (s.finaleKeys ? FINALE_S : 0); return secs ? s.right / 5 / (secs / 60) : 0; },
     start() { advanceLine(); },
+    /* Stopped by the player: a true end, so what is held is scored. */
+    stop() { if (s.phase === "acts") bankHeld(); },
     /* How much of the fuse is left, 0 to 1; none while nothing hangs. */
     fuse() {
       if (s.phase === "finale") return Math.max(0, 1 - (s.t - s.finaleAt) / FINALE_S);
+      if (s.phase === "rest") return Math.max(0, (s.restAt - s.t) / REST_S);
       if (s.phase !== "acts" || !s.volley) return 0;
       return Math.max(0, Math.min(1, (s.deadline - Math.max(s.t, s.burstAt)) / Math.max(0.1, s.deadline - s.burstAt)));
     },
