@@ -17,6 +17,7 @@
  * THIS machine, so it is also listed in DEVICE_PREFERENCES in
  * sync/merge.js and never leaves the device. */
 
+import { dailyOn } from "./engine/daily-picture.js";
 import { oneOfMix } from "./engine/list-mix.js";
 import { FALLBACK_FOR, SCRIPT_NAMES, SCRIPT_FONTS, LANG_NAMES, OWN_FONT_FAMILY, fontById, fontStack, fontCssUrl, fallbackCss, selfParts, scriptForWordlist, langForWordlist, fontCovers } from "./engine/typing-fonts.js";
 
@@ -317,7 +318,8 @@ window.reconcileFontForWordlist = reconcileFontForWordlist;
 
 /* ---------- background picture ---------- */
 
-/* Off by default. With a picture chosen, backdrop.js is imported and
+/* A person who has never chosen a picture gets a new one each day
+   (engine/daily-picture.js); None turns it off. With a picture on, backdrop.js is imported and
    puts it behind the page, with its dimming layer and the text colors
    that keep their contrast over it. Without one, nothing is imported
    and no image is asked for, unless a picture was on earlier in this
@@ -329,7 +331,29 @@ let backdropUsed = false;
    is in, and on a busy page that left the old picture up for a quarter
    of a second after None was chosen (check-sounds-backgrounds). */
 let backdropModule = null;
-export function applyBackground(prefs) {
+let lookAsked = 0;
+export function applyBackground(prefs, how) {
+  const mine = ++lookAsked;
+  /* The day's picture (daily.js): found first, then shown as any picture
+     is. A page that laid it in place before the first frame keeps it. */
+  root.removeAttribute("data-daily-plain");
+  if (dailyOn(prefs)) {
+    /* A page where a test, a game or a race is typed stays plain until the
+       person chooses a picture (the owner, December 23, 2026: "Every page
+       but the test"). The page says so itself: `typed: true` in its front
+       matter puts data-typing-page on <html>. */
+    if (root.hasAttribute("data-typing-page")) {
+      root.setAttribute("data-daily-plain", "");
+      return Promise.resolve(showBackground({ ...prefs, background: "" }));
+    }
+    return import("./daily.js").then((m) => m.dailyPicture(prefs, how)).then((daily) => {
+      if (mine !== lookAsked) return null;
+      return showBackground(daily ? { ...prefs, background: "daily", daily } : { ...prefs, background: "" });
+    }).catch(() => {});
+  }
+  return showBackground(prefs);
+}
+function showBackground(prefs) {
   const on = !!(prefs && prefs.background);
   /* A picture laid in place before the first frame from the copy of the
      last page (util/paint-mirror.js) that is no longer chosen is taken
@@ -355,7 +379,7 @@ window.applyBackground = applyBackground;
 window.addEventListener("gt:run-recorded", () => {
   import("./profiles.js").then((P) => {
     const before = ((P.getActive() || {}).preferences) || {};
-    if (!before.randomBackground || before.randomBackground === "off") return null;
+    if (!before.randomBackground || before.randomBackground === "off" || dailyOn(before)) return null;
     return Promise.all([import("./engine/backgrounds.js"), import("./util/pref-write.js")]).then(async ([B, W]) => {
       const prefs = ((P.getActive() || {}).preferences) || {};
       /* A set with the covers needs their list first (about 20 KB, then

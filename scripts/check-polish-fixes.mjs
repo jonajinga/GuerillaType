@@ -224,7 +224,9 @@ console.log("\nE. a first visit is not mistaken for old data");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForTimeout(800);
   r = await trace();
-  chk(r.upgrades.length === 0 && r.wrote.length === 0, "the next visit runs no upgrade and writes nothing", r.wrote.join(","));
+  /* The picture of the day is the one thing it may keep: the copy the next
+     page paints from (tt:paint, util/paint-mirror.js), once a day. */
+  chk(r.upgrades.length === 0 && r.wrote.every((k) => k === "tt:paint"), "the next visit runs no upgrade and writes nothing but the copy the next page paints from", r.wrote.join(","));
   await ctx.close();
 }
 

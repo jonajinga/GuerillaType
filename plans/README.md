@@ -10,6 +10,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [app.md](app.md): making the site feel like an app on a phone and a computer. See the plan.
 - [footer.md](footer.md): the footer as a camp by a lake, the owner's choice, with the direction set aside. A plan with a live board, waiting for the owner's answers.
 - [apple-sitewide.md](apple-sitewide.md): the owner's design rules for every page. See the plan.
+- [background-pictures.md](background-pictures.md): many more pictures behind the page. In work: the list and the files; the chooser waits for the owner.
 - [board.md](board.md): the board of ideas, messages, the roadmap and What's new. See the plan.
 - [boards.md](boards.md): the design boards for releases 30 to 40 and the owner's answers. Done.
 - [camps.md](camps.md): camps as a fire that friends keep lit, with boards. Waiting: the file says nothing is built.
