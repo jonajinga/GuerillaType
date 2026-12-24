@@ -268,7 +268,7 @@ async function boot() {
   const work = document.createElement("cite");
   work.className = "work";
   if (story.from) work.textContent = story.from.work;
-  $("story-by").replaceChildren(...(story.from ? ["From ", work, `, ${story.from.year}.`] : story.after ? [`${story.poem ? "By" : "After"} ${story.after}.`] : []), `${story.from || story.after ? " " : ""}${countWords(story)} words.`);
+  $("story-by").replaceChildren(...(story.from ? ["From ", work, `, ${story.from.year}.`] : story.after ? [`${story.poem ? "By" : "After"} ${story.after}.`] : []), `${story.from || story.after ? " " : ""}${data.unit ? `${story.ages}. ` : ""}${countWords(story)} words.`);
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);
