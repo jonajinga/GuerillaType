@@ -506,7 +506,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const page = shown.slice(start, start + PAGE_SIZE);
     tbody.innerHTML = page.length
       ? page.map(rowHtml).join("")
-      : `<tr><td colspan="${COLUMNS.length + 2}" class="muted">No runs match this filter.</td></tr>`;
+      : `<tr><td colspan="${COLUMNS.length + 2}" class="muted">No matches</td></tr>`;
     $("[data-history-count]").textContent = shown.length === rows.length
       ? `${rows.length} ${rows.length === 1 ? "run" : "runs"}`
       : `${shown.length} of ${rows.length} runs`;

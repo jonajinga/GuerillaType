@@ -127,7 +127,7 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
      (practice-boot.js, ttCardPreview), or the sample. */
   const live = typeof window.ttCardPreview === "function" && !!document.querySelector(".gt-panel[open] #results-card") ? window.ttCardPreview() : null;
   let data = live && live.run ? live : null;
-  if (caption) caption.textContent = data ? "Preview, with the run you just typed" : "Preview, with a sample run";
+  if (caption) caption.textContent = "Preview";
   /* Drawn with the card's own markup (util/results-card-view.js), so the
      preview is the card. The run on the card brings its own parts; the
      sample has its own. The preview's ids go: it sits beside the card

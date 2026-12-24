@@ -117,6 +117,12 @@ export function roundLine(round, rounds, endsAt, short = false) {
   return `${round >= rounds ? `The final, round ${round}${of}${rounds}.` : `Round ${round}${of}${rounds}.`}${when}`;
 }
 
+/* "Ends Saturday, 10:59 PM", under the title: the drawing shows the round. */
+export function endsText(endsAt) {
+  const d = new Date(endsAt);
+  return Number.isNaN(d.getTime()) ? "" : `Ends ${d.toLocaleDateString("en-US", { weekday: "long" })}, ${time(d)}`;
+}
+
 /* A player as the viewer may name them: "You", their handle, "Another
    member" for someone either of you has blocked, or "A member who left"
    once they are out of the group. p: { handle, me, hidden } or null. */
@@ -158,4 +164,52 @@ export function endedLine(winner) {
   return who === "You" ? "The bracket has ended. You won it." : `The bracket has ended. ${who} won it.`;
 }
 
-export default { ROUND_DAYS, MIN_PLAYERS, roundsFor, shuffled, firstRound, nextRound, decideTyped, settleMatch, roundName, roundLine, nameOf, matchRow, endedLine };
+/* ---- the drawing ---- */
+
+const same = (p, q) => !!p && !!q && (p.me ? !!q.me : !q.me && p.handle != null && p.handle === q.handle);
+
+/* Where everything stands, from the service's answer: pure.
+
+   -> { rows, cols, names: [{ y, p, out }], nodes: [{ x, y, p, end }],
+        lines: [{ d, kind }] }. y counts rows from 0. x counts columns
+   from 0, the first after the names; `cols` is how many there are, the
+   last the trophy's. A line's kind is "mine", "won", "lost" or "open". */
+export function treeOf(b) {
+  const list = b.list || [], cols = Math.max(1, b.rounds), names = [], nodes = [], lines = [];
+  /* The people of a round, each { p, y, x }, two to a match. */
+  let y = 0;
+  let round = ((list[0] && list[0].matches) || []).map((m) => {
+    const side = (p) => { if (!p) return null; const at = { p, x: null, y: y++ }; names.push(at); return at; };
+    return { m, a: side(m.a), b: side(m.b) };
+  });
+  const rows = Math.max(1, y);
+  for (let r = 0; r < cols; r++) {
+    const last = r === cols - 1, nextList = (list[r + 1] && list[r + 1].matches) || null;
+    const outs = round.map(({ m, a, b: c }, i) => {
+      const ends = [a, c].filter(Boolean), mid = ends.length ? ends.reduce((n, e) => n + e.y, 0) / ends.length : ((i + 0.5) * rows) / round.length;
+      const won = m && m.winner === "a" ? a : m && m.winner === "b" ? c : null;
+      for (const e of ends) {
+        const kind = e.p && e.p.me && (!won || won === e) ? "mine" : !e.p ? "open" : won && won !== e ? "lost" : "won";
+        if (won && won !== e) e.out = true;
+        lines.push({ kind, x: e.x, y: e.y, to: r, mid });
+      }
+      lines.push({ kind: won ? (won.p && won.p.me ? "mine" : "won") : "open", stem: true, to: r, mid });
+      return { p: won ? won.p : null, x: r, y: mid };
+    });
+    if (last) { nodes.push({ ...(outs[0] || { p: null, x: r, y: (rows - 1) / 2 }), end: true }); break; }
+    nodes.push(...outs);
+    /* The next round's matches, by who is in them; until it opens, by order. */
+    const left = [...outs];
+    const take = (p) => { const i = left.findIndex((o) => same(o.p, p)); return i < 0 ? null : left.splice(i, 1)[0]; };
+    if (nextList) {
+      const found = nextList.map((m) => ({ m, a: take(m.a), b: take(m.b) }));
+      round = found.map(({ m, a, b: c }) => ({ m, a: a || (m.a ? left.shift() || null : null), b: c || (m.b ? left.shift() || null : null) }));
+    } else {
+      round = [];
+      while (left.length) round.push({ m: null, a: left.shift(), b: left.shift() || null });
+    }
+  }
+  return { rows, cols, names, nodes, lines };
+}
+
+export default { ROUND_DAYS, MIN_PLAYERS, roundsFor, shuffled, firstRound, nextRound, decideTyped, settleMatch, roundName, roundLine, endsText, nameOf, treeOf, matchRow, endedLine };

@@ -611,7 +611,7 @@ for (const size of [
     return { reason: line ? line.dataset.reason : null, text: line ? line.textContent.trim() : "", top: r ? r.top : null, bottom: r ? r.bottom : null, pr: document.querySelectorAll("#tt-results .results__pr").length };
   });
   const s4 = await firstScreen(p);
-  chk(why.reason === "repeat" && /^Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(why.text) && why.pr === 0,
+  chk(why.reason === "repeat" && /^Saved\. The same words again, so this run sets no best\.$/.test(why.text) && why.pr === 0,
     `J. ${size.name}: a Repeat says why it set no best, with no best badge`, JSON.stringify(why));
   chk(why.top != null && s4.parts.accuracy && why.top >= s4.parts.accuracy.bottom - 1, `J. ${size.name}: under the numbers, which come first`, JSON.stringify([why.top, s4.parts.accuracy]));
   chk(why.top != null && why.top >= s4.floor - 1 && why.bottom <= s4.vh + 1, `J. ${size.name}: the line is on the first screen`, JSON.stringify([why.top, why.bottom, s4.floor, s4.vh]));
@@ -874,7 +874,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       speed: document.querySelector("#card-preview .results__title-num").textContent,
       card: document.querySelector("#tt-results .results__title-num").textContent,
     }));
-    chk(ed.caption === "Preview, with the run you just typed" && ed.preset === "standard" && ed.preview === "standard" && ed.inert && ed.speed === ed.card,
+    chk(ed.caption === "Preview" && ed.preset === "standard" && ed.preview === "standard" && ed.inert && ed.speed === ed.card,
       "L. Edit opens the editor over the card, its preview drawn from the run just typed", JSON.stringify(ed));
     await p.selectOption("#pref-resultsCard", "minimal");
     await p.waitForTimeout(200);

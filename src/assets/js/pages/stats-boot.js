@@ -1275,7 +1275,6 @@ if (resetMissedBtn) {
     try {
       const ok = await confirmModal({
         title: slow ? "Clear your slow words?" : "Clear your missed words?",
-        message: slow ? "The list starts again with the next word you pause before." : "The list starts again with the next word you miss.",
         confirmLabel: "Clear the list",
         danger: true,
         typed: "clear",
@@ -1739,7 +1738,7 @@ document.addEventListener("click", async (e) => {
   if (!code) return;
   const ok = await confirmModal({
     title: "Delete this link?",
-    message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. The run stays in your stats. This cannot be undone.",
+    message: "The run is deleted from this site and the link stops working, everywhere within a minute. The run stays in your stats. This cannot be undone.",
     confirmLabel: "Delete link",
     danger: true,
     typed: "delete",

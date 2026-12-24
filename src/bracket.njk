@@ -26,9 +26,9 @@
     pages/bracket-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="bracket">
-  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works", "camp-races-brackets-and-relays") }}
+  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works", "bracket") }}
 
-  {{ you.signedOut("A bracket is played between accounts, so the site knows who typed what.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <p class="glist__footnote" id="bracket-when" hidden></p>
@@ -37,9 +37,7 @@
 
     {#- Your duel, while it is open. -#}
     <div class="glist__group" id="bracket-type-group" hidden>
-      <div class="glist__rows">
-        <a class="glist__row" id="bracket-type" href="/practice/"><span class="glist__label">Type your duel</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
-      </div>
+      <a class="btn btn--primary btn--block" data-start-key id="bracket-type" href="/practice/">Type your duel</a>
     </div>
 
     <div class="glist__group" id="bracket-leave-group" hidden>
@@ -55,18 +53,14 @@
         <li><label class="glist__row"><span class="glist__label">Handicap</span><span class="switch"><input type="checkbox" id="bracket-handicap"><span class="switch__track"></span></span></label></li>
         <li><button type="button" class="glist__row" id="bracket-start"><span class="glist__label">Start a bracket</span></button></li>
       </ul>
-      <p class="glist__footnote">Everyone in the camp is drawn into the bracket at random. With the handicap on, each of you is scored against your own average.</p>
+      <p class="glist__footnote">Each of you is scored against your own average.</p>
     </div>
 
     <p class="glist__footnote" id="bracket-status" role="status" hidden></p>
   </div>
 
   {{ you.help("bracket-help", "How a bracket works", [
-    ["Starting", "The person who made a camp starts a bracket, and everyone in the camp is drawn into it at random."],
-    ["A duel", "Each duel is 25 common words, typed once by each of you."],
-    ["A round", "A round lasts three days, and your inbox tells you when your duel opens. If only one of you types it in time, that one goes through."],
-    ["The handicap", "If the person who made the camp turns it on, whoever beats their own average by more goes through."],
     ["Leaving", "Anyone can leave, and their opponent goes through."],
-    ["Private", "Only the people in the camp see the bracket."]
-  ], "", "camp-races-brackets-and-relays") }}
+    ["Private", "Only the people in the camp see it."]
+  ], "", "bracket") }}
 </div>

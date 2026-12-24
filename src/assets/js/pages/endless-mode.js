@@ -253,7 +253,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
         if (mine !== token) return;
         stream = createStream(seq, { digits: c.digits, total: c.total, rows });
         run = createRun(stream, { death: rule === "death" });
-      }).catch(() => say("The digits did not load. Check your connection and reload the page.")).finally(() => { loading = null; if (mine === token) paint(); });
+      }).catch(() => say("This did not load. Check your connection and reload the page.")).finally(() => { loading = null; if (mine === token) paint(); });
     }
     const board = boardOf(seq.id, rule, layoutId());
     ticket = accounts() && board ? import("../lb/seq-post.js").then((m) => m.startSeqRun(board)).catch(() => null) : null;

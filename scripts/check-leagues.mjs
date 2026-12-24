@@ -126,13 +126,13 @@ console.log("\n## B. The words");
     "one line after a move (55.3 A), and none without one");
   chk(introText(5, 5) === "Each Monday I place you on a board of about 30 typists near your rating. When the week ends, the top 5 move up a league and the bottom 5 move down.", "what the leagues are, before you join", introText(5, 5));
   chk(NOTE === "Others on your board see only your rank, your codename and your best score of the week. Nothing can be sent to you from a board. You can leave in one step.", "what others see, and that nothing can be sent", NOTE);
-  chk(SIGNED_OUT === "Weekly leagues need an account." && /^You have no board this week\./.test(NO_BOARD) && /post a rated run this week/.test(UNLISTED) && /^Nobody on your board/.test(EMPTY), "the lines for signed out, no board, not listed and an empty board");
+  chk(SIGNED_OUT === "This needs an account." && /^You have no board this week\./.test(NO_BOARD) && /post a rated run this week/.test(UNLISTED) && /^Nobody on your board/.test(EMPTY), "the lines for signed out, no board, not listed and an empty board");
   chk(GROUPS.map((g) => g[1]).join() === "Moves up,Stays,Moves down", "three groups, Moves up, Stays and Moves down (55.2 A)");
   const g = groupsOf([{ rank: 1, move: "up" }, { rank: 2, move: "stay" }, { rank: 3, move: "down" }, { rank: 4 }]);
   chk(g.up.length === 1 && g.stay.length === 2 && g.down.length === 1, "each row in its group");
   chk(entryLabel({ rank: 3, handle: "QuietOtter" }) === "3rd QuietOtter" && entryLabel({ rank: 1, handle: "QuietOtter", me: true }) === "1st You", "a row is a place and a handle, You for your own");
   chk(scoreText({ points: 71.24 }, () => "x") === "71.2 points" && scoreText({ speed: 52 }, (n) => `${n} wpm`) === "52 wpm", "a row's score is its points, and an older service's speed is shown as before");
-  chk(failText({ status: 404 }) === "Weekly leagues are not ready yet. Try again later." && /could not be reached/.test(failText({ offline: true })) && /could not be loaded/.test(failText({ status: 500 })),
+  chk(failText({ status: 404 }) === "This is not ready yet. Try again later." && /could not be reached/.test(failText({ offline: true })) && /did not load/.test(failText({ status: 500 })),
     "a service that does not know the leagues: not ready, said plainly; an error says what happened");
 }
 
@@ -298,7 +298,7 @@ if (B && built && API) {
   }
   {
     const { ctx, p } = await open({ status: 404, body: { error: "not_found", message: "Not found." } });
-    chk((await p.textContent("#wl-status")).trim() === "Weekly leagues are not ready yet. Try again later.", "a service from before release 55: not ready, said plainly");
+    chk((await p.textContent("#wl-status")).trim() === "This is not ready yet. Try again later.", "a service from before release 55: not ready, said plainly");
     chk(!(await vis(p, "#wl-join")) && !(await vis(p, "#wl-head")) && !(await vis(p, "#wl-leave")), "and nothing else shows");
     await ctx.close();
   }

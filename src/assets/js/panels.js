@@ -253,7 +253,7 @@ async function fill(kind, path, hash, my, { moved = false } = {}) {
   const P = PANELS[kind];
   const stale = () => !current || current.token !== my;
   delete dialog.dataset.ready;
-  status(`Loading ${P.title.toLowerCase()}…`);
+  status("Loading…");
   let page, mod;
   try {
     /* An old address of Settings, /settings/#<id>: the group's page that

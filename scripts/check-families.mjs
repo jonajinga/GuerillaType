@@ -557,7 +557,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       const { ctx, p } = await open(() => null, { signedIn: false, url: "/families/join/" });
       await findFamily(p, "FAM-2493");
       await p.waitForFunction(() => !document.getElementById("fjoin-status").hidden, null, { timeout: 5000 }).catch(() => {});
-      chk((await p.textContent("#fjoin-status")) === "Families are not ready yet. Try again later." && !(await p.isVisible("#fjoin-found")), "a service from before release 70: not ready, said plainly");
+      chk((await p.textContent("#fjoin-status")) === "This is not ready yet. Try again later." && !(await p.isVisible("#fjoin-found")), "a service from before release 70: not ready, said plainly");
       await ctx.close();
     }
   }

@@ -30,7 +30,7 @@ const SECRET = "Sent secretly, it arrives wrapped, from a secret friend. They ha
 /* A part of the sheet made here; the sheet gives it back when it closes. */
 const part = (cls) => { const el = document.createElement("div"); el.className = cls; el._home = document.createElement("div"); return el; };
 /* The words of a refusal: the service says what to do. */
-const words = (e) => (e && e.status && e.message ? e.message : "The account service could not be reached. Check the connection and try again.");
+const words = (e) => (e && e.status && e.message ? e.message : "The service could not be reached. Check your connection and try again.");
 
 /* A thing beside a face, in the picture's place. */
 const between = (id, friend, wrapped) => ({
