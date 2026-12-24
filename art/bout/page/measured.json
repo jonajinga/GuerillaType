@@ -1,0 +1,1 @@
+{ "rows": [["Boss Battle", "40 ms", "48 ms", "2", "27 KB"], ["Boss raid", "32 ms", "48 ms", "2", "26 KB"], ["Tug of War", "24 ms", "32 ms", "1", "19 KB"]], "frame": "5.5 ms in Boss Battle, 5.3 ms in the raid, and 3.4 ms in Tug of War" }
