@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 898: an otter, a tortoise, and two shadows (2026-12-24)
+
+- Astronomy's third unit, Eclipses, for age 11 and up (art/stories/eclipses.mjs, art/subjects/astronomy-eclipses.mjs). Twelve lines, six terms, and six questions, from eight pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-eclipses.md). No picture has the Sun in a sky, nobody faces it, and the one rule for the eyes has no exception told: never without eclipse glasses.
+
 ## Release 897: a badger, a bat, and one month of the Moon (2026-12-24)
 
 - Astronomy's second unit, The Moon, for age 11 and up (art/stories/moon.mjs, art/subjects/astronomy-moon.mjs). Twelve lines, six terms, and six questions, from nine pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-moon.md). From above the North Pole everything turns counterclockwise, and the lit half of the Moon is held still while its ground turns with its path.
