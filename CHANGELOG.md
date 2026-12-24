@@ -4,14 +4,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba-camp-moves: the camp moves (2026-12-24)
 
-- The owner: "Yes but is it animated nicely?" It was not: the flame was one drawing stretched to and fro, and the lamps, leaves, water, and flag stood still.
-- `foot/fire.js` draws the fire frame by frame: five tongues whose waves climb them, licks that break off, embers, and the kettle's steam, with the light behind the camp in step. It runs in a worker, itself, and hands back to the page, at half the rate, where a browser cannot do that.
-- `foot/paint.js` parts what hangs from the yard: the oak's leaves, the string of lamps, and three lanterns, each a plane that turns about the point it hangs by. The lake lies twice, the upper in bands that slide, and the moored boat is its own plane. The bands of the reflection end on whole pixels, which takes away faint lines.
-- The flag is fourteen strips that rise, fall, and lean in turn. Fireflies come out on summer nights. `data-wind` makes everything in the air move more.
-- A part of the camp whose drawing has not changed is left alone, so a wink no longer starts the others again.
-- Only the fire is drawn by script. On a phone's page with the processor slowed four times, the page's thread is about 1 percent busy with it.
+- The owner: "Yes but is it animated nicely?" It was not: the flame was one drawing stretched to and fro, and the rest stood still. Then: "yes and make sure things like the flag is also animated with motion", and to the gorilla's breathing and blinking, "yes definitely". The rule in CLAUDE.md and docs/rules.md says so.
+- `foot/fire.js` draws the fire frame by frame: five tongues whose waves climb them, licks that break off, embers, and the kettle's steam, with the light behind the camp in step. It runs in a worker, which is the same file, and on the page at half the rate where a browser cannot do that.
+- `foot/paint.js` parts what moves from what does not, each a plane that turns about the point it hangs by or stands on: the oak's leaves, the lamps, the lanterns, the kettle, the tent's flaps, the grass, the reeds, the water's edge, the ripples, and the boat. The bands of the reflection end on whole pixels, which takes away faint lines.
+- The flag is fourteen strips. Each rises, falls, and leans a little after the one before it, and more toward the free edge. `windOf` in `foot/light.js` gives each weather its wind: how far things move, how high and how quick the flag's wave is, and how fast the clouds go.
+- The gorilla is a box of his own that breathes. The bandana's two ends turn about the knot. A blink is four small drawings at uneven times, by the logo's own eyes, and he does not blink while he winks. Friends and visitors breathe too.
+- A part of the camp whose drawing has not changed is left alone, so a wink starts nothing else again.
 - The test of whether a device keeps up looks at one frame in eight, not at every one. Looking at each made the page's thread work, and that work was what it found: with the processor slowed four times, a phone's page was judged too slow for a scene it can show.
-- The gate `footer`, part F, compares the fire's pictures: in view, at rest while a run is on, with less motion, and with no worker.
+- The gate `footer`, part F, holds: the flag in 24 seasons and weathers; no two things in the same time; the breath and the blinks; the fire's light, which may turn by a tenth twice in a second at most; a phone slowed four times, where the scene moves and takes under 15 percent of the page's thread; and all of it still with less motion, during a run, and under a game. Part B now reads every part of the camp's drawing.
 
 ## Release 903: a cat on a roof, and light that left its star years ago (2026-12-24)
 

@@ -15,8 +15,8 @@
 import { getActive } from "../profiles.js";
 import { dayTotals, goalToday } from "../engine/daily-goal.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
-import { campLight, seasonOf, weatherOf, inSouth, dayNo } from "./light.js";
-import { campScene, campPaint, guestOf, feastOf } from "./scene.js";
+import { campLight, seasonOf, weatherOf, windOf, inSouth, dayNo } from "./light.js";
+import { campScene, campPaint, faceOf, guestOf, feastOf } from "./scene.js";
 import { kindle } from "./fire.js";
 import { footLog } from "./log.js";
 import { matesKept } from "./mates.js";
@@ -65,7 +65,8 @@ async function boot() {
     const weather = foot.dataset.footWeather || weatherOf(now, seasonOf(month, south));
     const L = campLight({ hour, month, weather, dark, page: css.getPropertyValue("--bg-0").trim(), fire, south, date: now });
     for (const k in L.vars) foot.style.setProperty(`--c-${k}`, L.vars[k]);
-    foot.toggleAttribute("data-edge", L.edge); foot.toggleAttribute("data-snow", L.snow); foot.toggleAttribute("data-wind", weather === "wind");
+    foot.toggleAttribute("data-edge", L.edge); foot.toggleAttribute("data-snow", L.snow);
+    const wind = windOf(weather); for (const k in wind) foot.style.setProperty(k, wind[k]);
     const o = { fire, weather, dark, guest: guestOf(now, L.night), feast: feastOf(now), face: face || (hour < 5 || hour >= 23 ? "sleepy" : "calm") };
     o.mine = mine;
     /* What is painted, and for what room: a new face alone paints nothing. */
@@ -84,6 +85,7 @@ async function boot() {
       had[k] = html; box.innerHTML = html; hang(box);
       if (k === "fire") light(at, L);
     }
+    const looks = camp.querySelector(".him .face"); if (looks.dataset.is !== o.face) { looks.dataset.is = o.face; looks.innerHTML = faceOf(parts, o.face); }
     if (!fresh) return;
     const next = await campPaint(L, o, at, rest);
     if (turnMine !== turnNo && seen) return;
@@ -106,6 +108,18 @@ async function boot() {
     burn();
   }
   const burn = () => { if (burning) burning.tell({ run: moves && !reducedMotion() && !foot.hasAttribute("data-still") }); };
+  /* He blinks at uneven times, now and then twice. A blink takes the place
+     of nothing: while he winks or nods he does not. */
+  let eyes = 0;
+  const lids = (k) => { for (const e of camp.querySelectorAll(".him .eye")) e.style.transform = k === 1 ? "" : `scaleY(${k})`; };
+  function blink() {
+    clearTimeout(eyes); lids(1);
+    if (!moves || reducedMotion() || foot.hasAttribute("data-still")) return;
+    /* Half shut, shut, half shut, open: four small drawings, not one for every frame. */
+    const once = [[.45, 40], [.06, 90], [.45, 45], [1, 110]], steps = Math.random() < .16 ? [...once, ...once] : once;
+    const play = (i) => { if (i >= steps.length || face) { blink(); return; } lids(steps[i][0]); eyes = setTimeout(() => play(i + 1), steps[i][1]); };
+    eyes = setTimeout(() => play(0), 2400 + Math.random() * 5600);
+  }
   function room() {
     size();
     const css = getComputedStyle(foot), at = getComputedStyle(art), num = (k, from = css) => parseFloat(from.getPropertyValue(k)) || 0, z = num("--z"), cz = num("--cz"), sharp = Math.min(devicePixelRatio || 1, 2);
@@ -157,7 +171,7 @@ async function boot() {
   let turned = 0;
   addEventListener("resize", () => { size(); clearTimeout(turned); turned = setTimeout(paint, 200); }, { passive: true });
   await drawn;
-  watch((on) => { inView = moves = on; if (on) paint(); burn(); }, burn);
+  watch((on) => { inView = moves = on; if (on) paint(); burn(); blink(); }, () => { burn(); blink(); });
   foot.setAttribute("data-camp", "");
 }
 

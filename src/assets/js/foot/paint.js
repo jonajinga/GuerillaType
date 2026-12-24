@@ -227,13 +227,22 @@ export async function scenery(L, o, rest) {
     /* A strip of shingle where the water stops. */
     const edge = (d) => { c.beginPath(); c.moveTo(-half, 330); for (let x = -half; x <= half + 8; x += 8) c.lineTo(x, bankAt(x) + d); c.lineTo(half, 330); c.closePath(); };
     p.f(L.snow ? "#b9c9da" : "#b9a27c"); edge(-5); c.fill(); p.f(L.snow ? "#eef4f9" : "#d9c49a"); edge(-2.6); c.fill(); c.globalAlpha = 1; c.fillStyle = g; edge(2); c.fill();
-    if (o.narrow || W < 1200) reeds(p, o.mid - 262, bankAt(o.mid - 262) + 3, 12); reeds(p, o.mid + 250, bankAt(o.mid + 250) + 3, 12); reeds(p, o.mid - 330, bankAt(o.mid - 330) + 3, 14);
     sward(p, bankAt, 176, W / 4.2, true);
     for (const [x, y, w] of [[-420, 60, 30], [330, 50, 26], [-690, 80, 40], [700, 74, 36], [1010, 60, 40], [-1040, 70, 34]]) rock(p, x, y, w);
     p.warm(o.fireAt, o.fireY, 430, .78 * fire, "255,150,66", 190);
     /* The words stand on the last of it. */
     const h = c.createLinearGradient(0, 120, 0, 190); h.addColorStop(0, v["land-2"] + "00"); h.addColorStop(1, v["land-2"]); c.globalAlpha = 1; c.fillStyle = h; c.fillRect(-half, 120, half * 2, 210);
   });
+  /* What moves on the ground (foot.css): the water's edge as it laps, two rows of grass, and the reeds, each
+     standing on its own x 0, y 0. */
+  await rest(); const near = (x) => bankAt(x) + 3, left = o.mid - (o.narrow || W < 1200 ? 262 : 330);
+  out.lap = plane(W, 12, 46, res, L, 71, (p) => { const { c, rand: r } = p; for (let i = 0; i < W / 26; i++) { const x = (r() - .5) * W, l = 8 + r() * 26; c.strokeStyle = "#ffffff"; c.globalAlpha = (L.night ? .16 : .5) * (.5 + r() * .5); c.lineWidth = 1 + r(); c.beginPath(); c.moveTo(x - l, bankAt(x - l) - 6.500); c.quadraticCurveTo(x, bankAt(x) - 7.500 - r() * 2, x + l, bankAt(x + l) - 6.500); c.stroke(); } });
+  for (const [name, y, size, seed] of [["blades1", 60, 11, 72], ["blades2", 102, 15, 73]]) out[name] = plane(W, 34, 10, res, L, seed, (p) => {
+    const { c, rand: r } = p, G = GRASS[L.season]; if (L.snow) return;
+    for (let i = 0; i < W / 24; i++) { const x = (r() - .5) * W, y0 = (r() - .5) * 9, h = size * (.8 + r() * .7); p.s(G[Math.floor(r() * 3)], 1.500); c.beginPath(); for (let j = -2; j <= 2; j++) { c.moveTo(x + j * 1.700, y0); c.quadraticCurveTo(x + j * 2, y0 - h * .6, x + j * h * .27, y0 - h * (1 - Math.abs(j) * .15)); } c.stroke(); }
+    if (fire) p.warm(o.fireAt, o.fireY - y, 400, .5, "255,150,66");
+  }, 0, y);
+  out.reeds1 = plane(110, 50, 8, res, L, 74, (p) => reeds(p, 0, 0, 13), o.mid + 250, near(o.mid + 250)); out.reeds2 = plane(110, 50, 8, res, L, 75, (p) => reeds(p, 0, 0, 14), left, near(left));
   if (W > 1560) await put("near", 420, 60, 47, (p) => { for (const [x, h] of [[-1260, 340], [-1030, 280], [-880, 370], [880, 350], [1050, 280], [1240, 370]]) if (seen(x, 100)) pine(p, x, 46, h, "#284f3e"); });
   return out;
 }
@@ -254,9 +263,7 @@ export function yard(L, o) {
 
     /* The tripod and the kettle, lit from below. */
     blob(122, 6, 86, 12); p.s("#5d3f2b", 6.5); c.beginPath(); c.moveTo(60, 8); c.lineTo(126, -158); c.moveTo(186, 8); c.lineTo(118, -158); c.moveTo(122, -150); c.lineTo(136, -6); c.stroke(); p.s("#a57850", 2); c.beginPath(); c.moveTo(58.6, 7); c.lineTo(124, -156); c.moveTo(184, 7); c.lineTo(117, -156); c.stroke();
-    p.s("#c9b48c", 3.4); c.beginPath(); for (const y of [-150, -146, -142]) { c.moveTo(114, y); c.lineTo(130, y - 2); } c.stroke(); p.s("#33333d", 2); c.setLineDash([4, 2.4]); c.beginPath(); c.moveTo(122, -142); c.lineTo(122, -122); c.stroke(); c.setLineDash([]);
-    p.s("#33333d", 3.4); c.beginPath(); c.moveTo(104, -102); c.quadraticCurveTo(122, -138, 140, -102); c.stroke(); const pot = c.createLinearGradient(98, 0, 146, 0); pot.addColorStop(0, L.paint("#8b8a96")); pot.addColorStop(.35, L.paint("#565562")); pot.addColorStop(1, L.paint("#33323c")); c.globalAlpha = 1; c.fillStyle = pot; c.beginPath(); c.moveTo(101, -103); c.lineTo(143, -103); c.quadraticCurveTo(155, -76, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(90, -76, 101, -103); c.fill(); c.beginPath(); c.moveTo(143, -94); c.lineTo(159, -104); c.lineTo(163, -98); c.lineTo(148, -82); c.fill(); p.f("#6d6c79"); p.dot(122, -103, 21, 3.6); p.f("#33333d"); p.dot(122, -109, 3.4);
-    if (fire) { c.globalAlpha = 1; const u = c.createLinearGradient(0, -90, 0, -66); u.addColorStop(0, "rgba(255,140,60,0)"); u.addColorStop(1, "rgba(255,140,60,.62)"); c.fillStyle = u; c.beginPath(); c.moveTo(97, -88); c.lineTo(149, -88); c.quadraticCurveTo(150, -73, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(95, -73, 97, -88); c.fill(); }
+    p.s("#c9b48c", 3.4); c.beginPath(); for (const y of [-150, -146, -142]) { c.moveTo(114, y); c.lineTo(130, y - 2); } c.stroke();
     /* The crate, its mug, and the stump with the ax in it. */
     /* A keyboard has the crate to itself, and friends have the stump's place. */
     if (o.board) crate(p, -262, -36, 104, 42); else {
@@ -265,7 +272,6 @@ export function yard(L, o) {
     if (!o.mates) {
     blob(278, 8, 34, 5); p.f("#6b4630"); c.beginPath(); c.moveTo(258, -18); c.lineTo(298, -18); c.quadraticCurveTo(299, 0, 307, 9); c.lineTo(250, 9); c.quadraticCurveTo(257, 0, 258, -18); c.fill(); p.f("#d3a670"); p.dot(278, -18, 20, 6); p.s("#a87a4a", 1); for (const q of [6, 12]) { c.beginPath(); c.ellipse(278, -18, q, q * .3, 0, 0, TAU); c.stroke(); } p.s("#a57850", 4); c.beginPath(); c.moveTo(280, -24); c.lineTo(304, -62); c.stroke(); p.fill("#9aa3ad", [[270, -26], [278, -38], [289, -31], [282, -19]]); p.fill("#d5dce2", [[270, -26], [272, -29], [284, -20], [282, -19]]); if (L.snow) { p.f("#f7fafc"); p.dot(272, -20, 12, 3); }
     }
-    sward2(p, r);
     if (fire) p.warm(122, fy, 330, .5, "255,150,66", 120);
   });
 }
@@ -273,7 +279,7 @@ export function yard(L, o) {
    own that turns about the point it hangs by, which is its x 0, y 0. The
    places are the yard's. */
 const LANTERNS = [[-243, -190, 26], [-428, -196, 24], [-188, -206, 20]];
-export const HANGS = { canopy: [-332, -178], string: [1, -237], ...Object.fromEntries(LANTERNS.map(([x, y], i) => [`lantern${i + 1}`, [x, y]])) };
+export const HANGS = { canopy: [-332, -178], ...Object.fromEntries(LANTERNS.map(([x, y], i) => [`lantern${i + 1}`, [x, y]])), sheen: [-60, 0], flap1: [-150, -120], flap2: [-150, -120], string: [1, -237], kettle: [122, -142], tufts: [0, 9] };
 export async function hangings(L, o, rest) {
   const out = {}, WARMTH = "255,146,64";
   if (L.leaf) out.canopy = plane(470, 280, 140, o.res, L, 61, (p) => {
@@ -288,6 +294,16 @@ export async function hangings(L, o, rest) {
     p.s("#2b2b33", 1.3); c.beginPath(); for (let i = 0; i <= 24; i++) { const q = at(i / 24); i ? c.lineTo(...q) : c.moveTo(...q); } c.stroke();
     for (let i = 0; i < n; i++) { const [x, y] = at((i + .5) / n), k = many ? ["#ff7a66", "#ffd982", "#7fdccf", "#ffb3c6"][i % 4] : "#ffe0a0"; p.f("#2b2b33"); c.fillRect(x - 1.4, y, 2.8, 3); if (L.lamps > .2) { c.globalAlpha = 1; c.fillStyle = k; } else p.f(many ? k : "#fff3da"); p.dot(x, y + 5.6, 3.1, 3.6); p.glow(x, y + 5, 34, .5, many ? [1, 3, 5].map((q) => parseInt(k.slice(q, q + 2), 16)).join() : WARM); }
   });
+  /* The kettle on its chain, the tent's two flaps, the light that crosses its long side as the cloth fills, and
+     the grass at the feet of things. */
+  out.kettle = plane(110, 12, 90, o.res, L, 66, (p) => { const { c } = p, fire = o.fire; c.translate(-122, 142); p.s("#33333d", 2); c.setLineDash([4, 2.4]); c.beginPath(); c.moveTo(122, -142); c.lineTo(122, -122); c.stroke(); c.setLineDash([]);
+    p.s("#33333d", 3.4); c.beginPath(); c.moveTo(104, -102); c.quadraticCurveTo(122, -138, 140, -102); c.stroke(); const pot = c.createLinearGradient(98, 0, 146, 0); pot.addColorStop(0, L.paint("#8b8a96")); pot.addColorStop(.35, L.paint("#565562")); pot.addColorStop(1, L.paint("#33323c")); c.globalAlpha = 1; c.fillStyle = pot; c.beginPath(); c.moveTo(101, -103); c.lineTo(143, -103); c.quadraticCurveTo(155, -76, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(90, -76, 101, -103); c.fill(); c.beginPath(); c.moveTo(143, -94); c.lineTo(159, -104); c.lineTo(163, -98); c.lineTo(148, -82); c.fill(); p.f("#6d6c79"); p.dot(122, -103, 21, 3.6); p.f("#33333d"); p.dot(122, -109, 3.4);
+    if (fire) { c.globalAlpha = 1; const u = c.createLinearGradient(0, -90, 0, -66); u.addColorStop(0, "rgba(255,140,60,0)"); u.addColorStop(1, "rgba(255,140,60,.62)"); c.fillStyle = u; c.beginPath(); c.moveTo(97, -88); c.lineTo(149, -88); c.quadraticCurveTo(150, -73, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(95, -73, 97, -88); c.fill(); } });
+  await rest();
+  const cloth = (d, k) => (p) => { const { c } = p; c.translate(150, 120); p.f(k); c.fill(new Path2D(d)); c.translate(-150, -120); p.warm(0, 96, 120, .3); };
+  out.flap1 = plane(130, 6, 136, o.res, L, 67, cloth("M-150-120Q-157-60-204 7H-184Q-154-54-150-120Z", "#fbe0a6")); out.flap2 = plane(130, 6, 136, o.res, L, 68, cloth("M-150-120Q-142-60-96 7H-112Q-146-54-150-120Z", "#b98a3e"));
+  out.sheen = plane(230, 150, 10, o.res, L, 69, (p) => { const { c } = p, g = c.createRadialGradient(40, -70, 8, 40, -70, 78); g.addColorStop(0, `rgba(255,240,205,${L.night ? .16 : .42})`); g.addColorStop(1, "rgba(255,240,205,0)"); c.translate(60, 0); c.clip(new Path2D("M-146-140Q-76-122-3-128Q22-60 46 6H-94Q-116-70-146-140Z")); c.translate(-60, 0); c.fillStyle = g; c.fillRect(-110, -150, 230, 160); });
+  out.tufts = plane(860, 26, 12, o.res, L, 70, (p) => { p.c.translate(0, -9); sward2(p, p.rand); p.c.translate(0, 9); if (o.fire) p.warm(122, -8, 330, .5, "255,150,66"); });
   LANTERNS.forEach(([, , d], i) => { out[`lantern${i + 1}`] = plane(180, 70, 130, o.res, L, 63 + i, (p) => { const { c } = p; p.s("#2b2b33", 1.2); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, d); c.stroke(); lantern(p, 0, d + 4, 1.05, 80); }); });
   return out;
 }
@@ -311,7 +327,6 @@ function tent(p, fire, blob) {
   path("M-150-147Q-168-70-232 7H-88Q-128-72-150-147Z", "#f3cd84"); path("M-150-147Q-140-70-88 7H-108Q-142-66-150-147Z", "#d9a650");
   path("M-150-118Q-160-48-188 7H-112Q-140-48-150-118Z", "#2c2430");
   if (lit > .2) { const q = c.createLinearGradient(0, -110, 0, 8); q.addColorStop(0, `rgba(255,186,92,${.55 * lit})`); q.addColorStop(1, `rgba(255,224,150,${.98 * lit})`); c.globalAlpha = 1; c.fillStyle = q; c.fill(new Path2D("M-150-112Q-159-46-184 7H-116Q-141-46-150-112Z")); path("M-178 7Q-170-14-146-11Q-124-13-120 7Z", "#4c6fb5", .9); path("M-178 7Q-172-10-160-10Q-154-2-156 7Z", "#f3e8d2", .9); }
-  path("M-150-120Q-157-60-204 7H-184Q-154-54-150-120Z", "#fbe0a6"); path("M-150-120Q-142-60-96 7H-112Q-146-54-150-120Z", "#b98a3e"); p.s("#b8493c", 3); c.beginPath(); c.moveTo(-169, -44); c.lineTo(-181, -39); c.moveTo(-130, -44); c.lineTo(-119, -39); c.stroke();
   p.glow(-150, -30, 120, .42);
   if (L.snow) { path("M-158-147Q-150-162-138-151Q-70-136-4-141Q8-139 13-118Q2-112-6-120Q-20-112-36-119Q-58-112-78-121Q-98-114-116-127Q-130-122-140-134Q-150-128-158-147Z", "#f7fafc"); path("M-138-140Q-70-124 6-126L8-119Q-6-120-20-117Q-70-114-138-131Z", "#c9d8e8", .7); }
 }

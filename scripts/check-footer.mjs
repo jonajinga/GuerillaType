@@ -74,7 +74,7 @@ console.log("\nB. the lines and the gorilla");
   const mark = readFileSync(new URL("../src/assets/img/mark/mark.svg", import.meta.url), "utf8"), p = footParts();
   chk([p.body, p.ear, p.boardMark, ...p.band.map((b) => b[1])].every((d) => mark.includes(d)) && p.keys.length === 10, "his head, body, bandana, and board are the mark's own paths");
   const L = campLight({ hour: 22, month: 12, weather: "snow", dark: false, fire: 1, date: new Date(2026, 11, 24, 22) }), a = campScene(p, L, { fire: 1, weather: "snow", dark: false, guest: "owl", feast: "lights", face: "calm" });
-  chk(!/undefined|NaN/.test(a.back + a.camp + a.air), "the scene is drawn with every number in place");
+  chk(Object.keys(a.camp).length > 5 && !/undefined|NaN|\[object/.test(a.back + Object.values(a.camp).join("") + a.air), "the scene is drawn with every number in place");
 }
 
 if (!B) { console.log("\nNo BASE_URL: the parts that open the site were left out."); done(); }
@@ -105,7 +105,7 @@ console.log("\nC. nothing until it is near");
     const s = document.createElement("canvas"); s.width = s.height = 24; const c = s.getContext("2d"); c.drawImage(cv, 0, 0, 24, 24);
     return [e.dataset.plane, c.getImageData(0, 0, 24, 24).data.filter((v, i) => i % 4 === 3 && v > 8).length];
   }));
-  chk(painted.length === 16 && painted.every(([k, n]) => n > 2 || k === "near" || k === "canopy"), "the camp's planes are painted, the nearest trees where there is room for them, and the leaves in their season", painted);
+  chk(painted.length === 26 && painted.every(([k, n]) => n > 2 || ["near", "canopy", "blades1", "blades2", "sheen"].includes(k)), "the camp's planes are painted, the nearest trees where there is room for them, and the leaves in their season", painted);
   await end();
   const home = await open("/", {}); await home.p.waitForTimeout(800);
   chk(home.asked.length === 0 && (await home.p.evaluate(() => getComputedStyle(document.querySelector(".site-footer")).display)) === "none", "the home page, with a test up, shows no footer and asks for nothing", home.asked);
@@ -180,6 +180,7 @@ console.log("\nE. the log and the fire");
   chk(short[0] === 1 && met[0] === 2, "a goal that is set decides it", [short, met]);
 }
 
+const accounts = readFileSync(new URL("../_site/index.html", import.meta.url), "utf8").includes("gt:room");
 console.log("\nF. what moves, and when");
 {
   const moving = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.effect.target && a.effect.target.closest(".site-footer")).length);
@@ -218,6 +219,62 @@ console.log("\nF. what moves, and when");
   await down(slow.p); await slow.p.waitForSelector(".site-footer[data-still]", { timeout: 8000 }).catch(() => {});
   chk(await slow.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still") && !!document.querySelector(".him")) && (await moving(slow.p)) === 0, "a device that drops frames has the same scene, still", await moving(slow.p));
   await slow.done();
+  /* A phone with a slow processor sees it move: the scene asks nothing of the page's thread, and the test of
+     the device's pace must not be the load it finds (the live camp stood still for that, December 24, 2026). */
+  {
+    const x = await open("/privacy/", { w: 390, weather: "clear", now: "2026-07-29T22:30" }), cdp = await x.p.context().newCDPSession(x.p);
+    await down(x.p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await x.p.waitForTimeout(6500);
+    chk(!(await x.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still"))) && (await moving(x.p)) > 3, "a phone slowed four times sees it move", await moving(x.p));
+    await cdp.send("Performance.enable"); const read = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
+    const a = await read(); await x.p.waitForTimeout(2500); const b = await read(), share = Math.round((100 * (b.TaskDuration - a.TaskDuration)) / (b.Timestamp - a.Timestamp));
+    chk(share < 15, `and the page's thread is busy ${share}% of the time with it, under 15`); await x.done();
+  }
+  /* The fire's light: a change of a tenth or more, counted each time it turns, at most twice in any second. */
+  {
+    const x = await open("/privacy/", { now: "2026-07-29T22:30", init: () => sessionStorage.setItem("gt:foot-fed", "2026-7-29") }); await down(x.p); await x.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
+    const seen = await x.p.evaluate(() => new Promise((done) => {
+      const s = document.createElement("canvas"); s.width = s.height = 1; const c = s.getContext("2d", { willReadFrequently: true }), out = [], t0 = performance.now();
+      const look = () => { c.clearRect(0, 0, 1, 1); c.drawImage(document.querySelector(".foot-glow"), 60, 50, 16, 12, 0, 0, 1, 1); out.push([performance.now() - t0, c.getImageData(0, 0, 1, 1).data[3] / 255]); if (performance.now() - t0 < 6000) setTimeout(look, 25); else done(out); }; look();
+    }));
+    let from = seen[0][1], way = 0; const turns = []; for (const [t, v] of seen) { const d = v - from; if (way * d > 0) { from = v; continue; } if (Math.abs(d) >= 0.1) { way = Math.sign(d); from = v; turns.push(t); } }
+    const most = Math.max(0, ...turns.map((t) => turns.filter((u) => u >= t && u < t + 1000).length)), vals = seen.map(([, v]) => v);
+    chk(seen.length > 60 && Math.max(...vals) > 0.2 && most <= 2, `the fire's light changes by a tenth at most twice in a second (${most} seen)`, [Math.min(...vals), Math.max(...vals)]); await x.done();
+  }
+  /* The flag waves in every season and weather, as cloth: outward from the pole, more at its free edge, and by the day's wind. */
+  {
+    const x = await open("/about/", { now: "2026-01-14T12:00", weather: "clear" }); await down(x.p);
+    if (accounts) {
+      await x.p.evaluate(async () => { const m = await import(`/assets/js/profiles.js?v=${window.__cssVersion}`); m.updateActive((p) => { p.preferences = { ...p.preferences, outfit: ["flag-cc-fr"] }; p.depot = { ...(p.depot || {}), bought: { "flag-cc-fr": { at: "2026-01-01T00:00:00.000Z" } } }; return p; }); });
+      await x.p.waitForSelector(".own-flag", { timeout: 9000 }).catch(() => {});
+      const bad = [], high = {};
+      for (const day of ["2026-01-14T12:00", "2026-04-20T22:30", "2026-07-29T19:30", "2026-10-14T06:30"]) for (const wx of ["clear", "cloud", "rain", "snow", "fog", "wind"]) {
+        const r = await x.p.evaluate(async ([day, wx]) => {
+          const f = document.querySelector(".site-footer"), root = document.documentElement; f.dataset.footNow = day; f.dataset.footWeather = wx; f.removeAttribute("data-still"); root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+          await new Promise((go) => setTimeout(go, 60)); const w = [...document.querySelectorAll(".own-flag .wv")], an = w.map((e) => e.getAnimations()[0]), long = an[0] && an[0].effect.getTiming().duration;
+          if (w.length < 10 || an.some((a) => !a || a.playState !== "running")) return { n: w.length, runs: false };
+          const lift = w.map(() => 0), when = w.map(() => 0); for (let k = 0; k < 24; k++) { for (const a of an) { a.pause(); a.currentTime = long * 3 + (long * k) / 24; } w.forEach((e, i) => { const y = new DOMMatrix(getComputedStyle(e).transform).f; if (y > lift[i]) { lift[i] = y; when[i] = k; } }); } for (const a of an) a.play();
+          return { n: w.length, runs: true, long, lift, when };
+        }, [day, wx]);
+        const grows = r.runs && r.lift.every((v, i) => !i || v >= r.lift[i - 1] - 0.05) && r.lift.at(-1) > 2, travels = r.runs && r.when.slice(2).every((v, i, l) => !i || (v - l[i - 1] + 24) % 24 <= 5);
+        if (!grows || !travels) bad.push([day, wx, r]); else high[wx] = [r.lift.at(-1), r.long];
+      }
+      chk(!bad.length, "the flag waves in 24 seasons and weathers, outward from the pole and most at its free edge", bad.slice(0, 2));
+      chk(high.wind && high.fog && high.wind[0] > 2 * high.fog[0] && high.wind[1] < high.clear[1] && high.clear[1] < high.fog[1], "higher and quicker on a windy day, and low and slow in fog", high);
+    }
+    /* He breathes and blinks, and nothing beats with anything else. */
+    await x.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
+    const him = await x.p.evaluate(async () => {
+      const at = () => new DOMMatrix(getComputedStyle(document.querySelector(".breath")).transform).d, seen = []; let shut = 0, was = false; const t0 = performance.now(), gaps = [];
+      while (performance.now() - t0 < 19000) { seen.push(at()); const now = [...document.querySelectorAll(".him .eye")].some((e) => /0\.06/.test(e.style.transform)); if (now && !was) { shut++; gaps.push(Math.round(performance.now() - t0)); } was = now; await new Promise((go) => setTimeout(go, 30)); }
+      return { low: Math.min(...seen), high: Math.max(...seen), shut, gaps };
+    });
+    chk(him.high - him.low > 0.008 && him.high < 1.03, "he breathes, by less than three hundredths of his height", him);
+    chk(him.shut >= 2, "and he blinks, at uneven times", him.gaps);
+    const beats = await x.p.evaluate(() => { const by = {}; for (const a of document.getAnimations()) { const t = a.effect.target; if (!a.animationName || a.timeline !== document.timeline || !t.closest(".site-footer") || t.closest(".own-flag")) continue; const d = a.effect.getTiming().duration; (by[d] ||= new Set()).add(t.className.baseVal ?? (t.className || t.parentNode.className)); } return Object.entries(by).map(([d, s]) => [Number(d), [...s].map((v) => v.replace(/ ?\b[ab]\b/, ""))]).filter(([, s]) => new Set(s).size > 1); });
+    chk(!beats.length, "and no two things keep the same time", beats); await x.done();
+    const still = await open("/about/", { reducedMotion: "reduce" }); await down(still.p); const eye = await still.p.evaluate(async () => { for (let i = 0; i < 90; i++) { if ([...document.querySelectorAll(".him .eye")].some((e) => e.style.transform)) return true; await new Promise((go) => setTimeout(go, 100)); } return false; });
+    chk(!eye, "with less motion asked for, he does not blink"); await still.done();
+  }
   for (const [name, opts] of [["the device asks for less motion", { reducedMotion: "reduce" }], ["the Motion switch is off", null]]) {
     const x = await open("/privacy/", { weather: "snow", ...opts });
     if (!opts) { await x.p.evaluate(async () => { const m = await import(`/assets/js/profiles.js?v=${window.__cssVersion}`); m.updateActive((p) => { p.preferences = { ...p.preferences, motion: false }; return p; }); }); await x.p.reload({ waitUntil: "load" }); }
@@ -237,7 +294,6 @@ console.log("\nG. without scripts, on paper, and in forced colors");
   chk(await forced.p.evaluate(() => [".foot-art", ".foot-camp"].every((s) => getComputedStyle(document.querySelector(s)).display === "none") && getComputedStyle(document.querySelector(".site-footer__links a")).borderTopStyle === "solid"), "in forced colors the picture goes and each sign has an edge"); await forced.done();
 }
 
-const accounts = readFileSync(new URL("../_site/index.html", import.meta.url), "utf8").includes("gt:room");
 console.log("\nI. what is a person's own");
 {
   const give = async (x, prefs, mates) => { await x.p.evaluate(async ([prefs, mates]) => {
