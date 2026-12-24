@@ -52,7 +52,7 @@ export const FIRES = Object.freeze({
 const FACE = { calm: "calm", worried: "surprised", dawn: "proud", tired: "tired" };
 /* How large each kind is drawn, and how far under its place its feet are, so
    that it stands inside the room the game leaves round it for its word. */
-const SIZE = { moth: 0.56, beetle: 0.78, boar: 0.4, elder: 0.58, gnats: 1 }, FOOT = { moth: 6, beetle: 16, boar: 24, elder: 48, gnats: 0 };
+const SIZE = { moth: 0.56, beetle: 0.78, boar: 0.4, elder: 0.58, gnats: 1, fox: 0.46, wolf: 0.44, hedgehog: 0.62, toad: 0.62 }, FOOT = { moth: 6, beetle: 16, boar: 24, elder: 48, gnats: 0, fox: 18, wolf: 24, hedgehog: 12, toad: 10 };
 const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
 
 export function createWood(canvas, { reduced = false, keeperOf = null, fire: fireId = "wood" } = {}) {

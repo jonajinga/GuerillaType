@@ -172,7 +172,9 @@ export function runGame(game) {
   /* ---- modes ---- */
   const modeIds = data.modes.map((m) => m.id);
   const alias = (data.aliases || {})[params.get("mode")];
-  let mode = modeIds.includes(params.get("mode")) ? params.get("mode") : alias || data.modes[0].id;
+  /* A game may open on the mode last played (`keepsMode`; preferences.gameMode, by game). */
+  const keptMode = data.keepsMode ? ((((getActive() || {}).preferences) || {}).gameMode || {})[game.id] : null;
+  let mode = modeIds.includes(params.get("mode")) ? params.get("mode") : alias || (modeIds.includes(keptMode) ? keptMode : data.modes[0].id);
   const modeOf = (id) => data.modes.find((m) => m.id === id) || data.modes[0];
   /* A mode may have an endless form (`endlessOf`): the tabs name the
      modes, and one list under them says which form is played. */
@@ -196,7 +198,8 @@ export function runGame(game) {
   }
   const formOf = (tab) => (endlessOf(tab) && isEndless(tab) ? endlessOf(tab) : tab);
   mode = formOf(tabOf(mode));
-  const keyOf = (id) => modeOf(id).key;
+  /* A game may keep a best apart (Keep the Fire's watch on another language's words). */
+  const keyOf = (id) => (game.keyOf && game.keyOf(id)) || modeOf(id).key;
 
   /* Save results (release 517): off, a round is shown and then
      forgotten, as a run on the typing test is. */
@@ -227,7 +230,10 @@ export function runGame(game) {
       /* A mode with two bests shows the longest round over the score. */
       const long = seconds ? `<span class="gx-mode__long"><span class="visually-hidden">, longest show </span>${lastedText(seconds)}</span>` : "";
       if (slot && slot.innerHTML !== long + html) slot.innerHTML = long + html;
-      if (on && nowLine) nowLine.innerHTML = [`<b>${esc(modeOf(id).label)}</b>`, score ? `<span>Best ${esc(scoreText(score))}</span>` : "", seconds ? `<span>Longest ${lastedText(seconds)}</span>` : ""].filter(Boolean).join(" ");
+      /* A mode may put its own word in place of its best (Keep the Fire's Tonight: the date). */
+      const own = on && game.nowOf ? game.nowOf(id) : "";
+      if (on && nowLine && own) nowLine.innerHTML = `<b>${esc(modeOf(id).label)}</b> <span>${esc(own)}</span>`;
+      else if (on && nowLine) nowLine.innerHTML = [`<b>${esc(modeOf(id).label)}</b>`, score ? `<span>Best ${esc(scoreText(score))}</span>` : "", seconds ? `<span>Longest ${lastedText(seconds)}</span>` : ""].filter(Boolean).join(" ");
     });
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
     if (lengthBox) {
@@ -722,6 +728,7 @@ export function runGame(game) {
     if (round.resize) round.resize(stageW, stageH);
     paintLine();
     setRunning(true);
+    if (data.keepsMode) { const kept = ((getActive() || {}).preferences || {}).gameMode; writePreference("gameMode", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: mode }, { quiet: true }); }
     say(`${data.title}, ${modeOf(mode).label}. ${game.startSay ? game.startSay(mode) : ""}`);
     Analytics.gameStart({ mode: keyOf(mode), speed: 1 });
     countdown(() => { if (round.start) round.start(); });
@@ -1067,7 +1074,7 @@ export function runGame(game) {
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
       const notCounted = game.notCounted ? game.notCounted(mode) : "";
       import("../lb/game-post.js")
-        .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts, notCounted }))
+        .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts: counts && !(game.offBoard && game.offBoard(mode)), notCounted }))
         .catch(() => {});
     }
     /* What a game adds under its end card (Fireworks' shells). */
