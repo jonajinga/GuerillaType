@@ -34,6 +34,16 @@ What was mended, for every poem:
 - The serious one: "The Flower-School", by Tagore, ended with the credit of a picture. It is mended, and no other poem has such a line.
 - The small ones: two first lines set apart from their stanzas (a rule now, for some thirty poems), quotation marks that faced the wrong way after a dash (about seventy), one after a full stop that is lost, spaces within "we'll" in two old books, a row of dots, and two titles.
 
+## The poem of the day
+
+The poem of the day has 366 poems, one for every date of the year (`src/data/poem-days.json`). The session that chose them had read only 49 of them whole. On December 24, 2026, second readers who had not chosen them read all 366 whole, against five questions: a slur, contempt for a people, what a careful parent would keep from a child of nine, a word the site's word filter would stop in a lesson, and whether the poem fits its date and stands by itself. **The readers were coding agents, not people**, and the session judged what they reported.
+
+- Every poem in doubt gave up its date: 73 dates changed, and 66 poems are new to the list. Most were doubts, not faults: a grave, a kiss, an old word, a misprint, a summer poem in December.
+- Five poems out of season moved to a date that fits them, "Adlestrop" to June and "The Wild Swans at Coole" to October among them.
+- The new poems were read in the same way. Of those, one told a child who fills the stockings, and it and a few others were changed before the list was kept.
+- No poem on the list has a word that the word filter stops.
+- The poems that gave up their dates stay in the library, where a reader chooses them.
+
 ## The poems of the first draw
 
 walter-de-la-mare--song, alfred-lord-tennyson--i-held-it-truth-with-him-who-sings, kate-greenaway--tip-a-toe,
