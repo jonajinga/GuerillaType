@@ -200,8 +200,8 @@ export default {
       },
       burst({ end, u, n }) {
         const x = 0.06 + 0.88 * (((n * 7) % 11 + 0.5) / 11);
-        if (end) tell("throw", { id: ["peony", "hoop", "dahlia", "spider", "harlequin", "eye"][n % 6], x, y: between(0.14, 0.42), size: 0.55 + 0.25 * u, colors: SETS[(n * 5) % SETS.length], lead: 0.34 });
-        else tell("throw", { id: "comet", x, y: between(0.4, 0.55), size: 0.5, colors: SETS[(n * 7) % SETS.length], lead: 0.26 });
+        if (end) tell("throw", { id: ["peony", "hoop", "dahlia", "spider", "harlequin", "eye"][n % 6], x, y: between(0.14, 0.42), size: 0.5 + 0.2 * u, colors: SETS[(n * 5) % SETS.length], lead: 0.34 });
+        else tell("throw", { id: "comet", x, y: between(0.4, 0.55), size: 0.34, colors: SETS[(n * 7) % SETS.length], lead: 0.26 });
         if (n === 1) sound("finale");
       },
       close() {
