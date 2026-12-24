@@ -357,6 +357,7 @@
 .results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .results__weakkey-miss{color:var(--bad)}
 .results__weakavg{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+[data-keys-table]:not([hidden]) + .results__weakavg{margin-top:var(--space-4)}
 /* A row's title with an i beside it. The i keeps its 44 px and adds no height. */
 .results__row-head{display:flex;align-items:center;gap:var(--space-1)}
 .results__row-head .info-btn{margin-block:-12px}

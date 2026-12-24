@@ -828,9 +828,11 @@ function describeWord(arr, typed, erroredAt, w, line) {
   }
   /* `lead`: the pause before the word, in ms, from the key that closed
      the word before it to this word's first key; null for the text's
-     first word, which follows no word (release 256). */
+     first word, which follows no word (release 256). `at`: when the word
+     began, in ms of the run, which is when the one before it closed; null for
+     one never finished. */
   const lead = w.a > 0 && Number.isFinite(w.f) && Number.isFinite(w.t0) && w.f >= w.t0 ? w.f - w.t0 : null;
-  return { word: arr.slice(w.a, w.b).join(""), typed: bits.join(""), a: w.a, b: w.b, burst: w.burst, errors, clean, partial: !!w.partial, lead, ...(how ? { how } : {}) };
+  return { word: arr.slice(w.a, w.b).join(""), typed: bits.join(""), a: w.a, b: w.b, burst: w.burst, errors, clean, partial: !!w.partial, lead, at: Number.isFinite(w.t0) ? w.t0 : null, ...(how ? { how } : {}) };
 }
 
 /* The three questions the brief asks, each answered from one walk. */
