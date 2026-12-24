@@ -43,7 +43,14 @@
        choices    { off: [ids], table, sort, view, compare, set }
        sort       how the table opens, when not by its first column, rising
        onChoice   told each change, to be kept
-     }) -> { el, setAt(i), redraw(), destroy(), offer(view, runs) }
+       onPlace    told each place a person reads: (view's id, place, pressed),
+                  `pressed` for a press or a key and not for a mouse passing
+     }) -> { el, setAt(i), redraw(), destroy(), offer(view, runs), view(),
+             follow(i) }
+
+   follow() puts the line and the reading at a place from outside, as the
+   replay plays, and does nothing while a person is reading the chart. The
+   reading is hidden from a screen reader there, so nothing is spoken.
 
    offer() adds "Compare with" to the Show list of one view: `runs` is
    [{ id, name, short, load() }], and load() answers with the figures for each
@@ -284,6 +291,14 @@ export function createChart(host, cfg) {
     else { plot.setAttribute("aria-valuenow", String(xs[at])); plot.setAttribute("aria-valuetext", reading(at)); }
     place();
   }
+  /* A place a person asked for, and not the line's own end when the chart
+     takes the focus. */
+  let over = false;
+  const ask = (i, pressed) => { setAt(i); if (at >= 0 && cfg.onPlace) cfg.onPlace(view.id, at, pressed); };
+  function follow(i) {
+    if (over || drag || fingers.size || document.activeElement === plot || st.table) return;
+    if (i !== at) setAt(i);
+  }
   /* The place under a point, as a figure along the foot, and the nearest
      place to it. */
   const inPlot = (e) => { const box = svg.getBoundingClientRect(); return clamp(((e.clientX - box.left) / (box.width || 1)) * geo.W, geo.L, geo.W - geo.R); };
@@ -309,7 +324,7 @@ export function createChart(host, cfg) {
       drag = { x0: inPlot(e), x1: inPlot(e), first: nearest(e), wide: false };
       try { plot.setPointerCapture(e.pointerId); } catch { /* the drag ends at the edge */ }
     }
-    setAt(nearest(e));
+    ask(nearest(e), true);
   });
   plot.addEventListener("pointermove", (e) => {
     if (!geo) return;
@@ -322,7 +337,8 @@ export function createChart(host, cfg) {
       if (each > 0) look(p1 - (x1 - geo.L) * each, p2 + (geo.W - geo.R - x2) * each, { say: false });
       return;
     }
-    setAt(nearest(e));
+    over = e.pointerType === "mouse";
+    if (drag && drag.wide) setAt(nearest(e)); else ask(nearest(e), fingers.size > 0);
     if (!drag) return;
     drag.x1 = inPlot(e);
     if (Math.abs(drag.x1 - drag.x0) > 8) drag.wide = true;
@@ -340,7 +356,7 @@ export function createChart(host, cfg) {
   plot.addEventListener("pointerup", lift);
   plot.addEventListener("pointercancel", lift);
   plot.addEventListener("dblclick", () => look(0, n - 1));
-  plot.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !drag && document.activeElement !== plot) setAt(-1); });
+  plot.addEventListener("pointerleave", (e) => { over = false; if (e.pointerType === "mouse" && !drag && document.activeElement !== plot) setAt(-1); });
   plot.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     let next = null;
@@ -364,7 +380,7 @@ export function createChart(host, cfg) {
        would take the focus from the chart (engine/input-capture.js). */
     e.preventDefault();
     e.stopPropagation();
-    setAt(next);
+    if (next < 0) setAt(next); else ask(next, true);
   });
   /* The strip: a press takes the nearer edge, so that two close together can
      both be pulled; each edge also takes the arrow keys. */
@@ -528,5 +544,5 @@ export function createChart(host, cfg) {
   ends();
   paint();
   if (watch) watch.observe(plot);
-  return { el: host, setAt, redraw: draw, destroy, offer };
+  return { el: host, setAt, redraw: draw, destroy, offer, view: () => view.id, follow };
 }

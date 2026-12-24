@@ -144,7 +144,7 @@ export async function postRound(box, start, round) {
   };
   if (s.off || (s.me && !(await postingNow(s.me.id)))) { show({ state: "off", reason: "posting_off" }); return; }
   if (!round.counts) { show({ state: "refused", reason: "not_counted", text: round.notCounted || "Not posted: this round does not count toward a best." }); return; }
-  if (s.error === "played_today") { show({ state: "refused", reason: s.error, text: `Not posted: this account has had today's ${gameBoard(round.board)?.par ? "course" : "dispatch"}, and it counts once a day.` }); return; }
+  if (s.error === "played_today") { show({ state: "refused", reason: s.error, text: `Not posted: this account has had today's ${gameBoard(round.board)?.par ? "course" : round.board === "fire-tonight" ? "night" : "dispatch"}, and it counts once a day.` }); return; }
   if (s.error || !s.ticket) { show({ state: "refused", reason: s.error || "no_ticket", text: "Not posted: the round began without a ticket from the server. Your next round can post." }); return; }
   show({ state: "posting", text: `Posting to ${round.name}…` });
   let res = null;

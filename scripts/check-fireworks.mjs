@@ -267,7 +267,7 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   const mode = (e.kept.byMode || {})[`fireworks-${place}`] || {};
   chk(mode.highScore > 0 && e.kept.fireworks && e.kept.fireworks.places.join() === place && e.kept.fireworks.shells.length === e.mine, `${place}: its best and the shells are kept in the profile`, JSON.stringify(e.kept.fireworks));
   chk(e.shells === 12 && /earns the|All twelve/.test(e.tip) && !e.wide, `${place}: the card shows the twelve shells and names the nearest one left`);
-  chk(sent >= 10, `${place}: a show sends many kinds of shell`, `${sent} kinds`);
+  chk(sent >= 24, `${place}: a show sends many kinds of shell`, `${sent} kinds`);
   chk(e.said.some((t) => t === a.line || /^[A-Z][a-z A-Z]+\.$/.test(t)) && e.said.some((t) => /^Set off\. [\d,]+ points?\.$/.test(t)) && e.said.includes("Volley lost.") && e.said.some((t) => /finale/i.test(t)), `${place}: a screen reader hears the lines, a volley set off, one lost, and the finale`, JSON.stringify(e.said.slice(0, 5)));
   await p.click("[data-fw-replay]");
   await p.waitForTimeout(1500);

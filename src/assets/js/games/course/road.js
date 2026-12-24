@@ -119,9 +119,10 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     st.near = near;
     /* The land blurs little by little from about 10 wpm, and wholly by 105, and
        clears again slowly: sharp things that rush by flicker.
-       It blurs most from halfway, as the town comes into view with its windows
+       Lit windows and dark pines on snow stand out the most, so a place may
+       ask for more (soft). It blurs most from halfway, as the town comes into view with its windows
        and its people. */
-    st.haste = reduced ? 0 : Math.max(Math.min(1, smooth(20, 70, st.v) * (0.62 + 0.24 * smooth(0.38, 0.54, st.you / len)) + 0.38 * smooth(110, 220, st.v)), (st.haste || 0) - dt * 0.7); if (planes) for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(st.haste);
+    st.haste = reduced ? 0 : Math.max(Math.min(1, smooth(20, 70, st.v) * ((land.soft || 0.62) + 0.24 * smooth(0.38, 0.54, st.you / len)) + 0.38 * smooth(110, 220, st.v)), (st.haste || 0) - dt * 0.7); if (planes) for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(st.haste);
   }
 
   const sea = (g, from) => seaOn(g, { L, k, W, t: reduced ? 0 : st.t, from, boats });

@@ -12,11 +12,14 @@
    D. every icon a template or a script asks for by name is there;
    E. nothing from another set is left: no pasted 24-unit line drawing,
       and no other set's name in the site's files;
-   F. in the built site, when there is one, the pages carry the family.
+   F. in the built site, when there is one, the pages carry the family;
+   G. all of it again for the other build: the menus with accounts have
+      places the menus without them have not, and the reverse.
 
    Node only. Usage: npm run icons */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { family, familyId, placeIcon, ALIAS, ICON_SIZES } from "../lib/icon-family.js";
 
 let pass = 0, fail = 0;
@@ -84,6 +87,14 @@ if (existsSync(new URL("../_site/index.html", import.meta.url))) {
   const odd = pages.filter((p) => { const s = [...read(`_site/${p}`).matchAll(/<svg[^>]*class="icon[^>]*>/g)].map((m) => m[0]); return !s.length || s.some((x) => !/viewBox="0 0 (16|20|24|48) \1"/.test(x) && !/icon-use/.test(x) && !/width="?2[04]"?/.test(x) || /stroke=/.test(x)); });
   chk(pages.length === 6 && !odd.length, "the built pages carry the family's drawings", odd.join(", "));
 } else console.log("SKIP  there is no built site in _site");
+
+if (!process.env.GT_ICONS_OTHER) {
+  const on = process.env.GT_ACCOUNTS === "1", other = on ? "without accounts" : "with accounts";
+  console.log(`## G. The same ${other}`);
+  let told = "", right = true;
+  try { execFileSync(process.execPath, [fileURLToPath(import.meta.url)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, GT_ACCOUNTS: on ? "" : "1", GT_ICONS_OTHER: "1" } }); } catch (e) { right = false; told = String(e.stdout || e).split("\n").filter((l, n, all) => /^FAIL|^Error/.test(l) || /^FAIL/.test(all[n - 1] || "")).join("\n      "); }
+  chk(right, `every check passes ${other}`, told);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

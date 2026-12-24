@@ -27,6 +27,11 @@
      G. Without scripts every link shows, and there is no log. On paper
         there is no footer. In forced colors the picture goes.
      H. A child's place shows no link it may not have (with accounts).
+     I. What is a person's own (foot/mine.js, foot/mates.js): the keyboard
+        in use, the medal and the beret they wear, their flag, and two
+        friends whose pictures the browser already holds, for this account
+        alone. Somebody new sees none of it and loads none of it. A child's
+        place has no friends, flag, or beret there. The service is asked for nothing.
 
    Usage: npm run build, serve _site, then
      BASE_URL=http://127.0.0.1:8765 npm run footer
@@ -79,7 +84,7 @@ const errors = [];
 const open = async (url, { w = 1440, h = w < 700 ? 844 : 900, theme = "light", now = "", weather = "", js = true, init = null, ...more } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, serviceWorkers: "block", javaScriptEnabled: js, ...more });
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(`${url} ${w}: ${e.message}`));
-  const asked = []; p.on("request", (r) => { if (/\/assets\/(js\/)?foot\//.test(r.url())) asked.push(r.url()); });
+  const asked = []; p.on("request", (r) => { if (/\/assets\/(js\/)?foot\/|\/friends\b/.test(r.url())) asked.push(r.url()); });
   await p.addInitScript(([t, now, weather]) => { try { localStorage.setItem("tt:theme", t); } catch {} new MutationObserver((_, m) => { const f = document.querySelector(".site-footer"); if (f) { if (now) f.dataset.footNow = now; if (weather) f.dataset.footWeather = weather; m.disconnect(); } }).observe(document, { childList: true, subtree: true }); }, [theme, now, weather]);
   if (init) await p.addInitScript(init);
   await p.goto(B + url, { waitUntil: "load" });
@@ -207,6 +212,36 @@ console.log("\nG. without scripts, on paper, and in forced colors");
 }
 
 const accounts = readFileSync(new URL("../_site/index.html", import.meta.url), "utf8").includes("gt:room");
+console.log("\nI. what is a person's own");
+{
+  const give = async (x, prefs, mates) => { await x.p.evaluate(async ([prefs, mates]) => {
+    const m = await import(`/assets/js/profiles.js?v=${window.__cssVersion}`);
+    m.updateActive((p) => { p.preferences = { ...p.preferences, ...prefs }; p.depot = { ...(p.depot || {}), bought: { "flag-cc-fr": { at: "2026-10-01T00:00:00.000Z" } } }; return p; });
+    if (mates) { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { handle: "TestHeron1" } })); sessionStorage.setItem("gt:foot-mates", JSON.stringify({ me: mates, pics: ["m:head:grin:teal:chimpanzee", "m:head:calm:red"] })); }
+  }, [prefs, mates]); x.asked.length = 0; await x.p.reload({ waitUntil: "load" }); await down(x.p); await x.p.waitForFunction(() => document.querySelector(".foot-camp .board svg"), null, { timeout: 8000 }).catch(() => {}); };
+  const has = (p) => p.evaluate(() => { const c = document.querySelector(".foot-camp"), n = (s) => c.querySelectorAll(s).length; return { board: n(".board svg"), medal: n(".medal"), flag: n(".own-flag use"), beret: /#b8282e/.test(c.querySelector(".him").innerHTML), mates: n(".mate") }; });
+  const none = await open("/about/", {}); await down(none.p);
+  const bare = await has(none.p);
+  chk(!bare.board && !bare.medal && !bare.flag && !bare.beret && !bare.mates && !none.asked.some((u) => /mine\.js/.test(u)), "somebody new has a whole camp, and nothing more is loaded for them", bare);
+  await give(none, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "");
+  const own = await has(none.p);
+  chk(own.board === 1 && own.medal === 1 && own.flag === (accounts ? 1 : 0) && own.beret && own.mates === 0, "their keyboard is on the crate, and he wears their beret, by their medal and, with accounts, under their flag", own);
+  await give(none, {}, "SomebodyElse2"); chk((await has(none.p)).mates === 0, "friends kept for another account do not show", await has(none.p));
+  await give(none, {}, "TestHeron1"); const sat = await has(none.p);
+  chk(sat.mates === (accounts ? 2 : 0), accounts ? "two friends who show their pictures sit at the fire" : "without accounts nobody else sits at the fire", sat);
+  chk(!none.asked.some((u) => /\/friends/.test(u)), "and the camp asks the account service for nothing", none.asked);
+  await give(none, { quarters: { places: {} }, keyboard: { active: "b1", builds: [{ id: "b1", name: "Mine", settings: {}, parts: [] }] } }, "");
+  chk((await has(none.p)).board === 1, "somebody who built a keyboard of their own has it on the crate", await has(none.p));
+  await none.done();
+  const kid = await open("/about/", { init: () => { localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Kid" }] })); localStorage.setItem("tt:session.v1", JSON.stringify({ user: { handle: "TestHeron1" } })); sessionStorage.setItem("gt:foot-mates", JSON.stringify({ me: "TestHeron1", pics: ["m:head:calm:red"] })); } });
+  if (await kid.p.$("html[data-child]")) {
+    await give(kid, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "TestHeron1");
+    const k = await has(kid.p);
+    chk(k.board === 1 && k.medal === 1 && !k.mates && !k.flag && !k.beret, "a child's place has a keyboard and a medal, and no friends, flag, or beret", k);
+  } else if (accounts) chk(false, "a child's place opens About");
+  await kid.done();
+}
+
 if (accounts) {
   console.log("\nH. a child's place");
   const x = await open("/privacy/", { init: () => localStorage.setItem("gt:room", JSON.stringify({ at: "child", kids: [{ id: "k1", name: "Kid" }] })) });
@@ -215,6 +250,8 @@ if (accounts) {
     const seen = await x.p.$$eval(".site-footer__links a", (els) => els.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height).map((e) => e.getAttribute("href")));
     const away = (await import("../src/_data/childAway.js")).default.away.map((a) => `/${a.replace(/\$$/, "")}/`);
     chk(seen.length > 8 && !seen.some((h) => away.includes(h)), "no sign leads where a child may not go", seen);
+    const all = (await import("../src/_data/navigation.js")).default.directory.flatMap((g) => g.items.map((i) => i.href)), left = all.filter((h) => !away.includes(h));
+    chk(JSON.stringify(seen) === JSON.stringify(left) && !seen.includes("/support/"), "every other sign is there, and none for giving", left.filter((h) => !seen.includes(h)));
     const names = await x.p.$$eval(".site-footer__name", (els) => els.map((e) => [e.innerText.trim(), Math.round(e.getBoundingClientRect().height)]));
     chk(names.length === 5 && names[1][0] === "Play" && names.every(([, h]) => h > 30 && h < 60), "and the second group is Play there", names);
   } else chk(false, "a child's place opens Privacy", x.p.url());

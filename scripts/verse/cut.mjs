@@ -2,6 +2,8 @@
 // A poem begins at a heading, or, in the older books that have none, after a wide gap. What is not verse (prefaces,
 // notes, contents, indexes) is left out by its name or by how it is set.
 
+import { PD_BEFORE } from "../../src/assets/js/engine/public-domain.js";
+
 export const ROMAN = /^(?:[IVXLC]+|\d{1,3})\.?$/;
 const NOT = /project gutenberg|^(contents|table of contents|index\b|(foot|end|author'?s |explanatory )?notes?\b(?! to )|prefa|prefatory|introduct|glossary|transcriber|appendix|advertis|by the same|(list of )?illustrations|bibliograph|the end|errata|books by|other books|acknowledg|foreword|biographical|publisher|press notices|works by|a note on|editor|volume [ivx\d]+$|copyright|also by|project gutenberg|chronolog|first lines|to the reader$|title page|cover$|poems? (first )?published|colophon|the full project|produced by|variant)/i;
 const SMALL = new Set("a an the and but or nor for of to in on at by from with as is o' de la le von van upon into over".split(" "));
@@ -123,7 +125,7 @@ export function cut(lines, o = {}) {
       if (o.dropLine?.test(x.t)) { if (x.gap) flush(); continue; }
       if (DROP.test(x.t)) { if (x.gap) flush(); continue; }
       let t = x.t.replace(/\[(Page|Pg)\b[^\]]*\]?/g, "").replace(/\s?\[(\d{1,3}|[A-Z*†])\]/g, "").replace(/\{\d+\}|\^\{?[\d*]+\}?|(?<=\w)°(?=\W|$)|\*\d+\*|(\s+\*){3,}$|(?<=[\p{L},.;:!?”’])\*+(?=\W|$)/gu, "").replace(/\s+_\d+[,.]?$/, "").trim();
-      if (!o.keepNum) t = t.replace(/(?<=\S)\s+\[?\d{1,4}\]?$/, (m) => { const k = Number(m.replace(/\D/g, "")); return k % 5 === 0 && !(k > 1400 && k < 1931) ? "" : m; });
+      if (!o.keepNum) t = t.replace(/(?<=\S)\s+\[?\d{1,4}\]?$/, (m) => { const k = Number(m.replace(/\D/g, "")); return k % 5 === 0 && !(k > 1400 && k < PD_BEFORE) ? "" : m; });
       if (o.brackets) t = t.replace(/[[\]]/g, "");
       if (!t) continue;
       if (x.gap || (st.length && !!st[0].h !== !!x.h)) flush();

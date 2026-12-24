@@ -10,6 +10,7 @@ How a draw is made: every poem not held back and not read before is ranked by th
 |---|---|---|---|---|---|
 | First | 2026-12-23 | 22,735 | 8 | 6 | Over the limit. Mended by rule, and drawn again |
 | Second | 2026-12-23-b | 22,422 | 1 | 8 | Within the limit |
+| Third, 100 poems of the twelve books added next | 2026-12-24-more | the new books alone | 0 | 8 | Within the limit |
 
 One serious fault in 300 does not prove that one in 300 is the rate. By the usual reckoning the true rate could be as high as about 1.6 in 100, or some 400 of the 24,000 poems.
 
@@ -33,6 +34,27 @@ What was mended, for every poem:
 
 - The serious one: "The Flower-School", by Tagore, ended with the credit of a picture. It is mended, and no other poem has such a line.
 - The small ones: two first lines set apart from their stanzas (a rule now, for some thirty poems), quotation marks that faced the wrong way after a dash (about seventy), one after a full stop that is lost, spaces within "we'll" in two old books, a row of dots, and two titles.
+
+## The third draw
+
+The twelve books added after release 803 were read by a draw of their own, 100 poems. No serious fault was found. The small ones pointed at more than themselves:
+
+- Two of Cory's lines had been broken where the printed page turned a long line over. A rule now finds such lines (`unturn` in `scripts/verse/mended.mjs`): in a poem whose lines start with a capital, a line that starts with a small letter after a long one is the end of that line. It made about 2,710 lines whole, in 244 poems of 28 books, Whittier, Edgar Guest, and D. H. Lawrence most of all.
+- A footnote's number, a stray quotation mark, and a printer's initials were left in a few poems. Those are mended one by one in the same file, with plain misprints of the pages, and the importer stops when a page no longer has what a mend names.
+- Two poems had another run on at the end, and one had a second poem after it that its book gives no name.
+
+Because the rule changes verse that was already on the site, 20 of the 224 poems its first form changed were drawn (seed `2026-12-24-turned`) and read beside their books, about 120 lines made whole. One was wrong: two short lines of a ballad stanza by Kipling had become one. The reading also found what the rule had left, and more than the rule:
+
+- Turned lines it had been too careful to join. It now also joins two pieces that together are no longer than the poem's other lines, which made 20 more poems whole.
+- The number of a line, printed at its end: 38 in Lowell's poems, and a few elsewhere. They are out.
+- A star standing alone between stanzas, set as a line of the stanza. It parts them now.
+- Two poems that were pieces of plays, from Dowson's "The Pierrot of the Minute" and Milton's "Samson Agonistes". They are off the site.
+
+Those mends changed 65 poems after the 20 were read, so ten of them were drawn (seed `2026-12-24-later`) and read in their turn. No word was wrong or out of place but one: a date under a poem by Felicia Hemans had been joined to its last line. Eleven turned ends still stood alone, five of them in one poem, because the rule measured a line only by lines that had never been broken, and passed over an end that starts with an apostrophe or a capital. It now measures again after each joining, takes the apostrophe, and in six books of steady meter knows a turned name by its length. The session read each of the lines this last form changed, and took back six.
+
+A second reader then compared every line changed since the ten were drawn, 118 in all, with their books. No line was wrongly joined. Four turned ends still stood alone, in "The Frost Spirit" and "Screw-Guns", and about ten misprints of the pages came to light. They are mended in `scripts/verse/mended.mjs`, and a line that ends in a dash takes its turned end with no space.
+
+An address once given is kept: `MOVED_POEMS` and `GONE_POEMS` in `src/assets/js/engine/poem-id.js` say where an old one leads, and the importer stops if a poem would lose its address without a word there.
 
 ## The poem of the day
 
@@ -222,3 +244,42 @@ emily-dickinson--till-the-end, rainer-maria-rilke--by-day-thou-are-the-legend-an
 georgia-douglas-johnson--the-snarl, edgar-lee-masters--gustav-richter, james-whitcomb-riley--christmas-greeting, ralph-waldo-emerson--culture,
 alan-seeger--oft-as-by-chance-a-little-while-apart, sara-teasdale--rispetto, oliver-wendell-holmes--the-angel-thief, sara-teasdale--midsummer-night,
 alice-meynell--the-threshing-machine, christina-rossetti--love-me-i-love-you
+
+## The poems of the third draw
+
+kabir--who-are-you-and-whence-do-you-come, william-johnson-cory--a-song-for-a-parting, herman-melville--the-march-into-virginia,
+violet-jacob--god-is-great, hafiz--wind-from-the-east-oh-lapwing-of-the-day, ruth-pitter--prayer-for-a-fair-people,
+hafiz--singer-sweet-singer-fresh-notes-strew, herman-melville--an-uninscribed-monument, harriet-beecher-stowe--only-a-year,
+kabir--o-how-may-i-ever-express-that-secret-word, herman-melville--the-portent, kabir--in-the-beginning-was-he-alone-sufficient-unto-himself,
+ruth-pitter--think-thou-upon-the-bitter-strand, kabir--the-hidden-banner-is-planted-in-the-temple-of,
+hafiz--forget-not-when-dear-friend-to-friend-returned, kabir--when-at-last-you-are-come-to-the-ocean, william-johnson-cory--prospero,
+herman-melville--the-eagle-of-the-blue, toru-dutt--near-hastings, harriet-beecher-stowe--above, herman-melville--at-the-cannons-mouth,
+william-johnson-cory--sapphics, adam-lindsay-gordon--thick-headed-thoughts, kabir--is-there-any-wise-man-who-will-listen-to, ruth-pitter--the-book,
+william-johnson-cory--a-fable, kabir--the-lock-of-error-shuts-the-gate-open-it, william-johnson-cory--school-fencibles,
+adam-lindsay-gordon--how-we-beat-the-favourite, kabir--the-jewel-is-lost-in-the-mud-and-all, kabir--came-with-my-lord-to-my-lords-home-but,
+hafiz--the-jewel-of-the-secret-treasury, hafiz--from-out-the-street-of-so-and-so, kabir--i-played-day-and-night-with-my-comrades-and,
+violet-jacob--with-military-honours, violet-jacob--in-a-mango-tope, william-johnson-cory--to-a-linnet,
+herman-melville--commemorative-of-a-naval-victory, susanna-moodie--the-reapers-song, ruth-pitter--june,
+herman-melville--battle-of-stone-river-tennessee, william-johnson-cory--a-dirge, susanna-moodie--the-sugar-bird,
+kabir--to-thee-thou-hast-drawn-my-love-o-fakir, ruth-pitter--the-knightly-damoiseau, william-johnson-cory--europa, herman-melville--pipe-song,
+kabir--when-i-am-parted-from-my-beloved-my-heart, kabir--dance-my-heart-dance-to-day-with-joy, kabir--where-is-the-need-of-words-when-love-has,
+violet-jacob--the-call, ruth-pitter--thy-song-is-like-a-lemon-tree, herman-melville--the-haglets, kabir--he-is-the-real-sadhu-who-can-reveal-the,
+violet-jacob--from-a-train-window, kabir--open-your-eyes-of-love-and-see-him-who, hafiz--oh-cup-bearer-set-my-glass-afire,
+harriet-beecher-stowe--mary-at-the-cross, hafiz--arise-and-fill-a-golden-goblet-up, ruth-pitter--the-missal, herman-melville--the-muster,
+adam-lindsay-gordon--wormwood-and-nightshade, herman-melville--we-fish, herman-melville--the-conflict-of-convictions,
+kabir--the-middle-region-of-the-sky-wherein-the-spirit, adam-lindsay-gordon--a-legend-of-madrid, susanna-moodie--mrs-ewing,
+kabir--between-the-poles-of-the-conscious-and-the-unconscious, william-johnson-cory--words-for-a-portuguese-air, susanna-moodie--enthusiasm,
+kabir--i-have-learned-the-sanskrit-language-so-let-all, harriet-beecher-stowe--summer-studies, herman-melville--magnanimity-baffled,
+violet-jacob--an-immortelle, herman-melville--stonewall-jackson-2, herman-melville--in-the-turret, herman-melville--far-off-shore,
+violet-jacob--cherry-blossom-at-dagshai, herman-melville--john-marr-and-other-sailors, hafiz--oh-turkish-maid-of-shiraz-in-thy-hand,
+harriet-beecher-stowe--consolation, adam-lindsay-gordon--from-the-wreck, herman-melville--rebel-color-bearers-at-shiloh,
+adam-lindsay-gordon--laudamus, kabir--when-he-himself-reveals-himself-brahma-brings-into-manifestation, adam-lindsay-gordon--an-exiles-farewell,
+harriet-beecher-stowe--midnight, herman-melville--lone-founts, friedrich-schiller--the-celebrated-woman, william-johnson-cory--amavi,
+hafiz--the-breath-of-dawns-musk-strewing-wind-shall-blow, william-johnson-cory--on-livermead-sands, ruth-pitter--the-toiler-in-the-dark,
+adam-lindsay-gordon--early-adieux, kabir--my-heart-cries-aloud-for-the-house-of-my, herman-melville--lines-traced-under-an-image-of-amor-threatening,
+kabir--beneath-the-great-umbrella-of-my-king-millions-of, violet-jacob--the-lilacs, kabir--the-shadows-of-evening-fall-thick-and-deep-and,
+friedrich-schiller--the-invincible-armada
+
+The 20 whose turned lines were read: rudyard-kipling--the-ballad-of-fishers-boarding-house, d-h-lawrence--coming-awake, herbert-kaufman--the-hell-gate-of-soissons, henry-wadsworth-longfellow--king-christian, d-h-lawrence--winter-in-the-boulevard, d-h-lawrence--elegy, d-h-lawrence--ballad-of-another-ophelia, ernest-dowson--the-scene, edgar-a-guest--the-neighborly-man, stephen-crane--the-chatter-of-a-death-demon-from-a-tree, james-whitcomb-riley--when-the-frost-is-on-the-punkin, edgar-a-guest--the-man-who-couldnt-save, d-h-lawrence--a-spiritual-woman, edgar-a-guest--success-and-failure, d-h-lawrence--narcissus, edgar-a-guest--ma-and-her-check-book, stephen-crane--a-slant-of-sun-on-dull-brown-walls, rudyard-kipling--certain-maxims-of-hafiz, edgar-a-guest--an-easy-world, james-russell-lowell--fragments-of-an-unfinished-poem.
+
+The ten read after them: james-russell-lowell--ode-recited-at-the-harvard-commemoration, vachel-lindsay--the-last-song-of-lucifer, rudyard-kipling--the-ballad-of-east-and-west, stephen-crane--when-the-prophet-a-complacent-fat, sarojini-naidu--coromandel-fishers, james-russell-lowell--prelude-to-part-second, alfred-lord-tennyson--northern-farmer, felicia-hemans--records-of-the-spring-of-1834, james-russell-lowell--ode-3, oliver-goldsmith--vidas-game-of-chess.

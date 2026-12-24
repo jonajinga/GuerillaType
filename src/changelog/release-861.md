@@ -1,7 +1,7 @@
 ---
-release: tba-fireworks-shells
+release: 861
 date: 2026-12-24
-order: 9833
+order: 893
 title: "Fireworks, with every light in town"
 labels: [games]
 ---

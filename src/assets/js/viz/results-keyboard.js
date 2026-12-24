@@ -43,14 +43,14 @@ export function pressKeyboard(layoutId) {
 /* A key's own numbers, in a few words: "90 ms, missed 3 of 12". */
 export const keyNumbers = (k) => [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
 /* What the picture says, in words; each marked key says its own numbers. */
-export function slowKeysSentence(keys) {
-  return `Keyboard with the keys to work on marked: ${keys.map((k) => nameOf(k.ch)).join(", ")}.`;
+export function slowKeysSentence(keys, what = "the keys to work on") {
+  return `Keyboard with ${what} marked: ${keys.map((k) => nameOf(k.ch)).join(", ")}.`;
 }
 
 /* keys: [{ ch, ms, n, missed, score }], best first, as slowKeysOfRun
-   gives them. Returns the picture as HTML, or "" when
+   gives them; `what` names them in the picture's label. Returns the picture as HTML, or "" when
    there is nothing to draw (no keys, or the numpad). */
-export function slowKeyboardHtml(keys, layoutId) {
+export function slowKeyboardHtml(keys, layoutId, what) {
   if (!Array.isArray(keys) || !keys.length || layoutId === "numpad") return "";
   const { caps } = keyboardCaps(layoutId, LOOK);
   /* A key is told by the character it was typed as: its own, or the
@@ -78,5 +78,5 @@ export function slowKeyboardHtml(keys, layoutId) {
     const say = mark.of.map((k) => `'${nameOf(k.ch)}': ${keyNumbers(k)}`).join("; ");
     return capGroup(cap, ` class="results__weakkey" tabindex="0" role="img" data-tip="${esc(say)}" data-tip-quiet aria-label="${esc(say)}" data-heat="${heat(mark)}"${mark.missed ? ' data-slip="true"' : ""}`, "results__slowkb");
   });
-  return `<svg class="results__slowkb" viewBox="${viewBoxFor(layoutId, LOOK)}" role="group" aria-label="${esc(slowKeysSentence(keys))}" focusable="false">${parts.join("")}</svg>`;
+  return `<svg class="results__slowkb" viewBox="${viewBoxFor(layoutId, LOOK)}" role="group" aria-label="${esc(slowKeysSentence(keys, what))}" focusable="false">${parts.join("")}</svg>`;
 }

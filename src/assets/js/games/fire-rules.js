@@ -17,6 +17,7 @@
    Nothing here touches a page, and every draw comes from `rand`. */
 
 import { clampPace, paceWeight } from "./pace.js";
+import { mulberry32 } from "../util/rng.js";
 
 export const LOGS = 5, MOST_LOGS = 7;
 export const KINDS = Object.freeze({
@@ -32,6 +33,17 @@ export const NIGHTS = Object.freeze({
   short: { levels: [1, 2.5, 4, 5.5, 7], elders: [5] },
   long: { levels: [1, 2, 3, 4, 5, 6, 7, 8], elders: [4, 8] },
 });
+/* Four more creatures, which come only in a night that has a plan
+   (Tonight and The watch): a fox is quick with a middling word, a toad
+   slow with a short one, a hedgehog slow with a long one, and a wolf
+   takes two logs. `cost` is what one costs a wave, in letters. */
+export const MORE = Object.freeze({
+  fox: { letters: [4, 6], cross: 10.5, takes: 1, cost: 6.6 },
+  toad: { letters: [3, 5], cross: 16, takes: 1, cost: 5.6 },
+  hedgehog: { letters: [6, 8], cross: 17.5, takes: 1, cost: 8.6 },
+  wolf: { letters: [7, 9], cross: 15.5, takes: 2, cost: 10.2 },
+});
+export const kindOf = (k) => KINDS[k] || MORE[k];
 export const WAVE_S = 40;            // creatures come for this long; the wave ends when the last has gone
 const LIGHT = 0.45, IN_LIGHT = 0.75; // the ring, and how a creature slows in it
 const FLARE = "flare", FLARE_REACH = 0.12;
@@ -71,9 +83,35 @@ export function crossOf(pace, long = false, phone = false) {
   const share = Math.log(p / PACES[i]) / Math.log(PACES[i + 1] / PACES[i]);
   return row[i] + (row[i + 1] - row[i]) * share;
 }
+/* A night with a plan. A plan is { levels, elders, more, endless, long }:
+   `more` holds, for each wave, the kinds of MORE that may come in it.
+   An endless plan has no dawn: past its last level each wave is `rise`
+   harder, an Elder comes every `every` waves, and the last `more` goes
+   on.
+
+   Tonight is one night for each date, the same for everyone: six waves
+   whose levels, Elders and creatures are drawn from the date. */
+function drawOf(text) {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return mulberry32(h >>> 0);
+}
+export function tonightPlan(day) {
+  const r = drawOf(`fire ${day}`), levels = [1];
+  while (levels.length < 6) levels.push(Math.round((levels[levels.length - 1] + 0.93 + r() * 0.55) * 100) / 100);
+  const names = Object.keys(MORE), a = names.splice(Math.floor(r() * names.length), 1)[0], b = names[Math.floor(r() * names.length)];
+  return { day, levels, elders: r() < 0.5 ? [3, 6] : [6], more: [[], [a], [a], [a, b], [a, b], [a, b]], kinds: [a, b], seed: Math.floor(r() * 4294967296) };
+}
+export const WATCH = Object.freeze({
+  endless: true, long: true, levels: [1, 2, 3, 4, 5, 6, 7, 8], rise: 0.75, every: 4, dim: 0.04, least: 0.3,
+  more: [[], ["toad"], ["toad", "fox"], ["fox", "hedgehog"], ["toad", "fox", "hedgehog"], ["fox", "hedgehog", "wolf"], ["toad", "fox", "wolf"], ["toad", "fox", "hedgehog", "wolf"]],
+});
+const NONE = Object.freeze([]);
 export const comboOf = (n) => (n >= 20 ? 3 : n >= 10 ? 2 : n >= 5 ? 1.5 : 1);
 
-/* night({ pace, long, phone, calm, rand, word, elders, same, on })
+/* night({ pace, long, phone, calm, plan, rand, word, elders, same, on })
+     plan               a night of its own (above); without one the night
+                        is the short or the long one, as it always was
      word(kind, taken)  a word for a creature, or null; `taken(w)` says
                         whether its first key is in use
      elders             phrases of three words
@@ -82,21 +120,29 @@ export const comboOf = (n) => (n >= 20 ? 3 : n >= 10 ? 2 : n >= 5 ? 1.5 : 1);
                         the light and waits, and nothing is lost
      on(what, detail)   wave, come, hit, slip, gone, gnats, flare, lost,
                         startle, rest, take, next, dawn, out */
-export function night({ pace, long = false, phone = false, calm = false, rand = Math.random, word, elders, same = (a, b) => a === b, on = () => {} }) {
-  const { levels, elders: elderWaves } = NIGHTS[long ? "long" : "short"];
+export function night({ pace, long = false, phone = false, calm = false, plan = null, rand = Math.random, word, elders, same = (a, b) => a === b, on = () => {} }) {
+  const way = plan || NIGHTS[long ? "long" : "short"], endless = !!way.endless;
+  const { levels, elders: elderWaves } = way;
+  if (plan && plan.long != null) long = !!plan.long;
   /* One at a time has no clock, so it has no pace and no weight. */
   const cross = crossOf(pace, long, phone), keys = (pace * 5) / 60, weight = calm ? 1 : paceWeight(pace);
   const s = {
-    phase: "start", wait: 1.2, t: 0, played: 0, wave: 0, waves: levels.length, waveT: 0, calm,
+    phase: "start", wait: 1.2, t: 0, played: 0, wave: 0, waves: endless ? Infinity : levels.length, endless, waveT: 0, calm,
     logs: LOGS, score: 0, combo: 0, bestCombo: 0, right: 0, wrong: 0, words: 0, scattered: 0, chain: 0, flares: 1, elders: 0,
     creatures: [], target: null, flareAt: 0, slipped: false, cards: [], card: null, cardAt: 0, has: {}, took: [], lostIn: [], lostTo: {}, waveLost: 0, dared: 0, sent: 0, quota: 0,
   };
   let id = 0, credit = 0, coming = null, gnatsIn = 0, surged = false, elderDue = false, side = null, grace = 0, gap = 0, second = false, opening = [];
   const has = (c) => s.has[c] || 0;
   const pickOf = (list) => list[Math.floor(rand() * list.length)];
-  const level = () => levels[s.wave - 1];
+  const level = () => (s.wave > levels.length ? levels[levels.length - 1] + way.rise * (s.wave - levels.length) : levels[s.wave - 1]);
+  const elderIn = (w) => (endless ? w % way.every === 0 : elderWaves.includes(w));
+  const more = () => (way.more && (way.more[s.wave - 1] || (endless && way.more[way.more.length - 1]))) || NONE;
+  /* A watch has wood for three kindlings, and a flare whenever one is offered. */
+  const mostOf = (c) => (!endless ? CARDS[c].most : c === "kindle" ? 3 : c === "flare" ? Infinity : CARDS[c].most);
   const daring = () => s.dared === s.wave && s.phase === "wave";
-  const light = () => Math.min(0.9, LIGHT * 1.25 ** has("wider"));
+  /* A watch burns low: past its last level the ring draws in a little with every wave. */
+  const low = () => (endless && s.wave > levels.length ? Math.max(way.least, 1 - way.dim * (s.wave - levels.length)) : 1);
+  const light = () => Math.min(0.9, LIGHT * 1.25 ** has("wider")) * low();
   const mult = () => comboOf(s.combo) * (daring() ? 2 : 1);
   const lettersOf = (c) => (c.gnats ? c.gnats.length : [...c.text.replace(/ /g, "")].length);
 
@@ -120,7 +166,7 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
   }
   function add(kind, text, p = 1) {
     const quick = (1 + 0.12 * (level() - 1)) * (daring() ? 1.2 : 1) * (0.92 + rand() * 0.16);
-    const c = { id: ++id, kind, text, done: 0, p, at: angle(), drift: (rand() - 0.5) * 0.05, speed: quick / (KINDS[kind].cross * cross), clean: true, typedAt: -9, stop: 0, lit: false, seed: rand() * 100 };
+    const c = { id: ++id, kind, text, done: 0, p, at: angle(), drift: (rand() - 0.5) * 0.05, speed: quick / (kindOf(kind).cross * cross), clean: true, typedAt: -9, stop: 0, lit: false, seed: rand() * 100 };
     s.creatures.push(c);
     return c;
   }
@@ -154,10 +200,12 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
   }
   function choose() {
     if (opening.length) return opening.shift();
+    const m = more();
+    if (m.length && rand() < 0.36) return pickOf(m);
     const l = level(), r = rand(), boar = l < 2 ? 0 : Math.min(0.3, 0.1 + l * 0.025);
     return r < boar ? "boar" : r < boar + 0.42 - l * 0.012 ? "moth" : "beetle";
   }
-  const COST = { moth: 5, beetle: 7.8, boar: 10.8 };
+  const COST = { moth: 5, beetle: 7.8, boar: 10.8 }, costOf = (k) => COST[k] || MORE[k].cost;
 
   function startWave() {
     s.wave++; s.phase = "wave"; s.waveT = 0; s.waveLost = 0; s.sent = 0;
@@ -165,7 +213,7 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
     surged = false; side = null; coming = null; credit = 6; gap = 0;
     opening = s.wave === 1 ? ["moth", "moth", "beetle", "moth"] : [];
     gnatsIn = s.wave === 1 ? 6 : 4 * (0.8 + rand() * 0.4);
-    elderDue = elderWaves.includes(s.wave);
+    elderDue = elderIn(s.wave);
     on("wave", { n: s.wave, of: s.waves });
   }
   function endWave() {
@@ -174,7 +222,7 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
     s.phase = "rest"; s.card = null; s.cardAt = 0;
     let mended = false;
     if (has("bank") && !s.waveLost && s.logs < MOST_LOGS) { s.logs++; mended = true; }
-    const bag = Object.keys(CARDS).filter((c) => c !== "dare" && has(c) < CARDS[c].most && (!calm || CARDS[c].calm) && !(c === "kindle" && s.logs >= MOST_LOGS));
+    const bag = Object.keys(CARDS).filter((c) => c !== "dare" && has(c) < mostOf(c) && (!calm || CARDS[c].calm) && !(c === "kindle" && s.logs >= MOST_LOGS));
     const out = [];
     while (out.length < 3 && bag.length) { const c = bag.splice(Math.floor(rand() * bag.length), 1)[0]; if (!out.some((x) => x[0] === c[0])) out.push(c); }
     /* Dare is offered once a night, in one of the later rests. */
@@ -297,7 +345,7 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
   function calmStep(dt) {
     const c = s.creatures[0], edge = light();
     if (c) { c.p = c.p > edge ? Math.max(edge, c.p - dt * 0.22) : c.p; return; }
-    const elder = elderWaves.includes(s.wave);
+    const elder = elderIn(s.wave);
     if (s.sent >= s.quota + (elder ? 1 : 0)) { endWave(); return; }
     if ((gap -= dt) > 0) return;
     gap = 0.3;
@@ -330,8 +378,8 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
         if (level() > 2) { opening = level() > 5 ? ["moth", "moth", "moth", "moth"] : ["moth", "moth", "moth"]; side = rand() * Math.PI * 2; coming = null; }
       }
       if (!coming) { if (side != null && !opening.length) side = null; coming = choose(); }
-      if (walkers < most && (credit >= COST[coming] || walkers < (s.wave === 1 && at < 0.3 ? 2 : 1))) {
-        if (comeWord(coming, s.wave === 1 && s.waveT < 3 ? (s.creatures.length ? 0.86 : 0.55) : 1)) credit = Math.max(-4, credit - COST[coming]);
+      if (walkers < most && (credit >= costOf(coming) || walkers < (s.wave === 1 && at < 0.3 ? 2 : 1))) {
+        if (comeWord(coming, s.wave === 1 && s.waveT < 3 ? (s.creatures.length ? 0.86 : 0.55) : 1)) credit = Math.max(-4, credit - costOf(coming));
         coming = null;
       }
       if ((gnatsIn -= dt) <= 0 && at < 0.92 && bunches < (phone || level() < 4 ? 1 : 2)) {
@@ -348,7 +396,7 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
       if (c.p > 0) continue;
       if (s.target === c) { s.target = null; grace = 0.7; }
       s.creatures.splice(s.creatures.indexOf(c), 1);
-      const n = KINDS[c.kind].takes;
+      const n = kindOf(c.kind).takes;
       s.logs = Math.max(0, s.logs - n); s.waveLost += n; s.lostIn.push(s.wave); s.lostTo[c.kind] = (s.lostTo[c.kind] || 0) + 1; s.combo = 0;
       /* The falling log throws sparks: what is close jumps back. */
       for (const x of s.creatures) if (x.p <= light()) x.p += THROWN_BACK;
@@ -360,6 +408,6 @@ export function night({ pace, long = false, phone = false, calm = false, rand = 
   return {
     state: s, key, letGo, step, light, mult, speedOf, take, taken,
     /* How far the night has gone, 0 to 1, for the sky. */
-    progress: () => (s.phase === "dawn" ? 1 : Math.max(0, (s.wave - 1 + (s.phase === "wave" ? Math.min(0.98, calm ? s.sent / (s.quota + 1) : s.waveT / (WAVE_S + 6)) : s.wave ? 1 : 0)) / s.waves)),
+    progress: () => (endless ? 0.9 * (1 - 1 / (1 + (s.wave - (s.phase === "wave" ? 1 - Math.min(1, s.waveT / (WAVE_S + 6)) : 0)) / 9)) : s.phase === "dawn" ? 1 : Math.max(0, (s.wave - 1 + (s.phase === "wave" ? Math.min(0.98, calm ? s.sent / (s.quota + 1) : s.waveT / (WAVE_S + 6)) : s.wave ? 1 : 0)) / s.waves)),
   };
 }

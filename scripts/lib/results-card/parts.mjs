@@ -707,14 +707,21 @@ if (want("H")) {
     await p.keyboard.type(ch);
   }
   await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  /* Missed and Slow are two looks at one keyboard: both are read, and a key in
+     both is counted once. */
+  await p.evaluate(() => { document.getElementById("tt-results-details").open = true; document.getElementById("results-sec-coaching").open = true; });
+  await p.waitForTimeout(400);
   const row = await p.evaluate(() => {
-    const keys = [...document.querySelectorAll(".results__weakkey")].map((k) => ({
+    const keysNow = () => [...document.querySelectorAll(".results__weakkey")].map((k) => ({
       key: (/^'(.+?)':/.exec(k.dataset.tip || "") || [])[1],
       ms: (/(\d+ ms)/.exec(k.dataset.tip || "") || [])[1],
       missed: (/missed (\d+ of \d+)/.exec(k.dataset.tip || "") || [])[1] || "",
       said: k.getAttribute("aria-label"), tab: k.getAttribute("tabindex"), board: !!k.closest("svg.results__slowkb"),
       tip: k.dataset.tip || "",
     }));
+    const first = keysNow(), other = document.querySelector('[data-keys-view][aria-pressed="false"]');
+    if (other) other.click();
+    const keys = [...first, ...(other ? keysNow() : [])].filter((k, i, l) => l.findIndex((q) => q.key === k.key) === i);
     return { keys, avg: document.querySelector(".results__weakavg")?.textContent.trim() || "", info: (document.querySelector("#results-keys-row .info-btn") || { getAttribute: () => "" }).getAttribute("data-tip") || "", inCoaching: !!document.querySelector("#results-sec-coaching #results-keys-row") };
   });
   const o = row.keys.find((k) => k.key === "o");
@@ -724,11 +731,11 @@ if (want("H")) {
   chk(!hasO || (o && /^\d+ ms$/.test(o.ms) && parseInt(o.ms, 10) >= 300), "H. a key typed slowly is listed with its time in ms", JSON.stringify(o || row));
   chk(!hasE || (e && /^\d+ of \d+$/.test(e.missed)), "H. a key missed says how often", JSON.stringify(e || row));
   /* A tooltip gives a few words (plans/quiet.md, decision 3): the key's
-     own time and misses. The run's average is the line under the keys. */
+     own time and misses. The run's average, and its slowest key, stand under the keys. */
   chk(row.keys.every((k) => /^'.+': (\d+ ms, )?(missed \d+ of \d+|\d+ typed, none missed)$/.test(k.tip) && k.tip.split(" ").length <= 7), "H. each tooltip is the key's numbers in a few words", JSON.stringify(row.keys.map((k) => k.tip)));
   /* Every keystroke's time, spaces included, leaving out pauses over
      2 seconds (release 241), and it says so. */
-  chk(/^Your keys averaged \d+ ms in this run\.$/.test(row.avg) && /The average leaves out pauses over 2 seconds\./.test(row.info) && /A dashed edge means you missed it\./.test(row.info), "H. the line under them names the run's average; what it leaves out, and what the marks mean, are behind the i", JSON.stringify([row.avg, row.info]));
+  chk(/^Average key \d+ ms Slowest \S+ \d+ ms$/.test(row.avg) && /The average leaves out pauses over 2 seconds\./.test(row.info) && /Slowest counts only keys you pressed five times or more\./.test(row.info) && /A dashed edge means you missed it\./.test(row.info), "H. the line under them names the run's average; what it leaves out, and what the marks mean, are behind the i", JSON.stringify([row.avg, row.info]));
   /* December 22, 2026: the keyboard is the list. Each marked key takes
      focus and shows its numbers; there is no second row of the same keys. */
   chk(row.keys.length > 0 && row.keys.every((k) => k.board && k.tab === "0" && k.said === k.tip) && row.inCoaching, "H. the keys are on the keyboard in What to train, each with the numbers it shows and says", JSON.stringify(row));

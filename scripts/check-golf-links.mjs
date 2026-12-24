@@ -16,7 +16,7 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 npm run golf-links
    A sweep of the flashing alone, after a change to the scene:
-     SWEEP=768x1024,1440x900 WPM=20,75,100,180 npm run golf-links */
+     SWEEP=768x1024,1440x900 WPM=20,75,100,180 npm run golf-links   (DARK=1 for the dark theme) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
 
@@ -69,7 +69,7 @@ const flash = async (view, over, holes, wpm = 100) => {
 };
 const SWEEP = (process.env.SWEEP || "").split(",").filter(Boolean).map((q) => q.split("x").map(Number));
 if (SWEEP.length) {
-  const jobs = SWEEP.flatMap(([width, height]) => (process.env.WPM || "100").split(",").flatMap((wpm) => [0, 1, 2, 3].map((over) => [{ width, height }, over, [0, 1, 2, 3, 4, 5, 6, 7, 8], Number(wpm)])));
+  const jobs = SWEEP.flatMap(([width, height]) => (process.env.WPM || "100").split(",").flatMap((wpm) => [0, 1, 2, 3].map((over) => [{ width, height, dark: !!process.env.DARK }, over, [0, 1, 2, 3, 4, 5, 6, 7, 8], Number(wpm)])));
   await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); }));
   await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 }
