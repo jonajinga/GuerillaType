@@ -12,7 +12,8 @@
         New, Better or Fixed. The order follows the dates. A line only
         the build with accounts shows sits inside
         {% if site.accounts.enabled -%} ... {% endif -%}; an entry about
-        accounts alone says `accounts: true` instead.
+        accounts alone says `accounts: true` instead, and one about the
+        picture library alone `library: true`.
      B. Every release since 1 has an entry: no whole number is missing
         up to the newest, and the lettered releases that are live
         (LETTERED, below) are there.
@@ -215,9 +216,9 @@ chk(rel.every((e) => e.slug === `release-${e.fm.release}${e.fm.part ? `-part-${e
 /* The number the footer shows (lib/release.js), on entries made up here. */
 {
   const e = (o) => `---\n${Object.entries(o).map(([k, v]) => `${k}: ${v}`).join("\n")}\n---\n- New: A line.\n`;
-  const made = [e({ release: 9, order: 1 }), e({ release: 12, order: 3 }), e({ release: 11, order: 4 }), e({ release: "12a", order: 5 }), e({ order: 6, title: '"Small fixes"' }), e({ release: 13, order: 7, accounts: true })];
-  chk(newestRelease(made, false).number === 11 && newestRelease(made, true).number === 13 && newestRelease([made[3], made[4]], true) === null,
-    "the footer's number is the newest entry's with a whole number, by order, and an entry about accounts counts only with them");
+  const made = [e({ release: 9, order: 1 }), e({ release: 12, order: 3 }), e({ release: 11, order: 4 }), e({ release: "12a", order: 5 }), e({ order: 6, title: '"Small fixes"' }), e({ release: 13, order: 7, accounts: true }), e({ release: 14, order: 8, library: true })];
+  chk(newestRelease(made, false).number === 11 && newestRelease(made, true).number === 13 && newestRelease(made, false, true).number === 14 && newestRelease([made[3], made[4]], true) === null,
+    "the footer's number is the newest entry's with a whole number, by order, and an entry about accounts counts only with them, as one about the picture library does with a data host");
 }
 const whole = rel.map((e) => String(e.fm.release)).filter((r) => /^\d+$/.test(r)).map(Number);
 const top = Math.max(0, ...whole);
@@ -304,13 +305,16 @@ console.log("\nF. the rest of the release");
 /* ── the build ─────────────────────────────────────────────────────── */
 console.log("\nG. the build");
 const haveSite = existsSync(join(SITE, "changelog", "index.html"));
-let ACCOUNTS = process.env.GT_ACCOUNTS === "1";
+let ACCOUNTS = process.env.GT_ACCOUNTS === "1", LIBRARY = false;
 let expected = [];
 if (!haveSite) console.log("  SKIP  no _site/changelog/ to read: build first (npm run build)");
 else {
   const settings = existsSync(join(SITE, "settings", "index.html")) ? readFileSync(join(SITE, "settings", "index.html"), "utf8") : "";
+  /* The catalog is there in every build, and empty in one with no data host. */
+  const catalog = join(SITE, "data", "pictures.json");
+  LIBRARY = existsSync(catalog) && JSON.parse(readFileSync(catalog, "utf8")).pictures.length > 0;
   if (settings) ACCOUNTS = /<meta\b[^>]*\bname=["']?gt-api["']?/i.test(settings);
-  expected = byOrder.slice().reverse().filter((e) => ACCOUNTS || e.fm.accounts !== true);
+  expected = byOrder.slice().reverse().filter((e) => (ACCOUNTS || e.fm.accounts !== true) && (LIBRARY || e.fm.library !== true));
   const html = readFileSync(join(SITE, "changelog", "index.html"), "utf8");
   const rows = [...html.matchAll(/<li\b[^>]*class="?changelog__entry[^>]*>/g)].map((m) => ({ id: (/\bid="?([\w-]+)/.exec(m[0]) || [])[1], date: (/data-date="?([\d-]+)/.exec(m[0]) || [])[1] }));
   chk(rows.length === expected.length, `the page lists this build's entries (${ACCOUNTS ? "accounts on" : "accounts off"})`, `${rows.length} of ${expected.length}`);
@@ -413,7 +417,7 @@ else {
       await page.waitForTimeout(300);
       const tag = `${width} px:`;
       const shown = () => page.$$eval(".changelog__entry", (els) => els.filter((e) => !e.hidden && e.getClientRects().length).map((e) => ({ id: e.id, date: e.dataset.date, kind: e.dataset.fKind, label: e.dataset.fLabel })));
-      if (!expected.length) expected = byOrder.slice().reverse().filter((e) => ACCOUNTS || e.fm.accounts !== true);
+      if (!expected.length) expected = byOrder.slice().reverse().filter((e) => (ACCOUNTS || e.fm.accounts !== true) && (LIBRARY || e.fm.library !== true));
       /* The list shows 200 rows, then Show more (util/list-controls.js);
          past 200 entries, Show more is pressed until every one shows. */
       const showAll = async () => {
