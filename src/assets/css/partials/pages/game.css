@@ -356,7 +356,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-arena > :is(.gx-sky, .gx-stars){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:#1b2358}
 /* Flush with the card's edge, over its title. */
 .gx-scene-end{position:relative;height:clamp(9rem,26vh,16rem);margin:calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) var(--space-4);border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;background:#1b2358}
-@media (max-width:640px){.gx-scene-end{height:5.5rem;margin:calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) var(--space-3)}}
+@media (max-width:640px){.gx-scene-end{height:4.5rem;margin:calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) var(--space-3)}}
 /* The pictures on a start screen (games/picks.js). */
 .gx-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-2)}
 .gx-pick{display:flex;flex-direction:column;gap:2px;padding:3px;border:0;border-radius:var(--radius);background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-200);cursor:pointer}
