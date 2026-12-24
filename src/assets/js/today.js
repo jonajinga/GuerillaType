@@ -291,5 +291,5 @@ if (el) {
 
 /* The day's picture in Coming to Light, beside the six: the game's own day,
    which is the same for everyone and changes at midnight UTC. */
-const pictureRow = typeof document !== "undefined" ? document.getElementById("today-picture-name") : null;
+const pictureRow = typeof document !== "undefined" ? document.getElementById("today-light-name") : null;
 if (pictureRow) pictureRow.textContent = pictureName(storyOfDay(new Date().toISOString().slice(0, 10)));

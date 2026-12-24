@@ -175,8 +175,8 @@ if (B) {
     chk(frames.length > 100 && !near(r.light) && !near(r.red), `9. ${way}, ${view.width} px, ${Math.round(12000 / gap)} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second`, JSON.stringify(r)); await p.context().close();
   };
   const daily = async () => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await ctx.newPage(); await p.goto(`${B}/today/`); await p.waitForFunction(() => document.getElementById("today-picture-name").textContent.length > 2);
-    const now = nameOf(storyOfDay(new Date().toISOString().slice(0, 10))), says = await p.textContent("#today-picture-name"); await p.click("#today-picture"); await p.waitForFunction(() => !!window.__ttGame);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await ctx.newPage(); await p.goto(`${B}/today/`); await p.waitForFunction(() => document.getElementById("today-light-name").textContent.length > 2);
+    const now = nameOf(storyOfDay(new Date().toISOString().slice(0, 10))), says = await p.textContent("#today-light-name"); await p.click("#today-light"); await p.waitForFunction(() => !!window.__ttGame);
     const s = await p.evaluate(() => [document.querySelector('[data-gx-mode="daily"]').getAttribute("aria-pressed"), document.getElementById("game-start").textContent.trim()]); chk(says === now && s[0] === "true" && s[1] === `Start with ${now}`, "10. Today names the day's picture, and opens it", `${says}; ${s.join()}`); await ctx.close();
   };
 
