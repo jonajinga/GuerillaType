@@ -146,9 +146,10 @@ export default withPlaceIcons([
     url: "/practice/star-shooter/",
     icon: "rocket",
     words: true,
-    rule: "Type the word on an asteroid to destroy it before it reaches you.",
+    rule: "Type a word before it hits your ship.",
     goal: "Shoot down the asteroids before they reach your ship.",
     hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
+    picks: { name: "Ship", list: [{ id: "dart", label: "Dart" }, { id: "beetle", label: "Beetle" }, { id: "skiff", label: "Skiff" }] },
     why: "It trains you to find a word anywhere on the screen and type it without looking away.",
     modes: [
       { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },

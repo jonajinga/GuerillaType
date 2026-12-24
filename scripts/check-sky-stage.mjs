@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-/* The painted stage of Skyline Guard (games/skyline-stage.js) keeps to the
-   standard of plans/games-art.md. The game itself is played, in a page of its
-   own, by a scripted typist, from its eighth wave on, where the sky is fullest.
+/* The painted stages of Skyline Guard (games/skyline-stage.js) and Star Shooter
+   (games/stars-stage.js) keep to the standard of plans/games-art.md. Each game
+   is played, in a page of its own, by a scripted typist, from where it is
+   fullest: the eighth wave, or the 80th second.
 
      A. Flashing. Frame by frame at 60 a second, at 150 wpm with a long streak
-        and every fourth word let land, in every hour, at 390 and 1440 px: no
+        and every fourth word let land, in every hour and
+        ship, at 390 and 1440 px: no
         part of the view flashes more than twice in a second, by the one
         counter (scripts/lib/flash.mjs). A round's chances are its seed's.
      B. Speed. 390 px, the processor slowed four times, no graphics chip,
@@ -13,64 +15,68 @@
         release-check runs this gate with nothing beside it (ALONE).
      C. The words on their plates stand 4.5 to 1 or better, typed and untyped,
         in both themes, and nothing is drawn over the word being typed.
+     D. An asteroid stands clear of what is behind it, over the bright planet as
+        over the dark: its lit side is 3 to 1 or better on the edge round it.
 
    Usage: npm run sky-stage      (no build needed)
-          ONLY=A HOURS=dawn npm run sky-stage */
+          ONLY=A PICKS=dawn,skiff npm run sky-stage */
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = at("../src/assets/js");
-const only = (process.env.ONLY || "ABC").split(""), hours = (process.env.HOURS || "dusk,snow,rain,dawn").split(",");
+const only = (process.env.ONLY || "ABCD").split(""), wanted = (process.env.PICKS || "").split(",").filter(Boolean);
+const PICKS = [...["dusk", "snow", "rain", "dawn"].map((v) => ["skyline", v]), ...["dart", "beetle", "skiff"].map((v) => ["stars", v])].filter(([, v]) => !wanted.length || wanted.includes(v));
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); ok ? pass++ : fail++; };
 const { outputFiles } = await build({
-  stdin: { contents: `export { default as game } from "${SRC}/games/skyline.js"; export { counter } from "${at("./lib/flash.mjs")}"; export { mulberry32 } from "${SRC}/util/rng.js";`, resolveDir: at("..") },
+  stdin: { contents: `export { default as skyline } from "${SRC}/games/skyline.js"; export { default as stars } from "${SRC}/games/stars.js"; export { layout } from "${SRC}/games/stars-place.js"; export { counter } from "${at("./lib/flash.mjs")}"; export { mulberry32 } from "${SRC}/util/rng.js";`, resolveDir: at("..") },
   bundle: true, write: false, format: "iife", globalName: "Sky", logLevel: "error",
   plugins: [{ name: "og", setup(b) { b.onResolve({ filter: /^\.\.\/og\// }, (a) => ({ path: at("../lib/og/" + a.path.slice(6)) })); } }],
 });
 const THEMES = { light: "--bg-0:#fff;--fg-0:#111;--fg-2:#3a3a3f", dark: "--bg-0:#111;--fg-0:#ededed;--fg-2:#c8c8cc" };
 const browser = await chromium.launch();
 
-async function open(w, h, hour, theme = "light", ctxOpts = {}) {
+async function open(w, h, [id, hour], theme = "light", ctxOpts = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...ctxOpts }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   await p.route("http://sky.test/**", (r) => (r.request().url() === "http://sky.test/" ? r.fulfill({ contentType: "text/html", body: `<!doctype html><title>Sky</title><style>:root{${THEMES[theme]};--font-typing:monospace}body{margin:0}#stage{position:relative;width:${w}px;height:${h}px;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%}</style><button data-gx-pick="${hour}"></button><div id="stage"></div>` }) : r.fulfill({ status: 404, body: "" })));
   await p.goto("http://sky.test/");
   await p.evaluate(() => { document.querySelector("button").style.display = "none"; });
   await p.addScriptTag({ content: outputFiles[0].text });
-  await p.evaluate(async ({ w, h }) => {
+  await p.evaluate(async ({ w, h, id }) => {
     let s = 77; Math.random = Sky.mulberry32(s);
     const api = { stage: document.getElementById("stage"), width: w, height: h, reduced: false, gameMs: 0, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, setBuffer(b) { buf = b; }, end() { window.over = true; } };
-    let buf = "", skip = 0; const G = (window.G = await Sky.game.create(api, "classic")); G.resize(w, h); G.start(); await new Promise((d) => setTimeout(d, 300));
+    let buf = "", skip = 0; const G = (window.G = await Sky[id].create(api, "classic")); G.resize(w, h); G.start(); await new Promise((d) => setTimeout(d, 300));
     /* The next key of the word lowest in the sky; `leave`, one word in so many is left to fall. */
-    window.press = (leave = 0) => { const v = G.snapshot(), t = v.target; let c = null; if (buf && t) c = [...t][buf.length]; else { buf = ""; const q = v.words.filter((o) => !(leave && (o.text.charCodeAt(0) + o.text.length) % leave === 0 && v.cities > 3)).sort((a, b) => b.p - a.p)[0]; if (q && q.p > 0.03) c = [...q.text][0]; } if (!c) return false; const r = G.key(c, buf); buf = r === "ok" ? buf + c : ""; G.afterKey(buf); return true; };
+    const words = (v) => v.words || v.rocks;
+    window.press = (leave = 0) => { const v = G.snapshot(), t = v.target; let c = null; if (buf && t) c = [...t][buf.length]; else { buf = ""; const q = words(v).filter((o) => !(leave && (o.text.charCodeAt(0) + o.text.length) % leave === 0 && (v.cities > 3 || v.lives > 1))).sort((a, b) => b.p - a.p)[0]; if (q && q.p > 0.03) c = [...q.text][0]; } if (!c) return false; const r = G.key(c, buf); buf = r === "ok" ? buf + c : ""; G.afterKey(buf); return true; };
     window.step = (dt, draw = true) => { api.gameMs += dt; G.frame(dt, api.gameMs, draw); };
-    for (let i = 0; i < 60000 && G.snapshot().wave < 8; i++) { step(30, false); if (i % 2) press(); }
+    for (let i = 0; i < 60000 && (id === "skyline" ? G.snapshot().wave < 8 : api.gameMs < 80000); i++) { step(30, false); if (i % 2) press(); }
     for (let i = 0; i < 90; i++) step(1000 / 60);
-  }, { w, h });
+  }, { w, h, id });
   return { ctx, p, errors };
 }
 
 if (only.includes("A")) {
   console.log("## A. Flashing");
-  const jobs = [[1440, 700], [390, 440]].flatMap(([w, h]) => hours.map((hour) => [w, h, hour]));
+  const jobs = [[1440, 700], [390, 440]].flatMap(([w, h]) => PICKS.map((pick) => [w, h, pick]));
   await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift()); ) {
-    const [w, h, hour] = j, { ctx, p, errors } = await open(w, h, hour);
+    const [w, h, pick] = j, hour = pick[1], { ctx, p, errors } = await open(w, h, pick);
     const r = await p.evaluate(async ({ w, h }) => {
       const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), k = Sky.counter(cw, ch, z), x = Object.assign(document.createElement("canvas"), { width: cw, height: ch }).getContext("2d", { willReadFrequently: true }), cv = document.querySelector("#stage canvas"), a = G.snapshot(); let due = 0;
       for (let f = 0; f < 20 * 60; f++) { if (f >= due && press(4)) due = f + 5; step(1000 / 60); x.drawImage(cv, 0, 0, cw, ch); k.see(x.getImageData(0, 0, cw, ch).data, f / 60); if (f % 120 === 0) await new Promise((d) => setTimeout(d)); }
-      const b = G.snapshot(); return { ...k.sum(20), wave: a.wave, broke: b.destroyed - a.destroyed, lost: b.lost - a.lost, over: !!window.over };
+      const b = G.snapshot(); return { ...k.sum(20), broke: b.destroyed - a.destroyed, lost: (b.lost ?? b.missed) - (a.lost ?? a.missed), over: !!window.over };
     }, { w, h });
-    chk(!errors.length && r.light.most <= 2 && r.red.most <= 2 && r.broke >= 8 && r.lost >= 1, `${hour}, ${w} px: at most ${r.light.most} in a second`, `at ${r.light.at} s; ${r.light.next} of a part goes through one more; red ${r.red.most}; from wave ${r.wave}, ${r.broke} words broken, ${r.lost} towers lost ${errors.join(" ")}`);
+    chk(!errors.length && r.light.most <= 2 && r.red.most <= 2 && r.broke >= 8 && r.lost >= 1, `${hour}, ${w} px: at most ${r.light.most} in a second`, `at ${r.light.at} s; ${r.light.next} of a part goes through one more; red ${r.red.most}; ${r.broke} words broken, ${r.lost} let through ${errors.join(" ")}`);
     await ctx.close();
   } }));
 }
 
 if (only.includes("B")) {
   console.log("\n## B. Speed");
-  for (const hour of hours) {
-    const { ctx, p, errors } = await open(390, 440, hour, "light", { deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  for (const pick of PICKS) {
+    const hour = pick[1], { ctx, p, errors } = await open(390, 440, pick, "light", { deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     const r = await p.evaluate(() => new Promise((done) => {
       const keys = [], gaps = [], t0 = performance.now(); let last = t0, due = t0, run = 0;
@@ -79,24 +85,40 @@ if (only.includes("B")) {
       requestAnimationFrame(loop); type();
     }));
     const q = (k) => r.keys[Math.min(r.keys.length - 1, Math.floor(r.keys.length * k))];
-    chk(!errors.length && r.keys.length >= 30 && q(0.5) <= 40 && q(0.95) <= 100 && r.fps >= 45, `${hour}: a key reaches the paint in ${q(0.5).toFixed(0)} ms at the median, ${q(0.95).toFixed(0)} at the slowest twentieth; ${r.fps.toFixed(0)} frames a second`, `${r.keys.length} keys; ${r.spare} of 3 steps of finery given up ${errors.join(" ")}`);
+    chk(!errors.length && r.keys.length >= 30 && q(0.5) <= 40 && q(0.95) <= 100 && r.fps >= 45, `${hour}: a key reaches the paint in ${q(0.5).toFixed(0)} ms at the median, ${q(0.95).toFixed(0)} at the slowest twentieth; ${r.fps.toFixed(0)} frames a second`, `${r.keys.length} keys${r.spare ? `; ${r.spare} of 3 steps of finery given up` : ""} ${errors.join(" ")}`);
     await ctx.close();
   }
 }
 
 if (only.includes("C")) {
   console.log("\n## C. The words");
-  for (const theme of ["light", "dark"]) {
-    const { ctx, p } = await open(1440, 700, "dawn", theme);
+  for (const pick of [["skyline", "dawn"], ["stars", "dart"]].filter((v) => PICKS.some(([id]) => id === v[0]))) for (const theme of ["light", "dark"]) {
+    const { ctx, p } = await open(1440, 700, pick, theme);
     const r = await p.evaluate(async () => {
-      for (let i = 0; i < 600 && !(G.snapshot().words.length > 2); i++) step(16);
+      for (let i = 0; i < 600 && !((G.snapshot().words || G.snapshot().rocks).length > 2); i++) step(16);
       const buf = () => G.snapshot().target; press(); press(); for (let i = 0; i < 12; i++) step(16);
       const v = G.snapshot(), cv = document.querySelector("#stage canvas"), k = cv.width / v.width, g = cv.getContext("2d"), lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), lum = (d, i) => 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]), con = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      return v.words.filter((o) => o.p > 0.02).map((o) => { const b = o.label, d = g.getImageData((b.x + 5) * k, (b.y + 4) * k, (b.w - 10) * k, (b.h - 8) * k).data, n = d.length / 4, at = new Map(); for (let i = 0; i < d.length; i += 4) { const q = `${d[i]},${d[i + 1]},${d[i + 2]}`; at.set(q, (at.get(q) || 0) + 1); } const top = [...at].sort((a, b) => b[1] - a[1]).slice(0, o.text === buf() ? 4 : 2).map(([q]) => lum(q.split(",").map(Number), 0)); return { text: o.text, held: o.text === v.target, paper: +([...at.values()].sort((a, b) => b - a)[0] / n).toFixed(2), least: +Math.min(...top.slice(1, o.text === v.target ? 3 : 2).map((l) => con(l, top[0]))).toFixed(1) }; });
+      return (v.words || v.rocks).filter((o) => o.p > 0.02).map((o) => { const b = o.label, d = g.getImageData((b.x + 5) * k, (b.y + 4) * k, (b.w - 10) * k, (b.h - 8) * k).data, n = d.length / 4, at = new Map(); for (let i = 0; i < d.length; i += 4) { const q = `${d[i]},${d[i + 1]},${d[i + 2]}`; at.set(q, (at.get(q) || 0) + 1); } const top = [...at].sort((a, b) => b[1] - a[1]).slice(0, o.text === buf() ? 4 : 2).map(([q]) => lum(q.split(",").map(Number), 0)); return { text: o.text, held: o.text === v.target, paper: +([...at.values()].sort((a, b) => b - a)[0] / n).toFixed(2), least: +Math.min(...top.slice(1, o.text === v.target ? 3 : 2).map((l) => con(l, top[0]))).toFixed(1) }; });
     });
-    chk(r.length >= 2 && r.some((o) => o.held) && r.every((o) => o.least >= 4.5 && o.paper > 0.4), `${theme}: every word 4.5 to 1 or better on a clean plate`, JSON.stringify(r));
+    chk(r.length >= 2 && r.some((o) => o.held) && r.every((o) => o.least >= 4.5 && o.paper > 0.4), `${pick[0]}, ${theme}: every word 4.5 to 1 or better on a clean plate`, JSON.stringify(r));
     await ctx.close();
   }
+}
+if (only.includes("D") && PICKS.some(([id]) => id === "stars")) {
+  console.log("\n## D. The asteroids");
+  const { ctx, p } = await open(1440, 700, ["stars", "dart"]);
+  const r = await p.evaluate(async () => {
+    const cv = document.querySelector("#stage canvas"), g = cv.getContext("2d"), lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), lum = (d, i) => 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]), L = Sky.layout(1440, 700), out = { planet: [], dark: [] }, seen = new Set(), fresh = new Map();
+    for (let i = 0; i < 4000 && (out.planet.length < 5 || out.dark.length < 5); i++) {
+      step(40); if (i % 5 === 0) press(); if (i % 6) continue; const v = G.snapshot(), k = cv.width / v.width;
+      for (const o of v.rocks) { if (o.p < 0.12 || o.p > 0.6 || o.text === v.target) continue; const place = Math.hypot(o.x - L.x, o.y - L.y) < L.R - o.r * 2 ? "planet" : Math.hypot(o.x - L.x, o.y - L.y) > L.out ? "dark" : null, key = place + o.text; if (place && !(fresh.get(key) >= 2)) { /* it grows as it comes */ fresh.set(key, (fresh.get(key) || 0) + 1); continue; } if (!place || seen.has(key) || out[place].length >= 5) continue; const q = o.r * 1.5, x0 = Math.round((o.x - q) * k), y0 = Math.round((o.y - q) * k), n = Math.round(q * 2 * k); if (x0 < 0 || y0 < 0 || x0 + n > cv.width || y0 + n > cv.height) continue; seen.add(key);
+        const d = g.getImageData(x0, y0, n, n).data, body = [], edge = []; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const b = o.label, X = (x0 + x) / k, Y = (y0 + y) / k; if (X > b.x - 4 && X < b.x + b.w + 4 && Y > b.y - 4 && Y < b.y + b.h + 5) continue; const e = Math.hypot(X - o.x, Y - o.y) / o.r; if (e < 0.7) body.push(lum(d, (y * n + x) * 4)); else if (e > 1.18 && e < 1.3) edge.push(lum(d, (y * n + x) * 4)); }
+        body.sort((a, b) => a - b); const lit = body[Math.floor(body.length * 0.85)], round = edge.reduce((a, b) => a + b, 0) / (edge.length || 1); out[place].push(+((Math.max(lit, round) + 0.05) / (Math.min(lit, round) + 0.05)).toFixed(1)); }
+    }
+    return out;
+  });
+  for (const [k, name] of [["planet", "over the planet"], ["dark", "over the dark"]]) chk(r[k].length >= 3 && r[k].every((v) => v >= 3), `${name}: 3 to 1 or better`, r[k].join(", "));
+  await ctx.close();
 }
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -12,6 +12,6 @@ export function gamePicks(root = globalThis.document) {
   return {
     get now() { return now; },
     /* For a round: the one shown, then another after it. */
-    take() { if (used && !held) draw(); used = true; return now; },
+    take() { if (used && !held) draw(); used = true; return now || undefined; },
   };
 }

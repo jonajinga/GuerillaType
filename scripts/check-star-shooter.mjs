@@ -10,8 +10,8 @@
      2. The page: /practice/star-shooter/ is the game, in the games'
         shell, with Classic and Sprint, and no console errors;
         the games page, the site map and the guide list it.
-     3. The libraries: anime.js is served from the site's own origin and
-        loads; no script comes from anywhere else.
+     3. The stage is all our own: no library, and no script from
+        anywhere else.
      4. Typing the word on an asteroid destroys that asteroid, and only
         it, and scores 10 points a letter; the ship turned and fired.
         A wrong key is counted, not typed, and scores nothing.
@@ -24,8 +24,8 @@
         best, and marked with fireworks served from the site.
      8. Survival gave way to Keep the Fire: its address leads there, and
         a best in it stays in the profile and in Stats;
-     9. Reduced motion: no turn, shot, burst or fireworks, and anime.js
-        is not even asked for; the round still plays.
+     9. Reduced motion: no turn, shot, burst or fireworks; the round
+        still plays.
     10. The word filter: over a whole round, every word and every piece
         on screen passes it, a blocked word among the person's missed
         words never comes up, and neither does one in Spanish.
@@ -215,10 +215,9 @@ console.log("\n## 2. The page");
 console.log("\n## 3, 4. The libraries; typing a word");
 {
   const { ctx, p, errors, requests } = await game("classic");
-  const s0 = await until(p, (s) => s.rocks.length >= 2 && s.anime, 15000);
-  chk(!!s0, "two asteroids are on screen, and anime.js has loaded", JSON.stringify(s0 && { rocks: s0.rocks.length, anime: s0.anime }));
-  const anime = requests.filter((r) => /\/assets\/vendor\/animejs-[\d.]+\/anime\.js/.test(r.url));
-  chk(anime.length >= 1 && anime.every((r) => r.url.startsWith(ORIGIN + "/") && r.status === 200), "anime.js comes from the site's own origin", JSON.stringify(anime));
+  const s0 = await until(p, (s) => s.rocks.length >= 2, 15000);
+  chk(!!s0, "two asteroids are on screen", JSON.stringify(s0 && { rocks: s0.rocks.length }));
+  chk(!requests.some((r) => /\/assets\/vendor\//.test(r.url)), "the stage is all our own, with no library");
   const foreign = requests.filter((r) => ["script", "stylesheet", "fetch", "xhr"].includes(r.type) && !r.url.startsWith(ORIGIN + "/") && !THIRD_PARTY_HOSTS.has(new URL(r.url).hostname) && !r.url.startsWith("data:"));
   chk(foreign.length === 0, "no script or data from another server", JSON.stringify(foreign.map((r) => r.url)));
   if (s0) {
@@ -380,7 +379,6 @@ console.log("\n## 9. Reduced motion");
   const s1 = await snap(p);
   const h = await p.evaluate(() => ({ reduced: document.getElementById("gx").hasAttribute("data-reduced") }));
   chk(!!s0 && h.reduced && s1.destroyed >= 2 && s1.fx.turns === 0 && s1.fx.shots === 0 && s1.fx.bursts === 0 && s1.fx.live === 0, "asteroids are shot down with no turn, shot or burst drawn", JSON.stringify({ destroyed: s1.destroyed, fx: s1.fx }));
-  chk(!requests.some((r) => /animejs/.test(r.url)) && !s1.anime, "anime.js is not even asked for");
   await p.keyboard.press("Escape");
   await waitState(p, "pause");
   await p.click("#gx-quit");

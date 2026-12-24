@@ -30,6 +30,7 @@ import { createGuardStage, kindOf } from "./skyline-stage.js";
 import { createSkySound } from "./sky-sound.js";
 import { gamePicks } from "./picks.js";
 import { lookOf } from "./scenery/look.js";
+import { sceneEnd } from "./scenery/end.js";
 import { ownFigure } from "./own-figure.js";
 import { reducedMotion } from "../util/motion.js";
 
@@ -290,28 +291,16 @@ export default {
   /* The city as the round left it, over the end card's figures: a lantern goes
      up for every word shot down. */
   afterEnd({ root }) {
-    const old = root.querySelector(".gx-sky-end");
+    const old = root.querySelector(".gx-scene-end");
     if (old) old.remove();
     if (!last) return;
     const { hour, standing, count, won, figureOf } = last;
-    const box = document.createElement("div");
-    box.className = "gx-sky-end";
-    box.setAttribute("aria-hidden", "true");
-    root.prepend(box);
-    /* The card was brought into view before it had a picture. */
-    if (root.getBoundingClientRect().top < 0 || window.scrollY > 0) root.scrollIntoView({ block: "start", behavior: "instant" });
-    const reduced = reducedMotion(), stage = createGuardStage(box, { hour, reduced, slots: SLOTS, launcherX: launcherX(), figureOf, look: { font: "sans-serif" } });
-    stage.resize(box.clientWidth, box.clientHeight);
-    stage.set(standing);
-    stage.end({ won, count });
-    let before = performance.now(), t = 0;
-    /* Its few seconds, and then it stands still. */
-    const tick = (now) => {
-      if (!box.isConnected || root.hidden) { stage.remove(); return; }
-      const dt = Math.min(0.05, (now - before) / 1000); before = now; t += dt;
-      stage.draw(dt, {});
-      if (t < (reduced ? 0.6 : 9)) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    sceneEnd(root, (box, reduced) => {
+      const stage = createGuardStage(box, { hour, reduced, slots: SLOTS, launcherX: launcherX(), figureOf, look: { font: "sans-serif" } });
+      stage.resize(box.clientWidth, box.clientHeight);
+      stage.set(standing);
+      stage.end({ won, count });
+      return stage;
+    }, reducedMotion());
   },
 };
