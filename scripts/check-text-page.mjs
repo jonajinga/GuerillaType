@@ -218,7 +218,7 @@ const nearly = (txt, want, tol) => Math.abs(parseFloat(txt.replace(/,/g, "")) - 
 chk(nearly(n1.Speed.value, runs1[0].wpm, 0.06), "D. Speed is the run's speed", `${n1.Speed.value} vs ${runs1[0].wpm}`);
 chk(nearly(n1.Accuracy.value, runs1[0].acc, 0.5), "D. Accuracy is the run's accuracy", `${n1.Accuracy.value} vs ${runs1[0].acc}`);
 chk(/min|Under/.test(n1.Typed.value), "D. Typed is a time", n1.Typed.value);
-chk(/1 run\b/.test(n1.Speed.tip) && /1 run\b/.test(n1.Accuracy.tip), "D. the tooltips name the count of runs, worked out", `${n1.Speed.tip} | ${n1.Accuracy.tip}`);
+chk(/1 run\b/.test(n1.Speed.tip) && /keys you typed correctly/.test(n1.Accuracy.tip), "D. the tooltip of Speed names the count of runs, and that of Accuracy says what it is", `${n1.Speed.tip} | ${n1.Accuracy.tip}`);
 chk(/your speed in this text/.test(n1.Left.tip), "D. Left is now at the speed of this text", n1.Left.tip);
 const oneLine = await p.evaluate(() => [...document.querySelectorAll("#tp-typing .work-typing__card")].filter((c) => c.querySelector("dt").textContent !== "Typed").map((c) => c.querySelector(".work-typing__value")).every((v) => v.getBoundingClientRect().height <= parseFloat(getComputedStyle(v).fontSize) * 1.5));
 chk(oneLine, "D. at 1366, a speed and its unit, an accuracy and a time left are one line, in four cards across (Typed may say \"Under a minute\" on two)");
