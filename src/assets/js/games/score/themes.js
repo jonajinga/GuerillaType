@@ -19,3 +19,20 @@ export const RACE = {
   pulse: "9 . 4 . 6 . 4 . 8 . 4 . 6 . 5 .",
   bright: ["3 . 4 5 . 4 . 3 4 . 5 . 4 . 3 .", "5 . 4 3 . 4 . 5 4 . 3 . 5 . 4 ."], brush: "6 2 3 2 7 2 3 2 6 2 3 2 7 2 4 3",
 };
+/* Boss Battle: a gait and three drums for each lair, a drum for each third of a
+   beast. The chords are the lair's own (games/bout/sound.js, PLACES), so its keys
+   and its music are in one key. */
+const LAIRS = {
+  press: { bpm: 96, beat: "9 . . . . . . . 7 . . . . . . .", more: ". . . . 6 . . 4 . . . . 7 . . .", most: "4 . 3 . 4 . 3 3 4 . 3 . 4 . 3 3" },
+  hill: { bpm: 76, beat: "9 . . . . . 5 . 7 . . . . . . .", more: ". . . . 6 . . . . . 4 . 6 . . .", most: "4 . 2 3 4 . 2 . 4 . 2 3 4 . 3 ." },
+  forge: { bpm: 84, beat: "9 . . . 5 . . . 8 . . . 5 . . .", more: ". . 5 . . . 7 . . . 5 . . . 7 4", most: "3 . 5 . 3 . 5 . 3 . 5 . 3 3 5 ." },
+  lock: { bpm: 80, beat: "9 . . . . . . 5 . . 7 . . . . .", more: ". . . . 7 . . . . . . . 6 . 4 .", most: "4 . 3 . 5 . 3 . 4 . 3 3 5 . 3 ." },
+  /* The clock of the belfry ticks on this beat. */
+  belfry: { bpm: 120, beat: "9 . . . . . . . 6 . . . . . . .", more: ". . . . 7 . . . . . . . 7 . . 4", most: "5 . 3 . 5 . 3 . 5 . 3 . 5 . 3 3" },
+};
+export const LAIR_NAMES = Object.keys(LAIRS);
+export const lairTheme = (name, chords) => ({
+  name, level: 1, push: 0.7, sing: 1.4, chords, ...LAIRS[name],
+  far: ["2 . . . . . . . . . . . . . . .", ". . . . . . . . 3 . . . . . . ."], pulse: "9 . 4 . 6 . 4 . 7 . 4 . 6 . 4 .",
+  bright: ["3 . . 4 . . 5 . 4 . . 3 . . 4 .", "5 . . 4 . . 3 . 4 . . 5 . . 3 ."],
+});

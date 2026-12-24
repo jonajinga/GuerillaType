@@ -4,10 +4,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba-game-music: Music that follows the round (2026-12-24)
 
-- The owner asked how sound could add intensity to a round, and said of the trial, "The scores are fantastic". Typing Race and Keep the Fire have it first.
+- The owner asked how sound could add intensity to a round, and said of the trial, "The scores are fantastic". Typing Race, Boss Battle, and Keep the Fire have it first.
 - games/score/ holds it. notes.js writes a theme as loops, in a worker; player.js lets the layers in and out on the beat; music.js is what the shell and a game speak to; themes.js has the notes. A game names a theme and returns mood() from its round: danger, progress, last. The shell asks for it ten times a second.
 - Nothing changes speed. "Quicker" is more notes on one beat. Only the layers that are heard run.
 - The notes of a key take the music's chord, so course/tunes.js may be told it, and Keep the Fire's sparks have a pitch while the music plays.
+- Boss Battle has a gait and three drums for each lair, one more for each third of a beast, over the lair's own chords. Those moved to bout/places.js, which the keys' sounds and the music both read. The music is silent while a beast is down.
 - A last layer held for 30 seconds sinks over the next 24, and rises again with danger.
 - Settings: gameMusic and gameMusicVolume, on and at 30%. The start screen's speaker turns both off, and on again only what it turned off. engine/audio-context.js says whether a background sound plays, and the music gives way to it.
 - New gates: game-music and game-music-keys. game-sounds runs with the music off.

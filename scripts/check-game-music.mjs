@@ -24,11 +24,12 @@
         music silent, at the median, and its first key in 200. What a game takes
         by itself is the games' own gates' to hold.
 
-   --only=A,B,C,D runs some of them, and --keys --game=race one game's.
+   --only=A,B,C,D runs some of them, and --keys --game=boss one game's.
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-game-music.mjs [--keys] */
 import { chromium } from "./lib/gate-browser.mjs";
 import { compose } from "../src/assets/js/games/score/notes.js";
-import { FIRE, RACE } from "../src/assets/js/games/score/themes.js";
+import { FIRE, RACE, LAIR_NAMES, lairTheme } from "../src/assets/js/games/score/themes.js";
+import { PLACES } from "../src/assets/js/games/bout/places.js";
 import { loud, mean, clicks } from "./lib/loudness.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, ""), RATE = 24000;
@@ -37,7 +38,7 @@ const doing = (part) => (keysOnly ? part === "E" : part !== "E" && (!only.length
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
 const f = (v) => v.toFixed(1), peak = (chans) => chans.reduce((m, d) => d.reduce((q, v) => Math.max(q, Math.abs(v)), m), 0);
-const THEMES = [FIRE, RACE];
+const THEMES = [FIRE, RACE, ...LAIR_NAMES.map((n) => lairTheme(n, PLACES[n].chords))];
 const DRUMS = ["beat", "more", "most"];
 
 /* ---- A ---- */
@@ -84,6 +85,7 @@ const playing = (p, want = true, timeout = 15000) => p.waitForFunction((w) => !!
 const next = () => {
   const s = window.__ttGame.snapshot(); if (s.state !== "play") return null;
   if (s.game === "race") return s.next;
+  if (s.game === "boss") { if (s.phase !== "fight" || !s.word) return null; return s.guard && (s.target === "guard" || [...s.word].length - s.typed > 1) ? [...s.guard][s.guarded] : [...s.word][s.typed]; }
   if (s.phase === "rest") return (s.card || s.cards[0])[s.cardAt];
   if (s.phase !== "wave") return null; if (s.flareAt) return "flare"[s.flareAt];
   const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
@@ -100,12 +102,12 @@ async function begin(p) { await p.click("#game-start"); await stateIs(p, "play")
 /* ---- B ---- */
 if (doing("B")) {
   console.log("\nB. as it is heard, beside the keys");
-  const { ctx, p } = await open("/practice/race/");
+  const { ctx, p } = await open("/practice/boss/");
   /* One stretch of a round, rendered. The player's timers are run by the clock of
      the context, so it is the player itself that is heard. */
   const render = async (o) => {
     const { out, log } = await p.evaluate(async ({ theme, secs, wpm, scored, plan, end, RATE }) => {
-      const J = "/assets/js/games/", [{ createPlayer }, { compose }, S, { default: fire }, { createTunes }] = await Promise.all(["score/player.js", "score/notes.js", "sounds.js", "fire-sounds.js", "course/tunes.js"].map((f) => import(J + f)));
+      const J = "/assets/js/games/", [{ createPlayer }, { compose }, S, { default: fire }, { createTunes }, { boutSound }] = await Promise.all(["score/player.js", "score/notes.js", "sounds.js", "fire-sounds.js", "course/tunes.js", "bout/sound.js"].map((f) => import(J + f)));
       const c = new OfflineAudioContext(1, RATE * secs, RATE); Object.defineProperty(c, "state", { get: () => "running" });
       const real = { setTimeout, setInterval, clearTimeout, clearInterval }, due = new Map(); let id = 0;
       window.setTimeout = (f, ms = 0) => { due.set(++id, { f, at: c.currentTime + ms / 1000 }); return id; };
@@ -117,7 +119,8 @@ if (doing("B")) {
       if (scored) { await player.theme(theme); player.ready(); player.key(); }
       const bus = () => ({ c, out: way }), chordNow = () => (scored ? player.chord() : null), hz = (n) => n - 69; let k = 0, key;
       if (theme.name === "race") { const t = createTunes({ bus, chordNow }); key = (last) => { t.key(0); if (last) t.word(0); }; }
-      else { const RUN = [1, 3, 2, 4, 3, 5, 4, 2], one = (n, how) => S.render(c, way, fire[n], how); key = (last) => { const t = scored && player.tones; if (last) { if (t) one("root", { shift: hz(t[1] - 12) }); one("scatter"); } else { if (t) one("note", { shift: hz(t[RUN[k++ % 8]]) }); one("spark", { soft: t ? 0.3 : 0.6 }); } }; }
+      else if (theme.name === "fire") { const RUN = [1, 3, 2, 4, 3, 5, 4, 2], one = (n, how) => S.render(c, way, fire[n], how); key = (last) => { const t = scored && player.tones; if (last) { if (t) one("root", { shift: hz(t[1] - 12) }); one("scatter"); } else { if (t) one("note", { shift: hz(t[RUN[k++ % 8]]) }); one("spark", { soft: t ? 0.3 : 0.6 }); } }; }
+      else { const m = boutSound(c, theme.name, { out: way, level: 0.7, ground: false, chordNow }); key = (last) => { m.key(0); if (last) m.word(5, 0); }; }
       const gap = wpm ? 12 / wpm : 0; let nextKey = 0.6, n = 0, ended = false;
       const step = () => {
         const t = c.currentTime; for (const [n2, x] of [...due]) if (x.at <= t + 1e-6) { if (x.ms) x.at = t + x.ms / 1000; else due.delete(n2); x.f(); }
@@ -146,7 +149,7 @@ if (doing("B")) {
     chk(gapAt < 0.001 && ending > 0.01 && after < 0.0001, `${t.name}: a silence, then the end, then nothing`, [gapAt, ending, after].map((v) => v.toFixed(5)).join(", "));
   }
   /* Long at the last: without danger from 4 s, with it again from 66 s. */
-  for (const t of [FIRE]) {
+  for (const t of [THEMES[2]]) {
     const { d } = await render({ theme: t, secs: 78, plan: [[0, { danger: 0, progress: 0.8, last: false }], [4, { danger: 0, progress: 0.8, last: true }], [66, { danger: 0.9, progress: 0.8, last: true }]] });
     const at = [part(d, 20, 30), part(d, 60, 66), part(d, 70, 77)]; chk(at[0] - at[1] > 0.5 && at[2] > at[0], `${t.name}: held long at the last it sinks, and rises again with danger`, at.map(f).join(", "));
   }
@@ -171,7 +174,7 @@ if (doing("C")) {
       await p.evaluate(() => { const made = {}; for (const n of ["createOscillator", "createBufferSource", "createGain", "createBuffer", "createBiquadFilter"]) { const own = BaseAudioContext.prototype[n]; BaseAudioContext.prototype[n] = function (...a) { made[n] = (made[n] || 0) + 1; return own.apply(this, a); }; } window.addEventListener("keydown", () => { setTimeout(() => { window.__first ??= { ...made }; }, 0); }, { once: true, capture: true }); });
       await type(p, { keys: 1 }); await p.waitForFunction(() => window.__first); const first = await p.evaluate(() => window.__first); chk(first && !Object.keys(first).length && await playing(p), "the first key makes no part of the music, which begins just after it", JSON.stringify(first)); await ctx.close();
     },
-    async () => { for (const url of ["/practice/keep-the-fire/?mode=calm"]) { const { ctx, p } = await open(url); await begin(p); await p.waitForTimeout(1500); await type(p, { keys: 4, gap: 60 }); await p.waitForTimeout(500); const m = await music(p); chk(!m.playing && !m.heard.length, `${url}: One at a time has no music`); await ctx.close(); } },
+    async () => { for (const url of ["/practice/boss/?mode=calm", "/practice/keep-the-fire/?mode=calm"]) { const { ctx, p } = await open(url); await begin(p); await p.waitForTimeout(url.includes("boss") ? 2600 : 1500); await type(p, { keys: 4, gap: 60 }); await p.waitForTimeout(500); const m = await music(p); chk(!m.playing && !m.heard.length, `${url}: One at a time has no music`); await ctx.close(); } },
   ];
   const played = (name, url, prefs, how, want) => async () => {
     const { ctx, p, errors } = await open(url, prefs); await begin(p); if (how.rate) await p.evaluate((r) => { window.__ttGameRate = r; }, how.rate);
@@ -184,6 +187,8 @@ if (doing("C")) {
   jobs.push(
     played("Typing Race", "/practice/race/", {}, { gap: 60 }, "win"),
     played("Typing Race", "/practice/race/?mode=pro", {}, { gap: 260 }, "loss"),
+    played("Boss Battle", "/practice/boss/", pace("boss-battle", 15), { rate: 3, gap: 0, limit: 150000 }, "win"),
+    played("Boss Battle", "/practice/boss/", pace("boss-battle", 100), { rate: 2, gap: 700 }, "loss"),
     played("Keep the Fire", "/practice/keep-the-fire/", pace("fire-short", 15), { rate: 5, gap: 0, limit: 150000 }, "win"),
     played("Keep the Fire", "/practice/keep-the-fire/", pace("fire-short", 100), { rate: 2, gap: 900 }, "loss"),
   );
@@ -225,16 +230,16 @@ if (doing("D")) {
 /* ---- E ---- */
 if (doing("E")) {
   console.log("\nE. a key to its paint");
-  for (const [name, url, key] of [["Typing Race", "/practice/race/", null], ["Keep the Fire", "/practice/keep-the-fire/", "fire-short"]].filter(([, u]) => !game || u.includes(game))) {
+  for (const [name, url, key] of [["Typing Race", "/practice/race/", null], ["Keep the Fire", "/practice/keep-the-fire/", "fire-short"], ["Boss Battle", "/practice/boss/", "boss-battle"]].filter(([, u]) => !game || u.includes(game))) {
     const { ctx, p } = await open(url, key ? { gamePace: { [key]: 50 } } : {}), cdp = await ctx.newCDPSession(p);
     await p.evaluate(() => { window.__late = { on: [], off: [], first: [], turned: [] }; let n = 0, was = true; addEventListener("keydown", (e) => { const on = window.__on !== false, at = e.timeStamp, to = !n++ ? "first" : on !== was ? "turned" : on ? "on" : "off"; was = on; requestAnimationFrame(() => { const m = new MessageChannel(); m.port1.onmessage = () => window.__late[to].push(performance.now() - at); m.port2.postMessage(0); }); }, true); });
     /* Silenced as a background sound silences it: a press of the switch saves the
        profile, which is work of its own. */
     await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/audio-context\.js/.test(n))); window.__give = m.setBackgroundOn || (() => {}); });
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await begin(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await begin(p); if (key === "boss-battle") await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight");
     /* The music gives way every twelve keys, so that both meet the same scenes. */
     for (let i = 0; i < 24; i++) {
-      if (["end", "ending"].includes(await p.evaluate(() => window.__ttGame.state))) { await stateIs(p, "end"); await p.waitForTimeout(1500); await p.click("#gx-again"); await stateIs(p, "play"); }
+      if (["end", "ending"].includes(await p.evaluate(() => window.__ttGame.state))) { await stateIs(p, "end"); await p.waitForTimeout(1500); await p.click("#gx-again"); await stateIs(p, "play"); if (key === "boss-battle") await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight"); }
       await p.evaluate((on) => { window.__on = on; window.__give(!on); }, i % 2 === 0);
       await type(p, { keys: 12, gap: 105, limit: 15000 });
     }

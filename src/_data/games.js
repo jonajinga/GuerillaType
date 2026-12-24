@@ -91,6 +91,7 @@ export default withPlaceIcons([
   },
   {
     id: "boss",
+    music: true,
     title: "Boss Battle",
     url: "/practice/boss/",
     icon: "swords",
