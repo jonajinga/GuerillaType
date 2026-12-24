@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 840: a camp at the foot of every page (2026-12-23)
+
+- The owner's choice of December 23, 2026, and their approval of plans/footer.md. The footer keeps its class names, its five groups, and every link, so the gates that read it hold it as before.
+- `partials/foot.css` is a stylesheet of its own, /assets/css/foot.css, linked just above the footer and kept offline with global.css, which had no room for it and is about 0.4 KB smaller compressed.
+- `assets/js/foot/`: `camp.js` is asked for by `main.js` when the footer comes within 600 px of the window, and never on the home page while a test shows. `light.js` works out every color from the hour, month, weather, and theme; `paint.js` paints the country and the camp's goods on canvases, one plane at a time with a rest between, to the standard of the Fireworks game's places (the owner's word); `scene.js` draws the sky, the gorilla, the fire, and the visitors; `log.js` is the line to type, which saves nothing to the profile.
+- `lib/foot-camp.js` writes /assets/foot/ at the build: the mark's own paths, and 215 of the site's short quotes, chosen by hand (`src/data/foot-lines.json`), 31 to a file.
+- The fire reads the day in the profile (`dayTotals`, `goalToday`). A typed log is remembered in the tab alone.
+- Everything that loops is a layer moved or faded, and it stops out of view and on a hidden page. A device where more than a quarter of 60 frames come late has the scene still for that visit.
+- The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
+- New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
+
 ## Release 839: the keyboard you build is the one you type on (2026-12-23)
 
 - The owner: "I'd really like it if the keyboard a user designs is used one for one (look and act like) it on typing sessions and not a dumbed down version."

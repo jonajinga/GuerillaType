@@ -675,3 +675,19 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   import("./tour/tour.js").then((m) => m.start()).catch(() => { location.href = a.href; });
 });
+
+/* The footer (partials/footer/site-footer.njk): its groups open in place on
+   a phone, and its camp is asked for within 600 px of the window. The home
+   page hides it while a test shows, and what is hidden is near nothing. */
+const foot = document.querySelector(".site-footer");
+if (foot) {
+  foot.addEventListener("click", (e) => {
+    const b = e.target.closest(".site-footer__toggle");
+    if (b) b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
+  });
+  if (window.IntersectionObserver) new IntersectionObserver((seen, io) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    import("./foot/camp.js").catch(() => {});
+  }, { rootMargin: "600px" }).observe(foot);
+}

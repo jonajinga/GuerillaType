@@ -443,6 +443,7 @@
     "swipe": "node scripts/check-swipe.mjs",
     "texts-extras": "node scripts/check-texts-extras.mjs",
     "calm": "node scripts/check-calm.mjs",
+    "footer": "node scripts/check-footer.mjs",
     "guide": "node scripts/check-guide.mjs",
     "no-cut": "node scripts/check-no-cut.mjs",
     "targets": "node scripts/check-targets.mjs",
