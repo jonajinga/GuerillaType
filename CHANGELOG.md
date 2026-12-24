@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (books-six): 47 more books, 1,900 in all (2026-12-24)
+
+- The next 47 books from Project Gutenberg. First books by Lermontov, D'Annunzio, Blasco Ibáñez, Freud, Kandinsky, Longinus, Margaret Fuller, Crèvecoeur, Eastman, Rebecca West, Marcus Clarke, Emily Post, Crane, and Werner; and gaps in Cooper, Scott, Hardy, Zola, Melville, Kipling, Wharton, Haggard, Meredith, Gissing, Tagore, Hearn, Nietzsche, and Aristotle.
+- Every book holds every word it was given (0 missing, 0 extra), and `npm run typed-text` finds nothing in them. Two second readers (coding agents, not people) read samples of all 47; what they found was mended in the books' rows. The books were not read whole.
+- Left out: _The Hungry Stones_, five of whose stories are in _Stories from Tagore_; _The Story of an African Farm_ for its slurs; _The Bible in Spain_, _Roughing It in the Bush_, _The Valley of the Moon_, and _The Four Horsemen of the Apocalypse_ for contempt of a people; and Goethe's _Theory of Colours_, which cannot be followed without its plates.
+- _Rewards and Fairies_ prints a slur seven times, so it is not marked as a children's book. The word stands in some older novels here too, as it does in books already in the library.
+- `scripts/import-gutenberg.mjs` joined a large first letter to the word after it even where the letter is a word: "Ihad served". It now keeps the space where the joined word is no word of the book. Of the books already here, only the _Autobiography of Andrew Carnegie_ had it, in two paragraphs. Each is a letter longer for the space, so a place kept in one of those two paragraphs starts it again.
+
 ## Release TBA (books-mend): printer's capitals and flattened dashes in 30 books (2026-12-24)
 
 - `npm run typed-text` failed on 16 paragraphs with a hyphen for a dash and 59 chapters that opened in the printer's capitals. Both are mended in `scripts/import-gutenberg.mjs`, and in the books by importing all 269 again: 30 changed, the rest are the same to the byte, and every book holds every word (0 missing, 0 extra).

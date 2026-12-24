@@ -311,7 +311,9 @@ export function chaptersOf(parts, row) {
   for (const c of chapters) c.x = c.x.map((x) => { const t = words(x); return !/\p{Ll}/u.test(t) && t.split(" ").length > 3 && (t.match(/\p{Lu}/gu) || []).length > 12 && /^<p>/.test(x) && !/<br/.test(x) ? `<p>${esc(titleCase(t))}${/[.]$/.test(t) ? "." : ""}</p>` : x; });
   /* Words an old book sets in capitals to open a chapter. */
   const text = chapters.map((c) => c.x.map(words).join(" ")).join(" "), seen = (w) => (text.match(new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "gu")) || []).length;
-  for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>)*[“‘"']?\p{Lu})\s*<b>(\p{Lu}+)<\/b>/u, "$1$2").replace(/^(<p>)<b>(\p{Lu}+)<\/b>/u, "$1$2");
+  /* A large first letter and the word after it are one word, unless the
+     letter is a word itself: "I <b>WAS</b>", and not "A <b>BOUT</b>". */
+  for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>)*[“‘"']?(\p{Lu}))(\s*)<b>(\p{Lu}+)<\/b>/u, (_, front, one, gap, rest) => front + (gap && /[AIO]/.test(one) && !seen((one + rest).toLowerCase()) ? " " : "") + rest).replace(/^(<p>)<b>(\p{Lu}+)<\/b>/u, "$1$2");
   for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>|[“‘"'\s])*)((?:[AI]\s(?=\p{Lu}{2}))?\p{Lu}[\p{Lu}’']+(?:[\s,]+(?:\p{Lu}[\p{Lu}’']+|[AI](?=\s\p{Lu}\p{Lu})))*)(?=[\s,;]+(?:<[^>]+>)*[“‘"']?(?:\p{Ll}|I\b|\p{Lu}[\p{Ll}. ]))/u, (m, a, b) => a + b.split(/([\s,]+)/).map((w, k) => { if (!/\p{Lu}{2}|\p{Lu}['’]\p{Lu}/u.test(w)) return w; const low = w.toLowerCase(), cap = low.replace(/\p{L}/u, (l) => l.toUpperCase()); if (/^I['’]/.test(w)) return `I${low.slice(1)}`; return !k || !seen(low) || seen(cap) > seen(low) ? cap : low; }).join(""));
   /* The rest of a printer's openings: "T<small>HIS</small> work", "MR. SCOTT
      was", and, inside a chapter, the first words after a section's name.
