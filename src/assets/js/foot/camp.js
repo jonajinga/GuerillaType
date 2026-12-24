@@ -57,7 +57,7 @@ async function boot() {
   let face = "", was = "", seen = "", timer = 0, turnNo = 0, burning = null, moves = false, had = {}, planes = {}, mine = null, mineOf = "";
 
   async function paint() {
-    if (busy() && foot.hasAttribute("data-camp")) return;   // it is painted when they stop
+    if ((busy() || foot.hasAttribute("data-far")) && foot.hasAttribute("data-camp")) return;   // it is painted when they stop, or come near
     if (!parts) return;
     const now = moment(), css = getComputedStyle(root);
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, south = inSouth(zone), dark = css.colorScheme.includes("dark");
@@ -124,7 +124,7 @@ async function boot() {
     size();
     const css = getComputedStyle(foot), at = getComputedStyle(art), num = (k, from = css) => parseFloat(from.getPropertyValue(k)) || 0, z = num("--z"), cz = num("--cz"), sharp = Math.min(devicePixelRatio || 1, 2);
     const box = foot.getBoundingClientRect(), him = camp.getBoundingClientRect(), mid = (him.left + him.width / 2 - box.left - box.width / 2) / z, narrow = box.width < 768;
-    return { W: Math.ceil(box.width / z / 20) * 20 + 40, res: sharp * z, near: sharp * cz, narrow, mid: Math.round(mid), sky: num("--zs") / z, fireAt: Math.round(mid + (122 * cz) / z), fireY: Math.round((num("--hz", at) - num("--foot", getComputedStyle(camp))) / z) - 8, cabin: Math.round(narrow ? 172 : mid + 214) };
+    return { W: Math.ceil(box.width / z / 20) * 20 + 40, wide: Math.ceil(box.width / (num("--zs") || 1) / 20) * 20 + 40, res: sharp * z, near: sharp * cz, narrow, mid: Math.round(mid), sky: num("--zs") / z, fireAt: Math.round(mid + (122 * cz) / z), fireY: Math.round((num("--hz", at) - num("--foot", getComputedStyle(camp))) / z) - 8, cabin: Math.round(narrow ? 172 : mid + 214) };
   }
   /* Among its signs the camp is as large as the room between them. */
   function size() {
@@ -171,7 +171,7 @@ async function boot() {
   let turned = 0;
   addEventListener("resize", () => { size(); clearTimeout(turned); turned = setTimeout(paint, 200); }, { passive: true });
   await drawn;
-  watch((on) => { inView = moves = on; if (on) paint(); burn(); blink(); }, () => { burn(); blink(); });
+  watch((on) => { inView = moves = on; if (on) paint(); burn(); blink(); }, () => { burn(); blink(); }, paint);
   foot.setAttribute("data-camp", "");
 }
 
@@ -185,7 +185,7 @@ const busy = () => root.classList.contains("gx-lock") || document.body.hasAttrib
    remembers either answer, so the next page does not ask again. It must look seldom: the scene asks nothing of the page's
    own thread, so a look at every frame was itself the load it found, and a
    slow phone was kept from a scene it could show. */
-function watch(seen, stilled) {
+function watch(seen, stilled, close) {
   let inView = false, moving = null, raf = 0, wait = 0, n = 0, late = 0, judged = kept(STILL) !== null;
   foot.toggleAttribute("data-still", kept(STILL) === "1");
   const look = () => { raf = requestAnimationFrame((a) => { raf = requestAnimationFrame((b) => {
@@ -202,8 +202,14 @@ function watch(seen, stilled) {
     foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); clearTimeout(wait);
     if (on && !judged && !reducedMotion()) { n = late = 0; look(); }
   };
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; set(); }).observe(foot);
-  const busier = new MutationObserver(set);
+  /* Where it is not drawn at all (foot.css, data-far): more than a screen away, or anywhere out of view while a
+     run is on. At rest it still held some sixty layers, which the browser carried through every frame of a page
+     where somebody types. It is drawn again a screen before it is seen. */
+  let near = true;
+  const far = () => { if (!foot.toggleAttribute("data-far", !near || (busy() && !inView))) close(); };
+  new IntersectionObserver((all) => { near = all.at(-1).isIntersecting; far(); }, { rootMargin: "100% 0px" }).observe(foot);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; far(); set(); }).observe(foot);
+  const busier = new MutationObserver(() => { far(); set(); });
   busier.observe(root, { attributes: true, attributeFilter: ["class"] });
   busier.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
   document.addEventListener("visibilitychange", set);

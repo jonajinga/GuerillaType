@@ -25,7 +25,7 @@
    dark sky meets a white page it has a clean edge, since a fade is a smear. */
 .site-footer:not([data-edge]) .foot-heaven{-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 34px,rgba(0,0,0,.42) 74px,rgba(0,0,0,.8) 116px,#000 156px);mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 34px,rgba(0,0,0,.42) 74px,rgba(0,0,0,.8) 116px,#000 156px)}
 .foot-l{position:absolute;left:50%;bottom:var(--hz);width:3000px;margin-left:-1500px;transform-origin:50% 86%;scale:var(--z)}
-.foot-l svg{display:block;overflow:visible;position:absolute;bottom:-90px;left:0}
+.foot-l svg{display:block;overflow:visible;position:absolute;bottom:-90px;left:50%}
 .foot-stars{fill:#fffbe8;opacity:var(--c-stars)}
 .foot-sun{fill:#fff4c8}/* The camp's own parts share one place and one size: x 0 is its middle. */
 .foot-glow,.foot-fire{position:absolute;left:50%;bottom:var(--foot);scale:var(--cz);transform-origin:0 0}
@@ -38,7 +38,7 @@
 .foot-flag{position:absolute;left:50%;bottom:calc(var(--foot) + 70px);width:132px;height:250px;margin:0 0 -12px calc(-271px*var(--cz));transform-origin:0 238px;scale:var(--cz)}
 .own-flag{position:absolute;left:12px;top:2px;width:109px;height:100px;scale:.84;transform-origin:0 14px}
 .strip{position:absolute;top:0;height:100px;overflow:hidden}
-.wv{position:absolute;left:0;top:14px;width:100%;height:72px;transform-origin:0 50%;--a:calc(var(--i)*.5px*var(--fw));--k:calc(var(--i)*1.75deg*var(--fw))}.wv svg{position:absolute;left:0;top:0}
+.wv{position:absolute;left:0;top:14px;width:100%;height:72px;transform-origin:0 50%;--a:calc(var(--i)*.58px*var(--fw));--k:calc(var(--i)*2.05deg*var(--fw))}.wv svg{position:absolute;left:0;top:0}
 .sh{position:absolute;inset:0 1px 0 0;background:#000;opacity:.08}
 /* He sits by the fire. x 0 is 90 px into his box, and his feet 176 px down. */
 .foot-him{position:absolute;left:50%;margin-left:-90px;bottom:calc(var(--foot) + 56px);width:170px;height:190px;transform-origin:90px 176px;scale:var(--cz)}
@@ -158,7 +158,7 @@
    rest it still cost each key 8 to 24 ms on a slow phone, whose keyboard
    leaves the foot in view behind the game. It takes no room, so the page
    keeps its height. */
-html.gx-lock .site-footer :is(.foot-art,.foot-camp){display:none}
+html.gx-lock .site-footer :is(.foot-art,.foot-camp),.site-footer[data-far] :is(.foot-art,.foot-camp){display:none}
 
 /* What moves: only in view, only while the page is shown, only with
    motion on, and never on a device that has dropped frames (data-still).
@@ -180,12 +180,12 @@ html.gx-lock .site-footer :is(.foot-art,.foot-camp){display:none}
   & .mug i{animation:foot-steam 4.9s ease-out infinite}& .mug i+i{animation-delay:-2.45s}
   /* He breathes, slow and small, and so do they who sit or stand by. */
   & .breath{animation:foot-breath 5.1s ease-in-out infinite alternate}& .end1{animation:foot-end 2.7s ease-in-out infinite alternate}& .end2{animation:foot-end 3.3s -1.1s ease-in-out infinite alternate-reverse}
-  & .friend{animation:foot-breath 4.7s -2s ease-in-out infinite alternate}& .friend.two{animation-duration:5.5s}& :is(.owl,.fox){animation:foot-breath 3.5s ease-in-out infinite alternate}& .deer>svg{animation:foot-breath 6.3s ease-in-out infinite alternate;transform-origin:1658px 655px}& .washing{animation:foot-blow 4.45s ease-in-out infinite alternate}
+  & .friend{animation:foot-breath 4.7s -2s ease-in-out infinite alternate}& .friend.two{animation-duration:5.5s}& :is(.owl,.fox){animation:foot-breath 3.5s ease-in-out infinite alternate}& .deer>svg{animation:foot-breath 6.3s ease-in-out infinite alternate;transform-origin:calc(50% + 158px) 155px}& .washing{animation:foot-blow 4.45s ease-in-out infinite alternate}
   & .foot-near canvas{animation:foot-bow 8.6s ease-in-out infinite alternate}& .foot-trees canvas{animation:foot-bow 11.7s -4s ease-in-out infinite alternate}
   & .foot-bands canvas{animation:foot-slide 3.05s ease-in-out infinite alternate}
   & .foot-boat canvas{animation:foot-bob 3.8s ease-in-out infinite alternate}
-  & .wv{animation:foot-wave var(--ft) linear infinite;animation-delay:calc(var(--ft)*(var(--i)*.0714 - 2))}& .sh{animation:foot-fold var(--ft) ease-in-out infinite;animation-delay:calc(var(--ft)*(var(--i)*.0714 - 2))}
-  & .canoe>svg{animation:foot-paddle 48s ease-in-out infinite alternate}& .balloon>svg{animation:foot-float 70s ease-in-out infinite alternate}& .kite>svg{animation:foot-kite 6.4s ease-in-out infinite alternate;transform-origin:1740px 480px}
+  & .wv{animation:foot-wave var(--ft) linear infinite;animation-delay:calc(var(--ft)*(var(--i)*.0833 - 2))}& .sh{animation:foot-fold var(--ft) ease-in-out infinite;animation-delay:calc(var(--ft)*(var(--i)*.0833 - 2))}
+  & .canoe>svg{animation:foot-paddle 48s ease-in-out infinite alternate}& .balloon>svg{animation:foot-float 70s ease-in-out infinite alternate}& .kite>svg{animation:foot-kite 6.4s ease-in-out infinite alternate;transform-origin:calc(50% + 240px) 480px}
   & .foot-flies i{animation:foot-fly 9.6s ease-in-out infinite}& .foot-flies i:nth-child(2){animation-delay:-2.2s;animation-duration:11s}& .foot-flies i:nth-child(3){animation-delay:-5s}& .foot-flies i:nth-child(4){animation-delay:-7.4s;animation-duration:12s}& .foot-flies i:nth-child(5){animation-delay:-3.7s;animation-duration:10s}& .foot-flies i:nth-child(6){animation-delay:-6.1s;animation-duration:13s}& .foot-flies i:nth-child(7){animation-delay:-1.1s;animation-duration:10.5s}
   & .tw>svg{animation:foot-tw 5s ease-in-out infinite}& .tw.b>svg{animation-delay:-2.5s}
   & .shoot>svg{animation:foot-shoot 9.9s linear infinite}
@@ -228,8 +228,8 @@ html.gx-lock .site-footer :is(.foot-art,.foot-camp){display:none}
 @keyframes foot-leaves{to{transform:translate(760px,420px)}}
 /* Depth: the layers part as the page scrolls. The browser does it alone. */
 @supports (animation-timeline:view()){
-  :root:not([data-motion="off"]) .site-footer:not([data-still]){view-timeline:--foot-view block}
-  :root:not([data-motion="off"]) .site-footer:not([data-still]) :is(.foot-sky,.foot-clouds,.foot-far,.foot-ridge,.foot-shore,.foot-lake,.foot-trees,.foot-near){animation:foot-deep linear both;animation-timeline:--foot-view;animation-range:entry 0% cover 100%}
+  :root:not([data-motion="off"]) .site-footer:not([data-still],[data-away]){view-timeline:--foot-view block}
+  :root:not([data-motion="off"]) .site-footer:not([data-still],[data-away]) :is(.foot-sky,.foot-clouds,.foot-far,.foot-ridge,.foot-shore,.foot-lake,.foot-trees,.foot-near){animation:foot-deep linear both;animation-timeline:--foot-view;animation-range:entry 0% cover 100%}
   .foot-sky{--dy:90px}.foot-clouds{--dy:74px}.foot-far{--dy:58px}.foot-ridge{--dy:36px}.foot-shore,.foot-lake{--dy:20px}.foot-trees{--dy:14px}.foot-near{--dy:-34px}
 }
 @keyframes foot-deep{from{transform:translateY(var(--dy))}50%,to{transform:none}}

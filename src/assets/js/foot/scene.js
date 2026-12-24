@@ -10,7 +10,7 @@ import { scenery, yard, hangings, HANGS, bankOf } from "./paint.js";
 const n1 = (x) => +x.toFixed(1);
 const rng = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) ^ Math.imul(s ^ (s >>> 13), 3266489917)) >>> 0) / 4294967296;
 const C = (k) => `var(--c-${k})`, P = (k, d, more = "") => `<path fill="${C(k)}" d="${d}"${more}/>`;
-const layer = (name, body, h = 620, deep = 90) => `<div class="foot-l foot-${name}"><svg viewBox="-1500 ${-h} 3000 ${h + deep}" width="3000" height="${h + deep}" aria-hidden="true" focusable="false">${body}</svg></div>`;
+const layer = (name, body, h = 620, deep = 90, w = 3000) => `<div class="foot-l foot-${name}"><svg viewBox="${-w / 2} ${-h} ${w} ${h + deep}" width="${w}" height="${h + deep}" style="margin-left:${-w / 2}px;bottom:${-deep}px" aria-hidden="true" focusable="false">${body}</svg></div>`;
 
 
 /* The moon at its true age: the lit part as one path. */
@@ -85,7 +85,7 @@ function mate(head, x, s, tone) {
    passes, so that its edges meet its neighbors'. Each is shaded as it turns
    from the light. */
 function flagArt(flag, L) {
-  const N = 14, w = 108 / N;
+  const N = 12, w = 108 / N;
   return !flag ? "" : `<div class="foot-flag"><svg viewBox="-12 -16 24 250" width="24" height="250" aria-hidden="true" focusable="false"><path d="M-3-4V232" stroke="${C("wood")}" stroke-width="6" stroke-linecap="round"/><path d="M-4.500-4V232" stroke="${C("wood-l")}" stroke-width="2" stroke-linecap="round"/><circle cx="-3" cy="-8" r="5.500" fill="${C("brass")}"/></svg><div class="own-flag">${Array.from({ length: N }, (_, i) => `<div class="strip" style="left:${n1(i * w)}px;width:${n1(w + 1)}px;--i:${i}"><div class="wv"><svg viewBox="${n1(i * w)} 0 ${n1(w + 1)} 72" width="${n1(w + 1)}" height="72" aria-hidden="true" focusable="false">${flag}<path d="M0 0H109V72H0Z" fill="#0c1430" opacity="${n1(L.lamps * .5)}"/></svg><div class="sh"></div></div></div>`).join("")}</div></div>`;
 }
 /* What a person wears or who comes by, each in a small box that hangs from
@@ -138,10 +138,10 @@ export function campScene(m, L, o, at) {
   const burst = (x, y, c, d) => `<g class="burst" style="animation-delay:${d}s;transform-origin:${x}px ${y}px">${Array.from({ length: 14 }, (_, i) => { const a = (i * Math.PI) / 7; return `<path d="M${n1(x + Math.cos(a) * 22)} ${n1(y + Math.sin(a) * 22)}L${n1(x + Math.cos(a) * 62)} ${n1(y + Math.sin(a) * 62)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`; }).join("")}</g>`;
   const slot = (name) => `<div class="foot-l foot-${name}" data-plane="${name}"></div>`, fog = (k) => (o.weather === "fog" ? `<div class="foot-fog ${k}"></div>` : "");
   return {
-    back: layer("sky", heavens(L, ["rain", "snow", "fog"].includes(o.weather)) + (o.feast === "newyear" && L.night ? burst(-300, -400, "#ffd27a", 0) + burst(130, -450, "#ff8f7a", -1.1) + burst(430, -370, "#8fd9d2", -2) : ""))
-      + (L.vars.stars > 0 ? layer("sky tw a", twinkle(1)) + layer("sky tw b", twinkle(2)) : "") + (o.guest === "star" ? layer("sky shoot", GUESTS.star.d()) : "")
-      + slot("clouds") + (g("sky") && o.guest !== "star" ? layer(`sky guest ${o.guest}`, g("sky")) : "") + slot("far") + slot("ridge") + fog("a") + `<div class="foot-l foot-shore foot-smoke"><i></i><i></i><i></i></div>` + slot("shore") + slot("lake") + `<div class="foot-l foot-lake" data-plane="ripple"></div><div class="foot-l foot-lake foot-boat" data-plane="boat"></div>` + layer("lake tw a", glints(9), 60, 40) + layer("lake tw b", glints(9), 60, 40) + (o.weather === "rain" ? layer("lake rings a", rings(9)) + layer("lake rings b", rings(9)) : "") + (g("lake") ? layer(`lake guest ${o.guest}`, g("lake")) : "")
-      + slot("trees") + slot("ground") + slot("lap") + slot("blades1") + slot("blades2") + slot("reeds1") + slot("reeds2") + (g("shore") ? layer("ground guest deer", `<g transform="translate(0 ${n1(bankOf(at.mid)(158) + 6)})">${g("shore")}</g>`) : "") + slot("near") + fog("b"),
+    back: layer("sky", heavens(L, ["rain", "snow", "fog"].includes(o.weather)) + (o.feast === "newyear" && L.night ? burst(-300, -400, "#ffd27a", 0) + burst(130, -450, "#ff8f7a", -1.1) + burst(430, -370, "#8fd9d2", -2) : ""), 620, 90, at.wide)
+      + (L.vars.stars > 0 ? layer("sky tw a", twinkle(1), 620, 90, at.wide) + layer("sky tw b", twinkle(2), 620, 90, at.wide) : "") + (o.guest === "star" ? layer("sky shoot", GUESTS.star.d(), 620, 90, at.wide) : "")
+      + slot("clouds") + (g("sky") && o.guest !== "star" ? layer(`sky guest ${o.guest}`, g("sky"), 620, 90, at.wide) : "") + slot("far") + slot("ridge") + fog("a") + `<div class="foot-l foot-shore foot-smoke"><i></i><i></i><i></i></div>` + slot("shore") + slot("lake") + `<div class="foot-l foot-lake" data-plane="ripple"></div><div class="foot-l foot-lake foot-boat" data-plane="boat"></div>` + layer("lake tw a", glints(9), 60, 40, at.W) + layer("lake tw b", glints(9), 60, 40, at.W) + (o.weather === "rain" ? layer("lake rings a", rings(9), 60, 40, at.W) + layer("lake rings b", rings(9), 60, 40, at.W) : "") + (g("lake") ? layer(`lake guest ${o.guest}`, g("lake"), 120, 40, at.W) : "")
+      + slot("trees") + slot("ground") + slot("lap") + slot("blades1") + slot("blades2") + slot("reeds1") + slot("reeds2") + (g("shore") ? layer("ground guest deer", `<g transform="translate(0 ${n1(bankOf(at.mid)(158) + 6)})">${g("shore")}</g>`, 120, 90, at.W) : "") + slot("near") + fog("b"),
     /* The camp, in the parts that change by themselves (foot/camp.js). The
        glow lies on the ground behind it, and what hangs turns about the
        point it hangs by. */

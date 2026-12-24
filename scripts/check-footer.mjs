@@ -73,7 +73,7 @@ console.log("\nB. the lines and the gorilla");
   chk(footLineSets().sets * LINES_EACH >= lines.length, "and every one is in a set");
   const mark = readFileSync(new URL("../src/assets/img/mark/mark.svg", import.meta.url), "utf8"), p = footParts();
   chk([p.body, p.ear, p.boardMark, ...p.band.map((b) => b[1])].every((d) => mark.includes(d)) && p.keys.length === 10, "his head, body, bandana, and board are the mark's own paths");
-  const L = campLight({ hour: 22, month: 12, weather: "snow", dark: false, fire: 1, date: new Date(2026, 11, 24, 22) }), a = campScene(p, L, { fire: 1, weather: "snow", dark: false, guest: "owl", feast: "lights", face: "calm" });
+  const L = campLight({ hour: 22, month: 12, weather: "snow", dark: false, fire: 1, date: new Date(2026, 11, 24, 22) }), a = campScene(p, L, { fire: 1, weather: "snow", dark: false, guest: "owl", feast: "lights", face: "calm" }, { mid: 0, W: 1480, wide: 1480 });
   chk(Object.keys(a.camp).length > 5 && !/undefined|NaN|\[object/.test(a.back + Object.values(a.camp).join("") + a.air), "the scene is drawn with every number in place");
 }
 
@@ -221,6 +221,17 @@ console.log("\nF. what moves, and when");
   await down(slow.p); await slow.p.waitForSelector(".site-footer[data-still]", { timeout: 8000 }).catch(() => {});
   chk(await slow.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still") && !!document.querySelector(".him")) && (await moving(slow.p)) === 0, "a device that drops frames has the same scene, still", await moving(slow.p));
   await slow.done();
+  /* Well out of view it is not drawn at all, so that no page carries its layers while somebody types (December 24, 2026). */
+  for (const w of [390, 1440]) {
+    const x = await open("/about/", { w, init: lit, now: "2026-07-29T22:30", weather: "clear" }), cdp = await x.p.context().newCDPSession(x.p); let layers = [];
+    cdp.on("LayerTree.layerTreeDidChange", (e) => { if (e.layers) layers = e.layers; }); await cdp.send("DOM.enable"); await cdp.send("LayerTree.enable"); await x.p.waitForTimeout(600); const before = layers.length;
+    await down(x.p); await x.p.waitForTimeout(700); const seen = layers.length; await x.p.evaluate(() => scrollTo(0, 0)); await x.p.waitForTimeout(900); const gone = layers.length, runs = await moving(x.p);
+    await x.p.evaluate(() => scrollTo(0, 1e6)); await x.p.waitForTimeout(700); const back = await x.p.evaluate(() => !!document.querySelector(".foot-him").getClientRects().length);
+    chk(seen > before + 20 && gone <= before + 4 && runs === 0 && back && (await moving(x.p)) > 3, `${w} px: scrolled away the camp keeps no layers and no loop, and it is there again on the way back`, { before, seen, gone, runs, back });
+    /* Just below the window: there and ready, but gone while a run is on. */
+    const by = await x.p.evaluate(async () => { const f = document.querySelector(".site-footer"), here = () => !!document.querySelector(".foot-him").getClientRects().length, rest = () => new Promise((go) => setTimeout(go, 300)); scrollTo(0, scrollY + f.getBoundingClientRect().top - innerHeight - 40); await rest(); const at = here(); document.body.setAttribute("data-running", ""); await rest(); const run = here(); document.body.removeAttribute("data-running"); await rest(); return [at, run, here()]; });
+    chk(by.join() === "true,false,true", `${w} px: a little below the window it is ready, and not drawn while a run is on`, by); await x.done();
+  }
   /* A phone with a slow processor sees it move: the scene asks nothing of the page's thread, and the test of
      the device's pace must not be the load it finds (the live camp stood still for that, December 24, 2026). */
   {
