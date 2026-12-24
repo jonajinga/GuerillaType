@@ -108,7 +108,7 @@ console.log("\n## B. The words");
   chk(typedToEnd({ typed: { "1:p2": {} } }, outline) && !typedToEnd({ typed: { "1:p1": {}, "0:p3": {} } }, outline) && !typedToEnd(null, outline) && !typedToEnd({ typed: { "1:p2": {} } }, null),
     "a book is typed to its end when the last paragraph of its last chapter is");
   const api = read("src/assets/js/net/groups-api.js");
-  chk(api.includes('"Reading together is not ready yet. Try again later."') && api.includes('"Reading together needs two people. Invite a friend first."'), "an older service is not ready, said plainly; a group alone is told to invite a friend");
+  chk(api.includes('"This is not ready yet. Try again later."') && api.includes('"This needs two people. Invite a friend first."'), "an older service is not ready, said plainly; a group alone is told to invite a friend");
 }
 
 /* ================================================================ C */
@@ -323,7 +323,7 @@ if (B && built && API) {
   {
     const { ctx, p } = await open(() => null);
     await settled(p);
-    chk(((await p.textContent("#reading-status")) || "").trim() === "Reading together is not ready yet. Try again later." && !(await p.$("#reading-list section")), "a service from before release 66: not ready, said plainly, and nothing else shows");
+    chk(((await p.textContent("#reading-status")) || "").trim() === "This is not ready yet. Try again later." && !(await p.$("#reading-list section")), "a service from before release 66: not ready, said plainly, and nothing else shows");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));

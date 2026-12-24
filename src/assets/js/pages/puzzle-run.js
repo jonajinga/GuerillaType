@@ -506,7 +506,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, on
       try { round = await ROUNDS[kind.id]({ pinned, last: lastIds[kind.id], params, state }); } catch { round = null; }
       if (!round || !round.text) {
         round = null;
-        if (onMissing) onMissing(`The ${kind.nouns} did not load. Check your connection and reload the page.`);
+        if (onMissing) onMissing("This did not load. Check your connection and reload the page.");
         return null;
       }
       lastIds[kind.id] = round.id;

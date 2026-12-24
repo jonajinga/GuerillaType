@@ -174,7 +174,7 @@ const WHY = {
 };
 /* On the start screen and on the end card, whichever shows. */
 const tellBoth = (text) => { noteWas = ""; note(text); $("tg-end-note").textContent = text; };
-const errorText = (e) => (e && e.offline ? "The account service could not be reached. Check your connection, then try again." : (e && e.message) || "That did not work. Try again.");
+const errorText = (e) => (e && e.offline ? "The service could not be reached. Check your connection and try again." : (e && e.message) || "That did not work. Try again.");
 const setAddress = (code) => {
   const u = new URL(location.href);
   u.searchParams.delete("camp");

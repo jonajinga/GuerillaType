@@ -34,6 +34,7 @@ import { keyLine } from "../social/progress-link.js";
 import { setCount } from "../util/count.js";
 import { MAX_PUPILS, byWork, didWork, doneShort, doneText, pupilLines, pupilsText, workText } from "../social/classes.js";
 import { wireWorkSheet } from "./work-sheet.js";
+import { barHtml, barNode, marksHtml } from "../util/figures.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/classes-api.js"));
@@ -170,6 +171,8 @@ export function mountClass() {
     $("#class-work-what").textContent = w ? workText(w.work) : "None set";
     const done = d.pupils.filter((p) => didWork(p, w)).length;
     if (w) setCount($("#class-work-done"), doneShort(done, n), doneText(done, n)); else $("#class-work-done").textContent = "";
+    /* The same count as marks, or as a bar for a class of more than thirty. */
+    $("#class-work-marks").innerHTML = !w || !n ? "" : n <= 30 ? marksHtml(done, n, { row: Math.min(n, 15), wide: true }) : `<span class="fig-bar fig-bar--track">${barHtml(done, n)}</span>`;
     $("#class-work-act").textContent = w ? "Change" : "Set work";
     drawRows(d, w);
     view.hidden = false;
@@ -181,13 +184,21 @@ export function mountClass() {
 
   function drawRows(d, w) {
     const list = $("#class-pupils");
+    /* A bar of speed for each pupil, all on one scale, with a mark at the
+       middle of the class once three have a speed. Only the teacher has
+       this page; the bars keep the rows' order and name nobody last. */
+    const speeds = d.pupils.map((p) => (p.summary && p.summary.wpm) || 0).filter((x) => x > 0).sort((a, b) => a - b), n = speeds.length;
+    const middle = n > 2 ? (speeds[(n - 1) >> 1] + speeds[n >> 1]) / 2 : null, top = (speeds[n - 1] || 1) * 1.04;
+    const key = $("#class-middle");
+    key.hidden = middle == null;
+    key.lastElementChild.textContent = middle == null ? "" : `The middle of the class, ${sp(middle)}`;
     const rows = byWork(d.pupils, w).map((p) => {
       let r = rowOf.get(p.id);
       if (!r) {
         const li = document.createElement("li");
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "glist__row";
+        b.className = "glist__row bar-row";
         b.dataset.pupil = p.id;
         b.setAttribute("aria-haspopup", "dialog");
         b.addEventListener("click", () => openPupil(p.id));
@@ -195,7 +206,7 @@ export function mountClass() {
         rowOf.set(p.id, (r = { li, b, was: "" }));
       }
       const lines = pupilLines(p.summary, sp);
-      const is = JSON.stringify([p.name, lines, w && didWork(p, w)]);
+      const wpm = (p.summary && p.summary.wpm) || 0, is = JSON.stringify([p.name, lines, w && didWork(p, w), wpm && [middle, top]]);
       if (r.was !== is) {
         r.was = is;
         const label = span("glist__label", p.name);
@@ -203,6 +214,7 @@ export function mountClass() {
         r.b.replaceChildren(label);
         if (lines.value) r.b.append(span("glist__value", lines.value));
         if (w) r.b.append(doneMark(didWork(p, w)));
+        if (wpm) r.b.append(barNode(barHtml(wpm, top, { usual: middle })));
       }
       return r.li;
     });
@@ -274,7 +286,7 @@ export function mountClass() {
   async function read() {
     if (!getAccount()) return;
     const m = await loadApi();
-    if (!id) { say("That class is gone."); return; }
+    if (!id) { say("That is no longer there."); return; }
     const n = ++asked;
     let next = null;
     try {

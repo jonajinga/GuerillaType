@@ -90,7 +90,7 @@ const PRIVACY = [
 ];
 /* Release 296: one line under the table; the rule, with its own number, is in the page's i box. */
 const PAGE_NOTE = "Characters typed correctly, per member who typed.";
-const HELP_RULE = "A score shows once 3 of a team's members have typed that week.";
+const GUIDE_RULE = "it shows once 3 have typed.";
 
 console.log("\n## A. The rules");
 {
@@ -158,7 +158,7 @@ console.log("\n## C. The site's source");
   chk(/\{%- for t in teamList %\}\s*<label class="glist__row"><span class="team-mark">\{\{ t\.pick \| safe \}\}<\/span><span class="glist__label">\{\{ t\.name \}\}<\/span><input type="radio" name="team"/.test(page),
     "every team to choose from shows its emblem and its name (65.4 A)");
   chk(/<button type="button" class="btn btn--primary" id="teams-join">Join a team<\/button>/.test(page) && /id="teams-any">Choose for me</.test(page) && (page.match(/btn--primary/g) || []).length === 1, "one primary button, Join, and Choose for me (65.1 A)");
-  chk(squash(page).includes(PAGE_NOTE) && squash(page).includes(HELP_RULE) && MIN_TYPISTS === 3, "the page says in one line what a score is, and its i box has the rule with its own number");
+  chk(squash(page).includes(PAGE_NOTE) && squash(read("src/_includes/partials/guide/teams.md")).includes(GUIDE_RULE) && MIN_TYPISTS === 3, "the page says in one line what a score is, and the guide has the rule with its own number");
   chk(!/handle|member list|data-members/i.test(page.replace(/\{#[\s\S]*?#\}/g, "").replace(/\{#-[\s\S]*?-#\}/g, "")), "the page has no place for a member list or a handle");
   const values = read("src/assets/js/lb/compete-values.js");
   /* You's Teams row has no value since the owner's request of December
@@ -348,7 +348,7 @@ if (B && built && API) {
   {
     const old = () => ({ status: 404, body: { error: "not_found", message: "No such endpoint." } });
     const { ctx, p } = await open(old, { signedIn: true });
-    chk((await txt(p, "#teams-status")) === "Teams are not ready yet. Try again later.", "a service from before release 65: not ready, said plainly");
+    chk((await txt(p, "#teams-status")) === "This is not ready yet. Try again later.", "a service from before release 65: not ready, said plainly");
     chk(!(await vis(p, "#teams-choose")) && !(await vis(p, "#teams-week")) && !(await vis(p, "#teams-actions")), "and nothing else shows");
     await p.goto(`${B}/menu/you/`, { waitUntil: "load" });
     await p.waitForTimeout(800);

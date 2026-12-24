@@ -22,7 +22,7 @@
       Set by a script, so a browser without scripts still shows them;
       four seconds on they show whatever has happened. -#}
   <script>(function(s){try{var h=s.parentNode;h.setAttribute("data-hold","");setTimeout(function(){h.removeAttribute("data-hold")},4000)}catch(e){}})(document.currentScript)</script>
-  {{ you.title("Your items", "You", "/menu/you/", "cache-help", "How outfitting works", "guerillacoin") }}
+  {{ you.title("Your items", "You", "/menu/you/", "cache-help", "How outfitting works", "your-cache") }}
 
   {#- The slim bar (a phone): the picture small, how much it wears or what
       the last press did, and the way up, while the picture itself is
@@ -156,16 +156,11 @@
   <noscript><p class="lib-empty">Your items needs JavaScript: what you own is kept in your browser.</p></noscript>
 
   {%- set cacheHelp = [
-    ["Your items", "Everything you've bought, traded for, or earned, by kind. Press a thing to wear it or take it off. Its information button says what it is and how it came, and sells it back."],
-    ["Gear", "Up to four pieces at once, such as hats, glasses, and flags, plus a frame, a bandana, and your rank's patch. A fifth takes the place of one of them: the page says which, and Put it back undoes it."],
-    ["Country flags", "A country flag takes the place of a camp flag. A flag says nothing about where you live: anyone may fly any flag."],
-    ["Small pictures", "Your picture wears the same things at every size, from the You button to the top of the You page."],
-    ["Kits", "Save what you're wearing under a name, and put it back on with one press. Up to six."],
-    ["Keyboards", ("One keyboard you own sits on the desk in your room at a time." if site.quarters.on else "You use one keyboard you own at a time.")],
+    ["Country flags", "A flag says nothing about where you live."],
     ["Who sees it", ("Signed in, anyone who sees your picture on the site sees it as you dressed it: friends, people you race, the leaderboards, and your public page. To keep it to yourself, turn off Show what I wear, here in Your items." if site.accounts.enabled else "Your gear shows on your own screen. Anyone you share a run with sees your picture without it.")]
   ] %}
   {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices."], ["Your flag and codename", "While you wear a country flag, others see a small flag beside your codename. To hide it, turn off Show my flag beside my codename, here in Your items."]]) %}{% endif %}
-  {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
+  {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "your-cache") }}
 </div>
 {% include "partials/you/item-sheet.njk" %}
 <script type="module" src="/assets/js/pages/cache-page.js?v={{ cssVersion }}"></script>
