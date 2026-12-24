@@ -22,6 +22,9 @@ li:has(> :is({{ childAway.shares | safe }})){display:none!important}
    it was built is not the child's. */
 [id^="library-shelf-"]{display:none!important}
 @supports selector(:has(a)){ #library-rec:not(:has(a[href^="/library/"]:not({{ childBooks.links | safe }}))){display:none!important}}
-[data-lc="library"]:not([data-child-books]) [data-lc-count]{visibility:hidden}
+[data-lc]:not([data-child-books]) [data-lc-count]{visibility:hidden}
 /* An author's line counts books a child has not. */
 .author-row .lib-item__line{display:none}
+/* Figures that count what a child has not, and the switch to type out of
+   Wikipedia. */
+.mc-row__value,.modes-fold .glist__value,[data-mod-row="wiki"]{display:none!important}

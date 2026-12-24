@@ -116,9 +116,9 @@ if (at === "own") { if ((s.kids || []).length) d.setAttribute("data-kids", ""); 
 d.setAttribute("data-child", "");
 document.write('<link rel="stylesheet" href="/assets/css/rooms/child.css?v={{ cssVersion }}">');
 if ({{ childAway.pattern | safe }}.test(p) && !(s.lost && p === "/you/account/") || /[?&]({{ childAway.queries }})=/.test(location.search) && !who) { d.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }
-{# A book's address waits, hidden, for the guard to let it through
+{# A text's address waits, hidden, for the guard to let it through
    (src/child-place-js.njk), so a guard that does not come opens nothing. #}
-if ((/^\/library\/[^\/]+/.test(p) || /[?&](book|mode|dialogue)=/.test(location.search)) && !d.hasAttribute("data-room-moving")) { d.setAttribute("data-room-moving", ""); window.__childAsk = true; }
+if ((/^\/(library|stories)\/[^\/]+/.test(p) || /^\/(practice|read|authors)\//.test(p) && location.search) && !d.hasAttribute("data-room-moving")) { d.setAttribute("data-room-moving", ""); window.__childAsk = true; }
 document.write('<script src="/assets/js/child-place.js?v={{ cssVersion }}"><\/script>');
 }catch(e){}})();
 </script>{% endif %}

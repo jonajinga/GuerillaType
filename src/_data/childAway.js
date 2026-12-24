@@ -21,11 +21,14 @@ const AWAY = [
      book the site types together, the first and last lines of books, and
      the list's later pages. */
   "plays", "shelves", "dialogue", "site-book", "first-lines", "last-lines", "library/page",
+  /* Written for grown people, whole: every speech, the 1911 encyclopedia,
+     and Wikipedia. */
+  "speeches", "library/encyclopedia", "wikipedia",
   "contact", "contact-thanks", "board", "reviews", "thanks", "compare", "support", "desk",
 ];
 /* (Only the default is exported: the build takes a file with more as a
    whole module.) A page a child may have, asked to do something a child may not. */
-const QUERIES = ["duel", "open", "live", "room"];
+const QUERIES = ["duel", "open", "live", "room", "ranked", "grouprace", "relay", "bracket"];
 /* The buttons that share. A run's link carries the words typed and every
    key pressed, so a child's place has none, and share/share.js opens for
    nobody there. */

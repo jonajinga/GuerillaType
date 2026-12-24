@@ -21,9 +21,12 @@
      G. All of it on one screen at five sizes; still, with less motion.
      H. A child's page, by the verses done and the days of this week; in
         an adult's own place it is not shown (accounts on).
-     I. The books of a child's place (accounts on; src/child-place-js.njk):
-        the children's books, and no others, by address, in every list, in
-        the search, on an author's page, and among the day's picks. With
+     I. The reading of a child's place (accounts on; src/child-place-js.njk,
+        src/_data/childBooks.js): the children's books and no others, by
+        address, in every list, in the search, on an author's page, and
+        among the day's picks; of the short stories, the fairy tales and
+        those out of a children's book; of the quotes, those out of a
+        children's book; and no speeches, encyclopedia, or Wikipedia. With
         its guard kept from loading nothing opens, and an adult's place is
         as it was.
 
@@ -34,6 +37,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { asks, big, bumpSteps, drawnRows, ends, lettersOf, MOST, nameSteps, shows } from "../src/assets/js/firstkeys/steps.js";
 import CHILD from "../src/_data/childAway.js";
+import READING from "../src/_data/childBooks.js";
 import { getLayout, LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -255,20 +259,22 @@ else {
       const at = async (path) => { await q.goto(B + path, { waitUntil: "load" }).catch(() => {}); await q.waitForTimeout(250); await q.waitForLoadState("load").catch(() => {}); return q.evaluate(() => ({ path: location.pathname, seen: getComputedStyle(document.body).visibility === "visible" })); };
       const shut = [], shown = [];
       for (const s of grown) for (const path of [`/library/${s}/`, `/practice/?book=${s}&ch=0&page=0`, `/practice/?book=${s}&ch=0&p=p0`, `/read/?book=${s}`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
-      for (const path of ["/library/page/2/", "/plays/", "/shelves/horror/", "/dialogue/", "/practice/?mode=dialogue", `/practice/?book=heidi&book=${grown[0]}`, `/library/${grown[0]}/index.html`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
-      chk(grown[0] === "lady-chatterleys-lover" && grown.length > 5 && !shown.length, `the page, the typing, and the reader of ${grown.length} other books, Lady Chatterley's Lover first, open Who is typing?`, shown.slice(0, 6).join(" | "));
+      /* What is written for grown people, whole or in part. */
+      const quotesAll = JSON.parse(readFileSync(join(ROOT, "_site", "data", "quotes.json"), "utf8")), grownQuote = quotesAll.find((x) => /\bsuicide\b/.test(x.text) && !READING.quotes.includes(x.id)).id;
+      for (const path of ["/speeches/", `/speeches/${JSON.parse(readFileSync(join(ROOT, "_site", "data", "speeches.json"), "utf8"))[0].slug}/`, "/stories/boule-de-suif/", "/practice/?book=boule-de-suif&ch=0&page=0", "/practice/?book=alcibiades-to-the-spartans&ch=0&page=0", "/library/encyclopedia/", "/read/?eb=abortion", "/practice/?book=eb:abortion", "/practice/?mode=encyclopedia", "/wikipedia/", "/read/?wiki=en:736", "/practice/?book=wiki:en:736", `/practice/?mode=quote&quote=id&qid=${grownQuote}`, `/read/?quote=${grownQuote}`, `/practice/?book=${READING.shut[0]}`, "/practice/?ranked=time-60", "/practice/?grouprace=x", "/library/page/2/", "/plays/", "/shelves/horror/", "/dialogue/", "/practice/?mode=dialogue", `/practice/?book=heidi&book=${grown[0]}`, `/library/${grown[0]}/index.html`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
+      chk(grown[0] === "lady-chatterleys-lover" && grown.length > 5 && !shown.length, `the page, the typing, and the reader of ${grown.length} other books, Lady Chatterley's Lover first, and of what else is written for grown people, open Who is typing?`, shown.slice(0, 6).join(" | "));
       const said = (await q.textContent("#who-said")).trim();
       chk(said === "That page is not part of a child's place.", "which says why", said);
       for (const s of mine) for (const path of [`/library/${s}/`, `/practice/?book=${s}&ch=0&page=0`, `/read/?book=${s}`]) { const r = await at(path); if (r.path === "/who/" || !r.seen) shut.push(`${path} -> ${r.path} ${r.seen}`); }
-      for (const path of ["/library/", "/library/dictionary/", "/practice/?mode=quote", "/practice/?book=song:amazing-grace"]) { const r = await at(path); if (r.path === "/who/" || !r.seen) shut.push(`${path} -> ${r.path} ${r.seen}`); }
-      chk(mine.length > 3 && !shut.length, `a children's book opens on all three (${mine.length} tried)`, shut.slice(0, 6).join(" | "));
+      for (const path of ["/library/", "/stories/", "/stories/hansel-and-gretel/", "/practice/?book=hansel-and-gretel&ch=0&page=0", "/library/dictionary/", "/practice/?mode=quote", "/quotes/", "/practice/?mode=idiom", "/practice/?mode=parable", "/songs/", "/practice/?book=song:auld-lang-syne", "/dictation/", "/picture-stories/", "/lessons/", "/courses/", "/games/"]) { const r = await at(path); if (r.path === "/who/" || !r.seen) shut.push(`${path} -> ${r.path} ${r.seen}`); }
+      chk(mine.length > 3 && !shut.length, `a children's book opens on all three (${mine.length} tried), and so do the fairy tales, the quotes, and the rest that is a child's`, shut.slice(0, 6).join(" | "));
 
       await q.goto(`${B}/library/`); await q.waitForFunction(() => !document.querySelector("[data-lc-wait]"), null, { timeout: 15000 }).catch(() => {}); await q.waitForTimeout(500);
       const lib = await q.evaluate(() => ({ rows: [...document.querySelectorAll("#library-list .lc-row")].map((r) => r.dataset.id), count: document.getElementById("library-count").textContent.trim(), links: [...document.querySelectorAll('a[href^="/library/"]')].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")) }));
       chk(lib.rows.length === kids.size && lib.rows.every((s) => kids.has(s)) && lib.count.startsWith(`${kids.size} books`), `the Library lists and counts the ${kids.size} children's books`, `${lib.rows.length} rows, "${lib.count}"`);
       const slug = (h) => { const m = /^\/library\/([^/?#]+)\//.exec(h); return m && !["dictionary", "encyclopedia"].includes(m[1]) ? m[1] : null; };
-      /* A story and a speech are typed at the same address, and are no books. */
-      const texts = new Set(["stories", "speeches"].flatMap((f) => JSON.parse(readFileSync(join(ROOT, "_site", "data", `${f}.json`), "utf8")).map((t) => t.slug)));
+      /* A story is typed at the same address, and is no book. */
+      const texts = new Set(READING.stories);
       const stray = (hs) => [...new Set(hs.map(slug).filter((s) => s && !kids.has(s) && !texts.has(s)))];
       chk(!stray(lib.links).length, "and shows a link to no other", stray(lib.links).join(", "));
       await q.fill("#library-search", "chatterley"); await q.waitForTimeout(500);
@@ -284,17 +290,34 @@ else {
          book is met on. */
       await q.evaluate((s) => { const all = JSON.parse(localStorage.getItem("tt:profiles")); all[0].bookProgress = { [s]: { typed: { "0:p0": Date.now() } }, heidi: { typed: { "0:p0": Date.now() } } }; localStorage.setItem("tt:profiles", J(all)); function J(x) { return JSON.stringify(x); } }, grown[0]);
       const met = [];
-      for (const path of ["/", "/library/", "/today/", "/menu/library/", "/authors/", "/authors/?a=d-h-lawrence", "/authors/?a=mark-twain", "/library/heidi/", "/stats/", "/challenges/", "/quotes/"]) {
+      const gone = eval(CHILD.pattern), shutPath = (h) => gone.test(h) || (/^\/stories\/([^/]+)\//.test(h) && !texts.has(/^\/stories\/([^/]+)/.exec(h)[1]));
+      for (const path of ["/", "/library/", "/today/", "/menu/library/", "/menu/practice/", "/menu/learn/", "/modes/", "/practice/", "/stories/", "/stories/hansel-and-gretel/", "/authors/", "/authors/?a=d-h-lawrence", "/authors/?a=mark-twain", "/library/heidi/", "/stats/", "/challenges/", "/quotes/"]) {
         await at(path); await q.waitForTimeout(700);
         for (const s of stray(await q.$$eval("a[href]", (as) => as.filter((a) => a.origin === location.origin && a.getClientRects().length && getComputedStyle(a).visibility !== "hidden").flatMap((a) => { const b = new URL(a.href).searchParams.get("book"); return [a.pathname, b && !b.includes(":") ? `/library/${b}/` : ""]; })))) met.push(`${path}: ${s}`);
+        for (const h of await q.$$eval("a[href]", (as) => as.filter((a) => a.origin === location.origin && a.getClientRects().length && getComputedStyle(a).visibility !== "hidden").map((a) => a.pathname + (/mode=(dialogue|encyclopedia|wikipedia)/.test(a.search) ? "MODE" : "")))) if (shutPath(h) || /MODE$/.test(h)) met.push(`${path}: ${h}`);
       }
       chk(!met.length, "no page a book is met on shows another: the first page, Today, authors, a book's own page, stats, and Continue reading", met.slice(0, 8).join(" | "));
       await at("/today/"); await q.waitForTimeout(900);
-      chk(await q.$$eval("a.today-pick", (as) => as.filter((a) => a.getClientRects().length).length) >= 5, "Today still has its picks");
+      const picks = await q.$$eval("a.today-pick", (as) => as.filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")));
+      chk(picks.length === 6 && new Set(picks).size === 6, "Today still has six picks, none of them twice", picks.join(" "));
+      /* Quotes drawn at random, for the test and for dictation. */
+      const drawn = await q.evaluate(async () => { const m = await import("/assets/js/engine/quotes.js"), out = []; for (let i = 0; i < 40; i++) { const x = await m.randomQuote(["short", "medium", "long", "any"][i % 4]); out.push(x && x.id); } return out; });
+      chk(drawn.every((id) => READING.quotes.includes(id)) && new Set(drawn).size > 8, "every quote drawn at random is out of a children's book", J(drawn.filter((id) => !READING.quotes.includes(id)).slice(0, 4)));
+      for (const [path, list, n] of [["/quotes/", "#quotes-rows .lib-item", READING.quotes.length], ["/stories/", ".story-row", READING.stories.length]]) {
+        await at(path); await q.waitForTimeout(1500);
+        const got = await q.evaluate((sel) => ({ n: document.querySelectorAll(sel).length, count: document.querySelector("[data-lc-count]").textContent.trim() }), list);
+        chk(got.n === n && got.count.startsWith(`${n} `), `${path} lists and counts the ${n} of a child's place`, J(got));
+      }
       await q.goto(`${B}/library/`); await q.waitForTimeout(400); await q.keyboard.press("Control+k"); await q.waitForSelector("dialog[open] input", { timeout: 6000 }).catch(() => {});
       await q.keyboard.type("lady chatterley", { delay: 20 }); await q.waitForTimeout(1500);
       const found = await q.$$eval("dialog[open] a[href]", (as) => as.filter((a) => a.getClientRects().length).map((a) => a.pathname));
       chk(await q.$("dialog[open] input") !== null && !stray(found).length, "the search window finds no other book", stray(found).join(", "));
+      /* Read on the page's own thread, where the guard is. */
+      for (const [ask, bad] of [["encyclopedia", /Encyclopedia article|\/read\/\?eb=/], ["wikipedia", /modifier: Wikipedia/], ["mark twain", /\d+ books/], ["speech in court", /Speech ·/]]) {
+        await q.fill("dialog[open] input", ask); await q.waitForTimeout(1200);
+        const text = await q.$eval("dialog[open]", (d) => d.innerText + [...d.querySelectorAll("a[href]")].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")).join(" "));
+        chk(!bad.test(text), `asked for "${ask}", it offers nothing that is closed`, (bad.exec(text) || [""])[0]);
+      }
       await k.close();
 
       const { p: w, c: wc } = await open({ url: "/child/", before: child });
