@@ -103,6 +103,17 @@
         <span class="gx-length__box"><select id="gx-length-in" aria-labelledby="gx-length-name"><option value="timed">90 seconds</option><option value="endless">Endless</option></select>{% inlineSvg "chevron-down" %}</span>
       </div>
       {%- endif %}
+      {%- if g.places %}
+      {#- Where the round is set, a choice apart from the mode: one pop-up
+          button, so ten places are one control. Laid out as the length is. -#}
+      <div class="gx-length" id="gx-place">
+        <span class="gx-length__name" id="gx-place-name">Place</span>
+        <span class="gx-length__box"><select id="gx-place-in" aria-labelledby="gx-place-name">
+          <option value="surprise">Surprise me</option>
+          {%- for s in g.places %}<optgroup label="{{ s.group }}">{% for p in s.list %}<option value="{{ p.id }}"{% if p.id == g.places[0].list[0].id %} selected{% endif %}>{{ p.label }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>{% inlineSvg "chevron-down" %}</span>
+      </div>
+      {%- endif %}
       {#- Pace (the owner, December 22, 2026; plans/games.md, section 9,
           rule 5): one stepper, shown in a mode that has a pace. Its name is
           words and no label to press, so the stepper is one control. -#}

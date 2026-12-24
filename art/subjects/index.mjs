@@ -27,6 +27,10 @@ import { unit as orbits } from "./astronomy-orbits.mjs";
 import { unit as stars } from "./astronomy-stars.mjs";
 import { unit as bits } from "./computers-bits.mjs";
 import { unit as memory } from "./computers-memory.mjs";
+import { unit as logic } from "./computers-logic.mjs";
+import { unit as programs } from "./computers-programs.mjs";
+import { unit as networks } from "./computers-networks.mjs";
+import { unit as web } from "./computers-web.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -63,6 +67,7 @@ export const SUBJECTS = [
     { title: "The stars", units: [stars] },
   ] }),
   subject({ id: "computers", title: "How computers work", about: "How a machine made of switches keeps numbers, words, pictures, and sounds.", groups: [
-    { title: "Inside a computer", units: [bits, memory] },
+    { title: "Inside a computer", units: [bits, memory, logic, programs] },
+    { title: "Between computers", units: [networks, web] },
   ] }),
 ];

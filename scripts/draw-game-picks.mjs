@@ -49,4 +49,15 @@ if (!only.length || only.includes("race")) for (const { id } of [...GAMES.find((
   }, id);
   const file = join(OUT, `race-mode-${id}.webp`), { size } = await sharp(Buffer.from(url.split(",")[1], "base64")).webp({ quality: 80 }).toFile(file); console.log(`race-mode-${id}.webp`, Math.round(size / 1024), "KB");
 }
+/* Boss Battle's two ways to play: a fight at its height, and a beast that waits. */
+if (!only.length || only.includes("boss")) for (const [id, boss] of [["battle", "back"], ["calm", "slow"]]) {
+  const url = await p.evaluate(async ({ id, boss }) => {
+    const { createBattleStage } = await import("/assets/js/games/bout/battle-stage.js"), { ownFigure } = await import("/assets/js/games/own-figure.js"), box = document.createElement("div"); box.style.cssText = "position:fixed;left:0;top:0;width:640px;height:400px"; document.body.append(box);
+    window.__ttFullShow = true; const S = createBattleStage(box, { players: [{ figureOf: await ownFigure() }], dprMost: 1 }); await S.resize(640, 400); await S.show(boss); S.arrive();
+    const run = (n, o = {}) => { for (let i = 0; i < n; i++) S.step(1 / 60, o); };
+    run(90); if (id === "battle") { S.hit(0, { text: [..."crash"], combo: 6, counter: false, hp: 0.82 }); run(40); S.wind(); S.typed(0, "brave", 9); run(30, { windAt: 0.5, angry: 0.35 }); } else { S.typed(0, "calm", 0); run(20); }
+    S.draw(); const c = document.createElement("canvas"); c.width = 640; c.height = 400; S.picture(c.getContext("2d"), 640, 400); S.destroy(); box.remove(); return c.toDataURL("image/png");
+  }, { id, boss });
+  const file = join(OUT, `boss-mode-${id}.webp`), { size } = await sharp(Buffer.from(url.split(",")[1], "base64")).webp({ quality: 80 }).toFile(file); console.log(`boss-mode-${id}.webp`, Math.round(size / 1024), "KB");
+}
 await browser.close();

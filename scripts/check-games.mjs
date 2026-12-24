@@ -128,7 +128,7 @@ const ALL_GAMES = [
   /* Fireworks (plans/games.md, section 6); its own gate is
      check-fireworks.mjs. A show runs about 90 seconds. Endless, which
      has two bests and no end of its own, is check-fireworks-endless.mjs. */
-  { id: "fireworks", url: "/practice/fireworks/", modes: [["square", "fireworks-square"], ["harbor", "fireworks-harbor"], ["fair", "fireworks-fair"]], quit: true, rate: 8 },
+  { id: "fireworks", url: "/practice/fireworks/", modes: [["show", "fireworks-show"]], quit: true, rate: 8 },
   /* Keep the Fire (plans/games.md, section 6); its own gate is
      check-keep-the-fire.mjs. A night runs four minutes or more. */
   { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"], ["tonight", "fire-tonight"], ["watch", "fire-watch"]], quit: true, rate: 8 },
@@ -185,7 +185,12 @@ async function waitState(p, want, ms = 8000) {
   while (Date.now() - t0 < ms) { if ((await stateOf(p)) === want) return true; await p.waitForTimeout(40); }
   return false;
 }
-async function press(p, sel, touch) { if (touch) await p.tap(sel); else await p.click(sel); }
+/* A choice folded behind its picture (games/folds.js) is opened first, as a person would. */
+async function press(p, sel, touch) {
+  const fold = await p.evaluate((sel) => { const row = document.querySelector(sel)?.closest("[id][hidden]"); return row && document.querySelector(`[data-gx-fold="${row.id}"]`) ? `[data-gx-fold="${row.id}"]` : ""; }, sel);
+  if (fold) { if (touch) await p.tap(fold); else await p.click(fold); }
+  if (touch) await p.tap(sel); else await p.click(sel);
+}
 
 /* What a person would type next, read from the round. */
 function nextText(s) {
