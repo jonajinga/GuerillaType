@@ -34,7 +34,9 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
 
   function resize(nw, nh) {
     if (!nw || !nh) return;
-    const was = u, had = !!sky; w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = Math.min(sky && sky.spare > 1 ? 1 : 2, window.devicePixelRatio || 1);
+    /* The same size again, as a round begins: nothing to make anew. */
+    const sharp = Math.min(sky && sky.spare > 1 ? 1 : 2, window.devicePixelRatio || 1); if (sky && nw === w && nh === h && sharp === dpr) return;
+    const was = u, had = !!sky; w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = sharp;
     piece = null; if (spareFront) { spareFront.remove(); spareFront = null; }
     for (const c of [back, front]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     /* A line of text that goes away makes the stage a little taller: what is
@@ -97,7 +99,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     dim += (want - dim) * Math.min(1, dt * 1.6);
     glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
     if (!sky.spare) { paint(since); since = 0; }
-    else if (piece || turn++ % [1, 2, 4, 10][sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, sky.spare > 2 ? 1.2 : 2); }
+    else if (piece || turn++ % [1, 2, 4, 10][sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, sky.spare > 1 ? 1 : 2); }
     const end = performance.now(), gap = before ? t0 - before : 0; before = t0;
     if (gap < 250) slow = end - t0 > 14 || gap > 26 ? slow + (gap > 40 ? 3 : 1) : Math.max(0, slow - 1);
     return n + m;
