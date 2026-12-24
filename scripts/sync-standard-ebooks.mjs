@@ -120,14 +120,21 @@ if (cmd === "check") {
     if (head !== have) { changed.push(slug); console.log(`${slug}: ${have ? `changed (${have.slice(0, 7)} -> ${head.slice(0, 7)})` : "not imported yet"}`); }
   }
   console.log(`${changed.length} of ${only.length} books have a newer edition.`);
-  /* New books, from the one feed Standard Ebooks keeps open to everyone. */
+  /* New books, from the list of their public repositories on GitHub, the
+     newest first. (Until December 23, 2026 this read the feed on their
+     website; the site fetches nothing from there.) */
   try {
-    const res = await fetch("https://standardebooks.org/feeds/atom/new-releases", { headers: { "User-Agent": UA } });
-    const xml = await res.text();
+    const ids0 = [];
+    for (let page = 1; page <= 3; page++) {
+      const res = await fetch(`https://api.github.com/orgs/standardebooks/repos?per_page=100&sort=created&direction=desc&page=${page}`, { headers: { "User-Agent": UA, Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+      ids0.push(...(await res.json()).map((r) => r.name).filter((n) => n.includes("_")));
+      await sleep(1000);
+    }
     const have = new Set(Object.values(map).map((m) => m.se));
-    const ids = [...xml.matchAll(/<id>https:\/\/standardebooks\.org\/ebooks\/([^<]+)<\/id>/g)].map((m) => m[1]);
+    const ids = ids0.map((n) => n.replace(/_/g, "/"));
     const fresh = ids.filter((id) => !have.has(id));
-    console.log(`New releases feed: ${ids.length} books, ${fresh.length} not in the library${fresh.length ? ":\n  " + fresh.join("\n  ") : "."}`);
+    console.log(`The newest repositories: ${ids.length} books, ${fresh.length} not in the library${fresh.length ? ":\n  " + fresh.join("\n  ") : "."}`);
   } catch (e) {
     console.log(`New releases feed: could not read it (${e.message}).`);
   }

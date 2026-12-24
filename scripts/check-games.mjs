@@ -126,11 +126,12 @@ const ALL_GAMES = [
      from the pause menu too; Daily is one dispatch. */
   { id: "ciphers", url: "/practice/ciphers/", modes: [["classic", "ciphers-classic"], ["sprint", "ciphers-sprint"], ["daily", "ciphers-daily"]], quit: true },
   /* Fireworks (plans/games.md, section 6); its own gate is
-     check-fireworks.mjs. A show runs about 90 seconds. */
+     check-fireworks.mjs. A show runs about 90 seconds. Endless, which
+     has two bests and no end of its own, is check-fireworks-endless.mjs. */
   { id: "fireworks", url: "/practice/fireworks/", modes: [["square", "fireworks-square"], ["harbor", "fireworks-harbor"], ["fair", "fireworks-fair"]], quit: true, rate: 8 },
   /* Keep the Fire (plans/games.md, section 6); its own gate is
      check-keep-the-fire.mjs. A night runs four minutes or more. */
-  { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
+  { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"], ["tonight", "fire-tonight"], ["watch", "fire-watch"]], quit: true, rate: 8 },
   /* Star by Star (plans/constellations.md); its own gate is
      check-star-by-star.mjs. */
   { id: "starbystar", url: "/practice/star-by-star/", modes: [["figure", "starbystar-figure"], ["daily", "starbystar-daily"], ["north", "starbystar-north"], ["south", "starbystar-south"]], quit: true },

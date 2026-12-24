@@ -59,7 +59,8 @@ chk((await prefs()).soundMuted !== true, "and one that does not is done once");
 chk(!(await raw("F16")) && !(await raw("KeyT")), "a key with no job, and a letter, are left alone");
 await raw("F14"); await quiet();
 chk((await toastText()) === "There is no test to repeat yet.", "a job that cannot be done here says so", await toastText());
-const theme = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+/* The paper is <html>'s when a picture lies behind the page. */
+const theme = () => p.evaluate(() => getComputedStyle(document.documentElement.hasAttribute("data-backdrop") ? document.documentElement : document.body).backgroundColor);
 const was = await theme();
 await raw("ContextMenu"); await raw("KeyT"); await raw("ContextMenu", "keyup"); await quiet();
 chk((await theme()) !== was, "with the hold key down a letter does its job");

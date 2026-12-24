@@ -20,7 +20,15 @@ On a phone held upright, a bar of five keys at the bottom of the screen shows an
 - Practice begins with today's mission, and Learn with **Start lessons**, which reads **Next lesson** once you have passed a lesson.
 - **You**, at the end of the bar, opens your menu from the bottom of the screen: Settings, Sound and Messages, then Progress{% if site.accounts.enabled %}, People{% endif %} and Gear. The picture at the top of the menu opens [Everything in You](/menu/you/) for the rest.
 
-On a computer, a section's button in the header opens its menu, and your picture at the right opens yours. The footer at the foot of every page lists the main places in five groups: Practice, Learn, Library, {% if site.accounts.enabled %}Play and Compete{% else %}Play{% endif %}, and The site. On a phone each group is a row, closed until you open it.
+On a computer, a section's button in the header opens its menu, and your picture at the right opens yours. The footer at the foot of every page lists the main places in five groups: Practice, Learn, Library, {% if site.accounts.enabled %}Play and Compete{% else %}Play{% endif %}, and The site. On a phone each group is closed until you open it.
+
+### The camp at the foot of the page
+
+Its light follows your clock and the season. Its weather is the date's, not the weather outside.
+
+Type the line on the log to light the fire, or to feed it. It counts in no stats. The fire is also lit once you have typed today, and high once you meet your daily goal, or after 10 minutes if you have not set one.
+
+To keep the camp still, turn off **Motion** in [Settings, Accessibility](/settings/accessibility/).
 
 ### Typing with the site's own keyboard
 

@@ -28,7 +28,7 @@
    allows, Wikipedia's attribution under it, and a note when a newer
    version exists. */
 
-import { isShared, poemHref, poemById } from "../engine/poem-store.js";
+import { isShared, poemHref, poemById, poemNow, poemMovedTo, gonePoem } from "../engine/poem-store.js";
 import { loadLinks, linkText, authorLinksHtml } from "../util/work-links.js";
 import { workName } from "../engine/piece-target.js";
 import { mountReader, menuRow } from "../reader/reader.js";
@@ -160,6 +160,12 @@ async function openBook(slug) {
 
 async function openItem(kind, id) {
   const info = KIND_INFO[kind];
+  if (kind === "poem" && gonePoem(id)) { location.replace(poemMovedTo(id)); return; }
+  if (kind === "poem" && poemNow(id) !== id) {
+    q.set(kind, poemNow(id));
+    try { history.replaceState(history.state, "", `/read/?${q}`); } catch {}
+    return openItem(kind, poemNow(id));
+  }
   let all;
   try {
     all = kind === "poem" && isShared(id) ? [await poemById(id)] : await json(info.file);

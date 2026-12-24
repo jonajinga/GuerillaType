@@ -5,7 +5,7 @@
 import { STORIES } from "../../art/stories/index.mjs";
 import { countWords, draw } from "../../art/stories/shape.mjs";
 
-export default STORIES.map(({ story, scene }) => ({
+export default STORIES.map(({ story, scene }, i) => ({
   id: story.id,
   title: story.title,
   after: story.after || story.from?.work || "",
@@ -15,9 +15,14 @@ export default STORIES.map(({ story, scene }) => ({
      the keys taught by then (npm run story-keys). */
   lesson: story.lesson || null,
   words: countWords(story),
+  /* What a child's page says of a picture book, by the verses done, and
+     the words at each verse's end (src/child.njk). */
+  wants: story.wants || null,
+  ends: story.pages.reduce((a, p) => [...a, (a[a.length - 1] || 0) + countWords({ pages: [p] })], []),
   href: `/picture-stories/play/?s=${story.id}`,
   css: scene.css,
   cover: draw(scene, story.cover, { box: "cover", uid: `cover-${story.id}` }),
   first: draw(scene, story.start.set, { box: "wide", uid: `first-${story.id}` }),
-  data: JSON.stringify({ story, scene }),
+  /* The story after it on the shelf, for its last page. */
+  data: JSON.stringify({ story, scene, next: STORIES[i + 1] ? { title: STORIES[i + 1].story.title, href: `/picture-stories/play/?s=${STORIES[i + 1].story.id}` } : null }),
 }));

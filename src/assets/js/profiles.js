@@ -37,6 +37,9 @@ const DEFAULT_PREFERENCES = {
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
   gameLength: {},       // "timed" or "endless", by game, where a game has both (games/shell.js); empty until chosen
+  gameMode: {},         // the mode last played, by game, where a game opens on it (games/shell.js, keepsMode); empty until played
+  fireWords: "",        // the list a watch in Keep the Fire is kept on; empty, the common words (games/fire.js)
+  fire: "wood",         // the fire that burns in Keep the Fire: a look, and no rule (games/fire-stage.js FIRES)
   gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
   gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
   soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
@@ -218,12 +221,13 @@ const DEFAULT_PREFERENCES = {
      (viz/live-keyboard.js). Off: a learner who turned the keyboard on to
      see the keys would otherwise watch it go. */
   keyboardHidden: false,
-  /* The keyboard's lights while a test runs (release K6): "calm" keeps to
-     the lights that are quiet (Steady, Glow on press, Trail, Next key,
-     Finger zones and Heat) and rests any other on Steady until the run
-     ends; "effects" lets every light play. A choice of the person's, not
+  /* The keyboard's lights while a test runs (release K6): "effects" lets
+     every light play, as on the workbench, and is how it starts (the owner,
+     December 23, 2026; until then it was "calm"); "calm" keeps to the lights
+     that are quiet (Steady, Glow on press, Trail, Next key, Finger zones and
+     Heat) and rests any other on Steady until the run ends. A choice of the person's, not
      part of a build (keyboards/build.js; viz/live-keyboard.js). */
-  keyboardEffects: "calm",     // calm | effects
+  keyboardEffects: "effects",  // calm | effects
   /* Use the plain keyboard (release 306): the keyboard on your desk skins
      the on-screen keyboard and the key map in Stats unless this is on
      (keyboards/skin.js). Off. With no keyboard on the desk nothing changes. */
@@ -374,8 +378,10 @@ export function testConfig(profile) {
    in release 257 (the owner, December 1, 2026: "Show exact speeds to
    two decimal places"), and Fading key labels in release 312: a letter
    keeps its label until Stats shows the key is learned, so a beginner
-   sees every label; a profile that chose Lowercase keeps it. */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", helpButton: true, askCoach: true });
+   sees every label; a profile that chose Lowercase keeps it. Lights
+   while you type joined it on December 23, 2026: every light plays, and a
+   person who set Calm themselves keeps it. */
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", keyboardEffects: "effects", helpButton: true, askCoach: true });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};

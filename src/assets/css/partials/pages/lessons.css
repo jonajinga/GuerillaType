@@ -18,6 +18,7 @@ html[data-course-latin="no"] [data-learn-view="course"] > :not(.course-latin){di
 /* On a Latin layout that is not QWERTY's: one line over the next lesson. */
 .course-qwerty{max-width:var(--col-list);margin:0 auto var(--space-4)}
 .course-qwerty[hidden]{display:none}
+.course-qwerty > a:only-child{display:inline-flex;align-items:center;min-height:var(--tap-target)}
 /* The status is one sentence of two to five lines, by the width; its
    lines are kept before the script writes it, so the map under it does
    not move. */
