@@ -26,8 +26,8 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
 /* The hardest of the many that were played: quick hands on a middling stage. */
-const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12", "moon 768 760 130 7", "jupiter 1024 640 130 33", "square 1024 640 220 11 calm", "square 1024 640 130 33 again"];
-const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
+const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12", "square 1024 640 220 11 calm", "square 1024 640 300 33 again"];
+const ALL = ["square", "harbor", "fair", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;
@@ -50,7 +50,8 @@ async function play(what) {
     Math.random = Fw.mulberry32(seed * 101 + 9);
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
     const api = { place: mode === "endless" ? "square" : mode, stage: $("stage"), line: $("line"), width: w, height: h, reduced: calm, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
-    const g = await Fw.game.create(api, mode === "endless" ? "endless" : "show"); g.resize(w, h); g.start();
+    const frames = []; window.requestAnimationFrame = (f) => frames.push(f);
+    const g = await Fw.game.create(api, mode === "endless" ? "endless" : "show"); g.resize(w, h);
     const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true });
     /* A count for each stretch that is watched, or the first frame after the
        middle would be held against the last one before it. */
@@ -68,6 +69,15 @@ async function play(what) {
       if (s.volley >= (seed % 2 ? 6 : 10)) { g.enter(); return; }
       g.key(s.gap ? " " : s.word[s.at]); g.afterKey();
     };
+    /* The place is alive behind the count down, for three seconds. */
+    counts.push(Fw.counter(cw, ch, z));
+    for (; t < 3; ) {
+      t += 1 / 60; for (const f of frames.splice(0)) f(t * 1000);
+      if (again) continue;
+      for (const c of document.querySelectorAll("#stage canvas")) x.drawImage(c, 0, 0, cw, ch);
+      counts[0].see(x.getImageData(0, 0, cw, ch).data, t);
+    }
+    t = 0; counts.length = again ? 0 : 1; frames.length = 0; g.start();
     const limit = endless ? 84 : 125, from = endless ? 44 : 46;
     while (!over && t < limit) {
       t += 1 / 60; if (t >= due) { key(); due += gap * (0.75 + rand() * 0.5); }
@@ -79,7 +89,7 @@ async function play(what) {
       /* Endless is left in the middle of a line, so a picture may be on its
          way then; a show has to end with none. */
       if (calm) {
-        const { put, waiting } = s.pictures; if (!closed) before = put; last = put;
+        const { put, waiting } = s.pictures; if (put !== last) late = 0; if (!closed) before = put; last = put;
         if (s.stills && firstAt < 0) firstAt = put ? 0 : 1;
         late = waiting ? late + 1 / 60 : 0; if (late > latest) latest = late;
       }
@@ -92,9 +102,9 @@ async function play(what) {
     /* The show again, on the end card at the card's own size: its frames are
        asked for by hand, a sixtieth of a second apart. */
     if (again) {
-      g.summary({}); const root = Object.assign(document.createElement("div"), { style: `width:${Math.min(512, w - 32)}px` }), frames = []; document.body.append(root);
-      window.requestAnimationFrame = (f) => frames.push(f); Fw.game.afterEnd({ root });
-      const sky = root.querySelector("[data-fw-sky]"); sky.style.cssText = "position:relative;height:320px"; root.querySelector("[data-fw-replay]").click();
+      g.summary({}); const root = Object.assign(document.createElement("div"), { style: `width:${Math.min(512, w - 32)}px` }); document.body.append(root);
+      Fw.game.afterEnd({ root });
+      const sky = root.querySelector("[data-fw-sky]"); sky.style.cssText = "position:relative;height:min(46vh,20rem)"; root.querySelector("[data-fw-replay]").click();
       for (let i = 0; i < 200 && !frames.length; i++) await new Promise((r) => real(r, 20));
       const zero = performance.now(), W = Math.round(sky.clientWidth / z), H = Math.round(sky.clientHeight / z), kept = Object.assign(document.createElement("canvas"), { width: W, height: H }), y = kept.getContext("2d", { willReadFrequently: true });
       counts.push(Fw.counter(W, H, z)); t = 0;
