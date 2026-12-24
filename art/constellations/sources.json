@@ -1,6 +1,6 @@
 {
  "about": "Where each line of Star by Star was read. `from` names the works. `second` says when a reader who had not written the line opened the source again and what came of it.",
- "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings. The Great Dog and the Bull were read the same way later that day, and 7 more corrected.",
+ "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings. The Great Dog and the Bull were read the same way later that day, and 7 more corrected. The second ten were read the same way on December 24, 2026: 77 of their 90 lines and closing texts were found right, and 13 were corrected.",
  "works": {
   "H": {
    "title": "Hesiod, The Astronomy, fragments 3 and 4, in Hesiod, the Homeric Hymns, and Homerica (1914)",
@@ -85,6 +85,66 @@
   "ND": {
    "title": "NASA, Messier 1",
    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/"
+  },
+  "G": {
+   "title": "Hesiod, The Theogony, lines 270 to 294, in Hesiod, the Homeric Hymns, and Homerica (1914)",
+   "url": "https://www.gutenberg.org/ebooks/348"
+  },
+  "HD": {
+   "title": "The Homeric Hymn to the Dioscuri, number 33, in the same book",
+   "url": "https://www.gutenberg.org/ebooks/348"
+  },
+  "HA": {
+   "title": "The Homeric Hymn to Aphrodite, lines 202 to 217, in the same book",
+   "url": "https://www.gutenberg.org/ebooks/348"
+  },
+  "V4": {
+   "title": "Ovid, The Metamorphoses, book 4, fables 9 and 10, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/21765"
+  },
+  "V8": {
+   "title": "Ovid, The Metamorphoses, book 8, fable 2, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/26073"
+  },
+  "V10": {
+   "title": "Ovid, The Metamorphoses, book 10, fable 4, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/26073"
+  },
+  "F3": {
+   "title": "Ovid, Fasti, book 3, lines 449 to 516 and 851 to 876, in Latin (1839)",
+   "url": "https://www.gutenberg.org/ebooks/8738"
+  },
+  "F5": {
+   "title": "Ovid, Fasti, book 5, lines 379 to 414 and 693 to 720, in Latin (1839)",
+   "url": "https://www.gutenberg.org/ebooks/8738"
+  },
+  "NE": {
+   "title": "NASA, Messier 31",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/"
+  },
+  "NF": {
+   "title": "NASA, Caldwell 14",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-14/"
+  },
+  "NG": {
+   "title": "NASA, Geminids",
+   "url": "https://science.nasa.gov/solar-system/meteors-meteorites/geminids/"
+  },
+  "NH": {
+   "title": "NASA, Messier 15",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-15/"
+  },
+  "NI": {
+   "title": "NASA, Messier 8",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-8/"
+  },
+  "NJ": {
+   "title": "NASA, Webb finds new evidence for planet around closest solar twin",
+   "url": "https://science.nasa.gov/missions/webb/nasas-webb-finds-new-evidence-for-planet-around-closest-solar-twin/"
+  },
+  "NK": {
+   "title": "NASA, Messier 22",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-22/"
   }
  },
  "figures": {
@@ -518,6 +578,406 @@
    "after": {
     "text": "In 1054, astronomers in China saw what looked like a new star by the southern horn. For nearly a month it showed in the daytime. What is left of it is the Crab Nebula.",
     "from": "ND A"
+   }
+  },
+  "And": {
+   "lines": [
+    {
+     "text": "Alpheratz is the head of Andromeda, the woman in chains.",
+     "from": "A"
+    },
+    {
+     "text": "Her mother boasted that she was lovelier than the sea nymphs,",
+     "from": "V4 A"
+    },
+    {
+     "text": "and so the daughter was chained to a rock for a sea monster.",
+     "from": "V4"
+    },
+    {
+     "text": "Perseus saw her from the air, and almost forgot to fly.",
+     "from": "V4"
+    },
+    {
+     "text": "He killed the monster with his sword, and they were married.",
+     "from": "V4"
+    },
+    {
+     "text": "Among her stars is the nearest large galaxy to our own.",
+     "from": "NE"
+    }
+   ],
+   "after": {
+    "text": "Away from city lights, you can see the Andromeda Galaxy without a telescope. It is 2.5 million light-years from here. November is the best month to look for it.",
+    "from": "NE"
+   }
+  },
+  "Per": {
+   "lines": [
+    {
+     "text": "Perseus had to bring King Polydectes the head of a Gorgon.",
+     "from": "A"
+    },
+    {
+     "text": "Snakes grew in Medusa's hair, and those who saw her face",
+     "from": "V4"
+    },
+    {
+     "text": "were turned to stone, the wild beasts too.",
+     "from": "V4"
+    },
+    {
+     "text": "He came while she and her snakes were fast asleep,",
+     "from": "V4"
+    },
+    {
+     "text": "and looked only at her reflection in his shield",
+     "from": "V4 A"
+    },
+    {
+     "text": "as he cut off her head.",
+     "from": "V4"
+    },
+    {
+     "text": "The wings on his feet carried him over the whole world.",
+     "from": "V4"
+    },
+    {
+     "text": "He showed the head to the giant Atlas, who became a mountain.",
+     "from": "V4"
+    },
+    {
+     "text": "In the sky Perseus still holds it in his left hand.",
+     "from": "A"
+    },
+    {
+     "text": "Algol, the demon's head, is a star that fades for some hours",
+     "from": "A"
+    },
+    {
+     "text": "and then comes back, every three days or a little sooner.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "A companion goes around Algol and cuts off some of its light. Look too for the Double Cluster, a hazy patch about halfway from Perseus to Cassiopeia, which binoculars part in two.",
+    "from": "A NF"
+   }
+  },
+  "Cas": {
+   "lines": [
+    {
+     "text": "Queen Cassiopeia sits in her chair among the stars.",
+     "from": "A"
+    },
+    {
+     "text": "Schedar, named from the Arabic, is the star at her breast.",
+     "from": "A"
+    },
+    {
+     "text": "She had called herself more beautiful than the sea nymphs,",
+     "from": "A"
+    },
+    {
+     "text": "so they chose this place for her, close to the pole,",
+     "from": "A"
+    },
+    {
+     "text": "where she must go around it with her head down.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "Her five stars make a W when she is below the pole, and an M when she is above it. In 1572 a new star appeared near them, so bright that it was seen in full daylight.",
+    "from": "A"
+   }
+  },
+  "Peg": {
+   "lines": [
+    {
+     "text": "Pegasus, the winged horse, sprang from the blood of Medusa.",
+     "from": "V4 A"
+    },
+    {
+     "text": "He left the earth and flew up to the house of Zeus,",
+     "from": "G"
+    },
+    {
+     "text": "and there he brings the god his thunder and lightning.",
+     "from": "G"
+    },
+    {
+     "text": "Where his hoof struck the ground, a spring came up,",
+     "from": "A F3"
+    },
+    {
+     "text": "and the Muses loved him for it.",
+     "from": "A"
+    },
+    {
+     "text": "Bellerophon once rode him, and tried to reach heaven,",
+     "from": "A"
+    },
+    {
+     "text": "but Zeus sent an insect to sting the horse, and the man fell.",
+     "from": "A"
+    },
+    {
+     "text": "Enif, the last star, comes from the Arabic for the nose.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "Four bright stars make the Great Square of Pegasus. One of them, Alpheratz, is also the head of Andromeda. In September, binoculars will show you Messier 15, a ball of stars about 12 billion years old.",
+    "from": "A NH"
+   }
+  },
+  "Gem": {
+   "lines": [
+    {
+     "text": "Castor and Pollux were the sons of Leda.",
+     "from": "HD"
+    },
+    {
+     "text": "They sailed with the crew of the ship Argo,",
+     "from": "A"
+    },
+    {
+     "text": "and helped to save her when a storm nearly sank her.",
+     "from": "A"
+    },
+    {
+     "text": "Sailors in a gale called on the two of them,",
+     "from": "HD"
+    },
+    {
+     "text": "and saw the brothers fly over the waves with yellow wings,",
+     "from": "HD A"
+    },
+    {
+     "text": "and then the wind fell and the sea was still.",
+     "from": "HD"
+    },
+    {
+     "text": "Pollux could not die, but his brother could.",
+     "from": "A"
+    },
+    {
+     "text": "Castor was killed with a sword in a fight.",
+     "from": "F5"
+    },
+    {
+     "text": "Pollux was offered a place in heaven,",
+     "from": "F5"
+    },
+    {
+     "text": "but he asked to share it with his brother,",
+     "from": "F5"
+    },
+    {
+     "text": "so the two of them take turns there,",
+     "from": "F5"
+    },
+    {
+     "text": "and both are stars that help a ship in trouble.",
+     "from": "F5"
+    }
+   ],
+   "after": {
+    "text": "Castor is a double star. The Geminids, one of the best showers of meteors in the year, come from this part of the sky in the middle of December.",
+    "from": "A NG"
+   }
+  },
+  "Aql": {
+   "lines": [
+    {
+     "text": "The eagle was the bird of Zeus, and carried his lightning.",
+     "from": "A V10"
+    },
+    {
+     "text": "Altair is from the Arabic for the flying eagle.",
+     "from": "A"
+    },
+    {
+     "text": "Ganymede was the son of Tros, a king of Troy.",
+     "from": "HA V10"
+    },
+    {
+     "text": "Zeus wanted him to pour the drink of the gods,",
+     "from": "HA"
+    },
+    {
+     "text": "so he sent the eagle down to carry the boy to heaven.",
+     "from": "A HA"
+    },
+    {
+     "text": "The father wept until Zeus gave him horses",
+     "from": "HA"
+    },
+    {
+     "text": "of the kind that carry the gods,",
+     "from": "HA"
+    },
+    {
+     "text": "and told him that his son would never grow old.",
+     "from": "HA"
+    }
+   ],
+   "after": {
+    "text": "Altair is one corner of the Summer Triangle. The other two are Vega, in the Lyre, and Deneb, in the Swan.",
+    "from": "N8"
+   }
+  },
+  "CrB": {
+   "lines": [
+    {
+     "text": "Ariadne was the daughter of Minos, king of Crete.",
+     "from": "V8 F3"
+    },
+    {
+     "text": "She gave Theseus a thread to follow",
+     "from": "V8 F3"
+    },
+    {
+     "text": "out of the maze where the Minotaur lived.",
+     "from": "V8"
+    },
+    {
+     "text": "He sailed away with her, and then left her on an island.",
+     "from": "V8"
+    },
+    {
+     "text": "The god Bacchus found her there in tears.",
+     "from": "V8"
+    },
+    {
+     "text": "He sent her crown up into the sky, and on the way",
+     "from": "V8"
+    },
+    {
+     "text": "each jewel began to burn, and became a star.",
+     "from": "V8"
+    }
+   ],
+   "after": {
+    "text": "The ring of the crown is not closed. The old Arabs saw a dish in it, and the Persians called it the Broken Platter.",
+    "from": "A"
+   }
+  },
+  "Ari": {
+   "lines": [
+    {
+     "text": "Phrixus and Helle fled from Ino, their stepmother,",
+     "from": "A F3"
+    },
+    {
+     "text": "on a ram whose wool was gold.",
+     "from": "F3"
+    },
+    {
+     "text": "Helle fell into the sea, and it was named for her.",
+     "from": "A F3"
+    },
+    {
+     "text": "When the ram reached the shore, it became these stars.",
+     "from": "F3"
+    }
+   ],
+   "after": {
+    "text": "The sea where she fell was the Hellespont. The golden fleece was hung in a grove, and the crew of the Argo set out to find it.",
+    "from": "A"
+   }
+  },
+  "Sgr": {
+   "lines": [
+    {
+     "text": "The Archer is half man and half horse.",
+     "from": "A"
+    },
+    {
+     "text": "The middle of his bow is an orange star,",
+     "from": "A"
+    },
+    {
+     "text": "and the south end of it is the brightest star he has.",
+     "from": "A"
+    },
+    {
+     "text": "He aims his arrow at Antares, the heart of the Scorpion.",
+     "from": "A"
+    },
+    {
+     "text": "He is older than the Greeks. On the Euphrates,",
+     "from": "A"
+    },
+    {
+     "text": "long before them, he was called the Strong One",
+     "from": "A"
+    },
+    {
+     "text": "and the Giant King of War.",
+     "from": "A"
+    },
+    {
+     "text": "Far beyond his stars is the crowded middle of our galaxy.",
+     "from": "NK"
+    }
+   ],
+   "after": {
+    "text": "In August, look here with binoculars for the Lagoon Nebula, a cloud where new stars are being made.",
+    "from": "NI"
+   }
+  },
+  "Cen": {
+   "lines": [
+    {
+     "text": "No other centaur was as wise, or as just, as Chiron.",
+     "from": "A"
+    },
+    {
+     "text": "He lived in an old cave of stone on Mount Pelion,",
+     "from": "F5"
+    },
+    {
+     "text": "and taught the young Achilles music there.",
+     "from": "F5"
+    },
+    {
+     "text": "Heracles came to visit, with his club and his lion's skin.",
+     "from": "F5"
+    },
+    {
+     "text": "The old man was handling the guest's poisoned arrows",
+     "from": "F5"
+    },
+    {
+     "text": "when one slipped and went into his left foot.",
+     "from": "F5"
+    },
+    {
+     "text": "He mixed herbs from the hills, but the poison was too strong.",
+     "from": "F5"
+    },
+    {
+     "text": "Achilles wept by him as if for a father,",
+     "from": "F5"
+    },
+    {
+     "text": "and begged him to live, and not to leave him.",
+     "from": "F5"
+    },
+    {
+     "text": "On the ninth day he was in the sky,",
+     "from": "F5"
+    },
+    {
+     "text": "with fourteen stars around him.",
+     "from": "F5"
+    }
+   ],
+   "after": {
+    "text": "His bright front foot is Alpha Centauri. It is three stars, not one, and they are the nearest to our sun, about four light-years away.",
+    "from": "A NJ"
    }
   }
  }

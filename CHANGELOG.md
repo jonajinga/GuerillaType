@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA: ten more constellations in Star by Star (2026-12-24)
+
+- Phase 2 of plans/constellations.md, the first ten of the 78 left: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Eighty lines, each from a source that was opened, and each read again by a reader who had not written it; 13 of the 90 texts were corrected.
+- Ten drawings by hand over the true places of the stars. A figure that stands on its head in the sky is drawn upright and laid where its stars are (`within`).
+- They join the nights at once. They join the day's deck on January 13, 2027, when the third deck is dealt, so no day before it changes. If this release comes later than that, move SECOND in games/constellations-day.js to the first day of a later deck before it goes out.
+- The star-by-star gate pins the first twenty days.
+
 ## Release TBA: the day's constellation in Star by Star (2026-12-24)
 
 - Phase 4 of plans/constellations.md. A fourth mode, Daily: one constellation a day for everyone, from midnight UTC, dealt from a shuffled deck (games/constellations-day.js) that a new figure joins only at its next shuffle.

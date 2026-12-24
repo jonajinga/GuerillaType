@@ -15,7 +15,10 @@
 import { hash, seeded } from "./ciphers-rules.js";
 
 const FIRST = "2026-12-24";
-export const DECK = Object.freeze(["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del", "CMa", "Tau"].map((con) => Object.freeze({ con, from: FIRST })));
+/* The second ten come in with the third deck, well after their release. */
+const SECOND = "2027-01-13";
+const from = (day, cons) => cons.map((con) => Object.freeze({ con, from: day }));
+export const DECK = Object.freeze([...from(FIRST, ["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del", "CMa", "Tau"]), ...from(SECOND, ["And", "Per", "Cas", "Peg", "Gem", "Aql", "CrB", "Ari", "Sgr", "Cen"])]);
 
 const dayNumber = (day) => Math.round(Date.parse(`${day}T00:00:00Z`) / 86400000);
 const START = dayNumber(FIRST);

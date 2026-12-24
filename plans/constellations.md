@@ -89,7 +89,7 @@ One sky and one figure, with a line for each person, on different stars. A star 
 
 ## The stories, and the second reading
 
-`src/assets/js/games/constellations-lines.js` holds the stories, and `art/constellations/sources.json` holds the source of every line. Each source was opened and read. A second reader who had not written the lines opened every source again and read all of them against it, in three rounds; 36 were corrected. `npm run star-by-star` fails if a line changes without its source.
+`src/assets/js/games/constellations-lines.js` holds the stories, and `art/constellations/sources.json` holds the source of every line. Each source was opened and read. A second reader who had not written the lines opened every source again and read all of them against it, in three rounds; 36 were corrected. The next ten figures were read the same way, and 13 of their 90 texts were corrected. `npm run star-by-star` fails if a line changes without its source.
 
 **Stories of living peoples wait.** The sketch told stories of the Mi'kmaq, the Māori, and the Boorong from books of 1858, 1871, and 1900 written by outsiders, and a Japanese one from 1905. None is in the game. Each comes back when a newer source by that people, or made with them, agrees (`art/constellations/waiting.md`).
 
@@ -159,7 +159,7 @@ Built on December 24, 2026, on a branch of its own.
 ## Phases
 
 1. **The page and one constellation.** Built, with eight stories.
-2. **The other 80**, ten at a time, each with its story, its drawing, and its second reading.
+2. **The others**, ten at a time, each with its story, its drawing, and its second reading. The first ten are built, on a branch of their own: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Twenty of the 88 now have a story. Pegasus and Andromeda share the star Alpheratz, and each has a line for it.
 3. **A night's sky.** Built, on a branch of its own, with two stories more, since the southern summer had too few figures.
 4. **The day's constellation**, and its board. Built, on a branch of its own.
 5. **One sky together**, after its own plan.

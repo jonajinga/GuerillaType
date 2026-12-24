@@ -116,9 +116,10 @@ console.log("\n3c. The day's constellation");
 {
   const { figureOfDay, DECK } = await mod("games/constellations-day.js"), day = (n) => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10), n = DECK.length, dealt = Array.from({ length: n * 6 }, (_, i) => figureOfDay(day(i)));
   chk(DECK.every((f) => STORIES.some((s) => s.con === f.con)) && STORIES.every((s) => DECK.some((f) => f.con === s.con)), "every figure with a story is in the day's deck, and no other");
-  chk(dealt.every((c, i) => c !== dealt[i - 1]) && Array.from({ length: 6 }, (_, i) => new Set(dealt.slice(i * n, (i + 1) * n)).size === n).every(Boolean), "each deck deals every figure once, and never one two days running", dealt.slice(0, n).join(" "));
+  chk(dealt.every((c, i) => c !== dealt[i - 1]) && [[0, 10], [10, 10], [20, n], [20 + n, n], [20 + 2 * n, n]].every(([at, size]) => new Set(dealt.slice(at, at + size)).size === size), "each deck deals every figure once, and never one two days running", dealt.slice(0, n).join(" "));
   /* What has been dealt never changes: the first days, written down. */
   chk(dealt.slice(0, 10).join(" ") === "Leo CMa Sco Cru Cyg Tau Del Lyr UMa Ori", "the first ten days are the ones they were");
+  chk(Array.from({ length: 20 }, (_, i) => figureOfDay(day(i))).slice(10).join(" ") === "Del Leo Tau UMa CMa Sco Cyg Cru Lyr Ori" && new Set(Array.from({ length: 20 }, (_, i) => figureOfDay(day(20 + i)))).size === DECK.length, "the second ten come in on January 13, 2027, and the days before are as they were");
   const more = [...DECK, { con: "New", from: day(14) }], then = Array.from({ length: 40 }, (_, i) => figureOfDay(day(i), more)); chk(then.slice(0, 20).join() === dealt.slice(0, 20).join() && then.indexOf("New") >= 20, "a new figure changes no day of a deck already begun, and comes in with the next", then.indexOf("New"));
 }
 
