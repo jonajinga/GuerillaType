@@ -5,6 +5,24 @@
 
 export const isShared = (id) => String(id || "").includes("--");
 
+/* A poem whose id has changed: the old id and the new one. An old link,
+   a favorite and a best open the poem under its new name. */
+export const MOVED_POEMS = { "alice-gary--november": "alice-cary--november" };
+/* Poems taken off the site: scraps of plays that
+   had been listed as poems. An old link opens the poet's poems, and a
+   list that holds one still has its name. */
+export const GONE_POEMS = {
+  "ernest-dowson--the-scene": { title: "The Scene", author: "Ernest Dowson" },
+  "john-milton--the-argument": { title: "The Argument", author: "John Milton" },
+};
+const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : null);
+export const poemNow = (id) => own(MOVED_POEMS, id) || id;
+export const gonePoem = (id) => own(GONE_POEMS, id);
+/* Where an address with no poem of its own now leads, or "". */
+export function poemMovedTo(id) {
+  return gonePoem(id) ? `/poetry/?by=${id.split("--")[0]}` : poemNow(id) !== id ? poemHref(poemNow(id)) : "";
+}
+
 /* Which shared file holds an id: two hexadecimal figures. */
 export function shardOf(id) {
   let h = 2166136261;
