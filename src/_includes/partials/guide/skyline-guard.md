@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-skyline", "phone", "The Skyline Guard start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Skyline Guard start screen on a phone." %}
+{% guideShot "game-skyline", "phone", "The Skyline Guard start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a gorilla at a launcher named Classic and a city named for its hour, each with an arrow that opens the others, and a wide Start button.", "The Skyline Guard start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-skyline", "computer", "The Skyline Guard start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Skyline Guard start screen on a computer." %}
+{% guideShot "game-skyline", "computer", "The Skyline Guard start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a gorilla at a launcher named Classic and a city named for its hour, each with an arrow that opens the others, and a wide Start button.", "The Skyline Guard start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -19,7 +19,7 @@ A word that reaches a tower brings it down and breaks your combo. A word on its 
 
 ### How a round of Skyline Guard begins and ends
 
-Choose a mode and press **Start**. After the countdown the first wave falls. The four pictures are the hours of the city: Dusk, Snow, Rain, and Dawn. One is drawn by chance before each round, unless you press one. They play the same. Classic ends when every tower is down. Sprint ends after 2 minutes. Pause, then **End round**, ends either one early.
+The first picture is the mode, and the second is the hour of the city: Dusk, Snow, Rain, or Dawn. Press either to choose another, then press **Start**. The hour is drawn by chance before each round until you choose one, and all four play the same. After the countdown the first wave falls. Classic ends when every tower is down. Sprint ends after 2 minutes. Pause, then **End round**, ends either one early.
 
 ### How Skyline Guard is scored
 

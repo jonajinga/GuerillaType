@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-stars", "phone", "The Star Shooter start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a phone." %}
+{% guideShot "game-stars", "phone", "The Star Shooter start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a great asteroid named Classic and a ship named for its kind, each with an arrow that opens the others, and a wide Start button.", "The Star Shooter start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-stars", "computer", "The Star Shooter start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two mode tabs named Classic and Sprint with Classic chosen, and a wide Start button.", "The Star Shooter start screen on a computer." %}
+{% guideShot "game-stars", "computer", "The Star Shooter start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a great asteroid named Classic and a ship named for its kind, each with an arrow that opens the others, and a wide Start button.", "The Star Shooter start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -19,7 +19,7 @@ A word of 7 letters or more is a big asteroid, with a glowing seam. Destroyed, i
 
 ### How a round of Star Shooter begins and ends
 
-Choose a mode and press **Start**. The three pictures are the ships: Dart, Beetle, and Skiff. One is drawn by chance before each round, unless you press one. They turn differently and play the same. After the countdown the asteroids come. In Classic you have 3 lives, the three parts of the ring round your ship. An asteroid that reaches your ship costs one, and the round ends with the third. In Sprint it ends when 60 seconds are up. Pause, then **End round**, ends it early.
+The first picture is the mode, and the second is your ship: Dart, Beetle, or Skiff. Press either to choose another, then press **Start**. The ship is drawn by chance before each round until you choose one. The three turn differently and play the same. After the countdown the asteroids come. In Classic you have 3 lives, the three parts of the ring round your ship. An asteroid that reaches your ship costs one, and the round ends with the third. In Sprint it ends when 60 seconds are up. Pause, then **End round**, ends it early.
 
 ### How Star Shooter is scored
 

@@ -5010,140 +5010,156 @@
   "game-skyline-computer-dark": {
     "file": "game-skyline-computer-dark.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 14100,
-    "sha": "f2dedfb884c25d7fcf200ad39b75d9ff41fa8241a531c5555b4dcf9552c83b19",
+    "height": 1058,
+    "bytes": 67166,
+    "sha": "b2e4802eb4b77a082552c11d1ff42185f69866f2e635a3229225cc731af11c1f",
     "fp": {
       "off": {
-        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
-        "n": 28,
+        "hash": "340972c9c441f62698d275d780eac52b052f2417cb053cd9fa13c02ea2228f79",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
-        "n": 28,
+        "hash": "340972c9c441f62698d275d780eac52b052f2417cb053cd9fa13c02ea2228f79",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-computer-light": {
     "file": "game-skyline-computer-light.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 14726,
-    "sha": "056233305db3c883a178688533b9807deb8f714064e46b4a64cefe37730e78f0",
+    "height": 1058,
+    "bytes": 67710,
+    "sha": "e57c69ffedff66e6cb16480fb9d6e101f582c303822a5e363b7f4bb1aacaac18",
     "fp": {
       "off": {
-        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
-        "n": 28,
+        "hash": "fa6ffcf5bc83305d3e1599b3c71877bde5c1a2a5d947bab4a672e2ae0ec0c03e",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
-        "n": 28,
+        "hash": "fa6ffcf5bc83305d3e1599b3c71877bde5c1a2a5d947bab4a672e2ae0ec0c03e",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-phone-dark": {
     "file": "game-skyline-phone-dark.webp",
     "width": 748,
-    "height": 654,
-    "bytes": 12876,
-    "sha": "fe0859f083fdb1b64205e4ca228792315e0562d144237a08cfc2190b95f86442",
+    "height": 856,
+    "bytes": 35522,
+    "sha": "02b0fb7b101a939b1ddc84ae8b02c7ef11dd34652a8da5301cc872c01a06fc60",
     "fp": {
       "off": {
-        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
-        "n": 28,
+        "hash": "e6804274be32ed09e665264dc54253d8054fc93e56a2b21604d7eb12713035a0",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
-        "n": 28,
+        "hash": "e6804274be32ed09e665264dc54253d8054fc93e56a2b21604d7eb12713035a0",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-phone-light": {
     "file": "game-skyline-phone-light.webp",
     "width": 748,
-    "height": 654,
-    "bytes": 13494,
-    "sha": "0f78dcb0a97699ed50c4e9a8138271375487ca5d15bfc54b0b60e02c9cffe5c9",
+    "height": 856,
+    "bytes": 36190,
+    "sha": "c5dd128e2c87242d0fad57f10e6f0007754475d05f1b1b30f9391c9a0a1c4dbd",
     "fp": {
       "off": {
-        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
-        "n": 28,
+        "hash": "760db53c173831fc6984cf806918e09151c1ee42fa1e78f5fa449e1394d6398a",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
-        "n": 28,
+        "hash": "760db53c173831fc6984cf806918e09151c1ee42fa1e78f5fa449e1394d6398a",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -5306,140 +5322,156 @@
   "game-stars-computer-dark": {
     "file": "game-stars-computer-dark.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 15624,
-    "sha": "5fc9911f7148b06c13acef6da4b5201c4edac7fb01b60c769a0ee228cb190211",
+    "height": 1058,
+    "bytes": 38648,
+    "sha": "8c75571c7a443f8bc75dff3f7dbd8e81dcfdc6345e55b1eab85eb16a1ca2e03c",
     "fp": {
       "off": {
-        "hash": "3d737813f89f927a8424063a214193eed71d715f133fa7a237b283a5a43cfd93",
-        "n": 28,
+        "hash": "cb09e9d7ce7c663a82bdaaaeffce38f79b978fe0303dc1a4801165c404c68edb",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "3d737813f89f927a8424063a214193eed71d715f133fa7a237b283a5a43cfd93",
-        "n": 28,
+        "hash": "cb09e9d7ce7c663a82bdaaaeffce38f79b978fe0303dc1a4801165c404c68edb",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-stars-computer-light": {
     "file": "game-stars-computer-light.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 16376,
-    "sha": "f97677c4dd81cecb9ed812e06260026d8c4fd91b6fc7de21043d57647682f098",
+    "height": 1058,
+    "bytes": 39438,
+    "sha": "6de38d32a663a058f797bd265606ee1f0d8b4841437359629e6880abc8fed84e",
     "fp": {
       "off": {
-        "hash": "a2126aca1878d02b59f8acf30d28d1034ad61c0d1846e8676e93d24b0cac8008",
-        "n": 28,
+        "hash": "dfebc62f04b13fe5679623319c8dc5d9afe62308c0ce260baf456e525394dc3f",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "a2126aca1878d02b59f8acf30d28d1034ad61c0d1846e8676e93d24b0cac8008",
-        "n": 28,
+        "hash": "dfebc62f04b13fe5679623319c8dc5d9afe62308c0ce260baf456e525394dc3f",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-stars-phone-dark": {
     "file": "game-stars-phone-dark.webp",
     "width": 748,
-    "height": 708,
-    "bytes": 14818,
-    "sha": "3072737e103395363e6a810c90925bd23097d74f9e368cccffbe1317a9af3283",
+    "height": 856,
+    "bytes": 23164,
+    "sha": "7ddc32c56f5853b49b7d9e15563bdbb2d3cde3e21bbe8f948746323ace36f12f",
     "fp": {
       "off": {
-        "hash": "0296289d074f6f2f676ac9cff275acfdee8b3c1a817dd6d3e842abf4c7188190",
-        "n": 28,
+        "hash": "e10efa302948339f8ac7b68003aa4881b72b5b8d80bf8e164bd89505eb8133a1",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "0296289d074f6f2f676ac9cff275acfdee8b3c1a817dd6d3e842abf4c7188190",
-        "n": 28,
+        "hash": "e10efa302948339f8ac7b68003aa4881b72b5b8d80bf8e164bd89505eb8133a1",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-stars-phone-light": {
     "file": "game-stars-phone-light.webp",
     "width": 748,
-    "height": 708,
-    "bytes": 15334,
-    "sha": "c1d1bce47f54d174576df6c38e64dc907b44b997b60533502bc76cd84c0d93c5",
+    "height": 856,
+    "bytes": 23598,
+    "sha": "5f1d3d3648c474d7f06058929282f252e74a82d7d903e0b7f2a22a5b07a9e499",
     "fp": {
       "off": {
-        "hash": "0472840436eb91ede19d133774f75e81ecc75b96a94862d85a1faf22e407e64b",
-        "n": 28,
+        "hash": "74f456986e853617b236b883765ad0924d7a32957949e5880e8e3363673bb3d3",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "0472840436eb91ede19d133774f75e81ecc75b96a94862d85a1faf22e407e64b",
-        "n": 28,
+        "hash": "74f456986e853617b236b883765ad0924d7a32957949e5880e8e3363673bb3d3",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
