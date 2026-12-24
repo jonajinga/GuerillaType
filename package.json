@@ -259,6 +259,7 @@
     "rooms": "node scripts/check-rooms.mjs",
     "games-frames": "node scripts/check-games-frames.mjs",
     "css-split": "node scripts/check-css-split.mjs",
+    "build-memory": "node scripts/check-build-memory.mjs",
     "minify": "node scripts/check-minify.mjs",
     "alignment": "node scripts/check-alignment.mjs",
     "punctuation-storm": "node scripts/check-punctuation-storm.mjs",

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
+import { shareData, letPagesGo } from "./lib/build-memory.js";
 import { iconMarkup } from "./lib/icon-family.js";
 import { menuIcon, tabIcon, menuIconsAddress } from "./lib/menu-icons.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
@@ -605,7 +606,10 @@ export function keepUntranslated(html) {
     .join("");
 }
 
-export default function (eleventyConfig) {
+export default async function (eleventyConfig) {
+  shareData(eleventyConfig, "src/_data");
+  /* A server that builds again keeps its pages, to build only what changed. */
+  if (!process.argv.some((a) => /^--(serve|watch|incremental)\b/.test(a))) await letPagesGo();
   // Passthrough
   /* The covers (src/assets/img/covers) go to the data host in the
      production build (lib/data-origin.js): there they are copied to
