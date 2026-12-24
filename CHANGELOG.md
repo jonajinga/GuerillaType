@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 891: a frog who makes waves (2026-12-24)
+
+- Physics' fourth unit, Waves, for age 11 and up (art/stories/waves.mjs, art/subjects/physics-waves.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-waves.md). The water, the ropes, and the dots of the air are drawn to measure.
+
 ## Release 890: 47 more books, 1,900 in all (2026-12-24)
 
 - The next 47 books from Project Gutenberg. First books by Lermontov, D'Annunzio, Blasco Ibáñez, Freud, Kandinsky, Longinus, Margaret Fuller, Crèvecoeur, Eastman, Rebecca West, Marcus Clarke, Emily Post, Crane, and Werner; and gaps in Cooper, Scott, Hardy, Zola, Melville, Kipling, Wharton, Haggard, Meredith, Gissing, Tagore, Hearn, Nietzsche, and Aristotle.
