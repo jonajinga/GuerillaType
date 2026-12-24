@@ -373,7 +373,7 @@ export default {
       /* How near the nearest creature is, and how low the fire (score/music.js). */
       mood() {
         const on = s.phase === "wave", near = s.creatures.reduce((m, c) => Math.max(m, 1 - c.p / (game.light() * 1.45)), 0);
-        return { danger: on ? Math.min(1, near * 1.15 + (s.logs <= 2 ? 0.2 : 0)) : 0, progress: 0, last: on && (s.logs <= 1 || (s.wave === s.waves && s.creatures.some((c) => c.kind === "elder"))), over: s.phase === "dawn" ? true : s.phase === "out" ? false : undefined };
+        return { danger: on ? Math.min(1, near * 1.15 + (s.logs <= 2 ? 0.2 : 0)) : 0, progress: 0, last: on && (s.logs <= 1 || (s.wave === s.waves && s.creatures.some((c) => c.kind === "elder"))), over: s.phase === "dawn" ? true : s.phase === "out" ? false : undefined, score: mode === "tonight" && again ? 0 : s.score };
       },
       destroy() {
         stage.classList.remove("gx-fire");
