@@ -34,3 +34,7 @@ It keeps a child from wandering in, and it is no safe. Someone who knows a brows
 ### Take a place out
 
 On Who is typing?, in your own place, **Delete** takes out a child's place, with everything typed in it, for good. With the last one gone, yours is no longer put away.
+
+### If yours was not put back
+
+Where things of yours are still put away and no child's place is left, a line at the foot of the page says so, and [Who is typing?](/who/) keeps saying it. Sign in to the account you had open, and press **Put them back**. They join what you have made since, and nothing is lost.
