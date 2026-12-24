@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/* Typing Race's road (games/course/road.js; plans/games-art.md): what it must
+   hold in every place, in both themes, on a phone and a wide screen.
+
+     A. Nothing flashes more than twice in a second, by the one counter
+        (scripts/lib/flash.mjs), the race typed at 130 wpm to its end.
+     B. A key reaches its paint in 40 ms at the median, and in under 100 at the
+        slowest twentieth, on a phone's page slowed four times; the median
+        frame is a 60 fps frame. A case over its limit is run twice more and judged by the middle one.
+     C. The five pictures on the start screen are there, one is chosen, and
+        the race is run in the place whose picture is pressed.
+     D. The road loads when a race starts, and not before.
+     E. With less motion the land stands still between two views.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 npm run race-road   (PLACES=city) */
+import { chromium } from "./lib/gate-browser.mjs";
+import { counter } from "./lib/flash.mjs";
+import GAMES from "../src/_data/games.js";
+
+const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, ""), RACE = GAMES.find((g) => g.id === "race"), ALL = RACE.picks.list.map((p) => p.id), PLACES = process.env.PLACES ? process.env.PLACES.split(",") : ALL;
+let pass = 0, fail = 0;
+const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
+const browser = await chromium.launch();
+async function open({ width = 390, height = 844, dark = false, calm = false, phone = width < 700 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: dark ? "dark" : "light", reducedMotion: calm ? "reduce" : "no-preference", serviceWorkers: "block" }), p = await ctx.newPage(), errors = [], asked = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200))); p.on("request", (r) => asked.push(r.url()));
+  await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
+  await p.goto(`${B}/practice/race/?mode=pro`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+  return { ctx, p, errors, asked };
+}
+const go = async (p, place) => { await p.click(`[data-gx-pick="${place}"]`); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 }); };
+const snap = (p) => p.evaluate(() => window.__ttGame.snapshot());
+
+console.log("\nC, D. the pictures, and when the road loads");
+{
+  const { ctx, p, errors, asked } = await open();
+  await p.waitForTimeout(500);
+  const s = await p.evaluate(() => ({ all: document.querySelectorAll("[data-gx-pick] img").length, on: document.querySelectorAll('[data-gx-pick][aria-pressed="true"]').length, whole: [...document.querySelectorAll("[data-gx-pick] img")].every((i) => i.naturalWidth > 0), side: document.documentElement.scrollWidth <= innerWidth }));
+  chk(s.all === 5 && s.on === 1 && s.whole && s.side, "five pictures, one chosen", JSON.stringify(s));
+  chk(!asked.some((u) => /\/games\/course\//.test(u)), "no part of the road is asked for before Start");
+  await go(p, "desert");
+  chk((await snap(p)).place === "desert" && asked.some((u) => /\/games\/course\/road\.js/.test(u)), "the race is run in the place that was pressed");
+  chk(!errors.length, "no page error", errors.join(" | ")); await ctx.close();
+}
+
+console.log("\nA. flashing");
+const flash = async (place, view) => {
+  const { ctx, p, errors } = await open(view); await p.evaluate(() => { window.requestAnimationFrame = ((real) => (f) => (window.__hold ? 0 : real(f)))(window.requestAnimationFrame.bind(window)); });
+  await go(p, place);
+  const out = await p.evaluate(async ({ src, place, dark }) => {
+    window.__hold = true; const make = new Function(`return (${src})`)();
+    const { createRoad } = await import("/assets/js/games/course/road.js"), { ownFigure } = await import("/assets/js/games/own-figure.js"), at = document.getElementById("gx-stage"), w = at.clientWidth, h = at.clientHeight, box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;visibility:hidden`; document.body.append(box);
+    const N = 165, road = createRoad(box, { place, dark, chars: N, rival: { id: "fox" }, own: { id: "gate", who: "gorilla", figureOf: await ownFigure() } }); road.resize(w, h, 1); await new Promise((r) => setTimeout(r, 500));
+    const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = make(cw, ch, z); let at0 = 0, f = 0, won = 0;
+    for (; f < 60 * 18 && won < 90; f++) { const t = f / 60, you = Math.min(N, Math.floor(t * (130 * 5) / 60)); if (you > at0) { at0 = you; if (you % 23 === 0) road.wrong(); road.key(you); if (you % 6 === 0) road.word(true); } if (you >= N) { if (!won) road.win(); won++; } road.step(1 / 60, { you, rival: Math.min(N, t * 500 / 60) }); x.drawImage(road.whole(undefined, 1), 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t); }
+    return n.sum(f / 60);
+  }, { src: counter.toString(), place, dark: !!view.dark });
+  chk(out.light.most <= 2 && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark" : "light"}: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most} ${errors.join(" ")}`); await ctx.close();
+};
+for (const place of PLACES) await Promise.all([flash(place, { width: 390, height: 844, dark: true }), flash(place, { width: 1280, height: 800 })]);
+
+console.log("\nB. a key and its paint");
+const speed = async (place) => {
+  const { ctx, p } = await open(); await go(p, place); const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await p.evaluate(() => { window.__late = []; window.__gap = []; addEventListener("keydown", (e) => { const at = e.timeStamp; requestAnimationFrame(() => { const m = new MessageChannel(); m.port1.onmessage = () => window.__late.push(performance.now() - at); m.port2.postMessage(0); }); }, true); let l = 0; const f = (t) => { if (l) window.__gap.push(t - l); l = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  let due = Date.now(); for (let i = 0; i < 60; i++) { const s = await p.evaluate(() => window.__ttGame.snapshot().next); if (!s) break; await p.keyboard.press(s === " " ? "Space" : s); due += 133; await p.waitForTimeout(Math.max(1, due - Date.now())); }
+  const r = await p.evaluate(() => { const q = (a, k) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * k)]; return { median: q(window.__late, 0.5), slow: q(window.__late, 0.95), frame: q(window.__gap, 0.5) }; }); await ctx.close(); return r;
+};
+for (const place of PLACES) {
+  const runs = [await speed(place)]; const good = (r) => r.median <= 40 && r.slow < 100 && r.frame <= 17.5; if (!good(runs[0])) runs.push(await speed(place), await speed(place));
+  const mid = (k) => runs.map((r) => r[k]).sort((a, b) => a - b)[runs.length >> 1], r = { median: mid("median"), slow: mid("slow"), frame: mid("frame") };
+  chk(good(r), `${place}: a key reaches its paint in time`, `median ${r.median.toFixed(1)}, slowest twentieth ${r.slow.toFixed(1)}, frame ${r.frame.toFixed(1)} ms; ${runs.length} run${runs.length > 1 ? "s" : ""}`);
+}
+
+console.log("\nE. less motion");
+{
+  const { ctx, p, errors } = await open({ calm: true }); await go(p, "coast");
+  const at = () => p.evaluate(() => { const e = document.querySelectorAll(".gx-race__road > div"); return [...e].map((x) => x.style.transform).filter((t) => /translate3d\(-?\d/.test(t)).slice(0, 3).join(); });
+  const seen = []; for (let i = 0; i < 6; i++) { const s = await snap(p); await p.keyboard.type(s.text.slice(s.cursor, s.cursor + 2), { delay: 20 }); await p.waitForTimeout(120); seen.push(await at()); }
+  chk(new Set(seen).size <= 2 && !errors.length, "the land does not slide under a car that moves", `${new Set(seen).size} views; ${errors.join(" ")}`); await ctx.close();
+}
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

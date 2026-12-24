@@ -258,28 +258,23 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fall--single .gx-fall__bar{grid-column:1 / -1}
 
 /* ── Typing Race ─────────────────────────────────────────────── */
-.gx-race{display:flex;flex-direction:column;justify-content:center;gap:var(--space-3)}
-.gx-race__track{display:flex;flex-direction:column;gap:var(--space-2)}
-.gx-race__lane{display:flex;align-items:center;gap:var(--space-3)}
-.gx-race__who{flex:0 0 3.5rem;font-size:var(--fs-200);color:var(--fg-2)}
-.gx-race__road{position:relative;flex:1 1 auto;height:48px;border-bottom:1px dashed var(--rule);border-right:3px solid var(--fg-0)}
-.gx-race__car{position:absolute;left:0;bottom:4px;display:flex;will-change:transform;color:var(--fg-0)}
-.gx-race__car .icon{width:34px;height:34px}
-.gx-race__car[data-who="ghost"]{color:var(--fg-2)}
-.gx-race__note{margin:0;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
-/* The record: whose run the ghost is, over the race and on the end card. */
-.gx-race__note:has(.icon),.gx-race__whose{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.gx-arena > .gx-race{max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:#6d8fa4}
+.gx-race__road{position:absolute;inset:0;overflow:hidden;contain:strict}
+/* Whose run the record is, on a plate over the road and on the end card. */
+.gx-race__note{position:absolute;left:50%;bottom:var(--space-2);transform:translateX(-50%);width:max-content;max-width:calc(100% - var(--space-5));margin:0;padding:var(--space-1) var(--space-3);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-size:var(--fs-200)}
+.gx-race__note,.gx-race__whose{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow-wrap:anywhere}
+/* The photograph of the finish, over the end card's title. */
+.gx-race__photo{display:block;width:min(100%,24rem);height:clamp(7rem,18vh,14rem);object-fit:cover;object-position:50% 78%;margin:0 auto var(--space-4);border:6px solid #fffdf6;box-shadow:0 6px 18px rgba(20,14,24,.3);transform:rotate(-1.5deg)}
 .gx-race__whose{margin:var(--space-3) 0;font-size:var(--fs-200);color:var(--fg-2)}
 .gx-race__note .icon,.gx-race__whose .icon{flex:none;width:1rem;height:1rem;margin-inline-end:var(--space-2)}
-.gx-arena[data-compact] .gx-race__road{height:34px}
-.gx-arena[data-compact] .gx-race__car .icon{width:26px;height:26px}
 .gx-arena[data-compact] .gx-race__note{display:none}
 .gx-typed--tape{padding:0;position:relative}
 .gx-tape__win{flex:0 0 auto;width:calc(var(--gx-cell, 14px) * var(--gx-cols, 20));margin:0 auto;overflow:hidden}
 .gx-tape{display:flex;white-space:pre;font-size:var(--gx-tape,22px);will-change:transform}
-/* A phone: three lines, the current one in the middle. */
-.gx-typed--lines{height:calc(var(--gx-lh, 34px) * 3 + 4px)}
-.gx-typed--lines .gx-tape__win{height:calc(var(--gx-lh, 34px) * 3)}
+/* Whole lines: three on a phone, with the current one in the middle, two on a
+   computer, and one when the screen is short. */
+.gx-typed--lines{height:calc(var(--gx-lh, 34px) * var(--gx-rows, 2) + 4px);min-height:0}
+.gx-typed--lines .gx-tape__win{height:calc(var(--gx-lh, 34px) * var(--gx-rows, 2))}
 .gx-typed--lines .gx-tape{display:block;transition:transform .12s ease-out}
 .gx-tape__line{display:flex;align-items:center;height:var(--gx-lh, 34px)}
 .gx[data-reduced] .gx-typed--lines .gx-tape,:root[data-motion="off"] .gx-typed--lines .gx-tape{transition:none}
@@ -429,6 +424,14 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-end__best .results__chip-v{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .gx-end__stat--won dd{color:var(--good)}
 @media (forced-colors:active){.gx-end__best .results__chip{outline:1px solid CanvasText}}
+
+/* The pictures on a start screen (games/picks.js). */
+.gx-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-2)}
+.gx-pick{display:flex;flex-direction:column;gap:2px;padding:3px;border:0;border-radius:var(--radius);background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-200);cursor:pointer}
+.gx-pick img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
+.gx-pick[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg-0);color:var(--fg-0);font-weight:var(--fw-semibold)}
+/* Five of them: only the chosen one shows its name. */
+#gx[data-game="race"] .gx-pick:not([aria-pressed="true"]) span{opacity:0}
 
 /* ── Fireworks (games/fireworks.js): a night sky of its own in both
    themes, the typed line under it in ink and paper ──

@@ -1,17 +1,16 @@
-/* The player's own gorilla at golf (lib/og/figure.js for its head and what
+/* The player's own gorilla at golf (og/figure.js for its head and what
    it wears), standing to the ball and seen from in front, so that the club
    swings in the plane of the picture and the ball flies to the right. In ink
    and paper, as the mascot always is, with the G board slung on its back.
 
    Its feet are at 0, 0 and it is about 150 units tall. */
-import { figureSvgWith } from "../../og/figure.js";
-import { headOf, whoOf, furOf, bustOn, css, mix, TAU } from "./paint.js";
+import { headOf, headOn, furOf, css, mix, TAU } from "./paint.js";
 
 const D = Math.PI / 180;
 export function makeGolfer({ L, own }) {
   const ink = css(L.paint("#17120f")), fur = furOf(own, L), paper = css(mix(L.paint("#f6efe0"), "#fff3dc", L.night ? 0.42 : 0.1)), rim = css(mix(L.paint("#8a5a3c"), "#ffb070", L.night ? 0.2 : 0.35));
-  const make = (face, i, p) => figureSvgWith(own.headOf, { who: own.who, band: own.band, worn: own.worn, face, view: "front", crop: "bust", size: 460, ink: i, paper: p, seed: "golf" + face }).svg, head = (face) => headOf(make, face, ink, paper);
-  make.id = "golf" + whoOf(own); for (const f of ["determined", "original", "grin", "surprised"]) head(f);
+  const head = (face) => headOf(own, face, ink, paper);
+  for (const f of ["determined", "original", "grin", "surprised"]) head(f);
   /* q: 0 standing to the ball, 1 at the top of the swing. f: 0 at the
      strike, 1 at the end of it. */
   function pose(q, f) {
@@ -36,7 +35,7 @@ export function makeGolfer({ L, own }) {
     /* a chest line, the strap */
     g.strokeStyle = paper; g.lineWidth = 2.8; g.beginPath(); g.moveTo(-24 + tw * 4, -113 + breath); g.quadraticCurveTo(8 + tw * 4, -84, 25, -50); g.stroke();
     /* the head */
-    const img = head(face) || head("determined"); if (img) { g.save(); g.translate(5 + tw * 5, -139 + breath + Math.abs(tw) * 1.4); g.rotate(nod + tw * 0.05); bustOn(g, img, 80); g.restore(); }
+    const img = head(face) || head("determined"); if (img) { g.save(); g.translate(5 + tw * 5, -139 + breath + Math.abs(tw) * 1.4); g.rotate(nod + tw * 0.05); headOn(g, img, 0.385); g.restore(); }
     if (glass) { const x = 5 + tw * 5, y = -141 + breath, a = g.createRadialGradient(x - 14, y - 18, 6, x, y, 54); a.addColorStop(0, "rgba(255,255,255,.34)"); a.addColorStop(0.5, "rgba(190,220,255,.1)"); a.addColorStop(1, "rgba(190,220,255,.26)"); g.fillStyle = a; g.beginPath(); g.arc(x, y, 53, 0, TAU); g.fill(); g.strokeStyle = "#eef2f8"; g.lineWidth = 2.6; g.stroke(); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 44, 3.5, 4.3); g.stroke(); }
     /* the arms, both to the grip */
     if (joy > 0.4) { g.strokeStyle = fur; g.lineWidth = 15; g.beginPath(); g.moveTo(-31, -103); g.quadraticCurveTo(-58, -112, -53, -152); g.stroke(); } else { g.strokeStyle = fur; g.lineWidth = 14; g.beginPath(); g.moveTo(-31 + tw * 6, -103 + breath); g.quadraticCurveTo((-31 + p.hx) / 2 - 17 + tw * 6, (-103 + p.hy) / 2 + 4, p.hx, p.hy); g.stroke(); }

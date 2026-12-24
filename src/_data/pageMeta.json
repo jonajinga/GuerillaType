@@ -498,7 +498,7 @@
  },
  "/practice/race/": {
   "title": "Typing Race against a ghost",
-  "description": "Race a ghost that types at a speed you choose, and finish the text before it does."
+  "description": "Drive a road at the speed you type, and finish the text before the other car does."
  },
  "/practice/guard/": {
   "title": "Skyline Guard typing game",

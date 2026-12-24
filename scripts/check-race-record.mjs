@@ -116,9 +116,9 @@ if (!API) {
     for (let i = 0; i < 14; i++) { const s = await snap(p); seen.push([s.gameMs, s.ghostAt]); if (i < 9) await p.keyboard.type(TEXT[i]); await p.waitForTimeout(450); }
     const off = seen.filter(([t, at]) => at !== stood(TEXT, 260, t));
     chk(off.length === 0 && seen.at(-1)[1] > 12, `C. ${tag}: the ghost stands where the recording's cursor stood`, JSON.stringify(off.slice(0, 4)));
-    const note = await p.evaluate(() => ({ text: document.querySelector(".gx-race__note").textContent, icon: !!document.querySelector(".gx-race__note svg"), lanes: [...document.querySelectorAll(".gx-race__who")].map((e) => e.textContent).join() }));
-    chk(note.text === "Recording: BrassKestrel482, 96.41 wpm" && note.icon && note.lanes === "You,Record", `D. ${tag}: the recording is named, with its speed`, JSON.stringify(note));
-    const cuts = await cut(p, ".gx-race__note, .gx-race__who, .gx-stat__value, .gx-stat__label");
+    const note = await p.evaluate(() => ({ text: document.querySelector(".gx-race__note").textContent, icon: !!document.querySelector(".gx-race__note svg"), other: window.__ttGame.snapshot().rival }));
+    chk(note.text === "Recording: BrassKestrel482, 96.41 wpm" && note.icon && note.other === "the record", `D. ${tag}: the recording is named, with its speed`, JSON.stringify(note));
+    const cuts = await cut(p, ".gx-race__note, .gx-stat__value, .gx-stat__label");
     chk(cuts.length === 0, `D. ${tag}: nothing is cut off while racing`, cuts.join(" | "));
     await shot(p, `race-${view.name}-${scheme}`);
     for (const c of TEXT.slice(9)) await p.keyboard.type(c);
@@ -130,7 +130,7 @@ if (!API) {
     });
     chk(/New personal best|You beat the record/.test(e.title) && e.kept && e.kept.wins === 1 && e.kept.highScore > 0, `E. ${tag}: the win is kept under a key of its own`, JSON.stringify(e.kept));
     chk(e.best === 45, `E. ${tag}: and leaves the speed of Your best alone`, String(e.best));
-    chk(/Record96\.41 wpm/.test(e.stats) && e.whose === "Recording: BrassKestrel482" && e.who === "Record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, e.stats);
+    chk(/The record96\.41 wpm/.test(e.stats) && e.whose === "Recording: BrassKestrel482" && e.who === "The record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, e.stats);
     chk((await cut(p, ".gx-end__stat dd, .gx-end__title, .gx-strip__cap span, .gx-race__whose")).length === 0, `D. ${tag}: nothing is cut off on the end card`);
     chk(e.board === "" && !p.sent.some((x) => /\/lb\//.test(x)), `E. ${tag}: nothing is posted`, p.sent.join(" "));
     await p.waitForTimeout(1200);

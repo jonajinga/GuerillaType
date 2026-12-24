@@ -15,7 +15,7 @@
 import { person } from "../scenery/kit.js";
 import { BOATS } from "../scenery/parts.js";
 import { light, plane, sheet, sprite, film, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
-import { makeCar, RIVAL } from "./cars.js";
+import { makeCar } from "./cars.js";
 import { LANDS, falling, later, TALL, ROAD, SEA, COATS, HAIR, SKIN, smooth, post } from "./lands.js";
 
 export const STEP = 25;
@@ -31,7 +31,7 @@ function gate(g, k, x, t, reduced) {
   post(g, k, x - 30, -14, 250);
 }
 
-export function createRoad(host, { mode = "easy", place = "coast", chars = 160, dark = false, own, reduced = false, onEvent = () => {} }) {
+export function createRoad(host, { rival: who = { id: "toad" }, place = "coast", chars = 160, dark = false, own, reduced = false, onEvent = () => {} }) {
   const land = LANDS[place] || LANDS.coast, L = light(land.hours[dark ? 1 : 0], land.season), k = (q) => css(L.paint(q)), len = chars * STEP;
   let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, sky = null, you, rival, boats = [], g = null, fx, crowd, cloth, water, way, sp = null, films = null, seaAt = -9, wayAt = -9, fxAt = -9;
   const r = mulberry32(chars * 7 + 3), at0 = 0.33;
@@ -63,7 +63,7 @@ export function createRoad(host, { mode = "easy", place = "coast", chars = 160, 
     if (land.falls && !reduced) { const hh = h, veil = sheet(host, w + 60, hh * 2, 1); falling(veil.g, land.falls, w + 60, hh * 2, r); /* the second half is the first again, so that the fall never shows a seam */ veil.g.clearRect(0, hh, w + 60, hh); veil.g.drawImage(veil.cv, 0, 0, w + 60, hh, 0, hh, w + 60, hh); veil.cv.style.willChange = "transform"; veil.cv.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${land.falls === "rain" ? -14 : 0}px,${hh}px,0)` }], { duration: land.falls === "rain" ? 620 : 9000, iterations: Infinity }); }
     way = sheet(host, w, h, 1); way.cv.style.height = 56 * S + "px"; way.cv.style.bottom = "auto"; way.cv.style.top = 0; way.cv.height = Math.round(56 * S * res); way.cv.width = Math.round(w * res); seaAt = wayAt = -9;
     boats = [{ x: W * 0.36, y: -SEA + 46, s: 0.42, go: 5, kind: "sail" }, { x: W * 0.9, y: -SEA + 20, s: 0.24, go: -3, kind: "trawler" }, { x: W * 1.25, y: -SEA + 58, s: 0.5, go: 4, kind: "sail" }, { x: W * 0.1, y: -SEA + 14, s: 0.18, go: 3, kind: "sail" }];
-    you = makeCar("own", { L, k: S * res * 1.05, own }); rival = makeCar(RIVAL[mode] || "toad", { L, k: S * res });
+    you = makeCar("own", { L, k: S * res * 1.05, own }); rival = makeCar(who.id || "own", { L, k: S * res, own: who.own || null, paint: who.paint || null });
     folk = Array.from({ length: 16 }, (_, i) => ({ x: len - 190 + i * 30 + r() * 16, o: { coat: COATS[Math.floor(r() * 9)], hair: HAIR[Math.floor(r() * 6)], skin: SKIN[Math.floor(r() * 5)], hat: r() < 0.3 ? "#d9b04c" : null, does: r() < 0.75 ? "cheers" : "lifts", turn: -1 }, s: 50 + r() * 9, at: r() * 6, up: 0 }));
     sp.gate.paint((c) => gate(c, k, 0, 0.6, true)); for (const [q, car] of [["youUnder", you], ["rivalUnder", rival]]) sp[q].paint((c) => car.draw(c, 0, 0, 1, { under: true })); for (const q of ["youUnder", "rivalUnder"]) sp[q].show(L.night); sp.youPip = sprite(host, [-26, -34, 52, 38], S, res); sp.rivalPip = sprite(host, [-26, -34, 52, 38], S, res); strip(); pips(); draw(); setTimeout(pips, 350); for (const q of ["gate", "youUnder", "rivalUnder"]) sp[q].keep();
   }
@@ -178,7 +178,7 @@ export function createRoad(host, { mode = "easy", place = "coast", chars = 160, 
     for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? "#f6eedd" : "#141218"; g.fillRect(x1 + i * 4, y - 10 + j * 4, 4, 4); }
   }
   return {
-    resize, step, draw, ...ev, state: st, whole, get size() { return { w, h, S, W, res }; }, L,
+    resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res }; }, L,
     /* The photograph: the line, as it is at this moment. */
     photo() { for (const q of ["near", "town", "hills"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); return out; },
   };
