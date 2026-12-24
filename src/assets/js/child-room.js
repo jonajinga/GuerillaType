@@ -5,6 +5,7 @@
 
 import { deleteProfile, getActive, getProfiles, newProfile, runningProfileId } from "./profiles.js";
 import { readRoom } from "./room.js";
+import { forget, forgetChild } from "./key-weeks.js";
 import { forgetRooms, readAside, writeAside, writeRoom } from "./room-move.js";
 
 const PROFILES = "tt:profiles", ACTIVE = "tt:active-profile", META = "tt:meta";
@@ -73,8 +74,10 @@ export async function removeChild(id) {
     await writeAside("child", aside);
   }
   writeRoom({ kids });
+  forgetChild(id);
 }
 export async function wipeChildren() {
   await forgetRooms();
+  forget();
   for (const n of DBS) await drop(`${n}-child`);
 }
