@@ -199,6 +199,13 @@ console.log("\nF. what moves, and when");
     chk((await flames(f.p)).join() === "still,true", "and rests while a run is on", await flames(f.p)); await f.done();
     const q = await open("/privacy/", { init: lit, reducedMotion: "reduce" }); await down(q.p); await q.p.waitForTimeout(300);
     chk((await flames(q.p)).join() === "still,true", "with less motion asked for, it is one still flame", await flames(q.p)); await q.done();
+    /* A window made narrower draws the camp smaller, and so its fire anew: once it was put out twice, and never lit again. */
+    const z = await open("/privacy/", { init: lit }); await down(z.p); const before = errors.length, size = () => z.p.evaluate(() => document.querySelector(".site-footer").style.getPropertyValue("--cz")), wide = await size();
+    await z.p.evaluate(() => { window.__fire = document.querySelector(".foot-flames"); });
+    await z.p.setViewportSize({ width: 1290, height: 900 }); await down(z.p); await z.p.waitForFunction(() => document.querySelector(".foot-flames") !== window.__fire, null, { timeout: 8000 }).catch(() => {});
+    const small = await size(), anew = await z.p.evaluate(() => document.querySelector(".foot-flames") !== window.__fire);
+    await z.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still")); await z.p.evaluate(() => document.body.setAttribute("data-running", "")); await z.p.waitForTimeout(200); await z.p.evaluate(() => document.body.removeAttribute("data-running")); await z.p.waitForTimeout(200);
+    const lives = await burns(z.p); chk(wide !== small && anew && lives.join() === "burns,true" && errors.length === before, "in a window made narrower the fire is drawn anew, and burns on", { wide, small, anew, lives, errors: errors.slice(before) }); await z.done();
     const n = await open("/privacy/", { init: () => { delete window.Worker; } }); await n.p.evaluate(lit); await n.p.reload({ waitUntil: "load" }); await down(n.p); await n.p.waitForTimeout(300);
     const two = await burns(n.p); chk(two.join() === "burns,true", "and without a worker it burns all the same", two); await n.done();
   }

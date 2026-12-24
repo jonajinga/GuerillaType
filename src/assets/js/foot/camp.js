@@ -101,8 +101,11 @@ async function boot() {
   function light(at, L) {
     const box = camp.querySelector(".foot-flames"), base = Number(L.vars.glow) || 0;
     if (!burning || burning.box !== box || burning.res !== at.near) {
-      if (burning) burning.out();
-      if (burning && box === burning.box) { box.replaceWith(box.cloneNode()); camp.querySelector(".foot-glow").replaceWith(camp.querySelector(".foot-glow").cloneNode()); return light(at, L); }
+      /* Put out once and forgotten, before the light is made again. A canvas a
+         worker has drawn on cannot be handed over twice, so a new one stands in. */
+      const old = burning; burning = null;
+      if (old) old.out();
+      if (old && box === old.box) { box.replaceWith(box.cloneNode()); camp.querySelector(".foot-glow").replaceWith(camp.querySelector(".foot-glow").cloneNode()); return light(at, L); }
       const now = camp.querySelector(".foot-flames"); burning = now ? Object.assign(kindle(now, camp.querySelector(".foot-glow"), Number(now.dataset.fire), at.near, base), { box: now, res: at.near }) : null;
     } else burning.tell({ light: base });
     burn();
