@@ -429,8 +429,8 @@ const BOTH_BUILDS = ["boot-recovery", "keyboard-one-for-one", "page-marks", "sma
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
-/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames"];
+/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; quarters-perf slows the CPU four times and times the picture's draw) */
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "fireworks", "race-road", "golf-links"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",

@@ -1,0 +1,8 @@
+---
+permalink: /data/pictures.json
+eleventyExcludeFromCollections: true
+---
+{#- The picture library's catalog (src/_data/pictureLibrary.js), read by
+    the chooser in Settings and by a daily picture of one kind or tone.
+    Empty in a build with no data host. -#}
+{{ pictureLibrary.file | dump | safe }}

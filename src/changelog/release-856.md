@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 856
 date: 2026-12-24
-order: tba
+order: 888
 title: "Keep the Fire has Tonight and The watch"
 labels: [games]
 ---

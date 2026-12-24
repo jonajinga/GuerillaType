@@ -11,8 +11,13 @@
    Unlike the other games, here a wrong key has to be deleted: that is
    the game. A scorecard ends the round.
 
-   Nothing moves but the cursor, so reduced motion changes nothing. The
-   holes are on the page (src/_data/golfHoles.js); the rules are
+   Above the text is the hole itself (games/course/links.js): the line
+   that is typed is the line the ball flies, and where it will come down
+   shows what the strokes over par have cost. The picture knows nothing
+   of the rules, and loads when a round starts. The whole text always
+   shows, as large as it did before there was a picture, and the picture
+   has the room that is left (docs/gates.md, typing-golf). With less
+   motion the ball is at once where it falls. The holes are on the page (src/_data/golfHoles.js); the rules are
    games/golf-rules.js, which the gate reads in Node. */
 
 import { typesLetter } from "./words.js";
@@ -48,8 +53,12 @@ function showCamp(on) {
   import("../social/camp-golf.js").then((m) => m.showCampCard(root)).catch(() => {});
 }
 
+/* The last round's photograph, for its end card. */
+let photo = null;
+
 export default {
   id: "golf",
+  sounds: { wrong: { ms: 90, make: (v) => { v.tone({ from: 180, to: 120, ms: 90, peak: 0.3 }); v.noise({ band: 700, ms: 50, peak: 0.16 }); } } },
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,;:'\"!?-",
   hud: [
@@ -65,7 +74,14 @@ export default {
   skipBoard: (mode) => mode === "daily" && readDay() === utcDay(),
   notCounted: (mode) => (mode === "daily" ? "Not posted: only your first round of today's course, played to its ninth hole, goes on the board." : ""),
 
-  create(api, mode) {
+  /* The photograph of the round's best hole, over the scorecard. */
+  afterEnd({ root }) {
+    root.querySelectorAll(".gx-photo").forEach((e) => e.remove());
+    if (photo) { photo.className = "gx-photo gx-photo--golf"; photo.setAttribute("aria-hidden", "true"); (root.querySelector(".gx-end__table") || root).before(photo); }
+    photo = null;
+  },
+
+  async create(api, mode) {
     /* A round with a game board's ticket (games/shell.js) draws its holes
        from the ticket's seed, so the account service can play it again
        (golf-rules.js, replayGolf). */
@@ -83,18 +99,29 @@ export default {
     let points = 0, saidErr = false;
 
     stage.classList.add("gx-golf");
-    stage.innerHTML = `<div class="gx-golf__box">
-        <p class="gx-golf__hole" aria-hidden="true"></p>
+    stage.innerHTML = `<div class="gx-golf__scene"></div>
+      <div class="gx-golf__plate"><ol class="gx-golf__card" aria-hidden="true"></ol><p class="gx-golf__result" aria-hidden="true" hidden></p></div>
+      <div class="gx-golf__box">
         <p class="gx-golf__text" aria-hidden="true"></p>
-        <p class="gx-golf__by" aria-hidden="true"></p>
-        <p class="gx-golf__result" aria-hidden="true" hidden></p>
-        <ol class="gx-golf__card" aria-hidden="true"></ol>
+        <p class="gx-golf__by" aria-hidden="true"${mode === "long" ? "" : " hidden"}></p>
       </div>`;
-    const holeEl = stage.querySelector(".gx-golf__hole");
+    const sceneEl = stage.querySelector(".gx-golf__scene");
+    const boxEl = stage.querySelector(".gx-golf__box");
     const textEl = stage.querySelector(".gx-golf__text");
     const byEl = stage.querySelector(".gx-golf__by");
     const resultEl = stage.querySelector(".gx-golf__result");
     const cardEl = stage.querySelector(".gx-golf__card");
+    /* The course and the figures load here, when a round is to be played. */
+    photo = null;
+    const [{ createLinks }, { createTunes }, { ownFigure }, { parsePicture }, { shownPicture }] = await Promise.all([import("./course/links.js"), import("./course/tunes.js"), import("./own-figure.js"), import("../og/picture.js"), import("../social/my-picture.js")]);
+    let who = "gorilla";
+    try { who = (parsePicture(shownPicture()) || {}).who || who; } catch { /* the plain gorilla will do */ }
+    const tunes = createTunes({ bus: api.soundBus });
+    const links = createLinks(sceneEl, { own: { id: "own", who, figureOf: await ownFigure() }, reduced: api.reduced });
+    let landed = -1, best = Infinity;
+    links.on = (e) => { if (e === "strike") tunes.crack(); else { tunes[e](); landed = 0; } };
+    /* The players' pictures come a moment after the course. */
+    const late = [120, 400, 900].map((ms) => setTimeout(() => { if (!api.gameMs) links.still(); }, ms));
 
     const overSoFar = () => card.reduce((n, c) => n + c.over, 0) + (h >= 0 && h < holes.length && !between ? Math.max(0, strokes - pos) : 0);
     function paintHud() {
@@ -102,14 +129,38 @@ export default {
       api.hud("par", String(text.length));
       api.hud("over", overText(overSoFar()));
     }
+    let cells = [], bad = null, seen = 0;
+    function layText() {
+      textEl.innerHTML = text.map((ch) => `<span class="gx-golf__c${ch === " " ? " is-space" : ""}">${esc(ch)}</span>`).join("");
+      cells = [...textEl.children];
+      seen = 0;
+      bad = document.createElement("span");
+      bad.className = "gx-golf__c is-bad";
+    }
     function paintText() {
-      let html = "";
-      text.forEach((ch, i) => {
-        if (i === pos && err !== null) html += `<span class="gx-golf__c is-bad">${err === " " ? "&nbsp;" : esc(err)}</span>`;
-        const cls = (i < pos ? "is-done" : i === pos && err === null ? "is-cur" : "") + (ch === " " ? " is-space" : "");
-        html += `<span class="gx-golf__c${cls.trim() ? " " + cls.trim() : ""}">${esc(ch)}</span>`;
-      });
-      textEl.innerHTML = html;
+      /* Only the cells between the last place and this one can have changed. */
+      for (let i = Math.min(pos, seen); i <= Math.max(pos, seen); i++) if (cells[i]) { cells[i].classList.toggle("is-done", i < pos); cells[i].classList.toggle("is-cur", i === pos && err === null); }
+      seen = pos;
+      if (err === null || !cells[pos]) { bad.remove(); return; }
+      bad.textContent = err === " " ? "\u00a0" : err;
+      if (bad.nextSibling !== cells[pos]) cells[pos].before(bad);
+    }
+    /* The text's room is the most that any of the nine needs at this width,
+       so the picture keeps its size from hole to hole. */
+    function fit(w, height) {
+      const was = [...textEl.childNodes];
+      const by = byEl.textContent;
+      let most = 0;
+      boxEl.style.minHeight = "";
+      for (const x of holes) { textEl.textContent = x.text; byEl.textContent = x.by || ""; most = Math.max(most, boxEl.offsetHeight); }
+      textEl.replaceChildren(...was); byEl.textContent = by;
+      boxEl.style.minHeight = most + "px";
+      const room = height - most;
+      /* A screen too short for both shows the text alone. */
+      const shown = room >= 84;
+      stage.toggleAttribute("data-bare", !shown);
+      sceneEl.style.height = shown ? room + "px" : "0";
+      if (shown) links.resize(w, room, devicePixelRatio || 1);
     }
     function paintCard() {
       cardEl.innerHTML = Array.from({ length: holes.length }, (_, i) => {
@@ -130,7 +181,8 @@ export default {
       const hole = holes[h];
       text = [...hole.text];
       pos = 0; err = null; strokes = 0; backs = 0; between = false; firstAt = -1; saidErr = false;
-      holeEl.innerHTML = `Hole ${h + 1} of ${holes.length} <span class="gx-golf__par">Par ${text.length}</span>`;
+      layText();
+      links.hole(h, text.length);
       byEl.textContent = hole.by || "";
       resultEl.hidden = true;
       paintAll();
@@ -141,7 +193,9 @@ export default {
       const over = Math.max(0, strokes - text.length);
       card.push({ par: text.length, strokes, over, backs });
       points += pointsFor(over);
-      api.sound(over === 0 ? "power" : "hit");
+      tunes.swish();
+      links.strike(over);
+      landed = -1;
       if (firstAt >= 0) { typingMs += Math.max(0, lastAt - firstAt); chars += Math.max(0, text.length - 1); }
       if (daily && !replay && card.length >= holes.length) writeDay(day);
       between = true;
@@ -188,7 +242,17 @@ export default {
         if (!holes.length) { api.end({ title: "No holes to play" }); return; }
         startHole(0);
       },
-      frame(dt) {
+      resize(w, height) { fit(w, height); },
+      frame(dt, at, drawn = true) {
+        if (!stage.hasAttribute("data-bare")) { links.step(dt / 1000); if (drawn) links.draw(); }
+        tunes.keep("golf");
+        /* A photograph a moment after the ball lies still, of the hole with
+           the fewest strokes over par, and the latest of those. */
+        if (landed >= 0 && (landed += dt) > 300) {
+          landed = -1;
+          const over = card.length ? card[card.length - 1].over : Infinity;
+          if (over <= best) { best = over; photo = links.photo(); }
+        }
         if (!between) return;
         nextIn -= dt;
         if (nextIn > 0) return;
@@ -201,15 +265,20 @@ export default {
         /* While a wrong key stands, nothing more is typed. */
         if (err !== null) return "bad";
         if (typesLetter(ch, text[pos])) {
+          const gap = firstAt < 0 ? 0 : (api.gameMs - lastAt) / 1000;
           if (firstAt < 0) firstAt = api.gameMs;
           lastAt = api.gameMs;
           pos++;
           strokes++;
+          const space = text[pos - 1] === " ", high = links.key(pos, gap, space);
+          tunes.point(high, (pos / text.length) * 0.9 - 0.45);
+          if (space) tunes.space(high);
           if (pos >= text.length) { finishHole(); return "done"; }
           paintText(); paintHud(); paintLine();
           return "ok";
         }
         err = ch;
+        links.wrong(pos);
         paintText(); paintHud(); paintLine();
         if (!saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
         return "bad";
@@ -226,13 +295,15 @@ export default {
         else pos = word ? wordStart(text.join(""), pos) : pos - 1;
         strokes++;
         backs++;
+        links.back(pos, Math.max(0, strokes - pos));
+        tunes.back();
         paintText(); paintHud(); paintLine();
         api.nextKey(text[pos]);
       },
       paintLine() { paintLine(); },
       enter() { return "handled"; },
       summary,
-      destroy() { stage.classList.remove("gx-golf"); line.removeAttribute("data-bad"); },
+      destroy() { late.forEach(clearTimeout); tunes.off(); stage.removeAttribute("data-bare"); stage.classList.remove("gx-golf"); line.removeAttribute("data-bad"); },
       snapshot() {
         return {
           hole: h, holes: holes.map((x) => x.text), text: text.join(""), pos, error: err, strokes, backs, between,

@@ -1,6 +1,6 @@
 ## Subjects
 
-A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. There are two. The units of Biology are *The cell*, for age 11 and up, and *Making proteins*, *DNA and genes*, *How cells get energy*, *Heredity*, and *Evolution*, for age 14 and up, and *Ecosystems*, for age 11 and up. Chemistry has *Atoms* and *The periodic table*, for age 11 and up.
+A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. There are two subjects, Biology and Chemistry. Each is made of units, and the first page of a unit gives the age it is for.
 
 ### How a unit goes
 

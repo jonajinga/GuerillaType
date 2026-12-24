@@ -1054,7 +1054,8 @@ if (B && built) {
           notes: [...document.querySelectorAll("[data-missions-note]")].map((n) => n.textContent),
           small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
-          bg: getComputedStyle(document.body).backgroundColor,
+          /* With a picture behind the page the body is clear, and <html> has the paper. */
+          bg: getComputedStyle(document.documentElement.hasAttribute("data-backdrop") ? document.documentElement : document.body).backgroundColor,
         };
       });
       chk(JSON.stringify(got.daily) === JSON.stringify(want.daily) && JSON.stringify(got.weekly) === JSON.stringify(want.weekly), `Missions (${where}): each task and its count, as the profile has them`, JSON.stringify({ got: got.daily, want: want.daily }));
