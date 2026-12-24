@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (subject-atoms): Chemistry begins, with atoms (2026-12-24)
+
+- A second subject, Chemistry, and its first unit, Atoms, for age 11 and up (art/stories/atoms.mjs, art/subjects/chemistry-atoms.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-atoms.md). Approved by the coordinating session in the owner's place.
+- With two subjects on the page, each begins folded, unless a check in it is due.
+
 ## Release TBA (subject-fold): a subject folded to one card (2026-12-24)
 
 - Subjects shows each subject as one card, with its picture and its count of units done, which opens its units in place. Biology stands open while it is alone. Approved by the coordinating session in the owner's place, after the owner's word that the fewer words on a page, the better.

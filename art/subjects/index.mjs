@@ -1,6 +1,7 @@
 /* The subjects, in the order of their page, each with its units in order (src/_data/subjects.js;
    npm run courses). A unit is added here when its sentences, terms, and questions have all been read
    against their sources by somebody who did not write them. */
+import { unit as atoms } from "./chemistry-atoms.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -16,5 +17,8 @@ export const SUBJECTS = [
   subject({ id: "biology", title: "Biology", about: "What living things are made of, and how they work.", groups: [
     { title: "Inside the cell", units: [cell, proteins, dna, energy] },
     { title: "From parent to child", units: [heredity, evolution] },
+  ] }),
+  subject({ id: "chemistry", title: "Chemistry", about: "What things are made of, and how they change.", groups: [
+    { title: "What things are made of", units: [atoms] },
   ] }),
 ];

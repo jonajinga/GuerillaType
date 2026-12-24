@@ -5,7 +5,7 @@
      data-leaf    0 to 4      a ladybug, a drop at the leaf's tip, light in it, and its molecule beside it
      data-hair    0 to 2      the row of atoms across one hair, and the mark of its width
      data-core    0 to 2      the protons, and the neutrons between them
-     data-cloud   0 to 2      the cloud of electrons, and the signs of its charge
+     data-cloud   0 to 2      the cloud of electrons, and the sign of its charge
      data-plus    0 to 2      the sign on each proton, and a ring round one neutron
      data-far     0, 1        the nucleus drawn back to a dot
      data-kind    0 to 3      hydrogen, carbon, oxygen
@@ -13,7 +13,7 @@
      data-join    0 to 3      the hydrogen atoms marked, the oxygen atom, the whole
      data-names   off         the check takes the names away
 
-   Electrons are a cloud with no edge, no ring, and no track, and no sign in it marks a place. No electron is
+   Electrons are a cloud with no edge, no ring, and no track, and no sign stands in it. No electron is
    joined to a proton. A molecule is shown whole: its atoms never fly together. Atoms have no such colors.
    That a drop holds more molecules than anybody could count is our own arithmetic, from the width of an atom. */
 
@@ -69,10 +69,9 @@ const HAIR = k("a-hair", `<clipPath id="~w"><circle cx="630" cy="315" r="262"/><
 ${k("a-span", l("ink", 6, "M500 232V270M760 232V270M500 251H760M518 239L500 251L518 263M742 239L760 251L742 263"))}`);
 
 /* ---------- One atom ---------- */
-/* The signs lie scattered: in rows or rings they would look like tracks. The second set shows once the nucleus is a dot. */
-const R = 38, SPREAD = [[-60, -168], [38, -262], [118, -186], [232, -128], [178, 52], [262, 96], [96, 158], [170, 214], [4, 228], [-92, 152], [-128, 250], [-214, 148], [-172, 8], [-262, 10], [-150, -176], [-236, -132]], INNER = [[-48, -70], [66, -34], [24, 84], [-88, 36], [92, -104]];
-const signs = (at) => at.map(([x, y]) => minus(x, y, 11)).join("");
-const ATOM = k("a-atom", `${all("space")}${g("translate(630 315)", `${k("a-cloud", `${cloud(0, 0, 330)}${cloud(0, 0, 240)}`)}${k("a-minus", `${signs(SPREAD)}${k("a-inner", signs(INNER))}`)}${k("a-core", `<circle r="136" fill="none" stroke="${v("ink")}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 13" class="a-wait"/>${k("a-pro", core(6, 6, R, "p"))}${k("a-neu", core(6, 6, R, "n"))}${k("a-plus", SIGNS(6, 6, R))}${k("a-ring", `<circle cx="${seat(9, R, 12)[0]}" cy="${seat(9, R, 12)[1]}" r="${R + 6}" fill="none" stroke="${v("ink")}" stroke-width="6"/>`)}`)}${k("a-dot", o("pro", 0, 0, 5))}`)}${NOTE}`);
+/* One sign for the whole cloud, on a plate beside it, since a round one would look like an electron: signs within it would be counted, or look like places or tracks. */
+const R = 38;
+const ATOM = k("a-atom", `${all("space")}${g("translate(630 315)", `${k("a-cloud", `${cloud(0, 0, 330)}${cloud(0, 0, 240)}`)}${k("a-minus", `${l("ink", 3, "M226-196L160-138", ' opacity=".6"')}${rect("paper", 208, -242, 76, 48, 10, ' opacity=".95"')}${minus(246, -218, 15)}`)}${k("a-core", `<circle r="136" fill="none" stroke="${v("ink")}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 13" class="a-wait"/>${k("a-pro", core(6, 6, R, "p"))}${k("a-neu", core(6, 6, R, "n"))}${k("a-plus", SIGNS(6, 6, R))}${k("a-ring", `<circle cx="${seat(9, R, 12)[0]}" cy="${seat(9, R, 12)[1]}" r="${R + 6}" fill="none" stroke="${v("ink")}" stroke-width="6"/>`)}`)}${k("a-dot", o("pro", 0, 0, 5))}`)}${NOTE}`);
 
 /* ---------- The nucleus and the cloud, weighed ---------- */
 const pan = (x, y) => `${l("brassd", 4, `M${x} ${y - 130}L${x - 92} ${y}M${x} ${y - 130}L${x + 92} ${y}`)}${p("brassd", `M${x - 104} ${y}H${x + 104}C${x + 84} ${y + 44} ${x - 84} ${y + 44} ${x - 104} ${y}Z`)}${p("brass", `M${x - 104} ${y}H${x + 104}C${x + 88} ${y + 32} ${x - 88} ${y + 32} ${x - 104} ${y}Z`)}`;
@@ -106,14 +105,14 @@ export const css = `${S}{${vars(LIGHT)};--a-ink0:#26223A}[data-theme="dark"] ${S
 ${S}{display:block;width:100%;height:100%;background:${v("paper")}}
 ${S}.is-still *{transition:none!important}
 ${S} g[class],${S} .a-wait{transition:transform .8s cubic-bezier(.3,.7,.3,1),opacity .45s}
-:is(.a-hair,.a-atom,.a-mass,.a-three,.a-even,.a-water,.a-bug,.a-drop,.a-lit,.a-back,.a-row,.a-span,.a-cloud,.a-minus,.a-inner,.a-pro,.a-neu,.a-plus,.a-ring,.a-dot,.a-k1,.a-k2,.a-k3,.a-em,.a-ep,.a-eq,.a-hy,.a-ox,.a-tt,.a-tw,.a-nh,.a-na,.a-nm,.a-ne,.a-nw,.a-n1,.a-n2,.a-n3,.a-n4,.a-n5,.a-n6,.a-n7,.a-n8){opacity:0}
+:is(.a-hair,.a-atom,.a-mass,.a-three,.a-even,.a-water,.a-bug,.a-drop,.a-lit,.a-back,.a-row,.a-span,.a-cloud,.a-minus,.a-pro,.a-neu,.a-plus,.a-ring,.a-dot,.a-k1,.a-k2,.a-k3,.a-em,.a-ep,.a-eq,.a-hy,.a-ox,.a-tt,.a-tw,.a-nh,.a-na,.a-nm,.a-ne,.a-nw,.a-n1,.a-n2,.a-n3,.a-n4,.a-n5,.a-n6,.a-n7,.a-n8){opacity:0}
 ${on("view", Object.keys(VIEW), ".a-leaf", "opacity:0")}${Object.entries(VIEW).map(([n, c]) => on("view", [n], c, "opacity:1")).join("")}
 .a-bug{transform:translate(120px,-90px)}${on("leaf", [1, 2, 3, 4], ".a-bug", "opacity:1;transform:none")}.a-drop{transform:scale(.2);transform-origin:642px 236px}${on("leaf", [2, 3, 4], ".a-drop", "opacity:1;transform:none")}${on("leaf", [3, 4], ".a-lit", "opacity:1")}${on("leaf", [4], ".a-back", "opacity:1")}
 ${on("hair", [1, 2], ":is(.a-row,.a-n1)", "opacity:1")}${on("hair", [2], ".a-span", "opacity:1")}
 :is(.a-pro,.a-neu){transform:scale(1.6)}${on("core", [1, 2], ":is(.a-pro,.a-n2)", "opacity:1;transform:none")}${on("core", [2], ":is(.a-neu,.a-n3)", "opacity:1;transform:none")}${on("core", [1, 2], ".a-wait", "opacity:0")}
-.a-cloud{transform:scale(.6)}${on("cloud", [1, 2], ":is(.a-cloud,.a-n4)", "opacity:1;transform:none")}${on("cloud", [2], ".a-minus", "opacity:.62")}
+.a-cloud{transform:scale(.6)}${on("cloud", [1, 2], ":is(.a-cloud,.a-n4)", "opacity:1;transform:none")}${on("cloud", [2], ".a-minus", "opacity:1")}
 ${on("plus", [1, 2], ".a-plus", "opacity:1")}${on("plus", [2], ".a-ring", "opacity:1")}
-${on("far", [1], ".a-core", "transform:scale(.03);opacity:0")}${on("far", [1], ":is(.a-dot,.a-inner)", "opacity:1")}${on("far", [1], ":is(.a-n2,.a-n3)", "opacity:0")}
+${on("far", [1], ".a-core", "transform:scale(.03);opacity:0")}${on("far", [1], ".a-dot", "opacity:1")}${on("far", [1], ":is(.a-n2,.a-n3)", "opacity:0")}
 ${on("kind", [1, 2, 3], ".a-k1", "opacity:1")}${on("kind", [2, 3], ".a-k2", "opacity:1")}${on("kind", [3], ".a-k3", "opacity:1")}
 ${on("even", [1, 2, 3], ":is(.a-em,.a-n5)", "opacity:1")}${on("even", [2, 3], ":is(.a-ep,.a-n6)", "opacity:1")}${on("even", [3], ".a-eq", "opacity:1")}
 ${on("join", [1], ":is(.a-hy,.a-n7)", "opacity:1")}${on("join", [2], ":is(.a-ox,.a-n7,.a-n8)", "opacity:1")}${on("join", [3], ":is(.a-n7,.a-n8)", "opacity:1")}
@@ -144,7 +143,7 @@ export const story = {
       b(0, 14, { core: 2 }, "Six cream balls fill the spaces between them, the neutrons.", "The nucleus of a carbon atom: six orange protons and six cream neutrons, packed close together. It is not drawn to scale.", "pop", 4)] },
     { lines: ["Electrons form a cloud around the nucleus, and each one has a negative charge."], beats: [
       b(0, 3, { cloud: 1 }, "A soft blue cloud spreads around the nucleus. It is thickest near the middle, and it has no edge. There are no rings in this picture, only a cloud.", "", "bright"),
-      b(0, 13, { cloud: 2 }, "Minus signs stand all through the cloud, for the charge of the whole of it. They do not show where an electron is, or how many there are.", "The nucleus of an atom in the middle of a soft blue cloud of electrons. Faint minus signs stand all through the cloud, for its charge.", "low")] },
+      b(0, 13, { cloud: 2 }, "A minus sign is set beside the cloud, for its negative charge. Every electron in the cloud is negative.", "The nucleus of an atom in the middle of a soft blue cloud of electrons. A minus sign beside the cloud stands for its negative charge.", "low")] },
     { lines: ["Each proton has a positive charge, and a neutron has no charge at all."], beats: [
       b(0, 5, { plus: 1 }, "A plus sign appears on each of the six protons.", "", "pop", 5),
       b(0, 8, { plus: 2 }, "A ring is drawn around one neutron. It has no sign.", "The nucleus of an atom in its blue cloud. Each of the six orange protons has a plus sign, and the six cream neutrons have none. A ring marks one of the neutrons.", "low")] },
