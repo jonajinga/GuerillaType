@@ -149,6 +149,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## The race chart's scale says no more than four speeds (2026-12-24)
+
+- Every line of the scale is still drawn; past four, every other one has its figure. The replay page's words changed with the speeds of the race before. No entry in What's new. `race-chart` holds it over every pair of speeds from 10 to 160.
+
 ## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
 
 - Cloudflare Pages answers a request for part of a file with the whole of it, and a browser cannot start such a file in the middle. So on the live site, from release 797 on, the two stations made of the site's own pieces began each piece at 0:00, and music did not go on from its place over a link. Pieces on the data host were never touched by it.
