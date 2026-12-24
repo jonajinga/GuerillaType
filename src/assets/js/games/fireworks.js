@@ -352,7 +352,7 @@ export default {
           place: endless ? s.place : place.id, pace, phase: s.phase,
           ...(endless ? { part: s.part, partPace: s.P.pace, crowd: s.crowd, people: sky.people, typed: s.typed, seen: sky.place } : {}), act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap, err: s.err,
           volley: s.volley, held: s.held, chain: s.chain, points: Math.round(s.score), fuse: game.fuse(), clean: s.clean, total: s.total, duds: s.duds, lost: s.lost, offs: s.offs,
-          shells: s.shells.slice(), hanging: sky.held, stills: sky.stills, flying: sky.flying, spare: sky.spare, sent: seen.size, t: s.t,
+          shells: s.shells.slice(), hanging: sky.held, stills: sky.stills, pictures: sky.pictures, flying: sky.flying, spare: sky.spare, sent: seen.size, t: s.t,
         };
       },
     };
