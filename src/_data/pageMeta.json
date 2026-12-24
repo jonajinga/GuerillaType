@@ -94,6 +94,10 @@
   "title": "A unit",
   "description": "Type a unit of a subject one sentence at a time. The picture gains each part as you name it, and a short check follows."
  },
+ "/first-keys/": {
+  "title": "First keys",
+  "description": "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
+ },
  "/picture-stories/": {
   "title": "Picture stories",
   "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."

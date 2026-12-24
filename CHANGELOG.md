@@ -19,6 +19,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The small ones stay on the site, since a page shows them at once: the 20 sheets of the backgrounds' chooser and the 136 thumbnails on /myths/. That page and the chooser reach for the data host as they open (`dataConnect`, `reachData`), so the first large picture does not wait for the connection.
 - Offline keeps what it kept: the service worker asks for these pictures by CORS and keeps the answer at its own size. A background saved before the move, in the copy the first paint reads, finds its new address.
 
+## Release 837: a young child's start (2026-12-24)
+
+- F3 of plans/families.md. /first-keys/ asks for one key at a time: the letters of a name, twice through, or the two keys with bumps and the keys beside them. firstkeys/steps.js says which key and which words, for any layout; pages/first-keys-page.js shows and listens; the voice is the device's own (a11y/speech.js).
+- It writes one preference, firstKeysVoice, and nothing else. It sends nothing, counts nothing, and has no clock.
+- /child/ (accounts only) is what a child's place opens on: the picture book as it stands, letters, lessons, games, and the days of this week. The adult's own place is sent on to Who is typing?
+- In a child's place Compete is Play, with the games' drawing, in the header, the bar, the menu, and the footer (partials/nav/child-play.njk). /menu/compete/ joins the pages left out there.
+- The hand is as tall as the bare part between two rows' letters, so it hides none; the gate points it to every key at five sizes.
+- The new gate, `child-start`.
+
 ## Release 836: fewer words when a story ends (2026-12-23)
 
 - The owner: the fewer words on a page, the better. The last page tells the best once, by the speed that sets it, and not under each figure and in a line of its own. The story's own text is closed under Read it whole.

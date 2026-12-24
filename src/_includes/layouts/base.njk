@@ -578,6 +578,7 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
     phone its five tabs are where the header's section buttons are on a
     computer in the Tab order. -#}
 {% include "partials/nav/tab-bar.njk" %}
+{% include "partials/nav/child-play.njk" %}
 {#- The header and the bar are whole: they show from here (release 435). -#}
 <script>document.documentElement.removeAttribute("data-shell-wait")</script>
 {#- The header's height, measured here, while the page holds little more
@@ -589,6 +590,7 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
 <script>(function(h){if(h)document.documentElement.style.setProperty("--header-h",h.offsetHeight+"px")})(document.getElementById("site-header"))</script>
 {% include "partials/nav/you-early.njk" %}
 {% include "partials/nav/picture-menu.njk" %}
+{% include "partials/nav/child-play.njk" %}
 
 {% include "partials/nav/breadcrumbs.njk" %}
 <main id="main" class="site-main">

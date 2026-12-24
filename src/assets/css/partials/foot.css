@@ -52,7 +52,7 @@
 .site-footer__title{margin:0;font-size:1rem;font-weight:700;line-height:1.25}
 .site-footer__name{display:none}
 .site-footer__title button,.site-footer__links a{box-sizing:border-box;position:relative;display:flex;align-items:center;width:100%;min-height:48px;margin:0;border:0;font:inherit;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.site-footer__title :is(button,span){padding:6px 12px;border-radius:5px;background:var(--c-plank-h,#5a3a24);color:var(--c-word-h,#fff2da);box-shadow:0 4px 0 var(--c-plank-e,#b98d56)}
+.site-footer__title :is(button,.site-footer__name){padding:6px 12px;border-radius:5px;background:var(--c-plank-h,#5a3a24);color:var(--c-word-h,#fff2da);box-shadow:0 4px 0 var(--c-plank-e,#b98d56)}
 .site-footer__title button::after{content:"";margin-left:auto;width:20px;height:20px;background:currentColor;-webkit-mask:var(--chev) center/20px;mask:var(--chev) center/20px;transition:transform var(--t-fast) var(--ease)}
 .site-footer__title [aria-expanded=true]::after{transform:rotate(180deg)}
 .site-footer__links{list-style:none;margin:0;padding:8px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
@@ -71,10 +71,10 @@
 /* The grain of the wood, faint enough to leave the words alone, and in
    winter the snow that lies on the headings and on the log. */
 .site-footer{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' fill='none' stroke='%23000' stroke-opacity='.11'%3E%3Cpath d='M0 7q60-4 120 0t120 0M0 41q50 4 110 0t130 0M0 32q40-3 70 0 26 6 52-1t118 1M0 15q80 5 130 0 40-4 60 1 24 4 50-1M190 24c-14-7-30-5-30 0s18 6 30 0c10-4 30-3 50-1M181 24c-5-3-12-2-12 0s7 3 12 0M0 23q90 3 158 1'/%3E%3C/svg%3E")}
-.site-footer__links a,.site-footer__title :is(button,span){background-image:var(--grain);background-size:240px 48px}
+.site-footer__links a,.site-footer__title :is(button,.site-footer__name){background-image:var(--grain);background-size:240px 48px}
 .site-footer__group:nth-of-type(even) .site-footer__links a{background-position:80px 0}.site-footer__links li:nth-child(3n+1) a{background-position:140px 0}.site-footer__links li:nth-child(3n+2) a{background-position:30px 0}
-.site-footer[data-snow] .site-footer__title :is(button,span)::before,.site-footer[data-snow] .foot-log::before{content:"";position:absolute;left:-3px;right:0;top:-6px;height:13px;pointer-events:none;background:var(--c-snowcap);-webkit-mask:var(--drift) 0 0/100% 100%;mask:var(--drift) 0 0/100% 100%;--drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 13' preserveAspectRatio='none'%3E%3Cpath d='M2 9Q0 4 8 4 30 0 60 2T120 1t60 2q18 0 18 5 0 4-7 2-8-3-14 1-8 3-14-1-14-4-26 0-10 3-18 0-20-4-34 0-9 3-17-1-12-3-22 0-8 3-16 0-18-4-30 1Q4 14 2 9Z'/%3E%3C/svg%3E")}
-.site-footer__title span{position:relative}
+.site-footer[data-snow] .site-footer__title :is(button,.site-footer__name)::before,.site-footer[data-snow] .foot-log::before{content:"";position:absolute;left:-3px;right:0;top:-6px;height:13px;pointer-events:none;background:var(--c-snowcap);-webkit-mask:var(--drift) 0 0/100% 100%;mask:var(--drift) 0 0/100% 100%;--drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 13' preserveAspectRatio='none'%3E%3Cpath d='M2 9Q0 4 8 4 30 0 60 2T120 1t60 2q18 0 18 5 0 4-7 2-8-3-14 1-8 3-14-1-14-4-26 0-10 3-18 0-20-4-34 0-9 3-17-1-12-3-22 0-8 3-16 0-18-4-30 1Q4 14 2 9Z'/%3E%3C/svg%3E")}
+.site-footer__name{position:relative}
 .site-footer[data-snow] .foot-log::before{left:14px;right:40px;top:-5px}
 
 /* The log by the fire, which is the day's line to type. */

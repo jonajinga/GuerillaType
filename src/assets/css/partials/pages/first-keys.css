@@ -1,0 +1,109 @@
+/* First keys (src/first-keys.njk) and a child's page (src/child.njk;
+   plans/families.md, F3). Large, still, and almost without words. One
+   color, the brass of the key to press, the same in both themes. */
+.fk,.kid{--key:#E2A52B;--key-edge:#B47D18;--key-ink:#111;width:100%;max-width:60rem;margin-inline:auto}
+
+/* ---- first keys ---- */
+.fk__bar{display:flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target)}
+.fk__room{flex:1}
+.fk__bar .btn--quiet{background:transparent;border-color:transparent;box-shadow:none}
+.fk__bar .btn--quiet:hover{background:var(--bg-2)}
+.fk__start,.fk__play,.fk__end{display:grid;justify-items:center;text-align:center}
+.fk [hidden]{display:none !important}
+.fk__start{gap:var(--space-5);padding-block:clamp(1rem,6vh,4rem)}
+.fk__title{margin:0;font-size:clamp(2rem,6vw,3.25rem);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.fk__title:focus,.fk__ask:focus{outline:none}
+/* The name as keys, one to a letter, on one row whatever its length. */
+.fk__caps,.fk__pair{display:flex;justify-content:center;max-width:none;margin:0}
+.fk__caps{--k:min(5.5rem,13svh,calc((min(100vw,60rem) - 2rem) / var(--n,5) - .375rem));gap:.375rem}
+.fk__pair{--k:3.5rem;gap:.5rem}
+.fk__keycap{position:relative;display:grid;place-items:center;box-sizing:border-box;width:var(--k);height:var(--k);margin-bottom:calc(var(--k) * .1);border-radius:16%;background:var(--key);box-shadow:0 calc(var(--k) * .1) 0 var(--key-edge);color:var(--key-ink);font-size:calc(var(--k) * .5);font-weight:var(--fw-bold);line-height:1}
+.fk__caps[data-empty] .fk__keycap{background:var(--bg-2);box-shadow:0 calc(var(--k) * .1) 0 var(--rule)}
+.fk__keycap[data-bump]::after{content:"";position:absolute;bottom:12%;width:30%;height:4px;border-radius:2px;background:currentColor}
+#fk-bumps{padding-block:.75rem}
+.fk__speaker,.fk__point{display:inline-flex}
+#fk-hear[data-voice] .fk__point,#fk-hear:not([data-voice]) .fk__speaker{display:none}
+.fk__form{display:grid;gap:var(--space-3);width:min(100%,24rem)}
+.fk__label{font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.fk__name{width:100%;min-height:4rem;padding:0 var(--space-3);border:2px solid var(--rule);border-radius:var(--radius-lg);background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:1.75rem;text-align:center}
+.fk__note{max-width:none;margin:0;font-size:var(--fs-400);line-height:1.4;color:var(--fg-1)}
+.fk__note:empty{display:none}
+.fk__voice{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);font-size:var(--fs-400);cursor:pointer}
+.fk__voice input{width:1.35rem;height:1.35rem;accent-color:var(--fg-0)}
+
+.fk__play{--big:clamp(6.5rem,27svh,16rem);gap:clamp(.75rem,2.6vh,1.75rem);padding-top:clamp(0rem,2vh,1.5rem)}
+.fk__tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:none;margin:0}
+.fk__tiles > span{display:inline-flex;align-items:baseline;justify-content:center;gap:.12em;min-width:3.5rem;padding:.6rem .7rem;border-radius:.875rem;background:var(--bg-2);color:var(--fg-0);font-size:1.75rem;font-weight:var(--fw-bold);line-height:1}
+.fk__tiles small,.fk__key small{font-size:.66em;font-weight:var(--fw-semibold);color:inherit}
+.fk__tiles .is-done{background:var(--fg-0);color:var(--bg-0)}
+.fk__tiles .is-now{background:var(--key);color:var(--key-ink)}
+.fk__key{display:flex;align-items:baseline;justify-content:center;gap:.08em;box-sizing:border-box;width:var(--big);height:var(--big);margin:0 0 1.1rem;padding-top:.45em;border-radius:14%;background:var(--key);box-shadow:0 1.1rem 0 var(--key-edge);color:var(--key-ink);font-size:calc(var(--big) * .515);font-weight:var(--fw-bold);line-height:1}
+.fk.is-right .fk__key{transform:translateY(1.1rem);box-shadow:none}
+.fk__ask{margin:0;font-size:clamp(1.25rem,3.4vh,1.75rem);font-weight:var(--fw-semibold);line-height:1.3;text-wrap:balance}
+.fk__board{--cap:min(calc((100vw - 2rem) / var(--wide,10)),calc(44rem / var(--wide,10)),7svh);display:grid;gap:calc(var(--cap) * .3);width:calc(var(--cap) * var(--wide,10));margin-bottom:var(--space-3)}
+.fk__row{display:flex;padding-left:calc(var(--cap) * var(--in,0))}
+.fk__cap{position:relative;display:grid;place-items:center;box-sizing:border-box;width:var(--cap);height:calc(var(--cap) * .94);padding:0;border:solid transparent;border-width:0 calc(var(--cap) * .05);background:var(--bg-2) padding-box;background-clip:padding-box;border-radius:calc(var(--cap) * .2);color:var(--fg-0);font-family:var(--font-sans);font-size:calc(var(--cap) * .42);font-weight:var(--fw-bold);line-height:1}
+.fk__legend{opacity:0}
+.fk__cap[data-bump]::after{content:"";position:absolute;bottom:14%;width:26%;height:3px;border-radius:2px;background:currentColor;opacity:.55}
+.fk__cap.is-lit{background-color:var(--key);color:var(--key-ink)}
+.fk__cap.is-lit .fk__legend,button.fk__cap .fk__legend{opacity:1}
+button.fk__cap{height:calc(var(--cap) * 1.35);cursor:pointer;touch-action:manipulation}
+button.fk__cap:disabled{opacity:.35}
+/* The hand is as tall as the bare part between one row's letters and the
+   next, so that every letter can be read. */
+.fk__hand{pointer-events:none}
+.fk__point .fk__hand{width:1.35rem;height:auto}
+.fk__cap .fk__hand{position:absolute;z-index:2;left:56%;top:calc(50% + var(--cap) * .19);width:calc(var(--cap) * .7);height:auto}
+@media (prefers-reduced-motion:no-preference){
+  .fk__key{transition:transform .12s,box-shadow .12s}
+  .fk__cap .fk__hand{animation:fk-tap 1.6s ease-in-out infinite}
+  .fk__end .fk__gorilla{animation:fk-hop .5s cubic-bezier(.3,.7,.3,1) 2}
+}
+:root[data-motion="off"] :is(.fk__hand,.fk__gorilla){animation:none}
+@keyframes fk-tap{50%{transform:translateY(7%)}}
+@keyframes fk-hop{50%{transform:translateY(-14%)}}
+
+.fk__end{gap:var(--space-4);padding-block:clamp(1rem,8vh,5rem)}
+.fk__gorilla{width:min(12rem,45vw)}
+.fk__gorilla .mascot,.fk__gorilla svg{display:block;width:100%;height:auto}
+.fk__acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3)}
+
+/* On a phone the button is its drawing, and its word is for a screen reader. */
+@media (max-width:767.98px),(max-height:520px){.fk__word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#fk-hear{position:relative;min-width:4rem}#fk-hear .icon,.fk__point .fk__hand{width:1.75rem;height:auto}}
+/* While a key is asked for, a small screen is all the child's. */
+@media (max-width:767.98px),(max-height:520px){
+  html[data-story-run] .site-header{display:none}
+  html[data-story-run] .site-main{padding-top:var(--space-1);padding-bottom:0}
+}
+/* A phone on its side: the key stands beside the words and the keyboard. */
+@media (orientation:landscape) and (max-height:520px){
+  .fk__bar{min-height:0}
+  .fk__play{--big:min(8rem,34svh);grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.4rem 1.25rem;padding-top:0}
+  .fk__key{grid-row:1/span 3}
+  .fk__tiles,.fk__ask,.fk__board{grid-column:2}
+  .fk__tiles{gap:.25rem}
+  .fk__tiles > span{min-width:0;padding:.3rem .4rem;border-radius:.5rem;font-size:1.05rem}
+  .fk__ask{font-size:1.15rem}
+  .fk__board{--cap:min(calc((100vw - 14rem) / var(--wide,10)),13svh);margin-bottom:0}
+}
+@media (max-height:700px) and (orientation:portrait){
+  .fk__play{--big:22svh;gap:.6rem}
+  .fk__tiles > span{min-width:0;padding:.45rem .55rem;font-size:1.35rem}
+}
+
+/* ---- a child's page ---- */
+.kid{display:grid;gap:var(--space-4)}
+.kid__name{margin:0;font-size:clamp(2rem,6vw,3rem);line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+.kid__book{display:grid;border-radius:var(--radius-lg);overflow:hidden;background:var(--bg-2);color:var(--fg-0);text-decoration:none}
+.kid__picture{display:block;aspect-ratio:1.6}
+.kid__words{display:grid;justify-items:start;align-content:center;gap:var(--space-4);padding:var(--space-5)}
+.kid__wants{font-size:clamp(1.6rem,5.5vw,2.75rem);font-weight:var(--fw-bold);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+.kid__ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;padding:0;list-style:none}
+.kid__ways a{display:grid;justify-items:center;align-content:center;gap:var(--space-2);min-height:8rem;padding:var(--space-3) var(--space-2);border-radius:var(--radius-lg);background:var(--bg-2);color:var(--fg-0);font-size:var(--fs-500);font-weight:var(--fw-semibold);text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.kid__ways svg{width:2.75rem;height:2.75rem}
+.kid__days{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;max-width:none;margin:0;font-size:var(--fs-500)}
+.kid__days[hidden]{display:none}
+.kid__days i{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--key)}
+.kid__days i:last-of-type{margin-right:.4rem}
+@media (hover:hover){.kid__book:hover,.kid__ways a:hover{background:var(--bg-3,var(--bg-2))}}
+@media (min-width:768px){.kid__book{grid-template-columns:1.5fr 1fr}.kid__picture{aspect-ratio:1.5}}

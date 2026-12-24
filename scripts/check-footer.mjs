@@ -215,6 +215,8 @@ if (accounts) {
     const seen = await x.p.$$eval(".site-footer__links a", (els) => els.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height).map((e) => e.getAttribute("href")));
     const away = (await import("../src/_data/childAway.js")).default.away.map((a) => `/${a.replace(/\$$/, "")}/`);
     chk(seen.length > 8 && !seen.some((h) => away.includes(h)), "no sign leads where a child may not go", seen);
+    const names = await x.p.$$eval(".site-footer__name", (els) => els.map((e) => [e.innerText.trim(), Math.round(e.getBoundingClientRect().height)]));
+    chk(names.length === 5 && names[1][0] === "Play" && names.every(([, h]) => h > 30 && h < 60), "and the second group is Play there", names);
   } else chk(false, "a child's place opens Privacy", x.p.url());
   await x.done();
 }
