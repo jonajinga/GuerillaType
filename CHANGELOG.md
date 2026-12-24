@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-subject-table: the first eighteen elements (2026-12-24)
+
+- Chemistry's second unit, The periodic table, for age 11 and up (art/stories/table.mjs, art/subjects/chemistry-table.mjs). Twelve sentences, five terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-the-periodic-table.md, which lists what is left out until its pages can be opened). Approved by the coordinating session in the owner's place.
+- With Atoms it makes the group "What things are made of", whose name now shows.
+
 ## Release tba-subject-ecosystems: a kelp forest and its otters (2026-12-24)
 
 - Biology's seventh and last unit, Ecosystems, for age 11 and up (art/stories/ecosystems.mjs, art/subjects/biology-ecosystems.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-ecosystems.md). Approved by the coordinating session in the owner's place.
