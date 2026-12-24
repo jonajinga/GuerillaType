@@ -131,8 +131,8 @@ for (const [name, buf, re] of [
   ["old.doc", Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), /older Word file.*\.docx/],
   ["book.mobi", Buffer.from("BOOKMOBI\u0000\u0000"), /Kindle book.*EPUB/],
   ["empty.txt", Buffer.from(""), /empty/],
-  ["broken.docx", Buffer.from("PK\u0003\u0004garbage"), /could not be read; it may be damaged/],
-  ["archive.zip", F.zipStore([["a.bin", "x"]]), /not a text this page can read/],
+  ["broken.docx", Buffer.from("PK\u0003\u0004garbage"), /^This file could not be read\. Save it again .* or paste the text\.$/],
+  ["archive.zip", F.zipStore([["a.bin", "x"]]), /^This file could not be read\. Add a \.txt, .* or paste the text\.$/],
 ]) {
   let msg = "";
   try { await extract({ name, bytes: new Uint8Array(buf) }); } catch (e) { msg = e.message; }

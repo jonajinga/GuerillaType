@@ -34,7 +34,9 @@ Press a tile to open its game. The game's first screen has its modes as tabs, ea
 
 A round pauses when you press <kbd>Escape</kbd> or the Pause button, when you leave the page, and when you close a phone's keyboard. The pause menu has **Resume**, which counts down from 3, **Restart**, and **End round**. <kbd>Tab</kbd>, then <kbd>Enter</kbd>, starts the round again. While a round is up the page cannot scroll or be pinched, so nothing moves under you.
 
-{% if site.gameSounds %}The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.{% endif %}
+{% if site.gameSounds %}The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.
+
+Typing Race, Boss Battle, and Keep the Fire have music as well. It begins softly, a pulse joins when danger is near, and it is quicker at the last. The speaker button turns it off and on with the sounds, and [**Game music**](/settings/sound/#pref-gameMusic) turns it off alone. It gives way to a background sound.{% endif %}
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -47,7 +49,7 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star and World by World the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
+In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
 
 ### What a kept game round counts toward
 
@@ -68,4 +70,4 @@ A round with fewer than 10 right keys is not kept, and the last screen says so. 
 
 Catch the Word, Typing Race, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
 
-Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, Fireworks has its own sentences, and Star by Star and World by World have their stories. All six are in English, and so are the Elder's phrases in Keep the Fire.
+Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, Fireworks has its own sentences, and Star by Star, World by World, and Coming to Light have their stories. All seven are in English, and so are the Elder's phrases in Keep the Fire.

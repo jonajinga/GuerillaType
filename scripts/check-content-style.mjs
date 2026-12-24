@@ -191,7 +191,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
   else if (path === "/quotes/") {
     /* The quotes' HTML holds 150 to a page, /quotes/ and then
        /quotes/page/2/ and on, for a reader without JavaScript; the list
-       controls draw the rest from /data/quotes-list.json. Every quote is
+       controls draw the rest from /data/quotes-list.json as they are shown. Every quote is
        in the HTML of one of those pages, once. */
     const ids = new Set(), pages = [raw];
     for (const m of raw.matchAll(/href="?(\/quotes\/page\/\d+\/)/g)) {
@@ -206,8 +206,11 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
         if (id) { ids.add(id); seen++; }
       }
     }
-    chk(inHtml === (path === "/quotes/" ? 150 : 200) && got.rows > inHtml, `D1 ${path}: the first ${path === "/quotes/" ? 150 : 200} rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
-    chk(ids.size === got.rows && seen === got.rows, `D1 ${path}: every row is in the HTML of one of its ${pages.length} pages`, `${ids.size} of ${got.rows} (${seen} rows)`);
+    /* The page draws a row when it is first shown, so how many there are
+       is read from the list's own file. */
+    const every = (await (await p.request.get(B + "/data/quotes-list.json")).json()).rows.length;
+    chk(inHtml === 150 && every > inHtml, `D1 ${path}: the first 150 rows are in the page's HTML`, `${inHtml} of ${every}`);
+    chk(ids.size === every && seen === every, `D1 ${path}: every row is in the HTML of one of its ${pages.length} pages`, `${ids.size} of ${every} (${seen} rows)`);
   }
   else chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);
   chk(got.linked === got.rows, `D2 ${path}: every row's title links to ${path === "/library/" ? "the piece's own page" : "the text ready to type, and its Read to the reader or the piece's page"}`, `${got.linked} of ${got.rows}`);

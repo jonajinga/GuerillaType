@@ -25,7 +25,7 @@
         {%- if site.gameSounds %}
         {#- Game sounds (games/sounds.js): the Settings switch, here and in
             the pause menu. The script paints whether it is on. -#}
-        <button type="button" class="btn btn--quiet btn--icon" id="gx-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds" data-gx-sound><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span></button>
+        <button type="button" class="btn btn--quiet btn--icon" id="gx-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds" data-gx-sound="both"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span></button>
         {%- endif %}
         <a class="info-btn" href="{{ g.title | slugify | guideHref }}" aria-label="How to play {{ g.title }}" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
       </div>
@@ -89,6 +89,16 @@
         {%- endfor %}
       </div>
       {%- endif %}
+      {%- endif %}
+      {%- if g.ways %}
+      {#- How the picture takes shape (Coming to Light): a small drawing of each way, and only the chosen one's name in words, as for the fires. A look, and no rule. -#}
+      <div class="gx-fires gx-ways" role="group" aria-label="How the picture takes shape">
+        {%- for w in g.ways %}
+        <button type="button" class="gx-firekey" data-gx-way="{{ w.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-label="{{ w.label }}"><svg viewBox="0 0 48 30" width="48" height="30" aria-hidden="true" focusable="false">{{ w.d | safe }}</svg></button>
+        {%- endfor %}
+      </div>
+      <p class="gx-now gx-firenow" id="gx-waynow" aria-hidden="true"><b>{{ g.ways[0].label }}</b></p>
+      <button type="button" class="glist__row gx-blur" id="gx-blur" role="switch" aria-checked="false"><span class="glist__label">Keep mistakes blurred</span><span class="switch__track" aria-hidden="true"></span></button>
       {%- endif %}
       {%- if g.wordLists %}
       {#- The words of Keep the Fire's watch: one list of the site's, chosen
@@ -171,7 +181,8 @@
           <button type="button" class="btn btn--primary" id="gx-resume" data-start-key>{% inlineSvg "play" %}Resume</button>
           <button type="button" class="btn" id="gx-restart">{% inlineSvg "rotate-ccw" %}Restart</button>
           {%- if site.gameSounds %}
-          <button type="button" class="btn" id="gx-pause-sound" aria-pressed="true" data-gx-sound><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game sounds</button>
+          <button type="button" class="btn" id="gx-pause-sound" aria-pressed="true" data-gx-sound="sounds"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game sounds</button>{% if g.music %}
+          <button type="button" class="btn" id="gx-pause-music" aria-pressed="true" data-gx-sound="music"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game music</button>{% endif %}
           {%- endif %}
           <button type="button" class="btn" id="gx-quit">{% inlineSvg "flag" %}End round</button>
         </div>

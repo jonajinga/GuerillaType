@@ -14,7 +14,7 @@ noGift: true
     speed. The names stay on this computer, no speed is kept, and nothing is
     sent. The road and its cars are Typing Race's (games/course/). -#}
 <div class="duo" id="duo" data-phase="start">
-  <header class="duo__bar">
+  <header class="ap-title duo__bar">
     <a class="btn btn--quiet btn--icon" id="duo-leave" href="/games/" aria-label="Games" data-tip="Games">{% inlineSvg "chevron-left" %}</a>
     <h1 class="duo__title" id="duo-title">A race of two</h1>
     {%- if site.gameSounds %}
@@ -51,7 +51,7 @@ noGift: true
       <button type="button" class="tabs__btn" data-how="together" aria-pressed="true">Together</button>
       <button type="button" class="tabs__btn" data-how="turns" aria-pressed="false">By turns</button>
     </div>
-    <button type="button" class="btn btn--primary btn--big" id="duo-go" disabled>Start</button>
+    <button type="button" class="btn btn--primary btn--big" id="duo-go" data-start-key disabled>Start</button>
   </div>
 
   <section class="duo__end" id="duo-end" aria-labelledby="duo-told" hidden>

@@ -73,3 +73,9 @@ export function bgOutput(c) {
 let keysOn = false;
 export function setKeySoundsOn(on) { keysOn = !!on; }
 export function keySoundsOn() { return keysOn; }
+
+/* Whether a background sound plays (bg-sound.js says so as it changes). The
+   games' music gives way to it (games/score/music.js). */
+let background = false;
+export function setBackgroundOn(on) { background = !!on; }
+export function backgroundOn() { return background; }

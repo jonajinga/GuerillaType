@@ -303,13 +303,13 @@ for (const [kind, id, dir] of ITEMS) {
   /* A quote has no page of its own (notes/quotes.md): its row on the
      list opens it ready to type (plans/quiet.md, section 7, answer 4),
      and the row's Read opens it in the reader. */
-  await p.goto(B + (kind === "quote" ? dir : dir + id + "/"), { waitUntil: "load" });
-  /* The list's HTML holds its first two hundred; the rest are drawn
-     once /data/quotes-list.json is in (pages/quotes-boot.js). */
+  const words = kind === "quote" ? JSON.parse(readFileSync(resolve("_site/data/quotes.json"), "utf8")).find((x) => x.id === id).text.split(/\s+/).slice(0, 6).join(" ") : "";
+  await p.goto(B + (kind === "quote" ? `${dir}?q=${encodeURIComponent(words)}` : dir + id + "/"), { waitUntil: "load" });
+  /* A row of the list is drawn when it is first shown
+     (pages/quotes-boot.js), so the quote is found by its words. */
   const link = kind === "quote" ? await p.waitForSelector(`#quotes-list .lib-item[data-id="${id}"] .lib-item__type`, { state: "attached", timeout: 15000 }).catch(() => null) : await p.$("#corpus-read-link");
   if (kind === "quote") chk(!!link && (await link.getAttribute("href")) === `/read/?quote=${id}`, "quote: its row's Read on the list opens it in the reader");
   else chk(!!link && (await link.textContent()).trim() === "Read" && /[?&]zen=1/.test(await link.getAttribute("href")), `${kind}: its page has a Read link, named Read, that opens the reader in Zen`);
-  /* A row past the first page of the list is not shown: go to its address. */
   if (kind === "quote") await p.goto(B + `/read/?quote=${id}`, { waitUntil: "load" });
   // Read is beside Type this, as wide as it (the owner's request of 22 November 2026).
   else await Promise.all([p.waitForURL(/\/read\/\?/), link.click()]);

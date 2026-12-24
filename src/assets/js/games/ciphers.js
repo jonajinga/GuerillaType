@@ -50,6 +50,7 @@ const dayName = (day) => {
   const [y, m, d] = day.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 };
+const HOW = "Type to decode. Enter shows a hidden letter. Question mark reads the word at the cursor.";
 const secs = (ms) => `${Math.max(0, Math.round(ms / 1000))} s`;
 
 /* A minor, five notes, low and soft; a bell of brass for a dispatch read. */
@@ -74,10 +75,10 @@ export default {
       ? [{ id: "found", label: "Found" }, { id: "score", label: "Score" }]
       : [{ id: "dispatch", label: "Dispatch" }, { id: "score", label: "Score" }]),
   startSay: (mode) => (mode === "sprint"
-    ? "60 seconds. Type each sentence to decode it. Enter shows a hidden letter. Question mark reads the word at the cursor."
+    ? ["60 seconds.", HOW].join(" ")
     : mode === "daily"
-      ? "Today's dispatch. Type the sentence to decode it. Enter shows a hidden letter. Question mark reads the word at the cursor."
-      : "Five dispatches. Type each sentence to decode it. Enter shows a hidden letter. Question mark reads the word at the cursor."),
+      ? ["Today's dispatch.", HOW].join(" ")
+      : ["Five dispatches.", HOW].join(" ")),
 
   /* The game board (lb/game-post.js): Daily played again on this device
      asks for no ticket, and its card says why it is not posted. */

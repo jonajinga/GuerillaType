@@ -18,6 +18,8 @@
         or more, and is the Settings switch. Off, at a volume of 0, or
         with Mute all sounds on, nothing plays and no context is made.
 
+     The games' music has a gate of its own (game-music), and is off here.
+
      E. Held back (GAME_SOUNDS false, games/sounds-on.js), C and D wait and
         this holds instead: nothing plays, whatever the profile holds; no
         switch in the games or Settings; not a word in the guide.
@@ -30,7 +32,7 @@ import GAMES from "../src/_data/games.js";
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
-const FILES = { catch: "catch", race: "race", boss: "boss", storm: "storm", stars: "stars", golf: "golf", skyline: "skyline", ciphers: "ciphers", fireworks: "fireworks", fire: "fire", starbystar: "constellations", worldbyworld: "worlds", crew: "crew" };
+const FILES = { catch: "catch", race: "race", boss: "boss", storm: "storm", stars: "stars", golf: "golf", skyline: "skyline", ciphers: "ciphers", fireworks: "fireworks", fire: "fire", starbystar: "constellations", worldbyworld: "worlds", crew: "crew", comingtolight: "light" };
 const browser = await chromium.launch();
 
 async function open(url, prefs = {}, view = { width: 1280, height: 800 }) {
@@ -48,7 +50,7 @@ async function open(url, prefs = {}, view = { width: 1280, height: 800 }) {
     const st = AudioScheduledSourceNode.prototype.start;
     for (const K of [OscillatorNode, AudioBufferSourceNode]) { const own = Object.hasOwn(K.prototype, "start") ? K.prototype.start : st; K.prototype.start = function (...a) { if (!(this.context instanceof OfflineAudioContext)) window.__voices.push(this.context.state); return own.apply(this, a); }; }
     if (localStorage.getItem("tt:profiles")) return;
-    localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: prefs, settings: {}, sessions: [], gameStats: { rounds: 0, totalCaught: 0, byMode: {} }, achievements: [] }]));
+    localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: { gameMusic: false, ...prefs }, settings: {}, sessions: [], gameStats: { rounds: 0, totalCaught: 0, byMode: {} }, achievements: [] }]));
     localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
   }, prefs);
   await p.goto(B + url, { waitUntil: "load" });

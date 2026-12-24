@@ -61,6 +61,8 @@
   { "q": "Why is one of my stars covered in haze?", "article": "star-by-star" },
   { "q": "Is there a game where I type the story of Saturn and its moons?", "article": "world-by-world" },
   { "q": "Are the rings of the planet drawn to scale?", "article": "world-by-world" },
+  { "q": "Which game brings up a picture as I type its story?", "article": "coming-to-light" },
+  { "q": "Why is part of my picture soft?", "article": "coming-to-light" },
   { "q": "Which creature should I type first to keep the fire burning?", "article": "keep-the-fire" },
   { "q": "Is there a game that waits for me and has no clock?", "article": "keep-the-fire" },
   { "q": "How do I call an order to my crew on the airship?", "article": "all-hands" },

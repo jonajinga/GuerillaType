@@ -2,7 +2,7 @@
 
 These settings give each key you press a sound, and put a steady sound under your typing and reading. The sounds under your typing start off. A background sound never starts by itself: you press **Play**.
 {% if site.gameSounds %}
-The games are the exception: their own sounds start on.
+The games are the exception: their own sounds and music start on.
 {% endif %}
 The [fireworks on a new best](/settings/after-a-run/#pref-bestSound) have a low sound of their own, which starts on.
 
@@ -20,6 +20,8 @@ The [fireworks on a new best](/settings/after-a-run/#pref-bestSound) have a low 
 | **[Buzz on a mistake](/settings/sound/#pref-haptics)** | A short buzz when you press a wrong key, on a phone that can buzz, with or without sound. With Your keyboard as the key sound, each key buzzes in a short pattern for its feel. | On or off. Starts off. |
 {% if site.gameSounds %}| **[Game sounds](/settings/sound/#pref-gameSounds)** | The sounds of the [games](/guide/games/): a hit, a word destroyed, a life lost, a win. They begin with the first key you type in a round. The same switch is on every game's start screen and in its pause menu. | On or off. Starts on. |
 | **[Game volume](/settings/sound/#pref-gameSoundVolume)** | How loud the games' sounds are, apart from the key sounds. | A slider. Starts at 30%. |
+| **[Game music](/settings/sound/#pref-gameMusic)** | Music that follows the round in Typing Race, Boss Battle, and Keep the Fire: soft at first, a pulse when danger is near, and quicker at the last. It begins with your first key, and is silent while a background sound plays. | On or off. Starts on. |
+| **[Game music volume](/settings/sound/#pref-gameMusicVolume)** | How loud the music is, apart from the games' sounds. | A slider. Starts at 30%. |
 {% endif %}
 ### The steady sound under your typing
 

@@ -7,6 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
+import { storyOfPicture, addressOf } from "../games/light-day.js";
 import { childsPlace, dbName, NOT_HERE, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
 import { themeOf, settleTheme } from "../util/open-profile.js";
@@ -431,7 +432,7 @@ export async function mountSettings({ signal } = {}) {
     /* The quieter sound as a key comes up, with Your keyboard (release K4), on. */
     "soundRelease",
     /* The games' sounds (games/sounds.js), on. */
-    "gameSounds",
+    "gameSounds", "gameMusic",
     /* Mute all sounds (util/sound-switch.js), off. */
     "soundMuted",
   ];
@@ -560,7 +561,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "bestSound", "saveResults", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "motion"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "bestSound", "saveResults", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "gameMusic", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -597,6 +598,8 @@ export async function mountSettings({ signal } = {}) {
     if (vol) vol.value = Math.round((typeof prefs.soundVolume === "number" ? prefs.soundVolume : 0.5) * 100);
     const gameVol = document.getElementById("pref-gameSoundVolume");
     if (gameVol) gameVol.value = Math.round((typeof prefs.gameSoundVolume === "number" ? prefs.gameSoundVolume : 0.3) * 100);
+    const musicVol = document.getElementById("pref-gameMusicVolume");
+    if (musicVol) musicVol.value = Math.round((typeof prefs.gameMusicVolume === "number" ? prefs.gameMusicVolume : 0.3) * 100);
     /* Highlight was a switch: a profile's true is the current word
        (util/text-look.js highlightOf). */
     const hlSel = document.getElementById("pref-highlightWord");
@@ -720,6 +723,7 @@ export async function mountSettings({ signal } = {}) {
     import("../fx/best-fireworks.js").then((m) => m.previewFireworks(((getActive() || {}).preferences) || {}, preview.closest(".settings-group"))).catch(() => {});
   });
   bindPreference(document.getElementById("pref-gameSoundVolume"), "gameSoundVolume", (v) => parseInt(v, 10) / 100);
+  bindPreference(document.getElementById("pref-gameMusicVolume"), "gameMusicVolume", (v) => parseInt(v, 10) / 100);
   Object.keys(PREF_FLOORS).forEach((k) => bindPreference(document.getElementById(`pref-${k}`), k, (v) => {
     const n = SPEED_FLOORS.has(k) ? inputWpm(parseFloat(v), speedUnit()) : parseInt(v, 10);
     return Number.isFinite(n) && n > 0 ? Math.min(PREF_FLOORS[k], n) : 0;
@@ -1334,6 +1338,9 @@ export async function mountSettings({ signal } = {}) {
       } else if (lib) {
         const h = library.holders[lib.h];
         creditBox("backgroundCredit", id, lib.t, [lib.w, lib.by, lib.d].filter(Boolean).join(", "), [link(lib.p, h.name), `, ${h.rights}.`]);
+        /* Its story, where Coming to Light tells one (games/light-day.js). */
+        const story = storyOfPicture(key), line = story && document.querySelector("[data-background-credit] .background-credit__line");
+        if (line) { const go = document.createElement("a"); go.className = "background-credit__story"; go.href = addressOf(story); go.textContent = "Type its story"; line.append(" ", go); }
       }
     }
     /* A cover's credit, in the same place and form as a museum

@@ -1145,7 +1145,8 @@
         /* Keys typed before the page's script is ready are kept, with
            their times, and practice-boot.js types them into the test the
            moment it starts (window.__ttEarlyStop), so a quick start
-           loses nothing. */
+           loses nothing. The press itself is kept too (e): where the site
+           translates the keys, the letter goes by which key it was. */
         var listen = function () {
           if (window.__ttEarlyStop) return;
           if (!touch) {
@@ -1208,17 +1209,29 @@
             car.style.left = (at.left - box.left) + "px";
             car.style.top = y + "px";
           };
+          /* Which Shift is held, for Opposite-hand Shift, as
+             engine/input-capture.js has it (keyInfo). */
+          var left = false, right = false;
+          var hold = function (e) { if (e.code === "ShiftLeft") left = e.type === "keydown"; else if (e.code === "ShiftRight") right = e.type === "keydown"; };
+          var side = function (e) {
+            if (!e.isTrusted) return undefined;
+            if (!e.shiftKey) { left = right = false; return { shift: "none" }; }
+            return { shift: left && right ? "both" : left ? "left" : right ? "right" : null };
+          };
           var keep = function (e) {
+            hold(e);
             var a = d.activeElement;
             if (a !== inp && a !== d.body) return;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
-            if (!(e.key && (e.key.length === 1 || e.key === "Backspace" || e.key === "Escape"))) return;
+            /* te: the site translates this person's keys, so a dead key of the
+               computer's own layout is a key like any other (practice-boot.js). */
+            if (!(e.key && (e.key.length === 1 || e.key === "Backspace" || e.key === "Escape" || (saved.te && e.key === "Dead")))) return;
             /* A "/" before the first key opens search (layouts/base.njk,
                then shortcuts.js): not the test's. */
             if (window.__gtSlashSearch && window.__gtSlashSearch(e)) return;
             e.preventDefault();
             if (a !== inp) inp.focus({ preventScroll: true });
-            early.push({ k: e.key, t: e.timeStamp || performance.now() });
+            early.push({ k: e.key, t: e.timeStamp || performance.now(), e: e, i: side(e) });
             show(e.key);
             /* The test has its first key: "/" types from here
                (layouts/base.njk). */
@@ -1234,10 +1247,11 @@
             if (v) window.__ttEarlyTyped = true;
           };
           d.addEventListener("keydown", keep, true);
+          d.addEventListener("keyup", hold, true);
           inp.addEventListener("input", put);
           /* __ttEarlyTyped stays set until practice-boot.js has typed the kept
              keys and the run is going, so a "/" in between is typed too. */
-          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); inp.removeEventListener("input", put); return early; };
+          window.__ttEarlyStop = function () { d.removeEventListener("keydown", keep, true); d.removeEventListener("keyup", hold, true); inp.removeEventListener("input", put); return early; };
         };
         var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
         var title = function (id, text) {

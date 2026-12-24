@@ -445,7 +445,7 @@ await pageB.evaluate(() => { window.__shareMode = "refuse"; window.__shares.leng
 await pageB.tap("#share-sheet [data-share-native]");
 await pageB.waitForTimeout(500);
 sB = await sheet(pageB);
-chk(/would not open its share menu/.test(sB.status) && sB.copyVisible,
+chk(/share menu would not open/.test(sB.status) && sB.copyVisible,
   "B. a menu that will not open says so in plain words, beside the other ways", sB.status);
 chk(!/[–—]/.test(sB.status), "B. with no dash in it", sB.status);
 

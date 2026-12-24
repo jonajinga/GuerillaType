@@ -127,7 +127,7 @@ const libOf = (g) => [...src(g).matchAll(/import\s*\(\s*["']\.\/([\w./-]+)["']/g
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g) + (/^await import\(/m.test(src(g)) ? libOf(g) : ""));
 
 /* Accounts on only: each starts the Worker (wrangler dev) on PORT_API. */
-const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap", "rival", "family-lock", "one-button-signed"];
+const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboards", "social", "inbox", "group-race", "suggest-handicap", "rival", "family-lock", "one-button-signed", "rooms"];
 /* Run against both builds, and with accounts on in the accounts lane, since
    that half starts the Worker on PORT_API too (release 41b's you-picture). */
 /* And release 46's messages: the accounts-off half checks the form, the
@@ -339,6 +339,9 @@ const BOTH_BUILDS = ["child-settings", "boot-recovery", "keyboard-one-for-one", 
   "ciphers",
   /* All Hands (plans/crew-game.md), in both builds, as asked. */
   "crew",
+  /* Boss raid and Tug of War's page, and Star by Star's board, are only in
+     the build with accounts; the other half holds the rules. */
+  "together", "star-by-star",
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the
      camp's card only with accounts, against a stand-in service. */
   "typing-golf",
@@ -432,7 +435,7 @@ const BOTH_BUILDS = ["child-settings", "boot-recovery", "keyboard-one-for-one", 
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
 /* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; crew times a scripted typist; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer", "crew"];
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "game-music", "game-music-keys", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer", "crew"];
 const LAST = "upgrade";
 const NOT_RUN = {
   "crew-flash": "not part of this run: it counts flashes in sixteen cases in two themes and takes about an hour; run `npm run crew-flash` on its own after a change to the game's drawing",

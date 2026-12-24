@@ -57,6 +57,7 @@ export default withPlaceIcons([
   },
   {
     id: "race",
+    music: true,
     title: "Typing Race",
     url: "/practice/race/",
     icon: "car",
@@ -91,6 +92,7 @@ export default withPlaceIcons([
   },
   {
     id: "boss",
+    music: true,
     title: "Boss Battle",
     url: "/practice/boss/",
     icon: "swords",
@@ -316,6 +318,7 @@ export default withPlaceIcons([
   },
   {
     id: "fire",
+    music: true,
     title: "Keep the Fire",
     /* The fires to choose from on the start screen, each with the colors its
        small picture is drawn in. A fire is a look and changes no rule
@@ -429,9 +432,6 @@ export default withPlaceIcons([
   {
     id: "crew",
     title: "All Hands",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. */
-    newest: true,
     url: "/practice/all-hands/",
     icon: "allhands",
     rule: "Type your order to call it. Type a control to work it.",
@@ -450,6 +450,41 @@ export default withPlaceIcons([
       "Most calls on the line are for your panel. Read them, and set each control as it is wanted.",
       "When all hands is called, drop what you hold and type the word.",
       "The ship falls only when an order runs out or someone misses all hands. Make all five legs and the mail is in.",
+    ],
+  },
+  {
+    id: "comingtolight",
+    title: "Coming to Light",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. */
+    newest: true,
+    url: "/practice/coming-to-light/",
+    icon: "comingtolight",
+    rule: "Type a line about a picture, and the part it speaks of appears.",
+    goal: "Type a line about a picture, and the part it speaks of appears.",
+    hook: "Type the true story of a picture, and it comes up out of blank paper, line by line.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves its part sharp.",
+    /* The three ways a picture takes shape, each with its drawing: a hill
+       and a sun, half there. A look, chosen on the start screen and kept with
+       the profile (preferences.lightWay); the first is the one it starts on. */
+    ways: [
+      { id: "both", label: "Both together", d: '<rect class="gx-way__sheet" x="1" y="1" width="46" height="28" rx="2"/><g opacity=".3"><circle cx="35" cy="8.5" r="4"/><path d="M27 14l3-3 17 13v5H27Z"/></g><path d="M1 24 13 13l8 7 6-6v15H1Z"/>' },
+      { id: "darkroom", label: "The darkroom", d: '<rect class="gx-way__sheet" x="1" y="1" width="46" height="28" rx="2"/><g opacity=".28"><circle cx="35" cy="8.5" r="4"/></g><path opacity=".55" d="M1 24 13 13l8 7 8-9 18 13v5H1Z"/><path d="M1 27l12-9 8 6 8-6 18 8v3H1Z"/>' },
+      { id: "parts", label: "Part by part", d: '<rect class="gx-way__sheet" x="1" y="1" width="46" height="28" rx="2"/><path d="M1 24 13 13l8 7 6-6v15H1Z"/>' },
+    ],
+    modes: [
+      { id: "picture", key: "comingtolight-picture", label: "One picture", line: "One story, a line for each part of the picture, with no clock. Nothing is lost." },
+      { id: "daily", key: "comingtolight-daily", label: "Daily", line: "One picture a day, the same for everyone. It changes at midnight UTC." },
+    ],
+    aliases: {},
+    howto: [
+      "Each story is true, and has a line for each part of its picture. As you type a line, its part comes up.",
+      "A wrong key is counted and not typed. A line with no wrong key leaves its part sharp, and one with a wrong key leaves it soft.",
+      "After the last line the whole picture stands clear, for as long as you like. Press <kbd>Enter</kbd> to go on.",
+      "The picture can take shape in three ways: both together, the darkroom, and part by part. The choice changes no rule.",
+      "Turn on Keep mistakes blurred, and the parts with a wrong key stay soft at the end, until you type their words again.",
+      "The score is your speed from the first key to the last.",
+      "Daily is one picture for everyone, and changes at midnight UTC.",
     ],
   },
 ]);

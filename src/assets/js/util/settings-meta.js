@@ -181,7 +181,7 @@ export const DEFAULTS = {
   "pref-timeWarning": "0",
   "pref-soundVolume": "50",
   /* The games' sounds (games/sounds.js): on, at 30%. */
-  ...(GAME_SOUNDS ? { "pref-gameSounds": true, "pref-gameSoundVolume": "30" } : {}),
+  ...(GAME_SOUNDS ? { "pref-gameSounds": true, "pref-gameSoundVolume": "30", "pref-gameMusic": true, "pref-gameMusicVolume": "30" } : {}),
   /* The background sound (bg-sound-ui.js): off, 30%, and not with the
      first key. */
   "pref-bgSound": "off",
@@ -451,7 +451,7 @@ export const KEYWORDS = {
   "pref-soundTheme": "sound click audio noise",
   "pref-errorSound": "sound mistake audio",
   "pref-soundVolume": "sound loud quiet audio",
-  ...(GAME_SOUNDS ? { "pref-gameSounds": "game sound effects games audio mute", "pref-gameSoundVolume": "game sound loud quiet audio games" } : {}),
+  ...(GAME_SOUNDS ? { "pref-gameSounds": "game sound effects games audio mute", "pref-gameSoundVolume": "game sound loud quiet audio games", "pref-gameMusic": "game music score soundtrack audio mute", "pref-gameMusicVolume": "game music loud quiet audio" } : {}),
   "pref-bgSound": "ambient ambience noise white noise brown noise pink noise rain fan waves cafe forest music lofi lo-fi piano focus radio station",
   "pref-bgVolume": "background sound loud quiet music noise",
   "pref-bgFirstKey": "autoplay start background sound music noise",

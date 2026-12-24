@@ -20,9 +20,13 @@ import { getActive } from "../profiles.js";
 import { makeBattle, bossOrder, BOSSES, HEARTS, mult } from "./boss-rules.js";
 import { guardFor, sentencesFor } from "./boss-words.js";
 import { bossSvg } from "./boss-art.js";
+import { lairTheme } from "./score/themes.js";
+import { PLACES, LAIR } from "./bout/places.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const CALM = "calm";
+/* The music of each boss's lair, in the lair's own chords. */
+const themeOf = (boss) => lairTheme(LAIR[boss.id], PLACES[LAIR[boss.id]].chords);
 
 function hasWon() {
   const by = ((getActive() || {}).gameStats || {}).byMode || {};
@@ -63,6 +67,7 @@ export default {
     guard: { ms: 340, make: (v) => { v.tone({ from: 740, ms: 320, peak: 0.24, wave: "triangle" }); v.tone({ from: 1110, ms: 240, peak: 0.14 }); v.noise({ band: 3200, ms: 40, peak: 0.16 }); } },
     bite: { ms: 140, make: (v) => { v.noise({ band: 1500, ms: 45, peak: 0.4 }); v.noise({ band: 800, ms: 60, peak: 0.34, at: 60 }); } },
   },
+  score: (mode) => (mode === CALM ? null : themeOf(BOSSES[0])),
   hud: (mode) => [
     ...(mode === CALM ? [] : [{ id: "hearts", label: "Hearts", hearts: true }]),
     { id: "boss", label: "Boss" },
@@ -355,6 +360,12 @@ export default {
             ["Counters", String(s.counters)],
           ],
         };
+      },
+      /* The wind-up, a drum for each third of the boss, and the last heart
+         (score/music.js). The next lair's music is made while this one is fought. */
+      mood() {
+        const on = s.phase === "fight", left = s.hp / s.hpMax, after = BOSSES[order[s.at + 1]];
+        return { theme: themeOf(battle.boss()), next: after && themeOf(after), hush: s.phase === "fall", danger: on && s.wind ? Math.min(1, 0.6 + 0.4 * (s.winding / s.windMs)) : 0, progress: on ? 1 - left : 0, last: on && (s.hearts === 1 || (!after && left < 0.3)) };
       },
       destroy() {
         if (art) art.destroy();

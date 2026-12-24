@@ -2,6 +2,10 @@
    low, as the wood is quiet; the fire's crackle is the quietest. */
 export default {
   spark: { ms: 200, make: (v) => { v.noise({ band: 2200, ms: 110, peak: 0.12 }); v.tone({ from: 720, to: 380, ms: 150, peak: 0.14, wave: "triangle" }); } },
+  /* With the music: a key is a note of its chord, and a word done its root.
+     Both are written on A and moved to the note (`shift`). */
+  note: { ms: 270, make: (v) => { v.tone({ from: 440, ms: 260, peak: 0.15, wave: "triangle" }); v.tone({ from: 880, ms: 90, peak: 0.035 }); } },
+  root: { ms: 320, make: (v) => { v.tone({ from: 440, ms: 310, peak: 0.16, wave: "triangle" }); } },
   scatter: { ms: 260, make: (v) => { v.noise({ low: 1500, ms: 190, peak: 0.24 }); v.tone({ from: 260, to: 130, ms: 210, peak: 0.2 }); } },
   gnat: { ms: 110, make: (v) => { v.tone({ from: 1150, to: 860, ms: 85, peak: 0.13, wave: "triangle" }); } },
   logLost: { ms: 395, make: (v) => { v.noise({ low: 480, ms: 330, peak: 0.36 }); v.tone({ from: 175, to: 82, ms: 380, peak: 0.32, wave: "triangle" }); } },

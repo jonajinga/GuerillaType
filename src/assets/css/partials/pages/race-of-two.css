@@ -4,7 +4,7 @@
 .duo{width:100%;max-width:77.5rem;margin-inline:auto}
 .duo [hidden]{display:none !important}
 .duo__bar{display:flex;align-items:center;gap:var(--space-2);min-height:3.25rem;margin-bottom:var(--space-2)}
-.duo__title{flex:1;margin:0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.1;letter-spacing:-.02em}
+.duo__title{flex:1;margin:0;font-size:clamp(1.5rem,3vw,2rem);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.025em}
 #duo-sound[aria-pressed="true"] [data-off],#duo-sound[aria-pressed="false"] [data-on]{display:none}
 #duo-sound span{display:inline-flex}
 .duo__stage{position:relative;height:26rem;border-radius:var(--radius-lg);overflow:hidden;background:#6d8fa4;touch-action:manipulation}

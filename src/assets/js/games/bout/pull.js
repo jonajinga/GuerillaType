@@ -80,7 +80,7 @@ export async function createPull(host, api, { seats, seed }) {
       for (let i = 0; i < n; i++) S.step(gap / n, i ? 0 : gap);
       S.draw();
     },
-    seen: () => ({ place: where, tier: S.tier, played }),
+    seen: () => ({ place: where, tier: S.tier, off: S.off, played }),
     picture: (...a) => S.picture(...a),
     destroy() { gone = true; clearTimeout(making); clearTimeout(quiet); if (snd) snd.stop(0.5); S.destroy(); },
   };
