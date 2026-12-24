@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 902: a goat, a marmot, and a ball that never lands (2026-12-24)
+
+- Astronomy's fifth unit, Orbits, for age 11 and up (art/stories/orbits.mjs, art/subjects/astronomy-orbits.mjs). Twelve lines, six terms, and six questions, from eleven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-orbits.md). Every path is worked out and moved by equal times: the slow balls land 18, 31, 56, and 94 degrees around the Earth, the fifth goes round, and the comet goes 12 times as fast near the Sun as far from it.
+
 ## Release 901: 156 more poems (2026-12-24)
 
 - The importer no longer leaves out a poem for a word in it (the owner, December 24, 2026: "yes poems should come back"). 161 poems came out of the books again. Three wait for the owner in `poems-left-out.json`, three were on the site already in another copy, and "The Drunkard's Funeral" came off the held list because the poem after it is there again.
