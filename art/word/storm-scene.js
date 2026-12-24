@@ -1,0 +1,101 @@
+/* What moves in the storm: the clouds, the rain, the sea, the steamer that is
+   coming home, the lamp and its beam, the keeper, and what each mark does as
+   it is typed. storm.js tells it what happened. */
+import { createStage, glow, ease } from "./stage.js";
+import { headlandPlace, spot, cloudShape } from "./headland.js";
+import { gorilla } from "./figure.js";
+import { TAU, shade } from "../../src/assets/js/games/scenery/kit.js";
+
+/* Which way a mark strikes. */
+export const STRIKE = (ch) => (",;".includes(ch) ? "rain" : ".:".includes(ch) ? "hail" : "'\"`".includes(ch) ? "gulls" : "-_=~".includes(ch) ? "wind" : ch === "!" ? "bolt" : ch === "?" ? "spout" : "()[]{}<>".includes(ch) ? "wave" : /[^A-Za-z0-9 ]/.test(ch) ? "spark" : "");
+/* The sky glows no oftener than this, in seconds, whatever is typed. */
+const REST = 1.5;
+
+export function openStorm(box, { dark = false, reduced = false } = {}) {
+  const st = createStage(box, { place: headlandPlace, reduced, small: 0.68 }), k = st.k, T = 78, lit = "#ffcf7a";
+  const me = { sit: gorilla(T, { view: "front", lit }), right: gorilla(T, { view: "front", pose: "throw", lit }), left: gorilla(T, { view: "front", pose: "throw", turn: "left", lit }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit }), low: gorilla(T, { view: "front", face: "tired" }) };
+  const top = st.patch(); let sheets = null, t = 0, s = spot(200), beam, storm, fx, lamps, lampNow, bolt, lastBolt, surge, done, way, shipX, gust, smoke, warm, drift = 0;
+  function reset() { beam = { a: 0.2, on: 0.35 }; storm = 0.5; fx = []; lamps = 3; lampNow = 1; bolt = null; lastBolt = -9; surge = 0; done = null; way = 0; shipX = null; gust = 0; smoke = []; warm = 0; st.forget(); st.light("lift", dark ? 0 : 0.4, 0); }
+  reset();
+  /* The ceiling of cloud, three deep, each a wide picture that slides; and
+     the same lit from behind. */
+  function sheet(i, paint, half) { const n = Math.ceil((half * 2 + 400) / 104), wide = n * 104, c = document.createElement("canvas"), q = Math.min(1.4, st.S * st.res); c.width = Math.round(wide * q); c.height = Math.round(190 * q); const g = c.getContext("2d"); g.scale(c.width / wide, q); for (const [k2, dy] of [[paint[0], 0], [paint[1], -15]]) { g.fillStyle = k2; g.fillRect(0, 0, wide, 52 + dy); for (let j = -2; j < n + 2; j++) { const m = ((j % n) + n) % n; cloudShape(g, j * 104 + ((m * 41) % 30), 70 - i * 6 + dy + ((m * 37) % 44), 96 + ((m * 53) % 62), m + i * 9 + 3, 0.1); g.fill(); } } return { c, wide }; }
+  function resize(w, h) { st.build(w, h); s = spot(st.half); const n = [["#1d2942", "#2b3a57"], ["#151f36", "#223049"], ["#0e1629", "#19243b"]], l = [["#8995c4", "#aab6de"], ["#66719f", "#8893bf"], ["#4b557f", "#69749f"]]; sheets = n.map((p, i) => ({ dim: sheet(i, p, st.half), lit: sheet(i, l[i], st.half) })); }
+  const seaAt = (x, row) => { const a = (4 + row * 3.4) * (0.45 + storm * 1.5) * (row === 1 ? 1 + surge : 1 + surge * 0.5); return -s.sea + [10, 40, 78, 116][row] + Math.sin(x / (70 + row * 26) + t * (0.8 + row * 0.12) + row * 2) * a + Math.sin(x / (31 + row * 9) - t * 1.3 + row) * a * 0.3; };
+
+  /* Lightning is a slow glow behind the cloud, with its bolt drawn in the
+     same slow light, and never two close together. */
+  function strike(x, big) { if (reduced || t - lastBolt < REST) return false; lastBolt = t; const pts = [[x, -st.H + 92]]; let a = x; const foot = -s.sea + 20; for (let y = -st.H + 92; y < foot; ) { y += 24 + Math.random() * 30; a += (Math.random() - 0.5) * 54; pts.push([a, Math.min(y, foot)]); } bolt = { at: t, x, pts, big, limb: 2 + Math.floor(Math.random() * 3) }; st.light("lit", big ? 0.4 : 0.26, 260); setTimeout(() => st.light("lit", 0, 1100), 300); return true; }
+  function struck(kind, x, y) {
+    x = Math.max(s.x + 150, Math.min(st.half - 24, x)); if (kind === "bolt") return strike(x, true); if (kind === "wind") gust = 1; if (kind === "wave") surge = Math.min(1.5, surge + 0.8); if (kind === "spark") return strike(x, false);
+    if (!reduced) { fx.push({ kind, x, y, at: t, seed: Math.random() * 9 }); if (fx.length > 14) fx.shift(); } return true;
+  }
+  function cleared(x, y, streak) { beam.flare = 1; if (!reduced) fx.push({ kind: "lift", x, y, at: t, seed: Math.random() * 9 }); storm = Math.max(0.18, storm - 0.05 - Math.min(0.06, streak * 0.006)); }
+  function leaked(x) { lamps--; storm = Math.min(1, storm + 0.22); surge = 1.6; fx.push({ kind: "splash", x: Math.max(s.x + 150, x), at: t, seed: 1 }); for (let i = 0; i < 9; i++) smoke.push({ x: s.x + (Math.random() - 0.5) * 30, y: s.lamp[1] - 20, at: t + i * 0.09, seed: Math.random() * 6 }); }
+  const wrong = () => { beam.shake = 1; };
+
+  function ship(g, x, tilt) {
+    const y = seaAt(x, 1) + 7, l = k("#fff"), z = 1.02; g.save(); g.translate(x, y); g.rotate(tilt); g.scale(-z, z);
+    glow(g, 0, -26, 74, 0.3 * st.lamps);
+    g.fillStyle = k("#eadfca"); g.fillRect(-30, -31, 50, 16); g.fillStyle = k("#c9bca4"); g.fillRect(-30, -18, 50, 3); g.fillStyle = k("#eadfca"); g.fillRect(4, -43, 17, 13); g.fillStyle = k("#6b3f2a"); g.fillRect(2, -45, 21, 3); g.fillRect(-32, -33, 54, 2.6);
+    g.fillStyle = k("#b8382f"); g.fillRect(-18, -54, 11, 22); g.fillStyle = k("#2b2f3b"); g.fillRect(-19, -57, 13, 6);
+    g.strokeStyle = k("#4a3a30"); g.lineWidth = 1.8; g.beginPath(); g.moveTo(33, -14); g.lineTo(33, -56); g.moveTo(-42, -14); g.lineTo(-42, -46); g.stroke(); g.lineWidth = 0.7; g.beginPath(); g.moveTo(33, -56); g.lineTo(58, -16); g.moveTo(33, -56); g.lineTo(-42, -46); g.lineTo(-58, -14); g.stroke();
+    g.fillStyle = k("#27405e"); g.beginPath(); g.moveTo(-60, -16); g.lineTo(62, -19); g.quadraticCurveTo(55, 0, 43, 9); g.lineTo(-48, 9); g.quadraticCurveTo(-59, 0, -60, -16); g.fill(); g.fillStyle = k("#b8382f"); g.beginPath(); g.moveTo(-55, 2); g.lineTo(52, 2); g.lineTo(43, 9); g.lineTo(-48, 9); g.fill(); g.fillStyle = k("#f1e6d2"); g.fillRect(-59, -15, 119, 2);
+    g.fillStyle = st.lamps > 0.3 ? "#ffd98a" : k("#6d8398"); for (let i = 0; i < 5; i++) g.fillRect(-26 + i * 9.4, -27, 5, 6); g.fillRect(8, -40, 9, 6); g.beginPath(); g.arc(33, -57, 2.4, 0, TAU); g.fill(); g.restore();
+    if (l && Math.random() < 0.2 && !reduced && smoke.length < 40) smoke.push({ x: x + 13 * z, y: y - 58 * z, at: t, seed: Math.random() * 6, ship: 1 });
+  }
+  function sea(g, row, i) { const from = s.x + 90, to = st.half + 30, c = ["#467a90", "#3b6a80", "#305a70", "#264c62"][row]; g.fillStyle = k(c, 0.16 - row * 0.05); g.beginPath(); g.moveTo(from, 6); for (let x = from; x <= to; x += 14) g.lineTo(x, seaAt(x, row)); g.lineTo(to, 6); g.fill(); g.strokeStyle = k("#d7ecee", 0.1); g.globalAlpha = 0.3 + storm * 0.45; g.lineWidth = 1.2 + row * 0.7; g.lineCap = "round"; g.beginPath(); for (let x = from + ((row * 40) % 60); x < to; x += 104 - row * 9) { const a = x + Math.sin(t * 0.4 + x) * 10, l = 15 + row * 5; g.moveTo(a, seaAt(a, row) + 2); g.quadraticCurveTo(a + l / 2, seaAt(a + l / 2, row) - 1, a + l, seaAt(a + l, row) + 2); } g.stroke(); g.globalAlpha = 1; }
+  function effect(g, f) {
+    const a = t - f.at, y0 = f.y, floor = -s.sea + 44; g.lineCap = "round";
+    if (f.kind === "rain") { if (a > 1.1) return false; for (let i = 0; i < 16; i++) { const x = f.x + ((i * 37) % 90) - 45, d = ((i * 53) % 30) / 100, p = Math.max(0, a - d) / 0.6; if (p <= 0) continue; if (p < 1) { const y = y0 + 20 + (floor - y0) * p * p; g.fillStyle = "#bfe0f2"; g.beginPath(); g.arc(x, y, 3.4, 0, TAU); g.fill(); g.strokeStyle = "#bfe0f2"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x + 2.4, y); g.quadraticCurveTo(x + 3, y + 7, x - 3, y + 10); g.stroke(); } else { const q = (p - 1) / 0.6; if (q < 1) { g.strokeStyle = `rgba(214,238,246,${0.8 * (1 - q)})`; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, floor + ((i * 29) % 40), 4 + q * 15, 1.4 + q * 4, 0, 0, TAU); g.stroke(); } } } return true; }
+    if (f.kind === "hail") { if (a > 1.25) return false; for (let i = 0; i < 5; i++) { const x = f.x + (i - 2) * 17, d = i * 0.05, p = (a - d) / 0.5; if (p <= 0) continue; const y = p < 1 ? y0 + 20 + (floor - y0) * p * p : floor - Math.abs(Math.sin((p - 1) * Math.PI * 1.1)) * 46 * Math.max(0, 1 - (p - 1) * 0.6); g.globalAlpha = Math.min(1, (1.25 - a) * 4); g.fillStyle = "#9fb8cc"; g.beginPath(); g.arc(x + (p > 1 ? (p - 1) * (i - 2) * 16 : 0), y, 5.4, 0, TAU); g.fill(); g.fillStyle = "#f2f8fc"; g.beginPath(); g.arc(x - 1.2 + (p > 1 ? (p - 1) * (i - 2) * 16 : 0), y - 1.2, 4, 0, TAU); g.fill(); g.globalAlpha = 1; } return true; }
+    if (f.kind === "gulls") { if (a > 3) return false; g.strokeStyle = `rgba(246,243,234,${Math.min(1, (3 - a) * 1.4)})`; g.lineWidth = 2.8; for (const q of [0, 1]) { const x = f.x + q * 24 + a * 84, y = y0 - 26 + q * 9 - a * 34, w = Math.sin(t * 11 + q * 2) * 7; g.beginPath(); g.moveTo(x - 15, y - w); g.quadraticCurveTo(x - 6, y - 8, x, y); g.quadraticCurveTo(x + 6, y - 8, x + 15, y - w); g.stroke(); } return true; }
+    if (f.kind === "wind") { if (a > 1) return false; g.strokeStyle = `rgba(214,230,240,${0.62 * Math.sin(a * Math.PI)})`; g.lineWidth = 2.6; for (let i = 0; i < 4; i++) { const x = f.x - 210 + a * 460 - i * 34, y = y0 + (i - 1.5) * 19; g.beginPath(); g.moveTo(x - 90, y); g.lineTo(x + 26, y); g.arc(x + 26, y - 7, 7, Math.PI / 2, -Math.PI * 0.8, true); g.stroke(); } return true; }
+    if (f.kind === "spout") { if (a > 2) return false; const p = Math.sin(Math.min(1, a / 2) * Math.PI), hh = 170 * p; for (let i = 0; i < 15; i++) { const q = i / 15, y = floor - q * hh, w = (7 + q * q * 36) * p, x = f.x + Math.sin(t * 3 + q * 4) * 9 * q + a * 16; g.strokeStyle = `rgba(190,222,234,${0.7 * p * (1 - q * 0.5)})`; g.lineWidth = 3.2; g.beginPath(); g.ellipse(x, y, w, w * 0.2, 0, t * 9 + i, t * 9 + i + 4.2); g.stroke(); } return true; }
+    if (f.kind === "wave") { if (a > 1.7) return false; const p = Math.sin((a / 1.7) * Math.PI), x = f.x + 60 - a * 90, h = 62 * p; g.fillStyle = k("#4f8ba0"); g.beginPath(); g.moveTo(x - 96, floor + 26); g.quadraticCurveTo(x - 44, floor + 14, x - 22, floor - h); g.quadraticCurveTo(x - 60, floor - h * 1.16, x - 72, floor - h * 0.56); g.quadraticCurveTo(x - 58, floor - h * 1.62, x - 2, floor - h * 1.3); g.quadraticCurveTo(x + 40, floor - h * 0.6, x + 104, floor + 26); g.fill(); g.strokeStyle = k("#eaf6f6"); g.lineWidth = 4; g.beginPath(); g.moveTo(x - 72, floor - h * 0.56); g.quadraticCurveTo(x - 58, floor - h * 1.62, x - 2, floor - h * 1.3); g.quadraticCurveTo(x + 20, floor - h * 1, x + 44, floor - h * 0.42); g.stroke(); return true; }
+    if (f.kind === "splash") { if (a > 1.5) return false; const p = Math.min(1, a / 1.5); for (let i = 0; i < 26; i++) { const v = ((i * 37) % 100) / 100, ang = (i / 25 - 0.5) * 1.5, x = f.x + ang * 96 * p * (0.6 + v), y = floor - (210 * p * (0.6 + v * 0.7) * Math.cos(ang) - 260 * p * p); if (y > floor + 16) continue; g.fillStyle = `rgba(226,242,246,${1 - p * 0.7})`; g.beginPath(); g.arc(x, y, 6.5 * (1 - p * 0.6) * (0.5 + v), 0, TAU); g.fill(); } g.strokeStyle = `rgba(226,242,246,${0.9 * (1 - p)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(f.x, floor + 4, 20 + p * 110, 4 + p * 15, 0, 0, TAU); g.stroke(); return true; }
+    if (f.kind === "lift") { if (a > 0.9) return false; const p = a / 0.9; g.globalAlpha = (1 - p) * 0.9; g.fillStyle = "#ffe9b4"; for (let i = 0; i < 9; i++) { const q = (i / 9) * TAU + f.seed; g.beginPath(); g.arc(f.x + Math.cos(q) * (22 + p * 74), y0 - 20 + Math.sin(q) * (10 + p * 44), 4.6 * (1 - p * 0.5), 0, TAU); g.fill(); } g.globalAlpha = 1; return true; }
+    return false;
+  }
+
+  /* One frame. aim: the line being typed, { x, y } in units, or null; way: how
+     far the steamer has come, 0 to 1. */
+  function frame(dt, { aim = null, progress = null, load = 0.5 } = {}) {
+    t += dt; if (progress !== null) way = progress; surge = ease(surge, 0, dt, 1.1); gust = ease(gust, 0, dt, 1.4);
+    const want = done ? (done.won ? 0.04 : 1) : Math.max(0.2, Math.min(1, load)); storm = ease(storm, want, dt, done ? 0.9 : 0.12); if (!done) st.light("lift", Math.round(Math.max(dark ? 0 : 0.3, (0.72 - storm) * 1.3) * 20) / 20, 1600);
+    lampNow = ease(lampNow, done && !done.won ? 0 : lamps / 3, dt, 2.2); beam.flare = beam.flare ? ease(beam.flare, 0, dt, 3) : 0; beam.shake = beam.shake > 0.03 && !reduced ? ease(beam.shake, 0, dt, 9) : 0;
+    const [lx, ly] = s.lamp, goal = aim ? Math.atan2(aim.y - ly, aim.x - lx) : 0.16 + (reduced ? 0 : Math.sin(t * 0.35) * 0.3); let d = goal - beam.a; d -= Math.round(d / TAU) * TAU; beam.a = reduced ? goal : beam.a + d * (1 - Math.exp(-dt * (aim ? 7 : 1.4))); beam.on = ease(beam.on, aim ? 1 : 0.42, dt, 4); warm = ease(warm, aim ? 1 : 0, dt, 8); drift += dt * (9 + storm * 16 + gust * 60);
+    const away = done && !done.won, near = s.x + 236, far = st.half + 90, sx = away ? (shipX += dt * 34) : (shipX = far + (near - far) * Math.min(1, way));
+    st.frame(dt, (g) => {
+      /* The cloud, and the light behind it. */
+      const flash = bolt ? Math.min(1, (t - bolt.at) / 0.26) * Math.max(0, 1 - Math.max(0, t - bolt.at - 0.3) / 1.1) : 0, thin = st.amount("morn"); if (bolt && t - bolt.at > 1.5) bolt = null;
+      if (sheets && thin < 0.98) for (let i = 0; i < 3; i++) { const lay = sheets[i], w = lay.dim.wide, x0 = -((drift * (0.5 + i * 0.5)) % w) - st.half - 20, y = -st.H - 14 + (2 - i) * 20 + thin * -120 - (1 - storm) * 26; g.globalAlpha = 1 - thin; for (const x of [x0, x0 + w - 1]) { if (x > st.half) continue; g.drawImage(lay.dim.c, x, y, w, 190); if (flash > 0.02) { g.globalAlpha = flash * (bolt.big ? 0.72 : 0.5) * (1 - thin); g.drawImage(lay.lit.c, x, y, w, 190); g.globalAlpha = 1 - thin; } } }
+      g.globalAlpha = 1;
+      if (bolt && flash > 0.02) { glow(g, bolt.x, -st.H + 96, 210, 0.34 * flash, "206,216,255"); g.lineJoin = "round"; g.lineCap = "round"; for (const [w, c, a] of [[9, "150,170,255", 0.26], [3, "240,244,255", 0.92]]) { g.strokeStyle = `rgba(${c},${a * flash * (bolt.big ? 1 : 0.55)})`; g.lineWidth = w; g.beginPath(); bolt.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (bolt.big) for (let i = 1; i <= bolt.limb; i++) { const q = bolt.pts[Math.min(bolt.pts.length - 2, i * 2)], z = i % 2 ? 1 : -1; g.moveTo(q[0], q[1]); g.lineTo(q[0] + z * 26, q[1] + 24); g.lineTo(q[0] + z * 38, q[1] + 58); } g.stroke(); } }
+      sea(g, 0); if (!away || sx < st.half + 90) ship(g, sx, reduced ? 0 : (Math.sin(t * 0.9) * 0.03 + Math.sin(t * 1.7) * 0.02) * (0.5 + storm * 1.6)); sea(g, 1); sea(g, 2);
+      /* The beam: what is typed is what it falls on. */
+      const pow = lampNow * (0.5 + 0.5 * beam.on) * (1 - thin * 0.9); if (pow > 0.02) { const long = 1500, a = beam.a + (beam.shake ? Math.sin(t * 38) * 0.02 * beam.shake : 0), c = Math.cos(a), z = Math.sin(a), half = 0.055 + 0.02 * warm; g.save(); g.globalCompositeOperation = "lighter"; for (const [q, v] of [[half * 1.9, 0.11], [half, 0.17]]) { const gr = g.createRadialGradient(lx, ly, 10, lx, ly, long * 0.7); gr.addColorStop(0, `rgba(255,232,170,${v * 2.1 * pow})`); gr.addColorStop(0.35, `rgba(255,226,160,${v * 1.2 * pow})`); gr.addColorStop(1, "rgba(255,220,150,0)"); g.fillStyle = gr; g.beginPath(); g.moveTo(lx - z * 8, ly + c * 8); g.lineTo(lx + Math.cos(a + q) * long, ly + Math.sin(a + q) * long); g.lineTo(lx + Math.cos(a - q) * long, ly + Math.sin(a - q) * long); g.lineTo(lx + z * 8, ly - c * 8); g.fill(); } g.restore(); }
+      fx = fx.filter((f) => effect(g, f)); sea(g, 3);
+      smoke = smoke.filter((m) => { const a = t - m.at, l = m.ship ? 2.4 : 1.6; if (a < 0) return true; if (a > l) return false; const p = a / l; g.fillStyle = k(m.ship ? "#8f96a6" : "#c9ced8", 0.2); g.globalAlpha = 0.42 * (1 - p); g.beginPath(); g.arc(m.x - a * (m.ship ? 16 + storm * 30 : 8) + Math.sin(a * 4 + m.seed) * 3, m.y - a * 22, 3 + p * 11, 0, TAU); g.fill(); g.globalAlpha = 1; return true; });
+      /* The rain slants with the wind. */
+      if (!reduced) { const n = Math.round(330 * Math.max(0, storm - 0.1) * Math.min(1.6, st.half / 340 + 0.3)), sl = 0.16 + gust * 0.7; if (n) { g.strokeStyle = "rgba(188,210,232,.36)"; g.lineWidth = 1.3; g.lineCap = "butt"; g.beginPath(); for (let i = 0; i < n; i++) { const a = (i * 0.618034) % 1, b = (i * 0.754877) % 1, v = 0.95 + b * 0.5, p = (a + t * v) % 1, y = -st.H + p * st.H, x = ((((b * 1.31 - t * v * sl * 0.6) % 1) + 1) % 1) * 2 * st.half - st.half, l = 15 + b * 11; g.moveTo(x, y); g.lineTo(x - l * sl, y + l); } g.stroke(); } }
+    });
+    /* The lamp and its keeper, over the tower. */
+    const [x, deck] = [s.x, s.deck]; top.draw(x - 140, ly - 140, 280, 280, (g) => {
+      const on = lampNow * (1 - st.amount("morn") * 0.6); if (on > 0.02) { glow(g, x, ly - 2, 122, (0.62 + 0.2 * beam.flare) * on, "255,214,130"); g.fillStyle = `rgba(255,240,190,${0.95 * Math.min(1, on * 1.4)})`; g.fillRect(x - 20, deck - 57, 40, 45); g.fillStyle = `rgba(255,252,236,${on})`; g.beginPath(); g.ellipse(x, ly + 1, 9, 13, 0, 0, TAU); g.fill(); g.fillStyle = "#20242f"; for (const q of [-8.4, 5.6]) g.fillRect(x + q, deck - 59, 3, 47); }
+      /* Three small lamps on the rail: a leak puts one out. */
+      for (let i = 0; i < 3; i++) { const q = x - 58 + i * 15, alive = i < lamps && !(away); g.strokeStyle = "#2b3040"; g.lineWidth = 2; g.beginPath(); g.moveTo(q, deck - 2); g.lineTo(q, deck - 15); g.stroke(); if (alive) glow(g, q, deck - 20, 20, 0.6 * (1 - thinOf())); g.fillStyle = alive ? "#ffdf8c" : "#3a4256"; g.beginPath(); g.roundRect(q - 4, deck - 26, 8, 11, 2); g.fill(); g.strokeStyle = "#20242f"; g.lineWidth = 1.4; g.stroke(); }
+      const why = done ? (done.won ? "glad" : "low") : warm > 0.4 ? "right" : "sit", hop = done && done.won && !reduced ? Math.abs(Math.sin(t * 4)) * 5 : 0; me[why].draw(g, x + 38 + (beam.shake ? Math.sin(t * 40) * 2 * beam.shake : 0), deck - 1 - hop, { squash: 1 + (reduced ? 0 : Math.sin(t * 2) * 0.012) });
+      g.strokeStyle = "#59617a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 64, deck - 10); g.lineTo(x - 24, deck - 10); g.stroke();
+    });
+  }
+  const thinOf = () => st.amount("morn");
+  /* A cloud for a line to hang under, as wide as the line. */
+  function cloudlet(wide) { const c = document.createElement("canvas"), r = st.res, w = wide + 26, h = 40; c.width = w * r; c.height = h * r; c.style.cssText = `position:absolute;left:-13px;top:-35px;width:${w}px;height:${h}px;z-index:-1`; const g = c.getContext("2d"); g.scale(r, r); for (const [col, dy, z] of [["#0b1222", 4, 1], ["#33435f", 0, 1], ["#566a8d", -5, 0.8]]) { g.fillStyle = col; g.save(); g.translate(w / 2, 26 + dy); g.scale((w * z) / 86, 1); g.beginPath(); const n = Math.max(4, Math.round(w / 26)); for (let i = 0; i < n; i++) { const p = (i + 0.5) / n, a = 8 + 7 * Math.sin(p * Math.PI) * (0.7 + ((i * 37) % 10) / 22); g.moveTo((p - 0.5) * 72 + (a * 86) / w, -4); g.ellipse((p - 0.5) * 72, -4 - a * 0.25, (a * 1.5 * 86) / w, a, 0, 0, TAU); } g.fill(); g.restore(); } return c; }
+  return {
+    st, frame: st.paced(frame), struck, strike, cleared, leaked, wrong, reset, cloudlet, resize, get spot() { return s; }, get level() { return storm; },
+    finish({ won }) { done = { won, at: t }; if (won) { way = 1; st.light("lit", 0, 600); st.light("lift", 1, 1200); setTimeout(() => st.light("morn", 1, 2600), 500); } else { lamps = 0; st.light("lift", 0, 1500); } },
+    set lamps(v) { lamps = v; }, set way(v) { way = v; }, remove() { st.remove(); },
+  };
+}
+export { shade };
