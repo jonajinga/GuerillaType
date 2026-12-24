@@ -1039,7 +1039,7 @@ if (has("catch")) {
    since they are measured alone. */
 if (has("frames")) {
   const r = await lateness(browser, B + "/practice/game/");
-  chk(r.keys > 15 && inTime(r), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  chk(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
 }
 
 await browser.close();
