@@ -1,6 +1,6 @@
 ## Skyline Guard
 
-[Skyline Guard](/practice/guard/) sends words falling toward six cities, and you type one to fire a missile that bursts it in the sky. It trains you to choose the most urgent word on the screen and type it cleanly under pressure.
+[Skyline Guard](/practice/guard/) sends words falling toward six towers in a river city, and you type one to shoot it down. It trains you to choose the most urgent word on the screen and type it cleanly under pressure.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -13,13 +13,13 @@
 
 ### What you do in Skyline Guard
 
-Six cities stand in a row along the ground, with a launcher in the middle. The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter. The last letter fires a missile, and the word bursts.
+Six towers stand along the river, and your gorilla sits at a launcher in the middle. The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter. The last letter fires, and the word breaks. What falls follows the length of the word: an ember, ice, green fire, or a stone.
 
-A word that reaches the ground knocks down the city under it and breaks your combo. A word on its way to a city already down has a dashed edge: it can do no more harm there, though letting it land still breaks your combo.
+A word that reaches a tower brings it down and breaks your combo. A word on its way to a tower already down has a dashed edge: it can do no more harm there, though letting it land still breaks your combo.
 
 ### How a round of Skyline Guard begins and ends
 
-Choose a mode and press **Start**. After the countdown the first wave falls. Classic ends when every city is down. Sprint ends after 2 minutes. Pause, then **End round**, ends either one early.
+Choose a mode and press **Start**. After the countdown the first wave falls. The four pictures are the hours of the city: Dusk, Snow, Rain, and Dawn. One is drawn by chance before each round, unless you press one. They play the same. Classic ends when every tower is down. Sprint ends after 2 minutes. Pause, then **End round**, ends either one early.
 
 ### How Skyline Guard is scored
 

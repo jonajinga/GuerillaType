@@ -4,33 +4,32 @@
    Word, and check-guard.mjs was its gate. This one gates the game
    as it is played, in a real browser, not its markup.
 
-     1. The rules, in Node: six cities, three each side of the launcher;
+     1. The rules, in Node: six towers (`city` in the code), three each side of the launcher;
         the pace builds with the wave alone; a new word falls on a
-        standing city, the least aimed at; English 1k serves the game.
+        standing tower, the least aimed at; English 1k serves the game.
      2. The page: /practice/guard/ is the game, in the games'
         shell, with Classic and Sprint, and no console errors; the games
         page, the site map and the guide list it; Word Snake and Word
         Stack, retired, are on none of them.
      3. Typing a falling word destroys that word, and only it, and scores
-        10 points a letter; the launcher turned and fired a missile, and
-        the word burst. A wrong key is counted, not typed, and scores
+        10 points a letter; the launcher turned and fired, and the word
+        broke when the shot arrived. A wrong key is counted, not typed, and scores
         nothing; Enter lets go of a word.
-     4. A word that lands knocks down the city under it; in Classic the
+     4. A word that lands brings down the tower under it; in Classic the
         sixth ends the round on the end screen, with the results.
      5. Sprint ends at two minutes of game time (Playwright's clock); a
         better score than the last is saved, shown as a new personal
         best, kept after a reload, and marked with the shell's fireworks.
-     6. Reduced motion: no turn, missile or burst, anime.js is not even
-        asked for, the words fall in steps, and the round still plays.
+     6. Reduced motion: no turn, shot or burst is drawn, the words fall in steps, and the round still plays.
      7. The word filter: over a whole round every word on screen passes
         it, a blocked word among the person's missed words never comes
         up, and with Spanish chosen the words are clean Spanish.
      8. At 390 by 844 (touch) and at 1440 by 900: words at 16 px or more,
-        every word's plate wholly on the stage, the cities on it, a 44 px
+        every word's plate wholly on the stage, the towers on it, a 44 px
         Pause, nothing sideways; at 390 the site's typing keyboard plays it.
      9. The words can be seen: in Light and Dark, each plate on the
         canvas has ink at 3:1 or more from its paper.
-    10. Screen readers hear each new word, a city hit with the cities
+    10. Screen readers hear each new word, a tower hit with the towers
         left, a wave, and the end.
 
     11. What came back with it: the boards, missions and achievements by
@@ -160,7 +159,7 @@ let build = "";
   chk(g.rows.join() === URL_ && !g.retired, "the games page has its tile, and not the retired games", JSON.stringify(g));
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   const gd = await p.evaluate(() => { const article = (id) => { const h = document.getElementById(id); let t = "", n = h && h.nextElementSibling; while (n && n.tagName !== h.tagName) { t += " " + n.textContent; n = n.nextElementSibling; } return { h: !!h, text: t }; }; return { ...article("skyline-guard"), retired: /Word Snake|Word Stack/.test(document.querySelector("main").textContent) }; });
-  chk(gd.h && gd.text.length > 200 && /city/.test(gd.text) && /wave/.test(gd.text) && !gd.retired, "the guide explains it, and no word of the retired games", JSON.stringify({ h: gd.h, n: gd.text.length, retired: gd.retired }));
+  chk(gd.h && gd.text.length > 200 && /tower/.test(gd.text) && /wave/.test(gd.text) && !gd.retired, "the guide explains it, and no word of the retired games", JSON.stringify({ h: gd.h, n: gd.text.length, retired: gd.retired }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");
   chk(/href="?\/practice\/guard\/"?[ >]/.test(html) && !/word-snake|word-stack/.test(html), "the site map links it, and not the retired games");
   chk(errors.length === 0, "no console errors", errors.join(" | "));
@@ -170,10 +169,9 @@ let build = "";
 console.log("\n## 3. Typing a word");
 {
   const { ctx, p, errors, requests } = await game("classic", { rate: 2 });
-  const s0 = await until(p, (s) => s.words.length >= 2 && s.anime, 15000);
-  chk(!!s0, "two words are falling, and anime.js has loaded", JSON.stringify(s0 && { words: s0.words.length, anime: s0.anime }));
-  const anime = requests.filter((r) => /\/assets\/vendor\/animejs-[\d.]+\/anime\.js/.test(r.url));
-  chk(anime.length >= 1 && anime.every((r) => r.url.startsWith(ORIGIN + "/") && r.status === 200), "anime.js comes from the site's own origin", JSON.stringify(anime));
+  const s0 = await until(p, (s) => s.words.length >= 2, 15000);
+  chk(!!s0, "two words are falling", JSON.stringify(s0 && { words: s0.words.length }));
+  chk(!requests.some((r) => /\/assets\/vendor\//.test(r.url)), "the stage is all our own, with no library");
   /* A round's anonymous totals, posted to the account service and answered
      by the stand-in above, send a record and load nothing. */
   const foreign = requests.filter((r) => ["script", "stylesheet", "fetch", "xhr"].includes(r.type) && !r.url.startsWith(ORIGIN + "/") && !THIRD_PARTY_HOSTS.has(new URL(r.url).hostname) && !r.url.startsWith("data:") && !(r.method === "POST" && new URL(r.url).pathname === "/totals/run"));
@@ -195,8 +193,7 @@ console.log("\n## 3. Typing a word");
     /* The owner, 22 November 2026: the word stays in the air, still
        falling, until the shot reaches it, and bursts only then. */
     chk(s2.fx.doomed === 1 && s2.fx.bursts === 0, "the word stays in the air until the shot reaches it", JSON.stringify(s2.fx));
-    await p.waitForTimeout(400);
-    const s2b = await snap(p);
+    const s2b = (await until(p, (s) => s.fx.bursts >= 1, 4000)) || (await snap(p));
     chk(s2b.fx.turns >= 1 && s2b.fx.missiles === 1 && s2b.fx.bursts === 1 && s2b.fx.doomed === 0, "the launcher turned and fired one missile, and the word burst when it was hit", JSON.stringify(s2b.fx));
     const taken = new Set(s2b.words.map((w) => w.text[0]));
     const bad = "zqxjkvwy".split("").find((c) => !taken.has(c)) || "z";
@@ -227,7 +224,7 @@ console.log("\n## 4. Classic: a word that lands, and every city down");
   const hit = await until(p, (s) => s.landed >= 1, 30000);
   let under = null;
   if (hit && before) under = hit.standing.filter((x) => !x).length === 1 && hit.cities === 5;
-  chk(!!hit && under && hit.lost === 1, "a word that lands knocks down the city under it", JSON.stringify(hit && { landed: hit.landed, standing: hit.standing }));
+  chk(!!hit && under && hit.lost === 1, "a word that lands brings down the tower under it", JSON.stringify(hit && { landed: hit.landed, standing: hit.standing }));
   /* The ink along the top edge of each plate, as a share of its width:
      whole for a word that can do harm, broken for one that cannot. */
   const edges = { spent: [], live: [] };
@@ -255,11 +252,11 @@ console.log("\n## 4. Classic: a word that lands, and every city down");
     stats: [...document.querySelectorAll("#gx-end-stats dt")].map((d) => d.textContent), focus: document.activeElement && document.activeElement.id,
     said: window.__gtLive.slice(),
   }));
-  chk(ended && e.end && e.title === "Every city is down" && e.focus === "gx-again", "when the sixth city falls, Classic ends on the end screen", JSON.stringify({ ended, title: e.title, focus: e.focus }));
-  chk(["Accuracy", "Speed", "Destroyed", "Cities lost", "Longest combo", "Waves"].every((k) => e.stats.includes(k)), "the results show accuracy, speed, words destroyed, cities lost, the longest combo and the waves", e.stats.join());
+  chk(ended && e.end && e.title === "Every tower is down" && e.focus === "gx-again", "when the sixth tower falls, Classic ends on the end screen", JSON.stringify({ ended, title: e.title, focus: e.focus }));
+  chk(["Accuracy", "Speed", "Destroyed", "Towers lost", "Longest combo", "Waves"].every((k) => e.stats.includes(k)), "the results show accuracy, speed, words destroyed, towers lost, the longest combo and the waves", e.stats.join());
   console.log("\n## 10. Screen readers");
-  const hits = e.said.filter((t) => /hit a city\. \d (city|cities) left\./.test(t));
-  chk(hits.length >= 2 && e.said.some((t) => /^Every city is down\./.test(t)) && e.said.filter((t) => /^[a-z]+$/.test(t)).length >= 6, "the live region says each new word, each city hit with the cities left, and the end", JSON.stringify(e.said.slice(-6)));
+  const hits = e.said.filter((t) => /hit a tower\. \d (tower|towers) left\./.test(t));
+  chk(hits.length >= 2 && e.said.some((t) => /^Every tower is down\./.test(t)) && e.said.filter((t) => /^[a-z]+$/.test(t)).length >= 6, "the live region says each new word, each tower hit with the towers left, and the end", JSON.stringify(e.said.slice(-6)));
   const prof = await profile(p);
   chk(!(prof.gameStats.byMode || {})["skyline-classic"], "a round with no keys typed is not kept");
   chk(errors.length === 0, "no console errors", errors.join(" | "));
@@ -286,7 +283,7 @@ console.log("\n## 4b. Waves, and a bonus city");
   await p.waitForFunction(() => window.__gtLive.some((t) => /Wave 4\.$/.test(t)), null, { timeout: 1000 }).catch(() => {});
   const said = await p.evaluate(() => window.__gtLive.slice());
   chk(saw.waves.join() === "1,2,3" && said.some((t) => /Wave 2\.$/.test(t)) && said.some((t) => /Wave 3\.$/.test(t)), "the words come in waves, each one said", JSON.stringify(saw.waves));
-  chk(saw.rebuilt === 1 && said.some((t) => /^A bonus city is rebuilt\. \d cities standing\. Wave 4\.$/.test(t)), "the third wave cleared brings back a city that fell", JSON.stringify(saw));
+  chk(saw.rebuilt === 1 && said.some((t) => /^A bonus tower is rebuilt\. \d towers standing\. Wave 4\.$/.test(t)), "the third wave cleared brings back a tower that fell", JSON.stringify(saw));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }
@@ -309,7 +306,7 @@ console.log("\n## 5. Sprint: two minutes, and a new best");
   const down = await (async () => { for (let i = 0; i < 40; i++) { const s = await snap(p); if (s.cities < 6) return s; await p.clock.runFor(1000); } return null; })();
   let back = null;
   if (down) { const at = down.gameMs; for (let i = 0; i < 14; i++) { await p.clock.runFor(1000); const s = await snap(p); if (s.rebuilt >= 1) { back = Math.round((s.gameMs - at) / 1000); break; } } }
-  chk(!!down && back !== null && back <= 11, "in Sprint a city that falls comes back by itself after 10 seconds", JSON.stringify({ down: down && down.cities, back }));
+  chk(!!down && back !== null && back <= 11, "in Sprint a tower that falls comes back by itself after 10 seconds", JSON.stringify({ down: down && down.cities, back }));
   const s1b = await snap(p);
   /* Fireworks are off under a test browser unless the gate asks. */
   await p.evaluate(() => { window.__ttFireworks = true; });
@@ -363,7 +360,6 @@ console.log("\n## 6. Reduced motion");
   const s1 = await snap(p);
   const h = await p.evaluate(() => ({ reduced: document.getElementById("gx").hasAttribute("data-reduced") }));
   chk(!!s0 && stepOk && h.reduced && s1.destroyed >= 2 && s1.fx.turns === 0 && s1.fx.missiles === 0 && s1.fx.bursts === 0 && s1.fx.live === 0, "words are shot down with no turn, missile or burst drawn, and drawn in steps", JSON.stringify({ destroyed: s1.destroyed, fx: s1.fx, drawn: drawnAt.size, moved: trueAt.size }));
-  chk(!requests.some((r) => /animejs/.test(r.url)) && !s1.anime, "anime.js is not even asked for");
   await p.keyboard.press("Escape");
   await waitState(p, "pause");
   await p.click("#gx-quit");
@@ -423,7 +419,7 @@ for (const [w, h, mobile] of [[390, 844, true], [1440, 900, false]]) {
     const s = await snap(p);
     most = Math.max(most, s.words.length);
     minFont = Math.min(minFont, s.fontPx);
-    if (s.ground > s.height || s.cityTop < s.height * 0.6) citiesOff = true;
+    if (s.ground > s.height || s.cityTop < s.height * 0.4) citiesOff = true;
     for (const x of s.words) { const l = x.label; if (l.x < 0 || l.y < 0 || l.x + l.w > s.width || l.y + l.h > s.height) offStage.push(x.text); }
     if (SHOTS && !shot && s.words.length >= 2 && s.words.some((x) => x.p > 0.3)) {
       const t = nextOf(s);
@@ -442,7 +438,7 @@ for (const [w, h, mobile] of [[390, 844, true], [1440, 900, false]]) {
   });
   const tag = `${w} px`;
   chk(minFont >= 16 && most >= 1 && most <= (w < 480 ? 3 : 5), `${tag}: words at 16 px or more, and at most ${w < 480 ? "three" : "five"} at once`, JSON.stringify({ minFont, most }));
-  chk(offStage.length === 0 && !citiesOff, `${tag}: every word's plate and every city is on the stage`, offStage.join(","));
+  chk(offStage.length === 0 && !citiesOff, `${tag}: every word's plate and every tower is on the stage, the towers in its lower part`, offStage.join(","));
   chk(ui.pw >= 44 && ui.ph >= 44 && ui.canvasW === ui.stageW && !ui.overflowX, `${tag}: a 44 px Pause, the sky the stage's width, nothing sideways`, JSON.stringify(ui));
   chk(errors.length === 0, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();

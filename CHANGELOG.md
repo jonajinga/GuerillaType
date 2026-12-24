@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-guard-stage: Skyline Guard on a painted stage (2026-12-24)
+
+- The owner: "Have agents apply our new art, style, design, animation, sound effects etc. to all of the other games we already have too". plans/games-art.md is the standard. The rules file, the ids, and the keys of the bests are untouched; `city` stays the word in the code.
+- games/skyline-stage.js draws and knows no rule; games/skyline-place.js is the city, on the Fireworks scenery kit; games/sky-sound.js plays into the shell's own bus, so the Game sounds switch rules it. anime.js is no longer asked for by this game.
+- New and shared, for any game: scenery/flight.js (light on a place, plates, pieces that fly), scenery/look.js (the theme's colors for plates), own-figure.js (the player's gorilla for a stage), and picks.js with `picks` in _data/games.js (pictures on a start screen, one drawn by chance). scripts/draw-game-picks.mjs draws those pictures from the stage.
+- On a slow device the stage gives up finery in three steps, the last being a quarter of its points each way.
+- New gate: `sky-stage` holds flashing (two in a second at most, stricter than the rule), speed on a slowed phone, and the contrast of the words.
+
 ## Release tba-fireworks-shells: Fireworks on a new stage (2026-12-24)
 
 - The owner: "world class/best in class/sky is the limit fireworks effects too with tons of available variations", "world class/best in class backgrounds/houses etc.", and, of the pictures, "fireworks all pass".
