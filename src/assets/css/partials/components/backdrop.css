@@ -14,6 +14,9 @@
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;opacity:0;
 }
+/* The day's picture is drawn on a canvas (backdrop.js, drawDay), and its
+   image only brings the file. */
+.backdrop[data-drawn] img{visibility:hidden}
 /* The picture's opacity (Settings, Opacity): the page color shows
    through it, under the dimming layer. */
 .backdrop__img.is-loaded{opacity:var(--backdrop-opacity,1)}
