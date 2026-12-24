@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 862: ice, water, and vapor (2026-12-24)
+
+- Chemistry's sixth and last unit, States of matter, for age 11 and up (art/stories/states.mjs, art/subjects/chemistry-states.mjs). Ten sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-states-of-matter.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
+
 ## Release 861: Fireworks on a new stage (2026-12-24)
 
 - The owner: "world class/best in class/sky is the limit fireworks effects too with tons of available variations", "world class/best in class backgrounds/houses etc.", and, of the pictures, "fireworks all pass".

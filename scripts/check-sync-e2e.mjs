@@ -395,6 +395,9 @@ try {
 
   /* ================================================================ D */
   console.log("\n## D. Settings follow the last change, field by field");
+  /* A fresh minute of the account's sync allowance: the steps above ask for
+     about 60 in a minute, which is the whole of it (see E). */
+  await new Promise((r) => setTimeout(r, 61000));
   await change(phone, { settings: { caret: "block", layout: "dvorak" } });
   await change(laptop, { preferences: { soundTheme: "mechanical" } });
   await openSettings(phone); await syncNow(phone);
