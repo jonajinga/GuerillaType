@@ -229,7 +229,7 @@ else {
       const roles = await p.evaluate(() => ({ told: document.getElementById("unit-told").getAttribute("role"), by: document.getElementById("unit-answer").getAttribute("aria-labelledby"), more: document.getElementById("unit-answer").getAttribute("aria-describedby") }));
       out.push([roles.told === "status" && roles.by === "unit-ask" && roles.more === "unit-means", "F. the field is named by its question, and the answer is spoken", J(roles)]);
       await p.goto(`${B}/courses/`, { waitUntil: "load" });
-      await p.waitForSelector('[data-unit-state="next"]');
+      await p.waitForSelector('[data-unit-state="next"]', { state: "attached" });
       out.push([!await p.locator("#checks-back").isVisible(), "E. before a unit is done there is no switch, since there is no check to come back"]);
       await close();
       return out;
