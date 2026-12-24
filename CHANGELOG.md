@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 852: a kelp forest and its otters (2026-12-24)
+
+- Biology's seventh and last unit, Ecosystems, for age 11 and up (art/stories/ecosystems.mjs, art/subjects/biology-ecosystems.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-ecosystems.md). Approved by the coordinating session in the owner's place.
+- It is the first of a third group, "Living together". A group of one now shows its name where its subject has other groups (src/_data/subjects.js), and the courses gate holds it to that.
+
 ## Release 851: eleven more poets (2026-12-23)
 
 - About 580 poems from 12 more books: Schiller, Hafiz in Gertrude Bell's English, Kabir, Toru Dutt, Adam Lindsay Gordon, Melville, William Johnson Cory, Violet Jacob, Ruth Pitter, Harriet Beecher Stowe, and Susanna Moodie. All but one of the 580 agreed with their books, and about 45 were read whole by the coding agent that added them.
