@@ -36,7 +36,7 @@ const HEARD_AHEAD_S = 0.25;
    the largest crowd has, or as many as there is room for. */
 export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, people = null, bus = () => null }) {
   const stage = createStage(box, { place, hour, season, weather, reduced, people });
-  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0;
+  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0, fresh = false;
 
   function up(events, { room = true } = {}) {
     if (!events.length) return;
@@ -64,17 +64,22 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     const fire = room && events.find((e) => e.kind === "spray" && e.low && !e.wide);
     if (fire) for (const s of [0.4, 1.3]) opened.push({ at: now + fire.t + s, x: fire.x, r: u * 0.28, much: 0.7 });
     lastLight = lights(events, lastLight - now) + now;
-    stage.send(events);
+    stage.send(events); fresh = true;
     if (window.__ttFullShow) for (const e of events) (window.__ttTold ||= []).push([+(now + e.t + (e.lift || 0)).toFixed(2), "  opens", e.shell || e.kind, Math.round(e.x ?? -1), Math.round(e.y ?? -1), `r${Math.round(e.r || 0)}${e.faint ? " faint" : ""}${e.low ? " low" : ""}${e.held ? " held" : ""}`]);
     for (const e of events) { sounds.push({ e, at: now + e.t }); ends = Math.max(ends, now + e.t + (e.lift || 0) + 1.4); }
     sounds.sort((a, b) => a.at - b.at);
   }
-  function hear() {
-    const now = stage.now;
+  /* The shells' sound desk, with its echo, which takes a slow phone a fifth
+     of a second to make. */
+  function desk(b) { if (b && (!mix || mixOn !== b.c)) { mix = shellSounds(b.c, { out: b.out, width: stage.size.w }); mixOn = b.c; } }
+  function hear(dt = 0) {
+    const now = stage.now + dt;
     if (!sounds.length || sounds[0].at > now + HEARD_AHEAD_S) return;
     const b = bus();
-    if (b && (!mix || mixOn !== b.c)) { mix = shellSounds(b.c, { out: b.out, width: stage.size.w }); mixOn = b.c; }
-    while (sounds.length && sounds[0].at <= now + HEARD_AHEAD_S) { const { e, at } = sounds.shift(); if (b && mix) mix.add(e, b.c.currentTime + 0.02 + Math.max(0, at - now)); }
+    desk(b);
+    /* One in a frame on a slow machine, unless it is due. */
+    let n = stage.spare ? 1 : 99;
+    while (sounds.length && sounds[0].at <= now + (n-- > 0 ? HEARD_AHEAD_S : 0.03)) { const { e, at } = sounds.shift(); if (b && mix) mix.add(e, b.c.currentTime + 0.02 + Math.max(0, at - now)); }
   }
   function hush() { sounds = []; if (mix) { mix.stop(); mix = null; } }
 
@@ -121,13 +126,21 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     /* One thing the show was told, live or played again. Gives back how long
        the finale lasts. */
     tell(kind, o) { if (window.__ttFullShow) (window.__ttTold ||= []).push([+stage.now.toFixed(2), kind, o.id || "", +(o.x || 0).toFixed(2), +(o.size || 0).toFixed(2)]); return kind === "off" ? show.release(true) : kind === "lapse" ? show.release(false) : show[kind](o); },
-    step(dt, draw = true) {
+    step(dt, draw = true, spent = 0) {
       const now = stage.now + dt;
       for (const l of later.filter((v) => v.t <= now)) l.run();
       later = later.filter((v) => v.t > now);
-      stage.step(dt, draw); hear();
+      /* On a slow machine the light answers the key, and the sound comes in the
+         frame after, before the ground takes its share. */
+      const from = performance.now();
+      if (fresh && stage.spare) fresh = false; else hear(dt);
+      stage.step(dt, draw, spent + performance.now() - from);
     },
     groundIn,
+    /* Before the round: what the first shell will need, painted now. */
+    warm() { if (!reduced) stage.warm(); },
+    /* The desk, as soon as there is a context to stand it in. */
+    ready() { if (!mix) desk(bus(true)); },
     after(s, run) { later.push({ t: stage.now + s, run }); },
     /* The place changes under the show, and the people stay. */
     go(next, name) { here = name; opened = []; stage.move(next); },
