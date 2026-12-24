@@ -170,7 +170,8 @@ async function tug() {
     if (s.state !== "play" || (s.room && s.room.rope <= -2)) break;
     if (s.pair && !s.typed) for (const ch of s.pair[0]) await F.keyboard.press(ch, { delay: 90 }); else await F.waitForTimeout(40);
   }
-  const x = (p) => p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector(".tw-all")).transform).e);
+  /* Where each painted stage holds the rope (games/bout/tug-stage.js). */
+  const x = (p) => p.evaluate(() => window.__ttRaid.snapshot().art.off);
   await F.waitForTimeout(500);
   const [xa, xf] = await Promise.all([x(A), x(F)]);
   chk(xf < -5 && Math.abs(xa + xf) < 2, "E. each person's own side is on the left, on one rope", [xa, xf]);
