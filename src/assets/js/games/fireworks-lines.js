@@ -105,7 +105,6 @@ export const PLACES = Object.freeze([
     ],
   },
 ]);
-export const placeOf = (id) => PLACES.find((p) => p.id === id) || PLACES[0];
 
 /* The finale's words: short, plain and quick under the hands. */
 export const FINALE_WORDS = Object.freeze((

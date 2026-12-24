@@ -117,7 +117,7 @@ export function shellFeat(id, pace) {
     case "cross": return `setting off at x${TOP}`;
     case "pinwheel": return "a finale with no wrong key";
     case "star": return "three shows with no duds";
-    case "flower": return "a show in each place";
+    case "flower": return "a show in three places";
     case "moon": return "a show at three paces";
     case "bell": return "beating your best three shows running";
     default: return "";
