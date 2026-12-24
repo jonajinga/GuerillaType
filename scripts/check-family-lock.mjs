@@ -255,7 +255,7 @@ await p.goto(`${B}/practice/?duel=abc`); await p.waitForURL("**/who/**", { timeo
 chk(new URL(p.url()).pathname === "/who/", "and so does Practice asked for a duel");
 for (const w of [1280, 390]) {
   await p.setViewportSize({ width: w, height: 844 });
-  for (const path of ["/", "/child/", "/first-keys/", "/practice/", "/lessons/", "/library/", "/games/", "/stats/", "/settings/", "/today/", "/menu/you/", "/menu/compete/", "/menu/learn/", "/families/join/", "/guide/", "/about/"]) {
+  for (const path of ["/", "/child/", "/first-keys/", "/practice/", "/lessons/", "/library/", "/games/", "/stats/", "/settings/", "/today/", "/menu/you/", "/menu/library/", "/menu/learn/", "/families/join/", "/guide/", "/about/"]) {
     await p.goto(B + path); await settle(350);
     const open = await p.$('[aria-controls="picture-menu"]:visible');
     if (open) { await open.click().catch(() => {}); await settle(250); }

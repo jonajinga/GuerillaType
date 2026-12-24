@@ -20,7 +20,7 @@ export function lettersOf(name, layout = "qwerty") {
 }
 
 /* Twice through the name: first with the key lit, then without, where a
-   wrong key or Hear it again lights it. */
+   wrong key or Again lights it. */
 export function nameSteps(name, layout) {
   const l = lettersOf(name, layout);
   return [...l.map((ch, at) => ({ ch, at, lit: true })), ...l.map((ch, at) => ({ ch, at, lit: false }))];

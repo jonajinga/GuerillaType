@@ -97,7 +97,11 @@ else {
     await p.keyboard.press("Tab");
     await p.click("#fk-go");
     chk(/Type a name first/.test(await p.textContent("#fk-note")) && await p.evaluate(() => document.activeElement.id === "fk-name"), "with no name it asks for one");
-    await p.keyboard.type("Mia"); await p.keyboard.press("Enter");
+    chk(await p.locator("#fk-caps .fk__keycap").count() === 3 && !(await p.textContent("#fk-caps")).trim(), "three blank keys wait above the field");
+    await p.keyboard.type("Mia");
+    chk(await p.$$eval("#fk-caps .fk__keycap", (e) => e.map((x) => x.textContent).join()) === "M,I,A", "and the letters of the name stand there as keys while it is typed");
+    chk(await p.$$eval("#fk-bumps .fk__keycap[data-bump]", (e) => e.map((x) => x.textContent).join()) === "F,J" && await p.getAttribute("#fk-bumps", "aria-label") === "Two bumps, F and J", "the two bumps are drawn, and the button has a name");
+    await p.keyboard.press("Enter");
     chk(await until(p, "Find the M.") && await lit(p) === "m" && await p.locator(".fk__cap.is-lit .fk__hand").count() === 1, "the first letter of the name, lit, with a hand on it");
     await p.keyboard.press("k");
     chk(await until(p, "Here is the M.") && await lit(p) === "m", "a wrong key shows the right one again");
@@ -108,7 +112,7 @@ else {
     chk(await until(p, "Here is the M.") && await lit(p) === "m", "until a wrong key lights it");
     await p.keyboard.press("m"); await until(p, "Now find the I by yourself.");
     await p.click("#fk-hear");
-    chk(await lit(p) === "i" && await p.evaluate(() => document.activeElement.id === "fk-ask"), "or Hear it again does, and the keys still work");
+    chk(await lit(p) === "i" && await p.evaluate(() => document.activeElement.id === "fk-ask"), "or Again does, and the keys still work");
     await p.keyboard.press("i"); await until(p, "Now find the A by yourself."); await p.keyboard.press("a");
     chk(await readUntil(() => p.textContent("#fk-done"), (t) => t === "You found them all, Mia!") === "You found them all, Mia!" && await p.evaluate(() => document.activeElement.id === "fk-done"), "the end, by name, has the focus");
     const lines = await p.evaluate(() => window.__said);
@@ -122,7 +126,7 @@ else {
     chk(/This device has no voice/.test(await readUntil(() => p.textContent("#fk-note"), (t) => !!t) || ""), "where the device has none, the page says so");
     await p.fill("#fk-name", "Al"); await p.click("#fk-go"); await until(p, "Find the A."); await p.keyboard.press("a");
     chk(await until(p, "Find the L.") && !(await said(p)).length, "and it goes on with the hand and the words");
-    chk(await p.textContent("#fk-hear-label") === "Show me the key", "and the button does not promise a voice");
+    chk(await p.textContent("#fk-hear-label") === "Show me", "and the button does not promise a voice");
     await c.close();
     const q = await open();
     await q.p.uncheck("#fk-voice"); await q.p.fill("#fk-name", "Al"); await q.p.click("#fk-go"); await until(q.p, "Find the A.");
@@ -158,6 +162,10 @@ else {
     const start = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     await p.fill("#fk-name", "Christopher"); await p.click("#fk-go"); await until(p, "Find the C.");
     const v = await p.evaluate(() => { const r = [...document.querySelectorAll("#fk-key,#fk-ask,.fk__cap,#fk-hear")].map((e) => e.getBoundingClientRect()); return { wide: document.documentElement.scrollWidth <= innerWidth, foot: Math.round(Math.max(...r.map((x) => x.bottom))), side: Math.min(...r.map((x) => x.left)) >= -1 && Math.max(...r.map((x) => x.right)) <= innerWidth + 1, still: getComputedStyle(document.querySelector(".fk__hand")).animationName === "none" }; });
+    /* The hand lies on no letter of the keyboard, in any row. The letter is
+       the middle of its line; the hand is measured where it rests. */
+    const under = await p.evaluate(() => { const out = [], caps = [...document.querySelectorAll(".fk__cap")], hand = document.querySelector(".fk__hand"); for (const c of caps) { if (!c.textContent) continue; c.append(hand); const h = hand.getBoundingClientRect(); for (const o of caps) { const l = o.firstChild.getBoundingClientRect(), y = l.height * .16; if (o.textContent && h.left < l.right && h.right > l.left && h.top < l.bottom - y && h.bottom > l.top + y) out.push(`${c.dataset.ch} hides ${o.dataset.ch}`); } } return out; });
+    chk(!under.length, `${width} by ${height}: the hand hides no letter, whichever key it points to`, under.slice(0, 5).join(", "));
     chk(start && v.wide && v.side && v.still && v.foot <= height, `${width} by ${height}: the key, the words, and the keyboard are all in view, and still with less motion`, J(v));
     await c.close();
   }
@@ -194,6 +202,13 @@ else {
         if (new URL(q.url()).pathname === "/who/" && path !== "/who/") out.push(`${path} turned away`);
         return q.$$eval("a[href]", (as) => as.filter((a) => a.origin === location.origin && a.getClientRects().length && getComputedStyle(a).visibility !== "hidden").map((a) => a.pathname));
       };
+      await q.goto(`${B}/games/`);
+      const tab = await q.$eval('.tab-bar__tab[data-tab="compete"]', (a) => `${a.textContent.trim()} ${a.getAttribute("href")} ${[...a.querySelectorAll("use")].map((u) => u.getAttribute("href").split("#")[1]).join()}`);
+      await q.setViewportSize({ width: 1280, height: 800 }); await q.goto(`${B}/games/`);
+      await q.click("#section-button-compete");
+      const panel = await readUntil(() => q.innerText("#section-panel-compete"), (t) => /All games/.test(t));
+      chk(tab === "Play /games/ games-tab,games-tab-on" && (await q.innerText("#section-button-compete")).trim() === "Play" && /All games/.test(panel) && !/Compete|Ranked|^Race$|Leaderboard|Duels/m.test(panel) && !/\bCompete\b/.test(await q.evaluate(() => document.body.innerText)), "the bar and the header say Play, and hold the games alone", J([tab, panel]));
+      await q.setViewportSize({ width: 390, height: 844 });
       const first = [...new Set([...await links("/child/"), ...await links("/first-keys/"), ...await links("/who/")])];
       for (const f of first) if (!seen.has(f)) { seen.add(f); for (const l of await links(f)) if (away.test(l)) out.push(`${f} shows ${l}`); }
       chk(first.length > 8 && !first.some((l) => away.test(l)) && !out.length, `no link shown on the child's page, on First keys, or on the ${first.length} pages they lead to goes to an adult's`, [...new Set(out)].slice(0, 6).join(" | ") || first.filter((l) => away.test(l)).join());

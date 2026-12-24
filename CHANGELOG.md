@@ -7,6 +7,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - F3 of plans/families.md. /first-keys/ asks for one key at a time: the letters of a name, twice through, or the two keys with bumps and the keys beside them. firstkeys/steps.js says which key and which words, for any layout; pages/first-keys-page.js shows and listens; the voice is the device's own (a11y/speech.js).
 - It writes one preference, firstKeysVoice, and nothing else. It sends nothing, counts nothing, and has no clock.
 - /child/ (accounts only) is what a child's place opens on: the picture book as it stands, letters, lessons, games, and the days of this week. The adult's own place is sent on to Who is typing?
+- In a child's place Compete is Play, with the games' drawing, in the header, the bar, the menu, and the footer (partials/nav/child-play.njk). /menu/compete/ joins the pages left out there.
+- The hand is as tall as the bare part between two rows' letters, so it hides none; the gate points it to every key at five sizes.
 - The new gate, `child-start`.
 
 ## Release 829: 53 more books (2026-12-23)

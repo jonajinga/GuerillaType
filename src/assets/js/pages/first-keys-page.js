@@ -5,7 +5,7 @@
    or sends anything: one preference holds whether the voice is on. */
 
 import { getActive } from "../profiles.js";
-import { asks, big, bumpSteps, drawnRows, ends, nameSteps, shows } from "../firstkeys/steps.js";
+import { asks, big, bumpSteps, drawnRows, ends, lettersOf, nameSteps, shows } from "../firstkeys/steps.js";
 import { createSpeaker, speechPrefs } from "../a11y/speech.js";
 import { createEmulator } from "../engine/layout-emulation.js";
 import { getLayout } from "../engine/layouts.js";
@@ -33,8 +33,27 @@ function makeVoice() {
   paintHear();
 }
 /* The button says what it does: it lights the key, and says it where there is a voice. */
-const paintHear = () => { $("fk-hear-label").textContent = voice ? "Hear it again" : "Show me the key"; $("fk-hear").querySelector("[data-with-voice]").hidden = !voice; };
+const paintHear = () => { $("fk-hear-label").textContent = voice ? "Again" : "Show me"; $("fk-hear").toggleAttribute("data-voice", !!voice); };
 const say = (line) => { if (voice) voice.say(line); };
+
+/* ---- the start, drawn ---- */
+/* The letters of the name stand as the keys a child will find, and the two
+   keys with bumps are their own button, for who cannot read its name. */
+const cap = (ch, bump) => { const e = document.createElement("span"); e.className = "fk__keycap"; e.textContent = big(ch); if (bump) e.dataset.bump = ""; return e; };
+function drawCaps() {
+  const l = lettersOf($("fk-name").value, layout), box = $("fk-caps");
+  box.style.setProperty("--n", Math.max(l.length, 5));
+  box.replaceChildren(...(l.length ? l.map((ch) => cap(ch)) : [cap(""), cap(""), cap("")]));
+  box.toggleAttribute("data-empty", !l.length);
+}
+function drawBumps() {
+  const two = bumpSteps(layout).slice(0, 2).map((s) => s.ch), pair = document.createElement("span");
+  pair.className = "fk__pair";
+  pair.setAttribute("aria-hidden", "true");
+  pair.append(...two.map((ch) => cap(ch, true)));
+  $("fk-bumps").replaceChildren(pair);
+  $("fk-bumps").setAttribute("aria-label", `Two bumps, ${two.map(big).join(" and ")}`);
+}
 
 /* ---- the keyboard ---- */
 function drawBoard() {
@@ -136,7 +155,7 @@ function finish() {
 function startName() {
   const who = $("fk-name").value.trim(), list = nameSteps(who, layout);
   if (!list.length) {
-    $("fk-note").textContent = who ? "This keyboard has none of those letters. Try Two bumps." : "Type a name first.";
+    $("fk-note").textContent = who ? "This keyboard has none of those letters. Try the two bumps." : "Type a name first.";
     $("fk-name").focus();
     return;
   }
@@ -145,6 +164,7 @@ function startName() {
 }
 function startBumps() { last = startBumps; begin(bumpSteps(layout), $("fk-name").value.trim()); }
 
+$("fk-name").addEventListener("input", drawCaps);
 $("fk-form").addEventListener("submit", (e) => { e.preventDefault(); startName(); });
 $("fk-bumps").addEventListener("click", startBumps);
 $("fk-again").addEventListener("click", () => last());
@@ -169,6 +189,9 @@ if (inChildRoom()) {
 }
 /* The bumps are felt, so they wait for a real keyboard. */
 $("fk-bumps").hidden = touch;
+$("fk-point").innerHTML = HAND;
+drawCaps();
+drawBumps();
 drawBoard();
 makeVoice();
 $("fk-go").disabled = $("fk-bumps").disabled = false;

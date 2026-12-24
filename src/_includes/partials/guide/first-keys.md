@@ -6,13 +6,13 @@ Open [First keys](/first-keys/) from the [lessons page](/lessons/). Sit beside t
 
 ### Start with a name
 
-Type the child's name and press **Letters**. The letters of the name come one after another, twice. The first time each key is lit. The second time the child looks for it, and **Hear it again** lights it. Without a voice the button says **Show me the key**.
+Type the child's name, and its letters stand above it as keys. Press **Letters**. The letters of the name come one after another, twice. The first time each key is lit. The second time the child looks for it, and **Again**, the button with the speaker, lights it. Without a voice the button has a hand, and is **Show me**.
 
 Any finger will do. A wrong key shows the right one again, and nothing is said of the mistake. There is no clock and no speed.
 
 ### The two bumps
 
-**Two bumps** is for a child of about seven who is ready to use the right fingers. F and J have small bumps that the pointing fingers can feel. After them come the keys beside them, D and K. On another keyboard layout the bumps are under other letters, and First keys asks for those.
+The button with two keys on it, **Two bumps**, is for a child of about seven who is ready to use the right fingers. F and J are the keys on it, and have small bumps that the pointing fingers can feel. After them come the keys beside them, D and K. On another keyboard layout the bumps are under other letters, and First keys asks for those.
 
 On a tablet or a phone with no keyboard of its own, the child presses the drawn keys. That teaches where letters are, and not which finger to use, so the two bumps are left out there.
 
