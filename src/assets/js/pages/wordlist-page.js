@@ -93,7 +93,7 @@ export function mountWordlistPage({ id }) {
       if (!r.ok) throw new Error(String(r.status));
       words = await r.json();
     } catch {
-      if (mine === turn) { list.style.visibility = ""; if (said) toast("That list did not load. Check your connection, then choose it again.", "bad"); }
+      if (mine === turn) { list.style.visibility = ""; if (said) toast("This did not load. Check your connection and try again.", "bad"); }
       return false;
     }
     if (mine !== turn) return true;

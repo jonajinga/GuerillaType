@@ -18,5 +18,5 @@ A line at the top shows the four highlight styles as they look in your theme: a 
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Highlights while typing](/settings/reading/#pref-highlightsWhileTyping)** | On the practice page, highlights show before a run and after it. During a run they are hidden, so they never mix with the colors of typed and untyped text, unless you choose a thin underline. | Hidden during a run; Shown as an underline. Starts at Hidden during a run. |
+| **[Highlights while typing](/settings/reading/#pref-highlightsWhileTyping)** | On the practice page, highlights show before a run and after it. During a run they are hidden, so they never mix with the colors of typed and untyped text, unless you choose a thin underline. | Hidden; Underlined. Starts at Hidden. |
 | **[All your highlights](/settings/reading/#highlights-all)** | A link to the page that holds every highlight and note you have made. | Opens [All your highlights](/highlights/). |

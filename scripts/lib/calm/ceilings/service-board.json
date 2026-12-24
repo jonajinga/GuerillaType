@@ -2,7 +2,7 @@
   "page": "/leaderboards/service/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 233, "first": 13, "screens": 2.9, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 276, "first": 13, "screens": 2.2, "wrapped": 0, "counts": 0, "twice": 0 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 116, "first": 13, "screens": 2.4, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 159, "first": 13, "screens": 2.1, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

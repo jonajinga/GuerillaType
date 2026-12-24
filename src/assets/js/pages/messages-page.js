@@ -123,7 +123,7 @@ function mount() {
       for (const part of await Promise.all(jobs)) for (const m of part) byId.set(m.id, { ...byId.get(m.id), ...m });
       rows = [...byId.values()].sort((a, b) => (a.updated < b.updated ? 1 : -1));
     } catch (e) {
-      say(e && e.message ? e.message : "Your messages could not be loaded. Try again.");
+      say(e && e.message ? e.message : "This did not load. Try again later.");
     }
     list.textContent = "";
     if (rows.length) for (const m of rows) list.append(row(m));

@@ -145,7 +145,7 @@ export function mountGroupReading() {
     if (ul.children.length) sec.append(ul);
     const lines = reading
       ? [scheduleText(reading), "Only members see this. When everyone finishes, the camp earns a mark."]
-      : group.mine ? [] : ["No book yet. The person who made the camp chooses one."];
+      : group.mine ? [] : ["Nothing yet. The person who made the camp starts one."];
     if (lines.length) {
       const p = document.createElement("p");
       p.className = "glist__footnote";
@@ -181,7 +181,7 @@ export function mountGroupReading() {
     chapters = n;
     showLast();
     startBtn.disabled = !n;
-    sayNote(n ? "" : "That book did not load. Check your connection, then try again.");
+    sayNote(n ? "" : "This did not load. Check your connection and try again.");
   }
   async function openSheet(group) {
     if (!sheet || !bookPick || !startsPick) return;

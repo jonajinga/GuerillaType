@@ -39,10 +39,15 @@
     terms, More in the guide and Close. `rows` is a list of [term, words];
     `id` names the sheet and `bodyId` its list; `guide` is the title's.
     `lede`, when given, is the line that says what the page is, first in
-    the sheet (the Field Post and Dispatches). -#}
+    the sheet (the Field Post and Dispatches).
+    It opens with the first words of its article, which the build puts in
+    (scripts/lib/guide-sheets.mjs, fillOpenings), so the guide is the one
+    source of how a thing works. The rows say only what a person should
+    not have to go looking for: who sees what, what is kept or deleted,
+    and coins (plans/fewer-words.md). -#}
 {% macro help(id, heading, rows, bodyId, guide = "accounts", lede = "") %}
 {% infoSheet id, heading, guide %}
-    {%- if lede %}<p class="info-sheet__lede">{{ lede }}</p>{% endif %}
+    {%- if lede !== false %}<p class="info-sheet__lede">{% if lede %}{{ lede }}{% else %}<span data-guide-opening="{{ guide }}"></span>{% endif %}</p>{% endif %}
     <dl class="you-help"{% if bodyId %} id="{{ bodyId }}"{% endif %}>
       {%- for r in rows %}
       <div><dt>{{ r[0] }}</dt><dd>{{ r[1] | safe }}</dd></div>

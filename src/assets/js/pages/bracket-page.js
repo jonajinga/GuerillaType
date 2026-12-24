@@ -18,7 +18,8 @@
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $ } from "../util/dom.js";
 import { setCount } from "../util/count.js";
-import { endedLine, matchRow, roundLine, roundName } from "../social/bracket.js";
+import { endedLine, matchRow, roundLine, endsText, roundName } from "../social/bracket.js";
+import { drawTree } from "../social/bracket-tree.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -108,9 +109,13 @@ export function mountBracket() {
     const parts = [];
     if (b) {
       if (b.ended) when.textContent = endedLine(b.winner);
-      else setCount(when, roundLine(b.round, b.rounds, b.endsAt, true), roundLine(b.round, b.rounds, b.endsAt));
+      else setCount(when, endsText(b.endsAt), roundLine(b.round, b.rounds, b.endsAt));
       when.hidden = false;
-      parts.push(...drawRounds(b));
+      /* The tree for the eye, and the same in rows for a screen reader. */
+      const said = document.createElement("div");
+      said.className = "visually-hidden";
+      said.append(...drawRounds(b));
+      parts.push(drawTree(b, people), said);
       const mine = (b.list || []).flatMap((r) => r.matches || []).find((m) => m.open);
       if (mine) {
         type.href = `/practice/?bracket=${encodeURIComponent(mine.id)}`;
@@ -118,7 +123,7 @@ export function mountBracket() {
       }
       leaveGroup.hidden = b.ended || !b.playing;
     } else {
-      when.textContent = group.mine ? "No bracket yet." : "No bracket yet. The person who made the camp starts one.";
+      when.textContent = group.mine ? "No bracket yet." : "Nothing yet. The person who made the camp starts one.";
       when.hidden = false;
     }
     startGroup.hidden = !(group.mine && (!b || b.ended));
@@ -148,6 +153,16 @@ export function mountBracket() {
     list.setAttribute("aria-busy", "false");
   }
 
+  /* The camp's members with their pictures, as Camps shows them. Without
+     them the tree still stands, with each one's first letter. */
+  const people = new Map();
+  async function readPeople(m) {
+    try {
+      const { groups = [] } = await m.getGroups();
+      for (const p of (groups.find((g) => g.id === groupId) || {}).members || []) people.set(p.handle, p);
+    } catch { /* letters, then */ }
+  }
+
   let seq = 0;
   async function paint() {
     if (!getAccount()) return;
@@ -155,7 +170,7 @@ export function mountBracket() {
     const m = await loadApi();
     try {
       if (!groupId || !ID_RE.test(groupId)) { await drawGroups(m); return; }
-      const data = await m.getBracket(groupId);
+      const [data] = await Promise.all([m.getBracket(groupId), people.size ? null : readPeople(m)]);
       if (mine !== seq) return;
       draw(data);
     } catch (e) {

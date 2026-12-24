@@ -8,7 +8,9 @@ A family lets an adult in a household see each member's minutes typed and set wo
 
 ### Join a family
 
-Someone 13 or older types the code on [Join a family](/families/join/) signed in, with their account; a younger child types it with no account. On a computer where your account is signed in, find the family with its code, press **Join without my account**, and choose the child's profile or make a new one. The family then counts what is typed in that profile, and your account is left out of it. On a computer the family shares, Join a family and Practice say whose place is open, with **Not you?** beside the name: press it to open a new profile, or your own. The site picks a name for each member, which only the person who made the family and that member see.
+Someone 13 or older types the code on [Join a family](/families/join/) signed in, with their account; a younger child types it with no account. The site picks a name for each member, which only the person who made the family and that member see.
+
+On a computer where your account is signed in, find the family with its code, press **Join without my account**, and choose the child's profile or make a new one. The family then counts what is typed in that profile, and your account is left out of it. On a computer the family shares, Join a family and Practice say whose place is open, with **Not you?** beside the name: press it to open a new profile, or your own.
 
 ### What the adult sees
 

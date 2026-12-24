@@ -134,7 +134,7 @@ export function mountThemeGrid({ onChoose, signal } = {}) {
     const id = card.dataset.themeId;
     chooseTheme(id).then((how) => {
       if (how === "superseded") return;
-      if (how === "failed") { status.textContent = "This theme could not be loaded. Check your connection, then choose it again."; return; }
+      if (how === "failed") { status.textContent = "This did not load. Check your connection and try again."; return; }
       if (status.textContent.startsWith("This theme could not")) status.textContent = "";
       markChosen();
       if (typeof onChoose === "function") onChoose(id);

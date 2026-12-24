@@ -112,11 +112,11 @@ export async function mountPeople({ root = document, profile, unit = "wpm", from
   try {
     if (!api) throw new Error("no service");
     const r = await (fetchImpl || fetch)(`${api}/totals/profiles`, GET);
-    if (r.status === 404) { lineEl.textContent = "People like you is not ready yet. Try again later."; return null; }
+    if (r.status === 404) { lineEl.textContent = "This is not ready yet. Try again later."; return null; }
     if (!r.ok) throw new Error(String(r.status));
     answer = await r.json();
   } catch {
-    lineEl.textContent = "The groups could not be loaded. Try again in a few minutes.";
+    lineEl.textContent = "This did not load. Try again later.";
     return null;
   }
 

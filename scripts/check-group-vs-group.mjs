@@ -73,8 +73,8 @@ const squash = (s) => s.replace(/\s+/g, " ");
 /* The sentences the page, the guide and the privacy page hold. */
 /* Release 296: one line under the table; the rule of the score and of who is placed is in the page's i box. */
 const PAGE_NOTE = "Characters typed correctly in ranked runs, per member. No member is named.";
-const HELP_RULE = /a camp scores the characters its members typed correctly in ranked runs, divided by all its members/;
-const HELP_ENTER = /Every camp of 5 or more is in the camp league, unless the person who made it turns off Enter the camp league/;
+const HELP_RULE = /the characters its members typed correctly in ranked runs, divided by the number of members/;
+const HELP_ENTER = /Every camp of 5 or more is in it unless the person who made the camp turns off Enter the camp league/;
 const GUIDE = [
   "Each camp on Camps has a Camp league row, which opens the Camp league.",
   "Every camp of 5 or more is in it unless the person who made the camp turns off Enter the camp league there.",
@@ -154,7 +154,7 @@ console.log("\n## C. The site's source");
   const page = read("src/group-league.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/camp-league\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/data-you-page="group-league"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");
-  chk(squash(page).includes(PAGE_NOTE) && HELP_RULE.test(squash(page)) && HELP_ENTER.test(squash(page)), "the page says in one line what a score is, and its i box says how it is made and who is placed");
+  chk(squash(page).includes(PAGE_NOTE) && [HELP_RULE, HELP_ENTER].every((x) => x.test(squash(read("src/_includes/partials/guide/camp-league.md")))), "the page says in one line what a score is, and the guide says how it is made and who is placed");
   const body = page.replace(/\{#-?[\s\S]*?-?#\}/g, "");
   chk(!/handle|data-members|data-size/i.test(body), "the page has no place for a handle, a member list or a size");
   const script = read("src/assets/js/pages/group-league-page.js");
@@ -164,7 +164,7 @@ console.log("\n## C. The site's source");
   chk(/if \(typeof g\.league === "boolean"\)/.test(groups) && /a\.href = "\/camp-league\/"/.test(groups) && /!g\.league \? "Off" : members\.length < MIN_MEMBERS \? `Needs \$\{MIN_MEMBERS\} people` : "On"/.test(groups),
     "Camps draws a Camp league row, only when the service says: Off, On, or how many people a small camp needs");
   const api = read("src/assets/js/net/groups-api.js");
-  chk(/"The camp league is not ready yet\. Try again later\."/.test(api), "an older service: the league is not ready, said plainly");
+  chk(/"This is not ready yet\. Try again later\."/.test(api), "an older service: the league is not ready, said plainly");
   const guide = squash(competePart("camp-league").replace(/\[Camp league\]\(\/camp-league\/\)/g, "Camp league"));
   const missingG = GUIDE.filter((s) => !guide.includes(s));
   chk(!missingG.length, "the guide says how the camp league works", missingG.join(" | "));
@@ -209,7 +209,7 @@ if (!built) {
   } else {
     chk(existsSync(page), "the page is built");
     const html = existsSync(page) ? site("camp-league/index.html") : "";
-    chk(text(html).includes(PAGE_NOTE) && HELP_RULE.test(text(html)), "with its one line on the score, and the rule in its i box");
+    chk(text(html).includes(PAGE_NOTE) && /The camp league places camps against each other each week/.test(text(html)), "with its one line on the score, and the guide's first words in its i box");
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
     chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/camp-league\/"?/.test(site(GUIDE_ALL_FILE)), "the guide's paragraph is there, with its link");
@@ -350,7 +350,7 @@ if (B && built && API) {
   }
   {
     const { ctx, p } = await open(() => OLD, { signedIn: true });
-    chk((await txt(p, "#league-status")) === "The camp league is not ready yet. Try again later.", "a service from before release 67: not ready, said plainly");
+    chk((await txt(p, "#league-status")) === "This is not ready yet. Try again later.", "a service from before release 67: not ready, said plainly");
     chk(!(await vis(p, "#league-week")) && !(await p.$("[data-league-group]")), "and nothing else shows");
     await ctx.close();
   }

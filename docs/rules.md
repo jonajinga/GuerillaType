@@ -37,7 +37,7 @@ The same rules, in the form the maintainer's coding sessions read, are in `CLAUD
 
 **The G board is the one in the gorilla.** A keyboard a person owns sits on their desk and skins the live keyboard; the gorilla always holds the G board. *Why:* it is the one that looks right there. *Checked by:* the art gates. (CLAUDE.md: "Keyboards are owned, not worn")
 
-**One black button on a page.** The filled button is the one thing a page asks for. Every other action is quiet, and an underlined link that stands alone as an action is a quiet button. A window over a page keeps its own. *Why:* four heavy buttons ask for four things at once, and a person has to read them all to choose. *Checked by:* `npm run one-button`, with a list of the pages still to be mended that only shrinks. (CLAUDE.md: "One black button on a page")
+**One black button on a page.** The filled button is the one thing a page asks for. Every other action is quiet, and an underlined link that stands alone as an action is a quiet button. A window over a page keeps its own. *Why:* four heavy buttons ask for four things at once, and a person has to read them all to choose. *Checked by:* `npm run one-button-signed` for the pages of a person signed in, and `npm run one-button`, with a list of the pages still to be mended that only shrinks. (CLAUDE.md: "One black button on a page")
 
 **Text is never cut off.** No ellipsis or clipping on words a person reads; a long name or label wraps onto another line. Only text a person typed into a field may scroll inside it. *Why:* a word you cannot read is a word the site did not say. *Checked by:* `npm run no-cut`. (CLAUDE.md: "Text is never cut off")
 

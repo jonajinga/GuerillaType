@@ -85,9 +85,9 @@ export function countLine(results) {
 /* The one line when the board cannot be shown. A service from before
    release 63 answers 404: not ready, said plainly. */
 export function failText(err) {
-  if (err && err.status === 404) return "The weekly hour is not ready yet. Try again later.";
-  if (err && err.offline) return "The weekly hour could not be reached. Check the connection and try again.";
-  return "The weekly hour could not be loaded. Try again later.";
+  if (err && err.status === 404) return "This is not ready yet. Try again later.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
+  return "This did not load. Try again later.";
 }
 
 /* The addresses: a ranked run of the hour, and the same text unranked. */

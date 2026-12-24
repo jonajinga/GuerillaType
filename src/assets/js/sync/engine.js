@@ -828,7 +828,7 @@ export function decide(profileId, choice) {
   /* The browser refused the write. Nothing changed, and nothing is
      marked for upload: the switch can be tried again once there is room. */
   if (!saved) {
-    setState({ status: "error", message: "This browser has no room left to save that choice, so nothing changed. Free some space and try again." });
+    setState({ status: "error", message: "This browser has no room left to save that, so nothing changed. Free some space and try again." });
     return Promise.resolve(null);
   }
   const rest = readDeletes().filter((d) => !(d.id === profileId && d.account === user.id && d.kept));
@@ -889,7 +889,7 @@ export function keepBoth(id) {
   selfSaving = true;
   let saved = false;
   try { saved = saveProfiles(list); } finally { selfSaving = false; }
-  if (!saved) return Promise.resolve({ ok: false, message: "This browser has no room left to save that choice, so nothing changed. Free some space and try again." });
+  if (!saved) return Promise.resolve({ ok: false, message: "This browser has no room left to save that, so nothing changed. Free some space and try again." });
   setState({ offers: (state.offers || []).filter((o) => o.id !== id) });
   return syncNow().then(() => ({ ok: true }), () => ({ ok: true }));
 }
