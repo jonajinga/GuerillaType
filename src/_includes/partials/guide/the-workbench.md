@@ -28,7 +28,7 @@ A build is a named set of choices. You keep up to {{ keyboardsGuide.buildsMax }}
 
 A whole keyboard you buy arrives as a build of its own. **Undo** takes back your last change.
 
-The keyboard under your typing text is drawn from your active build. **Show it under my typing text** turns that on or off. **Play my best run** types your fastest finished run out on the keyboard, with its lights and, when Sound is on, its sound. It shows once this browser holds the keystrokes of a run.
+The keyboard under your typing text is your active build, part for part: its case, mat, wrist rest, and cable, its lights, its Fn key, and its knob. What you turned on in [Settings](/settings/keyboard/) to help you type, such as the next key or a color for each finger, lies over it. On a low screen the whole keyboard is drawn smaller, so your text keeps its room. **Show it under my typing text** turns that on or off. **Play my best run** types your fastest finished run out on the keyboard, with its lights and, when Sound is on, its sound. It shows once this browser holds the keystrokes of a run.
 
 ### What a build chooses
 
@@ -40,7 +40,7 @@ Each row opens to its choices, shown as pictures:
 - **Single keys**: [a job for any key](#the-fn-key), and an artisan key on Escape. One of them shows [your picture](/guide/your-picture/), and changes when you change it.
 - **Lights**: see [Keyboard lights](/guide/keyboard-lights/).
 - **Voice**: how the keys sound. **Hear it** plays a few keys in that voice, with Sound on or off.
-- **Extras**: a cable, a wrist rest and a mat. They show here{% if site.accounts.enabled %}, on your public page{% endif %} and in a saved picture, never under your typing text.
+- **Extras**: a cable, a wrist rest and a mat. They show here, under your typing text{% if site.accounts.enabled %}, on your public page{% endif %}, and in a saved picture.
 - **Feel**: how a key goes down, {{ keyboardsGuide.feels }}, and how deep, {{ keyboardsGuide.depths }}.
 
 What is the site's own is free, and what you own from the [Shop](/guide/supply-depot/) is marked **Yours**. If you sell a part, your builds go back to the site's own until you have it again.
@@ -56,7 +56,7 @@ Open **Board** and press **Make a board of your own**. Begin with any form, or w
 
 On a board shaped to the hands, sliders set the angle and the space between the hands, and how far the columns follow the fingers. On a tablet or a large phone, **Measure my hands** asks you to lay each hand on the screen, and sets the keys to your fingers. Only the shape is kept, never where you touched.
 
-Any layout works on any board, since a layout only says which letter each key types. Your own board shows under your typing text and in Stats. On a narrow phone, the typing keys show in their usual rows.
+Any layout works on any board, since a layout only says which letter each key types. Your own board shows under your typing text and in Stats, on a phone too.
 
 ### Trying before you buy
 

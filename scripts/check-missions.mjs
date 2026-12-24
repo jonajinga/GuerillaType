@@ -752,7 +752,7 @@ console.log("## R350. Missions on the results card (release 350)");
   const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
   chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
   chk(!/\d\.\d/.test(html.replace(/style="[^"]*"/g, "")) && !/\d\.\d/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], count: 12.333333333333334 }] }).replace(/style="[^"]*"/g, "")), "no figure on the card prints a decimal point, even from a fractional count");
-  chk(html.split('class="results__row results__mission"').slice(1).every((row) => /results__mission-of">(Today|This week|This month|This year)</.test(row) && /to go</.test(row) === /, [\d,]+ to go\.$/.test((/aria-label="([^"]*)"/.exec(row) || [])[1])), "every row names the mission it belongs to, and a close one says how much is left, in words and not on a chip");
+  chk(html.split('class="results__row results__mission"').slice(1).every((row) => /results__mission-of">(Today|This week|This month|This year)(<\/span>| <span class="results__mission-left">)/.test(row) && /to go</.test(row) === /, [\d,]+ to go\.$/.test((/aria-label="([^"]*)"/.exec(row) || [])[1])), "every row names the mission it belongs to, and a close one says how much is left, in words and not on a chip");
   chk(/results__mission-of">Today 10 coins</.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], kind: "daily", near: false }], pays: () => "10 coins" })), "and what that mission pays, as the page draws it");
   const bar = (rr) => { const m = H.missionRowsHtml({ rows: [rr] }).match(/bar-before" style="width:([\d.]+)%"><\/span>(?:<span class="results__mission-bar-gain" style="width:([\d.]+)%)?/); return m && [Number(m[1]), Number(m[2] || 0)]; };
   const bb = bar({ id: "x", name: "a", figure: "b", n: 60, before: 40, gain: 1, said: "s" }), b2 = bar({ id: "x", name: "a", figure: "b", n: 10, before: 9, gain: 3, said: "s" });
@@ -1054,7 +1054,8 @@ if (B && built) {
           notes: [...document.querySelectorAll("[data-missions-note]")].map((n) => n.textContent),
           small44: targets.filter((t) => t[1] < 44 || t[2] < 44),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
-          bg: getComputedStyle(document.body).backgroundColor,
+          /* With a picture behind the page the body is clear, and <html> has the paper. */
+          bg: getComputedStyle(document.documentElement.hasAttribute("data-backdrop") ? document.documentElement : document.body).backgroundColor,
         };
       });
       chk(JSON.stringify(got.daily) === JSON.stringify(want.daily) && JSON.stringify(got.weekly) === JSON.stringify(want.weekly), `Missions (${where}): each task and its count, as the profile has them`, JSON.stringify({ got: got.daily, want: want.daily }));

@@ -120,7 +120,7 @@ export function lastActivity(p) {
   for (const m of Object.values(obj(obj(p && p.gameStats).byMode))) later(m && m.lastPlayedAt);
   for (const r of arr(p && p.lessonResults)) later(r && r.at);
   // Social-lite (M9): each of these carries the time it was chosen.
-  for (const s of arr(p && p.sessions)) later(s && s.tagsAt);
+  for (const s of arr(p && p.sessions)) { later(s && s.tagsAt); later(s && s.noteAt); }
   for (const f of [...arr(p && p.favorites), ...arr(p && p.itemFavorites)]) later(f && f.at);
   for (const m of [obj(p && p.ratings), obj(p && p.itemRatings), obj(p && p.presets), obj(p && p.tagDefs), obj(p && p.pins)]) for (const v of Object.values(m)) later(v && v.at);
   return t || str(p && p.createdAt);

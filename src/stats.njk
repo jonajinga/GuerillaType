@@ -629,6 +629,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
         named in words (pages/stats-boot.js). -#}
     {#- Each word list's language, for By kind of typing (stats/reports-paint.js). -#}
     <script type="application/json" id="list-langs">{ {%- for w in wordlistsPlain.concat(wordlistsHidden) %}{% if w.lang %}{{ w.id | dump | safe }}:{{ w.lang | dump | safe }},{% endif %}{% endfor -%} "":""}</script>
+    <script type="application/json" id="story-names">{ {%- for s in pictureStories %}{{ s.id | dump | safe }}:{{ s.title | dump | safe }},{% endfor %}{% for s in subjects %}{% for u in s.units %}{{ u.id | dump | safe }}:{{ u.title | dump | safe }},{% endfor %}{% endfor -%} "":""}</script>
     <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlistsPlain.concat(wordlistsHidden) %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
   </section>
 
@@ -696,7 +697,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    it, and a sort. #}
 <section class="stats-view stats-category" id="by-work" data-stats-view data-off aria-labelledby="by-work-title">
   {{ topi("by-work-title", "By work", "by-work-in-stats", "typing by work") }}
-  <p class="stats-report__empty" data-report-empty="by-work"></p>
+  <p class="stats-report__empty" data-report-empty="by-work" hidden>No works yet.</p>
   <div class="stats-works__tools" id="by-work-tools" hidden>
     <div class="seg seg--full" id="by-work-sort" role="group" aria-label="Sort the works by">
       <button type="button" class="seg__opt" data-sort="recent" aria-pressed="true">Recent</button>
@@ -722,7 +723,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {%- for g in games -%}
       {"id":{{ g.id | dump | safe }},"title":{{ g.title | dump | safe }},"url":{{ g.url | dump | safe }},"wins":{{ "true" if g.wins else "false" }},"modes":[
         {%- for m in g.modes -%}
-        {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}}{% if not loop.last %},{% endif %}
+        {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}{% if m.times %},"times":true{% endif %}}{% if not loop.last %},{% endif %}
         {%- endfor -%}
       ]}{% if not loop.last %},{% endif %}
       {%- endfor -%}

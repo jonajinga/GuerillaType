@@ -416,9 +416,9 @@ console.log("\nD. living with it");
     window.scrollTo(0, document.documentElement.scrollHeight);
     await new Promise((r) => setTimeout(r, 200));
     const bar = document.getElementById("tab-bar").getBoundingClientRect();
-    /* The footer's last line: its closing line, under the directory
-       (the Apple way, plans/apple-sitewide.md, phase 8). */
-    const last = document.querySelector(".site-footer__line").getBoundingClientRect();
+    /* The footer's last line: the release's plate, under the closing line
+       (plans/footer.md). */
+    const last = document.querySelector(".site-footer__stamp").getBoundingClientRect();
     const back = document.getElementById("back-to-top");
     return { lastBottom: Math.round(last.bottom), barTop: Math.round(bar.top), backShown: !!back && getComputedStyle(back).display !== "none" && !back.hidden };
   });

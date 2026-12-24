@@ -118,6 +118,8 @@ Text from the {{ src(book.sourceUrl, "Standard Ebooks edition", hasRights) }}{% 
 Text from {{ src(book.sourceUrl, book.source, hasRights) }}{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}.
 {%- elif book.source and book.source.name == "Standard Ebooks" -%}
 Text from the {{ src(book.source.url, "Standard Ebooks edition", hasRights) }}{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}.{% if book.source.translators and book.source.translators.length %} Translated by {% for t in book.source.translators %}{{ t | authorLinks | safe }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+{%- elif book.source and book.source.name == "Project Gutenberg" -%}
+Text from <a href="{{ book.source.url }}">Project Gutenberg</a>.{% if book.source.translators and book.source.translators.length %} Translated by {{ book.source.translators[0] | authorLinks | safe }}{% if book.source.translated %} in {{ book.source.translated }}{% endif %}.{% endif %}
 {%- else -%}
 Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
 {%- endif %}
@@ -233,7 +235,8 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   </div>
 </dialog>
 {%- if about %}
-{#- The description (Standard Ebooks' own, CC0), opened from the details so that
+{#- The description (Standard Ebooks' own, CC0, or the site's own words for a
+    Project Gutenberg book: `ours`), opened from the details so that
     it opens over them, as the i boxes below do. -#}
 <dialog class="dialog book-about" id="book-about" aria-labelledby="book-about-title">
   <div class="dialog__head">
@@ -244,7 +247,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     {%- for para in about.paras %}
     <p>{{ para | safe }}</p>
     {%- endfor %}
-    <p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>
+    {% if not about.ours %}<p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>{% endif %}
   </div>
 </dialog>
 {%- endif %}

@@ -94,7 +94,7 @@ ${on("dna", [1], ".t-gene", "opacity:1")}.t-rna{transform:translate(388px,262px)
 ${on("er", [1, 2], ":is(.t-er,.t-g3,.t-l3)", "opacity:1")}${on("er", [2], ".t-dots", "opacity:1")}${on("gol", [1], ":is(.t-gol,.t-g4,.t-l4)", "opacity:1;transform:none")}.t-gol{transform:translateX(24px)}
 .t-prot{transform:translate(576px,446px) scale(.3)}${Object.entries(PATH).map(([n, [x, y, s]]) => on("prot", [n], ".t-prot", `opacity:1;transform:translate(${x}px,${y}px) scale(${s})`)).join("")}${on("prot", [1], ".t-new", "opacity:1")}${on("prot", [3, 4], ".t-va", "opacity:1")}${on("prot", [6], ".t-vb", "opacity:1")}${on("prot", [3], ":is(.t-g5,.t-l5)", "opacity:1;transform:translate(640px,378px)")}${on("prot", [3], ".t-l5", "transform:none")}${on("prot", [6], ".t-g5", "opacity:1;transform:translate(812px,378px)")}${on("prot", [6], ".t-l6", "opacity:1")}
 ${on("prot", [7], ".t-open", "opacity:1")}
-${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .t-names{opacity:0}`;
+${S}${at("box", "cover")} .t-tags{opacity:0}${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .t-names{opacity:0}`;
 
 export const boxes = { wide: "0 0 1260 630", narrow: "315 0 630 630", cover: "210 0 840 630" };
 export const scene = { css, svg, boxes };

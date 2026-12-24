@@ -71,7 +71,7 @@ export const loadKeyboardArt = () => (loading ||= import("./art/views.js").then(
 
 /* The layout a person types on, when the drawing has it. */
 export function layoutOf(profile = getActive()) {
-  const id = profile && profile.preferences && profile.preferences.layout;
+  const id = profile && profile.settings && profile.settings.layout;
   return views && typeof id === "string" && Object.prototype.hasOwnProperty.call(views.LAYOUT_NAME, id) ? id : "qwerty";
 }
 
@@ -131,16 +131,17 @@ async function readyFace(ids) {
   if (!ids.includes(FACE_KEY)) return;
   try { face = await (await import("./face-key.js")).faceMark({ ink: "#111111", paper: "#FFFFFF" }); } catch { face = ""; }
 }
-export function portraitMarkup(id, size = 96) {
+export function portraitMarkup(id, size = 96, worn = null) {
   if (!shop) return "";
-  const k = BY.get(id), def = k ? k.def : partnerDef(id);
+  const k = BY.get(id), def = worn ? deskDef(id, null, worn) : k ? k.def : partnerDef(id);
   if (!def) return "";
   try { return shop.svgOf(shop.keyboardPortrait({ id, group: k ? k.group : "partners", def, face: id === FACE_KEY && face ? unique(face) : "" }), Number(size) || 96, `p${++copies}-`, 'class="shop-art" aria-hidden="true" focusable="false"'); } catch { return ""; }
 }
-export async function portraitSvg(id, size = 96) {
+/* `worn`: a build's parts (parts.js, wornFor().values), laid over it. */
+export async function portraitSvg(id, size = 96, worn = null) {
   try { await loadShopArt(); } catch { return ""; }
-  await Promise.all([knowPartners([id]), readyFace([id])]);
-  return portraitMarkup(id, size);
+  await Promise.all([id === PLAIN_ID ? null : knowPartners([id]), readyFace([id])]);
+  return portraitMarkup(id, size, worn);
 }
 /* A whole keyboard, which a sheet shows from above as it is typed on; a
    part's sheet shows the part. */

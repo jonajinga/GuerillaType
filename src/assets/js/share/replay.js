@@ -574,6 +574,10 @@ export class ReplayPlayer {
        it has to decide what /r/ is allowed to report first. */
     this.onEvent = typeof opts.onEvent === "function" ? opts.onEvent : () => {};
 
+    /* Told the moment it stands at, in ms of the run, each time it moves:
+       the results card's chart follows it (stats/run-detail.js). */
+    this.onMove = typeof opts.onMove === "function" ? opts.onMove : null;
+
     this._build(opts.button);
     this._buildEngine();
     this.seek(0, { silent: true });
@@ -1256,6 +1260,14 @@ export class ReplayPlayer {
     if (this.own && this.liveEl) this.liveEl.hidden = !this.playing && !this.idx;
     this._paintTint();
     this._paintKeys();
+    if (this.onMove) this.onMove(this.idx ? this.clock : 0);
+  }
+
+  /* Go to a moment of the run: after every key struck by then. */
+  seekTime(ms) {
+    let k = 0;
+    while (k < this.times.length && this.times[k] <= ms) k++;
+    return this.seek(k);
   }
 
   /* Everything the gate needs, and nothing that would let it cheat:

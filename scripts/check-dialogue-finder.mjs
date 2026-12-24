@@ -129,6 +129,16 @@ if (process.argv.includes("--sample")) {
   process.exit(fail ? 1 : 0);
 }
 
+/* A book and a short story are one another's neighbors in the finder,
+   in links, and in what is kept of a reader's place, each by its slug
+   alone. Two works with one slug would be taken for each other. */
+{
+  const slugs = (d) => fs.readdirSync(path.resolve("src/data", d)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  const stories = new Set(slugs("stories")), books = slugs("books");
+  const same = books.filter((s) => stories.has(s));
+  chk(books.length > 0 && stories.size > 0 && !same.length, "no book has the address of a short story", same.join(", "));
+}
+
 /* ── The locations: the build's, or worked out here ── */
 const OUT = path.resolve("_site/data/dialogue");
 let shards, index, built = false;

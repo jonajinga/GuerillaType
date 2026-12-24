@@ -31,7 +31,7 @@ The mark (the logo), the mascot, and every face and character the site draws for
 - **One light, top left, 45 degrees, slightly in front.** Every highlight and every shadow agrees with it.
 - **Three tones for a form, never more:** the base; a shadow on the side away from the light (base mixed 22 percent toward ink); a highlight on the side toward it (base mixed 18 percent toward paper). Fabric and fur use soft-edged shadow shapes; metal and lenses use a hard highlight and a hard reflected light.
 - **A contact shadow** where a form sits on another (a hat on a head, a hand on a keyboard): ink at 18 percent, 1 to 2 units, following the edge.
-- **No gradients across a whole form.** Gradients only inside metal, glass and the GuerillaCoin's brass, and only as 2 to 3 stops.
+- **No gradients across a whole form.** Gradients only inside metal, glass and the GuerillaCoin's brass, and only as 2 to 3 stops. The camp in the footer is the one exception (the owner, December 23, 2026): its sky, glow, and haze, and the edge of moonlight and firelight on the gorilla at night (`plans/footer.md`).
 - **No drop shadows** under a drawing; the page gives any shadow a card needs.
 
 ## 4. Sizes and the detail ladder

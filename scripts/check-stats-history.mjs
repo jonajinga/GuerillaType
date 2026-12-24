@@ -485,7 +485,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
       errWords: host.querySelectorAll(".run-words__word--err").length,
       label: errWord ? errWord.getAttribute("aria-label") : "",
       cs: s && s.cs,
-      perWord: !!document.getElementById("results-wpm-chart"),
+      perWord: !!document.querySelector('#results-speed [data-view="words"]'),
     };
   });
   chk(/correct.*incorrect.*extra.*missed/.test(d.chars), "the character line names all four counts", d.chars.slice(0, 60));
@@ -493,7 +493,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
   chk(/wrong key/.test(d.label) && /(typed ".*"|fixed)$/.test(d.label), "the marked word says what was typed, or that it was fixed", d.label);
   chk(d.errs === 1, "one error cross on the chart", String(d.errs));
   chk(Array.isArray(d.cs) && d.cs.length === 4 && d.cs.join() === d.vals.join(), "the recorded cs matches the card", JSON.stringify([d.cs, d.vals]));
-  chk(d.perWord, "the per-word chart is still there");
+  chk(d.perWord, "the chart measures along the words as well as the seconds");
   await p.focus("#results-speed .run-detail__chart");
   await p.keyboard.press("ArrowLeft");
   const readout = await p.$eval("#results-speed .run-detail__readout", (el) => el.textContent);

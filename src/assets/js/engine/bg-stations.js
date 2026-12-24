@@ -12,13 +12,16 @@
    one that has begun (check-background-sound, U, holds both): a page opened before the change then agrees with one opened
    after it. The first entry's `from` is EPOCH.
 
+   A station's name is in engine/bg-catalog.js.
+
    Plain data and arithmetic, safe to import at build time. */
 export const EPOCH = Date.UTC(2026, 0, 1) / 1000;
 
 const LOFI = ["m-washed-up", "m-calm-currents", "m-peaceful-drift", "m-tokyo-sunset", "m-into-the-mist", "m-down-time", "m-yet-again", "m-still-life", "m-infinite-echoes", "m-reminders", "m-ease-into-night"];
+const QUIET = ["m-goldberg-aria", "m-goldberg-13", "m-nocturne-9-2", "m-nocturne-15-2", "m-calm-piano"];
 
 export const STATIONS = [
-  { id: "st-lofi", name: "Lo-fi", lists: [
+  { id: "st-lofi", lists: [
     { from: EPOCH, pieces: LOFI },
     /* December 27, 2026, 06:13 UTC: the pieces on the data host join. */
     { from: 1798352011.382, pieces: [...LOFI,
@@ -36,8 +39,10 @@ export const STATIONS = [
       "h-kids", "h-spring-at-last", "h-sense-of-purpose", "h-april-showers", "h-poor-but-happy", "h-keeping-cool",
       "h-come-again", "h-so-broke"] },
   ] },
-  { id: "st-quiet-piano", name: "Quiet piano", lists: [{ from: EPOCH, pieces: ["m-goldberg-aria", "m-goldberg-13", "m-nocturne-9-2", "m-nocturne-15-2", "m-calm-piano"] }] },
-  { id: "st-long-still", name: "Long and still", lists: [{ from: EPOCH, pieces: [
+  { id: "st-quiet-piano", lists: [
+    { from: EPOCH, pieces: QUIET },
+  ] },
+  { id: "st-long-still", lists: [{ from: EPOCH, pieces: [
     "h-cosmic-waves", "h-too-brief-a-time-to-be-anything", "h-20-minute-meditation-1", "h-20-minute-meditation-2", "h-20-minute-meditation-3", "h-20-minute-meditation-5",
     "h-20-minute-meditation-7", "h-20-minute-meditation-8", "h-20-minute-meditation-10", "h-20-minute-meditation-11", "h-20-minute-meditation-12", "h-dreamscape",
     "h-20-minute-meditation-9"] }] },

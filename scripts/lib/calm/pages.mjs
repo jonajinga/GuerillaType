@@ -90,6 +90,8 @@ export const PAGES = [
   { slug: "drills", url: "/drills/", builds: BOTH },
   { slug: "drills-language", url: "/drills/es/", builds: BOTH },
   { slug: "challenges", url: "/challenges/", builds: BOTH },
+  /* First keys, for a young child (plans/families.md, F3). */
+  { slug: "first-keys", url: "/first-keys/", builds: BOTH, wait: "#fk[data-ready]" },
   /* Picture stories (plans/stories-and-courses.md): the shelf, and a story on its first page. */
   { slug: "picture-stories", url: "/picture-stories/", builds: BOTH },
   { slug: "picture-story", url: "/picture-stories/play/?s=crow", builds: BOTH, wait: "#story[data-ready]" },
@@ -653,6 +655,7 @@ export const STATES = [
 export const CONTENT = [
   "[data-calm-content]",
   "#tt-text",                      // 1. the text to type
+  ".foot-log__line",               //    and the day's line on the log at the foot of the page
   ".book-reader__page-content",    // 2. a page of a book, a story or a speech
   ".reader__body",                 //    the reader: a quote, a poem, a fact, a book
   ".corpus-page__text",            //    a poem or a parable on its own page

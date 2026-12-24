@@ -5,6 +5,24 @@
 
 export const isShared = (id) => String(id || "").includes("--");
 
+/* A poem whose id has changed: the old id and the new one. An old link,
+   a favorite and a best open the poem under its new name. */
+export const MOVED_POEMS = { "alice-gary--november": "alice-cary--november" };
+/* Poems taken off the site: scraps of plays that
+   had been listed as poems. An old link opens the poet's poems, and a
+   list that holds one still has its name. */
+export const GONE_POEMS = {
+  "ernest-dowson--the-scene": { title: "The Scene", author: "Ernest Dowson" },
+  "john-milton--the-argument": { title: "The Argument", author: "John Milton" },
+};
+const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : null);
+export const poemNow = (id) => own(MOVED_POEMS, id) || id;
+export const gonePoem = (id) => own(GONE_POEMS, id);
+/* Where an address with no poem of its own now leads, or "". */
+export function poemMovedTo(id) {
+  return gonePoem(id) ? `/poetry/?by=${id.split("--")[0]}` : poemNow(id) !== id ? poemHref(poemNow(id)) : "";
+}
+
 /* Which shared file holds an id: two hexadecimal figures. */
 export function shardOf(id) {
   let h = 2166136261;
@@ -18,6 +36,15 @@ export function shardOf(id) {
    too many titles to be worth one. */
 export const findKey = (ab) => (parseInt(shardOf(`find ${ab}`), 16) & 63).toString(16).padStart(2, "0");
 export const SMALL_WORDS = new Set("the of and to in on an at by for from with".split(" "));
+
+/* The search by a poem's own words: the words of a text or a query, and
+   the file that says which poems hold one. A list of poems is their
+   places in the index, each as the step from the one before, in figures
+   of base 36 with a stop between. */
+export const poemWords = (folded) => [...new Set(folded.replace(/'/g, "").match(/[a-z0-9]{3,}/g) || [])];
+export const wordKey = (w) => (parseInt(shardOf(`word ${w}`), 16) & 127).toString(16).padStart(2, "0");
+export const packPlaces = (list) => list.map((n, i) => (i ? n - list[i - 1] : n).toString(36)).join(".");
+export function placesOf(s) { let at = 0; return s ? s.split(".").map((x) => (at += parseInt(x, 36))) : []; }
 
 export const poemHref = (id) => (isShared(id) ? `/poem/${String(id).split("--").map(encodeURIComponent).join("/")}/` : `/poetry/${encodeURIComponent(id)}/`);
 /* The id an address names, or "". */

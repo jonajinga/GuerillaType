@@ -825,7 +825,7 @@ const sections = [
         label: "Together",
         line: "Camps, classes, families, and teams",
         items: [
-          { label: "Together", href: "/together/", panel: "People", at: 2, icon: "camps", keywords: "together groups camps camp classes class families family join code friends teacher pupils household" },
+          { label: "Together", href: "/together/", panel: "People", at: 2, icon: "together", keywords: "together groups camps camp classes class families family join code friends teacher pupils household" },
           { label: "Join", href: "/join/", panel: "People", at: 3, icon: "link", keywords: "join code class code family code teacher gave me a code" },
           { label: "Teams", href: "/teams/", panel: "People", at: 4, icon: "teams", keywords: "teams team bandana color red gold green blue week score choose for me" },
           /* One row for the three since Together (the owner, December 23,
@@ -1091,7 +1091,7 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    a language (/drills/fr/), whose title has "Drills" over it. The page
    that plays a picture story, or a unit of a subject, leaves by the button
    at its top. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/picture-stories/", "/courses/"]);
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/first-keys/", "/picture-stories/", "/courses/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

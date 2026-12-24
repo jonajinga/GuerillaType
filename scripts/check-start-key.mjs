@@ -13,6 +13,10 @@
         quiet, come up under the pointer or the focus, and go down with the
         press. On a phone a finger puts one down at once.
      D. Nothing round a key moves.
+     F. A choice side by side, a choice of the mode bar, and a run's tools
+        are quiet, get a cap with a front edge under the pointer, and go
+        flat with the press; the chosen one is held down, on a computer and,
+        by a finger, in the phone's sheet. Every word on them has 4.5 to 1.
      E. With motion off, nothing moves by itself or by a press.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-start-key.mjs
@@ -100,6 +104,28 @@ for (const [what, more] of [["reduced motion", { reducedMotion: "reduce" }], ["M
   const p = await open("/library/39-steps/", 1440, more); if (!more.reducedMotion) await p.evaluate(() => { document.documentElement.dataset.motion = "off"; });
   const u = await key(p, START), d = await p.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); e.dataset.down = ""; const y = getComputedStyle(e).translate; delete e.dataset.down; return y; }, START);
   chk(u.y === 0 && u.edge === 4 && /^(none|0px)( 0px)?$/.test(d), `${what}: the start changes and does not move`, JSON.stringify({ u, d })); await p.context().close();
+}
+console.log("F. Choices and tools");
+/* The edge drawn inside the cap, how opaque the fill is, and the word on it. */
+const face = (p, q) => p.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return null; const s = getComputedStyle(e), m = [...s.boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px [\d.]+px [\d.]+px inset/g)].map((x) => -Number(x[2]));
+  const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }), px = (...l) => { c.clearRect(0, 0, 1, 1); for (const v of l) { c.fillStyle = v; c.fillRect(0, 0, 1, 1); } return [...c.getImageData(0, 0, 1, 1).data]; }, lum = (v) => { const [r, g, b] = v.map((x) => ((x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
+  const bgs = []; for (let n = e; n; n = n.parentElement) bgs.unshift(getComputedStyle(n).backgroundColor); const under = px("#fff", ...bgs), word = px("#fff", ...bgs, s.color), [hi, lo] = [lum(under), lum(word)].sort((a, b) => b - a);
+  return { edge: Math.max(0, ...m), fill: px(s.backgroundColor)[3] > 0, down: "down" in e.dataset, con: Math.round((hi + .05) / (lo + .05) * 100) / 100 }; }, q);
+for (const theme of ["light", "dark"]) {
+  for (const [path, free, chosen, name] of [["/practice/fireworks/", 'main .tabs__btn[aria-pressed="false"]', 'main .tabs__btn[aria-pressed="true"]', "a game's choices"], ["/practice/", '.test-bar__modes .mode-bar__opt[aria-checked="false"]', '.test-bar__modes .mode-bar__opt[aria-checked="true"]', "the mode bar"], ["/practice/", ".test-bar__restart", null, "Restart"]]) {
+    const p = await open(path, 1440), at = `${name}, ${theme}`; await p.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme); await p.waitForTimeout(250);
+    const r = await face(p, free), rest = await boxes(p); chk(r && r.edge === 0 && !r.fill, `${at}: quiet`, JSON.stringify(r));
+    const l = p.locator(free).locator("visible=true").first(); await l.hover(); await p.waitForTimeout(200); const u = await face(p, free); chk(u.edge === 4 && u.fill && u.con >= 4.5, `${at}: a key under the pointer`, JSON.stringify(u)); chk(await boxes(p) === rest, `${at}: nothing moves`);
+    await p.mouse.down(); const d = await face(p, free); chk(d.down && d.edge === 0 && d.fill && d.con >= 4.5, `${at}: flat with the press`, JSON.stringify(d)); await p.mouse.move(5, 790); await p.mouse.up();
+    if (chosen) { const c = await face(p, chosen); chk(c.edge <= 1 && c.fill && c.con >= 4.5, `${at}: the chosen one is held down`, JSON.stringify(c)); const w = p.locator(chosen).locator("visible=true").first(); await w.hover(); await p.waitForTimeout(200); const h = await face(p, chosen); chk(h.edge <= 1 && h.con >= 4.5, `${at}: and stays so under the pointer`, JSON.stringify(h)); }
+    await p.context().close();
+  }
+}
+{
+  const p = await open("/practice/", 390, { isMobile: true, hasTouch: true }), q = '.mode-sheet .mode-bar__opt[aria-checked="false"]'; await p.click(".test-bar__summary"); await p.waitForTimeout(700);
+  const cdp = await p.context().newCDPSession(p), at = await p.evaluate((q) => { const x = [...document.querySelectorAll(q)].find((e) => e.getClientRects().length).getBoundingClientRect(); return { x: x.x + x.width / 2, y: x.y + x.height / 2 }; }, q);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] }); const t = await face(p, q); chk(t.down && t.fill && t.con >= 4.5, "the phone's sheet: a finger puts one down at once", JSON.stringify(t));
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await p.waitForTimeout(700); const w = await p.locator(".test-bar__summary").innerText(); chk(/\b15\b/.test(w), "and it is chosen as the finger lifts", w.trim()); await p.context().close();
 }
 await browser.close();
 console.log(`${pass} passed, ${fail} failed`);
