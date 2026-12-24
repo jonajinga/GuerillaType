@@ -18,6 +18,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Biology's sixth unit, Evolution, for age 14 and up (art/stories/evolution.mjs, art/subjects/biology-evolution.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-evolution.md). Approved by the coordinating session in the owner's place.
 - With Heredity it makes the group "From parent to child", whose name now shows.
 
+## 924 pictures leave the deploy (2026-12-24)
+
+- The large pictures of the backgrounds, of space, and of the myths are served from the data host, as the covers are (`PICTURE_DIRS` in `lib/data-origin.js`), so a deploy sends 924 files fewer. `scripts/r2-sync.mjs` must send them before the release goes live. No visitor sees a change.
+- The small ones stay on the site, since a page shows them at once: the 20 sheets of the backgrounds' chooser and the 136 thumbnails on /myths/. That page and the chooser reach for the data host as they open (`dataConnect`, `reachData`), so the first large picture does not wait for the connection.
+- Offline keeps what it kept: the service worker asks for these pictures by CORS and keeps the answer at its own size. A background saved before the move, in the copy the first paint reads, finds its new address.
+
+## Release 836: fewer words when a story ends (2026-12-23)
+
+- The owner: the fewer words on a page, the better. The last page tells the best once, by the speed that sets it, and not under each figure and in a line of its own. The story's own text is closed under Read it whole.
+- On the shelf a check stands alone for a story typed. "Typed" is for a screen reader.
+
 ## Release 835: how traits pass from parent to child (2026-12-23)
 
 - Biology's fifth unit, Heredity, for age 14 and up (art/stories/heredity.mjs, art/subjects/biology-heredity.mjs). Nine sentences, six terms, and six questions, read five times by somebody who had not written them, and signed (notes/boards/stories/unit-heredity.md). Approved by the coordinating session in the owner's place.
@@ -76,6 +87,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Left out of the batch for faults or for what they say: a treatise on color full of diagrams, a school reader printed with its words cut into syllables, a handbook of speaking whose exercises point to its own pages, and a businessman's memoir that turns on Jews.
 - The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title.
 - `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
+- First lines and Last lines open with 100 rows and not 200 (`page` in `src/book-lines.njk`), since each new book made /last-lines/ longer. Dickens's page may wrap nine titles, one more, for the new book: a title is never cut.
 
 ## Release 827: choices side by side are keys when touched (2026-12-23)
 

@@ -143,6 +143,8 @@ Measured on December 23, 2026, on a build with 1,744 books and the shared poems,
 
 **The room is larger than I said.** The limit that binds is the 13,000 files sent, now that the whole may pass 20,000. It holds about 840 more books, or some 2,580 in all, if nothing else grows. So nothing need be built at 1,900. I would build the design below at about 2,300, to keep 280 files free for other work.
 
+On December 24, 2026, 924 large pictures (backgrounds, space, and myths) went to the data host as the covers had, which frees as many files. The build then sent about 11,600, with 1,794 books in it.
+
 **The design.** It is the one the poems use (`functions/poem/`).
 
 1. One page is built, `/library/book/`, from the template the books have now, with its parts empty.

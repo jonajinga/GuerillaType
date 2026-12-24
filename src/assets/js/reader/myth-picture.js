@@ -11,6 +11,7 @@
    cannot fetch the list: the text is the page. */
 
 import { icon } from "../util/icons.js";
+import { dataUrl } from "../engine/data-url.js";
 
 let list = null;
 function load() {
@@ -49,13 +50,13 @@ export async function mythPicture(id) {
   fig.innerHTML = `<button type="button" class="myth-pic__open" data-picture data-tip="View larger"><span class="visually-hidden">View larger: </span><img class="myth-pic__img" decoding="async"></button>
     <div class="myth-pic__line"><button type="button" class="info-btn myth-pic__info" data-opens="myth-pic-rights" aria-haspopup="dialog" aria-label="About this picture's rights" data-tip="About this picture's rights">${icon("info")}</button></div>`;
   const open = fig.querySelector(".myth-pic__open");
-  Object.assign(open.dataset, { pictureSrc: p.src, pictureW: p.w, pictureH: p.h, pictureAlt: p.alt, pictureTitle: p.work, pictureArtist: p.artist, pictureYear: p.year || "", pictureLicense: p.rights });
+  Object.assign(open.dataset, { pictureSrc: dataUrl(p.src), pictureW: p.w, pictureH: p.h, pictureAlt: p.alt, pictureTitle: p.work, pictureArtist: p.artist, pictureYear: p.year || "", pictureLicense: p.rights });
   if (mat) open.dataset.pictureMat = "";
   const img = fig.querySelector("img");
   img.alt = p.alt;
   img.width = p.w;
   img.height = p.h;
-  img.src = p.src;
+  img.src = dataUrl(p.src);
   fig.querySelector(".myth-pic__line").prepend(creditLine(p));
   rightsSheet(p.rights);
   return fig;

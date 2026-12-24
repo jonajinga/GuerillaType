@@ -42,5 +42,5 @@ Fireworks, Keep the Fire, Star by Star, and the crew's airship have sessions of 
 
 1. **Look.** Play each game as it is, at 390 and 1440 px. Write down in a few lines what is weakest.
 2. **A playable trial first.** One place for each game of the set, finished to the standard, with its sounds, its creatures or objects, one win, and one loss, on one private page the owner can press. It shows today's game beside it.
-3. **The owner plays it.** Nothing is built into the site before that.
+3. **The owner plays it.** Nothing is joined to the site before that. A session may build on its own branch meanwhile, so that a yes finds it ready; what the owner changes is changed there.
 4. **Then one release a game**, the weakest first, with its gates in both builds.

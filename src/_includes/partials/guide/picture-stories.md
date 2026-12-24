@@ -13,13 +13,13 @@ Press **Learn**, then **Picture stories**, choose a story, and press **Start**. 
 
 ### When the story ends
 
-Nothing is counted while the story is told. The last page then says how it went: your speed, your accuracy, and your time, beside your best of that story. **Words**, under the figures, shows a gentler form: the words you typed, and how many of them without a slip. The page keeps your choice, and the shelf follows it.{% if site.accounts.enabled %} In a child's place it starts with **Words**, and shows no best.{% endif %} A picture book ends in its own way, without figures.
+Nothing is counted while the story is told. The last page then says how it went: your speed, beside your best of that story, your accuracy, and your time. **Words**, under the figures, shows a gentler form: the words you typed, and how many of them without a slip. The page keeps your choice, and the shelf follows it.{% if site.accounts.enabled %} In a child's place it starts with **Words**, and shows no best.{% endif %} A picture book ends in its own way, without figures.
 
 - **A slip** is a letter that was wrong at the first press. However many wrong keys you press there, it is one slip.
 - **The time** is time at the keys. A stop of more than three seconds counts as three, so you may look at the picture as long as you like.
 - **Missed words** shows up to three words that slipped, each with a small picture of what it did. Press one, and the large picture goes back to that moment. Press it again for the end.
 
-The whole story stands below. **Type it again** starts it over.
+**Read it whole** opens the whole story. **Type it again** starts it over.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
