@@ -13,7 +13,7 @@ import { adultsOnly, childsPlace, readRoom } from "./room.js";
 import { asideNames, dropAside, keysNow, put, readAside, writeAside } from "./room-move.js";
 
 const SESSION = "tt:session.v1", PROFILES = "tt:profiles", ACTIVE = "tt:active-profile", OFFERED = "gt:put-back-offered";
-export const KEPT = "Some of your things were put away in this browser and not put back.";
+export const KEPT = "Some of your things are still put away.";
 /* Whatever fails, everything is as it was. */
 const NO_ROOM = "Not saved: this browser has no room left for it.";
 const parse = (s) => { try { return JSON.parse(s); } catch { return undefined; } };
