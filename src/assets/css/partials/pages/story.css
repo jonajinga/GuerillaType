@@ -118,7 +118,7 @@
 .story__type .tt-paragraph.is-now{visibility:visible}
 /* Two speeches, two paragraphs: from the left, with room between. */
 .story__type .is-talk{text-align:left}
-.story__type .is-talk+.is-talk{margin-top:.6em}
+.story__type .is-talk~.is-talk{margin-top:.6em}
 /* The Space that turns the page, shown where it is typed. */
 .story__type .tt-paragraph:not(:last-child)::after{content:"";display:inline-block;width:.5em;height:.16em;margin-inline:.08em -.58em;border:solid var(--fg-2);border-width:0 .06em .06em;vertical-align:-.06em}
 .story__type .tt-focus-prompt{position:absolute;inset-inline:0;top:calc(100% + var(--space-1));margin:0;text-align:center;font-size:var(--fs-300);color:var(--fg-1)}
