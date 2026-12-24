@@ -28,8 +28,8 @@ import { nightOf } from "./constellations-night.js";
 import { createHeavens } from "./constellations-sky.js";
 import { getActive } from "../profiles.js";
 import { speedText } from "../util/speed-unit.js";
+import { storyLine } from "./story-line.js";
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const ORDER = Object.keys(COUNTS);
 export const nameOf = (con) => FIGURE[con].name;
 export const inLine = (con) => nameOf(con).replace(/^The /, "the ");
@@ -77,7 +77,7 @@ export default {
 
   async create(api, mode) {
     const daily = mode === "daily", day = api.ticketDay || utcDay();
-    const { stage, line } = api, typed = document.getElementById("gx-typed"), night = PLACE[mode] ? nightOf({ place: PLACE[mode], figures: ORDER.map((c) => FIGURE[c]) }) : null;
+    const { stage } = api, night = PLACE[mode] ? nightOf({ place: PLACE[mode], figures: ORDER.map((c) => FIGURE[c]) }) : null;
     /* The figure being told, and its telling. A night has one after another:
        `told` are the ones made whole, with what each came to. */
     /* A round has its first story before it begins. One that does not come
@@ -109,35 +109,13 @@ export default {
     }
     tell(first);
     if (!night && !daily) chosen = con;
-    line.classList.add("gx-sbs-line");
-    typed.innerHTML = `<div class="gx-sbs__now" data-sky="now"></div><div class="gx-sbs__next" data-sky="next"></div>`;
-    const now = typed.querySelector("[data-sky=now]"), next = typed.querySelector("[data-sky=next]");
-    /* The end's own words, and the way on, outside the hidden line. */
-    const tale = document.createElement("div"); tale.className = "gx-sbs__tale"; tale.hidden = true; tale.innerHTML = `<p class="gx-sbs__name"></p><p class="gx-sbs__after"></p><button type="button" class="btn gx-sbs__on" tabindex="-1">Go on <kbd>Enter</kbd></button>`;
-    const on = tale.querySelector("button"); for (const e of ["pointerdown", "mousedown"]) on.addEventListener(e, (ev) => ev.preventDefault()); on.addEventListener("click", () => leave()); line.append(tale);
+    const words = storyLine(api.line, () => leave());
     /* The sky is up during the 3, 2, 1, and shows how fast the device is
        before the first key. */
     let begun = api.reduced, warm = 0; const wait = () => { if (begun) return; sky.step(1 / 60); warm = requestAnimationFrame(wait); }; wait();
     const dim = () => { if (!night) return; const k = hour(); sky.light(k < DUSK ? 0.5 * (1 - k / DUSK) : k > DAWN ? 0.78 * ((k - DAWN) / (1 - DAWN)) : 0); }; dim();
 
-    /* ---- the line. The letters are changed in place, so a key touches two of them. */
-    let drawn = -1, cells = [];
-    function paint() {
-      if (drawn !== s.line) {
-        drawn = s.line; now.innerHTML = game.text.split(" ").map((w) => `<span class="gx-sbs__w">${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}<i class="is-gap"> </i></span>`).join("");
-        cells = [...now.querySelectorAll("i")]; if (cells.length) cells.pop().remove(); next.textContent = game.next;
-      }
-      const a = s.at; if (cells[a - 1]) cells[a - 1].className = `${cells[a - 1].classList.contains("is-gap") ? "is-gap " : ""}is-done`;
-      if (cells[a]) cells[a].className = `${cells[a].classList.contains("is-gap") ? "is-gap " : ""}is-cur`;
-      line.toggleAttribute("data-bad", s.bad);
-    }
-    /* The sky keeps one size through a round: the line and the next one are
-       given the room of the longest line there is. */
-    let roomFor = 0;
-    function room() {
-      const wide = typed.clientWidth; if (!wide || wide === roomFor) return; roomFor = wide;
-      for (const [el, skip] of [[now, 0], [next, 1]]) { const was = [...el.childNodes]; el.style.minHeight = "0"; let tall = 0; for (const text of (night ? [LONG, LONG_NEXT][skip] : story.lines.slice(skip).map((l) => l[1]))) { el.textContent = text; tall = Math.max(tall, el.offsetHeight); } el.replaceChildren(...was); el.style.minHeight = `${tall}px`; }
-    }
+    const paint = () => words.paint(game), room = () => { const all = story.lines.map((l) => l[1]); words.room(...(night ? [LONG, LONG_NEXT] : [all, all.slice(1)])); };
     const stars = () => { api.hud("stars", night ? String(all.stars) : `${s.line} of ${of}`); if (night) api.hud("hour", night.clock(hour())); };
     const pan = () => { const p = sky.starAt(Math.min(s.line, of - 1)); return p ? (p[0] / Math.max(1, api.width)) * 1.4 - 0.7 : 0; };
     /* On from a figure that is whole: to the end card, or in a night to the
@@ -145,7 +123,7 @@ export default {
        card's first button takes the focus, and the same Enter would press it. */
     function leave() {
       if (!s.done || over) return;
-      if (night && hour() < 1) { tell(onward()); typed.hidden = false; tale.hidden = true; drawn = -1; stars(); paint(); api.nextKey(game.want()); api.say(`${nameOf(con)}. ${game.text}`); return; }
+      if (night && hour() < 1) { tell(onward()); words.again(); stars(); paint(); api.nextKey(game.want()); api.say(`${nameOf(con)}. ${game.text}`); return; }
       over = true; setTimeout(() => { over = false; api.end({}); }, 0);
     }
     function dawn() { if (over) return; over = true; setTimeout(() => { over = false; api.end({ dawn: true }); }, 0); }
@@ -164,7 +142,7 @@ export default {
       want: () => game.want(),
       key(ch) {
         if (s.done) { if (looked > QUIET_S && ch === " ") leave(); return "ignore"; }
-        const first = s.at === 0, words = s.lines[s.line].slice(0, s.at + 1).split(" ").length, res = game.key(ch);
+        const first = s.at === 0, nth = s.lines[s.line].slice(0, s.at + 1).split(" ").length, res = game.key(ch);
         if (res === "ignore") return "ignore";
         if (res === "bad") { sky.slip(); paint(); return "bad"; }
         if (first) api.sound("rise", { pan: pan() });
@@ -176,14 +154,13 @@ export default {
           if (res === "whole") {
             if (daily) writeDay(day);
             told.push({ con, clear: s.clears.filter((c) => c === 1).length, ms: typedMs - from, chars: s.lines.reduce((a, l) => a + l.length, 0) });
-            tale.firstElementChild.textContent = nameOf(con); tale.children[1].innerHTML = story.after;
-            sky.finish(); api.sound("join"); typed.hidden = true; tale.hidden = false; api.nextKey(null);
+            words.end(nameOf(con), story.after); sky.finish(); api.sound("join"); api.nextKey(null);
             const words_ = document.createElement("p"); words_.innerHTML = story.after; api.say(`${nameOf(con)} is whole. ${words_.textContent} Press Enter to go on.`);
           } else { paint(); api.say(game.text); }
           return "done";
         }
         sky.lift(s.at / s.lines[s.line].length);
-        if (res === "word") { sky.word(); api.sound("word", { combo: Math.min(12, words) }); }
+        if (res === "word") { sky.word(); api.sound("word", { combo: Math.min(12, nth) }); }
         paint(); return "right";
       },
       afterKey() { api.nextKey(game.want()); },
@@ -217,7 +194,7 @@ export default {
           keep,
         };
       },
-      destroy() { begun = ended = true; cancelAnimationFrame(warm); sky.remove(); stage.classList.remove("gx-sbs"); line.classList.remove("gx-sbs-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.innerHTML = ""; },
+      destroy() { begun = ended = true; cancelAnimationFrame(warm); sky.remove(); stage.classList.remove("gx-sbs"); words.remove(); },
       snapshot() { return { con, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, calm: sky.calm, builds: sky.builds, ...(night ? { hour: hour(), told: told.map((v) => v.con), stars: all.stars } : {}) }; },
     };
   },

@@ -68,3 +68,5 @@ When your device asks for less motion, or [Motion](/settings/accessibility/#pref
 ### What Star by Star saves and counts
 
 For each constellation you finish, your profile keeps your best speed, the most stars you had clear, and how many times you finished it. A round you end early keeps no constellation. A kept round counts as [every game's does](/guide/games/#what-a-kept-game-round-counts-toward): it adds nothing to your level or measured speed.
+
+[World by World](/guide/world-by-world/) tells the stories of the Sun, the planets, and their moons in the same way.

@@ -27,6 +27,7 @@
               on the strip, and counted for the tip.
 
    No imports that touch the page, so the gates read it in Node. */
+import { keptOf, keysOf } from "./kept.js";
 
 export const PACE = Object.freeze({ min: 15, max: 130, step: 5, start: 40 });
 /* A win at this pace or more counts as a hard one (hardWins). */
@@ -51,9 +52,10 @@ export function startPace(profile) {
   return runs.length < RUNS_LEAST ? PACE.start : clampPace(runs[runs.length >> 1]);
 }
 /* The pace of a mode: the one chosen (preferences.gamePace, by the
-   mode's key), or where the person starts. */
-export function paceOf(profile, key) {
-  const kept = (((profile || {}).preferences || {}).gamePace || {})[key];
+   mode's key, or by that of a mode it took the place of), or where the
+   person starts. */
+export function paceOf(profile, mode) {
+  const by = ((profile || {}).preferences || {}).gamePace || {}, kept = keysOf(mode).map((k) => by[k]).find((v) => typeof v === "number");
   return typeof kept === "number" && Number.isFinite(kept) ? clampPace(kept) : startPace(profile);
 }
-export const topPaceOf = (profile, key) => Number(((((profile || {}).gameStats || {}).byMode || {})[key] || {}).topPace) || 0;
+export const topPaceOf = (profile, mode) => Number(keptOf(profile, mode).topPace) || 0;

@@ -402,11 +402,11 @@ if (B) {
                 const inside = (o) => mine.l >= o.l - 0.5 && mine.r <= o.r + 0.5 && x.b.t >= o.t - 0.5 && x.b.b <= o.b + 0.5;
                 if (!inside(row) || !inside(list) || x.b.r > innerWidth + 0.5 || x.b.l < -0.5 || x.e.scrollWidth > x.e.clientWidth + 1) bad.push(`spills: ${x.text || x.e.className}`);
               }
-              /* The name and the percent are on one baseline row with their bar. */
+              /* The percent is on its name's line, and the bar is under them both. */
               const [nm, bar, pc] = parts;
               if (hit(nm.b, bar.b) || hit(nm.b, pc.b) || hit(bar.b, pc.b)) bad.push(`parts overlap: ${nm.text}`);
-              const mid = (b) => (b.t + b.b) / 2;
-              if (Math.abs(mid(bar.b) - mid(row)) > 1 || Math.abs(mid(pc.b) - mid(row)) > 1) bad.push(`bar or percent off its row: ${nm.text}`);
+              if (Math.abs(pc.range.t - nm.range.t) > 1) bad.push(`percent off its name's line: ${nm.text}`);
+              if (bar.b.t < Math.max(nm.b.b, pc.b.b) - 0.5 || Math.abs(bar.b.l - nm.b.l) > 1) bad.push(`bar not under its name: ${nm.text}`);
               names.push({ text: nm.text, b: row, n: nm.range });
             }
           }

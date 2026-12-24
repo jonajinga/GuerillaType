@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { sharedPoems, poemDays, writeSharedPoems, typeable, shelfSlug, PART } from "../lib/poems-shared.js";
-import { shardOf, poemHref, idFromPath, partId, splitPart, findKey, poemWords, wordKey, placesOf, MOVED_POEMS, GONE_POEMS, poemMovedTo } from "../src/assets/js/engine/poem-id.js";
+import { bookYears, shardOf, poemHref, idFromPath, partId, splitPart, findKey, poemWords, wordKey, placesOf, MOVED_POEMS, GONE_POEMS, poemMovedTo } from "../src/assets/js/engine/poem-id.js";
 import { partOf, partAt } from "../src/assets/js/engine/poem-store.js";
 import { foldText } from "../src/assets/js/util/fold.js";
 import { poemToLines } from "../src/assets/js/engine/piece-target.js";
@@ -44,6 +44,9 @@ console.log("## A. The data");
   chk(!astray.length, "a poem renamed leads to its new name, and one taken off the site to a poet who is here", some(astray));
   const held = new Set([...Object.keys(json("src/data/poems-held.json")), ...Object.keys(json("src/data/poems-left-out.json"))]);
   none("none that is held back is published", poems.filter((p) => held.has(p.id)));
+  /* The owner, December 24, 2026: on the shelf with their dates, and off a child's. */
+  const dated = json("src/data/poems-dated.json");
+  chk(Object.entries(dated).every(([id, year]) => { const p = poems.find((x) => x.id === id); return p && bookYears(p) === String(year) && !p.child; }), "each poem that must say its date is here, says it, and is not on the children's shelf");
   /* The faults a reader found, each now a rule of scripts/verse/cut.mjs. */
   const body = (re) => poems.filter((p) => re.test(p.text));
   none("no note, caption or editor's mark stands in a poem", body(/\[(illustration|footnote|page|pg)|project gutenberg|https?:|^\s*(to|back to) contents$/im));

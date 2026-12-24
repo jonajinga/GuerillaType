@@ -20,7 +20,7 @@ export const FAMILIES = [
      live races and duels of the build with accounts. Without accounts the
      family has no achievements, and the pages leave it out. */
   { id: "duels", name: "Duels and races", icon: "duels", groups: ["Duels and races"] },
-  { id: "games", name: "Games", icon: "games", groups: ["Games", "Catch the Word", "Typing Race", "Boss Battle", "Punctuation Storm", "Star Shooter", "Typing Golf", "Skyline Guard", "Ciphers", "Fireworks", "Keep the Fire", "Star by Star", "Coming to Light", "Ranked", "Word Stack", "Word Snake"] },
+  { id: "games", name: "Games", icon: "games", groups: ["Games", "Catch the Word", "Typing Race", "Boss Battle", "Punctuation Storm", "Star Shooter", "Typing Golf", "Skyline Guard", "Ciphers", "Fireworks", "Keep the Fire", "Star by Star", "World by World", "Coming to Light", "Ranked", "Word Stack", "Word Snake"] },
   { id: "exploration", name: "Exploration", icon: "discover", groups: ["Modes", "Variety", "Kinds of typing", "More modes", "Languages and layouts", "Rules and modifiers"] },
   { id: "special", name: "Special", icon: "sparkle", groups: ["Special"] },
 ];

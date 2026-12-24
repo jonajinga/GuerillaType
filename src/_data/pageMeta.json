@@ -98,6 +98,10 @@
   "title": "First keys",
   "description": "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
  },
+ "/games/race-of-two/": {
+  "title": "A race of two",
+  "description": "Two people race at one keyboard, each against their own usual speed. One types on the left half and one on the right, or they take turns."
+ },
  "/picture-stories/": {
   "title": "Picture stories",
   "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."
@@ -268,6 +272,10 @@
  "/library/an-inquiry-into-the-accordancy-of-war-with-the-principles-of-christianity/": {
   "title": "Inquiry into the Accordancy of War by Dymond",
   "description": "Type An Inquiry Into the Accordancy of War with the Principles of Christianity by Jonathan Dymond, a paragraph at a time, with your place kept."
+ },
+ "/library/fairy-legends-and-traditions-of-the-south-of-ireland/": {
+  "title": "Fairy Legends of Ireland by T. C. Croker",
+  "description": "Type Fairy Legends and Traditions of the South of Ireland by Thomas Crofton Croker, a paragraph at a time, with your place kept."
  },
  "/library/dictionary/": {
   "title": "Dictionary of 1913",
@@ -503,6 +511,10 @@
  "/practice/star-by-star/": {
   "title": "Star by Star typing game",
   "description": "Type a constellation's story. Each line sends up a firework that leaves a star, until the figure shows itself on a chart of the sky."
+ },
+ "/practice/world-by-world/": {
+  "title": "World by World typing game",
+  "description": "Type a world's story. Each line brings a part of it out of the dark: its clouds, its rings, a moon, or a craft on its way past."
  },
  "/practice/coming-to-light/": {
   "title": "Coming to Light typing game",

@@ -12,14 +12,120 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
 
+## Release 924: six more worlds (2026-12-24)
+
+- World by World: Mercury, Venus, Earth, Uranus, Neptune, and Pluto, ten lines each, so eleven worlds in all, offered in their order out from the Sun (plans/worlds.md). Every line was read again against its page by a reader who had not written it: one was wrong and seven were loosened or made plainer (art/worlds/sources.json).
+- Uranus lies on its side: its whole picture is turned, and the light with it (`light` in games/worlds-scene.js). The lands of Earth are our own rough drawing (games/worlds-land.js).
+- Dots that were placed by fixed steps fell into rows, on the Moon and on Mars too; they are now strewn (games/worlds-pencil.js, strew).
+
+## Release 923: one run, one friend, one text, one collection (2026-12-24)
+
+- Each looked at with only one of it, at 390 px and at 1440 (the owner's aim: draw it, or leave it out). On Stats after one run, By kind of typing, Errors, Letters and words, and Library were tiles with only a name. Four now say something true from the first run ("1 of 7 days", "Word lists", "0 wrong keys", "0 missed words"), and Library waits until a text of the library is begun, as Endurance and Games do. With no run in the last 30 days, which left most of the tiles empty for somebody coming back, the figures are of all time. From 1024 px the reports are a list, where a name needs no figure, so the early ones show only on the tiles.
+- A collection of one text has no number and no arrows, and its button says Type. On a phone a long text has the row's width, with its buttons under it, where it had less than half.
+- With one friend, People said "Followers 0", since the service names a friend among those you follow alone. Followers now holds friends too, as the guide says it does. The three dots there have no frame, as on Friends. One text on Your texts needed nothing.
+- The words gate leaves out the last file of lines to type in Fireworks too, as it does the others.
+
+## Release 922: the next key keeps its finger's color (2026-12-24)
+
+- On a build with keycaps, a case, or a board of its own, the rule for the next key set its cap to the plain color, over the finger's tint. So with Finger colors on, the one key whose color helps most was the one without it. The plain keyboard was right.
+- With Finger colors on, the next key now sets no fill. Its outline takes the legend's ink, worked out at 4.6:1 on every tint, and the case's ink goes around the base. With Finger colors off nothing changes.
+- `keyboard-one-for-one` read the A key in a text drawn at random, so it failed when the text began with "a". It now sets its text, and reads A as the next key and not, on six keyboards in both themes.
+## Release 921: 49 more books, 2,007 in all (2026-12-24)
+
+- The next 49 books from Project Gutenberg. First books by Bates, Chateaubriand, Freeman, Griffis, Holmes, Kremnitz, Leland, Maeterlinck alone, and Steel, and a book of tales by Bain; and gaps in Swift, Scott, Radcliffe, Disraeli, Bulwer-Lytton, Kingsley, Reade, Thackeray, Gissing, Hardy, Bennett, Galsworthy, Lawrence, Maugham, Hudson, Locke, Kant, Stevenson, Thoreau, George Sand, Mérimée, Wilder, Nexø, Chesnutt, Wharton, Melville, Brown, and London.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all; what they found was mended in the books' rows. The books were not read whole.
+- Left out: _The Ragged Trousered Philanthropists_, whose page has the whole text, first printed in 1955, and not the shorter book of 1914; _Gryll Grange_, whose page says "(Greek passage)" where the Greek should be; and _The Holy War_ and Berkeley's _Principles_, which are one unbroken chapter each.
+- _Colomba_ (release 910) gave 1897 as the year of its translation. The edition that could be found is of 1904, and it says so now.
+- plans/library-growth.md says what a book costs in files, and docs/data.md which words the dictionary's import holds back.
+
+## Release 920: the summit, a fourth place in Keep the Fire (2026-12-24)
+
+- The owner, shown still pictures of it (December 24, 2026): "yes, make the summit the fourth place". `PLACES.summit` in `games/fire-stage.js`: rock with cracks that wander and branch, a near edge that drops into pale cloud and reads at night by the moon on the lip and the fire's light where it is near, and the far side of the valley beyond.
+- Its hours: a second kept picture, of day's end, lies over the night's and is let go as the night deepens; while a round loads only day's end is painted, and the night is painted behind it, a piece at a time. Its cloud: two layers beyond the rock's edge, moved by the page's own compositor, still with motion reduced. Its dress: a paler coat on every creature (`coat`). Its sounds: two gusts of wind, low and seldom (`games/fire-sounds.js`).
+- A fourth picture in the Place row, drawn from the stage at day's end. Tonight stays in the clearing.
+- The game's gate: four places in parts 12 and 15, and the summit's hours, cloud and coat.
+
+## Release 919: three places in Keep the Fire (2026-12-24)
+
+- `PLACES` in `games/fire-stage.js`: the clearing, the river and the snow, read by the one painter (`createWood(canvas, { place })`). No place changes a rule. The clearing is painted as before: compared with the stage before the places at three sizes and with two fires, no pixel differs.
+- The start screen: the fire and the place are two pictures that each open their row (`games/folds.js`, the block Typing Race brought), in place of the row of four fire keys and its name. The seven pictures are drawn from the stage by `scripts/draw-fire-pictures.mjs`. The choices are kept as `preferences.fire` and `preferences.firePlace`. Tonight offers no place and is in the clearing.
+- Flashing, counted on a private page with the same stage at 60 frames to the second: four widths, four paces, three places, the short night and the watch, 336 windows; two a second at most, once, with 0.13 of a part going on to a third.
+- The game's gate: part 12 is the fire and the place, part 15 the places.
+
+## Release 918: five worlds out of the dark (2026-12-24)
+
+- World by World, at /practice/world-by-world/ (plans/worlds.md): a typed story brings a world out of the dark, a thing for each line. The owner asked for "a planet offshoot" of Star by Star on December 24, 2026, and said "yes build it whole" of the sketch. The first five worlds are the Sun, the Moon, Mars, Jupiter, and Saturn. The other planets, the great moons, and one long trip come in batches.
+- The pictures are drawn dot by dot, once, in small slices while the 3, 2, 1 goes by (games/worlds-scene.js). In the sketch the last key of a round waited 0.6 to 0.8 seconds on a slow phone, because the end card changed the sky's size and every ball was drawn again. The gate now counts how often they are made and times the last key.
+- The line under the sky is one file for both story games (games/story-line.js), taken out of games/constellations.js with nothing changed. What is found joins across devices by one rule for both (sync/merge.js, mergeFound).
+- New gate, world-by-world (scripts/check-world-by-world.mjs). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+
+## Release 917: two at one keyboard (2026-12-24)
+
+- F7 of plans/families.md, for one computer. /games/race-of-two/ splits the keyboard in two halves by the keys themselves (`ROW_CODES`), whatever the layout, and gives each half words it can type (games/two/words.js, or the chosen language's commonest). A half with fewer than 24 words makes it By turns.
+- Each road is 30 seconds of its driver's usual, found in a warm-up and refined by each race, so one train is the usual of both. It takes the place of the kites and the cloud in the plan.
+- Two letters skipped into one while the other player has a key down is a key the keyboard lost: it is given back, and four or more of them, over 5 in 100, offer By turns.
+- The road and the cars are Typing Race's (games/course/), with a second driver and a train.
+- The gate counts the flashing of whole races, slow and quick, wide and narrow, by `scripts/lib/flash.mjs`: two in a second at most. The road was first five near the finish; it is shorter now, its land blurs as it passes, and the sight moves slowly.
+- `gt:two` holds the two names and the way of racing, on this computer alone, for 90 days. No speed is kept or sent. The new gate, `race-of-two`.
+
+## Release 916: a hare, a stork, and a page about frogs (2026-12-24)
+
+- How computers work's sixth and last unit, The web, for age 11 and up (art/stories/web.mjs, art/subjects/computers-web.mjs). Twelve lines, six terms, and six questions, from six pages: three standards of the Internet, two guides to the web, and a history of it, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-web.md). The four pages in it are written once, and the text with its tags and the browser's picture are both drawn from that, so that they always agree. Its lines are the first to hold < and >, and each is typed as it stands.
+- The courses gate takes six more pages as sources for this subject, each by its own address (scripts/check-courses.mjs, BOOKS): three standards of the Internet, the web's own guide and its plan, and a short history of the web.
+
+## Release 915: a seal, a walrus, and a fish in four parts (2026-12-24)
+
+- How computers work's fifth unit, Networks, for age 11 and up (art/stories/networks.mjs, art/subjects/computers-networks.mjs). Twelve lines, six terms, and six questions, from five pages of the bodies that keep the standards of the Internet and the web, and one of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-networks.md). The trips of the four cards over six islands and six piers were worked out by a small script, which card is lost and where among them, and every picture agrees with it.
+- The courses gate takes four standards of the Internet and one help page of the web's as sources for this subject, each by its own address (scripts/check-courses.mjs, BOOKS).
+
+## Release 914: a red panda, a cart, and a card with a 2 on it (2026-12-24)
+
+- How computers work's fourth unit, Programs, for age 11 and up (art/stories/programs.mjs, art/subjects/computers-programs.mjs). Twelve lines, six terms, and six questions, from seven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-programs.md). The garden is 5 stones by 5, and every stone and facing of the cart, for each list of cards, was worked out by a small script and checked against the drawing.
+
+## Release 913: a beaver, a duck, and a lamp at the landing (2026-12-24)
+
+- How computers work's third unit, Logic, for age 11 and up (art/stories/logic.mjs, art/subjects/computers-logic.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies and one old book, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-logic.md). Every button, path, lamp, and bit is worked out from the tables of NOT, AND, and OR, and no wire is bright up to a gap. The adder is a true one of four gates.
+- The courses gate takes one book from a library of old books as a source for this subject (scripts/check-courses.mjs, BOOKS), since no public body's page says that true is 1 and false is 0.
+
+## Release 912: Boss Battle, Boss raid, and Tug of War on painted stages (2026-12-24)
+
+- Joins after Typing Race and Typing Golf. The owner asked that the new art, motion, and sound reach every game.
+- games/bout/ holds the stage: one file a beast (typo, slow, shift, backspace, deadline), one a lair, the stage itself, and the sound. games/bout/battle.js stands between it and games/boss.js and decides nothing. The rules, the words, the bests, and both modes are as they were.
+- Boss raid shares the lairs. Each seat stands in the picture the room already gives for it, and what the others do is read from the room's own state. The messages, the rooms, and the service are untouched. A browser that cannot load the new stage keeps the drawings in games/boss-art.js.
+- The stage is fetched when a round starts, about 49 KB packed. On a slow machine it draws fewer pixels, then every other frame, and leaves the frame after a key to the word.
+- Tug of War (games/bout/pull.js) has three places, one for each room by its seed. The water is the line: each side's front player stands as far from it as the rope may still go. The pullers are the shared figure's pose "pull", cut at the hips so that they lean while their feet stay. The last of a side fall in before the card comes, and leaving then changes nothing.
+- New gate: boss-flash plays all five bosses with three typists, the raid, and Tug of War, and holds to two flashes in a second. It found faults the trial's own measure had missed: The Backspace's jaw, The Deadline's face, The Typo's sway, and the letters of a fast typist. Each now moves more slowly, or is smaller or dimmer.
+- Gates: boss holds that each boss is seen in its own lair with its name and rule whole; game-sounds counts the new sound.
+
+## Release 911: ten places for a show (2026-12-24)
+
+- The owner: "i'd like many many more backgrounds and let us be really creative", and of the six that followed, "good to go for the fireworks, build the six more places".
+- The mode is Show or Endless; the place is a choice of its own, one list in groups under the modes (`places` in src/_data/games.js), kept in the preference gamePlace and in the address as `place=`. The old addresses of a place open the show there.
+- games/fireworks-far.js holds the sentences of the seven places that had none, three acts of fourteen each, fetched when one of them is chosen. What they say of the Moon and Mars is true of them.
+- Bests are by length and not by place. The three old records stay where they are saved and are never written again: a mode names those it took the place of (`was`), and games/kept.js reads them as one, for the start screen, Stats, the Games page, and the pace.
+- Every sky now asks for a show in three places, and so does the Flower. Whoever had either keeps it, and shows given before this count.
+- The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, the place is alive behind the count, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from 136 to 250 ms to about 48.
+- Gates: fireworks holds that every old best is found and none is hidden by a lower score since, and that each key of the first word shows within 60 ms on a slow phone.
+
+## Release 910: 58 more books, 1,958 in all (2026-12-24)
+
+- The next 58 books from Project Gutenberg, chosen by the gaps in the library. First books by Mackenzie, Godwin, Galt, Inchbald, Mrs. Henry Wood, George Moore, Schreiner, La Fayette, Mérimée, Storm, Valera, Chamisso, Kúnos, Honeÿ, Croker, Ryder, Helen Hunt Jackson, Andy Adams, Foster, Parkman, Sojourner Truth, Keckley, Gilbert White, Walton, Cellini, and Gosse; and gaps in Scott, Fielding, Edgeworth, Peacock, Gaskell, George Eliot, Thackeray, Hardy, Wells, Bennett, Galsworthy, Forster, Hudson, Maugham, France, Mann, Galdós, Turgenev, Tolstoy, Hamsun, Sōseki, Howells, Dreiser, Cather, Descartes, Voltaire, Stevenson, and Bird.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all 58; what they found was mended in the books' rows. The books were not read whole.
+- The pages of Cellini and of Sojourner Truth set a dash as a hyphen between two words ("herself-but"). Some 35 of those in the one and 180 in the other are dashes again; a few may be left.
+- Left out: _Tartarin of Tarascon_, whose page does not say whose translation it is. The introduction to _A Lady's Life in the Rocky Mountains_ is of our own time and is not in the book.
+- The 26 authors new to the library have their notes, each checked at an opened page.
+
+## The last poems held back come in (2026-12-24)
+
+- The owner, December 24, 2026, on three poems held for contempt: "Put all three in". They and the two others held for the same reason are published whole, with their dates, off the children's shelf and out of a child's place. `poems-left-out.json` keeps one entry, a preface in prose. No entry in What's new: a visitor would not notice five poems in 25,000.
+- Looked for in the rest of the site: no quote, idiom, song, fact, or dictation text was left out for a slur by an importer or a list. Only the ranked and rated lists leave some out, by their own rule (notes/rated-dialogue-left-out.md, notes/rated-songs-left-out.md).
+
 ## Release 909: Typing Golf's nine holes (2026-12-24)
 
 - Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
 - The whole text always shows, no smaller than before, and the picture has the room that is left. The room for the text is the most that any of the nine needs, so the picture keeps its size. On a screen too short for both, the text stands alone.
 - The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
 - A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
-
-## Release 900: a letter a child has become surer of (2026-12-24)
 
 ## Release 908: Typing Race on a road (2026-12-24)
 
@@ -135,6 +241,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+## The sentence at the foot of every page is shorter (2026-12-24)
+
+- The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
+
+## The race chart's scale says no more than four speeds (2026-12-24)
+
+- Every line of the scale is still drawn; past four, every other one has its figure. The replay page's words changed with the speeds of the race before. No entry in What's new. `race-chart` holds it over every pair of speeds from 10 to 160.
 
 ## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
 

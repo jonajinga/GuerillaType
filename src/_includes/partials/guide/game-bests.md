@@ -24,7 +24,7 @@ high -> best
 - Any other kept round whose score is higher than your best in that mode sets your best.
 {% endguideFlow %}
 
-The score is the same number the round showed: points in every game but three. In Typing Race it is your speed in a win, in Star by Star's One constellation and Daily your speed over the whole figure, and in Coming to Light your speed over the whole story, each in your speed unit. A night in Star by Star scores its stars. Typing Golf's best is the points of the round, up to a perfect card.
+The score is the same number the round showed: points in every game but four. In Typing Race it is your speed in a win, and in World by World, in Coming to Light, and in Star by Star's One constellation and Daily your speed over the whole story, in your speed unit. A night in Star by Star scores its stars. Typing Golf's best is the points of the round, up to a perfect card.
 
 Endless in Fireworks keeps two bests: the highest score, and the longest show. Each is its own, so one show can set either or both, and the last screen says which.
 

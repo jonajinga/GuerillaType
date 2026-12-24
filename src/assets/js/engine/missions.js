@@ -104,6 +104,7 @@ export const GAMES = Object.freeze({
   fireworks: { name: "Fireworks", href: "/practice/fireworks/" },
   fire: { name: "Keep the Fire", href: "/practice/keep-the-fire/" },
   starbystar: { name: "Star by Star", href: "/practice/star-by-star/" },
+  worldbyworld: { name: "World by World", href: "/practice/world-by-world/" },
   comingtolight: { name: "Coming to Light", href: "/practice/coming-to-light/" },
 });
 export const gameField = (id) => `g_${id}`;
@@ -327,6 +328,7 @@ export const POOLS = {
     [T("game", 8, { game: "fireworks" }), T("days", 12)],
     [T("game", 8, { game: "fire" }), T("dailies", 10)],
     [T("game", 8, { game: "starbystar" }), T("runs", 80)],
+    [T("game", 8, { game: "worldbyworld" }), T("minutes", 200)],
     [T("game", 8, { game: "comingtolight" }), T("minutes", 400)],
   ],
   annual: [

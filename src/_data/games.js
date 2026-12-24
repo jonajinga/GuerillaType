@@ -96,6 +96,8 @@ export default withPlaceIcons([
     words: true,
     wins: true,
     rule: "Type to hit. Guard or counter.",
+    /* Drawn from the game's own stage by scripts/draw-game-picks.mjs. */
+    folds: ["modes"],
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each with a rule of its own. Type to hit them, and guard when they strike.",
     why: "It trains you to stay accurate with a clock running, to keep an even rhythm, and to judge how long a word will take.",
@@ -248,19 +250,41 @@ export default withPlaceIcons([
     url: "/practice/fireworks/",
     icon: "sparkles",
     wins: true,
-    rule: "Each clean word launches a rocket. Set them off before the fuse runs out.",
+    rule: "Clean words launch rockets. Set them off before the fuse ends.",
     goal: "Type the line. Each word with no wrong key launches a rocket.",
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
     why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
     modes: [
-      { id: "square", key: "fireworks-square", label: "Town square", icon: "town-square", pace: true, line: "The square, the streets and the rooftops of a small town." },
-      { id: "harbor", key: "fireworks-harbor", label: "Harbor", icon: "harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
-      { id: "fair", key: "fireworks-fair", label: "Hill fair", icon: "hill-fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      /* `was`: the modes this one took the place of, whose bests are its
+         own (games/kept.js). */
+      { id: "show", key: "fireworks-show", was: ["fireworks-square", "fireworks-harbor", "fireworks-fair"], label: "Show", icon: "fireworks", pace: true, line: "Three acts and a finale, in the place you choose." },
       /* `times`: a mode with two bests, how long a round lasted and its
          score (games/shell.js). */
-      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
+      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The place you choose and then the others, a little faster each time, until the crowd has gone home or you stop." },
     ],
-    aliases: {},
+    /* Where a show is given: a choice apart from the mode (the owner,
+       December 23, 2026: "many many more backgrounds"). */
+    places: [
+      { group: "Towns", list: [
+        { id: "square", label: "Town square" },
+        { id: "rooftops", label: "City rooftops" },
+        { id: "castle", label: "Castle" },
+      ] },
+      { group: "Water", list: [
+        { id: "harbor", label: "Harbor" },
+        { id: "lanterns", label: "River of lanterns" },
+        { id: "bend", label: "River bend" },
+      ] },
+      { group: "Hills and mountains", list: [
+        { id: "fair", label: "Hill fair" },
+        { id: "village", label: "Snow village" },
+      ] },
+      { group: "Other worlds", list: [
+        { id: "moon", label: "The Moon" },
+        { id: "mars", label: "Mars" },
+      ] },
+    ],
+    aliases: { square: "show", harbor: "show", fair: "show" },
     howto: [
       "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
       "A word typed with no wrong key launches a rocket on its last letter. Press the space between words yourself.",
@@ -268,9 +292,10 @@ export default withPlaceIcons([
       "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
       "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
-      "The finale is ten seconds in which every right key is a rocket.",
+      "The finale is ten seconds in which every right key is a rocket. Then the last fireworks go up by themselves, made from the words you typed.",
+      "Choose one of ten places, each with sentences of its own. Your best is for a show, whatever its place.",
       "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
-      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. The place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
+      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. It begins in the place you chose, and the place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
       "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good. Endless flies the ones you have, and earns none.",
     ],
   },
@@ -303,6 +328,10 @@ export default withPlaceIcons([
       { id: "tonight", key: "fire-tonight", label: "Tonight", icon: "fire-tonight", pace: true, line: "One night for each date, the same for everyone. Six waves, about five minutes." },
       { id: "watch", key: "fire-watch", label: "The watch", icon: "fire-watch", pace: true, line: "No dawn. Each wave is harder than the last, until the fire is out." },
     ],
+    /* The places a fire can be kept (games/fire-stage.js PLACES). A place is
+       a look, as a fire is. Tonight is always in the clearing, so that it is
+       one night for everyone. */
+    firePlaces: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
     /* The words a watch may be kept on (games/fire.js): the first is the
        person's own common words, and each other is one of the site's lists
        (src/data/words/<id>.json), which keeps a best of its own. */
@@ -324,6 +353,8 @@ export default withPlaceIcons([
       "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
       "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
       "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
+      "Choose where the fire is kept: the clearing, an island in the river, the snow, or the summit. A place is a look, as a fire is, and changes no rule. Tonight is always in the clearing.",
+      "On the summit a night begins at day's end and darkens, cloud drifts below the rock, the wind is heard now and then, and what comes to the fire wears a paler coat.",
       "Tonight is one night for each date, the same for everyone, with the common English words. Two more creatures come in it, drawn from the date: a fox is quick, a toad is slow with a short word, a hedgehog is slow with a long one, and a wolf takes two logs.",
       "The watch can be kept on another list of words, chosen on its start screen: longer lists of common words, or the names of mammals or birds. Each list keeps its own best.",
       "The watch has no dawn, and all four of those creatures. Each wave is harder than the last and the Elder comes in every fourth. Past the eighth wave the light draws in, and there is wood for three kindlings. It ends when the fire is out.",
@@ -356,6 +387,28 @@ export default withPlaceIcons([
       "Daily is one constellation for everyone, and changes at midnight UTC.",
       "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
       "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
+    ],
+  },
+  {
+    id: "worldbyworld",
+    title: "World by World",
+    url: "/practice/world-by-world/",
+    icon: "worldbyworld",
+    changeLabel: "Choose a world",
+    rule: "Type a line, and a part of the world comes out of the dark.",
+    goal: "Type a line, and a part of the world comes out of the dark.",
+    hook: "Each line of a story brings a part of a world out of the dark: its clouds, its rings, a moon, or a craft on its way past.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves a clear picture.",
+    modes: [
+      { id: "world", key: "worldbyworld-world", label: "One world", line: "One story of ten lines, with no clock. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "Each line of the story brings one thing: the ball itself, its clouds, a ring, a moon, or a craft. It comes as you type, and the last key of the line finishes it.",
+      "A wrong key is counted and not typed. A line with a wrong key leaves its part in haze.",
+      "When the last line is typed, look for as long as you like, and press <kbd>Enter</kbd> to go on.",
+      "The score is your speed from the first key to the last.",
+      "Under the start screen are the worlds. One you have typed to the end shows its picture there. Press any of them to type it.",
     ],
   },
   {
