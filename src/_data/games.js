@@ -66,7 +66,7 @@ export default withPlaceIcons([
     hook: "Drive a road at the speed you type, against a car that never slows.",
     /* The pictures on the start screen (games/picks.js), drawn from the road
        itself by scripts/draw-game-picks.mjs. */
-    folds: true,
+    folds: ["modes", "picks"],
     picks: { name: "Place", list: [{ id: "coast", label: "Coast" }, { id: "pass", label: "Pass" }, { id: "desert", label: "Desert" }, { id: "city", label: "City" }, { id: "snow", label: "Snow" }] },
     why: "It trains you to hold a speed for a whole passage.",
     modes: [
