@@ -704,7 +704,7 @@ export function mountGroups() {
       const { following = [] } = await social.getFriends();
       const inGroup = new Set([...(g.members || []).map((p) => p.handle), ...(g.invited || [])]);
       const friends = following.filter((f) => f.mutual && !inGroup.has(f.handle));
-      if (!friends.length) friendRows.append(row("No friends to invite. A friend is someone you follow who follows you back."));
+      if (!friends.length) friendRows.append(row("You have no friends yet."));
       for (const f of friends) {
         const li = document.createElement("li");
         li.append(button(f.handle, () => {

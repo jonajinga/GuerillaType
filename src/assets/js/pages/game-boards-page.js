@@ -96,7 +96,7 @@ function row(label, value) {
 
 /* A place on the board; yours is marked. */
 function place(e) {
-  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], scoreText(board, e.score));
+  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], scoreText(board, e.score, e.ms));
   li.dataset.handle = e.handle;
   if (myHandle() && e.handle === myHandle()) li.classList.add("is-me");
   return li;
@@ -105,7 +105,7 @@ function place(e) {
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   el.entries.replaceChildren(...entries.map(place));
-  el.empty.textContent = win === "all" ? "Nobody is on this board yet." : win === "day" ? "Nobody is on today's board yet. Be the first." : "Nobody is on this week's board yet. Be the first.";
+  el.empty.textContent = win === "all" ? "Nobody is on this board yet." : win === "day" ? "Nobody is on this board yet. Be the first." : "Nobody is on this board yet. Be the first.";
   el.empty.hidden = entries.length > 0;
   el.list.hidden = false;
   const n = Number(data.total) || 0;
@@ -114,7 +114,7 @@ function render(data) {
     el.mine.hidden = false;
     if (data.me) {
       el.big.textContent = ordinal(data.me.rank);
-      el.line.textContent = `${scoreText(board, data.me.score)}, ${wholeAccuracy(Number(data.me.acc) || 0)}% accuracy`;
+      el.line.textContent = `${scoreText(board, data.me.score, data.me.ms)}, ${wholeAccuracy(Number(data.me.acc) || 0)}% accuracy`;
     } else {
       el.big.textContent = "None yet";
       el.line.textContent = (find(board) || { b: {} }).b.closed ? "You have no score on this board." : "A round you play while signed in posts itself here when it ends.";
@@ -126,7 +126,7 @@ async function load() {
   const mine = ++seq;
   paintControls();
   if (!document.querySelector('meta[name="gt-api"]')) return;
-  say("Loading the board…");
+  say("Loading…");
   try {
     const lb = await import("../net/lb-api.js");
     const data = await lb.getGameBoard(board, { window: win, anonymous: !signedIn() });
@@ -138,12 +138,12 @@ async function load() {
     el.list.hidden = true;
     el.mine.hidden = true;
     say(err && (err.status === 404 || err.code === "no_board")
-      ? "The game boards are not open yet. Try again later."
+      ? "This is not ready yet. Try again later."
       : err && err.offline
-        ? "The board could not be reached. Check the connection and try again."
+        ? "The service could not be reached. Check your connection and try again."
         : err && err.code === "rate_limited"
           ? "Too many requests just now. Wait a minute and try again."
-          : "The board could not be loaded. Try again in a minute.");
+          : "This did not load. Try again later.");
   }
 }
 

@@ -988,7 +988,7 @@ try {
           bestRun: document.getElementById("u-best-run").hidden ? "" : document.getElementById("u-best-run").textContent,
           tiles: Object.fromEntries(["speed", "acc", "place"].map((k) => [k, tile("u-perf-" + k)])),
           kinds: [...document.querySelectorAll("#u-kinds .glist__row")].map((r) => r.textContent.replace(/\s+/g, " ").trim()),
-          note: document.getElementById("u-kinds-part").hidden ? "" : document.querySelector("#u-kinds-part .glist__footnote").textContent,
+          note: document.getElementById("u-kinds-part").hidden ? "" : document.getElementById("u-kinds-h").textContent,
           columns: new Set([...document.querySelectorAll(".u-perf__tile:not([hidden])")].map((t) => Math.round(t.getBoundingClientRect().left))).size,
           wide: document.documentElement.scrollWidth > innerWidth,
         };
@@ -1003,7 +1003,7 @@ try {
     chk(on.tiles.acc && on.tiles.acc.value === "97.8%" && on.tiles.acc.line === "Over the 40 runs counted", "the Accuracy tile, over the runs counted", JSON.stringify(on.tiles.acc));
     chk(on.tiles.place && on.tiles.place.value === "Top 8%" && on.tiles.place.line === "4th of 52 this season | 3rd of 11 flying this flag" && !/country/i.test(JSON.stringify(on.tiles)), "the Place tile: a percent, the place beneath it, then the place among those flying the flag, and never the word country", JSON.stringify(on.tiles.place));
     chk(on.kinds.length === 2 && on.kinds[0] === "Quotes 25 runs counted 1,400" && on.kinds[1] === "Word lists 1 run counted 780", "What makes the rating: a row for each kind, in order", JSON.stringify(on.kinds));
-    chk(/The rating counts the season’s best 250 rated runs/.test(on.note), "and a sentence on how it is counted", on.note);
+    chk(on.note === "What makes the rating", "under a heading that says so", on.note);
     chk(!on.wide && on.columns === 2, "the tiles sit two by two on a wide page, with no sideways scroll", JSON.stringify({ columns: on.columns, wide: on.wide }));
     const narrow = await look(rating, 62.4, 390);
     chk(!narrow.wide && narrow.columns === 2, "and two by two at 390 px", JSON.stringify({ columns: narrow.columns, wide: narrow.wide }));

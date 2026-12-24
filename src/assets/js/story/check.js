@@ -2,7 +2,7 @@
    makes a typed answer right, and when a check comes back. Pure, so the
    gate (npm run courses) and the page read the same rules.
 
-     mark(text, question) -> { right, spelled }
+     mark(text, question) -> { right, spelled, unknown }
 
    A question's `keys` is a list of ways to be right. A way is a list of
    groups, and an answer must hold a word of every group:
@@ -15,6 +15,17 @@
    make an answer wrong ("nuclear", where the cell's own membrane is
    meant). A slip of spelling in a long word is right, and `spelled` says
    how the word is written.
+
+   A question's `alone` is an answer that is right only by itself, such as
+   ";", which holds no word.
+
+   A question with `mend`, a list of right sentences, is answered with a
+   whole sentence, and there the marks and the capitals inside it count:
+   the fault may be a comma. The first capital, the last period, curly
+   marks, and a slip of spelling in a long word are forgiven. `seen` is
+   the sentence at fault. An answer made of its words that is on no list
+   is `unknown`: it may be right, so nobody is told that it is wrong, and
+   it is not counted.
 
      afterCheck(unit, { right, of, missed, now }) -> the unit's record
      dueUnits(units, now) -> the ids whose check has come back
@@ -45,7 +56,40 @@ export function slips(a, b) {
 }
 const allowed = (word) => (word.length >= 8 ? 2 : word.length >= 5 ? 1 : 0);
 
+/* A sentence as its words and its marks, in order. */
+const parts = (s) => String(s).normalize("NFKC").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').trim().replace(/\s*[.]$/, "")
+  .match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu) || [];
+const isWord = (w) => /[\p{L}\p{N}]/u.test(w), capital = (w) => w[0] !== w[0].toLowerCase();
+/* The apostrophe of a word and what follows it. It is a mark, so it is never a slip of spelling. */
+const apostrophe = (w) => (w.includes("'") ? w.slice(w.indexOf("'")) : "");
+/* Whether two sentences are one: null, or the words that slipped. */
+function sameSentence(a, b) {
+  if (a.length !== b.length) return null;
+  const off = [];
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === b[i]) continue;
+    if (!isWord(a[i]) || !isWord(b[i]) || (i > 0 && capital(a[i]) !== capital(b[i]))) return null;
+    const x = a[i].toLowerCase(), y = b[i].toLowerCase();
+    if (x === y) continue;
+    if (apostrophe(x) !== apostrophe(y) || slips(x, y) > allowed(y)) return null;
+    off.push(b[i]);
+  }
+  return off;
+}
+function markMend(text, question) {
+  const said = parts(text), low = said.map((w) => w.toLowerCase());
+  for (const good of question.mend) {
+    const off = sameSentence(said, parts(good));
+    if (off) return { right: true, spelled: off[0] || "" };
+  }
+  const old = parts(question.seen), words = old.filter(isWord).map((w) => w.toLowerCase());
+  const shared = words.filter((w) => low.includes(w)).length;
+  return { right: false, spelled: "", unknown: !sameSentence(said, old) && shared * 3 >= words.length * 2 };
+}
+
 export function mark(text, question) {
+  if (question.mend) return markMend(text, question);
+  if (question.alone && String(text).trim() === question.alone) return { right: true, spelled: "" };
   const said = tidy(text), words = said.split(" ").filter(Boolean);
   if (!words.length || (question.not || []).some((w) => words.includes(tidy(w)))) return { right: false, spelled: "" };
   for (const way of question.keys) {

@@ -10,7 +10,7 @@ After a run, the results card says "This browser has no room left for GuerillaTy
 
 1. Open [Settings, Profile and data](/settings/profile-and-data/).
 2. Press **Export JSON**, and keep the file.
-3. Press **Delete this profile** for a profile you no longer need.
+3. Press **Delete profile** for a profile you no longer need.
 4. Type your run again.
 
 The page shows how much room the site's data uses, as "KB used" and a share of about 5 MB.

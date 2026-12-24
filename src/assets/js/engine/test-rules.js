@@ -98,24 +98,24 @@ export function noBestText(code, result) {
   const r = result || {};
   switch (code) {
     case "modified":
-      return "A run with modifiers sets no best. Turn the modifiers off to set one.";
+      return "A run with modifiers sets no best.";
     case "short":
       return r.mode === "words"
-        ? `Fewer than ${MIN_BEST_WORDS} words, so this run sets no best. Choose ${MIN_BEST_WORDS} words or more to set one.`
-        : `Shorter than ${MIN_BEST_SECONDS} seconds, so this run sets no best. Choose ${MIN_BEST_SECONDS} seconds or more to set one.`;
+        ? `Fewer than ${MIN_BEST_WORDS} words, so this run sets no best.`
+        : `Shorter than ${MIN_BEST_SECONDS} seconds, so this run sets no best.`;
     case "early":
-      return "Ended early, so this run sets no best. Finish a test to set one.";
+      return "Ended early, so this run sets no best.";
     case "paused":
-      return "Paused, so this run sets no best. Type a test from start to end without a pause to set one.";
+      return "Paused, so this run sets no best.";
     case "idle": {
       const s = Math.max(Math.round(IDLE_END_MS / 1000), Math.floor((Number(r.idleEndMs) || 0) / 1000));
-      return `No key in the last ${s} seconds, so this run sets no best. Keep typing to the end of a test to set one.`;
+      return `No key in the last ${s} seconds, so this run sets no best.`;
     }
     case "repeat":
       /* A quote's own best still counts on a Repeat (quoteBestKey). */
       return r.mode === "quote"
         ? "The same quote again, so this run sets no best for its length. It still counts for this quote's own best."
-        : "The same words again, so this run sets no best. Start a new test to set one.";
+        : "The same words again, so this run sets no best.";
     default:
       return null;
   }

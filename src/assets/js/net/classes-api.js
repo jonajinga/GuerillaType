@@ -58,10 +58,10 @@ export function classErrorText(err) {
   if (notReady(err)) return WORDS.notReady;
   switch (err && err.code) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "unauthenticated": return "You are signed out. Sign in again to see your classes.";
+    case "unauthenticated": return "You are signed out. Sign in again.";
     case "no_class": return WORDS.noClass;
     case "gone": return WORDS.gone;
-    case "not_found": return "That class is gone.";
+    case "not_found": return "That is no longer there.";
     default: return (err && err.message) || "That did not work. Try again.";
   }
 }

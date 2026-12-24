@@ -24,7 +24,7 @@
 <div class="you-page" data-account-root data-you-page="books">
   {{ you.title("Books together", "You", "/menu/you/", "books-help", "How books together work", "books-together") }}
 
-  {{ you.signedOut("Typing a book together needs an account, so the site knows who is typing with whom.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div class="glist__group">
@@ -76,10 +76,6 @@
   </dialog>
 
   {{ you.help("books-help", "How books together work", [
-    ["Books together", "A book of the library that you type with a friend. Each of you sees the chapter the other has reached."],
-    ["Start", "Choose any book of the library, then a friend. They see it here and can join."],
-    ["The book's page", "Says which friends are typing it with you, and their chapters."],
-    ["Leaving", "Either of you can leave, which deletes it for both."],
-    ["Limit", "You can type up to 5 books together at a time."]
+    ["Leaving", "Either of you can leave, which deletes it for both."]
   ], "", "books-together") }}
 </div>

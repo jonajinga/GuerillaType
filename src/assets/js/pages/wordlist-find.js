@@ -107,7 +107,7 @@ function build() {
         <label class="glist__rows wordlist-find__lang"><span class="glist__row"><span class="glist__label">Language</span><select class="wordlist-find__select" id="tt-find-lang"></select></span></label>
         <label class="lib-search wordlist-find__search">
           <span class="visually-hidden">Search the word lists</span>
-          <input type="search" id="tt-find-input" placeholder="A list, a theme or a word" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input type="search" id="tt-find-input" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false">
         </label>
       </div>
       <p class="wordlist-find__note" id="tt-find-how" hidden>Press a list to type it, or check up to ${MIX_MAX} to type them together. Each gives the same share of the words.</p>
@@ -315,7 +315,7 @@ export async function openFind(choose, now = "") {
   count.setAttribute("aria-expanded", "false");
   setChosen(chosen, isMix(now) ? mixesOf(getActive()).find((m) => m.id === now) : null);
   d.showModal();
-  const failed = () => { note.textContent = "The lists did not load. Check your connection, then open this again."; };
+  const failed = () => { note.textContent = "This did not load. Check your connection and try again."; };
   let all;
   try { all = await loadLangs(); } catch { failed(); return; }
   if (!sel.options.length) for (const [code, label] of all) sel.add(new Option(label, code));

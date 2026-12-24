@@ -46,13 +46,13 @@ async function call(method, path, body, { anonymous = false } = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new MessageError(0, "network_error", "The message service could not be reached. Check your connection and try again.");
+    throw new MessageError(0, "network_error", "The service could not be reached. Check your connection and try again.");
   }
   let out = null;
   try { out = await res.json(); } catch {}
   if (!res.ok) throw new MessageError(res.status, (out && out.error) || `http_${res.status}`, (out && out.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.");
   /* An answer that is not the service's JSON is not the service. */
-  if (!out || typeof out !== "object") throw new MessageError(0, "network_error", "The message service could not be reached. Check your connection and try again.");
+  if (!out || typeof out !== "object") throw new MessageError(0, "network_error", "The service could not be reached. Check your connection and try again.");
   return out;
 }
 

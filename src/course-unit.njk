@@ -42,6 +42,10 @@ hidePageHeader: true
     </section>
 
     <section class="story__run" id="story-run" aria-label="The unit" hidden>
+      {#- The sentence as it stood, over a line that mends it (story/mend.js).
+          It is said in words of its own, which name its marks. -#}
+      <div class="story__mend" id="story-mend" aria-hidden="true" hidden></div>
+      <p class="sr-only" id="story-mend-heard"></p>
       <div class="tt-stage story__type" id="story-type" data-mode="story" data-state="idle" data-focused="false">
         <input id="story-input" class="tt-input" type="text"
                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"

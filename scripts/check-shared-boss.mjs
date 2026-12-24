@@ -113,7 +113,7 @@ console.log("\n## B. The words");
   chk(rowText({ id: "typo", active: true, won: false }) === "The Typo" && rowText({ id: "typo", active: true, won: true }) === "Beaten this week" && rowText({ id: "typo", active: false, won: false }) === "From Monday" && rowText(null) === "" && rowText({ id: "nope", active: true }) === "",
     "the Camps row says how the boss stands");
   const api = read("src/assets/js/net/groups-api.js");
-  chk(/if \(notReady\(err\)\) return "Shared bosses are not ready yet\. Try again later\.";/.test(api), "an older service: not ready, said plainly");
+  chk(/if \(notReady\(err\)\) return "This is not ready yet\. Try again later\.";/.test(api), "an older service: not ready, said plainly");
 }
 
 console.log("\n## C. The account service");
@@ -161,7 +161,7 @@ console.log("\n## D. The site's source");
   const page = read("src/groups-boss.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/camp-boss\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/you\.title\("Boss", "Camps", "\/camps\/", "boss-help"/.test(page), "it goes back to Camps");
-  chk(page.includes(`"2,000 for each member, so a small camp can win."`) && HEALTH_PER_MEMBER === 2000 && page.includes("up to 500 a run") && RUN_CAP === 500, "its help says the rules' numbers");
+  chk(/you\.help\("boss-help"[^]*?"a-shared-boss"\)/.test(page) && HEALTH_PER_MEMBER === 2000 && RUN_CAP === 500, "its help opens with the guide's own words, where the rules' numbers are");
   chk(/id="boss-type"[^>]* href="\/ranked\/"[^>]*>Type to hurt the boss</.test(page), "Type to hurt the boss opens the ranked runs");
   chk(!/\/camp-boss\//.test(read("src/_data/navigation.js")), "no menu row: what a camp does stays on its own rows inside Camps (release 76, M.4)");
   const gp = read("src/assets/js/pages/groups-page.js");
@@ -235,7 +235,7 @@ if (B) {
           if (req.method() === "DELETE") return send(200, VIEW({ group: { ...GROUP, mine: true } }));
           return send(200, boss);
         }
-        if (/\/boss$/.test(u.pathname)) { asked.push(req.method()); return send(404, { error: "not_found", message: "That camp is gone." }); }
+        if (/\/boss$/.test(u.pathname)) { asked.push(req.method()); return send(404, { error: "not_found", message: "That is no longer there." }); }
         if (u.pathname === "/groups" && groups) return send(200, groups);
         if (u.pathname === "/groups/time") return send(200, { ok: true, kept: true });
         if (u.pathname === "/friends") return send(200, { following: [], followers: [] });
@@ -314,13 +314,13 @@ if (B) {
     {
       const { ctx, p } = await open("/camp-boss/?group=g1", { boss: VIEW() });
       const s = await state(p);
-      chk(s.status === "No boss yet. The person who made the camp starts one." && !s.start && !s.now, "a member, with no boss: who starts one", s.status);
+      chk(s.status === "Nothing yet. The person who made the camp starts one." && !s.start && !s.now, "a member, with no boss: who starts one", s.status);
       await ctx.close();
     }
     {
       const { ctx, p } = await open("/camp-boss/?group=g1", { boss: 404 });
       const s = await state(p);
-      chk(s.status === "Shared bosses are not ready yet. Try again later." && !s.now && !s.start && !s.groups && !s.stop, "an older service: not ready, and nothing else shows", JSON.stringify(s).slice(0, 300));
+      chk(s.status === "This is not ready yet. Try again later." && !s.now && !s.start && !s.groups && !s.stop, "an older service: not ready, and nothing else shows", JSON.stringify(s).slice(0, 300));
       await ctx.close();
     }
     {
@@ -332,7 +332,7 @@ if (B) {
     {
       const { ctx, p } = await open("/camp-boss/?group=gone");
       const s = await state(p);
-      chk(s.status === "That camp is gone." && s.groups, "a camp that is gone says so, with the row to Camps", s.status);
+      chk(s.status === "That is no longer there." && s.groups, "a camp that is gone says so, with the row to Camps", s.status);
       await ctx.close();
     }
     {

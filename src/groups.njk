@@ -36,7 +36,7 @@
 <div class="you-page" data-account-root data-you-page="groups"{% if site.playRooms %} data-rooms{% endif %}>
   {{ you.title("Camps", "Together", "/together/", "groups-help", "How camps work", "camps") }}
 
-  {{ you.signedOut("A camp is made of accounts, so the site knows who is in it.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <section class="glist__group" id="groups-invites" aria-labelledby="groups-invites-h" hidden>
@@ -84,7 +84,7 @@
       <div class="glist glist--inset">
         <div class="glist__group">
           <ul class="glist__rows" id="camps-colors"></ul>
-          <p class="glist__footnote">The camp's bandana, in the color you choose. Everyone in the camp sees it.</p>
+          <p class="glist__footnote">Everyone in the camp sees it.</p>
         </div>
       </div>
     </div>
@@ -141,14 +141,6 @@
   </dialog>
 
   {{ you.help("groups-help", "How camps work", [
-    ["Camps", "Up to eight friends who type together. The site names each camp and gives it a banner in the camp's color."],
-    ["The fire", "Any 20 minutes since Monday, from all of you together, light the first log, and the week is lit. The third log is the camp's goal, a little more than its usual week, and never over 20 minutes for each person who types. At most 40 minutes count from anyone. A week with no fire takes nothing away."],
-    ["What the camp grows", "A kettle after 2 weeks lit, log benches after 4, then a lantern, a watchtower, and more. None is bought, and none is taken away."],
-    ["This week", "The camp's runs and best run since Monday. Nobody is named or ranked."],
-    ["Counting", "To keep your week out of your camps' totals, turn off Count me in camp totals at the foot of this page."],
-    ["Invitations", "The person who made a camp invites friends. An invitation waits here until you join or decline it."],
-    ["Doing things together", "The person who made a camp can start a race, a book to read together, a shared boss, a bracket, or a relay. A camp of 5 or more can also enter the camp league."],
-    ["Leaving", "Anyone can leave. The person who made the camp can too, and it passes to someone else in it. They can remove someone. With nobody else in it, they can close it, which deletes it."],
-    ["Limits", "You can make 3 camps and be in 5."]
+    ["This week", "The camp's runs and best run since Monday."]
   ], "", "camps") }}
 </div>

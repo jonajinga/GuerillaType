@@ -347,15 +347,12 @@ export function mountListControls(opts) {
     if (showBtn) showBtn.textContent = `Show ${fmt(n)} ${noun(n)}`;
     if (emptyEl) {
       /* A list with nothing in it and nothing chosen is the page's own
-         empty state ("Nothing is on the board yet."): "No posts match
-         these filters" would say a second thing at once (16 November
+         empty state ("Nothing is on the board yet."): "No matches"
+         would say a second thing at once (16 November
          2026). */
       emptyEl.hidden = n > 0 || (!f && total === 0);
       if (!n && emptyText) {
-        const said = state.q.trim();
-        emptyText.textContent = results.hasAttribute("data-lc-failed") ? "The list did not load. Check your connection and reload the page." : (opts.emptyText && opts.emptyText(state)) || (said
-          ? `No ${many} match "${said}"${nChosen ? " with these filters" : ""}.`
-          : `No ${many} match these filters.`);
+        emptyText.textContent = results.hasAttribute("data-lc-failed") ? "This did not load. Check your connection and reload the page." : (opts.emptyText && opts.emptyText(state)) || "No matches";
       }
     }
     clearTimeout(liveTimer);

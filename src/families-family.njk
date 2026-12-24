@@ -53,7 +53,8 @@
       <section class="glist__group" aria-labelledby="family-week-title">
         <h2 class="glist__title" id="family-week-title">This week</h2>
         <ul class="glist__rows" id="family-members"></ul>
-        <p class="glist__footnote">Only you see the others' numbers. Anyone can leave at any time. Press someone to take them out.</p>
+        <p class="fig-key"><i aria-hidden="true"></i><span id="family-goal-key"></span></p>
+        <p class="glist__footnote">Only you see the others' numbers. Press someone to take them out.</p>
       </section>
 
       <div class="glist__group">
@@ -86,10 +87,7 @@
   </dialog>
 
   {{ you.help("family-help", "How a family works", [
-    ["The code", "It works once and ends in seven days. Make a new one for each person who joins."],
-    ["Names", "The site picks each member's name. Ask each one which name is theirs."],
     ["What you see", "Each member's minutes typed this week (since Monday), speed and accuracy over the last 30 runs, and whether they met the goal. A member's browser sends these when Practice opens, a few seconds after the first run, then at most every five minutes, and as the member leaves the site."],
-    ["Work", "One piece at a time, as a teacher sets for a class. New keys or a lesson stage are done when every lesson in them is passed; a test, Training or adaptive practice when the member has typed it once since you set it."],
     ["Closing", "Close the family deletes it and every member's numbers for good."]
   ], "", "families") }}
 </div>

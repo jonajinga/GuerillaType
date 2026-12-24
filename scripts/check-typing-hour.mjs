@@ -127,7 +127,7 @@ console.log("\n## B. The words");
   chk(closedLine({ closesAt: iso(CLOSE) }, "UTC") === "Closed Sunday, November 22, at 5:00 PM, your time.", "the closed hour, in your own time");
   chk(countLine({ total: 12 }) === "12 people typed it." && countLine({ total: 0 }) === "Nobody typed it." && countLine({ total: null }) === "", "how many typed it, or that nobody did");
   chk(countLine({ total: 1 }) === "1 person typed it. The list of codenames shows only when 10 or more type it." && countLine({ total: 2 }) === "2 people typed it. The list of codenames shows only when 10 or more type it.", "one typist and two: the true count, and why there is no list");
-  chk(failText({ status: 404 }) === "The weekly hour is not ready yet. Try again later." && /could not be reached/.test(failText({ offline: true })), "an older service: not ready, said plainly");
+  chk(failText({ status: 404 }) === "This is not ready yet. Try again later." && /could not be reached/.test(failText({ offline: true })), "an older service: not ready, said plainly");
   chk(/^The weekly hour is not open now\./.test(errorText({ code: "hour_closed" })) && /^You have already started this hour's ranked run/.test(errorText({ code: "hour_typed" })), "the two refusals say what happened");
   chk(RANKED_URL === "/practice/?ranked=hour" && UNRANKED_URL === "/practice/?mode=time&duration=60&hour=1", "the ranked run and the same text unranked");
 }
@@ -355,7 +355,7 @@ if (B && built && API) {
   }
   {
     const { ctx, p } = await open({ status: 404, body: { error: "not_found", message: "Not found." } });
-    chk((await txt(p, "#wh-status")) === "The weekly hour is not ready yet. Try again later." && !(await vis(p, "#wh-card")) && !(await vis(p, "#wh-results")), "a service from before release 63: not ready, and nothing else shows");
+    chk((await txt(p, "#wh-status")) === "This is not ready yet. Try again later." && !(await vis(p, "#wh-card")) && !(await vis(p, "#wh-results")), "a service from before release 63: not ready, and nothing else shows");
     await ctx.close();
   }
   {

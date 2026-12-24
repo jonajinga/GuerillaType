@@ -1438,7 +1438,7 @@ upload.dataset.ready = "true";
 const EDIT_HINT = "A line starting with ## is a chapter's title. A blank line starts a paragraph.";
 const WHY = {
   "no-database": "This browser keeps your texts without a database, so a text cannot be edited here.",
-  unreadable: "This text could not be read back from this browser, so it cannot be edited. Reload the page and try again.",
+  unreadable: "This text could not be read back from this browser. Reload the page and try again.",
   unwritable: "This text has paragraphs or chapter titles that the box cannot hold as they are, so it cannot be edited here yet. Nothing was changed.",
 };
 

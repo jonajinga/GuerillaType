@@ -445,7 +445,7 @@ console.log("\n## X. An account service from before release 73");
   await p.goto(B + "/you/progress-link/", { waitUntil: "networkidle" });
   await p.waitForFunction(() => !document.getElementById("progress-status").hidden, null, { timeout: 8000 }).catch(() => {});
   const st = await p.evaluate(() => ({ say: document.getElementById("progress-status").textContent, make: !document.getElementById("progress-make").hidden, made: !document.getElementById("progress-made").hidden }));
-  chk(st.say === "Progress links are not ready yet. Try again later." && !st.make && !st.made, "the page says progress links are not ready, and offers nothing to press", JSON.stringify(st));
+  chk(st.say === "This is not ready yet. Try again later." && !st.make && !st.made, "the page says progress links are not ready, and offers nothing to press", JSON.stringify(st));
   await ctx.close();
 }
 

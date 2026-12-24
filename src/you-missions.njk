@@ -116,14 +116,7 @@
   <noscript><style>.missions-page[data-missions-pending]{min-height:0}</style><p class="lib-empty">Missions need JavaScript: they are counted in your browser.</p></noscript>
 
   {%- set missionsHelp = [
-    ["Missions", "A mission for each day, week, month, and year, each of two or three tasks. Do every task to complete it."],
-    ["The same for everyone", "Everyone gets the same missions on the same day."],
-    ["Swap", "Before a mission is done, you can swap it once for another, with the same reward."],
-    ["When they begin", "At midnight by your device's clock. A week runs from Monday to Sunday."],
-    ["Campaigns", "Finish the daily mission on any five days of a week to complete its campaign."],
     ["Your year", "It begins on the day you first typed, and ends the day before that day comes round again.<span data-missions-year-end></span>"],
-    ["Seasons", "Each season has a long mission. It earns a badge, not coins."],
-    ["What counts", "Every run you save and every round of a game. A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
     ["Counted here", "In your browser, from your last 1,000 runs and each day's totals." ~ ("" if site.accounts.enabled else " No mission is sent anywhere.")]
   ] %}
   {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}

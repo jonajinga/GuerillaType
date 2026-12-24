@@ -39,8 +39,8 @@ export function footLine(s) {
 }
 
 export const TOO_NEW = "Voting opens 24 hours after an account is created.";
-export const NOT_READY = "Votes are not ready yet. Try again later.";
-export const NOT_LOADED = "The vote could not be loaded. Try again later.";
+export const NOT_READY = "This is not ready yet. Try again later.";
+export const NOT_LOADED = "This did not load. Try again later.";
 export const NO_VOTE = "There is no vote now.";
 
 /* The board's row: the question, and whether it is open. */
