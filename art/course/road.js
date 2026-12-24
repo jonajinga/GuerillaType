@@ -17,6 +17,7 @@ import { faraway, lighthouse, church, windmill, BOATS, clockTower, bench, hands 
 import { fern, tuft, rock, flower } from "../../src/assets/js/games/scenery/woods.js";
 import { light, plane, sheet, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
 import { makeCar, RIVAL } from "./cars.js";
+import { layRails, drawTrain } from "./train.js";
 
 export const STEP = 25;
 const TALL = 440, ROAD = 112, NEAR = 50, FAR = 91, SEA = 236;
@@ -138,10 +139,15 @@ function gate(g, k, x, t, reduced) {
   post(g, k, x - 30, -14, 250);
 }
 
-export function createRoad(host, { mode = "easy", chars = 160, hour = "gold", own, reduced = false, onEvent = () => {} }) {
+export function createRoad(host, { mode = "easy", chars = 160, hour = "gold", own, reduced = false, onEvent = () => {}, pair = null }) {
   const L = light(hour), k = (q) => css(L.paint(q)), len = chars * STEP;
   let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, sky = null, you, rival, boats = [], g = null, live, water, way, seaAt = -9, wayAt = -9;
   const r = mulberry32(chars * 7 + 3), at0 = 0.33;
+  /* With `pair`, { paints, other }, two people drive: `own` and `other`, each
+     in a car of their own paint, and a train on the shore keeps an even pace.
+     Neither is the one the sight follows; it holds both. */
+  const fresh = () => ({ u: 0, v: 0, tilt: 0, hop: 0, hopV: 0, slip: 0, key: 0, finger: 0, glad: 0, roll: 0, home: 0 });
+  const two = pair ? [fresh(), fresh()] : null, smoke = []; let train = 0, trainV = 0, rail = null, puffAt = 0;
   /* where each car is, in units along the road */
   const st = { t: 0, you: 0, want: 0, v: 0, rv: 0, rival: 0, tilt: 0, hop: 0, hopV: 0, slip: 0, key: 0, finger: 0, clean: 0, glad: 0, sad: 0, over: 0, cam: 0, ahead: 0, roll: 0, rroll: 0 };
   const dust = [], bits = [], gulls = [];
@@ -160,10 +166,12 @@ export function createRoad(host, { mode = "easy", chars = 160, hour = "gold", ow
       near: plane({ ...opt, wide, tall: 440, seed: 21, blur: 40, paint: (p) => { surface(p, wide, at, end); along(p, wide, at, X, end); later(p, wide, lead, len); } }),
     };
     const grass = farWide(1.35); planes.grass = plane({ ...opt, wide: grass, tall: 40, seed: 41, paint: (p) => nearest(p, grass, W, len) });
-    water = sheet(host, w, (SEA + 2) * S, Math.min(res, 1.25)); for (const q of ["capes", "hills", "town", "near", "grass"]) host.append(planes[q].el);
+    if (pair) planes.rails = plane({ ...opt, wide, tall: 176, far: 0.06, seed: 51, blur: 40, paint: (p) => { layRails(p, wide, at); later(p, wide, lead, len); } });
+    water = sheet(host, w, (SEA + 2) * S, Math.min(res, 1.25)); for (const q of ["capes", "hills", "town"]) host.append(planes[q].el);
+    if (pair) { host.append(planes.rails.el); rail = sheet(host, w, 262 * S, Math.min(res, 1.5)); } for (const q of ["near", "grass"]) host.append(planes[q].el);
     live = sheet(host, w, Math.min(h, 198 * S), res); live.low = true; g = live.g; host.insertBefore(planes.grass.el, null); way = sheet(host, w, h, 1); way.cv.style.height = 56 * S + "px"; way.cv.style.bottom = "auto"; way.cv.style.top = 0; way.cv.height = Math.round(56 * S * res); way.cv.width = Math.round(w * res); seaAt = wayAt = -9;
     boats = [{ x: W * 0.36, y: -SEA + 46, s: 0.42, go: 5, kind: "sail" }, { x: W * 0.9, y: -SEA + 20, s: 0.24, go: -3, kind: "trawler" }, { x: W * 1.25, y: -SEA + 58, s: 0.5, go: 4, kind: "sail" }, { x: W * 0.1, y: -SEA + 14, s: 0.18, go: 3, kind: "sail" }];
-    you = makeCar("own", { L, k: S * res * 1.05, own }); rival = makeCar(RIVAL[mode] || "toad", { L, k: S * res });
+    you = makeCar("own", { L, k: S * res * 1.05, own, paint: pair && pair.paints[0] }); rival = pair ? makeCar("own", { L, k: S * res, own: pair.other, paint: pair.paints[1] }) : makeCar(RIVAL[mode] || "toad", { L, k: S * res });
     folk = Array.from({ length: 16 }, (_, i) => ({ x: len - 190 + i * 30 + r() * 16, o: { coat: COATS[Math.floor(r() * 9)], hair: HAIR[Math.floor(r() * 6)], skin: SKIN[Math.floor(r() * 5)], hat: r() < 0.3 ? "#d9b04c" : null, does: r() < 0.75 ? "cheers" : "lifts", turn: -1 }, s: 50 + r() * 9, at: r() * 6, up: 0 }));
     draw();
   }
@@ -180,7 +188,43 @@ export function createRoad(host, { mode = "easy", chars = 160, hour = "gold", ow
     lose() { st.over = 2; st.sad = 1; },
   };
 
-  function step(dt, { you: n, rival: m }) {
+  /* Two drivers. Each says what happened to its own car, 0 or 1. */
+  const both = !pair ? null : {
+    key(i, n) { const o = two[i]; o.key = 0.09; o.finger = n % 5; puff(o.u - 56, i ? -FAR : -NEAR - 2, 1, ground()); },
+    word(i) { const o = two[i]; o.hopV = Math.max(o.hopV, 46); puff(o.u - 60, (i ? -FAR : -NEAR) - 14, 2, "222,218,214", 0.7); },
+    wrong(i) { two[i].slip = 1; puff(two[i].u - 44, i ? -FAR : -NEAR, 7, ground(), 1.5); },
+    home(i, place) { const o = two[i]; o.home = place; o.glad = 1; if (!reduced) for (let j = 0; j < (place === 1 ? 90 : 50); j++) bits.push({ x: len + (Math.random() - 0.5) * 420, y: -250 - Math.random() * 90, vx: (Math.random() - 0.5) * 60, vy: 20 + Math.random() * 60, a: Math.random() * 6, k: ["#d8433b", "#f2b33d", "#3f8f86", "#f3e8d2", "#4c6fb5"][j % 5], t: -Math.random() * 0.5 }); },
+    close() { st.over = 1; },
+    reset() { two.forEach((o, i) => { two[i] = Object.assign(o, fresh()); }); train = trainV = 0; dust.length = bits.length = smoke.length = 0; Object.assign(st, { over: 0, cam: 0, you: 0, rival: 0, near: 0 }); },
+  };
+  function stepPair(dt, { cars, train: tr }) {
+    st.t += dt;
+    two.forEach((o, i) => {
+      /* Home, the first car stops farther on, so that both can be seen. */
+      const want = o.home ? len + (o.home === 1 ? 196 : 70) : cars[i] * len, was = o.u; o.u += (want - o.u) * (1 - Math.exp(-dt * (o.home ? 2.4 : 3.4)));
+      const v = dt > 0 ? (o.u - was) / dt : 0, dv = v - o.v; o.v += dv * Math.min(1, dt * 9); o.roll += o.u - was + (o.slip > 0.4 ? dt * 260 : 0); o.key -= dt; o.slip = Math.max(0, o.slip - dt * 3.2);
+      o.hop += o.hopV * dt; o.hopV -= 520 * dt; if (o.hop < 0) { o.hop = 0; o.hopV = 0; }
+      o.tilt += (Math.max(-1, Math.min(1, dv / 420)) * -0.05 + (reduced ? 0 : Math.sin(st.t * 34 + i) * 0.03 * o.slip) - o.tilt) * Math.min(1, dt * 16);
+    });
+    const was = train; train = tr * len; trainV += ((dt > 0 ? (train - was) / dt : 0) - trainV) * Math.min(1, dt * 6);
+    if (trainV > 6 && !reduced && st.t > puffAt) { puffAt = st.t + 0.16; smoke.push({ x: train - 18, y: -210, t: 0, a: Math.random() * 6 }); } for (const s of smoke) { s.t += dt; s.y -= dt * 20; s.x += dt * 26; } while (smoke.length && smoke[0].t > 2.2) smoke.shift();
+    st.you = Math.max(two[0].u, two[1].u); st.rival = Math.min(two[0].u, two[1].u); st.v = Math.max(two[0].v, two[1].v);
+    const gap = st.you - st.rival, aim = st.over ? len + 130 - W * 0.17 : st.you - Math.min(gap, W * 0.4); st.cam += (Math.max(0, aim) - st.cam) * Math.min(1, dt * (st.over ? 2.4 : 5));
+    if (reduced && !st.over) { const span = W * 0.4; st.cam = Math.max(0, Math.floor(Math.min(st.you, len) / span) * span - W * 0.1); }
+    fly(dt); st.near = Math.max(0, 1 - Math.abs(len - st.you) / 700); for (const f of folk) f.up += ((st.near > 0.12 ? 1 : 0.1) - f.up) * Math.min(1, dt * 4);
+  }
+  const railway = (c, from) => drawTrain(c, k, W * at0 - from + train, { v: trainV, roll: train, t: st.t, night: L.night, W, smoke: smoke.map((s) => ({ ...s, x: s.x + W * at0 - from })) });
+  function fly(dt) {
+    for (const p of dust) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= 1 - dt * 2; p.r += dt * 13; } while (dust.length && dust[0].t > dust[0].l) dust.shift();
+    for (const p of bits) { p.t += dt; if (p.t < 0) continue; p.x += (p.vx + Math.sin(st.t * 3 + p.a) * 26) * dt; p.y = Math.min(-24, p.y + p.vy * dt); p.a += dt * 4; }
+  }
+
+  /* They wait on the grid one ahead of the other, so that both are seen, and
+     the start takes the difference away within the first eighth of the road. */
+  const grid = (u) => 1 - smooth(0, 0.125, u / len);
+
+  function step(dt, now) {
+    if (pair) return stepPair(dt, now); const { you: n, rival: m } = now;
     st.t += dt; const wide = 1 - Math.exp(-dt * 7);
     let want = n * STEP; if (st.over) want = st.over === 1 ? len + 118 : Math.min(len - 90, n * STEP + 40);
     const was = st.you; st.you += (want - st.you) * (st.over ? 1 - Math.exp(-dt * 2.6) : wide); const v = dt > 0 ? (st.you - was) / dt : 0; st.v += (v - st.v) * Math.min(1, dt * 9);
@@ -193,8 +237,7 @@ export function createRoad(host, { mode = "easy", chars = 160, hour = "gold", ow
     /* With less motion the land stands still: the car drives across a view,
        and at its edge the next view takes its place. */
     if (reduced) { const span = W * 0.56, page = Math.floor(Math.min(st.you, len) / span); st.cam = page * span + W * (at0 - 0.14); }
-    for (const p of dust) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= 1 - dt * 2; p.r += dt * 13; } while (dust.length && dust[0].t > dust[0].l) dust.shift();
-    for (const p of bits) { p.t += dt; if (p.t < 0) continue; p.x += (p.vx + Math.sin(st.t * 3 + p.a) * 26) * dt; p.y = Math.min(-24, p.y + p.vy * dt); p.a += dt * 4; }
+    fly(dt);
     for (let i = gulls.length - 1; i >= 0; i--) { const b = gulls[i]; if (b.off) { b.off += dt * 2.4; b.y -= dt * 150; b.x -= dt * 80; if (b.off > 3.5) gulls.splice(i, 1); } else { b.x += (-24 + b.i * 44 - b.x) * Math.min(1, dt * 1.4); b.y += (-236 - (b.i % 2) * 26 - b.y) * Math.min(1, dt * 1.6); } }
     const near = Math.max(0, 1 - Math.abs(len - Math.max(st.you, st.rival)) / 700); for (const f of folk) f.up += ((near > 0.12 ? 1 : 0.1) - f.up) * Math.min(1, dt * 4);
     if (!st.over) { const d = Math.sign(st.you - st.rival); if (Math.abs(st.you - st.rival) > 24 && d !== st.side) { if (st.side) onEvent(d > 0 ? "pass" : "passed"); st.side = d; } }
@@ -216,39 +259,46 @@ export function createRoad(host, { mode = "easy", chars = 160, hour = "gold", ow
   const FACTORS = { capes: 0.1, hills: 0.22, town: 0.55, near: 1, grass: 1.35 };
   function draw() {
     if (!planes) return; const from = st.cam;
-    for (const q in FACTORS) planes[q].place(Math.max(0, from * FACTORS[q]), W);
+    for (const q in FACTORS) planes[q].place(Math.max(0, from * FACTORS[q]), W); if (pair) { planes.rails.place(from, W); railway(units(rail), from); }
     if (Math.abs(st.t - seaAt) > 0.08) { seaAt = st.t; if (from < len * 0.6) sea(units(water), from); }
     /* The cars need the foot of the stage alone; the gulls, the gate, and the
        paper that falls at the end need more of it. */
-    const low = !gulls.length && !st.over && from < len - W * 1.1; if (low !== live.low) { live.low = low; const up = Math.min(h, (low ? 198 : 300) * S); live.cv.height = Math.round(up * res); live.cv.style.height = up + "px"; }
+    const low = !gulls.length && !st.over && !(two && (two[0].home || two[1].home)) && from < len - W * 1.1; if (low !== live.low) { live.low = low; const up = Math.min(h, (low ? 198 : 300) * S); live.cv.height = Math.round(up * res); live.cv.style.height = up + "px"; }
     cars(units(live), from); if (Math.abs(st.t - wayAt) > 0.1) { wayAt = st.t; way.cv.style.display = st.over ? "none" : ""; if (!st.over) strip(); }
   }
   /* All of it on one canvas: for the photograph, and for the checks. */
   function whole(from = st.cam, k0 = 1) {
     const out = canvas(w * k0, h * k0), c = out.getContext("2d"); c.drawImage(sky.cv, 0, 0, out.width, out.height); c.setTransform(S * k0, 0, 0, S * k0, 0, h * k0); const lay = (q) => (st.skip || "").includes(q) || planes[q].draw(c, from * FACTORS[q], W);
-    sea(c, from); lay("capes"); lay("hills"); lay("town"); lay("near"); cars(c, from); lay("grass"); return out;
+    sea(c, from); lay("capes"); lay("hills"); lay("town"); if (pair) { planes.rails.draw(c, from, W); railway(c, from); } lay("near"); cars(c, from); lay("grass"); return out;
   }
   function cars(to, from) {
     g = to; const X0 = W * at0 - from, endX = X0 + len;   // a car at u stands at X0 + u
     if (endX < W + 260 && endX > -300) for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(st.t * 5 + f.at)) * 5 * f.up * (st.near || 0); if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: f.up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(st.t * 6 + f.at)) }); }
     if (!reduced && !live.low) for (let i = 0; i < 3; i++) { const x = ((i * 297 + st.t * (13 + i * 3) - from * 0.2) % (W + 200) + W + 200) % (W + 200) - 100; gull(x, -272 - (i * 37) % 24, 0.34, Math.sin(st.t * 5 + i * 2)); }
+    if (pair) {
+      const act = (i, y, s) => { const o = two[i], p = i ? rival : you, slide = o.slip * 4; p.draw(g, X0 + o.u + (i ? 1 : -1) * 38 * grid(o.u), y + slide, s, { t: st.t + i * 3, v: o.v, roll: o.roll, hop: o.hop + (reduced ? 0 : Math.abs(Math.sin(st.t * (15 - i * 2))) * 0.8 * Math.min(1, o.v / 90)), tilt: o.tilt, lean: 0, glad: o.glad, struck: o.slip, key: o.key, finger: o.finger }); };
+      act(1, -FAR, 0.94); dusty(X0); act(0, -NEAR, 1.06); if (endX < W + 260) gate(g, k, endX, st.t, reduced); paper(X0); return;
+    }
     /* the rival on the far side, then dust, then the player */
     const rx = X0 + st.rival, gap = st.rival - st.you; if (rx > -140 && rx < W + 260) rival.draw(g, rx, -FAR, 0.94, { t: st.t + 3, v: st.rv, roll: st.rroll, hop: reduced ? 0 : Math.abs(Math.sin(st.t * 13)) * 0.7 * Math.min(1, st.rv / 90), tilt: 0, lean: 0, glad: st.over === 2 ? 1 : 0, look: Math.abs(gap) < 170 && gap > 0 ? -0.6 : 0 });
-    for (const p of dust) { const a = 1 - p.t / p.l; g.fillStyle = `rgba(${p.c},${0.42 * a * (L.night ? 0.5 : 1)})`; g.beginPath(); g.ellipse(X0 + p.x, p.y, p.r * 1.3, p.r * 0.8, 0, 0, TAU); g.fill(); }
+    dusty(X0);
     you.draw(g, X0 + st.you, -NEAR + st.slip * 4, 1.06, { t: st.t, v: st.v, roll: st.roll, hop: st.hop + (reduced ? 0 : Math.abs(Math.sin(st.t * 15)) * 0.8 * Math.min(1, st.v / 90)), tilt: st.tilt, lean: st.sad * 0.12, glad: st.glad, struck: st.slip, key: st.key, finger: st.finger });
     for (const b of gulls) gull(X0 + st.you + b.x, b.y + (reduced ? 0 : Math.sin(st.t * 2 + b.at) * 5), 0.95, reduced ? 0.3 : Math.sin(st.t * 9 + b.at));
     if (endX < W + 260) gate(g, k, endX, st.t, reduced);
-    for (const p of bits) if (p.t > 0) { g.save(); g.translate(X0 + p.x, p.y); g.rotate(p.a); g.fillStyle = k(p.k); g.fillRect(-4, -2.6 * Math.abs(Math.cos(p.a * 1.7)) - 0.5, 8, 5.2 * Math.abs(Math.cos(p.a * 1.7)) + 1); g.restore(); }
+    paper(X0);
   }
+  function dusty(X0) { for (const p of dust) { const a = 1 - p.t / p.l; g.fillStyle = `rgba(${p.c},${0.42 * a * (L.night ? 0.5 : 1)})`; g.beginPath(); g.ellipse(X0 + p.x, p.y, p.r * 1.3, p.r * 0.8, 0, 0, TAU); g.fill(); } }
+  function paper(X0) { for (const p of bits) if (p.t > 0) { g.save(); g.translate(X0 + p.x, p.y); g.rotate(p.a); g.fillStyle = k(p.k); g.fillRect(-4, -2.6 * Math.abs(Math.cos(p.a * 1.7)) - 0.5, 8, 5.2 * Math.abs(Math.cos(p.a * 1.7)) + 1); g.restore(); } }
   /* The whole way, small, with both cars on it. */
   function strip() {
     const g = units({ ...way, res }), m = 14, top = -46, x0 = m + 34, x1 = W - m - 34, y = top + 25; g.fillStyle = "rgba(250,242,226,.93)"; g.beginPath(); g.roundRect(m, top, W - m * 2, 42, 21); g.fill();
     g.strokeStyle = "#2a2430"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); for (const q of [0.25, 0.5, 0.75]) { g.moveTo(x0 + (x1 - x0) * q, y - 4); g.lineTo(x0 + (x1 - x0) * q, y + 4); } g.stroke();
     for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? "#f6eedd" : "#141218"; g.fillRect(x1 + i * 4, y - 10 + j * 4, 4, 4); }
-    const put = (car, q, yy, z, o) => car.draw(way.g, x0 + (x1 - x0) * Math.min(1, q / len), yy, z, { t: 0, v: 200, roll: 0, plain: true, ...o }); put(rival, st.rival, y + 13, 0.23, {}); put(you, st.you, y - 1, 0.23, {});
+    const put = (car, q, yy, z, o) => car.draw(way.g, x0 + (x1 - x0) * Math.min(1, q / len), yy, z, { t: 0, v: 200, roll: 0, plain: true, ...o }); if (pair) { way.g.save(); way.g.translate(x0 + (x1 - x0) * Math.min(1, train / len), y + 6); way.g.scale(0.2, 0.2); drawTrain(way.g, k, 0, { v: 0, roll: 0, t: 0, W: 0, small: true }); way.g.restore(); put(rival, two[1].u, y + 13, 0.23, {}); put(you, two[0].u, y - 1, 0.23, {}); return; }
+    put(rival, st.rival, y + 13, 0.23, {}); put(you, st.you, y - 1, 0.23, {});
   }
   return {
-    resize, step, draw, ...ev, state: st, whole, get size() { return { w, h, S, W, res }; }, L,
+    resize, step, draw, ...(both || ev), state: st, two, whole, get size() { return { w, h, S, W, res }; }, L,
     /* The photograph: the line, as it is at this moment. */
     photo() { for (const q of ["near", "town", "hills"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); g = live.g; return out; },
   };
