@@ -54,6 +54,7 @@
 
    Usage: node scripts/check-ciphers.mjs                (Node only)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-ciphers.mjs */
+import { fastest } from "./lib/stage-flash.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
@@ -466,6 +467,13 @@ for (const scheme of ["light", "dark"]) {
   const each = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ? +ratio(v.c, v.b).toFixed(1) : null]));
   chk(Object.values(each).every((v) => v !== null && v >= 4.5), `${scheme}: the given, found and cipher letters, and the key, keep 4.5:1 against the stage`, JSON.stringify(each));
   await ctx.close();
+}
+
+/* The fastest typing, 35 ms between keys, with everything at its fullest: nothing
+   may flash more than twice in a second. */
+{
+  const r = await fastest(browser, B + "/practice/ciphers/");
+  chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
 }
 
 await browser.close();

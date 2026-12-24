@@ -38,7 +38,10 @@
 
      12. <= and -> are shown as they are typed, never joined into a sign.
 
+     13. Nothing flashes more than twice in a second, typed as fast as can be.
+
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-punctuation-storm.mjs */
+import { fastest } from "./lib/stage-flash.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -408,6 +411,14 @@ console.log("\n## 11. Endless");
   const tile = await p.evaluate(() => document.querySelector('.game-tile[data-game-id="storm"] [data-game-top]').textContent);
   chk(tile === "Best 5,120", "the games page shows an endless best on the storm's tile", tile);
   await ctx.close();
+}
+
+/* The fastest typing, 35 ms between keys, with everything at its fullest: the
+   beam once flashed three times in a second there, and two is the most. */
+console.log("\n## 13. Flashes");
+{
+  const r = await fastest(browser, B + "/practice/storm/");
+  chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
 }
 
 await browser.close();

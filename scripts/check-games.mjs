@@ -87,6 +87,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 npm run games
           (and games-words, games-sky, games-more, games-frames;
           GAMES=catch,race on any of them runs those games only) */
+import { fastest } from "./lib/stage-flash.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
@@ -989,6 +990,13 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
   }
   chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}: ${inks.join(", ")} pixels`);
   await ctx.close();
+}
+
+/* The fastest typing, 35 ms between keys, with everything at its fullest: the
+   cart once flashed three times in a second there, and two is the most. */
+if (has("catch")) {
+  const r = await fastest(browser, B + "/practice/game/");
+  chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "V. typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
 }
 
 await browser.close();

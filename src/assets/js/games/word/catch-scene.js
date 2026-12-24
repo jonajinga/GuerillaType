@@ -39,7 +39,7 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
     streak = f.streak || 0; cart.till = t + 0.7;
     steer(f.x);
     if (reduced) { drop(f); return; }
-    flying.push({ ...f, y0: f.y, x0: f.x, at: t, ms: Math.min(0.46, 0.2 + Math.abs(f.y - GROUND) / 1500) });
+    flying.push({ ...f, y0: f.y, x0: f.x, at: t, ms: Math.min(0.46, 0.2 + Math.abs(f.y - GROUND) / 1500) + Math.min(0.3, Math.abs(f.x - cart.x) / 1600) });
     puffLeaves(f.x, f.y, 3 + Math.min(9, Math.floor(streak / 3)));
   }
   /* A missed one lands, bounces, and lies where it fell; a crow comes. */
@@ -94,8 +94,8 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
   function frame(dt, { fruit = [], frozen = false } = {}) {
     t += dt; frost = ease(frost, frozen ? 1 : 0, dt, 4); wind = ease(wind, Math.min(1, streak / 20), dt, 1);
     const aim = fruit.find((f) => f.aim) || (fruit.length ? fruit.reduce((a, b) => (b.y > a.y ? b : a)) : null); if (aim && cart.till <= t) steer(aim.x);
-    const side = st.half - 96 * unit(), goal = done ? 0 : cart.go;
-    const want = Math.max(-side, Math.min(side, goal - (done ? 0 : 14 * unit()))), was = cart.x; cart.v += ((want - cart.x) * (cart.till > t || (aim && aim.aim) ? 130 : 24) - cart.v * (cart.till > t || (aim && aim.aim) ? 21 : 9)) * Math.min(dt, 0.033); cart.v = Math.max(-TOP, Math.min(TOP, cart.v)); cart.x += cart.v * dt; if (reduced) cart.x = want;
+    const side = st.half - 96 * unit(), goal = done ? 0 : cart.go, top = TOP / Math.max(1, unit());
+    const want = Math.max(-side, Math.min(side, goal - (done ? 0 : 14 * unit()))), was = cart.x; cart.v += ((want - cart.x) * (cart.till > t || (aim && aim.aim) ? 130 : 24) - cart.v * (cart.till > t || (aim && aim.aim) ? 21 : 9)) * Math.min(dt, 0.033); cart.v = Math.max(-top, Math.min(top, cart.v)); cart.x += cart.v * dt; if (reduced) cart.x = want;
     cart.roll += (cart.x - was) / (13 * unit()); cart.tilt = ease(cart.tilt, reduced ? 0 : Math.max(-0.05, Math.min(0.05, cart.v / 9000)), dt, 9); cart.reach = ease(cart.reach, flying.length ? 1 : 0, dt, flying.length ? 22 : 7); cart.nod = ease(cart.nod, 0, dt, 5); cart.shake = cart.shake > 0.03 && !reduced ? ease(cart.shake, 0, dt, 9) : 0;
     st.frame(dt, (g) => {
       birds(g); passer(g, dt, fruit); sails(g); flies(g);

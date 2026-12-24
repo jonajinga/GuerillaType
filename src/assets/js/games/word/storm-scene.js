@@ -89,7 +89,7 @@ export function openStorm(box, { dark = false, reduced = false } = {}) {
     const [lx, ly] = s.lamp, goal = aim ? Math.atan2(aim.y - ly, aim.x - lx) : 0.16 + (reduced ? 0 : Math.sin(t * 0.35) * 0.3); let d = goal - beam.a; d -= Math.round(d / TAU) * TAU; const swing = reduced ? d : d * (1 - Math.exp(-dt * (aim ? 14 : 1.4))); beam.a = reduced ? goal : beam.a + swing;
     /* A beam that swings from line to line many times in a second would flash
        across the sky, so it pales as its swings come faster. */
-    beam.haste = ease(beam.haste, 0, dt, 0.9) + Math.abs(swing); beam.hush = 1 - Math.min(0.65, Math.max(0, beam.haste - 0.8) * 0.65); beam.on = ease(beam.on, aim ? (aim.typed ? 1 : 0.72) : 0.36, dt, 6); warm = ease(warm, aim && aim.typed ? 1 : 0, dt, 8); beam.off = aim ? Math.abs(d) : 0; drift += dt * (9 + storm * 16 + gust * 60);
+    beam.haste = ease(beam.haste, 0, dt, 0.9) + Math.abs(swing); beam.hush = 1 - Math.min(0.65, Math.max(0, beam.haste - 0.6) * 0.65); beam.on = ease(beam.on, aim ? (aim.typed ? 1 : 0.72) : 0.36, dt, 6); warm = ease(warm, aim && aim.typed ? 1 : 0, dt, 8); beam.off = aim ? Math.abs(d) : 0; drift += dt * (9 + storm * 16 + gust * 60);
     const away = done && !done.won, near = s.x + 236, far = st.half + 90, sx = away ? (shipX += dt * 34) : (shipX = far + (near - far) * Math.min(1, way));
     st.frame(dt, (g) => {
       /* The cloud, and the light behind it. */
