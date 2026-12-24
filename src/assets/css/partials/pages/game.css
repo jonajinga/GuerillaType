@@ -577,6 +577,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-crew__call.is-empty,.gx-crew__wait.is-empty{visibility:hidden}
 .gx-crew__who{flex:none;font-size:.75rem;line-height:1.25;color:var(--fg-2)}
 .gx-crew__who .gx-crew__mark{width:10px;height:10px;margin-right:3px}
+.gx-end__table .gx-crew__mark{margin-right:6px}
 .gx-crew__done{margin-left:auto;font-size:.75rem;font-weight:var(--fw-semibold);color:var(--fg-0)}
 .gx-crew__said{font:.75rem/1.35 var(--font-typing);white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
 .gx-crew__lost{font-weight:700;border-bottom:1px solid var(--rule)}

@@ -22,7 +22,8 @@
         end card after a run made and a run lost, and what the profile
         keeps.
      8. Reduced motion: nothing drifts.
-     9. A phone with its keyboard up: two calls and a count, nothing cut.
+     9. A phone with its keyboard up: two calls and a count, nothing cut,
+        and the typing dots clear of the chips at the top.
     10. The frame: under 4 ms of the game's own work at the 95th percentile.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-crew.mjs */
@@ -216,6 +217,19 @@ const cut = (p) => p.evaluate(() => {
   return out;
 });
 
+/* Every window's room for its dots (the stage draws them on the canvas)
+   against the leg's name and the mail count. */
+const dotsUnder = (p) => p.evaluate(() => {
+  const s = window.__ttGame.snapshot(), sky = document.querySelector(".gx-crew__sky").getBoundingClientRect();
+  const chips = [...document.querySelectorAll(".gx-crew__top .gx-crew__chip")].map((e) => [e.className.split(" ").pop(), e.getBoundingClientRect()]);
+  const hit = [];
+  (s.dots || []).forEach((d, i) => {
+    const x = sky.left + d.x, y = sky.top + d.y;
+    for (const [name, c] of chips) if (x < c.right && x + d.w > c.left && y < c.bottom && y + d.h > c.top) hit.push(`seat ${i + 1} under ${name}`);
+  });
+  return { dots: (s.dots || []).length, hit };
+});
+
 console.log("\n## 5. The start screen");
 for (const view of [WIDE, PHONE]) {
   const { ctx, p, errors } = await open({ view, start: false });
@@ -333,8 +347,8 @@ console.log("\n## 8. Reduced motion");
 console.log("\n## 9. A phone with its keyboard up");
 for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"]]) {
   const tag = `${view.width} by ${view.height}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
-  const seen = [], most = { calls: 0, more: 0 };
-  let looks = 0;
+  const seen = [], most = { calls: 0, more: 0 }, under = [];
+  let looks = 0, dotted = 0;
   const t0 = Date.now();
   while (Date.now() - t0 < 100000) {
     const s = await turn(p, 10);
@@ -343,10 +357,14 @@ for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "da
     most.calls = Math.max(most.calls, u.calls);
     if (/^\d+ more$/.test(u.more)) most.more++;
     if (++looks % 3 === 0) seen.push(...await cut(p));
+    const d = await dotsUnder(p);
+    dotted += d.dots;
+    under.push(...d.hit);
     if (most.more > 2 && s.leg >= 2) break;
   }
   chk(most.calls <= 2 && most.more > 0, `${tag}: at most two calls, and the rest as a count`, JSON.stringify(most));
   chk(looks > 30 && !seen.length, `${tag}: no text or machine is cut off`, [...new Set(seen)].slice(0, 5).join(" | "));
+  chk(dotted > 0 && !under.length, `${tag}: the typing dots over the windows stand clear of the chips at the top`, `${under.length} overlaps: ${[...new Set(under)].slice(0, 3).join(" | ")}`);
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();
 }

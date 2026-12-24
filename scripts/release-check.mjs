@@ -51,8 +51,10 @@
  *  5. A gate that fails is run once more, alone, after the rest.
  *     If it passes then it is reported as flaky, apart from real failures,
  *     with both logs kept. A gate that fails twice fails the run.
- *  6. check-typing-perf then runs alone (it times keystrokes), and
- *     check-upgrade runs last, alone, against the live site. Both required.
+ *  6. check-typing-perf then runs alone (it times keystrokes), as do
+ *     quarters-perf and games-frames, then crew (it times a scripted
+ *     typist and failed beside other browser gates) in each build, and
+ *     check-upgrade runs last, alone, against the live site. All required.
  *
  * Gates not run here: lighthouse (fetches Lighthouse with npx and measures
  * page speed, so it is run on its own: npm run lighthouse). Gates that need
@@ -426,8 +428,8 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
-/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames"];
+/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; quarters-perf slows the CPU four times and times the picture's draw; crew times a scripted typist and the game's own frames, so it runs last of these, once in each build) */
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "crew"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",
@@ -845,15 +847,19 @@ try {
     onTasks.push({ name: "accounts lane", browser: true, est: laneGates.reduce((s, g) => s + est(g), 0), ready: false,
       gates: laneGates.map((g) => onSpec(g, LANE_BOTH.includes(g) ? `${g}@accounts` : g)) });
   }
-  for (const g of BOTH_BUILDS.filter((x) => selected.includes(x))) {
+  for (const g of BOTH_BUILDS.filter((x) => selected.includes(x) && !ALONE.includes(x))) {
     onTasks.push({ name: `${g}@accounts`, browser: usesBrowser(g), est: est(`${g}@accounts`), ready: false, gates: [{ ...onSpec(g, `${g}@accounts`), browser: usesBrowser(g) }] });
   }
   tasks.push(...onTasks);
-  if (onTasks.length) {
-    onOk.then(async (err) => {
+  /* A gate of both builds that runs alone takes its turn in each at the end. */
+  const aloneOn = BOTH_BUILDS.filter((x) => selected.includes(x) && ALONE.includes(x));
+  let onServed = null;
+  if (onTasks.length || aloneOn.length) {
+    onServed = onOk.then(async (err) => {
       if (!err) { try { await serve(join(MIRROR, "_site"), PORT_ON); } catch (e) { err = e; } }
       for (const t of onTasks) { if (err) t.buildError = err; t.ready = true; }
       poke();
+      return err;
     });
   }
   tasks.sort((a, b) => b.est - a.est);
@@ -904,16 +910,22 @@ try {
   }
 
   /* 4. alone, then last */
-  for (const g of [...ALONE.filter((x) => selected.includes(x)), ...(selected.includes(LAST) ? [LAST] : [])]) {
-    stamp(`${g}, alone`);
-    let r = await runGate(g, { env: offEnv });
+  const alone = [...ALONE.filter((x) => selected.includes(x)), ...(selected.includes(LAST) ? [LAST] : [])]
+    .flatMap((g) => (aloneOn.includes(g) ? [{ g }, { g, on: true }] : [{ g }]));
+  for (const { g, on } of alone) {
+    const label = on ? `${g}@accounts` : g;
+    stamp(`${label}, alone`);
+    const how = on ? { cwd: MIRROR, env: onRunEnv, suffix: "@accounts" } : { env: offEnv, suffix: "" };
+    const err = on ? await onServed : null;
+    let r = err ? { code: 1, ms: 0, tally: "", fails: [String(err.message)], log: "" } : await runGate(g, how);
+    r.gate = label;
     r.browser = true;
-    if (r.code !== 0) {
-      const again = await runGate(g, { env: offEnv, suffix: ".retry" });
+    if (r.code !== 0 && !err) {
+      const again = await runGate(g, { ...how, suffix: `${how.suffix}.retry` });
       r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
     }
     results.push(r);
-    console.log(`${r.code === 0 ? "ok  " : r.retry?.code === 0 ? "ok? " : "FAIL"} ${g.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
+    console.log(`${r.code === 0 ? "ok  " : r.retry?.code === 0 ? "ok? " : "FAIL"} ${label.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
   }
 } catch (e) {
   failedEarly = e;

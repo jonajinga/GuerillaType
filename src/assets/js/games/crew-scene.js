@@ -12,7 +12,7 @@
 
    With reduced motion the place is a still picture, the ship stands at its
    height and tilt, changes are steps, and the crew are seat shapes. */
-import { createShip, createPeople, SHIP, windowBox, TEARS } from "./crew-ship.js";
+import { createShip, createPeople, SHIP, windowBox, dotsBox, TEARS } from "./crew-ship.js";
 import { buildCamp, paintAll, lightOfPlace, PLACES } from "./crew-places.js";
 import { css, mix } from "./scenery/light.js";
 
@@ -31,7 +31,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
   let back = null, spare = null, step_ = 0, W = 0, H = 0, dpr = 1, F = null, world = null, t = 0;
 
   /* What moves on its own. */
-  let shown = null, vel = 0, lurch = 0, bang = 0, duck = 0, fog = 0, camp = 0, flag = 0, scroll = 0, taut = 0, strain = 0, list = 0, fade = 0;
+  let shown = null, vel = 0, angle_ = 0, lurch = 0, bang = 0, duck = 0, fog = 0, camp = 0, flag = 0, scroll = 0, taut = 0, strain = 0, list = 0, fade = 0;
   let streakGoal = 0, torn = 0, handsOn = false, fogOn = false, madeLeg = false, ended = null, cause = "gust", causes = 0, causeAge = 9, puffIn = 0, burst = 0, stormAt = 0;
   let puffs = [], scraps = [], leaves = [], tiles = [], seats = [{ mood: "rest" }];
   let pose = null, snapshot = null, close = false;
@@ -163,12 +163,15 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
 
   /* ---------------- events and time ---------------- */
   function on(name, detail) {
-    if (name === "worked") { burst = 0.55; if (!reduced) vel += 5; }
+    if (name === "worked") { burst = 0.55; if (!reduced) vel += 2; }
     else if (name === "streak") streakGoal = clamp(((detail?.n ?? 0) - 1) / 4, 0, 1);
     else if (name === "missed") {
       streakGoal = 0; torn = Math.min(TEARS.length, torn + 1);
       if (reduced) return;
-      lurch = 1; bang = 1; vel -= 12;
+      /* One lurch at a time: a second order running out while she still
+         swings adds its tear and no new jolt. */
+      if (lurch <= 0) { lurch = 1; vel -= 8; }
+      bang = bang <= 0 ? 1 : bang;
       const [x, y] = TEARS[torn - 1];
       for (let i = 0; i < 9; i++) scraps.push({ x, y, vx: -60 - hash(i + torn) * 260, vy: -190 + hash(i * 3) * 250, a: i, age: 0, k: ["#f1e2bd", "#cf6a44", "#6f9e77", "#e6d3a6"][i % 4], size: 8 + hash(i + 7) * 12 });
     } else if (name === "hands-start") {
@@ -189,7 +192,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     const toward = (v, to, rate) => (reduced ? to : v + (to - v) * (1 - Math.exp(-dt * rate)));
     if (shown === null || reduced) { shown = target; vel = 0; }
     else if (over === "lost") { shown += (target - shown) * Math.min(1, dt * 0.7); vel = 0; }
-    else for (let left = dt; left > 0; left -= 0.016) { const d = Math.min(0.016, left); vel += ((target - shown) * 24 - vel * 7) * d; shown += vel * d; }
+    else for (let left = dt; left > 0; left -= 0.016) { const d = Math.min(0.016, left); vel += ((target - shown) * 9 - vel * 6) * d; shown += vel * d; }
     strain = toward(strain, over ? 0 : clamp(view.strain ?? 0, 0, 1), 4);
     taut = toward(taut, streakGoal, 1.8);
     duck = toward(duck, view.hands || handsOn ? 1 : 0, 7);
@@ -206,7 +209,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     fade = Math.max(0, fade - dt);
     lurch = Math.max(0, lurch - dt * 0.9); bang = Math.max(0, bang - dt * 1.4);
     for (const q of tiles) q.age += dt;
-    tiles = tiles.filter((q) => q.age < 1.1);
+    tiles = tiles.filter((q) => q.age < 1.6);
     for (const q of scraps) { q.age += dt; q.vy += 260 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += dt * 6; }
     scraps = scraps.filter((q) => q.age < 1.6);
     /* The stovepipe: slow by itself, in rhythm on a good run, quick after work. */
@@ -256,7 +259,9 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
   function skein(x, y, s, n, color, gap = 1) {
     for (let i = 0; i < n; i++) {
       const rank = Math.ceil(i / 2), side = i & 1 ? 1 : -1;
-      goose(x + rank * 34 * s * gap, y + rank * side * 14 * s * gap + Math.sin(t * 2 + i) * 2 * s, s, reduced ? 1 : t * 9 + i * 0.9, color);
+      /* A slow wing, and birds a little lost in the air (birdPaint): a
+         flock flashes where it is thick, dark, and quick. */
+      goose(x + rank * 34 * s * gap, y + rank * side * 14 * s * gap + Math.sin(t * 2 + i) * 2 * s, s, reduced ? 1 : t * 5 + i * 0.9, color);
     }
   }
   const birdPaint = (far) => (k) => css(world.L.paint(k, far));
@@ -323,7 +328,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
   let over_ = null;
   function shipNow(height) {
     return {
-      t, reduced, seats, over: over_, hang: F.hang, scale: F.s * dpr, px: F.s * dpr,
+      t, reduced, seats, close: F.close, over: over_, hang: F.hang, scale: F.s * dpr, px: F.s * dpr,
       people, marks: reduced, damage: damageOf(height), torn, taut, strain, streak: taut, bang, duck: ease(clamp(duck, 0, 1)),
     };
   }
@@ -359,23 +364,31 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (id === "geese") {
       const span = W + 500, along = reduced ? W * 0.72 : span - ((t * 34) % span) - 250;
-      skein(along, H * 0.17, 0.62 * Math.max(0.7, F.s), 9, birdPaint(0.3));
-      skein(((along + W * 0.5) % span) - 100, H * 0.36, 0.42 * Math.max(0.7, F.s), 7, birdPaint(0.55));
+      skein(along, H * 0.17, 0.62 * Math.max(0.7, F.s), 9, birdPaint(0.6));
+      skein(((along + W * 0.5) % span) - 100, H * 0.36, 0.42 * Math.max(0.7, F.s), 7, birdPaint(0.78));
     }
     /* The land nearest under the ship moves fastest and is laid every frame. */
     plane(world.layers[world.layers.length - 2]);
 
     /* The camp ahead. */
-    const cs = world.camp, cx0 = lerp(W + cs.w * 0.6, F.campX, ease(camp)), campShow = camp > 0.004;
-    const drawCamp = () => cs.draw(ctx, cx0, F.campY, t, ease(clamp(flag, 0, 1)), reduced);
+    /* It comes up out of the air where it stands: sliding in, its striped
+       tents passed a point often enough to flash. */
+    const cs = world.camp, campShow = camp > 0.004;
+    const drawCamp = () => { ctx.save(); ctx.globalAlpha = ease(clamp(camp, 0, 1)); cs.draw(ctx, F.campX, F.campY, t, ease(clamp(flag, 0, 1)), reduced); ctx.restore(); };
     if (campShow && !F.phone) drawCamp();
 
     /* The ship. */
     const s = F.s, n = seats.length;
-    const bob = reduced || over === "lost" ? 0 : Math.sin(t * 1.3) * 4 * s + (strain > 0.75 ? Math.sin(t * 31) * (strain - 0.75) * 7 * s : 0);
-    const x = F.cx - (F.phone ? ease(camp) * W * 0.07 : 0) + (over === "made" ? ease(clamp(flag, 0, 1)) * (F.wide ? 46 : 0) : 0) - lurch * 9 * s * Math.sin(lurch * 14);
+    /* No shake when the crew is near losing: the ship's hard edges flashed
+       with it (check-crew-flash). The steam and the list say it. */
+    const bob = reduced || over === "lost" ? 0 : Math.sin(t * 1.3) * 4 * s;
+    const x = F.cx - (F.phone ? ease(camp) * W * 0.07 : 0) + (over === "made" ? ease(clamp(flag, 0, 1)) * (F.wide ? 46 : 0) : 0) - (lurch > 0 ? 4 * s * Math.sin((1 - lurch) * Math.PI) : 0);
     const y = gyAt(shown) + bob + (over === "lost" ? (1 - clamp(shown / 30, 0, 1)) * 14 * s : 0);
-    const angle = list - lurch * 0.035 * Math.sin(lurch * 11) - clamp(vel * 0.0008, -0.02, 0.02);
+    /* The tilt is held until it has truly changed: stepping to and fro
+       between two angles, the hull's edges flashed. */
+    const lean = list - (lurch > 0 ? 0.012 * Math.sin((1 - lurch) * Math.PI) : 0);
+    if (Math.abs(lean - angle_) > 0.006) angle_ = lean;
+    const angle = angle_;
     pose = { x, y, angle, s };
     ctx.save();
     /* Upright and on whole pixels, the ship is a plain copy. */
@@ -438,8 +451,8 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     const s = F.s, k = ease(clamp(duck, 0, 1));
     ctx.globalAlpha = k;
     if (cause === "geese") {
-      const span = W + 420 * s, at = W * 0.78 - ((causeAge * W * 0.3) % span);
-      skein(at < -300 * s ? at + span : at, y - 52 * s, 1.75 * Math.max(0.62, s), 9, birdPaint(0), 0.95);
+      const span = W + 420 * s, at = W * 0.78 - ((causeAge * W * 0.22) % span);
+      skein(at < -300 * s ? at + span : at, y - 52 * s, 1.75 * Math.max(0.62, s), 9, birdPaint(0.55), 0.95);
     } else if (cause === "pine") {
       const tr = world.tree, span = W + tr.w * 2, at = W * 0.78 - ((causeAge * W * 0.28) % span);
       ctx.globalAlpha = 1;
@@ -474,11 +487,12 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
   function layout() {
     if (!pose) {
       if (!F) resize();
-      if (!F) return { windows: [], ship: { x: 0, y: 0, w: 0, h: 0 } };
+      if (!F) return { windows: [], dots: [], ship: { x: 0, y: 0, w: 0, h: 0 } };
       pose = { x: F.cx, y: gyAt(shown ?? 70), angle: 0, s: F.s };
     }
     return {
       windows: seats.map((_, i) => { const b = windowBox(i, seats.length); return bounds(b.x, b.y, b.w, b.h); }),
+      dots: seats.map((_, i) => { const b = dotsBox(i, seats.length, F.close); return bounds(b.x, b.y, b.w, b.h); }),
       ship: bounds(SHIP.left, SHIP.top, SHIP.right - SHIP.left, F.hang - SHIP.top),
     };
   }
@@ -487,11 +501,10 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     const s = F.s;
     for (const q of tiles) {
       const mid = (i) => { const b = windowBox(clamp(i | 0, 0, n - 1), n); return at(b.x + b.w / 2, b.y + b.h * 0.3); };
-      const a = mid(q.from), b = mid(q.to), k = ease(clamp(q.age / 0.9, 0, 1)), size = Math.max(16, 46 * s);
+      const a = mid(q.from), b = mid(q.to), k = ease(clamp(q.age / 1.4, 0, 1)), size = Math.max(16, 46 * s);
       const x = lerp(a[0], b[0], k), y = Math.max(size, lerp(a[1], b[1], k) - Math.sin(k * Math.PI) * Math.max(size * 2, 130 * s));
-      ctx.lineCap = "round"; ctx.strokeStyle = "rgba(255,246,228,.85)"; ctx.lineWidth = 3;
-      if (k < 0.97) { const d = Math.sign(a[0] - b[0]) || -1; for (const [o, l] of [[-0.3, 1.9], [0.15, 1.5]]) { ctx.beginPath(); ctx.moveTo(x + d * size * 0.8, y + o * size); ctx.lineTo(x + d * size * l, y + o * size); ctx.stroke(); } }
-      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(k * Math.PI * 3) * 0.35);
+      /* It sails over: no spin and no streaks behind it, which flashed. */
+      ctx.save(); ctx.translate(x, y);
       ctx.fillStyle = "#c58a50"; ctx.strokeStyle = "#2a1c22"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-size / 2, -size / 2, size, size, size * 0.18); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#fff3d8"; ctx.beginPath(); ctx.arc(0, 0, size * 0.3, 0, TAU); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(size * 0.18, -size * 0.18); ctx.stroke();

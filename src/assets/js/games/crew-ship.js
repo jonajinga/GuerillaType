@@ -23,6 +23,17 @@ const poly = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => g[i ? "line
 const circle = (g, x, y, r) => { g.beginPath(); g.arc(x, y, Math.max(0, r), 0, TAU); g.fill(); };
 const stroke = (g, color, width, pts) => { g.strokeStyle = color; g.lineWidth = width; g.beginPath(); pts.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](x, y)); g.stroke(); };
 
+/* The three dots that say a seat is typing: over its window, or at the
+   window's foot where the stage is framed close (a phone with its keyboard
+   up), so that they stay clear of the chips at the stage's top. */
+const DOT = { gap: 14, r: 6.4, hop: 7 };
+const dotsY = (close) => (close ? WIN.y + WIN.h - 9 : -18);
+/* The room a window's dots take, hop and all, in the ship's units. */
+export const dotsBox = (i, n, close) => {
+  const b = windowBox(i, n);
+  return { x: b.x + b.w / 2 - DOT.gap - DOT.r, y: dotsY(close) - DOT.hop - DOT.r, w: (DOT.gap + DOT.r) * 2, h: DOT.hop + DOT.r * 2 };
+};
+
 /* The eight seats' shapes, in order. */
 export function seatShape(g, i, x, y, r) {
   const ring = (n, turn, rad = r) => {
@@ -330,7 +341,7 @@ export function createShip(L, from, key, ready = null) {
     ctx.fillStyle = lit("#3a2430"); ctx.fillRect(x - 11, y - 3, 22, 5); ctx.fillRect(x - 8, y + 21, 16, 5); ctx.fillRect(x - 1, y + 2, 2, 20);
   }
   function ribbon(ctx, x, y, len, color, phase, t, still) {
-    const pts = [], n = 10, wave = (i) => (still ? Math.sin(i * 0.9 + phase) * 5 : Math.sin(i * 0.9 - t * 9 + phase) * (2 + i * 1.1));
+    const pts = [], n = 10, wave = (i) => (still ? Math.sin(i * 0.9 + phase) * 5 : Math.sin(i * 0.9 - t * 5 + phase) * (2 + i * 1.1));
     for (let i = 0; i <= n; i++) pts.push([x - (len * i) / n, y + wave(i) - 7 * (1 - i / n)]);
     for (let i = n; i >= 0; i--) pts.push([x - (len * i) / n, y + wave(i) + 7 * (1 - i / n)]);
     poly(ctx, pts); ctx.fillStyle = lit(color); ctx.fill(); ctx.strokeStyle = lit("#3a2430"); ctx.lineWidth = 1.6; ctx.stroke();
@@ -472,7 +483,8 @@ export function createShip(L, from, key, ready = null) {
       /* The propeller, a blur with two blades in it. */
       stroke(ctx, lit("#3a2430"), 13, [[-290, 56], [-346, 56]]); stroke(ctx, lit("#8a5a34"), 7, [[-290, 56], [-346, 56]]);
       ctx.fillStyle = lit("#f1e2bd", reduced ? 0 : 0.2); ctx.beginPath(); ctx.ellipse(-354, 56, 11, 56, 0, 0, TAU); ctx.fill();
-      const spin = reduced ? 0.45 : t * 17;
+      /* Slowly: two blades going fast flash behind the stern. */
+      const spin = reduced ? 0.45 : t * 5;
       for (const k of [0, Math.PI]) for (const [lag, al] of reduced ? [[0, 1]] : [[0, 0.9], [0.45, 0.35], [0.9, 0.15]]) {
         const c = Math.cos(spin - lag + k), l = 54 * (c < 0 ? -1 : 1) * Math.max(0.22, Math.abs(c));
         ctx.fillStyle = lit("#cf6a44", al); ctx.beginPath(); ctx.ellipse(-356, 56 + l / 2, 8, Math.abs(l) / 2, 0, 0, TAU); ctx.fill();
@@ -485,11 +497,11 @@ export function createShip(L, from, key, ready = null) {
       /* What moves on it: the flap, loose canvas, a good run's flags. */
       if (state) {
         const [x, y, w, h, c] = PATCHES[gone], yy = hy(y);
-        const swing = reduced ? (state > 1 ? 0.7 : 0.3) : state > 1 ? 0.62 + Math.sin(t * 9 + gone * 2) * 0.36 + Math.sin(t * 23) * 0.08 : 0.26 + Math.sin(t * 2.2) * 0.05;
+        const swing = reduced ? (state > 1 ? 0.7 : 0.3) : state > 1 ? 0.62 + Math.sin(t * 5 + gone * 2) * 0.36 : 0.26 + Math.sin(t * 2.2) * 0.05;
         ctx.save(); ctx.translate(x - w * 0.48, yy - h * 0.46); ctx.rotate(swing); patchCloth(ctx, w * 0.5, h * 0.48, w, h, c); ctx.restore();
       }
       for (let i = 0; i < torn; i++) {
-        const [x, y] = TEARS[i], yy = hy(y), sw = reduced ? 0.2 : Math.sin(t * 8 + i * 3) * 0.3 + st.bang * Math.sin(t * 30) * 0.4;
+        const [x, y] = TEARS[i], yy = hy(y), sw = reduced ? 0.2 : Math.sin(t * 4 + i * 3) * 0.3 + st.bang * Math.sin(t * 9) * 0.4;
         ctx.save(); ctx.translate(x - 30, yy - 22); ctx.rotate(0.5 + sw);
         poly(ctx, [[0, 0], [46, 4], [34, 24], [40, 40], [14, 30], [2, 44]]); ctx.fillStyle = lit("#e6d3a6"); ctx.fill(); ctx.strokeStyle = lit("#3a2430"); ctx.lineWidth = 2.4; ctx.stroke();
         ctx.restore();
@@ -497,7 +509,7 @@ export function createShip(L, from, key, ready = null) {
       if (st.streak > 0.05) {
         const len2 = 90 + st.streak * 150, many = Math.round(21 * Math.min(1, st.streak * 1.3));
         for (let i = 0; i < many; i++) {
-          const x = -A + 2 * A * ((i + 2) / 25), y = hy(beltAt(x)) + 7, sw = reduced ? -6 : -9 - Math.sin(t * 9 - i * 0.8) * 6;
+          const x = -A + 2 * A * ((i + 2) / 25), y = hy(beltAt(x)) + 7, sw = reduced ? -6 : -9 - Math.sin(t * 5 - i * 0.8) * 6;
           poly(ctx, [[x - 14, y], [x + 14, y], [x + sw, y + 30]]);
           ctx.fillStyle = lit(["#e8503c", "#ffd45c", "#8fd0c0", "#fff3d8", "#6f9ed0"][i % 5]); ctx.fill(); ctx.strokeStyle = lit("#3a2430"); ctx.lineWidth = 2; ctx.stroke();
         }
@@ -516,10 +528,10 @@ export function createShip(L, from, key, ready = null) {
       /* Three dots over a window while its seat types. */
       if (!st.over) st.seats.forEach((s, i) => {
         if (!(s.typing || s.mood === "typing")) return;
-        const b = windowBox(i, st.seats.length), mid = b.x + b.w / 2;
+        const b = windowBox(i, st.seats.length), mid = b.x + b.w / 2, y = dotsY(st.close);
         for (let k = 0; k < 3; k++) {
-          const hop = reduced ? 0 : Math.max(0, Math.sin(t * 8 - k * 0.9)) * 7;
-          ctx.fillStyle = "#2a1c22"; circle(ctx, mid + (k - 1) * 14, -18 - hop, 6.4); ctx.fillStyle = "#fff3d8"; circle(ctx, mid + (k - 1) * 14, -18 - hop, 4.2);
+          const hop = reduced ? 0 : Math.max(0, Math.sin(t * 8 - k * 0.9)) * DOT.hop, x = mid + (k - 1) * DOT.gap;
+          ctx.fillStyle = "#2a1c22"; circle(ctx, x, y - hop, DOT.r); ctx.fillStyle = "#fff3d8"; circle(ctx, x, y - hop, DOT.r - 2.2);
         }
       });
     },

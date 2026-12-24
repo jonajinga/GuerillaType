@@ -592,7 +592,9 @@ export default {
         height: S.height, leg: S.leg, progress: S.need ? S.worked / S.need : 0, fog: S.fog > 0, hands: !!S.hands, over: S.over,
         strain: game.strain(),
         seats: crew.map((c, i) => {
-          const typing = run.t - run.typedAt[i] < 0.6;
+          /* Held past a breath between words, so that a window does not
+             light and dim with each one. */
+          const typing = run.t - run.typedAt[i] < 1.2;
           const m = run.mood[i];
           return { game: c.game, typing, calling: slots.some((s) => s.caller === i), mood: m && m.until > run.t ? m.mood : typing ? "typing" : "rest" };
         }),
@@ -614,6 +616,11 @@ export default {
     }
 
     paintPage();
+    /* For the gates only (scripts/check-crew-flash.mjs): the run's state,
+       the hand the game's own seats type with, so that a scripted person can
+       type by the game's clock, and the word of an event, so that each
+       moment can be called up. */
+    window.__ttCrew = { state: S, hand: proxy, tell: heard };
 
     return {
       start() { paintPage(); },
@@ -663,6 +670,8 @@ export default {
         const card = {
           caption: LINES.end.crew,
           head: [LINES.end.crew, LINES.end.short, LINES.end.shortClean, LINES.end.shortWorked],
+          /* The seat's mark beside its name, as on the stage. */
+          marks: crew.map((_, i) => ({ className: "gx-crew__mark", d: markPath(i), fill: BANDS[i % BANDS.length] })),
           rows: crew.map((c, i) => {
             const s = S.tally[i], wpm = `${c.pace} wpm`;
             return [c.game ? fill(LINES.end.mate, c.name, wpm) : fill(LINES.end.you, wpm), String(s.calls), String(s.clean), String(s.worked)];
@@ -681,13 +690,14 @@ export default {
         };
       },
       destroy() {
+        delete window.__ttCrew;
         sky.close();
         stage.classList.remove("gx-crew");
         stage.setAttribute("aria-hidden", "true");
         line.classList.remove("gx-crew-line");
       },
       snapshot() {
-        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score };
+        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots };
       },
     };
   },
