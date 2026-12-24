@@ -140,7 +140,7 @@ export const story = {
   pages: [
     { lines: ["A paragraph should keep to one topic, from its first sentence to its last."], beats: [
       b(0, 3, { view: "pack" }, "The sheep pack hats. Beside them a small train packs a lunch basket.", "", "turn"),
-      b(0, 13, {}, "They comes right after trains. The trains seem to pack the lunch.")] },
+      b(0, 13, {}, "\"They\" comes right after a sentence about trains. The trains seem to pack the lunch.")] },
     { lines: ["The sheep packed hats. They packed lunch too."], before: ["The sheep packed hats. Trains need coal. They packed lunch too."], fault: ["Trains need coal."], beats: [
       b(0, 4, { pack: 1 }, "Now the sheep pack the lunch. The sentence about trains is gone.", "Three sheep on a platform pack hats and a lunch basket. A small train stands on the track.", "bright")] },
     { lines: ["In a longer piece, each new topic begins a new paragraph."], beats: [
