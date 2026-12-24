@@ -1,7 +1,7 @@
 ---
 release: 876
 date: 2026-12-24
-order: 908
+order: 909
 title: "The day's constellation"
 labels: [games]
 ---

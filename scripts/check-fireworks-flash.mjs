@@ -43,6 +43,8 @@ async function play(what) {
   await p.addScriptTag({ content: outputFiles[0].text });
   const out = await p.evaluate(async ({ mode, w, h, wpm, seed, secs }) => {
     window.__ttFullShow = true;
+    /* The same show every time: the page's own chance is from the seed too. */
+    Math.random = Fw.mulberry32(seed * 101 + 9);
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
     const api = { stage: $("stage"), line: $("line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
     const g = await Fw.game.create(api, mode); g.resize(w, h); g.start();
