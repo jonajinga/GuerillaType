@@ -4,7 +4,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba: the last of the picture library's credits (2026-12-24)
 
-- A NASA picture whose record gives no day it was taken now has its year alone (17), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: seven dates were given too exactly, and six makers were left out, garbled, or named alone where the record names more; two more only read better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
+- A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
 
 ## Release 898: an otter, a tortoise, and two shadows (2026-12-24)
 
