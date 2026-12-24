@@ -56,7 +56,7 @@ const LEMON = `${p("lemond", "M-64 4C-54-40 40-46 56-8C70-6 74 6 60 12C44 50-50 
 const CABBAGE = `${p("cabd", "M0-88C58-92 92-46 90 4C88 54 48 82 0 82S-88 54-90 4C-92-46-58-92 0-88Z")}${p("cab", "M0-80C52-84 83-42 81 4C79 48 43 74 0 74S-79 48-81 4C-83-42-52-84 0-80Z")}${l("cabl", 7, "M0 70V-10M0 44C-28 34-44 8-40-22M0 44C28 34 44 8 40-22M0 20C-16 8-22-14-18-38M0 20C16 8 22-14 18-38M-14 62C-50 52-66 20-62-20C-58-44-38-62-16-62M14 62C50 52 66 20 62-20C58-44 38-62 16-62M-8-10C-10-34 10-34 8-10")}${p("cabl", "M-14 74C-10 48-6 30 0 22C6 30 10 48 14 74Z")}`;
 const GLASS = (c) => `${p("glass", "M-62-108H62L50 100C49 108 44 112 36 112H-36C-44 112-49 108-50 100Z", ' opacity=".45"')}${p(c, "M-56-56H56L47 98C46 104 42 107 35 107H-35C-42 107-46 104-47 98Z")}`;
 const RIM = `${l("glassd", 6, "M-62-108H62L50 100C49 108 44 112 36 112H-36C-44 112-49 108-50 100Z")}${l("white", 7, "M-42-86L-34 74", ' opacity=".6"')}`;
-const COUNTER = k("q-counter", `${WALL}${g("translate(392 422) scale(1.12)", CRUET)}${g("translate(516 446) scale(.86)", CABBAGE)}${g("translate(668 462)", BOWL(HEAP))}${g("translate(820 404) scale(.96)", `${GLASS("juice")}${RIM}`)}${g("translate(560 566) scale(.9)", LEMON)}${g("translate(1010 474)", LEMON)}${g("translate(1100 484) scale(.9)", LEMON)}${rect("woodd", 34, 250, 264, 16, 4)}${g("translate(110 211) scale(.62)", BOWL())}${g("translate(222 211) scale(.62)", BOWL())}`);
+const COUNTER = k("q-counter", `${WALL}${g("translate(374 428)", CRUET)}${g("translate(498 444) scale(.75)", CABBAGE)}${g("translate(610 480) scale(.62)", LEMON)}${g("translate(736 454) scale(.84)", BOWL(HEAP))}${g("translate(876 406) scale(.9)", `${GLASS("juice")}${RIM}`)}${g("translate(1020 468)", LEMON)}${g("translate(1116 474) scale(.9)", LEMON)}${rect("woodd", 34, 250, 264, 16, 4)}${g("translate(110 211) scale(.62)", BOWL())}${g("translate(222 211) scale(.62)", BOWL())}`);
 
 /* ---------- An acid, and a base, in water ---------- */
 const WATERS = [[656, 168, 40], [852, 176, -60], [664, 398, 200], [846, 400, 100]];
@@ -80,13 +80,13 @@ ${k("q-s1", `${g("translate(0 -82) scale(.92)", DROP)}${point(0, -14)}`)}${k("q-
 const SCALET = k("q-spos", `${k("q-t1", say(0, 152, "Neutral", 25))}${k("q-t2", say(at7(3.3), 152, "Acidic", 29))}${k("q-t3", say(at7(10.7), 152, "Basic", 29))}`);
 
 /* ---------- Ten times as many ---------- */
-const GRID = [[-32, -104], [32, -98], [-86, -52], [-30, -44], [30, -40], [88, -46], [-98, 10], [-38, 18], [22, 16], [82, 16], [-74, 68], [-14, 74], [46, 72], [100, 66], [-30, 122], [34, 124]].map(([x, y]) => [x * 0.96, y * 0.96 - 6]);
+const GRID = [[-32, -104], [32, -98], [-86, -52], [-30, -44], [30, -40], [88, -46], [-98, 10], [-38, 18], [22, 16], [82, 16], [-74, 68], [-14, 74], [46, 72], [100, 66], [-30, 122], [34, 124]].map(([x, y]) => [x * 0.9, y * 0.9 - 6]);
 const TURN = [20, 140, 80, 200, -40, 110, 170, 10, -80, 60, 230, -20, 90, 150, 40, 190];
 const TENS = [0, 2, 3, 5, 6, 8, 9, 11, 12, 14];
 const pool = (cx, held, on) => GRID.map(([x, y], i) => (held.includes(i) === on ? (on ? `${mol(H3O, cx + x, 330 + y, 0.1, TURN[i])}${sign(r1(cx + x), r1(330 + y - 22), true, 0.44)}` : mol(H2O, cx + x, 330 + y, 0.1, TURN[i])) : "")).join("");
 const plain = (cx, held) => GRID.map(([x, y], i) => (held.includes(i) ? mol(H2O, cx + x, 330 + y, 0.1, TURN[i]) : "")).join("");
-const TEN = k("q-ten", `${all("wall")}${k("q-tpos", `${lens(478, 330, 146, pool(478, TENS, false), "")}${lens(782, 330, 146, pool(782, [7], false), "")}${k("q-w0", plain(478, TENS))}${k("q-w1", pool(478, TENS, true))}${k("q-w3", plain(782, [7]))}${k("q-w2", pool(782, [7], true))}`)}${say(930, 612, "Not to scale", 21, "ink", "end")}`);
-const TENT = k("q-tt", k("q-tpos", `${say(478, 160, "pH 5", 40)}${say(782, 160, "pH 6", 40)}`));
+const TEN = k("q-ten", `${all("wall")}${k("q-tpos", `${lens(472, 330, 138, pool(472, TENS, false), "")}${lens(788, 330, 138, pool(788, [7], false), "")}${k("q-w0", plain(472, TENS))}${k("q-w1", pool(472, TENS, true))}${k("q-w3", plain(788, [7]))}${k("q-w2", pool(788, [7], true))}`)}${say(930, 612, "Not to scale", 21, "ink", "end")}`);
+const TENT = k("q-tt", k("q-tpos", `${say(472, 164, "pH 5", 40)}${say(788, 164, "pH 6", 40)}`));
 
 /* ---------- The juice ---------- */
 const JUICE = k("q-juicev", `${WALL}${k("q-j0", g("translate(630 382) scale(1.5)", CABBAGE))}${k("q-j1", `${g("translate(630 446) scale(.8)", CABBAGE)}${[448, 812].map((x) => g(`translate(${x} 350) scale(1.4)`, GLASS("juice"))).join("")}${k("q-j2", `${g("translate(448 350) scale(1.4)", GLASS("pink"))}${g("translate(812 350) scale(1.4)", GLASS("teal"))}`)}${[448, 812].map((x) => g(`translate(${x} 350) scale(1.4)`, RIM)).join("")}`)}`);

@@ -1,6 +1,8 @@
 # Chemistry, unit 5: Acids and bases
 
-For age 11 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/acids.mjs`; the terms, the check, and the source of each line are in `art/subjects/chemistry-acids.mjs`. It waits for approval, so it is not yet in `art/subjects/index.mjs`, and no page shows it. It describes, and sets no experiment.
+For age 11 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/acids.mjs`; the terms, the check, and the source of each line are in `art/subjects/chemistry-acids.mjs`. It describes, and sets no experiment.
+
+The coordinating session approved it on December 24, 2026, in the place of the owner, who was away; it is not their own word. The owner has still to hear its sounds. It asked for two mends, and both are made: the lemon stands on the counter with the other things, and the two round windows of sentence 4 stand apart, since they are two amounts of water.
 
 ## A second reading, three times
 

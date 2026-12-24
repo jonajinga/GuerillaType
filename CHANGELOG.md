@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-subject-acids: from vinegar to the sea (2026-12-24)
+
+- Chemistry's fifth unit, Acids and bases, for age 11 and up (art/stories/acids.mjs, art/subjects/chemistry-acids.mjs). Nine sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-acids-and-bases.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
+
 ## Release tba-subject-reactions: a fire, a bucket, and a firefly (2026-12-24)
 
 - Chemistry's fourth unit, Reactions, for age 11 and up (art/stories/reactions.mjs, art/subjects/chemistry-reactions.mjs). Nine sentences, one of them with an equation to type, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-reactions.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
