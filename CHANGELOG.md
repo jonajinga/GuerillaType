@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-subject-ecosystems: a kelp forest and its otters (2026-12-24)
+
+- Biology's seventh and last unit, Ecosystems, for age 11 and up (art/stories/ecosystems.mjs, art/subjects/biology-ecosystems.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-ecosystems.md). Approved by the coordinating session in the owner's place.
+- It is the first of a third group, "Living together", whose name shows once it has two units.
+
 ## Release 846: four fires to choose in Keep the Fire (2026-12-24)
 
 - Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.
