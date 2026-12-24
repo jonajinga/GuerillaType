@@ -38,3 +38,36 @@ In `scripts/check-keep-the-fire.mjs` (45 checks): "five stage colors, each 3 to 
 ## Still owed after steps 1 and 2
 
 A gate for the figure (every Supply Depot item in every view); the three new fires; the start screen's choices; Tonight and the watch; the boards; then the river and the snow; the other twelve creatures.
+
+## December 24, 2026: where it stands now
+
+Shipped on the trains, by the coordinating session:
+
+- **Release 826** (train-13): the clearing in the slanting view, the five present kinds in three views, the player's own gorilla, the figure's gate. Steps 1 and 2, with the mends asked for on review (no bank; a fall over rock; the Elder known at a glance; words above the Elder).
+- **Release 846** (train-14): four fires as looks only, chosen by picture keys on the start screen, the chosen one's name beneath. The page's calm ceilings rose by four controls and one word, recorded in `plans/quiet.md`.
+
+Files in the site now: `games/fire-stage.js` (the kept picture and a frame; `FIRES`), `games/fire-figures.js` (moth, beetle, boar, gnats, Elder), `games/fire-figures-more.js` (fox, wolf, hedgehog, toad; nothing imports it yet), `games/scenery/light.js`, `kit.js`, `woods.js`, `lib/og/figure.js` with `scripts/check-figure.mjs`.
+
+The working tree for the build is a git worktree on a branch from the newest train. Each step so far has gone: branch from the train, build, `npm run release-check -- --only=<the gates the change touches>` (it builds both sites; the accounts build is at `.cache/release-check/accounts/_site`), push the branch, send the commit to the coordinating session, which joins it and numbers the release. A What's new entry is written with `release: tba`; the changelog gate fails on that until it is numbered.
+
+## Step 4, not started: Tonight and the watch
+
+Branch `task/fire-tonight` from `task/train-14` exists with nothing in it.
+
+What I learned reading `games/fire-rules.js`: `night()` is one closed function that takes `long` and reads its waves from `NIGHTS` and its kinds from `KINDS`. There is no way to give it other waves or kinds without editing it. So step 4 does edit that file, and the rule to hold is narrower than "untouched": **with the arguments the three present ways pass, `night()` must behave exactly as before.** The gate's scripted nights (parts 3 to 5 of `check-keep-the-fire.mjs`) are the proof; they must pass unchanged.
+
+The plan I would follow:
+
+1. Give `night()` optional arguments whose defaults are today's behaviour: a plan of waves (levels and Elder waves), extra kinds, and an endless flag (after the last level the waves go on, each a little harder, until the fire is out).
+2. The four new kinds enter as plain kinds first (letters and speed only), in a table of their own beside `KINDS`. Their tricks from section 28 of the plan wait.
+3. **Tonight:** a Short night's shape with the new kinds, its chances drawn from the date, so everyone meets the same night. Check that the word picker takes the same seeded chance.
+4. **The watch:** endless.
+5. Two more modes in `src/_data/games.js` (`fire-tonight`, `fire-watch`), saved on the device by the shell like any mode. `fire.js` imports `fire-figures-more.js` only for these two.
+6. The choice of word list, for these two only.
+7. The gate gains scripted nights for both, to hold that a typist at the pace sees dawn in Tonight about as often as in a Short night.
+
+Known costs to raise with the coordinating session before building the start screen: two more mode tabs add two controls and about three words to a page whose calm ceilings were just raised; `check-games.mjs` and `check-games-more.mjs` name this game's modes and must gain the two.
+
+## Owed to other sessions, after step 4
+
+`lib/og/figure.js`: a pulling pose from the side (`pose: "pull"`, a `lean` in degrees, points for hands and feet) and a side body in each character's own fur, for Tug of War. The bout session's own drawing is in `art/bout/tug-stage.js`, `puller()`; take its proportions.
