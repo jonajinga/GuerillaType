@@ -1,7 +1,7 @@
 ---
-release: tba-subject-acids
+release: 860
 date: 2026-12-24
-order: 9840
+order: 892
 title: "What a red cabbage can tell you"
 labels: [lessons]
 ---
