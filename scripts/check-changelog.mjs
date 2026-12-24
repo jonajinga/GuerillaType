@@ -68,7 +68,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 
 /* The lettered releases that are live, from TODO.md, section 00. A new
    one is added here in the commit that adds its entry. */
-const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "612b", "612c", "612d", "853a", "853b"];
+const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "612b", "612c", "612d", "853a", "853b", "886a", "886b", "886c", "886d"];
 
 /* Releases built after later numbers: 51 and 52 were built (16 November
    2026) before 47 to 50, the board, its votes, the roadmap and similar
@@ -90,7 +90,7 @@ const LETTERED = ["41a", "41b", "41c", "41d", "41e", "587a", "610a", "612a", "61
    it off this list (November 30, 2026). 243 landed with its entry.
    257 is built beside 258 and lands with its entry, which takes it off
    this list (December 1, 2026). */
-const WAITING = [268, 833];
+const WAITING = [268];
 
 /* Releases that never get a public entry: 77, the owner's desk designed
    again, is the owner's own tool, and the desk stays off the public site
@@ -113,7 +113,7 @@ const WAITING = [268, 833];
    the thresholds of suspicion from the account service's
    (plans/open-source.md): the live site reads as before. 611 builds the
    same pages in less time. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611, 905];
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611];
 
 /* Numbers that were never used: 615 and 616 were promised to the word
    lists and the list mixes, which shipped later as 652 and 653. Every

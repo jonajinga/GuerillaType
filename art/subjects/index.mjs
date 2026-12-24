@@ -18,6 +18,15 @@ import { unit as forces } from "./physics-forces.mjs";
 import { unit as work } from "./physics-energy.mjs";
 import { unit as waves } from "./physics-waves.mjs";
 import { unit as light } from "./physics-light.mjs";
+import { unit as electricity } from "./physics-electricity.mjs";
+import { unit as seasons } from "./astronomy-seasons.mjs";
+import { unit as moon } from "./astronomy-moon.mjs";
+import { unit as eclipses } from "./astronomy-eclipses.mjs";
+import { unit as planets } from "./astronomy-planets.mjs";
+import { unit as orbits } from "./astronomy-orbits.mjs";
+import { unit as stars } from "./astronomy-stars.mjs";
+import { unit as bits } from "./computers-bits.mjs";
+import { unit as memory } from "./computers-memory.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -46,5 +55,14 @@ export const SUBJECTS = [
   subject({ id: "physics", title: "Physics", about: "How things move, and what moves them.", groups: [
     { title: "How things move", units: [motion, forces, work] },
     { title: "Waves and light", units: [waves, light] },
+    { title: "Electricity", units: [electricity] },
+  ] }),
+  subject({ id: "astronomy", title: "Astronomy", about: "What is in the sky, and why it moves as it does.", groups: [
+    { title: "Earth and Moon", units: [seasons, moon, eclipses] },
+    { title: "The solar system", units: [planets, orbits] },
+    { title: "The stars", units: [stars] },
+  ] }),
+  subject({ id: "computers", title: "How computers work", about: "How a machine made of switches keeps numbers, words, pictures, and sounds.", groups: [
+    { title: "Inside a computer", units: [bits, memory] },
   ] }),
 ];

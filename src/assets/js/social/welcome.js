@@ -33,12 +33,18 @@
    Only the welcome dispatch calls anyone Comrade; every other line on
    the site still says "you". */
 
+/* The owner's own few lines, one wording for the welcome and for the
+   dispatch below (the owner, December 24, 2026: "yes join the version
+   and drop ps"). True of both: every account is made the owner's friend
+   by the service, a new one as it is made. */
+export const ownerNote = (boss) => `I am ${boss || "the site's owner"}, and I built this place. I have added you as a friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`;
+
 export const WELCOME_KIND = "welcome";
 
 /* What the dispatch says, for the account `handle`. `owner` is the
    owner's handle, or "" when there is none to name (OWNER_ACCOUNT unset,
-   or the new account is the owner's own): then there is no P.S. and no
-   links. */
+   or the new account is the owner's own): then the owner's lines and
+   the links are left out. */
 export function welcomeDispatch(handle, owner = "") {
   const who = typeof handle === "string" && handle ? handle : "";
   const boss = typeof owner === "string" && owner && owner !== who ? owner : "";
@@ -57,13 +63,13 @@ export function welcomeDispatch(handle, owner = "") {
     ],
     close: "Type well, Comrade. The keyboard is the people's instrument.",
     sign: "GuerillaType",
-    /* The owner's picture beside the P.S. (22 November 2026): the one
+    /* The owner's picture beside those lines (22 November 2026): the one
        the owner chose, as anyone's (release 205), which the account
        service fills in as the Field Post is read
        (workers/api/src/social/welcome.ts, welcomeFor), or none. */
     psPic: null,
-    ps: boss ? `P.S. I am ${boss}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.` : null,
-    /* The P.S.'s way on: a duel sent to the owner (social/duels.ts),
+    ps: boss ? ownerNote(boss) : null,
+    /* Their way on: a duel sent to the owner (social/duels.ts),
        which needs the two to be friends and the owner's Duels switch
        on. A new account is the owner's friend from the start
        (workers/api/src/social/owner-friend.ts, the owner's decision of
@@ -81,7 +87,7 @@ export const OWNER_FRIEND_KIND = "owner_friend";
 /* The dispatch each account made before 22 November 2026 receives once,
    when it becomes the owner's friend (the owner, that day: "yes all
    accounts should be added as my friend."; workers/api/src/social/
-   owner-friend.ts). In the owner's words, like the welcome's P.S.; the
+   owner-friend.ts). In the owner's words, the welcome's own (ownerNote); the
    Field Post shows it only while the two are friends. `owner` is the
    owner's handle as it is now. The same shape as the welcome, so the
    Field Post draws both one way. */
@@ -90,7 +96,7 @@ export function ownerFriendDispatch(owner) {
   return {
     title: boss ? `You are now friends with ${boss}` : "You are now friends with the site's owner",
     body: [
-      `I am ${boss || "the site's owner"}, and I built this place. Now that we are friends, you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`,
+      ownerNote(boss),
     ],
     lead: "",
     list: [],

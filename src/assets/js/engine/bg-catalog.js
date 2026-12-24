@@ -39,10 +39,16 @@ export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
    fetch the lists. `own`: some of its pieces are the site's own, so it
    is a station in a build that names no data host too. At build time
    src/_data/bgSounds.js says whether there is one (setDataBase). */
+/* `group` is the station's heading in the picker. */
 const ALL_STATIONS = [
-  { id: "st-lofi", kind: "station", name: "Lo-fi", own: true },
-  { id: "st-quiet-piano", kind: "station", name: "Quiet piano", own: true },
-  { id: "st-long-still", kind: "station", name: "Long and still" },
+  { id: "st-lofi", kind: "station", name: "Lo-fi", group: "Calm stations", own: true },
+  { id: "st-quiet-piano", kind: "station", name: "Quiet piano", group: "Calm stations", own: true },
+  { id: "st-long-still", kind: "station", name: "Long and still", group: "Calm stations" },
+  { id: "st-lively-piano", kind: "station", name: "Lively piano", group: "Lively stations" },
+  { id: "st-games", kind: "station", name: "Old games", group: "Lively stations" },
+  { id: "st-synths", kind: "station", name: "Synths", group: "Lively stations" },
+  { id: "st-bach", kind: "station", name: "Bach at the keyboard", group: "Classical stations" },
+  { id: "st-strings", kind: "station", name: "Strings", group: "Classical stations" },
 ];
 export const bgStationsHere = () => ALL_STATIONS.filter((s) => s.own || dataBase().origin);
 export const BG_STATIONS = bgStationsHere();

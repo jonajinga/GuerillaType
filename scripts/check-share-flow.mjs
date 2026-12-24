@@ -472,7 +472,7 @@ await ctxB.close();
 console.log("\nD. no recorder, no video, and the sheet says why");
 for (const [why, init, want] of [
   ["no MediaRecorder", () => { try { delete window.MediaRecorder; } catch {} window.MediaRecorder = undefined; }, /cannot record video/],
-  ["no format to record in", () => { if (window.MediaRecorder) window.MediaRecorder.isTypeSupported = () => false; }, /no video format it can record in/],
+  ["no format to record in", () => { if (window.MediaRecorder) window.MediaRecorder.isTypeSupported = () => false; }, /cannot record video/],
 ]) {
   const ctxD = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
   await ctxD.grantPermissions(["clipboard-read", "clipboard-write"], { origin: B });

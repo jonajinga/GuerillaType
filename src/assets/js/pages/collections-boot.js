@@ -54,7 +54,7 @@ function render() {
   if (!colls.length) {
     /* The empty state (apple.empty's part, the board's B5): one line,
        one action. New collection stays above it. */
-    grid.innerHTML = `<div class="ap-empty ap-empty--in"><p class="ap-empty__line">No collections yet. Make one with New collection, or press Add to collection beside Add to favorites.</p><a class="btn btn--big" href="/quotes/">Browse quotes</a></div>`;
+    grid.innerHTML = `<div class="ap-empty ap-empty--in"><p class="ap-empty__line">No collections yet.</p><a class="btn btn--big" href="/quotes/">Browse quotes</a></div>`;
     return;
   }
   grid.innerHTML = colls.map((c) => {

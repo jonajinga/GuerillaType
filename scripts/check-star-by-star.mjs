@@ -48,6 +48,7 @@ import { counter } from "./lib/flash.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -62,6 +63,7 @@ const { onChart } = await mod("games/constellations-chart.js");
 const { PICTURES } = await mod("games/constellations-pictures.js");
 const { STORIES } = await mod("games/constellations-lines.js");
 const R = await mod("games/constellations-rules.js");
+const I = await mod("games/constellations-index.js");
 const { blockedIn } = await mod("engine/wordfilter.js");
 const READ = JSON.parse(readFileSync(resolve(ROOT, "art/constellations/sources.json"), "utf8"));
 
@@ -83,6 +85,8 @@ for (const s of STORIES) {
   const stopped = blockedIn(all.toLowerCase().split(/[^a-z']+/).filter(Boolean));
   chk(own === used && typed && !/[\u2013\u2014]/.test(all + s.after) && !(stopped && stopped.length) && !!PICTURES[s.con] && same && read, `${f.name}: ${s.lines.length} stars, each with its line, its source and a picture`, own !== used ? `${own} | ${used}` : JSON.stringify({ typed, stopped, picture: !!PICTURES[s.con], same, read }));
 }
+const joined = spawnSync(process.execPath, [resolve(ROOT, "art/constellations/index.mjs"), "--check"], { encoding: "utf8" });
+chk(joined.status === 0 && Object.keys(I.COUNTS).join() === STORIES.map((s) => s.con).join(), "the index, the stories and the pictures are what the figures' own files make", (joined.stdout + joined.stderr).trim().slice(0, 240));
 chk(/reader who had not written it/.test(READ.second), "the stories had a second reading, and the date is written down");
 
 console.log("\n3. The rules");
@@ -116,10 +120,10 @@ console.log("\n3c. The day's constellation");
 {
   const { figureOfDay, DECK } = await mod("games/constellations-day.js"), day = (n) => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10), n = DECK.length, dealt = Array.from({ length: n * 6 }, (_, i) => figureOfDay(day(i)));
   chk(DECK.every((f) => STORIES.some((s) => s.con === f.con)) && STORIES.every((s) => DECK.some((f) => f.con === s.con)), "every figure with a story is in the day's deck, and no other");
-  chk(dealt.every((c, i) => c !== dealt[i - 1]) && [[0, 10], [10, 10], [20, n], [20 + n, n], [20 + 2 * n, n]].every(([at, size]) => new Set(dealt.slice(at, at + size)).size === size), "each deck deals every figure once, and never one two days running", dealt.slice(0, n).join(" "));
+  chk(dealt.every((c, i) => c !== dealt[i - 1]) && [[0, 10], [10, 10], [20, 20], [40, n], [40 + n, n], [40 + 2 * n, n]].every(([at, size]) => new Set(dealt.slice(at, at + size)).size === size), "each deck deals every figure once, and never one two days running", dealt.slice(0, n).join(" "));
   /* What has been dealt never changes: the first days, written down. */
   chk(dealt.slice(0, 10).join(" ") === "Leo CMa Sco Cru Cyg Tau Del Lyr UMa Ori", "the first ten days are the ones they were");
-  chk(Array.from({ length: 20 }, (_, i) => figureOfDay(day(i))).slice(10).join(" ") === "Del Leo Tau UMa CMa Sco Cyg Cru Lyr Ori" && new Set(Array.from({ length: 20 }, (_, i) => figureOfDay(day(20 + i)))).size === DECK.length, "the second ten come in on January 13, 2027, and the days before are as they were");
+  chk(Array.from({ length: 20 }, (_, i) => figureOfDay(day(i))).slice(10).join(" ") === "Del Leo Tau UMa CMa Sco Cyg Cru Lyr Ori" && Array.from({ length: 20 }, (_, i) => figureOfDay(day(20 + i))).join(" ") === "Sco Tau Cru Ari And CrB Per Cas Del Aql Gem UMa CMa Cyg Cen Ori Leo Sgr Peg Lyr" && day(40) === "2027-02-02" && new Set(Array.from({ length: 30 }, (_, i) => figureOfDay(day(40 + i)))).size === 30, "the second ten come in on January 13, 2027, and the third on February 2, and the days before are as they were");
   const more = [...DECK, { con: "New", from: day(14) }], then = Array.from({ length: 40 }, (_, i) => figureOfDay(day(i), more)); chk(then.slice(0, 20).join() === dealt.slice(0, 20).join() && then.indexOf("New") >= 20, "a new figure changes no day of a deck already begun, and comes in with the next", then.indexOf("New"));
 }
 
@@ -251,9 +255,9 @@ if (B) {
     const p = await open({ width: w, height: h + 100 }, con), base = `${B}/assets/js/games/`, z = 8;
     const r = await p.evaluate(async ([con, w, h, wpm, hour, z, base, src]) => {
       window.__ttFullShow = true;
-      const counter = (0, eval)(`(${src})`), { createHeavens } = await import(`${base}constellations-sky.js`), { STORIES } = await import(`${base}constellations-lines.js`), { FIGURE } = await import(`${base}constellation-field.js`), { telling, fold } = await import(`${base}constellations-rules.js`);
+      const counter = (0, eval)(`(${src})`), { createHeavens } = await import(`${base}constellations-sky.js`), { fetchFigure, storyOf } = await import(`${base}constellations-figures.js`), { FIGURE } = await import(`${base}constellation-field.js`), { telling, fold } = await import(`${base}constellations-rules.js`);
       const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
-      const st = STORIES.find((s) => s.con === con), f = FIGURE[con], sky = createHeavens(box, {}), g = telling(st), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z);
+      await fetchFigure(con); const st = storyOf(con), f = FIGURE[con], sky = createHeavens(box, {}), g = telling(st), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z);
       sky.open(f, st.lines.map(([l]) => f.stars.findIndex((v) => v[4] === l))); if (hour !== "dark") sky.light(hour === "dusk" ? 0.5 : 0.78);
       let t = 0, due = 0.5, tail = 0, frames = 0, seed = 7; const gap = 12 / wpm, rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       while (tail < 8) {
@@ -272,6 +276,51 @@ if (B) {
   const ALL_FLASHES = [...every(STORIES.map((s) => s.con), [130, 180], ["dark"]), ...every(["Cru", "Cas", "Ari", "Del", "CrB", "CMa"], [25, 60], ["dark"]), ...every(["CMa", "Del", "Per", "Cru"], [60, 180], ["dusk", "dawn"])];
   const FLASHES = !process.env.FLASH ? ["CMa 1440 640 180 dark", "Cru 390 610 60 dusk"] : process.env.FLASH === "all" ? ALL_FLASHES : process.env.FLASH.split(",");
 
+  /* A visit brings only the figures it wants, and one that does not come is
+     said and another offered. */
+  const fetched = async () => {
+    const files = async (what) => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await ctx.newPage(), got = []; let shut = "";
+      p.on("request", (q) => { const m = q.url().match(/figures\/(\w+)\.js/); if (m) got.push(m[1]); if (/constellations-(lines|pictures)\.js/.test(q.url())) got.push("ALL"); });
+      await p.route(/figures\/\w+\.js/, (v) => (shut && new RegExp(shut).test(v.request().url()) ? v.abort() : v.continue()));
+      await p.goto(`${B}/practice/star-by-star/?figure=Sco`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame); return what({ p, got, shut: (v) => { shut = v; } }).finally(() => ctx.close());
+    };
+    await files(async ({ p, got }) => {
+      await p.waitForTimeout(500); const before = got.join(); await begin(p); const one = got.join();
+      chk(before === "" && one === "sco", "a page brings no story until one is wanted, and then that one alone", `${before} | ${one}`);
+    });
+    await files(async ({ p, got }) => {
+      await p.click('[data-gx-mode="north"]'); await begin(p); await p.waitForTimeout(600);
+      const s = await snap(p); chk(got.length === 2 && got[0] === s.con.toLowerCase(), "a night brings its first story, and the next while that one is typed", got.join());
+    });
+    await files(async ({ p, got, shut }) => {
+      shut("figures/sco"); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "start" && /did not load/.test(document.getElementById("gx-root")?.textContent || document.body.innerText), null, { timeout: 15000 }).catch(() => {});
+      const said = await p.evaluate(() => (document.body.innerText.match(/[^\n]*did not load[^\n]*/) || [""])[0]), start = (await p.textContent("#game-start")).trim(); await begin(p); const s = await snap(p);
+      chk(/^The Scorpion did not load\. .+ is ready\.$/.test(said) && s.con !== "Sco" && s.text, "a story that does not come is said, and another is ready", JSON.stringify({ said, start, con: s.con }));
+    });
+    await files(async ({ p, shut }) => {
+      shut("figures/"); await p.click("#game-start"); await p.waitForTimeout(1500); const said = await p.evaluate(() => (document.body.innerText.match(/[^\n]*did not load[^\n]*/) || [""])[0]), state = await p.evaluate(() => window.__ttGame.state);
+      shut(""); await begin(p); chk(/Check your connection/.test(said) && state === "start" && (await snap(p)).con === "Sco", "with none to be had it says what to do, and Start works once the connection is back", JSON.stringify({ said, state }));
+    });
+    await files(async ({ p, shut }) => {
+      await p.click('[data-gx-mode="north"]'); shut("figures/"); await p.click("#game-start"); await p.waitForTimeout(1200); chk((await p.evaluate(() => window.__ttGame.state)) === "start", "a night with no story to be had does not begin");
+    });
+  };
+  /* With every story told, the list stays short and no name on the chart lies
+     on another. */
+  const grown = async (view) => {
+    const ctx = await browser.newContext({ viewport: view, serviceWorkers: "block" }), p = await ctx.newPage(), figures = Object.fromEntries(STORIES.map((s, i) => [s.con, { w: 40, c: s.lines.length - (i === STORIES.length - 1 ? 1 : 0), n: 1 }]));
+    await p.addInitScript((figures) => { localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, settings: {}, sessions: [], gameStats: { rounds: 0, totalCaught: 0, byMode: {}, starbystar: { figures } }, achievements: [] }])); localStorage.setItem("tt:active-profile", JSON.stringify("p_gate")); }, figures);
+    await p.goto(`${B}/practice/star-by-star/`, { waitUntil: "load" }); await p.waitForFunction(() => document.querySelectorAll("#sbs-list li").length > 0);
+    const list = await p.evaluate(() => [...document.querySelectorAll("#sbs-list [data-con]")].map((b) => b.dataset.con));
+    const over = await p.evaluate(async ([base, found]) => {
+      const { drawChart } = await import(`${base}constellations-chart.js`), { ORDER } = await import(`${base}constellations.js`), { fetchFigure } = await import(`${base}constellations-figures.js`); await Promise.all(ORDER.map((c) => fetchFigure(c)));
+      const size = Math.floor(Math.min(document.querySelector("#sbs-maps figure").clientWidth, 640)), th = Math.max(12, 14 * Math.max(0.62, Math.min(1.1, size / 620))) * 0.62;
+      return [1, -1].map((side) => { const n = drawChart(document.createElement("canvas"), { size, side, dark: true, found, next: ORDER, dpr: 1 }).names; return [n.length, n.filter((a, i) => n.some((b, j) => j < i && Math.abs(a[0] - b[0]) < a[2] + b[2] && Math.abs(a[1] - b[1]) < th * 2)).length]; });
+    }, [`${B}/assets/js/games/`, figures]);
+    chk(list.length <= 9 && list.includes(STORIES.at(-1).con) && over.every(([n, o]) => n > 4 && o === 0), `${view.width}: with all ${STORIES.length} found the list is short, what is in haze is on it, and no name on the chart lies on another`, JSON.stringify({ list: list.length, over }));
+    await ctx.close();
+  };
   /* Building the sky three times over cost the press on Start most of a
      second on a slow phone. */
   const once = async (view) => {
@@ -283,7 +332,7 @@ if (B) {
     await p.context().close();
   };
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [() => once({ width: 390, height: 844 }), () => once({ width: 1440, height: 900 }), () => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [fetched, () => grown({ width: 390, height: 844 }), () => grown({ width: 1440, height: 900 }), () => once({ width: 390, height: 844 }), () => once({ width: 1440, height: 900 }), () => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

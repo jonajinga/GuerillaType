@@ -80,10 +80,15 @@ const pagesIndex = () => pageIdx || (pageIdx = makeIndex(pageList.map(pageEntry)
 /* The pages, fetched once on this thread, the first time search looks
    wanted (a hover over or focus on Search, or opening it). */
 let pagesLoaded = false, pagesAsking = null;
+/* A list that did not come. Said in place of "Searching…", which would
+   stand for good. None is asked for again until the next key, or each
+   answer that did not come would draw the page, and that would ask. */
+const missed = new Set();
+const MISSED = "This did not load. Check your connection and try again.";
 function loadPages() {
-  if (pagesAsking) return pagesAsking;
+  if (pagesAsking || missed.has("pages")) return pagesAsking;
   pagesAsking = fetch("/data/search-pages.json")
-    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
     .then((d) => {
       pageList = pagesOf(d);
       synonyms = d && Array.isArray(d.synonyms) ? d.synonyms.filter((s) => Array.isArray(s) && s[0] && s[1]) : [];
@@ -92,7 +97,7 @@ function loadPages() {
       pagesLoaded = true;
       redraw();
     })
-    .catch(() => { pagesAsking = null; });
+    .catch(() => { pagesAsking = null; missed.add("pages"); redraw(); });
   return pagesAsking;
 }
 
@@ -132,6 +137,7 @@ function moduleWorkers() {
 async function loadHere(step) {
   if (step === "titles") {
     const d = await readTitles();
+    if (!d && !hereFull) throw new Error("titles");
     if (d && !hereFull) here = makeIndex([...titleEntries(d)]);
     titlesReady = true;
     gen++;
@@ -150,7 +156,7 @@ async function loadHere(step) {
   textsState = "ready";
   gen++;
 }
-const loadFallback = (step) => loadHere(step).then(redraw, redraw);
+const loadFallback = (step) => loadHere(step).then(redraw, () => { missed.add(step); redraw(); });
 let workerTried = false;
 function startWorker() {
   if (worker) return worker;
@@ -205,6 +211,13 @@ function loadTexts(force) {
   const w = startWorker();
   if (w) w.postMessage({ load: "texts", base: dataBase() }); else loadFallback("texts");
   redraw();
+}
+/* The lists that did not come, asked for again: at the next key. */
+function askAgain() {
+  if (!missed.size) return;
+  const again = [...missed];
+  missed.clear();
+  for (const what of again) if (what === "pages") loadPages(); else if (what === "texts" || !titlesReady) loadFallback(what);
 }
 /* One question to the index (search-core.js, answer): a promise of its
    answer, or of null when there is none to ask yet. */
@@ -345,7 +358,7 @@ function build() {
   /* Drawn at each key: a growing query scores only the last one's
      matches (search), so this stays quick, and what is shown is always
      what was typed. */
-  input.addEventListener("input", () => { chosen = false; render(); });
+  input.addEventListener("input", () => { chosen = false; askAgain(); render(); });
   input.addEventListener("keydown", onKey);
   /* Focus leaves the field in the same moment the dialog closes. Opened
      by a key with nothing focused, the browser has nothing to give focus
@@ -808,8 +821,9 @@ function render() {
   listbox.innerHTML = html;
   note.hidden = !fixed;
   note.textContent = fixed ? `Results for “${fixed}”` : "";
-  none.hidden = !none_;
-  none.textContent = none_ ? `Nothing matches “${q}”.` : "";
+  const gone = !shown.length && !settled && missed.size > 0;
+  none.hidden = !none_ && !gone;
+  none.textContent = none_ ? `Nothing matches “${q}”.` : gone ? MISSED : "";
   foot.hidden = !shown.length || none_;
   finish(keep ? shown.findIndex((x) => key(x) === keep) : -1, !none_);
   if (active > 0) listbox.querySelectorAll(".site-search__row")[active].scrollIntoView({ block: "nearest" });
@@ -817,7 +831,8 @@ function render() {
   /* Every result counts, the texts' too. */
   const count = cmds.length + pages.total + (dict ? 1 : 0) + (texts ? texts.total : 0);
   if (fixed) announce(`Results for “${fixed}”`);
-  else if (texts) announce(count ? `${count} ${count === 1 ? "result" : "results"}` : (settled ? "No results" : "Searching…"));
+  else if (texts) announce(count ? `${count} ${count === 1 ? "result" : "results"}` : (settled ? "No results" : gone ? MISSED : "Searching…"));
+  else if (gone) announce(MISSED);
 }
 /* The commands for a query: as typed, and each other word for the same
    thing asked as well (a little under), so "caret" lists the cursor's
@@ -1210,7 +1225,7 @@ if (pageInput && pageOut) {
     const settled = stateOk(q) && fresh && !fixPending;
     if (pageSummary) {
       const word = total === 1 ? "result" : "results";
-      pageSummary.textContent = total ? (fixed ? `${total} ${word} for “${fixed}”` : `${total} ${word} for "${q}"`) : (stateOk(q) ? "" : "Searching…");
+      pageSummary.textContent = total ? (fixed ? `${total} ${word} for “${fixed}”` : `${total} ${word} for "${q}"`) : (stateOk(q) ? "" : missed.size ? MISSED : "Searching…");
     }
     if (!total) {
       pageOut.innerHTML = settled
@@ -1278,6 +1293,7 @@ if (pageInput && pageOut) {
   }
 
   pageInput.addEventListener("input", () => {
+    askAgain();
     renderPage();
     const q = pageInput.value.trim();
     history.replaceState(null, "", q ? `?q=${encodeURIComponent(q)}` : location.pathname);

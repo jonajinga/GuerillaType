@@ -20,7 +20,7 @@
   var AWAY = {{ childAway.pattern | safe }};
   var MINE = {{ childBooks.mine | dump | safe }}, AT = {{ childBooks.at | dump | safe }};
   var set = function (l) { var o = Object.create(null); l.forEach(function (s) { o[s] = 1; }); return o; };
-  var mine = set(MINE), stories = set({{ childBooks.stories | dump | safe }}), quotes = set({{ childBooks.quotes | dump | safe }}), shut = set({{ childBooks.shut | dump | safe }}), authors = set({{ childBooks.authors | dump | safe }}), to = {};
+  var mine = set(MINE), stories = set({{ childBooks.stories | dump | safe }}), quotes = set({{ childBooks.quotes | dump | safe }}), shut = set({{ childBooks.shut | dump | safe }}), dares = set({{ childBooks.dares | dump | safe }}), authors = set({{ childBooks.authors | dump | safe }}), to = {};
   AT.forEach(function (n, i) { to[n] = i; });
   /* The files of quotes are drawn from by weight; these are the weights of
      the child's quotes, and the page's own cannot take their place. */
@@ -28,6 +28,11 @@
   /* What a typing or reading address names: a book of the child's, a
      story, or a text of another kind, whose name has a colon in it. */
   var text = function (s) { return !!(mine[s] || stories[s] || (s.indexOf(":") > 0 && !/^(wiki|eb):/.test(s) && !shut[s])); };
+  /* The poems picked for everyone, whose ids name no poet before two
+     hyphens, are written for grown people; the children's are elsewhere. */
+  var own = function (id) { return !!id && id.indexOf("--") < 0; };
+  /* The guide's pages on what a child's place has not. */
+  var NONE = /^\/guide\/(dialogue-test|encyclopedia-mode|1911-encyclopedia|wikipedia|plays|speeches|shelves|first-lines-and-last-lines|the-sites-book|sharing-a-run|link-previews|share-.*|leaderboards|ranked-.*|how-ranking-works|rating|weekly-.*|most-improved|teams|duels|.*-duels|best-of-three|online-now|the-daily-race|live-group-races|watching-a-race|race-replays|a-race-as-a-video|racing-signed-out|say-in-a-race|friends|finding-people|invite-links|what-friends-did|study-partners-and-rivals|books-together|camps|camp-.*|a-shared-boss|notifications|the-inbox|messages|your-public-page|what-others-can-see|signing-.*|passkeys|your-codename|accounts|account-settings|sync-between-devices|contact-and-suggestions|the-feedback-board|trading-post|gifts|gift-exchange|the-wishlist)\//;
   /* Whether a link leads to what is a child's: no adult's page, and no
      text that is closed. */
   var open = function (href) {
@@ -42,26 +47,32 @@
     if (m) { try { s = decodeURIComponent(m[2]); } catch (e) { return false; } return m[1] === "stories" ? !!stories[s] || s === "page" : !!mine[s] || s === "dictionary"; }
     if (/^\/authors\/$/.test(u.pathname)) return !q.get("a") || !!authors[q.get("a")];
     if (!/^\/(?:practice|read)(?:\/|$)/.test(u.pathname)) return true;
-    if (/^\/read/.test(u.pathname) && (q.has("eb") || q.has("wiki") || (q.has("quote") && !quotes[q.get("quote")]) || shut["song:" + q.get("song")] || shut["rhyme:" + q.get("rhyme")])) return false;
-    return q.getAll("book").every(text) && !/^(dialogue|encyclopedia|wikipedia)$/.test(q.get("mode") || "") && !q.has("dialogue") && (!q.get("qid") || !!quotes[q.get("qid")]);
+    if (/^\/read/.test(u.pathname) && (own(q.get("poem")) || q.has("eb") || q.has("wiki") || (q.has("quote") && !quotes[q.get("quote")]) || shut["song:" + q.get("song")] || shut["rhyme:" + q.get("rhyme")])) return false;
+    return q.getAll("book").every(text) && !/^(dialogue|encyclopedia|wikipedia)$/.test(q.get("mode") || "") && !q.has("dialogue") && (!q.get("qid") || !!quotes[q.get("qid")]) && !own(q.get("pid")) && !dares[q.get("challenge")];
   };
   window.__childBooks = { has: function (s) { return !!mine[s]; }, open: open, count: MINE.length };
   if (!reads(new URL(location.href))) { document.documentElement.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }
   if (window.__childAsk) document.documentElement.removeAttribute("data-room-moving");
 
+  /* A few words that promise what is not here. */
+  addEventListener("DOMContentLoaded", function () {
+    var said = { "Letters, myths, and dialogue": "Letters and myths" };
+    document.querySelectorAll("h2, h3").forEach(function (h) { var t = said[h.textContent.trim()]; if (t) h.textContent = t; });
+  });
   var link = function (row, i) { return open(row[i]); };
   var some = function (d, keep) { var o = {}; Object.keys(d).forEach(function (k) { if (keep[k]) o[k] = d[k]; }); return o; };
-  /* A day's pick that is no part of a child's place gives way to one that
+  /* A day's pick that is no part of a child's place (a poem among them,
+     since the day's poems are for everyone) gives way to one that
      is, of a later day: from the same part of the set, or, where that part
      has none, any prose or verse. No pick comes twice in a day. */
   var day = function (d, i, all) {
     if (!d || !Array.isArray(d.p)) return d;
-    var used = {}, fine = function (x) { return x && open(x.href) && !used[x.k + x.id]; };
+    var used = {}, kept = function (x) { return x && x.k !== "poem" && open(x.href); }, fine = function (x) { return kept(x) && !used[x.k + x.id]; };
     var take = function (x) { used[x.k + x.id] = 1; return x; };
     d.p.forEach(function (x) { if (fine(x)) take(x); });
     var from = function (slots) { for (var k = 1; k < all.length; k++) { var o = all[(i + k) % all.length], y = o && (o.p || []).filter(function (z) { return z && slots.indexOf(z.s) >= 0 && fine(z); })[0]; if (y) return y; } return null; };
     var p = d.p.map(function (x) {
-      if (!x || open(x.href)) return x;
+      if (!x || kept(x)) return x;
       var y = from([x.s]) || from(["prose", "verse"]);
       return y ? Object.assign({}, take(y), { s: x.s }) : null;
     }).filter(Boolean);
@@ -77,6 +88,11 @@
     "/data/authors.json": function (d) { return d.filter(function (a) { return authors[a[0]]; }).map(function (a) { return [a[0], a[1], ""]; }); },
     "/data/stories.json": function (d) { return d.filter(function (s) { return stories[s.slug]; }); },
     "/data/speeches.json": function () { return []; },
+    "/data/poetry.json": function (d) { return d.filter(function (p) { return !own(p.id); }); },
+    "/data/year-texts.json": function () { return {}; },
+    "/data/challenges.json": function (d) { return d.filter(function (c) { return open("/practice/?challenge=" + c.id); }); },
+    "/data/guide/find.json": function (d) { d.pages = d.pages.filter(function (p) { return !NONE.test(p.url); }); return d; },
+    "/data/search-pages.json": function (d) { d.pages = d.pages.filter(function (p) { return open(p.url) && !NONE.test(p.url); }); return d; },
     "/data/songs.json": function (d) { return d.filter(function (s) { return !shut["song:" + s.id]; }); },
     "/data/rhymes.json": function (d) { return Array.isArray(d) ? d.filter(function (s) { return !shut["rhyme:" + s.id]; }) : d; },
     "/data/quotes.json": function (d) { return d.filter(function (q) { return quotes[q.id]; }); },

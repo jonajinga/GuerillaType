@@ -111,7 +111,7 @@ describe("the owner's picture is the one the owner chose", () => {
     expect((await call("GET", "/auth/me", boss.h, undefined, "")).body.user.owner).toBeUndefined();
   });
 
-  it("beside the welcome's P.S. is the owner's own picture, never the beret", async () => {
+  it("beside the welcome's last lines is the owner's own picture, never the beret", async () => {
     const boss = await signIn();
     owner = boss.u.id;
     await call("PUT", "/me/picture", boss.h, { pic: "m:head:grin:teal" });

@@ -23,7 +23,7 @@ import { mulberry32 } from "../util/rng.js";
 import { FIELD } from "./constellation-field.js";
 import { lens, lay as flat } from "./constellations-place.js";
 import { plate, lay, roomOf } from "./constellations-draw.js";
-import { PICTURES } from "./constellations-pictures.js";
+import { pictureOf } from "./constellations-figures.js";
 
 const TAU = Math.PI * 2, D = Math.PI / 180, TINT = [[255, 249, 234], [255, 200, 150], [184, 208, 255]], BURST = [[C.SILVER, C.WHITE, C.GOLD], [C.ORANGE, C.GOLD, C.RED], [C.BLUE, C.SILVER, C.WHITE]];
 const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -62,7 +62,7 @@ export function createHeavens(box, { reduced = false, still = false, later = fal
   const floor = () => h - Math.min(158 * (land ? land.S : 1), h * 0.32);
   function frameOf(f) {
     /* The four sides of the figure and its picture, as they lean. */
-    const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), room = PICTURES[f.con] ? roomOf(PICTURES[f.con]) : null;
+    const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), pic = pictureOf(f.con), room = pic ? roomOf(pic) : null;
     const round = room ? Array.from({ length: 24 }, (_, i) => { const x = Math.cos((i / 24) * TAU), y = Math.sin((i / 24) * TAU); return lean ? [x * (x > 0 ? room[1] : room[3]) * 1.18, y * (y > 0 ? room[2] : room[0]) * 1.18] : [x * (x > 0 ? room[1] : room[3]), y * (y > 0 ? room[2] : room[0])]; }) : [];
     const X = [...l.stars, ...round].map(([x, y]) => [x * co - y * si, x * si + y * co]), far = (q, s) => Math.max(...X.slice(0, l.stars.length).map((v) => v[q] * s + 0.07), ...X.slice(l.stars.length).map((v) => v[q] * s));
     const R = [far(1, -1), far(0, 1), far(1, 1), far(0, -1)], top = Math.max(14, h * 0.035), high = floor() - top - 4, wide = Math.min(w - 28, 760), r = Math.min(wide / (R[1] + R[3]), high / (R[0] + R[2]));
@@ -149,7 +149,7 @@ export function createHeavens(box, { reduced = false, still = false, later = fal
   function drawHang(dt) {
     const g = hg; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!fig || from) return;
     if (whole) {
-      const a = reduced ? 9 : t - whole; if (PICTURES[fig.con]) { cut = cut || plate(PICTURES[fig.con], { r: view.r, dpr, stars: L.stars }); lay(g, cut, view.x, view.y, reduced ? 1 : ease((a - 1.4) / 1.9), { stars: L.stars, turn: view.lean }); }
+      const a = reduced ? 9 : t - whole; const pic = pictureOf(fig.con); if (pic) { cut = cut || plate(pic, { r: view.r, dpr, stars: L.stars }); lay(g, cut, view.x, view.y, reduced ? 1 : ease((a - 1.4) / 1.9), { stars: L.stars, turn: view.lean }); }
       g.lineCap = "round"; g.lineWidth = thick * 0.95; const each = Math.min(0.16, 1.6 / fig.links.length);
       fig.links.forEach(([i, j], q) => { const k = ease((a - q * each) / 0.34); if (!k) return; const [x1, y1] = starAt(i), [x2, y2] = starAt(j), d = Math.hypot(x2 - x1, y2 - y1) || 1, gap = Math.min(d * 0.2, thick * 5), ux = (x2 - x1) / d, uy = (y2 - y1) / d, l = (d - gap * 2) * k; g.strokeStyle = "rgba(255,226,166,.72)"; g.beginPath(); g.moveTo(x1 + ux * gap, y1 + uy * gap); g.lineTo(x1 + ux * (gap + l), y1 + uy * (gap + l)); g.stroke(); });
     }

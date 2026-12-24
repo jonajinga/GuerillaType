@@ -40,7 +40,7 @@ A star's size never depends on your typing. It is the star's true brightness.
 
 ### The chart of the sky
 
-Under the start screen, and under the round's last screen, is a chart of all {{ starStories.all }} constellations in two maps, north and south. The ones you have found stand out with their pictures. The rest are faint. {{ starStories.stories.length }} have a story to type so far. Press one on the chart to type it. The list under the chart holds the ones you have found and the next three, and **All** opens the rest.
+Under the start screen, and under the round's last screen, is a chart of all {{ starStories.all }} constellations in two maps, north and south. The ones you have found stand out with their pictures. The rest are faint. {{ starStories.stories.length }} have a story to type so far. Press one on the chart to type it. The list under the chart holds some you have found and the next three, and **All** opens the rest.
 
 The places and the brightness of the stars come from the records of Wikidata, which are in the public domain. The lines that join them and the pictures were drawn for this game. The fine dust around the stars is only dust.
 
