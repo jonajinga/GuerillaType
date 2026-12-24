@@ -199,7 +199,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
         : s.dots;
       const own = e.dots || e.loose != null;
       parts.push({
-        kind: "burst", faint: e.faint ? 0.42 : 1, half: e.faint ? true : undefined, held: !!e.held, t: e.t + e.lift, speed: (e.speed || 1) * (shared ? 0.78 : 1), swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, heart: e.heart || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
+        kind: "burst", faint: e.faint ? e.dim || 0.42 : 1, half: e.faint ? true : undefined, held: !!e.held, t: e.t + e.lift, speed: (e.speed || 1) * (shared ? 0.78 : 1), swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, heart: e.heart || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
         life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.holds ? s.fall : e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
         tail: e.tail ?? (e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13),
         sparks: own ? ready(dots, e.r, rand, { turn: e.turn || 0, loose: e.loose ?? 0.03, rich: e.rich || 0 }) : ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),

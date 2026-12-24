@@ -36,7 +36,7 @@ const HEARD_AHEAD_S = 0.25;
    the largest crowd has, or as many as there is room for. */
 export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, people = null, bus = () => null }) {
   const stage = createStage(box, { place, hour, season, weather, reduced, people });
-  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0, fresh = false, late = false;
+  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0, fresh = false, late = false, sparks = [];
 
   function up(events, { room = true } = {}) {
     if (!events.length) return;
@@ -46,13 +46,14 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     /* THE MOST A STAGE CAN HOLD. A quick typist asks for more light than a
        narrow stage can take without flashing. Past one opening in a second
        for each 340 px of width, a shell still answers its word
-       at once, but smaller and fainter. */
+       at once, but smaller and fainter, and in a greater rush fainter
+       still: too many sparks across one point are flashes too. */
     if (room) {
       begun = begun.filter((at) => at > now - 1.1);
       const seenNow = new Set();
       for (const e of events) if (e.kind === "shell" && e.r > u * 0.08) {
-        const k = e.group ?? e, much = begun.length >= w / 340;
-        if (much) { e.faint = true; e.r *= 0.62; e.glow = false; }
+        const k = e.group ?? e, much = begun.length / (w / 340);
+        if (much >= 1) { e.faint = true; e.r *= 0.62; e.glow = false; if (much >= 1.3) e.dim = 0.27; }
         /* A great one is two, and so is one that turns. */
         if (!seenNow.has(k)) { seenNow.add(k); const at = now + e.t + (e.lift || 0); begun.push(at); if (e.r > u * 0.38 || e.swirl) begun.push(at); }
       }
@@ -104,9 +105,11 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
       if (low || LOW.has(o.id)) burning.push({ id: o.id, x: o.x, until: stage.now + (o.wait || 0) + (o.id === "set-piece" ? 3.4 : BURNS_S) });
       up(events);
     },
+    /* Each right key of the finale is a rocket. Past nine in a second they
+       would fill the sky more often than it can hold, so they are smaller. */
     spark(o) {
-      const { w, h, u } = stage.size, rand = mulberry32(o.seed);
-      up([{ kind: "shell", t: 0, lift: o.lead || 0.3, from: o.x * w + (rand() - 0.5) * u * 0.1, x: o.x * w, y: o.y * h, r: u * 0.055, shape: "plain", c1: o.colors[0], c2: o.colors[1], life: 0.7, loud: 0.16, glow: false }], { room: false });
+      const { w, h, u } = stage.size, rand = mulberry32(o.seed), now = stage.now, many = (sparks = sparks.filter((v) => v > now - 1)).length >= 9; sparks.push(now);
+      up([{ kind: "shell", t: 0, lift: o.lead || 0.3, from: o.x * w + (rand() - 0.5) * u * 0.1, x: o.x * w, y: o.y * h, r: u * (many ? 0.026 : 0.055), shape: "plain", c1: o.colors[0], c2: o.colors[1], life: many ? 0.4 : 0.7, loud: 0.16, glow: false }], { room: false });
     },
     fizz(o) {
       const { w, h, u } = stage.size, x = o.x * w, y = o.y * h;
@@ -149,7 +152,7 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     crowd(n) { watching = n; stage.crowd(n); },
     cheer(s = 0.9) { if (!reduced) stage.cheer(s); },
     resize(w, h) { stage.resize(w, h); stage.crowd(watching || 100); opened = []; },
-    clear() { hush(); later = []; opened = []; burning = []; hangs = 0; stage.clear(); },
+    clear() { hush(); later = []; sparks = []; opened = []; burning = []; hangs = 0; stage.clear(); },
     remove() { hush(); later = []; stage.remove(); },
     get now() { return stage.now; }, get people() { return stage.people; }, get place() { return here; }, get spare() { return stage.spare; },
     get held() { return hangs; }, get pictures() { return stage.pictures; }, get stills() { return reduced && stage.now - stillAt < 3 ? stills : 0; }, get flying() { return !reduced && stage.now < ends ? 1 : 0; }, get stage() { return stage; },
