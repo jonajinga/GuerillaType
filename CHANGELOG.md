@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 896: a squirrel in the snow, and a wombat in the shade (2026-12-24)
+
+- A fifth subject, Astronomy, and its first unit, Day, night, and seasons, for age 11 and up (art/stories/seasons.mjs, art/subjects/astronomy-seasons.mjs). Twelve lines, six terms, and six questions, from twelve pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-seasons.md). The axis leans the same way in every picture, and only the Sun changes sides.
+- The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-astronomy.md.
+- A subject's card shows its count of units only once one is done (src/courses.njk, src/assets/js/pages/courses-page.js): "0/6" told a newcomer little, and the fifth card needed the room under the page's ceiling. The courses gate looks for it.
+
 ## Release 895: a mole, a mouse, and a small lamp (2026-12-24)
 
 - Physics' sixth unit and its last, Electricity, for age 11 and up (art/stories/electricity.mjs, art/subjects/physics-electricity.mjs). Twelve lines, six terms, and six questions, from four pages of one public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-electricity.md). The electrons stand 40 apart all around the circuit, start together, and come out of the lamp as many as went in.
