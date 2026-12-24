@@ -18,6 +18,7 @@ Somebody who had not written it opened the pages, read the words before anything
 - **A computer's memory is not like a person's.** Nothing here remembers or forgets.
 - **Reading.** In some old machines reading cleared a ring, and the machine wrote it back at once. The line says that the byte stays where it was, which is so in both kinds.
 - **An address is not what is there.** The number is on a plate outside the box.
+- **1 byte at each address** is so on this wall, and in nearly every computer now. It was not so in the old ones that the sources tell of: there an address held a longer run of bits, 39 in one and 16 in another.
 - **"Most quick memory".** The rings and the woven wire kept their bits with no power, so the line does not say "all".
 - **Dark lamps with no power are not 0s.** The board keeps no byte at all.
 - **1,000 or 1,024.** A caption says that some people count the second, and no question turns on it.
