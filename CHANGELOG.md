@@ -22,7 +22,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Writing well's second unit, The comma, for age 11 and up (art/stories/comma.mjs, art/subjects/writing-comma.mjs). Eleven lines, six terms, and six questions, from rules 2, 3, and 4 of the 1918 text, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-comma.md). Approved by the coordinating session in the owner's place.
 
-## Release tba-subject-writing: a farmer with a goat's tail (2026-12-24)
+## Release 872: a farmer with a goat's tail (2026-12-24)
 
 - A third subject, Writing well, and its first unit, The sentence, for age 11 and up (art/stories/sentence.mjs, art/subjects/writing-sentence.mjs). Twelve lines, five terms, and six questions, from the 1918 text of one book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-sentence.md). Approved by the coordinating session in the owner's place.
 - A line may be a sentence mended (src/assets/js/story/mend.js): the one at fault stands over it, its fault underlined, and is said to a screen reader with its marks by name.
@@ -232,6 +232,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Everything that loops is a layer moved or faded, and it stops out of view and on a hidden page. A device where more than a quarter of 60 frames come late has the scene still for that visit.
 - The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
 - New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
+- It rests, and is not painted, while a run is on or a game covers the page: behind a phone's keyboard the foot can count as in view (gate footer, part F).
 
 ## Release 839: the keyboard you build is the one you type on (2026-12-23)
 
