@@ -28,8 +28,6 @@ const NEVER = [
    goes here only when it is a sign-in session, a proper name, or a
    real file name, never to excuse copy that should be rewritten. */
 const ALLOWED = [
-  // The footer's line, in the owner's own words (24 November 2026).
-  "Power to the typists!",
   // "session" in the one sense the glossary keeps: being signed in.
   "one cookie holds your session",           // guide, privacy (the cookie)
   "one first-party cookie holds your session", // privacy

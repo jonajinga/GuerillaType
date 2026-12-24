@@ -393,7 +393,11 @@ const TYPES = {
   ".avif": "image/avif", ".webp": "image/webp", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".m4a": "audio/mp4",
   ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8",
 };
-/* Cloudflare Pages answers ranges; so does this server, as a 206. */
+/* A data host gives the part asked for, as a 206, and so does this
+   server at first. Cloudflare Pages does not: it gives the whole file,
+   200, and says nothing of parts. `pages` makes this server answer for
+   /assets/audio/ as Pages does. */
+let pages = false;
 const served = [];
 /* Set by V: the pages then name this server as their data host, whose
    clock runs `ahead`, and whose files may be `gone`. */
@@ -405,15 +409,17 @@ const server = createServer(async (req, res) => {
     if (host) res.setHeader("Date", new Date(Date.now() + host.ahead * 1000).toUTCString());
     if (host && p.startsWith("/audio/")) {
       if (host.gone) { served.push({ path: u.pathname, range: req.headers.range || "" }); res.writeHead(404); res.end(); return; }
-      p = BG_MUSIC.find((t) => t.seconds > 250).file;
+      const mine = BG_MUSIC.find((t) => t.file.endsWith(`/${p.split("/").pop()}`));
+      p = (mine || BG_MUSIC.find((t) => t.seconds > 250)).file;
     }
     let file = join(SITE, p);
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, "index.html");
     let body = await readFile(file);
-    if (host && file.endsWith(".html")) body = Buffer.from(String(body).replace(/<meta content="" name="?gt-data"?/, `<meta content="${B}" name=gt-data`));
+    if (host && !host.none && file.endsWith(".html")) body = Buffer.from(String(body).replace(/<meta content="" name="?gt-data"?/, `<meta content="${B}" name=gt-data`));
     const type = TYPES[extname(file)] || "application/octet-stream";
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
     served.push({ path: u.pathname, range: req.headers.range || "" });
+    if (pages && u.pathname.startsWith("/assets/audio/")) { res.writeHead(200, { "Content-Type": type, "Content-Length": body.length, "Cache-Control": "public, max-age=31536000, immutable" }); res.end(body); return; }
     if (range && p.startsWith("/assets/audio/")) {
       const start = range[1] ? Number(range[1]) : 0, end = range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
       res.writeHead(206, { "Content-Type": type, "Content-Range": `bytes ${start}-${end}/${body.length}`, "Accept-Ranges": "bytes", "Content-Length": end - start + 1, "Cache-Control": "public, max-age=31536000, immutable" });
@@ -761,6 +767,50 @@ console.log("\nT. stations");
   await ctx.close();
 }
 
+/* ── W. the site's own music, where parts come and where they do not ── */
+console.log("\nW. the site's own music, from the data host and from Pages");
+{
+  const st = BG_STATIONS[0], one = BG_MUSIC.find((t) => t.seconds > 200);
+  const hook = (by) => { const now = Date.now.bind(Date); Date.now = () => now() + by * 1000; const A = window.Audio; window.Audio = function (...a) { const e = new A(...a); (window.__els = window.__els || []).push(e); return e; }; };
+  const where = (p) => p.evaluate(() => { const l = (window.__els || []).filter((x) => !x.paused), e = l.at(-1); return e ? { at: e.currentTime, n: l.length, muted: e.muted, blob: e.src.startsWith("blob:") } : { at: -1, n: 0 }; });
+  const asked = (dir) => served.filter((x) => x.path.startsWith(dir)).length;
+  /* Each way the file may come: the data host; Pages alone, whole; and a
+     data host that has it not, with Pages behind it. */
+  for (const [name, h, whole] of [["from the data host", { gone: false }, true], ["whole, as Pages gives it", null, true], ["with the data host gone", { gone: true }, true]]) {
+    setDataBase({ origin: "" });
+    /* Half a minute into a piece, by both clocks. */
+    let from = Date.now() / 1000; { const a = bgOnAir(st, from); from += a.left + 40; }
+    const by = from - Date.now() / 1000;
+    host = { ahead: by, gone: !!(h && h.gone), none: !h }; pages = whole;
+    const { ctx, p } = await fresh(DESK, { bgSound: st.id });
+    await ctx.addInitScript(hook, by);
+    await practice(p); served.length = 0;
+    await p.click(".bg-float");
+    let s = await until(p, (x) => x.status === "playing"); await p.waitForTimeout(1500);
+    const off = async () => { if (h) setDataBase({ origin: B }); const a = bgOnAir(st, Date.now() / 1000 + by), w = await where(p); setDataBase({ origin: "" }); return { ...w, off: Math.abs(w.at - a.at), id: a.piece.id }; };
+    let w = await off(); s = await STATE(p);
+    const via = h && !h.gone ? asked("/audio/") > 0 && asked("/assets/audio/") === 0 : asked("/assets/audio/") > 0 && w.blob === true;
+    chk(s.status === "playing" && s.track === w.id && w.off < 2 && w.n === 1 && !w.muted && via, `a station keeps to the clock ${name}`, JSON.stringify({ ...w, status: s.status, track: s.track, via }));
+    await p.evaluate(() => { const a = document.createElement("a"); a.href = "/privacy/"; document.body.append(a); a.click(); });
+    await p.waitForURL("**/privacy/"); await p.waitForLoadState("load"); s = await until(p, (x) => x.status === "playing"); await p.waitForTimeout(1500);
+    w = await off(); s = await STATE(p);
+    chk(s.status === "playing" && w.off < 2 && w.n === 1 && !w.muted, "and over a link", JSON.stringify({ ...w, status: s.status }));
+    await ctx.close();
+    /* One piece, left at a place, goes on from it. */
+    const m = await fresh(DESK, { bgSound: one.id });
+    await m.ctx.addInitScript(hook, 0);
+    await practice(m.p); await m.p.click(".bg-float"); await until(m.p, (x) => x.status === "playing");
+    await m.p.evaluate(() => { const e = window.__els.filter((x) => !x.paused).pop(); window.__was = e.currentTime; });
+    await m.p.evaluate(() => { const r = JSON.parse(sessionStorage.getItem("tt:bg-resume") || "null"); window.addEventListener("pagehide", () => { const x = JSON.parse(sessionStorage.getItem("tt:bg-resume") || "null"); if (x) { x.time = 60; sessionStorage.setItem("tt:bg-resume", JSON.stringify(x)); } }); return r; });
+    await m.p.evaluate(() => { const a = document.createElement("a"); a.href = "/privacy/"; document.body.append(a); a.click(); });
+    await m.p.waitForURL("**/privacy/"); await m.p.waitForLoadState("load"); await until(m.p, (x) => x.status === "playing"); await m.p.waitForTimeout(1200);
+    const at = await where(m.p);
+    chk(at.at > 59 && at.at < 70 && at.n === 1 && !at.muted, "and a piece left at a minute goes on from there", JSON.stringify(at));
+    await m.ctx.close();
+  }
+  host = null; pages = false;
+}
+
 /* ── V. the stations' pieces on the data host ── */
 console.log("\nV. the pieces on the data host");
 {
@@ -841,7 +891,7 @@ console.log("\nN. Settings");
   const opts = await p.$$eval("#pref-bgSound option", (os) => os.map((o) => o.value));
   const groupsN = await p.$$eval("#pref-bgSound optgroup", (gs) => gs.map((g) => g.label));
   chk(BG_SOUNDS.every((s) => opts.includes(s.id)) && opts.length === BG_SOUNDS.length, "the picker lists every sound", `${opts.length} of ${BG_SOUNDS.length}`);
-  chk(JSON.stringify(groupsN) === JSON.stringify(["Stations", "Made in your browser", "Recorded", "Music"]), "grouped: stations, made in your browser, recorded, music", groupsN.join(", "));
+  chk(JSON.stringify(groupsN) === JSON.stringify([...new Set(BG_STATIONS.map((x) => x.group)), "Made in your browser", "Recorded", "Music"]) && BG_STATIONS.every((x) => x.group), "grouped: the stations by kind, made in your browser, recorded, music", groupsN.join(", "));
   const base = await p.evaluate(() => ({ sound: document.getElementById("pref-bgSound").value, vol: document.getElementById("pref-bgVolume").value, first: document.getElementById("pref-bgFirstKey").checked, play: document.getElementById("bg-play").disabled }));
   chk(base.sound === "off" && base.vol === "30" && base.first === false && base.play, "off at first, 30%, the switch off, Play waiting for a choice", JSON.stringify(base));
   await p.selectOption("#pref-bgSound", "m-goldberg-aria").catch(() => p.selectOption("#pref-bgSound", BG_MUSIC[0].id));

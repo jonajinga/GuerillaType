@@ -355,6 +355,7 @@ if (ON) {
     await p.fill("#signin-email", "b@example.com");
     await p.click("#signin-email-send");
     await p.waitForTimeout(1200);
+    for (let i = 0; i < 80 && !(seen.sent.length >= 2); i++) await p.waitForTimeout(100);
     chk(seen.sent.length === 2 && seen.sent[1].token === "token-2", "a second link asks for a second token", JSON.stringify(seen.sent));
     chk(!seen.errors.length, "no page error", seen.errors.join(" | "));
     await ctx.close();
@@ -377,6 +378,7 @@ if (ON) {
     await p.keyboard.press("Enter");
     await p.click("#signin-email-send");
     await p.waitForTimeout(1200);
+    for (let i = 0; i < 80 && !seen.sent.length; i++) await p.waitForTimeout(100);
     chk(seen.sent.length === 1 && !!seen.sent[0].token, `${theme}: answered, the link is asked for`, JSON.stringify(seen.sent));
     await ctx.close();
   }

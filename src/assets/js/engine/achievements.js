@@ -274,9 +274,10 @@ export const GAME_KEYS = {
   golf: ["golf-short", "golf-long", "golf-daily"],
   skyline: ["skyline-classic", "skyline-sprint"],
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
-  fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair", "fireworks-endless"],
+  fireworks: ["fireworks-show", "fireworks-endless"],
   fire: ["fire-short", "fire-long", "fire-calm", "fire-tonight", "fire-watch"],
   starbystar: ["starbystar-figure", "starbystar-daily", "starbystar-north", "starbystar-south"],
+  worldbyworld: ["worldbyworld-world"],
   crew: ["crew-mail"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */
@@ -284,9 +285,11 @@ export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprin
 /* Punctuation Storm's four modes, each in either length: 90 seconds, or
    endless, as every storm was until December 22, 2026. */
 export const STORM_MODES = [["storm", "storm-mixed-90"], ["storm-prose", "storm-prose-90"], ["storm-code", "storm-code-90"], ["storm-numbers"]];
+/* Fireworks' two: a show, which took the place of three, and Endless. */
+export const FIREWORKS_MODES = [["fireworks-show", "fireworks-square", "fireworks-harbor", "fireworks-fair"], ["fireworks-endless"]];
 const ALL_GAME_KEYS = Object.values(GAME_KEYS).flat();
 /* Every mode of every game, a mode of two lengths being one. */
-export const ALL_MODES = Object.entries(GAME_KEYS).flatMap(([g, keys]) => (g === "catch" ? CATCH_MODES : g === "storm" ? STORM_MODES : keys.map((k) => [k])));
+export const ALL_MODES = Object.entries(GAME_KEYS).flatMap(([g, keys]) => (g === "catch" ? CATCH_MODES : g === "storm" ? STORM_MODES : g === "fireworks" ? FIREWORKS_MODES : keys.map((k) => [k])));
 /* The modes of the games that were retired (Word Stack and Word Snake,
    release 127). Their bests stay in a profile as they were saved; their
    achievements stay in the catalog, marked `retired` (below). */
@@ -298,7 +301,10 @@ export const RETIRED_GAME_KEYS = {
    which gave way to Keep the Fire, and Boss Battle's Normal and Hard, which
    its rebuilding replaced. What was done in one still counts toward its
    game's bests and totals; no achievement asks for it. */
-export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"] };
+export const RETIRED_MODE_KEYS = { stars: ["stars-survival"], boss: ["boss-normal", "boss-hard"], fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"] };
+/* Fireworks' Show took the place of a show in each of three places, and a
+   round in any of those was one in it (games/kept.js). */
+const placesOf = (p) => { const f = ((p && p.gameStats) || {}).fireworks; return new Set([...(f && Array.isArray(f.places) ? f.places : []), ...RETIRED_MODE_KEYS.fireworks.filter((k) => gameSum(p, [k], "rounds") > 0).map((k) => k.slice(10))]).size; };
 /* The record, Typing Race's ghost that is the fastest run posted on a text.
    Only the build with accounts has it, so it stands apart: no achievement
    asks for it, and a round or a win there counts toward Typing Race's. */
@@ -313,7 +319,7 @@ const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
 const gameSum = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => t + (Number(m[field]) || 0), 0);
 const gameMax = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => Math.max(t, Number(m[field]) || 0), 0);
 const shellCount = (p) => { const f = ((p && p.gameStats) || {}).fireworks; return f && Array.isArray(f.shells) ? new Set(f.shells).size : 0; };
-const figuresFound = (p) => { const f = ((p && p.gameStats) || {}).starbystar; return f && f.figures && typeof f.figures === "object" ? Object.values(f.figures).filter((v) => v && Number(v.n) > 0).length : 0; };
+const figuresFound = (p, game = "starbystar") => { const f = ((p && p.gameStats) || {})[game]; return f && f.figures && typeof f.figures === "object" ? Object.values(f.figures).filter((v) => v && Number(v.n) > 0).length : 0; };
 /* A round in each mode, in either of its lengths. */
 const playedEach = (p, modes) => modes.every((keys) => gameSum(p, keys, "rounds") > 0);
 const playedAll = (p, keys) => keys.every((k) => gameSum(p, [k], "rounds") > 0);
@@ -1131,9 +1137,9 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => gameModes(p, /^catch-/).some(([, m]) => (Number(m.bestStreak) || 0) >= 25), requires: fromGame },
   { id: "game-catch-50", name: "Word catcher", desc: "Catch 50 words in one round of Catch the Word.", group: "Catch the Word",
     test: (p) => gameModes(p, /^catch-/).some(([, m]) => (Number(m.bestCount) || 0) >= 50), requires: fromGame },
-  { id: "game-race-60", name: "Ghost at 60", desc: "Beat the 60 wpm ghost in Typing Race.", group: "Typing Race",
+  { id: "game-race-60", name: "Past the boar", desc: "Beat the boar, at 60 wpm, in Typing Race.", group: "Typing Race",
     test: (p) => raceWon(p, "race-medium"), requires: fromGame },
-  { id: "game-race-100", name: "Ghost at 100", desc: "Beat the 100 wpm ghost in Typing Race.", group: "Typing Race",
+  { id: "game-race-100", name: "Past the fox", desc: "Beat the fox, at 100 wpm, in Typing Race.", group: "Typing Race",
     test: (p) => raceWon(p, "race-pro"), requires: fromGame },
   { id: "game-boss-win", name: "Gauntlet", desc: "Defeat all five bosses in Boss Battle.", group: "Boss Battle",
     test: (p) => gameModes(p, /^boss-/).some(([, m]) => (Number(m.wins) || 0) > 0), requires: fromGame },
@@ -1491,9 +1497,9 @@ export const ALL_ACHIEVEMENTS = [
   { id: "catch-total-1000", name: "A thousand caught", desc: "Catch 1,000 words in all in Catch the Word.", group: "Catch the Word", test: (p) => gameSum(p, GAME_KEYS.catch, "totalCaught") >= 1000, requires: fromGame },
   { id: "catch-all-modes", name: "Every way to catch", desc: `Finish a round in each of the ${countWord(CATCH_MODES.length)} modes of Catch the Word.`, group: "Catch the Word", test: (p) => playedEach(p, CATCH_MODES), requires: fromGame },
 
-  { id: "race-40", name: "Ghost at 40", desc: "Beat the 40 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-easy"), requires: fromGame },
-  { id: "race-80", name: "Ghost at 80", desc: "Beat the 80 wpm ghost in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-hard"), requires: fromGame },
-  { id: "race-best", name: "Faster than yourself", desc: "Beat the ghost of your fastest win in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-best"), requires: fromGame },
+  { id: "race-40", name: "Past the toad", desc: "Beat the toad, at 40 wpm, in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-easy"), requires: fromGame },
+  { id: "race-80", name: "Past the wolf", desc: "Beat the wolf, at 80 wpm, in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-hard"), requires: fromGame },
+  { id: "race-best", name: "Faster than yourself", desc: "Beat your own fastest win in Typing Race.", group: "Typing Race", test: (p) => raceWon(p, "race-best"), requires: fromGame },
   { id: "race-120", name: "A win at 120 wpm", desc: "Win a race in Typing Race at 120 wpm or faster.", group: "Typing Race", test: (p) => gameMax(p, RACE_EVER, "highScore") >= 120, requires: fromGame },
   { id: "race-wins-10", name: "Ten wins", desc: "Win 10 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "wins") >= 10, requires: fromGame },
   { id: "race-wins-50", name: "Fifty wins", desc: "Win 50 races in Typing Race.", group: "Typing Race", test: (p) => gameSum(p, RACE_EVER, "wins") >= 50, requires: fromGame },
@@ -1558,13 +1564,15 @@ export const ALL_ACHIEVEMENTS = [
      kept in gameStats.fireworks. */
   { id: "fireworks-shells-4", name: "Four shells", desc: "Earn four of the twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 4, requires: fromGame },
   { id: "fireworks-shells-12", name: "The full box", desc: "Earn all twelve shells of Fireworks.", group: "Fireworks", test: (p) => shellCount(p) >= 12, requires: fromGame },
-  { id: "fireworks-all-modes", name: "Every sky", desc: `Finish a show in each of the three places of Fireworks.`, group: "Fireworks", test: (p) => playedAll(p, ["fireworks-square", "fireworks-harbor", "fireworks-fair"]), requires: fromGame },
+  { id: "fireworks-all-modes", name: "Every sky", desc: "Finish a show in three places of Fireworks.", group: "Fireworks", test: (p) => placesOf(p) >= 3, requires: fromGame },
   { id: "fire-dawn", name: "Still burning", desc: "Keep the fire until dawn in a short or long night of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 1, requires: fromGame },
   { id: "fire-dawn-10", name: "Ten dawns", desc: "Keep the fire until dawn on ten nights of Keep the Fire.", group: "Keep the Fire", test: (p) => gameSum(p, GAME_KEYS.fire, "wins") >= 10, requires: fromGame },
   { id: "fire-all-modes", name: "Every night", desc: `Finish a night in each of the ${countWord(GAME_KEYS.fire.length)} modes of Keep the Fire.`, group: "Keep the Fire", test: (p) => playedAll(p, GAME_KEYS.fire), requires: fromGame },
   { id: "starbystar-first", name: "First light", desc: "Type a whole constellation in Star by Star.", group: "Star by Star", test: (p) => figuresFound(p) >= 1, requires: fromGame },
   { id: "starbystar-8", name: "Eight lights", desc: "Find eight constellations in Star by Star.", group: "Star by Star", test: (p) => figuresFound(p) >= 8, requires: fromGame },
   { id: "starbystar-dawn", name: "Until dawn", desc: "Type through a night of Star by Star.", group: "Star by Star", test: (p) => gameSum(p, GAME_KEYS.starbystar, "wins") >= 1, requires: fromGame },
+  { id: "worldbyworld-first", name: "Out of the dark", desc: "Type a whole world in World by World.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 1, requires: fromGame },
+  { id: "worldbyworld-5", name: "Five worlds", desc: "Type five worlds in World by World.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 5, requires: fromGame },
   { id: "crew-leg", name: "First leg", desc: "Make a leg of All Hands.", group: "All Hands", test: (p) => gameMax(p, GAME_KEYS.crew, "bestCount") >= 1, requires: fromGame },
   { id: "crew-mail", name: "The mail is in", desc: "Bring the mail in on a run of All Hands.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "wins") >= 1, requires: fromGame },
   { id: "crew-clean", name: "Every word heard", desc: "Finish a run of All Hands with a leg made and every call of yours clean.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "cleanRuns") >= 1, requires: fromGame },

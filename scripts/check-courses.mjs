@@ -38,8 +38,12 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
 /* One more, for Writing well alone (approved in the owner's place, December 24, 2026): its rules are those of
    one book, which is in the public domain, and no public body has its text. Nothing from a later edition.
    For what that book says little of, a federal manual of 1928 and a later printing of it that agrees, in the
-   text of the scans that their office had made. */
-const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
+   text of the scans that their office had made. How computers work has one old book as well, out of copyright,
+   for the rule that true is 1 and false is 0: no public body's page was found that says so. And it has the
+   standards of the Internet, pages of the body that keeps the web's, and a short history of the web, each
+   by its own address. */
+const RFC = "https://www.rfc-editor.org/rfc/rfc";
+const BOOKS = { computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 /* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
    mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens
@@ -86,6 +90,8 @@ for (const { s, u } of UNITS) {
   chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') && /class="(?:[^"]* )?[a-z]+-names"/.test(scene.svg), "nothing runs by itself, and the names can be taken away");
   const kb = gzipSync(J({ story, scene, unit: { ...u, story: 0, scene: 0 } }), { level: 9 }).length / 1024;
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
+  /* A card's style sheet sizes every svg in it, so one inside another would be stretched over the whole card. */
+  chk((u.scene.svg.match(/<svg\b/g) || []).length === 1, "it is one svg, with none inside it");
 
   console.log("C. the check");
   const wrong = u.check.filter((q) => !mark(q.answer, q).right || mark("", q).right || mark("I do not know", q).right || mark(q.ask.replace(/.*"(.+)".*/, "$1"), q).right || mark(q.seen || "", q).right);

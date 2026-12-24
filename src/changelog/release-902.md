@@ -1,7 +1,7 @@
 ---
 release: 902
 date: 2026-12-24
-order: 938
+order: 940
 title: "A goat, a marmot, and a ball that never lands"
 labels: [lessons]
 ---

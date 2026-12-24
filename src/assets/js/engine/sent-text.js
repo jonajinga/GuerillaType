@@ -50,11 +50,11 @@ export const isSentHead = (head) => /^﻿?\s*\{\s*"guerillatype"\s*:\s*"text"\s*
 const nf = new Intl.NumberFormat("en-US");
 
 export const MSG = {
-  damaged: "This file could not be read as a text. It may be damaged or cut short. Ask the sender to save the file again, then add it here.",
-  notText: "This JSON file is not a text sent from GuerillaType. Choose a file saved with Send as a file, or add a text file.",
-  newer: (v) => `This file was made by a newer version of GuerillaType (its version is ${v}). Reload this page to get the newest one and add the file again. If it is still refused, ask the sender for a plain text file.`,
+  damaged: "This file could not be read. Ask the sender to save it again.",
+  notText: "This is not a text sent from GuerillaType. Choose a file saved with Send as a file, or add a text file.",
+  newer: (v) => `A newer GuerillaType made this file (version ${v}). Reload this page and add it again, or ask the sender for a plain text file.`,
   empty: "This file has no words in it. Ask the sender to save it again.",
-  tooBig: (n, max) => `This file is too large to read: ${nf.format(n)} bytes, and a text of up to ${nf.format(max)} characters is read. Nothing was added.`,
+  tooBig: (n, max) => `This file is too large: ${nf.format(n)} bytes, and a text may be ${nf.format(max)} characters. Nothing was added.`,
   tooLong: (n, max) => `This text has ${nf.format(n)} characters, and this browser keeps up to ${nf.format(max)} characters in one text. Nothing was added.`,
   tooMany: "This file holds more chapters or parts than a text can have. Nothing was added.",
 };

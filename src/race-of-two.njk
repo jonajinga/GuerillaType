@@ -1,0 +1,69 @@
+---
+layout: layouts/base.njk
+title: "A race of two"
+description: "Two people race at one keyboard, each against their own usual speed. One types on the left half and one on the right, or they take turns."
+permalink: /games/race-of-two/
+pageSlug: race-of-two
+typed: true
+hideBreadcrumbs: true
+hidePageHeader: true
+noGift: true
+---
+{#- A race of two (plans/families.md, F7; pages/race-of-two-page.js): two
+    people, one keyboard, and a train that goes at each one's own usual
+    speed. The names stay on this computer, no speed is kept, and nothing is
+    sent. The road and its cars are Typing Race's (games/course/). -#}
+<div class="duo" id="duo" data-phase="start">
+  <header class="duo__bar">
+    <a class="btn btn--quiet btn--icon" id="duo-leave" href="/games/" aria-label="Games" data-tip="Games">{% inlineSvg "chevron-left" %}</a>
+    <h1 class="duo__title" id="duo-title">A race of two</h1>
+    {%- if site.gameSounds %}
+    <button type="button" class="btn btn--quiet btn--icon" id="duo-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds"><span data-on>{% inlineSvg "volume-2" %}</span><span data-off>{% inlineSvg "volume-x" %}</span></button>
+    {%- endif %}
+    <a class="info-btn" href="{{ 'a-race-of-two' | guideHref }}" aria-label="About the race of two" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+  </header>
+  {% infoSheet "page-about", "About the race of two", "a-race-of-two" %}<p class="info-sheet__lede">The train goes at your own usual speed, whoever you are, so a child and a grown-up have the same thing to beat.</p>{% endinfoSheet %}
+
+  <div class="duo__stage" id="duo-stage">
+    <div class="duo__scene" id="duo-scene" aria-hidden="true"></div>
+    <p class="duo__cue" id="duo-cue"></p>
+    <div class="duo__count" id="duo-count" aria-hidden="true"></div>
+    <p class="duo__who" id="duo-who"></p>
+    <p class="duo__held" id="duo-press">Press any key</p>
+    <div class="duo__left" id="duo-left" aria-hidden="true"></div>
+  </div>
+
+  <div class="duo__plates" id="duo-plates">
+    {%- for side in ["Left", "Right"] %}
+    <section class="duo__p" id="duo-p{{ loop.index0 }}" aria-label="{{ side }} half">
+      <input class="duo__name" id="duo-n{{ loop.index0 }}" maxlength="14" placeholder="Name" aria-label="Name, {{ side | lower }} half" autocomplete="off" spellcheck="false">
+      <p class="duo__words" aria-hidden="true" translate="no"><span class="duo__word"></span><span class="duo__next"></span></p>
+      <div class="duo__keys" aria-hidden="true"></div>
+    </section>
+    {%- if loop.first %}
+    <button type="button" class="btn btn--icon duo__swap" id="duo-swap" aria-label="Swap sides" data-tip="Swap sides">{% inlineSvg "arrow-left-right" %}</button>
+    {%- endif %}
+    {%- endfor %}
+  </div>
+
+  <div class="duo__start" id="duo-start">
+    <div class="tabs" id="duo-how" role="group" aria-label="How to race">
+      <button type="button" class="tabs__btn" data-how="together" aria-pressed="true">Together</button>
+      <button type="button" class="tabs__btn" data-how="turns" aria-pressed="false">By turns</button>
+    </div>
+    <button type="button" class="btn btn--primary btn--big" id="duo-go" disabled>Start</button>
+  </div>
+
+  <section class="duo__end" id="duo-end" aria-labelledby="duo-told" hidden>
+    <h2 class="duo__told" id="duo-told" tabindex="-1"></h2>
+    <p class="duo__lost" id="duo-lost" hidden>This keyboard loses keys when two are pressed at once.</p>
+    <div class="duo__acts">
+      <button type="button" class="btn btn--primary btn--big" id="duo-again">Again</button>
+      <button type="button" class="btn btn--big" id="duo-turns" hidden>By turns</button>
+      <button type="button" class="btn btn--big" id="duo-change">Change</button>
+    </div>
+  </section>
+  <input class="duo__field" id="duo-field" aria-label="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1">
+  <p class="visually-hidden" id="duo-say" role="status"></p>
+</div>
+<script type="module" src="/assets/js/pages/race-of-two-page.js?v={{ cssVersion }}"></script>

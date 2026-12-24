@@ -39,10 +39,25 @@
     {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
     <div class="gx-start__panel">
       {%- set tabs = [] %}{% for m in g.modes %}{% if not m.endlessOf %}{% set tabs = (tabs.push(m), tabs) %}{% endif %}{% endfor %}
+      {%- if g.folds %}
+      {#- A choice as one picture that opens the others (games/folds.js), for
+          each row the game names in `folds`: "modes", "picks", or both. A
+          folded mode has a picture, <game>-mode-<mode>.webp. The first mode's
+          is in the page, since it is the largest thing there; the others
+          wait until the row is opened. -#}
+      <div class="gx-folds">
+        {%- if "modes" in g.folds %}
+        <button type="button" class="gx-fold" data-gx-fold="gx-modes" aria-expanded="false" aria-controls="gx-modes"><img src="/assets/img/games/{{ g.id }}-mode-{{ tabs[0].id }}.webp" fetchpriority="high" alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">{{ "Speed" if tabs[0].ghost else "Mode" }}, </span><span class="gx-fold__name">{{ tabs[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
+        {%- endif %}
+        {%- if "picks" in g.folds %}
+        <button type="button" class="gx-fold" data-gx-fold="gx-picks" aria-expanded="false" aria-controls="gx-picks"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">{{ g.picks.name }}, </span><span class="gx-fold__name">{{ g.picks.list[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
+        {%- endif %}
+      </div>
+      {%- endif %}
       {#- A game of one mode has nothing to choose, so its tab is not shown. #}
-      <div class="tabs gx-modes{% if tabs[0].icon %} gx-modes--icons{% endif %}" role="group" aria-label="Mode"{% if tabs.length == 1 %} hidden{% endif %}>
+      <div class="tabs gx-modes{% if tabs[0].icon %} gx-modes--icons{% endif %}{% if g.folds and "modes" in g.folds %} gx-modes--drawn{% endif %}" id="gx-modes" role="group" aria-label="Mode"{% if tabs.length == 1 or (g.folds and "modes" in g.folds) %} hidden{% endif %}>
         {%- for m in tabs %}
-        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"{% if m.icon %} data-tip="{{ m.label }}" data-tip-quiet{% endif %}>{% if m.icon %}{% inlineSvg m.icon, 24 %}{% endif %}<span class="gx-mode__label{% if m.icon %} visually-hidden{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best{% if m.icon %} visually-hidden{% endif %}" data-gx-best></span></button>
+        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"{% if m.icon %} data-tip="{{ m.label }}" data-tip-quiet{% endif %}>{% if m.icon %}{% inlineSvg m.icon, 24 %}{% endif %}{% if g.folds and "modes" in g.folds %}<img src="/assets/img/games/{{ g.id }}-mode-{{ m.id }}.webp" loading="lazy" alt="" width="320" height="200" decoding="async">{% endif %}<span class="gx-mode__label{% if m.icon %} visually-hidden{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best{% if m.icon %} visually-hidden{% endif %}" data-gx-best></span></button>
         {%- endfor %}
       </div>
       {%- if tabs[0].icon %}
@@ -53,17 +68,27 @@
       {%- endif %}
       <p class="gx-start__line" id="gx-mode-line" role="status" hidden></p>
       {%- if g.fires %}
-      {#- Which fire burns (Keep the Fire): a small picture of each. It is a look and changes no rule, so it has no sentence. -#}
-      <div class="gx-fires" role="group" aria-label="Fire">
+      {#- Which fire burns, and where (Keep the Fire): two pictures, each of
+          which opens its own row when it is pressed (games/folds.js). Both
+          are looks and change no rule, so they have no sentence. -#}
+      <div class="gx-folds">
+        <button type="button" class="gx-fold" data-gx-fold="gx-fires" aria-expanded="false" aria-controls="gx-fires"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">Fire, </span><span class="gx-fold__name">{{ g.fires[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
+        {%- if g.firePlaces %}
+        <button type="button" class="gx-fold" data-gx-fold="gx-places" aria-expanded="false" aria-controls="gx-places"><img alt="" width="320" height="200" decoding="async"><span class="gx-fold__say"><span class="visually-hidden">Place, </span><span class="gx-fold__name">{{ g.firePlaces[0].label }}</span>{% inlineSvg "chevron-down" %}</span></button>
+        {%- endif %}
+      </div>
+      <div class="gx-picks" id="gx-fires" role="group" aria-label="Fire" hidden>
         {%- for f in g.fires %}
-        <button type="button" class="gx-firekey" data-gx-fire="{{ f.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-label="{{ f.label }}" data-gx-fire-name="{{ f.label }}"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path fill="#33241c" d="M5 27.5h22a1.5 1.5 0 0 1 0 3H5a1.5 1.5 0 0 1 0-3z"/><path fill="{{ f.colors[0] }}" d="M16 2c1 5 8 8 8 16a8 8 0 0 1-16 0c0-4 2-6 3-9 1 2 2 3 3 3 0-4 1-7 2-10z"/><path fill="{{ f.colors[1] }}" d="M16 10c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 1 1 1 2 2 2 0-3 0-5 1-7z"/><path fill="{{ f.colors[2] }}" d="M16 18c1 1 2 2 2 4a2 2 0 0 1-4 0c0-2 1-3 2-4z"/></svg></button>
+        <button type="button" class="gx-pick" data-gx-fire="{{ f.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="/assets/img/games/{{ g.id }}-{{ f.id }}.webp" alt="" width="320" height="200" decoding="async"><span>{{ f.label }}</span></button>
+        {%- endfor %}
+      </div>
+      {%- if g.firePlaces %}
+      <div class="gx-picks" id="gx-places" role="group" aria-label="Place" hidden>
+        {%- for f in g.firePlaces %}
+        <button type="button" class="gx-pick" data-gx-place="{{ f.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="/assets/img/games/{{ g.id }}-{{ f.id }}.webp" alt="" width="320" height="200" decoding="async"><span>{{ f.label }}</span></button>
         {%- endfor %}
       </div>
       {%- endif %}
-      {%- if g.fires %}
-      {#- Only the chosen fire's name is written, under the row, as the
-          Fireworks row does; each key keeps its name for a screen reader. -#}
-      <p class="gx-now gx-firenow" id="gx-firenow" aria-hidden="true"><b>{{ g.fires[0].label }}</b></p>
       {%- endif %}
       {%- if g.wordLists %}
       {#- The words of Keep the Fire's watch: one list of the site's, chosen
@@ -88,6 +113,17 @@
         <span class="gx-length__box"><select id="gx-length-in" aria-labelledby="gx-length-name"><option value="timed">90 seconds</option><option value="endless">Endless</option></select>{% inlineSvg "chevron-down" %}</span>
       </div>
       {%- endif %}
+      {%- if g.places %}
+      {#- Where the round is set, a choice apart from the mode: one pop-up
+          button, so ten places are one control. Laid out as the length is. -#}
+      <div class="gx-length" id="gx-place">
+        <span class="gx-length__name" id="gx-place-name">Place</span>
+        <span class="gx-length__box"><select id="gx-place-in" aria-labelledby="gx-place-name">
+          <option value="surprise">Surprise me</option>
+          {%- for s in g.places %}<optgroup label="{{ s.group }}">{% for p in s.list %}<option value="{{ p.id }}"{% if p.id == g.places[0].list[0].id %} selected{% endif %}>{{ p.label }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>{% inlineSvg "chevron-down" %}</span>
+      </div>
+      {%- endif %}
       {#- Pace (the owner, December 22, 2026; plans/games.md, section 9,
           rule 5): one stepper, shown in a mode that has a pace. Its name is
           words and no label to press, so the stepper is one control. -#}
@@ -100,6 +136,15 @@
         </div>
         <p class="gx-pace__top" id="gx-pace-top" hidden></p>
       </div>
+      {%- if g.picks %}
+      {#- A picture of each place or thing a round can have, by name
+          (games/picks.js). One is drawn by chance unless it is pressed. -#}
+      <div class="gx-picks" id="gx-picks" role="group" aria-label="{{ g.picks.name }}"{% if g.folds and "picks" in g.folds %} hidden{% endif %}>
+        {%- for p in g.picks.list %}
+        <button type="button" class="gx-pick" data-gx-pick="{{ p.id }}" aria-pressed="false"><img src="/assets/img/games/{{ g.id }}-{{ p.id }}.webp"{% if g.folds and "picks" in g.folds %} loading="lazy"{% endif %} alt="" width="320" height="200" decoding="async"><span>{{ p.label }}</span></button>
+        {%- endfor %}
+      </div>
+      {%- endif %}
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start" data-start-key>{% inlineSvg "play" %}Start</button>
     </div>
   </section>

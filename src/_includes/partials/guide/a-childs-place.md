@@ -14,7 +14,7 @@ Once a place is made, your picture's menu has **Who is typing?** Press the child
 
 It opens on a page of the child's own, with the picture book, letters, lessons, and games. [First keys](/guide/first-keys/) is there for a child who cannot read yet.
 
-A child's place has the lessons, the tests, and the games played alone, with stats and settings of its own. Its Library has the children's books and no others, with the fairy tales among the short stories, and the quotes and poems from children's books. The speeches, the plays, the 1911 encyclopedia, and Wikipedia are not in it. It has no leaderboards, no strangers, no friends or camps, no chat or messages, no trades, no Share, and nothing about giving. It is not counted in the visits or the site totals. It needs no connection.
+A child's place has the lessons, the tests, the games played alone, and [a race of two](/guide/a-race-of-two/) at one keyboard, with stats and settings of its own. Its Library has the children's books and no others, with the fairy tales among the short stories, and the quotes and poems from children's books. The speeches, the plays, the 1911 encyclopedia, and Wikipedia are not in it. It has no leaderboards, no strangers, no friends or camps, no chat or messages, no trades, no Share, and nothing about giving. It is not counted in the visits or the site totals. It needs no connection.
 
 ### Come back to your own
 
@@ -37,4 +37,4 @@ On Who is typing?, in your own place, **Delete** takes out a child's place, with
 
 ### If yours was not put back
 
-Where things of yours are still put away and no child's place is left, a line at the foot of the page says so, and [Who is typing?](/who/) keeps saying it. Sign in to the account you had open, and press **Put them back**. They join what you have made since, and nothing is lost.
+Where things of yours are still put away, [Who is typing?](/who/) says so. Sign in to the account you had open, and press **Put them back**. They join what you have made since.

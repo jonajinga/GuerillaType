@@ -110,3 +110,21 @@
 .gx[data-reduced] :is(.gx-typed--boss *,.gx-boss__hplag,.ba-brow){transition:none!important}
 @media (prefers-reduced-motion:reduce){.gx-boss__fig,.gx-boss.is-struck,.gx-boss__pop{animation:none!important}}
 :root[data-motion="off"] .gx-boss__fig,:root[data-motion="off"] .gx-boss.is-struck{animation:none!important}
+
+/* The painted stage (games/bout/): the lair fills it to the screen's
+   edges, and the boss's name, health, and rule stand on it, over a shade
+   of their own that is the same in both themes. */
+.gx-boss--lit{--lit-paper:#f6efdd;--lit-ink:#0c0f1a}
+.gx-arena > .gx-boss--lit{max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:var(--lit-ink)}
+.gx-boss__lair{position:absolute;inset:0;overflow:hidden}
+.gx-boss--lit .gx-boss__fig{display:none}
+.gx-boss--lit .gx-boss__top{position:relative;z-index:1;max-width:none;padding:var(--space-2) var(--gutter) var(--space-3);color:var(--lit-paper);text-shadow:0 1px 2px var(--lit-ink),0 0 6px var(--lit-ink);background:linear-gradient(rgb(12 15 26 / .8),rgb(12 15 26 / .66) 78%,rgb(12 15 26 / 0))}
+.gx-boss--lit .gx-boss__name{max-width:none}
+:is(.gx-boss--lit,.tw--lit) ~ .gx-count{color:#f6efdd;text-shadow:0 2px 3px #0c0f1a,0 0 18px #0c0f1a}
+.gx-boss--lit .gx-boss__hp{max-width:40rem;height:10px;margin-inline:auto;border-color:var(--lit-ink);background:rgb(12 15 26 / .7);box-shadow:0 0 0 1px rgb(246 239 221 / .55)}
+.gx-boss--lit :is(.gx-boss__hpfill,.gx-boss__hplag){background:#e2574a}
+.gx-boss--lit .gx-boss__rule{max-width:40rem;margin-inline:auto;color:var(--lit-paper)}
+.gx-boss--lit .gx-boss__ring{z-index:1}
+.gx-boss--lit .gx-boss__shout{background:var(--lit-paper);color:var(--lit-ink);border-color:var(--lit-ink)}
+.gx-boss--lit .gx-boss__shout[data-kind="good"]{background:var(--lit-ink);color:var(--lit-paper);border-color:var(--lit-paper)}
+.gx-boss--lit .gx-boss__shout[data-kind="bad"]{color:#a3201a;border-color:#a3201a}

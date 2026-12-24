@@ -35,8 +35,8 @@ export const STEPS = Object.freeze([
     targets: ["#tt-text"],
     types: true,
     title: "The typing test",
-    text: "This is the test, ready to type. It starts with your first key. Tab and then Enter starts it again, and Esc ends it.",
-    phoneText: "This is the test. Tap the words to open your keyboard, and it starts with your first letter. Buttons at the top start it again, pause it and end it.",
+    text: "It starts with your first key. Tab, then Enter, starts it again, and Esc ends it.",
+    phoneText: "Tap the words and type. The buttons at the top start it again, pause it, and end it.",
     guide: "/guide/practice-modes/",
   },
   {
@@ -44,8 +44,7 @@ export const STEPS = Object.freeze([
     path: "/",
     targets: ["#tt-mode-bar", "#tt-mode-summary"],
     title: "The mode bar",
-    text: "Choose the kind of test and its length here. Options holds punctuation, numbers, the word list, the rules and the modifiers. Your last choice is kept.",
-    phoneText: "Tap the name of the test to choose its kind and its length, punctuation, numbers, the word list, the rules and the modifiers. Your last choice is kept.",
+    text: "Choose the kind of test, its length, and its options. Your last choice is kept.",
     guide: "/guide/practice-modes/",
   },
   {
@@ -54,10 +53,10 @@ export const STEPS = Object.freeze([
     targets: ["#tt-text"],
     types: true,
     title: "Your results",
-    text: "Type these ten words, and your results show when you finish. Or press Next to go on.",
-    phoneText: "Tap the words and type all ten, and your results show when you finish. Or press Next to go on.",
+    text: "Type these ten words to see your results, or press Next.",
+    phoneText: "Tap the words and type all ten to see your results, or press Next.",
     then: ["#tt-results .results__head", "#tt-results"],
-    thenText: "Your speed, your accuracy and your time. Under them, Next test, Repeat and Practice my mistakes, and More holds Share and the details.",
+    thenText: "Your speed, accuracy, and time. The buttons under them say what to do next.",
     guide: "/guide/test-behavior/",
   },
   {
@@ -65,7 +64,7 @@ export const STEPS = Object.freeze([
     path: "/lessons/",
     targets: ["#next-lesson", ".lesson-row"],
     title: "Lessons",
-    text: "New to typing? The course starts with a few keys of the home row and adds a few at a time. Nothing is locked: open any lesson whenever you like.",
+    text: "New to typing? Start here, a few keys at a time. Every lesson is open.",
     guide: "/guide/lessons/",
   },
   {
@@ -75,7 +74,7 @@ export const STEPS = Object.freeze([
        no room beside or under it for the card at 1440 by 900. */
     targets: ["#library-rec-title", "#library-list"],
     title: "The library",
-    text: "Public-domain books to type, a page at a time. Stories, poems, quotes and songs are here too, and a text of your own can be added.",
+    text: "Books, stories, poems, quotes, and songs to type. You can add a text of your own.",
     guide: "/guide/library/",
   },
   {
@@ -83,7 +82,7 @@ export const STEPS = Object.freeze([
     path: "/stats/",
     targets: [".stats-tiles", ".stats-first"],
     title: "Stats",
-    text: "Stats fills in as you type: your speed over time, your accuracy, your streak and the keys to work on next. The reports go further.",
+    text: "Your speed, accuracy, and streak, and the keys to work on next.",
     guide: "/guide/stats/",
   },
   {
@@ -91,7 +90,7 @@ export const STEPS = Object.freeze([
     path: "/you/account/",
     targets: [".signin-lead", "#account-signed-out", "#you-title"],
     title: "An account, if you want one",
-    text: "Signing in is optional and locks nothing. It keeps your runs on every device you sign in on, and puts your runs on the leaderboards.",
+    text: "It locks nothing. Signed in, you have your runs on every device and on the leaderboards.",
     guide: "/guide/accounts/",
     accounts: true,
   },
@@ -100,8 +99,8 @@ export const STEPS = Object.freeze([
     path: "/guide/",
     targets: ["#guide-search-input"],
     title: "The guide",
-    text: "Everything on the site is told in full here. To find any page, text or setting, press / or Ctrl K on any page. That is the tour.",
-    phoneText: "Everything on the site is told in full here. To find any page, text or setting, tap Search at the top of any page. That is the tour.",
+    text: "Everything is told in full here. To find any page, text, or setting, press / or Ctrl K.",
+    phoneText: "Everything is told in full here. To find any page, text, or setting, tap Search.",
     guide: "",
   },
 ]);

@@ -24,6 +24,7 @@ All of it:
 - The picture stories you finished, with your best speed, accuracy, and time in each{% if site.accounts.enabled %}; in a child's place, the day alone, with no best{% endif %}. A finished story, or the sentences of a unit, is also kept as a run, as any practice is, with the name of the story or the unit.
 - Whether the voice in First keys is on. A name typed there is not kept, sent, or counted, and neither is any key pressed.
 - A picture book you type: the names typed for it, and which words each person typed. It belongs to this computer and not to a profile, so anyone who uses this browser can open it and finish it{% if site.accounts.enabled %}, a child in a place of their own too{% endif %}. It is never sent, and no speed is kept of it. A finished book stays in this browser until somebody deletes it, with the names in it. An unfinished one is deleted 90 days after its last word was typed, the next time this site is open. Delete this book, on the book's own page, deletes either at once, and so does Delete everything.
+- The two names typed for [a race of two](/games/race-of-two/), and whether you raced together or by turns. They belong to this computer and not to a profile{% if site.accounts.enabled %}, so a child in a place of their own finds them too{% endif %}. No speed is kept, and nothing about the race is sent. They are deleted 90 days after your last race, the next time this site is open, and by Delete everything.
 - The units you typed in Subjects, how many answers of each check were right, and the day the check comes back. A word you missed in a check is kept too, and never leaves this browser. What you type as an answer is not kept.
 - Theme preference, keyboard layout selection.
 - Your tags: the ones you choose before a test, the ones you write yourself, up to 16 characters each, and the tags on each run. Nobody else sees them{% if site.accounts.enabled %}; signed in, they travel only in your sync copy, below{% endif %}.
@@ -58,7 +59,7 @@ All of it:
 {%- if site.help.on %}
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
-- That you typed the line at the foot of a page today, and whether the scene there stands still because this device was slow to draw it, both kept for this tab only, in its `sessionStorage`. The scene follows your device's clock and time zone, and sends neither.
+- That you typed the line at the foot of a page today, and whether this device is quick enough for the scene there to move, both kept for this tab only, in its `sessionStorage`. The scene follows your device's clock and time zone, and sends neither.
 - When you set personal bests, the times of the last few and how large each one's fireworks were, kept for this tab only, in its `sessionStorage`, so that several bests in one sitting do not each set off a long show.
 {%- if site.accounts.enabled %}
 - Signed in, the pictures of up to two friends, who follow you back and show their pictures to others, kept for this tab only, in its `sessionStorage`, when a page has read your friends, so that they can sit at the fire at the foot of the page. No codename is kept with them.{% endif %}

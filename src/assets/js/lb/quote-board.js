@@ -21,6 +21,7 @@
    before release 37 (it answers "no such board"), the site shows no
    quote board at all, as release 31's Play button waits for its board. */
 
+import { WHY, notPosted } from "./not-posted.js";
 import { QUOTE_BOARD_RE, isQuoteBoard, useRankedQuotes, hasRankedQuotes, rankedText, windowOf, periodOf, RANKED_LINES_FROM } from "../engine/ranked.js";
 import { preflight, reasonText, errorText, ordinal, periodPhrase, ruleNote, PENDING_TEXT } from "./boards.js";
 import { verifiedMark } from "./verified.js";
@@ -97,11 +98,11 @@ function whenOf(period) {
 /* What the server said, as the card's line: the words a ranked run's
    card uses (pages/ranked-run.js, outcomeOf). */
 export function outcomeOf(res) {
-  if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next run can post." };
+  if (!res) return { state: "refused", text: notPosted(WHY.no_answer) };
   const unit = speedUnit();
   /* Post my runs to the boards was turned off on another device. */
   if (!res.accepted && res.reason === "posting_off") return { state: "refused", reason: res.reason, text: OFF_TEXT };
-  if (!res.accepted) return { state: "refused", reason: res.reason, text: `Not posted: ${inUnit(reasonText(res.reason), unit)} Your next run can post.` };
+  if (!res.accepted) return { state: "refused", reason: res.reason, text: notPosted(inUnit(reasonText(res.reason), unit)) };
   if (res.pending) return { state: "posted", reason: "pending", text: PENDING_TEXT };
   const wpm = (n) => speedText(n, unit);
   const list = Array.isArray(res.windows) ? res.windows : [];
@@ -186,7 +187,7 @@ function post(key, body, onWait) {
           await new Promise((resolve) => setTimeout(resolve, 60000));
           continue;
         }
-        if (err && err.offline) return { state: "refused", reason: "offline", text: "Not posted: the account service could not be reached. Your next run can post." };
+        if (err && err.offline) return { state: "refused", reason: "offline", text: notPosted(WHY.offline) };
         return { state: "refused", reason: code, text: `Not posted. ${errorText(err)}` };
       }
     }

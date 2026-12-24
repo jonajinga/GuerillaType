@@ -29,11 +29,12 @@ export default withPlaceIcons([
     url: "/practice/game/",
     icon: "arrow-down-to-line",
     words: true,
-    rule: "Type a falling word before it lands. The first letter picks it.",
-    goal: "Type the falling words before they reach the bottom.",
+    rule: "Type a word before its fruit lands.",
+    goal: "Type a word before its fruit lands.",
     hook: "Words fall from the top. Type each one before it lands.",
     why: "It trains you to react to a word you did not expect.",
     wins: true,
+    folds: ["modes"],
     modes: [
       { id: "classic", pace: true, length: "90", key: "catch-classic-90", label: "Classic", line: "Three lives, and 90 seconds to last at the pace you choose." },
       { id: "sprint", key: "catch-sprint", label: "Sprint", line: "60 seconds and no lives. Catch a word and the next one comes; a word that lands breaks your combo." },
@@ -61,27 +62,31 @@ export default withPlaceIcons([
     icon: "car",
     words: true,
     wins: true,
-    rule: "Type the text to the finish before the ghost does.",
-    goal: "Type the text to the finish before the ghost does.",
-    hook: "Race a ghost that types at a speed you choose.",
+    rule: "Type to the finish before the other car does.",
+    goal: "Type to the finish before the other car does.",
+    hook: "Drive a road at the speed you type, against a car that never slows.",
+    /* The pictures on the start screen (games/picks.js), drawn from the road
+       itself by scripts/draw-game-picks.mjs. */
+    folds: ["modes", "picks"],
+    picks: { name: "Place", list: [{ id: "coast", label: "Coast" }, { id: "pass", label: "Pass" }, { id: "desert", label: "Desert" }, { id: "city", label: "City" }, { id: "snow", label: "Snow" }] },
     why: "It trains you to hold a speed for a whole passage.",
     modes: [
-      { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The ghost types at 40 wpm." },
-      { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The ghost types at 60 wpm." },
-      { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The ghost types at 80 wpm." },
-      { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The ghost types at 100 wpm." },
-      { id: "best", key: "race-best", label: "Your best", line: "The ghost types at the speed of your fastest win." },
+      { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The toad types at 40 wpm." },
+      { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The boar types at 60 wpm." },
+      { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The wolf types at 80 wpm." },
+      { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The fox types at 100 wpm." },
+      { id: "best", key: "race-best", label: "Your best", line: "You race yourself at the speed of your fastest win." },
       /* `accounts`: a mode only the build with accounts has, so the
          achievements that ask for every mode leave it out. */
-      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The ghost is the fastest run posted on a ranked text, played back key for key." }] : []),
+      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The other car is the fastest run posted on a ranked text, played back key for key." }] : []),
     ],
     aliases: {},
     howto: [
-      "You and the ghost type the same 30 words. The ghost types at exactly its speed, counting five characters as a word, and never makes a mistake.",
+      "You and the other driver type the same 30 words. A toad drives at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, and never makes a mistake.",
       "Your car moves with every right key. A wrong key is counted and not typed: type the right one to go on.",
-      "Finish first to win. Your speed in a win is your personal best for that ghost if it is your fastest.",
-      "Your best races a ghost at the speed of your fastest win, so there is always one race you have not won yet.",
-      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The ghost is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
+      "Finish first to win. Your speed in a win is your personal best for that speed if it is your fastest.",
+      "Your best races you, in a silver car, at the speed of your fastest win, so there is always one race you have not won yet.",
+      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The other car is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
   },
   {
@@ -92,6 +97,8 @@ export default withPlaceIcons([
     words: true,
     wins: true,
     rule: "Type to hit. Guard or counter.",
+    /* Drawn from the game's own stage by scripts/draw-game-picks.mjs. */
+    folds: ["modes"],
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each with a rule of its own. Type to hit them, and guard when they strike.",
     why: "It trains you to stay accurate with a clock running, to keep an even rhythm, and to judge how long a word will take.",
@@ -116,9 +123,10 @@ export default withPlaceIcons([
     icon: "cloud-lightning",
     rule: "Type each falling piece exactly, marks and spaces too.",
     wins: true,
-    goal: "Type the falling punctuation exactly before it reaches the gutter.",
+    goal: "Type each falling piece exactly, marks and spaces too.",
     hook: "Fragments full of punctuation fall faster and faster. Type each one exactly.",
     why: "It trains the punctuation keys.",
+    folds: ["modes"],
     modes: [
       { id: "mixed", pace: true, length: "90", key: "storm-mixed-90", label: "Mixed", line: "Every kind of fragment: quotes, brackets, citations, prose and code." },
       { id: "prose", pace: true, length: "90", key: "storm-prose-90", label: "Prose", line: "Quotes, brackets, citations and sentences." },
@@ -135,7 +143,7 @@ export default withPlaceIcons([
       "Fragments like <code>(\"wait,\")</code> and <code>x = {a: 1};</code> fall in lanes. Type one exactly and it clears the moment it matches; spaces are part of it.",
       "A key that starts no fragment on screen is counted and not typed. Press <kbd>Enter</kbd> to empty the line.",
       "Each fragment scores 10 points a punctuation mark plus 1 a character, and 10% more for each fragment already in your combo.",
-      "A fragment that reaches the gutter costs a shield and your combo. Lose all three and the storm wins; keep one for 90 seconds and you have outlasted it. Endless has no pace and no end.",
+      "A fragment that reaches the sea puts out one of your three lamps and ends your combo. Lose all three and the storm wins; keep one for 90 seconds and you have outlasted it. Endless has no pace and no end.",
       "The first 20 seconds bring one short fragment at a time. After that the storm builds with time alone, around the pace you choose: fragments come more often and fall faster the longer you last.",
       "Curly quotes and dashes from a phone's keyboard type their plain keys, and two hyphens stand for a dash.",
     ],
@@ -146,9 +154,11 @@ export default withPlaceIcons([
     url: "/practice/star-shooter/",
     icon: "rocket",
     words: true,
-    rule: "Type the word on an asteroid to destroy it before it reaches you.",
-    goal: "Shoot down the asteroids before they reach your ship.",
+    rule: "Type a word before it hits your ship.",
+    goal: "Type a word before it hits your ship.",
     hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
+    folds: ["modes", "picks"],
+    picks: { name: "Ship", list: [{ id: "dart", label: "Dart" }, { id: "beetle", label: "Beetle" }, { id: "skiff", label: "Skiff" }] },
     why: "It trains you to find a word anywhere on the screen and type it without looking away.",
     modes: [
       { id: "classic", key: "stars-classic", label: "Classic", line: "Three lives. An asteroid that reaches your ship costs one. It gets faster the longer you last." },
@@ -181,6 +191,7 @@ export default withPlaceIcons([
     howto: [
       "A round is nine holes, and each hole is a short text. Its par is its number of characters, spaces and punctuation included: the keys a clean typing takes.",
       "Every right key is a stroke, and so is every <kbd>Backspace</kbd>. Type a hole without a mistake and you make par.",
+      "The line you type is the line the ball flies. A ring shows where it will come down: in the cup at par, and farther from it with each stroke over.",
       "A wrong key is typed in red and struck through, and nothing more types until <kbd>Backspace</kbd> takes it out. So each mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again another.",
       "A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over, and none for more. Your score is the points of the round, so 27 is a perfect card.",
       "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes and the result.",
@@ -197,19 +208,23 @@ export default withPlaceIcons([
     /* A mode of Catch the Word for a day, December 22 and 23, 2026, and its
        own game again since: the owner likes it better so. The address is
        new, since browsers may keep the redirect the old one had. */
-    rule: "Type a falling word before it lands on a city.",
-    goal: "Shoot down the falling words before they reach the cities.",
-    hook: "Words fall toward six cities. Type one to fire a missile that bursts it in the sky.",
+    rule: "Type a word before it lands.",
+    goal: "Type a word before it lands.",
+    hook: "Words fall toward six towers. Type one to shoot it down.",
+    /* The pictures on the start screen (games/picks.js), drawn from the stage
+       itself by scripts/draw-game-picks.mjs. */
+    folds: ["modes", "picks"],
+    picks: { name: "Hour", list: [{ id: "dusk", label: "Dusk" }, { id: "snow", label: "Snow" }, { id: "rain", label: "Rain" }, { id: "dawn", label: "Dawn" }] },
     why: "It trains you to choose the most urgent word on the screen and type it cleanly under pressure.",
     modes: [
-      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every city is down. Every third wave you clear brings one back." },
-      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A city that falls comes back after 10 seconds." },
+      { id: "classic", key: "skyline-classic", label: "Classic", line: "The round lasts until every tower is down. Every third wave you clear brings one back." },
+      { id: "sprint", key: "skyline-sprint", label: "Sprint", line: "2 minutes. A tower that falls comes back after 10 seconds." },
     ],
     aliases: {},
     howto: [
       "The first letter you type picks the falling word that starts with it, and the launcher turns to it. No two words in the sky start with the same letter.",
-      "The word's last letter fires a missile from the launcher, and the word bursts. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
-      "A word that reaches the ground knocks down the city under it and breaks your combo.",
+      "The word's last letter fires the launcher, and the word breaks. A wrong key is counted and not typed, and it breaks your combo. Press <kbd>Enter</kbd> to let go of a word and pick another.",
+      "A word that reaches a tower brings it down and breaks your combo.",
       "Each word scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20.",
       "The words come in waves. The first wave is 8 words, and each wave brings two more than the last. They fall faster with every wave, and get longer every two waves. Your missed words from tests come up too.",
     ],
@@ -220,9 +235,10 @@ export default withPlaceIcons([
     url: "/practice/ciphers/",
     icon: "key-round",
     rule: "Type the hidden sentence. A letter you find shows everywhere it stands.",
-    goal: "Type the plain letters to decode an intercepted dispatch.",
+    goal: "Type the hidden sentence. A letter you find shows everywhere it stands.",
     hook: "A short sentence arrives in cipher. Type it, and each letter you find shows in every place it stands.",
     why: "It trains you to keep typing while you think, and to see a word from a few of its letters.",
+    folds: ["modes"],
     modes: [
       { id: "classic", key: "ciphers-classic", label: "Classic", line: "Five dispatches, each a little harder than the last. Points for every right key, every letter you decode and your speed." },
       { id: "sprint", key: "ciphers-sprint", label: "Sprint", line: "60 seconds. Decode as many dispatches as you can." },
@@ -243,19 +259,41 @@ export default withPlaceIcons([
     url: "/practice/fireworks/",
     icon: "sparkles",
     wins: true,
-    rule: "Each clean word launches a rocket. Set them off before the fuse runs out.",
+    rule: "Clean words launch rockets. Set them off before the fuse ends.",
     goal: "Type the line. Each word with no wrong key launches a rocket.",
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
     why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
     modes: [
-      { id: "square", key: "fireworks-square", label: "Town square", icon: "town-square", pace: true, line: "The square, the streets and the rooftops of a small town." },
-      { id: "harbor", key: "fireworks-harbor", label: "Harbor", icon: "harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
-      { id: "fair", key: "fireworks-fair", label: "Hill fair", icon: "hill-fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      /* `was`: the modes this one took the place of, whose bests are its
+         own (games/kept.js). */
+      { id: "show", key: "fireworks-show", was: ["fireworks-square", "fireworks-harbor", "fireworks-fair"], label: "Show", icon: "fireworks", pace: true, line: "Three acts and a finale, in the place you choose." },
       /* `times`: a mode with two bests, how long a round lasted and its
          score (games/shell.js). */
-      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
+      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The place you choose and then the others, a little faster each time, until the crowd has gone home or you stop." },
     ],
-    aliases: {},
+    /* Where a show is given: a choice apart from the mode (the owner,
+       December 23, 2026: "many many more backgrounds"). */
+    places: [
+      { group: "Towns", list: [
+        { id: "square", label: "Town square" },
+        { id: "rooftops", label: "City rooftops" },
+        { id: "castle", label: "Castle" },
+      ] },
+      { group: "Water", list: [
+        { id: "harbor", label: "Harbor" },
+        { id: "lanterns", label: "River of lanterns" },
+        { id: "bend", label: "River bend" },
+      ] },
+      { group: "Hills and mountains", list: [
+        { id: "fair", label: "Hill fair" },
+        { id: "village", label: "Snow village" },
+      ] },
+      { group: "Other worlds", list: [
+        { id: "moon", label: "The Moon" },
+        { id: "mars", label: "Mars" },
+      ] },
+    ],
+    aliases: { square: "show", harbor: "show", fair: "show" },
     howto: [
       "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
       "A word typed with no wrong key launches a rocket on its last letter. Press the space between words yourself.",
@@ -263,9 +301,10 @@ export default withPlaceIcons([
       "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
       "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
-      "The finale is ten seconds in which every right key is a rocket.",
+      "The finale is ten seconds in which every right key is a rocket. Then the last fireworks go up by themselves, made from the words you typed.",
+      "Choose one of ten places, each with sentences of its own. Your best is for a show, whatever its place.",
       "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
-      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. The place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
+      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. It begins in the place you chose, and the place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
       "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good. Endless flies the ones you have, and earns none.",
     ],
   },
@@ -298,6 +337,10 @@ export default withPlaceIcons([
       { id: "tonight", key: "fire-tonight", label: "Tonight", icon: "fire-tonight", pace: true, line: "One night for each date, the same for everyone. Six waves, about five minutes." },
       { id: "watch", key: "fire-watch", label: "The watch", icon: "fire-watch", pace: true, line: "No dawn. Each wave is harder than the last, until the fire is out." },
     ],
+    /* The places a fire can be kept (games/fire-stage.js PLACES). A place is
+       a look, as a fire is. Tonight is always in the clearing, so that it is
+       one night for everyone. */
+    firePlaces: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
     /* The words a watch may be kept on (games/fire.js): the first is the
        person's own common words, and each other is one of the site's lists
        (src/data/words/<id>.json), which keeps a best of its own. */
@@ -319,6 +362,8 @@ export default withPlaceIcons([
       "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
       "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
       "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
+      "Choose where the fire is kept: the clearing, an island in the river, the snow, or the summit. A place is a look, as a fire is, and changes no rule. Tonight is always in the clearing.",
+      "On the summit a night begins at day's end and darkens, cloud drifts below the rock, the wind is heard now and then, and what comes to the fire wears a paler coat.",
       "Tonight is one night for each date, the same for everyone, with the common English words. Two more creatures come in it, drawn from the date: a fox is quick, a toad is slow with a short word, a hedgehog is slow with a long one, and a wolf takes two logs.",
       "The watch can be kept on another list of words, chosen on its start screen: longer lists of common words, or the names of mammals or birds. Each list keeps its own best.",
       "The watch has no dawn, and all four of those creatures. Each wave is harder than the last and the Elder comes in every fourth. Past the eighth wave the light draws in, and there is wood for three kindlings. It ends when the fire is out.",
@@ -351,6 +396,28 @@ export default withPlaceIcons([
       "Daily is one constellation for everyone, and changes at midnight UTC.",
       "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
       "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
+    ],
+  },
+  {
+    id: "worldbyworld",
+    title: "World by World",
+    url: "/practice/world-by-world/",
+    icon: "worldbyworld",
+    changeLabel: "Choose a world",
+    rule: "Type a line, and a part of the world comes out of the dark.",
+    goal: "Type a line, and a part of the world comes out of the dark.",
+    hook: "Each line of a story brings a part of a world out of the dark: its clouds, its rings, a moon, or a craft on its way past.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves a clear picture.",
+    modes: [
+      { id: "world", key: "worldbyworld-world", label: "One world", line: "One story of ten lines, with no clock. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "Each line of the story brings one thing: the ball itself, its clouds, a ring, a moon, or a craft. It comes as you type, and the last key of the line finishes it.",
+      "A wrong key is counted and not typed. A line with a wrong key leaves its part in haze.",
+      "When the last line is typed, look for as long as you like, and press <kbd>Enter</kbd> to go on.",
+      "The score is your speed from the first key to the last.",
+      "Under the start screen are the worlds. One you have typed to the end shows its picture there. Press any of them to type it.",
     ],
   },
   {

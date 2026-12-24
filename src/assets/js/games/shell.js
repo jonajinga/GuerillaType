@@ -41,6 +41,9 @@
    gives its game api.sound(id). The switch on the start screen and in the
    pause menu is the Settings switch, Game sounds.
 
+   THE END OF A ROUND may be shown before its card (finale, in finish). It
+   counts nothing, a key skips it, and with motion off it is left out.
+
    PACE (games/pace.js, whose top says how a game uses it). A mode marked
    `pace` in the data has a stepper on the start screen. The round reads
    api.pace and api.weight, and a win keeps topPace and offers the next.
@@ -64,6 +67,7 @@ import { gameField, GAME_FIELDS } from "../engine/missions.js";
 import { plainKey } from "../engine/plain-keys.js";
 import { setSoundPrefs, soundPrefsOf, getSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { gamePlayer, GAME_VOLUME } from "./sounds.js";
+import { keptOf } from "./kept.js";
 import { PACE, HARD_PACE, clampPace, nextPace, paceOf, paceWeight, topPaceOf } from "./pace.js";
 import { tipFor, strip } from "./end-lines.js";
 import { writePreference } from "../util/pref-write.js";
@@ -103,6 +107,8 @@ const TICKET_WAIT_MS = 3000;
 const MARK = "\u0001";
 /* The end card takes no key for this long after it appears, or after the
    last key typed at it, and never waits more than the most. */
+/* The end of a round shown before the card takes no key for this long. */
+const TAIL_MS = 500;
 const CARD_QUIET_MS = 600;
 const CARD_QUIET_MOST_MS = 2000;
 
@@ -206,8 +212,7 @@ export function runGame(game) {
   const saving = () => { try { return ((getActive() || {}).preferences || {}).saveResults !== false; } catch { return true; } };
   { const so = document.getElementById("gx-save-off"); if (so) so.hidden = saving(); }
   function readBest(id) {
-    const p = getActive() || {};
-    const m = ((p.gameStats || {}).byMode || {})[keyOf(id)] || {};
+    const m = keptOf(getActive(), modeOf(id));
     return { score: Number(m.highScore) || 0, streak: Number(m.bestStreak) || 0, wins: Number(m.wins) || 0, count: Number(m.bestCount) || 0, seconds: Number(m.bestSeconds) || 0 };
   }
   /* Each mode's tab carries the mode and your personal best in it (the
@@ -265,7 +270,7 @@ export function runGame(game) {
     if (!paceBox) return;
     paceBox.hidden = !hasPace(mode);
     if (paceBox.hidden) return;
-    const p = getActive(), v = paceOf(p, keyOf(mode)), top = topPaceOf(p, keyOf(mode));
+    const p = getActive(), v = paceOf(p, modeOf(mode)), top = topPaceOf(p, modeOf(mode));
     paceIn.value = String(v);
     paceIn.setAttribute("aria-valuetext", ruleText(v, UNIT));
     paceOut.textContent = ruleText(v, UNIT);
@@ -284,6 +289,27 @@ export function runGame(game) {
     writePreference("gameLength", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: e.target.value }, { quiet: true });
     choose(tabOf(mode));
   });
+  /* ---- the place ----
+     In a game with places: the one the address names (?place=, or the old
+     mode a place once was), else the one last chosen, else the first.
+     "surprise" is another each round. */
+  const placeIn = $("gx-place-in"), placeIds = (data.places || []).flatMap((s) => s.list.map((p) => p.id));
+  let placeLast = null;
+  if (placeIn) {
+    const kept = ((((getActive() || {}).preferences) || {}).gamePlace || {})[game.id], asked = [params.get("place"), params.get("mode"), kept].find((v) => v === "surprise" || placeIds.includes(v));
+    if (asked) placeIn.value = asked;
+    placeIn.addEventListener("change", () => {
+      const all = ((getActive() || {}).preferences || {}).gamePlace;
+      writePreference("gamePlace", { ...(all && typeof all === "object" ? all : {}), [game.id]: placeIn.value }, { quiet: true });
+      choose(tabOf(mode));
+    });
+  }
+  function placeNow() {
+    if (!placeIn) return null;
+    const from = placeIds.filter((id) => id !== placeLast);
+    placeLast = placeIn.value === "surprise" ? from[Math.floor(Math.random() * from.length)] : placeIn.value;
+    return placeLast;
+  }
   el.modes.forEach((b) => b.addEventListener("click", () => choose(b.dataset.gxMode)));
   function choose(tab) {
     mode = formOf(tab);
@@ -292,6 +318,7 @@ export function runGame(game) {
     if (mode === data.modes[0].id) u.searchParams.delete("mode"); else u.searchParams.set("mode", mode);
     /* So a pin or a bookmark opens the form it was made on. */
     if (endlessOf(mode) && !modeOf(mode).endlessOf) u.searchParams.set("length", modeOf(mode).length); else u.searchParams.delete("length");
+    if (placeIn && placeIn.value !== placeIds[0]) u.searchParams.set("place", placeIn.value); else u.searchParams.delete("place");
     history.replaceState(history.state, "", u);
   }
   paintModes();
@@ -368,11 +395,13 @@ export function runGame(game) {
     hud,
     /* The round's pace in wpm, or null, and what a point is worth at it. */
     pace: null,
+    /* Where the round is set, in a game with places, or null. */
+    place: null,
     weight: 1,
     /* A life, a heart or a word lost: the strip marks it, the tip counts it. */
     lost(text) { if (tally) tally.lost.push({ t: gameMs, text: text || "" }); },
     sound: (id, how) => sounds.play(id, how),
-    soundBus: () => sounds.bus(),
+    soundBus: (ahead) => sounds.bus(ahead),
     say,
     setBuffer(s) { buffer = s; bad = false; paintLine(); },
     /* The round is over. It ends after the key or frame that ended it
@@ -691,7 +720,10 @@ export function runGame(game) {
     if (modeOf(mode).times && readBest(mode).seconds) el.hudBest.textContent = `${lastedText(readBest(mode).seconds)}, ${readBest(mode).score.toLocaleString()}`;
     buffer = ""; bad = false;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {}, rights: [], lost: [], missed: {} };
-    api.pace = hasPace(mode) ? paceOf(getActive(), keyOf(mode)) : null;
+    api.pace = hasPace(mode) ? paceOf(getActive(), modeOf(mode)) : null;
+    api.place = placeNow();
+    /* The bar over the round names the place, where there is one to name. */
+    if (api.place && !modeOf(mode).times) el.arena.querySelector(".gx-hud__mode").textContent = data.places.flatMap((v) => v.list).find((v) => v.id === api.place).label;
     api.weight = paceWeight(api.pace);
     /* The round's active time (release 311; engine/active-time.js). */
     clock = activeClock();
@@ -855,13 +887,27 @@ export function runGame(game) {
     $("gx-strip-lost").lastElementChild.textContent = `${n} lost`;
   }
 
+  /* A key or a press skips it at once, but for the first TAIL_MS: a person
+     still typing sends a key or two after the round is over. */
+  function showEnd(of, ms) {
+    return new Promise((done) => {
+      const t0 = performance.now(), wakes = ["keydown", "input", "pointerdown"]; let was = t0, up = true;
+      const end = () => { if (!up) return; up = false; clearTimeout(late); for (const w of wakes) window.removeEventListener(w, skip, true); done(); };
+      const skip = (e) => { if (performance.now() - t0 < TAIL_MS || e.repeat || ["Shift", "Control", "Alt", "Meta"].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); end(); };
+      const step = (now) => { if (!up) return; if (now - t0 >= ms || document.hidden) { end(); return; } of.finaleFrame(Math.min(MAX_DT, Math.max(0, now - was))); was = now; requestAnimationFrame(step); };
+      const late = setTimeout(end, ms + 600);
+      for (const w of wakes) window.addEventListener(w, skip, { capture: true, passive: false });
+      requestAnimationFrame(step);
+    });
+  }
   async function finish(outcome) {
     cancelAnimationFrame(raf); raf = 0;
     clearTimeout(countTimer);
     state = "ending";
     preload();
     const sum = round.summary ? round.summary(outcome) : {};
-    if (round.destroy) round.destroy();
+    const shows = round.finale && !reduced ? round.finale({ ...outcome, won: sum.won }) || 0 : 0, ended = round;
+    if (!shows && round.destroy) round.destroy();
     setRunning(false);
     boardWasUp = vkbd;
     unmountKeyboard();
@@ -972,6 +1018,10 @@ export function runGame(game) {
       if (isBest) Analytics.gameNewBest({ mode: keyOf(mode), score });
     } catch {}
 
+    /* A game may show how the round went before its card: finale(outcome)
+       gives the time it takes in ms, and finaleFrame(dt) draws it. The round
+       is over and kept by now, so nothing here is counted. */
+    if (shows) { await showEnd(ended, shows / rate()); if (ended.destroy) ended.destroy(); }
     /* The end screen. */
     el.arena.hidden = true;
     el.end.hidden = false;

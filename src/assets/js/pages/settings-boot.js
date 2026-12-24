@@ -1433,7 +1433,7 @@ export async function mountSettings({ signal } = {}) {
     });
     if (!ok) return;
     const before = (getActive().preferences || {}).themePreset || "";
-    if (!resetSettings()) { toast("Not reset: this browser has no room left. Export a backup, then delete a profile you no longer need.", "bad"); return; }
+    if (!resetSettings()) { toast("Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.", "bad"); return; }
     settleTheme(before);
     Analytics.prefToggled({ key: "resetSettings", value: true });
     reloadWith("Every setting is back to its default.");
@@ -1558,13 +1558,18 @@ export async function mountSettings({ signal } = {}) {
       try { const r = indexedDB.deleteDatabase(dbName("gt-wikipedia")); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
     });
     // Any child's place on this computer (child-room.js).
-    if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
-    // And an adult's things put aside and never put back (room-recover.js).
-    try { await (await import("../room-move.js")).forgetAside(); } catch {}
+    // An adult's things put aside and never put back (room-recover.js) go
+    // first, since taking the children's places out would keep them, and
+    // the empty database that leaves goes last.
+    const forgetAside = async () => { try { await (await import("../room-move.js")).forgetAside(); } catch {} };
+    await forgetAside();
+    if (readRoom()) { try { await (await import("../child-room.js")).wipeChildren(); } catch {} await forgetAside(); }
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).
     try { localStorage.removeItem("gt:books"); } catch {}
+    // The two names of a race at one keyboard (games/two/rules.js).
+    try { localStorage.removeItem("gt:two"); } catch {}
     // And the counts of a child's letters (key-weeks.js).
     try { localStorage.removeItem("gt:key-weeks"); } catch {}
     location.reload();

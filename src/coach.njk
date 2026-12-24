@@ -20,7 +20,12 @@ permalink: /coach/
 <div class="coach-page">
 {{ apple.title("Coach", { back: "Learn", backHref: "/menu/learn/", info: { label: "About the coach", guide: "adaptive", opens: "coach-about", tip: true } }) }}
 
-{{ apple.empty("The coach needs 10 runs before it can tell you what to practice.", "Start typing", { start: true, id: "coach-empty", href: "/" }) }}
+{#- Ten marks to fill, one for each run; coach-boot.js fills them. -#}
+<div class="ap-empty" id="coach-empty">
+  <p class="ap-empty__line">10 more runs, and the coach can start.</p>
+  <span class="fig fig-marks fig-marks--wide" style="--n:10">{% for i in range(10) %}<i aria-hidden="true"></i>{% endfor %}</span>
+  <a class="btn btn--primary btn--big" data-start-key href="/">Start typing</a>
+</div>
 
 <div class="coach" data-coach-findings hidden>
   <section class="coach-week" id="coach-week" aria-labelledby="coach-week-title" data-coach-week hidden>

@@ -76,3 +76,8 @@ export const weatherOf = (d, season) => ODDS[season].split(" ")[roll(dayNo(d), 6
    enough to know, and it goes nowhere. */
 const SOUTH = /^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Port_Moresby)|^Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Luanda|Blantyre)|^Indian\/(Mauritius|Reunion|Antananarivo)|^America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Punta_Arenas|Montevideo|Asuncion|La_Paz|Lima|Bahia|Campo_Grande|Cuiaba|Porto_Velho)/;
 export const inSouth = (zone) => SOUTH.test(String(zone || ""));
+
+/* The day's wind, by its weather: how far what hangs is moved, how high the
+   flag's wave is, how long the wave takes, and how fast the clouds go. */
+const AIR = { clear: [1, .8, 2.4, 1], cloud: [1.2, 1, 2.1, .8], rain: [1.5, 1.15, 1.9, .7], snow: [.9, .75, 2.55, 1.1], fog: [.5, .5, 3.35, 1.5], wind: [2.4, 1.6, 1.3, .45] };
+export const windOf = (weather) => { const [sw, fw, ft, cd] = AIR[weather] || AIR.clear; return { "--sw": sw, "--fw": fw, "--ft": `${ft}s`, "--cd": `${Math.round(160 * cd)}s` }; };

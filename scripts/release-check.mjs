@@ -51,10 +51,8 @@
  *  5. A gate that fails is run once more, alone, after the rest.
  *     If it passes then it is reported as flaky, apart from real failures,
  *     with both logs kept. A gate that fails twice fails the run.
- *  6. check-typing-perf then runs alone (it times keystrokes), as do
- *     quarters-perf and games-frames, then crew (it times a scripted
- *     typist and failed beside other browser gates) in each build, and
- *     check-upgrade runs last, alone, against the live site. All required.
+ *  6. check-typing-perf then runs alone (it times keystrokes), and
+ *     check-upgrade runs last, alone, against the live site. Both required.
  *
  * Gates not run here: lighthouse (fetches Lighthouse with npx and measures
  * page speed, so it is run on its own: npm run lighthouse). Gates that need
@@ -434,7 +432,7 @@ const BOTH_BUILDS = ["child-settings", "boot-recovery", "keyboard-one-for-one", 
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
 /* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; crew times a scripted typist; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames", "fireworks", "crew"];
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer", "crew"];
 const LAST = "upgrade";
 const NOT_RUN = {
   "crew-flash": "not part of this run: it counts flashes in sixteen cases in two themes and takes about an hour; run `npm run crew-flash` on its own after a change to the game's drawing",
@@ -855,19 +853,18 @@ try {
     onTasks.push({ name: "accounts lane", browser: true, est: laneGates.reduce((s, g) => s + est(g), 0), ready: false,
       gates: laneGates.map((g) => onSpec(g, LANE_BOTH.includes(g) ? `${g}@accounts` : g)) });
   }
+  /* A gate that runs alone runs alone in this build too (4, below). */
+  const aloneOn = ALONE.filter((g) => selected.includes(g) && BOTH_BUILDS.includes(g));
+  let onServed = false, onReady = null;
   for (const g of BOTH_BUILDS.filter((x) => selected.includes(x) && !ALONE.includes(x))) {
     onTasks.push({ name: `${g}@accounts`, browser: usesBrowser(g), est: est(`${g}@accounts`), ready: false, gates: [{ ...onSpec(g, `${g}@accounts`), browser: usesBrowser(g) }] });
   }
   tasks.push(...onTasks);
-  /* A gate of both builds that runs alone takes its turn in each at the end. */
-  const aloneOn = BOTH_BUILDS.filter((x) => selected.includes(x) && ALONE.includes(x));
-  let onServed = null;
   if (onTasks.length || aloneOn.length) {
-    onServed = onOk.then(async (err) => {
-      if (!err) { try { await serve(join(MIRROR, "_site"), PORT_ON); } catch (e) { err = e; } }
+    onReady = onOk.then(async (err) => {
+      if (!err) { try { await serve(join(MIRROR, "_site"), PORT_ON); onServed = true; } catch (e) { err = e; } }
       for (const t of onTasks) { if (err) t.buildError = err; t.ready = true; }
       poke();
-      return err;
     });
   }
   tasks.sort((a, b) => b.est - a.est);
@@ -918,18 +915,14 @@ try {
   }
 
   /* 4. alone, then last */
-  const alone = [...ALONE.filter((x) => selected.includes(x)), ...(selected.includes(LAST) ? [LAST] : [])]
-    .flatMap((g) => (aloneOn.includes(g) ? [{ g }, { g, on: true }] : [{ g }]));
-  for (const { g, on } of alone) {
-    const label = on ? `${g}@accounts` : g;
+  await onReady;
+  const alone = [...ALONE.filter((x) => selected.includes(x)), ...(selected.includes(LAST) ? [LAST] : [])].flatMap((g) => [{ g, label: g, cwd: ROOT, env: offEnv, suffix: "" }, ...(aloneOn.includes(g) ? [{ g, label: `${g}@accounts`, cwd: MIRROR, env: onRunEnv, suffix: "@accounts" }] : [])]);
+  for (const { g, label, cwd, env, suffix } of alone) {
     stamp(`${label}, alone`);
-    const how = on ? { cwd: MIRROR, env: onRunEnv, suffix: "@accounts" } : { env: offEnv, suffix: "" };
-    const err = on ? await onServed : null;
-    let r = err ? { code: 1, ms: 0, tally: "", fails: [String(err.message)], log: "" } : await runGate(g, how);
-    r.gate = label;
-    r.browser = true;
-    if (r.code !== 0 && !err) {
-      const again = await runGate(g, { ...how, suffix: `${how.suffix}.retry` });
+    let r = suffix && !onServed ? { gate: label, code: 1, ms: 0, tally: "the accounts build was not served", fails: [], log: "" } : await runGate(g, { cwd, env, suffix });
+    r.gate = label; r.browser = true;
+    if (r.code !== 0 && (!suffix || onServed)) {
+      const again = await runGate(g, { cwd, env, suffix: `${suffix}.retry` });
       r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
     }
     results.push(r);

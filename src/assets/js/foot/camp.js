@@ -14,9 +14,10 @@
    (foot.css), and on a device that keeps up (watch, below). */
 import { getActive } from "../profiles.js";
 import { dayTotals, goalToday } from "../engine/daily-goal.js";
-import { reducedMotion, motionToken, onMotionChange } from "../util/motion.js";
-import { campLight, seasonOf, weatherOf, inSouth, dayNo } from "./light.js";
-import { campScene, campPaint, guestOf, feastOf } from "./scene.js";
+import { reducedMotion, onMotionChange } from "../util/motion.js";
+import { campLight, seasonOf, weatherOf, windOf, inSouth, dayNo } from "./light.js";
+import { campScene, campPaint, faceOf, guestOf, feastOf } from "./scene.js";
+import { kindle } from "./fire.js";
 import { footLog } from "./log.js";
 import { matesKept } from "./mates.js";
 
@@ -53,10 +54,10 @@ async function boot() {
   const day = dayNo(moment()), sets = Number(foot.dataset.lineSets) || 1, per = Number(foot.dataset.linesEach) || 1;
   /* The picture and the line come apart, so that one lost leaves the other. */
   const [parts, lines] = await Promise.all([json("parts").catch(() => null), json(`lines-${turn(Math.floor(day / per), sets)}`).catch(() => null)]);
-  let face = "", was = "", seen = "", timer = 0, turnNo = 0, planes = {}, mine = null, mineOf = "";
+  let face = "", was = "", seen = "", timer = 0, turnNo = 0, burning = null, moves = false, had = {}, planes = {}, mine = null, mineOf = "";
 
   async function paint() {
-    if (busy() && foot.hasAttribute("data-camp")) return;   // it is painted when they stop
+    if ((busy() || foot.hasAttribute("data-far")) && foot.hasAttribute("data-camp")) return;   // it is painted when they stop, or come near
     if (!parts) return;
     const now = moment(), css = getComputedStyle(root);
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, south = inSouth(zone), dark = css.colorScheme.includes("dark");
@@ -65,6 +66,7 @@ async function boot() {
     const L = campLight({ hour, month, weather, dark, page: css.getPropertyValue("--bg-0").trim(), fire, south, date: now });
     for (const k in L.vars) foot.style.setProperty(`--c-${k}`, L.vars[k]);
     foot.toggleAttribute("data-edge", L.edge); foot.toggleAttribute("data-snow", L.snow);
+    const wind = windOf(weather); for (const k in wind) foot.style.setProperty(k, wind[k]);
     const o = { fire, weather, dark, guest: guestOf(now, L.night), feast: feastOf(now), face: face || (hour < 5 || hour >= 23 ? "sleepy" : "calm") };
     o.mine = mine;
     /* What is painted, and for what room: a new face alone paints nothing. */
@@ -75,20 +77,54 @@ async function boot() {
     const hang = (box) => { for (const slot of box.querySelectorAll("[data-plane]")) if (planes[slot.dataset.plane]) slot.append(planes[slot.dataset.plane].cv); };
     /* The camp answers at once, on the ground it has, and the country
        follows when all of it is painted. */
-    camp.innerHTML = a.camp; hang(camp);
+    for (const [k, html] of Object.entries(a.camp)) {
+      let box = camp.querySelector(`[data-part="${k}"]`);
+      if (!box) { box = document.createElement("div"); box.dataset.part = k; camp.append(box); }
+      /* A part that is as it was is left alone, so that nothing jumps. */
+      if (had[k] === html) continue;
+      had[k] = html; box.innerHTML = html; hang(box);
+      if (k === "fire") light(at, L);
+    }
+    const looks = camp.querySelector(".him .face"); if (looks.dataset.is !== o.face) { looks.dataset.is = o.face; looks.innerHTML = faceOf(parts, o.face); }
     if (!fresh) return;
     const next = await campPaint(L, o, at, rest);
     if (turnMine !== turnNo && seen) return;
     planes = next; seen = sight;
     foot.style.setProperty("--cabin", `${1500 + at.cabin + 42}px`);
     art.innerHTML = `<div class="foot-heaven"></div>${a.back}${a.air}`;
-    hang(art); camp.querySelector(".foot-yard").replaceChildren(planes.yard.cv);
+    hang(art);
+    for (const slot of camp.querySelectorAll("[data-plane]")) slot.replaceChildren(...(planes[slot.dataset.plane] ? [planes[slot.dataset.plane].cv] : []));
+    light(at, L);
+  }
+  /* The fire, and the light it throws (foot/fire.js). One that burns goes
+     on burning when only the light round it has changed. */
+  function light(at, L) {
+    const box = camp.querySelector(".foot-flames"), base = Number(L.vars.glow) || 0;
+    if (!burning || burning.box !== box || burning.res !== at.near) {
+      if (burning) burning.out();
+      if (burning && box === burning.box) { box.replaceWith(box.cloneNode()); camp.querySelector(".foot-glow").replaceWith(camp.querySelector(".foot-glow").cloneNode()); return light(at, L); }
+      const now = camp.querySelector(".foot-flames"); burning = now ? Object.assign(kindle(now, camp.querySelector(".foot-glow"), Number(now.dataset.fire), at.near, base), { box: now, res: at.near }) : null;
+    } else burning.tell({ light: base });
+    burn();
+  }
+  const burn = () => { if (burning) burning.tell({ run: moves && !reducedMotion() && !foot.hasAttribute("data-still") }); };
+  /* He blinks at uneven times, now and then twice. A blink takes the place
+     of nothing: while he winks or nods he does not. */
+  let eyes = 0;
+  const lids = (k) => { for (const e of camp.querySelectorAll(".him .eye")) e.style.transform = k === 1 ? "" : `scaleY(${k})`; };
+  function blink() {
+    clearTimeout(eyes); lids(1);
+    if (!moves || reducedMotion() || foot.hasAttribute("data-still")) return;
+    /* Half shut, shut, half shut, open: four small drawings, not one for every frame. */
+    const once = [[.45, 40], [.06, 90], [.45, 45], [1, 110]], steps = Math.random() < .16 ? [...once, ...once] : once;
+    const play = (i) => { if (i >= steps.length || face) { blink(); return; } lids(steps[i][0]); eyes = setTimeout(() => play(i + 1), steps[i][1]); };
+    eyes = setTimeout(() => play(0), 2400 + Math.random() * 5600);
   }
   function room() {
     size();
     const css = getComputedStyle(foot), at = getComputedStyle(art), num = (k, from = css) => parseFloat(from.getPropertyValue(k)) || 0, z = num("--z"), cz = num("--cz"), sharp = Math.min(devicePixelRatio || 1, 2);
     const box = foot.getBoundingClientRect(), him = camp.getBoundingClientRect(), mid = (him.left + him.width / 2 - box.left - box.width / 2) / z, narrow = box.width < 768;
-    return { W: Math.ceil(box.width / z / 20) * 20 + 40, res: sharp * z, near: sharp * cz, narrow, mid: Math.round(mid), sky: num("--zs") / z, fireAt: Math.round(mid + (122 * cz) / z), fireY: Math.round((num("--hz", at) - num("--foot", getComputedStyle(camp))) / z) - 8, cabin: Math.round(narrow ? 172 : mid + 214) };
+    return { W: Math.ceil(box.width / z / 20) * 20 + 40, wide: Math.ceil(box.width / (num("--zs") || 1) / 20) * 20 + 40, res: sharp * z, near: sharp * cz, narrow, mid: Math.round(mid), sky: num("--zs") / z, fireAt: Math.round(mid + (122 * cz) / z), fireY: Math.round((num("--hz", at) - num("--foot", getComputedStyle(camp))) / z) - 8, cabin: Math.round(narrow ? 172 : mid + 214) };
   }
   /* Among its signs the camp is as large as the room between them. */
   function size() {
@@ -121,8 +157,7 @@ async function boot() {
         keep(FED, today(moment()));
         if (!reducedMotion()) face = "wink";
         paint();
-        const flames = !reducedMotion() && camp.querySelector(".flames");
-        if (flames) flames.animate([{ scale: .2 }, { scale: 1.35 }, { scale: 1 }], { duration: 900, easing: motionToken("--ease") });
+        if (burning && !reducedMotion()) burning.tell({ flare: true });
         clearTimeout(timer); timer = setTimeout(() => { face = ""; paint(); }, 1500);
       },
     });
@@ -136,7 +171,7 @@ async function boot() {
   let turned = 0;
   addEventListener("resize", () => { size(); clearTimeout(turned); turned = setTimeout(paint, 200); }, { passive: true });
   await drawn;
-  watch((on) => { inView = on; if (on) paint(); });
+  watch((on) => { inView = moves = on; if (on) paint(); burn(); blink(); }, () => { burn(); blink(); }, paint);
   foot.setAttribute("data-camp", "");
 }
 
@@ -145,27 +180,36 @@ async function boot() {
    the scene would be drawn where nobody sees it, at the keys' expense. */
 const busy = () => root.classList.contains("gx-lock") || document.body.hasAttribute("data-running");
 
-/* When the camp may move. It counts 60 frames once they have settled; when
-   more than a quarter come late, the scene stands still, and the visit
-   remembers it. */
-function watch(seen) {
-  let inView = false, moving = null, raf = 0, last = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
-  const frame = (t) => {
-    if (last && ++n > 20 && t - last > 26) late++;
-    last = t;
-    if (n < 80) { raf = requestAnimationFrame(frame); return; }
-    judged = true; raf = 0;
-    if (late > 15) { foot.setAttribute("data-still", ""); keep(STILL, "1"); }
-  };
+/* When the camp may move. It looks at one frame in about eight, 20 times;
+   when more than a quarter come late, the scene stands still. The visit
+   remembers either answer, so the next page does not ask again. It must look seldom: the scene asks nothing of the page's
+   own thread, so a look at every frame was itself the load it found, and a
+   slow phone was kept from a scene it could show. */
+function watch(seen, stilled, close) {
+  let inView = false, moving = null, raf = 0, wait = 0, n = 0, late = 0, judged = kept(STILL) !== null;
+  foot.toggleAttribute("data-still", kept(STILL) === "1");
+  const look = () => { raf = requestAnimationFrame((a) => { raf = requestAnimationFrame((b) => {
+    if (++n > 4 && b - a > 36) late++;
+    if (n < 24) { wait = setTimeout(look, 120); return; }
+    judged = true;
+    keep(STILL, late > 5 ? "1" : "0");
+    if (late > 5) { foot.setAttribute("data-still", ""); stilled(); }
+  }); }); };
   const set = () => {
     const on = inView && !document.hidden && !busy();
     if (on === moving) return;
     moving = on; seen(on);
-    foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); raf = last = 0;
-    if (on && !judged && !reducedMotion()) { n = late = 0; raf = requestAnimationFrame(frame); }
+    foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); clearTimeout(wait);
+    if (on && !judged && !reducedMotion()) { n = late = 0; look(); }
   };
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; set(); }).observe(foot);
-  const busier = new MutationObserver(set);
+  /* Where it is not drawn at all (foot.css, data-far): more than a screen away, or anywhere out of view while a
+     run is on. At rest it still held some sixty layers, which the browser carried through every frame of a page
+     where somebody types. It is drawn again a screen before it is seen. */
+  let near = true;
+  const far = () => { if (!foot.toggleAttribute("data-far", !near || (busy() && !inView))) close(); };
+  new IntersectionObserver((all) => { near = all.at(-1).isIntersecting; far(); }, { rootMargin: "100% 0px" }).observe(foot);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; far(); set(); }).observe(foot);
+  const busier = new MutationObserver(() => { far(); set(); });
   busier.observe(root, { attributes: true, attributeFilter: ["class"] });
   busier.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
   document.addEventListener("visibilitychange", set);

@@ -270,6 +270,8 @@ if (B && built && API) {
     }
     await p.goto(`${B}${url}`, { waitUntil: "load" });
     await p.waitForTimeout(700);
+    /* The page says when its answer is in. */
+    if (signedIn) await p.waitForFunction(() => { const r = document.querySelector("[aria-busy]"); return !r || r.getAttribute("aria-busy") === "false"; }, null, { timeout: 8000 }).catch(() => {});
     return { ctx, p, asked };
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
@@ -302,10 +304,12 @@ if (B && built && API) {
       "a camp you made, whose maker turned it off before it entered: its name, Enter the camp league off, and Get a new name");
     await p.click("[data-league-name]");
     await p.waitForTimeout(400);
+    await p.waitForFunction(() => /^The camp is now /.test(document.getElementById("league-status").textContent), null, { timeout: 8000 }).catch(() => {});
     chk(asked.includes("POST /groups/g-1/name") && (await txt(p, "#league-status")) === "The camp is now Quiet Heron." && (await txt(p, '[data-league-group="g-1"] h2')) === "Quiet Heron",
       "Get a new name asks the service, and the new name shows", asked.join(" | "));
     await p.click('[data-league-group="g-1"] label:has([data-league-on])');
     await p.waitForTimeout(400);
+    await p.waitForSelector("[data-league-name]", { state: "hidden", timeout: 8000 }).catch(() => {});
     chk(asked.includes('PUT /groups/g-1/league {"on":true}') && await p.isChecked("[data-league-on]"), "Enter the camp league turns it on", asked.join(" | "));
     chk(!(await vis(p, "[data-league-name]")) && /^2nd this week\. /.test(await txt(p, '[data-league-group="g-1"] .glist__footnote')) && /Its name stays now that it has entered\.$/.test(await txt(p, '[data-league-group="g-1"] .glist__footnote')),
       "once in, its place this week shows, and Get a new name is gone", await txt(p, '[data-league-group="g-1"] .glist__footnote'));
@@ -319,6 +323,7 @@ if (B && built && API) {
     }, { signedIn: true });
     await p.click('[data-league-group="g-1"] label:has([data-league-on])');
     await p.waitForTimeout(400);
+    await p.waitForFunction(() => document.getElementById("league-status").textContent.trim(), null, { timeout: 8000 }).catch(() => {});
     chk((await txt(p, "#league-status")) === "A camp needs at least 5 members to enter. Invite more friends first." && !(await p.isChecked("[data-league-on]")),
       "a camp too small is refused in plain words, and the switch goes back off");
     await ctx.close();

@@ -369,7 +369,7 @@ said = await addFile(dst.p, "typing-tutor-profiles-2026-12-12.json", JSON.string
 chk(await dst.p.evaluate(() => document.querySelector("#import-status-link").hidden), "a backup of something else offers no way to Your texts: nothing was added");
 chk(said === "This is a backup of your profiles, not of your texts. Import it in Settings, under Profile and data.", "a profile backup is named, with where it goes", JSON.stringify(said));
 said = await addFile(dst.p, "package.json", JSON.stringify({ name: "something" }), /JSON/);
-chk(said === "This JSON file is not a backup of your texts. Choose a file saved with Export all, or add a text file.", "a stray JSON file is named, with what to add in its place", JSON.stringify(said));
+chk(said === "This is not a backup of your texts. Choose a file saved with Export all, or add a text file.", "a stray JSON file is named, with what to add in its place", JSON.stringify(said));
 chk((await dst.p.inputValue("#paste-text")) === "", "…and neither is put in the box as a text to type");
 
 // A backup some other tool has laid out again is still read.

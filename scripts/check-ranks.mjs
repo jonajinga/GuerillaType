@@ -462,7 +462,7 @@ if (B && built) {
           await p.waitForSelector("#friends-following .rank-tag", { timeout: 10000 }).catch(() => {});
           const names = await p.evaluate(() => [...document.querySelectorAll("#friends-following .friends__handle, #friends-followers .friends__handle")].map((b) => b.textContent.replace(/\s+/g, " ").trim()));
           const tags = await tagsIn(p, "#friends-following .rank-tag, #friends-followers .rank-tag");
-          chk(names.join("|") === "Marksman KeenLynx|Scout BrassKestrel482|PlainWren|Field Commander CalmHeron", `the friends list (${at}): ranks before codenames`, names.join("|"));
+          chk(names.join("|") === "Marksman KeenLynx|Scout BrassKestrel482|PlainWren|Field Commander CalmHeron|Marksman KeenLynx|Scout BrassKestrel482", `the friends list (${at}): ranks before codenames, a friend in both lists`, names.join("|"));
           chk(tags.length >= 2 && legible(tags), "16 px and legible, on each one in view", JSON.stringify(tags.map((t) => [t.w, t.ink && t.ink.toFixed(1)])));
           /* One insignia for a person (release 252): the tag before the
              codename, and no patch on the picture beside it. */

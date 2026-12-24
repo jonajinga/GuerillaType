@@ -13,6 +13,15 @@
    hardest key shown large beside it and, on a computer, the hand that
    reaches it.
 
+   THE STAGE is a lighthouse in a storm at sea (games/word/headland.js and
+   storm-scene.js, to plans/games-art.md). Each fragment hangs under a scrap
+   of cloud. The lamp's beam rests at every moment on the fragment being
+   typed, or with none begun on the one nearest the sea, and each mark strikes
+   in its own way as it is typed: a comma falls as rain, an exclamation mark
+   is a bolt behind the cloud, a bracket a wave. The three shields are the
+   three lamps at the gallery, and a leak puts one out. Outlast the storm and
+   the morning comes, and a steamer is home by your light.
+
    The Skip punctuation setting is ignored here, and the start screen
    says so when it is on: honoring it would delete the game. */
 
@@ -20,6 +29,10 @@ import { MODE_POOLS, scoreFor } from "../engine/punct-fragments.js";
 import { fingerForKey } from "../engine/layouts.js";
 import { STORM, SHIFTED, loadAt, makeEndless, makeStorm } from "./storm-rules.js";
 import { getActive } from "../profiles.js";
+import { onDark } from "./word/stage.js";
+import { gameFolds } from "./folds.js";
+
+gameFolds();
 
 const nFragments = (n) => `${n} ${n === 1 ? "fragment" : "fragments"}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -40,56 +53,103 @@ const KEY_NAMES = { ",": "comma", ".": "period", "'": "apostrophe", '"': "quotat
 const notice = document.getElementById("gx-notice");
 if (notice) notice.hidden = !((getActive() || {}).preferences || {}).skipPunctuation;
 
+/* D minor, five notes, plucked. */
+const HARP = [[1, 1, 1], [2, 0.3, 0.5], [3.01, 0.12, 0.3]];
+const SEA_SOUND = { sea: { hz: 340, q: 0.3, peak: 0.24, swell: [0.12, 0.5], sweep: 150 }, rain: { hz: 5200, q: 0.4, type: "bandpass", peak: 0.06 }, wind: { hz: 520, q: 3.2, type: "bandpass", peak: 0.12, swell: [0.07, 0.6], sweep: 210 }, low: { chord: [73.4, 110], peak: 0.08 } };
+const thunder = (S, big, pan) => { S.tap(180, { ms: big ? 2300 : 1300, peak: big ? 0.42 : 0.22, q: 0.4, a: 0.12, at: 160, to: 48, type: "lowpass", wet: 0.7, pan }); S.tap(90, { ms: 1500, peak: big ? 0.3 : 0.14, q: 0.6, a: 0.3, at: 700, to: 44, type: "lowpass", wet: 0.6, pan }); };
+/* Each mark's own sound. */
+const HEARD = {
+  rain: (S, N, p) => [0, 70, 150, 210].forEach((a, i) => S.note(N(13 - i), { ms: 130, peak: 0.06, at: a + 260, to: N(13 - i) * 1.3, pan: p, wet: 0.6 })),
+  hail: (S, N, p) => [0, 90, 160].forEach((a) => S.tap(3100, { ms: 34, peak: 0.13, q: 5, at: a + 380, pan: p, wet: 0.4 })),
+  gulls: (S, N, p) => [0, 210].forEach((a) => S.note(1180, { ms: 170, peak: 0.034, at: a + 60, to: 830, wave: "triangle", a: 0.03, pan: p, wet: 0.8 })),
+  wind: (S, N, p) => S.tap(620, { ms: 700, peak: 0.13, q: 2.4, a: 0.16, to: 1900, pan: p, wet: 0.5 }),
+  bolt: (S, N, p) => thunder(S, true, p),
+  spout: (S, N, p) => S.note(N(3), { ms: 900, peak: 0.07, a: 0.2, to: N(8), wave: "triangle", pan: p, wet: 0.7 }),
+  wave: (S, N, p) => S.tap(500, { ms: 1000, peak: 0.17, q: 0.5, a: 0.3, to: 1500, pan: p, wet: 0.3 }),
+  spark: (S, N, p) => { thunder(S, false, p); [0, 60].forEach((a) => S.tap(5400, { ms: 30, peak: 0.05, q: 6, at: a, pan: p })); },
+};
+
 export default {
   id: "storm",
+  /* A fragment cleared: a breath of air as its cloud goes. */
+  sounds: { clear: { ms: 260, make: (v) => { v.noise({ band: 1500, ms: 240, peak: 0.16 }); v.tone({ from: 294, to: 440, ms: 200, peak: 0.14, wave: "triangle" }); } } },
   needed: "abcdefghijklmnopqrstuvwxyz0123456789 .,;:'\"!?()[]{}<>-_=+*/\\&%$#@~|^",
   consts: { STORM },
   lineHint: "Type a fragment exactly",
   hud: (mode) => [
     ...(isEndless(mode) ? [] : [{ id: "time", label: "Time" }]),
     { id: "score", label: "Score" },
-    { id: "shields", label: "Shields", hearts: true },
     { id: "combo", label: "Combo" },
   ],
   startSay: (mode) => (isEndless(mode) ? "Fragments fall. Type each one exactly." : "Fragments fall for 90 seconds. Type each one exactly."),
 
-  create(api, mode) {
+  async create(api, mode) {
+    const [{ openStorm, STRIKE }, { createSound, scale, walker }, { loadMe }] = await Promise.all([import("./word/storm-scene.js"), import("./word/sound.js"), import("./word/me.js")]);
+    await loadMe();
     const endless = isEndless(mode);
     const pool = MODE_POOLS[mode.replace("-endless", "")] || MODE_POOLS.mixed;
     const stage = api.stage;
-    let W = api.width, H = api.height, fs = 18, lanes = 2, gutterH = 44;
+    let W = api.width, H = api.height, fs = 18, lanes = 2;
     let score = 0, cleared = 0, combo = 0, bestCombo = 0, leaks = 0, won = false;
-    const on = (what, f) => { if (what === "spawn") spawned(f); else if (what === "leak") leak(f); else outlasted(); };
+    const on = (what, f) => { st.busy(); if (what === "spawn") spawned(f); else if (what === "leak") leak(f); else outlasted(); };
     const storm = endless
       ? makeEndless({ pool, on, room: () => new Set(storm.live.filter((o) => o.p < 0.25).map((o) => o.lane)).size < lanes })
       : makeStorm({ pace: api.pace, pool, on });
     /* A hand is named only where there is a keyboard under it. */
     const hands = matchMedia("(any-pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches;
     const layout = ((getActive() || {}).settings || {}).layout || "qwerty";
+    let shownLeft = -1, ended = false;
     let hint = null;        // { f, el, w }
 
     stage.classList.add("gx-storm");
-    stage.innerHTML = `<div class="gx-storm__lanes" aria-hidden="true"></div><div class="gx-storm__gutter" aria-hidden="true"></div>`;
-    const lanesEl = stage.querySelector(".gx-storm__lanes");
-    const gutter = stage.querySelector(".gx-storm__gutter");
+    stage.innerHTML = `<div class="gx-storm__place" aria-hidden="true"></div>`;
+    const scene = openStorm(stage.querySelector(".gx-storm__place"), { dark: onDark(), reduced: api.reduced }), st = scene.st;
+    const S = createSound({ bus: api.soundBus, level: 1 }), N = scale(146.8, [0, 3, 5, 7, 10]), walk = walker(12);
+    S.start(SEA_SOUND);
+    const lay = () => S.lay(() => { for (let i = 0; i < 3; i++) S.note(N(i), { ms: 330, peak: 0.2, wave: "triangle", parts: HARP, pan: 0.1, wet: 0.45 }); });
+    st.idle(lay);
 
     function paintHud() {
       api.hud("score", score.toLocaleString());
       if (!endless) api.hud("time", Math.max(0, Math.ceil((STORM.LENGTH_MS - api.gameMs) / 1000)) + "s");
-      api.hud("shields", storm.shields, STORM.SHIELDS);
       api.hud("combo", String(combo));
     }
     const laneW = () => W / lanes;
-    const gutterY = () => Math.max(40, H - gutterH);
+    const wide = (f) => f.text.length * 0.6 * fs + 25, tall = () => fs * 1.6;
+    /* A fragment falls from under the cloud to the sea. */
+    const seaY = () => Math.max(60, H - (scene.spot.sea - 62) * st.S);
+    const pan = (f) => ((f.lane + 0.5) / lanes - 0.5) * 1.2;
     function place(f) {
-      const x = f.lane * laneW() + Math.max(4, (laneW() - f.text.length * 0.6 * fs - 16) / 2);
-      const y = f.p * (gutterY() - fs * 1.6);
+      const w = wide(f), x = Math.max(4, Math.min(W - w - 4, f.lane * laneW() + (laneW() - w) / 2)), top = Math.min(34, H * 0.08);
+      const y = top + f.p * Math.max(0, seaY() - tall() - top);
       f.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      f.ux = st.x(x + w / 2); f.uy = st.y(y + tall() / 2);
       if (hint && hint.f === f) {
-        const w = f.text.length * 0.6 * fs + 16;
-        const right = x + w + 12 + hint.w <= W;
-        hint.el.style.transform = `translate3d(${(right ? x + w + 12 : Math.max(0, x - 12 - hint.w)).toFixed(1)}px, ${Math.max(0, y - 8).toFixed(1)}px, 0)`;
+        const right = x + w + 10 + hint.w <= W, left = x - 10 - hint.w >= 0;
+        hint.el.style.transform = `translate3d(${(right ? x + w + 10 : left ? x - 10 - hint.w : Math.max(4, Math.min(W - hint.w - 4, x))).toFixed(1)}px, ${(right || left ? Math.max(0, y - 8) : y + tall() + 8).toFixed(1)}px, 0)`;
       }
+    }
+    /* The fragment the beam rests on. */
+    function aimed() {
+      let f = null, typed = false;
+      for (const o of storm.live) {
+        const t = !!api.buffer && o.text.startsWith(api.buffer);
+        if (!f || (t && !typed) || (t === typed && o.p > f.p)) { f = o; typed = t; }
+      }
+      return f ? { x: f.ux, y: f.uy, typed, text: f.text } : null;
+    }
+    /* A mark strikes as it is typed; every key plucks a string. */
+    function strike(ch, f) {
+      const kind = STRIKE(ch), { ux, uy } = f, p = pan(f);
+      /* The letter is painted first; what its mark does comes in the frame
+         after, a hundredth of a second later. */
+      if (kind) requestAnimationFrame(() => setTimeout(() => {
+        if (storm.over || ended) return;
+        const seen = scene.struck(kind, ux, uy);
+        if (seen || (kind !== "bolt" && kind !== "spark")) HEARD[kind](S, N, p);
+        else S.tap(140, { ms: 500, peak: 0.24, q: 0.5, to: 60, type: "lowpass", wet: 0.6 });
+      }, 0));
+      S.note(N(walk(combo) + 4), { ms: 330, peak: 0.2, wave: "triangle", parts: HARP, pan: pan(f), wet: 0.45 });
     }
     function dropHint(f) { if (hint && (!f || hint.f === f)) { hint.el.remove(); hint = null; } }
     function showHint(f) {
@@ -100,7 +160,8 @@ export default {
       const side = finger ? (finger[0] === "L" ? "left" : "right") : "";
       el.innerHTML = `<kbd>${esc(ch)}</kbd>${side ? `<span>${side} hand</span>` : ""}`;
       stage.appendChild(el);
-      hint = { f, el, w: el.offsetWidth };
+      /* Its width is known without asking the page, which would lay it out. */
+      hint = { f, el, w: side ? 146 : 54 };
       return `${KEY_NAMES[ch] || ch}${side ? `, ${side} hand` : ""}`;
     }
     function paintMatch(buf) {
@@ -108,7 +169,7 @@ export default {
         const n = buf && f.text.startsWith(buf) ? buf.length : 0;
         if (f.n === n) continue;
         f.n = n;
-        f.el.innerHTML = `<span class="gx-fall__done">${esc(f.text.slice(0, n))}</span><span class="gx-fall__rest">${esc(f.text.slice(n))}</span>`;
+        f.tx.innerHTML = `<span class="gx-fall__done">${esc(f.text.slice(0, n))}</span><span class="gx-fall__rest">${esc(f.text.slice(n))}</span>`;
         f.el.classList.toggle("is-target", n > 0);
       }
     }
@@ -122,7 +183,11 @@ export default {
       const el = document.createElement("div");
       el.className = "gx-fall gx-fall--frag";
       el.dataset.frag = f.text;
-      Object.assign(f, { lane: from[Math.floor(Math.random() * from.length)], el, n: -1 });
+      const tx = document.createElement("span");
+      Object.assign(f, { lane: from[Math.floor(Math.random() * from.length)], el, tx, n: -1 });
+      el.append(tx);
+      setTimeout(() => { if (el.isConnected) el.prepend(scene.cloudlet(wide(f))); }, 0);
+      setTimeout(() => S.tap(260, { ms: 500, peak: 0.12, q: 0.6, a: 0.12, pan: pan(f), type: "lowpass" }), 0);
       stage.appendChild(el);
       const key = !endless && api.gameMs < STORM.OPENING_MS ? showHint(f) : "";
       paintMatch(api.buffer);
@@ -135,7 +200,10 @@ export default {
       api.streak(combo);
       cleared++;
       score += Math.round(scoreFor(f.text, combo) * api.weight);
-      api.sound(f.text.length >= 12 ? "destroyBig" : "destroy", { combo, pan: ((f.lane + 0.5) / lanes - 0.5) * 1.2 });
+      api.sound("clear", { soft: 0.7, pan: pan(f) });
+      strike(f.text[f.text.length - 1], f);
+      [0, 2, 4].forEach((s, i) => S.note(N(s + Math.min(4, Math.floor(combo / 4)) + 2), { ms: 700, peak: 0.17, wave: "triangle", at: 40 + i * 55, parts: HARP, pan: pan(f), wet: 0.6 }));
+      scene.cleared(f.ux, f.uy, combo);
       storm.clear(f);
       dropHint(f);
       if (api.reduced) f.el.remove();
@@ -147,14 +215,16 @@ export default {
       dropHint(f);
       leaks++;
       api.lost(f.text);
-      api.sound("life");
+      api.sound("life", { soft: 0.5 });
+      scene.leaked(f.ux);
+      S.tap(420, { ms: 700, peak: 0.6, q: 0.4, to: 120, type: "lowpass", pan: pan(f) });
+      S.tap(2400, { ms: 620, peak: 0.14, q: 0.6, a: 0.05, at: 120, to: 700 });
       combo = 0;
       if (api.buffer && f.text.startsWith(api.buffer) && !storm.live.some((o) => o.text.startsWith(api.buffer))) api.setBuffer("");
-      if (!api.reduced) { gutter.classList.remove("is-hit"); void gutter.offsetWidth; gutter.classList.add("is-hit"); }
       paintHud();
       const shields = storm.shields;
       if (shields <= 0) { api.say("The storm wins."); api.end({ title: "The storm wins" }); return; }
-      api.say(`Leak. ${shields} ${shields === 1 ? "shield" : "shields"} left.`);
+      api.say(`Leak. ${shields} ${shields === 1 ? "lamp" : "lamps"} left.`);
     }
     function outlasted() {
       won = true;
@@ -164,30 +234,48 @@ export default {
     }
 
     return {
-      start() { paintHud(); },
+      start() { lay(); paintHud(); },
       resize(w, h) {
         W = w; H = h;
-        gutterH = H < 260 ? 24 : 44;
-        stage.style.setProperty("--gx-gutter", gutterH + "px");
+        scene.resize(w, h);
         lanes = W < 480 ? 2 : W < 900 ? 3 : 4;
-        fs = Math.round(Math.max(16, Math.min(22, (W / lanes - 20) / (15 * 0.6))));
+        fs = Math.round(Math.max(16, Math.min(24, (W / lanes - 30) / (15 * 0.6))));
         stage.style.setProperty("--gx-word", fs + "px");
-        lanesEl.style.setProperty("--lanes", lanes);
         for (const f of storm.live) { if (f.lane >= lanes) f.lane = lanes - 1; place(f); }
       },
       frame(dt) {
         storm.step(dt, api.gameMs, Math.min(STORM.MAX_ON_SCREEN, lanes * 2));
         if (storm.over) return;
         for (const f of storm.live) place(f);
-        paintHud();
+        /* The clock is written when its second changes, not in every frame. */
+        const left = Math.ceil((STORM.LENGTH_MS - api.gameMs) / 1000);
+        if (left !== shownLeft) { shownLeft = left; paintHud(); }
+        /* The sky darkens with what is asked and what is let by, and lifts
+           with a combo. */
+        const load = Math.min(1, 0.22 + loadAt(api.gameMs, api.pace) * 0.24 + storm.live.reduce((n, f) => n + f.p, 0) * 0.13 + (STORM.SHIELDS - storm.shields) * 0.14 - Math.min(0.3, combo * 0.025));
+        S.alive();
+        S.set("rain", 0.3 + scene.level * 1.1);
+        S.set("wind", 0.2 + scene.level);
+        scene.frame(dt / 1000, { aim: aimed(), progress: endless ? 0.5 - 0.5 * Math.cos(api.gameMs / 45000) : api.gameMs / STORM.LENGTH_MS, load });
       },
+      /* The round is over: the morning, or the lamp gone out. */
+      finale(out) {
+        if (out.quit) return 0;
+        for (const f of storm.live) f.el.remove();
+        dropHint();
+        scene.finish({ won });
+        return won ? 3400 : 2400;
+      },
+      finaleFrame(dt) { S.alive(); scene.frame(dt / 1000); },
       key(ch, buf) {
+        st.key();
         if (!buf && ch === " ") return "ignore";
         const next = buf + ch;
         const exact = storm.live.find((f) => f.text === next);
         if (exact) { clear(exact); paintMatch(""); return "done"; }
-        if (!storm.live.some((f) => f.text.startsWith(next))) { combo = 0; paintHud(); return "bad"; }
+        if (!storm.live.some((f) => f.text.startsWith(next))) { combo = 0; paintHud(); scene.wrong(); return "bad"; }
         paintMatch(next);
+        strike(ch, storm.live.filter((f) => f.text.startsWith(next)).sort((a, b) => b.p - a.p)[0]);
         return "ok";
       },
       /* One fragment on screen, or one begun, and the key is known. */
@@ -200,9 +288,11 @@ export default {
           rows: [["Cleared", nFragments(cleared)], ["Leaks", nFragments(leaks)], ["Longest combo", String(bestCombo)]],
         };
       },
-      destroy() { stage.classList.remove("gx-storm"); },
+      destroy() { ended = true; S.stop(); scene.remove(); stage.classList.remove("gx-storm"); },
       snapshot() {
+        const a = aimed();
         return {
+          beam: { ...scene.beam, on: a && a.text }, lamps: scene.lamps, spare: st.spare,
           score, cleared, combo, shields: storm.shields, leaks, load: loadAt(api.gameMs, api.pace), hint: hint ? hint.el.textContent : "",
           fragments: storm.live.map((f) => ({ text: f.text, p: f.p, lane: f.lane, fallMs: f.fallMs })),
         };
