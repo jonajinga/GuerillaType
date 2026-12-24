@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 937: keys typed early are translated too (2026-12-24)
+
+- Where the site translates the keys into another layout, a key typed before the engine had loaded was typed in as the letter the computer reported: on Dvorak 9 of 12 right keys counted as mistakes. The early script in typing-shell.njk now keeps the press itself, and startEngine puts it through the same translation as every later key. The same went for a layout of one's own and for a step of the bridge.
+- Which Shift was held goes with the key, so Opposite-hand Shift judges the first capital as it does every other.
+- A dead key typed early is kept too, for those people (`te` in tt:first-test), and a step of the bridge marks nothing early, as the setting does.
+- Known limit: a mark typed early with a hold key down (keyboards/jobs-keys.js) should still count as the key's own letter, since nothing had seen the hold key go down.
+- `early-paint`, part 9, holds it.
+
 ## Release 936: Skyline Guard and Star Shooter with room to spare (2026-12-24)
 
 - `sky-stage` failed on a slower machine. The code had not slowed: the games' bundle at release 926 and at 933 is the same, byte for byte, and five rounds of each passed on one machine. The art had no room to spare.
