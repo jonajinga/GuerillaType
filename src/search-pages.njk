@@ -94,6 +94,7 @@ eleventyExcludeFromCollections: true
   {%- set entries = (entries.push({ title: d.name, url: url, section: "Learn", sub: "Drill", w: 0.8 }), entries) -%}
   {%- endif -%}
 {%- endfor -%}
+{%- set entries = (entries.push({ title: "First keys", url: "/first-keys/", section: "Learn", sub: "For a young child", keywords: "first keys child children kids young beginner letters of a name alphabet find a key preschool kindergarten bumps f j", w: 0.9 }), entries) -%}
 {%- for s in pictureStories -%}
   {%- set entries = (entries.push({ title: s.title, url: s.href, section: "Learn", sub: "Picture story", keywords: "picture story " + s.after, w: 0.9 }), entries) -%}
 {%- endfor -%}

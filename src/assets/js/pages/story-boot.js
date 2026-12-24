@@ -131,7 +131,7 @@ addEventListener("gt:outfit", paintCursor);
 function engineOptions() {
   const p = getActive() || {}, c = testConfig(p), pr = prefs(), out = {};
   /* Another layout than the computer's own, when Settings translates it. */
-  if (pr.layoutEmulate) out.emulateKey = createEmulator({ getLayoutId: () => (getActive() || {}).preferences?.layout || "qwerty", isEnabled: () => true }).translate;
+  if (pr.layoutEmulate) out.emulateKey = createEmulator({ getLayoutId: () => (getActive() || {}).settings?.layout || "qwerty", isEnabled: () => true }).translate;
   return {
     ...out,
     ignoreCapitalization: pr.ignoreCapitalization === true,
@@ -165,7 +165,7 @@ function play(from) {
   tell.from(from);
   place();
   if (prefs().mobileKeyboard === true) {
-    mountVirtualKeyboard({ layout: prefs().layout || "qwerty", needed: linesOf(story).join(""), input });
+    mountVirtualKeyboard({ layout: (getActive() || {}).settings?.layout || "qwerty", needed: linesOf(story).join(""), input });
     highlightNextKey(player.engine.targetArr[0]);
   }
   scrollTo(0, 0);
