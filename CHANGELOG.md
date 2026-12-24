@@ -5,7 +5,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 847: what is a person's own at the camp (2026-12-23)
 
 - `assets/js/foot/mine.js`, asked for only by somebody whose profile wears something, uses a keyboard, or has friends kept. It draws the keyboard's own portrait (`keyboards/draw.js`), the beret, a medal, and the flag worn beside the codename.
-- `foot/mates.js` keeps up to two friends' pictures in the tab when a page reads `/friends`, so the camp asks the service for nothing. They are the pictures the service already sends, of people who follow back and have a public page. They show for that account alone, and never in a child's place, which has no flag or beret at the camp either. A build without accounts has no flag there.
+- `foot/mates.js` keeps up to two friends' pictures in the tab when a page reads `/friends`, so the camp asks the service for nothing. They are the pictures the service already sends, of people who follow back and have a public page. They show for that account alone, and never in a child's place, which has no flag or beret at the camp either. A build without accounts has no friends or flag there.
 - The gate `footer`, part I, holds it.
 
 ## Release 846: four fires to choose in Keep the Fire (2026-12-24)

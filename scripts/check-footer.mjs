@@ -228,7 +228,7 @@ console.log("\nI. what is a person's own");
   chk(own.board === 1 && own.medal === 1 && own.flag === (accounts ? 1 : 0) && own.beret && own.mates === 0, "their keyboard is on the crate, and he wears their beret, by their medal and, with accounts, under their flag", own);
   await give(none, {}, "SomebodyElse2"); chk((await has(none.p)).mates === 0, "friends kept for another account do not show", await has(none.p));
   await give(none, {}, "TestHeron1"); const sat = await has(none.p);
-  chk(sat.mates === 2, "two friends who show their pictures sit at the fire", sat);
+  chk(sat.mates === (accounts ? 2 : 0), accounts ? "two friends who show their pictures sit at the fire" : "without accounts nobody else sits at the fire", sat);
   chk(!none.asked.some((u) => /\/friends/.test(u)), "and the camp asks the account service for nothing", none.asked);
   await give(none, { quarters: { places: {} }, keyboard: { active: "b1", builds: [{ id: "b1", name: "Mine", settings: {}, parts: [] }] } }, "");
   chk((await has(none.p)).board === 1, "somebody who built a keyboard of their own has it on the crate", await has(none.p));
@@ -250,6 +250,8 @@ if (accounts) {
     const seen = await x.p.$$eval(".site-footer__links a", (els) => els.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height).map((e) => e.getAttribute("href")));
     const away = (await import("../src/_data/childAway.js")).default.away.map((a) => `/${a.replace(/\$$/, "")}/`);
     chk(seen.length > 8 && !seen.some((h) => away.includes(h)), "no sign leads where a child may not go", seen);
+    const all = (await import("../src/_data/navigation.js")).default.directory.flatMap((g) => g.items.map((i) => i.href)), left = all.filter((h) => !away.includes(h));
+    chk(JSON.stringify(seen) === JSON.stringify(left) && !seen.includes("/support/"), "every other sign is there, and none for giving", left.filter((h) => !seen.includes(h)));
     const names = await x.p.$$eval(".site-footer__name", (els) => els.map((e) => [e.innerText.trim(), Math.round(e.getBoundingClientRect().height)]));
     chk(names.length === 5 && names[1][0] === "Play" && names.every(([, h]) => h > 30 && h < 60), "and the second group is Play there", names);
   } else chk(false, "a child's place opens Privacy", x.p.url());
