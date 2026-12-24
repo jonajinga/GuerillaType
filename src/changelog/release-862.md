@@ -1,7 +1,7 @@
 ---
 release: 862
 date: 2026-12-24
-order: 894
+order: 895
 title: "Why a puddle dries and ice floats"
 labels: [lessons]
 ---

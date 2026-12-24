@@ -1,7 +1,7 @@
 ---
 release: 869
 date: 2026-12-24
-order: 901
+order: 902
 title: "Site stats on a phone"
 labels: [stats]
 accounts: true

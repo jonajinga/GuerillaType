@@ -10,7 +10,7 @@
 {%- set lines = newsLines | announceWindow(site.accounts.enabled) -%}
 {%- if lines.length %}
 <div class="announce" id="announce" role="region" aria-label="Announcement" hidden>
-  <p class="announce__text"><span data-announce-text></span> <a class="announce__link" data-announce-link hidden></a></p>
+  <p class="announce__text"><span data-announce-text></span> <a class="announce__link" href="/changelog/" data-announce-link hidden></a></p>
   <button type="button" class="announce__close" data-announce-close aria-label="Close the announcement">{% inlineSvg "x" %}</button>
 </div>
 <script type="application/json" id="announce-data">{{ lines | dump | safe }}</script>

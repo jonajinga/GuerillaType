@@ -1,7 +1,7 @@
 ---
 release: 865
 date: 2026-12-24
-order: 897
+order: 898
 title: "A class and a family at a glance"
 labels: [lessons, friends]
 accounts: true
