@@ -24,7 +24,7 @@ async function open() {
     const id = idFromPath(location.pathname) || new URLSearchParams(location.search).get("id") || "";
     const moved = poemMovedTo(id);
     if (moved) { location.replace(moved); return new Promise(() => {}); }
-    try { p = await poemById(id); } catch { say("This poem did not load. Check your connection and reload the page."); return new Promise(() => {}); }
+    try { p = await poemById(id); } catch { say("This did not load. Check your connection and reload the page."); return new Promise(() => {}); }
     if (!p) { say('There is no such poem in the library. Find one in <a href="/poetry/">poetry</a>.'); return new Promise(() => {}); }
     const h = poemHtml(p), m = poemMeta(p);
     document.title = m.title;

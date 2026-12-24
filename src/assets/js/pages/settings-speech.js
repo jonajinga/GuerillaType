@@ -64,11 +64,11 @@ export function mountSpeechSettings({ signal } = {}) {
     }
     voiceSel.value = chosen;
     if (!synth()) {
-      voiceHint.textContent = "This browser cannot speak, so Spoken words says nothing here.";
+      voiceHint.textContent = "This browser cannot speak.";
       voiceSel.disabled = true;
     } else if (!list.length) {
       voiceHint.textContent = `No ${name} voice on this device.`;
-      voiceHint.setAttribute("data-tip", `Spoken words says nothing in ${name} texts, the language of your word list. Your system's speech settings may offer a voice to install.`);
+      voiceHint.setAttribute("data-tip", `Your system's speech settings may offer one.`);
       voiceSel.disabled = true;
     } else {
       voiceHint.removeAttribute("data-tip");

@@ -9,7 +9,7 @@
 
    Bars start at zero, and bars in one drawing share one scale.
 
-   Pure: no page, no storage, no clock. */
+   Pure: no storage and no clock, and no page but for barNode. */
 
 import { keyboardCaps, viewBoxFor, CELL_H, GAP, PITCH_X, PITCH_Y } from "../viz/keyboard-geometry.js";
 
@@ -30,6 +30,16 @@ const nameHtml = (r) => (r.keys ? r.keys.map((k) => capHtml(k)).join("") : esc(r
 export function barHtml(v, top, { usual = null, to = null, soft = false } = {}) {
   const at = (x) => pct((x / (top || 1)) * 100), w = at(v), end = to == null ? w : at(to);
   return `<i${soft ? ' class="is-soft"' : ""} style="width:${w}%"></i>${end - w >= 0.5 && !soft ? `<b style="left:${w}%;width:${r1(end - w)}%"></b>` : ""}${usual == null ? "" : `<u style="left:${at(usual)}%"></u>`}`;
+}
+
+/* The same bar as an element, for a list's own row (.bar-row): under the
+   name and the figure, which say it in words. */
+export function barNode(html) {
+  const el = document.createElement("span");
+  el.className = "fig-bar fig-bar--track";
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML = html;
+  return el;
 }
 
 /* Bars. rows: [{ name | keys, v, text, soft }]. `top` is the end of the

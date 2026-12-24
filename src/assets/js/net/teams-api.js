@@ -24,12 +24,12 @@ export const notReady = (err) => !!err && err.status === 404 && err.message === 
 
 /* An ApiError from these routes, as a sentence. */
 export function teamsErrorText(err) {
-  if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
-  if (notReady(err)) return "Teams are not ready yet. Try again later.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
     case "changed_already": return "You have changed team this season. You can change again when the next season begins.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "unauthenticated": return "You are signed out. Sign in again to join a team.";
+    case "unauthenticated": return "You are signed out. Sign in again.";
     default: return "That did not work. Try again.";
   }
 }

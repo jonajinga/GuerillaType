@@ -24,7 +24,7 @@
     by pages/family-join-page.js; nothing here asks anyone to sign in. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-you-page="families-join">
-  {{ you.itemTitle("Join a family", "fjoin-help", "How joining a family works", "families") }}
+  {{ you.itemTitle("Join a family", "fjoin-help", "How joining a family works", "join-a-family") }}
 
   <p class="you-notice family-told" id="fjoin-told">The person who made this family will see your minutes typed this week, your speed and accuracy, and whether you met the family's goal. Nothing you type. You can leave at any time.</p>
 
@@ -56,7 +56,7 @@
     <div class="glist__group" id="fjoin-who" hidden>
       <h2 class="glist__title">Which profile joins?</h2>
       <div class="glist__rows">
-        <button type="button" class="glist__row" id="fjoin-new"><span class="glist__label">A new profile<span class="glist__sub">Opens as soon as it joins</span></span></button>
+        <button type="button" class="glist__row" id="fjoin-new"><span class="glist__label">A new profile</span></button>
         <button type="button" class="glist__row" id="fjoin-open"><span class="glist__label"><span id="fjoin-open-name"></span><span class="glist__sub">The profile open now</span></span></button>
       </div>
       <p class="glist__footnote">Each person who types here needs a profile of their own. To change profiles, open <a href="/settings/profile-and-data/#profiles">Settings, Profiles</a>.</p>
@@ -97,11 +97,8 @@
   <p class="glist__footnote" id="fjoin-status" role="status" hidden></p>
 
   {{ you.help("fjoin-help", "How joining a family works", [
-    ["With or without an account", "Signed in, you join with your account. A child under 13 joins with no account, and their place is kept with a profile. On a computer where your account is signed in, press Join without my account, then choose their profile or make a new one."],
     ["Your name", "The site picks it. Only you and the person who made the family see it."],
-    ["A computer you share", "Press Not you? beside the name, here or on Practice, to open a new profile or your own. Nobody else's place or numbers change."],
     ["What is seen", "The person who made the family sees your minutes typed this week, your speed and accuracy, and whether you met the goal. Nothing you type."],
-    ["Work", "When work is set, it shows at the top of Practice until you have done it."],
     ["Leaving", "You can leave at any time, and your numbers are deleted at once."]
-  ], "", "families") }}
+  ], "", "join-a-family") }}
 </div>

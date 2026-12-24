@@ -231,7 +231,7 @@ export async function openQuoteSearch({ from, typeQuote } = {}) {
   box.focus();
   box.select();
   if (!rows) {
-    countEl.textContent = "Loading the quotes.";
+    countEl.textContent = "Loading…";
     try {
       await loadRows();
     } catch {

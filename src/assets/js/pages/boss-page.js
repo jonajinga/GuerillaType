@@ -89,7 +89,7 @@ export function mountBoss() {
         go.disabled = false;
         startBox.hidden = false;
       } else {
-        say("No boss yet. The person who made the camp starts one.");
+        say("Nothing yet. The person who made the camp starts one.");
       }
     }
     stopBox.hidden = !(b && v.group && v.group.mine);

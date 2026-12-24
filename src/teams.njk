@@ -27,7 +27,7 @@ hidePageHeader: true
 <div class="you-page" data-account-root data-you-page="teams">
   {{ you.title("Teams", "You", "/menu/you/", "teams-help", "How teams work", "teams") }}
 
-  {{ you.signedOut("Teams are kept with accounts, so the site knows whose typing counts for which team.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden aria-busy="true">
     <p class="glist__footnote" id="teams-status" role="status" hidden></p>
@@ -49,7 +49,7 @@ hidePageHeader: true
         <label class="glist__row"><span class="team-mark">{{ t.pick | safe }}</span><span class="glist__label">{{ t.name }}</span><input type="radio" name="team" value="{{ t.id }}"></label>
         {%- endfor %}
       </div>
-      <p class="glist__footnote" id="teams-choose-note">Teams are bandana colors. Pick one, or let the site pick. You can change once a season. No one sees who is on a team, only each team's score.</p>
+      <p class="glist__footnote" id="teams-choose-note">You can change once a season. No one sees who is on a team, only each team's score.</p>
     </fieldset>
     <div class="teams-actions" id="teams-actions" hidden>
       <button type="button" class="btn btn--primary" id="teams-join">Join a team</button>
@@ -61,7 +61,7 @@ hidePageHeader: true
       <h2 class="glist__title" id="teams-week-h">This week</h2>
       <ol class="glist__rows" id="teams-table">
         {%- for t in teamList %}
-        <li data-team="{{ t.id }}"><span class="glist__row"><span class="team-mark">{{ t.week | safe }}</span><span class="glist__label">{{ t.name }}<span class="glist__sub" data-yours hidden>Your team</span></span><span class="glist__value" data-score></span></span></li>
+        <li data-team="{{ t.id }}"><span class="glist__row bar-row bar-row--pic"><span class="team-mark">{{ t.week | safe }}</span><span class="glist__label">{{ t.name }}<span class="glist__sub" data-yours hidden>Your team</span></span><span class="glist__value" data-score></span><span class="fig-bar fig-bar--track" aria-hidden="true"></span></span></li>
         {%- endfor %}
       </ol>
       <p class="glist__footnote">Characters typed correctly, per member who typed. <span id="teams-last"></span></p>
@@ -72,14 +72,11 @@ hidePageHeader: true
         <button type="button" class="glist__row" id="teams-change"><span class="glist__label">Change team</span><span class="glist__value" id="teams-change-value"></span></button>
         <button type="button" class="glist__row glist__row--danger" id="teams-leave"><span class="glist__label">Leave the team</span></button>
       </div>
-      <p class="glist__footnote">You can change team once a season. Leaving takes your typing this week out of your team's score, and joining again counts as your change.</p>
+      <p class="glist__footnote">You can change team once a season. Leaving takes your typing this week out of your team's score.</p>
     </div>
   </div>
 
   {{ you.help("teams-help", "How teams work", [
-    ["Joining", "Pick a color, or press Choose for me to join one of the smallest teams. You need an account."],
-    ["The score", "Each week, from Monday at midnight UTC, a team scores the characters its members typed correctly in ranked runs, duels, and camp races, divided by how many typed. A score shows once 3 of a team's members have typed that week."],
-    ["What is shown", "Each team's score and place, and which team is yours. Nobody sees who is on a team."],
-    ["Changing", "You can change team once a season, which is a calendar quarter."]
+    ["What is shown", "Each team's score and place, and which team is yours. Nobody sees who is on a team."]
   ], "", "teams") }}
 </div>

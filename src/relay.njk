@@ -25,9 +25,9 @@
     pages/relay-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="relay">
-  {{ you.title("Relay", "Camps", "/camps/", "relay-help", "How a relay works", "camp-races-brackets-and-relays") }}
+  {{ you.title("Relay", "Camps", "/camps/", "relay-help", "How a relay works", "relay") }}
 
-  {{ you.signedOut("A relay is typed by accounts, so the site knows who typed which part.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <p class="glist__footnote" id="relay-lede" hidden>Each member types one part of the same text. The times add up.</p>
@@ -36,9 +36,7 @@
 
     {#- Your part, when it is your turn. -#}
     <div class="glist__group" id="relay-type-group" hidden>
-      <div class="glist__rows">
-        <a class="glist__row" id="relay-type" href="/practice/"><span class="glist__label">Type your part</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
-      </div>
+      <a class="btn btn--primary btn--block" data-start-key id="relay-type" href="/practice/">Type your part</a>
     </div>
 
     <div class="glist__group" id="relay-total-group" hidden>
@@ -66,9 +64,7 @@
   </div>
 
   {{ you.help("relay-help", "How a relay works", [
-    ["Starting", "The person who made a camp starts a relay: 100 common words, split into one part for each member, in a random order."],
-    ["Your turn", "Your inbox tells you when your part opens, and you have a day to type it. The relay's time is all the parts added up."],
     ["Leaving", "Anyone can leave. The next member takes the part of anyone who leaves or runs out of time."],
-    ["Private", "Only the people in the camp see the relay."]
-  ], "", "camp-races-brackets-and-relays") }}
+    ["Private", "Only the people in the camp see it."]
+  ], "", "relay") }}
 </div>

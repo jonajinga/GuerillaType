@@ -501,7 +501,7 @@ async function onDeleteShort() {
     const mod = await import("../util/modal.js");
     ok = await mod.confirmModal({
       title: "Delete this link?",
-      message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. This cannot be undone.",
+      message: "The run is deleted from this site and the link stops working, everywhere within a minute. This cannot be undone.",
       confirmLabel: "Delete link",
       danger: true,
       typed: "delete",
@@ -1112,7 +1112,7 @@ async function onDownload() {
        this browser by share/local-card.js. */
     emit("shareImageSaved", { kind: ctx.kind || "page", mode: ctx.mode || "", method: "server" });
   } catch {
-    toast("The image could not be downloaded. Try again, or share the link instead.", "bad");
+    toast("That could not be made. Try again, or share the link instead.", "bad");
   }
 }
 
@@ -1207,9 +1207,9 @@ export function videoSupport() {
 
 const VIDEO_WHY = {
   recorder: "This browser cannot record video, so it cannot make one of this run. The link and the image still work.",
-  codec: "This browser has no video format it can record in, so it cannot make one of this run. The link and the image still work.",
+  codec: "This browser cannot record video, so it cannot make one of this run. The link and the image still work.",
   noreplay: "There is no video of this run: its link carries no replay to make one from.",
-  failed: "The video could not be made. Try again, or share the link instead.",
+  failed: "That could not be made. Try again, or share the link instead.",
 };
 
 /* The same sentences for the video of a race (what is "race"): the run's
@@ -1217,7 +1217,7 @@ const VIDEO_WHY = {
 export function videoWhy(reason, what = "run") {
   if (what === "run") return VIDEO_WHY[reason] || VIDEO_WHY.failed;
   if (reason === "recorder") return `This browser cannot record video, so it cannot make one of this ${what}. The link still works.`;
-  if (reason === "codec") return `This browser has no video format it can record in, so it cannot make one of this ${what}. The link still works.`;
+  if (reason === "codec") return `This browser cannot record video, so it cannot make one of this ${what}. The link still works.`;
   return VIDEO_WHY.failed;
 }
 /* The file's name, as the run's: guerillatype-run.mp4, guerillatype-race.webm. */

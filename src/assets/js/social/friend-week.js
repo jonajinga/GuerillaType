@@ -44,6 +44,16 @@ export function weekFacts(events, now = Date.now()) {
   return out;
 }
 
+/* Your own fastest run of the last 7 days in this browser, or 0. */
+export function weekBest(profile, now = Date.now()) {
+  let best = 0;
+  for (const s of (profile && profile.sessions) || []) {
+    const ago = s && !s.suspect ? daysAgo(s.at, now) : null;
+    if (ago !== null && ago < 7 && Number(s.wpm) > best) best = Number(s.wpm);
+  }
+  return best;
+}
+
 /* The line for one friend's facts, or "". `unit` is the person's. */
 export function weekLine(f, unit) {
   if (!f) return "";
@@ -53,4 +63,4 @@ export function weekLine(f, unit) {
   return `Last typed ${f.newest} days ago`;
 }
 
-export default { daysAgo, weekFacts, weekLine };
+export default { daysAgo, weekBest, weekFacts, weekLine };

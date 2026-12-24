@@ -31,8 +31,8 @@ export const ended = (err) => !!err && err.status === 404 && err.code === "gone"
 
 /* An ApiError from these routes, as a sentence. */
 export function progressErrorText(err) {
-  if (err && err.offline) return "The service could not be reached. Check the connection and try again.";
-  if (notReady(err)) return "Progress links are not ready yet. Try again later.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "gone": return "This link has ended. You can make a new one.";

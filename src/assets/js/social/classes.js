@@ -243,8 +243,8 @@ export function pupilLines(s, sp) {
 
 /* What the pages say. */
 export const WORDS = {
-  notReady: "Classes are not ready yet. Try again later.",
-  offline: "The service could not be reached. Check the connection and try again.",
+  notReady: "This is not ready yet. Try again later.",
+  offline: "The service could not be reached. Check your connection and try again.",
   noClass: "No class has that code. Check it with your teacher.",
   notACode: "A class code is three letters and four numbers, such as QTR-4827.",
   miswritten: "A code never has a 0, a 1, an I, an L, or an O. Look at it again.",
