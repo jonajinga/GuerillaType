@@ -1,7 +1,7 @@
 ---
 release: 932
 date: 2026-12-24
-order: 965
+order: 970
 title: "The whole photograph of a race's finish"
 labels: [games]
 ---

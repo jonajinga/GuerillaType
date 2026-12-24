@@ -1,6 +1,6 @@
 # Handoff: the sky games' new stages (December 24, 2026)
 
-Branch `task/art-sky`, level with `task/train-16` at release 926. The brief is `plans/games-art.md`. The owner approved both games on December 24, 2026, as they stood on the trial page. Skyline Guard and Star Shooter are both built into the site on this branch. Both joined `task/train-16` as releases 925 and 926. Fireworks and its scenery are the train's own, whole.
+Branch `task/art-sky`, level with `task/train-16` at release 931. The brief is `plans/games-art.md`. The owner approved both games on December 24, 2026, as they stood on the trial page. Skyline Guard and Star Shooter are both built into the site on this branch. Both joined `task/train-16` as releases 925 and 926. Fireworks and its scenery are the train's own, whole.
 
 ## What is here
 

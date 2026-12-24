@@ -59,7 +59,7 @@ All of it:
 {%- if site.help.on %}
 - The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
-- That you typed the line at the foot of a page today, and whether the scene there stands still because this device was slow to draw it, both kept for this tab only, in its `sessionStorage`. The scene follows your device's clock and time zone, and sends neither.
+- That you typed the line at the foot of a page today, and whether this device is quick enough for the scene there to move, both kept for this tab only, in its `sessionStorage`. The scene follows your device's clock and time zone, and sends neither.
 - When you set personal bests, the times of the last few and how large each one's fireworks were, kept for this tab only, in its `sessionStorage`, so that several bests in one sitting do not each set off a long show.
 {%- if site.accounts.enabled %}
 - Signed in, the pictures of up to two friends, who follow you back and show their pictures to others, kept for this tab only, in its `sessionStorage`, when a page has read your friends, so that they can sit at the fire at the foot of the page. No codename is kept with them.{% endif %}

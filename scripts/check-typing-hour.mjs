@@ -128,7 +128,7 @@ console.log("\n## B. The words");
   chk(countLine({ total: 12 }) === "12 people typed it." && countLine({ total: 0 }) === "Nobody typed it." && countLine({ total: null }) === "", "how many typed it, or that nobody did");
   chk(countLine({ total: 1 }) === "1 person typed it. The list of codenames shows only when 10 or more type it." && countLine({ total: 2 }) === "2 people typed it. The list of codenames shows only when 10 or more type it.", "one typist and two: the true count, and why there is no list");
   chk(failText({ status: 404 }) === "This is not ready yet. Try again later." && /could not be reached/.test(failText({ offline: true })), "an older service: not ready, said plainly");
-  chk(/^The weekly hour is not open now\./.test(errorText({ code: "hour_closed" })) && /^You have already started this hour's ranked run/.test(errorText({ code: "hour_typed" })), "the two refusals say what happened");
+  chk(/^The weekly hour is not open now\./.test(errorText({ code: "hour_closed" })) && /^You have already used your one run this hour/.test(errorText({ code: "hour_typed" })), "the two refusals say what happened");
   chk(RANKED_URL === "/practice/?ranked=hour" && UNRANKED_URL === "/practice/?mode=time&duration=60&hour=1", "the ranked run and the same text unranked");
 }
 
@@ -383,7 +383,7 @@ if (B && built && API) {
   {
     const { ctx, p } = await open({ body: HOUR(DURING) }, { url: RANKED_URL, signedIn: true, ticket: { status: 409, body: { error: "hour_typed", message: "You have already started this hour's run." } } });
     await p.waitForSelector("#tt-ranked-note", { timeout: 10000 }).catch(() => {});
-    chk(/^You have already started this hour's ranked run/.test(await txt(p, "#tt-ranked-note")) && (await p.getAttribute("#tt-ranked-ordinary", "href")) === UNRANKED_URL && await vis(p, "#tt-ranked-hour"),
+    chk(/^You have already used your one run this hour/.test(await txt(p, "#tt-ranked-note")) && (await p.getAttribute("#tt-ranked-ordinary", "href")) === UNRANKED_URL && await vis(p, "#tt-ranked-hour"),
       "a second ranked start is refused, with the page and the same text unranked", await txt(p, "#tt-ranked-note"));
     await ctx.close();
   }
