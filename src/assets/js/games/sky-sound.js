@@ -26,11 +26,12 @@ const laid = (c, sides) => { const b = c.createBuffer(sides.length, sides[0].len
 /* `bus` is the shell's (games/sounds.js, bus): the context and where sounds go,
    under the Game sounds switch and its volume, or null while none may play. */
 export function createSkySound(set = "city", bus0 = () => null) {
-  const T = TABLES[set], raw = reckon(T); let c = null, bus, wet, noise, voices = 0, bed = null, t0 = 0, fed = 0;
+  const T = TABLES[set], raw = reckon(T); let c = null, bus, wet, noise, voices = 0, bed = null, t0 = 0, fed = 0, due = 0, dry = false;
   /* The echo joins a moment after the first key, for the same reason. */
-  function ready() {
-    const to = bus0(); if (!to) return false; if (c === to.c) return true;
-    c = to.c; voices = 0; bed = null; t0 = c.currentTime;
+  function ready(early = false) {
+    if (dry) return true;
+    const to = bus0(early); if (!to) return false; if (c === to.c) return true;
+    c = to.c; voices = 0; bed = null; due = 0; t0 = c.currentTime;
     bus = c.createGain(); const squeeze = c.createDynamicsCompressor(); squeeze.threshold.value = -18; squeeze.knee.value = 12; squeeze.ratio.value = 7; squeeze.attack.value = 0.003; squeeze.release.value = 0.18; const lid = c.createWaveShaper(), curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 1.4); lid.curve = curve;
     bus.connect(squeeze); const ctx = c; wet = c.createGain(); wet.gain.value = set === "city" ? 0.5 : 0.85; setTimeout(() => { const echo = ctx.createConvolver(); echo.buffer = laid(ctx, raw.echo); wet.connect(echo); echo.connect(squeeze); }, 250); squeeze.connect(lid); lid.connect(to.out);
     noise = laid(c, [raw.noise]); return true;
@@ -53,12 +54,24 @@ export function createSkySound(set = "city", bus0 = () => null) {
   /* Called as the round runs. Each call lets the ground sound for a little
      longer, so when the frames stop, for a pause or the end, it dies away. */
   function keep() {
-    if (!bed) { ground(); return; } const now = c.currentTime; if (now - fed < 0.2) return; fed = now; const i = chordAt(now + 0.1);
+    /* The ground begins a moment after the first key, which has enough to do. */
+    if (!bed) { if (!ready()) return; due ||= c.currentTime + 0.3; if (c.currentTime >= due) ground(); return; } const now = c.currentTime; if (now - fed < 0.2) return; fed = now; const i = chordAt(now + 0.1);
     for (const [o, k] of bed.os) o.frequency.setTargetAtTime(T.bass[i] * k, now, 0.5);
     bed.out.gain.cancelScheduledValues(now); bed.out.gain.setTargetAtTime(0.17, now, 0.8); bed.out.gain.setTargetAtTime(0.0001, now + 0.6, 0.25);
   }
   const city = set === "city";
-  return {
+  /* A browser is slow the first time it makes an oscillator, a panner, or a
+     filter. So while the round counts down the way out is laid, one of each part
+     is made, and one key is practiced in a context that no speaker plays. */
+  function lay() {
+    if (!ready(true)) return;
+    for (const type of ["sine", "triangle"]) c.createOscillator().type = type;
+    if (c.createStereoPanner) c.createStereoPanner(); c.createBiquadFilter(); c.createBufferSource(); if (!window.OfflineAudioContext) return;
+    const was = [c, bus, wet, noise, voices, t0]; dry = true;
+    try { const q = new OfflineAudioContext(1, 256, c.sampleRate); c = q; bus = q.destination; wet = q.createGain(); noise = q.createBuffer(1, 256, q.sampleRate); t0 = 0; voicesOf.key(0, 4, 0, 0.2); voicesOf.fire(); } catch { /* it is only practice */ }
+    [c, bus, wet, noise, voices, t0] = was; dry = false;
+  }
+  const voicesOf = {
     keep, quiet() { if (bed) { bed.stop(); bed = null; } }, get voices() { return voices; },
     streak(n) { if (bed) bed.f.frequency.setTargetAtTime((city ? 420 : 520) + Math.min(20, n) * 46, c.currentTime, 0.6); },
     /* The key: the chord's notes, up the word. */
@@ -77,4 +90,6 @@ export function createSkySound(set = "city", bus0 = () => null) {
     rebuilt: play((at, pan = 0) => { const ch = chord(); for (let i = 0; i < 8; i++) { tone(ch[i], at + i * 0.13, 0.36, 0.11, { wave: "triangle", pan, send: 0.5 }); hiss(at + i * 0.13, 0.03, 0.12, { type: "bandpass", f: 1700, q: 4, pan }); } }),
     wave: play((at) => { const ch = chord(); if (city) for (const q of [0, 0.2]) bell(ch[6] * 2, at + q, 0.9, 0.12, { ratio: 2.76, bend: 1 }); [0, 2, 4].forEach((i) => tone(ch[i] * 2, at + 0.42, 1.3, 0.07, { wave: "triangle", attack: 0.05, send: 0.7 })); }),
   };
+  (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 40))(lay);
+  return voicesOf;
 }

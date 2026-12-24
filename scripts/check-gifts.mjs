@@ -128,7 +128,7 @@ if (B && API) {
     chk(asked.some((a) => a.includes('"from":"shop"')) && (await p.textContent("[data-depot-balance]")) === "470" && !!(await p.$("#item-head-boonie")), "bought and given: the coins go down, and it stays on the shelf for you", await p.textContent("[data-depot-balance]"));
     await ctx.close();
     const none = await S.open({ url: "/you/items/", answers: service({ own: ["head-boonie"], friends: [] }).answers, profile: { own: ["head-boonie"] } });
-    await none.p.click('[data-more="head-boonie"]'); await none.p.click("#item-sheet [data-act=gift]"); await none.p.waitForTimeout(400);
+    await none.p.click('[data-more="head-boonie"]'); await none.p.click("#item-sheet [data-act=gift]"); await none.p.waitForFunction(() => /no friends here/.test(document.querySelector("#item-sheet")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
     const e = await sheet(none.p);
     chk(/no friends here yet/.test(e.line) && e.buttons[0] === "Find friends", "with no friends yet, it says so and leads to finding one", JSON.stringify(e));
     await none.ctx.close();

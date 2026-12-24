@@ -58,7 +58,7 @@ export default {
     mode === "sprint" ? { id: "time", label: "Time" } : { id: "lives", label: "Lives", hearts: true },
     { id: "combo", label: "Combo" },
   ],
-  startSay: () => "Asteroids drift toward your ship from every side.",
+  startSay: () => "Type a word before it hits your ship.",
 
   async create(api, mode) {
     const [{ words, lang }, figureOf] = await Promise.all([loadWords("stars"), ownFigure()]);

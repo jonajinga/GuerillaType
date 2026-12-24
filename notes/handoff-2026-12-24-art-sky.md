@@ -1,6 +1,6 @@
 # Handoff: the sky games' new stages (December 24, 2026)
 
-Branch `task/art-sky`, with `task/train-16` merged in as far as release 890. The brief is `plans/games-art.md`. The owner approved both games on December 24, 2026, as they stood on the trial page. Skyline Guard and Star Shooter are both built into the site on this branch. They join the train after the race, the golf, and the bouts, and before the word games; when the bouts are on the train, merge it once more. Fireworks and its scenery are the train's own, whole.
+Branch `task/art-sky`, with `task/train-16` merged in at release 912, the race, the golf, and the boss games included. The brief is `plans/games-art.md`. The owner approved both games on December 24, 2026, as they stood on the trial page. Skyline Guard and Star Shooter are both built into the site on this branch. They join the train next, before the word games. Fireworks and its scenery are the train's own, whole.
 
 ## What is here
 
@@ -18,11 +18,11 @@ Branch `task/art-sky`, with `task/train-16` merged in as far as release 890. The
 - Fast typing is what flashes: bolts, recoil, and flames all soften the sooner one shot follows the last.
 - Without a graphics chip the paint is the cost, not the script. Kept pictures are laid point for point, and light is laid only where it lands.
 - Measure speed in a late wave with a long streak.
-- The hiss and the echo are reckoned while the round loads, since doing it at the first key held that key up.
+- The first key must have little to do. The hiss and the echo are reckoned while the round loads, and `lay()` in `sky-sound.js` practices one key, in a context no speaker plays, while the round counts down. Its handler went from about 15 ms to 6 on a slowed phone.
 
 ## Open
 
-- The start screens fold as Typing Race's does. `games/folds.js` and `game-shell.njk` are `task/art-course`'s own, as they stood at 62edc8cc, where `folds` is a list. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.
-- The two What's new files are `release-tba-*`; whoever merges gives them their numbers.
+- The start screen's shared part is the race's and the bouts'. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.
+- Skyline Guard is release 913 and Star Shooter 914.
 - Nobody has listened to the sounds, played on a real phone, or gone through either game by hand with a screen reader.
 - Several players in Guard: the stage takes any list of words, but it draws one launcher.

@@ -1,7 +1,7 @@
 ---
 release: 896
 date: 2026-12-24
-order: 932
+order: 934
 title: "A squirrel in the snow, and a wombat in the shade"
 labels: [lessons]
 ---

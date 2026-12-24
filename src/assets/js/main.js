@@ -204,6 +204,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
 
 /* A picture book goes by itself 90 days after its last word (story/book.js). */
 try { if (localStorage.getItem("gt:books")) import("./story/book.js").then((m) => m.readBooks()).catch(() => {}); } catch {}
+/* So do the names of a race of two, 90 days after the last (games/two/rules.js). */
+try { if (localStorage.getItem("gt:two")) import("./games/two/rules.js").then((m) => m.readTwo()).catch(() => {}); } catch {}
 /* And the counts of a child's letters after four weeks (key-weeks.js). */
 try { if (localStorage.getItem("gt:key-weeks")) import("./key-weeks.js").then((m) => m.sweep()).catch(() => {}); } catch {}
 
@@ -546,6 +548,7 @@ const map = {
   "practice-ciphers": () => import("./pages/ciphers-boot.js" + _v),
   "practice-keep-the-fire": () => import("./pages/keep-the-fire-boot.js" + _v),
   "practice-star-by-star": () => import("./pages/star-by-star-boot.js" + _v),
+  "practice-world-by-world": () => import("./pages/world-by-world-boot.js" + _v),
   "practice-fireworks": () => import("./pages/fireworks-boot.js" + _v),
   /* The home page is the typing test (plans/app.md, decision 13): the
      same partial as /practice/, booted by the same script. */

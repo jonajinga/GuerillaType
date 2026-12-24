@@ -26,7 +26,7 @@
    it says nothing; how to read the chart is behind the i beside its name. By touch a press sets the rule and a
    drag along the chart moves it, while the page still scrolls up and down.
    The same figures open as a table, from the icon beside the i. */
-import { drawnInFull, niceSpan } from "../engine/race-story.js";
+import { drawnInFull, figureEvery, niceSpan } from "../engine/race-story.js";
 import { markColor, markName, markNode, markShape } from "../util/racer-mark.js";
 import { speedText, speedUnit, speedValue, toUnit } from "../util/speed-unit.js";
 import { gapTime } from "../util/exact-time.js";
@@ -217,9 +217,10 @@ export function createRaceChart({ id, story, unfinished = [], hidden = 0, onWord
     const Y = (v) => { const t = (v - span.lo) / (span.hi - span.lo); return TOP + (view === "gap" ? t : 1 - t) * (H - TOP - FOOT); };
     drawn = { W, left, right, X, Y };
     pic.append(svg("text", { class: "race-chart__tick", x: 0, y: 12 }, view === "gap" ? "seconds behind" : unit));
-    for (const v of ticks) {
+    const figured = figureEvery(ticks.length);
+    for (const [k, v] of ticks.entries()) {
       pic.append(svg("line", { class: "race-chart__grid", x1: left, x2: X(last), y1: Y(v), y2: Y(v) }));
-      pic.append(svg("text", { class: "race-chart__tick", x: left - 8, y: Y(v) + 4, "text-anchor": "end" }, tickText(v)));
+      if (k % figured === 0) pic.append(svg("text", { class: "race-chart__tick", x: left - 8, y: Y(v) + 4, "text-anchor": "end" }, tickText(v)));
     }
     const base = H - FOOT;
     pic.append(svg("line", { class: "race-chart__axis", x1: left, x2: X(last), y1: base, y2: base }));

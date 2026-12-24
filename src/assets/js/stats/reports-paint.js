@@ -239,14 +239,17 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
   const pv = reportPreviews(profile, null);
   if (onPreview) { 
     const d = pv.draw;
-    onPreview("errors", pv.errors, d.errors == null ? "" : barTile(d.errors, `${Math.round(d.errors * 100)}%`));
-    onPreview("habits", pv.habits, d.habits ? colsHtml(d.habits) : "");
-    onPreview("by-kind", pv.kinds, d.kinds ? colsHtml(d.kinds) : "");
+    onPreview("errors", pv.errors, d.errors == null ? (pv.errors ? "<b>0</b><small>wrong keys</small>" : "") : barTile(d.errors, `${Math.round(d.errors * 100)}%`), pv.early.errors);
+    onPreview("habits", pv.habits, d.habits ? colsHtml(d.habits) : "", pv.early.habits);
+    onPreview("by-kind", pv.kinds, d.kinds ? colsHtml(d.kinds) : "", pv.early.kinds);
     if (d.progress) onPreview("progress", null, sparkHtml(d.progress));
   }
   /* The Library report opens on all time, so its row's figure is the
      report's own. */
   const want = libraryWanted(profile);
+  /* Its row stands at once for somebody with a text begun, so that the
+     rows after it do not move when the lists have come. */
+  if (want.books || want.poems) root.querySelectorAll('[data-report-row="library-stats"]').forEach((el) => { el.hidden = false; });
   const lib = want.books || want.poems ? paintLibrary() : Promise.resolve(paintLibraryEmpty());
   return lib.then((r) => { if (onPreview) onPreview("library-stats", reportPreviews(profile, r).library); return r; });
 

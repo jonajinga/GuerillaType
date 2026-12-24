@@ -362,6 +362,8 @@ async function open(path, { notices = [NOTICE], push = "ready", owner = false, d
   if (path.startsWith("/settings/")) {
     await p.waitForURL((u) => u.pathname !== "/settings/", { timeout: 8000 }).catch(() => {});
     await p.waitForSelector("#settings-shell[data-mounted]", { state: "attached", timeout: 15000 }).catch(() => {});
+    /* The answer is in when the switch can be pressed, or a line says why not. */
+    if (path.endsWith("#notifications")) await p.waitForFunction(() => { const on = document.getElementById("push-on"), say = document.getElementById("push-status"); return on && (!on.disabled || say.textContent.trim()); }, null, { timeout: 8000 }).catch(() => {});
   }
   /* The inbox asks for its notices, then for this device's subscription.
      On a busy machine that takes longer than any fixed wait, so the wait
@@ -398,6 +400,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
   chk(o.asked === 0, "the browser has not been asked for its permission");
   await p.click("#inbox-push-on");
   await p.waitForTimeout(400);
+  await p.waitForSelector("#inbox-push-status:not([hidden])", { state: "attached", timeout: 8000 }).catch(() => {});
   const after = await offerOf(p);
   chk(after.asked === 1, "Turn on asks the browser, once", JSON.stringify(after));
   chk(after.status === "This browser blocks notifications from this site. Allow them in the browser's settings to turn these on." && after.on === null, "a refusal is said plainly, and the offer's row goes", JSON.stringify(after));
@@ -450,7 +453,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
 }
 {
   const { ctx, p } = await open("/you/inbox/#notice-abcdefgh1234");
-  await p.waitForTimeout(300);
+  await p.waitForSelector('#inbox-list li[data-id="abcdefgh1234"][data-opened]', { state: "attached", timeout: 8000 }).catch(() => {});
   chk(await p.evaluate(() => { const li = document.querySelector('#inbox-list li[data-id="abcdefgh1234"]'); return !!li && li.hasAttribute("data-opened"); }), "a notice opened from a notification is marked in the inbox");
   await ctx.close();
 }

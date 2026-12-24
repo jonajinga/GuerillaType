@@ -1839,13 +1839,14 @@ function mergeGameStats(a, b) {
     bestStreak: max(a.bestStreak, b.bestStreak),
     byMode,
     ...(a.fireworks || b.fireworks ? { fireworks: mergeFireworks(a.fireworks, b.fireworks) } : {}),
-    ...(a.starbystar || b.starbystar ? { starbystar: mergeStarByStar(a.starbystar, b.starbystar) } : {}),
+    ...(a.starbystar || b.starbystar ? { starbystar: mergeFound(a.starbystar, b.starbystar) } : {}),
+    ...(a.worldbyworld || b.worldbyworld ? { worldbyworld: mergeFound(a.worldbyworld, b.worldbyworld) } : {}),
   };
 }
-/* The constellations found in Star by Star (games/constellations-rules.js):
-   one found on either device is found, with the better speed, the more stars
-   clear and the higher count of the two. */
-function mergeStarByStar(a, b) {
+/* The constellations found in Star by Star and the worlds found in World by
+   World (games/constellations-rules.js): one found on either device is found,
+   with the better speed, the more lines clear and the higher count of the two. */
+function mergeFound(a, b) {
   const x = obj(obj(a).figures), y = obj(obj(b).figures), figures = {};
   for (const k of keysOf(x, y).sort()) { const m = obj(x[k]), n = obj(y[k]); figures[k] = { w: max(m.w, n.w), c: max(m.c, n.c), n: max(m.n, n.n) }; }
   return { figures };

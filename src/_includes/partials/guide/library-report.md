@@ -4,7 +4,7 @@ The Library report counts the books, stories and poems you have typed to the end
 
 ### Where the Library report is
 
-Open [Stats](/stats/#library-stats) and choose **Library**, under Records. It opens on **All time**, where Habits opens on 30 days. **7 days**, **30 days** and **12 months** narrow it. Its row says "1 book typed" or the like once you have finished one.
+Open [Stats](/stats/#library-stats) and choose **Library**, under Records. It opens on **All time**, where Habits opens on 30 days. **7 days**, **30 days** and **12 months** narrow it. It shows there once you have typed from the library.
 
 ### The figures of the report
 

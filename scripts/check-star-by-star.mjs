@@ -100,7 +100,7 @@ console.log("\n3. The rules");
   chk(JSON.stringify(b.Ori) === '{"w":50,"c":8,"n":2}', "the best speed and the most stars clear are kept, and never go down", JSON.stringify(b));
   chk(JSON.stringify(R.cleanFound({ figures: { Ori: { w: 9e9, c: 99, n: 1 }, Bad: { n: 3 }, Leo: { n: 0 } } }, { Ori: 8, Leo: 9 })) === '{"Ori":{"w":400,"c":8,"n":1}}', "what a profile holds is cleaned before it is read");
   chk(R.nextFigure(["a", "b", "c"], { a: 1 }, null) === "b" && R.nextFigure(["a", "b", "c"], { b: 1, c: 1 }, "b") === "a" && R.nextFigure(["a", "b"], { a: 1, b: 1 }, "b") === "a", "the next figure is the first not found, and round again when all are");
-  const merge = readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8"); chk(/starbystar: mergeStarByStar/.test(merge), "what was found joins across devices");
+  const merge = readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8"); chk(/starbystar: mergeFound/.test(merge), "what was found joins across devices");
 }
 
 console.log("\n3b. A night");
@@ -120,10 +120,10 @@ console.log("\n3c. The day's constellation");
 {
   const { figureOfDay, DECK } = await mod("games/constellations-day.js"), day = (n) => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10), n = DECK.length, dealt = Array.from({ length: n * 6 }, (_, i) => figureOfDay(day(i)));
   chk(DECK.every((f) => STORIES.some((s) => s.con === f.con)) && STORIES.every((s) => DECK.some((f) => f.con === s.con)), "every figure with a story is in the day's deck, and no other");
-  chk(dealt.every((c, i) => c !== dealt[i - 1]) && [[0, 10], [10, 10], [20, n], [20 + n, n], [20 + 2 * n, n]].every(([at, size]) => new Set(dealt.slice(at, at + size)).size === size), "each deck deals every figure once, and never one two days running", dealt.slice(0, n).join(" "));
+  chk(dealt.every((c, i) => c !== dealt[i - 1]) && [[0, 10], [10, 10], [20, 20], [40, n], [40 + n, n], [40 + 2 * n, n]].every(([at, size]) => new Set(dealt.slice(at, at + size)).size === size), "each deck deals every figure once, and never one two days running", dealt.slice(0, n).join(" "));
   /* What has been dealt never changes: the first days, written down. */
   chk(dealt.slice(0, 10).join(" ") === "Leo CMa Sco Cru Cyg Tau Del Lyr UMa Ori", "the first ten days are the ones they were");
-  chk(Array.from({ length: 20 }, (_, i) => figureOfDay(day(i))).slice(10).join(" ") === "Del Leo Tau UMa CMa Sco Cyg Cru Lyr Ori" && new Set(Array.from({ length: 20 }, (_, i) => figureOfDay(day(20 + i)))).size === DECK.length, "the second ten come in on January 13, 2027, and the days before are as they were");
+  chk(Array.from({ length: 20 }, (_, i) => figureOfDay(day(i))).slice(10).join(" ") === "Del Leo Tau UMa CMa Sco Cyg Cru Lyr Ori" && Array.from({ length: 20 }, (_, i) => figureOfDay(day(20 + i))).join(" ") === "Sco Tau Cru Ari And CrB Per Cas Del Aql Gem UMa CMa Cyg Cen Ori Leo Sgr Peg Lyr" && day(40) === "2027-02-02" && new Set(Array.from({ length: 30 }, (_, i) => figureOfDay(day(40 + i)))).size === 30, "the second ten come in on January 13, 2027, and the third on February 2, and the days before are as they were");
   const more = [...DECK, { con: "New", from: day(14) }], then = Array.from({ length: 40 }, (_, i) => figureOfDay(day(i), more)); chk(then.slice(0, 20).join() === dealt.slice(0, 20).join() && then.indexOf("New") >= 20, "a new figure changes no day of a deck already begun, and comes in with the next", then.indexOf("New"));
 }
 
@@ -306,6 +306,21 @@ if (B) {
       await p.click('[data-gx-mode="north"]'); shut("figures/"); await p.click("#game-start"); await p.waitForTimeout(1200); chk((await p.evaluate(() => window.__ttGame.state)) === "start", "a night with no story to be had does not begin");
     });
   };
+  /* With every story told, the list stays short and no name on the chart lies
+     on another. */
+  const grown = async (view) => {
+    const ctx = await browser.newContext({ viewport: view, serviceWorkers: "block" }), p = await ctx.newPage(), figures = Object.fromEntries(STORIES.map((s, i) => [s.con, { w: 40, c: s.lines.length - (i === STORIES.length - 1 ? 1 : 0), n: 1 }]));
+    await p.addInitScript((figures) => { localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: {}, settings: {}, sessions: [], gameStats: { rounds: 0, totalCaught: 0, byMode: {}, starbystar: { figures } }, achievements: [] }])); localStorage.setItem("tt:active-profile", JSON.stringify("p_gate")); }, figures);
+    await p.goto(`${B}/practice/star-by-star/`, { waitUntil: "load" }); await p.waitForFunction(() => document.querySelectorAll("#sbs-list li").length > 0);
+    const list = await p.evaluate(() => [...document.querySelectorAll("#sbs-list [data-con]")].map((b) => b.dataset.con));
+    const over = await p.evaluate(async ([base, found]) => {
+      const { drawChart } = await import(`${base}constellations-chart.js`), { ORDER } = await import(`${base}constellations.js`), { fetchFigure } = await import(`${base}constellations-figures.js`); await Promise.all(ORDER.map((c) => fetchFigure(c)));
+      const size = Math.floor(Math.min(document.querySelector("#sbs-maps figure").clientWidth, 640)), th = Math.max(12, 14 * Math.max(0.62, Math.min(1.1, size / 620))) * 0.62;
+      return [1, -1].map((side) => { const n = drawChart(document.createElement("canvas"), { size, side, dark: true, found, next: ORDER, dpr: 1 }).names; return [n.length, n.filter((a, i) => n.some((b, j) => j < i && Math.abs(a[0] - b[0]) < a[2] + b[2] && Math.abs(a[1] - b[1]) < th * 2)).length]; });
+    }, [`${B}/assets/js/games/`, figures]);
+    chk(list.length <= 9 && list.includes(STORIES.at(-1).con) && over.every(([n, o]) => n > 4 && o === 0), `${view.width}: with all ${STORIES.length} found the list is short, what is in haze is on it, and no name on the chart lies on another`, JSON.stringify({ list: list.length, over }));
+    await ctx.close();
+  };
   /* Building the sky three times over cost the press on Start most of a
      second on a slow phone. */
   const once = async (view) => {
@@ -317,7 +332,7 @@ if (B) {
     await p.context().close();
   };
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [fetched, () => once({ width: 390, height: 844 }), () => once({ width: 1440, height: 900 }), () => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [fetched, () => grown({ width: 390, height: 844 }), () => grown({ width: 1440, height: 900 }), () => once({ width: 390, height: 844 }), () => once({ width: 1440, height: 900 }), () => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

@@ -54,7 +54,7 @@ export default {
     mode === "sprint" ? { id: "time", label: "Time" } : { id: "cities", label: "Towers" },
     { id: "combo", label: "Combo" },
   ],
-  startSay: () => `Words fall toward ${CITIES} towers. Type a word to shoot it down.`,
+  startSay: () => "Type a word before it lands.",
 
   async create(api, mode) {
     const [{ words: pool, lang }, figureOf] = await Promise.all([loadWords("skyline"), ownFigure()]);

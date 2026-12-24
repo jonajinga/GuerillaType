@@ -563,12 +563,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    on the wood, the light and the dawn (check-keep-the-fire holds them). */
 .gx-fire{--fire-wood:#0d1412;--fire-tree:#050908;--fire-glow:#33261a;--fire-dawn:#3f3a48;--fire-1:#f08d42;--fire-2:#f3c65a;--fire-3:#f1ead8;--fire-4:#86cdbd;--fire-5:#f58a76}
 .gx-arena > .gx-fire{max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:var(--fire-wood)}
-/* Which fire burns: four small pictures in a row, each with its name under it. */
-.gx-fires{display:flex;gap:var(--space-2);width:100%;margin-top:var(--space-2)}
-.gx-firekey{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:var(--space-1) 2px;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-1);color:var(--fg-1);font:inherit;font-size:var(--fs-200);line-height:1.2;text-align:center;cursor:pointer}
-.gx-firekey svg{width:1.75rem;height:1.75rem}
-.gx-firekey[aria-pressed="true"]{border-color:var(--fg-0);color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--fg-0)}
-.gx-firekey:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+/* Which fire burns, and where: two pictures that open their rows (the
+   .gx-fold and .gx-pick rules, below). Here they are wide and low, so that
+   the start button stays on the first screen of a phone. */
+#gx[data-game="fire"] .gx-fold img{aspect-ratio:5 / 2}
+#gx[data-game="fire"] .gx-fold[hidden]{display:none}
 .gx-fire__wood{position:absolute;inset:0;display:block;width:100%;height:100%}
 .gx-fire__plates{position:absolute;inset:0;pointer-events:none}
 .gx-fire__plate{position:absolute;left:0;top:0;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-typing);font-size:1.25rem;line-height:1.4;white-space:pre;will-change:transform;box-shadow:0 0 0 1px color-mix(in srgb, var(--fire-3) 45%, transparent)}
@@ -653,3 +652,14 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .sbs__all[hidden]{display:none}
 .sbs__list b{font-weight:var(--fw-regular)}
 @media (max-width:640px){.sbs__maps{grid-template-columns:minmax(0,1fr)}}
+/* The worlds of World by World, under the start screen (pages/world-by-world-boot.js):
+   each a key, its picture on a night of its own in every theme. */
+.wbw{max-width:72rem;margin:0 auto}
+.gx:is([data-state="count"],[data-state="play"],[data-state="pause"],[data-state="loading"]) ~ .wbw{display:none}
+.wbw__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(6.25rem,11vw,9.5rem),1fr));gap:var(--space-4) var(--space-3)}
+.wbw__list li{margin:0}
+.wbw__list button{display:grid;grid-template-rows:auto 1fr auto;gap:var(--space-1);width:100%;height:100%;padding:0 0 var(--space-2);border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
+.wbw__list canvas{display:block;width:100%;aspect-ratio:1;border-radius:var(--radius);background:#0a1024}
+.wbw__list button:hover > span{text-decoration:underline;text-underline-offset:3px}
+.wbw__list small{display:flex;flex-wrap:wrap;gap:0 var(--space-3);color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.wbw__list b{font-weight:var(--fw-regular)}

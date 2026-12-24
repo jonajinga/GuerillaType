@@ -40,3 +40,33 @@ export function fist(k, x, y, deg = 0, s = 1) { const h = k.in ? k.in(x, y, s, d
 /* A horse's hoof and pastern at the end of a leg. */
 export const hoof = (h, x, y, deg = 0) => { const f = h.in(x, y, 1, deg); f.solid([f.P("-5,-3 5,-3 8,7! -7,7!")], { deep: 0.4, shade: "none", fill: 0.7 }); f.ink(["-5.4,-1 5.6,-1"], { width: 0.8 }); };
 export function hoofAt(k, x, y, deg) { hoof(within(k, x, y), 0, 0, deg); }
+/* A person from the joints, so that shoulders, hips, hands and feet can stand
+   on the stars. `sl` and `sr` are the shoulders, `hl` and `hr` the hips, as
+   the picture shows them; an arm is [elbow, hand], a leg [knee, ankle, toe].
+   `far` names the limbs behind the body, and `neck` is
+   where the neck meets the head, when it is not straight up. `dress` is "bare", "tunic" or
+   "robe". `s` is the build. The head is drawn by whoever asks. */
+export function person(k, { sl, sr, hl, hr, al, ar, ll, lr, far = [], neck = null, dress = "tunic", s = 1, hem = 0.62 }) {
+  const mid = (a, b, t = 0.5) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], pt = (p, r) => [p[0], p[1], r * s];
+  const arm = (a, [e, h], how) => k.solid([T([pt(a, 8.6), pt(mid(a, e), 7.6), pt(e, 6), pt(mid(e, h, 0.4), 6), pt(h, 3.9)])], { deep: 0.5, ...how });
+  const leg = (h, [n, a, t], how) => { k.solid([T([pt(h, 14), pt(mid(h, n), 12.4), pt(n, 8.8), pt(mid(n, a, 0.35), 9.2), pt(a, 4.8)]), T([pt(a, 5), pt(mid(a, t), 4.6), pt(t, 2.6)])], { deep: 0.7, ...how }); const q = (u, v, w) => `${(u[0] + (v[0] - u[0]) * w).toFixed(1)},${(u[1] + (v[1] - u[1]) * w).toFixed(1)}`; k.ink([`${q(n, a, 0.12)} ${q(n, a, 0.45)} ${q(n, a, 0.8)}`], { width: 0.7 }); const d = Math.hypot(a[0] - n[0], a[1] - n[1]) || 1, nx = (-(a[1] - n[1]) / d) * 6 * s, ny = ((a[0] - n[0]) / d) * 6 * s; if (dress !== "bare") for (const w of [0.72, 0.84]) { const c = mid(n, a, w), e = mid(n, a, w + 0.12); k.ink([[[c[0] + nx, c[1] + ny], [e[0], e[1]], [e[0] - nx, e[1] - ny]], [[c[0] - nx, c[1] - ny], [e[0], e[1]], [e[0] + nx, e[1] + ny]]].map((L) => T(L.map(([x, y]) => [x, y, 0.35]))), { width: 0.7 }); } };
+  const limbs = { al: () => arm(sl, al), ar: () => arm(sr, ar), ll: () => leg(hl, ll), lr: () => leg(hr, lr) }, has = { al, ar, ll, lr };
+  for (const n of far) if (has[n]) (n[0] === "a" ? arm(n === "al" ? sl : sr, has[n], { far: true }) : leg(n === "ll" ? hl : hr, has[n], { far: true }));
+  if (dress !== "robe") for (const n of ["ll", "lr"]) if (has[n] && !far.includes(n)) limbs[n]();
+  /* The body, on its own two directions: across, and down from the neck. */
+  const S = mid(sl, sr), H = mid(hl, hr), w = Math.hypot(sr[0] - sl[0], sr[1] - sl[1]) / 2, dl = Math.hypot(H[0] - S[0], H[1] - S[1]) || 1, D = [(H[0] - S[0]) / dl, (H[1] - S[1]) / dl], A = [D[1], -D[0]], sg = Math.sign((sr[0] - sl[0]) * A[0] + (sr[1] - sl[1]) * A[1]) || 1, on = (u, v) => [S[0] + A[0] * sg * u * w + D[0] * v * dl, S[1] + A[1] * sg * u * w + D[1] * v * dl], txt = (L) => L.map(([u, v, hard]) => { const p = on(u, v); return `${p[0].toFixed(1)},${p[1].toFixed(1)}${hard ? "!" : ""}`; }).join(" "), lean = (Math.atan2(D[1], D[0]) * 180) / Math.PI;
+  k.solid([T([[...(neck || on(0, -0.42)), 6.6 * s], [...on(0, 0.02), 8.4 * s]]), P(txt([[-0.3, -0.12], [-1, -0.1], [-1.16, 0.12], [-0.94, 0.36], [-0.72, 0.72], [-0.82, 1.08], [0, 1.2], [0.82, 1.08], [0.72, 0.72], [0.94, 0.36], [1.16, 0.12], [1, -0.1], [0.3, -0.12]]))], { deep: 0.9 });
+  if (dress === "bare") k.ink([txt([[-0.86, 0.36], [-0.4, 0.42], [0, 0.32], [0.4, 0.42], [0.86, 0.36]]), txt([[0, 0], [0.02, 0.4], [0, 0.95]]), txt([[-0.4, 0.58], [-0.1, 0.62]]), txt([[0.1, 0.62], [0.4, 0.58]]), txt([[-0.4, 0.78], [-0.1, 0.81]]), txt([[0.1, 0.81], [0.4, 0.78]]), txt([[-0.8, 0], [-0.3, 0.06]]), txt([[0.3, 0.06], [0.8, 0]])], { width: 0.8 });
+  else {
+    const end = dress === "robe" ? hem : 1 + hem, n = 9, wide = dress === "robe" ? 1.5 : 1.42;
+    const edge = Array.from({ length: n }, (_, i) => { const t = 1 - (i / (n - 1)) * 2; return [t * wide, end + (i % 2 ? 0.05 : -0.03) + 0.06 * (1 - t * t), true]; });
+    k.solid([P(txt([[-0.34, -0.1], [-1.02, -0.08], [-1.1, 0.22], [-0.9, 0.5], [-0.8, 0.84], [-1.12, 1.16], [-wide, end], ...edge.reverse().slice(1, -1), [wide, end], [1.12, 1.16], [0.8, 0.84], [0.9, 0.5], [1.1, 0.22], [1.02, -0.08], [0.34, -0.1], [0, 0.12, true]]))], { deep: 1.05, lean: lean - 10 });
+    k.ink([[-0.72, -0.05, -0.34], [0.72, -0.05, 0.34], [-0.4, 0.04, -0.12], [0.4, 0.04, 0.12]].map(([u, v, q]) => txt([[u, v], [(u + q) / 2, 0.4], [q, 0.84]])), { width: 0.8 });
+    k.ink([-0.86, -0.52, -0.2, 0.14, 0.48, 0.82].map((u) => txt([[u * 0.8, 0.9], [u * 1.14, (0.9 + end) / 2], [u * wide, end - 0.05]])), { width: 0.8 });
+    k.solid([T([[...on(-0.84, 0.86), 2.7 * s], [...on(0, 0.93), 2.9 * s], [...on(0.84, 0.86), 2.7 * s]])], { shade: "none", fill: 1.5, deep: 0.3 });
+  }
+  for (const n of ["al", "ar"]) if (has[n] && !far.includes(n)) limbs[n]();
+  return { on, lean: lean - 90 };
+}
+/* A line of small scales along a body, `L` its middle as [x, y, r]. */
+export const scales = (L, n) => Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n, [x, y, r] = at(L, t), [x2, y2] = at(L, Math.min(0.999, t + 0.01)), a = Math.atan2(y2 - y, x2 - x), out = []; for (let q = -2; q <= 2; q++) { const u = (q / 2.6) * r, c = Math.cos(a), s = Math.sin(a), o = (i % 2 ? 0.2 : 0) * r; out.push([x - s * (u + o), y + c * (u + o), a, r * 0.2]); } return out; }).flat().map(([x, y, a, r]) => Array.from({ length: 5 }, (_, i) => { const b = a - 1.4 + (i / 4) * 2.8; return [x + Math.cos(b) * r, y + Math.sin(b) * r]; }));

@@ -944,7 +944,7 @@ console.log("G. The keyboard on the desk, under the text");
     for (const c of svg.querySelectorAll(".live-kb__cap")) c.style.transition = "none";
     const caps = [...svg.querySelectorAll(".live-kb__key")].map((g) => ({ kind: g.dataset.key === "_enter" ? "enter" : /--(mod|space)/.test(g.getAttribute("class")) ? g.getAttribute("class").match(/--(mod|space)/)[1] : "char", fill: rgb(getComputedStyle(g.querySelector(".live-kb__cap")).fill), label: g.querySelector(".live-kb__lbl") ? rgb(getComputedStyle(g.querySelector(".live-kb__lbl")).fill) : null, text: (g.querySelector(".live-kb__lbl") || {}).textContent || "" }));
     const next = svg.querySelector(".is-next");
-    const nx = next && { fill: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).fill), label: rgb(getComputedStyle(next.querySelector(".live-kb__lbl")).fill), stroke: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).stroke) };
+    const nx = next && { fill: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).fill), label: rgb(getComputedStyle(next.querySelector(".live-kb__lbl")).fill), stroke: rgb(getComputedStyle(next.querySelector(".live-kb__cap")).stroke), base: parseFloat(getComputedStyle(next.querySelector(".live-kb__wall")).strokeWidth) >= 2 ? rgb(getComputedStyle(next.querySelector(".live-kb__wall")).stroke) : null };
     const hs = getComputedStyle(host), r = host.getBoundingClientRect(), sr = svg.getBoundingClientRect();
     /* a whole keyboard's case is drawn in the picture, and its box has no color of its own: the words under it lie on the page */
     const cased = svg.querySelector(".live-kb__case");
@@ -979,7 +979,8 @@ console.log("G. The keyboard on the desk, under the text");
           const worst = Math.min(...r.caps.filter((c) => c.text && c.fill && c.label).map((c) => ratio(c.fill, c.label)));
           if (worst < 4.5) weak.push(`${tag}: legend ${worst.toFixed(2)}`);
           if (!r.bg || ratio(r.bg, r.ink) < 4.5 || ratio(r.bg, r.fingerText) < 4.5) weak.push(`${tag}: case ink`);
-          if (r.next && (ratio(r.next.fill, r.next.label) < 4.5 || ratio(r.next.stroke, r.behind) < 3)) weak.push(`${tag}: next key ${JSON.stringify(r.next)}`);
+          /* With the finger colors on, the outline stands against the tint and a second one, around the base, against the case. */
+          if (r.next && (ratio(r.next.fill, r.next.label) < 4.5 || Math.max(ratio(r.next.stroke, r.behind), r.next.base ? ratio(r.next.base, r.behind) : 0) < 3 || (r.next.base && ratio(r.next.stroke, r.next.fill) < 3))) weak.push(`${tag}: next key ${JSON.stringify(r.next)}`);
           if (!r.next) weak.push(`${tag}: no next key`);
         }
       }

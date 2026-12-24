@@ -296,7 +296,7 @@ if (ACCOUNTS) {
       group("games", "Games", [
         /* Games once: the games page lists them, so this one does not grow
            with every game. Find still answers to each game's name. */
-        nav("compete", "/games/", { count: fig(games.length), keywords: `games ${games.map((g) => g.title).join(" ")}` }),
+        nav("compete", "/games/", { count: fig(games.length), keywords: `games ${games.map((g) => g.title).join(" ")} A race of two` }),
       ]),
     ],
   });
