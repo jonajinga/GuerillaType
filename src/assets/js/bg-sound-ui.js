@@ -41,7 +41,7 @@
    saved like every setting (util/pref-write.js), quietly: no analytics. */
 import { getActive } from "./profiles.js";
 import { KEY_PROFILES, KEY_ACTIVE } from "./storage.js";
-import { bgById, bgPiece, bgName, bgPrefsOf, bgCreditParts } from "./engine/bg-catalog.js";
+import { bgById, bgName, bgPrefsOf, bgCreditParts, bgBy, bgFrom } from "./engine/bg-catalog.js";
 import { liveContext, activated } from "./engine/audio-context.js";
 import { icon } from "./util/icons.js";
 
@@ -154,7 +154,7 @@ let lastTrack = null;
 controls.add((s) => {
   if (s.st.status === "failed" && s.st.error) say(s.st.error);
   const t = s.playing && s.st.track ? s.st.track.id : null;
-  if (t && lastTrack && t !== lastTrack) say(`Now playing: ${bgName(s.st.track)} by ${s.st.track.artist}.`);
+  if (t && lastTrack && t !== lastTrack) say(`Now playing: ${bgName(s.st.track)} ${bgFrom(s.st.track)} ${s.st.track.artist}.`);
   lastTrack = t;
 });
 
@@ -353,7 +353,7 @@ function paintButton(btn, s) {
   btn.toggleAttribute("aria-busy", s.st.status === "loading" && on);
   /* The track itself where one is known: the one playing, or for music
      left playing on the last page, the one it will go on with. */
-  const offered = s.offer && s.offer.track ? bgPiece(s.offer.track) : null;
+  const offered = s.offer && s.offer.track ? (engine ? engine.bgPiece : bgById)(s.offer.track) : null;
   const name = s.row ? bgName(s.playing && s.st.track ? s.st.track : offered || s.row) : "";
   const tip = !show ? "" : on
     ? `<strong>Background sound</strong><br>${name}. Press to pause.`
@@ -538,7 +538,7 @@ export function mountSettingsBg({ save, signal } = {}) {
       const t = on ? s.st.track : null;
       if (unfit) {
         unfit.hidden = !t;
-        if (t) unfit.href = `/contact/?about=idea&idea=${encodeURIComponent(`"${t.name}" by ${t.composer ? `${t.composer}, played by ` : ""}${t.artist} is not fit for typing, because `)}`;
+        if (t) unfit.href = `/contact/?about=idea&idea=${encodeURIComponent(`"${t.name}" by ${bgBy(t)} is not fit for typing, because `)}`;
       }
       if (on && s.st.missing) now.append(" It did not load.");
       const next = on && s.st.next ? s.st.next[0] : null;

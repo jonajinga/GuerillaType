@@ -327,7 +327,6 @@ let sharedQuery = "";
     unit: document.querySelector("#tt-results .results__title-unit").textContent.trim(),
     legend: (document.querySelector("#results-speed .run-detail__key--wpm") || {}).textContent || "",
     word: (document.querySelector("#results-words .run-words__word") || { dataset: {} }).dataset.detail || "",
-    perWord: (document.querySelector("#results-wpm-chart text:last-of-type") || {}).textContent || "",
     raw: [...document.querySelectorAll("#tt-results .results__metric")].map((m) => m.textContent.replace(/\s+/g, " ").trim()).find((t) => /raw$/.test(t)) || "",
   }));
   const pr = await prof(p);

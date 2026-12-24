@@ -47,7 +47,7 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. The countdown and any pause do not.
+In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. The countdown, any pause, and the rests in an endless Fireworks show do not.
 
 ### What a kept game round counts toward
 
