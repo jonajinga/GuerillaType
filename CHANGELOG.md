@@ -4,7 +4,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba-subject-quotes: an elephant who is late (2026-12-24)
 
-- Writing well's fourth unit, Quotation marks, for age 11 and up (art/stories/quotes.mjs, art/subjects/writing-quotes.mjs). Twelve lines, five terms, and six questions, from the 1918 book and page 44 of the federal manual of 1928, read at both by somebody who had not written them, and signed (notes/boards/stories/unit-quotation-marks.md).
+- Writing well's fourth unit, Quotation marks, for age 11 and up (art/stories/quotes.mjs, art/subjects/writing-quotes.mjs). Twelve lines, five terms, and six questions, from the 1918 book and a federal manual of 1928 with a later printing that bears it out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-quotation-marks.md).
 - A screen reader hears which quotation mark opens and which one closes (story/mend.js).
 
 ## Release tba-subject-apostrophe: a snail that is a house (2026-12-24)

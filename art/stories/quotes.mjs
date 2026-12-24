@@ -133,7 +133,7 @@ export const story = {
     { lines: ["The mouse said, \"The elephant is late.\""], before: ["The mouse said, The elephant is late."], fault: ["The elephant is late."], beats: [
       b(0, 6, { late: 1 }, "Now a balloon is around the words, and it comes from the mouse.", "The mouse stands on the stage. Her balloon holds an elephant who runs beside a clock.", "bright")] },
     { lines: ["When the spoken words come last, put a comma before them."], beats: [
-      b(0, 5, { view: "here" }, "Between the elephant and her balloon is a gap.", "", "turn"),
+      b(0, 5, { view: "here" }, "In her balloon the elephant stands on a red ring. Between her and the balloon is a gap.", "", "turn"),
       b(0, 10, {}, "Nothing stands between said and the spoken words.")] },
     { lines: ["The elephant said, \"I am here.\""], before: ["The elephant said \"I am here.\""], fault: ["said \"I"], beats: [
       b(0, 2, { here: 1 }, "A round plate with a comma fills the gap.", "The elephant stands on the stage and speaks. Between her and her balloon is a round plate with a comma.", "bright")] },
@@ -154,7 +154,7 @@ export const story = {
       b(0, 3, { tip: 1 }, "The balloon is gone. It is only a saying.", "The elephant goes on tiptoe across the stage, and the mouse watches.", "bright")] },
     { lines: ["A comma or a period at the end goes inside the marks."], beats: [
       b(0, 5, { view: "inside" }, "The birds have a balloon with a little stage in it.", "", "turn"),
-      b(0, 9, {}, "The comma is inside the edge of the balloon.")] },
+      b(0, 9, {}, "The comma is inside the edge of the balloon. This is the American way.")] },
     { lines: ["\"That was the best play of all,\" said the birds."], beats: [
       b(0, 5, { view: "bow" }, "The mouse and the elephant stand side by side.", "", "low"),
       b(0, 9, { bow: 1 }, "The mouse and the elephant bow, and the birds speak of the play.", "The mouse and the elephant bow on the stage. The birds' balloon holds a little stage.", "bright")] },
