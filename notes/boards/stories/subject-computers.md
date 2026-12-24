@@ -8,7 +8,7 @@ No company, product, or person is named. No line or caption says that a computer
 | --- | --- | --- |
 | 1. Bits | 0 and 1; patterns; a byte; the worth of a place; letters, grays, and sounds as numbers | Library of Congress on character sets and on sound; NASA on pixels and binary numbers |
 | 2. Memory | places and addresses; reading and writing; two old ways to keep a bit; what is lost with the power; the sizes; copies | NASA's history of computers in spaceflight, and its glossary; National Archives on copies |
-| 3. Logic | to come | |
+| 3. Logic | true and false as 1 and 0; NOT, AND, and OR; the table of 4 cases; gates and transistors; brackets; adding | a book of 1854 on the laws of thought, for 1 and 0; Library of Congress and National Library of Medicine on searching, for AND, OR, and NOT; NASA's guide to chips |
 | 4. Programs | to come | |
 | 5. Networks | to come | |
 | 6. The web | to come | may want a page on a host that is refused here, w3.org |
@@ -31,3 +31,8 @@ No company, product, or person is named. No line or caption says that a computer
 - The memory of one spacecraft is said to keep its data without power. That is so of 3 of its megabytes, and not of the other 128.
 - When the power is cut off the data "disappear". Nothing goes anywhere.
 - A page for children says that machines "understand only two ideas". They understand none.
+- Two guides to searching use NOT between two words. That is short for AND NOT. A gate's NOT turns around one bit.
+- One of them works from left to right, whatever the words are. Other machines have other orders, so we always write the brackets.
+- A logic gate is said to "allow voltages to pass through". It puts out a new one of its own, by its rule.
+- The guide to chips uses "gate" for two things: a logic gate, and a part inside one transistor. We use the first alone.
+- The old book calls 1 "the Universe" and 0 "Nothing" for groups of things. It is in its later chapters that 1 is true and 0 is false.

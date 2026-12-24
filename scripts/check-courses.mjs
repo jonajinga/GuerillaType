@@ -38,8 +38,9 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
 /* One more, for Writing well alone (approved in the owner's place, December 24, 2026): its rules are those of
    one book, which is in the public domain, and no public body has its text. Nothing from a later edition.
    For what that book says little of, a federal manual of 1928 and a later printing of it that agrees, in the
-   text of the scans that their office had made. */
-const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
+   text of the scans that their office had made. How computers work has one old book as well, out of copyright,
+   for the rule that true is 1 and false is 0: no public body's page was found that says so. */
+const BOOKS = { computers: ["https://www.gutenberg.org/ebooks/15114"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 /* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
    mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens
