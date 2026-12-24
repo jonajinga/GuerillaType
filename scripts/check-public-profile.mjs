@@ -848,6 +848,7 @@ try {
   apiCalls = [];
   await page.goto(B + "/stats/", { waitUntil: "load" });
   await page.waitForTimeout(1200);
+  for (let i = 0; i < 80 && !jsSeen.includes("/assets/js/sync/publish.js"); i++) await page.waitForTimeout(100);
   chk(jsSeen.includes("/assets/js/sync/publish.js"), "with the switch on, the publisher runs on other pages too", jsSeen.join(" "));
   chk(!apiCalls.some((c) => c.method === "PUT"), "and sends nothing when nothing changed", apiCalls.map((c) => c.method + " " + c.path).join(", "));
   apiCalls = [];

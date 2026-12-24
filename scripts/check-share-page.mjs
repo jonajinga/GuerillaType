@@ -1199,7 +1199,7 @@ console.log("\nK. the numbers come from the keystrokes, and a name is checked be
   const want = { wpm: ((43 / 5) / (ms / 60000)).toFixed(2), raw: ((44 / 5) / (ms / 60000)).toFixed(2), acc: "97%" };
   const frag = (await codec.buildFragment({ keylog: keys, text: TEXT, prefs: 0 })).fragment;
   const says = (wpm, acc, extra = "") => `v=1&wpm=${wpm}&raw=${wpm}&acc=${acc}&con=88&dur=5&n=44&err=1&mode=words&lang=en-1k&lay=qwerty&d=2026-12-22${extra}`;
-  const open = async (q, f, proof) => {
+  const open = async (q, f, proof, due = false) => {
     const p = await context.newPage();
     const asked = [];
     await p.route("**/lb/*/proof/**", (route) => {
@@ -1210,6 +1210,7 @@ console.log("\nK. the numbers come from the keystrokes, and a name is checked be
     await p.goto(`${B}/r/?${q}${f ? `#${f}` : ""}`, { waitUntil: "load" });
     await p.waitForFunction(() => window.__ttReplay, null, { timeout: 15000 }).catch(() => {});
     await p.waitForTimeout(700);
+    if (due) await p.waitForFunction(() => /^(?!Someone ).* typed this$/.test(document.getElementById("tt-shared-heading").textContent), null, { timeout: 8000 }).catch(() => {});
     const seen = await p.evaluate(() => {
       const t = (k) => document.querySelector(`[data-r="${k}"]`).textContent;
       const line = document.getElementById("tt-shared-unchecked");
@@ -1250,7 +1251,7 @@ console.log("\nK. the numbers come from the keystrokes, and a name is checked be
     const plain = await open(named, frag, proof);
     chk(un(plain.seen) && plain.asked.length === 0, "K. a run that names somebody says it was shared under that name, not checked, with no rank, and asks for no run", JSON.stringify(plain.seen));
     await plain.p.close();
-    const good = await open(named, frag + kept, proof);
+    const good = await open(named, frag + kept, proof, true);
     chk(good.seen.heading === `${HANDLE} typed this` && !good.seen.unchecked && shows(good.seen) && good.asked.length === 1, "K. a run the account service keeps under that name: the page says who typed it", JSON.stringify([good.seen, good.asked]));
     chk(good.asked.every((u) => !u.includes("quick") && /\/lb\/time-60\/proof\/[A-Za-z0-9-]+\?period=all$/.test(u)), "K. and asks for it by codename, board and period alone", good.asked.join(" "));
     await good.p.close();
