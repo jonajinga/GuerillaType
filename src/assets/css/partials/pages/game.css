@@ -372,6 +372,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fold[aria-expanded="true"] .icon{rotate:180deg}
 .gx-modes[hidden],.gx-picks[hidden]{display:none}
 .gx-modes--drawn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1)}
+.gx-modes--drawn:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:600px){.gx-modes--drawn{display:flex}}
 .gx-modes--drawn .gx-mode{padding:3px 3px var(--space-1)}
 .gx-modes--drawn .gx-mode img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
