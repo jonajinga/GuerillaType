@@ -66,12 +66,14 @@ Each lair keeps the chords it has now, with a gait of its own.
 | Game | Danger | Progress | Last |
 | --- | --- | --- | --- |
 | Boss raid | As Boss Battle | As Boss Battle: the room holds the boss's health, so every seat has the same drums | The person's own last heart, or the end of the fifth boss |
+| Tug of War | How near the water the front of the person's own side stands | The lines closing in: a drum more from the seventh heave, and from the fourteenth | The pull that decides, at one each |
+
+**A beat of its own.** A heave comes every 3.8 seconds. Tug of War's theme has eight beats to a heave, so each heave falls on the first beat of a chord, with the one great drum. The round says in `mood()` when its beat falls next, and the count is set by that as the music comes in from silence, never while it is heard. The music is silent between two pulls, whose beats need not agree. The drum the game had is heard where the music does not play.
 
 ## The other games
 
 | Game | What the music would do |
 | --- | --- |
-| Tug of War | Danger is how near the water our front player stands. Last is the final pull. It has a drum now, and the score's would replace it. |
 | Skyline Guard | Danger is the lowest thing still falling. Last is the last city, or the end of the timed round. |
 | Star Shooter | Danger is the nearest asteroid. Last is the last life. |
 | Catch the Word | Danger is the lowest word. Last is the last life, or the last seconds. |

@@ -28,8 +28,9 @@
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-game-music.mjs [--keys] */
 import { chromium } from "./lib/gate-browser.mjs";
 import { compose } from "../src/assets/js/games/score/notes.js";
-import { FIRE, RACE, LAIR_NAMES, lairTheme } from "../src/assets/js/games/score/themes.js";
+import { FIRE, RACE, LAIR_NAMES, lairTheme, tugTheme } from "../src/assets/js/games/score/themes.js";
 import { PLACES } from "../src/assets/js/games/bout/places.js";
+import { TUG_PLACES } from "../src/assets/js/games/tug-rules.js";
 import { loud, mean, clicks } from "./lib/loudness.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, ""), RATE = 24000;
@@ -38,7 +39,7 @@ const doing = (part) => (keysOnly ? part === "E" : part !== "E" && (!only.length
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
 const f = (v) => v.toFixed(1), peak = (chans) => chans.reduce((m, d) => d.reduce((q, v) => Math.max(q, Math.abs(v)), m), 0);
-const THEMES = [FIRE, RACE, ...LAIR_NAMES.map((n) => lairTheme(n, PLACES[n].chords))];
+const THEMES = [FIRE, RACE, ...LAIR_NAMES.map((n) => lairTheme(n, PLACES[n].chords)), ...TUG_PLACES.map((n) => tugTheme(n, PLACES[n].chords))];
 const DRUMS = ["beat", "more", "most"];
 
 /* ---- A ---- */

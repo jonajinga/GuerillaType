@@ -13,6 +13,8 @@
         The one switch turns sounds and music off, and on again only what it
         turned off.
 
+     D. Tug of War's own beat and the music's fall together.
+
    Needs a build with accounts and rooms.
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-together-music.mjs [--game=raid] */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -21,7 +23,7 @@ const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const wanted = (process.argv.find((a) => a.startsWith("--game=")) || "").slice(7);
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
-const GAMES = ["raid"].filter((g) => !wanted || g === wanted), NAME = { raid: "Boss raid", tug: "Tug of War" };
+const GAMES = ["raid", "tug"].filter((g) => !wanted || g === wanted), NAME = { raid: "Boss raid", tug: "Tug of War" };
 const browser = await chromium.launch();
 
 const ears = () => {
@@ -48,7 +50,7 @@ const ready = (p) => p.waitForFunction(() => { const s = window.__ttRaid.snapsho
 const begin = async (p) => { await p.click("#tg-go"); await ready(p); };
 /* The key a good typist presses next. */
 const next = (s) => {
-  if (s.game === "tug") { if (!s.pair) return null; const i = s.mine ? s.mine - 1 : 1; return [...s.pair[i]][s.typed]; }
+  if (s.game === "tug") { if (!s.pair) return null; const i = s.mine ? s.mine - 1 : 150 + s.pair[1].length * (s.measure.key || 200) * 1.05 < s.left ? 1 : 0; return [...s.pair[i]][s.typed]; }
   if (s.phase !== "fight" || !s.word || !(s.hearts > 0)) return null;
   if (s.rally && !s.wind && (s.rally.typed || !s.typed)) return s.rally.word[s.rally.typed];
   return s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3) ? [...s.guard][s.guarded] : [...s.word][s.typed];
@@ -99,14 +101,32 @@ for (const game of GAMES) {
     },
   ];
   const played = (want, prefs, rate, how) => async () => {
-    const { ctx, p, errors } = await open(game, prefs, rate); await begin(p); await type(p, how); await p.waitForFunction(() => window.__ttRaid.state === "end", null, { timeout: 90000 }).catch(() => {});
+    const { ctx, p, errors } = await open(game, prefs, rate); await begin(p);
+    const over = async () => { await type(p, how); await p.waitForFunction(() => window.__ttRaid.state === "end", null, { timeout: 90000 }).catch(() => {}); };
+    await over();
+    /* The seats the game plays may win a match that was well typed. */
+    for (let n = 0; n < 4 && want === "win" && /Their side/.test(await p.textContent("#tg-end-title")); n++) { await p.waitForTimeout(900); await p.click("#tg-again"); await ready(p); await over(); }
     const m = await music(p), end = m.heard.slice(-2).join(), last = await p.evaluate(() => window.__ttRaid.sounds().last);
-    chk(end === `hush,${want}` && !["win", "lose"].includes(last), `B. ${want === "win" ? "won" : "lost"}, with the silence and the end, and no other end`, `${m.heard.slice(-10).join(" ")}; ${last}`);
+    /* A raid lost before the next boss's music is made has the game's own end. */
+    const early = game === "raid" && want === "loss" && m.heard.at(-1) === "hush" && last === "lose";
+    chk(early || (end === `hush,${want}` && !["win", "lose"].includes(last)), `B. ${want === "win" ? "won" : "lost"}, with the silence and the end, and no other end`, `${m.heard.slice(-10).join(" ")}; ${last}`);
     const sung = await hears(p, 1200); await p.waitForTimeout(6500); const after = await hears(p, 600);
-    chk((game === "tug" || sung > 0.003) && after < 0.0005, "B. and then nothing sounds", `${sung.toFixed(3)}, ${after.toFixed(5)}`); chk(!errors.length, "B. no page errors", errors.join(" | ")); await ctx.close();
+    chk((game === "tug" || early || sung > 0.003) && after < 0.0005, "B. and then nothing sounds", `${sung.toFixed(3)}, ${after.toFixed(5)}`); chk(!errors.length, "B. no page errors", errors.join(" | ")); await ctx.close();
   };
   if (game === "raid") jobs.push(played("win", { gamePace: { raid: 15 } }, 3, { gap: 0, limit: 200000 }), played("loss", { gamePace: { raid: 130 } }, 4, { gap: 1500, limit: 120000 }));
   else jobs.push(played("win", {}, 2, { gap: 0, limit: 200000 }), played("loss", {}, 2, { gap: 900, limit: 200000 }));
+  if (game === "tug") jobs.push(async () => {
+    /* The round's own beat falls on the first of every eight, to 40 ms, in the
+       first pull, after a silence, and in the next pull. */
+    const { ctx, p } = await open(game); await begin(p); await type(p, { keys: 3, gap: 90 }); await playing(p);
+    const off = () => p.evaluate(() => { const s = window.__ttRaid.snapshot(), m = window.__ttRaid.music(); if (m.at === null) return null; const beat = 3800 / 8, to = (8 - (((m.at % 8) + 8) % 8)) * beat, d = (((to - s.left) % 3800) + 3800) % 3800; return Math.min(d, 3800 - d); });
+    const a = await off(); await p.evaluate(async () => { const m = await import(performance.getEntriesByType("resource").map((r) => r.name).find((n) => /engine\/audio-context\.js/.test(n))); m.setBackgroundOn(true); await new Promise((r) => setTimeout(r, 1300)); m.setBackgroundOn(false); });
+    await playing(p); const b = await off(); await type(p, { gap: 40, limit: 1 });
+    for (const end = Date.now() + 150000; Date.now() < end && (await snap(p)).pull < 1 && (await snap(p)).state === "play";) await type(p, { keys: 5, gap: 20 });
+    await playing(p, true, 20000); await p.waitForTimeout(400); const c = await off(), one = (await snap(p)).pull === 1;
+    chk(one && [a, b, c].every((v) => v !== null && v < 40), "D. each heave falls on the first beat of a chord, after a silence and in the next pull too", JSON.stringify([a, b, c]));
+    await ctx.close();
+  });
   let at = 0; await Promise.all([0, 1, 2].map(async () => { while (at < jobs.length) { const j = jobs[at++]; try { await j(); } catch (e) { chk(false, "a round could not be played", String(e).split("\n")[0]); } } }));
 }
 await browser.close();

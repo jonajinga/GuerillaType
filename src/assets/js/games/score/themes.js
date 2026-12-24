@@ -30,6 +30,18 @@ const LAIRS = {
   /* The clock of the belfry ticks on this beat. */
   belfry: { bpm: 120, beat: "9 . . . . . . . 6 . . . . . . .", more: ". . . . 7 . . . . . . . 7 . . 4", most: "5 . 3 . 5 . 3 . 5 . 3 . 5 . 3 3" },
 };
+/* Tug of War: eight beats to a heave, which is 3.8 seconds (games/tug-rules.js,
+   BEAT_MS), so that each heave falls on the first beat of a chord. The one great
+   drum is the heave's; the rest walk up to it. The chords are the place's own. */
+const HEAVE = 3.8;
+export const tugTheme = (name, chords) => ({
+  name, bpm: 480 / HEAVE, level: 0.9, push: 0.7, sing: 1.1, chords,
+  far: ["1 . . . . . . . . . . . . . . .", ". . . . . . . . 3 . . . 2 . . ."], pulse: "9 . . . 5 . . . 7 . . . 5 . . .",
+  beat: ["9 . . . . . . . . . . . . . . .", ". . . . . . . . 3 . . . 5 . . ."],
+  more: [". . . . 5 . . . . . . . 5 . . .", ". . . . 5 . . . . . . . 6 . 5 ."],
+  most: ["4 . 3 . 4 . 3 . 4 . 3 . 4 . 3 .", "4 . 3 . 4 . 3 . 5 . 4 . 5 4 5 6"],
+  bright: ["3 . . . 4 . . . 5 . . . 4 . . .", "3 . . . 4 . . . 5 . 4 . 3 . 4 ."],
+});
 export const LAIR_NAMES = Object.keys(LAIRS);
 export const lairTheme = (name, chords) => ({
   name, level: 1, push: 0.7, sing: 1.4, chords, ...LAIRS[name],

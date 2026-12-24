@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-tug-music: Tug of War pulls in time with its music (2026-12-24)
+
+- A theme for each of the three places, over the place's own chords, with eight beats to a heave of 3.8 seconds. A drum's line in a theme may now differ from bar to bar.
+- A round with a beat of its own says when it falls next, in mood(). The player sets its count by that as it comes in from silence, never while it is heard.
+- The heave's drum is the music's while that plays, and the game's own where it does not: with the music off, or under a background sound.
+- The list of the places is in tug-rules.js, which the picture and the music both read.
+- together-music holds that the two beats fall within 40 ms, in the first pull, after a silence, and in the next pull.
+
 ## Release tba-raid-music: Boss raid has Boss Battle's music (2026-12-24)
 
 - The page of the games played together owns the music, as the shell does for the others: play-together-page.js asks a round for mood() ten times a second. The raid plays Boss Battle's round, which had it already.

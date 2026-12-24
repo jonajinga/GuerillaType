@@ -85,6 +85,8 @@ function sheet(rate, beat, beats, channels, tail = 3) {
    is, to 9, and a dot is a rest. Eight bars, two for each chord. */
 const BARS = 8, BAR = 4;
 const at16 = (line, then) => { const a = line.replace(/ /g, ""); for (let i = 0; i < a.length; i++) if (a[i] !== ".") then(i / 4, a[i], i); };
+/* A drum's line may be a list, a line for each bar in turn. */
+const lineOf = (line, bar) => (Array.isArray(line) ? line[bar % line.length] : line);
 const num = (c) => Number(c) / 9;
 /* A theme's layers and its two ends, as arrays of samples. */
 export function compose(theme, rate = 24000) {
@@ -98,9 +100,9 @@ export function compose(theme, rate = 24000) {
     if (theme.walk) at16(theme.walk, (o, v) => s.low(b + o, root(ch), 0.07 * num(v), { half: 0.12 }));
   });
   if (theme.beat) {
-    layers.beat = make(1, (s, b) => at16(theme.beat, (o, v) => s.drum(b + o, 92, 0.13 * num(v), { half: 0.085 })));
-    layers.more = make(1, (s, b) => at16(theme.more, (o, v) => s.drum(b + o, 168, 0.12 * num(v), { half: 0.06, tap: 0.16 })));
-    layers.most = make(1, (s, b) => at16(theme.most, (o, v, i) => { s.brush(b + o, 0.22 * num(v), { dark: 0.6 }); if (i % 8 === 6) s.drum(b + o, 262, 0.04, { half: 0.04 }); }));
+    layers.beat = make(1, (s, b, _, bar) => at16(lineOf(theme.beat, bar), (o, v) => s.drum(b + o, 92, 0.13 * num(v), { half: 0.085 })));
+    layers.more = make(1, (s, b, _, bar) => at16(lineOf(theme.more, bar), (o, v) => s.drum(b + o, 168, 0.12 * num(v), { half: 0.06, tap: 0.16 })));
+    layers.most = make(1, (s, b, _, bar) => at16(lineOf(theme.most, bar), (o, v, i) => { s.brush(b + o, 0.22 * num(v), { dark: 0.6 }); if (i % 8 === 6) s.drum(b + o, 262, 0.04, { half: 0.04 }); }));
   }
   layers.near = make(1, (s, b, ch) => at16(theme.pulse, (o, v) => s.low(b + o, root(ch), 0.17 * (theme.push || 1) * num(v), { half: 0.075, a: 0.02 })));
   layers.last = make(2, (s, b, ch, bar) => {

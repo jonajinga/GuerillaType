@@ -14,6 +14,8 @@
      last      the last life, or the last stretch
      theme     another theme from here on, and `next`, the one after it, which
                is made ready meanwhile
+     beat      ms until the round's own beat falls, for a round that has one:
+               the music's loops begin on it
      hush      nothing may sound just now, as when a beast is down
      over      true or false once the round is won or lost: the music is silent
                for a moment and then plays its end, which takes the place of the
