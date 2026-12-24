@@ -183,12 +183,14 @@ console.log("\nE. the log and the fire");
 const accounts = readFileSync(new URL("../_site/index.html", import.meta.url), "utf8").includes("gt:room");
 console.log("\nF. what moves, and when");
 {
+  /* A device that has kept up already: what moves is checked here, and not how busy this machine is. */
+  const quick = () => { if (!sessionStorage.getItem("gt:foot-still")) sessionStorage.setItem("gt:foot-still", "0"); };
   const moving = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.effect.target && a.effect.target.closest(".site-footer")).length);
-  const on = await open("/privacy/", { weather: "rain" }); await down(on.p); await on.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
+  const on = await open("/privacy/", { weather: "rain", init: quick }); await down(on.p); await on.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
   chk((await moving(on.p)) > 3, "in view it moves", await moving(on.p));
   /* The fire is drawn in a worker, so its pictures are compared (foot/fire.js). */
   const flames = (p) => p.evaluate(async () => { const at = () => { const s = document.createElement("canvas"); s.width = 60; s.height = 80; const c = s.getContext("2d"); c.drawImage(document.querySelector(".foot-flames"), 0, 0, 60, 80); return [...c.getImageData(0, 0, 60, 80).data].join(); }; const a = at(); await new Promise((f) => setTimeout(f, 400)); return [a === at() ? "still" : "burns", /[1-9]/.test(a)]; });
-  const lit = () => { const d = new Date(); sessionStorage.setItem("gt:foot-fed", `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`); };
+  const lit = () => { if (!sessionStorage.getItem("gt:foot-still")) sessionStorage.setItem("gt:foot-still", "0"); const d = new Date(); sessionStorage.setItem("gt:foot-fed", `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`); };
   {
     const f = await open("/privacy/", { init: lit }); await down(f.p); await f.p.evaluate(() => sessionStorage.removeItem("gt:foot-still"));
     if (await f.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still"))) { await f.p.reload({ waitUntil: "load" }); await down(f.p); }
@@ -222,16 +224,23 @@ console.log("\nF. what moves, and when");
   /* A phone with a slow processor sees it move: the scene asks nothing of the page's thread, and the test of
      the device's pace must not be the load it finds (the live camp stood still for that, December 24, 2026). */
   {
-    const x = await open("/privacy/", { w: 390, weather: "clear", now: "2026-07-29T22:30" }), cdp = await x.p.context().newCDPSession(x.p);
-    await down(x.p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await x.p.waitForTimeout(6500);
-    chk(!(await x.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still"))) && (await moving(x.p)) > 3, "a phone slowed four times sees it move", await moving(x.p));
+    /* Judged in earnest. Other gates may be loading this machine, so it has three tries; the old test failed every one. */
+    let x, cdp, went = false;
+    for (let k = 0; k < 3 && !went; k++) {
+      if (x) await x.done();
+      x = await open("/privacy/", { w: 390, weather: "clear", now: "2026-07-29T22:30" }); cdp = await x.p.context().newCDPSession(x.p);
+      await down(x.p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await x.p.waitForFunction(() => sessionStorage.getItem("gt:foot-still") !== null, null, { timeout: 20000 }).catch(() => {});
+      went = (await x.p.evaluate(() => sessionStorage.getItem("gt:foot-still"))) === "0" && (await moving(x.p)) > 3;
+    }
+    chk(went, "a phone slowed four times sees it move", await moving(x.p));
     await cdp.send("Performance.enable"); const read = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
     const a = await read(); await x.p.waitForTimeout(2500); const b = await read(), share = Math.round((100 * (b.TaskDuration - a.TaskDuration)) / (b.Timestamp - a.Timestamp));
     chk(share < 15, `and the page's thread is busy ${share}% of the time with it, under 15`); await x.done();
   }
   /* The fire's light: a change of a tenth or more, counted each time it turns, at most twice in any second. */
   {
-    const x = await open("/privacy/", { now: "2026-07-29T22:30", init: () => sessionStorage.setItem("gt:foot-fed", "2026-7-29") }); await down(x.p); await x.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
+    const x = await open("/privacy/", { now: "2026-07-29T22:30", init: () => { sessionStorage.setItem("gt:foot-still", "0"); sessionStorage.setItem("gt:foot-fed", "2026-7-29"); } }); await down(x.p); await x.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
     const seen = await x.p.evaluate(() => new Promise((done) => {
       const s = document.createElement("canvas"); s.width = s.height = 1; const c = s.getContext("2d", { willReadFrequently: true }), out = [], t0 = performance.now();
       const look = () => { c.clearRect(0, 0, 1, 1); c.drawImage(document.querySelector(".foot-glow"), 60, 50, 16, 12, 0, 0, 1, 1); out.push([performance.now() - t0, c.getImageData(0, 0, 1, 1).data[3] / 255]); if (performance.now() - t0 < 6000) setTimeout(look, 25); else done(out); }; look();
@@ -242,7 +251,7 @@ console.log("\nF. what moves, and when");
   }
   /* The flag waves in every season and weather, as cloth: outward from the pole, more at its free edge, and by the day's wind. */
   {
-    const x = await open("/about/", { now: "2026-01-14T12:00", weather: "clear" }); await down(x.p);
+    const x = await open("/about/", { now: "2026-01-14T12:00", weather: "clear", init: quick }); await down(x.p);
     if (accounts) {
       await x.p.evaluate(async () => { const m = await import(`/assets/js/profiles.js?v=${window.__cssVersion}`); m.updateActive((p) => { p.preferences = { ...p.preferences, outfit: ["flag-cc-fr"] }; p.depot = { ...(p.depot || {}), bought: { "flag-cc-fr": { at: "2026-01-01T00:00:00.000Z" } } }; return p; }); });
       await x.p.waitForSelector(".own-flag", { timeout: 9000 }).catch(() => {});

@@ -181,17 +181,19 @@ async function boot() {
 const busy = () => root.classList.contains("gx-lock") || document.body.hasAttribute("data-running");
 
 /* When the camp may move. It looks at one frame in about eight, 20 times;
-   when more than a quarter come late, the scene stands still, and the visit
-   remembers it. It must look seldom: the scene asks nothing of the page's
+   when more than a quarter come late, the scene stands still. The visit
+   remembers either answer, so the next page does not ask again. It must look seldom: the scene asks nothing of the page's
    own thread, so a look at every frame was itself the load it found, and a
    slow phone was kept from a scene it could show. */
 function watch(seen, stilled) {
-  let inView = false, moving = null, raf = 0, wait = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
+  let inView = false, moving = null, raf = 0, wait = 0, n = 0, late = 0, judged = kept(STILL) !== null;
+  foot.toggleAttribute("data-still", kept(STILL) === "1");
   const look = () => { raf = requestAnimationFrame((a) => { raf = requestAnimationFrame((b) => {
     if (++n > 4 && b - a > 36) late++;
     if (n < 24) { wait = setTimeout(look, 120); return; }
     judged = true;
-    if (late > 5) { foot.setAttribute("data-still", ""); keep(STILL, "1"); stilled(); }
+    keep(STILL, late > 5 ? "1" : "0");
+    if (late > 5) { foot.setAttribute("data-still", ""); stilled(); }
   }); }); };
   const set = () => {
     const on = inView && !document.hidden && !busy();
