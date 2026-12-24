@@ -310,7 +310,8 @@ else {
       for (const [path, list, n] of [["/quotes/", "#quotes-rows .lib-item", READING.quotes.length], ["/stories/", ".story-row", READING.stories.length]]) {
         await at(path); await q.waitForTimeout(1500);
         const got = await q.evaluate((sel) => ({ n: document.querySelectorAll(sel).length, count: document.querySelector("[data-lc-count]").textContent.trim() }), list);
-        chk(got.n === n && got.count.startsWith(`${n} `), `${path} lists and counts the ${n} of a child's place`, J(got));
+        /* The quotes show 80 at a time, each drawn when it is first shown. */
+        chk(got.n === (path === "/quotes/" ? Math.min(n, 80) : n) && got.count.startsWith(`${n} `), `${path} lists and counts the ${n} of a child's place`, J(got));
       }
       await q.goto(`${B}/library/`); await q.waitForTimeout(400); await q.keyboard.press("Control+k"); await q.waitForSelector("dialog[open] input", { timeout: 6000 }).catch(() => {});
       await q.keyboard.type("lady chatterley", { delay: 20 }); await q.waitForTimeout(1500);

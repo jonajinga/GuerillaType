@@ -496,10 +496,12 @@ async function browserHalf(B) {
     /* The quote's old page goes to the list, which says why. */
     await page.goto(`${B}/quotes/?gone=1`, { waitUntil: "domcontentloaded" });
     const note = await page.waitForFunction(() => { const n = document.getElementById("quotes-gone"); return n && !n.hidden ? n.textContent.trim() : null; }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => "");
-    /* The page's HTML holds its first two hundred; the rest are drawn
-       from /data/quotes-list.json (pages/quotes-boot.js). */
-    await page.waitForSelector('[data-lc="quotes"][data-lc-ready]', { timeout: 15000 }).catch(() => {});
-    const rows = await page.evaluate(() => document.querySelectorAll("#quotes-list .lib-item").length);
+    /* A row is drawn when it is first shown (pages/quotes-boot.js). A sort
+       goes over every quote, and the list keeps the order it gives for the
+       reader (tt:list-order:quotes), so that order holds them all. */
+    await page.goto(`${B}/quotes/?sort=year`, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => localStorage.getItem("tt:list-order:quotes"), null, { timeout: 15000 }).catch(() => {});
+    const rows = await page.evaluate(() => new Set(JSON.parse(localStorage.getItem("tt:list-order:quotes") || "[]")).size);
     const count = await page.evaluate(() => document.getElementById("quotes-count").textContent.trim());
     chk(/no longer on the site/.test(note), "the quotes list says the quote that link opened is no longer on the site", note);
     chk(rows === a.length && count.startsWith(`${a.length.toLocaleString("en-US")} quotes`), "the list holds every quote on the site and says how many, from the data", `${rows} rows, "${count}"`);
@@ -513,7 +515,7 @@ async function browserHalf(B) {
         return p;
       });
     }, [goneId, live.id]);
-    await page.goto(`${B}/quotes/`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${B}/quotes/?fresh=1`, { waitUntil: "domcontentloaded" });
     const kept = await page.waitForFunction(([g]) => {
       const p = JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0];
       if (!p) return null;

@@ -425,7 +425,8 @@ chk(moved.meta === SCHEMA_VERSION && (SCHEMA_VERSION < 7 || (!moved.oldBests && 
 
 /* I. The quote marks made on the old site, after the quotes list, the
    reader and the practice page have run on this build. */
-await page.goto(B + "/quotes/", { waitUntil: "load" });
+/* Among the favorites: a row is drawn when it is first shown. */
+await page.goto(B + "/quotes/?status=fav", { waitUntil: "load" });
 const row = await page.waitForFunction((id) => {
   const r = document.querySelector(`#quotes-list .lib-item[data-id="${id}"]`);
   return r && r.querySelector(".lib-item__mark--done") ? { done: !!r.querySelector(".lib-item__mark--done"), fav: !!r.querySelector(".lib-item__mark--fav"), read: !!r.querySelector(".lib-item__mark--read"), href: r.querySelector(".lib-item__title").getAttribute("href"), readHref: (r.querySelector("a.lib-item__type") || { getAttribute: () => "" }).getAttribute("href") } : null;
