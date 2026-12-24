@@ -325,6 +325,7 @@ export const POOLS = {
     /* From February 2027 (ERAS): the games that came in December 2026. */
     [T("game", 8, { game: "fireworks" }), T("days", 12)],
     [T("game", 8, { game: "fire" }), T("dailies", 10)],
+    [T("game", 8, { game: "starbystar" }), T("runs", 80)],
   ],
   annual: [
     [T("days", 100), T("minutes", 1800), T("campaigns", 4)],

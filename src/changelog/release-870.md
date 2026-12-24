@@ -1,7 +1,7 @@
 ---
 release: 870
 date: 2026-12-24
-order: 903
+order: 904
 title: "The same thing in the same words"
 labels: [help, look-and-sound]
 ---

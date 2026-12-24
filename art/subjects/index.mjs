@@ -16,6 +16,11 @@ import { unit as needless } from "./writing-needless.mjs";
 import { unit as motion } from "./physics-motion.mjs";
 import { unit as forces } from "./physics-forces.mjs";
 import { unit as work } from "./physics-energy.mjs";
+import { unit as waves } from "./physics-waves.mjs";
+import { unit as light } from "./physics-light.mjs";
+import { unit as electricity } from "./physics-electricity.mjs";
+import { unit as seasons } from "./astronomy-seasons.mjs";
+import { unit as moon } from "./astronomy-moon.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -43,5 +48,10 @@ export const SUBJECTS = [
   ] }),
   subject({ id: "physics", title: "Physics", about: "How things move, and what moves them.", groups: [
     { title: "How things move", units: [motion, forces, work] },
+    { title: "Waves and light", units: [waves, light] },
+    { title: "Electricity", units: [electricity] },
+  ] }),
+  subject({ id: "astronomy", title: "Astronomy", about: "What is in the sky, and why it moves as it does.", groups: [
+    { title: "Earth and Moon", units: [seasons, moon] },
   ] }),
 ];

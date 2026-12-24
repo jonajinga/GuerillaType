@@ -77,6 +77,10 @@
 "name": "Paintings from China and Japan"
 },
 {
+"id": "photographs",
+"name": "Early photographs"
+},
+{
 "id": "maps",
 "name": "Old maps"
 }
@@ -97,6 +101,14 @@
 "cma": {
 "name": "Cleveland Museum of Art",
 "rights": "CC0"
+},
+"met": {
+"name": "Metropolitan Museum of Art",
+"rights": "public domain (Open Access)"
+},
+"getty": {
+"name": "J. Paul Getty Museum",
+"rights": "CC0"
 }
 },
 "pictures": [
@@ -116,7 +128,7 @@
 {
 "id": "scene-in-the-upper-himmalayahs-view-in-the-m",
 "v": 1,
-"group": "mountains",
+"group": "photographs",
 "title": "Scene in the Upper Himmalayahs. View in the Manga Valley",
 "by": "Samuel Bourne",
 "date": "1863 to 70",
@@ -128,7 +140,8 @@
 0.02,
 0.02,
 0.02
-]
+],
+"words": "photograph mountains"
 },
 {
 "id": "mount-rainier-and-sunrise",
@@ -146,7 +159,7 @@
 {
 "id": "the-upper-himmalayahs-view-in-the-buspa-vall",
 "v": 1,
-"group": "mountains",
+"group": "photographs",
 "title": "The Upper Himmalayahs. View in the Buspa Valley from Sangla",
 "by": "Samuel Bourne",
 "date": "1863 to 70",
@@ -158,7 +171,8 @@
 0.02,
 0.02,
 0.02
-]
+],
+"words": "photograph mountains"
 },
 {
 "id": "mount-rainier-and-paradise-meadows",
@@ -1271,7 +1285,7 @@
 {
 "id": "pathway-in-the-forest-of-fontainebleau",
 "v": 1,
-"group": "forests",
+"group": "photographs",
 "title": "Pathway in the Forest of Fontainebleau",
 "by": "Gustave Le Gray",
 "date": "1849 to 52",
@@ -1283,7 +1297,8 @@
 0.02,
 0.02,
 0.02
-]
+],
+"words": "photograph forest woods trees"
 },
 {
 "id": "mentasta-mountains-from-kendesnii-campground",
@@ -1330,7 +1345,7 @@
 {
 "id": "shimla-view-from-oakover-house",
 "v": 1,
-"group": "forests",
+"group": "photographs",
 "title": "Shimla. View from Oakover House",
 "by": "Samuel Bourne",
 "date": "1863 to 70",
@@ -1342,7 +1357,8 @@
 0.02,
 0.02,
 0.02
-]
+],
+"words": "photograph forest woods trees"
 },
 {
 "id": "trees-silhouetted-in-morning-fog-at-pebble-c",
@@ -2297,7 +2313,7 @@
 {
 "id": "sky-study-paris",
 "v": 1,
-"group": "sky",
+"group": "photographs",
 "title": "Sky Study, Paris",
 "by": "Charles Marville",
 "date": "1856 to 57",
@@ -2309,7 +2325,8 @@
 0.02,
 0.02,
 0.02
-]
+],
+"words": "photograph sky clouds weather"
 },
 {
 "id": "sunset-over-an-icy-lake-michigan",
@@ -2483,7 +2500,7 @@
 "group": "night",
 "title": "Northern lights from orbit",
 "by": "NASA",
-"date": "September 1, 1992",
+"date": "September 1992",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/9513744",
 "img": "https://images-assets.nasa.gov/image/9513744/9513744~large.jpg"
@@ -2506,7 +2523,7 @@
 "group": "night",
 "title": "Southern lights, October 2001",
 "by": "NASA",
-"date": "October 1, 2001",
+"date": "October 2, 2001",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss003e6130",
 "img": "https://images-assets.nasa.gov/image/iss003e6130/iss003e6130~orig.jpg",
@@ -2807,7 +2824,7 @@
 "group": "snow",
 "title": "Sea ice in the Chukchi Sea",
 "by": "NASA",
-"date": "December 8, 2017",
+"date": "2011",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001711",
 "img": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001711/GSFC_20171208_Archive_e001711~large.jpg"
@@ -2848,7 +2865,7 @@
 "group": "snow",
 "title": "Sea ice and sky, Antarctica",
 "by": "NASA",
-"date": "December 8, 2017",
+"date": "November 24, 2013",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001294",
 "img": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001294/GSFC_20171208_Archive_e001294~large.jpg"
@@ -2871,7 +2888,7 @@
 "group": "snow",
 "title": "Matusevich Glacier, Antarctica",
 "by": "NASA",
-"date": "December 8, 2017",
+"date": "September 6, 2010",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001938",
 "img": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001938/GSFC_20171208_Archive_e001938~large.jpg"
@@ -4224,7 +4241,7 @@
 "group": "birds",
 "title": "Bald eagle coming down to land",
 "by": "NASA",
-"date": "April 6, 2023",
+"date": "April 10, 2023",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/KSC-20230410-PH-JBS01_0040",
 "img": "https://images-assets.nasa.gov/image/KSC-20230410-PH-JBS01_0040/KSC-20230410-PH-JBS01_0040~large.jpg",
@@ -4886,7 +4903,7 @@
 "group": "earth",
 "title": "Lake Nasser, Egypt",
 "by": "NASA",
-"date": "February 4, 2019",
+"date": "February 5, 2019",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss058e010623",
 "img": "https://images-assets.nasa.gov/image/iss058e010623/iss058e010623~large.jpg",
@@ -4976,7 +4993,7 @@
 "group": "earth",
 "title": "The Sinai Peninsula and the Red Sea",
 "by": "NASA",
-"date": "June 14, 1991",
+"date": "June 1991",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/s40-152-180",
 "img": "https://images-assets.nasa.gov/image/s40-152-180/s40-152-180~large.jpg",
@@ -5023,7 +5040,7 @@
 "group": "earth",
 "title": "Sunrise at the Earth's edge",
 "by": "NASA",
-"date": "November 1, 1992",
+"date": "October 22 to November 1, 1992",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/STS052-23-022",
 "img": "https://images-assets.nasa.gov/image/STS052-23-022/STS052-23-022~large.jpg",
@@ -5047,7 +5064,7 @@
 "group": "earth",
 "title": "Island in a blue sea",
 "by": "NASA",
-"date": "June 4, 2016",
+"date": "June 6, 2016",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/iss047e141619",
 "img": "https://images-assets.nasa.gov/image/iss047e141619/iss047e141619~large.jpg",
@@ -5059,7 +5076,7 @@
 "group": "earth",
 "title": "The Bahamas",
 "by": "NASA",
-"date": "November 1, 1992",
+"date": "October 22 to November 1, 1992",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/sts052-153-102",
 "img": "https://images-assets.nasa.gov/image/sts052-153-102/sts052-153-102~large.jpg",
@@ -5197,7 +5214,7 @@
 "group": "earth",
 "title": "Sunrise from the shuttle",
 "by": "NASA",
-"date": "March 10, 2002",
+"date": "March 2002",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/sts109-345-032",
 "img": "https://images-assets.nasa.gov/image/sts109-345-032/sts109-345-032~large.jpg",
@@ -5251,7 +5268,7 @@
 "group": "planets",
 "title": "Maat Mons, Venus",
 "by": "NASA/JPL",
-"date": "August 1, 1996",
+"date": "April 22, 1992",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/PIA00106",
 "img": "https://images-assets.nasa.gov/image/PIA00106/PIA00106~large.jpg",
@@ -5263,7 +5280,7 @@
 "group": "planets",
 "title": "Sunset on Mars",
 "by": "NASA/JPL/Texas A&M/Cornell",
-"date": "June 10, 2005",
+"date": "May 19, 2005",
 "holder": "nasa",
 "page": "https://images.nasa.gov/details/PIA07997",
 "img": "https://images-assets.nasa.gov/image/PIA07997/PIA07997~orig.jpg"
@@ -5427,7 +5444,7 @@
 "v": 1,
 "group": "places",
 "title": "Piazza San Marco, Venice",
-"by": "Bernardo Bellotto",
+"by": "Attributed to Bernardo Bellotto",
 "date": "c. 1740",
 "holder": "cma",
 "page": "https://clevelandart.org/art/1962.169",
@@ -5560,7 +5577,7 @@
 "v": 1,
 "group": "asia",
 "title": "Birds and Flowers",
-"by": "Kano Shōei",
+"by": "Attributed to Kano Shōei",
 "date": "late 1500s",
 "holder": "cma",
 "page": "https://clevelandart.org/art/1948.128.1",
@@ -5645,7 +5662,7 @@
 "v": 1,
 "group": "asia",
 "title": "Phoenixes and Paulownia",
-"by": "Tosa Mitsuyoshi",
+"by": "Attributed to Tosa Mitsuyoshi",
 "date": "late 1500s",
 "holder": "cma",
 "page": "https://clevelandart.org/art/1986.2.1",
@@ -5662,7 +5679,7 @@
 "v": 1,
 "group": "asia",
 "title": "Peacocks and Bamboo",
-"by": "Tosa Mitsuyoshi",
+"by": "Attributed to Tosa Mitsuyoshi",
 "date": "late 1500s",
 "holder": "cma",
 "page": "https://clevelandart.org/art/1986.2.2",
@@ -6052,7 +6069,7 @@
 "id": "the-world-on-mercator-s-projection-2",
 "v": 1,
 "group": "maps",
-"title": "The world on Mercator's projection,",
+"title": "The world on Mercator's projection",
 "by": "Hugh Bridport",
 "date": "1817",
 "holder": "loc",
@@ -6353,6 +6370,4429 @@
 0.09,
 0.07
 ]
+},
+{
+"id": "new-york-harbor-with-brooklyn-bridge",
+"v": 1,
+"group": "sea",
+"title": "New York Harbor with Brooklyn Bridge",
+"by": "G. Baker",
+"date": "after 1869",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10087",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DP156439.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "the-rocky-mountains-lander-s-peak",
+"v": 1,
+"group": "mountains",
+"title": "The Rocky Mountains, Lander's Peak",
+"by": "Albert Bierstadt",
+"date": "1863",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10154",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT82.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "an-arctic-summer-boring-through-the-pack-in",
+"v": 1,
+"group": "snow",
+"title": "An Arctic Summer: Boring Through the Pack in Melville Bay",
+"by": "William Bradford",
+"date": "1871",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10207",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT2101.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "a-view-near-tivoli",
+"v": 1,
+"group": "places",
+"title": "A View near Tivoli",
+"by": "Thomas Cole",
+"date": "1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10500",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT208249.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-on-the-catskill-early-autumn",
+"v": 1,
+"group": "lakes",
+"title": "View on the Catskill, Early Autumn",
+"by": "Thomas Cole",
+"date": "1836 to 1837",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10501",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT2639.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "landscape-3",
+"v": 1,
+"group": "fields",
+"title": "Landscape",
+"by": "Kenyon Cox",
+"date": "1883",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10560",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap64.221.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "pompton-plains-new-jersey",
+"v": 1,
+"group": "fields",
+"title": "Pompton Plains, New Jersey",
+"by": "Jasper Francis Cropsey",
+"date": "1867",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10584",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT214222.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "landscape-scene-from-thanatopsis",
+"v": 1,
+"group": "mountains",
+"title": "Landscape, Scene from \"Thanatopsis\"",
+"by": "Asher Brown Durand",
+"date": "1850",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10793",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT1539.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "isola-bella-in-lago-maggiore",
+"v": 1,
+"group": "lakes",
+"title": "Isola Bella in Lago Maggiore",
+"by": "Sanford Robinson Gifford",
+"date": "1871",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/10945",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT1550.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "santa-maria-della-salute-sunset",
+"v": 1,
+"group": "places",
+"title": "Santa Maria della Salute, Sunset",
+"by": "William Stanley Haseltine",
+"date": "1870 to 1885",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11020",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT229630.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "newburyport-meadows",
+"v": 1,
+"group": "fields",
+"title": "Newburyport Meadows",
+"by": "Martin Johnson Heade",
+"date": "about 1876 to 1881",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11053",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT2050.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "harvest-scene",
+"v": 1,
+"group": "forests",
+"title": "Harvest Scene",
+"by": "Winslow Homer",
+"date": "about 1873",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11123",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap09.26.6.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "maine-coast",
+"v": 1,
+"group": "sea",
+"title": "Maine Coast",
+"by": "Winslow Homer",
+"date": "1896",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11126",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DP-21454-001.jpg",
+"trim": [
+0.04,
+0.04,
+0.04,
+0.04
+]
+},
+{
+"id": "moonlight-wood-island-light",
+"v": 1,
+"group": "night",
+"title": "Moonlight, Wood Island Light",
+"by": "Winslow Homer",
+"date": "1894",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11127",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DP232469.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "peace-and-plenty",
+"v": 1,
+"group": "fields",
+"title": "Peace and Plenty",
+"by": "George Inness",
+"date": "1865",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11232",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DP159755.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "pine-grove-of-the-barberini-villa",
+"v": 1,
+"group": "forests",
+"title": "Pine Grove of the Barberini Villa",
+"by": "George Inness",
+"date": "1876",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11233",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap98.16.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "spring-blossoms-montclair-new-jersey",
+"v": 1,
+"group": "fields",
+"title": "Spring Blossoms, Montclair, New Jersey",
+"by": "George Inness",
+"date": "about 1891",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11234",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT98.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "entrance-to-harbor-moonlight",
+"v": 1,
+"group": "night",
+"title": "Entrance to Harbor, Moonlight",
+"by": "David Johnson Kennedy",
+"date": "1881",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11305",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/APS2413.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "summer-day-on-conesus-lake",
+"v": 1,
+"group": "lakes",
+"title": "Summer Day on Conesus Lake",
+"by": "John Frederick Kensett",
+"date": "1870",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11323",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap25.110.5.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "sunset",
+"v": 1,
+"group": "sea",
+"title": "Sunset",
+"by": "John Frederick Kensett",
+"date": "1872",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11324",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap74.37.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "sunset-on-the-sea",
+"v": 1,
+"group": "sea",
+"title": "Sunset on the Sea",
+"by": "John Frederick Kensett",
+"date": "1872",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11325",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT226485.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "sunset-sky",
+"v": 1,
+"group": "sea",
+"title": "Sunset Sky",
+"by": "John Frederick Kensett",
+"date": "1872",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11326",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap74.30.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "twilight-in-the-cedars-at-darien-connecticut",
+"v": 1,
+"group": "forests",
+"title": "Twilight in the Cedars at Darien, Connecticut",
+"by": "John Frederick Kensett",
+"date": "1872",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11328",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap74.4.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "stage-fort-across-gloucester-harbor",
+"v": 1,
+"group": "sea",
+"title": "Stage Fort across Gloucester Harbor",
+"by": "Fitz Henry Lane",
+"date": "1862",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11396",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT5586.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-on-the-seine-harp-of-the-winds",
+"v": 1,
+"group": "lakes",
+"title": "View on the Seine: Harp of the Winds",
+"by": "Homer Dodge Martin",
+"date": "1893 to 1895",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11518",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT1510.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "lake-squam-from-red-hill",
+"v": 1,
+"group": "lakes",
+"title": "Lake Squam from Red Hill",
+"by": "William Trost Richards",
+"date": "1874",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11897",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT4564.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "a-bird-s-eye-view",
+"v": 1,
+"group": "fields",
+"title": "A Bird's-Eye View",
+"by": "Theodore Robinson",
+"date": "1889",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11934",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DP161209.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "from-jerusalem",
+"v": 1,
+"group": "deserts",
+"title": "From Jerusalem",
+"by": "John Singer Sargent",
+"date": "1905 to 1906",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/12097",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT235915.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "a-view-of-the-potomac-at-harpers-ferry",
+"v": 1,
+"group": "lakes",
+"title": "A View of the Potomac at Harpers Ferry",
+"by": "Pavel Petrovich Svinin",
+"date": "1811 to about 1813",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/12757",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DP153935.jpg",
+"trim": [
+0.07,
+0.07,
+0.07,
+0.07
+]
+},
+{
+"id": "cypress-and-poppies",
+"v": 1,
+"group": "fields",
+"title": "Cypress and Poppies",
+"by": "Elihu Vedder",
+"date": "about 1880 to 1890",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/13061",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT7413.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "olive-trees-at-tivoli",
+"v": 1,
+"group": "fields",
+"title": "Olive Trees at Tivoli",
+"by": "George Inness",
+"date": "1873",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/13379",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT5579.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "winter-scene-in-moonlight",
+"v": 1,
+"group": "night",
+"title": "Winter Scene in Moonlight",
+"by": "Henry Farrer",
+"date": "1869",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/16577",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT1541.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "lago-avernus",
+"v": 1,
+"group": "lakes",
+"title": "Lago Avernus",
+"by": "William Trost Richards",
+"date": "about 1867 to 1870",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/16869",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT4935.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "landscape-with-cows-watering-in-a-stream",
+"v": 1,
+"group": "lakes",
+"title": "Landscape with Cows Watering in a Stream",
+"by": "Robert S. Duncanson",
+"date": "1871",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/17897",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT10837.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "lake-george-and-the-village-of-caldwell",
+"v": 1,
+"group": "lakes",
+"title": "Lake George and the Village of Caldwell",
+"by": "Thomas Chambers",
+"date": "about 1850s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/18354",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/ap66.242.17.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "beaulieu-the-bay-of-fourmis",
+"v": 1,
+"group": "sea",
+"title": "Beaulieu: The Bay of Fourmis",
+"by": "Eugène Boudin",
+"date": "1892",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/435750",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-17451-001.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "kynance",
+"v": 1,
+"group": "sea",
+"title": "Kynance",
+"by": "John Brett",
+"date": "1888",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/435775",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP169651.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "a-state-yacht-and-other-craft-in-calm-water",
+"v": 1,
+"group": "sea",
+"title": "A State Yacht and Other Craft in Calm Water",
+"by": "Jan van de Cappelle",
+"date": "about 1660",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/435842",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP143157.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "rocks-at-fontainebleau",
+"v": 1,
+"group": "forests",
+"title": "Rocks at Fontainebleau",
+"by": "Paul Cézanne",
+"date": "1890s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/435880",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-23704-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "view-of-la-crescenza",
+"v": 1,
+"group": "forests",
+"title": "View of La Crescenza",
+"by": "Claude Lorrain",
+"date": "1648 to 1650",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/435909",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-27909-001.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "landscape-with-figures",
+"v": 1,
+"group": "forests",
+"title": "Landscape with Figures",
+"by": "Camille Corot",
+"date": "1872",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/435964",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-16064-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "the-deer",
+"v": 1,
+"group": "snow",
+"title": "The Deer",
+"by": "Gustave Courbet",
+"date": "about 1865",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436011",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-46543-001.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "the-sea",
+"v": 1,
+"group": "sea",
+"title": "The Sea",
+"by": "Gustave Courbet",
+"date": "1865 or later",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436021",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-24650-001.jpg",
+"trim": [
+0.06,
+0.06,
+0.06,
+0.06
+]
+},
+{
+"id": "view-of-ornans",
+"v": 1,
+"group": "lakes",
+"title": "View of Ornans",
+"by": "Gustave Courbet",
+"date": "probably mid-1850s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436025",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-25139-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "landscape-with-the-flight-into-egypt",
+"v": 1,
+"group": "sky",
+"title": "Landscape with the Flight into Egypt",
+"by": "Aelbert Cuyp",
+"date": "about 1650",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436061",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP143208.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-of-haarlem-and-the-haarlemmer-meer",
+"v": 1,
+"group": "sky",
+"title": "View of Haarlem and the Haarlemmer Meer",
+"by": "Jan van Goyen",
+"date": "1646",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436558",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP146495.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "river-view-with-a-village-church",
+"v": 1,
+"group": "lakes",
+"title": "River View with a Village Church",
+"by": "Style of Jan van Goyen",
+"date": "",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436560",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP143185.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "winter-landscape-holland",
+"v": 1,
+"group": "snow",
+"title": "Winter Landscape, Holland",
+"by": "Barend Cornelis Koekkoek",
+"date": "1833",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436826",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP143197.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "sunset-on-the-rhine",
+"v": 1,
+"group": "forests",
+"title": "Sunset on the Rhine",
+"by": "Barend Cornelis Koekkoek",
+"date": "1853",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436827",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP143198.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "an-extensive-wooded-landscape",
+"v": 1,
+"group": "fields",
+"title": "An Extensive Wooded Landscape",
+"by": "Philips Koninck",
+"date": "1670s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436831",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP146508.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "wide-river-landscape",
+"v": 1,
+"group": "fields",
+"title": "Wide River Landscape",
+"by": "Philips Koninck",
+"date": "about 1648 to 1649",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436832",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP146493.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "red-sunset",
+"v": 1,
+"group": "sky",
+"title": "Red Sunset",
+"by": "Arkhyp Kuindzhi",
+"date": "1905 to 1908",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436833",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DT2557.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "landscape-with-a-plowed-field-and-a-village",
+"v": 1,
+"group": "sky",
+"title": "Landscape with a Plowed Field and a Village",
+"by": "Georges Michel",
+"date": "probably after 1827",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437079",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-15730-001.jpg",
+"trim": [
+0.08,
+0.08,
+0.08,
+0.08
+]
+},
+{
+"id": "landscape-at-sunset",
+"v": 1,
+"group": "lakes",
+"title": "Landscape at Sunset",
+"by": "Aert van der Neer",
+"date": "1650s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437191",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP146446.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "sports-on-a-frozen-river",
+"v": 1,
+"group": "snow",
+"title": "Sports on a Frozen River",
+"by": "Aert van der Neer",
+"date": "about 1660",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437192",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP146485.jpg",
+"trim": [
+0.035,
+0.035,
+0.035,
+0.035
+]
+},
+{
+"id": "january-cernay-near-rambouillet",
+"v": 1,
+"group": "snow",
+"title": "January: Cernay, near Rambouillet",
+"by": "Léon-Germain Pelouse",
+"date": "",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437269",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-23368-001.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-of-the-seacoast-near-wargemont-in-norma",
+"v": 1,
+"group": "sea",
+"title": "View of the Seacoast near Wargemont in Normandy",
+"by": "Auguste Renoir",
+"date": "1880",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437426",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP136266.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "hills-around-the-bay-of-moulin-huet-guernsey",
+"v": 1,
+"group": "sea",
+"title": "Hills around the Bay of Moulin Huet, Guernsey",
+"by": "Auguste Renoir",
+"date": "1883",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437431",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-20338-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "the-edge-of-the-woods-at-monts-girard-fontai",
+"v": 1,
+"group": "forests",
+"title": "The Edge of the Woods at Monts-Girard, Fontainebleau Forest",
+"by": "Théodore Rousseau",
+"date": "1852 to 1854",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437514",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DT4574.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "an-early-summer-morning-in-the-forest-of-fon",
+"v": 1,
+"group": "forests",
+"title": "An Early Summer Morning in the Forest of Fontainebleau",
+"by": "Théodore Rousseau",
+"date": "probably 1861",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437517",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DT240033.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "sunset-near-arbonne",
+"v": 1,
+"group": "forests",
+"title": "Sunset near Arbonne",
+"by": "Théodore Rousseau",
+"date": "about 1860 to 1865",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437520",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DT229696.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "wheat-fields",
+"v": 1,
+"group": "fields",
+"title": "Wheat Fields",
+"by": "Jacob van Ruisdael",
+"date": "about 1670",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437549",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP145911.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "marine",
+"v": 1,
+"group": "sea",
+"title": "Marine",
+"by": "Salomon van Ruysdael",
+"date": "1650",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437587",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP145942.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-of-the-town-of-alkmaar",
+"v": 1,
+"group": "lakes",
+"title": "View of the Town of Alkmaar",
+"by": "Salomon van Ruysdael",
+"date": "",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437590",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP145944.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-of-marly-le-roi-from-coeur-volant",
+"v": 1,
+"group": "places",
+"title": "View of Marly-le-Roi from Coeur-Volant",
+"by": "Alfred Sisley",
+"date": "1876",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437682",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP130325.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "rue-eugene-moussoir-at-moret-winter",
+"v": 1,
+"group": "snow",
+"title": "Rue Eugène Moussoir at Moret: Winter",
+"by": "Alfred Sisley",
+"date": "1891",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437686",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-33708-001.jpg",
+"trim": [
+0.055,
+0.055,
+0.055,
+0.055
+]
+},
+{
+"id": "sunset-after-a-storm-on-the-coast-of-sicily",
+"v": 1,
+"group": "night",
+"title": "Sunset after a Storm on the Coast of Sicily",
+"by": "Andreas Achenbach",
+"date": "1853",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437975",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-34962-001.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "ship-by-moonlight",
+"v": 1,
+"group": "night",
+"title": "Ship by Moonlight",
+"by": "Ivan Konstantinovich Aivazovsky",
+"date": "",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/437979",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-23290-001.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "a-view-of-the-hague-from-the-northwest",
+"v": 1,
+"group": "sky",
+"title": "A View of The Hague from the Northwest",
+"by": "Jan van Goyen",
+"date": "1647",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/438375",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP147601.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "edge-of-a-wood",
+"v": 1,
+"group": "forests",
+"title": "Edge of a Wood",
+"by": "Théodore Caruelle d'Aligny",
+"date": "about 1850",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/438618",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP169441.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "mountainous-landscape-at-vicovaro",
+"v": 1,
+"group": "mountains",
+"title": "Mountainous Landscape at Vicovaro",
+"by": "Simon Denis",
+"date": "about 1786 to 1797",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/438640",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP169450.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-on-the-quirinal-hill-rome",
+"v": 1,
+"group": "places",
+"title": "View on the Quirinal Hill, Rome",
+"by": "Simon Denis",
+"date": "1800",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/438644",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP150997.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "fortified-wall-at-tivoli",
+"v": 1,
+"group": "mountains",
+"title": "Fortified Wall at Tivoli",
+"by": "Simon Denis",
+"date": "about 1786 to 1806",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/438645",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP169449.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "view-of-the-colosseum-and-the-arch-of-consta",
+"v": 1,
+"group": "places",
+"title": "View of the Colosseum and the Arch of Constantine from the Palatine",
+"by": "Charles Rémond",
+"date": "about 1822 to 1824",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/438670",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP150998.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "copenhagen-harbor-by-moonlight",
+"v": 1,
+"group": "night",
+"title": "Copenhagen Harbor by Moonlight",
+"by": "Johan Christian Dahl",
+"date": "1846",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/439343",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-17567-001.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "at-the-edge-of-the-forest",
+"v": 1,
+"group": "forests",
+"title": "At the Edge of the Forest",
+"by": "August Heinrich",
+"date": "about 1820",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/439346",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-34307-001.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "the-north-cape-by-moonlight",
+"v": 1,
+"group": "night",
+"title": "The North Cape by Moonlight",
+"by": "Peder Balke",
+"date": "1848",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/441379",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-1740-001_cropped.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "moonlight-strandgade-30",
+"v": 1,
+"group": "places",
+"title": "Moonlight, Strandgade 30",
+"by": "Vilhelm Hammershøi",
+"date": "1900 to 1906",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/441933",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP273105.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "view-over-hallingdal",
+"v": 1,
+"group": "mountains",
+"title": "View over Hallingdal",
+"by": "Johan Christian Dahl",
+"date": "1844",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/441967",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP278466.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "the-four-accomplishments",
+"v": 1,
+"group": "asia",
+"title": "The Four Accomplishments",
+"by": "Kano Motonobu",
+"date": "mid-16th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/44673",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DT1628.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "garden-flowers",
+"v": 1,
+"group": "asia",
+"title": "Garden Flowers",
+"by": "After Chen Chun",
+"date": "dated 1540",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/45797",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP161169_CRD.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "the-bacino-venice-with-the-dogana-and-a-dist",
+"v": 1,
+"group": "places",
+"title": "The Bacino, Venice, with the Dogana and a Distant View of the Isola di San Giorgio",
+"by": "Luca Carlevaris",
+"date": "about 1709",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/459030",
+"img": "https://images.metmuseum.org/CRDImages/rl/original/DT3062.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "landscape-with-ducks",
+"v": 1,
+"group": "lakes",
+"title": "Landscape with Ducks",
+"by": "Charles-François Daubigny",
+"date": "1872",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/459096",
+"img": "https://images.metmuseum.org/CRDImages/rl/original/DP-34472-001.jpg",
+"trim": [
+0.035,
+0.035,
+0.035,
+0.035
+]
+},
+{
+"id": "the-pond",
+"v": 1,
+"group": "lakes",
+"title": "The Pond",
+"by": "Théodore Rousseau",
+"date": "1855",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/459115",
+"img": "https://images.metmuseum.org/CRDImages/rl/original/DP-34502-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "the-pool-memory-of-the-forest-of-chambord",
+"v": 1,
+"group": "forests",
+"title": "The Pool (Memory of the Forest of Chambord)",
+"by": "Théodore Rousseau",
+"date": "1839",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/459114",
+"img": "https://images.metmuseum.org/CRDImages/rl/original/DP-34424-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "the-bay-of-naples",
+"v": 1,
+"group": "sea",
+"title": "The Bay of Naples",
+"by": "Artist not known",
+"date": "about 1835",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/460707",
+"img": "https://images.metmuseum.org/CRDImages/rl/original/DP-19531-064.jpg",
+"trim": [
+0.06,
+0.06,
+0.06,
+0.06
+]
+},
+{
+"id": "willows-and-bridge",
+"v": 1,
+"group": "asia",
+"title": "Willows and Bridge",
+"by": "Artist not known",
+"date": "early 17th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/53241",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP362575.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "landscape-with-pavilion",
+"v": 1,
+"group": "asia",
+"title": "Landscape with Pavilion",
+"by": "Mori Shūhō",
+"date": "early 19th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/64397",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP-13710-001.jpg",
+"trim": [
+0.12,
+0.12,
+0.12,
+0.12
+]
+},
+{
+"id": "travels-through-mountains-and-fields",
+"v": 1,
+"group": "asia",
+"title": "Travels through Mountains and Fields",
+"by": "Yosa Buson",
+"date": "about 1765",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/671023",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP704972.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "scenes-from-the-eight-views-of-the-xiao-and",
+"v": 1,
+"group": "asia",
+"title": "Scenes from the Eight Views of the Xiao and Xiang Rivers",
+"by": "Unkoku Tōeki",
+"date": "17th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/45423",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DT1613.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "flowers-and-grasses-of-the-four-seasons",
+"v": 1,
+"group": "asia",
+"title": "Flowers and Grasses of the Four Seasons",
+"by": "Circle of Kano Mitsunobu",
+"date": "late 16th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/72585",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP704900.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "bamboo-grove",
+"v": 1,
+"group": "asia",
+"title": "Bamboo Grove",
+"by": "Artist not known",
+"date": "second half 17th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/735202",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP-32675-001.jpg",
+"trim": [
+0.17,
+0.17,
+0.17,
+0.17
+]
+},
+{
+"id": "the-trees-early-afternoon-france",
+"v": 1,
+"group": "fields",
+"title": "The Trees, Early Afternoon, France",
+"by": "William A. Harper",
+"date": "about 1905",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/694642",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DP701344.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "takebun-from-the-musical-drama-the-new-piece",
+"v": 1,
+"group": "asia",
+"title": "Takebun",
+"by": "Artist not known",
+"date": "early 17th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/75747",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP362563.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.09
+]
+},
+{
+"id": "basket-of-flowers",
+"v": 1,
+"group": "plants",
+"title": "Basket of Flowers",
+"by": "Eugène Delacroix",
+"date": "1848 to 1849",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/436175",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-14347-001.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "summer-flowers",
+"v": 1,
+"group": "plants",
+"title": "Summer Flowers",
+"by": "Henri Fantin-Latour",
+"date": "1880",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/438031",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DT4204.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "a-basket-of-flowers",
+"v": 1,
+"group": "plants",
+"title": "A Basket of Flowers",
+"by": "Jan Brueghel the Younger",
+"date": "probably 1620s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/435814",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DT2134.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "still-life-flowers-and-fruit",
+"v": 1,
+"group": "plants",
+"title": "Still Life: Flowers and Fruit",
+"by": "Severin Roesen",
+"date": "1850 to 1855",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11938",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT2133.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "cedars-of-lebanon",
+"v": 1,
+"group": "forests",
+"title": "Cedars of Lebanon",
+"by": "Antoine-Alphonse Montfort",
+"date": "1837",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/926221",
+"img": "https://images.metmuseum.org/CRDImages/ep/original/DP-41689-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "baths-of-trajan-sette-sale-villa-brancaccio",
+"v": 1,
+"group": "places",
+"title": "Baths of Trajan",
+"by": "William Stanley Haseltine",
+"date": "about 1882",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/11021",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/APS2404.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "spanish-midday-aranjuez",
+"v": 1,
+"group": "places",
+"title": "Spanish Midday, Aranjuez",
+"by": "John Singer Sargent",
+"date": "1903",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/12304",
+"img": "https://images.metmuseum.org/CRDImages/ad/original/DT235909.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "glen-lun-the-rustic-bridge",
+"v": 1,
+"group": "photographs",
+"title": "Glen Lun. The Rustic Bridge",
+"by": "Francis Bedford",
+"date": "1870s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/260059",
+"img": "https://images.metmuseum.org/CRDImages/ph/original/DP112687.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "landscape-with-clouds",
+"v": 1,
+"group": "photographs",
+"title": "Landscape with Clouds",
+"by": "Roger Fenton",
+"date": "probably 1856",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/282040",
+"img": "https://images.metmuseum.org/CRDImages/ph/original/DP107953.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "wisconsin-landscape",
+"v": 1,
+"group": "photographs",
+"title": "Wisconsin Landscape",
+"by": "Henry Hamilton Bennett",
+"date": "1889",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/283336",
+"img": "https://images.metmuseum.org/CRDImages/ph/original/DP113871.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "landscape-with-river-and-mountain",
+"v": 1,
+"group": "photographs",
+"title": "Landscape with River and Mountain",
+"by": "Artist not known",
+"date": "1870s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/288555",
+"img": "https://images.metmuseum.org/CRDImages/ph/original/DP155604.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+],
+"words": "photograph mountains"
+},
+{
+"id": "view-of-the-lake-and-the-island-from-the-law",
+"v": 1,
+"group": "lakes",
+"title": "View of the Lake and the Island from the Lawn at Kew",
+"by": "William Marlow",
+"date": "1763",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/360571",
+"img": "https://images.metmuseum.org/CRDImages/dp/original/DP105028.jpg",
+"trim": [
+0.03,
+0.03,
+0.14,
+0.03
+]
+},
+{
+"id": "bank-of-wildflowers",
+"v": 1,
+"group": "plants",
+"title": "Bank of wildflowers",
+"by": "Andrew Nicholl",
+"date": "1830 to 1839",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/855949",
+"img": "https://images.metmuseum.org/CRDImages/dp/original/DP-23710-001.jpg",
+"trim": [
+0.05,
+0.05,
+0.05,
+0.05
+]
+},
+{
+"id": "grasshopper-and-iris",
+"v": 1,
+"group": "plants",
+"title": "Grasshopper and Iris",
+"by": "Katsushika Hokusai",
+"date": "late 1820s",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/37192",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141267.jpg",
+"trim": [
+0.02,
+0.02,
+0.02,
+0.02
+]
+},
+{
+"id": "hanging-with-a-simulated-silk-textile-patter",
+"v": 1,
+"group": "textures",
+"title": "Hanging with a Simulated Silk Textile Pattern",
+"by": "Artist not known",
+"date": "about 1475 to 1520",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/468295",
+"img": "https://images.metmuseum.org/CRDImages/cl/original/DT4743.jpg",
+"trim": [
+0.06,
+0.06,
+0.06,
+0.06
+]
+},
+{
+"id": "textile-with-geometric-pattern",
+"v": 1,
+"group": "textures",
+"title": "Textile with geometric pattern",
+"by": "Artist not known",
+"date": "19th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/69761",
+"img": "https://images.metmuseum.org/CRDImages/as/original/LC-%2046_133._14_front.jpg",
+"trim": [
+0.06,
+0.06,
+0.06,
+0.06
+]
+},
+{
+"id": "textile-design-with-bundles-of-paisley-motif",
+"v": 1,
+"group": "textures",
+"title": "Textile Design with Bundles of Paisley Motifs, Stylized Leaves and Stylized Branches with Leaves",
+"by": "Artist not known",
+"date": "1840",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/710795",
+"img": "https://images.metmuseum.org/CRDImages/dp/original/DP889521.jpg",
+"trim": [
+0.06,
+0.06,
+0.06,
+0.06
+]
+},
+{
+"id": "book-cover-with-marbled-pattern",
+"v": 1,
+"group": "textures",
+"title": "Book cover with marbled pattern",
+"by": "Artist not known",
+"date": "19th century",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/823755",
+"img": "https://images.metmuseum.org/CRDImages/dp/original/DP886489.jpg",
+"trim": [
+0.06,
+0.06,
+0.06,
+0.06
+]
+},
+{
+"id": "kintai-bridge-in-suo-province",
+"v": 1,
+"group": "asia",
+"title": "Kintai Bridge in Suō Province",
+"by": "Katsushika Hokusai",
+"date": "1827 to 1830",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36489",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141228.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "view-from-the-other-side-of-fuji-from-the-mi",
+"v": 1,
+"group": "asia",
+"title": "View from the Other Side of Fuji from the Minobu River",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36494",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140978.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "reflection-in-lake-at-misaka-in-kai-province",
+"v": 1,
+"group": "asia",
+"title": "Reflection in Lake at Misaka in Kai Province",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36495",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140993.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "tama-river-in-musashi-province",
+"v": 1,
+"group": "asia",
+"title": "Tama River in Musashi Province",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36497",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140980.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "the-lake-at-hakone-in-sagami-province",
+"v": 1,
+"group": "asia",
+"title": "The Lake at Hakone in Sagami Province",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36498",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140992.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "umezawa-manor-in-sagami-province",
+"v": 1,
+"group": "asia",
+"title": "Umezawa Manor in Sagami Province",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36501",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140983.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "enoshima-in-sagami-province",
+"v": 1,
+"group": "asia",
+"title": "Enoshima in Sagami Province",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36503",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140985.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "tsukudajima-in-musashi-province",
+"v": 1,
+"group": "asia",
+"title": "Tsukudajima in Musashi Province",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36504",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140986.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "cushion-pine-at-aoyama-aoyama-enza-no-matsu",
+"v": 1,
+"group": "asia",
+"title": "Cushion Pine at Aoyama",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36509",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP140995.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "wada-station",
+"v": 1,
+"group": "asia",
+"title": "Wada Station",
+"by": "Utagawa Hiroshige",
+"date": "about 1835",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36522",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP120438.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "clearing-weather-at-awazu-lake-biwa",
+"v": 1,
+"group": "asia",
+"title": "Clearing Weather at Awazu, Lake Biwa",
+"by": "Utagawa Hiroshige",
+"date": "about 1835",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36529",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP121543.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "geese-alighting-at-katada-lake-biwa",
+"v": 1,
+"group": "asia",
+"title": "Geese Alighting at Katada, Lake Biwa",
+"by": "Utagawa Hiroshige",
+"date": "about 1835",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36530",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP122117.jpg",
+"trim": [
+0.055,
+0.055,
+0.055,
+0.055
+]
+},
+{
+"id": "night-rain-at-karasaki",
+"v": 1,
+"group": "asia",
+"title": "Night Rain at Karasaki",
+"by": "Utagawa Hiroshige",
+"date": "about 1835",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36531",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP122118.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "vesper-bell-at-mii-temple-lake-biwa",
+"v": 1,
+"group": "asia",
+"title": "Vesper Bell at Mii Temple, Lake Biwa",
+"by": "Utagawa Hiroshige",
+"date": "about 1835",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36532",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP122119.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "evening-snow-on-hira-lake-biwa",
+"v": 1,
+"group": "asia",
+"title": "Evening Snow on Hira, Lake Biwa",
+"by": "Utagawa Hiroshige",
+"date": "about 1835",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36533",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP122120.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "odawara",
+"v": 1,
+"group": "asia",
+"title": "Odawara",
+"by": "Utagawa Hiroshige",
+"date": "about 1838",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/36554",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP122833.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "snow-on-the-sumida-river-sumida",
+"v": 1,
+"group": "asia",
+"title": "Snow on the Sumida River",
+"by": "Katsushika Hokusai",
+"date": "about 1833",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/44981",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141240.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "evening-moon-at-izumizaki-izaumizaki-yagetsu",
+"v": 1,
+"group": "asia",
+"title": "Evening Moon at Izumizaki",
+"by": "Katsushika Hokusai",
+"date": "about 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/49934",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141121.jpg",
+"trim": [
+0.04,
+0.04,
+0.19,
+0.04
+]
+},
+{
+"id": "banana-garden-at-nakashima",
+"v": 1,
+"group": "asia",
+"title": "Banana Garden at Nakashima",
+"by": "Katsushika Hokusai",
+"date": "about 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/49935",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141122.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "bamboo-hedge-at-kumemura-kumemura-chikuri",
+"v": 1,
+"group": "asia",
+"title": "Bamboo Hedge at Kumemura",
+"by": "Katsushika Hokusai",
+"date": "about 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/49936",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141123.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "the-sacred-spring-at-jogaku",
+"v": 1,
+"group": "asia",
+"title": "The Sacred Spring at Jōgaku",
+"by": "Katsushika Hokusai",
+"date": "about 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/49937",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141124.jpg",
+"trim": [
+0.04,
+0.04,
+0.18,
+0.04
+]
+},
+{
+"id": "sound-of-the-lake-at-rinkai-rinkai-kosei",
+"v": 1,
+"group": "asia",
+"title": "Sound of the Lake at Rinkai",
+"by": "Katsushika Hokusai",
+"date": "about 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/49938",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141125.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "autumn-sky-at-choko",
+"v": 1,
+"group": "asia",
+"title": "Autumn Sky at Chōkō",
+"by": "Katsushika Hokusai",
+"date": "about 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/49940",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141127.jpg",
+"trim": [
+0.04,
+0.04,
+0.19,
+0.04
+]
+},
+{
+"id": "pines-and-waves-at-ryuto",
+"v": 1,
+"group": "asia",
+"title": "Pines and Waves at Ryūtō",
+"by": "Katsushika Hokusai",
+"date": "about 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/49941",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141128.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "nihonbashi-in-edo-edo-nihonbashi",
+"v": 1,
+"group": "asia",
+"title": "Nihonbashi in Edo",
+"by": "Katsushika Hokusai",
+"date": "about 1830 to 1832",
+"holder": "met",
+"page": "https://www.metmuseum.org/art/collection/search/55237",
+"img": "https://images.metmuseum.org/CRDImages/as/original/DP141003.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "river-running-through-mountain-valley",
+"v": 1,
+"group": "photographs",
+"title": "River Running Through a Mountain Valley",
+"by": "Farnham Maxwell Lyte",
+"date": "1857 to 1865",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1040RR",
+"img": "https://media.getty.edu/iiif/image/b61a7460-6661-43e2-8905-4f129ec7baac/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "mountain-of-the-holy-cross",
+"v": 1,
+"group": "photographs",
+"title": "Mountain of the Holy Cross",
+"by": "William Henry Jackson",
+"date": "1873",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104AXE",
+"img": "https://media.getty.edu/iiif/image/8744652a-6d54-4f9b-ae27-f8b4651c37b3/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "switzerland-alps",
+"v": 1,
+"group": "photographs",
+"title": "Switzerland, the Alps",
+"by": "Francis Frith",
+"date": "about 1859 to 1880",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1046BV",
+"img": "https://media.getty.edu/iiif/image/1de2ece3-63e6-4314-8bf7-31763c8585b0/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "the-three-brothers-4000-ft-yo-semite-valley",
+"v": 1,
+"group": "photographs",
+"title": "The Three Brothers, Yosemite Valley",
+"by": "Carleton Watkins, C. L. Weed, or Eadweard Muybridge",
+"date": "1872",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1049MQ",
+"img": "https://media.getty.edu/iiif/image/9327da9c-d276-45b0-9bbc-1a2cc42ae8f7/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "yosemite-valley-from-the-best-general-view",
+"v": 1,
+"group": "photographs",
+"title": "Yosemite Valley from the Best General View",
+"by": "Carleton Watkins",
+"date": "1866",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EEP",
+"img": "https://media.getty.edu/iiif/image/74e925a7-91cc-4ac1-90eb-450ebdf68d4e/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "the-domes-from-sentinel-dome-yosemite",
+"v": 1,
+"group": "photographs",
+"title": "The Domes, from Sentinel Dome, Yosemite",
+"by": "Carleton Watkins",
+"date": "1865 to 1866",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EDB",
+"img": "https://media.getty.edu/iiif/image/54d0915f-1922-4969-9d88-de4696e9f310/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "the-half-dome-from-glacier-point-yosemite",
+"v": 1,
+"group": "photographs",
+"title": "The Half Dome from Glacier Point, Yosemite",
+"by": "Carleton Watkins, C. L. Weed, or Eadweard Muybridge",
+"date": "about 1867",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EEF",
+"img": "https://media.getty.edu/iiif/image/5de608f4-4bc4-47f1-935a-24f5162ad915/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "le-mont-blanc-haute-savoie-le-glacier-des-bo",
+"v": 1,
+"group": "photographs",
+"title": "The Mer de Glace and the Aiguille des Charmoz, Mont Blanc",
+"by": "V. Muzet",
+"date": "1860 to 1865",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1044R9",
+"img": "https://media.getty.edu/iiif/image/91ec4058-79ea-41de-9f69-6bbbcf810b17/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "sous-la-mer-de-glace-le-glacier-du-bois-au-f",
+"v": 1,
+"group": "photographs",
+"title": "Below the Mer de Glace, with Chamonix Beyond",
+"by": "Bisson Frères",
+"date": "about 1860",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/10462S",
+"img": "https://media.getty.edu/iiif/image/e6eb3929-8064-47ba-a451-20febb37feea/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "ross-peak-and-the-loop-from-no-19-snow-shed",
+"v": 1,
+"group": "photographs",
+"title": "Ross Peak and the Loop from No. 19 Snow Shed",
+"by": "William McFarlane Notman",
+"date": "about 1887",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1049HA",
+"img": "https://media.getty.edu/iiif/image/479b9c0a-095b-4847-a25c-558def7102bd/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "alpine-landscape",
+"v": 1,
+"group": "photographs",
+"title": "Alpine Landscape",
+"by": "Adolphe Braun",
+"date": "1865 to 1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106NM7",
+"img": "https://media.getty.edu/iiif/image/6a5cb30e-a9fa-4370-a3de-8416ca8840ef/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "alpine-landscape-3",
+"v": 1,
+"group": "photographs",
+"title": "Alpine Landscape",
+"by": "Adolphe Braun",
+"date": "1865 to 1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106NMC",
+"img": "https://media.getty.edu/iiif/image/7615edba-eb89-4099-8453-f6a5cc4d21ae/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "alpine-landscape-5",
+"v": 1,
+"group": "photographs",
+"title": "Alpine Landscape",
+"by": "Adolphe Braun",
+"date": "1865 to 1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106NMF",
+"img": "https://media.getty.edu/iiif/image/44845048-f47d-4a9e-a345-c4e1634a8395/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph mountains"
+},
+{
+"id": "lake-tenaya-sierra-nevada-mountains",
+"v": 1,
+"group": "photographs",
+"title": "Lake Tenaya, Sierra Nevada Mountains",
+"by": "Eadweard J. Muybridge",
+"date": "1872",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106GNY",
+"img": "https://media.getty.edu/iiif/image/3953f2a9-5107-4383-a3ea-5e3cf885d519/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "shadowy-curve-peace-mountain",
+"v": 1,
+"group": "photographs",
+"title": "Shadowy Curve, Peace Mountain",
+"by": "William H. Rau",
+"date": "about 1891",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104KTC",
+"img": "https://media.getty.edu/iiif/image/465a36a2-c66e-4fe1-9417-1a5504392b0b/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "river-view-down-the-valley-yo-semite",
+"v": 1,
+"group": "photographs",
+"title": "River View, Down the Valley, Yosemite",
+"by": "Carleton Watkins",
+"date": "1861",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EG4",
+"img": "https://media.getty.edu/iiif/image/9e962ce0-3399-419c-91b0-87e48c950d90/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "down-the-valley",
+"v": 1,
+"group": "photographs",
+"title": "Down the Valley",
+"by": "Carleton Watkins",
+"date": "1866",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EE5",
+"img": "https://media.getty.edu/iiif/image/d609f147-db59-4d43-a864-a8d8767a4838/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "looking-down-yosemite-valley",
+"v": 1,
+"group": "photographs",
+"title": "Looking Down Yosemite Valley",
+"by": "Carleton Watkins, C. L. Weed, or Eadweard Muybridge",
+"date": "about 1872",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EEA",
+"img": "https://media.getty.edu/iiif/image/6e62c1b3-43d6-4df5-8259-9dc9d1e5bf10/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "the-half-dome-4-953-feet-yosemite-cal",
+"v": 1,
+"group": "photographs",
+"title": "The Half Dome, Yosemite",
+"by": "Carleton Watkins",
+"date": "negative about 1865 to 1872; print about 1882",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1049H7",
+"img": "https://media.getty.edu/iiif/image/90d1d20b-ed8c-4637-b534-8005d85f498e/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "landscape-with-river",
+"v": 1,
+"group": "photographs",
+"title": "Landscape with River",
+"by": "Henry White",
+"date": "1855 to 1865",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1043TE",
+"img": "https://media.getty.edu/iiif/image/29a74b90-3e40-4b02-b8c4-36973e8e2c3b/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "black-caon-colorado-river-from-camp-8-lookin",
+"v": 1,
+"group": "photographs",
+"title": "Black Cañon, Colorado River, from Camp 8, Looking Above",
+"by": "Timothy H. O'Sullivan",
+"date": "1871",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106GH9",
+"img": "https://media.getty.edu/iiif/image/52f1b645-8494-420d-babb-84c2c7a78ecf/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "shoshone-falls-snake-river-idaho-mid-day-vie",
+"v": 1,
+"group": "photographs",
+"title": "Shoshone Falls, Snake River, Idaho",
+"by": "Timothy H. O'Sullivan",
+"date": "1874",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1045Q4",
+"img": "https://media.getty.edu/iiif/image/0e7fc6fe-a1fa-4e1f-9a96-ec7bb8ab9ad3/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "cape-horn-columbia-river-oregon",
+"v": 1,
+"group": "photographs",
+"title": "Cape Horn, Columbia River, Oregon",
+"by": "Carleton Watkins",
+"date": "negative 1867; print about 1881 to 1883",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EEQ",
+"img": "https://media.getty.edu/iiif/image/1333be69-2483-48ed-9e60-2bd19bbed56d/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "castle-rock-columbia-river",
+"v": 1,
+"group": "photographs",
+"title": "Castle Rock, Columbia River",
+"by": "Carleton Watkins",
+"date": "1867",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104FXK",
+"img": "https://media.getty.edu/iiif/image/03d8a753-b4c3-43f2-832d-1c2f6b90ef10/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "alpine-lake-in-the-sierra-nevada-california",
+"v": 1,
+"group": "photographs",
+"title": "Alpine Lake, in the Sierra Nevada, California",
+"by": "Timothy H. O'Sullivan",
+"date": "1871",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106GH4",
+"img": "https://media.getty.edu/iiif/image/20683698-64a0-4621-b61a-7dc3f127adf9/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "tivoli-waterfall-with-the-temple-of-vesta",
+"v": 1,
+"group": "photographs",
+"title": "Tivoli, Waterfall with the Temple of Vesta",
+"by": "James Anderson",
+"date": "about 1845 to 1877",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1047DB",
+"img": "https://media.getty.edu/iiif/image/1cf53fce-0160-4ecc-b8db-41aa1d9cd226/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "waterfall-3",
+"v": 1,
+"group": "photographs",
+"title": "Waterfall",
+"by": "Artist not known",
+"date": "1870s",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106S39",
+"img": "https://media.getty.edu/iiif/image/633cbe70-9941-4b91-aa7a-fae4c8c804cb/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "waterfall-5",
+"v": 1,
+"group": "photographs",
+"title": "Waterfall",
+"by": "Artist not known",
+"date": "1860s",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/108GJT",
+"img": "https://media.getty.edu/iiif/image/9e4e567f-ebdf-4f88-9028-bd393672afef/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "cascade-nevada-fall-700-ft-yo-semite",
+"v": 1,
+"group": "photographs",
+"title": "Cascade, Nevada Fall, Yosemite",
+"by": "Carleton Watkins",
+"date": "1861",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EG9",
+"img": "https://media.getty.edu/iiif/image/03db9894-fcfa-4f01-8567-37ca0857c05e/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "pond-and-bridge-thurlow-lodge",
+"v": 1,
+"group": "photographs",
+"title": "Pond and Bridge, Thurlow Lodge",
+"by": "Carleton Watkins",
+"date": "1874",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EF1",
+"img": "https://media.getty.edu/iiif/image/d92366d7-2a14-49cc-8710-1cee434ccdb2/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "landscape-with-pond-and-trees",
+"v": 1,
+"group": "photographs",
+"title": "Landscape with Pond and Trees",
+"by": "Possibly Bartlett",
+"date": "1860s",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106GBA",
+"img": "https://media.getty.edu/iiif/image/ada0451e-b408-4965-a7d2-019a28d4b22b/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "watersmeet-the-cottage-and-streams",
+"v": 1,
+"group": "photographs",
+"title": "Watersmeet, The Cottage and Streams",
+"by": "Francis Bedford",
+"date": "1860 to 1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104C2M",
+"img": "https://media.getty.edu/iiif/image/c08bba9b-b414-407f-8d17-1d0e0d7a2d82/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "landscape-view-with-river",
+"v": 1,
+"group": "photographs",
+"title": "Landscape View with River",
+"by": "Willoughby Wallace Hooper",
+"date": "about 1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/108S0E",
+"img": "https://media.getty.edu/iiif/image/eff3e5fb-0fa1-44f7-9cb9-9915ea122d19/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "a-mountain-meadow",
+"v": 1,
+"group": "photographs",
+"title": "A Mountain Meadow",
+"by": "Louis Fleckenstein",
+"date": "1936",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106K5S",
+"img": "https://media.getty.edu/iiif/image/f8d6c06f-06ce-4ca1-a0b5-fefae28c84b3/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "new-suspension-bridge",
+"v": 1,
+"group": "photographs",
+"title": "New Suspension Bridge",
+"by": "George Barker",
+"date": "about 1888",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1045TB",
+"img": "https://media.getty.edu/iiif/image/cf26997b-b923-4dec-93dd-9f77b827457a/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "srinuggur-on-the-dhul-canal-with-the-tukt-i",
+"v": 1,
+"group": "photographs",
+"title": "Srinagar, on the Dal Canal",
+"by": "Samuel Bourne",
+"date": "1864",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/108QED",
+"img": "https://media.getty.edu/iiif/image/7d57d094-4f4b-4b03-bef6-090554b6e3f7/full/!3000,3000/0/default.jpg",
+"trim": [
+0.09,
+0.09,
+0.09,
+0.08
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "srinuggur-a-view-on-the-canal",
+"v": 1,
+"group": "photographs",
+"title": "Srinagar, a View on the Canal",
+"by": "Samuel Bourne",
+"date": "1864",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1049JN",
+"img": "https://media.getty.edu/iiif/image/73c5091c-65bf-4e6f-babc-5b7d5a5a2e61/full/!3000,3000/0/default.jpg",
+"trim": [
+0.08,
+0.13,
+0.1,
+0.12
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "lily-pond",
+"v": 1,
+"group": "photographs",
+"title": "Lily Pond",
+"by": "Achille Quinet",
+"date": "about 1871",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1049QT",
+"img": "https://media.getty.edu/iiif/image/eb2aab77-6827-43f4-a858-ed2e2fd1120f/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph river lake waterfall water"
+},
+{
+"id": "seascape-with-a-ship-leaving-port",
+"v": 1,
+"group": "photographs",
+"title": "Seascape with a Ship Leaving Port",
+"by": "Gustave Le Gray",
+"date": "1857",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104HS3",
+"img": "https://media.getty.edu/iiif/image/b9f58873-3852-49c0-8fc5-dde72c2c873b/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "mediterranean-seascape-with-cloud-study",
+"v": 1,
+"group": "photographs",
+"title": "Mediterranean Seascape with Cloud Study",
+"by": "Gustave Le Gray",
+"date": "1857",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106RN0",
+"img": "https://media.getty.edu/iiif/image/eb01780a-07f6-4bc4-ae16-57a3a9aa3050/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "seascape-with-steam-vessel",
+"v": 1,
+"group": "photographs",
+"title": "Seascape with Steam Vessel",
+"by": "Gustave Le Gray",
+"date": "1857 to 1859",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106RN2",
+"img": "https://media.getty.edu/iiif/image/62afb28b-2816-4cc5-9b79-9d1f286ecc10/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "seascape",
+"v": 1,
+"group": "photographs",
+"title": "Seascape",
+"by": "Paul Martin",
+"date": "about 1885 to 1895",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/10492H",
+"img": "https://media.getty.edu/iiif/image/2162daa8-5542-4ba0-9780-fd898943ae0f/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "seascape-2",
+"v": 1,
+"group": "photographs",
+"title": "Seascape",
+"by": "Artist not known",
+"date": "late 19th century",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104HBM",
+"img": "https://media.getty.edu/iiif/image/9cc7995f-84b4-458c-94ff-8372c7503e45/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "seascape-4",
+"v": 1,
+"group": "photographs",
+"title": "Seascape",
+"by": "Artist not known",
+"date": "about 1896",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/15F5MM",
+"img": "https://media.getty.edu/iiif/image/02af9727-c0ad-45ae-81a1-c04349575f84/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "sunrise-marine",
+"v": 1,
+"group": "sea",
+"title": "Sunrise (Marine)",
+"by": "Claude Monet",
+"date": "1872 or 1873",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103QT7",
+"img": "https://media.getty.edu/iiif/image/2709b745-b312-4a5c-b0f8-884b4dca5cbc/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "coast-view-1",
+"v": 1,
+"group": "photographs",
+"title": "Coast View",
+"by": "Carleton Watkins",
+"date": "negative 1863; print after 1867",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EGW",
+"img": "https://media.getty.edu/iiif/image/e0d10529-9dba-4b8d-9f2f-13db03ffffcc/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "view-of-the-pacific-coast",
+"v": 1,
+"group": "photographs",
+"title": "View of the Pacific Coast",
+"by": "Carleton Watkins",
+"date": "after 1863",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EH3",
+"img": "https://media.getty.edu/iiif/image/998f03e2-1852-4355-a995-f54004302402/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "coast-view-of-mendocino",
+"v": 1,
+"group": "photographs",
+"title": "Coast View of Mendocino",
+"by": "Carleton Watkins",
+"date": "negative 1863; print 1866 to 1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EFA",
+"img": "https://media.getty.edu/iiif/image/4218b0a0-4e4f-49d9-8c5d-448920885a97/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "pacific-coast-view",
+"v": 1,
+"group": "photographs",
+"title": "Pacific Coast View",
+"by": "Carleton Watkins",
+"date": "1880 to 1883",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EDD",
+"img": "https://media.getty.edu/iiif/image/7e1b4d2b-2a5f-44f8-b81c-e26cc90730cc/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "coast-view-near-monterey",
+"v": 1,
+"group": "photographs",
+"title": "Coast View near Monterey",
+"by": "Carleton Watkins",
+"date": "about 1883",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107QZ2",
+"img": "https://media.getty.edu/iiif/image/fd1b8ce4-b7f3-4f92-8606-62f6e8e7d5aa/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "coast-view-near-monterey-2",
+"v": 1,
+"group": "photographs",
+"title": "Coast View near Monterey",
+"by": "Carleton Watkins",
+"date": "about 1883",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107QZ6",
+"img": "https://media.getty.edu/iiif/image/951a4658-15d2-42d2-ad30-2ad85ac82729/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "trees-along-coast",
+"v": 1,
+"group": "photographs",
+"title": "Trees Along Coast",
+"by": "Louis Fleckenstein",
+"date": "1907 to 1943",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107QNT",
+"img": "https://media.getty.edu/iiif/image/984862c6-a8a9-4952-8f49-ca71f583bd0b/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "coast-view-near-monterey-3",
+"v": 1,
+"group": "photographs",
+"title": "Coast View near Monterey",
+"by": "Carleton Watkins",
+"date": "about 1883",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107QYY",
+"img": "https://media.getty.edu/iiif/image/e8f17673-cb19-4d7c-b975-6b374cd3a1d2/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "cloudy-sky-mediterranean-sea-ciel-charge-mer",
+"v": 1,
+"group": "photographs",
+"title": "Cloudy Sky, Mediterranean Sea",
+"by": "Gustave Le Gray",
+"date": "1857",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106RPB",
+"img": "https://media.getty.edu/iiif/image/06a2ca9b-ff17-44b1-907d-e7403077b521/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "an-effect-of-sunlight-ocean-no-23",
+"v": 1,
+"group": "photographs",
+"title": "An Effect of Sunlight, Ocean",
+"by": "Gustave Le Gray",
+"date": "1857 to 1858",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104HS7",
+"img": "https://media.getty.edu/iiif/image/5f5532af-d068-4923-bc5d-d6c3ab2a68b1/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "the-great-wave-ste",
+"v": 1,
+"group": "photographs",
+"title": "The Great Wave, Sète",
+"by": "Gustave Le Gray",
+"date": "about 1857",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104HVG",
+"img": "https://media.getty.edu/iiif/image/9e4450bd-4c22-4d0d-96f3-906130b72e62/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "hast-thou-seen-that-wave-worn-castle",
+"v": 1,
+"group": "photographs",
+"title": "Hast Thou Seen That Wave-worn Castle",
+"by": "Col. Henry Stuart Wortley",
+"date": "about 1863",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107PSK",
+"img": "https://media.getty.edu/iiif/image/6418e67c-3983-429c-beb8-c543b107530a/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "the-beached-margent-of-the-sea",
+"v": 1,
+"group": "photographs",
+"title": "The Beached Margent of the Sea",
+"by": "Henry Peach Robinson and Nelson King Cherrill",
+"date": "1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106G49",
+"img": "https://media.getty.edu/iiif/image/0e0c1508-282b-493c-912e-0543b333d26b/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "view-of-the-shore",
+"v": 1,
+"group": "photographs",
+"title": "View of the Shore",
+"by": "Eugène Colliau",
+"date": "middle of the 19th century",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1043T3",
+"img": "https://media.getty.edu/iiif/image/2cbf72aa-6ab5-439e-a18e-23d885b84b82/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "up-the-coast-trevalga",
+"v": 1,
+"group": "photographs",
+"title": "Up the Coast, Trevalga",
+"by": "Francis Frith",
+"date": "1860 to 1880",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104CJE",
+"img": "https://media.getty.edu/iiif/image/9a5b4b80-4dfe-443f-acc0-d65112a5db89/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sea shore coast ocean"
+},
+{
+"id": "the-clouds-are-broken-in-the-sky",
+"v": 1,
+"group": "photographs",
+"title": "The Clouds Are Broken in the Sky",
+"by": "Col. Henry Stuart Wortley",
+"date": "about 1863",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107PSR",
+"img": "https://media.getty.edu/iiif/image/a1866ed6-df26-45bf-a2d0-d0d53edce6ce/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "study-of-clouds",
+"v": 1,
+"group": "photographs",
+"title": "Study of Clouds",
+"by": "Col. Henry Stuart Wortley",
+"date": "about 1863",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107PSV",
+"img": "https://media.getty.edu/iiif/image/1dc57f6f-2ba3-4833-8762-85b9cf8e38ee/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "clouds-3",
+"v": 1,
+"group": "photographs",
+"title": "Clouds",
+"by": "Artist not known",
+"date": "1860 to 1880",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1043V5",
+"img": "https://media.getty.edu/iiif/image/e6b7c8e8-d8a1-427d-b9f7-ae3d8c04a363/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "cloud-study-3",
+"v": 1,
+"group": "photographs",
+"title": "Cloud Study",
+"by": "Artist not known",
+"date": "about 1870 to 1890",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104DVC",
+"img": "https://media.getty.edu/iiif/image/80609a22-ec32-4229-984e-12220e429351/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "cloud-study-4",
+"v": 1,
+"group": "photographs",
+"title": "Cloud Study",
+"by": "Artist not known",
+"date": "about 1870 to 1890",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104DWB",
+"img": "https://media.getty.edu/iiif/image/46b725ee-99f2-42a5-8cdf-01237602cc9c/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "cloud-study-7",
+"v": 1,
+"group": "photographs",
+"title": "Cloud Study",
+"by": "Artist not known",
+"date": "about 1870 to 1890",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104DVA",
+"img": "https://media.getty.edu/iiif/image/a4e88da9-3873-4d2f-84c1-83e2e3ac3e79/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "sea-cloud-study",
+"v": 1,
+"group": "photographs",
+"title": "Sea and Cloud Study",
+"by": "Col. Henry Stuart Wortley",
+"date": "1863 to 1865",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106NNV",
+"img": "https://media.getty.edu/iiif/image/747ca082-71c3-4da4-9ae8-6e2b2e552858/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "the-midnight-moon-is-weaving-her-bright-chai",
+"v": 1,
+"group": "photographs",
+"title": "The Midnight Moon Is Weaving Her Bright Chain o'er the Deep",
+"by": "Col. Henry Stuart Wortley",
+"date": "about 1863",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107PSA",
+"img": "https://media.getty.edu/iiif/image/3c802a47-6911-40d7-80df-9c616c6b92f2/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "like-the-moon-when-nights-are-brightest",
+"v": 1,
+"group": "photographs",
+"title": "Like the Moon, When Nights Are Brightest",
+"by": "Col. Henry Stuart Wortley",
+"date": "about 1863",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107PSZ",
+"img": "https://media.getty.edu/iiif/image/53c23a40-4d42-48ca-87d6-830fe9fba715/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "a-night-scene-in-the-harbour",
+"v": 1,
+"group": "photographs",
+"title": "A Night Scene in the Harbour",
+"by": "Col. Henry Stuart Wortley",
+"date": "about 1863",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107PT1",
+"img": "https://media.getty.edu/iiif/image/890e5e83-1783-4260-9b37-2ba8b6ced94d/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "seascape-with-cloud-study",
+"v": 1,
+"group": "photographs",
+"title": "Seascape with Cloud Study",
+"by": "Gustave Le Gray",
+"date": "1857 to 1859",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106RPA",
+"img": "https://media.getty.edu/iiif/image/1f638afb-1bd4-4314-a512-d3452f772729/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "macourty-cliffs",
+"v": 1,
+"group": "photographs",
+"title": "Macourty Cliffs",
+"by": "Artist not known",
+"date": "about 1860 to 1889",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107Q8R",
+"img": "https://media.getty.edu/iiif/image/5ff942de-127e-44be-a589-4d8d8c2c7d20/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph sky clouds weather"
+},
+{
+"id": "forest-landscape-with-a-distant-castle",
+"v": 1,
+"group": "forests",
+"title": "Forest Landscape with a Distant Castle",
+"by": "Denys van Alsloot",
+"date": "1608",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103QZS",
+"img": "https://media.getty.edu/iiif/image/91e3bef2-ac85-4232-9b28-6ef744f01d75/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "new-forest",
+"v": 1,
+"group": "photographs",
+"title": "New Forest",
+"by": "Frederick H. Evans",
+"date": "1896 to 1897",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106G9P",
+"img": "https://media.getty.edu/iiif/image/f32d1ed8-59d1-4a10-832b-163d8bf7c01a/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "forest-landscape",
+"v": 1,
+"group": "photographs",
+"title": "Forest Landscape",
+"by": "Attributed to Roger Fenton",
+"date": "about 1852 to 1860",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104DAG",
+"img": "https://media.getty.edu/iiif/image/c44d51ca-84ae-4d7f-a110-db6b7ed99b40/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "forest-scene-2",
+"v": 1,
+"group": "photographs",
+"title": "Forest Scene",
+"by": "Gustave Le Gray",
+"date": "1849 to 1852",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104HVQ",
+"img": "https://media.getty.edu/iiif/image/853be57a-e5fd-4a94-b174-4ac4b14a3be0/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "a-wooded-landscape",
+"v": 1,
+"group": "forests",
+"title": "A Wooded Landscape",
+"by": "Meindert Hobbema",
+"date": "1667",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RFV",
+"img": "https://media.getty.edu/iiif/image/87fbea6d-6b4a-4df3-9258-eedcf09747b0/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "live-oaks-and-palmetto-everglades-florida",
+"v": 1,
+"group": "photographs",
+"title": "Live Oaks and Palmetto, Everglades, Florida",
+"by": "George Barker",
+"date": "1886",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1045DH",
+"img": "https://media.getty.edu/iiif/image/3e8e8f56-b4ec-4e6e-86aa-aebc3ba51643/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "curtain-of-trees",
+"v": 1,
+"group": "photographs",
+"title": "Curtain of Trees",
+"by": "Gustave Le Gray",
+"date": "about 1849",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104HVK",
+"img": "https://media.getty.edu/iiif/image/d63c345a-01b2-4169-bb4b-db287cd2c49f/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "trees",
+"v": 1,
+"group": "photographs",
+"title": "Trees",
+"by": "Constant Alexandre Famin",
+"date": "1860s to 1870s",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1048DS",
+"img": "https://media.getty.edu/iiif/image/25b5bbc0-d700-4ac9-bd4c-2785addccb43/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "a-fern-yosemite-valley",
+"v": 1,
+"group": "photographs",
+"title": "A Fern, Yosemite Valley",
+"by": "George Fiske",
+"date": "before 1884",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106JJ9",
+"img": "https://media.getty.edu/iiif/image/06da0482-1b3d-4e32-9da3-bc4682153510/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "landscape-with-rock-cliffs",
+"v": 1,
+"group": "photographs",
+"title": "Landscape with Rock Cliffs",
+"by": "Louis Fleckenstein",
+"date": "1907 to 1943",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106K5D",
+"img": "https://media.getty.edu/iiif/image/63eee05b-64ba-49d8-8f64-d6d8599d86fd/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "woodsy-landscape",
+"v": 1,
+"group": "photographs",
+"title": "Woodsy Landscape",
+"by": "Louis Fleckenstein",
+"date": "1907 to 1943",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106K6N",
+"img": "https://media.getty.edu/iiif/image/fd3739dd-e788-4f74-bf5b-d191234bb2bc/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph forest woods trees"
+},
+{
+"id": "flowers",
+"v": 1,
+"group": "photographs",
+"title": "Flowers",
+"by": "Adolphe Braun",
+"date": "about 1868",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106GW6",
+"img": "https://media.getty.edu/iiif/image/449eda03-c539-4025-b69d-81e49a1521f9/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph plants flowers leaves"
+},
+{
+"id": "flowers-2",
+"v": 1,
+"group": "photographs",
+"title": "Flowers",
+"by": "Adolphe Braun",
+"date": "1860",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104KS4",
+"img": "https://media.getty.edu/iiif/image/cf4603d1-efce-4a6b-a332-7cd8db05b1d5/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph plants flowers leaves"
+},
+{
+"id": "flowers-and-beetles",
+"v": 1,
+"group": "plants",
+"title": "Flowers and Beetles",
+"by": "Hans Hoffmann",
+"date": "1582",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103R1Q",
+"img": "https://media.getty.edu/iiif/image/3c917fcd-038c-4ed7-96c8-cf801b49bb96/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "arrangement-of-flowers",
+"v": 1,
+"group": "photographs",
+"title": "Arrangement of Flowers",
+"by": "Hippolyte Bayard",
+"date": "about 1839 to 1843",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104KRG",
+"img": "https://media.getty.edu/iiif/image/e1a2e3b1-2cfe-4d16-98d8-51336f6279f1/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph plants flowers leaves"
+},
+{
+"id": "roses",
+"v": 1,
+"group": "photographs",
+"title": "Roses",
+"by": "Eugène Atget",
+"date": "1922 to 1923",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EHM",
+"img": "https://media.getty.edu/iiif/image/9be964d9-9f44-4060-ad6e-f87fdb541655/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph plants flowers leaves"
+},
+{
+"id": "roses-2",
+"v": 1,
+"group": "photographs",
+"title": "Roses",
+"by": "Charles Aubry",
+"date": "1860 to 1869",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106PDT",
+"img": "https://media.getty.edu/iiif/image/cd8ffa9a-75c3-4786-9f5e-f4728ef6514b/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph plants flowers leaves"
+},
+{
+"id": "fern-leaves",
+"v": 1,
+"group": "photographs",
+"title": "Fern Leaves",
+"by": "Artist not known",
+"date": "about 1850",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/1048MZ",
+"img": "https://media.getty.edu/iiif/image/e97bcfba-de2e-4e1f-befa-05291deb7330/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph plants flowers leaves"
+},
+{
+"id": "irises",
+"v": 1,
+"group": "plants",
+"title": "Irises",
+"by": "Vincent van Gogh",
+"date": "1889",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103JNH",
+"img": "https://media.getty.edu/iiif/image/8c255d80-7382-46db-9fa8-892c0d37247e/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "large-butterbur-leaves-and-grass",
+"v": 1,
+"group": "plants",
+"title": "Large Butterbur Leaves and Grass",
+"by": "Gilles-François-Joseph Closson",
+"date": "about 1825 to 1829",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103R8T",
+"img": "https://media.getty.edu/iiif/image/0e522c6b-cbaa-433f-921c-c315d84be4bc/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.1,
+0.03
+]
+},
+{
+"id": "flowers-and-leaves",
+"v": 1,
+"group": "photographs",
+"title": "Flowers and Leaves",
+"by": "Artist not known",
+"date": "about 1853",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/109073",
+"img": "https://media.getty.edu/iiif/image/02757438-5930-41fb-9f32-c74492605406/full/full/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph plants flowers leaves"
+},
+{
+"id": "landscape-with-a-wheatfield",
+"v": 1,
+"group": "fields",
+"title": "Landscape with a Wheatfield",
+"by": "Jacob van Ruisdael",
+"date": "about late 1650s to early 1660s",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RFC",
+"img": "https://media.getty.edu/iiif/image/8ec78c82-d3f1-4bfe-b345-0429f69dc889/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "italian-landscape-site-d-italie-soleil-levan",
+"v": 1,
+"group": "fields",
+"title": "Italian Landscape, Sunrise",
+"by": "Jean-Baptiste-Camille Corot",
+"date": "about 1835",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RG4",
+"img": "https://media.getty.edu/iiif/image/c6660fa0-2160-4baa-b538-941c273938e7/full/max/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "landscape-with-the-castle-of-massa-di-carrar",
+"v": 1,
+"group": "fields",
+"title": "Landscape with the Castle of Massa di Carrara",
+"by": "Leo von Klenze",
+"date": "1827",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RHN",
+"img": "https://media.getty.edu/iiif/image/7fa36205-446a-407f-a229-a1f3adf0d7d3/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "view-of-mt-shasta",
+"v": 1,
+"group": "photographs",
+"title": "View of Mt. Shasta",
+"by": "Carleton Watkins",
+"date": "1870",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104EFD",
+"img": "https://media.getty.edu/iiif/image/1bda3d9b-ebdf-4319-881e-20327cb3eae1/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph fields meadow"
+},
+{
+"id": "river-landscape",
+"v": 1,
+"group": "fields",
+"title": "River Landscape",
+"by": "Philips Koninck",
+"date": "about 1675",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103R92",
+"img": "https://media.getty.edu/iiif/image/9f16251f-2611-4857-8b5d-72bf7557d318/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+]
+},
+{
+"id": "cornfield-avondale-pa",
+"v": 1,
+"group": "photographs",
+"title": "Cornfield, Avondale, Pennsylvania",
+"by": "Thomas Eakins",
+"date": "1880s",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106R4Q",
+"img": "https://media.getty.edu/iiif/image/af59ce2b-7c39-46a7-8b86-78bc8827af69/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph fields meadow"
+},
+{
+"id": "view-on-the-calloway-canal-near-poso-creek-k",
+"v": 1,
+"group": "photographs",
+"title": "View on the Calloway Canal, Near Poso Creek, Kern County",
+"by": "Carleton Watkins",
+"date": "1887",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107NZC",
+"img": "https://media.getty.edu/iiif/image/7963694c-a84e-48fe-a123-578083cab2d2/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph fields meadow"
+},
+{
+"id": "landscape-columbia-river-oregon",
+"v": 1,
+"group": "photographs",
+"title": "Landscape, Columbia River, Oregon",
+"by": "Carleton Watkins",
+"date": "about 1883",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107QY8",
+"img": "https://media.getty.edu/iiif/image/c15b6807-f379-438d-a6b4-937e6fc0bb34/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph desert canyon"
+},
+{
+"id": "a-view-of-place-louis-xv",
+"v": 1,
+"group": "places",
+"title": "A View of Place Louis XV",
+"by": "Attributed to Alexandre-Jean Noël",
+"date": "about 1775 to 1787",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103R9H",
+"img": "https://media.getty.edu/iiif/image/d6002a17-dad3-43c8-8531-61c9fe271be5/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "a-view-of-paris-from-the-pont-neuf",
+"v": 1,
+"group": "places",
+"title": "A View of Paris from the Pont Neuf",
+"by": "Jean-Baptiste Raguenet",
+"date": "1763",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RBC",
+"img": "https://media.getty.edu/iiif/image/f4fc6fa2-9245-422d-a712-2004819836a5/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "a-view-of-paris-with-the-ile-de-la-cit",
+"v": 1,
+"group": "places",
+"title": "A View of Paris with the Île de la Cité",
+"by": "Jean-Baptiste Raguenet",
+"date": "1763",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RBA",
+"img": "https://media.getty.edu/iiif/image/ef390b6c-6021-4738-92fe-2338c38cc2af/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "view-of-duurstede-castle-at-wijk-bij-duurste",
+"v": 1,
+"group": "places",
+"title": "View of Duurstede Castle At Wijk bij Duurstede",
+"by": "Jan van Goyen",
+"date": "1649",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RDQ",
+"img": "https://media.getty.edu/iiif/image/0435cc26-4610-4317-a129-3986d07fff64/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "view-of-the-grand-canal-santa-maria-della-sa",
+"v": 1,
+"group": "places",
+"title": "View of the Grand Canal, with Santa Maria della Salute",
+"by": "Bernardo Bellotto",
+"date": "about 1743",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RJP",
+"img": "https://media.getty.edu/iiif/image/ef1f442c-24bf-40c8-a82b-e89b71c66ecf/full/!3000,3000/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "west-view-of-philae",
+"v": 1,
+"group": "photographs",
+"title": "West View of Philae",
+"by": "Antonio Beato",
+"date": "1880 to 1889",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104BPR",
+"img": "https://media.getty.edu/iiif/image/e57a6612-69ad-4df3-9225-1fbb1af49200/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "general-view-of-luxor",
+"v": 1,
+"group": "photographs",
+"title": "General View of Luxor",
+"by": "Antonio Beato",
+"date": "1880 to 1891",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104BPP",
+"img": "https://media.getty.edu/iiif/image/55906c8a-3a5d-4ff7-bc7b-baa46c0788f8/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "landscape-with-castle",
+"v": 1,
+"group": "photographs",
+"title": "Landscape with Castle",
+"by": "Charles-Fortunat-Paul-Casimir Perier",
+"date": "1855 to 1860",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106G30",
+"img": "https://media.getty.edu/iiif/image/d2ca0074-d051-4a61-9337-c60a39c70f55/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "canal-view-with-the-royal-palace-in-the-dist",
+"v": 1,
+"group": "photographs",
+"title": "Canal View with the Royal Palace in the Distance, Amsterdam",
+"by": "Artist not known",
+"date": "about 1860 to 1889",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/107QB7",
+"img": "https://media.getty.edu/iiif/image/634ad7d8-8fd6-407d-927c-0f0e58771ca1/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "grand-canal-venice",
+"v": 1,
+"group": "photographs",
+"title": "Grand Canal, Venice",
+"by": "Jane Martha St. John",
+"date": "1856 to 1859",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/108QSC",
+"img": "https://media.getty.edu/iiif/image/2abe3b80-ef5c-483a-b16b-77dd0248e62a/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "bridge-with-castle-on-hill",
+"v": 1,
+"group": "photographs",
+"title": "Bridge with Castle on Hill",
+"by": "André Quinsac",
+"date": "1870 to 1880",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104CHH",
+"img": "https://media.getty.edu/iiif/image/8783d786-aa13-42bb-ae7e-f6c5a6df712b/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "ships-in-harbor-ste",
+"v": 1,
+"group": "photographs",
+"title": "Ships in Harbor, Sète",
+"by": "Gustave Le Gray",
+"date": "about 1857",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106RMR",
+"img": "https://media.getty.edu/iiif/image/43857a68-0a67-466d-82e7-6cec466aabb1/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "ships-in-harbor-sete",
+"v": 1,
+"group": "photographs",
+"title": "The Breakwater and Harbor, Sète",
+"by": "Gustave Le Gray",
+"date": "1857",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106RN1",
+"img": "https://media.getty.edu/iiif/image/29a43a84-ce95-4a04-a36b-b767ba07df22/full/max/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "grand-canal-with-doge-s-palace-and-santa-mar",
+"v": 1,
+"group": "photographs",
+"title": "Grand Canal with Doge's Palace and Santa Maria della Salute",
+"by": "Artist not known",
+"date": "about 1860 to 1880",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/104KP0",
+"img": "https://media.getty.edu/iiif/image/212a167f-cb70-4718-bcee-0a635abcf566/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph city town bridge harbor"
+},
+{
+"id": "landscape-with-lake-and-boatman",
+"v": 1,
+"group": "night",
+"title": "Landscape with Lake and Boatman",
+"by": "Jean-Baptiste-Camille Corot",
+"date": "1839",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/103RG6",
+"img": "https://media.getty.edu/iiif/image/435e9c5b-f871-47e1-9d8b-6edf79b9ffdf/full/max/0/default.jpg",
+"trim": [
+0.03,
+0.03,
+0.03,
+0.03
+]
+},
+{
+"id": "road-into-the-valley-moonrise",
+"v": 1,
+"group": "photographs",
+"title": "Road Into the Valley, Moonrise",
+"by": "Edward Steichen",
+"date": "negative 1904; print 1906",
+"holder": "getty",
+"page": "https://www.getty.edu/art/collection/object/106NQD",
+"img": "https://media.getty.edu/iiif/image/17be74b3-f3a6-487e-9c6a-efb76673edf1/full/!3000,3000/0/default.jpg",
+"trim": [
+0.045,
+0.045,
+0.045,
+0.045
+],
+"words": "photograph night moon"
 }
 ]
 }
