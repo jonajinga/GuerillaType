@@ -14,6 +14,27 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - More than a screen out of view, or anywhere out of view while a run is on, the camp is not drawn at all (`data-far`). Scrolled away on a phone's page it had held 66 layers where the page alone has 8; now it holds 9. The sky's drawings are as wide as the window and not 3,000 px.
 - The gate `footer`, part F, holds: the flag in 24 seasons and weathers; no two things in the same time; the breath and the blinks; the fire's light, which may turn by a tenth twice in a second at most; a phone slowed four times, where the scene moves and takes under 20 percent of the page's thread; and all of it still with less motion, during a run, and under a game. Part B now reads every part of the camp's drawing.
 
+## Release 920: the summit, a fourth place in Keep the Fire (2026-12-24)
+
+- The owner, shown still pictures of it (December 24, 2026): "yes, make the summit the fourth place". `PLACES.summit` in `games/fire-stage.js`: rock with cracks that wander and branch, a near edge that drops into pale cloud and reads at night by the moon on the lip and the fire's light where it is near, and the far side of the valley beyond.
+- Its hours: a second kept picture, of day's end, lies over the night's and is let go as the night deepens; while a round loads only day's end is painted, and the night is painted behind it, a piece at a time. Its cloud: two layers beyond the rock's edge, moved by the page's own compositor, still with motion reduced. Its dress: a paler coat on every creature (`coat`). Its sounds: two gusts of wind, low and seldom (`games/fire-sounds.js`).
+- A fourth picture in the Place row, drawn from the stage at day's end. Tonight stays in the clearing.
+- The game's gate: four places in parts 12 and 15, and the summit's hours, cloud and coat.
+
+## Release 919: three places in Keep the Fire (2026-12-24)
+
+- `PLACES` in `games/fire-stage.js`: the clearing, the river and the snow, read by the one painter (`createWood(canvas, { place })`). No place changes a rule. The clearing is painted as before: compared with the stage before the places at three sizes and with two fires, no pixel differs.
+- The start screen: the fire and the place are two pictures that each open their row (`games/folds.js`, the block Typing Race brought), in place of the row of four fire keys and its name. The seven pictures are drawn from the stage by `scripts/draw-fire-pictures.mjs`. The choices are kept as `preferences.fire` and `preferences.firePlace`. Tonight offers no place and is in the clearing.
+- Flashing, counted on a private page with the same stage at 60 frames to the second: four widths, four paces, three places, the short night and the watch, 336 windows; two a second at most, once, with 0.13 of a part going on to a third.
+- The game's gate: part 12 is the fire and the place, part 15 the places.
+
+## Release 918: five worlds out of the dark (2026-12-24)
+
+- World by World, at /practice/world-by-world/ (plans/worlds.md): a typed story brings a world out of the dark, a thing for each line. The owner asked for "a planet offshoot" of Star by Star on December 24, 2026, and said "yes build it whole" of the sketch. The first five worlds are the Sun, the Moon, Mars, Jupiter, and Saturn. The other planets, the great moons, and one long trip come in batches.
+- The pictures are drawn dot by dot, once, in small slices while the 3, 2, 1 goes by (games/worlds-scene.js). In the sketch the last key of a round waited 0.6 to 0.8 seconds on a slow phone, because the end card changed the sky's size and every ball was drawn again. The gate now counts how often they are made and times the last key.
+- The line under the sky is one file for both story games (games/story-line.js), taken out of games/constellations.js with nothing changed. What is found joins across devices by one rule for both (sync/merge.js, mergeFound).
+- New gate, world-by-world (scripts/check-world-by-world.mjs). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+
 ## Release 917: two at one keyboard (2026-12-24)
 
 - F7 of plans/families.md, for one computer. /games/race-of-two/ splits the keyboard in two halves by the keys themselves (`ROW_CODES`), whatever the layout, and gives each half words it can type (games/two/words.js, or the chosen language's commonest). A half with fewer than 24 words makes it By turns.
@@ -196,6 +217,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+## The sentence at the foot of every page is shorter (2026-12-24)
+
+- The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
 
 ## The race chart's scale says no more than four speeds (2026-12-24)
 

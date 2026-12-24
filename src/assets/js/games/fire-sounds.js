@@ -16,5 +16,8 @@ export default {
   "spark-copper": { ms: 200, make: (v) => { v.noise({ band: 3000, ms: 90, peak: 0.11 }); v.tone({ from: 520, to: 1040, ms: 150, peak: 0.13, wave: "triangle" }); } },
   "spark-driftwood": { ms: 200, make: (v) => { v.noise({ band: 5200, ms: 120, peak: 0.1 }); v.tone({ from: 1320, to: 1100, ms: 150, peak: 0.12 }); } },
   "spark-charcoal": { ms: 200, make: (v) => { v.noise({ band: 1400, ms: 100, peak: 0.12 }); v.tone({ from: 440, to: 430, ms: 170, peak: 0.15, wave: "triangle" }); } },
+  /* The summit's own: the wind, in two gusts, low and seldom. */
+  "gust-summit": { ms: 1300, long: true, make: (v) => { v.noise({ low: 420, ms: 1250, peak: 0.3 }); v.noise({ band: 760, ms: 900, peak: 0.14, at: 250 }); } },
+  "gust-summit-2": { ms: 1700, long: true, make: (v) => { v.noise({ low: 320, ms: 1650, peak: 0.28 }); v.tone({ from: 196, to: 174, ms: 1200, peak: 0.05, at: 300 }); } },
   crackle: { ms: 240, make: (v) => { for (const at of [0, 45, 130, 190]) v.noise({ band: 2600, ms: 24, peak: 0.2, at }); } },
 };

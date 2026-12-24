@@ -267,6 +267,9 @@ if (B && built && API) {
     }
     await p.goto(`${B}${url}`, { waitUntil: "load" });
     await p.waitForTimeout(600);
+    /* On a busy machine the answer can come later than that: the page says
+       when it is in. */
+    if (signedIn) await p.waitForFunction(() => { const r = document.querySelector("[aria-busy]"); return !r || r.getAttribute("aria-busy") === "false"; }, null, { timeout: 8000 }).catch(() => {});
     return { ctx, p, asked };
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);

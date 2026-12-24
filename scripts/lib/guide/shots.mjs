@@ -50,6 +50,7 @@ export const SHOTS = [
   { name: "game-skyline", url: "/practice/guard/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-fire", url: "/practice/keep-the-fire/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-starbystar", url: "/practice/star-by-star/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
+  { name: "game-worldbyworld", url: "/practice/world-by-world/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-fireworks", url: "/practice/fireworks/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "race-of-two", url: "/games/race-of-two/", sizes: ["phone", "computer"], frame: "#duo", pad: 8, steps: [["waitFor", "#duo[data-ready]"], ["settle"]] },
   { name: "game-ciphers", url: "/practice/ciphers/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },

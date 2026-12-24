@@ -277,6 +277,7 @@ export const GAME_KEYS = {
   fireworks: ["fireworks-show", "fireworks-endless"],
   fire: ["fire-short", "fire-long", "fire-calm", "fire-tonight", "fire-watch"],
   starbystar: ["starbystar-figure", "starbystar-daily", "starbystar-north", "starbystar-south"],
+  worldbyworld: ["worldbyworld-world"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */
 export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"]];
@@ -317,7 +318,7 @@ const keysRe = (keys) => new RegExp(`^(?:${keys.join("|")})$`);
 const gameSum = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => t + (Number(m[field]) || 0), 0);
 const gameMax = (p, keys, field) => gameModes(p, keysRe(keys)).reduce((t, [, m]) => Math.max(t, Number(m[field]) || 0), 0);
 const shellCount = (p) => { const f = ((p && p.gameStats) || {}).fireworks; return f && Array.isArray(f.shells) ? new Set(f.shells).size : 0; };
-const figuresFound = (p) => { const f = ((p && p.gameStats) || {}).starbystar; return f && f.figures && typeof f.figures === "object" ? Object.values(f.figures).filter((v) => v && Number(v.n) > 0).length : 0; };
+const figuresFound = (p, game = "starbystar") => { const f = ((p && p.gameStats) || {})[game]; return f && f.figures && typeof f.figures === "object" ? Object.values(f.figures).filter((v) => v && Number(v.n) > 0).length : 0; };
 /* A round in each mode, in either of its lengths. */
 const playedEach = (p, modes) => modes.every((keys) => gameSum(p, keys, "rounds") > 0);
 const playedAll = (p, keys) => keys.every((k) => gameSum(p, [k], "rounds") > 0);
@@ -1569,6 +1570,8 @@ export const ALL_ACHIEVEMENTS = [
   { id: "starbystar-first", name: "First light", desc: "Type a whole constellation in Star by Star.", group: "Star by Star", test: (p) => figuresFound(p) >= 1, requires: fromGame },
   { id: "starbystar-8", name: "Eight lights", desc: "Find eight constellations in Star by Star.", group: "Star by Star", test: (p) => figuresFound(p) >= 8, requires: fromGame },
   { id: "starbystar-dawn", name: "Until dawn", desc: "Type through a night of Star by Star.", group: "Star by Star", test: (p) => gameSum(p, GAME_KEYS.starbystar, "wins") >= 1, requires: fromGame },
+  { id: "worldbyworld-first", name: "Out of the dark", desc: "Type a whole world in World by World.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 1, requires: fromGame },
+  { id: "worldbyworld-5", name: "Five worlds", desc: "Type five worlds in World by World.", group: "World by World", test: (p) => figuresFound(p, "worldbyworld") >= 5, requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only
