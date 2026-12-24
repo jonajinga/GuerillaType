@@ -32,6 +32,7 @@ import { setCount } from "../util/count.js";
 import { doneShort, doneText, workText } from "../social/classes.js";
 import { FAMILY_FIELDS, GOALS, goalText, memberLines, untilText } from "../social/families.js";
 import { wireWorkSheet } from "./work-sheet.js";
+import { barHtml, barNode } from "../util/figures.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/families-api.js"));
@@ -137,7 +138,7 @@ export function mountFamily() {
   if (signIn) signIn.href = `/you/account/?from=${encodeURIComponent(location.pathname + location.search)}`;
   const say = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
   const sp = (w) => speedText(w, speedUnit(getActive()));
-  let data = null;
+  let data = null, week = [0];
 
   const pick = $("#family-goal-pick");
   pick.replaceChildren(...GOALS.map((g) => new Option(`${g} minutes`, String(g))));
@@ -152,6 +153,8 @@ export function mountFamily() {
     l.append(span("glist__sub", lines.sub));
     el.append(l);
     if (lines.value) el.append(span("glist__value", lines.value));
+    /* Minutes toward the goal, never one person's speed against another's. */
+    if (!none && s) { el.classList.add("bar-row"); el.append(barNode(barHtml(s.mins || 0, Math.max(data.goal, ...week) * 1.04, { usual: data.goal }))); }
     li.append(el);
     return li;
   }
@@ -174,7 +177,10 @@ export function mountFamily() {
        be someone else's. */
     const who = speaker();
     const me = who && getProfiles().find((p) => p.id === who.id);
-    const rows = [memberRow("You", me && buildSummary(me, null, FAMILY_FIELDS), null, me ? "" : "Not on this device")];
+    const mine = me && buildSummary(me, null, FAMILY_FIELDS);
+    week = [mine, ...d.members.map((p) => p.summary)].map((s) => (s && s.mins) || 0);
+    $("#family-goal-key").textContent = `The goal, ${d.goal} minutes`;
+    const rows = [memberRow("You", mine, null, me ? "" : "Not on this device")];
     for (const p of d.members) {
       const row = memberRow(p.name, p.summary, () => takeOut(p));
       row.firstChild.dataset.member = p.id;

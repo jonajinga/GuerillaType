@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a class and a family, drawn (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. The teacher sees a bar of speed for each pupil with a mark at the middle of the class, in the rows' own order, and the work done as marks; nobody is marked last, and a pupil sees no more than before. A family's bars are minutes toward the goal, never one person's speed against another's.
+
 ## Release tba: Friends, and small faults on signed-in pages (2026-12-24)
 
 - The second sweep of `plans/plain-to-seen.md`, signed in. Friends had a black Duel button for each friend; they are quiet, as are Add friend in every list and Accept when more than one person asks. Each friend's best of the week is a bar as well, with a mark at your own.
