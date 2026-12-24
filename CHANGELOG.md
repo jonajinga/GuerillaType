@@ -7,10 +7,32 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Chemistry's second unit, The periodic table, for age 11 and up (art/stories/table.mjs, art/subjects/chemistry-table.mjs). Twelve sentences, five terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-the-periodic-table.md, which lists what is left out until its pages can be opened). Approved by the coordinating session in the owner's place.
 - With Atoms it makes the group "What things are made of", whose name now shows.
 
-## Release tba-subject-ecosystems: a kelp forest and its otters (2026-12-24)
+## Release 853: a private note on a run (2026-12-23)
+
+- The owner asked for it on December 23, 2026 (plans/results-sections.md, section 8). `engine/run-note.js` holds its limit and its cleaning, `run-note-ui.js` its field, on the card and in Stats, and `setSessionNote` in personal.js writes it: `note` and `noteAt` on the run's own record.
+- It syncs as a run's tags do, the later `noteAt` winning, and an emptied note keeps its time so that an older one does not come back. It is in the exported data and comes back on import. It goes with its run.
+- Nothing that leaves the browser reads it but the person's own sync copy. In a child's place the field is not drawn (decision 15).
+- New gate: run-note. The privacy page says what is kept, in both builds.
+
+## Release 852: a kelp forest and its otters (2026-12-24)
 
 - Biology's seventh and last unit, Ecosystems, for age 11 and up (art/stories/ecosystems.mjs, art/subjects/biology-ecosystems.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-ecosystems.md). Approved by the coordinating session in the owner's place.
 - It is the first of a third group, "Living together". A group of one now shows its name where its subject has other groups (src/_data/subjects.js), and the courses gate holds it to that.
+
+## Release 851: eleven more poets (2026-12-23)
+
+- About 580 poems from 12 more books: Schiller, Hafiz in Gertrude Bell's English, Kabir, Toru Dutt, Adam Lindsay Gordon, Melville, William Johnson Cory, Violet Jacob, Ruth Pitter, Harriet Beecher Stowe, and Susanna Moodie. All but one of the 580 agreed with their books, and about 45 were read whole by the coding agent that added them.
+- About 2,710 lines that a printed page had turned over are whole again, in 244 poems of 28 books, so a line of verse is typed as one line (`unturn` in `scripts/verse/mended.mjs`). Some 35 plain misprints are mended in the same file. Twenty of the changed poems were read beside their books (`notes/poem-readings.md`), which led to three more mends: printed line numbers are out of Lowell's verse, stars part stanzas, and two pieces of plays, by Dowson and Milton, are no longer listed as poems. Alice Cary's "November" is under her name; its book printed "Gary".
+- An old address of a poem never ends at an error. "November" under Alice Gary leads to Alice Cary's, the two pieces of plays lead to their poets' poems, and a list that holds one keeps its name (`engine/poem-id.js`). The importer stops if a poem would lose its address.
+- 100 poems of the new books were read beside them by second readers, who found no serious fault (`notes/poem-readings.md`).
+- How many more there could be: Project Gutenberg's catalog lists about 4,000 books of verse in English, and 222 are used. Of the rest, about 1,300 are by some 670 poets the site does not have. Most are epics and long poems (Homer, Dante, Virgil, Ovid), which belong in the library as books; school readers and magazines; and one-book poets of the last century whom few would look for. Perhaps 100 books more, some 6,000 poems, would be worth a reader's while.
+- Tried and left out: Goethe in Bowring's English, whose page runs sonnets together; Conington's Horace, whose stanza breaks are lost; Petrarch, whose sonnets come in several versions at once; and Michelangelo, whose sonnets are mixed with notes.
+- The importer's `from` option never worked, for a name used twice; it does now.
+
+## Release 850: Together has an icon of its own (2026-12-24)
+
+- /together/ had borrowed the tent of Camps since the page was made. It has three people, hand in hand.
+- The page is in the menus only with accounts, so the `icons` gate, run without them, never saw the borrowed icon. The gate now runs its checks for both builds each time.
 
 ## Release 849: the chart and the replay follow each other (2026-12-23)
 

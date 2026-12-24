@@ -496,6 +496,7 @@ import { quietLines } from "../util/quiet-lines.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
+import { inChildRoom } from "../room.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { keepRunChoices, choicesOf, keepChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
@@ -2815,6 +2816,7 @@ async function buildText() {
          that holds the spot it names, or the one left last time. */
       const pid = params.get("pid"), store = await import("../engine/poem-store.js");
       let item = null;
+      if (store.gonePoem(pid)) { location.replace(store.poemMovedTo(pid)); return await new Promise(() => {}); }
       if (store.isShared(pid)) {
         const whole = await store.poemById(pid);
         if (whole && whole.parts && !params.get("part") && startAt && startAt.key === spotKey({ kind: "poem", id: pid })) {
@@ -7566,6 +7568,7 @@ function renderResults(r) {
       factsRow("Setup", setupFacts(r), `id="results-setup-row"`),
       factsRow("Typed", typedFacts(r), `id="results-typed-row"`),
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
+      r.failed || r._notSaved || !r._sessionId || inChildRoom() ? "" : `<div id="tt-run-note" class="results__row"></div>`,
       quiet.rest ? detailRow("Notes", quiet.rest, `id="results-notes-row"`) : "",
       `<div class="results__row results__row--wide"><div class="results__row-body results__more">${arrange}</div></div>`,
     ],
@@ -7708,6 +7711,9 @@ function renderResults(r) {
   if (quoteDuelOk) paintQuoteDuel(r);
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
+  /* The note's field, once Run log opens (run-note-ui.js). */
+  const noteRow = document.getElementById("tt-run-note");
+  if (noteRow && whenWide) whenWide(noteRow, () => import("../run-note-ui.js").then((m) => { if (noteRow.isConnected) m.mountRunNote(noteRow, r._sessionId); }).catch((e) => console.warn("[results] note", e)));
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId, { usualWith: (tag) => usualWithTag(r, meta, tag) });
   mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
   mountCardFavorite(document.getElementById("tt-card-favorite"), resultQuoteId(), document.getElementById("tt-quote-marks"));
