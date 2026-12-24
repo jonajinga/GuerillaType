@@ -288,6 +288,8 @@
     "keep-the-fire": "node scripts/check-keep-the-fire.mjs",
     "star-by-star": "node scripts/check-star-by-star.mjs",
     "world-by-world": "node scripts/check-world-by-world.mjs",
+    "crew": "node scripts/check-crew.mjs",
+    "crew-flash": "node scripts/check-crew-flash.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",
