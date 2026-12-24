@@ -41,12 +41,23 @@ On December 24, 2026 the other 600 pieces by HoliznaCC0 were measured the same w
 |---|---|---|---|
 | Old games | 113 | 6.0 | A new station of game music and chip tunes |
 | Synths | 70 | 3.4 | A new station |
-| Lo-fi | 48 | 2.4 | Join Lo-fi, in a new entry after December 27's |
-| The seasons | 24 | 1.3 | Hold. Carols and Halloween pieces need a rule for when they play |
+| Lo-fi | 48 | 2.4 | Join Lo-fi on December 30, 2026, in a new entry |
+| The seasons | 24 | 1.3 | Hold, for the rule below |
 | None yet | 85 | 3.8 | Hold for the Music page |
 | Left out for a title | 15 | 0.7 | Leave out: a drug, a death, or a joke not for a child |
 
 At 96 kbps the 231 pieces of the first three come to about 510 MB, and all the music to about 1.5 GB of the 8 allowed.
+
+### Stations for a season: a rule, not built
+
+A seasonal station is a station like any other, shown for part of the year.
+
+- **Christmas:** from December 1 to January 6. Seven pieces pass, 22 minutes, which is too few for a station. More carols must be found first, each free in both the tune and the recording.
+- **Halloween:** from October 16 to October 31. Seventeen pieces pass, about an hour.
+- **By the visitor's own calendar.** The clock says what is on, the same for everyone. The visitor's own date says only whether the station is offered.
+- **When the season ends,** the station leaves the picker at the next page. A person who had chosen it keeps no silent choice: their sound goes to Lo-fi, and the line under the picker says so.
+- **Off by a person's wish.** A seasonal station plays only when chosen, so it needs no switch of its own.
+- **When to build it:** in the fall of 2027, for Halloween first.
 
 ### The ten to hear first
 
