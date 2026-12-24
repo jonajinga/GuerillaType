@@ -74,7 +74,10 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     if (!sounds.length || sounds[0].at > now + HEARD_AHEAD_S) return;
     const b = bus();
     if (b && (!mix || mixOn !== b.c)) { mix = shellSounds(b.c, { out: b.out, width: stage.size.w }); mixOn = b.c; }
-    while (sounds.length && sounds[0].at <= now + HEARD_AHEAD_S) { const { e, at } = sounds.shift(); if (b && mix) mix.add(e, b.c.currentTime + 0.02 + Math.max(0, at - now)); }
+    /* One in a frame, since each takes some making: the rest have time to
+       wait, all but those about to be heard. */
+    let made = 0;
+    while (sounds.length && sounds[0].at <= now + (made++ ? 0.06 : HEARD_AHEAD_S)) { const { e, at } = sounds.shift(); if (b && mix) mix.add(e, b.c.currentTime + 0.02 + Math.max(0, at - now)); }
   }
   function hush() { sounds = []; if (mix) { mix.stop(); mix = null; } }
 
