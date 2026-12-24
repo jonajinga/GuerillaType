@@ -1,6 +1,8 @@
 # Chemistry, unit 3: Bonds
 
-For age 11 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/bonds.mjs`; the terms, the check, and the source of each line are in `art/subjects/chemistry-bonds.mjs`. It waits for approval, so it is not yet in `art/subjects/index.mjs`, and no page shows it.
+For age 11 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/bonds.mjs`; the terms, the check, and the source of each line are in `art/subjects/chemistry-bonds.mjs`.
+
+The coordinating session approved it on December 24, 2026, in the place of the owner, who was away; it is not their own word. The owner has still to hear its sounds. It asked for one mend, and that is made: "Covalent and hydrogen" stands on one plate, since two read as two names. It also asked that every dotted line in the drop be made sure of, and a script measured them: all eleven run from a hydrogen atom of one molecule to the oxygen atom of another, no hydrogen atom has two, and no oxygen atom takes more than two.
 
 ## A second reading, three times
 

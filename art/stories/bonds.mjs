@@ -106,7 +106,7 @@ const DROP = k("b-drop", `${all("sea")}${MOLES.map(([x, y, t]) => mole(x, y, 0.3
 
 /* ---------- The names, where there is room ---------- */
 const plate = (x, y, w, t) => `${rect("paper", x, y, w, 42, 21, ' opacity=".94"')}${say(x + w / 2, y + 30, t, "middle")}`;
-const NAMES = k("b-names", `${k("b-ns", `${plate(60, 294, 236, "Sodium (gold)")}${plate(966, 294, 254, "Chlorine (green)")}`)}${k("b-ng", plate(976, 241, 230, "Ions, enlarged"))}${k("b-nc", plate(530, 20, 200, "Copper atoms"))}${k("b-ne", `${plate(326, 176, 208, "Covalent, and")}${plate(326, 218, 208, "hydrogen")}${plate(580, 218, 100, "Ionic")}${plate(748, 316, 140, "Metallic")}`)}`);
+const NAMES = k("b-names", `${k("b-ns", `${plate(60, 294, 236, "Sodium (gold)")}${plate(966, 294, 254, "Chlorine (green)")}`)}${k("b-ng", plate(976, 241, 230, "Ions, enlarged"))}${k("b-nc", plate(530, 20, 200, "Copper atoms"))}${k("b-ne", `${rect("paper", 332, 160, 216, 76, 21, ' opacity=".94"')}${say(440, 191, "Covalent and", "middle")}${say(440, 222, "hydrogen", "middle")}${plate(580, 218, 100, "Ionic")}${plate(748, 316, 140, "Metallic")}`)}`);
 
 export const svg = `<svg class="b-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${["el", "oxy", "hyd", "car", "na", "cl", "copper"].map(fade).join("")}</defs>
 ${TABLE}${SHARE}${WATER}${CARBON}${ION}${SALT}${GRAIN}${COPPER}${DROP}${NAMES}</svg>`;
