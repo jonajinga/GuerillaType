@@ -68,7 +68,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [stats-and-profiles.md](stats-and-profiles.md): Stats, public profiles and site totals. See the plan.
 - [support.md](support.md): one gift link, once a year. See the plan.
 - [test-coins.md](test-coins.md): coins for testing, an owner's desk tool. See the plan.
-- [the-earth.md](the-earth.md): The Earth, a subject in six units. A proposal; nothing is drawn.
+- [the-earth.md](the-earth.md): The Earth, a subject in six units. Approved; nothing is drawn yet.
 - [todays-picks.md](todays-picks.md): the Today page. See the plan.
 - [transcription.md](transcription.md): typing books from page scans. Waiting: held, an idea only.
 - [wave-quarters-words.md](wave-quarters-words.md): draft words for the Quarters wave and the keyboards. See the plan.

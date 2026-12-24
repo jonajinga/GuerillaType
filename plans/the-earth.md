@@ -1,6 +1,6 @@
 # The Earth: a subject in six units
 
-A proposal, written December 24, 2026, for the seventh subject (`plans/stories-and-courses.md`, Part 3). Nothing is drawn. For age 11 and up, with twelve lines, six terms, and six questions to a unit, as in the subjects before it. The space half of "Earth and space" is Astronomy.
+Written December 24, 2026, and approved the same day, for the seventh subject (`plans/stories-and-courses.md`, Part 3). Nothing is drawn. For age 11 and up, with twelve lines, six terms, and six questions to a unit, as in the subjects before it. The space half of "Earth and space" is Astronomy.
 
 **One idea runs through it:** the ground, the water, and the air all move, some too slowly to see. **What trains the hands:** digits, decimals, the percent sign, and units.
 
@@ -54,8 +54,14 @@ I opened all 19 on December 24, 2026, and all are on hosts that are allowed. I h
 - One says that an earthquake begins at the epicenter. It begins below that, and the epicenter is the point above.
 - One says that a cloud rains when it is "full". It rains when its drops grow too heavy to stay up.
 
-## Open decisions
+## Decided
 
-1. **Its place and name.** Recommended: The Earth, after Astronomy on the page of subjects.
-2. **The wind.** Recommended: allow the one NOAA host. If not, the unit says that wind is air that moves, and gives no cause.
-3. **Order of work.** Recommended: as above, since plates are needed for volcanoes, and water for weather.
+By the coordinating session, in the owner's place, December 24, 2026.
+
+1. **Its name and place:** The Earth, after Astronomy on the page of subjects.
+2. **The order of work:** as above, a unit at a time: the words and the second reader first, then the drawings, and each shown before its gates.
+3. **The wind.** Look first on the hosts already allowed for a page that says that air moves from high pressure to low. If there is none when Weather is written, the owner is asked for the one NOAA host. If that is refused, the unit gives no cause.
+4. **The plates.** "As fast as a fingernail grows" is checked against a page's own figure, and the figure is preferred.
+5. **Depths.** The average and the deepest are given with "about", and with the day the page was read, since the agencies differ.
+6. **Two sources for each figure,** where there are two.
+7. **The list of mistakes** above is kept, and grows with each unit.
