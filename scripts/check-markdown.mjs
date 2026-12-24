@@ -18,8 +18,8 @@
    F. The build sends at most MAX_FILES files to Cloudflare Pages, which takes
       at most 20,000 a deploy on the free plan (the owner, December 17, 2026).
       The reading data under MOVED_DIRS goes to the data host on the live
-      site, so it is left out of that count. A copy of the site without a
-      data host sends everything, so the whole stays within MAX_WHOLE too.
+      site, so it is left out of that count. The whole, with that
+      data beside the pages, stays within MAX_WHOLE.
    Node only: it reads the built files, no browser. */
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";

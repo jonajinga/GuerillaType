@@ -755,8 +755,11 @@ async function partT(browser) {
   await attempt("T. the preview", () => withPage(browser, SIZES[0], async (p) => {
     await p.goto(`${BASE}/settings/while-you-type/`, { waitUntil: "load" });
     await p.waitForSelector(".settings-preview__play", { state: "visible", timeout: 15000 });
+    await p.waitForSelector(".settings-preview__text .tt-caret", { state: "attached", timeout: 15000 });
     await p.waitForTimeout(500);
-    const r = await p.evaluate(() => new Promise((done) => {
+    /* An error in a frame is told, or the page would be waited for without end. */
+    const r = await p.evaluate(() => new Promise((done, fail) => {
+      window.addEventListener("error", (e) => fail(new Error(e.message)), { once: true });
       const seen = new Set(), t0 = performance.now(), c = document.querySelector(".settings-preview__text .tt-caret");
       document.querySelector(".settings-preview__play").click();
       const read = () => {
@@ -1180,6 +1183,7 @@ const OWN = {
   "pages/quarters-art.css": "pictures that move", "pages/quarters.css": "the room's sky, a drawn scene",
   "pages/game.css": "the games are drawn scenes", "pages/game-boss.css": "the games are drawn scenes", "pages/together.css": "the games are drawn scenes",
   "pages/live-aids.css": "the on-screen keyboard has times of its own, one for a key going down and one for it coming up",
+  "pages/tapped-keys.css": "the same keyboard's times, on the one tapped on a phone",
 };
 /* A time outside the set has a name in the rule that uses it, and only these: a
    rhythm (the cursor's blink), a time to read by, and the step between two

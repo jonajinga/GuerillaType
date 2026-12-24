@@ -295,8 +295,8 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second", 
    races: the race room's wiring in the account service, B12's message
    types, B11's numbers, that no page's first load holds live code, and
    with accounts, two signed-in browsers against wrangler dev. */
-const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "keyboard-morph", "key-jobs", "layout-bridge", "free-board", "own-layout", "keyboard-wear", "keyboard-real", "keyboard-together", "keyboard-tune", "any-hand", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "poems", "service", "layouts", "picture-menu", "search", "site-totals", "text-page", "typing-golf", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "header-keys", "start-key", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "one-button", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
+const BOTH_BUILDS = ["boot-recovery", "keyboard-one-for-one", "page-marks", "small-details", "share-page", "race-first-frame", "pd-year", "texts-remove", "texts-organize", "text-edit", "text-edit-chapter", "text-send", "text-rtl", "text-share", "scan-read", "text-ways", "text-kinds", "early-paint", "coach", "equal-height", "ribbons", "workbench", "keyboard-morph", "key-jobs", "layout-bridge", "free-board", "own-layout", "keyboard-wear", "keyboard-real", "keyboard-together", "keyboard-tune", "any-hand", "panels", "page-meta", "seo", "agent-search", "markdown", "agent-discovery", "indexnow", "llms", "ranks", "missions", "depot", "books", "book-speed", "library-speed", "poems", "service", "layouts", "picture-menu", "search", "site-totals", "text-page", "typing-golf", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+  "bottom-bar", "footer", "header-keys", "start-key", "signin-button", "nav-scroll", "custom-lengths", "zen-bests", "keyboard-paths", "calm", "one-button", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "results-verdict", "results-faults", "results-details", "results-modes", "results-layout", "results-ranked", "changelog", "pinned",
   "shop-previews", "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "rating", "speaks", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "class-lesson", "picture-story", "story-keys", "courses", "your-groups", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
      copy it builds itself, every place and rule. */
@@ -328,6 +328,8 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   /* The Library's front (phase 5 of the Apple way): its parts are the
      menu's Library links, which differ by build. */
   "library-shelves",
+  /* The endless show of Fireworks, whose Stats and guide differ by build. */
+  "fireworks-endless",
   /* Skyline Guard (release 127) is checked in both builds, as asked. */
   "skyline-guard",
   /* The record, Typing Race's ghost: a race against a stand-in service with
@@ -364,6 +366,8 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   "race-chart",
   /* The chart of a run, its Show list, and its table. */
   "chart",
+  /* A note on a run: private, and the privacy page says so in both builds. */
+  "run-note",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",
@@ -425,8 +429,8 @@ const BOTH_BUILDS = ["boot-recovery", "page-marks", "small-details", "share-page
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
-/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames"];
+/* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; quarters-perf slows the CPU four times and times the picture's draw) */
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "fireworks"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",
@@ -481,7 +485,7 @@ function gatesFor(files, at = () => "") {
       for (const g of ALL.filter((x) => /^og-|^share-|stats-share|item-pages|short-links/.test(x))) add(g, f);
     }
     /* What comes from others, and its notices (check-licenses). */
-    if (/^(src\/assets\/vendor\/|src\/data\/words\/|src\/data\/quiz\/|lib\/wordlist-registry\.js|src\/assets\/js\/engine\/(sounds|bg-catalog|backgrounds|space-backgrounds)\.js|workers\/api\/package-lock\.json|THIRD-PARTY-NOTICES\.md|LICENSES\.md)/.test(f)) add("licenses", f);
+    if (/^(src\/assets\/vendor\/|src\/data\/words\/|src\/data\/quiz\/|lib\/wordlist-registry\.js|src\/assets\/js\/engine\/(sounds|bg-catalog|bg-running|bg-hosted|backgrounds|space-backgrounds)\.js|workers\/api\/package-lock\.json|THIRD-PARTY-NOTICES\.md|LICENSES\.md)/.test(f)) add("licenses", f);
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "poems", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }

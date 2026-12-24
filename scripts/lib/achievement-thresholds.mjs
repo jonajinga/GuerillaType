@@ -461,7 +461,7 @@ gall("ciphers-all-modes", "a round in each mode of Ciphers", GAME_KEYS.ciphers);
 const SHELL_IDS = ["ring", "willow", "palm", "crown", "comet", "lantern", "cross", "pinwheel", "star", "flower", "moon", "bell"];
 const shellsP = (n) => P({ gameStats: { rounds: 1, byMode: {}, fireworks: { shells: SHELL_IDS.slice(0, n) } } });
 for (const n of [4, 12]) row(`fireworks-shells-${n}`, `${n} shells of Fireworks earned`, ...pp(() => shellsP(n), () => shellsP(n - 1)));
-gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.fireworks);
+gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.fireworks.filter((k) => k !== "fireworks-endless"));
 gtot("fire-dawn", "a night of Keep the Fire kept until dawn (wins)", GAME_KEYS.fire, "wins", 1);
 gtot("fire-dawn-10", "ten nights of Keep the Fire kept until dawn", GAME_KEYS.fire, "wins", 10);
 gall("fire-all-modes", "a night in each mode of Keep the Fire", GAME_KEYS.fire);

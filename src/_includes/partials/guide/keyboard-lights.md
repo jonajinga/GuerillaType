@@ -1,6 +1,6 @@
 ## Keyboard lights
 
-The on-screen keyboard can light up as you type. You choose its light in [the workbench](/guide/the-workbench/), and Settings decides which lights play while a test runs.
+The on-screen keyboard can light up as you type. You choose its light in [the workbench](/guide/the-workbench/), and it plays there and while you type.
 
 ### The lights
 
@@ -31,7 +31,7 @@ An **underglow** is an edge light under the case. It is off until you choose a c
 
 ### Which lights play while you type
 
-[Lights while you type](/settings/keyboard/#pref-keyboardEffects) is Calm or Effects, and it starts on Calm. Calm keeps the keyboard to {{ keyboardsGuide.lights.calmCount }} quiet lights during a test: {{ keyboardsGuide.lights.calm }}. Any other light rests on Steady until the test ends, then comes back. Effects lets every light play during a test. The workbench always plays the light you chose.
+[Lights while you type](/settings/keyboard/#pref-keyboardEffects) is Effects or Calm, and it starts on Effects: the light you chose plays during a test as it does on the workbench. Calm keeps the keyboard to {{ keyboardsGuide.lights.calmCount }} quiet lights during a test: {{ keyboardsGuide.lights.calm }}. Any other light rests on Steady until the test ends, then comes back.
 
 ### Safe for everyone
 

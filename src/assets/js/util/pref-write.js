@@ -24,6 +24,14 @@ export function writePreference(key, value, { quiet = false } = {}) {
   const saved = updateActive((p) => {
     p.preferences = p.preferences || {};
     p.preferences[key] = value;
+    /* An aid that rests on a build is turned on there by the value it already
+       has (keyboards/aids.js), so the choice itself is stamped. */
+    if (key === "keyboardFingerColors" || key === "keyboardLabels") p.preferencesAt = { ...(p.preferencesAt || {}), [key]: new Date().toISOString() };
+    /* A new picture each day, one after each run, or one that stays: a
+       person has one of the three (engine/daily-picture.js). A choice of
+       one ends the others; a picture the site picked (quiet) is no choice. */
+    if (!quiet && (key === "background" || (key === "randomBackground" && value !== "off"))) p.preferences.dailyPicture = false;
+    if (key === "dailyPicture" && value === true) p.preferences.randomBackground = "off";
     /* A strength chosen here is chosen, even the 100 already stored (the
        command line can name it): it then applies while typing, in place
        of the quieter strength (profiles.js liveFadeChosen). */
@@ -161,8 +169,8 @@ export function applyPreference(key, prefs) {
     window.applyTypingSizing(p);
   } else if (LAYOUT_KEYS.has(key) && window.applyTextLayout) {
     window.applyTextLayout(p);
-  } else if (/^background/.test(key) && window.applyBackground) {
-    return window.applyBackground(p);
+  } else if (/^(background|daily)/.test(key) && window.applyBackground) {
+    return window.applyBackground(p, { now: true });
   } else if (key === "helpButton") {
     /* Ask the guide's button (help/switch.js): shown or hidden at once,
        on a page that has it (src/_data/site.js, help). */

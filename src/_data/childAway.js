@@ -10,6 +10,7 @@
 const AWAY = [
   "leaderboards", "ranked", "rating", "leagues", "most-improved", "weekly-hour",
   "d", "race", "games/together", "u", "p", "f",
+  "menu/compete",
   "camps", "camp-boss", "camp-league", "bracket", "relay", "teams", "together$",
   "classes$", "classes/class", "families$", "families/family",
   "you/friends", "you/books", "you/rival", "you/page", "you/inbox", "you/messages",

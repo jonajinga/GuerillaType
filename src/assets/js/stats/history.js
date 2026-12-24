@@ -26,6 +26,7 @@ import { htmlEscape } from "../util/dom.js";
 import { localDayIso, fmtDuration } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags, isOwnTag } from "../engine/social.js";
+import { noteOf } from "../engine/run-note.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
 import { speedUnit, speedUnitOf, speedValue, toUnit, runWpm, runRaw, ruleText, tickText } from "../util/speed-unit.js";
@@ -50,7 +51,7 @@ export const PRESETS_MAX = 8;
    has no `tag` and reads as "any". */
 /* A run's word list by its id, as ever; a mix by its lists. */
 const listWords = (id) => mixName(id, { whole: true }) || id;
-const EMPTY_FILTER = { mode: "", lang: "", len: "", from: "", to: "", pb: false, tag: "" };
+const EMPTY_FILTER = { mode: "", lang: "", len: "", from: "", to: "", pb: false, tag: "", note: false };
 
 const COLUMNS = [
   ["at", "When", "l"],
@@ -70,6 +71,14 @@ const COLUMNS = [
      Share, so the columns before it keep their places. */
   ["time", "Time", "r"],
 ];
+
+/* A picture story's title, or a unit's, from the list the page carries
+   (src/stats.njk, story-names); "" for one it does not know. */
+let storyNames = null;
+export function storyName(id) {
+  if (!storyNames) { try { storyNames = JSON.parse(document.getElementById("story-names").textContent); } catch { storyNames = {}; } }
+  return Object.hasOwn(storyNames, id) ? storyNames[id] : "";
+}
 
 /* How long a run was, as Recent runs showed it. `duration` is the timer
    setting, and the engine stores it for every mode (a words run typed
@@ -136,7 +145,10 @@ export function buildRows(sessions) {
       timeLabel: runLength(s),
       cs,
       suspect: !!s.suspect,
+      /* The picture story, or the unit of a subject, by its id. */
+      story: typeof s.st === "string" ? s.st : "",
       tags: cleanTags(s.tags),
+      noted: !!noteOf(s),
       /* A long run (pages/endurance-run.js): its row opens the run in
          full (/long-run/; release 33, E1 and E6). */
       long: Array.isArray(s.sp) && s.sp.length > 0,
@@ -231,6 +243,7 @@ export function applyFilter(rows, f) {
     if (q.to && r.day > q.to) return false;
     if (q.pb && !r.pb) return false;
     if (q.tag && !(r.tags || []).includes(q.tag)) return false;
+    if (q.note && !r.noted) return false;
     return true;
   });
 }
@@ -403,6 +416,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <label class="history__field"><span>To</span><input type="date" name="to" data-filter="to"></label>
       <label class="history__field"><span>Tag</span><select name="tag" data-filter="tag"><option value="">any</option>${tags.map((t) => `<option value="${htmlEscape(t)}">${htmlEscape(tagLabel(t))}</option>`).join("")}</select></label>
       <label class="history__field history__field--check" data-tip="The fastest test of each setup among the runs kept here. A best set more than a thousand runs ago is in Personal bests above, not in this table."><input type="checkbox" name="pb" data-filter="pb"><span>Personal bests only</span></label>
+      <label class="history__field history__field--check"><input type="checkbox" name="note" data-filter="note"><span>With a note</span></label>
       <button type="button" class="btn btn--small btn--ghost" data-history-clear>Clear</button>
     </form>
     <div class="history__presets" data-history-presets>
@@ -523,7 +537,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const csText = r.cs ? r.cs.join(" / ") : '<span class="muted">not kept</span>';
     return `<tr data-history-id="${htmlEscape(r.id)}" data-session-id="${htmlEscape(r.id)}"${r.pb ? " data-pb" : ""}>
       <td><time datetime="${htmlEscape(r.at)}">${htmlEscape(when.toLocaleDateString())} ${htmlEscape(when.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</time></td>
-      <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : htmlEscape(modeName(r.mode))}</td>
+      <td>${r.long && r.id ? `<a class="history__long" href="/long-run/?id=${encodeURIComponent(r.id)}">Endurance</a>` : r.story && storyName(r.story) ? `${htmlEscape(storyName(r.story))}<span class="history__of">${htmlEscape(modeName(r.mode))}</span>` : htmlEscape(modeName(r.mode))}</td>
       <td>${htmlEscape(listWords(r.lang))}</td>
       <td>${htmlEscape(r.lenLabel)}</td>
       <td class="r history__wpm">${speedValue(runWpm(r, unit), unit)}${r.suspect ? ` <span title="flagged: over ${ruleText(FLAG_WPM, unit)}">⚠</span>` : ""}</td>
@@ -536,7 +550,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="history__setup">${r.setup ? htmlEscape(r.setup) : '<span class="muted" data-tip="This run was recorded before its extras and rules were kept.">not kept</span>'}</td>
       <td class="r">${htmlEscape(r.timeLabel)}</td>
       <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>
-      <td class="history__share" data-share-slot></td>
+      <td class="history__share" data-share-slot>${r.noted ? `<a class="history__note" href="/stats/?run=${encodeURIComponent(r.id)}">Note</a>` : ""}</td>
     </tr>`;
   }
 

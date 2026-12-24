@@ -48,7 +48,7 @@ function outline(b) {
     year: b.year,
     ...bookFacts(b, bookMeta[b.slug]),
     /* repository: the edition's cover is found by it (lib/covers.js repoOf). */
-    source: src && { name: src.name, url: src.url, title: src.title, only: src.only, translators: src.translators, repository: src.repository },
+    source: src && { name: src.name, url: src.url, title: src.title, only: src.only, translators: src.translators, translated: src.translationYear, repository: src.repository },
     chapterCount: b.chapters.length,
     paragraphCount: chapters.reduce((n, c) => n + c.n, 0),
     charCount: chapters.reduce((n, c) => n + c.c, 0),

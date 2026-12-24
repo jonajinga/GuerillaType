@@ -9,13 +9,15 @@
    read, and nothing from them is run. scripts/check-verse-source.mjs then
    compares every poem with its book by a reading of its own, and holds
    back what does not agree (src/data/poems-held.json). */
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { MOVED_POEMS, GONE_POEMS } from "../src/assets/js/engine/poem-id.js";
 import { sePoems } from "./verse/se.mjs";
 import { htmlLines, textLines } from "./verse/lines.mjs";
 import { cut, tidyTitle, typeset, ROMAN } from "./verse/cut.mjs";
 import { SE, PG, MANY } from "./verse/sources.mjs";
 import { JOINED, RETITLE, NO_POEM } from "./verse/joined.mjs";
+import { COUNTED, MENDED, STEADY, TURNED, unturn, unturnNames } from "./verse/mended.mjs";
 import { MORE } from "./verse/more.mjs";
 import { POETS } from "./verse/poets.mjs";
 import { FORMS, SUBJECTS, subjectsOf, formOf } from "./verse/shelves.mjs";
@@ -24,7 +26,8 @@ import { setWords } from "./verse/cut.mjs";
 const seDir = ".cache/poems/se", pgDir = ".cache/poems/pg";
 const at = process.argv.indexOf("--report"), report = at > 0 ? process.argv[at + 1] : "";
 const OUT = "src/data/poems";
-setWords(new Set(JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8")).words ?? JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8"))));
+const LEXICON = new Set(JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8")).words ?? JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8")));
+setWords(LEXICON);
 const LONGEST = 17000; // words; the epics are in the book library, with chapters
 
 const plain = (/** @type {string} */ s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
@@ -42,7 +45,7 @@ for (const [key, [name, born, died, about, aka]] of Object.entries(POETS)) {
   for (const x of [name, ...(aka || "").split(";").filter(Boolean)]) byName.set(plain(x), key);
 }
 for (const x of ["unknown", "anonymous", "anon", "old song", "traditional", "old carol", "author unknown", "ballad", "old ballad", "old english carol", "from the greek"]) byName.set(x, "anon");
-for (const [x, k] of [["mother goose", "goose"], ["charlotte bronte", "bronte"], ["emily bronte", "bronte"], ["anne bronte", "bronte"], ["emily jane bronte", "bronte"], ["george gordon byron", "byron"], ["lord byron", "byron"], ["george gordon noel byron", "byron"], ["george noel gordon lord byron", "byron"], ["alfred tennyson lord tennyson", "tennyson"], ["alfred lord tennyson", "tennyson"], ["percy b shelley", "shelley"], ["h w longfellow", "longfellow"], ["r l stevenson", "stevenson"], ["william butler yeats", "yeats"], ["h h", "helen-hunt-jackson"], ["helen hunt jackson", "helen-hunt-jackson"], ["thomas stearns eliot", "eliot"], ["t s eliot", "eliot"], ["elizabeth barrett barrett browning", "ebb"], ["dante gabriel charles rossetti", "dgrossetti"], ["ada crapsey", "crapsey"], ["christina g rosetti", "crossetti"], ["lord tennyson", "tennyson"], ["ben johnson", "ben-jonson"]]) byName.set(x, k);
+for (const [x, k] of [["mother goose", "goose"], ["alice gary", "alice-cary"], ["charlotte bronte", "bronte"], ["emily bronte", "bronte"], ["anne bronte", "bronte"], ["emily jane bronte", "bronte"], ["george gordon byron", "byron"], ["lord byron", "byron"], ["george gordon noel byron", "byron"], ["george noel gordon lord byron", "byron"], ["alfred tennyson lord tennyson", "tennyson"], ["alfred lord tennyson", "tennyson"], ["percy b shelley", "shelley"], ["h w longfellow", "longfellow"], ["r l stevenson", "stevenson"], ["william butler yeats", "yeats"], ["h h", "helen-hunt-jackson"], ["helen hunt jackson", "helen-hunt-jackson"], ["thomas stearns eliot", "eliot"], ["t s eliot", "eliot"], ["elizabeth barrett barrett browning", "ebb"], ["dante gabriel charles rossetti", "dgrossetti"], ["ada crapsey", "crapsey"], ["christina g rosetti", "crossetti"], ["lord tennyson", "tennyson"], ["ben johnson", "ben-jonson"]]) byName.set(x, k);
 for (const [k, name, born, died] of /** @type {[string, string, number, number][]} */ ([["helen-hunt-jackson", "Helen Hunt Jackson", 1830, 1885]])) poets[k] = { key: k, name, born, died, about: "", n: 0 };
 /** The poet an anthology names, with the years it gives; a poet new to the library is added. */
 function poetOf(/** @type {string} */ printed) {
@@ -107,6 +110,20 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
     if (i && !/^\W*\p{Lu}{2,}[’'\p{Lu}]* \p{Ll}/u.test(one[0])) continue;
     one[0] = one[0].replace(/^(\W*)(\p{Lu}[\p{Lu}’'-]+(?:[ ,]+(?:\p{Lu}[\p{Lu}’'-]+|[IOA])(?![\p{Ll}]))*)(?=[\s,;:.!?—]|$)/u, (_m, a, b) => a + b.split(" ").map((/** @type {string} */ w, /** @type {number} */ i) => (i === 0 ? w[0] + w.slice(1).toLowerCase() : /^[IO]\b/.test(w) ? w : w.toLowerCase())).join(" "));
   }
+  if (COUNTED.has(book.ref)) for (const b of body) if (Array.isArray(b)) b.forEach((/** @type {string} */ l, /** @type {number} */ i) => { b[i] = l.replace(/(?<=[^\s\d])\s+\d{1,4}$/, ""); });
+  /* Stars that part two stanzas, on a line of their own. */
+  for (let i = body.length - 1; i >= 0; i--) if (Array.isArray(body[i]) && body[i].some((/** @type {string} */ l) => /^[\s*]*\*[\s*]*$/.test(l))) {
+    const parts = [[]]; for (const l of body[i]) if (/^[\s*]*\*[\s*]*$/.test(l)) parts.push([]); else parts.at(-1)?.push(l);
+    body.splice(i, 1, ...parts.filter((x) => x.length));
+  }
+  if (TURNED.has(book.ref)) body.splice(0, body.length, ...unturn(body, LEXICON));
+  if (STEADY.has(book.ref)) body.splice(0, body.length, ...unturnNames(body));
+  /* The sisters who wrote a book together set their letters under their poems. */
+  const end = body.at(-1);
+  if (book.ref === 77549 && Array.isArray(end) && /^[aj]\.t\.$/i.test(end.at(-1).trim())) end.pop();
+  /* A line in brackets, alone over the first stanza, says what the poem is. */
+  const over = Array.isArray(body[0]) && body.length > 1 && !p.sub && p.title && body[0].length === 1 ? /^_?\((.*)\)\.?_?$/.exec(body[0][0].trim())?.[1] : "";
+  if (over) { body.shift(); p = { ...p, sub: over.replace(/_/g, "").replace(/\.$/, "") }; }
   const lines = linesOf(body);
   const row = { ...p, body, poet: p.poet || o.poet, book: book.i, child: o.child ? 1 : 0 };
   let title = capital((p.title || "").replace(/_/g, "").replace(/\u00ad/g, "").replace(/[*†]+$/, "").trim()), sub = capital((p.sub || "").replace(/_/g, "").replace(/\u00ad/g, "").trim());
@@ -161,7 +178,7 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
     row.byFirst = 1;
     if (num) sub = [o.each || (p.over || []).at(-1) || "", num].filter(Boolean).join(" "); 
   }
-  row.title = typeset(title); row.sub = sub.length > 140 ? "" : sub; row.first = first; row.words = words; row.n = lines.length; row.tr = o.tr || "";
+  row.title = typeset(title).replace(/\u2060/g, ""); row.sub = sub.length > 140 ? "" : sub; row.first = first; row.words = words; row.n = lines.length; row.tr = o.tr || "";
   poems.push(row);
 }
 
@@ -248,6 +265,7 @@ for (const [id, name, year, o] of /** @type {any[]} */ (MANY)) {
 
 // Names the books give that nobody would look for.
 const RENAME = /** @type {Record<string, [string, string?]>} */ ({
+  "crane|i explain the silvered passing of a ship": ["I Explain the Silvered Passing of a Ship"],
   "henley|out of the night that covers me": ["Invictus"], "holmes|ay tear her tattered ensign down": ["Old Ironsides"], "longfellow|listen my children and you shall hear": ["Paul Revere’s Ride", "The Landlord’s Tale"],
   "tennyson|sweet and low sweet and low": ["Sweet and Low"], "clement-clarke-moore|twas the night before christmas when all": ["A Visit from St. Nicholas"], "burns|scots wha hae wi wallace bled": ["Scots Wha Hae", "Robert Bruce’s March to Bannockburn"],
   "wordsworth|i wandered lonely as a cloud": ["I Wandered Lonely as a Cloud", "Daffodils"], "clement-moore|twas the night before christmas when all": ["A Visit from St. Nicholas"],
@@ -259,6 +277,13 @@ const pieceOf = (p) => { const m = p.byFirst && PIECE.exec(p.sub || ""); return 
 for (const p of poems) { const k = pieceOf(p); if (k) group.set(k, (group.get(k) || 0) + 1); }
 for (let i = poems.length - 1; i >= 0; i--) { const k = pieceOf(poems[i]); if (k && group.get(k) < 4) { drop("a part that cannot say so", poems[i]); poems.splice(i, 1); } }
 
+/* Poems whose names have grown since they were given an address. */
+const ADDRESS = /** @type {Record<string, string>} */ ({
+  "james-russell-lowell--the-vision-of-sir-launfal-part-second": "james-russell-lowell--prelude-to-part-second",
+  "stephen-crane--i-have-heard-the-sunset-song-of-the-birches": "stephen-crane--i-have-heard-the-sunset-song-of-the",
+  "stephen-crane--there-was-a-land-where-lived-no-violets": "stephen-crane--there-was-a-land-where-lived-no",
+  "stephen-crane--when-the-prophet-a-complacent-fat-man": "stephen-crane--when-the-prophet-a-complacent-fat",
+});
 const ids = new Set();
 for (const p of poems) { const k = `${p.poet}|${plain(p.first)}`; for (const [x, [t, s]] of Object.entries(RENAME)) if (k.startsWith(x)) { p.title = t; p.sub = s || ""; delete p.byFirst; } }
 for (const p of poems) {
@@ -266,7 +291,8 @@ for (const p of poems) {
      is /poem/<poet>/<title>/, and an id is at most 80 letters, digits and
      hyphens everywhere on the site. */
   const who = slug(poets[p.poet].name).slice(0, 36).replace(/-+$/, "");
-  const base = `${who}--${slug(p.title).split("-").slice(0, 9).join("-").slice(0, 71 - who.length).replace(/-+$/, "") || "poem"}`;
+  const named = `${who}--${slug(p.title).split("-").slice(0, 9).join("-").slice(0, 71 - who.length).replace(/-+$/, "") || "poem"}`;
+  const base = ADDRESS[named] || named;
   let id = base, k = 2;
   while (ids.has(id)) id = `${base}-${k++}`;
   ids.add(id); p.id = id;
@@ -286,6 +312,18 @@ poems.sort((a, b) => (order.get(a.poet) || 0) - (order.get(b.poet) || 0) || a.wa
 
 // --- writing -------------------------------------------------------------------------------------------------------------------
 
+/* An address the site has given is not lost: a poem that goes or takes
+   another name is written down in engine/poem-id.js, where old links look. */
+const before = existsSync(OUT) ? readdirSync(OUT).flatMap((f) => JSON.parse(readFileSync(join(OUT, f), "utf8")).poems.map((/** @type {any} */ p) => p.id)) : [];
+const lostIds = before.filter((/** @type {string} */ id) => !ids.has(id) && !MOVED_POEMS[id] && !GONE_POEMS[id]);
+if (lostIds.length) throw new Error(`These poems would lose their addresses. Name each in MOVED_POEMS or GONE_POEMS (src/assets/js/engine/poem-id.js): ${lostIds.join(", ")}`);
+for (const [id, was, is] of MENDED) {
+  const p = poems.find((x) => x.id === id), text = p?.body.map((x) => (Array.isArray(x) ? x.join("\n") : `\0${JSON.stringify(x)}`)).join("\n\n");
+  /* A mend that joins two lines holds whatever the second one's indent. */
+  const seen = text && new RegExp(was.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\n(?![\n\t])/g, "\n\t*")).exec(text)?.[0];
+  if (!text || !seen) throw new Error(`${id}: "${was}" is not in its book any more; take its mend out of scripts/verse/mended.mjs`);
+  p.body = text.replace(seen, () => is).split("\n\n").map((x) => (x[0] === "\0" ? JSON.parse(x.slice(1)) : x.split("\n")));
+}
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const put = (f, v) => writeFileSync(join(OUT, f), v);

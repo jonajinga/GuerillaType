@@ -1,16 +1,18 @@
 ## Subjects
 
-A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. Biology is the first. Its units are *The cell*, for age 11 and up, and *Making proteins* and *DNA and genes*, for age 14 and up.
+A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. There are two subjects, Biology and Chemistry. Each is made of units, and the first page of a unit gives the age it is for.
 
 ### How a unit goes
 
-Press **Learn**, then **Subjects**, choose a unit, and press **Start**.
+Press **Learn**, then **Subjects**, choose a unit, and press **Start**. A subject is one card, with the count of its units done. Press it to fold its units away, or to open them. A done unit has a check, and the next one a dot.
 
 1. **Type the sentences.** Each word that names a part adds it to the picture. A wrong key waits for the right one, and nothing counts down.
 2. **Type the words.** Each new word stands above its meaning. Type it once, and the next one comes. **Go to the check** passes over them.
 3. **Take the check.** The sentences are gone, and so are the names in the picture. Type each answer and press **Check**. **First letter** gives you a start.
 
 An answer needs its key word and not a whole sentence. Capital letters do not matter, and a small slip in a long word is still right: you see how it is spelled. After each answer you read why. The unit is done when you have taken its check, whatever the count.
+
+At the end you see how many you had right, with the speed and the accuracy of the sentences, or the words you typed and how many without a slip. **Look at again** shows what you missed: press one, and the picture goes back to the sentence that drew it. **Known** lists the rest. **Take the check again** asks four questions.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -23,7 +25,7 @@ An answer needs its key word and not a whole sentence. Capital letters do not ma
 
 ### The check comes back
 
-The check comes back two days later, and again a week after that, with four questions. The words you missed are asked first. Remembering a thing after a few days teaches more than reading it twice. The unit's row on [Subjects](/courses/) then says **Check due**.
+The check comes back two days later, and again a week after that, with four questions. The words you missed are asked first. Remembering a thing after a few days teaches more than reading it twice. The unit's card on [Subjects](/courses/) then says **Check due**, and so does the subject's.
 
 To stop this, turn off **Checks come back** at the foot of the [Subjects](/courses/) page.
 
@@ -37,4 +39,4 @@ Every sentence, word, and question names its sources, which are pages of public 
 
 ### What a unit keeps
 
-This browser keeps the day you typed a unit, how many answers were right, and the day the check comes back. It also keeps the words you missed, and those never leave it. Your answers are not kept. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.
+The sentences you typed are a run in your [stats](/stats/), as other practice is. This browser also keeps the day you typed a unit, how many answers were right, and the day the check comes back. It keeps the words you missed in a check too, and those never leave it. Your answers are not kept. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.

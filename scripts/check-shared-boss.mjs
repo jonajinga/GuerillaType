@@ -162,7 +162,7 @@ console.log("\n## D. The site's source");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/camp-boss\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/you\.title\("Boss", "Camps", "\/camps\/", "boss-help"/.test(page), "it goes back to Camps");
   chk(page.includes(`"2,000 for each member, so a small camp can win."`) && HEALTH_PER_MEMBER === 2000 && page.includes("up to 500 a run") && RUN_CAP === 500, "its help says the rules' numbers");
-  chk(/id="boss-type" href="\/ranked\/"[^>]*>Type to hurt the boss</.test(page), "Type to hurt the boss opens the ranked runs");
+  chk(/id="boss-type"[^>]* href="\/ranked\/"[^>]*>Type to hurt the boss</.test(page), "Type to hurt the boss opens the ranked runs");
   chk(!/\/camp-boss\//.test(read("src/_data/navigation.js")), "no menu row: what a camp does stays on its own rows inside Camps (release 76, M.4)");
   const gp = read("src/assets/js/pages/groups-page.js");
   chk(/if \("boss" in g\)/.test(gp) && /a\.href = `\/camp-boss\/\?group=\$\{encodeURIComponent\(g\.id\)\}`;/.test(gp), "each camp on Camps has a Boss row to its boss, when the service sends one");

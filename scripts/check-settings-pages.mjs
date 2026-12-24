@@ -113,6 +113,8 @@ const later = {
   "account": [...(ACCOUNTS ? ["push-reminders"] : [])],
   "accessibility": [ /* Recent searches in Find a setting (release 413, 6006db98), the Motion switch (6ec4ddd5, 11 December 2026) */
     "pref-recentSearches", "pref-motion"],
+  /* A new picture each day, with the chooser by kinds (plans/background-pictures.md) */
+  "look": ["pref-dailyPicture"],
   "sound": [ /* The games' own sounds and their volume (plans/games.md, G3; December 22, 2026) */
     ...(GAME_SOUNDS ? ["pref-gameSounds"] : []),
     /* Stop after, for the background sound (release 797) */
@@ -121,6 +123,7 @@ const later = {
 /* The ids that come with a later setting besides its own and its name's. */
 const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
+  "pref-dailyPicture": ["background-daily", "background-look", "pref-dailyPicture-note", "bg-grid-kind", "bg-grid-pictures", "own-address"],
   "pref-gameSounds": ["pref-gameSoundVolume"],
   "pref-saveResults": ["result-saving"],
   "pref-bestSound": ["best-preview", "best-show", "best-show-open", "best-show-value", "best-show-page", "best-show-page-title"],
@@ -175,6 +178,8 @@ const switchedOff = new Set([
    to an alias that leads to what took its place. */
 const retired = new Set([
   /* Mixed languages: up to ten lists in Word list instead (release 653) */
+  /* The chooser's one scrolling box, now rows of kinds (bg-grid-pictures) */
+  "bg-grid-scroll",
   "pref-mod-mixed", "pref-mod-mixed-name", "pref-mod-mixed-hint", "pref-modList1", "pref-modList2", "pref-modList3", "pref-modList4",
 ]);
 for (const g of groups) {
@@ -338,7 +343,7 @@ try {
   console.log("\nC. old addresses");
   {
     const sample = [
-      ["pref-background", "look", "pref-background"], ["set-layout", "keyboard", "set-layout"], ["pref-haptics", "sound", "pref-haptics"],
+      ["pref-background", "look", "pref-background-open"], ["set-layout", "keyboard", "set-layout"], ["pref-haptics", "sound", "pref-haptics"],
       ["daily-goal", "after-a-run", null], ["results-card", "after-a-run", null], ["cursor", "while-you-type", null],
       ["modifiers", "typing-test", null], ["notifications", ACCOUNTS ? "account" : null, null], ["look", "look", null],
       ["pref-haptics-hint", "sound", "pref-haptics"], ["preset-save", "profile-and-data", null], ["pref-singleKeyShortcutsOff", "accessibility", "pref-singleKeyShortcutsOff"],

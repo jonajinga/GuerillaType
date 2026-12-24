@@ -216,7 +216,7 @@ await p.click("#who-make-go");
 
 /* ---------------- B ---------------- */
 console.log("\nB. the adult's place put away");
-chk(await at(p, "child") === "child" && new URL(p.url()).pathname === "/practice/", "the child's place opens, on Practice", p.url());
+chk(await at(p, "child") === "child" && new URL(p.url()).pathname === "/child/", "the child's place opens, on the child's own page", p.url());
 await settled(p);
 await tab.waitForURL("**/who/", { timeout: 8000 }).catch(() => {});
 chk(new URL(tab.url()).pathname === "/who/" && !(await tab.textContent("main")).includes(MARK), "the other tab has left what it showed", tab.url());
@@ -255,7 +255,7 @@ await p.goto(`${B}/practice/?duel=abc`); await p.waitForURL("**/who/**", { timeo
 chk(new URL(p.url()).pathname === "/who/", "and so does Practice asked for a duel");
 for (const w of [1280, 390]) {
   await p.setViewportSize({ width: w, height: 844 });
-  for (const path of ["/", "/practice/", "/lessons/", "/library/", "/games/", "/stats/", "/settings/", "/today/", "/menu/you/", "/menu/compete/", "/menu/learn/", "/families/join/", "/guide/", "/about/"]) {
+  for (const path of ["/", "/child/", "/first-keys/", "/practice/", "/lessons/", "/library/", "/games/", "/stats/", "/settings/", "/today/", "/menu/you/", "/menu/library/", "/menu/learn/", "/families/join/", "/guide/", "/about/"]) {
     await p.goto(B + path); await settle(350);
     const open = await p.$('[aria-controls="picture-menu"]:visible');
     if (open) { await open.click().catch(() => {}); await settle(250); }
@@ -268,7 +268,7 @@ for (const w of [1280, 390]) {
     if (bad.length) chk(false, `${path} at ${w}: no link to what is left out, and nothing of the adult's`, bad.join(", "));
   }
 }
-chk(true, "fourteen pages and your picture's menu looked over, at 1280 and 390 px");
+chk(true, "sixteen pages and your picture's menu looked over, at 1280 and 390 px");
 await p.setViewportSize({ width: 1280, height: 900 });
 const typeRun = async (q) => {
   await q.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
