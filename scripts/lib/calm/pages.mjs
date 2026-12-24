@@ -98,6 +98,8 @@ export const PAGES = [
   { slug: "courses", url: "/courses/", builds: BOTH },
   { slug: "course-unit", url: "/courses/unit/?c=biology&u=1", builds: BOTH, wait: "#story[data-ready]" },
   { slug: "games", url: "/games/", builds: BOTH },
+  /* A race of two at one keyboard (plans/families.md, F7). */
+  { slug: "race-of-two", url: "/games/race-of-two/", builds: BOTH, wait: "#duo[data-ready]" },
   { slug: "game", url: "/practice/game/", builds: BOTH },
   { slug: "race", url: "/practice/race/", builds: BOTH },
   { slug: "boss", url: "/practice/boss/", builds: BOTH },

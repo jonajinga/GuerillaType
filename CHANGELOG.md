@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (race-of-two): two at one keyboard (2026-12-24)
+
+- F7 of plans/families.md, for one computer. /games/race-of-two/ splits the keyboard in two halves by the keys themselves (`ROW_CODES`), whatever the layout, and gives each half words it can type (games/two/words.js, or the chosen language's commonest). A half with fewer than 24 words makes it By turns.
+- Each road is 30 seconds of its driver's usual, found in a warm-up and refined by each race, so one train is the usual of both. It takes the place of the kites and the cloud in the plan.
+- Two letters skipped into one while the other player has a key down is a key the keyboard lost: it is given back, and four or more of them, over 5 in 100, offer By turns.
+- The road and the cars are Typing Race's (games/course/), with a second driver and a train.
+- The gate counts the flashing of whole races, slow and quick, wide and narrow, by `scripts/lib/flash.mjs`: two in a second at most. The road was first five near the finish; it is shorter now, its land blurs as it passes, and the sight moves slowly.
+- `gt:two` holds the two names and the way of racing, on this computer alone, for 90 days. No speed is kept or sent. The new gate, `race-of-two`.
+
+## Release TBA: Typing Race on a road (2026-12-24)
+
 ## Release 912: Boss Battle, Boss raid, and Tug of War on painted stages (2026-12-24)
 
 - Joins after Typing Race and Typing Golf. The owner asked that the new art, motion, and sound reach every game.

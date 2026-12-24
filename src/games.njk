@@ -45,6 +45,11 @@ pageSlug: games
       {%- if site.accounts.enabled %}<span class="game-item__place" data-game-place="{{ g.id }}" hidden></span>{% endif %}
     </a>
     {%- endfor %}
+    {#- Two at one keyboard (plans/families.md, F7). It keeps no best. -#}
+    <a class="game-tile" href="/games/race-of-two/">
+      <span class="game-tile__icon" aria-hidden="true">{% inlineSvg "races" %}</span>
+      <span class="game-tile__title">A race of two</span>
+    </a>
     {#- Boss raid and Tug of War, on one page of their own. Listed once
         friends can play there. -#}
     {%- if site.accounts.enabled and site.playRooms %}
