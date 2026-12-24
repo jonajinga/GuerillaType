@@ -6,6 +6,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.
 - The 254 old ballads stay closed there as a kind. They were not read one by one.
+## Release TBA (child-settings): a child's place has only its own settings (2026-12-24)
+
+- In a child's place, Settings holds what belongs to that place. Account, and Profile and data, are the adult's, wherever they are opened from.
+- What deletes, imports, or makes and takes out places asks first whose place is open (`adultsOnly`, `room.js`), so it holds for every page and tab.
+- New gate `child-settings`, run in both builds.
 
 ## Release TBA (child-library): a child's place has the children's books alone (2026-12-24)
 

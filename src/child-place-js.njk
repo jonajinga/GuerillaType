@@ -81,8 +81,10 @@
     "/data/rhymes.json": function (d) { return Array.isArray(d) ? d.filter(function (s) { return !shut["rhyme:" + s.id]; }) : d; },
     "/data/quotes.json": function (d) { return d.filter(function (q) { return quotes[q.id]; }); },
     "/data/quotes-list.json": function (d) { d.rows = d.rows.filter(function (r) { return quotes[r[0]]; }); return d; },
-    /* No switch to type out of Wikipedia. */
-    "/data/commands.json": function (d) { d.rows = d.rows.filter(function (r) { return r.mod !== "wiki"; }); return d; },
+    /* Settings a child's place has not are not found there. */
+    "/data/settings.json": function (d) { d.find = d.find.filter(function (r) { return open("/settings/" + r.group + "/"); }); return d; },
+    /* No switch to type out of Wikipedia, and none of a page turned away. */
+    "/data/commands.json": function (d) { d.rows = d.rows.filter(function (r) { return r.mod !== "wiki" && open(r.page || "/"); }); return d; },
     "/data/quotes-passages.json": function (d) { return some(d, quotes); },
   };
   var FAMILIES = [
@@ -106,10 +108,10 @@
   ];
   var ask = window.fetch;
   window.fetch = function (what, how) {
-    var path = "", host = ""; try { var u = new URL(typeof what === "string" ? what : what.url || String(what), location.href); path = u.pathname; host = u.hostname; } catch (e) { /* the browser says so itself */ }
+    var path = "", host = "", here = false; try { var u = new URL(typeof what === "string" ? what : what.url || String(what), location.href); path = u.pathname; host = u.hostname; here = u.origin === location.origin; } catch (e) { /* the browser says so itself */ }
     var m = /^\/data\/books\/([^/]+)\//.exec(path), s = ""; if (m) { try { s = decodeURIComponent(m[1]); } catch (e) { s = ""; } }
     /* Lines of dialogue come out of every novel. */
-    if (/(^|\.)wikipedia\.org$/.test(host) || (m && !text(s)) || /^\/data\/(dialogue|eb1911|wikipedia)\//.test(path)) return Promise.resolve(new Response("", { status: 404 }));
+    if (/(^|\.)wikipedia\.org$/.test(host) || (here && AWAY.test(path)) || (m && !text(s)) || /^\/data\/(dialogue|eb1911|wikipedia)\//.test(path)) return Promise.resolve(new Response("", { status: 404 }));
     var f = Object.prototype.hasOwnProperty.call(LISTS, path) ? LISTS[path] : (FAMILIES.filter(function (x) { return x[0].test(path); })[0] || [])[1];
     if (!f) return ask.apply(this, arguments);
     return ask.apply(this, arguments).then(function (r) {
