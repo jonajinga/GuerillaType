@@ -328,6 +328,8 @@ const BOTH_BUILDS = ["boot-recovery", "keyboard-one-for-one", "page-marks", "sma
   /* The Library's front (phase 5 of the Apple way): its parts are the
      menu's Library links, which differ by build. */
   "library-shelves",
+  /* The endless show of Fireworks, whose Stats and guide differ by build. */
+  "fireworks-endless",
   /* Skyline Guard (release 127) is checked in both builds, as asked. */
   "skyline-guard",
   /* The record, Typing Race's ghost: a race against a stand-in service with
@@ -481,7 +483,7 @@ function gatesFor(files, at = () => "") {
       for (const g of ALL.filter((x) => /^og-|^share-|stats-share|item-pages|short-links/.test(x))) add(g, f);
     }
     /* What comes from others, and its notices (check-licenses). */
-    if (/^(src\/assets\/vendor\/|src\/data\/words\/|src\/data\/quiz\/|lib\/wordlist-registry\.js|src\/assets\/js\/engine\/(sounds|bg-catalog|backgrounds|space-backgrounds)\.js|workers\/api\/package-lock\.json|THIRD-PARTY-NOTICES\.md|LICENSES\.md)/.test(f)) add("licenses", f);
+    if (/^(src\/assets\/vendor\/|src\/data\/words\/|src\/data\/quiz\/|lib\/wordlist-registry\.js|src\/assets\/js\/engine\/(sounds|bg-catalog|bg-running|bg-hosted|backgrounds|space-backgrounds)\.js|workers\/api\/package-lock\.json|THIRD-PARTY-NOTICES\.md|LICENSES\.md)/.test(f)) add("licenses", f);
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "poems", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }

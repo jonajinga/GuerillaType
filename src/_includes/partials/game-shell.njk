@@ -38,12 +38,18 @@
     {% infoSheet "page-about", "How to play " + g.title, g.title | slugify %}<p class="info-sheet__lede">{{ g.goal }}</p>{% endinfoSheet %}
     {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
     <div class="gx-start__panel">
-      <div class="tabs gx-modes" role="group" aria-label="Mode">
-        {%- set tabs = [] %}{% for m in g.modes %}{% if not m.endlessOf %}{% set tabs = (tabs.push(m), tabs) %}{% endif %}{% endfor %}
+      {%- set tabs = [] %}{% for m in g.modes %}{% if not m.endlessOf %}{% set tabs = (tabs.push(m), tabs) %}{% endif %}{% endfor %}
+      <div class="tabs gx-modes{% if tabs[0].icon %} gx-modes--icons{% endif %}" role="group" aria-label="Mode">
         {%- for m in tabs %}
-        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="gx-mode__label">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best" data-gx-best></span></button>
+        <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"{% if m.icon %} data-tip="{{ m.label }}" data-tip-quiet{% endif %}>{% if m.icon %}{% inlineSvg m.icon, 24 %}{% endif %}<span class="gx-mode__label{% if m.icon %} visually-hidden{% endif %}">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best{% if m.icon %} visually-hidden{% endif %}" data-gx-best></span></button>
         {%- endfor %}
       </div>
+      {%- if tabs[0].icon %}
+      {#- Modes drawn as icons (Fireworks; the owner, December 23, 2026):
+          the chosen one's name and bests stand under the row. Each key
+          holds the same words for a screen reader, so this is for the eye. -#}
+      <p class="gx-now" id="gx-now" aria-hidden="true"><b>{{ tabs[0].label }}</b></p>
+      {%- endif %}
       <p class="gx-start__line" id="gx-mode-line" role="status" hidden></p>
       {#- Save results off (release 517): one plain line, so nobody forgets. -#}
       <p class="gx-start__line" id="gx-save-off" hidden>Results are not being saved. <a href="/settings/after-a-run/#pref-saveResults">Save results</a> is off.</p>

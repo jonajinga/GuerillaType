@@ -14,6 +14,71 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `typing-perf` has the heaviest build there is ("whole").
 - New gate: `keyboard-one-for-one`. It draws the same builds on both pages, for each form, at 390 and 1440 px, in both themes, and compares them part by part.
 
+## 924 pictures leave the deploy (2026-12-24)
+
+- The large pictures of the backgrounds, of space, and of the myths are served from the data host, as the covers are (`PICTURE_DIRS` in `lib/data-origin.js`), so a deploy sends 924 files fewer. `scripts/r2-sync.mjs` must send them before the release goes live. No visitor sees a change.
+- The small ones stay on the site, since a page shows them at once: the 20 sheets of the backgrounds' chooser and the 136 thumbnails on /myths/. That page and the chooser reach for the data host as they open (`dataConnect`, `reachData`), so the first large picture does not wait for the connection.
+- Offline keeps what it kept: the service worker asks for these pictures by CORS and keeps the answer at its own size. A background saved before the move, in the copy the first paint reads, finds its new address.
+
+## Release 835: how traits pass from parent to child (2026-12-23)
+
+- Biology's fifth unit, Heredity, for age 14 and up (art/stories/heredity.mjs, art/subjects/biology-heredity.mjs). Nine sentences, six terms, and six questions, read five times by somebody who had not written them, and signed (notes/boards/stories/unit-heredity.md). Approved by the coordinating session in the owner's place.
+- It is the first of the group "From parent to child", whose name shows once it has two units.
+
+## Release 834: Fireworks without end (2026-12-23)
+
+- The owner asked for an endless mode for Fireworks, and approved it: "bests of time and score should be made available". The rules are `places` in games/fireworks-rules.js, 240 new sentences are in games/fireworks-more.js, and the crowd on the hill is in games/fireworks-sky.js. plans/games.md has the figures.
+- A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
+- The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
+- New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
+
+## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
+
+- 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
+- The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
+- The site's own Goldberg pieces and the Nocturne Op. 9 No. 2 are credited to their collections too. Their files and ids stay.
+- `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
+- A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
+
+## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
+
+- `viz/chart.js` takes one or more views, each a way to measure along the foot; the run's are Seconds and Words (`stats/run-detail.js`). Along the words each point is the word's own speed, with a gap where it has none. The second chart, in Words, is gone (`drawSessionChart` in practice-boot.js).
+- A strip under a chart of more than 30 places shows the whole and the stretch in view, between two handles, each a slider that speaks its place. A drag, a pinch, a pulled handle, and plus and minus all change the stretch, of five places at least; 0, a double click, and Whole run show all of it. The table holds the stretch in view. In 30 seconds or fewer each second with a mistake has its own cross.
+- The view is kept as `preferences.charts.run.view`; the stretch is not, so each run opens whole.
+- check-chart gains look closer (M) and Seconds or Words (N). Gates that read the second chart read the first.
+
+## Release 831: how cells get energy, and a shelf for the units (2026-12-23)
+
+- Biology's fourth unit, How cells get energy, for age 14 and up (art/stories/how-cells-get-energy.mjs, art/subjects/biology-energy.mjs). Nine sentences, six terms, and six questions, read three times at their sources and signed (notes/boards/stories/unit-how-cells-get-energy.md). Approved by the coordinating session in the owner's place.
+- The Subjects page shows each unit by its own picture, in named groups, and counts the units done of those on the page.
+
+## Release 830: what a story says when it ends (2026-12-23)
+
+- The owner approved the drawings: "yes to both, build the keys and the last page". Speed, accuracy, and time beside the story's best, or the gentler form, words typed and how many without a slip, which a child's place shows first (story/last-page.js, story/last-run.js).
+- A finished story, and the sentences of a unit, are runs: mode "story" or "subject", with `st` for which (story/save-run.js, engine/session-recorder.js). They count as other practice does, set no best of a test, and feed no measured speed. History names them, and By kind of typing has a row for each.
+- A slip is a letter wrong at the first press; a stop counts as three seconds at most; time typed keeps its one second.
+- storiesDone keeps the time of the best run beside its speed and accuracy. The privacy page says so.
+- A unit's last page is the same page, with what to look at again beside its picture.
+
+## Release 829: 53 more books (2026-12-23)
+
+- The next 53 books from Project Gutenberg, by `scripts/import-gutenberg.mjs`, which has learned four things: a paragraph of short lines that begin with capitals is verse, and keeps its lines; a table of one cell is only a way to center a verse; notes gathered at a chapter's end behind "(return)" are left out; and a long paragraph is not cut after "p." or "vol.". A book's row may now say `marks`, what is taken out wherever it stands, and `leave`, paragraphs that are left out.
+- The first 157 were read again by the same rules. About 45 changed, most by a verse that has its lines back; the notes at the ends of _The Wars of the Jews_ and _Four Arthurian Romances_, and the errata of one book of letters, are gone. A few have a paragraph or so fewer, so this should go out together with the first 157.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all 53, and what they found was mended or left as the book's own. The books were not read whole.
+- Left out for how they are made: a treatise on painting in 368 pieces, a novel of four hundred headings, a book of letters with no headings, and two collections whose stories bear their tellers' names as titles.
+
+## Release 828: 157 more books (2026-12-23)
+
+- `scripts/import-gutenberg.mjs` reads Project Gutenberg's web pages, which mark their headings, notes, and page numbers as the plain texts do not. It finds the chapters by the page's own headings, leaves out notes, captions, page numbers, contents, and publishers' lists, and hands the rest to the Standard Ebooks importer, so both kinds of book are cut and checked by the same rules. `scripts/lib/gutenberg-books.json` lists the books, with what each needed said of it, and `scripts/fetch-gutenberg.mjs` saves the pages from a mirror Gutenberg names for programs.
+- The library has 1,722 books on its list with these. A new book is one page on the site's host and two files on the data host, and the 157 are 82 MB of text, about 30 MB as the repository packs it.
+- The built site with its reading data passes 20,000 files, which `MAX_WHOLE` now allows, to 24,000. What a deploy sends stays under 13,000. A copy of the site on Cloudflare Pages' free plan now needs a data host of its own; `docs/your-own-copy.md` says so.
+- Every book holds every word it was given (0 missing, 0 extra), and what was left out before that is listed for each in its report, which was searched for passages that belong to the book.
+- Read in samples by second readers (coding agents, not people): 43,000 words of the first 25 books, then three passages from each of the rest. The faults they found, footnotes in the text, lost first letters, lines of title pages, lists of contents, and words in capitals, became rules for every book. The books were not read whole.
+- Left out of the batch for faults or for what they say: a treatise on color full of diagrams, a school reader printed with its words cut into syllables, a handbook of speaking whose exercises point to its own pages, and a businessman's memoir that turns on Jews.
+- The descriptions are our own, and a book page says where its text is from. A book with no cover picture has one drawn in CSS from its title.
+- `sync-standard-ebooks.mjs check` asks GitHub for the list of repositories, in place of the site's feed. It is not tested yet.
+
 ## Release 827: choices side by side are keys when touched (2026-12-23)
 
 - The second release of plans/keys.md. Every segmented choice (Stats, Settings, the games, the Shop, the lists), the mode bar with the sheet it becomes on a phone, and a run's tools come up as keys under the pointer or the focus and go flat with the press. The chosen one is a key held down.
@@ -27,6 +92,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `games/scenery/light.js` and `kit.js` come from the Fireworks game's branch as they are; `scenery/woods.js` is new beside them.
 - `lib/og/figure.js`: a person's figure in what they wear, from a side, the front and behind. The keeper is the player's own picture through it. It has no gate of its own yet; that is owed before another page uses it.
 - The owner set the limit of five stage colors aside for this ground (docs/rules.md, December 23, 2026). The gate's sentence on reduced motion changes with it: the keeper stands still by the fire and no longer vanishes. A new check holds the kept picture's painting under a quarter of a second.
+- Four mends to release 826, on review, in `games/fire-stage.js`: the bank is short broken lengths of earth with gaps and fallen stones, not two rails; the fall comes over a face of rock from a spring above the pool; the Elder has a pale edge of moon and a lantern's glow within, whatever the ring of light says, so it is known at a glance on a phone; trees and ferns overlap the frame's edges, shadows are longer, and a few fireflies drift.
+- The four kinds no night uses yet (fox, wolf, hedgehog, toad) move to `games/fire-figures-more.js`, which nothing loads until a night has them. `fire-figures.js` goes from 47 KB to 28.
+- `scripts/check-figure.mjs` (`npm run figure`), the gate owed for `lib/og/figure.js`: every character, view, pose, turn and crop; every item a picture can wear, in every view; a flag keeps its hand; no worn piece outside the figure's box. It found that wide items reached outside the box, and the box is widened.
 
 ## Release 825: the reports on a phone, as tiles (2026-12-23)
 
@@ -8141,7 +8209,7 @@ All of this shows only with accounts on.
 
 ## Background sound (2026-11-08)
 
-- A steady sound to type to, under Settings, then Sound, then Background sound, and in the More menu's Sound list: brown, pink or white noise, rain, a fan or waves made in your browser; recordings of rain, a forest, a cafe and waves on a pebble beach; and ten calm pieces of music (lo-fi by HoliznaCC0, ambient piano by The Cynic Project, Bach's Goldberg Aria and a variation played by Kimiko Ishizaka, two Chopin nocturnes from Musopen), one at a time or all of them shuffled. Every recording is CC0 or in the public domain, and each is credited where it plays and on the license page.
+- A steady sound to type to, under Settings, then Sound, then Background sound, and in the More menu's Sound list: brown, pink or white noise, rain, a fan or waves made in your browser; recordings of rain, a forest, a cafe and waves on a pebble beach; and ten calm pieces of music (lo-fi by HoliznaCC0, ambient piano by The Cynic Project, Bach's Goldberg Aria and a variation from Open Goldberg Variations, two Chopin nocturnes from Musopen), one at a time or all of them shuffled. Every recording is CC0 or in the public domain, and each is credited where it plays and on the license page.
 - Nothing plays by itself. Press play in Settings or in the menu, or the new sound button beside More, which shows only while a sound is chosen. It has its own volume, 30% at first, apart from the key sounds'.
 - The sounds made in your browser download nothing and work offline. A recording downloads from this site only when you play it, and the browser keeps it for next time; music streams as it plays.
 - Leaving a page stops the sound; the next typing page or the reader offers it again with one press, and music goes on from the same track. Turn on Start with my first key and the first key of a test starts it instead. Pausing it keeps it paused in that tab.

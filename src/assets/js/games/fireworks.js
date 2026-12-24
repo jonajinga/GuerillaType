@@ -11,8 +11,12 @@
    Sounds are named calls to the shell's game sounds (api.sound), and
    the pace is the shell's Pace (api.pace).
 
+   ENDLESS plays the three places in turn before a crowd
+   (fireworks-rules.js). Its further sentences load with it.
+
    What the sky was told is kept as a list, so the end card can play the
-   show again in about twenty seconds without the text. */
+   show again in about twenty seconds without the text. An endless show
+   keeps no such list: it would grow for as long as the show does. */
 
 import sounds from "./fireworks-sounds.js";
 import { createSky } from "./fireworks-sky.js";
@@ -20,6 +24,8 @@ import { shellSvg } from "./fireworks-shapes.js";
 import { placeOf, PLACES, FINALE_WORDS } from "./fireworks-lines.js";
 import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow } from "./fireworks-rules.js";
 import { PACE } from "./pace.js";
+import { lastedText } from "./lasted.js";
+import { ruleText } from "../util/speed-unit.js";
 import { getActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
 
@@ -40,10 +46,12 @@ export default {
   sounds,
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .",
-  hud: [{ id: "act", label: "Act" }, { id: "score", label: "Score" }],
-  startSay: (mode) => `${placeOf(mode).name}. Type each line. A word with no wrong key launches a rocket. Enter sets off what you hold.`,
+  hud: (mode) => [...(mode === "endless" ? [{ id: "time", label: "Time" }, { id: "crowd", label: "Crowd" }] : [{ id: "act", label: "Act" }]), { id: "score", label: "Score" }],
+  startSay: (mode) => mode === "endless" ? "Type each line. Clean words bring people to watch, and slow typing sends them home. Enter sets off what you hold." : `${placeOf(mode).name}. Type each line. A word with no wrong key launches a rocket. Enter sets off what you hold.`,
 
-  create(api, mode) {
+  async create(api, mode) {
+    const endless = mode === "endless";
+    const places = endless ? (await import("./fireworks-more.js")).ENDLESS_PLACES : null;
     const place = placeOf(mode), pace = api.pace || PACE.start;
     const rand = api.rand || Math.random;
     const sound = (name, how) => api.sound(name, how);
@@ -77,7 +85,7 @@ export default {
 
     const sky = createSky(stage.querySelector("canvas"), { place: place.id, reduced: api.reduced, rand });
     const record = [];
-    const tell = (kind, o) => { record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); play(sky, kind, o); };
+    const tell = (kind, o) => { if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); play(sky, kind, o); };
 
     let lines = 0, colors = PAIRS[0][0], titleLeft = 0;
     function title(text) { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = 1900; }
@@ -95,10 +103,30 @@ export default {
         if (n) sound("wave");
       },
       line({ text }) {
-        const pairs = PAIRS[Math.min(2, s.act)];
+        const pairs = PAIRS[endless ? (s.part - 1) % PAIRS.length : Math.min(2, s.act)];
         colors = pairs[lines++ % pairs.length];
         api.say(text);
       },
+      /* Endless: a part, the rest before it, the crowd, and the end. */
+      part({ n, place: id }) {
+        const name = placeOf(id).name;
+        if (n === 1) { title(name); api.say(`Part 1. ${name}.`); sky.crowd(s.crowd); } else { titleLeft = 1; api.say("Go."); }
+        paint(); nextKey();
+      },
+      rest({ n, place: id, pace: now }) {
+        const name = placeOf(id).name;
+        tell("off", {}); sky.go(id); sky.cheer(2.4); sound("wave");
+        ui.title.innerHTML = `${esc(`Next, the ${name.toLowerCase()}`)}<span class="gx-fw__sub">The pace rises to ${esc(ruleText(now, api.unit))}</span>`;
+        ui.title.classList.add("is-on"); titleLeft = Infinity;
+        api.say(`Rest. Part ${n} is the ${name.toLowerCase()}, at ${ruleText(now, api.unit)}. ${s.crowd >= 1 ? `${Math.ceil(s.crowd)} are watching.` : ""}`);
+      },
+      crowd({ n }) {
+        api.hud("crowd", String(n)); sky.crowd(n);
+        /* Said at each twenty, down and up, and no oftener. */
+        const step = Math.ceil(n / 20);
+        if (step !== crowdSaid && n) { api.say(step < crowdSaid ? `People are leaving. ${n} left.` : `${n} are watching.`); crowdSaid = step; }
+      },
+      home() { tell("lapse", {}); sky.crowd(0); title("Everyone has gone home"); },
       launch({ letters, at, of, clean, volley, chain, lead }) {
         const from = padX(at, of), x = clamp(from + between(-0.04, 0.04), 0.1, 0.9);
         const y = clamp(0.62 - 0.042 * letters + between(-0.04, 0.04), 0.15, 0.62);
@@ -123,6 +151,7 @@ export default {
       off({ volley, mult, points }) {
         tell("off", {});
         sound("setOff");
+        sky.cheer();
         const grand = owned.filter((id) => id !== "comet" && id !== "palm");
         tell("launch", { x: clamp(padX(s.wi, s.words.length), 0.28, 0.72), y: 0.36, r: Math.min(0.5, 0.2 + 0.025 * volley), shape: volley >= 6 && grand.length ? grand[Math.floor(rand() * grand.length)] : "crown", c1: colors[0], c2: colors[1], rich: true, life: 1.7, lead: 0.24 });
         const sides = Math.min(8, volley >> 1);
@@ -162,9 +191,10 @@ export default {
         title("");
         for (let i = 0; i < 9; i++) tell("launch", { x: 0.08 + (0.84 * ((i * 4) % 9 + 0.5)) / 9, y: between(0.16, 0.42), r: between(0.22, 0.32), shape: shape(i), c1: i % 5, c2: (i + 4) % 5, rich: true, life: 1.7, lead: 0.4 + i * 0.13 });
       },
-      end() { api.end({}); },
+      end() { api.end({ ...(endless ? { title: "Everyone has gone home" } : {}) }); },
     };
-    const game = show({ pace, rand, acts: place.acts.map((a) => a.lines), finale: FINALE_WORDS, on: (kind, o) => on[kind](o) });
+    let crowdSaid = 3;
+    const game = show({ pace, rand, places, acts: place.acts.map((a) => a.lines), finale: FINALE_WORDS, on: (kind, o) => on[kind](o) });
     const s = game.state;
 
     /* Where along the stage a word's rocket stands: the line's own order. */
@@ -195,6 +225,13 @@ export default {
     }
     function paintHeld() {
       const acts = s.phase === "acts";
+      if (endless && !acts) {
+        ui.volley.textContent = s.phase === "rest" ? "Rest your hands" : "";
+        ui.points.textContent = s.phase === "rest" ? `${Math.max(1, Math.ceil(s.restAt - s.t))} s` : "";
+        ui.pips.forEach((p, i) => p.classList.toggle("is-lit", i < s.chain));
+        off.disabled = true; off.hidden = false; line.toggleAttribute("data-low", false);
+        return;
+      }
       ui.volley.textContent = noteLeft > 0 && !s.volley ? said : acts && s.volley ? `Volley ${s.volley}, ${times(multOf(s.volley))}` : acts ? "Nothing held" : s.phase === "close" ? "The last rockets" : "Every right key is a rocket";
       ui.points.textContent = acts && s.volley ? `${fmt(s.held)} held` : s.phase === "finale" ? `${Math.max(0, Math.ceil(game.fuse() * 10))} s` : "";
       ui.pips.forEach((p, i) => p.classList.toggle("is-lit", i < s.chain));
@@ -205,12 +242,12 @@ export default {
     function paint() { line.toggleAttribute("data-bad", s.err !== null); paintText(); paintHeld(); api.hud("score", fmt(s.score)); }
     function nextKey() {
       const w = s.words[s.wi];
-      api.nextKey(!w || s.err !== null ? null : s.gap ? " " : w.text[s.ci]);
+      api.nextKey(!w || s.phase === "rest" || s.err !== null ? null : s.gap ? " " : w.text[s.ci]);
     }
     function setOff() { if (game.setOff()) { paint(); } }
 
     return {
-      start() { game.start(); paint(); nextKey(); },
+      start() { game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
       frame(dt, _ms, last = true) {
         const d = dt / 1000, held = s.volley, phase = s.phase;
         game.advance(d);
@@ -222,7 +259,9 @@ export default {
         ui.fuse.style.transform = `scaleX(${game.fuse().toFixed(3)})`;
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (noteLeft > 0 && (noteLeft -= dt) <= 0) paintHeld();
+        if (endless) api.hud("time", lastedText(s.typed));
         if (held !== s.volley || phase !== s.phase) paint();
+        else if (s.phase === "rest") paintHeld();
         else if (s.phase === "finale" || s.volley) paintHeldLight();
       },
       key(ch) {
@@ -239,6 +278,18 @@ export default {
       paintLine() {},
       resize(w, h) { sky.resize(w, h); },
       summary(out) {
+        if (endless) {
+          last = null;
+          game.stop();
+          const gone = s.crowd <= 0, speed = game.speed(), slower = Math.max(PACE.min, Math.floor((speed * 0.8) / PACE.step) * PACE.step);
+          return {
+            score: s.score, typedMs: s.typed * 1000, count: s.clean, missed: s.duds,
+            title: gone ? "Everyone has gone home" : "Show ended",
+            tip: gone && slower < pace ? `From a pace of ${ruleText(slower, api.unit)} the crowd would have stayed longer.` : "A word with no wrong key brings people. Slow down for the hard ones.",
+            pace: s.P.pace === pace ? "" : `${ruleText(pace, api.unit).replace(/\s.*$/, "")} to ${ruleText(s.P.pace, api.unit)}`,
+            rows: [["Score", fmt(s.score)], ["Clean words", `${s.clean} of ${s.total}`], ["Parts", String(s.part - (s.phase === "rest" ? 1 : 0))]],
+          };
+        }
         const whole = !out.quit && s.phase === "end";
         const best = Number(((((getActive() || {}).gameStats || {}).byMode || {})[`fireworks-${place.id}`] || {}).highScore) || 0;
         const earned = s.shells.filter((id) => !before.shells.includes(id));
@@ -264,7 +315,8 @@ export default {
       snapshot() {
         const w = s.words[s.wi];
         return {
-          place: place.id, pace, phase: s.phase, act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap, err: s.err,
+          place: endless ? s.place : place.id, pace, phase: s.phase,
+          ...(endless ? { part: s.part, partPace: s.P.pace, crowd: s.crowd, people: sky.people, typed: s.typed, seen: sky.place } : {}), act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap, err: s.err,
           volley: s.volley, held: s.held, chain: s.chain, points: Math.round(s.score), fuse: game.fuse(), clean: s.clean, total: s.total, duds: s.duds, lost: s.lost, offs: s.offs,
           shells: s.shells.slice(), sparks: sky.sparks, stills: sky.stills, rockets: sky.rockets, lit: sky.lit, t: s.t,
         };

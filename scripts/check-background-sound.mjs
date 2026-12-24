@@ -125,7 +125,8 @@ function chk(ok, label, detail = "") {
 }
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
-const { BG_SOUNDS, BG_STATIONS, BG_NOISES, BG_LOOPS, BG_MUSIC, BG_HOSTED, bgById, bgPiece, bgOnAir, bgStationsHere } = await import(join(ROOT, "src/assets/js/engine/bg-catalog.js"));
+const { BG_SOUNDS, BG_STATIONS, BG_NOISES, BG_LOOPS, BG_MUSIC, bgById, bgStationsHere } = await import(join(ROOT, "src/assets/js/engine/bg-catalog.js"));
+const { BG_HOSTED, bgPiece, bgOnAir, bgListsOf } = await import(join(ROOT, "src/assets/js/engine/bg-running.js"));
 const { STATIONS } = await import(join(ROOT, "src/assets/js/engine/bg-stations.js"));
 const { setDataBase } = await import(join(ROOT, "src/assets/js/engine/data-url.js"));
 const { BG_TRACKS } = await import(join(ROOT, "src/assets/js/engine/bg-tracks.js"));
@@ -284,7 +285,7 @@ console.log("\nE. delivery");
 /* ── F. no analytics ── */
 console.log("\nF. no analytics");
 {
-  const files = ["src/assets/js/engine/bg-sound.js", "src/assets/js/engine/bg-noise.js", "src/assets/js/engine/bg-catalog.js", "src/assets/js/bg-sound-ui.js", "src/assets/js/engine/audio-context.js"];
+  const files = ["src/assets/js/engine/bg-sound.js", "src/assets/js/engine/bg-noise.js", "src/assets/js/engine/bg-catalog.js", "src/assets/js/engine/bg-running.js", "src/assets/js/engine/bg-stations.js", "src/assets/js/bg-sound-ui.js", "src/assets/js/engine/audio-context.js"];
   const hits = files.filter((f) => /\bAnalytics\b|umami|analytics\.js|\btrack\(\s*["']/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, "")));
   chk(hits.length === 0, "the player and its controls never call the tracker", hits.join(", "));
   const pw = read("src/assets/js/util/pref-write.js");
@@ -365,12 +366,15 @@ console.log("\nU. running orders that have begun");
   chk(!strangers.length, "every piece a station names is known, and named once in a list", strangers.join(", "));
   setDataBase({ origin: "https://data.example" });
   const off = [];
-  for (const s of bgStationsHere()) for (const l of s.lists) {
-    let t = Math.max(s.lists[0].from, l.from - 3000), before = null;
+  for (const s of bgStationsHere()) for (const l of bgListsOf(s.id)) {
+    let t = Math.max(bgListsOf(s.id)[0].from, l.from - 3000), before = null;
     for (let k = 0; k < 400; k++) { const a = bgOnAir(s, t + 0.01); if (before && (a.piece !== before.next[0] || a.piece === before.piece)) off.push(`${s.id} at ${Math.round(t)}`); t += a.left + 0.01; before = a; }
   }
-  const withHost = bgStationsHere().length;
+  const named = bgStationsHere();
+  const withHost = named.length;
   setDataBase({ origin: "" });
+  const mixed = [...named.filter((s) => (s.own === true) !== STATIONS.some((x) => x.id === s.id && x.lists.some((l) => l.pieces.some((id) => (bgPiece(id) || {}).hosted !== true)))), ...STATIONS.filter((x) => !named.some((s) => s.id === x.id))].map((s) => s.id);
+  chk(!mixed.length, "every running order has a name in the catalog, and a station is marked its own only where it has the site's own pieces", mixed.join(", "));
   chk(!off.length && withHost === STATIONS.length, `with the data host, ${withHost} stations, each change of list falling between two pieces`, off.slice(0, 5).join(", "));
   chk(!missed.length, "and the check finds pieces moved or taken out, a station taken away, and a start in mid-round, and passes a right one", missed.join(", "));
 }
@@ -699,7 +703,7 @@ console.log("\nT. stations");
 {
   let astray = 0, twice = 0;
   for (const s of BG_STATIONS) {
-    let t = s.lists[0].from, before = null;
+    let t = bgListsOf(s.id)[0].from, before = null;
     for (let k = 0; k < 4000; k++) {
       const a = bgOnAir(s, t + 0.01);
       if (before && a.piece !== before.next[0]) astray++;
@@ -760,6 +764,17 @@ console.log("\nT. stations");
 /* ── V. the stations' pieces on the data host ── */
 console.log("\nV. the pieces on the data host");
 {
+  /* The lists are long: a page with no sound chosen does not fetch them. */
+  {
+    const LISTS = /\/bg-(running|hosted|stations)[^/]*\.js$/, got = async (sound) => {
+      served.length = 0;
+      const { ctx, p } = await fresh(DESK, sound ? { bgSound: sound } : {});
+      await practice(p); await p.waitForTimeout(4000); await ctx.close();
+      return new Set(served.map((x) => x.path).filter((x) => LISTS.test(x))).size;
+    };
+    const off = await got(""), on = await got("st-lofi");
+    chk(off === 0 && on === 3, "a page with no sound chosen fetches none of the stations' lists, and one with a station does", `${off}, ${on}`);
+  }
   const SID = "st-long-still";
   setDataBase({ origin: B });
   const st = bgStationsHere().find((s) => s.id === SID);

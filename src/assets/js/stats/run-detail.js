@@ -107,16 +107,20 @@ function chartLabel(run, unit) {
   return `Speed over ${s.seconds} seconds: finished at ${speedText(runWpm(run), unit)}, fastest second ${peak} raw, ${errs} wrong ${errs === 1 ? "key" : "keys"}.`;
 }
 
-/* What the shared chart is given for a run: the seconds, the three lines in
-   the reader's unit, and the words of a reading. */
+/* What the shared chart is given for a run: its seconds and its words, the
+   lines of each in the reader's unit, and the words of a reading. */
 export function chartOf(run, unit, fromZero, { choices, onChoice } = {}) {
   const s = run.series, n = s.seconds, figure = (v) => unitValueText(v, unit);
   const wpm = s.wpm.map((v) => toUnit(v, unit)), raw = s.raw.map((v) => toUnit(v, unit));
-  return {
-    label: "Speed per second", summary: chartLabel(run, unit), caption: `This run, second by second, in ${unit}`,
+  const crosses = (errs, heights) => (a, b) => crossesOf(errs.slice(a, b + 1)).map((i) => [a + i, heights[a + i]]);
+  /* The seconds of the stretch shown that take a label: the same steps as for
+     a whole run of that length. */
+  const everySecond = (width, from, to) => { const step = tickSeconds(to - from, width)[0], out = []; for (let v = Math.ceil(from / step) * step; v <= to; v += step) if (v > 0) out.push(v); return from > 0 ? out : tickSeconds(n, width); };
+  const wrongKeys = (v) => (v ? `${v} wrong ${v === 1 ? "key" : "keys"}` : "");
+  const seconds = {
+    id: "seconds", label: "Seconds", caption: `This run, second by second, in ${unit}`,
     xs: Array.from({ length: n }, (_, i) => i + 1), x0: 0, xId: "time", xName: "Time",
-    ticks: (width) => tickSeconds(n, width), tickX: secondsLabel, sayX: (x) => `${x}s`,
-    tickY: tickText, least: toUnit(10, unit), floor: (values) => axisFloor(values, fromZero),
+    ticks: everySecond, tickX: secondsLabel, sayX: (x) => `${x}s`,
     series: [
       /* From the first second that ends a whole word. A word counts when it
          is whole, so the seconds before it are not a speed of nothing. */
@@ -124,9 +128,28 @@ export function chartOf(run, unit, fromZero, { choices, onChoice } = {}) {
       /* The raw pace as the line is drawn, averaged over a few seconds: the
          figure of the second alone was not where the line was. */
       { id: "raw", name: "Raw speed", short: "raw", kind: "raw", ys: raw, read: (v) => `${figure(v)} raw`, text: figure },
-      { id: "errors", name: "Mistakes", short: "mistakes", kind: "marks", ys: s.errors, marks: crossesOf(s.errors).map((i) => [i, raw[i]]), read: (v) => (v ? `${v} wrong ${v === 1 ? "key" : "keys"}` : ""), text: String },
+      { id: "errors", name: "Mistakes", short: "mistakes", kind: "marks", ys: s.errors, marks: crosses(s.errors, raw), read: wrongKeys, text: String },
     ],
-    choices, onChoice,
+  };
+  /* The same run along its words: each word's own speed, and the mistakes in
+     it. A word with no speed of its own (one the run ended inside, or two with
+     no space between them) has a gap in the line. */
+  const speeds = run.words.map((w) => (w.burst ? toUnit(w.burst, unit) : null)), slips = run.words.map((w) => w.errors || 0), m = speeds.length;
+  const near = (i) => { for (let k = 0; k < m; k++) for (const j of [i - k, i + k]) if (speeds[j] != null) return speeds[j]; return 0; };
+  const words = m < 5 || speeds.filter((v) => v != null).length < 2 ? null : {
+    id: "words", label: "Words", caption: `This run, word by word, in ${unit}`,
+    xs: Array.from({ length: m }, (_, i) => i + 1), xId: "word", xName: "Word",
+    ticks: (width, from, to) => { const each = Math.max(1, (to - from) / Math.min(MOST_TICKS, Math.max(1, Math.floor(width / 44)))), step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find((v) => v >= each) || Math.ceil(each), out = []; for (let v = Math.ceil(from / step) * step; v <= to; v += step) out.push(v); return out; },
+    tickX: (x) => x.toLocaleString("en-US"), sayX: (x) => `Word ${x.toLocaleString("en-US")}, ${apart(run.words[x - 1].word)}`, nameX: (x) => `${x.toLocaleString("en-US")} ${apart(run.words[x - 1].word)}`,
+    series: [
+      { id: "speed", name: "Speed", short: unit, kind: "line", ys: speeds, read: (v) => `${figure(v)} ${unit}`, text: figure },
+      { id: "errors", name: "Mistakes", short: "mistakes", kind: "marks", ys: slips, marks: crosses(slips, slips.map((_, i) => near(i))), read: wrongKeys, text: String },
+    ],
+  };
+  return {
+    label: "Speed through the run", summary: chartLabel(run, unit), whole: "Whole run",
+    tickY: tickText, least: toUnit(10, unit), floor: (values) => axisFloor(values, fromZero),
+    views: [seconds, words].filter(Boolean), choices, onChoice,
   };
 }
 /* Once the element has a width: at once on a page that shows it, and in a

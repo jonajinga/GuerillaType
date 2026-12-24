@@ -2,7 +2,7 @@
 
 Everything a person types on the site is either written for it (CC0) or taken from a work in the public domain in the United States. This page says where each kind comes from and which script brings it in. Each importer has a long comment at its top that says what it reads, what it writes, and what it leaves out. Read that before you run one.
 
-Every source file is in the repository, and the build reads it from there. The live site serves what the build makes of the books, the encyclopedia, the dictionary and the covers from a data host, https://data.guerillatype.com, because the whole site has more files than Cloudflare Pages takes in one deploy: the build that names the host in `GT_DATA_ORIGIN` writes those files to `.cache/r2-data`, and `scripts/r2-sync.mjs` uploads them (`lib/data-origin.js`). Any other build serves them from its own `_site`. To work without all 2 GB, see `docs/start.md`, "A lighter clone".
+Every source file is in the repository, and the build reads it from there. The live site serves what the build makes of the books, the encyclopedia, the dictionary, the shared poems, the covers, and the large pictures of the backgrounds, of space, and of the myths from a data host, https://data.guerillatype.com, because the whole site has more files than Cloudflare Pages takes in one deploy: the build that names the host in `GT_DATA_ORIGIN` writes those files to `.cache/r2-data`, and `scripts/r2-sync.mjs` uploads them (`lib/data-origin.js`). Any other build serves them from its own `_site`. To work without all 2 GB, see `docs/start.md`, "A lighter clone".
 
 ## The rule for adding a text
 
@@ -18,7 +18,8 @@ The word filter (`src/assets/js/engine/wordfilter.js`) applies to word lists, le
 ## Books
 
 - **Standard Ebooks.** `scripts/import-standard-ebooks.mjs` turns one edition's source into a book. `scripts/sync-standard-ebooks.mjs` keeps the library in step: `check` lists books whose edition changed, and `fetch` brings them in. The books and their editions are listed in `scripts/lib/standard-ebooks-map.mjs`. Both scripts fetch only the text, one book at a time, with a pause. `notes/standard-ebooks.md` has the terms and the research.
-- **Project Gutenberg.** Save the plain text in `src/content/books/<slug>.txt`. `scripts/ingest-books.mjs` finds the chapters and writes `src/data/books/<slug>.json`, and updates `src/data/library.json`.
+- **Project Gutenberg's web pages.** For a book Standard Ebooks does not have. Add a row to `scripts/lib/gutenberg-books.json`, with a description in our own words, then run `node scripts/fetch-gutenberg.mjs` and `node scripts/import-gutenberg.mjs <slug> --say --out <dir>`, which prints the chapters it found and counts what it left out. The head of the script lists what a row may say to put a chapter right. Read `.cache/gutenberg/<slug>.report.json`, where every passage left out is listed, and some pages of the book, before you add it with `--add` and `node scripts/sync-standard-ebooks.mjs index`. Mend a fault in the row or in the script, never in the finished book, so that the next run keeps the mending.
+- **Project Gutenberg's plain texts** (the older way). Save the plain text in `src/content/books/<slug>.txt`. `scripts/ingest-books.mjs` finds the chapters and writes `src/data/books/<slug>.json`, and updates `src/data/library.json`.
 - `scripts/polish-books.mjs` and the `fix-*` and `clean-*` scripts tidy what comes in. `src/_data/books.js` and `bookMeta.js` read the results for the pages.
 
 ## Stories, plays, speeches, songs and poems

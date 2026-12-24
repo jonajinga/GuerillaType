@@ -66,11 +66,13 @@ hidePageHeader: true
 
     <section class="story__end" id="story-end" aria-labelledby="story-end-title" hidden>
       <h2 class="story__title" id="story-end-title" tabindex="-1">The end</h2>
-      <p class="story__by" id="story-end-line"></p>
+      <p class="story__by" id="story-end-line" hidden></p>
+      {% set look = "Missed words" %}{% include "partials/story-last.njk" %}
       <div class="story__acts">
         <button type="button" class="btn btn--primary btn--big" id="book-print" hidden>Print the book</button>
-        <a class="btn btn--primary btn--big" href="/picture-stories/">All picture stories</a>
+        <a class="btn btn--primary btn--big" id="story-on" href="/picture-stories/" hidden></a>
         <button type="button" class="btn btn--big" id="story-again">Type it again</button>
+        <a class="btn btn--big" id="story-all" href="/picture-stories/">All picture stories</a>
         <button type="button" class="btn btn--big" id="book-delete-end" aria-describedby="book-stays" hidden>Delete this book</button>
       </div>
       <p class="story-book__note" id="book-stays" hidden></p>
