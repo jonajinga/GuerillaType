@@ -126,7 +126,7 @@ export default {
         const found = done ? withRound(before, con, { wpm, clear }) : before; last = { con, done, clear, of, found, first: done && !before[con] };
         const then = done ? nextFigure(ORDER, found, con) : null;
         return {
-          score: wpm, count: s.clears.length, counts: done, ms: typedMs,
+          score: wpm, count: s.clears.length, counts: done, typedMs, untilMs: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
           rows: [["Stars clear", `${clear} of ${of}`], ["Found", `${Object.keys(found).length} of 88`]],
           tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "Every star is clear.",

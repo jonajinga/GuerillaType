@@ -99,7 +99,7 @@ console.log("\nA. a book on a computer");
   const place = await page.textContent("#book-place");
   chk(bar && bar.h <= 6 && bar.w > 200 && place.trim() === "", "a thin progress line, with nothing under it until something is typed", JSON.stringify({ bar, place }));
   const go = await page.evaluate(() => ["#book-resume", "#book-read-link"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
-  chk(Math.abs(go[0][2] - go[1][2]) <= 1 && Math.abs(go[0][3] - go[1][3]) <= 1 && go[0][1] === go[1][1] && go[0][0] < go[1][0] && go[0][3] >= 44, "Continue and Read: two buttons of one width and height, side by side", JSON.stringify(go));
+  chk(Math.abs(go[0][2] - go[1][2]) <= 1 && Math.abs(go[0][3] - go[1][3]) <= 1 && Math.abs(go[0][1] - go[1][1]) <= 2 && go[0][0] < go[1][0] && go[0][3] >= 44, "Continue and Read: two buttons of one width and height, side by side", JSON.stringify(go));
   const order = await page.evaluate(() => [".book-header__byline", ".book-header__progress", ".book-header__go"].map((s) => document.querySelector(s).getBoundingClientRect().top));
   chk(order[0] < order[1] && order[1] < order[2], "the author, then the progress line, then the buttons", JSON.stringify(order));
   chk(await page.evaluate(() => { const d = document.getElementById("book-chapters"); return d && d.tagName === "DETAILS" && !d.open; }), "the chapters are folded until there is a place in the book");

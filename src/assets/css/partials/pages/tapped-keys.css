@@ -1,0 +1,13 @@
+/* How a key of the typing keyboard goes down, and how its light fades
+   (keyboards/tapped.js): the build's own times, as the keyboard under the text
+   has them (live-aids.css). Apart from virtual-keyboard.css, whose other times
+   are the site's. */
+.vkbd[data-feel] .vkbd__cap{transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--kb-up,110ms) var(--kb-ease-up,ease-out),box-shadow var(--kb-up,110ms) ease-out}
+.vkbd[data-feel] .vkbd__key.is-down .vkbd__cap{transform:translateY(var(--kb-travel,3px));box-shadow:0 0 0 var(--vk-wall);transition-duration:var(--t-fast),var(--t-fast),var(--kb-down,60ms),var(--kb-down,60ms);transition-timing-function:var(--ease),var(--ease),var(--kb-ease-down,linear),linear}
+.vkbd[data-light="steady"] .vkbd__row .vkbd__cap{border-color:color-mix(in oklab, var(--kb-light) calc(var(--kb-glow, .7) * 100%), transparent);outline:1px solid color-mix(in oklab, var(--kb-light) calc(var(--kb-glow, .7) * 100%), transparent);outline-offset:0}
+.vkbd:is([data-light="press"],[data-light="trail"]) .vkbd__row .vkbd__cap{outline:2px solid transparent;outline-offset:0;transition:outline-color .12s linear,transform var(--kb-up,110ms) var(--kb-ease-up,ease-out)}
+.vkbd[data-light="trail"] .vkbd__row .vkbd__cap{transition:outline-color .8s ease-out,transform var(--kb-up,110ms) var(--kb-ease-up,ease-out)}
+.vkbd:is([data-light="press"],[data-light="trail"]) .vkbd__row .vkbd__key.is-lit .vkbd__cap{outline-color:color-mix(in oklab, var(--kb-light) calc(var(--kb-glow, .7) * 100%), transparent);transition-duration:.06s}
+.vkbd[data-still] .vkbd__key .vkbd__cap,:root[data-motion="off"] .vkbd .vkbd__key .vkbd__cap{transition:none !important;transform:none !important}
+@media (prefers-reduced-motion:reduce){.vkbd .vkbd__key .vkbd__cap{transition:none !important;transform:none !important}}
+@media (forced-colors:active){.vkbd__glow,.vkbd .live-kb__under{display:none}}

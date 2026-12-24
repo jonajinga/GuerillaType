@@ -10,16 +10,17 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy } from "../story/check.js";
+import { momentOf } from "../story/last-run.js";
 
 const $ = (id) => document.getElementById(id);
 const day = (iso) => new Date(iso).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
-export function openUnit({ root, unit, scene, go, full, whole }) {
+export function openUnit({ root, unit, story, scene, go, last, full, whole }) {
   const ask = $("unit-ask"), means = $("unit-means"), form = $("unit-form"), answer = $("unit-answer"), told = $("unit-told"), next = $("unit-next"), hint = $("unit-hint");
   const prefs = () => (getActive() || {}).preferences || {};
   const kept = () => ((getActive() || {}).courseUnits || {})[unit.id];
   const keeps = () => prefs().saveResults !== false;
-  let list = [], at = 0, answers = [], phase = "", turning = 0;
+  let list = [], at = 0, answers = [], phase = "", turning = 0, run = null;
 
   const show = (names, picture = true) => { root.dataset.unitPicture = picture ? "on" : "off"; scene.show({ ...(names ? full : whole), names: names ? "on" : "off" }); };
   const place = (word) => { $("story-place").textContent = `${word} ${at + 1} of ${list.length}`; };
@@ -86,7 +87,7 @@ export function openUnit({ root, unit, scene, go, full, whole }) {
     if (phase === "terms") { check(false); return; }
     if (!answer.value.trim()) { say("Nothing typed yet.", "Type your answer, or ask for its first letter."); answer.focus({ preventScroll: true }); return; }
     const q = list[at], { right, spelled } = mark(answer.value, q);
-    answers.push({ term: q.term, right });
+    answers.push({ term: q.term, right, why: (unit.terms.find((t) => t.term === q.term) || {}).means || q.why });
     root.dataset.right = right ? "yes" : "no";
     say(right ? "Right." : "Not this time.", `${spelled ? `It is spelled "${spelled}". ` : ""}${q.why}`);
     form.hidden = true;
@@ -114,7 +115,19 @@ export function openUnit({ root, unit, scene, go, full, whole }) {
     root.removeAttribute("data-right");
     go("end");
     $("story-place").textContent = "";
-    $("story-end-line").textContent = `${right} of ${of} right.${keeps() && record.due ? ` The check comes back on ${day(record.due)}.` : ""}`;
+    $("story-end-line").textContent = keeps() && record.due ? `The check comes back on ${day(record.due)}.` : "";
+    /* A term missed once is looked at again, though another question on it was right. */
+    const missed = [...new Map(answers.filter((a) => !a.right).map((a) => [a.term, a])).values()];
+    const known = [...new Map(answers.filter((a) => a.right && !missed.some((m) => m.term === a.term)).map((a) => [a.term, a])).values()];
+    last.show({ run, timed: false, first: { figure: String(right), small: `of ${of}`, label: "Right" }, cards: missed.map((a) => ({ word: a.term, note: a.why, quiet: true, done: momentOf(story, a.term) })) });
+    $("unit-known-list").replaceChildren(...known.map((a) => {
+      const li = document.createElement("li"), b = document.createElement("strong");
+      b.textContent = a.term;
+      li.append(b, ` ${a.why}`);
+      return li;
+    }));
+    $("unit-known").hidden = !known.length;
+    run = null;                              // a check taken alone after this has no speed
     $("story-end-title").focus({ preventScroll: true });
   }
 
@@ -125,6 +138,7 @@ export function openUnit({ root, unit, scene, go, full, whole }) {
     li.append(a, `, ${s.publisher}`);
     return li;
   }));
+  $("unit-all").hidden = !unit.next;
   if (unit.next) { $("unit-on").href = unit.next.href; $("unit-on").textContent = `Next: ${unit.next.title}`; }
   /* Typed before: the check can be taken alone, and it leads when it has come back. */
   const again = $("unit-again");
@@ -132,12 +146,15 @@ export function openUnit({ root, unit, scene, go, full, whole }) {
     again.hidden = false;
     if (dueUnits((getActive() || {}).courseUnits, (getActive() || {}).courseTerms, Date.now()).includes(unit.id)) { again.classList.add("btn--primary"); $("story-go").classList.remove("btn--primary"); again.after($("story-go")); }
   }
+  $("unit-recheck").addEventListener("click", () => check(true));
   again.addEventListener("click", () => { document.documentElement.removeAttribute("data-story-run"); check(true); });
   addEventListener("pagehide", () => clearTimeout(turning));
 
   return {
+    id: unit.id,
     /* The last sentence is typed. */
-    typed() {
+    typed(typedRun) {
+      run = typedRun;
       if (keeps()) updateActive((p) => { p.courseUnits = { ...(p.courseUnits || {}), [unit.id]: { ...((p.courseUnits || {})[unit.id] || {}), typed: new Date().toISOString() } }; return p; });
       terms();
     },

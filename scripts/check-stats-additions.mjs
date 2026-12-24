@@ -362,7 +362,7 @@ if (!B) {
       pr: (document.querySelector("#tt-results .results__pr") || {}).textContent || "",
       gain: (document.getElementById("tt-best-gain") || {}).textContent || "",
       usual: (document.getElementById("tt-verdict") || {}).textContent || "",
-      under: (document.getElementById("tt-compare-best") || {}).textContent || "",
+      best: (document.querySelector("#results-against-best b") || {}).textContent || "",
       fixed: (document.querySelector('#results-chars [data-chars="fixed"]') || { closest: () => ({ textContent: "" }) }).closest(".run-detail__stat").textContent.trim(),
       speed: (document.querySelector("#tt-results .results__title-num") || {}).textContent || "",
     }));
@@ -374,7 +374,7 @@ if (!B) {
   chk(one.fixed === "1 fixed", "Details: the characters say how many mistakes were fixed", JSON.stringify(one));
   const two = await typeRun(160);
   const best1 = await p.evaluate(async () => { const pr = (await import("/assets/js/profiles.js")).getActive(); return Object.values(pr.testBests || {}).map((b) => (b.nc != null && b.ms > 0 ? b.nc / 5 / (b.ms / 60000) : b.wpm)); });
-  chk(!two.pr && !two.usual && !two.under && best1.length > 0, "a slower second run has nothing usual to be told against yet, and no section to stand against (three runs of the test first)", JSON.stringify(two));
+  chk(!two.pr && !two.usual && !two.best && best1.length > 0, "a slower second run has nothing usual to be told against yet, and no section to stand against (three runs of the test first)", JSON.stringify(two));
   const three = await typeRun(60);
   const recs = await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().sessions.slice(0, 3).map((s) => ({ wpm: s.wpm, exact: s.nc / 5 / (s.ms / 60000) })));
   /* The two speeds as the card shows them, to two places, and the gain between those. */

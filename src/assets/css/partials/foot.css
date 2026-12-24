@@ -1,0 +1,184 @@
+/* The footer: a camp at the foot of every page (plans/footer.md; the
+   owner, December 23, 2026). A stylesheet of its own, /assets/css/foot.css
+   (eleventy.config.js, writeSiteData), linked just above the footer:
+   global.css has no room for it, and the browser waits for it only before
+   it draws what follows. The plate's own rules stay in navigation.css,
+   which What's new shares.
+
+   The groups are posts and the links are boards nailed to them; the log is
+   the day's line to type. The picture behind them is drawn by
+   assets/js/foot/camp.js once the footer is near. Its room is set here, so
+   it moves nothing when it comes, and its colors are custom properties
+   that the script writes (--c-*), each with a plain one to stand in until
+   then. The home page hides the footer during a test (layout.css), and
+   print.css leaves it off paper. */
+.site-footer{position:relative;isolation:isolate;margin-top:var(--space-10);overflow:clip;font-family:var(--font-sans);color:var(--c-say,var(--fg-0));background:linear-gradient(transparent calc(var(--roof) - 130px),var(--c-land-2,var(--bg-1)) 0);
+  --ink:var(--fg-0);--paper:var(--bg-0);text-shadow:none}
+.foot-scene{position:relative}
+/* The site holds a drawing to its box; these are larger than theirs on purpose. */
+.foot-scene :is(.foot-art,.foot-camp) :is(svg,canvas){max-width:none}
+/* The picture fills the scene and is laid behind the words. Its room is
+   the scene's own, set by the words and the padding, so it moves nothing. */
+.foot-art{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.foot-heaven{position:absolute;inset:0 0 100px;background:linear-gradient(var(--c-sky-1),var(--c-sky-2) 52%,var(--c-sky-3) 88%)}
+/* The sky fades out of the page where the two are near in light. Where a
+   dark sky meets a white page it has a clean edge, since a fade is a smear. */
+.site-footer:not([data-edge]) .foot-heaven{-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 34px,rgba(0,0,0,.42) 74px,rgba(0,0,0,.8) 116px,#000 156px);mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 34px,rgba(0,0,0,.42) 74px,rgba(0,0,0,.8) 116px,#000 156px)}
+.foot-l{position:absolute;left:50%;bottom:var(--hz);width:3000px;margin-left:-1500px;transform-origin:50% 86%;scale:var(--z)}
+.foot-l svg{display:block;overflow:visible;position:absolute;bottom:-90px;left:0}
+.foot-stars{fill:#fffbe8;opacity:var(--c-stars)}
+.foot-sun{fill:#fff4c8}/* The camp's own parts share one place and one size: x 0 is its middle. */
+.foot-glow,.foot-fire,.foot-sparks{position:absolute;left:50%;bottom:var(--foot);scale:var(--cz);transform-origin:0 0}
+.foot-glow{width:680px;height:560px;margin:0 0 -236px calc(122px*var(--cz) - 340px);transform-origin:50% 50%;opacity:var(--c-glow);background:radial-gradient(closest-side,rgba(255,164,74,.78),rgba(255,143,60,.26) 46%,transparent)}
+.foot-fire{margin:0 0 0 calc(122px*var(--cz) - 100px);transform-origin:50% 85%;overflow:visible;bottom:calc(var(--foot) + 40px)}
+.foot-sparks{width:0;height:0;margin-left:calc(122px*var(--cz));bottom:calc(var(--foot) + 130px)}
+.foot-sparks i{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--c-f-2);opacity:0}
+.foot-sparks i:nth-child(2){left:-18px}.foot-sparks i:nth-child(3){left:14px;width:5px;height:5px}.foot-sparks i:nth-child(4){left:-8px}.foot-sparks i:nth-child(5){left:22px}
+.foot-yard{position:absolute;left:50%;bottom:calc(var(--foot) + 70px);width:0;height:0;scale:var(--cz)}
+.foot-campart{position:absolute;left:50%;bottom:var(--foot);width:800px;height:400px;margin-left:-400px;overflow:visible;transform-origin:50% 82.5%;scale:var(--cz)}
+.foot-smoke i{position:absolute;left:var(--cabin);bottom:112px;width:22px;height:22px;background:radial-gradient(closest-side,var(--c-cloud),transparent);opacity:.5}
+.foot-smoke i:nth-child(2){translate:7px -15px;scale:1.4;opacity:.2}.foot-smoke i:nth-child(3){translate:18px -34px;scale:1.9;opacity:.12}
+.foot-fog{position:absolute;left:-20%;right:-20%;height:130px;bottom:calc(var(--hz) - 30px);background:linear-gradient(transparent,color-mix(in srgb,var(--c-sky-3) 78%,transparent) 45%,transparent)}
+.foot-fog.b{bottom:calc(var(--hz) - 80px);height:90px;opacity:.8}
+.foot-air{position:absolute;inset:-420px 0 -240px -420px;pointer-events:none}
+/* Each is as large as its own travel asks, and no larger. */
+.rain{left:0;right:-420px}.leaves{left:-760px}
+.snow.two{inset:-290px 0 -240px -290px;background-size:290px;opacity:.55}
+@media (min-width:1024px){.snow.two{display:none}}
+
+/* The signs: each group is a post, and each link a board nailed to it. */
+.site-footer__nav{position:relative;display:block;padding:var(--roof) 14px 0}
+.site-footer__group{position:relative;margin:0 0 8px}
+.site-footer__title{margin:0;font-size:1rem;font-weight:700;line-height:1.25}
+.site-footer__name{display:none}
+.site-footer__title button,.site-footer__links a{box-sizing:border-box;position:relative;display:flex;align-items:center;width:100%;min-height:48px;margin:0;border:0;font:inherit;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.site-footer__title :is(button,.site-footer__name){padding:6px 12px;border-radius:5px;background:var(--c-plank-h,#5a3a24);color:var(--c-word-h,#fff2da);box-shadow:0 4px 0 var(--c-plank-e,#b98d56)}
+.site-footer__title button::after{content:"";margin-left:auto;width:20px;height:20px;background:currentColor;-webkit-mask:var(--chev) center/20px;mask:var(--chev) center/20px;transition:transform var(--t-fast) var(--ease)}
+.site-footer__title [aria-expanded=true]::after{transform:rotate(180deg)}
+.site-footer__links{list-style:none;margin:0;padding:8px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px}
+[data-rows] :where(.site-footer__title:has([aria-expanded=false]))+ul{display:none}
+/* With larger text a sign takes more lines, and a long word breaks before it is cut. */
+.site-footer__links a{overflow-wrap:anywhere;padding:5px 20px 5px 12px;font-size:1rem;font-weight:500;line-height:1.25;color:var(--c-word,#24160a);background:var(--c-plank,#e6c795);border-bottom:3px solid var(--c-plank-e,#b98d56);clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%,3px 50%)}
+.site-footer__links .icon{flex:none;width:1.25rem;height:1.25rem;margin-right:6px}
+/* The board you stand at is lit, bold, and carries a lantern. */
+.site-footer__links a[aria-current]{background:var(--c-here,#2a1b12);color:var(--c-here-w,#fff2da);font-weight:700}
+.site-footer__links li{position:relative}
+.site-footer__links li:has([aria-current])::after{content:"";position:absolute;right:16px;top:50%;width:12px;height:18px;margin-top:-9px;border-radius:3px;background:var(--c-lantern,#ffd982);border:solid var(--c-plank-e,#b98d56);border-width:3px 2px;box-shadow:0 0 14px 3px color-mix(in srgb,var(--c-lamp,#ffd982) 70%,transparent)}
+/* A ring for somebody moving by keys, as everywhere (base.css). */
+:root:not([data-pointer]) .site-footer :is(a,button,input,[role=button]):focus-visible{outline:3px solid var(--c-word-h,#fff2da);outline-offset:-5px}
+:root:not([data-pointer]) .site-footer .site-footer__links a:focus-visible{outline-color:currentColor}
+
+/* The grain of the wood, faint enough to leave the words alone, and in
+   winter the snow that lies on the headings and on the log. */
+.site-footer{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' fill='none' stroke='%23000' stroke-opacity='.11'%3E%3Cpath d='M0 7q60-4 120 0t120 0M0 41q50 4 110 0t130 0M0 32q40-3 70 0 26 6 52-1t118 1M0 15q80 5 130 0 40-4 60 1 24 4 50-1M190 24c-14-7-30-5-30 0s18 6 30 0c10-4 30-3 50-1M181 24c-5-3-12-2-12 0s7 3 12 0M0 23q90 3 158 1'/%3E%3C/svg%3E")}
+.site-footer__links a,.site-footer__title :is(button,.site-footer__name){background-image:var(--grain);background-size:240px 48px}
+.site-footer__group:nth-of-type(even) .site-footer__links a{background-position:80px 0}.site-footer__links li:nth-child(3n+1) a{background-position:140px 0}.site-footer__links li:nth-child(3n+2) a{background-position:30px 0}
+.site-footer[data-snow] .site-footer__title :is(button,.site-footer__name)::before,.site-footer[data-snow] .foot-log::before{content:"";position:absolute;left:-3px;right:0;top:-6px;height:13px;pointer-events:none;background:var(--c-snowcap);-webkit-mask:var(--drift) 0 0/100% 100%;mask:var(--drift) 0 0/100% 100%;--drift:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 13' preserveAspectRatio='none'%3E%3Cpath d='M2 9Q0 4 8 4 30 0 60 2T120 1t60 2q18 0 18 5 0 4-7 2-8-3-14 1-8 3-14-1-14-4-26 0-10 3-18 0-20-4-34 0-9 3-17-1-12-3-22 0-8 3-16 0-18-4-30 1Q4 14 2 9Z'/%3E%3C/svg%3E")}
+.site-footer__name{position:relative}
+.site-footer[data-snow] .foot-log::before{left:14px;right:40px;top:-5px}
+
+/* The log by the fire, which is the day's line to type. */
+.site-footer__near{position:relative;padding:0 14px 16px}
+.site-footer__near>*{position:relative}
+.foot-log{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;width:min(100%,60rem);min-height:8.5rem;margin:0 auto;padding:10px 60px 12px 24px;border-radius:26px 40px 40px 26px;cursor:text;
+  color:#fff2da;background:var(--bark) 0 0/360px 22px repeat-x,var(--bark) 130px 100%/360px 22px repeat-x,#5b3a24;box-shadow:inset 0 6px 0 #7a5133,inset 0 -9px 0 #3f2616,0 6px 0 rgba(10,8,14,.28)}
+.site-footer{--bark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='22' fill='none' stroke='%23000' stroke-opacity='.2' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 9h60M96 7h34M160 11h84M270 8h70M30 15h50M190 16h26M300 14h34'/%3E%3C/svg%3E")}
+.foot-log::after{content:"";position:absolute;right:0;top:0;bottom:0;width:46px;border-radius:50%;background:#e0b67e;box-shadow:inset 0 0 0 5px #7a5133,inset 0 0 0 11px #e0b67e,inset 0 0 0 13px #b98a52,inset 0 0 0 18px #e0b67e,inset 0 0 0 20px #b98a52}
+.foot-log__cue{font-size:.875rem;line-height:1.35;font-weight:600;color:#ffe0ab}
+.foot-log__line{font:400 1.0625rem/1.4 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.foot-log__line i{font-style:normal}
+.foot-log__line .ok{color:#ffd27a;font-weight:600}
+.foot-log__line .ok{text-shadow:0 0 12px #ff8f3c}
+.foot-log__line .no{color:#3f2616;background:#fff2da;text-decoration:line-through}
+.foot-log__line .at{box-shadow:-2px 0 0 #fff2da}
+.foot-log input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px}
+/* A narrow phone breaks the line into more. */
+@media (max-width:359.98px){.foot-log{min-height:11rem}}
+.foot-log:has(input:focus),:root:not([data-pointer]) .site-footer .foot-log:focus-visible{outline:3px solid #fff2da;outline-offset:3px}
+/* The closing words, and the plate on a line of its own. */
+.site-footer__end{max-width:1072px;margin:16px auto 0;font-size:1rem;line-height:1.5;text-align:center}
+.site-footer__end p{margin:0 0 8px;max-width:none}.site-footer__end a:not(.site-footer__release){color:inherit}
+.site-footer .site-footer__stamp{display:flex;justify-content:center;margin:0}
+.site-footer .site-footer__release{flex-wrap:wrap;max-width:100%;background:var(--bg-0)}
+/* People online, on the home page: its room is kept while it is empty. */
+.site-footer .site-footer__online{color:inherit}
+
+/* Sizes. --roof: the sky and the camp above the signs; --hz: the horizon
+   above the scene's foot; --foot: where the camp stands. */
+.site-footer{--roof:300px;--z:.7;--cz:.7;--hz:0px;--foot:0px;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m10.7 14 6.7-6.6q.3-.3.3-.7l-.3-.8a1 1 0 0 0-1.5 0L10 12 4 6l-.7-.3-.7.3a1 1 0 0 0 0 1.5l6.7 6.7q.7.6 1.4 0'/%3E%3C/svg%3E")}
+/* On a phone the picture stands over the signs. */
+.foot-art,.foot-camp{bottom:auto;height:var(--roof)}
+.foot-heaven{bottom:0}
+.foot-art{--hz:62px}
+.foot-camp{position:absolute;left:0;right:0;top:0;z-index:-1;pointer-events:none;--foot:-50px}
+.foot-scene{padding-bottom:4px}
+.site-footer{--zs:.52}.foot-sky{scale:var(--zs)}.foot-clouds{scale:var(--zs)}
+@media (min-width:768px){
+  .site-footer{--roof:420px;--z:.92;--cz:1;background:linear-gradient(transparent 380px,var(--c-land-2,var(--bg-1)) 0)}
+  .foot-art{--hz:121px}.foot-camp{--foot:-115px;margin-left:-60px}
+  .site-footer{--zs:.7}
+  .site-footer__nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;padding-inline:20px}
+  .site-footer__group{margin:0;padding-bottom:20px}
+  .site-footer__group::before{content:"";position:absolute;z-index:-1;left:50%;top:-14px;bottom:-6px;width:12px;margin-left:-6px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,var(--c-wood-l,#b07f52) 40%,var(--c-wood,#7c5236) 40%)}
+  .site-footer .site-footer__toggle{display:none}.site-footer .site-footer__name{display:flex;align-items:center;min-height:42px}
+  .site-footer__title{font-size:.9375rem;margin-bottom:8px}
+  .site-footer .site-footer__title+ul{display:flex;flex-direction:column;gap:5px;padding:0}
+  .site-footer__links a{min-height:44px;font-size:.9375rem}
+  .site-footer__near{padding:14px 20px 20px}
+  .foot-log{min-height:6.75rem}.foot-log__line{font-size:1.25rem}
+}
+@media (min-width:1024px){.foot-log{min-height:5.75rem}}
+/* From here the camp stands among its signs: two before it, three after. */
+@media (min-width:1280px){
+  .site-footer{--roof:200px;--z:1}
+  .site-footer{background:linear-gradient(transparent 460px,var(--c-land-2,var(--bg-1)) 0)}
+  .foot-art{height:auto;bottom:0;--hz:112px}
+  .site-footer{--zs:1}
+  .site-footer__nav{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(480px,3.7fr) repeat(3,minmax(0,1fr));gap:12px;max-width:1500px;margin:0 auto;padding-inline:32px}
+  .site-footer__group:nth-of-type(3){grid-column:4}
+  .foot-camp{left:auto;right:auto;top:0;bottom:0;height:auto;--foot:-54px;left:var(--mid);width:0;margin:0}
+  .site-footer{--mid:calc(50% - (min(100%,1500px) - 64px)*.057 - 40px)}
+}
+
+/* What moves: only in view, only while the page is shown, only with
+   motion on, and never on a device that has dropped frames (data-still).
+   All but the small fire is done by moving or fading a whole layer, which
+   the browser does without drawing it again. */
+:root:not([data-motion="off"]) .site-footer:not([data-away],[data-still]){
+  & .fl{animation:foot-fl 1.1s ease-in-out infinite alternate;transform-origin:0 4px}& .fl-b{animation-duration:.83s}& .fl-c{animation-duration:.61s}
+  & .foot-sparks i{animation:foot-spark 4.4s linear infinite}
+  & .foot-sparks i:nth-child(2){animation-delay:-.9s}& .foot-sparks i:nth-child(3){animation-delay:-1.8s}& .foot-sparks i:nth-child(4){animation-delay:-2.7s}& .foot-sparks i:nth-child(5){animation-delay:-3.6s}
+  & .tw>svg{animation:foot-tw 5s ease-in-out infinite}& .tw.b>svg{animation-delay:-2.5s}
+  & .shoot>svg{animation:foot-shoot 9s linear infinite}
+  & .foot-smoke i{animation:foot-smoke 9s linear infinite;translate:none;scale:none}& .foot-smoke i:nth-child(2){animation-delay:-3s}& .foot-smoke i:nth-child(3){animation-delay:-6s}
+  & .foot-clouds canvas{animation:foot-cl 160s linear infinite alternate}
+  & .burst{animation:foot-burst 3.4s ease-out infinite}
+  & .rain{animation:foot-rain 1s linear infinite}& .snow{animation:foot-snow 9s linear infinite}& .snow.two{animation:foot-snow2 14s linear infinite}
+  & .leaves{animation:foot-leaves 9s linear infinite}
+}
+@keyframes foot-fl{from{transform:scale(1,1) skewX(-2deg)}to{transform:scale(.94,1.08) skewX(3deg)}}
+@keyframes foot-spark{from{transform:translate(0,0);opacity:0}8%{opacity:1}to{transform:translate(26px,-210px);opacity:0}}
+@keyframes foot-smoke{from{transform:scale(.4);opacity:0}20%{opacity:.6}to{transform:translate(34px,-62px) scale(2.4);opacity:0}}
+@keyframes foot-tw{50%{opacity:.35}}
+@keyframes foot-cl{to{transform:translateX(120px)}}
+@keyframes foot-shoot{0%,88%{opacity:0;translate:-120px -46px}90%{opacity:1}100%{opacity:0;translate:180px 70px}}
+@keyframes foot-burst{0%{scale:.1;opacity:0}15%{opacity:1}60%{scale:1;opacity:.9}100%{scale:1.1;opacity:0}}
+@keyframes foot-rain{to{transform:translate(-420px,420px)}}
+@keyframes foot-snow{to{transform:translate(420px,420px)}}
+@keyframes foot-snow2{to{transform:translate(290px,290px)}}
+@keyframes foot-leaves{to{transform:translate(760px,420px)}}
+/* Depth: the layers part as the page scrolls. The browser does it alone. */
+@supports (animation-timeline:view()){
+  :root:not([data-motion="off"]) .site-footer:not([data-still]){view-timeline:--foot-view block}
+  :root:not([data-motion="off"]) .site-footer:not([data-still]) :is(.foot-sky,.foot-clouds,.foot-far,.foot-ridge,.foot-shore,.foot-lake,.foot-trees,.foot-near){animation:foot-deep linear both;animation-timeline:--foot-view;animation-range:entry 0% cover 100%}
+  .foot-sky{--dy:90px}.foot-clouds{--dy:74px}.foot-far{--dy:58px}.foot-ridge{--dy:36px}.foot-shore,.foot-lake{--dy:20px}.foot-trees{--dy:14px}.foot-near{--dy:-34px}
+}
+@keyframes foot-deep{from{transform:translateY(var(--dy))}50%,to{transform:none}}
+@media (forced-colors:active){.foot-art,.foot-camp{display:none}.site-footer{--roof:16px}.site-footer :is(.site-footer__links a,.site-footer__title button,.foot-log){border:1px solid ButtonText;clip-path:none}.site-footer__links a[aria-current]{border:3px solid Highlight}}
+@media (prefers-reduced-motion:reduce){.site-footer *,.site-footer *::after{animation:none!important;transition:none!important}}
+
+/* Without scripts there is no picture and no log: the signs alone, every
+   group open, on the page's own ground. */
+.site-footer:not([data-rows]){--roof:24px;background:var(--bg-1)}
+.site-footer:not([data-rows]) :is(.site-footer__toggle,.foot-log){display:none}
+.site-footer:not([data-rows]) .site-footer__name{display:flex;align-items:center;min-height:42px}

@@ -120,7 +120,7 @@ console.log("\nOn the workbench");
   chk((await p.locator("#tt-live-keyboard-svg [data-place]").count()) === 61, "it stands under the typing text", String(await p.locator("#tt-live-keyboard-svg [data-place]").count()));
   await ready(p);
   await p.click("#wb-free-delete"); q = await prefs(p);
-  chk(!Object.keys(q.freeBoards || {}).length && !(await p.locator("#tt-live-keyboard-svg [data-place]").count()), "deleted, it is off the build and gone");
+  chk(!Object.keys(q.freeBoards || {}).length && !(await p.locator("#tt-live-keyboard-svg > [data-place]").count()), "deleted, it is off the build and gone");
   await p.click("#wb-undo"); q = await prefs(p);
   chk(Object.keys(q.freeBoards || {}).length === 1 && (await p.locator("#tt-live-keyboard-svg [data-place]").count()) === 61, "and Undo brings it back");
   await p.context().close();

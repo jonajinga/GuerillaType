@@ -23,6 +23,13 @@
 .gx-mode__label{display:block;max-width:100%;text-wrap:balance}
 .gx-mode__best{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;opacity:.8}
 .gx-mode__best:empty{display:none}
+.gx-mode__long{display:block}
+/* Modes drawn as icons: the keys are square-cornered as ever, and the
+   chosen one's name and bests stand on a line of their own under them. */
+.gx-modes--icons .gx-mode{min-height:56px;justify-content:center}
+.gx-modes--icons .gx-mode svg{width:1.75rem;height:1.75rem}
+.gx-now{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-4);max-width:none;margin:0;color:var(--fg-1);font-variant-numeric:tabular-nums}
+.gx-now b{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .gx-modes .gx-mode[data-blocked]{color:var(--fg-2)}
 .gx-modes .gx-mode[data-blocked][aria-pressed="true"]{color:var(--bg-0)}
 .gx-start__line{margin:0;color:var(--fg-1);font-size:var(--fs-300)}
@@ -435,11 +442,12 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    themes, the typed line under it in ink and paper ──
    The five stage colors, --fw-1 to --fw-5, are each 3 to 1 or better on
    --fw-sky and --fw-ground (check-fireworks holds them to it). */
-.gx-fw,.gx-shells__sky{--fw-sky:#0c1220;--fw-ground:#04060c;--fw-edge:#33415f;--fw-sea:#0a1322;--fw-1:#eebb45;--fw-2:#ee6a50;--fw-3:#55c08d;--fw-4:#86b4f4;--fw-5:#f7f4ea}
+.gx-fw,.gx-shells__sky{--fw-sky:#0c1220;--fw-ground:#04060c;--fw-edge:#33415f;--fw-sea:#0a1322;--fw-far:#9aa6c2;--fw-1:#eebb45;--fw-2:#ee6a50;--fw-3:#55c08d;--fw-4:#86b4f4;--fw-5:#f7f4ea}
 .gx-arena > .gx-fw{max-width:none;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));width:auto;background:var(--fw-sky)}
 .gx-fw__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
 .gx-fw__title{position:absolute;left:0;right:0;top:var(--space-4);max-width:none;margin:0;padding:0 var(--space-4);text-align:center;font-size:var(--fs-500);font-weight:var(--fw-semibold);color:var(--fw-5);opacity:0;transition:opacity var(--gx-gone) ease-out}
 .gx-fw__title.is-on{opacity:1}
+.gx-fw__sub{display:block;font-size:var(--fs-300);font-weight:var(--fw-regular)}
 .gx-fw-line .gx-typed{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;white-space:normal;overflow:visible}
 .gx-fw__held{display:flex;align-items:center;gap:var(--space-3);min-height:44px;font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .gx-fw__held > :first-child{flex:1 1 auto;white-space:nowrap}
@@ -496,6 +504,12 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    on the wood, the light and the dawn (check-keep-the-fire holds them). */
 .gx-fire{--fire-wood:#0d1412;--fire-tree:#050908;--fire-glow:#33261a;--fire-dawn:#3f3a48;--fire-1:#f08d42;--fire-2:#f3c65a;--fire-3:#f1ead8;--fire-4:#86cdbd;--fire-5:#f58a76}
 .gx-arena > .gx-fire{max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:var(--fire-wood)}
+/* Which fire burns: four small pictures in a row, each with its name under it. */
+.gx-fires{display:flex;gap:var(--space-2);width:100%;margin-top:var(--space-2)}
+.gx-firekey{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:var(--space-1) 2px;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--bg-1);color:var(--fg-1);font:inherit;font-size:var(--fs-200);line-height:1.2;text-align:center;cursor:pointer}
+.gx-firekey svg{width:1.75rem;height:1.75rem}
+.gx-firekey[aria-pressed="true"]{border-color:var(--fg-0);color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--fg-0)}
+.gx-firekey:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}
 .gx-fire__wood{position:absolute;inset:0;display:block;width:100%;height:100%}
 .gx-fire__plates{position:absolute;inset:0;pointer-events:none}
 .gx-fire__plate{position:absolute;left:0;top:0;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-typing);font-size:1.25rem;line-height:1.4;white-space:pre;will-change:transform;box-shadow:0 0 0 1px color-mix(in srgb, var(--fire-3) 45%, transparent)}

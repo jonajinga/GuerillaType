@@ -61,6 +61,7 @@ import { capNote } from "../stats/kept-range.js";
 import { weakestKeys, listKeys } from "../engine/weak-keys.js";
 import { RETIRED_LESSONS } from "../engine/course.js";
 import { tagLabel } from "../engine/social.js";
+import { noteOf } from "../engine/run-note.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -88,7 +89,7 @@ const PARTS = {
   "../stats/viz-character-table.js": ["renderCharacterTable"],
   "../stats/viz-character-table-d3.js": ["renderCharacterTableD3"],
   "../stats/viz-missed-words-d3.js": ["renderMissedWordsD3"],
-  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows"],
+  "../stats/history.js": ["mountHistory", "applyPresetChange", "buildRows", "storyName"],
   "../stats/viz-lesson-trends.js": ["renderLessonTrends"],
   "../stats/key-numbers.js": ["keyNumbers", "letterKeys", "keyName", "keyCapHtml", "keyMastery"],
   "../stats/mode-names.js": ["modeName"],
@@ -150,6 +151,7 @@ const renderMissedWordsD3 = lazy("../stats/viz-missed-words-d3.js", "renderMisse
 const mountHistory = lazy("../stats/history.js", "mountHistory");
 const applyPresetChange = lazy("../stats/history.js", "applyPresetChange");
 const buildRows = lazy("../stats/history.js", "buildRows");
+const storyName = lazy("../stats/history.js", "storyName");
 const renderLessonTrends = lazy("../stats/viz-lesson-trends.js", "renderLessonTrends");
 const keyNumbers = lazy("../stats/key-numbers.js", "keyNumbers");
 const letterKeys = lazy("../stats/key-numbers.js", "letterKeys");
@@ -685,7 +687,7 @@ function openDay(iso) {
 function dayRunHtml(s, r) {
   let hhmm = "";
   try { hhmm = new Date(s.at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); } catch {}
-  const kind = [modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
+  const kind = [r && r.story ? storyName(r.story) || modeName(s.mode) : modeName(s.mode), r && r.lenLabel].filter(Boolean).join(" · ");
   const fact = (k, v) => (v === "" || v == null ? "" : `<div class="day-run__fact"><dt>${htmlEscape(k)}</dt><dd>${htmlEscape(v)}</dd></div>`);
   const cs = r && r.cs ? `${r.cs[0]} correct, ${r.cs[1]} incorrect, ${r.cs[2]} extra, ${r.cs[3]} missed` : "";
   const secs = Number(s.ms) > 0 ? `${Math.round(Number(s.ms) / 100) / 10} s` : "";
@@ -705,12 +707,13 @@ function dayRunHtml(s, r) {
       <details class="day-run__details">
         <summary class="day-run__summary">
           <span class="day-run__time">${htmlEscape(hhmm)}</span>
-          <span class="day-run__kind">${htmlEscape(kind)}</span>
+          <span class="day-run__kind">${htmlEscape(kind)}${noteOf(s) ? ` <span class="day-run__noted">Note</span>` : ""}</span>
           <span class="day-run__wpm tabular"><strong>${spv(runWpm(s))}</strong> ${UNIT}</span>
           <span class="day-run__acc tabular">${wholeAccuracy(Number(s.acc) || 0)}%</span>
         </summary>
         <div class="day-run__body">
           <dl class="day-run__facts">${facts}</dl>
+          <div data-day-run-note></div>
           <div class="day-run__detail" data-day-run-detail></div>
           <div class="day-run__actions" data-share-slot></div>
         </div>
@@ -728,6 +731,7 @@ async function mountDayRun(li) {
   const host = li.querySelector("[data-day-run-detail]");
   const s = sessionsById.get(li.getAttribute("data-session-id") || "");
   if (!host || !s) return;
+  import("../run-note-ui.js").then((m) => m.mountRunNote(li.querySelector("[data-day-run-note]"), s.id)).catch((err) => console.warn("[stats] note", err));
   let replay = null;
   try { replay = await getReplay(s.id); } catch { replay = null; }
   const th = s.link && s.link.th;
