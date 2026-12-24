@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 921: 49 more books, 2,007 in all (2026-12-24)
+
+- The next 49 books from Project Gutenberg. First books by Bates, Chateaubriand, Freeman, Griffis, Holmes, Kremnitz, Leland, Maeterlinck alone, and Steel, and a book of tales by Bain; and gaps in Swift, Scott, Radcliffe, Disraeli, Bulwer-Lytton, Kingsley, Reade, Thackeray, Gissing, Hardy, Bennett, Galsworthy, Lawrence, Maugham, Hudson, Locke, Kant, Stevenson, Thoreau, George Sand, Mérimée, Wilder, Nexø, Chesnutt, Wharton, Melville, Brown, and London.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all; what they found was mended in the books' rows. The books were not read whole.
+- Left out: _The Ragged Trousered Philanthropists_, whose page has the whole text, first printed in 1955, and not the shorter book of 1914; _Gryll Grange_, whose page says "(Greek passage)" where the Greek should be; and _The Holy War_ and Berkeley's _Principles_, which are one unbroken chapter each.
+- _Colomba_ (release 910) gave 1897 as the year of its translation. The edition that could be found is of 1904, and it says so now.
+- plans/library-growth.md says what a book costs in files, and docs/data.md which words the dictionary's import holds back.
+
 ## Release 920: the summit, a fourth place in Keep the Fire (2026-12-24)
 
 - The owner, shown still pictures of it (December 24, 2026): "yes, make the summit the fourth place". `PLACES.summit` in `games/fire-stage.js`: rock with cracks that wander and branch, a near edge that drops into pale cloud and reads at night by the moon on the lip and the fire's light where it is near, and the far side of the valley beyond.
