@@ -37,6 +37,7 @@
 .fig-line__level{stroke:var(--fg-1);stroke-width:1.25;stroke-dasharray:12 4}
 
 .fig-marks{display:inline-grid;grid-template-columns:repeat(var(--n),auto);gap:5px;vertical-align:middle}
+.glist__row > .glist__value:has(> .fig-marks){min-width:max-content}
 .fig-marks i{width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--rule);border-radius:4px}
 .fig-marks i.is-on{border-color:var(--fg-0);background:var(--fg-0)}
 .fig-marks--wide{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}

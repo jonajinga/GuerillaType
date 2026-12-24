@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 884: fewer words among friends and camps (2026-12-24)
+
+- Notes on Friends, Camp race, Reading together, Relay, Bracket, a family, gifts, live races, and the Service board lose what the page or its guide already says.
+- A row that shows marks keeps the room for all of them, so the fifth box on Most improved is whole at 390 px. The Service table sets a flag apart from the codename.
+
 ## Release 883: a note for every author, and a verse gate that can fail (2026-12-24)
 
 - `npm run author-notes` failed: the last batches brought 106 authors with no note. It printed only the first eight, so the gap looked small; it now says how many. The notes are in `src/_data/authorNotes.json`. Second readers (coding agents, not people) read each against pages they opened, nearly always Wikipedia or Wikisource; some claims were seen only in search results. What they doubted was corrected or cut.

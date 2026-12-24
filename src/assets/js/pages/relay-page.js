@@ -161,7 +161,7 @@ export function mountRelay() {
       li.append(a);
       return li;
     });
-    list.replaceChildren(section("Your camps", "relay-groups", rows.length ? rows : [row("You are in no camp. Make one on Camps.")]));
+    list.replaceChildren(section("Your camps", "relay-groups", rows.length ? rows : [row("You are in no camp.")]));
     list.setAttribute("aria-busy", "false");
   }
 
