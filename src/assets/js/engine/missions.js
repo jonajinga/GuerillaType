@@ -106,6 +106,7 @@ export const GAMES = Object.freeze({
   starbystar: { name: "Star by Star", href: "/practice/star-by-star/" },
   worldbyworld: { name: "World by World", href: "/practice/world-by-world/" },
   crew: { name: "All Hands", href: "/practice/all-hands/" },
+  comingtolight: { name: "Coming to Light", href: "/practice/coming-to-light/" },
 });
 export const gameField = (id) => `g_${id}`;
 export const GAME_FIELDS = Object.freeze(Object.keys(GAMES).map(gameField));
@@ -331,6 +332,7 @@ export const POOLS = {
     [T("game", 8, { game: "worldbyworld" }), T("minutes", 200)],
     /* A run of All Hands is six minutes, so six of them. */
     [T("game", 6, { game: "crew" }), T("minutes", 240)],
+    [T("game", 8, { game: "comingtolight" }), T("minutes", 400)],
   ],
   annual: [
     [T("days", 100), T("minutes", 1800), T("campaigns", 4)],

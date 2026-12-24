@@ -85,5 +85,5 @@ export function kindle(canvas, glow, level, res, base) {
     w = new Worker(import.meta.url, { type: "module" }); w.onerror = fail;
     const a = canvas.transferControlToOffscreen(), b = glow.transferControlToOffscreen(); w.postMessage({ canvas: a, glow: b, level, res, base }, [a, b]);
   } catch { fail(); }
-  return { tell: (m) => { last = { ...last, ...m, flare: undefined }; if (tell) tell(m); else w.postMessage(m); }, out: () => { if (tell) tell({ run: false }); else w.terminate(); w = null; } };
+  return { tell: (m) => { last = { ...last, ...m, flare: undefined }; if (tell) tell(m); else if (w) w.postMessage(m); }, out: () => { if (tell) tell({ run: false }); else if (w) w.terminate(); w = null; } };
 }

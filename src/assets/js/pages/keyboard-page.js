@@ -141,7 +141,7 @@ const icon = (name) => {
 /* ---- keeping a change ---- */
 function keep(next, { canUndo = true } = {}) {
   const before = keyboardMark();
-  if (!saveKeyboard(next)) { say("This browser has no room left, so that change was not kept.", true); return false; }
+  if (!saveKeyboard(next)) { say("This browser has no room left, so that was not kept.", true); return false; }
   undo = canUndo ? [...undo, before].slice(-UNDO_MAX) : [];
   patchKeyboardBox();
   return true;
@@ -277,7 +277,7 @@ function layoutField() {
   if (![...sel.options].some((o) => o.value === layoutNow())) sel.prepend(h("option", { value: layoutNow(), text: layoutTitle(layoutNow()) }));
   sel.value = layoutNow();
   sel.addEventListener("change", () => {
-    if (!writeSetting("layout", sel.value)) { say("This browser has no room left, so that change was not kept.", true); sel.value = layoutNow(); return; }
+    if (!writeSetting("layout", sel.value)) { say("This browser has no room left, so that was not kept.", true); sel.value = layoutNow(); return; }
     patchKeyboardBox();
     refresh();
     const c = keyboardChange();
@@ -380,7 +380,7 @@ function placesNow() { const f = seen().form; return (isFreeId(f) && readPlaces(
 /* A board from a file, worn at once and kept with the person's own. Says what went wrong, or nothing. */
 function takeBoard(places) {
   const before = keyboardMark();
-  if (!saveFree(newFreeId(), writePlaces(places), current().id)) return Object.keys(freeNow()).length >= FREE_MAX ? `You have ${FREE_MAX} boards of your own. Delete one to open another.` : "That board has too few keys, too many, or keys far from the rest. A board has 10 to 120.";
+  if (!saveFree(newFreeId(), writePlaces(places), current().id)) return Object.keys(freeNow()).length >= FREE_MAX ? `You have ${FREE_MAX} boards of your own. Delete one first.` : "That board has too few keys, too many, or keys far from the rest. A board has 10 to 120.";
   undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); refresh();
   return "";
 }
@@ -555,7 +555,7 @@ function keepGuest() {
   const g = trial, before = keyboardMark(); if (!g || g.kind !== "guest") return;
   const made = kept(buildsNow(), g, owned);
   if (!made) { say("You have six builds. Delete one to keep this one.", true); return; }
-  if (g.pub.free && Object.keys(freeNow()).length >= FREE_MAX) { say(`You have ${FREE_MAX} boards of your own. Delete one to keep this one.`, true); return; }
+  if (g.pub.free && Object.keys(freeNow()).length >= FREE_MAX) { say(`You have ${FREE_MAX} boards of your own. Delete one first.`, true); return; }
   if (!saveKeyboard(made.kb) || (g.pub.free && !saveFree(newFreeId(), g.pub.free, made.id))) { restoreKeyboard(before); say("This browser could not save that. Try again.", true); return; }
   trial = null; editId = made.id; undo = [...undo, before].slice(-UNDO_MAX); patchKeyboardBox(); refresh();
   say(`Kept as ${current().name}. It is a build of your own.`); $("wb-name").focus({ preventScroll: true });
@@ -701,7 +701,7 @@ function knobSet(v) {
 /* The choices: a key, its jobs, the key to hold, and what the knob turns. */
 let jobKeyAt = "KeyN", listening = "";
 function saveJobs(next, words) {
-  if (!writePreference("keyJobs", next, { quiet: true })) { say("This browser has no room left, so that change was not kept.", true); return; }
+  if (!writePreference("keyJobs", next, { quiet: true })) { say("This browser has no room left, so that was not kept.", true); return; }
   readKeyJobs();
   say(words);
   drawFn();

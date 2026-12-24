@@ -1,0 +1,767 @@
+{
+ "about": "Where each line of Coming to Light was read. `from` names the works, each with the day it was opened. `second` says when a reader who had not written the lines read the source again, and what came of it. `dealt` is the day's story on the first five days, which never change.",
+ "dealt": "forest prairiedog molokai paris europa",
+ "works": {
+  "glaciers": {
+   "title": "National Park Service, Mount Rainier Glaciers",
+   "url": "https://www.nps.gov/mora/learn/nature/mount-rainier-glaciers.htm",
+   "opened": "December 24, 2026"
+  },
+  "mora": {
+   "title": "National Park Service, Mount Rainier, Frequently Asked Questions",
+   "url": "https://www.nps.gov/mora/faqs.htm",
+   "opened": "December 24, 2026"
+  },
+  "sunset": {
+   "title": "NASA Photojournal, A Moment Frozen in Time",
+   "url": "https://science.nasa.gov/photojournal/a-moment-frozen-in-time/",
+   "opened": "December 24, 2026"
+  },
+  "rainier": {
+   "title": "National Park Service, the record of Mount Rainier and the Nisqually Glacier",
+   "url": "https://npgallery.nps.gov/AssetDetail/a151bc0f-1ea1-4a04-a18c-a60dd3ccc509",
+   "opened": "December 24, 2026"
+  },
+  "venice": {
+   "title": "Cleveland Museum of Art, the record of Piazza San Marco, Venice",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1962.169",
+   "opened": "December 24, 2026"
+  },
+  "mars": {
+   "title": "NASA, the caption of Sunset on Mars",
+   "url": "https://images.nasa.gov/details/PIA07997",
+   "opened": "December 24, 2026"
+  },
+  "forest": {
+   "title": "Cleveland Museum of Art, the record of In the Forest",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1977.125",
+   "opened": "December 24, 2026"
+  },
+  "alps": {
+   "title": "Cleveland Museum of Art, the record of Alpine Landscape: The Handegg, Switzerland",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1980.262",
+   "opened": "December 24, 2026"
+  },
+  "golden": {
+   "title": "Cleveland Museum of Art, the record of The Golden Hour",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/2009.3",
+   "opened": "December 24, 2026"
+  },
+  "paris": {
+   "title": "Cleveland Museum of Art, the record of Sky Study, Paris",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1988.191",
+   "opened": "December 24, 2026"
+  },
+  "peacock": {
+   "title": "Cleveland Museum of Art, the record of Peacocks and Bamboo",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/1986.2.2",
+   "opened": "December 24, 2026"
+  },
+  "poplars": {
+   "title": "Cleveland Museum of Art, the record of Gust of Wind on the Poplars",
+   "url": "https://openaccess-api.clevelandart.org/api/artworks/2023.112",
+   "opened": "December 24, 2026"
+  },
+  "molokai": {
+   "title": "National Park Service, the record of The Molokai Light",
+   "url": "https://npgallery.nps.gov/AssetDetail/667e359c-181d-4f7d-8dfc-59678d83b379",
+   "opened": "December 24, 2026"
+  },
+  "prairiedog": {
+   "title": "National Park Service, the record of Prairie Dog",
+   "url": "https://npgallery.nps.gov/AssetDetail/96395050-155d-4519-3e05-9b83eed54998",
+   "opened": "December 24, 2026"
+  },
+  "caperoyal": {
+   "title": "National Park Service, the record of Sunrise from Cape Royal, Grand Canyon",
+   "url": "https://npgallery.nps.gov/AssetDetail/6b918358-2e2f-4adc-a41a-064076de12a5",
+   "opened": "December 24, 2026"
+  },
+  "europa": {
+   "title": "NASA, the caption of Europa",
+   "url": "https://images.nasa.gov/details/PIA19048",
+   "opened": "December 24, 2026"
+  },
+  "glacier": {
+   "title": "NASA, the caption of Matusevich Glacier, Antarctica",
+   "url": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001938",
+   "opened": "December 24, 2026"
+  },
+  "limb": {
+   "title": "NASA, the caption of Sunset over the Indian Ocean",
+   "url": "https://images.nasa.gov/details/iss023e057948",
+   "opened": "December 24, 2026"
+  },
+  "zambezi": {
+   "title": "NASA, the caption of Zambezi River Delta",
+   "url": "https://images.nasa.gov/details/PIA18155",
+   "opened": "December 24, 2026"
+  },
+  "spoonbill": {
+   "title": "NASA, the caption of Roseate spoonbill in the water",
+   "url": "https://images.nasa.gov/details/KSC-2009-2854",
+   "opened": "December 24, 2026"
+  },
+  "lakes": {
+   "title": "NASA, the caption of The Great Lakes in sunlight",
+   "url": "https://images.nasa.gov/details/iss031e123071",
+   "opened": "December 24, 2026"
+  },
+  "heron": {
+   "title": "National Park Service, the record of Green Heron",
+   "url": "https://npgallery.nps.gov/AssetDetail/29d7fa53-f941-4922-9f24-c08290759d49",
+   "opened": "December 24, 2026"
+  },
+  "ospreys": {
+   "title": "NASA, the caption of Young ospreys in the nest",
+   "url": "https://images.nasa.gov/details/2010-3209",
+   "opened": "December 24, 2026"
+  }
+ },
+ "stories": {
+  "rainier": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "Cloud lies over the top of a volcano in July.",
+     "from": "rainier"
+    },
+    {
+     "text": "Mount Rainier likely last erupted about 1,000 years ago.",
+     "from": "mora"
+    },
+    {
+     "text": "Permanent ice and snow cover over 35 square miles of it.",
+     "from": "mora"
+    },
+    {
+     "text": "The Nisqually Glacier comes down into a deep valley.",
+     "from": "rainier"
+    },
+    {
+     "text": "In 1857 the ice reached to where a bridge stands now.",
+     "from": "glaciers"
+    },
+    {
+     "text": "A river starts where the ice ends.",
+     "from": "rainier"
+    },
+    {
+     "text": "This view is from a trail, past leaves and dark trees.",
+     "from": "rainier"
+    }
+   ]
+  },
+  "venice": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. Every line was right.",
+   "lines": [
+    {
+     "text": "This is Venice, painted in oil about 1740.",
+     "from": "venice"
+    },
+    {
+     "text": "The church of St. Mark stands at the left.",
+     "from": "venice"
+    },
+    {
+     "text": "Just past it, the Doge's Palace leads to the lagoon.",
+     "from": "venice"
+    },
+    {
+     "text": "The bell tower divides the picture in two.",
+     "from": "venice"
+    },
+    {
+     "text": "The long building beside it was used by the government.",
+     "from": "venice"
+    },
+    {
+     "text": "Napoleon had the church at the far right taken down.",
+     "from": "venice"
+    },
+    {
+     "text": "The painter is thought to be Canaletto's nephew, Bellotto.",
+     "from": "venice"
+    },
+    {
+     "text": "In 1961 it was sold in London as a Canaletto.",
+     "from": "venice"
+    }
+   ]
+  },
+  "mars": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. Every line was right.",
+   "lines": [
+    {
+     "text": "This is a sunset on Mars, seen on May 19, 2005.",
+     "from": "sunset"
+    },
+    {
+     "text": "Stand there and you would see this bluish glow too.",
+     "from": "sunset"
+    },
+    {
+     "text": "The sun looks about two thirds as big as it does from Earth.",
+     "from": "sunset"
+    },
+    {
+     "text": "It sets behind a crater wall about 50 miles away.",
+     "from": "sunset"
+    },
+    {
+     "text": "The dark rock in front has a name, Jibsheet.",
+     "from": "sunset"
+    },
+    {
+     "text": "The rover Spirit was told to stay awake briefly that evening.",
+     "from": "sunset"
+    },
+    {
+     "text": "High dust can keep a glow for up to two hours after sunset.",
+     "from": "sunset"
+    }
+   ]
+  },
+  "forest": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "Late sun lights a forest that was painted in 1841.",
+     "from": "forest"
+    },
+    {
+     "text": "The painter, Nanteuil, spent hours looking at plants.",
+     "from": "forest"
+    },
+    {
+     "text": "He wrote of the reflections that grasses make in ponds.",
+     "from": "forest"
+    },
+    {
+     "text": "He wrote of little flowers in thousands of colors.",
+     "from": "forest"
+    },
+    {
+     "text": "He is best known for prints. His paintings are rather rare.",
+     "from": "forest"
+    },
+    {
+     "text": "The figure on the stone is a satyr, half human, half goat.",
+     "from": "forest"
+    },
+    {
+     "text": "By the stream he plays his pipes, and seems lost in music.",
+     "from": "forest"
+    }
+   ]
+  },
+  "alps": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This view of Switzerland was painted in the 1850s.",
+     "from": "alps"
+    },
+    {
+     "text": "The mountain stands near a village called Handegg.",
+     "from": "alps"
+    },
+    {
+     "text": "The light is on the sky, and on the snow of the peaks.",
+     "from": "alps"
+    },
+    {
+     "text": "Tall fir trees reach up out of the dark toward the light.",
+     "from": "alps"
+    },
+    {
+     "text": "Like church steeples, they nearly touch the top of the canvas.",
+     "from": "alps"
+    },
+    {
+     "text": "Gérôme was a leader of a style with firm, precise drawing.",
+     "from": "alps"
+    },
+    {
+     "text": "In 1851 he decorated a vase for Napoleon III of France.",
+     "from": "alps"
+    }
+   ]
+  },
+  "golden": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This watercolor of 1865 shows a sunset over hills in Surrey.",
+     "from": "golden"
+    },
+    {
+     "text": "Rows of autumn cloud are painted pink and amethyst.",
+     "from": "golden"
+    },
+    {
+     "text": "Slivers of golden light come from the setting sun.",
+     "from": "golden"
+    },
+    {
+     "text": "Samuel Palmer's art praised nature as God's creation.",
+     "from": "golden"
+    },
+    {
+     "text": "He had a family to keep, and hoped such pictures would sell.",
+     "from": "golden"
+    },
+    {
+     "text": "Cattle stand by the water as the day goes.",
+     "from": "golden"
+    },
+    {
+     "text": "The picture mourns the passing day, and how short life is.",
+     "from": "golden"
+    }
+   ]
+  },
+  "paris": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "These clouds stood over Paris in 1856 or 1857.",
+     "from": "paris"
+    },
+    {
+     "text": "Plates then could not expose both sky and land well at once.",
+     "from": "paris"
+    },
+    {
+     "text": "Marville set his camera for the sky. The city is mostly dark.",
+     "from": "paris"
+    },
+    {
+     "text": "The dome is on the chapel of Les Invalides, a veterans' home.",
+     "from": "paris"
+    },
+    {
+     "text": "He worked from rooftops, and from the window of his rooms.",
+     "from": "paris"
+    },
+    {
+     "text": "The Eiffel Tower would not be begun for thirty years.",
+     "from": "paris"
+    }
+   ]
+  },
+  "peacock": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This peacock was painted in Japan in the late 1500s.",
+     "from": "peacock"
+    },
+    {
+     "text": "It stands on gold foil, on one half of a pair of screens.",
+     "from": "peacock"
+    },
+    {
+     "text": "A phoenix was painted to gaze across at the peacocks.",
+     "from": "peacock"
+    },
+    {
+     "text": "Tall bamboo grows beside it.",
+     "from": "peacock"
+    },
+    {
+     "text": "The flat green shapes stand for the earth.",
+     "from": "peacock"
+    },
+    {
+     "text": "The rocks are blue and green, and dotted with lichen.",
+     "from": "peacock"
+    },
+    {
+     "text": "Gold gave a new look, unlike the somber ink screens before.",
+     "from": "peacock"
+    }
+   ]
+  },
+  "poplars": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is a drawing in charcoal, made after 1870.",
+     "from": "poplars"
+    },
+    {
+     "text": "The poplars bend a little, as if in a breeze.",
+     "from": "poplars"
+    },
+    {
+     "text": "Most landscape artists then liked dramatic views of Italy.",
+     "from": "poplars"
+    },
+    {
+     "text": "Allongé drew France, where he was born.",
+     "from": "poplars"
+    },
+    {
+     "text": "He took some charcoal away again to make the highlights.",
+     "from": "poplars"
+    },
+    {
+     "text": "His book on charcoal was put into several languages.",
+     "from": "poplars"
+    }
+   ]
+  },
+  "molokai": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. Every line was right.",
+   "lines": [
+    {
+     "text": "In 1880 the long island of Molokai had only one lighthouse.",
+     "from": "molokai"
+    },
+    {
+     "text": "By 1900 hundreds of ships a year passed its north side.",
+     "from": "molokai"
+    },
+    {
+     "text": "Sea cliffs stand behind the tall white tower.",
+     "from": "molokai"
+    },
+    {
+     "text": "Its light first shone just before sunset one day in 1909.",
+     "from": "molokai"
+    },
+    {
+     "text": "The keeper, James Keanu, put the light to work.",
+     "from": "molokai"
+    },
+    {
+     "text": "The light stood 213 feet above the water.",
+     "from": "molokai"
+    },
+    {
+     "text": "It was the brightest in the Pacific, and reached 21 miles.",
+     "from": "molokai"
+    }
+   ]
+  },
+  "prairiedog": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is a prairie dog, from Wind Cave National Park.",
+     "from": "prairiedog"
+    },
+    {
+     "text": "It holds its food up to its mouth in its paws.",
+     "from": "prairiedog"
+    },
+    {
+     "text": "It digs burrows, and so lets air into the soil.",
+     "from": "prairiedog"
+    },
+    {
+     "text": "Its digging helps the plants of the prairie to grow.",
+     "from": "prairiedog"
+    },
+    {
+     "text": "Burrowing owls and black footed ferrets live in its burrows.",
+     "from": "prairiedog"
+    },
+    {
+     "text": "The coyote, the badger, the eagle, and the hawk all hunt it.",
+     "from": "prairiedog"
+    }
+   ]
+  },
+  "caperoyal": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is sunrise from Cape Royal, over the Grand Canyon.",
+     "from": "caperoyal"
+    },
+    {
+     "text": "From here you can see up, down, and across the canyon.",
+     "from": "caperoyal"
+    },
+    {
+     "text": "Low light picks out the layers of rock, red and white.",
+     "from": "caperoyal"
+    },
+    {
+     "text": "It is a popular spot at both sunrise and sunset.",
+     "from": "caperoyal"
+    },
+    {
+     "text": "Near here a stone arch frames a turn of the Colorado River.",
+     "from": "caperoyal"
+    },
+    {
+     "text": "A level, paved trail leads to the view.",
+     "from": "caperoyal"
+    }
+   ]
+  },
+  "europa": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is Europa, an icy moon of Jupiter.",
+     "from": "europa"
+    },
+    {
+     "text": "Long cracks and ridges run across its crust of ice.",
+     "from": "europa"
+    },
+    {
+     "text": "Where the crust broke up, it froze again in new patterns.",
+     "from": "europa"
+    },
+    {
+     "text": "The blue and white places hold fairly pure water ice.",
+     "from": "europa"
+    },
+    {
+     "text": "The reddish and brownish places have more that is not ice.",
+     "from": "europa"
+    },
+    {
+     "text": "A spacecraft, Galileo, took the images in the late 1990s.",
+     "from": "europa"
+    }
+   ]
+  },
+  "glacier": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "A river of ice runs down to the sea in East Antarctica.",
+     "from": "glacier"
+    },
+    {
+     "text": "Between the rocks of its channel the ice held together.",
+     "from": "glacier"
+    },
+    {
+     "text": "As it moved, deep cracks opened in it.",
+     "from": "glacier"
+    },
+    {
+     "text": "On the sea it often breaks at the cracks, making icebergs.",
+     "from": "glacier"
+    },
+    {
+     "text": "Smooth ice, held fast to the shore, lies all around it.",
+     "from": "glacier"
+    },
+    {
+     "text": "Farther out, thinner ice moves with the wind and currents.",
+     "from": "glacier"
+    },
+    {
+     "text": "The sun was low, and it threw long shadows.",
+     "from": "glacier"
+    }
+   ]
+  },
+  "limb": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is a sunset, seen from the Space Station in 2010.",
+     "from": "limb"
+    },
+    {
+     "text": "The blue is the upper air, which fades into black space.",
+     "from": "limb"
+    },
+    {
+     "text": "The pale band seems to be the stratosphere, with few clouds.",
+     "from": "limb"
+    },
+    {
+     "text": "The orange is the lowest air, which holds nearly all clouds.",
+     "from": "limb"
+    },
+    {
+     "text": "The dark streaks are layers of cloud.",
+     "from": "limb"
+    },
+    {
+     "text": "A sunset up there lasts only a few seconds.",
+     "from": "limb"
+    },
+    {
+     "text": "The crew sees 16 sunrises and sunsets in a day.",
+     "from": "limb"
+    }
+   ]
+  },
+  "zambezi": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "The Zambezi is the fourth largest river in Africa.",
+     "from": "zambezi"
+    },
+    {
+     "text": "The land it drains is spread over eight countries.",
+     "from": "zambezi"
+    },
+    {
+     "text": "Its delta has swamps, floodplains, and even grassland.",
+     "from": "zambezi"
+    },
+    {
+     "text": "Bars of sand stretch across the mouths of the river.",
+     "from": "zambezi"
+    },
+    {
+     "text": "Sand turns the water by the coast a milky bluish green.",
+     "from": "zambezi"
+    },
+    {
+     "text": "The sediment reaches tens of kilometers out to sea.",
+     "from": "zambezi"
+    },
+    {
+     "text": "The deep blue is the open water of the Indian Ocean.",
+     "from": "zambezi"
+    }
+   ]
+  },
+  "spoonbill": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This roseate spoonbill was feeding in Florida.",
+     "from": "spoonbill"
+    },
+    {
+     "text": "Its feathers are pink and scarlet.",
+     "from": "spoonbill"
+    },
+    {
+     "text": "Spoonbills live by mangroves, as in Florida and Texas.",
+     "from": "spoonbill"
+    },
+    {
+     "text": "They eat shrimps and fish from the shallow water.",
+     "from": "spoonbill"
+    },
+    {
+     "text": "To find them they sweep their bills from side to side.",
+     "from": "spoonbill"
+    },
+    {
+     "text": "This water is at the Kennedy Space Center.",
+     "from": "spoonbill"
+    },
+    {
+     "text": "A refuge beside it is a winter home to 23 kinds of waterfowl.",
+     "from": "spoonbill"
+    }
+   ]
+  },
+  "lakes": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. Every line was right.",
+   "lines": [
+    {
+     "text": "The bright shape is Lake Ontario, shining like a mirror.",
+     "from": "lakes"
+    },
+    {
+     "text": "Lake Huron shines beyond it.",
+     "from": "lakes"
+    },
+    {
+     "text": "Lake Erie is duller, since less of its light comes this way.",
+     "from": "lakes"
+    },
+    {
+     "text": "The thin bright lines are the Finger Lakes of New York.",
+     "from": "lakes"
+    },
+    {
+     "text": "Clouds hide much of the middle of Canada.",
+     "from": "lakes"
+    },
+    {
+     "text": "A smaller group of clouds hides Pennsylvania.",
+     "from": "lakes"
+    },
+    {
+     "text": "The blue line at the edge is the air around the Earth.",
+     "from": "lakes"
+    },
+    {
+     "text": "The Space Station was out past Nova Scotia at the time.",
+     "from": "lakes"
+    }
+   ]
+  },
+  "heron": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. What was found wrong was corrected.",
+   "lines": [
+    {
+     "text": "This is a green heron, much smaller than the great blue heron.",
+     "from": "heron"
+    },
+    {
+     "text": "It eats small fish, large insects, and amphibians.",
+     "from": "heron"
+    },
+    {
+     "text": "It may set crumbs on the water to draw the fish it eats.",
+     "from": "heron"
+    },
+    {
+     "text": "At rest its neck is tucked in, and looks very short.",
+     "from": "heron"
+    },
+    {
+     "text": "It usually comes to a South Carolina park around April.",
+     "from": "heron"
+    },
+    {
+     "text": "It can be hard to spot, but its call is very loud.",
+     "from": "heron"
+    },
+    {
+     "text": "A usual nest holds three to five eggs.",
+     "from": "heron"
+    }
+   ]
+  },
+  "ospreys": {
+   "second": "December 24, 2026: read again against its source, and beside the picture, by a reader who had not written it. Every line was right.",
+   "lines": [
+    {
+     "text": "These three young ospreys hatched in one nest.",
+     "from": "ospreys"
+    },
+    {
+     "text": "Their parents feed them until they are ready to fly.",
+     "from": "ospreys"
+    },
+    {
+     "text": "The osprey is also called the fish hawk, and eats only fish.",
+     "from": "ospreys"
+    },
+    {
+     "text": "Sharp spines on its soles hold a slippery fish.",
+     "from": "ospreys"
+    },
+    {
+     "text": "The nest is on a platform in a parking lot.",
+     "from": "ospreys"
+    },
+    {
+     "text": "It stands at the Kennedy Space Center in Florida.",
+     "from": "ospreys"
+    }
+   ]
+  }
+ }
+}

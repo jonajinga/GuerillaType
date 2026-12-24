@@ -51,6 +51,10 @@
  *  5. A gate that fails is run once more, alone, after the rest.
  *     If it passes then it is reported as flaky, apart from real failures,
  *     with both logs kept. A gate that fails twice fails the run.
+ *     A gate that times things may end with 75: nothing failed, and the
+ *     machine was too slow to judge some of it (scripts/lib/yardstick.mjs).
+ *     It is run again too. If the second run cannot judge it either, it is
+ *     listed at the end as owed, never as passed, and the run ends with 75.
  *  6. check-typing-perf then runs alone (it times keystrokes), and
  *     check-upgrade runs last, alone, against the live site. Both required.
  *
@@ -63,6 +67,8 @@
  * Logs: .cache/release-check/logs/<gate>.log (and <gate>.retry.log), and a
  * summary in .cache/release-check/summary.json. */
 import { spawn, spawnSync, execFileSync } from "node:child_process";
+import { codeOf, outcome, telling } from "./lib/gate-outcome.mjs";
+import { OWED } from "./lib/yardstick.mjs";
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync, statSync,
   copyFileSync, utimesSync, lstatSync, symlinkSync, realpathSync, linkSync, statfsSync,
@@ -624,8 +630,12 @@ function tallyOf(out) {
   const lines = out.split(/\r?\n/);
   const tally = lines.filter((l) => /\d+ passed, \d+ failed|^ℹ (pass|fail) /.test(l)).join(" | ");
   const fails = lines.filter((l) => /^\s*(FAIL|not ok|✖)/.test(l) || /^\w*Error\b/.test(l)).slice(0, 6).map((l) => l.trim().slice(0, 200));
-  return { tally, fails };
+  const owes = lines.filter((l) => /^\s*NOT JUDGED/.test(l)).map((l) => l.trim().slice(0, 300));
+  return { tally, fails, owes };
 }
+
+/* How each outcome is marked, a line a gate. */
+const WORD = { passed: "ok  ", late: "ok  ", flaky: "ok? ", owed: "OWED", failed: "FAIL" };
 
 async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   const port = gatePorts.shift();
@@ -662,8 +672,8 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   try { process.kill(-child.pid, "SIGKILL"); } catch {}
   gatePorts.push(port);
   writeFileSync(log, out);
-  const { tally, fails } = tallyOf(out);
-  return { gate: g, code, ms: Date.now() - t, tally, fails, log: relative(ROOT, log) };
+  const { tally, fails, owes } = tallyOf(out);
+  return { gate: g, code, ms: Date.now() - t, tally, fails, owes, log: relative(ROOT, log) };
 }
 
 /* ── main ─────────────────────────────────────────────────────────── */
@@ -913,8 +923,8 @@ try {
   for (const r of results.filter((x) => x.code !== 0 && x.spec)) {
     stamp(`retrying ${r.gate} alone`);
     const again = await runGate(r.spec.gate, { cwd: r.spec.cwd, env: r.spec.env, suffix: `${r.spec.suffix || ""}.retry` });
-    r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
-    console.log(`${again.code === 0 ? "ok  " : "FAIL"} ${r.gate} (retry) ${secs(again.ms)}s  ${again.tally}`);
+    r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, owes: again.owes, log: again.log };
+    console.log(`${WORD[outcome(again)]} ${r.gate} (retry) ${secs(again.ms)}s  ${again.tally}`);
   }
 
   /* 4. alone, then last */
@@ -926,10 +936,10 @@ try {
     r.gate = label; r.browser = true;
     if (r.code !== 0 && (!suffix || onServed)) {
       const again = await runGate(g, { cwd, env, suffix: `${suffix}.retry` });
-      r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
+      r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, owes: again.owes, log: again.log };
     }
     results.push(r);
-    console.log(`${r.code === 0 ? "ok  " : r.retry?.code === 0 ? "ok? " : "FAIL"} ${label.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
+    console.log(`${WORD[outcome(r)]} ${label.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
   }
 } catch (e) {
   failedEarly = e;
@@ -938,9 +948,8 @@ try {
 }
 
 /* ── the report ───────────────────────────────────────────────────── */
-const passed = results.filter((r) => r.code === 0);
-const flaky = results.filter((r) => r.code !== 0 && r.retry && r.retry.code === 0);
-const failed = results.filter((r) => r.code !== 0 && !(r.retry && r.retry.code === 0));
+const of = (...kinds) => results.filter((r) => kinds.includes(outcome(r)));
+const passed = of("passed", "late"), late = of("late"), flaky = of("flaky"), failed = of("failed"), owed = of("owed");
 const total = Date.now() - T0;
 
 const timings = { ...last };
@@ -949,26 +958,35 @@ writeFileSync(TIMINGS, JSON.stringify(timings, null, 1));
 writeFileSync(join(STATE, "summary.json"), JSON.stringify({
   mode: RELEASE ? "release" : CHANGED ? "changed" : "only",
   started: new Date(T0).toISOString(), seconds: secs(total), jobs: JOBS,
-  results: results.map(({ spec, ...r }) => ({ ...r, s: secs(r.ms) })),
+  results: results.map(({ spec, ...r }) => ({ ...r, outcome: outcome(r), s: secs(r.ms) })),
   skipped, reasons: Object.fromEntries(reasons),
 }, null, 1));
 
 console.log(`\nrelease-check: ${results.length} gate runs in ${clock(total)}`);
-console.log(`  passed                 ${passed.length}`);
+console.log(`  passed                 ${passed.length}${late.length ? ` (judged on the second run: ${late.map((r) => r.gate).join(", ")})` : ""}`);
 if (flaky.length) {
   console.log(`  flaky, passed on retry ${flaky.length}: ${flaky.map((r) => r.gate).join(", ")}`);
   for (const r of flaky) console.log(`      ${r.gate}: first run ${r.tally || `exit ${r.code}`} (${r.log})`);
 }
 console.log(`  failed                 ${failed.length}${failed.length ? ": " + failed.map((r) => r.gate).join(", ") : ""}`);
 for (const r of failed) {
-  console.log(`      ${r.gate}: ${(r.retry || r).tally || `exit ${(r.retry || r).code}`}  ${(r.retry || r).log}`);
-  for (const f of (r.retry || r).fails) console.log(`        ${f}`);
+  const it = telling(r);
+  console.log(`      ${r.gate}: ${it.tally || `exit ${it.code}`}  ${it.log}`);
+  for (const f of it.fails) console.log(`        ${f}`);
 }
 if (skipped.length) {
   console.log(`  skipped                ${skipped.length}`);
   for (const s of skipped) console.log(`      ${s.gate}: ${s.reason}`);
 }
+if (owed.length) {
+  console.log(`  OWED, not judged       ${owed.length}: ${owed.map((r) => r.gate).join(", ")}`);
+  for (const r of owed) {
+    const it = telling(r);
+    console.log(`      ${r.gate}: ${it.tally}  ${it.log}`);
+    for (const f of it.owes || []) console.log(`        ${f}`);
+  }
+}
 if (failedEarly) console.log(`\nrelease-check: STOPPED: ${failedEarly.message}`);
-const ok = !failedEarly && failed.length === 0;
-console.log(ok ? (RELEASE ? "\nRelease run passed." : "\nPassed.") : "\nNot clean.");
-process.exit(ok ? 0 : 1);
+const code = failedEarly ? 1 : codeOf(results);
+console.log(code === 0 ? (RELEASE ? "\nRelease run passed." : "\nPassed.") : code === OWED ? "\nNothing failed, and this machine was too slow to judge the whole. Not a pass until what is owed has been run again." : "\nNot clean.");
+process.exit(code);

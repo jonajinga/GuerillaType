@@ -18,7 +18,7 @@ async function write(key, value) {
   tell(key);
   return true;
 }
-const NO_ROOM = "This browser has no room left, so that change was not kept.";
+const NO_ROOM = "This browser has no room left, so that was not kept.";
 const said = async (ok, words) => ((await ok) ? words : NO_ROOM);
 
 const volume = () => (typeof prefs().soundVolume === "number" ? prefs().soundVolume : 0.5);

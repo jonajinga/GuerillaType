@@ -84,8 +84,8 @@ const extOf = (name) => (/\.([a-z0-9]+)$/i.exec(String(name || "")) || [])[1];
 export function fontFileProblem(file) {
   if (!file) return "No file was chosen.";
   const ext = (extOf(file.name) || "").toLowerCase();
-  if (!FONT_EXTENSIONS.includes(ext) && !/^font\//.test(file.type || "")) return `This file is not a font this site can use. Choose a ${FONT_TYPE_NAMES} file.`;
-  if (file.size > MAX_FONT_MB * 1024 * 1024) return `This font is larger than ${MAX_FONT_MB} MB. Choose a smaller file.`;
+  if (!FONT_EXTENSIONS.includes(ext) && !/^font\//.test(file.type || "")) return `This site cannot use this file. Choose a ${FONT_TYPE_NAMES} file.`;
+  if (file.size > MAX_FONT_MB * 1024 * 1024) return `This file is larger than ${MAX_FONT_MB} MB. Choose a smaller file.`;
   return "";
 }
 
@@ -145,7 +145,7 @@ export async function saveOwnFont(profileId, file) {
     await face.load();
     document.fonts.add(face);
   } catch {
-    return { ok: false, message: `This file could not be read as a font. Choose a ${FONT_TYPE_NAMES} file.` };
+    return { ok: false, message: `This file could not be read. Choose a ${FONT_TYPE_NAMES} file.` };
   }
   const m = measure(probe);
   try { document.fonts.delete(face); } catch {}

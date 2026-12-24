@@ -76,7 +76,7 @@
                           and pages (J, and How to play in the guide)
      check-games-sky      storm, stars and skyline
      check-games-more     golf, ciphers, fireworks, fire, starbystar,
-                          worldbyworld and crew
+                          worldbyworld, crew and comingtolight
      check-games-frames   frames (I), which times frames and runs alone
 
    A game's part is A to F and K for that game, in every mode and view.
@@ -96,11 +96,11 @@ import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The games whose score is a speed, so the card has no second one. */
-const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode)) || g.id === "worldbyworld";
+const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode)) || g.id === "worldbyworld" || g.id === "comingtolight";
 /* The guide's ids, for the information button on each start screen. */
 /* A game's article. One written since the guide was split into pages is
    in no table of old addresses: its address is its own page. */
-const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "star-by-star", "world-by-world", "all-hands"]);
+const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "star-by-star", "world-by-world", "all-hands", "coming-to-light"]);
 const articleOf = async (id) => (NEW_ARTICLES.has(id) ? `/guide/${id}/` : guideHrefAt(id, B));
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
 /* The parts this gate takes, when no other gate has named its own. */
@@ -143,6 +143,9 @@ const ALL_GAMES = [
   /* All Hands (plans/crew-game.md); its own gate is check-crew.mjs. A run
      of five legs takes six minutes. */
   { id: "crew", url: "/practice/all-hands/", modes: [["mail", "crew-mail"]], quit: true, rate: 4 },
+  /* Coming to Light (plans/coming-to-light.md); its own gate is
+     check-coming-to-light.mjs. */
+  { id: "comingtolight", url: "/practice/coming-to-light/", modes: [["picture", "comingtolight-picture"], ["daily", "comingtolight-daily"]], quit: true },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the
@@ -231,7 +234,7 @@ function nextText(s) {
     const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
     return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
   }
-  if (s.game === "starbystar" || s.game === "worldbyworld") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (s.game === "starbystar" || s.game === "worldbyworld" || s.game === "comingtolight") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   /* All Hands: the word for all hands, or the order in hand, called. */
   if (s.game === "crew") {
     if (s.hands && !s.hands.landed) return s.hands.word.slice(s.hands.typed);
@@ -879,7 +882,7 @@ if (has("pages")) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar,worldbyworld,crew" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar,worldbyworld,crew,comingtolight" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
   /* The page no longer links each mode, so the search does. */
   const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
@@ -904,7 +907,7 @@ if (has("pages")) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "star-by-star", "world-by-world", "all-hands"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "star-by-star", "world-by-world", "all-hands", "coming-to-light"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
@@ -936,11 +939,13 @@ if (WORDS.length) {
     await p.evaluate(() => { window.__ttGameRate = 2; });
     await p.click("#game-start");
     await waitState(p, "play");
-    const words = new Set();
+    /* The Stuck Shift, the third boss, asks for its words in capitals, and a
+       quick machine reaches it in time. Its words alone are matched by letter. */
+    const words = new Set(), shifted = new Set(), fold = (w) => w.toLocaleLowerCase(), folded = new Set([...list].map(fold));
     const t0 = Date.now();
     while (Date.now() - t0 < 6000 && (await stateOf(p)) === "play") {
       const s = await snap(p);
-      for (const w of seen(s)) words.add(w.normalize("NFC"));
+      for (const w of seen(s)) (s.bossId === "shift" ? shifted : words).add(w.normalize("NFC"));
       const t = nextText(s);
       if (!t) { await p.waitForTimeout(60); continue; }
       const typed = plain(t);
@@ -955,8 +960,8 @@ if (WORDS.length) {
       }
     }
     const s = await snap(p);
-    const foreign = [...words].filter((w) => !["freeze", "clear"].includes(w) && !list.has(w));
-    chk(words.size >= 3 && foreign.length === 0, `L. ${tag}: the words are from ${want}-1k`, `${words.size} words; not in it: ${foreign.slice(0, 5).join(", ")}`);
+    const foreign = [...[...words].filter((w) => !["freeze", "clear"].includes(w) && !list.has(w)), ...[...shifted].filter((w) => !folded.has(fold(w)))];
+    chk(words.size >= 3 && foreign.length === 0, `L. ${tag}: the words are from ${want}-1k`, `${words.size + shifted.size} words, ${shifted.size} of them The Stuck Shift's; not in it: ${foreign.slice(0, 5).join(", ")}`);
     chk(s.right >= 10 && s.wrong === 0, `L. ${tag}: plain letters type every word, with no wrong key`, `${s.right} right, ${s.wrong} wrong`);
     chk(p.errors.length === 0, `L. ${tag}: no console errors`, p.errors.join(" | "));
     await ctx.close();
@@ -975,6 +980,7 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   /* Star by Star: the letters of the line under the sky. */
   starbystar: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   worldbyworld: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
+  comingtolight: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   /* Ciphers: the cipher letters, the puzzle itself. The key is drawn anew
      each round, so the sentence set below holds all 26 letters, and with
      any key each letter of the cipher is there, the thin I and T too. */

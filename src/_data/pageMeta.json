@@ -520,6 +520,10 @@
   "title": "World by World typing game",
   "description": "Type a world's story. Each line brings a part of it out of the dark: its clouds, its rings, a moon, or a craft on its way past."
  },
+ "/practice/coming-to-light/": {
+  "title": "Coming to Light typing game",
+  "description": "Type the true story of a picture. Each line brings up a part of it, until the whole picture stands clear on the page."
+ },
  "/practice/game/": {
   "title": "Catch the Word typing game",
   "description": "Type the falling words before they reach the bottom of the screen, in Classic, Sprint, or Defuse mode."

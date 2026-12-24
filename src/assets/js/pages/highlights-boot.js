@@ -126,7 +126,7 @@ function paint() {
     html += `</section>`;
   }
   if (lost.length) {
-    html += `<section class="hl-page__group" aria-labelledby="hl-g-lost"><h2 id="hl-g-lost">Not found in the current text</h2><p class="hl-page__by">These texts changed since the highlights were made. Each is kept with its words and its note. Find it again opens the text: select the passage there, then choose Attach here.</p>`
+    html += `<section class="hl-page__group" aria-labelledby="hl-g-lost"><h2 id="hl-g-lost">Not found in the current text</h2><p class="hl-page__by">The text changed since these were made. Each is kept with its words and its note.</p>`
       + `<ol class="hl-panel__list">${lost.map((r) => itemHtml({ ...r, where: [r.title, r.where].filter(Boolean).join(", ") }, { lost: true })).join("")}</ol></section>`;
   }
   list.innerHTML = html;

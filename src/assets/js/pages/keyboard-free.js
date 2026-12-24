@@ -124,7 +124,7 @@ export function mountFree(env) {
   const btn = (bid, text, on, off) => { const b = h("button", { type: "button", class: "btn wb-listen", id: bid, text, disabled: off }); b.addEventListener("click", on); return b; };
   function make() {
     const from = start === "hands" ? handPlaces({ ...hand, extra: extra() }) : placesOf(start, env.layout()), before = env.mark(), next = newFreeId();
-    if (!saveFree(next, writePlaces(from), env.buildId())) { env.say(Object.keys(freeNow()).length >= FREE_MAX ? `You have ${FREE_MAX} boards of your own. Delete one to make another.` : "This browser has no room left, so that was not kept.", true); return; }
+    if (!saveFree(next, writePlaces(from), env.buildId())) { env.say(Object.keys(freeNow()).length >= FREE_MAX ? `You have ${FREE_MAX} boards of your own. Delete one first.` : "This browser has no room left, so that was not kept.", true); return; }
     asking = false; id = next; chosen = new Set();
     env.keep(before); env.refresh();
     env.say("Your board is on the workbench. Press a key to choose it, and drag it where you want it.");

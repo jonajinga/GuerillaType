@@ -177,7 +177,7 @@ const OP = await imp("src/assets/js/own-picture.js");
 }
 {
   chk(OP.MAX_SIDE === 2560 && OP.MAX_FILE_MB === 25 && OP.OWN_TYPES.length === 5 && OP.OWN_TYPES.every((t) => /^image\/(jpeg|png|webp|gif|avif)$/.test(t)), "N. your picture takes JPEG, PNG, WebP, GIF and AVIF up to 25 MB, made at most 2560 pixels");
-  chk(/too large|larger than 25 MB/.test(OP.fileProblem({ type: "image/png", size: 26 * 1024 * 1024 })) && /not a picture/.test(OP.fileProblem({ type: "image/svg+xml", size: 10 })) && OP.fileProblem({ type: "image/jpeg", size: 10 }) === "", "N. a file too large or of another kind is refused, with a sentence that says what to do");
+  chk(/too large|larger than 25 MB/.test(OP.fileProblem({ type: "image/png", size: 26 * 1024 * 1024 })) && /cannot use this file/.test(OP.fileProblem({ type: "image/svg+xml", size: 10 })) && OP.fileProblem({ type: "image/jpeg", size: 10 }) === "", "N. a file too large or of another kind is refused, with a sentence that says what to do");
   const src = fs.readFileSync(path.join(ROOT, "src/assets/js/own-picture.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   chk(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|navigator\.share/.test(src), "N. own-picture.js holds no network call");
 }
@@ -689,7 +689,7 @@ const backdropState = (page) => page.evaluate(() => {
   await page.setInputFiles("#own-picture-file", { name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
   await page.waitForTimeout(300);
   const refused = await page.evaluate(() => document.getElementById("own-picture-status").textContent);
-  chk(/not a picture this site can use/.test(refused) && (await ownRecord(page)) === null, "D. a file that is not a picture is refused, with what to do", refused);
+  chk(/This site cannot use this file/.test(refused) && (await ownRecord(page)) === null, "D. a file that is not a picture is refused, with what to do", refused);
   chk(errors.length === 0, "D, E. no uncaught error", errors.join(" | "));
   await ctx.close();
 }
