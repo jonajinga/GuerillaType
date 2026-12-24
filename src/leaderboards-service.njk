@@ -73,19 +73,6 @@ pageSlug: service-board
         <p class="svc__place" id="svc-place"></p>
         <p class="tt-goal stats-goal" id="svc-next"><span class="tt-goal__text" data-svc-next></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
       </section>
-
-      <section class="svc__card svc__rulescard" aria-labelledby="svc-rules-h">
-        <h2 class="svc__title" id="svc-rules-h">How points are counted</h2>
-        <ul class="svc__rules">
-          <li>One point for each second you type. A gap between keys counts {{ service.gapSeconds }} second at most, and a pause you choose counts nothing.</li>
-          <li>One point off for each percent of accuracy under 100.</li>
-          <li>No points for a run under {{ service.accFloor }}% accuracy.</li>
-          <li>No points for timing no person could type, such as keys evenly spaced for minutes, or a speed faster than a person types.</li>
-          <li>Every kind of typing counts: tests, lessons, books, games, and the rest. There is no daily limit.</li>
-          <li>Every {{ service.milestonePoints | num }} service points in a week earn {{ service.milestoneCoins }} GuerillaCoin, up to {{ service.weekCoinCap }} a week. The board itself pays nothing.</li>
-          <li>Weeks start on Monday at 00:00 UTC, and days at 00:00 UTC.</li>
-        </ul>
-      </section>
     </div>
   </div>
 </div>

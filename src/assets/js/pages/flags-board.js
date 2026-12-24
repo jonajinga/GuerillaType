@@ -14,6 +14,7 @@ import { ordinal } from "../lb/boards.js";
 import { codenameBits, PROVEN } from "../social/rank-tag.js";
 import { flagNode } from "../social/name-flags.js";
 import { countryName } from "../engine/countries.js";
+import { barHtml, barNode } from "../util/figures.js";
 
 const $ = (id) => document.getElementById(id);
 const list = $("flags-list");
@@ -29,7 +30,7 @@ const get = (path) => apiFetch(path, { quiet: true });
 
 let open = null;
 
-function flagRow(f) {
+function flagRow(f, top) {
   const li = document.createElement("li");
   li.dataset.flag = f.cc;
   const btn = document.createElement("button");
@@ -39,12 +40,19 @@ function flagRow(f) {
   const label = document.createElement("span");
   label.className = "glist__label";
   const flag = flagNode(f.cc);
-  if (flag) { flag.alt = ""; label.append(flag, " "); }
-  label.append(countryName(f.cc) || f.cc.toUpperCase());
+  const name = document.createElement("span");
+  if (flag) { flag.alt = ""; name.append(flag, " "); }
+  name.append(countryName(f.cc) || f.cc.toUpperCase());
+  label.append(name);
   const value = document.createElement("span");
   value.className = "glist__value";
-  value.textContent = `${people(f.people)}, average rating ${average(f.avg)}`;
-  btn.append(label, value);
+  value.innerHTML = `<span class="visually-hidden">Average rating </span>${average(f.avg)}`;
+  const sub = document.createElement("span");
+  sub.className = "glist__sub";
+  sub.textContent = people(f.people);
+  label.append(sub);
+  btn.classList.add("bar-row");
+  btn.append(label, value, barNode(barHtml(f.avg, top)));
   const body = document.createElement("div");
   body.hidden = true;
   li.append(btn, body);
@@ -97,7 +105,8 @@ async function boot() {
   try { d = await get("/lb/flags"); } catch { fail(); return; }
   const flags = Array.isArray(d && d.flags) ? d.flags.filter((f) => f && CC.test(f.cc)) : [];
   if (!flags.length) { say("No one flies a flag on the rating yet this season."); return; }
-  list.replaceChildren(...flags.map(flagRow));
+  const top = Math.max(1, ...flags.map((f) => Number(f.avg) || 0)) * 1.04;
+  list.replaceChildren(...flags.map((f) => flagRow(f, top)));
   list.hidden = false;
   say("");
   const want = new URLSearchParams(location.search).get("flag");

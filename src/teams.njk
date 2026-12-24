@@ -61,7 +61,7 @@ hidePageHeader: true
       <h2 class="glist__title" id="teams-week-h">This week</h2>
       <ol class="glist__rows" id="teams-table">
         {%- for t in teamList %}
-        <li data-team="{{ t.id }}"><span class="glist__row"><span class="team-mark">{{ t.week | safe }}</span><span class="glist__label">{{ t.name }}<span class="glist__sub" data-yours hidden>Your team</span></span><span class="glist__value" data-score></span></span></li>
+        <li data-team="{{ t.id }}"><span class="glist__row bar-row bar-row--pic"><span class="team-mark">{{ t.week | safe }}</span><span class="glist__label">{{ t.name }}<span class="glist__sub" data-yours hidden>Your team</span></span><span class="glist__value" data-score></span><span class="fig-bar fig-bar--track" aria-hidden="true"></span></span></li>
         {%- endfor %}
       </ol>
       <p class="glist__footnote">Characters typed correctly, per member who typed. <span id="teams-last"></span></p>

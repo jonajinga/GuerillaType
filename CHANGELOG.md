@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Teams, Your rival, Books together, Flags, and Service (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. Bars for the four teams, for you and a rival with the gap hatched, for the chapters of a book two people type, and for each flag's rating, each on one scale from zero. The unit is said once. The Service board's rules leave the page, since the guide says every one of them.
+
 ## Release tba: a class and a family, drawn (2026-12-24)
 
 - The second sweep of `plans/plain-to-seen.md`. The teacher sees a bar of speed for each pupil with a mark at the middle of the class, in the rows' own order, and the work done as marks; nobody is marked last, and a pupil sees no more than before. A family's bars are minutes toward the goal, never one person's speed against another's.

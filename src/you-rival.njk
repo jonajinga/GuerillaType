@@ -40,9 +40,9 @@
       <div class="cp-hero rival-hero">
         <h2 class="cp-hero__label" id="rival-now-h">This week</h2>
         <p class="rival-hero__who" id="rival-handle"></p>
-        <dl class="rival-hero__nums">
-          <div><dt id="rival-week-label">Their speed this week</dt><dd id="rival-week"></dd></div>
-          <div><dt>Your speed this week</dt><dd id="rival-mine"></dd></div>
+        <dl class="rival-hero__nums" id="rival-nums">
+          <div><dt id="rival-week-label">Their speed this week</dt><dd id="rival-week"></dd><dd class="fig-bar" id="rival-week-bar" aria-hidden="true"></dd></div>
+          <div><dt>Your speed this week</dt><dd id="rival-mine"></dd><dd class="fig-bar" id="rival-mine-bar" aria-hidden="true"></dd></div>
         </dl>
       </div>
       <ul class="glist__rows">
@@ -65,8 +65,9 @@
       <ul class="glist__rows">
         <li><label class="glist__row"><span class="glist__label">Find me a rival</span><span class="switch"><input type="checkbox" id="rival-on" disabled><span class="switch__track"></span></span></label></li>
       </ul>
-      <p class="glist__footnote" id="rival-sees-h">On unless you turn it off. You and your rival see these about each other:</p>
-      <ul class="sees-list" role="list" id="rival-sees" aria-labelledby="rival-sees-h"><li>Rank</li><li>Codename</li><li>Speed this week</li><li>Change since last week</li><li>Practiced today</li></ul>
+      <p class="glist__footnote">On unless you turn it off.</p>
+      <details class="rival-sees"><summary id="rival-sees-h">You and your rival see these about each other</summary>
+      <ul class="sees-list" role="list" id="rival-sees" aria-labelledby="rival-sees-h"><li>Rank</li><li>Codename</li><li>Speed this week</li><li>Change since last week</li><li>Practiced today</li></ul></details>
       <p class="glist__footnote" id="rival-standing" hidden></p>
     </div>
   </div>

@@ -26,6 +26,7 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $ } from "../util/dom.js";
 import { setCodename } from "../social/rank-tag.js";
 import { todayIso } from "../util/format.js";
+import { barHtml } from "../util/figures.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { SPAR_NAME, changeText, practicedToday, sparring, waitingText, weekText } from "../social/rival.js";
 import { rememberRival } from "../social/rival-day.js";
@@ -53,6 +54,7 @@ export function mountRival() {
   let last = null;
   function paint(box) {
     last = box;
+    let sparSpeeds = [];
     const unit = speedUnit();
     const fmt = (n) => speedText(n, unit);
     const r = box && box.rival;
@@ -83,7 +85,13 @@ export function mountRival() {
       $("#rival-week").textContent = weekText(s.week, fmt);
       $("#rival-change").textContent = changeText(s.week, s.last, fmt);
       $("#rival-mine").textContent = weekText(s.mine, fmt, "No runs yet");
+      sparSpeeds = [s.week, s.mine];
     }
+    /* The two speeds as bars on one scale, the shorter one's gap hatched. */
+    const speeds = r ? [r.week, box.mine && box.mine.week] : spar ? sparSpeeds : [];
+    const both = speeds.length === 2 && speeds.every((x) => Number(x) > 0), most = Math.max(...speeds.map((x) => Number(x) || 0));
+    $("#rival-nums").classList.toggle("has-bars", both);
+    ["#rival-week-bar", "#rival-mine-bar"].forEach((id, i) => { $(id).hidden = !both; $(id).innerHTML = both ? barHtml(speeds[i], most, { to: most }) : ""; });
     /* A speed is large; words in its place ("No ranked runs yet") are
        set smaller, so they read as a line. */
     for (const id of ["#rival-week", "#rival-mine"]) {
