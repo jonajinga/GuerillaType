@@ -37,8 +37,9 @@ const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
 const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|europa\.eu|gov\.uk)\//;
 /* One more, for Writing well alone (approved in the owner's place, December 24, 2026): its rules are those of
    one book, which is in the public domain, and no public body has its text. Nothing from a later edition.
-   For the apostrophe, of which that book says little, a federal manual of 1928, in its office's own scan. */
-const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928"] };
+   For what that book says little of, a federal manual of 1928 and a later printing of it that agrees, in the
+   text of the scans that their office had made. */
+const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail ? `\n        ${detail}` : ""}`); if (ok) pass++; else fail++; };

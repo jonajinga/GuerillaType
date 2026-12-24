@@ -4,7 +4,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba-subject-apostrophe: a snail that is a house (2026-12-24)
 
-- Writing well's third unit, The apostrophe, for age 11 and up (art/stories/apostrophe.mjs, art/subjects/writing-apostrophe.mjs). Twelve lines, six terms, and six questions, from the 1918 book and a federal manual of 1928, read at both by somebody who had not written them, and signed (notes/boards/stories/unit-the-apostrophe.md).
+- Writing well's third unit, The apostrophe, for age 11 and up (art/stories/apostrophe.mjs, art/subjects/writing-apostrophe.mjs). Twelve lines, six terms, and six questions, from the 1918 book and a federal manual of 1928, each rule of which a later printing bears out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-the-apostrophe.md).
 - In a whole sentence, a missing or misplaced apostrophe is a fault and no slip of spelling (src/assets/js/story/check.js), and a screen reader hears the apostrophe named (story/mend.js).
 
 ## Release tba-subject-comma: two moons in a window (2026-12-24)
