@@ -40,7 +40,7 @@ Each line was written from a page that was opened and read, and was then checked
 
 | World | Lines | Read in |
 |---|---|---|
-{% for s in worldStories %}| {{ s.name }} | {{ s.lines }} | {% for w in s.works %}[{{ w.title }}]({{ w.url }}){% if not loop.last %}; {% endif %}{% endfor %} |
+{% for s in worldStories %}| {{ s.name }} | {{ s.lines }} | {% for w in s.works %}{{ w.title }}{% if not loop.last %}; {% endif %}{% endfor %} |
 {% endfor %}
 
 ### World by World with less motion, or by ear
