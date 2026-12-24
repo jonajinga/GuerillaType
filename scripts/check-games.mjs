@@ -71,7 +71,7 @@
    than 15 beside others; now its parts are shared out among gates that run
    side by side. Each sets GAMES_PARTS and imports this file:
 
-     check-games          catch and boss (with E, G, H, M and P)
+     check-games          catch and boss (with E, G, H, M, P and V)
      check-games-words    race (with M and N), words (L, in three games)
                           and pages (J, and How to play in the guide)
      check-games-sky      storm, stars and skyline
@@ -88,6 +88,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 npm run games
           (and games-words, games-sky, games-more, games-frames;
           GAMES=catch,race on any of them runs those games only) */
+import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
@@ -429,6 +430,20 @@ for (const view of VIEWS) {
       /* The last frame may run past the end by a frame: 50 ms, at the gate's rate. */
       if (SPRINTS[key]) chk(card.ms >= SPRINTS[key] && card.ms <= SPRINTS[key] + 50 * (g.rate || 4) + 1, `C. ${tag}: the Sprint lasts ${SPRINTS[key] / 1000} seconds of the round's time`, Math.round(card.ms));
       if (touch) chk(card.buttons.every((b) => b.top >= 0 && b.bottom <= card.floor && b.left >= 0 && b.right <= 390), `C. ${tag}: Play again, Change mode and All games are on the first screen, clear of the tab bar`, JSON.stringify({ floor: card.floor, buttons: card.buttons }));
+      /* The lines over the buttons vary with the round (the service points
+         a fast robot is refused, a week's total), so the longest a race can
+         have are put in, and the row is measured again. A race lost has one
+         line there and no more. */
+      if (touch && g.id === "race") {
+        const lines = await p.evaluate((said) => {
+          const chips = [...document.querySelectorAll("#gx-end-best .results__chip")], was = chips.map((c) => c.innerHTML);
+          chips.forEach((c, i) => { c.textContent = said[i]; });
+          const bottom = Math.max(...["#gx-again", "#gx-change", ".gx-end__actions a"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().bottom)));
+          chips.forEach((c, i) => { c.innerHTML = was[i]; });
+          return { chips: chips.length, bottom };
+        }, ["Level with your personal best, to the whole wpm.", "No service points: the timing was not a person's typing."]);
+        chk(lines.chips > 0 && lines.bottom <= card.floor, `C. ${tag}: with the longest lines over them, the buttons are still clear of the tab bar`, JSON.stringify({ ...lines, floor: card.floor }));
+      }
 
       /* E */
       const prof = await profile(p);
@@ -736,6 +751,45 @@ if (gameOf("race")) {
   await ctx.close();
 }
 
+/* V: the orchard. What is typed is seen: a caught word's fruit is in the
+   crate, a landed one lies on the road, and a round's end is shown before
+   its card. */
+if (has("catch")) {
+  console.log("\nthe orchard");
+  const { ctx, p } = await newPage(VIEWS[1]);
+  await openGame(p, gameOf("catch"), "classic");
+  await p.click("#game-start");
+  await waitState(p, "play");
+  for (let i = 0; i < 2; i++) { await p.waitForFunction(() => window.__ttGame.snapshot().words.length > 0); await p.keyboard.type((await snap(p)).words[0].text, { delay: 20 }); await p.waitForTimeout(300); }
+  await p.waitForFunction(() => { const s = window.__ttGame.snapshot().scene; return s.heap === 2 && s.flying === 0; }, null, { timeout: 4000 }).catch(() => {});
+  const v1 = (await snap(p)).scene;
+  chk(v1.heap === 2 && v1.lost === 0, "V. two words caught, and two fruits in the crate", JSON.stringify(v1));
+  await p.evaluate(() => { window.__ttGameRate = 12; });
+  await p.waitForFunction(() => window.__ttGame.snapshot().missed === 1, null, { timeout: 15000 });
+  const v2 = (await snap(p)).scene;
+  chk(v2.lost === 1 && v2.crows === 1, "V. a word that lands leaves its fruit on the road, and a crow comes", JSON.stringify(v2));
+  await p.waitForFunction(() => window.__ttGame.state === "ending", null, { timeout: 20000 });
+  const v3 = await p.evaluate(() => ({ arena: !document.getElementById("gx-arena").hidden, card: !document.getElementById("gx-end").hidden }));
+  chk(v3.arena && !v3.card, "V. the round's end is shown before its card", JSON.stringify(v3));
+  await waitState(p, "end");
+  chk(await p.evaluate(() => !document.querySelector(".gx-place")), "V. and the stage is gone when the card is up");
+  await ctx.close();
+  /* A key skips the showing; with motion off there is none. */
+  for (const reduced of [false, true]) {
+    const { ctx: c2, p: q } = await newPage(VIEWS[1], { reduced });
+    await openGame(q, gameOf("catch"), "classic");
+    await q.click("#game-start");
+    await waitState(q, "play");
+    await q.evaluate(() => { window.__ttSeen = []; let was = ""; const f = () => { const s = window.__ttGame.state; if (s !== was) { was = s; window.__ttSeen.push([s, performance.now()]); } requestAnimationFrame(f); }; f(); window.__ttGameRate = 12; });
+    await q.waitForFunction(() => window.__ttSeen.some(([s]) => s === "ending" || s === "end"), null, { timeout: 30000 });
+    if (!reduced) { await q.evaluate(() => { window.__ttGameRate = 1; }); await q.waitForTimeout(650); await q.keyboard.press("x"); }
+    await waitState(q, "end");
+    const ms = await q.evaluate(() => { const at = Object.fromEntries(window.__ttSeen); return Math.round(at.end - (at.ending ?? at.end)); });
+    chk(ms < (reduced ? 200 : 1500), reduced ? "V. with motion off, the card comes at once" : "V. a key skips the showing", `${ms} ms`);
+    await c2.close();
+  }
+}
+
 /* H: reduced motion. */
 if (has("catch")) {
   console.log("\nreduced motion");
@@ -799,6 +853,8 @@ if (has("pages")) {
     tiles: document.querySelectorAll(".game-grid > .game-tile").length,
     /* Play together, once rooms are open: one link, and no game of its own. */
     together: document.querySelectorAll('.game-grid > .game-tile[href="/games/together/"]').length,
+    /* A race of two at one keyboard (release 917): a page of its own. */
+    two: document.querySelectorAll('.game-grid > .game-tile[href="/games/race-of-two/"]').length,
     /* Each tile is one link, to its game (the owner, December 22, 2026). */
     links: [...document.querySelectorAll(".game-item")].map((c) => c.getAttribute("href")),
     inside: document.querySelectorAll(".game-grid a a, .game-grid button, .game-grid :not(.game-item) > a").length,
@@ -814,7 +870,7 @@ if (has("pages")) {
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
   chk(unfound.length === 0 && GAMES.every((g) => found.includes(g.url)), "J. the search finds every game, and each of its modes by name", unfound.slice(0, 4).join(" "));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === 0 && j.tiles === GAMES.length + j.together && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
+  chk(j.feature === 0 && j.tiles === GAMES.length + j.two + j.together && j.two === 1 && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
   /* The best of each mode, which the tile no longer lists, is on the
      game's own start screen, and nothing beside a mode with none. */
@@ -939,6 +995,7 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
   const items = await p.evaluate(([sel, line, need]) => {
     const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
+    const plateOf = (el) => { if (!document.querySelector("#gx-stage .gx-place")) return null; for (let e = el; e && e.id !== "gx-stage"; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) === 1) return c.slice(0, 3); } return null; };
     const ar = document.getElementById("gx-arena").getBoundingClientRect();
     const stage = document.getElementById("gx-stage").getBoundingClientRect();
     const box = { left: Math.max(ar.left, 0), top: Math.max(ar.top, 0), right: Math.min(ar.right, innerWidth), bottom: Math.min(ar.bottom, innerHeight) };
@@ -946,7 +1003,11 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
       const r = e.getBoundingClientRect();
       let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
       const cs = getComputedStyle(e);
-      return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), arenaBg: bgOf(document.getElementById("gx-arena")),
+      return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), /* A word on a solid plate of its own, over a painted stage, is read
+           against that plate: the arena's ground never shows round it. */
+/* Over a painted stage a word needs a solid plate: with none it
+           is held to its own color, and fails. */
+        arenaBg: plateOf(e) || (document.querySelector("#gx-stage .gx-place") ? rgb(cs.color).slice(0, 3) : bgOf(document.getElementById("gx-arena"))),
         inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
     });
   }, [sel, line, need]);
@@ -979,6 +1040,20 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
   }
   chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}: ${inks.join(", ")} pixels`);
   await ctx.close();
+}
+
+/* The fastest typing, 35 ms between keys, with everything at its fullest: the
+   cart once flashed three times in a second there, and two is the most. */
+if (has("catch")) {
+  const r = await fastest(browser, B + "/practice/game/");
+  chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "V. typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
+}
+/* A phone with its keyboard up, slowed four times: the median key is seen in
+   40 ms, and the slowest twentieth in under 100. With the frames,
+   since they are measured alone. */
+if (has("frames")) {
+  const r = await lateness(browser, B + "/practice/game/");
+  chk(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
 }
 
 await browser.close();

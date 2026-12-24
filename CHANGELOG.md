@@ -2,6 +2,51 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 932: The whole photograph of a race's finish (2026-12-24)
+
+- The race's end card was one line too tall on a phone when its service points line wrapped ("No service points: accuracy 80% is under 85%.", or a week in five figures), which put two buttons 13 px under the tab bar. `games-words` caught it now and then, when its robot typed too fast to earn points.
+- The photograph keeps its own shape at every size, where it was cropped to a strip that cut off the driver's head, and is 7rem tall on a phone.
+- `games-words` puts the longest lines in the card itself and measures the buttons again, so it no longer waits on chance.
+
+## Release 931: the tour, a file, and a run not posted, in fewer words (2026-12-24)
+
+- The first three of ten groups of words (the owner: "the less text we have for the ui/UX the better", since the site will be translated). An error still says what happened and what to do next.
+- A run not posted: ranked runs, quotes, game rounds, and endless runs each said the same reasons in words of their own. They share one list now, `lb/not-posted.js`.
+- The tour: the card points at the thing it speaks of, so it no longer names every part of it.
+- A file that cannot be read: one or two short sentences for each kind. A file of an unknown kind and one that failed say the same, since what to do is the same.
+
+## Release 930: the camp moves (2026-12-24)
+
+- The owner: "Yes but is it animated nicely?" It was not: the flame was one drawing stretched to and fro, and the rest stood still. Then: "yes and make sure things like the flag is also animated with motion", and to the gorilla's breathing and blinking, "yes definitely". The rule in CLAUDE.md and docs/rules.md says so.
+- `foot/fire.js` draws the fire frame by frame: five tongues whose waves climb them, licks that break off, embers, and the kettle's steam, with the light behind the camp in step. It runs in a worker, which is the same file, and on the page at half the rate where a browser cannot do that.
+- `foot/paint.js` parts what moves from what does not, each a plane that turns about the point it hangs by or stands on: the oak's leaves, the lamps, the lanterns, the kettle, the tent's flaps, the grass, the reeds, the water's edge, the ripples, and the boat. The bands of the reflection end on whole pixels, which takes away faint lines.
+- The flag is twelve strips. Each rises, falls, and leans a little after the one before it, and more toward the free edge. `windOf` in `foot/light.js` gives each weather its wind: how far things move, how high and how quick the flag's wave is, and how fast the clouds go.
+- The gorilla is a box of his own that breathes. The bandana's two ends turn about the knot. A blink is four small drawings at uneven times, by the logo's own eyes, and he does not blink while he winks. Friends and visitors breathe too.
+- A part of the camp whose drawing has not changed is left alone, so a wink starts nothing else again.
+- The test of whether a device keeps up looks at one frame in eight, not at every one. Looking at each made the page's thread work, and that work was what it found: with the processor slowed four times, a phone's page was judged too slow for a scene it can show.
+- More than a screen out of view, or anywhere out of view while a run is on, the camp is not drawn at all (`data-far`). Scrolled away on a phone's page it had held 66 layers where the page alone has 8; now it holds 9. In the race of two, at a quarter of the speed, a key took 40 ms with the camp drawn below the screen, and 20 with it left out. The sky's drawings are as wide as the window and not 3,000 px.
+- The gate `footer`, part F, holds: the flag in 24 seasons and weathers; no two things in the same time; the breath and the blinks; the fire's light, which may turn by a tenth twice in a second at most; a phone slowed four times, where the scene moves and takes under 15 percent of the page's thread; and all of it still with less motion, during a run, and under a game. Part B now reads every part of the camp's drawing.
+
+## Release 929: Punctuation Storm at a lighthouse (2026-12-24)
+
+- The rules, the points, and the bests are untouched; every mode stands on the new stage. The shields' hearts are gone from the strip above: the lamps at the gallery are the count, and the screen reader is told the number.
+- Lightning is a slow glow, at most one in 1.5 seconds (REST in games/word/storm-scene.js).
+- check-punctuation-storm holds that the beam rests on the fragment being typed, and that a leak puts out one lamp.
+
+## Release 928: Ciphers at a desk (2026-12-24)
+
+- The rules, the points, the boards' replay, and the bests are untouched. The machine's letters are text, so check-ciphers reads them as it read the old key.
+
+## Release 927: Catch the Word in an orchard (2026-12-24)
+
+- The first of the word games on its new stage (plans/games-art.md). The rules, the points, and the bests are untouched. Every mode stands on it: Classic and Sprint fall, and Defuse hangs its fruit on a thread.
+- games/word/stage.js is what the three word games share. A place is painted once in each light by the scenery engine and kept; a frame draws only what moves. The frame after a key leaves the picture still, so that the letter is painted first.
+- games/word/me.js draws the player's own gorilla through og/figure.js; games/word/sound.js plays through the shell's own switch and volume (api.soundBus).
+- The shell has one new step: a round may give finale(outcome) and finaleFrame(dt), shown after the round is kept and before its card. Nothing in it is counted, a key skips it, and with motion off it is left out.
+- The first key: the sound's own graph, one of each kind of part, and the first notes are made in silence while the round counts down (sound.js, lay), and Ciphers no longer reads the page's layout under a key.
+- The modes of all three word games are one picture that opens the others (games/folds.js; `folds` in src/_data/games.js), drawn by art/word/modes/build.mjs from the games' own places.
+- check-games K reads a word against its own solid plate where the stage is painted. It also has a new part, V, for the orchard.
+
 ## Fireworks answers its first keys at once (2026-12-24)
 
 - The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from about 200 ms to about 48.

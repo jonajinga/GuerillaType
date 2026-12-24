@@ -925,7 +925,7 @@ console.log("\n## P. A removed text, and the guide");
   await p.evaluate(async (id) => { const ct = await import("/assets/js/engine/custom-text.js"); ct.removeSaved(id); }, BOOK.id);
   await openEdit(p, BOOK.id, { waitBox: false });
   await p.waitForFunction(() => /removed/.test(document.querySelector("#import-status-text").textContent), null, { timeout: 15000 });
-  chk(/That text was removed, so it cannot be edited\. Put it back from Removed texts on Your texts, then edit it\./.test(await statusOf(p)), "P. a removed text cannot be edited, and the page says how to put it back", await statusOf(p));
+  chk(/That text was removed\. Put it back from Removed texts on Your texts, then edit it\./.test(await statusOf(p)), "P. a removed text cannot be edited, and the page says how to put it back", await statusOf(p));
   chk(await p.evaluate(() => document.querySelector("#paste-text").disabled && document.querySelector("#paste-save").disabled), "P. the box and the save button are off");
   await openEdit(p, "c_nosuchtext", { waitBox: false });
   await p.waitForFunction(() => /not in this browser/.test(document.querySelector("#import-status-text").textContent), null, { timeout: 15000 });
