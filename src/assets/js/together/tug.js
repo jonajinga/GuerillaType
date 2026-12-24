@@ -38,7 +38,7 @@ const SIDES = ["Your side", "Their side"];
 
 export default {
   id: "tug", key: "tug", title: "Tug of War", pace: false, needed: "abcdefghijklmnopqrstuvwxyz ",
-  rule: "Two sides, one rope. Land a word before each beat.",
+  rule: "Land a word before each beat.",
   sizes: [1, 2, 3, 4].map((v) => ({ v, label: `${v} a side` })),
   hud: [["won", "Pulls"], ["heave", "Heave"], ["step", "In step"]],
   get sayStart() { return `${this.title}. ${this.rule}`; },
