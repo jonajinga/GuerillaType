@@ -2,6 +2,30 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 882: two bags of sand (2026-12-24)
+
+- Writing well's sixth unit, Omit needless words, for age 11 and up (art/stories/needless.mjs, art/subjects/writing-needless.mjs). Thirteen lines, five terms, and six questions, from rules 11, 12, 13, and 18 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-omit-needless-words.md). Writing well is whole.
+
+## Release 881: a train that packs lunch (2026-12-24)
+
+- Writing well's fifth unit, The paragraph, for age 11 and up (art/stories/paragraph.mjs, art/subjects/writing-paragraph.mjs). Twelve lines, five terms, and six questions, from rules 9 and 10 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-paragraph.md).
+- A line may be one that is made better and not mended: its label, what a screen reader hears, and its underline say so (story/mend.js, pages/story.css).
+- Two speeches stand as two paragraphs on one page of a unit, and Enter or the space bar makes the break (story/player.js, pages/story-boot.js). The gate types them (scripts/check-courses.mjs).
+
+## Release 880: an elephant who is late (2026-12-24)
+
+- Writing well's fourth unit, Quotation marks, for age 11 and up (art/stories/quotes.mjs, art/subjects/writing-quotes.mjs). Twelve lines, five terms, and six questions, from the 1918 book and a federal manual of 1928 with a later printing that bears it out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-quotation-marks.md).
+- A screen reader hears which quotation mark opens and which one closes (story/mend.js).
+
+## Release 879: a snail that is a house (2026-12-24)
+
+- Writing well's third unit, The apostrophe, for age 11 and up (art/stories/apostrophe.mjs, art/subjects/writing-apostrophe.mjs). Twelve lines, six terms, and six questions, from the 1918 book and a federal manual of 1928, each rule of which a later printing bears out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-the-apostrophe.md).
+- In a whole sentence, a missing or misplaced apostrophe is a fault and no slip of spelling (src/assets/js/story/check.js), and a screen reader hears the apostrophe named (story/mend.js).
+
+## Release 878: two moons in a window (2026-12-24)
+
+- Writing well's second unit, The comma, for age 11 and up (art/stories/comma.mjs, art/subjects/writing-comma.mjs). Eleven lines, six terms, and six questions, from rules 2, 3, and 4 of the 1918 text, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-comma.md). Approved by the coordinating session in the owner's place.
+
 ## Release 877: ten more constellations in Star by Star (2026-12-24)
 
 - Phase 2 of plans/constellations.md, the first ten of the 78 left: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Eighty lines, each from a source that was opened, and each read again by a reader who had not written it; 13 of the 90 texts were corrected.
