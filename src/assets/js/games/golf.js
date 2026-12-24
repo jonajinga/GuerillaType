@@ -239,6 +239,7 @@ export default {
 
     return {
       start() {
+        tunes.lay();
         if (!holes.length) { api.end({ title: "No holes to play" }); return; }
         startHole(0);
       },
