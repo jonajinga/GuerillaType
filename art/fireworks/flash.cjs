@@ -13,14 +13,14 @@ const [W, H, what, seed] = [Number(process.argv[3]), Number(process.argv[4]), pr
  await p.goto("file://" + require("path").resolve(process.argv[2]));
  const r = await p.evaluate(async ({ what, only }) => {
   document.getElementById("sky").style.height = innerHeight + "px"; __fw.stage.resize(document.getElementById("sky").clientWidth, innerHeight);
-  const place = what === "endless" ? "endless" : what === "harbor" ? "harbor" : "square"; __fw.place(place); await new Promise((v) => setTimeout(v, 2200)); if (document.querySelectorAll("#sky canvas").length !== 3) throw new Error("something lies over the stage"); if (what === "endless" ) __fw.stage.crowd(90);
+  const place = what === "finale" ? "square" : what; __fw.place(place); await new Promise((v) => setTimeout(v, 2200)); if (document.querySelectorAll("#sky canvas").length !== 3) throw new Error("something lies over the stage"); if (what === "endless" ) __fw.stage.crowd(90);
   const words = "The baker sets out nine quiet lanterns while everybody on the bridge looks up at once and grandmother remembers every small firework by name because jazz bands play beside the great fountain until midnight".split(" ");
   const st = __fw.stage, { w, h } = st.size, z = 5, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true });
   const n = cw * ch, lin = Float32Array.from({ length: 256 }, (_, v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   /* each point: the last turn's value, the way it was going, and the times of its changes */
   const track = () => ({ ext: new Float32Array(n).fill(-1), dir: new Int8Array(n), times: Array.from({ length: n }, () => [])}), L = track(), R = track();
   const see = (T, i, v, step, t, ok) => { const e = T.ext[i]; if (e < 0) { T.ext[i] = v; return; } const d = v - e; if (T.dir[i] >= 0 && v > e || T.dir[i] <= 0 && v < e) { if (T.dir[i] !== 0) { T.ext[i] = v; return; } } if (Math.abs(d) >= step && ok(Math.min(v, e))) { const way = d > 0 ? 1 : -1; if (way !== T.dir[i]) { T.times[i].push(t); T.dir[i] = way; } T.ext[i] = v; } };
-  const secs = 24, F = secs * 60; let sent = 0; if (what === "finale" || what === "harbor") { for (const v of words.slice(0, 14)) __fw.word(v, 0); for (let f = 0; f < 240; f++) __fw.stage.step(1 / 60); __fw.finale(); }
+  const secs = 24, F = secs * 60; let sent = 0; if (what !== "endless") { for (const v of words.slice(0, 14)) __fw.word(v, 0); for (let f = 0; f < 240; f++) __fw.stage.step(1 / 60); __fw.finale(); }
   for (let f = 0; f < F; f++) { if (what === "endless" && f % 19 === 0) __fw.word(words[sent++ % words.length], sent);   // a word each 0.32 s: 150 wpm and more
     __fw.stage.step(1 / 60); for (const [q, v] of [...document.querySelectorAll("#sky canvas")].entries()) if (!only || only.includes(String(q))) { if (only && !only.includes("0") && String(q) === only[0]) { x.fillStyle = "#0c1220"; x.fillRect(0, 0, cw, ch); } x.drawImage(v, 0, 0, cw, ch); }
     const d = x.getImageData(0, 0, cw, ch).data, t = f / 60;

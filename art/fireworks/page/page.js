@@ -13,8 +13,8 @@ import moon from "../../../src/assets/js/games/scenery/places/moon.js";
 import mars from "../../../src/assets/js/games/scenery/places/mars.js";
 const PLACES = { square, rooftops, castle, harbor, lanterns, fair, village, endless, moon, mars };
 let SHELVES = [["Towns", ["square", "rooftops", "castle"]], ["Water", ["harbor", "lanterns", "endless"]], ["Hills and mountains", ["fair", "village"]], ["Other worlds", ["moon", "mars"]]];
-/* The six new places are shown once the flashing and the frame time pass. */
-const NEW = false; if (!NEW) for (const v of SHELVES) v[1] = v[1].filter((i) => ["square", "harbor", "fair", "endless"].includes(i));
+/* The six new places pass on flashing and on speed (December 24, 2026). */
+const NEW = true; if (!NEW) for (const v of SHELVES) v[1] = v[1].filter((i) => ["square", "harbor", "fair", "endless"].includes(i));
 const OPENING = { square: "clock", harbor: "sailboat", fair: "big-wheel", endless: "milky-way" };
 import { createScenery } from "../../../src/assets/js/games/scenery/engine.js";
 import { mulberry32 } from "../../../src/assets/js/util/rng.js";
