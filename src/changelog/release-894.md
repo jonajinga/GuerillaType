@@ -1,7 +1,7 @@
 ---
 release: 894
 date: 2026-12-24
-order: 930
+order: 931
 accounts: true
 title: "A shorter welcome"
 labels: [friends]

@@ -84,12 +84,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## Release 886c: two more stations, and more Lo-fi (2026-12-24)
+
+- 227 more pieces by the maker of most of Lo-fi join from the data host, 11.5 hours, each CC0 on its own page. Two new stations: Old games (109 pieces) and Synths (70). Lo-fi goes from 85 pieces to 133 on December 30, by a new entry in its lists. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- The picker puts the stations under three headings, Calm, Lively, and Classical, since there are eight. A station's heading is its `group` in `engine/bg-catalog.js`.
+
 ## Release 886b: what was put away is offered back (2026-12-24)
 
 - A browser can hold an adult's things put aside for a child's place with nothing left that says so. `room-recover.js` looks for them once a page is at rest, and only where such a place has been. It says so in a sentence, once in a tab, and on Who is typing? for as long as they wait. Nothing is done unasked.
 - A press copies what is there now into the same database, puts the older things back, and joins the newer to them: profiles as an import does, lists by their entries. Any failure leaves everything as it was. Where an account was signed in, the same account is asked for.
 - A new child's place no longer writes over them, and Delete everything deletes them too.
 - Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, and the National Park Service's 301 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
+- An adult's things that were never put back each get a name of their own, whether a new child's place is made, a move begins, or the last child's place is taken out. The old copy is let go only once the new one has been read back, and they are offered one after another, the oldest first.
+- A move marks the copy it makes, so that the copy of a move cut short is told from things that were never put back.
+- A profile with a name or a choice and no runs is joined too, by the test sync uses for an empty one. Things of an account that is not signed in no longer stand in the way of others that can be opened.
 
 ## Release 886a: the songs of a child's place, by reading (2026-12-24)
 
@@ -477,6 +485,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
 - The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
 - New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
+
+## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
+
+- 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
+- The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
+- The site's own Goldberg pieces and the Nocturne Op. 9 No. 2 are credited to their collections too. Their files and ids stay.
+- `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
+- A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
 
 ## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
 

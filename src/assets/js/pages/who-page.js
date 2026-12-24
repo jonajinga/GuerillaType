@@ -281,8 +281,8 @@ async function ownRoom() {
 
 /* The adult's things that were put aside and never put back. */
 async function kept() {
-  const m = await import("../room-recover.js" + _v), things = await m.strayThings(), how = things && await m.whose(things);
-  if (!things || how === "other") return;
+  const m = await import("../room-recover.js" + _v), things = await m.strayThings(), how = things && things.how;
+  if (!things) return;
   const go = $("#who-kept-go"), note = $("#who-kept-note");
   go.firstElementChild.textContent = how === "open" ? "Put them back" : "Sign in";
   note.textContent = how === "open" || !things.handle ? m.KEPT : `${m.KEPT} Sign in as ${things.handle} to open them.`;

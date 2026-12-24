@@ -1,7 +1,7 @@
 ---
 release: 892
 date: 2026-12-24
-order: 928
+order: 929
 title: "More pictures to type over, and the early photographs"
 labels: [look-and-sound]
 library: true

@@ -1558,9 +1558,12 @@ export async function mountSettings({ signal } = {}) {
       try { const r = indexedDB.deleteDatabase(dbName("gt-wikipedia")); r.onsuccess = r.onerror = r.onblocked = () => done(); } catch { done(); }
     });
     // Any child's place on this computer (child-room.js).
-    if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
-    // And an adult's things put aside and never put back (room-recover.js).
-    try { await (await import("../room-move.js")).forgetAside(); } catch {}
+    // An adult's things put aside and never put back (room-recover.js) go
+    // first, since taking the children's places out would keep them, and
+    // the empty database that leaves goes last.
+    const forgetAside = async () => { try { await (await import("../room-move.js")).forgetAside(); } catch {} };
+    await forgetAside();
+    if (readRoom()) { try { await (await import("../child-room.js")).wipeChildren(); } catch {} await forgetAside(); }
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).

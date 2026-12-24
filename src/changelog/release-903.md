@@ -1,7 +1,7 @@
 ---
 release: 903
 date: 2026-12-24
-order: 939
+order: 940
 title: "A cat on a roof, and light that left its star years ago"
 labels: [lessons]
 ---

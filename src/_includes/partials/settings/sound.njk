@@ -57,11 +57,11 @@
   {{ row.group("background-sound") }}
     {% call row.select("pref-bgSound", { describedby: "bg-now" }) %}
           <option value="off">{{ settingsCopy.choice("pref-bgSound", "off") | safe }}</option>
-          {%- if bgSounds.stations.length %}
-          <optgroup label="Stations">
-            {% for s in bgSounds.stations %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+          {%- for g in bgSounds.stationGroups %}
+          <optgroup label="{{ g.name }}">
+            {% for s in g.stations %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
           </optgroup>
-          {%- endif %}
+          {%- endfor %}
           <optgroup label="Made in your browser">
             {% for s in bgSounds.noise %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endfor %}
           </optgroup>
