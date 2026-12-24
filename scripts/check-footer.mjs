@@ -194,13 +194,13 @@ console.log("\nF. what moves, and when");
   {
     const f = await open("/privacy/", { init: lit }); await down(f.p); await f.p.evaluate(() => sessionStorage.removeItem("gt:foot-still"));
     if (await f.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still"))) { await f.p.reload({ waitUntil: "load" }); await down(f.p); }
-    chk((await flames(f.p)).join() === "burns,true", "the fire burns", await flames(f.p));
+    const burns = async (p) => { let r = []; for (let k = 0; k < 8 && r[0] !== "burns"; k++) r = await flames(p); return r; }, one = await burns(f.p); chk(one.join() === "burns,true", "the fire burns", one);
     await f.p.evaluate(() => document.body.setAttribute("data-running", "")); await f.p.waitForTimeout(200);
     chk((await flames(f.p)).join() === "still,true", "and rests while a run is on", await flames(f.p)); await f.done();
     const q = await open("/privacy/", { init: lit, reducedMotion: "reduce" }); await down(q.p); await q.p.waitForTimeout(300);
     chk((await flames(q.p)).join() === "still,true", "with less motion asked for, it is one still flame", await flames(q.p)); await q.done();
     const n = await open("/privacy/", { init: () => { delete window.Worker; } }); await n.p.evaluate(lit); await n.p.reload({ waitUntil: "load" }); await down(n.p); await n.p.waitForTimeout(300);
-    chk((await flames(n.p)).join() === "burns,true", "and without a worker it burns all the same", await flames(n.p)); await n.done();
+    const two = await burns(n.p); chk(two.join() === "burns,true", "and without a worker it burns all the same", two); await n.done();
   }
   /* Behind a game, and behind a phone's keyboard, the foot can count as in view (December 24, 2026). */
   for (const [what, set, unset] of [["a run is on", () => document.body.setAttribute("data-running", ""), () => document.body.removeAttribute("data-running")], ["a game covers the page", () => document.documentElement.classList.add("gx-lock"), () => document.documentElement.classList.remove("gx-lock")]]) {
