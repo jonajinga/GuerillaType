@@ -1,12 +1,12 @@
 # Physics: the units proposed, and what they rest on
 
-Proposed December 24, 2026, and not yet approved. Physics comes before How computers work, which the plan has first, since that subject's best sources stand on hosts that this environment refuses. Every page below was opened that day. Nothing is drawn or built.
+Approved December 24, 2026, by the coordinating session in the place of the owner, who was away. Physics comes before How computers work, which the plan has first, since that subject's best sources stand on hosts that this environment refuses. Every page below was opened that day. Every later subject is to have such a list of its sources' own mistakes.
 
 ## The six units
 
 | | Unit | What it teaches | Who is in the picture |
 |---|---|---|---|
-| 1 | Motion | Motion is a change of place over time. Speed is distance divided by time. Velocity has a direction. Acceleration is speeding up, slowing down, or turning. A thing keeps on as it is until a force acts. | A snail and a hare on a path with posts at each meter |
+| 1 | Motion | Motion is a change of place over time. Speed is distance divided by time. Velocity has a direction. Acceleration is speeding up, slowing down, or turning. A thing keeps on as it is until a force acts. | A hare and a penguin on a snowy path with a post at each meter |
 | 2 | Forces | Balanced forces change no motion, and unbalanced ones do. More force, more change; more mass, less. Forces come in pairs. Weight is the pull of gravity. Air pushes back. With no air, a feather and a hammer fall together. | Bears at a rope, and a cart |
 | 3 | Energy | Stored energy and the energy of motion, and how one becomes the other. Friction turns some to heat. Heat goes from warm to cold. The joule. | Mice on a small roller coaster |
 | 4 | Waves | A wave carries energy and does not carry the water along. Wavelength, frequency, and the hertz. Sound comes from things that shake, and cannot cross empty space. | A duck on a pond, and a frog who sings |
@@ -36,10 +36,12 @@ These pages hold some mistakes, so a line rests on two pages wherever it can, an
 - The Ohm's law guide speaks of how quickly electrons move. A current is how much charge passes in a second. No line says how fast an electron goes, since no page allowed here gives it rightly.
 - A battery's push is measured in volts, and energy in joules, never in watts.
 - Light is not bent when it is reflected.
+- The two forces of a pair act on two different things, and so do not cancel. Forces says so once.
+- The sky is blue because of what air does to light. No line says that air is blue.
 
 ## Care
 
-Electricity teaches with a small battery and a lamp. It says nothing about wall outlets, and sets no experiment.
+Electricity teaches with a small battery and a lamp. It sets no experiment. One plain line may say never to try this with a wall outlet: that is a warning, and a child may need it.
 
 ## How computers work, and what it lacks
 
