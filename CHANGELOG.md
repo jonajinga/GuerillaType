@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (next-finger): the next key keeps its finger's color (2026-12-24)
+
+- On a build with keycaps, a case, or a board of its own, the rule for the next key set its cap to the plain color, over the finger's tint. So with Finger colors on, the one key whose color helps most was the one without it. The plain keyboard was right.
+- With Finger colors on, the next key now sets no fill. Its outline takes the legend's ink, worked out at 4.6:1 on every tint, and the case's ink goes around the base. With Finger colors off nothing changes.
+- `keyboard-one-for-one` read the A key in a text drawn at random, so it failed when the text began with "a". It now sets its text, and reads A as the next key and not, on six keyboards in both themes.
 ## Release 918: five worlds out of the dark (2026-12-24)
 
 - World by World, at /practice/world-by-world/ (plans/worlds.md): a typed story brings a world out of the dark, a thing for each line. The owner asked for "a planet offshoot" of Star by Star on December 24, 2026, and said "yes build it whole" of the sketch. The first five worlds are the Sun, the Moon, Mars, Jupiter, and Saturn. The other planets, the great moons, and one long trip come in batches.
