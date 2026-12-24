@@ -216,6 +216,15 @@ console.log("\nF. what moves, and when");
   }
   await on.p.evaluate(() => scrollTo(0, 0)); await on.p.setViewportSize({ width: 1440, height: 300 }); await on.p.waitForTimeout(300);
   chk(await on.p.evaluate(() => { const f = document.querySelector(".site-footer"); return f.hasAttribute("data-away") && !f.getAnimations({ subtree: true }).some((a) => !(a.timeline instanceof (window.ViewTimeline || function () {}))); }), "out of view it stops");
+  {
+    /* A run just above the foot: nothing of it is drawn, and it is whole again when it is reached. More than a
+       screen away it is not drawn at rest either, so this starts and ends 40 px short of it. */
+    const near = () => on.p.evaluate(() => scrollTo(0, scrollY + document.querySelector(".site-footer").getBoundingClientRect().top - innerHeight - 40));
+    const at = () => on.p.evaluate(() => [document.documentElement.scrollHeight, [...document.querySelectorAll(".site-footer :is(.foot-art,.foot-camp)")].filter((e) => getComputedStyle(e).display !== "none").length]);
+    await near(); await on.p.waitForTimeout(300); const rest = await at(); await on.p.evaluate(() => document.body.setAttribute("data-running", "")); await on.p.waitForTimeout(100); const run = await at();
+    await down(on.p); await on.p.waitForTimeout(300); const met = await at(); await on.p.evaluate(() => { document.body.removeAttribute("data-running"); }); await near(); await on.p.waitForTimeout(300); const back = await at();
+    chk(rest[1] === 2 && run[1] === 0 && met[1] === 2 && back[1] === 2 && run[0] === rest[0], "during a run, below the screen, it is not drawn; it is there when reached, and the page keeps its height", [rest, run, met, back]);
+  }
   await on.done();
   const slow = await open("/privacy/", { weather: "clear", init: () => { const r = window.requestAnimationFrame.bind(window); let t = 0; window.requestAnimationFrame = (f) => r(() => f(t += 40)); } });
   await down(slow.p); await slow.p.waitForSelector(".site-footer[data-still]", { timeout: 8000 }).catch(() => {});
