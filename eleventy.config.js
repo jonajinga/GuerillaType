@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import pluginTinyHtml from "@sardine/eleventy-plugin-tinyhtml";
 import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js";
+import { shareData, letPagesGo } from "./lib/build-memory.js";
 import { iconMarkup } from "./lib/icon-family.js";
 import { menuIcon, tabIcon, menuIconsAddress } from "./lib/menu-icons.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
@@ -160,7 +161,6 @@ const CSS_ORDER = [
   /* Pinned (release 43): the row of pins and Recent, Pin elsewhere,
      and You, then Pinned. */
   "components/pins.css",
-  "components/modifiers.css",
   "components/site-search.css",
   "components/keyboard.css",
   "components/chart.css",
@@ -175,6 +175,10 @@ const CSS_ORDER = [
   "components/library-extras.css",
   "components/backdrop.css",
   "components/panel.css",
+  /* The test modifiers: the typing page and a shared run draw them, and
+     the typing page and Settings have the picker. Out of global.css, which had come to within
+     20 bytes of its 44 KB (December 23, 2026). */
+  "pages/modifiers.css",
   /* The run second by second (stats/run-detail.js): only the card, Stats
      and a shared run draw it, so it left global.css, which was over its
      44 KB, for the bundles that hold the card (December 21, 2026). It
@@ -369,7 +373,7 @@ const PAGE_BUNDLES = {
   /* The search page (16 November 2026), out of global.css. */
   search: ["pages/apple.css", "pages/search.css"],
   /* The ranks page (release 211). */
-  ranks: ["pages/apple.css", "pages/ranks.css"],
+  ranks: ["pages/apple.css", "pages/figures.css", "pages/ranks.css"],
   /* The Coach (release 408). */
   coach: ["pages/apple.css", "pages/figures.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
@@ -377,7 +381,7 @@ const PAGE_BUNDLES = {
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/figures.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
   /* A public page itself (/u/): the same, with the live keyboard's own
      rules (live-aids.css) for the build it draws, without which every key
      is solid black, and the room's two sheets only while the room is
@@ -393,7 +397,7 @@ const PAGE_BUNDLES = {
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
-  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/modifiers.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/racer-mark.css", "pages/race-chart.css", "pages/practice.css", "pages/race-results.css", "pages/race-track.css", "pages/own-head.css", "pages/run-detail.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
@@ -414,8 +418,8 @@ const PAGE_BUNDLES = {
   /* The dictionary, A to Z (release 214): the library's rows, a pop-up
      button, and its own index and rows. */
   dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
-  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/honors.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css"],
-  settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
+  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/figures.css", "pages/honors.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css"],
+  settings: ["pages/apple.css", "pages/modifiers.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css", "pages/work-typing.css", "pages/text-page.css", "pages/own-head.css"],
   contact: ["pages/apple.css", "pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
@@ -440,7 +444,7 @@ const PAGE_BUNDLES = {
   about: ["pages/apple.css", "pages/guide-media.css", "pages/site-pages.css", "pages/about.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
      do not: it keeps the card's stylesheet out of global.css (December 9, 2026). */
-  share: ["pages/apple.css", "pages/article.css", "pages/site-pages.css", "pages/run-detail.css", "pages/results-card.css"],
+  share: ["pages/apple.css", "pages/modifiers.css", "pages/article.css", "pages/site-pages.css", "pages/run-detail.css", "pages/results-card.css"],
   /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
   section: ["pages/apple.css", "pages/section-page.css"],
   /* Endurance, the long run's page and Dictation (the audit of 21
@@ -602,7 +606,10 @@ export function keepUntranslated(html) {
     .join("");
 }
 
-export default function (eleventyConfig) {
+export default async function (eleventyConfig) {
+  shareData(eleventyConfig, "src/_data");
+  /* A server that builds again keeps its pages, to build only what changed. */
+  if (!process.argv.some((a) => /^--(serve|watch|incremental)\b/.test(a))) await letPagesGo();
   // Passthrough
   /* The covers (src/assets/img/covers) go to the data host in the
      production build (lib/data-origin.js): there they are copied to

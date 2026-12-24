@@ -1,7 +1,7 @@
 ---
-release: tba-fireworks-endless
+release: 834
 date: 2026-12-23
-order: 9832
+order: 866
 title: "Fireworks without end"
 labels: [games]
 ---

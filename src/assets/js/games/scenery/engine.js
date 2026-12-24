@@ -13,6 +13,26 @@
    A plane that is `dark` takes no light from a burst, which saves its bare
    painting and most of its cost: for one too far off to show it.
 
+   WHAT IT OFFERS (the other games draw with it too, plans/games-art.md)
+     const land = createScenery(place, { w, h, dpr, hour, season, weather,
+                                         reduced, people })
+       place      a drawing from places/, or one of the same form:
+                  { seed, planes: [{ up, far, drift, tall, paint(p), live(g, env),
+                    behind(g, env), water, wet, dark }], crowd, foot, hours,
+                    always, moon, heaven, over, falls }
+       hour       night, dusk, dawn, day; season spring to winter; weather
+                  clear, rain, snow, fog
+     land.sky(g)              the sky, once for each size, on a canvas behind
+     land.draw(g, t, dt, o)   a frame of the ground, on a canvas in front, at
+                  t seconds. o: glows [{ at, x, y, r, rgb, k, lasts }], what
+                  is alight and lights the place; u, the size of a shell;
+                  under [sky, what flies], for the water to show; low, a
+                  canvas of what burns on the ground; boards; dim, 0 to 1
+     land.crowd(share), land.cheer(seconds), land.people
+     land.foot, land.at(x, up)   where the ground is, in px of the stage
+     scaleOf(h)               px to a unit, for a stage h px tall
+   It is made again when the size, hour, season, or weather changes.
+
    Units: a plane is in its own units, y 0 at its foot and up less than 0,
    scale() of them to a pixel. x 0 is the middle of the stage, so a phone
    sees the middle of a picture whose sides are for a wide screen. */

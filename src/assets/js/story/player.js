@@ -9,7 +9,8 @@
                             down when Backspace takes a word back
      onPage(page)           the last word of a page (a verse) is done
      onMove(ch)             the cursor is before `ch`, the next to type
-     onEnd({ from, words, wpm, accuracy, ms })   the last word is done
+     onEnd({ from, words, wpm, accuracy, ms, result })   the last word is
+                            done; `result` is the engine's own, whole
 
    A story is one run of the engine, its lines as paragraphs, with wrong
    keys held. So everything before the cursor is typed right, and the
@@ -101,7 +102,7 @@ export function createPlayer({ host, inputEl, textEl, story, engine: options = {
         requestAnimationFrame(() => {
           if (engine !== ended) return;
           read();
-          onEnd({ from, words: total - from, wpm: r.wpm, accuracy: r.accuracy, ms: r.ms });
+          onEnd({ from, words: total - from, wpm: r.wpm, accuracy: r.accuracy, ms: r.ms, result: r });
         });
       },
       onEscape: () => {},        // a story has no early end to record; Leave leads out

@@ -30,7 +30,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
   <h2 id="train-title" class="visually-hidden">Training</h2>
   <p class="learn-training__status" id="train-status" role="status"></p>
   <div class="train-map" id="train-map" aria-hidden="true"></div>
-  <p class="learn-training__actions"><a class="btn btn--primary" id="train-start" href="/practice/?mode=letters">Start training</a></p>
+  <p class="learn-training__actions"><a class="btn btn--primary" id="train-start" data-start-key href="/practice/?mode=letters">Start training</a></p>
 </section>
 <div data-learn-view="course">
 {# On a layout in another script (Arabic, Hebrew, Cyrillic, Greek), the
@@ -40,7 +40,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
    courseTypes). #}
 <div class="course-latin" id="course-latin" hidden>
   <p id="course-latin-line">The course is for Latin keyboards, so use Training.</p>
-  <p><a class="btn btn--primary" href="/practice/?mode=letters">Start training</a></p>
+  <p><a class="btn btn--primary" href="/practice/?mode=letters" data-start-key>Start training</a></p>
 </div>
 
 {# On a Latin layout whose letters are not where QWERTY has them (Dvorak,
@@ -68,7 +68,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
         below names, for a screen reader (the card rules of 9 December 2026). -#}
     <p class="next-hero__line" id="next-lesson-line"><span aria-hidden="true">Lesson 1/{{ L.rows.length | num }}</span><span class="visually-hidden">Lesson 1 of {{ L.rows.length | num }}. {{ L.groups[0].label }}.</span></p>
     <div class="next-hero__bar" aria-hidden="true"><span class="next-hero__fill" id="next-lesson-fill"></span></div>
-    <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Type</a>
+    <a class="btn next-hero__go" id="next-lesson-go" data-start-key href="{{ first.href }}">Type</a>
   </section>
   <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills{% inlineSvg "chevron-right" %}</a></p>
 </div>

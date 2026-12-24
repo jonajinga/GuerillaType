@@ -78,7 +78,7 @@
         </div>
         <p class="gx-pace__top" id="gx-pace-top" hidden></p>
       </div>
-      <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start">{% inlineSvg "play" %}Start</button>
+      <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start" data-start-key>{% inlineSvg "play" %}Start</button>
     </div>
   </section>
 
@@ -101,7 +101,7 @@
         <h2 id="gx-paused">Paused</h2>
         <p>The round waits for you. Resume counts down from three.</p>
         <div class="gx-pause__actions">
-          <button type="button" class="btn btn--primary" id="gx-resume">{% inlineSvg "play" %}Resume</button>
+          <button type="button" class="btn btn--primary" id="gx-resume" data-start-key>{% inlineSvg "play" %}Resume</button>
           <button type="button" class="btn" id="gx-restart">{% inlineSvg "rotate-ccw" %}Restart</button>
           {%- if site.gameSounds %}
           <button type="button" class="btn" id="gx-pause-sound" aria-pressed="true" data-gx-sound><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game sounds</button>
@@ -120,7 +120,7 @@
     <p class="gx-end__best" id="gx-end-best"></p>
     <p class="gx-end__note" id="gx-end-note" hidden></p>
     <div class="gx-end__actions">
-      <button type="button" class="btn btn--primary btn--big" id="gx-again">{% inlineSvg "rotate-ccw" %}Play again</button>
+      <button type="button" class="btn btn--primary btn--big" id="gx-again" data-start-key>{% inlineSvg "rotate-ccw" %}Play again</button>
       <button type="button" class="btn btn--big" id="gx-next" hidden></button>
       <button type="button" class="btn btn--big" id="gx-change">Change mode</button>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>

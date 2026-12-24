@@ -10,8 +10,8 @@
      C. package.json chooses the gates whose commands changed; anything
         else in it changed, and every gate runs.
      D. A pull request of nine files, the privacy page among them, chooses
-        under 110 gates: such a one chose 218 of 352 when the bare name was
-        looked for. About fifty of them hold a sentence of that page.
+        under three in ten of the gates: such a one chose 218 of 352, six in
+        ten, when the bare name was looked for. About fifty of them hold a sentence of that page.
      E. The shares of a run (--shard) are the whole of it, each gate once.
 
    Node only. Run: npm run gate-picker */
@@ -49,7 +49,7 @@ chk(gatesOfPackage(P, { ...P, dependencies: { a: "2" } }) === null && gatesOfPac
 console.log("\nD. nine files");
 const NINE = ["src/about.njk", "src/assets/css/partials/pages/about.css", "src/assets/js/a11y/test-reader.js", "src/privacy.md", "src/_includes/partials/guide/mobile.md", "src/data/poetry.json", "src/you-account.njk", "CHANGELOG.md", "src/changelog/release-610.md"];
 const nine = new Set(NINE.flatMap(of));
-chk(nine.size > 5 && nine.size < 110, `nine files, the privacy page among them, choose ${nine.size} gates, under 110 of ${picker.gates.length}`, [...nine].join(" "));
+chk(nine.size > 5 && nine.size < picker.gates.length * 0.3, `nine files, the privacy page among them, choose ${nine.size} gates, under three in ten of ${picker.gates.length}`, [...nine].join(" "));
 
 console.log("\nE. shares");
 {

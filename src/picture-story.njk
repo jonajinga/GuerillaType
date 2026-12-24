@@ -18,6 +18,7 @@ hidePageHeader: true
   <header class="story__bar">
     <a class="btn btn--quiet btn--icon story__leave" href="/picture-stories/" aria-label="All picture stories" data-tip="All picture stories">{% inlineSvg "x" %}</a>
     <p class="story__place" id="story-place" aria-live="off"></p>
+    <button type="button" class="btn btn--small story__turn" id="book-turn" aria-haspopup="dialog" hidden></button>
     <button type="button" class="btn btn--quiet btn--icon" id="story-describe" aria-label="Describe the picture" aria-keyshortcuts="Shift+Enter" data-tip="Describe the picture (Shift+Enter)">{% inlineSvg "eye" %}</button>
     <button type="button" class="btn btn--quiet btn--icon" id="story-sound" aria-pressed="true" aria-label="Story sounds" data-tip="Story sounds"><span id="story-sound-icon">{% inlineSvg "volume-2" %}</span></button>
     <a class="info-btn" href="{{ 'picture-stories' | guideHref }}" aria-label="About picture stories" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
@@ -38,7 +39,17 @@ hidePageHeader: true
       <p class="story__by" id="story-by"></p>
       <p class="story__missing" id="story-missing" role="status" hidden></p>
       <div class="story__view">{{ apple.seg("Show", [["picture", "Picture"], ["captions", "Captions"], ["words", "Words only"]], "picture", "story-view") }}</div>
-      <button type="button" class="btn btn--primary btn--big story__go" id="story-go" disabled>Start</button>
+      {#- A picture book (story/book.js; pages/story-book.js): who types,
+          and a book begun before. Shown for a story told by the verse. -#}
+      <div class="story-book" id="book-start" hidden>
+        <p class="story__by" id="book-far" hidden></p>
+        <div class="story-book__who" id="book-first"></div>
+      </div>
+      <button type="button" class="btn btn--primary btn--big story__go" id="story-go" data-start-key disabled>Start</button>
+      <div class="story-book" id="book-kept" hidden>
+        <button type="button" class="btn" id="book-delete" aria-describedby="book-until">Delete this book</button>
+        <p class="story-book__note" id="book-until"></p>
+      </div>
     </section>
 
     <section class="story__run" id="story-run" aria-label="The story" hidden>
@@ -55,13 +66,29 @@ hidePageHeader: true
 
     <section class="story__end" id="story-end" aria-labelledby="story-end-title" hidden>
       <h2 class="story__title" id="story-end-title" tabindex="-1">The end</h2>
-      <p class="story__by" id="story-end-line"></p>
+      <p class="story__by" id="story-end-line" hidden></p>
+      {% set look = "Missed words" %}{% include "partials/story-last.njk" %}
       <div class="story__acts">
-        <a class="btn btn--primary btn--big" href="/picture-stories/">All picture stories</a>
+        <button type="button" class="btn btn--primary btn--big" id="book-print" hidden>Print the book</button>
+        <a class="btn btn--primary btn--big" id="story-on" href="/picture-stories/" hidden></a>
         <button type="button" class="btn btn--big" id="story-again">Type it again</button>
+        <a class="btn btn--big" id="story-all" href="/picture-stories/">All picture stories</a>
+        <button type="button" class="btn btn--big" id="book-delete-end" aria-describedby="book-stays" hidden>Delete this book</button>
       </div>
+      <p class="story-book__note" id="book-stays" hidden></p>
+      <p class="story-book__note" id="book-fold" hidden>It prints on two sheets. Print on both sides, turned on the short edge, put the second sheet inside the first, and fold them.</p>
       <div class="story__whole" id="story-whole"></div>
     </section>
   </div>
 </div>
+<dialog class="dialog" id="book-sheet" aria-labelledby="book-sheet-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="book-sheet-title">Who types now?</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <form class="dialog__body" id="book-form">
+    <div class="story-book__who" id="book-next"></div>
+    <button type="submit" class="btn btn--primary btn--block">Go on</button>
+  </form>
+</dialog>
 <script type="module" src="/assets/js/pages/story-boot.js?v={{ cssVersion }}"></script>

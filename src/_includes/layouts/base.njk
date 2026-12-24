@@ -268,7 +268,7 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
 (function () {
   try {
     var ss = sessionStorage, r = JSON.parse(ss.getItem("tt:bg-resume") || "null");
-    if (!r || typeof r.file !== "string" || !/^\/assets\/audio\/[a-z0-9-]+\.m4a$/.test(r.file)) return;
+    if (!r || typeof r.file !== "string" || !/^{% if site.data.origin %}(\/assets|{{ site.data.origin | replace("/", "\\/") | replace(".", "\\.") | safe }}){% else %}\/assets{% endif %}\/audio\/[a-z0-9-]+\.m4a$/.test(r.file)) return;
     if (!(Date.now() - r.at < 18e5) || ss.getItem("tt:bg-paused") === "1" || localStorage.getItem("tt:bg") !== r.id) return;
     /* A station keeps to the clock: the seconds spent between the pages have passed. Near the piece's end, its player joins the next. */
     if (r.live) { r.time += (Date.now() - r.at) / 1000; if (r.time > r.live - 2) return; }

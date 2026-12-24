@@ -4,7 +4,7 @@
 
 ### Where the mixed-up pairs are
 
-They stand under the kinds of error in Errors, as buttons named for the pair, such as "r and t", up to three at a time, the most pressing first. Until a pair qualifies, the row is not there. They count every run since the report began, so they do not follow the time you choose for Errors.
+They stand under the kinds of error in Errors, up to three at a time. Each shows the key the text had, the key you pressed, with a dashed edge, and how many times, the way round you make it most. The most frequent comes first. Press one to drill it, or press **Practice these keys** to drill them together. Until a pair qualifies, the row is not there. They count every run since the report began, so they do not follow the time you choose for Errors.
 
 ### How a pair is counted
 
@@ -37,7 +37,7 @@ The drill is practice, so it sets no personal best.
 
 ### Other places the drill starts
 
-A key on the [keyboard heatmap](/guide/keyboard-heatmap/) offers **Practice r against t**, for the pair you mix it up with most. After a run with such a slip, **Practice the keys you mixed up** is in the results card's Details, under More.
+A key on the [keyboard heatmap](/guide/keyboard-heatmap/) offers **Practice r against t**, for the pair you mix it up with most. After a run with such a slip, **Practice the keys you mixed up** is in the results card's Details, under What to train.
 
 ### What to do with a pair
 

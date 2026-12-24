@@ -31,7 +31,7 @@
   {%- if ft.line %}
   <p class="kind-feature__line" data-calm-content>{{ ft.line | reading }}</p>
   {%- endif %}
-  {{ apple.pair({ label: "Start typing", href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
+  {{ apple.pair({ label: "Start typing", start: true, href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
 </section>
 {%- endif %}
 {#- Ways to browse, where a kind has too many texts for one list

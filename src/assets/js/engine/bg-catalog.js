@@ -7,7 +7,7 @@
      off      nothing plays
      noise    made in the browser (engine/bg-noise.js); downloads nothing
      loop     a recorded ambience loop, downloaded whole when played
-     station  music that keeps to the clock (engine/bg-stations.js)
+     station  music that keeps to the clock (engine/bg-running.js)
      shuffle  every music track, in a shuffled order
      music    one music track, streamed when played
 
@@ -15,7 +15,7 @@
    scripts/make-bg-audio.mjs writes from scripts/bg-audio-sources.json:
    change the music there. */
 import { BG_TRACKS } from "./bg-tracks.js";
-import { STATIONS, onAir } from "./bg-stations.js";
+import { dataBase } from "./data-url.js";
 
 export const BG_DEFAULT_VOLUME = 0.3;
 
@@ -34,11 +34,21 @@ export const BG_SHUFFLE = { id: "music", kind: "shuffle", name: "All music, shuf
 export const BG_LOOPS = BG_TRACKS.filter((t) => t.kind === "loop");
 export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
 
-/* A station whose pieces this build holds. */
-const track = (id) => BG_MUSIC.find((t) => t.id === id);
-export const BG_STATIONS = STATIONS.filter((s) => s.lists[0].pieces.some(track)).map((s) => ({ ...s, kind: "station" }));
-/* What is on now, and what comes next. `now` is in seconds. */
-export const bgOnAir = (row, now) => (row && row.kind === "station" ? onAir(row, now, track) : null);
+/* The stations by name. What each plays is in engine/bg-running.js,
+   which only the player loads, so a page with no sound chosen does not
+   fetch the lists. `own`: some of its pieces are the site's own, so it
+   is a station in a build that names no data host too. At build time
+   src/_data/bgSounds.js says whether there is one (setDataBase). */
+const ALL_STATIONS = [
+  { id: "st-lofi", kind: "station", name: "Lo-fi", own: true },
+  { id: "st-quiet-piano", kind: "station", name: "Quiet piano", own: true },
+  { id: "st-lively-piano", kind: "station", name: "Lively piano" },
+  { id: "st-bach", kind: "station", name: "Bach at the keyboard" },
+  { id: "st-strings", kind: "station", name: "Strings" },
+  { id: "st-long-still", kind: "station", name: "Long and still" },
+];
+export const bgStationsHere = () => ALL_STATIONS.filter((s) => s.own || dataBase().origin);
+export const BG_STATIONS = bgStationsHere();
 
 export const BG_SOUNDS = [BG_OFF, ...BG_STATIONS, ...BG_NOISES, ...BG_LOOPS, ...(BG_MUSIC.length ? [BG_SHUFFLE] : []), ...BG_MUSIC];
 
@@ -70,6 +80,12 @@ export function bgPrefsOf(prefs) {
   };
 }
 
+/* Who a piece is by, in words. A classical piece is credited to its
+   composer and the collection it comes from: the page it links to names
+   who plays. */
+export const bgFrom = (t) => (t.composer ? "from" : "by");
+export const bgBy = (t) => (t.composer ? `${t.composer}, from ${t.artist}` : t.artist);
+
 /* What plays, and who made it, as parts the page puts together: plain
    text, and a link where a source page exists. */
 export function bgCreditParts(row) {
@@ -81,7 +97,7 @@ export function bgCreditParts(row) {
   const lic = c.license === "CC0" ? "CC0" : c.license === "Public domain" ? "Public domain" : c.license;
   if (row.kind === "music") {
     const what = row.composer ? `${row.name} (${row.composer})` : row.name;
-    return [`${what} by `, { href: c.url, text: row.artist || c.by }, `. ${lic}.`];
+    return [`${what} ${bgFrom(row)} `, { href: c.url, text: row.artist || c.by }, `. ${lic}.`];
   }
   return [`${row.name}, recorded by `, { href: c.url, text: c.by }, ` (${c.site}). ${lic}.`];
 }

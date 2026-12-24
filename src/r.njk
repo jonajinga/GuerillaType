@@ -40,7 +40,7 @@ hidePageHeader: true
     <h1>This link is not a result I can show</h1>
     <p style="margin-top:var(--space-3);color:var(--fg-1)">The numbers in it are missing or out of range, so the link may have been cut short on its way here.</p>
     <p style="margin-top:var(--space-5)">
-      <a class="btn btn--primary" href="/practice/">Type something yourself</a>
+      <a class="btn btn--primary" href="/practice/" data-start-key>Type something yourself</a>
     </p>
   </div>
 
@@ -102,10 +102,10 @@ hidePageHeader: true
          when the link carries the text, which is every run whose words
          travelled or have a public page; otherwise Try this yourself
          opens a test of the same kind. #}
-      <button type="button" class="btn results__btn btn--primary" id="tt-type-this" hidden>
+      <button type="button" class="btn results__btn btn--primary" id="tt-type-this" data-start-key hidden>
         <span class="results__btn-label">Type this test</span>
       </button>
-      <a class="btn results__btn btn--primary" id="tt-try" href="/practice/">
+      <a class="btn results__btn btn--primary" id="tt-try" data-start-key href="/practice/">
         <span class="results__btn-label">Try this yourself</span>
       </a>
       {#- One filled button and More (plans/quiet.md, section 7, stream
