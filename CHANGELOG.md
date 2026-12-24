@@ -11,6 +11,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - How computers work's third unit, Logic, for age 11 and up (art/stories/logic.mjs, art/subjects/computers-logic.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies and one old book, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-logic.md). Every button, path, lamp, and bit is worked out from the tables of NOT, AND, and OR, and no wire is bright up to a gap. The adder is a true one of four gates.
 - The courses gate takes one book from a library of old books as a source for this subject (scripts/check-courses.mjs, BOOKS), since no public body's page says that true is 1 and false is 0.
 
+## Release 911: ten places for a show (2026-12-24)
+
+- The owner: "i'd like many many more backgrounds and let us be really creative", and of the six that followed, "good to go for the fireworks, build the six more places".
+- The mode is Show or Endless; the place is a choice of its own, one list in groups under the modes (`places` in src/_data/games.js), kept in the preference gamePlace and in the address as `place=`. The old addresses of a place open the show there.
+- games/fireworks-far.js holds the sentences of the seven places that had none, three acts of fourteen each, fetched when one of them is chosen. What they say of the Moon and Mars is true of them.
+- Bests are by length and not by place. The three old records stay where they are saved and are never written again: a mode names those it took the place of (`was`), and games/kept.js reads them as one, for the start screen, Stats, the Games page, and the pace.
+- Every sky now asks for a show in three places, and so does the Flower. Whoever had either keeps it, and shows given before this count.
+- The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, the place is alive behind the count, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from 136 to 250 ms to about 48.
+- Gates: fireworks holds that every old best is found and none is hidden by a lower score since, and that each key of the first word shows within 60 ms on a slow phone.
+
 ## Release 910: 58 more books, 1,958 in all (2026-12-24)
 
 - The next 58 books from Project Gutenberg, chosen by the gaps in the library. First books by Mackenzie, Godwin, Galt, Inchbald, Mrs. Henry Wood, George Moore, Schreiner, La Fayette, Mérimée, Storm, Valera, Chamisso, Kúnos, Honeÿ, Croker, Ryder, Helen Hunt Jackson, Andy Adams, Foster, Parkman, Sojourner Truth, Keckley, Gilbert White, Walton, Cellini, and Gosse; and gaps in Scott, Fielding, Edgeworth, Peacock, Gaskell, George Eliot, Thackeray, Hardy, Wells, Bennett, Galsworthy, Forster, Hudson, Maugham, France, Mann, Galdós, Turgenev, Tolstoy, Hamsun, Sōseki, Howells, Dreiser, Cather, Descartes, Voltaire, Stevenson, and Bird.
@@ -147,6 +157,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
+## The race chart's scale says no more than four speeds (2026-12-24)
+
+- Every line of the scale is still drawn; past four, every other one has its figure. The replay page's words changed with the speeds of the race before. No entry in What's new. `race-chart` holds it over every pair of speeds from 10 to 160.
 
 ## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
 

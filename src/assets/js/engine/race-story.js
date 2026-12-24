@@ -122,3 +122,9 @@ export function niceSpan(min, max, want = 5) {
   if (hi <= lo) hi = lo + step;
   return { lo, hi, step };
 }
+
+/* How many of an axis's lines carry a figure: each one, or every other one
+   when there are more than four. niceSpan draws from two to six, as the
+   speeds of a race fall, and a page must not say more on one race than on
+   the next: this way the axis never holds more than four figures. */
+export const figureEvery = (lines) => (lines > 4 ? 2 : 1);

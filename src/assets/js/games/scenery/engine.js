@@ -27,7 +27,8 @@
                   t seconds. o: glows [{ at, x, y, r, rgb, k, lasts }], what
                   is alight and lights the place; u, the size of a shell;
                   under [sky, what flies], for the water to show; low, a
-                  canvas of what burns on the ground; boards; dim, 0 to 1
+                  canvas of what burns on the ground; boards; dim, 0 to 1;
+                  sharp, the dots to a pixel of g, when fewer than dpr
      land.parts(g, t, dt, o)  the same frame as an iterator, a piece a step
      land.crowd(share), land.cheer(seconds), land.people
      land.foot, land.at(x, up)   where the ground is, in px of the stage
@@ -146,9 +147,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   /* The same frame a piece at a time, for a machine that is slow: each step
      of the iterator is one piece. Draw it on a canvas out of sight, a few
      milliseconds in each frame of the screen, and show it when it is done. */
-  function* parts(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [], dim = 0 } = {}) {
+  function* parts(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [], dim = 0, sharp = res } = {}) {
     pour(glows, t, u); follow3(dt); cheer = Math.max(0, cheer - dt); yield;
-    g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h);
+    g.setTransform(sharp, 0, 0, sharp, 0, 0); g.clearRect(0, 0, w, h);
     const env = { t, dt, S, W, L, w, h, half: halfW, reduced, tone, lights, lit, season, hour, weather };
     for (const [i, plane] of planes.entries()) {
       const dx = reduced ? 0 : Math.sin(t * 0.05) * (plane.drift || 0) * S;
