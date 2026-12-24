@@ -111,11 +111,11 @@ permalink: "/today/"
     {#- The day's picture in Coming to Light (games/light-day.js), a game
         beside the six picks and not one of them. The script names it. -#}
     <div class="glist__group">
-      <ul class="glist__rows" aria-label="Today's picture">
+      <ul class="glist__rows" aria-labelledby="today-light-kind">
         <li>
-          <a class="glist__row today-pick" id="today-light" href="/practice/coming-to-light/?mode=daily" data-tip="The day's picture changes at midnight UTC.">
+          <a class="glist__row today-pick" id="today-light" href="/practice/coming-to-light/?mode=daily">
             <span class="glist__icon">{% inlineSvg "comingtolight" %}</span>
-            <span class="glist__label"><span class="today-pick__kind">Picture</span>
+            <span class="glist__label"><span class="today-pick__kind" id="today-light-kind">Picture</span>
               <span class="glist__sub today-page__line" id="today-light-name" data-calm-content></span></span>
             <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
           </a>

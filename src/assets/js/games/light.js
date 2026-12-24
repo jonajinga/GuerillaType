@@ -78,7 +78,7 @@ export default {
   hud: () => [{ id: "line", label: "Line" }],
   formatScore: (n, unit) => speedText(n, unit),
   speedMode: () => true,
-  startSay: (mode) => `${mode === "daily" ? "Today's picture. " : ""}${nameOf(mode === "daily" ? dayPicture() : picture())}. Type each line of its story to bring the picture up.`,
+  startSay: (mode) => `${nameOf(mode === "daily" ? dayPicture() : picture())}. Type each line of its story to bring the picture up.`,
 
   create(api, mode) {
     const daily = mode === "daily", id = daily ? dayPicture() : picture(), story = STORY[id], game = telling(story), s = game.state, of = story.lines.length;
@@ -96,7 +96,7 @@ export default {
     const act = (k, f) => { const b = tale.querySelector(`[data-ctl=${k}]`); if (b) b.addEventListener("click", () => f(b)); };
     act("fix", () => correct()); act("see", () => clearAll());
     act("on", () => leave()); act("full", () => full(story, sheet.src || sourcesOf(story, true)[0]));
-    act("use", (b) => { writePreference("background", LIBRARY_PREFIX + story.pic, { quiet: true }); b.textContent = "It is your background"; b.disabled = true; api.say("It is your background now."); });
+    act("use", (b) => { writePreference("background", LIBRARY_PREFIX + story.pic, { quiet: true }); b.textContent = "It is your background"; b.disabled = true; api.say(b.textContent); });
     line.append(tale);
     typed.addEventListener("click", () => { if (fix) { try { document.getElementById("game-input").focus({ preventScroll: true }); } catch {} } });
 
@@ -204,7 +204,7 @@ export default {
           score: wpm, count: s.clears.length, counts: done, typedMs, untilMs: typedMs,
           title: done ? nameOf(id) : "Round ended",
           rows: [["Clear lines", `${clear} of ${of}`], ["Pictures", `${Object.keys(found).length} of ${ORDER.length}`]],
-          tip: !done ? "A picture is kept when its last line is typed." : clear < of ? keepBlur ? "A word with a wrong key keeps its part blurred until it is typed again." : "A line with a wrong key leaves its part soft until the end." : "Every line was clear.",
+          tip: done && clear < of ? keepBlur ? "A word with a wrong key keeps its part blurred until it is typed again." : "A line with a wrong key leaves its part soft until the end." : "",
           ...(then ? { next: { label: `Next: ${nameOf(then)}`, go: () => choose(then) } } : {}),
           keep: (p) => { if (done) p.gameStats.comingtolight = { figures: found }; },
         };
