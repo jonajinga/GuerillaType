@@ -22,7 +22,7 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
   /* A fruit, from its kept picture. */
   const fruitAt = (g, kind, x, y, r) => { g.save(); g.translate(x, y); g.scale(r / 20, r / 20); st.stamp(g, kind, -30, -44, 60, 78, (c) => FRUIT[kind](c, kn, 0, 0, 20)); g.restore(); };
   const FULL = 9;
-  const puffLeaves = (x, y, n, force = 40) => { if (reduced) return; for (let i = 0; i < n && bits.length < (st.w < 600 ? 12 : 90); i++) bits.push({ x: x + (Math.random() - 0.5) * 16, y, vx: (Math.random() - 0.5) * force, vy: -Math.random() * force * 0.6, a: Math.random() * 6, s: 6 + Math.random() * 5, c: ["#e88a3a", "#c93a2e", "#a9b957", "#e9b94a"][i % 4], at: t, kind: "leaf" }); };
+  const puffLeaves = (x, y, n, force = 40) => { if (reduced) return; for (let i = 0; i < n && bits.length < (st.w < 600 && !window.__ttFullShow ? 12 : 90); i++) bits.push({ x: x + (Math.random() - 0.5) * 16, y, vx: (Math.random() - 0.5) * force, vy: -Math.random() * force * 0.6, a: Math.random() * 6, s: 6 + Math.random() * 5, c: ["#e88a3a", "#c93a2e", "#a9b957", "#e9b94a"][i % 4], at: t, kind: "leaf" }); };
   const drop = (x) => { heap.push(x); if (heap.length > FULL) { crates.push(heap.slice(0, FULL)); heap = heap.slice(FULL); } };
 
   /* A caught word lets go of its fruit, and the cart runs under it. */

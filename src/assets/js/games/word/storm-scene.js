@@ -32,7 +32,7 @@ export function openStorm(box, { dark = false, reduced = false } = {}) {
   function strike(x, big) { if (reduced || t - lastBolt < REST) return false; lastBolt = t; const pts = [[x, -st.H + 92]]; let a = x; const foot = -s.sea + 20; for (let y = -st.H + 92; y < foot; ) { y += 24 + Math.random() * 30; a += (Math.random() - 0.5) * 54; pts.push([a, Math.min(y, foot)]); } bolt = { at: t, x, pts, big, limb: 2 + Math.floor(Math.random() * 3) }; st.light("lit", big ? 0.4 : 0.26, 260); setTimeout(() => st.light("lit", 0, 1100), 300); return true; }
   function struck(kind, x, y) {
     x = Math.max(s.x + 150, Math.min(st.half - 24, x)); if (kind === "bolt") return strike(x, true); if (kind === "wind") gust = 1; if (kind === "wave" && fx.some((f) => f.kind === "wave" && t - f.at < 1)) return true; if (kind === "spark") return strike(x, false);
-    if (!reduced) { fx.push({ kind, x, y, at: t, seed: Math.random() * 9 }); if (fx.length > (st.w < 600 ? 5 : 14)) fx.shift(); } return true;
+    if (!reduced) { fx.push({ kind, x, y, at: t, seed: Math.random() * 9 }); if (fx.length > (st.w < 600 && !window.__ttFullShow ? 5 : 14)) fx.shift(); } return true;
   }
   function cleared(x, y, streak) { beam.flare = 1; if (!reduced) fx.push({ kind: "lift", x, y, at: t, seed: Math.random() * 9 }); storm = Math.max(0.18, storm - 0.05 - Math.min(0.06, streak * 0.006)); }
   function leaked(x) { lamps--; storm = Math.min(1, storm + 0.22); surge = 1.6; fx.push({ kind: "splash", x: Math.max(s.x + 150, x), at: t, seed: 1 }); for (let i = 0; i < 9; i++) smoke.push({ x: s.x + (Math.random() - 0.5) * 30, y: s.lamp[1] - 20, at: t + i * 0.09, seed: Math.random() * 6 }); }

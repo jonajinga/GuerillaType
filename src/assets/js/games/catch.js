@@ -314,7 +314,7 @@ export default {
           score, ...c, lives: round.lives, combo, bestCombo, defused: single ? c.caught : 0,
           frozen: round.frozenMs > 0, frozenMs: round.frozenMs,
           target: held() ? target.text : null,
-          scene: scene.snapshot(),
+          scene: scene.snapshot(), spare: st.spare,
           words: live().map((w) => ({ text: w.text, p: w.p, power: w.power, left: w.left, total: w.total })),
         };
       },

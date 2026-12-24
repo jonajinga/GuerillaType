@@ -399,7 +399,7 @@ export default {
           text: d ? d.text : "", cipher: d ? d.cipher : "", key: d ? { ...d.key } : {},
           given: d ? [...d.given] : [], known: b ? [...b.known] : [], pos: b ? b.pos : 0,
           rest: b && !between ? b.rest() : "", hidden: b ? b.hidden() : false, sprintLeft: SPRINT_MS - api.gameMs,
-          card: card.map((c) => ({ ...c })), scene: scene.snapshot(), lines: lines.map((l) => l.text),
+          card: card.map((c) => ({ ...c })), scene: scene.snapshot(), spare: scene.st.spare, lines: lines.map((l) => l.text),
         };
       },
     };

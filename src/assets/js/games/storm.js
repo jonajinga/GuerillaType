@@ -286,7 +286,7 @@ export default {
       snapshot() {
         const a = aimed();
         return {
-          beam: { ...scene.beam, on: a && a.text }, lamps: scene.lamps,
+          beam: { ...scene.beam, on: a && a.text }, lamps: scene.lamps, spare: st.spare,
           score, cleared, combo, shields: storm.shields, leaks, load: loadAt(api.gameMs, api.pace), hint: hint ? hint.el.textContent : "",
           fragments: storm.live.map((f) => ({ text: f.text, p: f.p, lane: f.lane, fallMs: f.fallMs })),
         };

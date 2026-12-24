@@ -35,7 +35,7 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
      by what the game draws. */
   let shown = {}, want = {}, mixed = "", mixAt = 0, box2 = {}, slow = 0, ease2 = 1;
   function build(nw, nh) {
-    if (!nw || !nh || (nw === w && nh === h)) return; if (nw < 600 && ease2 === 1) ease2 = small;
+    if (!nw || !nh || (nw === w && nh === h)) return; if (nw < 600 && ease2 === 1 && !window.__ttFullShow) ease2 = small;
     w = nw; h = nh; S = scaleOf(h); H = h / S; half = w / S / 2;
     res = Math.min(2, window.devicePixelRatio || 1); if (w * h * res * res > MOST) res = Math.sqrt(MOST / (w * h));
     def = place({ H, half, w, h, S }); names = Object.keys(def.lights); L = {}; pics = {}; shown = {}; mixed = ""; el.textContent = "";
@@ -101,7 +101,9 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
     if (!w) return; t += dt; lights();
     /* A machine that cannot keep up draws what moves a little softer, once,
        and then once more. */
-    slow = dt > (ease2 < 0.8 ? 0.05 : 0.024) ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 12 && ease2 > 0.6 && res > 1) { slow = 0; ease2 *= 0.75; sizeLive(); }
+    /* window.__ttFullShow holds everything at its fullest, for counting flashes:
+       a machine slowed by the count must not show a calmer picture. */
+    if (window.__ttFullShow) slow = 0; else slow = dt > (ease2 < 0.8 ? 0.05 : 0.024) ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 12 && ease2 > 0.6 && res > 1) { slow = 0; ease2 *= 0.75; sizeLive(); }
     if (def.still) { draw(null, t); return; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, live.width, live.height); g.setTransform(S * liveRes, 0, 0, S * liveRes, (w / 2) * liveRes, h * liveRes);
     draw(g, t);
@@ -116,7 +118,7 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
      every second or third frame, and so does a slow machine, while the words move in all of them. */
   let held = 0, rest = false, rested = 0, due = false;
   const paced = (f, often = 1) => (dt, o) => {
-    held += dt; const every = w < 600 ? often : 1, base = ease2 < 0.8 && !reduced ? Math.max(1, every - 1) : every - 1;
+    held += dt; const every = w < 600 && !window.__ttFullShow ? often : 1, base = ease2 < 0.8 && !reduced ? Math.max(1, every - 1) : every - 1;
     if (rested < (rest ? base + 1 : base)) { rested++; return; }
     if (due && rested < base + 2) { due = false; rested++; mixAt = t; mixNow(); return; }
     rest = false; rested = 0; const d = Math.min(0.1, held); held = 0; f(d, o);
@@ -125,7 +127,7 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
     build, light, patch, stamp, paced, again, frontPiece, key() { rest = true; }, busy() { rest = true; }, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
     get lamps() { let v = L[names[0]] ? L[names[0]].lamps : 0; for (const n of names.slice(1)) if (amount[n] && L[n]) v += (L[n].lamps - v) * amount[n]; return v; },
     amount: (n) => amount[n] || 0, forget() { amount = {}; want = {}; tones.clear(); for (const n of names) for (const c of shown[n] || []) if (c && c.style && Array.isArray(shown[n])) { c.style.transition = "none"; c.style.opacity = 0; c.style.visibility = "hidden"; } if (w) mixNow(); },
-    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced,
+    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return ease2 < 1 ? 1 : 0; },
     remove() { el.remove(); },
   };
 }
