@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 846: four fires to choose in Keep the Fire (2026-12-24)
+
+- Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.
+- The start screen has four picture keys under the ways to play, with only the chosen fire's name written beneath; each key keeps its name for a screen reader. The choice is kept with the profile as `preferences.fire`.
+- Flashing, counted for each fire over a busy twenty seconds: one flash a second at most over a quarter of any part of the picture. The limit is three.
+- The game's gate has a twelfth part for the fires. The page's calm ceilings rise by four controls and one word, by a decision recorded in plans/quiet.md.
+- `lib/og/figure.js`: a head and shoulders holds all of what is worn, and `body: false` gives the head alone, for games that draw a body of their own. Its gate holds both.
+
 ## Release 845: Against your record is a chart of the runs (2026-12-23)
 
 - `stats/record-chart.js`, new, hands the shared chart every kept run of the test, this one last. `viz/chart.js` learned dots, a level line of a second kind, a view with a fixed top and foot, and a further choice in the Show list (`sets`). Its code is asked for when the section opens.

@@ -85,13 +85,19 @@ console.log("\n## 4. Nothing outside its box");
       return [...svg.querySelectorAll(`[data-gear="${id}"], [data-look="${id}"]`)].map((g) => { const r = room(g), over = Math.max(box.left - r.left, r.right - box.right, box.top - r.top, r.bottom - box.bottom); return { job: d.dataset.job, over: Math.round(over), crop, empty: r.width < 1 || r.height < 1 }; }); })));
   }
   await browser.close();
-  /* A head and shoulders cuts the figure at its box on purpose, so there a piece may cross the edge; whole, it may not. */
-  const whole = out.filter((o) => !o.crop && o.over > 2), empty = out.filter((o) => o.empty);
-  chk(out.length >= ITEMS.length * 8 && !whole.length, `whole, no worn piece reaches outside the figure's box (${out.filter((o) => !o.crop).length} drawings looked at)`, whole.slice(0, 6).map((o) => `${o.job} by ${o.over}`).join("; "));
+  /* Whole or as a head and shoulders, the box holds all of what is worn. */
+  const whole = out.filter((o) => o.over > 2), empty = out.filter((o) => o.empty);
+  chk(out.length >= ITEMS.length * 8 && !whole.length, `whole or as a head and shoulders, no worn piece reaches outside the figure's box (${out.length} drawings looked at)`, whole.slice(0, 6).map((o) => `${o.job} by ${o.over}`).join("; "));
   chk(!empty.length, "and each piece has a size where it is drawn", empty.slice(0, 6).map((o) => o.job).join("; "));
 }
 
-console.log("\n## 5. Small, it wears nothing");
+console.log("\n## 5. The head alone");
+{
+  const bad = []; for (const view of FIGURE_VIEWS) for (const crop of CROPS) { const f = fig({ view, crop, body: false, worn: ["head-boonie", "back-rucksack"] }).svg; if (/data-part="(body|keyboard|shoulder)"/.test(f.replace(/<clipPath[\s\S]*?<\/clipPath>/g, "").replace(/<g clip-path[\s\S]*$/, "")) || !marked(f, "head-boonie") || !marked(f, "back-rucksack")) bad.push(`${view} ${crop}`); }
+  chk(!bad.length, "with body: false there is the head and what is worn, and no torso, limb or board", bad.join("; "));
+}
+
+console.log("\n## 6. Small, it wears nothing");
 {
   const small = fig({ view: "front", crop: "bust", size: 20, plainBelow: 32, worn: ["head-boonie"] }).svg, large = fig({ view: "front", crop: "bust", size: 44, plainBelow: 32, worn: ["head-boonie"] }).svg, off = fig({ view: "front", show: false, worn: ["head-boonie"] }).svg;
   chk(!marked(small, "head-boonie") && marked(large, "head-boonie") && !marked(off, "head-boonie"), "under plainBelow, or with show off, nothing worn is drawn; over it, it is");
