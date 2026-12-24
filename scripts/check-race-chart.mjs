@@ -34,7 +34,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { if (ok) pass++; else fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok && extra !== "" ? `  ${String(extra).slice(0, 400)}` : ""}`); };
-const { raceStory, wonAt, wordEnds, drawnInFull, niceSpan } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/race-story.js")).href);
+const { raceStory, wonAt, wordEnds, drawnInFull, figureEvery, niceSpan } = await import(pathToFileURL(join(ROOT, "src/assets/js/engine/race-story.js")).href);
 
 console.log("\n## A. The figures");
 {
@@ -75,6 +75,13 @@ console.log("\n## B. What is drawn");
   chk([...drawnInFull(eight)].join() === "1,5,6,7" && drawnInFull(eight.slice(0, 4)).size === 4 && [...drawnInFull(eight.map((r) => ({ n: r.n, you: r.n === 2 })))].join() === "1,2,3,4" && [...drawnInFull(eight.map((r) => ({ n: r.n })))].join() === "1,2,3,4", "past four racers, the winner, you, and those on either side of you are drawn in full");
   const n1 = niceSpan(55, 84), n2 = niceSpan(0, 5.2), n3 = niceSpan(80, 80);
   chk(n1.lo === 50 && n1.hi === 90 && n1.step === 10 && n2.lo === 0 && n2.hi >= 5.2 && n3.hi > n3.lo, "the axis runs between round numbers, and a flat race still has one", JSON.stringify([n1, n2, n3]));
+  /* Figures, over every pair of speeds from 10 to 160 and every gap: no
+     more than four, and never fewer than two. */
+  const counts = new Set();
+  const figures = ({ lo, hi, step }) => { const lines = Math.round((hi - lo) / step) + 1; return Math.ceil(lines / figureEvery(lines)); };
+  for (let a = 10; a <= 160; a++) for (let b = a; b <= 160; b++) counts.add(figures(niceSpan(a, b)));
+  for (let g = 1; g <= 600; g++) counts.add(figures(niceSpan(0, g / 10)));
+  chk(Math.max(...counts) <= 4 && Math.min(...counts) >= 2, "the axis writes from two to four figures, however the race was run", [...counts].sort().join(" "));
 }
 
 console.log("\n## C. Where it loads");
