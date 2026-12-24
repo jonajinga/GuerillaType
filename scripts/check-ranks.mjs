@@ -274,7 +274,7 @@ console.log("\n## E. The words");
 {
   const pages = {
     "src/you-account.njk": ["a codename made for you", ">Codename</span>", ">New codename</button>", '["Your codename", "Generated, never typed. A new codename changes the address of your public page."]'],
-    "src/you-friends-people.njk": [">Add by codename</label>", '["Codenames", "Matched exactly, capitals included."]'],
+    "src/you-friends-people.njk": [">Add by codename</label>"],
     "src/u.njk": ["picked a new codename, which changes the address"],
     "src/you-inbox.njk": ["Someone pressed Add friend on your codename."],
     "src/assets/js/social/add-friend.js": ['"That codename cannot be added."', '"That is your own codename."'],

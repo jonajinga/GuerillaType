@@ -246,7 +246,7 @@ console.log("\n## C. The site's source");
   const dr = read("src/assets/js/pages/duel-run.js");
   chk(/textOf: \(d\) => partsOf\(rankedText\(d\.board, d\.seed\), d\.parts\)\[d\.part\]/.test(dr), "a relay's part is typed on its own slice, the one the service replays");
   const api = read("src/assets/js/net/groups-api.js");
-  chk(api.includes('"Brackets are not ready yet. Try again later."') && api.includes('"Relays are not ready yet. Try again later."'), "an older service: not ready, said plainly");
+  chk(api.includes('"This is not ready yet. Try again later."') && api.includes('"This is not ready yet. Try again later."'), "an older service: not ready, said plainly");
   const ib = read("src/assets/js/pages/inbox-page.js");
   chk(/case "bracket":/.test(ib) && /case "relay":/.test(ib) && /\/practice\/\?bracket=/.test(ib) && /\/practice\/\?relay=/.test(ib), "the inbox says each notice, with Type it when it is your turn");
   const guide = squash(competePart("camp-races-brackets-and-relays").replace(/\[(bracket|relay)\]\(\/(bracket|relay)\/\)/g, "$1"));
@@ -456,7 +456,7 @@ if (B && built && API) {
     chk(!!(await p.$('#inbox-list a[href="/practice/?bracket=match0002"]')) && !!(await p.$(`#inbox-list a[href="/relay/?g=${G}"]`)), "Type it for the open duel, Open for the relay that is not your turn");
     await ctx.close();
   }
-  for (const [url, line] of [[`/bracket/?g=${G}`, "Brackets are not ready yet. Try again later."], [`/relay/?g=${G}`, "Relays are not ready yet. Try again later."]]) {
+  for (const [url, line] of [[`/bracket/?g=${G}`, "This is not ready yet. Try again later."], [`/relay/?g=${G}`, "This is not ready yet. Try again later."]]) {
     const { ctx, p } = await open(() => OLD, { signedIn: true, url });
     const id = url.startsWith("/bracket") ? "#bracket" : "#relay";
     chk((await txt(p, `${id}-status`)) === line, `a service from before release 68: ${url.split("?")[0]} is not ready, said plainly`);

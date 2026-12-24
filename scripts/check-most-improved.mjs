@@ -101,8 +101,8 @@ console.log("\n## B. The words");
   chk(on.note === "" && JSON.stringify(on.rows) === '[["Place","2nd"],["Gain","+10%"],["Best this week","55 wpm"],["Average of the four weeks before","50 wpm"]]', "on the board: place, gain, best and average", JSON.stringify(on));
   const flat = mineView({ runsWeek: 5, runsBefore: 5, best: 49, average: 50, gain: -2, listed: false, rank: null }, 5, speed);
   chk(/^Your best this week is not yet 1% over your average/.test(flat.note) && flat.rows[0][0] === "Gain" && flat.rows[0][1] === "None yet", "no gain: no place, and the gain is None yet", JSON.stringify(flat));
-  chk(failText({ status: 404 }) === "Most improved is not ready yet. Try again later.", "a service that does not know the board: not ready, said plainly");
-  chk(/could not be reached/.test(failText({ offline: true })) && /could not be loaded/.test(failText({ status: 500 })), "no answer, or an error, says what happened");
+  chk(failText({ status: 404 }) === "This is not ready yet. Try again later.", "a service that does not know the board: not ready, said plainly");
+  chk(/could not be reached/.test(failText({ offline: true })) && /did not load/.test(failText({ status: 500 })), "no answer, or an error, says what happened");
 }
 
 console.log("\n## C. The account service");
@@ -138,7 +138,7 @@ console.log("\n## D. The site's source");
   chk(/permalink: on \? "\/most-improved\/" : false/.test(read("src/most-improved.11tydata.js")), "the page is built only with accounts");
   const page = read("src/most-improved.njk");
   chk(/href="\/guide\/most-improved\/" aria-label="How the gain is measured"/.test(page), "the information button opens the guide's Most improved");
-  chk(/"Nobody is on this week's board yet\."|>Nobody is on this week's board yet\.</.test(page), "an empty board says so");
+  chk(/"Nobody is on this board yet\."|>Nobody is on this board yet\.</.test(page), "an empty board says so");
   const guideSrc = competePart("most-improved");
   const guide = squash(guideSrc);
   const missingG = GUIDE.filter((s) => !guide.includes(s));
@@ -256,12 +256,12 @@ if (B && built && API) {
   }
   {
     const { ctx, p } = await open({ body: BOARD() });
-    chk(await vis(p, "#mi-empty") && (await p.textContent("#mi-empty")).trim().replace(/’/g, "'") === "Nobody is on this week's board yet.", "an empty board says so");
+    chk(await vis(p, "#mi-empty") && (await p.textContent("#mi-empty")).trim().replace(/’/g, "'") === "Nobody is on this board yet.", "an empty board says so");
     await ctx.close();
   }
   {
     const { ctx, p } = await open({ status: 404, body: { error: "no_board", message: "No such board." } });
-    chk((await p.textContent("#mi-status")).trim() === "Most improved is not ready yet. Try again later.", "a service from before release 54: not ready, said plainly");
+    chk((await p.textContent("#mi-status")).trim() === "This is not ready yet. Try again later.", "a service from before release 54: not ready, said plainly");
     chk(!(await vis(p, "#mi-board")) && !(await vis(p, "#mi-mine")) && !(await vis(p, "#mi-filters-open")), "and nothing else shows");
     await ctx.close();
   }

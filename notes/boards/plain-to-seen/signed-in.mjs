@@ -26,7 +26,7 @@ try {
     page.on("response", (r) => { if (r.url().startsWith(people.svc.api) && r.status() >= 400) said.push(`${r.status()} ${new URL(r.url()).pathname}`); });
     try {
       await page.goto(BASE + url, { waitUntil: "load", timeout: 25000 });
-      for (let n = -1, same = 0, i = 0; i < 30 && same < 4; i++) { await page.waitForTimeout(300); const k = await page.evaluate(() => (document.querySelector("main") || document.body).innerText.length); same = k === n ? same + 1 : 0; n = k; }
+      for (let n = -1, same = 0, i = 0; i < 50 && same < 9; i++) { await page.waitForTimeout(300); const k = await page.evaluate(() => (document.querySelector("main") || document.body).innerText.length); same = k === n ? same + 1 : 0; n = k; }
       await page.addStyleTag({ content: "[data-tab-bar],.tab-bar{display:none!important}" });
       const at = await page.evaluate(() => { const f = document.querySelector(".site-footer"), m = document.querySelector("main"); return { foot: Math.min(f ? f.getBoundingClientRect().top : 9e9, m ? [...m.querySelectorAll("*")].reduce((y, e) => (e.checkVisibility() && e.childElementCount === 0 ? Math.max(y, e.getBoundingClientRect().bottom) : y), 0) + 24 : 9e9), wide: document.documentElement.scrollWidth > innerWidth }; });
       found.push({ slug, w, theme, wide: at.wide, said });

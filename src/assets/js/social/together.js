@@ -206,7 +206,7 @@ export async function fillBookPick(select) {
 }
 
 /* What the sheet says when the library's list did not load. */
-export const LIST_FAILED = "The list of books did not load. Check your connection, then try again.";
+export const LIST_FAILED = "This did not load. Check your connection and try again.";
 
 /* The words for one book together, for this page or Books together. */
 export function togetherText(b) {

@@ -222,7 +222,7 @@ export function mountFamily() {
   async function paint() {
     if (!getAccount()) return;
     const m = await loadApi();
-    if (!id) { say("That family is gone."); return; }
+    if (!id) { say("That is no longer there."); return; }
     try {
       data = await m.getFamily(id);
       draw();

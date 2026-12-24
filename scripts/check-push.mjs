@@ -346,7 +346,7 @@ async function open(path, { notices = [NOTICE], push = "ready", owner = false, d
     if (u.pathname === "/inbox/seen") return send(200, { ok: true });
     if (u.pathname === "/push/subscription") {
       if (push === "old") return send(404, { error: "not_found", message: "No such endpoint." });
-      if (push === "not-ready") return send(503, { error: "push_not_ready", message: "Notifications are not ready yet. Try again later." });
+      if (push === "not-ready") return send(503, { error: "push_not_ready", message: "This is not ready yet. Try again later." });
       if (req.method() === "GET") return send(200, { key: KEY, owner, device, defaults: { groups: { duels: true, replies: true, asks: true, social: true, board: true, boards: true, owner: true }, quiet: { on: true, from: 1320, to: 480 } } });
       if (req.method() === "PUT") return send(200, { device: { endpoint: body.endpoint, groups: body.groups, quiet: body.quiet, tz: body.tz } });
       if (req.method() === "DELETE") return send(200, { ok: true });
@@ -517,7 +517,7 @@ console.log("\n   Settings");
   for (const push of ["not-ready", "old"]) {
     const { ctx, p } = await open("/settings/#notifications", { push });
     const st = await p.evaluate(() => ({ say: document.getElementById("push-status").textContent, off: document.getElementById("push-on").disabled, kinds: document.getElementById("push-kinds").hidden }));
-    chk(st.say === "Notifications are not ready yet. Try again later." && st.off && st.kinds, `not ready (${push}): Settings says so and offers nothing to press`, JSON.stringify(st));
+    chk(st.say === "This is not ready yet. Try again later." && st.off && st.kinds, `not ready (${push}): Settings says so and offers nothing to press`, JSON.stringify(st));
     await ctx.close();
   }
 }

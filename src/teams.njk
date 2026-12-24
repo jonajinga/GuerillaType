@@ -27,7 +27,7 @@ hidePageHeader: true
 <div class="you-page" data-account-root data-you-page="teams">
   {{ you.title("Teams", "You", "/menu/you/", "teams-help", "How teams work", "teams") }}
 
-  {{ you.signedOut("Teams are kept with accounts, so the site knows whose typing counts for which team.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden aria-busy="true">
     <p class="glist__footnote" id="teams-status" role="status" hidden></p>
@@ -77,9 +77,6 @@ hidePageHeader: true
   </div>
 
   {{ you.help("teams-help", "How teams work", [
-    ["Joining", "Pick a color, or press Choose for me to join one of the smallest teams. You need an account."],
-    ["The score", "Each week, from Monday at midnight UTC, a team scores the characters its members typed correctly in ranked runs, duels, and camp races, divided by how many typed. A score shows once 3 of a team's members have typed that week."],
-    ["What is shown", "Each team's score and place, and which team is yours. Nobody sees who is on a team."],
-    ["Changing", "You can change team once a season, which is a calendar quarter."]
+    ["What is shown", "Each team's score and place, and which team is yours. Nobody sees who is on a team."]
   ], "", "teams") }}
 </div>

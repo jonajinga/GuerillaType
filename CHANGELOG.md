@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the same thing in the same words (2026-12-24)
+
+- The first release of `plans/fewer-words.md`. A message that said one thing in up to thirty wordings has one: did not load, could not be reached, not ready yet, signed out, needs an account, no matches, needs two people, no longer there.
+- An information window on a page of You or of a group opens with the first words of its article, put in by the build (`data-guide-opening`), and keeps only the rows on who sees what, what is kept or deleted, and coins. About 2,000 words had a second copy there.
+- `npm run words` counts the interface's words as a translator would meet them and holds a ceiling that only goes down.
+- Checks that newer work had overtaken are mended: shared-boss, leaderboards-hub, missions, and social.
+
 ## Release tba: Site stats on a phone (2026-12-24)
 
 - The shares on Site stats had bars a few pixels wide on a phone, and each list held the room of seven rows. The bar is under its name, as wide as the list, and a list keeps room for the rows it had when this browser last saw it (`gt:totals-rows`), or for the count the page is built with.

@@ -3048,7 +3048,7 @@ async function buildText() {
         let song;
         try { song = await m.loadSong(id); } catch {
           state._bookMissing = true;
-          return "This song did not load. Check your connection and reload the page.";
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!song) {
           state._bookMissing = true;
@@ -3065,7 +3065,7 @@ async function buildText() {
         let art;
         try { art = await m.loadArticle(id); } catch {
           state._bookMissing = true;
-          return "This article did not load. Check your connection and reload the page.";
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!art) {
           state._bookMissing = true;
@@ -3083,7 +3083,7 @@ async function buildText() {
         let rec;
         try { rec = await m.loadShort(kind, state.bookSlug.slice(kind.length + 1)); } catch {
           state._bookMissing = true;
-          return `This ${SHORT_NOUN[kind]} did not load. Check your connection and reload the page.`;
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!rec) {
           state._bookMissing = true;
@@ -3111,7 +3111,7 @@ async function buildText() {
         let item;
         try { item = await m.loadItem(kind, state.bookSlug.slice(kind.length + 1)); } catch {
           state._bookMissing = true;
-          return `This ${names.noun} did not load. Check your connection and reload the page.`;
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!item) {
           state._bookMissing = true;
@@ -9499,7 +9499,7 @@ async function bootEndless(turn) {
       console.error(err);
       endlessLoading = null;
       clearTimeout(slowTimer);
-      hintEl.textContent = "This run did not load. Check your connection and reload the page.";
+      hintEl.textContent = "This did not load. Check your connection and reload the page.";
       return;
     }
   }
@@ -9690,7 +9690,7 @@ async function bootQuiz(turn) {
       console.error(err);
       quizLoading = null;
       clearTimeout(slowTimer);
-      hintEl.textContent = "This quiz did not load. Check your connection and reload the page.";
+      hintEl.textContent = "This did not load. Check your connection and reload the page.";
       return;
     }
   }

@@ -43,7 +43,7 @@
   <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
   <p id="account-status" class="you-notice" role="status" hidden></p>
 
-  {{ you.signedOut("Friends need an account, so the site knows who follows whom.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div class="seg friends-seg" role="group" aria-label="Show" id="friends-seg">
@@ -106,11 +106,7 @@
   {% include "partials/friends/sheets.njk" %}
 
   {{ you.help("friends-help", "How friends work", [
-    ["Friends", "People you follow who follow you back. Each shows what they shared lately, such as a personal best this week."],
-    ["Duel", "Starts a duel with that friend. More has Send a phrase, Suggest something, Study partner, Block and Report."],
-    ["Discover", "People you might type with, each with the reason. Add friend there sends a request, and nobody becomes a friend unless they say yes."],
     ["Requests", "A request to you waits under Requests and in your inbox. If you decline, the person who asked isn't told."],
-    ["Activity", "What your friends did in the last 14 days: a personal best, a book finished, or an achievement earned."],
     ["Share with friends", "On from the start. Your friends see the kinds you leave on beneath it. Turning it, or one kind, off deletes what it shared."],
     ["Kept", "Each item is deleted after 14 days."]
   ], "", "friends") }}

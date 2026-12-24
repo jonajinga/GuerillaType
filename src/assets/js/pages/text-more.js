@@ -245,7 +245,7 @@ export function setExportOpen(open, focusBack) {
 export async function exportOne(id, format) {
   let out = null;
   try { out = await exportText(id, format); } catch {}
-  if (!out) { toast("This text could not be read back from this browser, so there is nothing to export. Reload the page and try again.", "bad"); return; }
+  if (!out) { toast("This text could not be read back from this browser. Reload the page and try again.", "bad"); return; }
   saveFile(out.blob, out.name);
   setExportOpen(false, true);
   toast(`Exported as ${out.name}.`);
@@ -270,7 +270,7 @@ export async function sendOne(id) {
   if (!ok) { focusMore(); return; }
   let out = null;
   try { out = await sendText(id); } catch {}
-  if (!out) { toast("This text could not be read back from this browser, so there is no file to send. Reload the page and try again.", "bad"); focusMore(); return; }
+  if (!out) { toast("This text could not be read back from this browser. Reload the page and try again.", "bad"); focusMore(); return; }
   saveFile(out.blob, out.name);
   toast(`Saved ${out.name}. Pass it on yourself.`);
   focusMore();

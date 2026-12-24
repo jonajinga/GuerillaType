@@ -465,7 +465,7 @@ async function showTab(id, opts = {}) {
       chat = chat || await import("./chat.js");
       chat.openFounderTab(panes.founder, opts);
     } catch {
-      panes.founder.textContent = "The founder's tab could not load. Check your connection, then try again.";
+      panes.founder.textContent = "This did not load. Check your connection and try again.";
     }
   } else {
     if (chat) chat.closeFounderTab();

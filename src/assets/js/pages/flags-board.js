@@ -62,7 +62,7 @@ function flagRow(f, top) {
 
 async function fill(li) {
   const body = li.lastElementChild;
-  body.textContent = "Loading the people.";
+  body.textContent = "Loading…";
   let d;
   try { d = await get(`/lb/flags/${li.dataset.flag}`); } catch { body.textContent = "The boards could not be reached. Try again in a moment."; return; }
   const entries = Array.isArray(d && d.entries) ? d.entries : [];

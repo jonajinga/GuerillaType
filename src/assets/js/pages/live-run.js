@@ -1363,7 +1363,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   async function openReplay(round) {
     if (!S.api) S.api = await import("../net/live-api.js");
     if (rview) { rview.destroy(); rview = null; }
-    const loading = el("p", "ranked-panel__status", "Loading the replay…");
+    const loading = el("p", "ranked-panel__status", "Loading…");
     loading.id = `${P}-replay-loading`;
     loading.setAttribute("role", "status");
     replayHost.replaceChildren(loading);
@@ -1932,7 +1932,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     overlay.remove();
     show("", "Starting…");
     const who = await signedIn();
-    if (who === null) { show("Live races are not available here", "Live races are not part of this version of the site.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
+    if (who === null) { show("Not available here", "This is not part of this version of the site.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
     if (!S.code) { show("This race is not open", "Its link is not one the site made.", [link("", "/practice/", "Take a test", "btn btn--primary")]); return null; }
     if (who && !(await import("../social/speaks-notice.js")).mayRun(panel, stage, { id: `${P}-title` })) { bar.hidden = true; places.hidden = true; if (hintEl) hintEl.textContent = ""; return null; }
     /* Signed in, Race now is the Race page's, with people in it. */

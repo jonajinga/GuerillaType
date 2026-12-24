@@ -266,7 +266,7 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
   d.showModal();
 
   if (!signedInHandle()) {
-    groups.innerHTML = `<p class="duel-sheet__needs">A duel needs an account, so the site knows who is who.</p>
+    groups.innerHTML = `<p class="duel-sheet__needs">This needs an account.</p>
       <a class="btn btn--primary" href="/you/account/">Sign in</a>`;
     return d;
   }

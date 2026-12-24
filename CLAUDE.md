@@ -25,6 +25,7 @@ A free typing tutor at guerillatype.com: an Eleventy 3 static site with pages an
 - Work on a `task/<name>` branch, run its gates, then merge to main, which is live within minutes. A commit message says why, not only what.
 - For every change a visitor would notice, add an entry to `CHANGELOG.md` and a public What's new entry, `src/changelog/release-<number>.md`, in the same commit: a date, the next `order`, a title, labels from `src/_data/changeLabels.js`, and short lines that start `New:`, `Better:` or `Fixed:`, with nothing behind the scenes. A line true only with accounts sits inside `{% if site.accounts.enabled -%}`; an entry about accounts alone says `accounts: true`; a lettered release goes in `LETTERED` in `scripts/check-changelog.mjs`.
 - `npm run calm` holds a ceiling for each page (`plans/quiet.md`); a ceiling only goes down.
+- `npm run words` holds a ceiling on the words of the whole interface, each different string once, since the site will be translated (`plans/fewer-words.md`); it only goes down. Say a thing in the words the site already has for it, and make a line with a value in it one string.
 - `npm run anchors` fails if an id on Settings or a heading in the guide is lost without an alias. A gate reads a page made of parts through `scripts/lib/page-source.mjs`.
 
 ## Rules that never bend

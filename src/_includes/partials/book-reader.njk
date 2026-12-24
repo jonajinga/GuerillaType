@@ -620,7 +620,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
       const status = bookChanged
         ? `<p class="book-reader__status">This book has changed since the page was opened. <button type="button" class="btn btn--small" data-book-reload>Reload the page</button></p>`
         : loadFailed
-          ? `<p class="book-reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
+          ? `<p class="book-reader__status">This did not load. Check your connection and try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
           : `<p class="book-reader__status">Loading this chapter.</p>`;
       content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>${status}`;
       const reload = content.querySelector("[data-book-reload]");

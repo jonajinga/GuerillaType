@@ -286,7 +286,7 @@ export function mountClass() {
   async function read() {
     if (!getAccount()) return;
     const m = await loadApi();
-    if (!id) { say("That class is gone."); return; }
+    if (!id) { say("That is no longer there."); return; }
     const n = ++asked;
     let next = null;
     try {

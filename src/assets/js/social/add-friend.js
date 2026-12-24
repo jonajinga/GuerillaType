@@ -34,10 +34,10 @@ const ERRORS = {
 };
 export function explain(e) {
   if (e && ERRORS[e.code]) return ERRORS[e.code];
-  if (e && e.offline) return "The account service could not be reached. Check your connection and try again.";
-  if (e && e.status === 401) return "Your sign-in has ended. Sign in again to add friends.";
+  if (e && e.offline) return "The service could not be reached. Check your connection and try again.";
+  if (e && e.status === 401) return "You are signed out. Sign in again.";
   if (e && e.status === 429) return "Too many attempts. Wait a minute, then try again.";
-  return "That could not be sent. Please try again.";
+  return "That could not be sent. Try again.";
 }
 
 /* Who is signed in on this browser, by the session cache: "" for nobody. */

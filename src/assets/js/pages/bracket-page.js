@@ -123,7 +123,7 @@ export function mountBracket() {
       }
       leaveGroup.hidden = b.ended || !b.playing;
     } else {
-      when.textContent = group.mine ? "No bracket yet." : "No bracket yet. The person who made the camp starts one.";
+      when.textContent = group.mine ? "No bracket yet." : "Nothing yet. The person who made the camp starts one.";
       when.hidden = false;
     }
     startGroup.hidden = !(group.mine && (!b || b.ended));

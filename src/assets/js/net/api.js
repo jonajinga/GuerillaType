@@ -85,7 +85,7 @@ async function request(path, init, headers) {
       headers,
     });
   } catch (e) {
-    throw new ApiError(0, "network_error", "The account service could not be reached. Check your connection, then try again.");
+    throw new ApiError(0, "network_error", "The service could not be reached. Check your connection and try again.");
   }
   /* The service's clock, for the times sync's changes carry (util/clock.js). */
   try { noteServerDate(res.headers.get("Date"), sentAt, Date.now()); } catch {}

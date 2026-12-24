@@ -52,7 +52,7 @@ export function saveMix(words, ids, was = "") {
     rest.splice(at < 0 ? rest.length : Math.min(at, rest.length), 0, mix);
     return rest;
   });
-  if (!saved) return { error: "This browser would not save the mix. It may be out of room, or set to keep nothing." };
+  if (!saved) return { error: "This browser would not save it. It may be out of room, or set to keep nothing." };
   return { mix };
 }
 export const deleteMix = (id) => keep((list) => list.filter((m) => m.id !== id));

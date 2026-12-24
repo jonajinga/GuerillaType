@@ -226,7 +226,7 @@ export async function drawChart(figure, config, others = null, tied = null) {
   } catch (e) {
     tries++;
     console.warn("[run detail] chart", e);
-    figure.innerHTML = `<p class="run-chart__gone" role="status">The chart could not be loaded. Check your connection, then try again. <button type="button" class="btn run-chart__btn">Try again</button></p>`;
+    figure.innerHTML = `<p class="run-chart__gone" role="status">This did not load. Check your connection and try again. <button type="button" class="btn run-chart__btn">Try again</button></p>`;
     figure.querySelector("button").addEventListener("click", () => drawChart(figure, config, others, tied));
   }
 }

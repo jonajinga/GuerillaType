@@ -98,7 +98,7 @@ export async function mountSettings({ signal } = {}) {
            begun in either way (release 245), but switching under it would
            leave that tab typing in one profile while every other page
            shows another. */
-        if (runningProfileId()) { toast("A run is going on in another tab. Finish it, then switch profiles.", "bad"); return; }
+        if (runningProfileId()) { toast("A run is going on in another tab. Finish it first.", "bad"); return; }
         const before = themeOf();
         setActiveId(id);
         settleTheme(before);
@@ -1099,7 +1099,7 @@ export async function mountSettings({ signal } = {}) {
           sync();
         }).catch(() => {
           coverAsk = null;
-          if (gridStatus && picker) gridStatus.textContent = "The covers did not load. Check your connection, then open this page again.";
+          if (gridStatus && picker) gridStatus.textContent = "This did not load. Check your connection and try again.";
         });
       }
       return coverAsk;

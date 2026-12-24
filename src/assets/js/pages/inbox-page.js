@@ -795,9 +795,9 @@ export function mountInbox() {
           try {
             const m = await import("../util/theme-choose.js");
             const r = await m.chooseTheme(n.data.id);
-            say(r === "failed" ? "That theme did not load. Check your connection and try again." : `Your theme is now ${name}. Settings, under Look, changes it.`);
+            say(r === "failed" ? "This did not load. Check your connection and try again." : `Your theme is now ${name}. Settings, under Look, changes it.`);
           } catch {
-            say("That theme did not load. Check your connection and try again.");
+            say("This did not load. Check your connection and try again.");
           } finally {
             b.disabled = false;
           }
@@ -1187,7 +1187,7 @@ export function mountInbox() {
       list.removeAttribute("aria-busy");
       showSwitches(false);
       const m = await loadApi();
-      say(m.notReady(e) ? "The inbox is not ready yet. Try again later." : m.inboxErrorText(e));
+      say(m.notReady(e) ? "This is not ready yet. Try again later." : m.inboxErrorText(e));
       return;
     }
     if (mine !== seq) return;

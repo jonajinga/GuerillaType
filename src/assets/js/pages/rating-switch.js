@@ -34,7 +34,7 @@ async function boot() {
       input.disabled = false;
       say("");
     } catch {
-      say("The switch could not be loaded. Try again later.");
+      say("This did not load. Try again later.");
     }
   }
   input.addEventListener("change", async () => {

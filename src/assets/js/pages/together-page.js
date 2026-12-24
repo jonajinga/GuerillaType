@@ -164,7 +164,7 @@ export function mountTogether() {
       list.removeAttribute("aria-busy");
       start.hidden = true;
       const m = await loadApi();
-      say(m.notReady(e) ? "Books together is not ready yet. Try again later." : m.groupErrorText(e));
+      say(m.notReady(e) ? "This is not ready yet. Try again later." : m.groupErrorText(e));
       return;
     }
     const titles = await loadLib();

@@ -155,7 +155,7 @@ function render(data) {
 
 async function load() {
   const mine = ++seq;
-  say("Loading the board…");
+  say("Loading…");
   try {
     if (!api) api = await import("../net/lb-api.js");
     const data = await api.getImproved(board());

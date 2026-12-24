@@ -30,7 +30,7 @@
 <div class="you-page" data-account-root data-you-page="people">
   {{ you.title("People", "Friends", "/you/friends/", "people-help", "How following works", "friends") }}
 
-  {{ you.signedOut("Following someone needs an account, so the site knows who follows whom.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div class="glist__group" id="account-friends">
@@ -120,16 +120,9 @@
   {% include "partials/friends/sheets.njk" %}
 
   {{ you.help("people-help", "How following works", [
-    ["Friends", "People you follow who follow you back."],
-    ["Leaderboards", "The Friends filter shows you and your friends."],
-    ["Duels", "Behind a friend's three dots, Duel starts a duel on a fresh text. Best of three plays up to three rounds, and Rematch asks for another."],
-    ["Phrases", "Also behind the three dots: send one of the site's short phrases to their inbox."],
-    ["Study partner", "Also behind the three dots. When you both ask, each of you sees at the top of You whether the other typed today."],
     ["Invites", "Make a link, and anyone who opens it and presses Add friend becomes your friend. It lasts 7 days or 10 friends, and Cancel this link ends it."],
     ["People you have met", "People from your duels, races, and camps in the last 30 days, kept on this device only."],
-    ["People your friends know", "People who share a friend with you, with how many friends you share, never which. To stay out of others' suggestions, turn off People your friends know."],
-    ["Codenames", "Matched exactly, capitals included."],
-    ["Limit", "You can follow 100 people."]
+    ["People your friends know", "People who share a friend with you, with how many friends you share, never which. To stay out of others' suggestions, turn off People your friends know."]
   ], "", "friends") }}
 <script type="module" src="/assets/js/pages/find-friends.js?v={{ cssVersion }}"></script>
 </div>

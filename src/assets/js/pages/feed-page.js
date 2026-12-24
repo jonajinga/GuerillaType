@@ -205,7 +205,7 @@ export function mountFeed() {
       feedEvents = [];
       drawFriends();
       const m = await loadApi();
-      say(m.notReady(e) ? "The list of what friends did is not ready yet. Try again later." : m.groupErrorText(e));
+      say(m.notReady(e) ? "This is not ready yet. Try again later." : m.groupErrorText(e));
       return;
     }
     const events = Array.isArray(box && box.events) ? box.events : [];

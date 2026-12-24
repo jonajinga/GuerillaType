@@ -22,7 +22,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/you/code-box.njk" as box %}
 <div class="you-page" data-account-root data-you-page="your-groups">
-  {{ you.title("Together", "You", "/menu/you/", "together-help", "How groups work", "camps") }}
+  {{ you.title("Together", "You", "/menu/you/", "together-help", "How groups work", "camps-classes-and-families-on-one-page") }}
 
   <section class="camp-now" id="tog-next" aria-labelledby="tog-next-h" hidden>
     <h2 id="tog-next-h"></h2>
@@ -45,9 +45,6 @@
   </div>
 
   {{ you.help("together-help", "How groups work", [
-    ["Camps", "Up to eight friends with accounts, who type toward one fire."],
-    ["Classes", "A teacher makes one, and pupils join with its code and no account."],
-    ["Families", "An adult makes one. A child joins with a code and no account."],
     ["Who sees what", "A camp sees its total and nobody's own minutes. A teacher, and the person who made a family, see each person's minutes, speed, and accuracy. Nobody sees what you type, and no group learns of your others."]
-  ], "", "camps") }}
+  ], "", "camps-classes-and-families-on-one-page") }}
 </div>

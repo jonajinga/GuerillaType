@@ -1139,7 +1139,7 @@ function paintPeople(data) {
       $("u-unblock").focus();
       return;
     } catch (e) {
-      note.textContent = e && e.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
+      note.textContent = e && e.offline ? "The service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
     }
     note.hidden = false;
   });
@@ -1160,7 +1160,7 @@ function paintBlocked(handle, note) {
       location.reload();
     } catch (err) {
       b.disabled = false;
-      note.textContent = err && err.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
+      note.textContent = err && err.offline ? "The service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";
       note.hidden = false;
     }
   };

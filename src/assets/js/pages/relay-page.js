@@ -137,7 +137,7 @@ export function mountRelay() {
       totalGroup.hidden = false;
       leaveGroup.hidden = r.ended || !r.playing;
     } else {
-      parts.push(section("Parts", "relay-parts-h", [row(group.mine ? "No relay yet." : "No relay yet. The person who made the camp starts one.")]));
+      parts.push(section("Parts", "relay-parts-h", [row(group.mine ? "No relay yet." : "Nothing yet. The person who made the camp starts one.")]));
     }
     startGroup.hidden = !(group.mine && (!r || r.ended));
     list.replaceChildren(...parts);

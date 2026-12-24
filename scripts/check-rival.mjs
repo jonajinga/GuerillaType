@@ -425,7 +425,7 @@ try {
   const old = (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found", message: "No such endpoint." }) });
   await pB.route(`${API}/rival`, old);
   st = await rivalPage(pB);
-  chk(st.status === "Rivals are not ready yet. Try again later." && !st.switchShown && !st.paired, "the Rival page says rivals are not ready, and shows no switch", JSON.stringify(st));
+  chk(st.status === "This is not ready yet. Try again later." && !st.switchShown && !st.paired, "the Rival page says rivals are not ready, and shows no switch", JSON.stringify(st));
   row = await competeRow(pB);
   chk(row && row.value === "", "Compete shows no value beside Your rival", JSON.stringify(row));
   await pB.unroute(`${API}/rival`);

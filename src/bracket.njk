@@ -26,9 +26,9 @@
     pages/bracket-page.js. -#}
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page" data-account-root data-you-page="bracket">
-  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works", "camp-races-brackets-and-relays") }}
+  {{ you.title("Bracket", "Camps", "/camps/", "bracket-help", "How a bracket works", "bracket") }}
 
-  {{ you.signedOut("A bracket is played between accounts, so the site knows who typed what.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <p class="glist__footnote" id="bracket-when" hidden></p>
@@ -60,11 +60,7 @@
   </div>
 
   {{ you.help("bracket-help", "How a bracket works", [
-    ["Starting", "The person who made a camp starts a bracket, and everyone in the camp is drawn into it at random."],
-    ["A duel", "Each duel is 25 common words, typed once by each of you."],
-    ["A round", "A round lasts three days, and your inbox tells you when your duel opens. If only one of you types it in time, that one goes through."],
-    ["The handicap", "If the person who made the camp turns it on, whoever beats their own average by more goes through."],
     ["Leaving", "Anyone can leave, and their opponent goes through."],
-    ["Private", "Only the people in the camp see the bracket."]
-  ], "", "camp-races-brackets-and-relays") }}
+    ["Private", "Only the people in the camp see it."]
+  ], "", "bracket") }}
 </div>

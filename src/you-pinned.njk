@@ -57,10 +57,7 @@
   <noscript><p class="lib-empty">Your pins need JavaScript.</p></noscript>
 
   {%- set pinHelp = [
-    ["Pin", "Pin this setup, in the test bar's Pinned and recent menu, saves what you're typing so you can start it again with one press. Games and lists have Pin too" + (", and so do leaderboards." if site.accounts.enabled else ".")],
-    ["Where", "The pin button beside a test's Options opens Pinned and recent: your pins, then Recent."],
     ["Share", "Share this setup makes a link to the test as you set it up, for anyone to try."],
-    ["Limit", "Up to 12."],
     ["Recent", "The last five things you started. Recent stays on this device."]
   ] %}
   {%- if site.accounts.enabled %}{% set pinHelp = pinHelp.concat([["Your devices", "Signed in, your pins go to your other devices. A pin of one of your own texts stays on this one."]]) %}{% endif %}

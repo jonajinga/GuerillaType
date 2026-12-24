@@ -204,7 +204,7 @@ async function show(q, first = false) {
     fillDates(t);
     setStatus(spanText(t));
   } catch {
-    if (turn === shown) setStatus("The totals could not be loaded. Try again in a few minutes.");
+    if (turn === shown) setStatus("This did not load. Try again later.");
   } finally {
     if (turn === shown) root.removeAttribute("aria-busy");
   }

@@ -28,7 +28,7 @@
 <div class="you-page you-page--wide" data-account-root data-you-page="friends-discover">
   {{ you.title("Discover", "Friends", "/you/friends/", "discover-help", "How Discover works", "finding-people") }}
 
-  {{ you.signedOut("Discover needs an account, so the site knows who you are and who you have blocked.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
     <div class="dc-bar" id="dc-bar" hidden></div>
@@ -45,13 +45,7 @@
   </div>
 
   {{ you.help("discover-help", "How Discover works", [
-    ["Discover", "People you might type with. Add friend sends a friend request, and nobody becomes a friend unless they say yes."],
     ["Your friends know", "People who share a friend with you. It shows how many friends you share, never which."],
-    ["Met in duels and races", "People from your duels and races in the last 30 days."],
-    ["In your camps", "People in a camp with you."],
-    ["Near your speed", "People whose best ranked run this week is close to yours."],
-    ["Reading the same book", "People in a camp that is reading a book your camp is reading."],
-    ["Never shown", "People you blocked, people who blocked you, your friends, and anyone with a request waiting between you."],
-    ["Show me in Discover", "To keep others from seeing you here, turn off Show me in Discover. You still see suggestions."]
+    ["Never shown", "People you blocked, people who blocked you, your friends, and anyone with a request waiting between you."]
   ], "", "finding-people") }}
 </div>

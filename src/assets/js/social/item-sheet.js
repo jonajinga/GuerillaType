@@ -529,7 +529,7 @@ export async function sellBackWhereKept(it) {
           recordSold(it.id, v.sold ? v.sold.coins : undefined);
           return { ok: true, coins: v.sold ? v.sold.coins : 0, balance: v.coins };
         } catch (e) { return { ok: false, reason: "service", text: api.tradeErrorText(e) }; }
-      } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
+      } catch { return { ok: false, reason: "service", text: "The service could not be reached. Check your connection and try again." }; }
     }
   }
   return sellItem(it.id);
