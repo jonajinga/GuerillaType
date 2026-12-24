@@ -137,7 +137,7 @@ export default {
       looked = 0; left = keepBlur ? [...slips.values()].sort((a, b) => a.line - b.line || a.at - b.at) : [];
       if (left.length) sheet.stand(); else sheet.finish();
       offer(); api.nextKey(null); if (matchMedia("(pointer: coarse)").matches) { try { document.getElementById("game-input").blur(); } catch {} }
-      api.say(left.length ? `The story is told. ${words(left.length)} still blurred: ${listOf(left.map((v) => v.word))}. Press Enter to correct ${left.length === 1 ? "it" : "them"}.` : `The whole picture: ${part(".gx-ctl__credit").textContent}. Press Enter to go on.`);
+      api.say(left.length ? `The story is told. ${words(left.length)} still blurred: ${listOf(left.map((v) => v.word.replace(/[.,]+$/, "")))}. Press Enter to correct ${left.length === 1 ? "it" : "them"}.` : `The whole picture: ${part(".gx-ctl__credit").textContent}. Press Enter to go on.`);
     }
     function clearAll() { left = []; fix = null; sheet.finish(); api.sound("whole"); looked = 0; offer(); api.nextKey(null); api.say(`The whole picture is clear: ${part(".gx-ctl__credit").textContent}.`); }
     /* A word again, in its sentence: the rest stands quiet around it. */
@@ -145,7 +145,7 @@ export default {
       if (!left.length) return; fix = { ...left[0], n: 0, bad: false }; tale.hidden = true; typed.hidden = false; next.textContent = "";
       now.innerHTML = s.lines[fix.line].split(" ").map((w, k) => `<span class="gx-sbs__w${k === fix.at ? "" : " is-rest"}">${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}<i class="is-gap"> </i></span>`).join("");
       cells = [...now.children[fix.at].querySelectorAll("i:not(.is-gap)")]; drawn = -1; mend(); try { document.getElementById("game-input").focus({ preventScroll: true }); } catch {}
-      api.say(`${fix.word}, in: ${s.lines[fix.line]}`);
+      api.say(`${fix.word.replace(/[.,]+$/, "")}, in: ${s.lines[fix.line]}`);
     }
     function mend() { cells.forEach((c, k) => { c.className = k < fix.n ? "is-done" : k === fix.n ? "is-cur" : ""; }); line.toggleAttribute("data-bad", fix.bad); api.nextKey(fold(fix.word[fix.n] || " ")); }
     function mendKey(ch) {

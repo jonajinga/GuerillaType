@@ -79,7 +79,7 @@ function tones(small, n) {
 export function createSheet(stage, { reduced = false } = {}) {
   const box = document.createElement("div"); box.className = "gx-ctl__sheet"; box.toggleAttribute("data-still", reduced);
   stage.append(box);
-  let story = null, way = "both", parts = [], faint = null, whole = null, ready = false, gone = false, over = false, stood = false, at = 0, begun = false, W = 0, H = 0, failed = false;
+  let story = null, way = "both", parts = [], faint = null, whole = null, ready = false, gone = false, over = false, stood = false, settled = false, at = 0, begun = false, W = 0, H = 0, failed = false;
   const marks = [];                      // what each line has come to: null, "crisp", or "soft"
   const place = (c, [x, y, w, h]) => { c.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; return c; };
   /* A part cut from the picture at `scale` of the sheet's own size. */
@@ -117,7 +117,9 @@ export function createSheet(stage, { reduced = false } = {}) {
   function clear(i, k) { if (ready && parts[i]) show(parts[i].crisp, k); }
   function finish() {
     over = true; if (!ready) return; whole.dataset.on = ""; slide();
-    const tidy = () => { if (!gone) for (const c of [faint, ...parts.flatMap((p) => [p.soft, p.crisp])]) if (c) c.remove(); };
+    /* Then the sheet comes off its moving layer, so that the browser draws the
+       picture as it draws any other. */
+    const tidy = () => { if (gone) return; for (const c of [faint, ...parts.flatMap((p) => [p.soft, p.crisp])]) if (c) c.remove(); box.dataset.still = ""; settled = true; slide(); };
     if (reduced) tidy(); else setTimeout(tidy, 900);
   }
   let sw = 0, sh = 0;
@@ -129,6 +131,7 @@ export function createSheet(stage, { reduced = false } = {}) {
     if (!sw) return; if ((over || stood) && (W > sw + 1 || H > sh + 1)) { fit(); return; }
     const b = parts[at] && parts[at].k.box, n = story ? story.lines.length : 1, c = way === "darkroom" ? at / Math.max(1, n - 1) : b ? b[0] + b[2] / 2 : 0.5;
     const x = W <= sw ? (sw - W) / 2 : Math.min(0, Math.max(sw - W, sw / 2 - c * W)), y = (sh - H) / 2;
+    if (settled) { box.style.transform = "none"; box.style.willChange = "auto"; box.style.left = `${Math.round(x)}px`; box.style.top = `${Math.round(y)}px`; return; }
     box.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   }
   return { open, print, lift, settle, stand, clear, finish, resize: fit, get ready() { return ready; }, get failed() { return failed; }, get src() { return whole ? whole.src : ""; }, remove() { gone = true; box.remove(); parts = []; } };

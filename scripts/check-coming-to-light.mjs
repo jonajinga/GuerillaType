@@ -30,7 +30,8 @@
         that names a picture, the next one, and the day's.
      7. Every line of every story whole and in view at 320, 390 and 1440.
      8. Less motion: a part is simply there when its line is done.
-     9. Flashing (WCAG 2.3.1, lib/flash.mjs): at most one in any second.
+     9. Flashing (WCAG 2.3.1, lib/flash.mjs), quickly and slowly typed: two
+        in any second at most, by the rule the other games are held to.
     10. Today names the day's picture and opens it.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-coming-to-light.mjs */
@@ -113,10 +114,10 @@ if (B) {
     chk(await p.getAttribute("#gx-blur", "aria-checked") === "false", `${at}: the option starts off`); await p.click("#gx-blur"); chk(await p.getAttribute("#gx-blur", "aria-checked") === "true", `${at}: and turns on`);
     await begin(p); const L = STORIES[0].lines.map((l) => l[1]), w = (i) => L[i].split(" ");
     for (let i = 0; i < L.length; i++) { const s = w(i); if (i === 1) { await p.keyboard.type(`#${s[0]} `, { delay: 2 }); await p.keyboard.type(`#${s.slice(1).join(" ")}`, { delay: 2 }); } else if (i === 2) { await p.keyboard.type(`${s.slice(0, -1).join(" ")} #${s.at(-1)}`, { delay: 2 }); } else await p.keyboard.type(L[i], { delay: 2 }); }
-    await p.waitForTimeout(1500); const seen = () => p.evaluate(() => ({ said: document.querySelector(".gx-ctl__left").textContent, shown: !document.querySelector(".gx-ctl__left").hidden && document.querySelector(".gx-ctl__left").offsetParent !== null, left: window.__ttGame.snapshot().left, soft: [...document.querySelectorAll(".gx-ctl__sheet canvas")].filter((c) => c.style.visibility === "visible" && c.nextElementSibling && c.nextElementSibling.tagName === "CANVAS" && c.width < c.nextElementSibling.width && Number(c.nextElementSibling.style.opacity) < 1).map((c) => Number(c.nextElementSibling.style.opacity)), whole: !!document.querySelector(".gx-ctl__whole[data-on]"), fix: document.querySelector('[data-ctl="fix"]').textContent }));
+    await p.waitForTimeout(1500); const seen = () => p.evaluate(() => ({ said: document.querySelector(".gx-ctl__left").textContent, shown: !document.querySelector(".gx-ctl__left").hidden && document.querySelector(".gx-ctl__left").offsetParent !== null, left: window.__ttGame.snapshot().left, soft: [...document.querySelectorAll(".gx-ctl__sheet canvas:not(.gx-ctl__faint)")].map((c, k, all) => (k % 2 ? null : [c, all[k + 1]])).filter((v) => v && v[0].style.visibility === "visible" && Number(v[1].style.opacity) < 1).map((v) => Number(v[1].style.opacity)), whole: !!document.querySelector(".gx-ctl__whole[data-on]"), fix: document.querySelector('[data-ctl="fix"]').textContent }));
     const a = await seen(), want = [w(1)[0], w(1)[1], w(2).at(-1)];
     chk(a.said === "3 words still blurred" && a.shown && a.fix === "Correct 3 words" && a.left.join() === want.join() && a.soft.length === 2 && !a.whole, `${at}: two parts are left soft, and the end says how many words`, JSON.stringify(a));
-    chk(heard.some((t) => /^The story is told\. 3 words still blurred: /.test(t) && want.every((x) => t.includes(x))), `${at}: a screen reader hears which`, heard.at(-1));
+    chk(heard.some((t) => /The story is told\. 3 words still blurred: /.test(t) && want.every((x) => t.includes(x.replace(/\.$/, "")))), `${at}: a screen reader hears which`, heard.at(-1));
     const tally = () => p.evaluate(() => { const s = window.__ttGame.snapshot(); return [s.typedMs, s.clears.join(), document.getElementById("gx-end").hidden].join("|"); }), t0 = await tally();
     await p.keyboard.press("Enter"); await p.waitForTimeout(200); const now = await p.evaluate(() => document.querySelector(".gx-sbs__now").textContent.trim()); chk(now === L[1], `${at}: a word comes back in its sentence`, now);
     await p.keyboard.type(`x${w(1)[0]}`, { delay: 3 }); await p.waitForTimeout(400); const b = await seen(); chk(b.left.length === 2 && b.soft.includes(0.5), `${at}: one of a line's two words brings its part half clear`, JSON.stringify(b.soft));
@@ -163,12 +164,15 @@ if (B) {
     }
     chk(!bad.length, `7. ${view.width} by ${view.height}: every line of every story, and its end, is whole and in view`, bad.slice(0, 6).join(", "));
   };
-  const flash = async (view, way, id) => {
+  /* The games' own rule (check-star-by-star.mjs): two in a second at most,
+     where three are safe, and none at two with a fifth of a part near more. */
+  const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
+  const flash = async (view, way, id, gap = 55) => {
     const p = await open(view, id, { way }); await begin(p); const cdp = await p.context().newCDPSession(p), frames = []; const z = 8, cw = Math.round(view.width / z), ch = Math.round(view.height / z);
-    cdp.on("Page.screencastFrame", (f) => { frames.push([f.metadata.timestamp, f.data]); cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); }); await cdp.send("Page.startScreencast", { format: "png", maxWidth: view.width, maxHeight: view.height });
-    const s = STORIES.find((x) => x.id === id); for (let i = 0; i < s.lines.length; i++) { if (i % 2) await p.keyboard.type("#"); await p.keyboard.type(s.lines[i][1], { delay: 55 }); } await p.waitForTimeout(2500); await cdp.send("Page.stopScreencast");
-    const r = await p.evaluate(async ([frames, cw, ch, z, src]) => { const n = (0, eval)(`(${src})`)(cw, ch, z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), t0 = frames[0][0]; for (const [t, d] of frames) { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); x.drawImage(i, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t - t0); } return n.sum(frames.at(-1)[0] - t0); }, [frames, cw, ch, z, counter.toString()]);
-    chk(frames.length > 100 && r.light.most <= 1 && r.red.most <= 1, `9. ${way}, ${view.width} px: ${Math.max(r.light.most, r.red.most)} flashes at most in a second`, JSON.stringify(r)); await p.context().close();
+    cdp.on("Page.screencastFrame", (f) => { frames.push([f.metadata.timestamp, f.data]); cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); }); await cdp.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: cw * 3, maxHeight: ch * 3 });
+    const s = STORIES.find((x) => x.id === id); for (let i = 0; i < s.lines.length; i++) { if (i % 2) await p.keyboard.type("#"); await p.keyboard.type(s.lines[i][1], { delay: gap }); } await p.waitForTimeout(2500); await cdp.send("Page.stopScreencast");
+    const r = await p.evaluate(async ([frames, cw, ch, z, src]) => { const n = (0, eval)(`(${src})`)(cw, ch, z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), t0 = frames[0][0]; for (const [t, d] of frames) { const i = new Image(); i.src = `data:image/jpeg;base64,${d}`; await i.decode(); x.drawImage(i, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t - t0); } return n.sum(frames.at(-1)[0] - t0); }, [frames, cw, ch, z, counter.toString()]);
+    chk(frames.length > 100 && !near(r.light) && !near(r.red), `9. ${way}, ${view.width} px, ${Math.round(12000 / gap)} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second`, JSON.stringify(r)); await p.context().close();
   };
   const daily = async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" }), p = await ctx.newPage(); await p.goto(`${B}/today/`); await p.waitForFunction(() => document.getElementById("today-picture-name").textContent.length > 2);
@@ -179,7 +183,7 @@ if (B) {
   console.log("\nIn a browser");
   const id = STORIES.map((s) => s.id), one = (v, c, i, w) => async () => { const p = await last(v, c, i, w); chk(!p.errors.length, `   no error in ${w}`, p.errors.join()); await p.context().close(); };
   const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
-  const jobs = [stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2])];
+  const jobs = [stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2]), () => flash(M, "both", id[6], 240)];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }
