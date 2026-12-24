@@ -12,6 +12,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
 
+## Release 934: Music that follows the round (2026-12-24)
+
+- The owner asked how sound could add intensity to a round, and said of the trial, "The scores are fantastic". Typing Race, Boss Battle, and Keep the Fire have it first.
+- games/score/ holds it. notes.js writes a theme as loops, in a worker; player.js lets the layers in and out on the beat; music.js is what the shell and a game speak to; themes.js has the notes. A game names a theme and returns mood() from its round: danger, progress, last. The shell asks for it ten times a second.
+- Nothing changes speed. "Quicker" is more notes on one beat. Only the layers that are heard run.
+- The notes of a key take the music's chord, so course/tunes.js may be told it, and Keep the Fire's sparks have a pitch while the music plays.
+- Boss Battle has a gait and three drums for each lair, one more for each third of a beast, over the lair's own chords. Those moved to bout/places.js, which the keys' sounds and the music both read. The music is silent while a beast is down.
+- A last layer held for 30 seconds sinks over the next 24, and rises again with danger.
+- Settings: gameMusic and gameMusicVolume, on and at 30%. The start screen's speaker turns both off, and on again only what it turned off. engine/audio-context.js says whether a background sound plays, and the music gives way to it.
+- New gates: game-music and game-music-keys. game-sounds runs with the music off.
+
 ## Release 933: All Hands, alone (2026-12-24)
 
 - `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.

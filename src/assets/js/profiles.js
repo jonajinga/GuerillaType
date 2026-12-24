@@ -44,6 +44,7 @@ const DEFAULT_PREFERENCES = {
   firePlace: "clearing", // where the fire is kept in Keep the Fire: a look, and no rule (games/fire-stage.js PLACES)
   fire: "wood",         // the fire that burns in Keep the Fire: a look, and no rule (games/fire-stage.js FIRES)
   gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
+  gameMusic: true, gameMusicVolume: 0.3,   // the games' music (games/score/music.js)
   gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
   soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
   showTicker: false,

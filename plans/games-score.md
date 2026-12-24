@@ -1,0 +1,78 @@
+# A score that follows the round
+
+The owner, December 24, 2026: "evaluate how during runs of specific games we can use sound, like speeding up the music, to add intensity", and then "yes, make the trial page of three games".
+
+The owner played the trial and said, "The scores are fantastic" (December 24, 2026). The first three games are built on `task/games-score`. The trial page's source is in the history, at `f80c56d6`.
+
+## What was agreed
+
+A recording that is sped up sounds strained, and the site's stations keep to the clock. So the music is made in the browser, in layers that come and go with the round:
+
+1. A calm ground, from the first key.
+2. A soft pulse when danger is near.
+3. A quicker beat and a brighter line at the last.
+4. A moment of silence, then the win or the loss.
+
+The beat never changes speed. "Quicker" is more notes on the same beat, so no tempo can lurch, and a typist is never pushed by a beat that moves.
+
+## The shape
+
+It is `src/assets/js/games/score/`:
+
+| File | What it is |
+| --- | --- |
+| `music.js` | What the shell and a game speak to, and the setting. Its top says how a game uses it. |
+| `player.js` | Lets the layers in and out, on the beat. Loaded when a round with music begins. |
+| `notes.js` | Writes a theme's layers as loops. It touches no page and runs in `worker.js`. |
+| `themes.js` | The themes. |
+
+A game names its theme, and its round says how it stands:
+
+```js
+score: (mode) => (mode === "calm" ? null : FIRE),
+mood: () => ({ danger: 0.7, progress: 0.4, last: false }),
+```
+
+- `danger`, 0 to 1, lets the pulse in at 0.45 and out at 0.28, and says how loud it is.
+- `progress`, 0 to 1, adds a drum at each third, in a theme that has drums.
+- `last`, yes or no, brings the quicker beat and the bright line.
+
+The shell does the rest.
+
+**A long last.** At one heart the last layer sinks to two fifths after 30 seconds, by degrees, and rises again when danger does.
+
+**Off the key's path.** Every layer is rendered in a worker as the round begins. All layers of a theme are of one length and keep one count, so a layer comes in at its own place in the loop. Only the layers that are heard run. A key makes no part of the music.
+
+**In key.** The score says which of its four chords sounds, and the notes a key makes are taken from it. The key's own note is never held back for the beat. A finished word has a soft answer on the next half beat, and that is the part which falls in time.
+
+**It gives way.** It is silent under Mute all sounds, and while a background sound of the person's own plays. It has a switch and a volume of its own in Settings, on at first. The speaker on a start screen turns the sounds and the music off together.
+
+**Never the only sign.** Each number is read from what the picture already shows: the creatures' places and the logs, the wind-up and the hearts, the two cars.
+
+## The three games
+
+| Game | Danger | Progress | Last |
+| --- | --- | --- | --- |
+| Keep the Fire | How near the nearest creature is, and two logs or fewer | None | One log, or the Elder of the last wave: a heartbeat joins |
+| Boss Battle | The wind-up | The boss's health: a drum at each third | One heart, or the end of the fifth boss |
+| Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
+
+Each lair keeps the chords it has now, with a gait of its own.
+
+## The other games
+
+| Game | What the music would do |
+| --- | --- |
+| Boss raid | As Boss Battle. The room holds the boss's health, so every seat hears the same drums. |
+| Tug of War | Danger is how near the water our front player stands. Last is the final pull. It has a drum now, and the score's would replace it. |
+| Skyline Guard | Danger is the lowest thing still falling. Last is the last city, or the end of the timed round. |
+| Star Shooter | Danger is the nearest asteroid. Last is the last life. |
+| Catch the Word | Danger is the lowest word. Last is the last life, or the last seconds. |
+| Punctuation Storm | Danger is the lowest fragment. Last is the last shield, or the last seconds before the storm blows out. |
+| Fireworks | None during a show, whose bursts are its music. A ground alone could be tried under the pauses. |
+| Typing Golf, Ciphers, Star by Star, One at a time in any game, and the picture stories | None. They have no clock, and quiet is part of them. |
+
+## What is next
+
+1. Hear it on a real phone. A phone's speaker has little under 200 Hz. The pulse was written for that, but nobody has heard it on one.
+2. The other games in the table, one commit each, as their new art lands.

@@ -221,7 +221,7 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
      says why (drawDay). */
   if (p.day) {
     x = d.createElement("canvas"); x.className = "backdrop__img"; x.width = x.height = 0; l.setAttribute("data-drawn", ""); l.appendChild(x);
-    img.addEventListener("load", function(){ img.decode().then(function(){ x.width = img.naturalWidth; x.height = img.naturalHeight; x.getContext("2d").drawImage(img, 0, 0); x.classList.add("is-loaded"); }).catch(function(){ l.removeAttribute("data-drawn"); }); });
+    img.addEventListener("load", function(){ createImageBitmap(img).then(function(m){ x.width = m.width; x.height = m.height; x.getContext("2d").drawImage(m, 0, 0); m.close(); x.classList.add("is-loaded"); }).catch(function(){ l.removeAttribute("data-drawn"); }); });
   }
   img.src = p.src;
   window.gtEarlyBackdrop = l;
