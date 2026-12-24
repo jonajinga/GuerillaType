@@ -305,7 +305,7 @@ if (ON) {
      script is stood in for: it passes, asks the person, or is blocked. */
   console.log("\nE. the check that a person is asking for a link");
   const NAMES = "Google, GitHub or a passkey";
-  async function open({ mode = "pass", reply = { status: 200, body: { ok: true } }, theme = "light", width = 390, key = true } = {}) {
+  async function open({ mode = "pass", reply = { status: 200, body: { ok: true } }, theme = "light", width = 390, key = true, early = false } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
     await ctx.addInitScript((t) => { try { localStorage.setItem("tt:age13", "yes"); localStorage.setItem("tt:theme", t); } catch {} }, theme);
     const seen = { script: 0, sent: [], errors: [] };
@@ -332,14 +332,23 @@ if (ON) {
       seen.sent.push(JSON.parse(route.request().postData()));
       return route.fulfill({ status: reply.status, headers: h, contentType: "application/json", body: JSON.stringify(reply.body) });
     });
-    await p.goto(B + "/you/account/", { waitUntil: "load" });
+    /* early: the panel's code is held back until the field has the focus. */
+    if (early) await p.route("**/account-panel.js*", async (r) => { await p.waitForFunction(() => document.activeElement && document.activeElement.id === "signin-email", null, { timeout: 15000 }).catch(() => {}); await r.continue(); });
+    await p.goto(B + "/you/account/", { waitUntil: early ? "commit" : "load" });
     await p.waitForSelector("#signin-email", { state: "visible", timeout: 15000 });
+    if (early) { await p.focus("#signin-email"); await p.waitForLoadState("load"); }
     await p.waitForTimeout(500);
     const said = async (ms = 14000) => {
       const h = await p.waitForFunction(() => { const v = (id) => { const e = document.getElementById(id); return e && !e.hidden && e.offsetParent ? e.textContent.trim() : ""; }; const t = v("account-error") || v("account-status"); return t && !/^Checking/.test(t) ? t : null; }, null, { timeout: ms }).catch(() => null);
       return h ? h.jsonValue() : "";
     };
     return { ctx, p, seen, said };
+  }
+  {
+    const { ctx, p, seen } = await open({ early: true });
+    await p.waitForFunction(() => !!window.__check, null, { timeout: 8000 }).catch(() => {});
+    chk(seen.script === 1 && await p.evaluate(() => !!window.__check && document.activeElement.id === "signin-email"), "a field pressed before the panel's code has come loads the check all the same", String(seen.script));
+    await ctx.close();
   }
   {
     const { ctx, p, seen, said } = await open();

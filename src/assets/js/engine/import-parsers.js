@@ -147,9 +147,6 @@ const SUBJECT_MARKERS = new Set([
    that fallback is belt to this braces, and the gate sweeps both
    files. */
 
-/* Said when an EPUB's own index is missing or broken: the reader cannot
-   tell which files hold the book. */
-
 export function cleanFilenameTitle(filename) {
   const raw = String(filename || "");
   const dot = raw.lastIndexOf(".");
