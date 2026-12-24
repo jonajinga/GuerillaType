@@ -28,7 +28,7 @@
 
 import sounds from "./fireworks-sounds.js";
 import { createShow } from "./fireworks-show.js";
-import { SETS, OWN, LOW, LINE_PIECES, shellFor, lineFor } from "./fireworks-shells.js";
+import { SETS, OWN, LOW, LINE_PIECES, OUR_FIGURES, shellFor, lineFor } from "./fireworks-shells.js";
 import { shellSvg } from "./fireworks-shapes.js";
 import { placeOf, PLACES, FINALE_WORDS } from "./fireworks-lines.js";
 import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow } from "./fireworks-rules.js";
@@ -105,7 +105,7 @@ export default {
     const tell = (kind, o = {}) => { o = { seed: Math.floor(rand() * 2 ** 31), ...o }; if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); return sky.tell(kind, o); };
     const locked = () => new Set(SHELLS.map((k) => k.id).filter((id) => !owned.includes(id)).map(staged));
 
-    let lines = 0, colors = SETS[0], titleLeft = 0, wordAt = 0, fast = false, cleanLines = 0;
+    let lines = 0, colors = SETS[0], titleLeft = 0, wordAt = 0, fast = false, cleanLines = 0, figures = Math.floor(rand() * 4);
     function title(text) { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = 1900; }
     /* What a clean word sends: one time in five a shell the person has
        earned, in turn, or else what the word itself asks for. */
@@ -168,7 +168,7 @@ export default {
         tell("off");
         sound("setOff");
         sky.cheer(2);
-        const grand = owned.filter((id) => id !== "comet"), great = volley >= 6 && grand.length ? staged(grand[Math.floor(rand() * grand.length)]) : ["brocade", "silver-willow", "chrysanthemum"][Math.floor(rand() * 3)];
+        const grand = owned.filter((id) => id !== "comet"), great = volley >= 10 ? OUR_FIGURES[figures++ % OUR_FIGURES.length] : volley >= 6 && grand.length ? staged(grand[Math.floor(rand() * grand.length)]) : ["brocade", "silver-willow", "chrysanthemum"][Math.floor(rand() * 3)];
         tell("throw", { id: great, x: clamp(padX(s.wi, s.words.length), 0.28, 0.72), y: 0.3, size: Math.min(1.7, 1.1 + 0.05 * volley), colors, lead: 0.4 });
         const sides = Math.min(6, volley >> 1);
         for (let i = 0; i < sides; i++) tell("throw", { id: ["peony", "chrysanthemum", "dahlia", "eye"][i % 4], x: 0.08 + (0.84 * (i + 0.5)) / sides, y: between(0.18, 0.4), size: 0.62, colors: SETS[(lines * 5 + i * 7) % SETS.length], lead: 0.6 + i * 0.12 });

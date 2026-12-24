@@ -91,6 +91,8 @@ const OURS = [
 export const FIGURE = Object.freeze(Object.fromEntries([...FIGURES, ...OURS].map((f) => [f.id, f])));
 /* The figures of a month's evening sky: those that stand highest that month
    or one to either side. */
+/* The figures of our own, for a volley set off at its most. */
+export const OUR_FIGURES = Object.freeze(OURS.map((f) => `sky-${f.id}`));
 export const inMonth = (m) => FIGURES.filter((f) => Math.min((f.month - m + 12) % 12, (m - f.month + 12) % 12) <= 1);
 /* A figure with as many stars as a word has letters, or null. */
 export const figureOf = (n, rand) => { const all = [...FIGURES, ...OURS].filter((f) => f.stars.length === n); return all.length ? all[Math.floor(rand() * all.length)] : null; };
@@ -250,7 +252,8 @@ export function space(events, { w, u, held = [] }) {
    So a player learns to compose, and the sky and the ground answer
    different things:
 
-     short   a word of one to three letters is answered from the ground
+     short   a word of one to three letters is answered from the ground, and
+             one letter may be written in the sky
      long    from four letters on, from the sky: a peony for four, a shell of
              shells for ten and more
      stars   the first long word of a line lights a constellation as it is
@@ -266,7 +269,7 @@ export function space(events, { w, u, held = [] }) {
    Among those a word may send, one the player has not seen comes first, so
    the book fills by playing. */
 const BY_LENGTH = [
-  ["comet", "mine", "candles"], ["mine", "candles", "fans"], ["candles", "whirls", "fountain", "crossing"],
+  ["letter", "comet", "mine", "candles"], ["mine", "candles", "fans"], ["candles", "whirls", "fountain", "crossing"],
   ["peony", "hoop", "dahlia", "chrysanthemum"], ["harlequin", "palm", "crown", "two-hoops", "eye"], ["turncoat", "umbrella", "saturn", "crossette", "popcorn"], ["willow", "glitter", "two-breaks", "anemone", "ripple"],
   ["silver-willow", "horsetail", "three-breaks", "grove", "spider"], ["golden-rain", "brocade", "lighthouse", "fern"], ["blossoms", "shells", "embers", "stardust"],
 ];
