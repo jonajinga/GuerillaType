@@ -61,6 +61,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `games/scenery/light.js` and `kit.js` come from the Fireworks game's branch as they are; `scenery/woods.js` is new beside them.
 - `lib/og/figure.js`: a person's figure in what they wear, from a side, the front and behind. The keeper is the player's own picture through it. It has no gate of its own yet; that is owed before another page uses it.
 - The owner set the limit of five stage colors aside for this ground (docs/rules.md, December 23, 2026). The gate's sentence on reduced motion changes with it: the keeper stands still by the fire and no longer vanishes. A new check holds the kept picture's painting under a quarter of a second.
+- Four mends to release 826, on review, in `games/fire-stage.js`: the bank is short broken lengths of earth with gaps and fallen stones, not two rails; the fall comes over a face of rock from a spring above the pool; the Elder has a pale edge of moon and a lantern's glow within, whatever the ring of light says, so it is known at a glance on a phone; trees and ferns overlap the frame's edges, shadows are longer, and a few fireflies drift.
+- The four kinds no night uses yet (fox, wolf, hedgehog, toad) move to `games/fire-figures-more.js`, which nothing loads until a night has them. `fire-figures.js` goes from 47 KB to 28.
+- `scripts/check-figure.mjs` (`npm run figure`), the gate owed for `lib/og/figure.js`: every character, view, pose, turn and crop; every item a picture can wear, in every view; a flag keeps its hand; no worn piece outside the figure's box. It found that wide items reached outside the box, and the box is widened.
 
 ## Release 825: the reports on a phone, as tiles (2026-12-23)
 
