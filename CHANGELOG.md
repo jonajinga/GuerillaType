@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 835: how traits pass from parent to child (2026-12-23)
+
+- Biology's fifth unit, Heredity, for age 14 and up (art/stories/heredity.mjs, art/subjects/biology-heredity.mjs). Nine sentences, six terms, and six questions, read five times by somebody who had not written them, and signed (notes/boards/stories/unit-heredity.md). Approved by the coordinating session in the owner's place.
+- It is the first of the group "From parent to child", whose name shows once it has two units.
+
 ## Release 834: Fireworks without end (2026-12-23)
 
 - The owner asked for an endless mode for Fireworks, and approved it: "bests of time and score should be made available". The rules are `places` in games/fireworks-rules.js, 240 new sentences are in games/fireworks-more.js, and the crowd on the hill is in games/fireworks-sky.js. plans/games.md has the figures.
