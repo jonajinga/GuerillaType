@@ -209,7 +209,7 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
       <label class="glist__row settings-changed"><span class="glist__label">Show only changed</span><span class="switch"><input type="checkbox" id="settings-changed-only" role="switch"><span class="switch__track"></span></span></label>
     </div>
   </div>
-  <p class="glist__footnote settings-changed-none" id="settings-changed-none" hidden>Every setting on this page is at its default. Turn off Show only changed to see them all.</p>
+  <p class="glist__footnote settings-changed-none" id="settings-changed-none" hidden>Every setting is at its default. Turn off Show only changed to see all.</p>
 </div>
 <div class="settings-pane" id="settings-pane-{{ entry.id }}" data-settings-pane="{{ entry.id }}" data-current>
 {%- if entry.id == "account" and site.accounts.enabled %}

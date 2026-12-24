@@ -270,13 +270,13 @@ export function reasonText(code) {
    submit). */
 export function errorText(err) {
   const code = err && err.code;
-  if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
   switch (code) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "ticket_expired": return "This run was started more than ten minutes ago, which is as long as a ranked run's ticket lasts. Start a new ranked run.";
     case "ticket_used": return "This run is already posted.";
     case "bad_ticket": case "wrong_ticket": case "wrong_board": return "This run's ticket was not accepted. Start a new ranked run.";
-    case "unauthenticated": return "You are signed out. Sign in again to use the leaderboards.";
+    case "unauthenticated": return "You are signed out. Sign in again.";
     case "not_found": return "That entry is no longer on the board.";
     case "self": return "That is your own entry.";
     case "no_board": case "bad_board": return "That board is not open yet.";

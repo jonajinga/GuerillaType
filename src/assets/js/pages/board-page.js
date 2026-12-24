@@ -64,7 +64,7 @@ async function start() {
   } else if (hadRows && copyDay) {
     state.textContent = `This is the list as of ${dateText(copyDay + "T12:00:00Z")}. The latest could not be loaded.`;
   } else if (!hadRows) {
-    state.textContent = "The board could not be loaded. Try again later.";
+    state.textContent = "This did not load. Try again later.";
   }
   root.dataset.boardLoaded = posts ? "latest" : "copy";
 }

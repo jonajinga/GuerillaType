@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* The games, in gates that run side by side: Typing Golf, Ciphers,
-   Fireworks and Keep the Fire.
+   Fireworks, Keep the Fire and Star by Star.
    What each part checks, and which gate takes which, is at the top of
    scripts/check-games.mjs. Usage: BASE_URL=http://127.0.0.1:PORT
    npm run games-more */
-process.env.GAMES_PARTS = "golf, ciphers, fireworks, fire";
+process.env.GAMES_PARTS = "golf, ciphers, fireworks, fire, starbystar";
 await import("./check-games.mjs");

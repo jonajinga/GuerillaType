@@ -9,7 +9,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The road loads when a race starts. After the last key the car rolls on for 650 ms before the card; the score and the board take the time of the last key.
 - The two lanes and the You and Ghost figures over the stage are gone: a strip on the road shows both. On a computer the text is two whole lines, where it was one that ran on.
 - The land blurs little by little as the car speeds up, and the finish is one pole with a red flag. A checkered banner, gaps in a crowd, and a sharp land at a middle speed all flickered.
-- A new gate, `npm run race-road`, holds flashing at three speeds, a key's time, and the pictures in every place.
+- A new gate, `npm run race-road`, holds flashing at four speeds, a key's time, and the pictures in every place.
 
 ## Release TBA: Typing Golf's nine holes (2026-12-24)
 
@@ -18,6 +18,167 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
 - A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
 
+## Release 890: 47 more books, 1,900 in all (2026-12-24)
+
+- The next 47 books from Project Gutenberg. First books by Lermontov, D'Annunzio, Blasco Ibáñez, Freud, Kandinsky, Longinus, Margaret Fuller, Crèvecoeur, Eastman, Rebecca West, Marcus Clarke, Emily Post, Crane, and Werner; and gaps in Cooper, Scott, Hardy, Zola, Melville, Kipling, Wharton, Haggard, Meredith, Gissing, Tagore, Hearn, Nietzsche, and Aristotle.
+- Every book holds every word it was given (0 missing, 0 extra), and `npm run typed-text` finds nothing in them. Two second readers (coding agents, not people) read samples of all 47; what they found was mended in the books' rows. The books were not read whole.
+- Left out, the novels among them by what is known of them and not by a reading here: _The Hungry Stones_, some of whose stories are in _Stories from Tagore_; _The Bible in Spain_, _Roughing It in the Bush_, _The Valley of the Moon_, and _The Four Horsemen of the Apocalypse_ for contempt of a people; and Goethe's _Theory of Colours_, which cannot be followed without its plates.
+- `scripts/import-gutenberg.mjs` joined a large first letter to the word after it even where the letter is a word: "Ihad served". It now keeps the space where the joined word is no word of the book. Of the books already here, only the _Autobiography of Andrew Carnegie_ had it, in two paragraphs. Each is a letter longer for the space, so a place kept in one of those two paragraphs starts it again.
+- The 14 authors new to the library have their notes, read and checked as in the entry below.
+## Release 889: three mice on a roller coaster (2026-12-24)
+
+- Physics' third unit, Energy, for age 11 and up (art/stories/energy.mjs, art/subjects/physics-energy.mjs). Twelve lines, six terms, and six questions, from five pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-energy.md). The track and the columns are drawn from one table of heights, so that the sum is always the same.
+
+## Release 888: a bear, a cub, and a cart (2026-12-24)
+
+- Physics' second unit, Forces, for age 11 and up (art/stories/forces.mjs, art/subjects/physics-forces.mjs). Twelve lines, six terms, and six questions, from eleven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-forces.md).
+
+## Release 887: a hare, a penguin, and a clock (2026-12-24)
+
+- A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
+- The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
+- The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
+## Release 886: fewer words in Account and Settings (2026-12-24)
+
+- Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
+- The word count leaves out the groups' descriptions in `util/settings-copy.js`, which only search reads, as it already left out the explanations. A description that a page prints is still counted from the page.
+
+## Release 885: the first key of a game (2026-12-24)
+
+- A game makes no sound until a key is typed, and so it made the browser's audio context under that first key, which cost it 30 ms or more on a slow phone. The shell now makes the context at the start of a round, in silence, and only with game sounds on (`ready` in games/sounds.js). It waits for the next painted frame, so the press itself answers first.
+- Measured at 390 by 500 with the processor slowed four times, the middle of seven rounds, each in a new browser: Star by Star 64 ms to 24, Boss Battle 56 to 32. Fireworks stayed near 130, which is its own drawing and not the sound.
+- The first key wakes a context that a phone has put to sleep, and its sound waits for nothing.
+- Play together does the same for its rooms. The game-sounds gate holds all of it (C2).
+
+## Release 884: fewer words among friends and camps (2026-12-24)
+
+- Notes on Friends, Camp race, Reading together, Relay, Bracket, a family, gifts, live races, and the Service board lose what the page or its guide already says.
+- A row that shows marks keeps the room for all of them, so the fifth box on Most improved is whole at 390 px. The Service table sets a flag apart from the codename.
+
+## Release 883: a note for every author, and a verse gate that can fail (2026-12-24)
+
+- `npm run author-notes` failed: the last batches brought 106 authors with no note. It printed only the first eight, so the gap looked small; it now says how many. The notes are in `src/_data/authorNotes.json`. Second readers (coding agents, not people) read each against pages they opened, nearly always Wikipedia or Wikisource; some claims were seen only in search results. What they doubted was corrected or cut.
+- `scripts/check-verse-source.mjs` now says plainly that nothing was compared, and passes as skipped, on a machine without `.cache/poems/`. Where the books are, it fails, which it never did before: on a poem that differs from its book and is not held back, on one held back that now agrees, and on a book that is missing. A full run passes: 25,008 poems compared, 102 held back as before.
+- `docs/data.md`: `author-notes` is run for every batch of books.
+
+## Release 882: two bags of sand (2026-12-24)
+
+- Writing well's sixth unit, Omit needless words, for age 11 and up (art/stories/needless.mjs, art/subjects/writing-needless.mjs). Thirteen lines, five terms, and six questions, from rules 11, 12, 13, and 18 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-omit-needless-words.md). Writing well is whole.
+- No sun or moon shares the sky with a rainbow, which stands opposite the sun. In all six units a word spoken of as a word is in quotation marks, and the courses gate holds it.
+
+## Release 881: a train that packs lunch (2026-12-24)
+
+- Writing well's fifth unit, The paragraph, for age 11 and up (art/stories/paragraph.mjs, art/subjects/writing-paragraph.mjs). Twelve lines, five terms, and six questions, from rules 9 and 10 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-paragraph.md).
+- A line may be one that is made better and not mended: its label, what a screen reader hears, and its underline say so (story/mend.js, pages/story.css).
+- Two speeches stand as two paragraphs on one page of a unit, and Enter or the space bar makes the break (story/player.js, pages/story-boot.js). The gate types them (scripts/check-courses.mjs).
+
+## Release 880: an elephant who is late (2026-12-24)
+
+- Writing well's fourth unit, Quotation marks, for age 11 and up (art/stories/quotes.mjs, art/subjects/writing-quotes.mjs). Twelve lines, five terms, and six questions, from the 1918 book and a federal manual of 1928 with a later printing that bears it out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-quotation-marks.md).
+- A screen reader hears which quotation mark opens and which one closes (story/mend.js).
+
+## Release 879: a snail that is a house (2026-12-24)
+
+- Writing well's third unit, The apostrophe, for age 11 and up (art/stories/apostrophe.mjs, art/subjects/writing-apostrophe.mjs). Twelve lines, six terms, and six questions, from the 1918 book and a federal manual of 1928, each rule of which a later printing bears out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-the-apostrophe.md).
+- In a whole sentence, a missing or misplaced apostrophe is a fault and no slip of spelling (src/assets/js/story/check.js), and a screen reader hears the apostrophe named (story/mend.js).
+- Its eighth line names two words and not four, now that they are quoted: Such words as "its" and "yours" show an owner with no apostrophe.
+
+## Release 878: two moons in a window (2026-12-24)
+
+- Writing well's second unit, The comma, for age 11 and up (art/stories/comma.mjs, art/subjects/writing-comma.mjs). Eleven lines, six terms, and six questions, from rules 2, 3, and 4 of the 1918 text, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-comma.md). Approved by the coordinating session in the owner's place.
+
+## Release 877: ten more constellations in Star by Star (2026-12-24)
+
+- Phase 2 of plans/constellations.md, the first ten of the 78 left: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Eighty lines, each from a source that was opened, and each read again by a reader who had not written it; 13 of the 90 texts were corrected.
+- Ten drawings by hand over the true places of the stars. A figure that stands on its head in the sky is drawn upright and laid where its stars are (`within`).
+- They join the nights at once. They join the day's deck on January 13, 2027, when the third deck is dealt, so no day before it changes. If this release comes later than that, move SECOND in games/constellations-day.js to the first day of a later deck before it goes out.
+- The star-by-star gate pins the first twenty days.
+- Flashes are counted at four sizes, from 25 to 180 wpm, in the dark, at dusk, and at dawn, with nothing left out: `FLASH=all npm run star-by-star`. The gate itself keeps a fast case and one of the worst.
+
+## Release 876: the day's constellation in Star by Star (2026-12-24)
+
+- Phase 4 of plans/constellations.md. A fourth mode, Daily: one constellation a day for everyone, from midnight UTC, dealt from a shuffled deck (games/constellations-day.js) that a new figure joins only at its next shuffle.
+- A board, starbystar-daily, for the day alone. The account service tells the story again from the keys by the game's own rules (replayTelling), and ranks by clear stars, then by the time to the last star. Equal rounds share a place, which no other game board does (`ties`). No table changed.
+- A telling after the day's first asks for no ticket, and the end card says why it is not posted. A child's place has the mode and no board, as in every game.
+- The privacy page names it beside the other daily rounds.
+- The four modes are pictures, as Fireworks' are, and only the chosen one's name is written under them: One constellation, Daily, North sky, and South sky (art/icons/signs.mjs). The gate measures that every name fits on the narrowest phone.
+
+## Release 875: a night's sky in Star by Star (2026-12-24)
+
+- Phase 3 of plans/constellations.md. Two more modes, a night in the north and one in the south: five minutes of typing from nightfall to dawn, with the figures that are up on the day it is played.
+- games/constellations-night.js works out the sun, the hours, and how each figure stands; it draws nothing. The sky learned to lean, so a figure rises, stands, and sets as it does.
+- The Great Dog and the Bull were written and drawn, since the southern summer had too few figures for a night.
+- The shell learned that a game's modes may differ in kind: `speedMode` says which score a speed and which a count, and `counts` marks the same in _data/games.js for the games page and Stats.
+- The star-by-star gate now fails if any month, in either half of the world, has fewer than five figures to tell.
+
+## Release 874: Star by Star (2026-12-24)
+
+- The owner: "perhaps a constellation game as a separate game where the users type something related and they send fireworks up that make the points of constellations", and then "star by star is good to go, keep building it". Phase 1 of plans/constellations.md.
+- games/constellations.js joins the parts: the rules, the stories, the sky, the pictures, the sounds, and the chart. The shells and the scenery are the ones Fireworks uses.
+- The stars are read from Wikidata's records, one at a time, and each keeps its record's number (art/constellations/). Every line of a story has its source and a second reading.
+- The shell learned two things: a round may say where its typing ended (`untilMs`, beside Fireworks' `typedMs`), so that looking at the picture costs no speed, and a game may offer its own next round (`next`). A game of one mode shows no tab for it.
+- Each figure found is kept in gameStats.starbystar and joins across devices.
+- New gate: star-by-star.
+
+## Release 873: shorter notes in windows and sheets (2026-12-24)
+
+- Notes and rows that the page or the guide already says are gone from the windows on Camps, Account, Friends, Service, Relay, and Bracket, and from the sheets for pins, tags, word lists, and presets. What protects a person stays: who sees a vote, and that turning a public page off deletes it.
+- The checks that quoted the longer lines read the shorter ones. The service check reads the page's color from the root, since a picture behind the page leaves the body clear.
+
+## Release 872: a farmer with a goat's tail (2026-12-24)
+
+- A third subject, Writing well, and its first unit, The sentence, for age 11 and up (art/stories/sentence.mjs, art/subjects/writing-sentence.mjs). Twelve lines, five terms, and six questions, from the 1918 text of one book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-sentence.md). Approved by the coordinating session in the owner's place.
+- A line may be a sentence mended (src/assets/js/story/mend.js): the one at fault stands over it, its fault underlined, and is said to a screen reader with its marks by name.
+- A question may be answered with a whole sentence, whose marks and capitals count (`mend` in src/assets/js/story/check.js). One that is not known is shown a right one, is not called wrong, and is not counted.
+- The courses gate allows the book's one address, for this subject alone, and has a part G for all of this.
+
+## Release 871: fewer words in Settings, duels, and groups (2026-12-24)
+
+- The second release of `plans/fewer-words.md`. A line that repeats its title, its button, or the page above it is gone; the choices of a setting have short names, with what they do in the guide; and one line stands for the thirteen that told of a live race that could not open.
+- In Practice and Your texts, a run that sets no best says why in one line, and a list that is full, a text that did not load, or a link to something gone each have one wording.
+- The counter passes over drawings' paths and lists of words to skip, about 1,300 words it had taken for the interface's own.
+- Kept as they were: what others can see, what is deleted, coins, a child's place, and the founder's welcome letter.
+
+## Release 870: the same thing in the same words (2026-12-24)
+
+- The first release of `plans/fewer-words.md`. A message that said one thing in up to thirty wordings has one: did not load, could not be reached, not ready yet, signed out, needs an account, no matches, needs two people, no longer there.
+- An information window on a page of You or of a group opens with the first words of its article, put in by the build (`data-guide-opening`), and keeps only the rows on who sees what, what is kept or deleted, and coins. About 2,000 words had a second copy there.
+- `npm run words` counts the interface's words as a translator would meet them and holds a ceiling that only goes down.
+- Checks that newer work had overtaken are mended: shared-boss, leaderboards-hub, missions, and social.
+
+## Release 869: Site stats on a phone (2026-12-24)
+
+- The shares on Site stats had bars a few pixels wide on a phone, and each list held the room of seven rows. The bar is under its name, as wide as the list, and a list keeps room for the rows it had when this browser last saw it (`gt:totals-rows`), or for the count the page is built with.
+
+## Release 868: a bracket drawn as a bracket (2026-12-24)
+
+- `plans/plain-to-seen.md`, the second sweep, direction A. The tree (`social/bracket.js`, `treeOf`; `social/bracket-tree.js`) has the first round's names at the left, each person's own picture as they go through, and the trophy at the end, where the winner's picture stands. Your line is heavy and your picture has a ring; what is not decided is dashed. The rows it replaces stay for a screen reader. The pictures come from the camp's member list, so nobody sees more than before.
+
+## Release 867: Relay, Camp race, and Most improved, drawn (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. A relay has a track of its parts over the list; a camp race has checks for those who typed it, bars once you may see the speeds, and Type the race as the page's black button; runs still needed on Most improved are marks, and its button has the site's shape.
+
+## Release 866: Teams, Your rival, Books together, Flags, and Service (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. Bars for the four teams, for you and a rival with the gap hatched, for the chapters of a book two people type, and for each flag's rating, each on one scale from zero. The unit is said once. The Service board's rules leave the page, since the guide says every one of them.
+
+## Release 865: a class and a family, drawn (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. The teacher sees a bar of speed for each pupil with a mark at the middle of the class, in the rows' own order, and the work done as marks; nobody is marked last, and a pupil sees no more than before. A family's bars are minutes toward the goal, never one person's speed against another's.
+
+## Release 864: Friends, and small faults on signed-in pages (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`, signed in. Friends had a black Duel button for each friend; they are quiet, as are Add friend in every list and Accept when more than one person asks. Each friend's best of the week is a bar as well, with a mark at your own.
+- `npm run one-button-signed` counts the black buttons on the pages of a person signed in, from the gates' own local service filled with made-up people (`scripts/lib/made-up-people.mjs`).
+- The link back stands at the left on a class, a family, Camp race, Reading together, Flags, and Service; the count beside the chosen tab can be read; the rows of People are even, and its two hints wrap; Game boards, Endless boards, Classes, and Families have their gaps; "None yet" on Ranked runs is one phrase.
+
+## Release 863: printer's capitals and flattened dashes in 30 books (2026-12-24)
+
+- `npm run typed-text` failed on 16 paragraphs with a hyphen for a dash and 59 chapters that opened in the printer's capitals. Both are mended in `scripts/import-gutenberg.mjs`, and in the books by importing all 269 again: 30 changed, the rest are the same to the byte, and every book holds every word (0 missing, 0 extra).
+- The gate looks only at a chapter's first paragraph. The same capitals after a section's name inside a chapter, about 210 more, are set in small letters too, where the word is a common one. A name, a sign, a speaker, and the head of a letter keep theirs.
+- No place or best is lost. A kept place fits a paragraph only while its length is the same, so the changes to books already live, 280 paragraphs in 19 of them, are letter for letter; 840 places tried in them with the site's own code were all found. The marks of what is typed go by the paragraph's id, and none moved.
+- What would shorten a line ("ape- like", "L---") is mended only in books not yet live. The 14 live books with such lines say `begun` in their rows and keep them.
 ## Release 862: ice, water, and vapor (2026-12-24)
 
 - Chemistry's sixth and last unit, States of matter, for age 11 and up (art/stories/states.mjs, art/subjects/chemistry-states.mjs). Ten sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-states-of-matter.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
@@ -30,7 +191,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - After the typed finale comes a great one made from the show's own words, about 20 seconds. The score is already made, so Enter or See the score ends it at once.
 - Only the place being played is fetched; Endless fetches the next one in its rest.
 - The sound is the shells' own (fx/shell-sound.js), played into the games' own bus, so the Game sounds switch and volume rule it. A sound is handed over a quarter of a second ahead at most, so a pause stops both.
-- Nothing flashes more than twice in a second, where three is the most that is safe. New gates: fireworks-pieces counts each shell alone, and fireworks-flash plays the game itself with a scripted typist, counts with scripts/lib/flash.mjs, and fails if the stage left anything out while it counted, since a slow machine draws a calmer show than a fast one. What holds it: no part of the sky opens more than twice in a second, the ground takes one piece at a time in a place, and a shell among others has half its sparks.
+- Nothing flashes more than twice in a second, where three is the most that is safe. New gates: fireworks-pieces counts each shell alone, and fireworks-flash plays the game itself with a scripted typist, counts with scripts/lib/flash.mjs, and fails if the stage left anything out while it counted, since a slow machine draws a calmer show than a fast one. What holds it: no part of the sky opens more than twice in a second, the ground takes one piece at a time in a place, a shell keeps clear of a fire below it, a shell among others has half its sparks, and past one opening in a second for each 340 px of width a shell is smaller and fainter.
 - On a slow machine the stage drops its wide glows and smoke first, then sharpness, and draws the ground a piece at a time out of sight while the shells keep every frame. The scene's work is under 4 ms a frame at the 95th percentile with no graphics chip.
 - Gates: fireworks and fireworks-endless know the new stage; fireworks also holds that every shell can be sent and none of the twelve before its time.
 
@@ -86,6 +247,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - It syncs as a run's tags do, the later `noteAt` winning, and an emptied note keeps its time so that an older one does not come back. It is in the exported data and comes back on import. It goes with its run.
 - Nothing that leaves the browser reads it but the person's own sync copy. In a child's place the field is not drawn (decision 15).
 - New gate: run-note. The privacy page says what is kept, in both builds.
+- Deleting an account always clears its name from the profiles in the browser. The page read whose account it was after the deletion came back, and its own opening check, refused meanwhile, could have cleared that first. sync-e2e forces that order.
+- combinations presses its wrong key on a letter, never on a space, where an extra letter may rightly push its word to the next line.
 
 ## Release 852: a kelp forest and its otters (2026-12-24)
 
@@ -173,6 +336,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Everything that loops is a layer moved or faded, and it stops out of view and on a hidden page. A device where more than a quarter of 60 frames come late has the scene still for that visit.
 - The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
 - New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
+- It rests while a run is on or a game covers the page, and under a game its picture is not drawn at all: behind a phone's keyboard the foot can count as in view (gate footer, part F).
 
 ## Release 839: the keyboard you build is the one you type on (2026-12-23)
 

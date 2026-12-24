@@ -12,7 +12,7 @@ A change to the theme or to the picture shows on the page at once.
 | **[Follow my system](/settings/look/#pref-themeFollowSystem)** | Switches to your light theme or your dark theme when your device switches between light and dark. Told in [Themes](/guide/themes/). | On or off. Starts off. |
 | **[Theme](/settings/look/#settings-theme-open)** | Opens the grid of themes. The row shows the theme in use. Told in [Themes](/guide/themes/). | Opens a grid of themes. |
 {%- if site.accounts.enabled %}
-| **[Suggest this theme to a friend](/settings/look/#settings-theme-suggest)** | Sends a friend a suggestion to try the theme you use. It shows when you are signed in. Told in [Accounts](/guide/accounts/). | A button. |{% endif %}
+| **[Suggest to a friend](/settings/look/#settings-theme-suggest)** | Sends a friend a suggestion to try the theme you use. It shows when you are signed in. Told in [Accounts](/guide/accounts/). | A button. |{% endif %}
 | **[Random theme after each run](/settings/look/#pref-randomTheme)** | Changes to a theme picked at random each time a run is saved. With Follow my system on, it picks only themes of the kind your system shows. Told in [Themes](/guide/themes/). | Off; Any theme; A light theme; A dark theme; One of my favorites. Starts at Off. |
 | **[Your own theme](/settings/look/#theme-builder-open)** | Builds a theme from eight colors, and the whole site changes as you pick them. Told in [Your own theme](/guide/your-own-theme/). | Opens a page of settings. |
 
@@ -30,7 +30,7 @@ Dimming, Blur, Brightness, Saturation, Opacity, and Fit stand under **How the pi
 | **[Brightness](/settings/look/#pref-backgroundBrightness)** | Makes the picture darker or brighter. | {% for d in backgrounds.brightness %}{{ d.name }}{% if not loop.last %}; {% endif %}{% endfor %}. |
 | **[Saturation](/settings/look/#pref-backgroundSaturation)** | Makes the picture's colors grayer or richer. | {% for d in backgrounds.saturation %}{{ d.name }}{% if not loop.last %}; {% endif %}{% endfor %}. |
 | **[Opacity](/settings/look/#pref-backgroundOpacity)** | Lets the page color show through the picture. The text keeps its contrast whatever you choose, as it does with the dimming. | {% for d in backgrounds.opacity %}{{ d.name }}{% if not loop.last %}; {% endif %}{% endfor %}. |
-| **[Fit](/settings/look/#pref-backgroundFit)** | How the picture fits the window: Cover fills it and cuts off what does not fit, Contain shows the whole picture with the page color around it, and Stretch fills it out of proportion. | Cover: fill the window, cutting off what does not fit; Contain: the whole picture, with the page color around it; Stretch: fill the window, out of proportion. Starts at Cover. |
+| **[Fit](/settings/look/#pref-backgroundFit)** | How the picture fits the window: Fill the window cuts off what does not fit, Whole picture shows the whole picture with the page color around it, and Stretch fills it out of proportion. | Fill the window; Whole picture; Stretch. Starts at Fill the window. |
 | **[A picture from an address](/settings/look/#pref-backgroundUrl)** | Uses a picture from another site, if you paste its address and press **Use this picture**. Your browser loads it from that site on every page, so that site sees your IP address and when you visit. This site never sees the picture. Told in [Background pictures](/guide/background-pictures/). | An address. |
 
 The picture is left off when you print, and when your system uses a high contrast mode.

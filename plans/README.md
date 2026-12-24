@@ -20,6 +20,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [coins.md](coins.md): GuerillaCoin from achievements, challenges and boards. Done in release 270.
 - [compare-sources.md](compare-sources.md): the sources behind the comparison pages. See the plan.
 - [compare.md](compare.md): the comparison pages and the About page's small table. See the plan.
+- [constellations.md](constellations.md): Star by Star, a game in which a typed story puts the stars of a constellation up, one line at a time. Phase 1 is built; a night's sky and the day's constellation come next.
 - [content-modes.md](content-modes.md): plans for growing what there is to type. See the plan.
 - [copy.md](copy.md): the voice and every word on the site. In work: phases 1 and 2 are done; `npm run voice -- --report` lists the rest.
 - [design-system.md](design-system.md): brand, tokens, components and a living style guide. See the plan.
@@ -29,6 +30,7 @@ One file for each larger effort, written before the work and kept as its record.
 - [endurance.md](endurance.md): long runs from five minutes to a whole book. See the plan.
 - [facts.md](facts.md): facts by the thousand, written afresh and checked, with the measurements behind the plan. In work: the proof is signed, and further batches wait on the cost.
 - [families.md](families.md): a safe start for a child, and a picture book a family types together, with boards. Waiting: the file says nothing is built.
+- [fewer-words.md](fewer-words.md): the interface in as few words as it can have, since the site will be translated. In work.
 - [groups.md](groups.md): what camps, classes, and families share: one way in, safety, cost, and the build order. Waiting: the file says nothing is built.
 - [guerrilla-theme.md](guerrilla-theme.md): the owner's decisions of November 22, 2026, item by item. In work: several items are built.
 - [guide-wiki.md](guide-wiki.md): the guide built as a wiki. In work: part of it has shipped.

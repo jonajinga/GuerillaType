@@ -1,0 +1,11 @@
+---
+release: 867
+date: 2026-12-24
+order: 900
+title: "Relays and camp races, drawn"
+labels: [compete]
+accounts: true
+---
+- Better: A relay shows its parts as a track, with yours marked.
+- Better: A camp race has a check beside each person who has typed it, and one button to type it.
+- Better: Most improved shows the runs you still need as marks.

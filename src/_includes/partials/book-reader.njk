@@ -165,7 +165,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
         profile), and the counts as small figures beside it. -#}
     <div class="book-details__progress">
       <div class="book-details__progress-line">
-        <p class="book-details__meta book-details__typed"><strong id="book-progress">0%</strong> typed<span class="book-details__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-details__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {{ noun }} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
+        <p class="book-details__meta book-details__typed"><strong id="book-progress">0%</strong> typed<span class="book-details__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-details__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off">{% inlineSvg "eraser" %}</button></span></p>
         <p class="book-details__figures">
           {%- if oneOrParts %}<span class="book-details__figure"><strong>{{ book.wordCount | num }}</strong> words</span>{% if nParts > 1 %}<span class="book-details__figure"><strong>{{ nParts | num }}</strong> {{ partWord }}</span>{% endif %}
           {%- else %}<span class="book-details__figure"><strong>{{ book.chapterCount | num }}</strong> chapter{% if book.chapterCount != 1 %}s{% endif %}</span><span class="book-details__figure"><strong>{{ book.paragraphCount | num }}</strong> paragraphs</span>{% endif -%}
@@ -247,7 +247,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     {%- for para in about.paras %}
     <p>{{ para | safe }}</p>
     {%- endfor %}
-    {% if not about.ours %}<p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>{% endif %}
+    {% if not about.ours %}<p class="book-about__credit">From the <a href="{{ book.source.url }}">Standard Ebooks edition</a>.</p>{% endif %}
   </div>
 </dialog>
 {%- endif %}
@@ -620,7 +620,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
       const status = bookChanged
         ? `<p class="book-reader__status">This book has changed since the page was opened. <button type="button" class="btn btn--small" data-book-reload>Reload the page</button></p>`
         : loadFailed
-          ? `<p class="book-reader__status">This chapter did not load. Check your connection, then try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
+          ? `<p class="book-reader__status">This did not load. Check your connection and try again. <button type="button" class="btn btn--small" data-book-retry>Try again</button></p>`
           : `<p class="book-reader__status">Loading this chapter.</p>`;
       content.innerHTML = `<h2 class="book-reader__chapter-title">${escape(readingForm(ch.title))}</h2>${status}`;
       const reload = content.querySelector("[data-book-reload]");

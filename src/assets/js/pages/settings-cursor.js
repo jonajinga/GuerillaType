@@ -40,10 +40,8 @@ export function mountCursorSettings({ signal } = {}) {
       const moved = ink && ink.toLowerCase() !== pick.value.toLowerCase();
       check.dataset.ok = moved ? "false" : "true";
       check.textContent = !moved
-        ? `Easy to see on this theme: ${r.toFixed(1)}:1 on the page, where a cursor needs 3:1.`
-        : r >= 3
-          ? "Easy to see on the page, but not over the background picture. The practice page draws the cursor a little closer to the text color there."
-          : `Hard to see on this theme: ${r.toFixed(1)}:1 on the page, where a cursor needs 3:1. The practice page draws the cursor in the nearest color that reaches it.`;
+        ? "Easy to see."
+        : "Hard to see. Practice uses the nearest clear color.";
     };
     syncs.push(() => { const l = cursorLook(prefs(), {}); pick.value = l.custom; show(l.color); paint(); });
     kind.addEventListener("change", () => { show(); paint(); });

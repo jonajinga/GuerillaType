@@ -105,7 +105,7 @@ export function mountLettersSettings() {
     const forList = w.fellBack ? "English (letter practice needs a language's word list)" : languageName(w.lang);
     const order = T && T.letters;
     if (!order) {
-      status.textContent = `${forList} on ${w.layoutName}: the letters could not be loaded. Check your connection, then reload this page.`;
+      status.textContent = `${forList} on ${w.layoutName}: This did not load. Check your connection and try again.`;
       if (unlock) unlock.disabled = true;
       return;
     }
@@ -128,7 +128,7 @@ export function mountLettersSettings() {
   if (unlock) unlock.addEventListener("click", async () => {
     const w = where();
     let T;
-    try { T = await stateFor(w); } catch { toast("The letters could not be loaded. Check your connection, then try again."); return; }
+    try { T = await stateFor(w); } catch { toast("This did not load. Check your connection and try again."); return; }
     const saved = updateActive((p) => {
       const all = p.letters && typeof p.letters === "object" && !Array.isArray(p.letters) ? p.letters : {};
       p.letters = { ...all, [w.key]: Letters.unlockAll(Letters.cleanProgress(all[w.key], T.order, undefined, T.full), T.letters) };
