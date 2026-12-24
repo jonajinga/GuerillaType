@@ -28,11 +28,16 @@
   /* What a typing or reading address names: a book of the child's, a
      story, or a text of another kind, whose name has a colon in it. */
   var text = function (s) { return !!(mine[s] || stories[s] || (s.indexOf(":") > 0 && !/^(wiki|eb):/.test(s) && !shut[s])); };
-  /* Whether an address may be opened. */
+  /* Whether a link leads to what is a child's: no adult's page, and no
+     text that is closed. */
   var open = function (href) {
     var u; try { u = new URL(href, location.origin); } catch (e) { return false; }
-    if (u.origin !== location.origin) return true;
-    if (AWAY.test(u.pathname)) return false;
+    return u.origin !== location.origin || (!AWAY.test(u.pathname) && reads(u));
+  };
+  /* Whether the text an address names is a child's. The adult's pages are
+     the layout's to turn away: it lets one of them open, the page to sign
+     in on, where the way back to the adult's own place is lost. */
+  var reads = function (u) {
     var m = /^\/(library|stories)\/([^/]+)(?:\/|$)/.exec(u.pathname), q = u.searchParams, s;
     if (m) { try { s = decodeURIComponent(m[2]); } catch (e) { return false; } return m[1] === "stories" ? !!stories[s] || s === "page" : !!mine[s] || s === "dictionary"; }
     if (/^\/authors\/$/.test(u.pathname)) return !q.get("a") || !!authors[q.get("a")];
@@ -41,7 +46,7 @@
     return q.getAll("book").every(text) && !/^(dialogue|encyclopedia|wikipedia)$/.test(q.get("mode") || "") && !q.has("dialogue") && (!q.get("qid") || !!quotes[q.get("qid")]);
   };
   window.__childBooks = { has: function (s) { return !!mine[s]; }, open: open, count: MINE.length };
-  if (!open(location.href)) { document.documentElement.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }
+  if (!reads(new URL(location.href))) { document.documentElement.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }
   if (window.__childAsk) document.documentElement.removeAttribute("data-room-moving");
 
   var link = function (row, i) { return open(row[i]); };

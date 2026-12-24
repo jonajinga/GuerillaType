@@ -7,13 +7,16 @@
                and the fairy tales, as the poems of a child's place are
                those out of children's books
      quotes    the quotes out of a children's book of the library
-     shut      the songs and rhymes that print a slur or a coarse word
+     shut      the old ballads, which are of murder and seduction more often
+               than not, and the songs and rhymes with a coarse word, until
+               the songs have been read one by one
      authors   whose page has something of these, or of the kinds a child
                has whole
      weights   the quotes' files, weighed for these quotes alone
                (engine/quotes.js)
 
-   Nothing here is chosen by hand, but the coarse words. Read by
+   An old book's words for a people close nothing (the owner, December 24,
+   2026). Nothing here is chosen by hand, but the coarse words. Read by
    src/child-place-js.njk, which guards a child's place with it, and by
    src/child-place-css.njk, which hides the links to the rest.
 
@@ -22,7 +25,6 @@ import books from "./books.js";
 import stories from "./stories.js";
 import quotes from "./quotes.js";
 import authorIndex from "./authorIndex.js";
-import { slursIn } from "../../scripts/lib/shelf-words.mjs";
 import { shardWeights } from "../assets/js/engine/quotes.js";
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -31,7 +33,6 @@ const at = [], mine = [];
 books.forEach((b, i) => { if (b.genre === "children") { mine.push(b.slug); at.push(i); } });
 
 const words = (x) => (typeof x === "string" ? [x] : Array.isArray(x) ? x.flatMap(words) : x && typeof x === "object" ? Object.values(x).flatMap(words) : []);
-const slurs = (x) => Object.keys(slursIn({ chapters: [{ title: "", paragraphs: words(x).map((text) => ({ text })) }] })).filter((w) => !/^(chinks?|coons?)$/.test(w));
 const COARSE = /(?<!\p{L})(whores?|bastards?|shite|rapes?|raped|sluts?|harlots?|strumpets?)(?!\p{L})/iu;
 
 /* "Household Tales, translated by Margaret Hunt (Standard Ebooks)" is of
@@ -41,14 +42,13 @@ const plain = (s) => String(s || "").toLowerCase().replace(/’/g, "'").trim();
 const urls = new Set(kids.map((b) => b.source && b.source.url).filter(Boolean).map((u) => u.replace(/\/$/, ""))), names = new Set(kids.map((b) => `${plain(b.title)}|${plain(b.author)}`));
 const titles = new Set(kids.map((b) => plain(b.title)).filter((t) => !/^(short|collected|selected)?\s*(fiction|stories|tales)$/.test(t)));
 const ofBook = (s) => plain(s.source).replace(/\s*\([^()]*\)$/, "");
-const fit = stories.filter((s) => urls.has(String(s.sourceUrl || "").replace(/\/$/, "")) || titles.has(ofBook(s).split(", ")[0]) || /\bfairy tales\b/.test(ofBook(s)))
-  .filter((s) => { try { return !slurs(JSON.parse(readFileSync(`src/data/stories/${s.slug}.json`, "utf8")).chapters).length; } catch { return false; } });
+const fit = stories.filter((s) => urls.has(String(s.sourceUrl || "").replace(/\/$/, "")) || titles.has(ofBook(s).split(", ")[0]) || /\bfairy tales\b/.test(ofBook(s)));
 
 const list = (Array.isArray(quotes) ? quotes : quotes.all || quotes.list || []);
-const said = list.filter((q) => names.has(`${plain(q.source)}|${plain(q.author)}`) && !slurs(q.text).length && !COARSE.test(q.text));
+const said = list.filter((q) => names.has(`${plain(q.source)}|${plain(q.author)}`) && !COARSE.test(q.text));
 /* The words of the songs and the rhymes are in their files. */
 const shutOf = (kind, dir) => readdirSync(dir).filter((f) => f.endsWith(".json")).flatMap((f) => { const d = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")); return Array.isArray(d) ? d.map((x) => [x.id || x.slug, x]) : d.id || d.slug ? [[d.id || d.slug, d]] : Object.entries(d); })
-  .filter(([id, x]) => id && x && x.chapters && (slurs(x.chapters).length || words(x.chapters).some((t) => COARSE.test(t)))).map(([id]) => `${kind}:${id}`);
+  .filter(([id, x]) => id && x && x.chapters && (x.kind === "ballad" || words(x.chapters).some((t) => COARSE.test(t)))).map(([id]) => `${kind}:${id}`);
 const shut = [...shutOf("song", "src/data/songs"), ...shutOf("rhyme", "src/data/rhymes")];
 
 /* The kinds a child has whole, or by the poems' own rule. */

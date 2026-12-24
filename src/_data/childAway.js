@@ -24,6 +24,8 @@ const AWAY = [
   /* Written for grown people, whole: every speech, the 1911 encyclopedia,
      and Wikipedia. */
   "speeches", "library/encyclopedia", "wikipedia",
+  /* A link somebody shared can hold a stranger's words. */
+  "s", "r",
   "contact", "contact-thanks", "board", "reviews", "thanks", "compare", "support", "desk",
 ];
 /* (Only the default is exported: the build takes a file with more as a
