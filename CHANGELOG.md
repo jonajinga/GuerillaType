@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 847: what is a person's own at the camp (2026-12-23)
+
+- `assets/js/foot/mine.js`, asked for only by somebody whose profile wears something, uses a keyboard, or has friends kept. It draws the keyboard's own portrait (`keyboards/draw.js`), the beret, a medal, and the flag worn beside the codename.
+- `foot/mates.js` keeps up to two friends' pictures in the tab when a page reads `/friends`, so the camp asks the service for nothing. They are the pictures the service already sends, of people who follow back and have a public page. They show for that account alone, and never in a child's place.
+- The gate `footer`, part I, holds it.
+
 ## Release 846: four fires to choose in Keep the Fire (2026-12-24)
 
 - Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.
