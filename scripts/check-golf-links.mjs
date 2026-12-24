@@ -14,7 +14,9 @@
      D. The course loads when a round starts, and not before.
      E. With less motion the ball is at once where it falls.
 
-   Usage: BASE_URL=http://127.0.0.1:8765 npm run golf-links */
+   Usage: BASE_URL=http://127.0.0.1:8765 npm run golf-links
+   A sweep of the flashing alone, after a change to the scene:
+     SWEEP=768x1024,1440x900 WPM=20,75,100,180 npm run golf-links */
 import { chromium } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
 
@@ -48,23 +50,29 @@ await Promise.all([[390, 844, "short", 18], [390, 430, "long", 18], [320, 568, "
 }));
 
 console.log("\nA. flashing");
-const flash = async (view, over, holes) => {
+const flash = async (view, over, holes, wpm = 100) => {
   const { ctx, p, errors } = await open(view); await go(p);
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
-  const all = await p.evaluate(async ({ src, over, holes }) => {
+  const all = await p.evaluate(async ({ src, over, holes, wpm }) => {
     const make = new Function(`return (${src})`)(), { createLinks } = await import("/assets/js/games/course/links.js"), { ownFigure } = await import("/assets/js/games/own-figure.js"), at = document.querySelector(".gx-golf__scene"), w = at.clientWidth, h = at.clientHeight, box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;visibility:hidden`; document.body.append(box);
     const links = createLinks(box, { own: { id: "gate", who: "gorilla", figureOf: await ownFigure() } }), N = 34, out = []; links.resize(w, h, 1);
     for (const i of holes) {
       links.hole(i, N); links.step(1 / 60); links.whole(1); await new Promise((r) => setTimeout(r, 200));
       const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = make(cw, ch, z); let was = 0, hit = 0, f = 0;
-      for (; f < 60 * 9 && hit < 80; f++) { const t = f / 60, pos = Math.min(N, Math.floor((t * 500) / 60)); if (pos > was) { was = pos; links.key(pos, 0.12, pos % 6 === 0); if (over && pos % 11 === 0) { links.wrong(pos); links.back(pos, Math.floor(pos / 11)); } if (pos === N) links.strike(over); } if (was >= N) hit++; links.step(1 / 60); x.drawImage(links.whole(1), 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t); }
-      const s = n.sum(f / 60); out.push([i + 1, s.light.most, s.red.most]);
+      for (; f < 60 * 30 && hit < 80; f++) { const t = f / 60, pos = Math.min(N, Math.floor((t * wpm * 5) / 60)); if (pos > was) { was = pos; links.key(pos, 12 / wpm, pos % 6 === 0); if (over && pos % 11 === 0) { links.wrong(pos); links.back(pos, Math.floor(pos / 11)); } if (pos === N) links.strike(over); } if (was >= N) hit++; links.step(1 / 60); x.drawImage(links.whole(1), 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t); }
+      const s = n.sum(f / 60); out.push([i + 1, s.light.most, s.red.most, s.light.next]);
     }
     return out;
-  }, { src: counter.toString(), over, holes });
-  for (const [i, light, red] of all) chk(light <= 2 && red <= 2, `hole ${i}, ${view.width} px, ${over} over par: at most two flashes in a second`, `light ${light}, red ${red}`);
+  }, { src: counter.toString(), over, holes, wpm });
+  for (const [i, light, red, next] of all) chk(light <= 2 && red <= 2, `hole ${i}, ${view.width} px, ${over} over par, ${wpm} wpm: at most two flashes in a second`, `light ${light}, red ${red}; room ${light < 2 ? "ample" : next}`);
   chk(!errors.length, `${view.width} px: no page error`, errors.join(" | ")); await ctx.close();
 };
+const SWEEP = (process.env.SWEEP || "").split(",").filter(Boolean).map((q) => q.split("x").map(Number));
+if (SWEEP.length) {
+  const jobs = SWEEP.flatMap(([width, height]) => (process.env.WPM || "100").split(",").flatMap((wpm) => [0, 1, 2, 3].map((over) => [{ width, height }, over, [0, 1, 2, 3, 4, 5, 6, 7, 8], Number(wpm)])));
+  await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); }));
+  await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+}
 await Promise.all([[0, 1, 2, 3, 4], [5, 6, 7, 8]].flatMap((h) => [flash({ width: 390, height: 844, dark: true }, 0, h), flash({ width: 1280, height: 800 }, 3, h)]));
 
 console.log("\nB. a key and its paint");

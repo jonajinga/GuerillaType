@@ -64,10 +64,10 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     const farWide = (f) => W + (len + 460) * f + 40;
     const lay = (f, o, paint) => { const wide1 = farWide(f), e = { wide: wide1, W, lead, len: len * f, end: lead + len * f, X: (q) => lead + q * len * f, at: (x) => (x - lead) / (len * f) }; return plane({ ...opt, wide: wide1, tall: 440, ...o, paint: (p) => { p.gap = W * 0.02 - 160; paint(p, e); if (o.later !== false) later(p, wide1, lead, len * f); } }); };
     planes = {
-      capes: lay(0.1, { far: 0.36, seed: 8, later: false }, land.far), hills: lay(0.22, { far: 0.2, seed: 11, tall: 480, blur: 16 }, land.mid),
+      capes: lay(0.1, { far: 0.36, seed: 8, later: false }, land.far), hills: lay(0.22, { far: 0.2, seed: 11, tall: 480, blur: 26 }, land.mid),
       /* Evening comes to where the race ends first: its windows are lit. */
-      town: lay(0.55, { L: { ...L, lamps: Math.max(0.85, L.lamps) }, far: 0.16, seed: 31, blur: 30 }, land.front),
-      near: lay(1, { seed: 21, blur: 40 }, land.near), grass: lay(1.35, { tall: 40, seed: 41, later: false }, land.nearest),
+      town: lay(0.55, { L: { ...L, lamps: Math.max(0.85, L.lamps) }, far: 0.16, seed: 31, blur: 64 }, land.front),
+      near: lay(1, { seed: 21, blur: 110 }, land.near), grass: lay(1.35, { tall: 40, seed: 41, blur: 130, later: false }, land.nearest),
     };
     water = sheet(host, w, (SEA + 2) * S, Math.min(res, 1.25)); for (const q of ["capes", "hills", "town", "near", "grass"]) host.append(planes[q].el);
     water.cv.style.display = land.sea ? "" : "none";
@@ -91,7 +91,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
 
   const ev = {
     key(i) { st.key = 0.14; st.quick = true; st.finger = i % 5; if (i % 2 === 0) puff(st.you - 56, -NEAR - 2, 1, ground()); },
-    word(clean) { st.hopV = Math.max(st.hopV, 46); puff(st.you - 60, -NEAR - 14, 2, L.night ? "150,146,170" : "222,218,214", 0.7); st.clean = clean ? st.clean + 1 : 0; if (st.clean && st.clean % 4 === 0 && gulls.length < 4) gulls.push({ x: -150, y: -290 - Math.random() * 30, i: gulls.length, at: Math.random() * 6, off: 0 }); },
+    word(clean) { st.hopV = Math.max(st.hopV, 46 - 26 * (st.haste || 0)); puff(st.you - 60, -NEAR - 14, 2, L.night ? "150,146,170" : "222,218,214", 0.7); st.clean = clean ? st.clean + 1 : 0; if (st.clean && st.clean % 4 === 0 && gulls.length < 4) gulls.push({ x: -150, y: -290 - Math.random() * 30, i: gulls.length, at: Math.random() * 6, off: 0 }); },
     wrong() { st.slip = 1; st.clean = 0; puff(st.you - 44, -NEAR, 7, ground(), 1.5); for (const b of gulls) b.off = 1; },
     win() { st.over = 1; st.glad = 1; st.wonAt = st.t; if (!reduced) for (let i = 0; i < 90; i++) bits.push({ x: len + (Math.random() - 0.5) * 420, y: -250 - Math.random() * 90, vx: (Math.random() - 0.5) * 60, vy: 20 + Math.random() * 60, a: Math.random() * 6, k: ["#d8433b", "#f2b33d", "#3f8f86", "#f3e8d2", "#4c6fb5"][i % 5], t: -Math.random() * 0.5 }); },
     lose() { st.over = 2; st.sad = 1; },
@@ -117,9 +117,10 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     const near = Math.max(0, 1 - Math.abs(len - Math.max(st.you, st.rival)) / 700); for (const f of folk) f.up += ((near > 0.12 ? 1 : 0.1) - f.up) * Math.min(1, dt * 4);
     if (!st.over) { const d = Math.sign(st.you - st.rival); if (Math.abs(st.you - st.rival) > 24 && d !== st.side) { if (st.side) onEvent(d > 0 ? "pass" : "passed"); st.side = d; } }
     st.near = near;
-    /* The land blurs little by little from about 15 wpm to 40, and clears
-       again slowly: sharp things that rush by flicker. */
-    st.haste = reduced ? 0 : Math.max(smooth(34, 84, st.v), (st.haste || 0) - dt * 0.7); if (planes) for (const q of ["near", "town", "hills"]) planes[q].soft(st.haste);
+    /* The land blurs little by little from about 15 wpm, and wholly by 105, and
+       clears again slowly: sharp things that rush by flicker.
+       It blurs most by the town, where most goes by at once. */
+    st.haste = reduced ? 0 : Math.max(Math.min(1, smooth(34, 84, st.v) * (0.62 + 0.3 * Math.min(1, near * 1.8)) + 0.38 * smooth(110, 220, st.v)), (st.haste || 0) - dt * 0.7); if (planes) for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(st.haste);
   }
 
   const sea = (g, from) => seaOn(g, { L, k, W, t: reduced ? 0 : st.t, from, boats });
@@ -160,18 +161,18 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     const drift = Array.from({ length: 15 }, (_, i) => ({ p: i / 15, y: (i * 7) % 9, r: 3 + ((i * 5) % 4) }));
     return {
       rival: go(rival, under, 0.94, { slow: { v: 60, loop: 0.74 }, fast: { v: 250, loop: 0.37 }, glad: { v: 40, loop: 0.7, glad: 1 } }),
-      dust: film(under, [-190, -62, 230, 76], S, 1, 12, (c, i) => { for (const q of drift) { const p = (q.p + i / 12) % 1, a = Math.sin(Math.PI * Math.min(1, p * 1.2)) * (1 - p); c.fillStyle = `rgba(${land.dust[0]},${0.6 * a * (L.night ? 0.5 : 1)})`; c.beginPath(); c.ellipse(-52 - p * 118, -8 - p * 20 - q.y, q.r * 1.3 + p * 13, q.r * 0.8 + p * 8, 0, 0, TAU); c.fill(); } }),
+      dust: film(under, [-190, -62, 230, 76], S, 1, 12, (c, i) => { for (const q of drift) { const p = (q.p + i / 12) % 1, a = Math.sin(Math.PI * Math.min(1, p * 1.2)) * (1 - p); c.fillStyle = `rgba(${land.dust[0]},${0.42 * a * (L.night ? 0.5 : 1)})`; c.beginPath(); c.ellipse(-52 - p * 118, -8 - p * 20 - q.y, q.r * 1.3 + p * 13, q.r * 0.8 + p * 8, 0, 0, TAU); c.fill(); } }),
       you: go(you, over, 1.06, { slow: { v: 60, loop: 0.74 }, fast: { v: 250, loop: 0.37 }, slip: { v: 160, loop: 0.5, struck: 0.8, lean: 0.1 }, glad: { v: 40, loop: 0.57, glad: 1 } }),
       gulls: ((one) => [one, one.clone(), one.clone(), one.clone()])(film(high, [-26, -24, 52, 40], S, res, 10, (c, i) => { g = c; gull(0, 0, 0.95, Math.sin((i / 10) * TAU)); })),
     };
   }
-  const jolt = (rate, v) => (reduced ? 0 : Math.abs(Math.sin(st.t * rate)) * 0.8 * Math.min(1, v / 90));
+  const jolt = (rate, v) => (reduced ? 0 : Math.abs(Math.sin(st.t * rate)) * 0.8 * Math.min(1, v / 90) * (1 - 0.6 * (st.haste || 0)));
   const mine = () => ({ t: st.t, v: st.v, roll: st.roll, hop: st.hop + jolt(15, st.v), tilt: st.tilt, lean: st.sad * 0.12, glad: st.glad, struck: st.slip, key: st.key, finger: st.finger });
   const theirs = () => { const gap = st.rival - st.you; return { t: st.t + 3, v: st.rv, roll: st.rroll, hop: jolt(13, st.rv), tilt: 0, lean: 0, glad: st.over === 2 ? 1 : 0, look: Math.abs(gap) < 170 && gap > 0 ? -0.6 : 0 }; };
   /* People at the rope come clear as the car slows, as the land does. */
   const clear = () => 1 - 0.88 * (st.haste || 0);
   function people(g, X0) { g.save(); g.globalAlpha = clear(); for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(st.t * 5 + f.at)) * 5 * f.up * (st.near || 0); if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: f.up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(st.t * 6 + f.at)) }); } g.restore(); planks(g, k, Math.max(-10, X0 + folk[0].x - 26), W + 10, -ROAD + 3); }
-  function motes(g, X) { for (const p of dust) { const a = (1 - p.t / p.l) * Math.max(0, Math.min(1, (p.x - st.you + 180) / 60)); g.fillStyle = `rgba(${p.c},${0.42 * a * (L.night ? 0.5 : 1)})`; g.beginPath(); g.ellipse(X + p.x, p.y, p.r * 1.3, p.r * 0.8, 0, 0, TAU); g.fill(); } }
+  function motes(g, X) { for (const p of dust) { const a = (1 - p.t / p.l) * Math.max(0, Math.min(1, (p.x - st.you + 180) / 60)); g.fillStyle = `rgba(${p.c},${0.26 * a * (L.night ? 0.5 : 1)})`; g.beginPath(); g.ellipse(X + p.x, p.y, p.r * 1.3, p.r * 0.8, 0, 0, TAU); g.fill(); } }
   function flock(x, y) { for (const b of gulls) gull(x + b.x, y + b.y + (reduced ? 0 : Math.sin(st.t * 2 + b.at) * 5), 0.95, reduced ? 0.3 : Math.sin(st.t * 9 + b.at)); }
   function above(to, X0) {
     g = to;
@@ -189,6 +190,6 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
   return {
     resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res }; }, L,
     /* The photograph: the line, as it is at this moment. */
-    photo() { for (const q of ["near", "town", "hills"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); return out; },
+    photo() { for (const q of ["near", "town", "hills", "grass"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); return out; },
   };
 }

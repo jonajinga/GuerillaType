@@ -57,20 +57,21 @@ export function plane({ wide, tall, u, res, L, far = 0, seed = 1, blur = 0, pain
     const w = Math.min(TILE, big.width - x); sc.clearRect(0, 0, 64, 64); sc.drawImage(big, x, 0, w, big.height, 0, 0, 64, 64); const a = sc.getImageData(0, 0, 64, 64).data; let top = -1; for (let i = 3; i < a.length; i += 4) if (a[i]) { top = Math.floor(i / 256); break; } if (top < 0) continue;
     const cut = Math.floor((Math.max(0, top - 1) / 64) * big.height), t = canvas(w, big.height - cut); t.getContext("2d").drawImage(big, -x, -cut); tiles.push({ t, x: x / k, w: w / k, h: (big.height - cut) / k });
   }
-  const smeared = !blur ? [] : tiles.map((v) => { const t = canvas(v.t.width, v.t.height), c2 = t.getContext("2d"), x0 = v.x * k, top = big.height - v.t.height, n = 12; c2.globalCompositeOperation = "lighter"; c2.globalAlpha = 1 / n; for (let i = 0; i < n; i++) c2.drawImage(big, -x0 + ((i + 0.5) / n - 0.5) * blur * k, -top); return { t, x: v.x, w: v.w, h: v.h }; });
+  /* Smooth from side to side, so a quarter of the width holds it all. */
+  const smeared = !blur ? [] : tiles.map((v) => { const q = 0.25, t = canvas(Math.ceil(v.t.width * q), v.t.height), c2 = t.getContext("2d"), x0 = v.x * k, top = big.height - v.t.height, n = 28; c2.scale(t.width / v.t.width, 1); c2.globalCompositeOperation = "lighter"; c2.globalAlpha = 1 / n; for (let i = 0; i < n; i++) c2.drawImage(big, -x0 + ((i + 0.5) / n - 0.5) * blur * k, -top); return { t, x: v.x, w: v.w, h: v.h }; });
   big.width = big.height = 1;
   /* On the page a plane is one element that the browser slides: a frame then
      costs a change of place and no painting. Tiles out of sight are put out. */
   const el = document.createElement("div"); el.style.cssText = `position:absolute;left:0;bottom:0;width:${wide * u}px;height:${tall * u}px;will-change:transform`;
-  let was = null; const sharp = document.createElement("div"), fast = document.createElement("div"); sharp.style.cssText = fast.style.cssText = "position:absolute;inset:0"; fast.style.display = "none"; el.append(sharp); if (blur) el.append(fast); let much = 0;
+  let was = null; const sharp = document.createElement("div"), fast = document.createElement("div"); sharp.style.cssText = fast.style.cssText = "position:absolute;inset:0"; fast.style.display = "none"; if (blur) el.append(fast); el.append(sharp); let much = 0;
   for (const v of [...tiles, ...smeared]) { v.t.style.cssText = `position:absolute;bottom:0;left:${v.x * u}px;width:${v.w * u + 0.5}px;height:${v.h * u}px`; v.on = true; (smeared.includes(v) ? fast : sharp).append(v.t); const own = v.t; still(own, (i) => { v.t = i; }); }
   return {
     smokes, wide, tall, el,
     place(from, W) { const px = Math.round(-from * u * res) / res; if (px === was) return; was = px; el.style.transform = `translate3d(${px.toFixed(2)}px,0,0)`; for (const v of [...tiles, ...smeared]) { const x = v.x - from, on = x < W + 160 && x + v.w > -160; if (on !== v.on) { v.on = on; v.t.style.display = on ? "" : "none"; } } },
     /* `from` is the plane's x at the stage's left edge; W is the stage's
        width; both in units, on a context scaled to units with y 0 the foot. */
-    soft(q) { q = blur ? Math.round(q * 20) / 20 : 0; if (q === much) return; much = q; fast.style.display = q ? "" : "none"; fast.style.opacity = q; sharp.style.display = q === 1 ? "none" : ""; },
-    draw(g, from, W) { for (const [list, a] of [[tiles, much === 1 ? 0 : 1], [smeared, much]]) if (a) { const was = g.globalAlpha; g.globalAlpha = a; lay(g, list, from, W); g.globalAlpha = was; } },
+    soft(q) { q = blur ? Math.round(q * 20) / 20 : 0; if (q === much) return; much = q; /* The smear lies under, and the sharp land fades from over it, so the ground stays whole and nothing goes at one step. */ fast.style.display = q ? "" : "none"; fast.style.opacity = Math.min(1, q * 3); sharp.style.display = q === 1 ? "none" : ""; sharp.style.opacity = 1 - q; },
+    draw(g, from, W) { for (const [list, a] of [[smeared, Math.min(1, much * 3)], [tiles, 1 - much]]) if (a) { const was = g.globalAlpha; g.globalAlpha = a; lay(g, list, from, W); g.globalAlpha = was; } },
   };
   function lay(g, list, from, W) { for (const v of list) { const x = v.x - from; if (x > W || x + v.w < 0) continue; g.drawImage(v.t, x, -v.h, v.w + 0.6, v.h); } }
 }
