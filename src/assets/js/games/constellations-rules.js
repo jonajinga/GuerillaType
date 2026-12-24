@@ -17,6 +17,11 @@ export const CLEAR = Object.freeze([1, 0.6, 0.35, 0.12]);
    straight one, as in the library. */
 export const fold = (c) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'");
 
+/* A figure's story, as its file writes it (figures/): a line for each star, in
+   the order the stars go up, the star's letter first. `after` is what the end
+   card says. The words are the site's own. */
+export const tale = (con, lines, after) => Object.freeze({ con, lines: lines.trim().split("\n").map((v) => { const t = v.trim(), i = t.indexOf(" "); return [t.slice(0, i), t.slice(i + 1)]; }), after });
+
 export function telling(story) {
   const lines = story.lines.map((l) => l[1]);
   const s = { line: 0, at: 0, slips: 0, bad: false, clears: [], done: false, lines };

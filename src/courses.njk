@@ -6,8 +6,8 @@ permalink: /courses/
 pageSlug: courses
 ---
 {#- Subjects (plans/stories-and-courses.md, C1): each with its units in
-    groups, folded to one card with a picture that never changes and the
-    count of its units done. While there is one subject it stands open. A
+    groups, folded to one card with a picture that never changes and,
+    once a unit is done, the count of them. While there is one subject it stands open. A
     unit done has a check, the next one a dot, and one whose check has come
     back says so (pages/courses-page.js; story/check.js, dueUnits). The
     switch keeps checks from coming back, and is shown once a unit is done:
@@ -20,7 +20,7 @@ pageSlug: courses
 <details class="subject" data-subject="{{ s.id }}"{% if subjects.length == 1 %} open{% endif %}>
   <summary class="subject__card">
     <span class="unit-card__pic" aria-hidden="true">{{ s.cover | safe }}</span>
-    <span class="subject__words"><h2 class="subject__title" id="subject-{{ s.id }}">{{ s.title }}</h2><span class="subject__done" data-subject-done>0/{{ s.units.length }}</span><span class="subject__due" data-subject-due hidden>Check due</span></span>
+    <span class="subject__words"><h2 class="subject__title" id="subject-{{ s.id }}">{{ s.title }}</h2><span class="subject__done" data-subject-done hidden>0/{{ s.units.length }}</span><span class="subject__due" data-subject-due hidden>Check due</span></span>
     {% inlineSvg "chevron-down" %}
   </summary>
   {%- for g in s.groups %}

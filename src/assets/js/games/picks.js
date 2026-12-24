@@ -8,11 +8,9 @@ export function gamePicks(root = globalThis.document) {
   const set = (id) => { now = id; for (const b of all) b.setAttribute("aria-pressed", b.dataset.gxPick === id ? "true" : "false"); };
   const draw = () => { const rest = ids.filter((id) => id !== now); set(rest[Math.floor(Math.random() * rest.length)] || ids[0] || ""); };
   for (const b of all) b.addEventListener("click", () => { held = true; set(b.dataset.gxPick); });
-  /* The page may have drawn one already, before this code came. */
-  const shown = all.find((b) => b.getAttribute("aria-pressed") === "true");
-  if (shown) now = shown.dataset.gxPick; else draw();
+  draw();
   return {
-    get now() { return now; },
+    get now() { return now || undefined; },
     /* For a round: the one shown, then another after it. */
     take() { if (used && !held) draw(); used = true; return now || undefined; },
   };

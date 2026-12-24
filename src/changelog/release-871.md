@@ -1,7 +1,7 @@
 ---
 release: 871
 date: 2026-12-24
-order: 904
+order: 905
 title: "Fewer words in Settings, duels, and groups"
 labels: [settings, look-and-sound]
 ---

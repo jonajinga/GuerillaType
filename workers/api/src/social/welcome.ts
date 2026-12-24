@@ -31,7 +31,7 @@ export async function putWelcome(env: Env, userId: string, handle: string): Prom
   ).bind(welcomeId(userId), userId, userId, WELCOME_KIND, JSON.stringify({ handle }), nowIso()).run();
 }
 
-/* The owner's handle to name in the P.S., or "" when OWNER_ACCOUNT is
+/* The owner's handle to name in the last lines, or "" when OWNER_ACCOUNT is
    unset, names no account, or is this account itself. */
 export async function ownerHandleFor(env: Env, userId: string): Promise<string> {
   const owner = env.OWNER_ACCOUNT || "";
@@ -46,7 +46,7 @@ export async function ownerHandleFor(env: Env, userId: string): Promise<string> 
 }
 
 /* The dispatch as the Field Post shows it, with the owner's picture
-   beside the P.S.: the one the owner chose, as this account may see it
+   beside those lines: the one the owner chose, as this account may see it
    (social/pictures.ts), the same picture as anyone's (release 205), or
    none. */
 export async function welcomeFor(env: Env, userId: string, handle: string) {

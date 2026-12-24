@@ -1,7 +1,7 @@
 ---
 release: 867
 date: 2026-12-24
-order: 900
+order: 901
 title: "Relays and camp races, drawn"
 labels: [compete]
 accounts: true

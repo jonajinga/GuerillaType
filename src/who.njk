@@ -27,6 +27,14 @@
     <div class="glist__group"><ul class="glist__rows" id="who-list"></ul></div>
   </div>
 
+  {#- Things put aside and never put back (room-recover.js). -#}
+  <div class="glist" id="who-kept" hidden>
+    <div class="glist__group">
+      <div class="glist__rows"><button type="button" class="glist__row" id="who-kept-go"><span class="glist__label"></span></button></div>
+      <p class="glist__footnote" id="who-kept-note" role="status"></p>
+    </div>
+  </div>
+
   <section class="glist" id="who-back" aria-labelledby="who-back-h" hidden>
     <div class="glist__group">
       <h2 class="glist__title" id="who-back-h" tabindex="-1">Open your own place</h2>

@@ -266,28 +266,24 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fall--single .gx-fall__bar{grid-column:1 / -1}
 
 /* ── Typing Race ─────────────────────────────────────────────── */
-.gx-race{display:flex;flex-direction:column;justify-content:center;gap:var(--space-3)}
-.gx-race__track{display:flex;flex-direction:column;gap:var(--space-2)}
-.gx-race__lane{display:flex;align-items:center;gap:var(--space-3)}
-.gx-race__who{flex:0 0 3.5rem;font-size:var(--fs-200);color:var(--fg-2)}
-.gx-race__road{position:relative;flex:1 1 auto;height:48px;border-bottom:1px dashed var(--rule);border-right:3px solid var(--fg-0)}
-.gx-race__car{position:absolute;left:0;bottom:4px;display:flex;will-change:transform;color:var(--fg-0)}
-.gx-race__car .icon{width:34px;height:34px}
-.gx-race__car[data-who="ghost"]{color:var(--fg-2)}
-.gx-race__note{margin:0;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
-/* The record: whose run the ghost is, over the race and on the end card. */
-.gx-race__note:has(.icon),.gx-race__whose{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.gx-arena > .gx-race{max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:#6d8fa4}
+.gx-race__road{position:absolute;inset:0;overflow:hidden;contain:strict}
+/* Whose run the record is, on a plate over the road and on the end card. */
+.gx-race__note{position:absolute;left:50%;bottom:var(--space-2);transform:translateX(-50%);width:max-content;max-width:calc(100% - var(--space-5));margin:0;padding:var(--space-1) var(--space-3);border-radius:var(--radius-sm);background:var(--bg-0);color:var(--fg-0);font-size:var(--fs-200)}
+.gx-race__note,.gx-race__whose{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;overflow-wrap:anywhere}
+/* The photograph of the finish, over the end card's title. */
+.gx-photo{display:block;width:min(100%,24rem);height:clamp(7rem,18vh,14rem);object-fit:cover;object-position:50% 78%;margin:0 auto var(--space-4);border:6px solid #fffdf6;box-shadow:0 6px 18px rgba(20,14,24,.3);transform:rotate(-1.5deg)}
+.gx-photo--golf{width:auto;max-width:100%;height:auto;max-height:15rem;margin-block:var(--space-5)}
 .gx-race__whose{margin:var(--space-3) 0;font-size:var(--fs-200);color:var(--fg-2)}
 .gx-race__note .icon,.gx-race__whose .icon{flex:none;width:1rem;height:1rem;margin-inline-end:var(--space-2)}
-.gx-arena[data-compact] .gx-race__road{height:34px}
-.gx-arena[data-compact] .gx-race__car .icon{width:26px;height:26px}
 .gx-arena[data-compact] .gx-race__note{display:none}
 .gx-typed--tape{padding:0;position:relative}
 .gx-tape__win{flex:0 0 auto;width:calc(var(--gx-cell, 14px) * var(--gx-cols, 20));margin:0 auto;overflow:hidden}
 .gx-tape{display:flex;white-space:pre;font-size:var(--gx-tape,22px);will-change:transform}
-/* A phone: three lines, the current one in the middle. */
-.gx-typed--lines{height:calc(var(--gx-lh, 34px) * 3 + 4px)}
-.gx-typed--lines .gx-tape__win{height:calc(var(--gx-lh, 34px) * 3)}
+/* Whole lines: three on a phone, with the current one in the middle, two on a
+   computer, and one when the screen is short. */
+.gx-typed--lines{height:calc(var(--gx-lh, 34px) * var(--gx-rows, 2) + 4px);min-height:0}
+.gx-typed--lines .gx-tape__win{height:calc(var(--gx-lh, 34px) * var(--gx-rows, 2))}
 .gx-typed--lines .gx-tape{display:block;transition:transform .12s ease-out}
 .gx-tape__line{display:flex;align-items:center;height:var(--gx-lh, 34px)}
 .gx[data-reduced] .gx-typed--lines .gx-tape,:root[data-motion="off"] .gx-typed--lines .gx-tape{transition:none}
@@ -314,20 +310,24 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* ── Typing Golf (games/golf.js): the hole's text set large, done
    letters dimmed and underlined, the cursor under the next one, a wrong
    key boxed and struck through, and a strip of the nine holes. ── */
-.gx-golf{display:flex;align-items:center;justify-content:center;overflow-y:auto}
-.gx-golf__box{width:100%;max-width:44rem;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3) var(--space-2)}
-.gx-golf__hole{margin:0;font-weight:var(--fw-semibold);color:var(--fg-0)}
-.gx-golf__par{margin-left:var(--space-2);font-weight:var(--fw-regular);color:var(--fg-1)}
+/* The hole as a picture, over the whole text of it, which never gives way:
+   the picture has the room the text leaves (games/golf.js, fit). */
+.gx-arena > .gx-golf{display:block;max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));overflow-y:auto}
+.gx-golf__scene{position:relative;overflow:hidden;contain:strict;background:#8fb4c0}
+.gx-golf__box{box-sizing:border-box;max-width:calc(44rem + 2 * var(--space-4));margin:0 auto;padding:var(--space-2) var(--space-4)}
 .gx-golf__text{margin:0;font-family:var(--font-typing);font-size:clamp(1.125rem,4.6vw,1.625rem);line-height:1.6;color:var(--fg-1);overflow-wrap:anywhere}
+.gx-golf__plate{position:absolute;inset:var(--space-2) var(--space-3) auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
+.gx-golf[data-bare] .gx-golf__plate{display:none}
 .gx-golf__c.is-done{color:var(--fg-0)}
 .gx-golf__c.is-cur{color:var(--fg-0);box-shadow:inset 0 -3px 0 var(--fg-0)}
 .gx-golf__c.is-bad{color:var(--bad);background:var(--bg-3);box-shadow:inset 0 0 0 2px var(--bad);text-decoration:line-through;text-decoration-thickness:2px;padding:0 1px}
 .gx-golf__by{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
-.gx-golf__result{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.gx-golf__by[hidden]{display:none}
+.gx-golf__result{margin:0;padding:var(--space-1) var(--space-3);border-radius:var(--radius-sm);background:#fffdf6;color:#1b1713;font-size:var(--fs-400);font-weight:var(--fw-semibold)}
 .gx-golf__result[hidden]{display:none}
-.gx-golf__card{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;list-style:none;margin:0;padding:0}
-.gx-golf__slot{min-height:2rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:var(--radius-sm);font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:var(--fg-0)}
-.gx-golf__slot.is-now{border:2px solid var(--fg-0)}
+.gx-golf__card{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;width:min(100%,24rem);box-sizing:border-box;list-style:none;margin:0;padding:4px;border-radius:var(--radius-sm);background:#fffdf6}
+.gx-golf__slot{min-height:1.75rem;display:flex;align-items:center;justify-content:center;border:1px solid #cfc6b4;border-radius:4px;font-size:var(--fs-200);font-variant-numeric:tabular-nums;color:#1b1713}
+.gx-golf__slot.is-now{border:2px solid #1b1713}
 .gx-golf__strokes{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 /* The scorecard reads across: a column a hole, and the totals. */
 #gx[data-game="golf"] .gx-end__card{max-width:40rem}
@@ -358,27 +358,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* Flush with the card's edge, over its title. */
 .gx-scene-end{position:relative;height:clamp(9rem,26vh,16rem);margin:calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) var(--space-4);border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;background:#1b2358}
 @media (max-width:640px){.gx-scene-end{height:4.5rem;margin:calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) var(--space-3)}}
-/* The pictures on a start screen (games/picks.js). */
-.gx-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-2)}
-.gx-pick{display:flex;flex-direction:column;gap:2px;padding:3px;border:0;border-radius:var(--radius);background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-200);cursor:pointer}
-.gx-pick img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
-.gx-pick[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg-0);color:var(--fg-0);font-weight:var(--fw-semibold)}
-/* Typing Race's two choices, each a picture that opens the others. */
-.gx-folds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-3)}
-.gx-fold{display:flex;flex-direction:column;padding:0;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-weight:var(--fw-semibold);cursor:pointer;overflow:hidden}
-.gx-fold img{display:block;width:100%;height:auto;aspect-ratio:8 / 5;object-fit:cover}
-/* Alone, it is as wide as the page, and so not as tall for its width. */
-.gx-fold:only-child img{aspect-ratio:5 / 2}
-.gx-fold__say{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;box-sizing:border-box;min-height:44px;padding:var(--space-1) var(--space-3);text-align:left}
-.gx-fold .icon{flex:none;width:1.125rem;height:1.125rem}
-.gx-fold[aria-expanded="true"]{border-color:var(--fg-0);box-shadow:0 0 0 1px var(--fg-0)}
-.gx-fold[aria-expanded="true"] .icon{rotate:180deg}
-.gx-modes[hidden],.gx-picks[hidden]{display:none}
-.gx-modes--drawn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1)}
-.gx-modes--drawn:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (min-width:600px){.gx-modes--drawn{display:flex}}
-.gx-modes--drawn .gx-mode{padding:3px 3px var(--space-1)}
-.gx-modes--drawn .gx-mode img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
 /* ── Ciphers (games/ciphers.js): the sentence as cells, the plain letter
    above and the cipher letter small under it; a word never breaks, so a
    line wraps between words; a newly shown letter fades in (opacity
@@ -456,6 +435,30 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-end__best .results__chip-v{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
 .gx-end__stat--won dd{color:var(--good)}
 @media (forced-colors:active){.gx-end__best .results__chip{outline:1px solid CanvasText}}
+
+/* The pictures on a start screen (games/picks.js). */
+.gx-picks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-2)}
+.gx-pick{display:flex;flex-direction:column;gap:2px;padding:3px;border:0;border-radius:var(--radius);background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-200);cursor:pointer}
+.gx-pick img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
+.gx-pick[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg-0);color:var(--fg-0);font-weight:var(--fw-semibold)}
+/* Typing Race's two choices, each a picture that opens the others. */
+.gx-folds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--space-3)}
+.gx-fold{display:flex;flex-direction:column;padding:0;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-weight:var(--fw-semibold);cursor:pointer;overflow:hidden}
+.gx-fold img{display:block;width:100%;height:auto;aspect-ratio:8 / 5;object-fit:cover}
+/* Alone, it is as wide as the page, and so not as tall for its width. */
+.gx-fold:only-child img{aspect-ratio:5 / 2}
+.gx-fold__say{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;box-sizing:border-box;min-height:44px;padding:var(--space-1) var(--space-3);text-align:left}
+.gx-fold .icon{flex:none;width:1.125rem;height:1.125rem}
+.gx-fold[aria-expanded="true"]{border-color:var(--fg-0);box-shadow:0 0 0 1px var(--fg-0)}
+.gx-fold[aria-expanded="true"] .icon{rotate:180deg}
+.gx-modes[hidden],.gx-picks[hidden]{display:none}
+.gx-modes--drawn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1)}
+.gx-modes--drawn:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:600px){.gx-modes--drawn{display:flex}}
+.gx-modes--drawn .gx-mode{padding:3px 3px var(--space-1)}
+.gx-modes--drawn .gx-mode img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
+/* Five of them: only the chosen one shows its name. */
+#gx[data-game="race"] .gx-pick:not([aria-pressed="true"]) span{opacity:0}
 
 /* ── Fireworks (games/fireworks.js): a night sky of its own in both
    themes, the typed line under it in ink and paper ──

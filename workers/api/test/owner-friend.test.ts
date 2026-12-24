@@ -119,7 +119,7 @@ describe("the accounts made before", () => {
     const [d] = box.body.notices.filter((x: any) => x.kind === "owner_friend");
     expect(d.from).toBe(boss.u.handle);
     expect(d.ownerFriend.title).toBe(`You are now friends with ${boss.u.handle}`);
-    expect(d.ownerFriend.body).toEqual([`I am ${boss.u.handle}, and I built this place. Now that we are friends, you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`]);
+    expect(d.ownerFriend.body).toEqual([`I am ${boss.u.handle}, and I built this place. I have added you as a friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`]);
     expect(d.ownerFriend.links).toEqual([{ action: "duel", handle: boss.u.handle, label: "Send a duel" }]);
     expect((await call("GET", "/inbox/count", a.h)).body.unseen).toBe(1);
 

@@ -9,10 +9,10 @@ export default {
   rule: "Hit the boss together. Type rally to bring back a friend.",
   sizes: Array.from({ length: SEATS[1] - SEATS[0] + 1 }, (_, i) => ({ v: SEATS[0] + i, label: `${SEATS[0] + i} seats` })),
   hud: [["hearts", "Hearts"], ["boss", "Boss"], ["combo", "Combo"], ["rally", "Rallies"]],
-  sayStart: "Boss raid. Type words to hit the boss. When it winds up, finish your word or type the guard word.",
+  get sayStart() { return `${this.title}. ${game.startSay("battle")}`; },
 
   /* `room` is a room in this browser or the service's; `who(n)` names a seat. */
-  async start({ api, room, who, say }) {
+  async start({ api, size, room, who, say, seatArt }) {
     const seat = raidSeat({
       n: room.n, seed: room.seed, order: room.order, now: room.now, send: room.send, who,
       tell(what, name) {
@@ -22,10 +22,12 @@ export default {
         if (what === "rallied") say(`You brought back ${name}.`);
       },
     });
+    /* Who stands before the beast: each seat's picture and mark. */
+    if (seatArt) seat.party = { me: room.n, seats: Array.from({ length: size }, (_, n) => seatArt(n)) };
     const round = await game.create(api, "battle", seat);
     return {
       round,
-      hear(st) { seat.hear(st, round.battle, round); api.hud("rally", st.rallies); },
+      hear(st) { seat.hear(st, round.battle, round); round.room(st); api.hud("rally", st.rallies); },
       snapshot: () => ({ ...round.snapshot(), rally: seat.rally() }),
     };
   },

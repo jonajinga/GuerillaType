@@ -23,7 +23,7 @@ import { mulberry32 } from "../util/rng.js";
 import { FIELD } from "./constellation-field.js";
 import { lens, lay as flat } from "./constellations-place.js";
 import { plate, lay, roomOf } from "./constellations-draw.js";
-import { PICTURES } from "./constellations-pictures.js";
+import { pictureOf } from "./constellations-figures.js";
 
 const TAU = Math.PI * 2, D = Math.PI / 180, TINT = [[255, 249, 234], [255, 200, 150], [184, 208, 255]], BURST = [[C.SILVER, C.WHITE, C.GOLD], [C.ORANGE, C.GOLD, C.RED], [C.BLUE, C.SILVER, C.WHITE]];
 const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -33,7 +33,7 @@ export const MILKY = Array.from({ length: 180 }, (_, i) => { const l = i * 2, po
 const GRAIN = (() => { const rand = mulberry32(41), out = []; for (let i = 0; i < 5200; i++) { const [ra, dec, wide, much] = MILKY[Math.floor(rand() * 180)]; if (rand() > much) continue; const n = (rand() + rand() + rand() - 1.5) * wide * 1.5, m = (rand() - 0.5) * 4, a = rand() * TAU; out.push([ra + (Math.cos(a) * n + m) / Math.max(0.25, Math.cos(dec * D)), dec + Math.sin(a) * n, 0.1 + rand() * 0.22]); } return out; })();
 
 let known = 0;   // how slow this device has proved, for the next round
-export function createHeavens(box, { reduced = false, still = false } = {}) {
+export function createHeavens(box, { reduced = false, still = false, later = false } = {}) {
   const make = (shown = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (shown) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
   const back = make(), hang = make(), air = make(), front = make(), low = make(false), bg = back.getContext("2d"), hg = hang.getContext("2d");
   let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], lastGlow = -9, busyLow = false, slow = 0;
@@ -42,9 +42,10 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
   const rand = mulberry32(Math.floor(Math.random() * 2 ** 31));
 
   /* Dots to a point: fewer on a device that has proved slow. */
-  let sharp = 2, lean = 0;
+  let sharp = 2, lean = 0, built = "", builds = 0, waiting = null;
   function resize(nw, nh) {
-    if (!nw || !nh) return;
+    const as = `${nw} ${nh} ${sharp} ${window.devicePixelRatio}`; if (!nw || !nh || built === as) return;
+    built = as; builds++;
     w = nw; h = nh; u = Math.max(240, Math.min(760, Math.min(w * 1.05, h * 1.1))); dpr = Math.min(sharp, window.devicePixelRatio || 1); thick = Math.max(1.35, Math.min(2.2, u / 330));
     for (const c of [back, hang, front]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     /* `shared` keeps a dying spark from glittering fast: the willows beside a
@@ -53,14 +54,15 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
     sky = engine(air); ground = engine(low); low.style.width = low.style.height = ""; glows = []; lastGlow = -9;
     land = createScenery(hill, { w, h, dpr, hour: "night", season: "summer", weather: "clear", reduced, people: Math.max(5, Math.min(11, Math.round(w / 130))) });
     cut = null; if (fig) { view = frameOf(fig); from = null; paintSky(view); }
+    if (waiting) { const f = waiting; waiting = null; open(...f); }
     land.draw(front.getContext("2d"), t, 0.016, { u, under: [back, air] });
   }
   /* The part of the sky a figure stands in, so that its picture fits above
      the hill. */
-  const floor = () => h - Math.min(158 * land.S, h * 0.32);
+  const floor = () => h - Math.min(158 * (land ? land.S : 1), h * 0.32);
   function frameOf(f) {
     /* The four sides of the figure and its picture, as they lean. */
-    const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), room = PICTURES[f.con] ? roomOf(PICTURES[f.con]) : null;
+    const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), pic = pictureOf(f.con), room = pic ? roomOf(pic) : null;
     const round = room ? Array.from({ length: 24 }, (_, i) => { const x = Math.cos((i / 24) * TAU), y = Math.sin((i / 24) * TAU); return lean ? [x * (x > 0 ? room[1] : room[3]) * 1.18, y * (y > 0 ? room[2] : room[0]) * 1.18] : [x * (x > 0 ? room[1] : room[3]), y * (y > 0 ? room[2] : room[0])]; }) : [];
     const X = [...l.stars, ...round].map(([x, y]) => [x * co - y * si, x * si + y * co]), far = (q, s) => Math.max(...X.slice(0, l.stars.length).map((v) => v[q] * s + 0.07), ...X.slice(l.stars.length).map((v) => v[q] * s));
     const R = [far(1, -1), far(0, 1), far(1, 1), far(0, -1)], top = Math.max(14, h * 0.035), high = floor() - top - 4, wide = Math.min(w - 28, 760), r = Math.min(wide / (R[1] + R[3]), high / (R[0] + R[2]));
@@ -92,6 +94,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
 
   /* Another figure: the sky turns to it. `go` is the order its stars go up. */
   function open(f, go, leans = 0) {
+    if (!land) { waiting = [f, go, leans]; return; }
     lean = leans;
     const old = fig && view; fig = f; L = flat(f); cut = null; view = frameOf(f); order = go; placed = f.stars.map(() => null); next = 0; whole = 0; sparks = []; Object.assign(rocket, { on: false, want: 0, at: 0, knock: 0 });
     /* The short way round, and no pole in the middle of the picture. */
@@ -146,7 +149,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
   function drawHang(dt) {
     const g = hg; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!fig || from) return;
     if (whole) {
-      const a = reduced ? 9 : t - whole; if (PICTURES[fig.con]) { cut = cut || plate(PICTURES[fig.con], { r: view.r, dpr, stars: L.stars }); lay(g, cut, view.x, view.y, reduced ? 1 : ease((a - 1.4) / 1.9), { stars: L.stars, turn: view.lean }); }
+      const a = reduced ? 9 : t - whole; const pic = pictureOf(fig.con); if (pic) { cut = cut || plate(pic, { r: view.r, dpr, stars: L.stars }); lay(g, cut, view.x, view.y, reduced ? 1 : ease((a - 1.4) / 1.9), { stars: L.stars, turn: view.lean }); }
       g.lineCap = "round"; g.lineWidth = thick * 0.95; const each = Math.min(0.16, 1.6 / fig.links.length);
       fig.links.forEach(([i, j], q) => { const k = ease((a - q * each) / 0.34); if (!k) return; const [x1, y1] = starAt(i), [x2, y2] = starAt(j), d = Math.hypot(x2 - x1, y2 - y1) || 1, gap = Math.min(d * 0.2, thick * 5), ux = (x2 - x1) / d, uy = (y2 - y1) / d, l = (d - gap * 2) * k; g.strokeStyle = "rgba(255,226,166,.72)"; g.beginPath(); g.moveTo(x1 + ux * gap, y1 + uy * gap); g.lineTo(x1 + ux * (gap + l), y1 + uy * (gap + l)); g.stroke(); });
     }
@@ -182,6 +185,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
   }
   let owed = 0;
   function step(dt) {
+    if (!land) return;
     /* Thirty pictures a second on a slow device, and the rest of the time is
        the keys'. */
     const now = performance.now(); if (calm === 2 && !reduced && owed === 0 && now - drawnAt < 25) { owed = dt; return; }
@@ -198,6 +202,8 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
     held += dt; if (reduced ? beat++ < 1 : ++beat % [1, 3, glows.length ? 12 : 40][calm] === 0) { land.draw(front.getContext("2d"), t, held, { glows, u, under: calm === 2 ? [back] : [back, air], low: busyLow ? low : null }); held = 0; }
     watch();
   }
-  resize(box.clientWidth, box.clientHeight);
-  return { resize, light, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front, glow]) if (c) c.remove(); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
+  /* A sky is dear to build. `later`: whoever asked for it gives its size
+     once the page has settled, and it is built then, once. */
+  if (!later) resize(box.clientWidth, box.clientHeight);
+  return { resize, light, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front, glow]) if (c) c.remove(); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, get builds() { return builds; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
 }

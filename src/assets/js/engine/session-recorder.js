@@ -8,6 +8,7 @@ import { packSplits, keptKeys } from "./endurance-analysis.js";
 import { lessonPassed } from "./course.js";
 import { updateActive, noteRun, takePendingRuns } from "../profiles.js";
 import { modelChanges } from "./model-seen.js";
+import { inChildRoom } from "../room.js";
 import { todayIso, localHourKey } from "../util/format.js";
 import { evaluate as evaluateAchievements, passing as achievementsPassing, ALIASES as ACHIEVEMENT_ALIASES } from "./achievements.js";
 import { SESSIONS_CAP, LESSON_RESULTS_CAP, SESSIONS_BY_LESSON_CAP, MISSED_WORDS_CAP, TRIGRAM_CAP, SESSIONS_SHRINK_STEPS, SLOW_WORDS_CAP } from "./limits.js";
@@ -897,6 +898,13 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      landed. The caller tells the person, and files no replay under an
      id that no profile holds. */
   if (!profile) return { profile: null, meta: { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null }, id: null, saved: false };
+
+  /* In a child's place, how often each letter was hit and missed goes to
+     this week's counts, which stay on this computer (key-weeks.js). */
+  try {
+    if (inChildRoom() && !entry.suspect && modelSerialized && modelSerialized.additive && localStorage.getItem("gt:key-weeks"))
+      import("../key-weeks.js").then((m) => m.count(profile.id, modelSerialized.additive.perCharDetail)).catch(() => {});
+  } catch { /* the run is kept without them */ }
 
   /* `id` is returned as well as stored on the entry: the caller needs
      it to file the keystroke log against this session in

@@ -88,6 +88,13 @@ export function mountListControls(opts) {
   const root = opts.root;
   const results = opts.results;
   if (!root || !results) return null;
+  /* A child's place (src/child-place-js.njk): the page as it was built
+     holds rows that are no part of it. */
+  const kid = typeof window !== "undefined" && window.__childBooks;
+  if (kid) {
+    for (const el of [...results.querySelectorAll(opts.rowSelector || ".lc-row")]) { const a = el.querySelector("a[href]"); if (a && !kid.open(a.href)) el.remove(); }
+    root.dataset.childBooks = "";
+  }
   const page = root.dataset.lc;
   const one = root.dataset.lcOne || "item", many = root.dataset.lcMany || "items";
   const pageSize = Number(root.dataset.lcPage) || opts.pageSize || 200;

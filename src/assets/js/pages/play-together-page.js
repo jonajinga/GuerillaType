@@ -346,6 +346,7 @@ const api = {
   get weight() { return paceWeight(pace); },
   get pace() { return pace; }, get width() { return W; }, get height() { return H; }, get gameMs() { return ms; },
   sound: (name, opts) => player.play(name, opts),
+  soundBus: () => player.bus(),
   nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : /^[a-z]$/.test(baseLetter(ch)) ? baseLetter(ch) : ch); },
   streak() {},
   end(out) { finish(out); },
@@ -378,7 +379,7 @@ function layout() {
   a.style.top = `${Math.round(top)}px`; a.style.height = `${h}px`;
   a.toggleAttribute("data-cover", cover); a.toggleAttribute("data-compact", h < 440); a.toggleAttribute("data-tiny", h < 250);
   const r = stage.getBoundingClientRect();
-  if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); if (round) round.resize(); }
+  if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); if (round) round.resize(W, H); }
 }
 for (const [t, e] of [[window, "resize"], [window.visualViewport, "resize"], [window.visualViewport, "scroll"]]) if (t) t.addEventListener(e, layout);
 document.addEventListener("touchmove", (e) => { if (!$("tg-arena").hidden && !(e.target.closest && e.target.closest(".vkbd"))) e.preventDefault(); }, { passive: false });
@@ -402,9 +403,9 @@ async function begin() {
   right = wrong = ms = 0; clock = activeClock(); final = null; costs.length = 0;
   if (net) begun = info().round;
   room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
-  live = await game.start({ api, size, room, who, say });
+  live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n) }) });
   round = live.round;
-  round.resize();
+  round.resize(W, H);
   setRunning(true);
   state = "play";
   say(game.sayStart);
@@ -419,7 +420,7 @@ function loop(ts) {
   let dt = Math.max(0, ts - lastTs) * rate();
   lastTs = ts;
   const t0 = performance.now();
-  for (let n = 0; dt > 0 && n < 400; n++) { const d = Math.min(50, dt); dt -= d; ms += d; round.frame(d); if (state !== "play") return; }
+  for (let n = 0; dt > 0 && n < 400; n++) { const d = Math.min(50, dt); dt -= d; if (!live.ended) ms += d; /* the end being shown is not play */ /* drawn once, at the last piece */ round.frame(d, ms, dt <= 0); if (state !== "play") return; }
   const left = room.start - room.now(), n = Math.ceil(left / 1000);
   $("tg-count").hidden = !(n > 0 && n <= 3);
   if (!$("tg-count").hidden && $("tg-count").textContent !== String(n)) { $("tg-count").textContent = String(n); player.play("countdown"); }
@@ -432,6 +433,7 @@ function loop(ts) {
 function onChar(raw) {
   if (state !== "play") return;
   for (const c of raw === "—" ? ["-", "-"] : [raw]) {
+    if (live.ended) return;
     clock.key(ms); player.key();
     const got = round.key(plainKey(c));
     if (got === "bad") { wrong++; player.play("wrong") || playMistake(); round.paintLine("", true); }
@@ -461,6 +463,7 @@ const CARD_QUIET_MS = 600;
 let endedAt = 0;
 function finish({ won = false, quit = false }) {
   if (state !== "play") return;
+  if (quit && live.ended) { quit = false; won = live.ended === "won"; }
   state = "ending";
   cancelAnimationFrame(raf);
   room.leave();

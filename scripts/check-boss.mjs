@@ -21,13 +21,23 @@
         is saved under its own key.
      G. The row: at every boss and every wind-up the word, the guard word
         and the next word are whole, on the screen, and clear of each
-        other; the boss never covers its rule.
+        other; the boss's name
+          and rule stand over its picture, whole; and each boss is seen
+          in the painted lair that is its own.
      H. Reduced motion: nothing on the stage moves.
      I. The live region says each boss, its rule, each word, and both
         choices of a wind-up.
      J. A round with no key ends lost, named for the boss.
      K. The game's own work in a frame is under 4 ms at the 95th
-        percentile.
+        percentile. The rounds here run at twice the speed and no more: at
+        four times, a frame held four frames' work, and One at a time read
+        4.2 and 4.3 ms by chance.
+     L. A key is seen soon where it is hardest: 390 by 500, as a phone is
+        with its keyboard up, two pixels to a point, the processor slowed
+        four times. From the
+        press to the paint, at most 40 ms at the middle and under 100 at
+        the slowest twentieth (plans/games-art.md). A tall window hid a
+        page that took twice as long here.
    SHOTS=dir keeps a picture of each boss and wind-up. */
 import { makeBattle, bossOrder, times, BOSSES, HEARTS, HEAL, STAGGER_MS, COUNTER, mult, letterWorth } from "../src/assets/js/games/boss-rules.js";
 import { GUARDS, SENTENCES, guardFor, sentencesFor } from "../src/assets/js/games/boss-words.js";
@@ -136,8 +146,8 @@ else {
   const SHOTS = process.env.SHOTS || "";
   const browser = await chromium.launch();
   const VIEWS = { phone: { width: 390, height: 500 }, desk: { width: 1440, height: 900 } };
-  async function open(view, { mode = "battle", theme = "light", reduced = false, rate = 1, touch = false } = {}) {
-    const ctx = await browser.newContext({ viewport: VIEWS[view], deviceScaleFactor: SHOTS ? 2 : 1, colorScheme: theme, reducedMotion: reduced ? "reduce" : "no-preference", hasTouch: touch });
+  async function open(view, { mode = "battle", theme = "light", reduced = false, rate = 1, touch = false, dots = SHOTS ? 2 : 1 } = {}) {
+    const ctx = await browser.newContext({ viewport: VIEWS[view], deviceScaleFactor: dots, colorScheme: theme, reducedMotion: reduced ? "reduce" : "no-preference", hasTouch: touch });
     const p = await ctx.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(String(e)));
     await p.addInitScript((r) => { window.__ttGameRate = r; }, rate);
@@ -152,12 +162,14 @@ else {
     const all = [".gx-bl__guard", ".gx-bl__word", ".gx-bl__next"].map(box).filter(Boolean), out = [];
     for (const x of all) if (x.l < 0 || x.r > innerWidth + 0.5 || x.b > innerHeight + 0.5) out.push(`${x.q} leaves the screen`);
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (all[i].l < all[j].r - 1 && all[j].l < all[i].r - 1) out.push(`${all[i].q} meets ${all[j].q}`);
-    const rule = box(".gx-boss__rule"), art = document.querySelector(".gx-boss__fig").getBoundingClientRect();
-    if (rule && ["idle", "wind"].includes(document.querySelector(".gx-boss__fig").dataset.pose) && art.top < rule.b - 2) out.push(`the boss covers its rule by ${Math.round(rule.b - art.top)} px`);
+    const stage = document.getElementById("gx-stage").getBoundingClientRect(), top = document.querySelector(".gx-boss__top"), s = window.__ttGame.snapshot();
+    for (const q of [".gx-boss__name", ".gx-boss__rule"]) { const r = box(q); if (!r || r.l < stage.left || r.r > stage.right + 0.5 || r.t < stage.top || r.b > stage.bottom) out.push(`${q} is not whole`); }
+    if (!(Number(getComputedStyle(top).zIndex) > 0)) out.push("the picture may cover the rule");
+    if (!s.art || s.art.lair !== s.bossId) out.push(`the lair is ${s.art ? s.art.lair : "not there"}`);
     return out;
   };
   async function playOut(view, opts, name) {
-    const { ctx, p, errors } = await open(view, { rate: opts.mode === "calm" ? 4 : 2, ...opts });
+    const { ctx, p, errors } = await open(view, { rate: 2, ...opts });
     const faults = new Set(), said = [], seen = new Set();
     await p.exposeFunction("__said", (t) => said.push(t));
     await p.evaluate(() => new MutationObserver(() => { const t = document.getElementById("gx-live").textContent.trim(); if (t) window.__said(t); }).observe(document.getElementById("gx-live"), { childList: true, characterData: true, subtree: true }));
@@ -177,7 +189,7 @@ else {
       const guarding = s.target === "guard" || (s.wind && [...s.word].length - s.typed > 3);
       const word = guarding ? [...s.guard].slice(s.guarded) : [...s.word].slice(s.typed, s.wind || s.bossId === "back" ? undefined : s.typed + 3);
       /* About 50 wpm in the round's own time, so the bosses get to wind up. */
-      for (const c of word) { await p.keyboard.press(c); if (opts.mode !== "calm") await p.waitForTimeout(95); }
+      for (const c of word) { await p.keyboard.press(c); await p.waitForTimeout(opts.mode === "calm" ? 30 : 95); }
     }
     await p.waitForTimeout(300);
     const end = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, costs: window.__ttGame.frameCosts().sort((a, b) => a - b), by: ((JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /profiles/.test(k) && localStorage.getItem(k).includes("byMode"))) || "null") || {}), JSON.stringify(localStorage)) }));
@@ -206,10 +218,35 @@ else {
   await Promise.all([
     playOut("phone", { theme: "light" }, "phone-light"),
     playOut("desk", { theme: "dark" }, "desk-dark"),
+  ]);
+  /* Not all at once: each times its own frames. */
+  await Promise.all([
     playOut("phone", { mode: "calm", theme: "dark", reduced: true }, "calm-phone-dark-still"),
     playOut("desk", { mode: "calm", theme: "light" }, "calm-desk-light"),
     lose(),
   ]);
+  /* By itself, since it times keys. */
+  {
+    const { ctx, p } = await open("phone", { rate: 1, dots: 2 });
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.click("#game-start");
+    await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight", null, { timeout: 30000 });
+    await p.evaluate(() => { window.__keys = []; window.__pressed = 0; addEventListener("keydown", () => { window.__pressed++; }, true); new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "keydown") window.__keys.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); });
+    for (const t0 = Date.now(); Date.now() - t0 < 25000;) {
+      const s = await snap(p);
+      if (s.state !== "play") break;
+      if (s.phase !== "fight" || !s.word) { await p.waitForTimeout(25); continue; }
+      await p.keyboard.press([...s.word][s.typed]);
+      await p.waitForTimeout(80);
+    }
+    /* The browser leaves out a key seen in under 16 ms. */
+    const { keys, pressed } = await p.evaluate(() => ({ keys: window.__keys, pressed: window.__pressed }));
+    const all = [...keys, ...Array(Math.max(0, pressed - keys.length)).fill(16)].sort((a, b) => a - b), at = (q) => all[Math.floor((all.length - 1) * q)];
+    chk(all.length > 60 && at(0.5) <= 40 && at(0.95) < 100, "L. on a slow phone with its keyboard up, a key is seen in 40 ms at the middle and under 100 at the slowest twentieth", `${at(0.5)} and ${at(0.95)} ms over ${all.length} keys`);
+    console.log(`      a key to its paint: ${at(0.5)} ms at the middle, ${at(0.95)} at the slowest twentieth, ${all.length} keys`);
+    await ctx.close();
+  }
   await browser.close();
 }
 console.log(`${passed} passed, ${failed} failed`);
