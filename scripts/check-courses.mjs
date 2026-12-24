@@ -188,6 +188,7 @@ else {
       const row = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).textContent();
       const badge = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).getAttribute("data-unit-state");
       out.push([await row() === "Done" && await badge() === "done", "E. the unit's card has a check, whatever the count"]);
+      out.push([await p.locator("#checks-back").isVisible(), "E. and with a unit done there is the switch that keeps checks from coming back"]);
       const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => `${e.textContent} ${e.getAttribute("aria-label")}`), next: [...document.querySelectorAll('[data-unit-state="next"]')].map((e) => e.closest("[data-unit]").dataset.unit), one: [...document.querySelectorAll(".unit-card__title,.unit-card__mark")].every((e) => e.scrollWidth <= e.clientWidth + 1), open: document.querySelector("[data-subject]").open, tall: Math.max(...[...document.querySelectorAll(".subject__card")].map((e) => Math.round(e.getBoundingClientRect().height))), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, e.querySelectorAll(".unit-card__pic svg").length, e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
       out.push([shelf.done[0] === `1/${SUBJECTS[0].units.length} 1 of ${SUBJECTS[0].units.length} units done` && J(shelf.next) === J(SUBJECTS.map((x) => x.units.find((y) => y.id !== u.id).id)) && shelf.one && shelf.tall <= 200, "E. the subject is one low card, and counts the units done, of those on the page, and the next one is marked", J(shelf.done)]);
       out.push([J(shelf.cards) === J(UNITS.map((x) => [x.u.id, 1, 0])) && J(shelf.groups) === J(SUBJECTS.flatMap((x) => x.groups.filter((g) => g.units.length > 1 || x.groups.length > 1).map((g) => [g.title, g.units.length]))) && shelf.h1 === "Subjects", "E. each unit stands by its own picture, which has no words, in groups named where they hold two or more", J(shelf)]);
@@ -227,6 +228,9 @@ else {
       out.push([k.runs === 0, "E. and the sentences are no run", J(k)]);
       const roles = await p.evaluate(() => ({ told: document.getElementById("unit-told").getAttribute("role"), by: document.getElementById("unit-answer").getAttribute("aria-labelledby"), more: document.getElementById("unit-answer").getAttribute("aria-describedby") }));
       out.push([roles.told === "status" && roles.by === "unit-ask" && roles.more === "unit-means", "F. the field is named by its question, and the answer is spoken", J(roles)]);
+      await p.goto(`${B}/courses/`, { waitUntil: "load" });
+      await p.waitForSelector('[data-unit-state="next"]');
+      out.push([!await p.locator("#checks-back").isVisible(), "E. before a unit is done there is no switch, since there is no check to come back"]);
       await close();
       return out;
     }),

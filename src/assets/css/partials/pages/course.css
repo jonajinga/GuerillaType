@@ -39,6 +39,7 @@
 }
 @media (forced-colors:active){[data-unit-state="next"]::before{background:CanvasText;forced-color-adjust:none}}
 .subjects__set{max-width:30rem}
+.subjects__set[hidden]{display:none}
 
 /* ---- the terms and the check ---- */
 .unit[data-unit-picture="off"][data-state="study"] .story__stage{display:none}
