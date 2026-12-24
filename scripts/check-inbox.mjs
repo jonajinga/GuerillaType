@@ -210,7 +210,7 @@ const wrEnv = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" };
 const mig = spawnSync(process.execPath, [WRANGLER, "d1", "migrations", "apply", "guerillatype", "--local", "--persist-to", stateDir],
   { cwd: join(ROOT, "workers", "api"), encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: wrEnv });
 if (mig.status !== 0) die("Could not apply the local D1 migrations:\n" + (mig.stdout || "") + (mig.stderr || ""));
-/* The owner's account, for the welcome dispatch's P.S. (W, below): one
+/* The owner's account, for the last lines of the welcome dispatch (W, below): one
    row made here and named by OWNER_ACCOUNT, as the secret names the
    owner's account in production. */
 const OWNER_ID = "gate-owner-0000-0000-000000000001", OWNER_HANDLE = "SteadyHeron007";
@@ -368,7 +368,7 @@ try {
       && w.paras.includes("GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels and boards.")
       && w.paras.includes("Type well, Comrade. The keyboard is the people's instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
     chk(w.items.length === 4 && w.items[3] === "Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them. Open your inbox and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
-    chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`, "the P.S. names the owner by handle and says the two start out as friends", w.ps);
+    chk(w.ps === `I am ${OWNER_HANDLE}, and I built this place. I have added you as a friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`, "its last lines name the owner by handle and say the two are friends", w.ps);
     chk(!w.beret, "and beside it the owner's own picture, if any, never the beret (November 29, 2026)");
     chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
       "and its one button, Send a duel, 44 px tall (no Add friend: they are friends already)", JSON.stringify(w.buttons));
