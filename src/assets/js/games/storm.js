@@ -106,6 +106,8 @@ export default {
     const scene = openStorm(stage.querySelector(".gx-storm__place"), { dark: onDark(), reduced: api.reduced }), st = scene.st;
     const S = createSound({ bus: api.soundBus, level: 1 }), N = scale(146.8, [0, 3, 5, 7, 10]), walk = walker(12);
     S.start(SEA_SOUND);
+    const lay = () => S.lay(() => { for (let i = 0; i < 3; i++) S.note(N(i), { ms: 330, peak: 0.2, wave: "triangle", parts: HARP, pan: 0.1, wet: 0.45 }); });
+    st.idle(lay);
 
     function paintHud() {
       api.hud("score", score.toLocaleString());
@@ -232,7 +234,7 @@ export default {
     }
 
     return {
-      start() { paintHud(); },
+      start() { lay(); paintHud(); },
       resize(w, h) {
         W = w; H = h;
         scene.resize(w, h);

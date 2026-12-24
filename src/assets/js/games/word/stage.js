@@ -180,7 +180,7 @@ export function createStage(box, { place, reduced = false, small = 0.8, shares =
     get lamps() { let v = L[names[0]] ? L[names[0]].lamps : 0; for (const n of names.slice(1)) if (amount[n] && L[n]) v += (L[n].lamps - v) * amount[n]; return v; },
     amount: (n) => amount[n] || 0, forget() { amount = {}; want = {}; tones.clear(); for (const n of names) for (const c of shown[n] || []) if (c && c.style && Array.isArray(shown[n])) { c.style.transition = "none"; c.style.opacity = 0; c.style.visibility = "hidden"; } if (w) mixNow(); },
     get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return ease2 < 1 ? 1 : 0; },
-    get scale() { return S * liveRes; }, remove() { el.remove(); },
+    get scale() { return S * liveRes; }, idle, remove() { el.remove(); },
   };
 }
 

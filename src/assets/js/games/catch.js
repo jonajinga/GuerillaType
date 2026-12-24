@@ -74,6 +74,8 @@ export default {
     const S = createSound({ bus: api.soundBus, level: 1 }), N = scale(196, [0, 2, 4, 7, 9]), walk = walker(11);
     let root = 0, shownLeft = -1;
     S.start(GROUND_SOUND);
+    const lay = () => S.lay(() => { for (let i = 0; i < 3; i++) S.note(N(i), { ms: 260, peak: 0.2, parts: WOOD, pan: 0.1, wet: 0.35 }); });
+    st.idle(lay);
     const banner = stage.querySelector(".gx-catch__banner");
 
     const widthOf = (text) => text.length * 0.6 * fs + 27;
@@ -239,6 +241,7 @@ export default {
 
     return {
       start() {
+        lay();
         paintHud();
         round.start(most());
       },

@@ -18,6 +18,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - games/word/stage.js is what the three word games share. A place is painted once in each light by the scenery engine and kept; a frame draws only what moves. The frame after a key leaves the picture still, so that the letter is painted first.
 - games/word/me.js draws the player's own gorilla through og/figure.js; games/word/sound.js plays through the shell's own switch and volume (api.soundBus).
 - The shell has one new step: a round may give finale(outcome) and finaleFrame(dt), shown after the round is kept and before its card. Nothing in it is counted, a key skips it, and with motion off it is left out.
+- The first key: the sound's own graph, one of each kind of part, and the first notes are made in silence while the round counts down (sound.js, lay), and Ciphers no longer reads the page's layout under a key.
 - The modes of all three word games are one picture that opens the others (games/folds.js; `folds` in src/_data/games.js), drawn by art/word/modes/build.mjs from the games' own places.
 - check-games K reads a word against its own solid plate where the stage is painted. It also has a new part, V, for the orchard.
 

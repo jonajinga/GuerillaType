@@ -26,22 +26,22 @@ function reckon() {
 
 export function createSound({ on = true, level = 0.58, bus: given = null } = {}) {
   RAW ||= reckon();
-  let waiting = null, hush = 0, quiet = false, armed = 0;
+  let laid = false, dry = false, waiting = null, due = 0, hush = 0, quiet = false, armed = 0;
   let c = null, bus = null, out = null, air = null, layers = {}, live = 0, noise = null;
-  function open() {
-    if (given) { const b = given(); if (!b) return null; if (c === b.c) return c; c = b.c; bus = b.out; airOf(); return c; }
+  function open(early = false) {
+    if (given) { const b = given(early); if (!b) return null; if (c === b.c) return c; c = b.c; bus = b.out; airOf(); return c; }
     if (c) return c; c = audioContext(); if (!c) return null;
     out = c.createGain(); out.gain.value = on ? level : 0; const lim = c.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.2;
     bus = c.createGain(); bus.connect(lim); lim.connect(out); out.connect(c.destination); airOf(); return c;
   }
-  /* The samples are reckoned as the round loads (RAW), so the first key only
-     copies them in; the echo joins a moment after that key. */
+  /* The samples are reckoned as the round loads (RAW), and copied in while it
+     counts down (lay); the echo joins a moment after. */
   function airOf() {
     noise = c.createBuffer(1, RAW.noise.length, c.sampleRate); noise.copyToChannel(RAW.noise, 0);
     air = c.createGain(); air.gain.value = 0.5; const mine = air, to = bus;
     setTimeout(() => { const b = c.createBuffer(2, RAW.air[0].length, c.sampleRate); b.copyToChannel(RAW.air[0], 0); b.copyToChannel(RAW.air[1], 1); const v = c.createConvolver(); v.buffer = b; mine.connect(v); v.connect(to); }, 250);
   }
-  const ready = () => { if (!on) return false; if (!open()) return false; if (c.state === "suspended") c.resume(); return live < 18; };
+  const ready = () => { if (dry) return true; if (!on) return false; if (!open()) return false; if (c.state === "suspended") c.resume(); return live < 18; };
   const place = (node, pan, wet) => { let last = node; if (pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); node.connect(p); last = p; } last.connect(bus); if (wet) { const q = c.createGain(); q.gain.value = wet; last.connect(q); q.connect(air); } };
   const env = (t, a, ms, peak) => { const e = c.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); e.gain.exponentialRampToValueAtTime(0.0001, t + a + ms / 1000); return e; };
   const track = (o, t) => { live++; o.onended = () => { live--; }; o.stop(t); };
@@ -68,12 +68,26 @@ export function createSound({ on = true, level = 0.58, bus: given = null } = {})
   }
   function stop(fade = 0.5) { for (const l of Object.values(layers)) { l.e.gain.setTargetAtTime(0.0001, c.currentTime, fade / 3); for (const s of l.stops) s.stop(c.currentTime + fade + 0.1); } layers = {}; clearTimeout(hush); quiet = false; }
   function alive() {
-    if (waiting) start(waiting);
+    /* The ground begins a moment after the first key, which has enough to do. */
+    if (waiting) { if (!on || !open()) return; if (!due) due = c.currentTime + 0.3; if (c.currentTime < due) return; start(waiting); }
     if (quiet) { quiet = false; for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(Math.max(0.0001, l.peak * (l.now ?? 1)), c.currentTime, 0.3); }
     const at = performance.now(); if (at - armed < 150 && armed) return; armed = at;
     clearTimeout(hush); hush = setTimeout(() => { quiet = true; armed = 0; for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(0.0001, c.currentTime, 0.08); }, 400);
   }
   return {
+    /* Before a key is pressed, and in silence: lays the way from each sound to
+       the ear, makes one of each kind of part, which is slow the first time,
+       and plays `first`, the first key's own notes, where nobody hears them.
+       Under the first key, all this held its letter up. */
+    lay(first = null) {
+      if (!on || laid || !open(true)) return; laid = true;
+      for (const type of ["sine", "triangle"]) c.createOscillator().type = type;
+      c.createStereoPanner(); c.createBiquadFilter(); c.createBufferSource();
+      if (!first || !window.OfflineAudioContext) return;
+      const was = [c, bus, air, noise, live]; dry = true;
+      try { const q = new OfflineAudioContext(1, 256, c.sampleRate); c = q; bus = q.destination; air = q.createGain(); noise = q.createBuffer(1, 256, q.sampleRate); first(); } catch { /* it is only practice */ }
+      [c, bus, air, noise, live] = was; dry = false;
+    },
     note, tap, start, stop, alive, set(name, k, secs = 0.6) { const l = layers[name]; if (!l || (l.now !== undefined && Math.abs(l.now - k) < 0.04)) return; l.now = k; if (!quiet) l.e.gain.setTargetAtTime(Math.max(0.0001, l.peak * k), c.currentTime, secs); },
     turn(v) { on = v; if (out) out.gain.setTargetAtTime(on ? level : 0, c.currentTime, 0.05); }, get on() { return on; }, get context() { return c; },
   };

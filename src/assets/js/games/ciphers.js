@@ -124,6 +124,8 @@ export default {
     stage.querySelectorAll(".gx-ciph__drum").forEach((e) => { drums[e.dataset.c] = e; });
     let notch = 0, second = 0, asked = null, tall = false;
     S.start(DESK_SOUND);
+    const lay = () => S.lay(() => { for (let i = 0; i < 3; i++) { S.tap(900, { ms: 26, peak: 0.12, q: 1.6 }); S.note(N(i), { ms: 300, peak: 0.055, wet: 0.3 }); } });
+    scene.st.idle(lay);
     const turn = (by) => { notch += by; gears.forEach((g, i) => { g.style.transform = `rotate(${((i === 1 ? -1 : 1) * notch * 360) / (i === 1 ? 10 : 14)}deg)`; }); };
     const ratchet = (n) => { for (let i = 0; i < n; i++) S.tap(1500 + i * 60, { ms: 22, peak: 0.09, q: 5, at: i * 62, wet: 0.1 }); };
     const headEl = stage.querySelector(".gx-ciph__head");
@@ -173,10 +175,9 @@ export default {
     function reveal(letter) {
       const at = [];
       b.chars.forEach((ch, i) => { if (ch.toLowerCase() === letter) { paintCell(i, true); if (cells[i]) at.push(cells[i]); } });
-      if (api.reduced || !at.length) return;
-      /* One reading of the layout starts them all again, not one for each
-         letter shown (plans/motion-2.md, M8). */
-      void at[0].offsetWidth;
+      if (api.reduced) return;
+      /* A letter is found once in a dispatch, so none of these is moving yet,
+         and the layout need not be read to start them. */
       for (const c of at) c.classList.add("is-new");
     }
     let curAt = -1;
@@ -202,8 +203,8 @@ export default {
         if (p !== fresh || api.reduced) continue;
         const win = kp.parentElement;
         win.dataset.run = Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * 26)]).join("\n");
-        win.classList.remove("is-rolling");
-        void win.offsetWidth;
+        /* Only a drum still rolling must be stopped before it rolls again. */
+        if (win.classList.contains("is-rolling")) { win.classList.remove("is-rolling"); void win.offsetWidth; }
         win.classList.add("is-rolling");
       }
     }
@@ -311,6 +312,7 @@ export default {
     return {
       resize(w, h) { scene.resize(w, h); tall = box.scrollHeight > box.clientHeight + 2; },
       start() {
+        lay();
         if (!pool.length) { api.end({ title: "No dispatches to decode" }); return; }
         startDispatch();
       },
@@ -370,8 +372,8 @@ export default {
           api.sound("hit", { soft: 0.3 });
           paintKey(want);
           turn(2);
-          ratchet(6);
-          S.note(N(walk(4) + 8), { ms: 760, peak: 0.12, at: 400, parts: BELL, wet: 0.5 });
+          /* What sounds after the key is made after its letter is painted. */
+          const bell = N(walk(4) + 8); setTimeout(() => { ratchet(6); S.note(bell, { ms: 760, peak: 0.12, at: 400, parts: BELL, wet: 0.5 }); }, 16);
           scene.found();
           const places = b.places(want);
           api.say(`${d.key[want].toUpperCase()} is ${want}: ${places} ${places === 1 ? "place" : "places"}.`);
