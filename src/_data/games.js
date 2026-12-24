@@ -331,7 +331,7 @@ export default withPlaceIcons([
     /* The places a fire can be kept (games/fire-stage.js PLACES). A place is
        a look, as a fire is. Tonight is always in the clearing, so that it is
        one night for everyone. */
-    places: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }],
+    places: [{ id: "clearing", label: "Clearing" }, { id: "river", label: "River" }, { id: "snow", label: "Snow" }, { id: "summit", label: "Summit" }],
     /* The words a watch may be kept on (games/fire.js): the first is the
        person's own common words, and each other is one of the site's lists
        (src/data/words/<id>.json), which keeps a best of its own. */
@@ -353,7 +353,8 @@ export default withPlaceIcons([
       "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
       "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
       "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
-      "Choose where the fire is kept: the clearing, an island in the river, or the snow. A place is a look, as a fire is, and changes no rule. Tonight is always in the clearing.",
+      "Choose where the fire is kept: the clearing, an island in the river, the snow, or the summit. A place is a look, as a fire is, and changes no rule. Tonight is always in the clearing.",
+      "On the summit a night begins at day's end and darkens, cloud drifts below the rock, the wind is heard now and then, and what comes to the fire wears a paler coat.",
       "Tonight is one night for each date, the same for everyone, with the common English words. Two more creatures come in it, drawn from the date: a fox is quick, a toad is slow with a short word, a hedgehog is slow with a long one, and a wolf takes two logs.",
       "The watch can be kept on another list of words, chosen on its start screen: longer lists of common words, or the names of mammals or birds. Each list keeps its own best.",
       "The watch has no dawn, and all four of those creatures. Each wave is harder than the last and the Elder comes in every fourth. Past the eighth wave the light draws in, and there is wood for three kindlings. It ends when the fire is out.",

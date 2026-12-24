@@ -33,7 +33,7 @@
     11. A phone with its keyboard up: the cards and the line in view.
     12. The fire and the place: two pictures on the start screen, each
         named with what is chosen; pressed, one opens its row of four
-        fires or three places, each with a name and a picture; a choice
+        fires or four places, each with a name and a picture; a choice
         closes the row and is kept; it is the fire that burns and the
         place it burns in; and Tonight is always in the clearing.
     14. The ways: five picture keys, only the chosen way's name written,
@@ -414,7 +414,7 @@ console.log("\n## 12. The fire and the place");
   chk(c.fires.hidden && c.fires.fold.name === "Driftwood" && c.fires.fold.picture === b.fires.pictures[2], "a fire chosen closes its row, and the picture and its name are the fire chosen", c.fires.fold.name);
   await p.click('[data-gx-fold="gx-places"]'); await p.waitForTimeout(200);
   const d = await read();
-  chk(!d.places.hidden && d.fires.hidden && d.places.ids.join() === "clearing,river,snow" && d.places.names.join() === "Clearing,River,Snow" && new Set(d.places.pictures).size === 3 && d.places.pictures.every(Boolean), "the place's picture opens three places, and only one row is open at a time", d.places.names.join(", "));
+  chk(!d.places.hidden && d.fires.hidden && d.places.ids.join() === "clearing,river,snow,summit" && d.places.names.join() === "Clearing,River,Snow,Summit" && new Set(d.places.pictures).size === 4 && d.places.pictures.every(Boolean), "the place's picture opens four places, and only one row is open at a time", d.places.names.join(", "));
   await p.click('[data-gx-place="river"]'); await p.waitForTimeout(200);
   await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); await p.waitForTimeout(300);
   const e = await read();
@@ -489,15 +489,24 @@ console.log("\n## 15. The places");
     const S = await import(url), out = { ids: Object.keys(S.PLACES), ms: {}, sum: {}, moved: {}, ring: {} };
     const make = (place, reduced) => { const host = document.createElement("div"); host.style.cssText = "position:fixed;left:0;top:0;width:900px;height:560px;visibility:hidden"; host.innerHTML = "<canvas></canvas>"; document.body.append(host); const wood = S.createWood(host.querySelector("canvas"), place === undefined ? { reduced } : { reduced, place }); wood.resize(900, 560); return { host, wood }; };
     const kept = (host) => { const g = host.querySelector("canvas"), d = g.getContext("2d").getImageData(0, 0, g.width, g.height).data; let n = 0; for (let i = 0; i < d.length; i += 97) n = (n * 31 + d[i]) >>> 0; return n; };
-    const live = (host) => { const g = [...host.querySelectorAll("canvas")].pop(), d = g.getContext("2d").getImageData(0, 0, g.width, g.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+    const live = (host) => { const g = [...host.querySelectorAll(":scope > canvas")].pop(), d = g.getContext("2d").getImageData(0, 0, g.width, g.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
     const still = { creatures: [], logs: 5, waves: 5, wave: 1, phase: "wave", target: null };
     for (const place of [undefined, ...out.ids]) { const { host, wood } = make(place, true); out.ms[place || "none"] = Math.round(wood.baked); out.sum[place || "none"] = kept(host); host.remove(); }
     for (const reduced of [false, true]) { const { host, wood } = make("snow", reduced), a = make("clearing", reduced); for (const w of [wood, a.wood]) { for (let i = 0; i < 30; i++) w.step(1 / 60, 5, []); w.draw(still, { lightAt: 0.45, done: 0, mood: "calm" }); } out.moved[reduced ? "reduced" : "full"] = live(host); out.moved[reduced ? "clearingReduced" : "clearing"] = live(a.host); host.remove(); a.host.remove(); }
     for (const place of ["river", "clearing"]) { const { host, wood } = make(place, true), c = { id: 1, kind: "beetle", text: "river", done: 0, p: 0.8, at: -0.9, seed: 1, drift: 0, speed: 0 }, s = { ...still, creatures: [c] }; wood.step(1 / 60, 5, [c]); wood.draw(still, { lightAt: 0.45, done: 0, mood: "calm" }); const none = live(host); wood.draw(s, { lightAt: 0.45, done: 0, mood: "calm" }); out.ring[place] = live(host) - none; host.remove(); }
+    /* the summit: its hours, its cloud, and the coat of what comes */
+    { const coat = (place) => { const { host, wood } = make(place, true), c = { id: 1, kind: "boar", text: "rock", done: 0, p: 0.3, at: 0.4, seed: 1, drift: 0, speed: 0 }; wood.step(1 / 60, 5, [c]); wood.draw({ ...still, creatures: [c] }, { lightAt: 0.45, done: 0.7, mood: "calm" }); const g = [...host.querySelectorAll(":scope > canvas")].pop(), pl = wood.place(c), d = g.getContext("2d").getImageData(Math.round((pl.x - 30) * (g.width / 900)), Math.round((pl.y - 30) * (g.height / 560)), 60, 60).data; let n = 0, sum = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { n++; sum += d[i] + d[i + 1] + d[i + 2]; } host.remove(); return n ? sum / n : 0; };
+      const a = make("summit", false), b = make("summit", true), at = (wood, done) => { wood.step(1 / 60, 5, []); wood.draw(still, { lightAt: 0.45, done, mood: "calm" }); return wood.layers; };
+      const early = at(a.wood, 0), late = at(a.wood, 0.8), stillOne = at(b.wood, 0);
+      out.summit = { duskEarly: early.dusk && early.dusk.a, duskLate: late.dusk && late.dusk.a, layers: early.clouds.length, moving: a.host.querySelectorAll(".gx-fire__cloud canvas").length && [...a.host.querySelectorAll(".gx-fire__cloud canvas")].every((cv) => cv.getAnimations().length === 1), stillWhenReduced: [...b.host.querySelectorAll(".gx-fire__cloud canvas")].every((cv) => cv.getAnimations().length === 0) && stillOne.clouds.every((q) => q.x === 0), clipped: [...a.host.querySelectorAll(".gx-fire__cloud")].every((e) => /polygon/.test(e.style.clipPath)), clearingLayers: make("clearing", true).wood.layers.clouds.length, coat: [coat("clearing"), coat("summit")] };
+      a.host.remove(); b.host.remove(); }
     return out;
   }, src);
-  chk(r.ids.join() === "clearing,river,snow", "three places: the clearing, the river and the snow", r.ids.join(", "));
-  chk(new Set([r.sum.clearing, r.sum.river, r.sum.snow]).size === 3 && r.sum.none === r.sum.clearing, "each paints a picture of its own, and the clearing is what is painted when no place is named");
+  chk(r.summit.duskEarly === 1 && r.summit.duskLate === 0, "a night on the summit begins at day's end, and by its middle that picture is gone", JSON.stringify([r.summit.duskEarly, r.summit.duskLate]));
+  chk(r.summit.layers === 2 && r.summit.moving && r.summit.clipped && r.summit.stillWhenReduced && r.summit.clearingLayers === 0, "its cloud drifts in two layers, kept beyond the rock's edge, stands still with motion reduced, and is the summit's alone");
+  chk(r.summit.coat[1] > r.summit.coat[0] * 1.08, "and what comes to its fire wears a paler coat", r.summit.coat.map((v) => Math.round(v)).join(" to "));
+  chk(r.ids.join() === "clearing,river,snow,summit", "four places: the clearing, the river, the snow and the summit", r.ids.join(", "));
+  chk(new Set([r.sum.clearing, r.sum.river, r.sum.snow, r.sum.summit]).size === 4 && r.sum.none === r.sum.clearing, "each paints a picture of its own, and the clearing is what is painted when no place is named");
   chk(Object.values(r.ms).every((ms) => ms < 250), "each kept picture is painted in under a quarter of a second", JSON.stringify(r.ms));
   chk(r.moved.full > r.moved.reduced + 60 && r.moved.reduced <= r.moved.clearingReduced, "snow falls in the snow, and not with motion reduced: then it draws no more than the clearing does", JSON.stringify(r.moved));
   chk(r.ring.river > r.ring.clearing + 20, "at the river what wades has rings round its feet", JSON.stringify(r.ring));
