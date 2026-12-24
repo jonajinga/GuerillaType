@@ -1,7 +1,7 @@
 ---
-release: tba-subject-heredity
+release: 835
 date: 2026-12-23
-order: 9831
+order: 867
 title: "Mendel's peas"
 labels: [lessons]
 ---
