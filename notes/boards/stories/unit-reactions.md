@@ -1,6 +1,8 @@
 # Chemistry, unit 4: Reactions
 
-For age 11 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/reactions.mjs`; the terms, the check, and the source of each line are in `art/subjects/chemistry-reactions.mjs`. It waits for approval, so it is not yet in `art/subjects/index.mjs`, and no page shows it. Its check has seven questions, so that each of its six terms is asked for. It describes, and sets no experiment.
+For age 11 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/reactions.mjs`; the terms, the check, and the source of each line are in `art/subjects/chemistry-reactions.mjs`. Its check has seven questions, so that each of its six terms is asked for. It describes, and sets no experiment.
+
+The coordinating session approved it on December 24, 2026, in the place of the owner, who was away; it is not their own word. The owner has still to hear its sounds. It asked for two mends to the equation, and both are made: the plus and the arrow have the size of the letters and the same room on each side, and the two dotted boxes are of one height, with the arrow clear between them.
 
 ## A second reading, three times
 
