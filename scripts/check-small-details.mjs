@@ -44,13 +44,15 @@ async function open(url, { width = 390, heavy = false, answers = null, scheme = 
   const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme: scheme, serviceWorkers: "block", reducedMotion: "reduce", ...(heavy ? { storageState: heavyState } : {}) });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${url} at ${width}: ${String(e).slice(0, 160)}`));
-  /* The browser hands a new context its storage key by key, and now and
-     then a page opened before the profile had come: the site found none,
-     as on a first visit, and began a blank one. So wait for it, on an
+  /* Now and then the browser gives a new context every key of its storage
+     but the large profile: the site found none, as on a first visit, and
+     began a blank one. So the check puts back what is missing, on an
      address that runs none of the site's code. */
   if (heavy) {
     await p.goto(B + "/robots.txt", { waitUntil: "load" });
-    await p.waitForFunction(() => !!localStorage.getItem("tt:profiles"), null, { timeout: 15000 });
+    const kept = heavyState.origins.find((o) => o.origin === new URL(B).origin).localStorage;
+    const missing = await p.evaluate((names) => names.filter((n) => localStorage.getItem(n) == null), kept.map((e) => e.name));
+    if (missing.length) await p.evaluate((all) => { for (const e of all) localStorage.setItem(e.name, e.value); }, kept.filter((e) => missing.includes(e.name)));
   }
   if (answers) {
     await p.goto(B + "/privacy/", { waitUntil: "load" });
@@ -346,9 +348,9 @@ const PARTS = {
   async figures() {
     for (const width of [390, 1440]) {
       const { p, done } = await open("/stats/#by-kind", { width, heavy: true });
-      await seen(p, "#by-kind-list .kind-pair");
-      const r = await p.evaluate(() => { const f = (e) => getComputedStyle(e).fontFamily, body = f(document.querySelector("#by-kind-title")); return { head: document.getElementById("by-kind-head").textContent, text: document.querySelector("#by-kind-list .glist__value").textContent, right: [...document.querySelectorAll("#by-kind-list .kind-pair b")].map((e) => Math.round(e.getBoundingClientRect().right)), odd: [...document.querySelectorAll(".stats-view .glist__value, .slow-keys__value")].filter((e) => f(e) !== body).length }; });
-      chk(r.head === "wpmAccuracy" && /^\d+\.\d\d wpm, \d+%$/.test(r.text) && new Set(r.right).size === 1, `Stats, By kind, ${width} px: speed and accuracy in two columns, named once, and whole to a screen reader`, r);
+      await seen(p, "#by-kind-list .fig-row__fig");
+      const r = await p.evaluate(() => { const f = (e) => getComputedStyle(e).fontFamily, body = f(document.querySelector("#by-kind-title")), figs = [...document.querySelectorAll("#by-kind-list .fig-row__fig")], n = figs.map((e) => parseFloat(e.textContent)); return { row: document.querySelector("#by-kind-list .fig-row").innerText.replace(/\s+/g, " "), right: figs.map((e) => Math.round(e.getBoundingClientRect().right)), down: n.every((x, i) => !i || x <= n[i - 1]), tick: document.querySelectorAll("#by-kind-list .fig-bar u").length === n.length && !document.getElementById("by-kind-usual").hidden, odd: [...document.querySelectorAll(".stats-view .glist__value, .slow-keys__value, .fig-row__fig")].filter((e) => f(e) !== body).length }; });
+      chk(/\d+ runs?, \d+% accuracy \d+\.\d\d wpm$/.test(r.row) && new Set(r.right).size === 1 && r.down && r.tick, `Stats, By kind, ${width} px: the fastest first, its runs and accuracy under its name, and a tick at the average`, r);
       chk(r.odd === 0, `Stats, ${width} px: every report's figures are in Inter`, `${r.odd} are not`);
       await done();
     }
