@@ -15,7 +15,7 @@
 import { person } from "../scenery/kit.js";
 import { BOATS } from "../scenery/parts.js";
 import { light, plane, sheet, sprite, film, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
-import { makeCar, RIVAL } from "./cars.js";
+import { makeCar } from "./cars.js";
 import { LANDS, falling, later, TALL, ROAD, SEA, COATS, HAIR, SKIN, smooth, post } from "./lands.js";
 
 export const STEP = 25;
@@ -31,8 +31,8 @@ export function gate(g, k, x, t, reduced) {
   post(g, k, x - 30, -14, 250);
 }
 
-/* The sea in its light, and the boats on it. `t` stands still where less
-   motion is asked for. */
+/* The sea with its boats, and the strip along the top: a race of two draws
+   them as well (course/road-two.js). */
 export function seaOn(g, { L, k, W, t, from, boats }) {
   const top = -SEA, gr = g.createLinearGradient(0, top, 0, -ROAD); gr.addColorStop(0, css(mix(L.sky[2], L.paint("#5b9db0"), 0.42))); gr.addColorStop(0.4, k("#3f8da0")); gr.addColorStop(1, k("#2a6d86")); g.fillStyle = gr; g.fillRect(0, top, W, SEA - ROAD + 4);
   const sx = W * 0.2; g.lineCap = "round"; g.strokeStyle = L.night ? "rgba(255,190,150,.75)" : "rgba(255,244,206,.9)";
@@ -40,14 +40,13 @@ export function seaOn(g, { L, k, W, t, from, boats }) {
   g.globalAlpha = 1; g.strokeStyle = "rgba(255,255,255,.26)"; g.lineWidth = 1.1; g.beginPath(); for (let i = 0; i < 34; i++) { const e = ((i * 0.618) % 1) ** 1.4, y = top + 5 + e * 112, x = ((((i * 0.377) % 1) * W * 1.2 - from * (0.03 + e * 0.12)) % (W * 1.2) + W * 1.2) % (W * 1.2) - W * 0.1 + Math.sin(t * 0.6 + i) * 6, l = 4 + e * 22; g.moveTo(x - l, y); g.quadraticCurveTo(x, y - 1.6, x + l, y); } g.stroke();
   for (const b of boats) { const x = b.x + t * b.go - from * 0.09 * (0.6 + b.s), y = b.y + Math.sin(t * 0.9 + b.x) * 1.2; if (x < -40 || x > W + 40) continue; g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.8 + b.x) * 0.025); g.scale(b.go < 0 ? -b.s : b.s, b.s); g.fillStyle = "rgba(6,30,44,.3)"; g.beginPath(); g.ellipse(0, 8, 46, 4, 0, 0, TAU); g.fill(); BOATS[b.kind](g, k, b, L.lamps > 0.4); g.restore(); }
 }
-/* The whole way, small: the line on which the cars stand. */
 export function stripOn(g, W) {
   const m = 14, top = -46, x0 = m + 34, x1 = W - m - 34, y = top + 25; g.fillStyle = "rgba(250,242,226,.93)"; g.beginPath(); g.roundRect(m, top, W - m * 2, 42, 21); g.fill();
   g.strokeStyle = "#2a2430"; g.lineWidth = 2; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); for (const q of [0.25, 0.5, 0.75]) { g.moveTo(x0 + (x1 - x0) * q, y - 4); g.lineTo(x0 + (x1 - x0) * q, y + 4); } g.stroke();
   for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) { g.fillStyle = (i + j) % 2 ? "#f6eedd" : "#141218"; g.fillRect(x1 + i * 4, y - 10 + j * 4, 4, 4); }
 }
 
-export function createRoad(host, { mode = "easy", place = "coast", chars = 160, dark = false, own, reduced = false, onEvent = () => {} }) {
+export function createRoad(host, { rival: who = { id: "toad" }, place = "coast", chars = 160, dark = false, own, reduced = false, onEvent = () => {} }) {
   const land = LANDS[place] || LANDS.coast, L = light(land.hours[dark ? 1 : 0], land.season), k = (q) => css(L.paint(q)), len = chars * STEP;
   let w = 0, h = 0, res = 1, S = 1, W = 1, planes = null, sky = null, you, rival, boats = [], g = null, fx, crowd, cloth, water, way, sp = null, films = null, seaAt = -9, wayAt = -9, fxAt = -9;
   const r = mulberry32(chars * 7 + 3), at0 = 0.33;
@@ -79,7 +78,7 @@ export function createRoad(host, { mode = "easy", place = "coast", chars = 160, 
     if (land.falls && !reduced) { const hh = h, veil = sheet(host, w + 60, hh * 2, 1); falling(veil.g, land.falls, w + 60, hh * 2, r); /* the second half is the first again, so that the fall never shows a seam */ veil.g.clearRect(0, hh, w + 60, hh); veil.g.drawImage(veil.cv, 0, 0, w + 60, hh, 0, hh, w + 60, hh); veil.cv.style.willChange = "transform"; veil.cv.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${land.falls === "rain" ? -14 : 0}px,${hh}px,0)` }], { duration: land.falls === "rain" ? 620 : 9000, iterations: Infinity }); }
     way = sheet(host, w, h, 1); way.cv.style.height = 56 * S + "px"; way.cv.style.bottom = "auto"; way.cv.style.top = 0; way.cv.height = Math.round(56 * S * res); way.cv.width = Math.round(w * res); seaAt = wayAt = -9;
     boats = [{ x: W * 0.36, y: -SEA + 46, s: 0.42, go: 5, kind: "sail" }, { x: W * 0.9, y: -SEA + 20, s: 0.24, go: -3, kind: "trawler" }, { x: W * 1.25, y: -SEA + 58, s: 0.5, go: 4, kind: "sail" }, { x: W * 0.1, y: -SEA + 14, s: 0.18, go: 3, kind: "sail" }];
-    you = makeCar("own", { L, k: S * res * 1.05, own }); rival = makeCar(RIVAL[mode] || "toad", { L, k: S * res });
+    you = makeCar("own", { L, k: S * res * 1.05, own }); rival = makeCar(who.id || "own", { L, k: S * res, own: who.own || null, paint: who.paint || null });
     folk = Array.from({ length: 16 }, (_, i) => ({ x: len - 190 + i * 30 + r() * 16, o: { coat: COATS[Math.floor(r() * 9)], hair: HAIR[Math.floor(r() * 6)], skin: SKIN[Math.floor(r() * 5)], hat: r() < 0.3 ? "#d9b04c" : null, does: r() < 0.75 ? "cheers" : "lifts", turn: -1 }, s: 50 + r() * 9, at: r() * 6, up: 0 }));
     sp.gate.paint((c) => gate(c, k, 0, 0.6, true)); for (const [q, car] of [["youUnder", you], ["rivalUnder", rival]]) sp[q].paint((c) => car.draw(c, 0, 0, 1, { under: true })); for (const q of ["youUnder", "rivalUnder"]) sp[q].show(L.night); sp.youPip = sprite(host, [-26, -34, 52, 38], S, res); sp.rivalPip = sprite(host, [-26, -34, 52, 38], S, res); strip(); pips(); draw(); setTimeout(pips, 350); for (const q of ["gate", "youUnder", "rivalUnder"]) sp[q].keep();
   }
@@ -184,7 +183,7 @@ export function createRoad(host, { mode = "easy", place = "coast", chars = 160, 
   const pips = () => { if (sp) for (const [q, car] of [["rivalPip", rival], ["youPip", you]]) sp[q].paint((c) => car.draw(c, 0, 0, 0.23, { t: 0, v: 200, roll: 0, plain: true })); };
   const strip = () => stripOn(units({ ...way, res }), W);
   return {
-    resize, step, draw, ...ev, state: st, whole, get size() { return { w, h, S, W, res }; }, L,
+    resize, step, draw, ...ev, state: st, step1: STEP, whole, get size() { return { w, h, S, W, res }; }, L,
     /* The photograph: the line, as it is at this moment. */
     photo() { for (const q of ["near", "town", "hills"]) planes[q].soft(0); const all = whole(len + 30 - W * (0.52 - at0), Math.max(1, 640 / w)), sw = Math.min(all.width, all.height * 1.3), sh = (sw * 500) / 760, out = canvas(760, 500); out.getContext("2d").drawImage(all, (all.width - sw) / 2, all.height * 0.98 - sh, sw, sh, 0, 0, 760, 500); return out; },
   };

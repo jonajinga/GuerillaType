@@ -10,3 +10,4 @@ labels: [lessons, accessibility, profiles]
 {% if site.accounts.enabled -%}
 - Better: A child's place opens on a page of the child's own, with the picture book, letters, lessons, and games. The menu there says Play, not Compete.
 {% endif -%}
+- Fixed: The keys in a picture story, and the keyboard drawn there, follow the layout you chose in Settings.

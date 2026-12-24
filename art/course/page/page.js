@@ -4,7 +4,8 @@
 import { createRoad, STEP } from "../../../src/assets/js/games/course/road.js";
 import { createLinks } from "../../../src/assets/js/games/course/links.js";
 import { createTunes } from "../../../src/assets/js/games/course/tunes.js";
-import { CARS, RIVAL } from "../../../src/assets/js/games/course/cars.js";
+import { figureSvgWith } from "../../../lib/og/figure.js";
+import { CARS } from "../../../src/assets/js/games/course/cars.js";
 import { startToday, stopToday } from "./today.js";
 import { outfitSvgWith } from "../../../lib/og/outfit-core.js";
 import goggles from "../../../lib/og/depot-items/head-goggles.js";
@@ -16,7 +17,8 @@ import { NEXT_MS, pointsFor, resultName, overShort, overWords, course, wordStart
 const $ = (s, r = document) => r.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ITEMS = { "head-goggles": goggles, "head-straw": straw }, headOf = (o) => outfitSvgWith((id) => ITEMS[id], o);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, tunes = createTunes();
-const own = (worn) => ({ headOf, who: "gorilla", band: "red", worn: [worn] });
+const RIVAL = { easy: "toad", medium: "boar", hard: "wolf", pro: "fox" };
+const own = (worn) => ({ id: worn, who: "gorilla", figureOf: (o) => figureSvgWith(headOf, { who: "gorilla", band: "red", worn: [worn], ...o }) });
 const GHOST = { easy: 40, medium: 60, hard: 80, pro: 100 };
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
 
@@ -80,7 +82,7 @@ const desks = [];
   });
   let overT = 0; desks.push(Object.assign(d, { stop }));
   function finish(how) { over = how; overAt = ms; if (how === "won") { road.win(); tunes.won(); } else { road.lose(); tunes.lost(); } }
-  async function prepare() { text = await words(); cursor = 0; road = createRoad(d.cv, { mode, chars: text.length, place, dark: isDark(), own: own("head-goggles"), reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : CARS[RIVAL[mode]].honk, e === "pass" ? -0.2 : 0.3) }); paintText(); d.fit(); setTimeout(() => road && !d.on && road.draw(), 250); setTimeout(() => road && !d.on && road.draw(), 900); }
+  async function prepare() { text = await words(); cursor = 0; road = createRoad(d.cv, { rival: { id: RIVAL[mode] }, chars: text.length, place, dark: isDark(), own: own("head-goggles"), reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : CARS[RIVAL[mode]].honk, e === "pass" ? -0.2 : 0.3) }); paintText(); d.fit(); setTimeout(() => road && !d.on && road.draw(), 250); setTimeout(() => road && !d.on && road.draw(), 900); }
   function stop() { d.halt(); tunes.off(); root.dataset.state = "start"; root.classList.remove("held"); prepare(); }
   async function start() { tunes.on("race"); $(".end", root).hidden = true; if (over || cursor) await prepare(); ms = 0; places = []; clean = streak = wrongs = 0; over = ""; shot = null; bad = false; pace = 0; count = 3; root.dataset.count = 3; hud.textContent = "0 wpm"; begin(d); tunes.count(false); d.run(); }
   function end() {

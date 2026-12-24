@@ -1,5 +1,5 @@
 /* The cars of Typing Race and who drives them. The player's own gorilla, in
-   what it wears (lib/og/figure.js), drives a red open car, and holds the G
+   what it wears (og/figure.js), drives a red open car, and holds the G
    board where another driver would have a wheel. Each speed of ghost has a
    creature of the wood (games/fire-figures.js) in a car of its own shape, so
    that a rival is known at a glance and in any color.
@@ -7,9 +7,9 @@
    A car faces right; its ground is y 0 and its middle x 0. What does not
    move is kept as two pictures, one behind the driver and one before. */
 import { figure } from "../fire-figures.js";
+import "../fire-figures-more.js"; // the creatures no night of the fire uses yet
 import { shade, poly } from "../scenery/kit.js";
-import { figureSvgWith } from "../../og/figure.js";
-import { kept, headOf, whoOf, furOf, bustOn, css, mix, TAU } from "./paint.js";
+import { kept, headOf, headOn, furOf, css, mix, TAU } from "./paint.js";
 
 /* id: the ghost's creature. body: the outline from the tail over the top to
    the nose. seat: where the driver sits. hood: the shut line. */
@@ -25,8 +25,6 @@ export const CARS = {
   fox: { tail: -71, name: "The fox", paint: "#1f6f70", trim: "#f2b33d", wheels: [[-44, 17], [46, 13]], seat: [-20, -32], lamp: [66, -22], honk: 1, fin: true,
     body: (c) => { c.moveTo(-70, -16); c.lineTo(-78, -46); c.quadraticCurveTo(-60, -40, -42, -38); c.quadraticCurveTo(-34, -29, -20, -29); c.quadraticCurveTo(-6, -29, 0, -37); c.quadraticCurveTo(40, -36, 72, -18); c.lineTo(72, -12); c.lineTo(-62, -11); c.closePath(); } },
 };
-/* The ghost of each mode, by its speed. */
-export const RIVAL = { easy: "toad", medium: "boar", hard: "wolf", pro: "fox" };
 
 function wheel(c, k, r, a) {
   c.fillStyle = k("#1d1b20"); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
@@ -88,13 +86,13 @@ export function makeCar(id, { L, k: px, own = null, paint = null }) {
     const v = Math.min(1, (st.v || 0) / 260), t = st.t, l = 25 + v * 13; g.strokeStyle = k(col); g.lineCap = "round"; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + 7, y + 2); g.stroke();
     for (const [w, off, q] of [[5, 0, col], [4, 3.4, shade(col, 0.76)]]) { g.strokeStyle = k(q); g.lineWidth = w; g.beginPath(); g.moveTo(x - 3, y + off * 0.4); for (let i = 1; i <= 6; i++) { const e = i / 6; g.lineTo(x - 3 - e * l * (0.45 + v * 0.55), y + off * 0.4 + e * (1 - v) * 20 + Math.sin(t * (8 + v * 9) - e * 5 + off) * e * 4.6); } g.stroke(); }
   }
-  const make = (face, ink, paper) => figureSvgWith(own.headOf, { who: own.who, band: own.band, worn: own.worn, face, view: "front", crop: "bust", size: 420, ink, paper, seed: "race" + face }).svg, head = (face) => headOf(make, face, css(L.paint("#17120f")), css(mix(L.paint("#f6efe0"), "#fff3dc", L.night ? 0.42 : 0.12)));
-  if (own) { make.id = "race" + whoOf(own); for (const f of ["determined", "grin"]) head(f); }
+  const head = (face) => headOf(own, face, css(L.paint("#17120f")), css(mix(L.paint("#f6efe0"), "#fff3dc", L.night ? 0.42 : 0.12)));
+  if (own) for (const f of ["determined", "grin"]) head(f);
   function gorilla(g, st) {
     const [sx, sy] = d.seat, ink = furOf(own, L), paper = k("#f6efe0"), glad = st.glad || 0; g.save(); g.translate(sx, sy);
     /* shoulders and back, then the head and shoulders from its picture */
     g.fillStyle = ink; g.beginPath(); g.moveTo(-25, 12); g.quadraticCurveTo(-31, -22, -8, -29); g.quadraticCurveTo(17, -30, 21, 12); g.fill();
-    const img = (glad > 0.3 && head("grin")) || head("determined"); g.save(); g.translate(-1, -46 + Math.sin(st.t * 8) * 0.6); g.rotate((st.lean || 0) * 0.5 - glad * 0.1 + (st.struck || 0) * 0.16); if (img) { bustOn(g, img, 72); } g.restore();
+    const img = (glad > 0.3 && head("grin")) || head("determined"); g.save(); g.translate(-1, -46 + Math.sin(st.t * 8) * 0.6); g.rotate((st.lean || 0) * 0.5 - glad * 0.1 + (st.struck || 0) * 0.16); if (img) { headOn(g, img, 0.346); } g.restore();
     /* the G board, where a wheel would be */
     g.save(); g.translate(23, -14 - glad * 6); g.rotate(-0.62 + (st.lean || 0)); g.fillStyle = paper; g.beginPath(); g.roundRect(-14, -5, 28, 11, 2.6); g.fill(); g.fillStyle = k("#17120f"); for (let i = 0; i < 5; i++) { const on = st.key > 0 && i === st.finger; g.fillRect(-11.6 + i * 4.8, -3 + (on ? 1 : 0), 3.6, 2.8); } g.fillRect(-9, 1.6, 18, 2.6); g.restore();
     g.strokeStyle = ink; g.lineCap = "round"; g.lineWidth = 10; g.beginPath(); g.moveTo(4, -20);

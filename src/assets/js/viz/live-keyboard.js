@@ -42,18 +42,20 @@
    A WHOLE KEYBOARD (December 2026; board-forms.js). A build's board is drawn
    in its own form, with its function row, its arrows or its two halves,
    inside its case. The case is part of the drawing then, so the box round it
-   has no frame (data-cased). `look.stage` adds what a build wears round the
-   keyboard, a mat, a wrist rest and a cable, on the workbench and on a
-   public page; the typing page never asks for it. The words on the keys that
-   are not letters are left out where they would be under 12 px (fitLegends).
+   has no frame (data-cased). `look.stage` adds the case of a plain shape and
+   what a build wears round the keyboard, a mat, a wrist rest and a cable: on
+   the workbench, on a public page, and under the typing text, which draw a
+   build with one function (keyboards/shown.js). `look.typed` says that the
+   drawing is typed on, so the finger colors a person turned on lie over it,
+   and `look.fn` draws an Fn key by the space bar of a board without one.
 
    LIGHTS, ALL OF THEM (release K6; keyboards/lights.js). Ripple, Wave,
    Breathing, Color cycle, Finger zones and Heat are a soft glow under and
    around the caps, and the underglow an edge light behind the board. The
    code that draws them loads only when a build uses one. CALM OR EFFECTS
-   (Settings, Keyboard): in Calm, while a run is going, a light that is not
-   calm rests on Steady, and comes back when the run ends; in Effects every
-   light plays. The workbench is never in a run, so it shows the light as
+   (Settings, Keyboard): in Effects, which is how it starts, every light plays
+   during a run; in Calm a light that is not calm rests on Steady while a run
+   is going, and comes back when it ends. The workbench is never in a run, so it shows the light as
    chosen. The keydown handler hands a key to the light and asks for a
    frame, as it does for the press. */
 
@@ -61,19 +63,19 @@ import { lineOf } from "./free-board.js";
 import { capture, play, finish, forget, seek, changeOf, morphing } from "./morph.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
-import { capsOf, stageOf, drawnLook, narrowScreen, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y, SHELL_PAD } from "./keyboard-geometry.js";
+import { capsOf, stageOf, knownLook, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y, SHELL_PAD } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
 import { writeText } from "../util/write-text.js";
 import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
 
 const NS = "http://www.w3.org/2000/svg";
+const FN_W = 56;   // the drawn Fn key's width, in the drawing's units
 
 let svg = null;
 let fingerEl = null;
 let currentLayout = "qwerty";
 let currentLook = { ...KB_LOOK_DEFAULTS };
-/* The look as it was asked for: a screen turned or a window made narrow
-   draws it again (drawnLook). */
+/* The look as it was asked for, to tell whether the next one is another. */
 let askedLook = null;
 /* Where a legend sits on its cap, and whether a second, smaller mark
    shows the Shift character (a build's choices; keyboards/build.js). */
@@ -183,7 +185,7 @@ export function setKeyboardStill(on) {
 const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", ripple: "static", wave: "static", breathing: "static", cycle: "static", afterglow: "static", zones: "static", heat: "static", next: "next" };
 /* The build as last given, whether a run is going, Calm or Effects, the
    site's switch for stillness, and the keys that run warm (Heat). */
-let buildR = null, runOn = false, calm = true, stillOn = false, heatMap = {};
+let buildR = null, runOn = false, calm = false, stillOn = false, heatMap = {};
 let reduceBound = false;
 const isStill = () => stillOn || reducedMotion();
 /* The light that shows now: in Calm, during a run, any light that is not
@@ -354,7 +356,6 @@ export function setKeyboardSkin(skin) {
    from viz/key-fade.js, or null when the labels are not "fading". Only
    the data-fade mark on each cap changes. */
 export function setKeyboardFade(blank) {
-  lastFade = blank;
   fadeOn = Array.isArray(blank);
   if (!svg) return;
   const gone = new Set(fadeOn ? blank : []);
@@ -374,6 +375,8 @@ export function setKeyboardTaught(chars) {
   const taught = new Set();
   if (chars) for (const ch of chars) for (const cap of capsFor(ch).keys) taught.add(cap);
   svg.querySelectorAll(".live-kb__key--char").forEach((g) => g.toggleAttribute("data-untaught", taught.size > 0 && !taught.has(g)));
+  /* The Fn key drawn by the space bar is not taught there either. */
+  const fn = svg.querySelector(".live-kb__fn"); if (fn) fn.toggleAttribute("data-untaught", taught.size > 0);
 }
 
 /* A part going on, on the workbench alone: the new colors cross the keyboard
@@ -536,17 +539,16 @@ function paintWear() {
 /* THE MORPH (viz/morph.js). A keyboard that is on the page and is drawn again
    in another layout or form moves there: in Settings, on the workbench, and
    under the typing text between runs. Never during a run, never while a page
-   is still putting its keyboard together, and never because the window changed
-   its width. What moved is kept for the workbench to tell. */
+   is still putting its keyboard together. What moved is kept for the workbench to tell. */
 /* The places of a free board as last drawn (viz/free-board.js). */
 let drawnLine = "";
-let settled = 0, resizing = false, lastChange = null;
+let settled = 0, lastChange = null;
 const SETTLE_MS = 1200;
 export const keyboardChange = () => lastChange;
 export const seekKeyboard = (v) => seek(v);
 function mayMorph(layoutName, look) {
   const host = document.getElementById("tt-live-keyboard");
-  if (resizing || !placedKeys.length || !host || host.hidden || document.hidden || !settled || performance.now() - settled < SETTLE_MS) return false;
+  if (!placedKeys.length || !host || host.hidden || document.hidden || !settled || performance.now() - settled < SETTLE_MS) return false;
   if (isStill() || document.body.hasAttribute("data-running") || layoutName === "numpad" || currentLayout === "numpad") return false;
   return currentLayout !== layoutName || !askedLook !== !look || (!!look && (askedLook.board !== look.board || lineOf(look.board) !== drawnLine || askedLook.shape !== look.shape));
 }
@@ -566,8 +568,9 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
   currentLayout = layoutName;
   askedLook = look || null;
   drawnLine = lineOf((look && look.board) || "");
-  const drawn = drawnLook(look) || {};
-  currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: drawn.board || "", stage: drawn.stage || null, round: !!drawn.round };
+  /* The number pad's own layout has one drawing, with no case. */
+  const drawn = knownLook(look) || {}, pad = layoutName === "numpad";
+  currentLook = { ...keyboardLook({ keyboardShape: drawn.shape, keyboardLabels: drawn.labels, keyboardKeys: drawn.keys }), board: pad ? "" : drawn.board || "", stage: (!pad && drawn.stage) || null, typed: !!drawn.typed, marks: !!drawn.marks, fn: !!drawn.fn };
   legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
   showShifted = !!(look && look.shifted);
   profile = look && (look.profile === "sculpted" || look.profile === "round") ? look.profile : "low";
@@ -580,8 +583,8 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
     if (currentLook.board) host.dataset.board = currentLook.board; else host.removeAttribute("data-board");
     /* On the workbench and on a public page the keyboard is a picture of the
        build, in its own colors: the finger colors are for typing. */
-    host.toggleAttribute("data-stage", !!currentLook.stage);
-    host.toggleAttribute("data-cased", layoutName !== "numpad" && !!(currentLook.board || currentLook.stage));
+    host.toggleAttribute("data-stage", !!currentLook.stage && !currentLook.typed);
+    host.toggleAttribute("data-cased", !!(currentLook.board || currentLook.stage));
   }
   buildSvg(layoutName);
   if (was) {
@@ -605,24 +608,14 @@ export function showLiveKeyboard(visible) {
   if (visible) { fitLegends(); setTimeout(warmBoldLegends, 0); }
 }
 
-/* The keyboard follows the width it has: its words are fitted again, and a
-   whole keyboard gives way to its typing keys, or comes back, as the screen
-   passes the width it can be read at. What was marked is marked again. */
-let widthWatch = null, wasNarrow = false, lastNext = null, lastFade = null;
+/* The keyboard follows the room it has: its words are fitted again. */
+let widthWatch = null;
 function watchWidth() {
-  wasNarrow = narrowScreen();
   if (widthWatch || typeof ResizeObserver !== "function") return;
   const host = document.getElementById("tt-live-keyboard");
   if (!host) return;
   widthWatch = new ResizeObserver(() => {
-    if (host.hidden) return;
-    if (askedLook && askedLook.board && !askedLook.stage && narrowScreen() !== wasNarrow) {
-      resizing = true;
-      try { mountLiveKeyboard(currentLayout, askedLook); } finally { resizing = false; }
-      setKeyboardFade(lastFade);
-      if (lastNext) highlightChar(lastNext);
-    }
-    fitLegends();
+    if (!host.hidden) fitLegends();
   });
   widthWatch.observe(host);
 }
@@ -630,7 +623,7 @@ function watchWidth() {
    a phone a whole board's caps are smaller than that, so there a name is as
    large as its own cap holds and no larger (the owner, December 23, 2026: "key
    text overflows and needs to be made smaller so they fit on each key"). A word
-   that would be under 6 px is left off, and the key is known by its place. */
+   that would be under 6 px gives way to a mark or a shorter name (STANDS). */
 const MIN_PX = 12, LEAST_PX = 6;
 const CAP_TALL = 0.68, CAP_WIDE = 0.8; // how much of a cap a letter may take
 /* A saved picture is larger than the page's own drawing, so its words are fitted
@@ -656,14 +649,51 @@ function centerLegends(tight) {
     t.setAttribute("dy", LOWER.test(t.textContent) ? "0.32em" : "0.365em");
   }
 }
+/* What stands for a word too small to read: a mark, or a shorter name. */
+const STANDS = {
+  home: (x, y, s) => `M${x - s} ${y - s}H${x + s * 0.5}L${x - s * 0.1} ${y - s * 0.4}L${x + s} ${y + s * 0.6}L${x + s * 0.6} ${y + s}L${x - s * 0.4} ${y - s * 0.1}L${x - s} ${y + s * 0.5}Z`,
+  end: (x, y, s) => `M${x + s} ${y + s}H${x - s * 0.5}L${x + s * 0.1} ${y + s * 0.4}L${x - s} ${y - s * 0.6}L${x - s * 0.6} ${y - s}L${x + s * 0.4} ${y + s * 0.1}L${x + s} ${y - s * 0.5}Z`,
+  pgup: (x, y, s) => `M${x} ${y - s}L${x + s} ${y - s * 0.1}H${x - s}ZM${x} ${y}L${x + s} ${y + s * 0.9}H${x - s}Z`,
+  pgdn: (x, y, s) => `M${x} ${y + s}L${x + s} ${y + s * 0.1}H${x - s}ZM${x} ${y}L${x + s} ${y - s * 0.9}H${x - s}Z`,
+  ins: (x, y, s) => `M${x - s * 0.25} ${y - s}h${s * 0.5}v${s * 0.75}h${s * 0.75}v${s * 0.5}h${-s * 0.75}v${s * 0.75}h${-s * 0.5}v${-s * 0.75}h${-s * 0.75}v${-s * 0.5}h${s * 0.75}Z`,
+  del: (x, y, s) => `M${x - s} ${y - s * 0.65}L${x - s * 0.65} ${y - s}L${x} ${y - s * 0.35}L${x + s * 0.65} ${y - s}L${x + s} ${y - s * 0.65}L${x + s * 0.35} ${y}L${x + s} ${y + s * 0.65}L${x + s * 0.65} ${y + s}L${x} ${y + s * 0.35}L${x - s * 0.65} ${y + s}L${x - s} ${y + s * 0.65}L${x - s * 0.35} ${y}Z`,
+  back: (x, y, s) => `M${x - s} ${y}L${x} ${y - s * 0.8}V${y - s * 0.25}H${x + s}V${y + s * 0.25}H${x}V${y + s * 0.8}Z`,
+  enter: (x, y, s) => `M${x - s} ${y + s * 0.2}L${x - s * 0.2} ${y - s * 0.5}V${y}H${x + s * 0.55}V${y - s * 0.8}H${x + s}V${y + s * 0.4}H${x - s * 0.2}V${y + s * 0.9}Z`,
+  tab: (x, y, s) => `M${x - s} ${y - s * 0.25}H${x - s * 0.1}V${y - s * 0.8}L${x + s * 0.6} ${y}L${x - s * 0.1} ${y + s * 0.8}V${y + s * 0.25}H${x - s}ZM${x + s * 0.7} ${y - s * 0.8}H${x + s}V${y + s * 0.8}H${x + s * 0.7}Z`,
+  shift: (x, y, s) => `M${x} ${y - s}L${x + s} ${y}H${x + s * 0.45}V${y + s * 0.9}H${x - s * 0.45}V${y}H${x - s}Z`,
+  caps: (x, y, s) => `M${x} ${y - s}L${x + s} ${y}H${x + s * 0.45}V${y + s * 0.35}H${x - s * 0.45}V${y}H${x - s}ZM${x - s * 0.45} ${y + s * 0.6}H${x + s * 0.45}V${y + s}H${x - s * 0.45}Z`,
+  esc: "es", ctrl: "ct", alt: "al", menu: "mn", prt: "pr", scr: "sl", pse: "pa", num: "nu", f10: "10", f11: "11", f12: "12",
+};
+STANDS.backspace = STANDS.back;
+const TOGETHER = [["home", "end", "pgup", "pgdn", "ins", "del"], ["f10", "f11", "f12"]];
+/* How wide a word of these names is drawn, in shares of its size: measured in the
+   face it is drawn in, once for each word, and again when the face has loaded. */
+let pen = null, face = "", wide = new Map(), waited = false;
+function refit() {
+  const t = svg.querySelector(".live-kb__lbl--mod");
+  if (!t) return;
+  const cs = getComputedStyle(t), now = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+  if (now !== face) { face = now; wide = new Map(); }
+  if (!waited && document.fonts && document.fonts.status !== "loaded") { waited = true; document.fonts.ready.then(() => { wide = new Map(); fitLegends(); }); }
+}
+function widthOf(word) {
+  if (!wide.has(word)) { pen ||= document.createElement("canvas").getContext("2d"); pen.font = face; wide.set(word, pen.measureText(word).width / 100 + 0.04); }
+  return wide.get(word);
+}
 function fitLegends() {
   const host = document.getElementById("tt-live-keyboard");
   if (svg && host) centerLegends(false);
-  if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { host.style.removeProperty("--kb-min"); host.removeAttribute("data-tight"); } return; }
+  if (!svg || !host || !(currentLook.board || currentLook.stage)) { if (host) { for (const n of ["--kb-min", "--kb-round", "--kb-side", "--kb-low"]) host.style.removeProperty(n); host.removeAttribute("data-tight"); } return; }
   const w = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
   if (!w.width || !w.height || !vb || !vb.width) return;
   /* the drawing keeps its shape, so the tighter of the two sides sets its size */
   const scale = Math.min(w.width / vb.width, w.height / vb.height);
+  /* Where the drawing stands in its box, for what goes round it: the edge light
+     under the case, and the knob (live-aids.css). */
+  const at = host.getBoundingClientRect(), dx = (w.width - vb.width * scale) / 2, dy = (w.height - vb.height * scale) / 2, side = (v) => `${Math.max(0, Math.round(v * 10) / 10)}px`;
+  host.style.setProperty("--kb-round", `${side(w.top - at.top + dy)} ${side(at.right - w.right + dx)} ${side(at.bottom - w.bottom + dy)} ${side(w.left - at.left + dx)}`);
+  host.style.setProperty("--kb-side", side(at.right - w.right + dx));
+  host.style.setProperty("--kb-low", side(at.bottom - w.bottom + dy));
   /* The narrowest and the lowest cap that types a character sets the letters. */
   let cw = Infinity, ch = Infinity;
   for (const g of svg.querySelectorAll(".live-kb__key:not(.live-kb__key--mod):not(.live-kb__key--space)")) {
@@ -677,12 +707,29 @@ function fitLegends() {
   host.toggleAttribute("data-tight", min > 24);
   centerLegends(min > 24);
   const size = Math.max(14, min), least = fullSize ? 0 : LEAST_PX / scale;
-  for (const t of svg.querySelectorAll(".live-kb__lbl--mod")) {
-    /* A word too wide for its key is set smaller to fit it. */
-    const room = Number(t.dataset.room) || 0, need = (t.textContent.length * 0.62 + (t.textContent.match(/[mw]/g) || []).length * 0.34) * size;
-    const fits = need > room && room > 0 ? Math.floor((size * room * 10) / need) / 10 : size;
+  refit();
+  const names = [...svg.querySelectorAll(".live-kb__lbl--mod")];
+  const sizeOf = (t, w) => { const room = Number(t.dataset.room) || 0, need = widthOf(w) * size; return need > room && room > 0 ? Math.floor((size * room * 10) / need) / 10 : size; };
+  /* Keys that belong together change together: a row never has one word among marks. */
+  const gone = new Set();
+  for (const t of names) { const w = (t.dataset.word ??= t.textContent), i = TOGETHER.findIndex((g) => g.includes(w)); if (i >= 0 && !fullSize && sizeOf(t, w) < least) gone.add(i); }
+  for (const t of names) {
+    /* A word too wide for the face of its key is set smaller to fit it. One that
+       would be under 6 px there gives way to a mark, or to a shorter name. */
+    const word = t.dataset.word, room = Number(t.dataset.room) || 0, stand = STANDS[word], sized = (w) => sizeOf(t, w);
+    let now = word, fits = gone.has(TOGETHER.findIndex((g) => g.includes(word))) ? 0 : sized(word);
+    if (!fullSize && fits < least && typeof stand === "string") { now = stand; fits = sized(stand); }
+    const mark = !fullSize && fits < least && typeof stand === "function";
+    if (t.textContent !== now) t.textContent = now;
     t.toggleAttribute("data-off", !fullSize && (room <= 0 || fits < least));
     if (fits < size) t.style.fontSize = `${fits}px`; else if (t.style.fontSize) t.style.removeProperty("font-size");
+    const g = t.parentNode, had = g.querySelector(".live-kb__stand");
+    if (!mark) { if (had) had.remove(); continue; }
+    if (had) continue;
+    const all = g.querySelectorAll(".live-kb__cap"), cap = all[all.length - 1], n = (a) => Number(cap.getAttribute(a));
+    /* the tall Enter's face is a path: its name's own place is the middle */
+    const box = cap.tagName === "rect" ? { x: n("x") + n("width") / 2, y: n("y") + n("height") / 2 } : { x: Number(t.getAttribute("x")), y: Number(t.getAttribute("y")) - 4 };
+    g.appendChild(el("path", { d: stand(box.x, box.y, 16), class: "live-kb__sym live-kb__stand" }));
   }
 }
 
@@ -742,7 +789,6 @@ function capsFor(ch) {
 
 /* highlightChar(ch) — show the next expected key. Pass null to clear. */
 export function highlightChar(ch) {
-  lastNext = ch;
   /* A right key, two seconds after the last mistake: the board goes
      back out of sight. */
   if (veil === "shown" && performance.now() - veilMissAt >= CLEAN_MS) hideBoard();
@@ -842,7 +888,7 @@ function buildSvg(layoutName) {
     return buildNumpad();
   }
   const id = getLayout(layoutName) ? layoutName : "qwerty";
-  const { caps: drawn } = capsOf(id, currentLook);
+  let { caps: drawn } = capsOf(id, currentLook);
   const box = viewBoxFor(id, currentLook), whole = !!currentLook.board;
   svg.setAttribute("viewBox", box);
   placedW = Number(String(box).split(/\s+/)[2]) || 1000;
@@ -851,16 +897,23 @@ function buildSvg(layoutName) {
      hardware keyboard (keyboard-geometry.js, homeBumps). */
   const bumps = new Set(homeBumps(id));
 
+  /* The Fn key of a board without one of its own stands by the space bar, as
+     low as it and turned with it (keyboards/fn-layer.js opens the jobs with it). */
+  if (currentLook.fn && !drawn.some((c) => c.id === "_fn")) {
+    const bar = drawn.find((c) => c.kind === "space"), x = bar ? bar.x - (FN_W + GAP) / PITCH_X : -1;
+    if (x >= 0) drawn = [...drawn, { ...bar, id: "_fn", code: "", base: "", shift: "", x, w: (FN_W + GAP) / PITCH_X, finger: "", kind: "mod", label: "Fn", right: false, low: true }];
+  }
+
   for (const cap of drawn) {
     const x = cap.x * PITCH_X;
-    const space = cap.kind === "space";
+    const space = cap.kind === "space" || cap.low;
     /* The space bar sits a little lower and shorter, as it always has; on a
        whole keyboard it is in line with the keys beside it. */
     const y = cap.y * PITCH_Y + (space && !whole ? 6 : 0);
     const w = cap.w * PITCH_X - GAP;
     const h = space && !whole ? CELL_H - 6 : cap.h * PITCH_Y - GAP;
-    const round = cap.round || currentLook.round;
-    const attrs = { class: `live-kb__key live-kb__key--${cap.kind}`, "data-key": cap.id, "data-finger": currentLook.stage ? "" : cap.finger || "", "data-hand": cap.right ? "right" : "left" };
+    const round = cap.round;
+    const attrs = { class: `live-kb__key live-kb__key--${cap.kind}${cap.id === "_fn" ? " live-kb__fn" : ""}`, "data-key": cap.id, "data-finger": currentLook.stage && !currentLook.typed ? "" : cap.finger || "", "data-hand": cap.right ? "right" : "left" };
     if (cap.code && cap.kind === "char") {
       attrs["data-code"] = cap.code;
       attrs["data-base"] = cap.base;
@@ -893,6 +946,9 @@ function buildSvg(layoutName) {
       g.setAttribute("data-home", "true");
       g.appendChild(bump(x + w / 2, y + back));
     }
+    /* The finger's color as a mark at the foot of the cap, ringed in the ink that
+       is read on it, so the cap keeps its own color (keyboards/aids.js). */
+    if (currentLook.marks && cap.finger && !cap.notch) g.appendChild(el("rect", { x: x + w / 2 - 11, y: top.y + top.h - 7.5, width: 22, height: 5, rx: 2.5, ry: 2.5, class: "live-kb__mark" }));
     const label = capLabel(cap);
     if (label || cap.kind === "char") {
       /* Where the legend sits: the middle, the top left corner, or the
@@ -906,7 +962,7 @@ function buildSvg(layoutName) {
           ? { x: x + w / 2, y: y + h - 14 - front, "text-anchor": "middle", class: "live-kb__lbl" }
           : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", "data-mid": "", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
-      if (cap.kind !== "char") t.dataset.room = String(Math.round(w - 8 - (round ? 12 : 0)));
+      if (cap.kind !== "char") t.dataset.room = String(Math.round(top.w - 8 - (round ? 4 : 0) - (profile === "round" ? 6 : 0)));
       g.appendChild(t);
     }
     if (cap.sym) g.appendChild(el("path", { d: SYM[cap.sym](x + w / 2, y + h / 2 - lift, 10), class: "live-kb__sym" }));

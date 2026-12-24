@@ -656,6 +656,7 @@ export const STATES = [
 export const CONTENT = [
   "[data-calm-content]",
   "#tt-text",                      // 1. the text to type
+  ".foot-log__line",               //    and the day's line on the log at the foot of the page
   ".book-reader__page-content",    // 2. a page of a book, a story or a speech
   ".reader__body",                 //    the reader: a quote, a poem, a fact, a book
   ".corpus-page__text",            //    a poem or a parable on its own page

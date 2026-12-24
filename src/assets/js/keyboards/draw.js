@@ -71,7 +71,7 @@ export const loadKeyboardArt = () => (loading ||= import("./art/views.js").then(
 
 /* The layout a person types on, when the drawing has it. */
 export function layoutOf(profile = getActive()) {
-  const id = profile && profile.preferences && profile.preferences.layout;
+  const id = profile && profile.settings && profile.settings.layout;
   return views && typeof id === "string" && Object.prototype.hasOwnProperty.call(views.LAYOUT_NAME, id) ? id : "qwerty";
 }
 

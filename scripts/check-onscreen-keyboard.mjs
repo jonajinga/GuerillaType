@@ -395,13 +395,14 @@ console.log("C. Shape, labels and key count");
     await p.waitForTimeout(250);
     return drawn();
   };
+  /* Each is drawn in its case, with an Fn key by the space bar where there is room, as on the workbench (keyboards/shown.js; the owner, December 23, 2026). */
   const bad = [];
   for (const shape of G.KB_SHAPES) for (const keys of G.KB_KEYS) {
     const look = { shape, keys, labels: "lower" };
     const d = await open(look);
     const want = G.keyboardCaps("qwerty", look).caps;
     const chars = d.keys.filter((k) => k.code);
-    if (d.vb !== G.viewBoxFor("qwerty", look)) bad.push(`${shape}/${keys} box ${d.vb}`);
+    if (d.vb !== G.viewBoxFor("qwerty", { ...look, stage: {} })) bad.push(`${shape}/${keys} box ${d.vb}`);
     if (chars.length !== want.filter((c) => c.kind === "char").length) bad.push(`${shape}/${keys} ${chars.length} caps`);
     if (d.shape !== shape || d.n !== keys) bad.push(`${shape}/${keys} marked ${d.shape}/${d.n}`);
     /* Alice turns each half, and steno draws the stenotype's own keys
@@ -419,7 +420,7 @@ console.log("C. Shape, labels and key count");
     } else if (!(at("KeyA").x > at("KeyQ").x && at("KeyZ").x > at("KeyA").x)) bad.push(`${shape}/${keys} rows not staggered`);
     if (keys === "letters" && chars.some((k) => /^Digit|Backquote/.test(k.code))) bad.push(`${shape} letters draws the number row`);
     if (keys !== "letters" && !at("Digit1")) bad.push(`${shape}/${keys} has no number row`);
-    const mods = d.keys.filter((k) => k.kind === "live-kb__key--mod").map((k) => k.key).sort().join(",");
+    const mods = d.keys.filter((k) => k.kind === "live-kb__key--mod").map((k) => k.key).filter((k) => k !== "_fn").sort().join(",");
     if ((keys === "full") !== (mods === "_backspace,_caps,_enter,_shift-l,_shift-r,_tab")) bad.push(`${shape}/${keys} mods ${mods}`);
   }
   chk(bad.length === 0, `C. each of ${G.KB_SHAPES.length} shapes and ${G.KB_KEYS.length} key counts draws as intended (box, caps, gap, columns, rows, modifiers)`, bad.slice(0, 5).join("; "));
@@ -489,7 +490,7 @@ console.log("D. Settings, the profile, sync and the first paint");
   await p.selectOption("#pref-keyboardKeys", "letters");
   await p.waitForTimeout(200);
   const saved = await p.evaluate(() => ({ pr: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}") }));
-  const look = { shape: "split", labels: "upper", keys: "letters" };
+  const look = { shape: "split", labels: "upper", keys: "letters", stage: {} };
   chk(saved.pr.keyboardShape === "split" && saved.pr.keyboardLabels === "upper" && saved.pr.keyboardKeys === "letters", "D. each choice in Settings is saved to the profile", JSON.stringify([saved.pr.keyboardShape, saved.pr.keyboardLabels, saved.pr.keyboardKeys]));
   chk(saved.ft.k === 1 && saved.ft.kv === G.viewBoxFor("dvorak", look) && saved.ft.kl === G.boxKey("dvorak", look), "D. and the first paint is told the new box at once (kv, kl)", JSON.stringify(saved.ft));
   await p.goto(BASE + "/practice/?mode=time&duration=30");
@@ -1230,7 +1231,7 @@ console.log("H. Fading, blank and hidden, in a browser");
 /* ---- I. a whole keyboard draws its own form (December 2026) ----
    Under the typing text and in Stats, for each of the seven forms, with a
    layout of each kind (one more key and a tall Enter; another script): the
-   form's own keys on a computer, its typing keys alone on a phone, every legend
+   form's own keys, on a computer and on a phone (the owner, December 23, 2026), every legend
    inside its key and 12 px where the key holds that, never under 6 px, and the box of the first paint the box of the drawing.
    check-keyboards holds every layout on every form, from the table itself. */
 {
@@ -1258,10 +1259,10 @@ console.log("H. Fading, blank and hidden, in a browser");
           return a.left < b.left - 0.5 || a.right > b.right + 0.5 || parseFloat(getComputedStyle(t).fontSize) * sc > b.height * 0.9;
         }).map((g) => g.querySelector(".live-kb__lbl").textContent);
         const kept = JSON.parse(localStorage.getItem("tt:first-test") || "{}");
-        return { wide, caps: svg.querySelectorAll(".live-kb__key").length, fkeys: svg.querySelectorAll('[data-code^="F"]').length, cases: svg.querySelectorAll(".live-kb__case").length, stage: svg.querySelectorAll(".live-kb__mat,.live-kb__rest,.live-kb__cable").length, legends, vb: svg.getAttribute("viewBox"), kept: kept.kv, sw: document.documentElement.scrollWidth, ls: window.__ls };
+        return { wide, fn: !!svg.querySelector('.live-kb__fn[data-code=""], .live-kb__fn:not([data-code])'), caps: svg.querySelectorAll(".live-kb__key").length, fkeys: svg.querySelectorAll('[data-code^="F"]').length, cases: svg.querySelectorAll(".live-kb__case").length, stage: svg.querySelectorAll(".live-kb__mat,.live-kb__rest,.live-kb__cable").length, legends, vb: svg.getAttribute("viewBox"), kept: kept.kv, sw: document.documentElement.scrollWidth, ls: window.__ls };
       });
       const want = F.boardCaps(form, layout).caps.length;
-      if (w === 1280 ? r.caps !== want || r.cases !== (form === "split" ? 2 : 1) : r.caps >= want || r.caps < 30) wrong.push(`${at} ${r.caps}/${want} cases ${r.cases}`);
+      if (r.caps !== want + (r.fn ? 1 : 0) || r.cases !== (form === "split" ? 2 : 1)) wrong.push(`${at} ${r.caps}/${want} cases ${r.cases}`);
       if (r.stage || r.sw > w) wrong.push(`${at} stage ${r.stage} width ${r.sw}`);
       for (const [t, px] of r.legends) if (px < (w === 1280 ? 11.95 : 5.95)) small.push(`${at} ${t} ${px.toFixed(1)}`);
       for (const t of r.wide) wide.push(`${at} ${t}`);
@@ -1276,7 +1277,7 @@ console.log("H. Fading, blank and hidden, in a browser");
     }
     await ctx.close();
   }));
-  chk(!wrong.length, "I. each form is drawn with its own keys and cases on a computer, and its typing keys alone on a phone, with nothing round it", wrong.join("; "));
+  chk(!wrong.length, "I. each form is drawn with its own keys and cases, on a computer and on a phone, and nothing round it that the build does not wear", wrong.join("; "));
   chk(!small.length, "I. no legend is under 12 px on any form at 1280 px, nor under 6 px at 390 px", small.slice(0, 8).join("; "));
   chk(!wide.length, "I. and every legend is inside its key", wide.slice(0, 8).join("; "));
   chk(!boxed.length, "I. the box kept for the first paint is the box drawn", boxed.join("; "));
@@ -1338,6 +1339,44 @@ console.log("H. Fading, blank and hidden, in a browser");
   chk(a.v === "visible" && b.v === "hidden" && c.v === "visible", "J. the drawing is out of sight while a phone's own keyboard covers it, and back after", JSON.stringify([a.v, b.v, c.v]));
   chk(Math.abs(a.top - b.top) < 1, "J. and the text above it does not move", `${a.top} ${b.top}`);
   await ctx.close();
+}
+
+/* ---- K. every name inside the face of its key, on a phone ----
+   The owner's report of December 23, 2026, held on the workbench and under the
+   typing text alike, at 390 and 360 px, with the narrowest caps there are (a
+   sculpted one, a mat round the board). What a name says is measured as it is
+   drawn, against the cap's own face; a name with no room for 6 px has a mark or
+   a shorter name, and no key that has a name is left bare. */
+{
+  const F = await import("../src/assets/js/viz/board-forms.js"), spill = [], small = [], bare = [];
+  await Promise.all([390, 360].flatMap((w) => ["/keyboard/", "/practice/"].map(async (path) => {
+    const ctx = await touchCtx(w, 800), p = await newPage(ctx);
+    for (const form of F.BOARD_FORMS) {
+      const ids = [`keyboard-form-${form}`, "keyboard-profile-sculpted", "keyboard-mat-sand"];
+      await setPrefs(p, { showVirtualKeyboard: true, keyboardLabels: "lower", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: ids, settings: {} }] } }, { layout: "qwerty" });
+      await p.evaluate(async (ids) => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 50 }])) }; return pr; }); }, ids);
+      await p.goto(BASE + path);
+      await p.waitForFunction((form) => { const h = document.getElementById("tt-live-keyboard"); return h && h.dataset.board === form && h.style.getPropertyValue("--kb-min") && document.fonts.status === "loaded"; }, form, { timeout: 8000 }).catch(() => {});
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const got = await p.evaluate(() => { const svg = document.getElementById("tt-live-keyboard-svg"), k = svg.getScreenCTM(), sc = Math.hypot(k.b, k.d); return [...svg.querySelectorAll(".live-kb__key")].map((g) => {
+        const all = g.querySelectorAll(".live-kb__cap"), c = all[all.length - 1], t = g.querySelector(".live-kb__lbl"), stand = g.querySelector(".live-kb__stand"), seen = t && t.textContent.trim() && getComputedStyle(t).display !== "none";
+        const shown = seen ? t : stand; if (!shown) return [g.dataset.key, t ? t.dataset.word || "" : "", null];
+        const a = shown.getBoundingClientRect(), b = c.getBoundingClientRect(), wide = seen ? t.getComputedTextLength() * sc : a.width;
+        return [g.dataset.key, t ? t.dataset.word || t.textContent : "", { over: Math.round((wide - b.width) * 10) / 10, aside: Math.round(Math.max(b.left - a.left, a.right - b.right) * 10) / 10, px: seen ? parseFloat(getComputedStyle(t).fontSize) * sc : a.height }];
+      }); });
+      const at = `${path} ${form} ${w}`;
+      if (got.length < 40) bare.push(`${at} drew ${got.length} keys`);
+      for (const [key, word, r] of got) {
+        if (!r) { if (word) bare.push(`${at} ${word}`); continue; }
+        if (r.over > -0.5 || r.aside > 0) spill.push(`${at} ${word || key} ${r.over} ${r.aside}`);
+        if (r.px < 4.5 || (r.px < 5.95 && !/^(home|end|pgup|pgdn|ins|del|back|enter|tab|shift|caps)$/.test(word))) small.push(`${at} ${word || key} ${r.px.toFixed(1)}`);
+      }
+    }
+    await ctx.close();
+  })));
+  chk(!spill.length, "K. every name is inside the face of its key at 390 and 360 px, on every form, on the workbench and under the text", spill.slice(0, 8).join("; "));
+  chk(!small.length, "K. and none is under 6 px", small.slice(0, 8).join("; "));
+  chk(!bare.length, "K. a name with no room has a mark or a shorter name, so no key is left bare", bare.slice(0, 8).join("; "));
 }
 
 chk(errors.length === 0, "no page raised an uncaught error", errors.slice(0, 3).join(" | "));

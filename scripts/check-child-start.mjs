@@ -24,7 +24,7 @@
 
    Usage: node scripts/check-child-start.mjs     (npm run child-start)
           BASE_URL=http://localhost:8765 node scripts/check-child-start.mjs */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { asks, big, bumpSteps, drawnRows, ends, lettersOf, MOST, nameSteps, shows } from "../src/assets/js/firstkeys/steps.js";
@@ -46,6 +46,13 @@ chk(lettersOf("x".repeat(40)).length === MOST, "a very long name stops somewhere
   chk(s.length === 6 && s.slice(0, 3).every((x) => x.lit) && s.slice(3).every((x) => !x.lit) && s.map((x) => x.ch).join("") === "miamia", "twice through: lit, then not");
   const bad = LAYOUT_LIST.map((l) => l.id).filter((id) => id !== "numpad").filter((id) => { const c = getLayout(id).codes, b = bumpSteps(id), drawn = drawnRows(id).flatMap((r) => r.keys.map((k) => k.ch)); return b[0].ch !== c.KeyF.base || b[1].ch !== c.KeyJ.base || !b.every((x) => x.ch && drawn.includes(x.ch.toLowerCase()) && /finger/.test(asks({ ...x, first: true }))); });
   chk(!bad.length, `the bumps are where the pointing fingers rest, in every layout (${LAYOUT_LIST.length})`, bad.join());
+}
+{
+  /* The layout is kept in settings. A page that looks for it among the
+     preferences finds nothing, and takes everybody for QWERTY. */
+  const walk = (d) => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".js") ? [`${d}/${e.name}`] : []));
+  const wrong = walk("src/assets/js").filter((f) => /(preferences(\?\.|\.)|prefs\(\)\.|\bpr\.)layout\b/.test(bare(f)));
+  chk(!wrong.length, "every page reads the layout where Settings keeps it", wrong.join(", "));
 }
 console.log("\n## B. The words, and what is not there");
 {
@@ -72,7 +79,7 @@ else {
     Object.defineProperty(window, "speechSynthesis", { value: s, configurable: true });
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
   };
-  const open = async ({ voice = "here", prefs = null, url = "/first-keys/", before = null, ...o } = {}) => {
+  const open = async ({ voice = "here", prefs = null, layout = "", url = "/first-keys/", before = null, ...o } = {}) => {
     const c = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block", ...o });
     await c.addInitScript(VOICE, voice);
     if (before) await c.addInitScript(before);
@@ -81,6 +88,10 @@ else {
     p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     p.on("request", (r) => { if (r.method() !== "GET" || /mia/i.test(decodeURIComponent(r.url()))) sent.push(`${r.method()} ${r.url()}`); });
     if (prefs) { await p.goto(`${B}/about/`); await p.evaluate(async (pr) => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { x.preferences = { ...(x.preferences || {}), ...pr }; return x; }); }, prefs); }
+    /* Chosen on Settings, as a person does. Written into storage by this gate,
+       it once stood where no page keeps it, and gate and page were wrong
+       together. */
+    if (layout) { await p.goto(`${B}/settings/keyboard/`); await p.waitForSelector("#set-layout"); await p.waitForTimeout(400); await p.selectOption("#set-layout", layout); await p.waitForTimeout(400); }
     await p.goto(B + url);
     if (url === "/first-keys/") await p.waitForSelector("#fk[data-ready]");
     return { p, c };
@@ -137,13 +148,22 @@ else {
     await q.c.close();
   }
   console.log("\n## E. The two bumps");
-  for (const [layout, keys] of [["qwerty", "fjfjjfdkdkfj"], ["dvorak", "uhuhhuetetuh"]]) {
-    const { p, c } = await open({ prefs: { layout } });
+  for (const [layout, keys, row] of [["qwerty", "fjfjjfdkdkfj", "QWERTYUIOP"], ["dvorak", "uhuhhuetetuh", "PYFGCRL"], ["azerty", "fjfjjfdkdkfj", "AZERTYUIOP"]]) {
+    const { p, c } = await open({ layout });
+    chk((await p.locator(".fk__row").first().innerText()).replace(/\s/g, "") === row || (await p.locator(".fk__row").first().locator(".fk__legend").allTextContents()).join("") === row, `${layout}, chosen in Settings: the keyboard is drawn with its letters`);
     await p.click("#fk-bumps");
     const first = `${big(keys[0])} has a small bump. Press ${big(keys[0])} with your left pointing finger.`;
     const ok = await until(p, first) && await p.locator(".fk__cap[data-bump]").count() === 2;
     for (const k of keys) { await readUntil(() => p.textContent("#fk-small"), (t) => t === k); await p.waitForTimeout(60); await p.keyboard.press(k); await p.waitForTimeout(720); }
     chk(ok && await p.textContent("#fk-done") === "You found them all!", `${layout}: from the bumps to the keys beside them`, await ask(p));
+    await c.close();
+  }
+  /* A picture story on a phone draws a keyboard to type on, in the same layout. */
+  for (const [layout, code, first] of [["dvorak", "KeyS", "o"], ["azerty", "KeyQ", "a"]]) {
+    const { p, c } = await open({ layout, prefs: { mobileKeyboard: true }, url: "/picture-stories/play/?s=crow", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await p.waitForSelector("#story[data-ready]"); await p.tap("#story-go");
+    const key = await readUntil(() => p.locator(`[data-code="${code}"]`).first().textContent({ timeout: 1500 }).catch(() => ""), (t) => !!t);
+    chk((key || "").trim().toLowerCase() === first, `${layout}: the keyboard drawn in a picture story follows it`, key);
     await c.close();
   }
   console.log("\n## F. A tablet");

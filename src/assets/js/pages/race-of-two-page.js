@@ -129,7 +129,7 @@ function fit() {
 async function gorillas() {
   const p = parsePicture(shownPicture()) || {}, mark = p.kind === "mark" ? p : {}, worn = mark.kind ? ownWorn() : [], own = { who: mark.who, band: mark.band, worn: worn.length ? worn : ["head-straw"] }, other = { who: "gorilla", band: "blue", worn: ["head-goggles"] };
   try { await loadDepotItems([...own.worn, ...other.worn]); } catch { /* plain gorillas will do */ }
-  return [own, other].map((o) => ({ headOf: outfitSvgLoaded, ...o }));
+  return [own, other].map((o, i) => ({ id: `two${i}`, who: o.who, figureOf: (how) => { try { return figureSvgWith(outfitSvgLoaded, { ...o, ...how }); } catch { return null; } } }));
 }
 function build() {
   road = createRoadForTwo($("duo-scene"), { drivers: looks, paints: PAINTS, reduced: reducedMotion() }); fit(); step(0.016, [0, 0], 0.03); road.draw();

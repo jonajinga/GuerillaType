@@ -31,7 +31,13 @@
    braces, since no browser raises a keyboard for a field that cannot
    be edited. A key press still reaches a readonly field, so a Bluetooth
    keyboard keeps working. Close puts both back and focuses the input
-   inside the tap, which is what lets a phone raise its own keyboard. */
+   inside the tap, which is what lets a phone raise its own keyboard.
+
+   IT IS THE PERSON'S OWN KEYBOARD (the owner, December 23, 2026): it wears the
+   build's colors, caps, legends, press, lights and wear (keyboards/tapped.js,
+   asked for once the keys are up). Its keys keep the size a thumb needs, so its
+   form stays its own. A key let go is a key event too, so Your keyboard sounds
+   as it comes up. */
 
 import { typingLayers } from "./keyboard-layers.js";
 import { getLayout, layoutTitle } from "./layouts.js";
@@ -52,6 +58,8 @@ let hold = null;            // the long press under way
 let repeat = null;          // Backspace held
 let lastPointerAt = 0;
 let ro = null;
+let dress = null;           // the build on it (keyboards/tapped.js), once loaded
+let held = "";              // the key a finger is on, to be let go
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
@@ -99,11 +107,15 @@ export function mountVirtualKeyboard(o = {}) {
   quietInput(true);
   inset();
   requestAnimationFrame(keepCaretInView);
+  if (dress) dress.dress(host, id);
+  else import("../keyboards/tapped.js").then((m) => { dress = m; if (mounted && host) m.dress(host, host.dataset.layout); }).catch(() => {});
 }
 
 export function unmountVirtualKeyboard() {
   closePop();
   stopRepeat();
+  letGo();
+  if (dress) dress.undress();
   if (ro) { ro.disconnect(); ro = null; }
   if (host && host.parentNode) host.parentNode.removeChild(host);
   host = null;
@@ -204,6 +216,7 @@ function render() {
     + rows.map((r) => `<div class="vkbd__row">${r.join("")}</div>`).join("")
     + `<div class="vkbd__pop" role="group" aria-label="Accented letters" hidden></div>`;
   if (nextCh != null) highlightNextKey(nextCh);
+  if (dress) dress.drawn();
 }
 function space(u) { return keyHtml({ k: " ", label: "space", aria: "Space", cls: "vkbd__key--space", u }); }
 function ret(u) { return mod("return", icon("corner-down-left"), "Return", u); }
@@ -242,6 +255,13 @@ function press(key) {
     try { input.focus({ preventScroll: true }); } catch {}
   }
   input.dispatchEvent(new KeyboardEvent("keydown", { key, code: "", bubbles: true, cancelable: true }));
+  held = key;
+}
+/* The key comes up, as a real one does. */
+function letGo() {
+  const key = held, input = inputEl();
+  held = "";
+  if (key && input) input.dispatchEvent(new KeyboardEvent("keyup", { key, code: "", bubbles: true, cancelable: true }));
 }
 function typeChar(ch) {
   press(ch);
@@ -323,6 +343,7 @@ function bind() {
     if (btn.classList.contains("vkbd__alt")) { typeChar(btn.dataset.k); closePop(); return; }
     if (hold && hold.open) closePop();
     btn.classList.add("is-down");
+    if (dress) dress.press(btn);
     if (btn.dataset.alts) {
       /* A tap or a long press: decided when the finger lifts or stays. */
       hold = { btn, x: e.clientX, y: e.clientY, open: false, timer: setTimeout(() => openPop(btn), HOLD_MS) };
@@ -339,13 +360,14 @@ function bind() {
   });
   const lift = (e) => {
     stopRepeat();
+    letGo();
     host.querySelectorAll(".vkbd__key.is-down").forEach((b) => { if (!hold || b !== hold.btn) b.classList.remove("is-down"); });
     if (!hold) return;
     if (!hold.open) {
       const btn = hold.btn;
       closePop();
       btn.classList.remove("is-down");
-      if (e.type === "pointerup") act(btn);
+      if (e.type === "pointerup") { act(btn); letGo(); }
       return;
     }
     /* Released over an accented letter: that one. Elsewhere, the row

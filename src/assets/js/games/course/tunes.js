@@ -10,20 +10,38 @@ const N = (s) => 220 * 2 ** (s / 12);
 const CHORDS = [[5, 9, 12, 17, 21, 24], [2, 5, 9, 14, 17, 21], [-2, 2, 5, 10, 14, 17], [0, 4, 7, 12, 16, 19]];
 const RUN = [0, 2, 3, 1, 4, 3, 2, 5, 3, 4, 2, 1];
 
-export function createTunes({ level = 0.32 } = {}) {
+/* The noise and the echo, reckoned once while a round loads: made at the first
+   key, they held it up. */
+let made = null;
+function raw() {
+  if (made) return made; const RATE = 48000, hush = new Float32Array(RATE * 2); for (let i = 0; i < hush.length; i++) hush[i] = Math.random() * 2 - 1;
+  const echo = [0, 1].map(() => { const d = new Float32Array(Math.floor(RATE * 1.3)); let low = 0; for (let i = 0; i < d.length; i++) { const t = i / RATE; low += (Math.random() * 2 - 1 - low) * (0.08 + 0.5 * Math.exp(-t * 4)); d[i] = low * Math.exp(-t * 4.4) * Math.min(1, t * 90); } return d; });
+  return (made = { hush, echo });
+}
+
+/* `bus`: the shell's (games/sounds.js), which gives the context and where
+   sounds go, under the site's switch and volume, or null while none may play.
+   Left out, the sound has a context of its own, for a page by itself. */
+export function createTunes({ level = 0.32, bus = null } = {}) {
   let c = null, out, dry, wet, noise, ground = null, live = 0, on = true, n = 0, chord = 0, words = 0;
+  raw();
   function make() {
+    if (bus) { const to = bus(); if (!to) return false; if (c === to.c) return true; c = to.c; lay(to.out, 1); return true; }
     if (c) return true; const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
     try { c = new A({ latencyHint: "interactive" }); } catch { return false; }
-    out = c.createGain(); out.gain.value = on ? level : 0; const lim = c.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.16; lim.connect(out); out.connect(c.destination);
+    lay(c.destination, on ? level : 0); return true;
+  }
+  function lay(to, loud) {
+    out = c.createGain(); out.gain.value = loud; const lim = c.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.16; lim.connect(out); out.connect(to);
     dry = c.createGain(); dry.connect(lim); wet = c.createGain(); wet.gain.value = 0.32;
-    noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    const len = Math.floor(c.sampleRate * 1.3), air = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = air.getChannelData(ch); let low = 0; for (let i = 0; i < len; i++) { const t = i / c.sampleRate; low += (Math.random() * 2 - 1 - low) * (0.08 + 0.5 * Math.exp(-t * 4)); d[i] = low * Math.exp(-t * 4.4) * Math.min(1, t * 90); } }
-    const con = c.createConvolver(); con.buffer = air; dry.connect(con); con.connect(wet); wet.connect(lim); return true;
+    const { hush, echo } = raw(), len = Math.min(echo[0].length, Math.floor(c.sampleRate * 1.3)), air = c.createBuffer(2, len, c.sampleRate);
+    noise = c.createBuffer(1, hush.length, c.sampleRate); noise.copyToChannel(hush, 0); for (const ch of [0, 1]) air.copyToChannel(echo[ch].subarray(0, len), ch);
+    /* The echo joins a moment after the first note, so that note is not late. */
+    const con = c.createConvolver(); con.connect(wet); wet.connect(lim); setTimeout(() => { con.buffer = air; dry.connect(con); }, 250);
   }
   const pan = (x) => { if (!x || !c.createStereoPanner) return dry; const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, x)); p.connect(dry); return p; };
   const env = (at, a, d, peak, x) => { const g = c.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + d); g.connect(pan(x)); return g; };
-  const ready = () => c && on && c.state === "running" && live < 26;
+  const ready = () => (!bus || make()) && c && on && c.state === "running" && live < 26;
   const track = (s, at, ms) => { live++; s.onended = () => { live--; }; s.start(at); s.stop(at + ms); };
   function tone(f, { to = f, at = 0, a = 0.004, d = 0.2, peak = 0.1, wave = "sine", x = 0 } = {}) { if (!ready()) return; const t = c.currentTime + at, o = c.createOscillator(); o.type = wave; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + a + d); o.connect(env(t, a, d, peak, x)); track(o, t, a + d + 0.03); }
   function hiss({ at = 0, a = 0.004, d = 0.1, peak = 0.1, type = "bandpass", f = 1200, to = f, q = 0.8, x = 0 } = {}) { if (!ready()) return; const t = c.currentTime + at, s = c.createBufferSource(), b = c.createBiquadFilter(); s.buffer = noise; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (to !== f) b.frequency.exponentialRampToValueAtTime(to, t + a + d); s.connect(b); b.connect(env(t, a, d, peak, x)); track(s, t, a + d + 0.03); }
@@ -44,6 +62,11 @@ export function createTunes({ level = 0.32 } = {}) {
     on(kind) { if (!make()) return; const go = () => bed(kind); if (c.state === "running") go(); else c.resume().then(go, () => {}); n = 0; chord = 0; words = 0; },
     off() { if (!ground) return; const old = ground; ground = null; old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); setTimeout(() => old.all.forEach((s) => { try { s.stop(); } catch { /* it had ended */ } }), 1400); },
     set(v) { on = v; if (c) out.gain.setTargetAtTime(v ? level : 0, c.currentTime, 0.03); }, get isOn() { return on; },
+    /* Called as the round runs, with the shell's bus: it begins the ground at
+       the first key and lets it sound a little longer each time, so that when
+       the frames stop, for a pause or the end, it dies away. */
+    keep(kind) { if (!make()) return; if (!ground) bed(kind); if (!ground) return; const t = c.currentTime; if (t - (ground.fed || 0) < 0.2) return; ground.fed = t; const v = ground.g.gain; v.cancelScheduledValues(t); v.setTargetAtTime(1, t, 0.4); v.setTargetAtTime(0.0001, t + 0.6, 0.2); },
+    cheer(secs = 2.2, much = 1) { if (ready()) claps(secs, much); },
     hold(v) { if (c) (v ? c.suspend() : c.resume()).catch(() => {}); },
     /* the engine, 0 to 1; the people, 0 to 1 */
     drive(v, near = 0) { if (!ground || !ground.os) return; const t = c.currentTime, rev = v % 0.34 / 0.34; for (const [o, m] of ground.os) o.frequency.setTargetAtTime((44 + v * 52 + rev * 12) * m, t, 0.09); ground.f.frequency.setTargetAtTime(190 + v * 420, t, 0.1); ground.k.gain.setTargetAtTime(0.028 + v * 0.05, t, 0.12); ground.wind.k.gain.setTargetAtTime(0.006 + v * 0.03, t, 0.3); ground.crowd.k.gain.setTargetAtTime(0.0001 + near * near * 0.1, t, 0.25); },

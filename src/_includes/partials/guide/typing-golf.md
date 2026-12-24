@@ -17,9 +17,11 @@ A round is nine holes, and each hole is a short text. Its par is its number of c
 
 Every right key is a stroke, and so is every Backspace. Type a hole without a mistake and you make par.
 
+The line you type is the line the ball flies. A ring shows where it will come down: in the cup at par, beside it at one over, in the sand at two, and in the water, or on the ground before the green, past that. Your last key strikes the ball.
+
 ### How a round of Typing Golf begins and ends
 
-Choose a course and press **Start**. There is no clock. A hole ends on its last character, with nothing to press after it, and its result shows for a moment before the next hole begins. After the ninth hole a scorecard shows each hole's par, your strokes, and the result, with the totals. On it, E is even with par and +1 is one stroke over. Pause, then **End round**, ends the round early.
+Choose a course and press **Start**. There is no clock. A hole ends on its last character, with nothing to press after it, and its result shows for a moment before the next hole begins. After the ninth hole a scorecard shows each hole's par, your strokes, and the result, with the totals, under a photograph of your best hole. On it, E is even with par and +1 is one stroke over. Pause, then **End round**, ends the round early.
 
 ### How Typing Golf is scored
 

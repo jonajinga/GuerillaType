@@ -30,7 +30,13 @@ import { dirOfText } from "../engine/text-direction.js";
 
    `input.choices` is what the person chose on the chart, and
    `input.onChoice` is told each change (util/chart-choices.js); without
-   them every line is drawn and nothing is kept. */
+   them every line is drawn and nothing is kept.
+
+   `input.usual`, in wpm, is drawn as a level line, and `input.others(run)`
+   answers with the runs the chart can be compared with, each
+   { id, name, short, run }, `run` its keystrokes, its text and how it was
+   typed, as this input has them. Asked for once the chart is drawn, so a card
+   whose chart is never opened reads nothing. */
 export function mountRunDetail(host, input) {
   const slots = input && input.slots;
   if (!host && !slots) return null;
@@ -93,7 +99,7 @@ export function mountRunDetail(host, input) {
     host.innerHTML = charsHtml + chartHtml + wordsHtml;
   }
   const figure = (slots ? slots.chart : host) && (slots ? slots.chart : host).querySelector("[data-run-chart]");
-  if (figure) whenWide(figure, () => drawChart(figure, chartOf(run, unit, fromZero, input)));
+  if (figure) whenWide(figure, () => drawChart(figure, chartOf(run, unit, fromZero, input), othersOf(input, unit, run.series.seconds)));
   wireWords(slots ? slots.words : host);
   return run;
 }
@@ -109,13 +115,14 @@ function chartLabel(run, unit) {
 
 /* What the shared chart is given for a run: its seconds and its words, the
    lines of each in the reader's unit, and the words of a reading. */
-export function chartOf(run, unit, fromZero, { choices, onChoice } = {}) {
+export function chartOf(run, unit, fromZero, { choices, onChoice, usual } = {}) {
   const s = run.series, n = s.seconds, figure = (v) => unitValueText(v, unit);
   const wpm = s.wpm.map((v) => toUnit(v, unit)), raw = s.raw.map((v) => toUnit(v, unit));
   const crosses = (errs, heights) => (a, b) => crossesOf(errs.slice(a, b + 1)).map((i) => [a + i, heights[a + i]]);
   /* The seconds of the stretch shown that take a label: the same steps as for
      a whole run of that length. */
   const everySecond = (width, from, to) => { const step = tickSeconds(to - from, width)[0], out = []; for (let v = Math.ceil(from / step) * step; v <= to; v += step) if (v > 0) out.push(v); return from > 0 ? out : tickSeconds(n, width); };
+  const level = usual > 0 ? [{ id: "usual", name: "Your usual", short: `usual ${speedValue(usual, unit)}`, kind: "level", value: toUnit(usual, unit) }] : [];
   const wrongKeys = (v) => (v ? `${v} wrong ${v === 1 ? "key" : "keys"}` : "");
   const seconds = {
     id: "seconds", label: "Seconds", caption: `This run, second by second, in ${unit}`,
@@ -129,6 +136,7 @@ export function chartOf(run, unit, fromZero, { choices, onChoice } = {}) {
          figure of the second alone was not where the line was. */
       { id: "raw", name: "Raw speed", short: "raw", kind: "raw", ys: raw, read: (v) => `${figure(v)} raw`, text: figure },
       { id: "errors", name: "Mistakes", short: "mistakes", kind: "marks", ys: s.errors, marks: crosses(s.errors, raw), read: wrongKeys, text: String },
+      ...level,
     ],
   };
   /* The same run along its words: each word's own speed, and the mistakes in
@@ -144,6 +152,7 @@ export function chartOf(run, unit, fromZero, { choices, onChoice } = {}) {
     series: [
       { id: "speed", name: "Speed", short: unit, kind: "line", ys: speeds, read: (v) => `${figure(v)} ${unit}`, text: figure },
       { id: "errors", name: "Mistakes", short: "mistakes", kind: "marks", ys: slips, marks: crosses(slips, slips.map((_, i) => near(i))), read: wrongKeys, text: String },
+      ...level,
     ],
   };
   return {
@@ -154,7 +163,7 @@ export function chartOf(run, unit, fromZero, { choices, onChoice } = {}) {
 }
 /* Once the element has a width: at once on a page that shows it, and in a
    closed section when that opens. */
-function whenWide(el, then) {
+export function whenWide(el, then) {
   /* What a closed section holds can have a width and still not be drawn. */
   const seen = () => el.getBoundingClientRect().width > 0 && (typeof el.checkVisibility !== "function" || el.checkVisibility());
   if (seen() || typeof ResizeObserver !== "function") { then(); return; }
@@ -170,15 +179,33 @@ function whenWide(el, then) {
    line in its place says so, and Try again asks for it under a new address,
    since a browser remembers a script that failed. */
 let tries = 0;
-async function drawChart(figure, config) {
+/* The other runs' speed by the second, for as many seconds as this one has. A
+   run that was over sooner ends sooner, and one that went on is cut to these
+   seconds. Worked out when it is chosen, and once. */
+const othersOf = (input, unit, n) => (typeof input.others === "function" ? async () => (await input.others()).map((o) => {
+  let ys = null;
+  return {
+    id: o.id, name: o.name, short: o.short, read: (v) => `${unitValueText(v, unit)} ${o.short}`, text: (v) => unitValueText(v, unit),
+    load: async () => {
+      if (ys) return ys;
+      const s = analyseRun(o.run.keylog, o.run.target, { ms: o.run.ms, deadline: o.run.mode === "time" ? o.run.ms : 0, prefs: o.run.prefs, locale: o.run.locale, mode: o.run.mode, smooth: 3 }).series;
+      const from = Math.max(0, s.wpm.findIndex((v) => v > 0));
+      ys = Array.from({ length: n }, (_, i) => (i >= from && i < s.wpm.length ? toUnit(s.wpm[i], unit) : null));
+      return ys;
+    },
+  };
+}) : null);
+export async function drawChart(figure, config, others = null) {
   try {
     const { createChart } = tries ? await import(`../viz/chart.js?retry=${tries}`) : await import("../viz/chart.js");
-    if (figure.isConnected) createChart(figure, config);
+    if (!figure.isConnected) return;
+    const chart = createChart(figure, config);
+    if (others) others().then((runs) => chart.offer("seconds", runs)).catch((e) => console.warn("[run detail] others", e));
   } catch (e) {
     tries++;
     console.warn("[run detail] chart", e);
     figure.innerHTML = `<p class="run-chart__gone" role="status">The chart could not be loaded. Check your connection, then try again. <button type="button" class="btn run-chart__btn">Try again</button></p>`;
-    figure.querySelector("button").addEventListener("click", () => drawChart(figure, config));
+    figure.querySelector("button").addEventListener("click", () => drawChart(figure, config, others));
   }
 }
 

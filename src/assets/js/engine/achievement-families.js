@@ -86,7 +86,7 @@ export const LADDERS = [
   L("game-time", "Game time", "hours", ["games-hour", "games-10h"]),
   L("catch-round", "Catch the Word, a round", "words", ["game-catch-50", "catch-100"]),
   L("catch-row", "Catch the Word, in a row", "words", ["game-catch-25", "catch-combo-50"]),
-  L("race-ghost", "Typing Race ghosts", "wpm", ["race-40", "game-race-60", "race-80", "game-race-100", "race-120"]),
+  L("race-ghost", "Typing Race speeds", "wpm", ["race-40", "game-race-60", "race-80", "game-race-100", "race-120"]),
   L("race-wins", "Races won", "races", ["race-wins-10", "race-wins-50"]),
   /* Duels and races (release 545). */
   L("live-races", "Live races", "races", ["live-race-1", "live-race-10", "live-race-50", "live-race-100", "live-race-500"]),

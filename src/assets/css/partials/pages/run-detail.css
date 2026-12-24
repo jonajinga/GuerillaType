@@ -27,17 +27,28 @@
 .run-detail__chart svg{width:100%;height:100%;display:block}
 /* The reading stands under the chart, never over it, in room kept for it:
    beside the key where there is width for both, and on a phone under it. */
-.run-detail__readout{display:block;min-height:1.5em;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.run-detail__readout{display:block;min-height:1.5em;margin-top:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
 .run-detail__readout[hidden],.run-detail__legend[hidden],.run-detail__key[hidden],.run-chart__table[hidden],.run-chart__list[hidden]{display:none}
 .run-chart__wpm,.run-chart__swatch--line path{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
 .run-chart__raw,.run-chart__swatch--raw path{fill:none;stroke:var(--fg-2);stroke-width:1.25;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 .run-chart__err line,.run-chart__swatch--marks line{stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
 .run-chart__grid{stroke-dasharray:2 4;stroke-opacity:.45}
+/* Another run beside this one, and the usual speed straight across: each its
+   own stroke, so none rests on color. */
+.run-chart__other,.run-chart__swatch--other path{fill:none;stroke:var(--fg-1);stroke-width:1.5;stroke-dasharray:1 4;stroke-linecap:round}
+.run-chart__level,.run-chart__swatch--level path{fill:none;stroke:var(--fg-1);stroke-width:1.25;stroke-dasharray:12 4}
+.run-chart__peak,.run-chart__swatch--peak path{fill:none;stroke:var(--fg-1);stroke-width:1.5;stroke-dasharray:2 4}
+.run-chart__at{fill:var(--bg-0);stroke:var(--accent);stroke-width:1.5}
+.run-chart__at--now{fill:var(--accent)}
 .run-chart__cursor{stroke:var(--fg-0);stroke-width:1;vector-effect:non-scaling-stroke}
 .run-chart__cursor[hidden]{display:none}
-.run-detail__legend{display:flex;flex-wrap:wrap;gap:.2em 1.2em;min-height:1.5em;margin-top:.4em;font-family:var(--font-sans);font-size:.75rem;text-transform:none;letter-spacing:normal;color:var(--fg-2)}
+.run-detail__legend{display:flex;flex-wrap:wrap;gap:.2em 1.2em;min-height:1.5em;margin-top:var(--space-3);font-family:var(--font-sans);font-size:.75rem;text-transform:none;letter-spacing:normal;color:var(--fg-2)}
 .run-detail__key::before{content:"";display:inline-block;width:1.4em;height:0;border-top:2px solid var(--accent);vertical-align:middle;margin-right:.45em}
 .run-detail__key--raw::before{border-top:2px dashed var(--fg-2)}
+.run-detail__key--other::before{border-top:2px dotted var(--fg-1)}
+/* Two strokes with a gap, as the line itself is drawn. */
+.run-detail__key--level::before{box-sizing:border-box;width:1.7em;height:2px;border:solid var(--fg-1);border-width:0 .7em}
+.run-detail__key--peak::before{border-top:2px dotted var(--fg-1);width:1.1em}
 .run-detail__key--err::before{width:.6em;height:.6em;border:0;background:var(--bad);clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
 /* The chart's own controls (viz/chart.js): one line over it, at the right.
    The Show list hangs from the bar's edge, so it never leaves the card on a
@@ -55,6 +66,11 @@
 .run-chart__item:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:-2px}
 .run-chart__item[aria-disabled="true"]{cursor:default}
 .run-chart__item[aria-disabled="true"] .switch__track{opacity:.5}
+.run-chart__others{display:flex;flex-direction:column;margin-top:4px;padding-top:4px;border-top:1px solid var(--rule-soft)}
+.run-chart__head{margin:.35rem var(--space-2) .15rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.run-chart__swatch:is(span){width:26px}
+.run-chart__dot{flex:none;box-sizing:border-box;width:20px;height:20px;border:2px solid var(--rule);border-radius:50%}
+[aria-checked="true"] > .run-chart__dot{border:6px solid var(--fg-0)}
 .run-chart__name{flex:1 1 auto}
 .run-chart__swatch{flex:none;overflow:visible}
 .run-chart__gone{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1)}
@@ -97,7 +113,7 @@
 .data-table [aria-sort="descending"] .data-table__sort::after{border-top-color:currentColor;transform:translateY(.14em)}
 .data-table__all{min-height:var(--tap-target);margin-top:var(--space-2)}
 @media (forced-colors:active){
-  .run-chart__wpm,.run-chart__raw,.run-chart__cursor,.run-chart__err line,.run-chart__swatch :is(path,line){stroke:CanvasText}
+  .run-chart__wpm,.run-chart__raw,.run-chart__other,.run-chart__level,.run-chart__peak,.run-chart__at,.run-chart__cursor,.run-chart__err line,.run-chart__swatch :is(path,line){stroke:CanvasText}
   .run-chart__btn[aria-pressed="true"]{border:2px solid Highlight}
   .run-detail__key--err::before{background:CanvasText}
   .run-chart__edge::after{background:CanvasText}
@@ -132,7 +148,7 @@ html[data-touch="true"] .run-words__word{min-width:44px;text-align:center}
 @media (min-width:640px){
   .run-detail__figure{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 var(--space-4);align-items:center}
   .run-detail__figure > :not(.run-detail__legend,.run-detail__readout){grid-column:1 / -1;min-width:0}
-  .run-detail__readout{margin-top:.4em;text-align:right}
+  .run-detail__readout{margin-top:var(--space-3);text-align:right}
 }
 @media (max-width:639.98px){
   .run-detail__chart{height:160px}

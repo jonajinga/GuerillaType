@@ -794,21 +794,6 @@
    column count comes from how many there are: --cols), and one short
    line. The detail it used to hold is a row of Details. */
 
-/* Against your record: the last runs of the same test as a line, the usual
-   speed dashed across it and this run its last, marked point
-   (viz/trend-line.js), with a key that names both and gives their figures. */
-.results__trend{max-width:26rem}
-.results__trend-line{display:block;width:100%;height:auto;overflow:visible}
-.results__trend-runs{fill:none;stroke:var(--fg-2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.results__trend-usual{stroke:var(--fg-1);stroke-width:1.5;stroke-dasharray:5 4}
-.results__trend-now{fill:var(--fg-0)}
-.results__trend-key{display:flex;flex-wrap:wrap;gap:.25rem var(--space-4);margin:.35rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
-.results__trend-item{display:inline-flex;align-items:center;gap:.4rem}
-.results__trend-item b{font-weight:var(--fw-semibold);color:var(--fg-0)}
-.results__trend-item::before{content:"";flex:none}
-.results__trend-item--usual::before{width:16px;border-top:2px dashed var(--fg-1)}
-.results__trend-item--now::before{width:10px;height:10px;border-radius:50%;background:var(--fg-0)}
-@media (forced-colors:active){.results__trend-runs,.results__trend-usual{stroke:CanvasText}.results__trend-now{fill:Highlight}.results__trend-item--now::before{forced-color-adjust:none;background:Highlight}}
 
 /* The duel sheet (social/duel-sheet.js, D1): the test it would be, and
    the sentence a signed-out visitor reads. */

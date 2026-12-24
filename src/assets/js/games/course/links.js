@@ -15,6 +15,7 @@ import { pine, tree, person, suited, poly, shade } from "../scenery/kit.js";
 import { lighthouse, BOATS, faraway } from "../scenery/parts.js";
 import { rock, tuft, flower, fern } from "../scenery/woods.js";
 import { drawFigure } from "../fire-figures.js";
+import "../fire-figures-more.js"; // the creatures no night of the fire uses yet
 import { light, plane, sheet, sprite, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
 import { peaks, mesa, stoneArch, saguaro, chalet, ground } from "./lands.js";
 import { makeGolfer } from "./golfer.js";
@@ -72,7 +73,7 @@ export function createLinks(host, { own, reduced = false }) {
 
   function build(o) {
     const L = light(o.hour, o.season || "summer"), opt = { u: S, res, L }, gx = W * o.green, gw = Math.min(o.wide, W * 0.36), up = o.up, tee = Math.min(136, W * 0.2), turf = o.turf || ["#5d8a48", "#89ab58"];
-    const box = document.createElement("div"); box.style.cssText = "position:absolute;inset:0;opacity:0;transition:opacity .4s"; host.insertBefore(box, live ? live.cv : null); const sky = sheet(box, w, h, 1, false), sg = sky.g; skyOn(sg, L, w, h, { sun: o.moon ? null : [w * (o.isle ? 0.42 : 0.47), h - (SEA + (o.hour === "gold" ? 52 : o.hour === "morning" ? 120 : 15)) * S, 17 * Math.max(0.8, S)], horizon: h - SEA * S, clouds: o.moon ? 0 : 6, seed: o.seed }); if (o.moon) earth(sg, w, h);
+    const box = document.createElement("div"); box.style.cssText = "position:absolute;inset:0;opacity:0" + (reduced ? "" : ";transition:opacity .4s"); host.insertBefore(box, live ? live.cv : null); const sky = sheet(box, w, h, 1, false), sg = sky.g; skyOn(sg, L, w, h, { sun: o.moon ? null : [w * (o.isle ? 0.42 : 0.47), h - (SEA + (o.hour === "gold" ? 52 : o.hour === "morning" ? 120 : 15)) * S, 17 * Math.max(0.8, S)], horizon: h - SEA * S, clouds: o.moon ? 0 : 6, seed: o.seed }); if (o.moon) earth(sg, w, h);
     const teeTop = (x) => -92 + 5 * Math.sin(x / 40) - 9 * Math.max(0, 1 - x / 130), edge = Math.min(tee + 108, W * 0.4);
     const L0 = gx - gw * 0.56, R0 = o.isle ? gx + gw * 0.56 : W + 40, m = { W, gx, gw, up, tee, edge, L0, R0 };
     const far = plane({ ...opt, wide: W + 40, tall: 440, far: o.water ? 0.5 : 0.24, seed: o.seed, paint: (p) => o.far(p, m) });
@@ -127,7 +128,7 @@ export function createLinks(host, { own, reduced = false }) {
       st.t += dt; if (!scenes[at]) return; const o = scenes[at], to = landing(o, st.over), k = 1 - Math.exp(-dt * 6); st.land ||= to.slice(); st.land[0] += (to[0] - st.land[0]) * k; st.land[1] += (to[1] - st.land[1]) * k; st.shake = Math.max(0, st.shake - dt * 3.4);
       if (st.hit < 0) st.q += (st.q0 - st.q) * (1 - Math.exp(-dt * 9));
       else {
-        const was = st.hit; st.hit += dt; const T0 = 0.11, FLY = 0.74; if (st.hit < T0) st.q = Math.max(0, st.q * (1 - dt / Math.max(0.02, T0 - was))); else { st.q = 0; st.f = Math.min(1, (st.hit - T0) / 0.3); st.f = 1 - (1 - st.f) ** 2; }
+        const was = st.hit; st.hit += dt; const T0 = reduced ? 0.01 : 0.11, FLY = reduced ? 0.01 : 0.74; if (st.hit < T0) st.q = Math.max(0, st.q * (1 - dt / Math.max(0.02, T0 - was))); else { st.q = 0; st.f = Math.min(1, (st.hit - T0) / 0.3); st.f = 1 - (1 - st.f) ** 2; }
         const e = (st.hit - T0) / FLY; if (e >= 0) { if (st.flown < 0 && api.on) api.on("strike"); st.flown = Math.min(1, 1 - (1 - Math.min(1, e)) ** 1.35); if (e >= 1 && !st.rest) { st.rest = { t: 0 }; if (api.on) api.on(st.over <= 0 ? "cup" : st.over === 1 ? "green" : st.over === 2 ? "sand" : "sea"); if (st.over <= 1) st.joy = st.over ? 0.3 : 1; if (st.over === 2 && !reduced) for (let i = 0; i < 16; i++) st.sand.push({ x: to[0], y: to[1], vx: (Math.random() - 0.4) * 60, vy: -40 - Math.random() * 60, t: 0 }); if (st.over > 2) for (let i = 0; i < 3; i++) st.rings.push({ x: to[0], y: to[1], t: -i * 0.13 }); if (st.over > 2 && !reduced) for (let i = 0; i < 14; i++) st.sand.push({ x: to[0], y: to[1], vx: (Math.random() - 0.5) * 50, vy: -50 - Math.random() * 70, t: 0, wet: true }); } }
         if (st.rest) { st.rest.t += dt; if (st.rest.t > 0.3 && !st.readied) { st.readied = true; ready(at + 1); } }
       }
@@ -137,6 +138,12 @@ export function createLinks(host, { own, reduced = false }) {
     draw,
     /* All of it on one canvas: for the pictures of the holes, and for the checks. */
     whole(k0 = Math.max(1, 640 / w)) { const o = scenes[at], out = canvas(w * k0, h * k0), c = out.getContext("2d"); c.drawImage(o.sky.cv, 0, 0, out.width, out.height); const set = () => c.setTransform(S * k0, 0, 0, S * k0, 0, h * k0); set(); o.far.draw(c, 0, W); g = c; if (o.water) sea(o); o.land.draw(c, 0, W); ambient(o); play(o); return out; },
+  };
+
+  /* The photograph: from the tee to the green, and no wider than a print. */
+  api.photo = () => {
+    const o = scenes[at], all = api.whole(Math.max(1, 720 / w)), k = (all.height * S) / h, x0 = Math.max(0, o.tee - 92), x1 = Math.min(W, o.gx + o.gw * 0.6), y1 = 34, tall = Math.min(h / S - y1, Math.max(Math.max(o.up + 104, high(o) + 130, 290) - y1, (x1 - x0) / 2.2)), out = canvas((x1 - x0) * k, tall * k);
+    out.getContext("2d").drawImage(all, x0 * k, all.height - (y1 + tall) * k, out.width, out.height, 0, 0, out.width, out.height); return out;
   };
 
   function sea(o) {
@@ -150,16 +157,22 @@ export function createLinks(host, { own, reduced = false }) {
   function flag(o) { const [x, y] = o.cup, t = reduced ? 0.4 : st.t, wd = 0.5 + 0.5 * o.wind, k = (q) => css(o.L.paint(q)); g.strokeStyle = k("#fff8e8"); g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 0.5); g.lineTo(x, y - 58); g.stroke(); g.fillStyle = css(mix(o.L.paint("#d8382c"), "#ff5a44", 0.35)); g.beginPath(); g.moveTo(x, y - 58); const n = 8; for (let i = 1; i <= n; i++) { const e = i / n; g.lineTo(x + e * 31 * wd, y - 58 + e * 7 + Math.sin(t * (3 + wd * 5) - e * 5) * 3.4 * e + (1 - wd) * e * 16); } for (let i = n; i >= 0; i--) { const e = i / n; g.lineTo(x + e * 31 * wd, y - 38 - e * 6 + Math.sin(t * (3 + wd * 5) - e * 5) * 3.4 * e + (1 - wd) * e * 18); } g.fill(); }
   function ballAt(x, y, r) { g.fillStyle = "#c9b9b0"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x - r * 0.12, y - r * 0.14, r * 0.86, 0, TAU); g.fill(); }
 
+  /* Many points of one color, filled as one shape: a key repaints them all. */
+  const spots = (all, color, r) => { if (!all.length) return; g.fillStyle = color; g.beginPath(); for (const q of all) { const m = r(q); g.moveTo(q[0] + m, q[1]); g.arc(q[0], q[1], m, 0, TAU); } g.fill(); };
+
   function line(o) {
     const n = st.n || 1, to = st.land || o.cup, off = (i) => { const a = st.dots[i]; return a ? a.off : 0; };
     if (st.hit < 0) {
       /* what is still to be typed: a faint path to where it now would fall */
-      for (let i = Math.max(1, st.dots.length + 1); i <= n; i++) { const [x, y] = pointAt(o, i / n, to); g.fillStyle = "rgba(24,22,40,.34)"; g.beginPath(); g.arc(x, y, 2.7, 0, TAU); g.fill(); g.fillStyle = "rgba(255,255,255,.92)"; g.beginPath(); g.arc(x, y, 1.5, 0, TAU); g.fill(); }
+      const rest = []; for (let i = Math.max(1, st.dots.length + 1); i <= n; i++) rest.push(pointAt(o, i / n, to));
+      spots(rest, "rgba(24,22,40,.34)", () => 2.7); spots(rest, "rgba(255,255,255,.92)", () => 1.5);
       const pulse = 0.5; g.lineWidth = 2; g.strokeStyle = "rgba(20,18,28,.55)"; g.beginPath(); g.ellipse(to[0], to[1], 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.strokeStyle = st.over ? "#ffd28a" : "#ffffff"; if (st.over) g.setLineDash([6, 4]); g.beginPath(); g.ellipse(to[0], to[1] - 1, 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.setLineDash([]);
     }
     /* what is typed: a thread, and a point for each key */
     if (st.dots.length > 1) { for (const [lw, c] of [[5.4, "rgba(20,18,28,.4)"], [2.4, "#fff6de"]]) { g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); g.moveTo(...o.ball0); for (let i = 0; i < st.dots.length; i++) g.lineTo(...pointAt(o, (i + 1) / n, to, off(i))); g.stroke(); } }
-    st.dots.forEach((d, i) => { if (!d) return; const [x, y] = pointAt(o, (i + 1) / n, to, d.off), e = (i + 1) / n, pop = reduced || i < st.dots.length - 1 ? 0 : Math.max(0, 1 - (st.t - d.born) / 0.12), r = (d.space ? 4.2 : 2.9) * (1 - e * 0.35) + pop * 2.6; g.fillStyle = "rgba(20,18,28,.5)"; g.beginPath(); g.arc(x, y, r + 1.3, 0, TAU); g.fill(); g.fillStyle = st.flown * n > i ? "#ffd86b" : "#ffffff"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (d.kink) { g.strokeStyle = "#141218"; g.lineWidth = 4.6; cross(x, y, 6); g.strokeStyle = "#ff8a62"; g.lineWidth = 2.4; cross(x, y, 6); } });
+    const typed = []; st.dots.forEach((d, i) => { if (!d) return; const e = (i + 1) / n, pop = reduced || i < st.dots.length - 1 ? 0 : Math.max(0, 1 - (st.t - d.born) / 0.12); typed.push([...pointAt(o, e, to, d.off), (d.space ? 4.2 : 2.9) * (1 - e * 0.35) + pop * 2.6, st.flown * n > i, d.kink]); });
+    spots(typed, "rgba(20,18,28,.5)", (q) => q[2] + 1.3); spots(typed.filter((q) => q[3]), "#ffd86b", (q) => q[2]); spots(typed.filter((q) => !q[3]), "#ffffff", (q) => q[2]);
+    for (const [x, y] of typed.filter((q) => q[4])) { g.strokeStyle = "#141218"; g.lineWidth = 4.6; cross(x, y, 6); g.strokeStyle = "#ff8a62"; g.lineWidth = 2.4; cross(x, y, 6); }
     if (st.bad != null && st.hit < 0) { const [x, y] = pointAt(o, (st.bad + 1) / n, to), j = reduced ? 0 : Math.sin(st.t * 50) * 3 * st.shake; g.strokeStyle = "#141218"; g.lineWidth = 7; cross(x + j, y, 9); g.strokeStyle = "#ff8a62"; g.lineWidth = 3.6; cross(x + j, y, 9); }
   }
   const cross = (x, y, r) => { g.lineCap = "round"; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); };
