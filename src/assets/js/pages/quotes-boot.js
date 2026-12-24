@@ -190,7 +190,7 @@ function mountQuotes() { return mountListControls({
   emptyText(state) {
     if (state.f.status === "fav" && !favSet.size) return "No favorites yet.";
     const said = state.q.trim();
-    return said ? `No quotes match "${said}". Try fewer letters, or clear the filters.` : "No quotes match these filters.";
+    return said ? `No quotes match "${said}". Try fewer letters, or clear the filters.` : "No matches";
   },
   onRender(matched, shown, { idle }) {
     favLink.hidden = !(list && list.state.f.status === "fav" && favSet.size && matched.length);

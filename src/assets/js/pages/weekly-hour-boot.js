@@ -128,7 +128,7 @@ function paintResults(data) {
 
 async function load() {
   const mine = ++seq;
-  if (!current) say("Loading the weekly hour…");
+  if (!current) say("Loading…");
   try {
     if (!api) api = await import("../net/lb-api.js");
     const data = await api.getHour();

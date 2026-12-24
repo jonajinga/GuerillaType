@@ -51,7 +51,7 @@ async function start() {
       body.hidden = true;
       state.textContent = "That post is not on the board. It may have been taken down.";
     } else if (!hasCopy) {
-      state.textContent = "This post could not be loaded. Try again later.";
+      state.textContent = "This did not load. Try again later.";
     }
     return;
   }

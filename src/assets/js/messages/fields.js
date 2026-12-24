@@ -67,14 +67,14 @@ export const TOPICS = Object.freeze({
     name: "Review", title: "Your review",
     fields: {
       what_you_love: T("What you like", 600), what_to_improve: T("What I should improve", 600),
-      display_name: T("The name to show", 80), permission_publish: T("You may publish this review on the reviews page, with the name above", 3),
+      display_name: T("The name to show", 80), permission_publish: T("You may publish this review on the reviews page, with the name above.", 3),
     },
   },
   thanks: {
     name: "Thanks", title: "Your note",
     fields: {
       message: T("Your note", 400), display_name: T("The name to show", 80),
-      permission_publish: T("You may publish this note on the thanks wall, with the name above", 3),
+      permission_publish: T("You may publish this note on the thanks wall, with the name above.", 3),
     },
   },
   question: { name: "Question", title: "Your question", fields: { question: T("Your question", 4000) } },

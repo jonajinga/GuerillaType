@@ -358,7 +358,7 @@ if (B && built && API) {
     const { ctx, p } = await open({ mode: "old" });
     await p.waitForFunction(() => !document.getElementById("lb-status").hidden && !/Loading/.test(document.getElementById("lb-status").textContent), null, { timeout: 10000 }).catch(() => {});
     const s = await state(p);
-    chk(s.status === "Time typed is not ready yet. Try again later." && await p.evaluate(() => document.getElementById("lb-board").hidden), "an older service: one line, and nothing else", s.status);
+    chk(s.status === "This is not ready yet. Try again later." && await p.evaluate(() => document.getElementById("lb-board").hidden), "an older service: one line, and nothing else", s.status);
     await ctx.close();
   }
   if (process.env.SHOTS) {

@@ -632,7 +632,7 @@ console.log("\nP. what sets a best");
   r = await lastRun();
   chk(!!r && r.noBest === "repeat", "P. a Repeat is saved and marked as the same words again", JSON.stringify(r));
   chk(await bests() === afterFresh && await badge() === "", "P. it sets no best, however fast", await bests());
-  chk(/^repeat\|Saved\. The same words again, so this run sets no best\. Start a new test to set one\.$/.test(String(await line())), "P. and the card says why, and what to do", await line());
+  chk(/^repeat\|Saved\. The same words again, so this run sets no best\.$/.test(String(await line())), "P. and the card says why", await line());
 
   // An early end: saved at 20 keys and 5 seconds, as before, with no best.
   await open("/practice/?mode=time&duration=30");
@@ -644,7 +644,7 @@ console.log("\nP. what sets a best");
   r = await lastRun();
   chk(await sessions() === before + 1 && !!r && r.noBest === "early", "P. a test ended early after 26 keys and 6 seconds is saved, marked as ended early", JSON.stringify(r));
   chk(await bests() === bb && await badge() === "", "P. it sets no best, not even for its length", await bests());
-  chk(/^early\|Saved\. Ended early, so this run sets no best\. Finish a test to set one\.$/.test(String(await line())), "P. and the card says why", await line());
+  chk(/^early\|Saved\. Ended early, so this run sets no best\.$/.test(String(await line())), "P. and the card says why", await line());
 
   // A pause.
   await open(WORDS);
@@ -681,7 +681,7 @@ console.log("\nP. what sets a best");
   await settle();
   r = await lastRun();
   chk(!!r && r.noBest === "short" && await bests() === bb, "P. a 7-word test typed to its end sets no best", JSON.stringify(r));
-  chk(/^short\|Saved\. Fewer than 10 words, so this run sets no best\. Choose 10 words or more to set one\.$/.test(String(await line())), "P. and the card says what length would", await line());
+  chk(/^short\|Saved\. Fewer than 10 words, so this run sets no best\.$/.test(String(await line())), "P. and the card says why a short one does not", await line());
   const rules = await page.evaluate(async () => {
     const m = await import("/assets/js/engine/test-rules.js");
     return [m.noBestReason({ mode: "time", duration: 10 }), m.noBestReason({ mode: "time", duration: 15 }), m.noBestReason({ mode: "quote", target: "Brief." }), m.noBestReason({ mode: "zen" })];

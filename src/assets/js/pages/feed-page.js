@@ -44,7 +44,9 @@ import { rememberFeedPrefs } from "../social/feed-share.js";
 import { $ } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { personRow, actionButton, joinLine, rankNameOf } from "../social/people-row.js";
-import { weekFacts, weekLine } from "../social/friend-week.js";
+import { weekBest, weekFacts, weekLine } from "../social/friend-week.js";
+import { barHtml } from "../util/figures.js";
+import { getActive } from "../profiles.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -203,7 +205,7 @@ export function mountFeed() {
       feedEvents = [];
       drawFriends();
       const m = await loadApi();
-      say(m.notReady(e) ? "The list of what friends did is not ready yet. Try again later." : m.groupErrorText(e));
+      say(m.notReady(e) ? "This is not ready yet. Try again later." : m.groupErrorText(e));
       return;
     }
     const events = Array.isArray(box && box.events) ? box.events : [];
@@ -233,19 +235,25 @@ export function mountFeed() {
     const friends = (Array.isArray(friendsBox.following) ? friendsBox.following : []).filter((f) => f && f.mutual && typeof f.handle === "string");
     const facts = weekFacts(feedEvents);
     const unit = speedUnit();
+    /* Each friend's best of the week is a bar as well, all on one scale,
+       with a mark at your own best of the week when you have one. */
+    const bests = friends.map((f) => (facts.get(f.handle) || {}).best || 0), mine = weekBest(getActive());
+    const top = Math.max(mine, ...bests) * 1.04;
     peopleList.textContent = "";
     peopleList.removeAttribute("aria-busy");
     for (const f of friends) {
-      const { li, acts } = personRow({
+      const { li, acts, line } = personRow({
         handle: f.handle,
         pic: f.pic,
         rankNo: f.rankNo,
         sub: joinLine(weekLine(facts.get(f.handle), unit), rankNameOf(f.rankNo)),
         href: f.public ? `/u/${encodeURIComponent(f.handle)}` : "",
       });
+      const best = (facts.get(f.handle) || {}).best || 0;
+      if (best > 0) line.insertAdjacentHTML("afterend", `<span class="fig-bar fig-bar--track plist__bar" aria-hidden="true">${barHtml(best, top, { usual: mine || null })}</span>`);
       const ask = (name) => document.dispatchEvent(new CustomEvent(name, { detail: { handle: f.handle, mutual: true, pic: f.pic, rankNo: f.rankNo } }));
       acts.append(
-        actionButton("Duel", "duel", () => ask("gt:friend-duel"), { primary: true, aria: `Duel ${f.handle}` }),
+        actionButton("Duel", "duel", () => ask("gt:friend-duel"), { aria: `Duel ${f.handle}` }),
         actionButton("Send a phrase", "phrase", () => ask("gt:friend-phrase"), { wideOnly: true, aria: `Send a phrase to ${f.handle}` }),
       );
       const more = document.createElement("button");
@@ -259,6 +267,8 @@ export function mountFeed() {
       acts.append(more);
       peopleList.append(li);
     }
+    const key = $("#friends-mine");
+    if (key) { key.hidden = !(mine > 0 && bests.some((b) => b > 0)); key.lastElementChild.textContent = `Your best this week, ${speedText(mine, unit)}`; }
     peopleList.hidden = !friends.length;
     if (peopleNone) peopleNone.hidden = !!friends.length;
     if (countEl) countEl.textContent = friends.length ? String(friends.length) : "";
@@ -329,7 +339,8 @@ export function mountFeed() {
       for (const [text, name, accept] of [["Decline", "decline", false], ["Accept", "accept", true]]) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = accept ? "btn btn--primary" : "btn";
+        /* Black only when it is the one thing asked. */
+        b.className = accept && asks.length === 1 ? "btn btn--primary" : "btn";
         b.dataset.action = name;
         b.textContent = text;
         b.setAttribute("aria-label", `${text} ${p.handle}'s friend request`);

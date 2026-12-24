@@ -20,7 +20,7 @@ async function card(k) {
   return h("li", { class: "kb-shelf__card" }, h("div", { class: "kb-shelf__pic" }, pic), h("div", { class: "kb-shelf__foot" }, h("div", { class: "kb-shelf__words" }, h("a", { class: "kb-shelf__name", href: `/u/${encodeURIComponent(k.handle)}`, text: k.handle }), what ? h("span", { class: "kb-shelf__what", text: what }) : null), go));
 }
 (async () => {
-  let got; try { got = await getKeyboardShelf(); } catch { line.textContent = "The account service could not be reached. Check your connection and load the page again."; return; }
+  let got; try { got = await getKeyboardShelf(); } catch { line.textContent = "The service could not be reached. Check your connection and try again."; return; }
   const all = Array.isArray(got && got.keyboards) ? got.keyboards : [];
   if (all.some((k) => k.build && (k.build.parts || []).length)) await knowPartnerKeyboards().catch(() => {});
   const cards = (await Promise.all(all.map((k) => card(k).catch(() => null)))).filter(Boolean);

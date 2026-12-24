@@ -90,7 +90,6 @@
 
   {{ you.help("messages-help", "How messages are kept", [
     ["Where they are", ("Signed in, your account keeps them. Signed out, this browser keeps a private key for each, and each one's private link opens it on any device." if site.accounts.enabled else "This browser keeps a private key for each, and each one's private link opens it on any device.")],
-    ["Replies", "My reply appears beside your message. You can answer in the same thread, which holds six messages."],
     ["Kept", ("A closed message is deleted after 180 days, and one sent signed out after 180 days without a visit. Delete removes one at once." if site.accounts.enabled else "A message is deleted 180 days after it closes, or after 180 days without a visit. Delete removes one at once.")]
   ], "", "messages", "Your messages to me, with my replies.") }}
 </div>

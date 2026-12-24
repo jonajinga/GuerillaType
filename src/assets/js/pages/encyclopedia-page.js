@@ -182,7 +182,7 @@ function mount() {
     const i = p.length ? pageIx(p[0].l, p[0].n) : -1;
     if (i <= 0) return;
     busy = true;
-    try { await showPage(allPages[i - 1].l, allPages[i - 1].n, "before"); } catch { status.textContent = "The earlier articles did not load. Check your connection and try again."; }
+    try { await showPage(allPages[i - 1].l, allPages[i - 1].n, "before"); } catch { status.textContent = "This did not load. Check your connection and try again."; }
     busy = false;
   }
   $("eb-next").addEventListener("click", more);
@@ -236,7 +236,7 @@ function mount() {
       const idx = await index();
       rows = (idx.w || []).includes(key) ? await one(dataUrl(`/data/eb1911/t/${key}.json`)) : [];
     } catch {
-      status.textContent = "The list of articles did not load. Check your connection and try again.";
+      status.textContent = "This did not load. Check your connection and try again.";
       return;
     }
     if (mine !== ask) return;

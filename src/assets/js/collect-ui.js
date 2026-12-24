@@ -63,7 +63,7 @@ function build() {
     if (!c) { say(NOT_SAVED); return; }
     input.value = "";
     paint();
-    say(`Made "${c.name}" with this in it.`);
+    say(`Made "${c.name}".`);
     const row = d.querySelector(`button[data-coll="${CSS.escape(c.id)}"]`);
     if (row) row.focus();
   });
