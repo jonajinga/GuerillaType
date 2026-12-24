@@ -152,6 +152,6 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     clear() { hush(); later = []; opened = []; burning = []; hangs = 0; stage.clear(); },
     remove() { hush(); later = []; stage.remove(); },
     get now() { return stage.now; }, get people() { return stage.people; }, get place() { return here; }, get spare() { return stage.spare; },
-    get held() { return hangs; }, get stills() { return reduced && stage.now - stillAt < 3 ? stills : 0; }, get flying() { return !reduced && stage.now < ends ? 1 : 0; }, get stage() { return stage; },
+    get held() { return hangs; }, get pictures() { return stage.pictures; }, get stills() { return reduced && stage.now - stillAt < 3 ? stills : 0; }, get flying() { return !reduced && stage.now < ends ? 1 : 0; }, get stage() { return stage; },
   };
 }

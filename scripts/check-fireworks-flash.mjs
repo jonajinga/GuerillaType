@@ -16,14 +16,16 @@
      SHOWS=all npm run fireworks-flash    every size, place and seed
      SHOW="square 1440 900 100 3" npm run fireworks-flash
        (place, width, height of the stage, wpm, seed); TOLD=1 lists what
-       went up round the worst second */
+       went up round the worst second
+     A sixth word, calm, plays it as a person who asked for less motion sees
+     it: a still picture for each word, that fades. */
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
 /* The hardest of the many that were played: quick hands on a middling stage. */
-const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12", "moon 768 760 130 7"];
+const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12", "moon 768 760 130 7", "jupiter 1024 640 130 33", "square 1024 640 220 11 calm"];
 const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
@@ -35,24 +37,30 @@ const browser = await chromium.launch(process.env.GT_CHROMIUM_PATH ? { executabl
 
 const light0 = (o) => `${o.light.from} at ${o.light.at} s`;
 async function play(what) {
-  const [mode, w, h, wpm, seed] = what.split(" ").map((v, i) => (i ? Number(v) : v));
+  const [mode, w, h, wpm, seed] = what.split(" ").map((v, i) => (i ? Number(v) : v)), calm = what.endsWith(" calm");
   const ctx = await browser.newContext({ viewport: { width: w, height: h + 200 } }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   await p.route("http://show.test/**", (r) => r.fulfill({ contentType: "text/html", body: `<!doctype html><title>Show</title><style>body{margin:0;background:#fff}#stage{position:relative;width:${w}px;height:${h}px;overflow:hidden}.gx-fw__sky{position:absolute;inset:0}</style><div id="stage"></div><div id="line"><div id="gx-typed"></div></div>` }));
   await p.goto("http://show.test/");
   await p.addScriptTag({ content: outputFiles[0].text });
-  const out = await p.evaluate(async ({ mode, w, h, wpm, seed, secs }) => {
+  const out = await p.evaluate(async ({ mode, w, h, wpm, seed, secs, calm }) => {
     window.__ttFullShow = true;
     /* The same show every time: the page's own chance is from the seed too. */
     Math.random = Fw.mulberry32(seed * 101 + 9);
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
-    const api = { place: mode === "endless" ? "square" : mode, stage: $("stage"), line: $("line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
+    const api = { place: mode === "endless" ? "square" : mode, stage: $("stage"), line: $("line"), width: w, height: h, reduced: calm, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
     const g = await Fw.game.create(api, mode === "endless" ? "endless" : "show"); g.resize(w, h); g.start();
     const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true });
     /* A count for each stretch that is watched, or the first frame after the
        middle would be held against the last one before it. */
     const counts = []; let watched = false;
-    const gap = 12 / wpm, endless = mode === "endless"; let t = 0, due = 1, closed = false, n = 0;
+    /* A still picture leaves by the page's own timer and a fade in CSS. Both
+       go by the show's clock here, and not by how fast this machine draws. */
+    const waits = new Map(), seen = new WeakMap(); let ids = 1e6;
+    const real = window.setTimeout.bind(window), stop = window.clearTimeout.bind(window);
+    if (calm) { window.setTimeout = (f, ms = 0) => { waits.set(++ids, { f, at: t + ms / 1000 }); return ids; }; window.clearTimeout = (id) => { if (!waits.delete(id)) stop(id); }; }
+    const shown = (c) => { const to = c.style.opacity === "" ? 1 : Number(c.style.opacity), fades = /opacity/.test(c.style.transition), was = seen.get(c) ?? to, v = calm && fades ? was + Math.sign(to - was) * Math.min(Math.abs(to - was), 1 / 60 / 0.8) : to; seen.set(c, v); return v; };
+    const gap = 12 / wpm, endless = mode === "endless"; let t = 0, due = 1, closed = false, n = 0, before = 0, last = 0, firstAt = -1, late = 0, latest = 0;
 
     const key = () => {
       const s = g.snapshot(); if (!s.word) return;
@@ -63,22 +71,30 @@ async function play(what) {
     while (!over && t < limit) {
       t += 1 / 60; if (t >= due) { key(); due += gap * (0.75 + rand() * 0.5); }
       /* The middle of a show is played and not counted, to save time. */
-      const watch = t > from || t < secs / 2;
+      const watch = calm || t > from || t < secs / 2;
+      for (const [id, v] of waits) if (v.at <= t) { waits.delete(id); v.f(); }
       g.frame(1000 / 60);
-      if (g.snapshot().phase === "close") closed = true;
+      const s = g.snapshot(); if (s.phase === "close") closed = true;
+      /* Endless is left in the middle of a line, so a picture may be on its
+         way then; a show has to end with none. */
+      if (calm) {
+        const { put, waiting } = s.pictures; if (!closed) before = put; last = put;
+        if (s.stills && firstAt < 0) firstAt = put ? 0 : 1;
+        late = waiting ? late + 1 / 60 : 0; if (late > latest) latest = late;
+      }
       if (!watch) { watched = false; continue; }
       if (!watched) { watched = true; counts.push(Fw.counter(cw, ch, z)); }
-      n++; for (const c of document.querySelectorAll("#stage canvas")) x.drawImage(c, 0, 0, cw, ch);
+      n++; for (const c of document.querySelectorAll("#stage canvas")) { x.globalAlpha = calm ? shown(c) : 1; x.drawImage(c, 0, 0, cw, ch); } x.globalAlpha = 1;
       counts.at(-1).see(x.getImageData(0, 0, cw, ch).data, t);
-      if (n % 120 === 0) await new Promise((r) => setTimeout(r));
+      if (n % 120 === 0) await new Promise((r) => real(r));
     }
     const sums = counts.map((k) => k.sum(t)), worst = (f) => sums.map((v) => v[f]).sort((a, b) => b.most - a.most || b.next - a.next)[0];
-    return { told: window.__ttTold, light: worst("light"), red: worst("red"), t, closed, spare: g.snapshot().spare };
-  }, { mode, w, h, wpm, seed, secs: TYPED_S });
+    return { told: window.__ttTold, light: worst("light"), red: worst("red"), t, closed, spare: g.snapshot().spare, latest, stands: !calm || (firstAt === 0 && latest < 0.75 && (endless || (late === 0 && last > before))) };
+  }, { mode, w, h, wpm, seed, secs: TYPED_S, calm });
   await ctx.close();
   if (process.env.TOLD) console.log(`  ${what}: worst from ${light0(out)}\n${out.told.filter(([v]) => v > out.light.at - 2 && v < out.light.at + 1).map((v) => "    " + v.join(" ")).join("\n")}`);
   const { light, red } = out, bad = light.most > MOST || red.most > MOST;
-  chk(!bad && !errors.length && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
+  chk(!bad && !errors.length && out.stands && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}${calm ? ", less motion" : ""}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${calm ? `; the longest wait for a picture ${out.latest.toFixed(2)} s${out.stands ? ", and the first and the finale's came" : ", or one never came"}` : ""}${errors.length ? "; " + errors[0] : ""}`);
 }
 
 /* Every shell and ground piece by itself: one flash at most, as it opens

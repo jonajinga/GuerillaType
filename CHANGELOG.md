@@ -9,6 +9,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
 
+## Release tba-fireworks-still: Fireworks with less motion is calmer (2026-12-24)
+
+- With less motion each word, and each right key of the finale, puts up a still picture in the place of the last. Now a picture stands for 0.7 s, and what is typed sooner is in the next one, so quick hands no longer change the sky many times in a second (`still` in games/fireworks-stage.js).
+- Gate: `fireworks-flash` counts that view too (a sixth word, `calm`), at 220 wpm in its own run. It also holds that the first picture comes at once, that none waits longer than 0.75 s, and that the finale's is shown.
+
 ## Release 933: All Hands, alone (2026-12-24)
 
 - `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.
