@@ -56,6 +56,7 @@ async function boot() {
   let face = "", was = "", seen = "", timer = 0, turnNo = 0, planes = {}, mine = null, mineOf = "";
 
   async function paint() {
+    if (busy() && foot.hasAttribute("data-camp")) return;   // it is painted when they stop
     if (!parts) return;
     const now = moment(), css = getComputedStyle(root);
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, south = inSouth(zone), dark = css.colorScheme.includes("dark");
@@ -139,11 +140,16 @@ async function boot() {
   foot.setAttribute("data-camp", "");
 }
 
+/* Somebody is typing a run, or a game covers the page. A phone's keyboard
+   leaves so short a window that the foot counts as in view behind it, and
+   the scene would be drawn where nobody sees it, at the keys' expense. */
+const busy = () => root.classList.contains("gx-lock") || document.body.hasAttribute("data-running");
+
 /* When the camp may move. It counts 60 frames once they have settled; when
    more than a quarter come late, the scene stands still, and the visit
    remembers it. */
 function watch(seen) {
-  let inView = false, raf = 0, last = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
+  let inView = false, moving = null, raf = 0, last = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
   const frame = (t) => {
     if (last && ++n > 20 && t - last > 26) late++;
     last = t;
@@ -152,13 +158,18 @@ function watch(seen) {
     if (late > 15) { foot.setAttribute("data-still", ""); keep(STILL, "1"); }
   };
   const set = () => {
-    const on = inView && !document.hidden;
+    const on = inView && !document.hidden && !busy();
+    if (on === moving) return;
+    moving = on; seen(on);
     foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); raf = last = 0;
     if (on && !judged && !reducedMotion()) { n = late = 0; raf = requestAnimationFrame(frame); }
   };
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; seen(inView); set(); }).observe(foot);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; set(); }).observe(foot);
+  const busier = new MutationObserver(set);
+  busier.observe(root, { attributes: true, attributeFilter: ["class"] });
+  busier.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
   document.addEventListener("visibilitychange", set);
-  onMotionChange(set);
+  onMotionChange(() => { moving = null; set(); });
 }
 
 if (foot && !foot.hasAttribute("data-camp")) boot().catch(() => {});
