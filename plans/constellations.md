@@ -134,7 +134,7 @@ The coordinating session settled these by the recommendations above, the owner h
 
 Built on December 24, 2026, on a branch of its own.
 
-**What it is.** One constellation a day, the same for everyone, as a fourth mode named Daily, the site's word for such a mode. It changes at midnight UTC, as Ciphers' Daily does. It is typed exactly as in One figure, and finding it that way puts it on the chart. (The first mode is "One figure" only while four names must stand in a row on a phone. When the modes have pictures and only the chosen one shows its name, it is "One constellation" again.)
+**What it is.** One constellation a day, the same for everyone, as a fourth mode named Daily, the site's word for such a mode. It changes at midnight UTC, as Ciphers' Daily does. It is typed exactly as in One constellation, and finding it that way puts it on the chart.
 
 **Which one.** A shuffled deck of the figures that have a story, dealt one a day and shuffled again when it is spent, so that none comes twice in a round of the deck. Each figure carries the date from which it may be dealt, always a day after its release, and joins at the next shuffle, so a release never changes a day already dealt. The same few lines work it out on the page and in the account service.
 
@@ -144,7 +144,7 @@ Built on December 24, 2026, on a branch of its own.
 
 **How the service checks it.** By playing the keys again on the game's own rules (`telling` in `constellations-rules.js`), as it does for Ciphers and Typing Golf. The score on the board is the replay's. The checks on timing, on the fastest speed, and on the ticket's age are the ones already there. A round ended before its last star is not posted.
 
-**One round a day.** The first for each account counts, as in the other daily games, and any after it are practice. The story can be typed beforehand in One figure; that is open to all alike, and I would not hide it.
+**One round a day.** The first for each account counts, as in the other daily games, and any after it are practice. The story can be typed beforehand in One constellation; that is open to all alike, and I would not hide it.
 
 **A child's place** has no boards (`src/_data/childAway.js`), so Daily is played there with no ticket, no place, and no word about a board. **Signed out**, and in the build without accounts, it is a mode with a personal best and nothing else.
 

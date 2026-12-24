@@ -13,7 +13,7 @@ Each game has its own table, with the game's name as a link to the game. A row i
 | Column | What it holds |
 | --- | --- |
 | **Mode** | The mode's name. A race against a ghost reads "Ghost at" and its speed. |
-| **Best score** | Your highest score in that mode. In Typing Race and in Star by Star's One figure and Daily it is a speed, in your speed unit. A mode with no score says "None yet". |
+| **Best score** | Your highest score in that mode. In Typing Race and in Star by Star's One constellation and Daily it is a speed, in your speed unit. A mode with no score says "None yet". |
 | **Rounds** | The rounds of that mode that were kept. |
 | **Wins** | Wins, for Typing Race and Boss Battle only. |
 | **Last played** | The day of the last round, or "Not recorded" for a round kept before the day was. |

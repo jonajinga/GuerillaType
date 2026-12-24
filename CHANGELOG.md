@@ -8,6 +8,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Ten drawings by hand over the true places of the stars. A figure that stands on its head in the sky is drawn upright and laid where its stars are (`within`).
 - They join the nights at once. They join the day's deck on January 13, 2027, when the third deck is dealt, so no day before it changes. If this release comes later than that, move SECOND in games/constellations-day.js to the first day of a later deck before it goes out.
 - The star-by-star gate pins the first twenty days.
+- Flashes are counted at four sizes, from 25 to 180 wpm, in the dark, at dusk, and at dawn, with nothing left out: `FLASH=all npm run star-by-star`. The gate itself keeps a fast case and one of the worst.
 
 ## Release TBA: the day's constellation in Star by Star (2026-12-24)
 
@@ -15,7 +16,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A board, starbystar-daily, for the day alone. The account service tells the story again from the keys by the game's own rules (replayTelling), and ranks by clear stars, then by the time to the last star. Equal rounds share a place, which no other game board does (`ties`). No table changed.
 - A telling after the day's first asks for no ticket, and the end card says why it is not posted. A child's place has the mode and no board, as in every game.
 - The privacy page names it beside the other daily rounds.
-- With four modes the names must be short enough for a tab on the narrowest phone: One figure, Daily, North sky, and South sky. The gate now measures them.
+- The four modes are pictures, as Fireworks' are, and only the chosen one's name is written under them: One constellation, Daily, North sky, and South sky (art/icons/signs.mjs). The gate measures that every name fits on the narrowest phone.
 
 ## Release TBA: a night's sky in Star by Star (2026-12-23)
 
@@ -28,9 +29,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release TBA: Star by Star (2026-12-23)
 
 - The owner: "perhaps a constellation game as a separate game where the users type something related and they send fireworks up that make the points of constellations", and then "star by star is good to go, keep building it". Phase 1 of plans/constellations.md.
-- games/constellations.js joins the parts: the rules, the stories, the sky, the pictures, the sounds, and the chart. The shells and the scenery are the ones Fireworks will use.
+- games/constellations.js joins the parts: the rules, the stories, the sky, the pictures, the sounds, and the chart. The shells and the scenery are the ones Fireworks uses.
 - The stars are read from Wikidata's records, one at a time, and each keeps its record's number (art/constellations/). Every line of a story has its source and a second reading.
-- The shell learned two things: a round may say how long its typing took (`ms`), so that looking at the picture costs no speed, and a game may offer its own next round (`next`). A game of one mode shows no tab for it.
+- The shell learned two things: a round may say where its typing ended (`untilMs`, beside Fireworks' `typedMs`), so that looking at the picture costs no speed, and a game may offer its own next round (`next`). A game of one mode shows no tab for it.
 - Each figure found is kept in gameStats.starbystar and joins across devices.
 - New gate: star-by-star.
 

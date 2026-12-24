@@ -237,27 +237,43 @@ if (B) {
     const a = await look(); await p.waitForTimeout(700); chk(a === await look(), "8. With less motion the sky stands still after a line"); for (let i = 0; i < 4; i++) await line(p); chk((await snap(p)).done && !p.errors.length, "8. and the figure is still made", p.errors.join()); await p.context().close();
   };
 
-  /* The sky by itself, typed to at 200 words a minute, sixty frames to a
-     second of its own time, so that the measure is the same on a slow
-     machine; counted by the one counter of flashes (lib/flash.mjs). */
-  const flash = async (w, h, con) => {
+  /* The sky by itself, typed to by a script, sixty frames to a second of
+     its own time and with nothing left out (__ttFullShow), so that the
+     measure is the same on a slow machine; counted by the one counter of
+     flashes (lib/flash.mjs). Two in a second at most, where three are safe,
+     and no case at two with more than a fifth of a part near a third. The
+     sky is as dark in both themes; what changes it is the hour of a night,
+     so `dusk` and `dawn` are its lightest.
+       FLASH=all npm run star-by-star             every size, speed and hour
+       FLASH="CMa 1440 640 130 dark" npm run star-by-star */
+  const flash = async (what) => {
+    const [con, w, h, wpm, hour] = what.split(" ").map((v, i) => (i && i < 4 ? Number(v) : v));
     const p = await open({ width: w, height: h + 100 }, con), base = `${B}/assets/js/games/`, z = 8;
-    const r = await p.evaluate(async ([con, w, h, z, base, src]) => {
+    const r = await p.evaluate(async ([con, w, h, wpm, hour, z, base, src]) => {
+      window.__ttFullShow = true;
       const counter = (0, eval)(`(${src})`), { createHeavens } = await import(`${base}constellations-sky.js`), { STORIES } = await import(`${base}constellations-lines.js`), { FIGURE } = await import(`${base}constellation-field.js`), { telling, fold } = await import(`${base}constellations-rules.js`);
-      window.__ttFullShow = true; const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
+      const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
       const st = STORIES.find((s) => s.con === con), f = FIGURE[con], sky = createHeavens(box, {}), g = telling(st), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z);
-      sky.open(f, st.lines.map(([l]) => f.stars.findIndex((v) => v[4] === l))); let t = 0, due = 0, tail = 0;
-      while (tail < 6) {
-        if (g.state.done) tail += 1 / 60; else for (due += 1 / 60; due >= 0.06 && !g.state.done; due -= 0.06) { const s = g.state, l = s.line, res = g.key(fold(g.want())); if (res === "star" || res === "whole") { sky.place(1); if (res === "whole") sky.finish(); } else { sky.lift(s.at / s.lines[l].length); if (res === "word") sky.word(); } }
-        sky.step(1 / 60); t += 1 / 60; for (const v of sky.canvases) x.drawImage(v, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
+      sky.open(f, st.lines.map(([l]) => f.stars.findIndex((v) => v[4] === l))); if (hour !== "dark") sky.light(hour === "dusk" ? 0.5 : 0.78);
+      let t = 0, due = 0.5, tail = 0, frames = 0, seed = 7; const gap = 12 / wpm, rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      while (tail < 8) {
+        t += 1 / 60;
+        if (g.state.done) tail += 1 / 60; else while (t >= due && !g.state.done) { due += gap * (0.75 + rand() * 0.5); const s = g.state, l = s.line, res = g.key(fold(g.want())); if (res === "star" || res === "whole") { sky.place(1); if (res === "whole") sky.finish(); } else { sky.lift(s.at / s.lines[l].length); if (res === "word") sky.word(); } }
+        sky.step(1 / 60); for (const v of sky.canvases) x.drawImage(v, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
+        if (++frames % 120 === 0) await new Promise((d) => setTimeout(d));
       }
       return { ...n.sum(t), calm: sky.calm };
-    }, [con, w, h, z, base, counter.toString()]);
-    chk(r.calm === 0, `9. ${w}: ${con}: nothing was left out while the flashes were counted`, r.calm); chk(r.light.most <= 3 && r.red.most <= 3, `9. ${w}: ${con} at 200 wpm: no part of the view flashes more than three times in a second`, JSON.stringify(r)); await p.context().close();
+    }, [con, w, h, wpm, hour, z, base, counter.toString()]);
+    const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
+    chk(!near(r.light) && !near(r.red) && r.calm === 0, `9. ${con}, ${w} by ${h}, ${wpm} wpm, ${hour}: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, with nothing left out`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${r.calm ? "; THE SKY WAS LIGHTENED" : ""}`); await p.context().close();
   };
+  const SIZES = [[390, 610], [768, 700], [1280, 640], [1440, 640]], every = (cons, speeds, hours) => cons.flatMap((c) => SIZES.flatMap(([w, h]) => speeds.flatMap((s) => hours.map((o) => `${c} ${w} ${h} ${s} ${o}`))));
+  /* Slowly, a firework is by itself, so the short figures stand for all. */
+  const ALL_FLASHES = [...every(STORIES.map((s) => s.con), [130, 180], ["dark"]), ...every(["Cru", "Cas", "Ari", "Del", "CrB", "CMa"], [25, 60], ["dark"]), ...every(["CMa", "Del", "Per", "Cru"], [60, 180], ["dusk", "dawn"])];
+  const FLASHES = !process.env.FLASH ? ["CMa 1440 640 180 dark", "Cru 390 610 60 dusk"] : process.env.FLASH === "all" ? ALL_FLASHES : process.env.FLASH.split(",");
 
   console.log("\nIn a browser");
-  const jobs = [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south"), () => flash(390, 610, "Lyr"), () => flash(1440, 640, "Cru"), () => flash(1440, 640, "Del")];
+  const jobs = [...(process.env.FLASH ? [] : [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south")]), ...FLASHES.map((f) => () => flash(f))];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

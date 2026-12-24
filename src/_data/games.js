@@ -339,11 +339,11 @@ export default withPlaceIcons([
     hook: "Each line of a story sends up a firework that leaves a star. Type them all, and the constellation shows itself.",
     why: "It trains you to type whole sentences steadily, because a clean line leaves a clear star.",
     modes: [
-      { id: "figure", key: "starbystar-figure", label: "One figure", line: "One story, a line for each star, with no clock. Nothing is lost." },
-      { id: "daily", key: "starbystar-daily", label: "Daily", line: "One constellation a day, the same for everyone. It changes at midnight UTC." },
+      { id: "figure", key: "starbystar-figure", label: "One constellation", icon: "one-figure", line: "One story, a line for each star, with no clock. Nothing is lost." },
+      { id: "daily", key: "starbystar-daily", label: "Daily", icon: "day-figure", line: "One constellation a day, the same for everyone. It changes at midnight UTC." },
       /* `counts`: its score is a number, where the game's own is a speed. */
-      { id: "north", key: "starbystar-north", counts: true, label: "North sky", line: "Five minutes from nightfall to dawn, with the constellations that are up tonight, seen from the north." },
-      { id: "south", key: "starbystar-south", counts: true, label: "South sky", line: "The same night, seen from the south." },
+      { id: "north", key: "starbystar-north", counts: true, label: "North sky", icon: "north-night", line: "Five minutes from nightfall to dawn, with the constellations that are up tonight, seen from the north." },
+      { id: "south", key: "starbystar-south", counts: true, label: "South sky", icon: "south-night", line: "The same night, seen from the south." },
     ],
     aliases: {},
     howto: [
