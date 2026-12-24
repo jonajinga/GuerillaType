@@ -12,6 +12,7 @@
    quickest of these for long, so what a person sees is calmer.
 
      npm run fireworks-flash
+     ALONE=1 npm run fireworks-flash      each of the shells by itself only
      SHOWS=all npm run fireworks-flash    every size, place and seed
      SHOW="square 1440 900 100 3" npm run fireworks-flash
        (place, width, height of the stage, wpm, seed); TOLD=1 lists what
@@ -28,7 +29,7 @@ const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); ok ? pass++ : fail++; };
 
-const { outputFiles } = await build({ stdin: { contents: `export { default as game } from ${JSON.stringify(SRC + "/games/fireworks.js")}; export { counter } from ${JSON.stringify(at("./lib/flash.mjs"))}; export { mulberry32 } from ${JSON.stringify(SRC + "/util/rng.js")};`, resolveDir: SRC }, bundle: true, format: "iife", globalName: "Fw", write: false, logLevel: "error" });
+const { outputFiles } = await build({ stdin: { contents: `export { default as game } from ${JSON.stringify(SRC + "/games/fireworks.js")}; export { counter } from ${JSON.stringify(at("./lib/flash.mjs"))}; export { createShow } from ${JSON.stringify(SRC + "/games/fireworks-show.js")}; export { SHELLS } from ${JSON.stringify(SRC + "/games/fireworks-shells.js")}; export { default as square } from ${JSON.stringify(SRC + "/games/scenery/places/square.js")}; export { mulberry32 } from ${JSON.stringify(SRC + "/util/rng.js")};`, resolveDir: SRC }, bundle: true, format: "iife", globalName: "Fw", write: false, logLevel: "error" });
 const browser = await chromium.launch(process.env.GT_CHROMIUM_PATH ? { executablePath: process.env.GT_CHROMIUM_PATH } : {});
 
 const light0 = (o) => `${o.light.from} at ${o.light.at} s`;
@@ -44,7 +45,10 @@ async function play(what) {
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
     const api = { stage: $("stage"), line: $("line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
     const g = await Fw.game.create(api, mode); g.resize(w, h); g.start();
-    const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true }), k = Fw.counter(cw, ch, z);
+    const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true });
+    /* A count for each stretch that is watched, or the first frame after the
+       middle would be held against the last one before it. */
+    const counts = []; let watched = false;
     const gap = 12 / wpm, endless = mode === "endless"; let t = 0, due = 1, closed = false, n = 0;
 
     const key = () => {
@@ -59,18 +63,47 @@ async function play(what) {
       const watch = t > from || t < secs / 2;
       g.frame(1000 / 60);
       if (g.snapshot().phase === "close") closed = true;
-      if (!watch) continue;
+      if (!watch) { watched = false; continue; }
+      if (!watched) { watched = true; counts.push(Fw.counter(cw, ch, z)); }
       n++; for (const c of document.querySelectorAll("#stage canvas")) x.drawImage(c, 0, 0, cw, ch);
-      k.see(x.getImageData(0, 0, cw, ch).data, t);
+      counts.at(-1).see(x.getImageData(0, 0, cw, ch).data, t);
       if (n % 120 === 0) await new Promise((r) => setTimeout(r));
     }
-    return { told: window.__ttTold, ...k.sum(t), t, closed, spare: g.snapshot().spare };
+    const sums = counts.map((k) => k.sum(t)), worst = (f) => sums.map((v) => v[f]).sort((a, b) => b.most - a.most || b.next - a.next)[0];
+    return { told: window.__ttTold, light: worst("light"), red: worst("red"), t, closed, spare: g.snapshot().spare };
   }, { mode, w, h, wpm, seed, secs: TYPED_S });
   await ctx.close();
   if (process.env.TOLD) console.log(`  ${what}: worst from ${light0(out)}\n${out.told.filter(([v]) => v > out.light.at - 2 && v < out.light.at + 1).map((v) => "    " + v.join(" ")).join("\n")}`);
   const { light, red } = out, bad = light.most > MOST || red.most > MOST;
   chk(!bad && !errors.length && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
 }
+
+/* Every shell and ground piece by itself: one flash at most, as it opens
+   and goes. */
+async function alone() {
+  console.log("## Each piece alone");
+  const pages = await Promise.all((process.env.SHOWS === "all" ? [[390, 560], [1024, 640]] : [[1024, 640]]).flatMap(([w, h]) => [0, 1, 2].map(async (odd) => {
+    const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
+    await p.setContent(`<!doctype html><title>Pieces</title><style>body{margin:0}#s{position:relative;width:${w}px;height:${h}px}</style><div id="s"></div>`); await p.addScriptTag({ content: outputFiles[0].text });
+    return p.evaluate(async ([w, h, odd]) => {
+      window.__ttFullShow = true; const out = [], z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true });
+      const show = Fw.createShow(document.getElementById("s"), { place: Fw.square }); show.resize(w, h);
+      for (const [i, s] of Fw.SHELLS.entries()) {
+        if (i % 3 !== odd) continue;
+        show.clear(); for (let f = 0; f < 40; f++) show.step(1 / 60, f % 10 === 0);
+        const k = Fw.counter(cw, ch, z); show.tell("throw", { id: s.id, x: 0.5, y: 0.34, size: 1, seed: 5 + i, colors: [i % 11, 4, (i + 3) % 11], letter: "g", word: "lantern", lead: 0.4 });
+        for (let f = 0; f < 240; f++) { show.step(1 / 60); for (const c of document.querySelectorAll("#s canvas")) if (c.style.visibility !== "hidden") x.drawImage(c, 0, 0, cw, ch); k.see(x.getImageData(0, 0, cw, ch).data, f / 60); }
+        const v = k.sum(4); out.push([s.id, v.light.most, v.light.next, v.red.most]);
+        await new Promise((r) => setTimeout(r));
+      }
+      return out;
+    }, [w, h, odd]);
+  })));
+  const all = pages.flat(), bad = all.filter((v) => v[1] > 1 || v[3] > 1);
+  chk(!bad.length && all.length >= 77, "none of them flashes more than once in a second by itself", bad.map((v) => v.join(" ")).join("; "));
+}
+if (!process.env.SHOW) await alone();
+if (process.env.ALONE) { await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 console.log("## The Fireworks game, played");
 const left = shows.slice();

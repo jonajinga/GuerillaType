@@ -32,6 +32,8 @@
      glitter  comes and goes from this share of its life, not only at the end
      heart    a bright middle that fades slowly, so the burst has a body
      held     it opens and then hangs, until release() lets it go
+     faint    a little over half as bright, with half its sparks, for a shell
+              more than a crowded sky has room for
      smoke    a night burst leaves smoke, and the next bursts light it
 
    And one more kind, "spray": sparks that each start at a place and a time of
@@ -197,7 +199,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
         : s.dots;
       const own = e.dots || e.loose != null;
       parts.push({
-        kind: "burst", held: !!e.held, t: e.t + e.lift, speed: (e.speed || 1) * (shared ? 0.78 : 1), swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, heart: e.heart || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
+        kind: "burst", faint: e.faint ? 0.55 : 1, half: e.faint ? true : undefined, held: !!e.held, t: e.t + e.lift, speed: (e.speed || 1) * (shared ? 0.78 : 1), swirl: (e.swirl || 0) * TAU, wind: e.wind || 0, c3: e.c3, turns: e.turns || 0.45, sweep: e.sweep || 0, heart: e.heart || 0, glitter: e.glitter ?? 0.62, x: e.x, y: e.y, r: e.r, c1: e.c1, c2: e.c2, glow: e.glow, extra: e.extra,
         life: e.life * (e.shape === "willow" ? 1.75 : Math.min(1.35, s.hang)), fall: e.holds ? s.fall : e.shape === "willow" ? 0.3 : 0.09 + s.fall * 0.5,
         tail: e.tail ?? (e.shape === "willow" ? 0.4 : loose ? 0.24 : 0.13),
         sparks: own ? ready(dots, e.r, rand, { turn: e.turn || 0, loose: e.loose ?? 0.03, rich: e.rich || 0 }) : ready(dots, e.r, rand, { turn: loose && e.shape !== "willow" ? rand() * TAU : 0, rich: loose && e.shape !== "willow" ? Math.round(e.r / 5) : 0 }),
@@ -298,12 +300,12 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     if (!spare && night) { const wide = shared ? 0.06 * Math.max(0.4, part) : 0.15; strokes(b, a, wide * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, wide * fade, css(c2), 1, back, thick * 4.2); }
     /* Where every tail starts from one point they would add up to white, so
        a shared sky lets a thick one begin faint. */
-    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.38) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.34;
+    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.38) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) * b.faint : 0.34;
     strokes(b, a, thin * fade, css(c1), 0, back, thick);
     strokes(b, a, thin * fade, css(c2), 1, back, thick);
     /* The head of each spark, brighter and thicker. */
-    strokes(b, a, fade, white ? css(hot) : css(c1), 0, 0.022, thick * (shared ? 1.35 : 1.75));
-    strokes(b, a, fade, white ? css(hot) : css(c2), 1, 0.022, thick * (shared ? 1.35 : 1.75));
+    strokes(b, a, fade * b.faint, white ? css(hot) : css(c1), 0, 0.022, thick * (shared ? 1.35 : 1.75));
+    strokes(b, a, fade * b.faint, white ? css(hot) : css(c2), 1, 0.022, thick * (shared ? 1.35 : 1.75));
     if (b.crackle && p > 0.4) crackle(b, a, p);
   }
   /* Sparks with a start of their own, drawn in one stroke for each color and

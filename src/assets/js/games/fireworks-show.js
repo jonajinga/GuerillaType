@@ -36,13 +36,27 @@ const HEARD_AHEAD_S = 0.25;
    the largest crowd has, or as many as there is room for. */
 export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, people = null, bus = () => null }) {
   const stage = createStage(box, { place, hour, season, weather, reduced, people });
-  let here = id, opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0;
+  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0;
 
   function up(events, { room = true } = {}) {
     if (!events.length) return;
     const now = stage.now, { w, u } = stage.size;
     if (reduced) { stage.still(events); stills++; stillAt = now; return; }
-    if (room) opened = space(events, { w, u, held: opened.map((v) => ({ ...v, at: v.at - now })).filter((v) => v.at > -1.2) }).map((v) => ({ ...v, at: v.at + now }));
+    if (room) opened = space(events, { w, u, most: 1.5, held: opened.map((v) => ({ ...v, at: v.at - now })).filter((v) => v.at > -1.2) }).map((v) => ({ ...v, at: v.at + now }));
+    /* THE MOST A STAGE CAN HOLD. A quick typist asks for more light than a
+       narrow stage can take without flashing. Past one opening in a second
+       for each 260 px of width, and one more, a shell still answers its word
+       at once, but smaller and fainter. */
+    if (room) {
+      begun = begun.filter((at) => at > now - 1.1);
+      const seenNow = new Set();
+      for (const e of events) if (e.kind === "shell" && !e.holds && e.r > u * 0.08) {
+        const k = e.group ?? e, much = begun.length >= 1 + w / 260;
+        if (much) { e.faint = true; e.r *= 0.7; e.glow = false; }
+        if (!seenNow.has(k)) { seenNow.add(k); begun.push(now + e.t + (e.lift || 0)); }
+      }
+      if (events.some((e) => e.low)) begun.push(now + events[0].t);
+    }
     lastLight = lights(events, lastLight - now) + now;
     stage.send(events);
     for (const e of events) { sounds.push({ e, at: now + e.t }); ends = Math.max(ends, now + e.t + (e.lift || 0) + 1.4); }
@@ -60,7 +74,7 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
   /* THE GROUND TAKES ONE PIECE AT A TIME in any one place: two that burn
      through each other are what flashes most. The caller asks how long
      until a piece may burn there, and sends something else or waits. */
-  const ACROSS = new Set(["fans", "crossing", "row", "wall", "chase", "waterfall", "set-piece"]), BURNS_S = 1.7;
+  const ACROSS = new Set(["fans", "crossing", "row", "wall", "chase", "waterfall", "set-piece"]), BURNS_S = 2.3;
   let burning = [];
   function groundIn(pieceId, x) {
     const now = stage.now; burning = burning.filter((v) => v.until > now);
