@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release TBA (child-library): a child's place has the children's books alone (2026-12-24)
+## Release 853a: a child's place has the children's books alone (2026-12-24)
 
 - A child's place opened every book in the library, those for grown people with the rest. Only its poems were limited. Found by trying it in a browser; decided in the owner's place.
 - `src/child-place-js.njk` (`/assets/js/child-place.js`) guards it, loaded by the layout's first script in a child's place and nowhere else. The page, the typing, and the reader of any other book go to Who is typing?; every list of books a page asks for comes back with the children's books alone; and another book's own words do not come. A book's address is hidden until the guard lets it through, so nothing opens where the guard does not load. The books are those whose kind is Children's (`src/_data/childBooks.js`).
