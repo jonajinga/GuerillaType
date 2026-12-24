@@ -217,6 +217,12 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
   img.addEventListener("error", function(){ img.hidden = true; }, { once: true });
   for (i = 0; i < s.length; i++) { x = d.createElement("source"); x.type = s[i][0]; if (s[i][1]) x.media = s[i][1]; x.srcset = s[i][2]; pic.appendChild(x); }
   if (pic) { pic.appendChild(img); l.appendChild(pic); } else l.appendChild(img);
+  /* The day's picture is drawn on a canvas, as backdrop.js does it and
+     says why (drawDay). */
+  if (p.day) {
+    x = d.createElement("canvas"); x.className = "backdrop__img"; x.width = x.height = 0; l.setAttribute("data-drawn", ""); l.appendChild(x);
+    img.addEventListener("load", function(){ img.decode().then(function(){ x.width = img.naturalWidth; x.height = img.naturalHeight; x.getContext("2d").drawImage(img, 0, 0); x.classList.add("is-loaded"); }).catch(function(){ l.removeAttribute("data-drawn"); }); });
+  }
   img.src = p.src;
   window.gtEarlyBackdrop = l;
 }catch(e){}})();

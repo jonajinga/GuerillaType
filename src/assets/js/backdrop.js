@@ -161,6 +161,7 @@ function showOwn(rec) {
   if (el.dataset.picture === key) return;
   freeOwn();
   delete el.dataset.early;
+  delete el.dataset.drawn;
   el.dataset.picture = key;
   ownUrl = URL.createObjectURL(rec.blob);
   const img = pictureImg();
@@ -204,11 +205,37 @@ function placeholderOf(img) {
   return null;
 }
 
+/* The day's picture, drawn on a canvas over its own image, which stays
+   in place unseen (backdrop.css, data-drawn). A browser leaves a picture
+   that fills the window out of the page's largest paint, but where a
+   scroll bar takes 15 pixels the picture no longer fills it and counts,
+   later than any words (seen December 24, 2026). It is cut to the part
+   beside the bar whatever its box, so a wider box does not help. A canvas
+   is never counted, and is cropped, faded and dimmed as an image is. */
+function drawDay(el, img) {
+  const c = document.createElement("canvas");
+  c.className = "backdrop__img";
+  c.width = c.height = 0;
+  el.dataset.drawn = "";
+  /* At every load, since a turned screen brings the other cut. */
+  img.addEventListener("load", async () => {
+    try {
+      await img.decode();
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      c.getContext("2d").drawImage(img, 0, 0);
+      c.classList.add("is-loaded");
+    } catch { delete el.dataset.drawn; }
+  });
+  return c;
+}
+
 function showPicture(b, f) {
   const el = layer();
   if (el.dataset.picture === b.id) return;
   freeOwn();
   delete el.dataset.early;
+  delete el.dataset.drawn;
   el.dataset.picture = b.id;
   const picture = document.createElement("picture");
   const source = (type, media, src) => {
@@ -228,8 +255,9 @@ function showPicture(b, f) {
     source("image/avif", "", f.wideAvif),
     img,
   );
+  const drawn = b.day ? [drawDay(el, img)] : [];
   img.src = f.wideAvif;
-  el.replaceChildren(picture);
+  el.replaceChildren(picture, ...drawn);
 }
 
 /* A cover: one file, cut to fill the screen as any picture is. */
@@ -238,6 +266,7 @@ function showCover(id, url) {
   if (el.dataset.picture === id) return;
   freeOwn();
   delete el.dataset.early;
+  delete el.dataset.drawn;
   el.dataset.picture = id;
   const img = pictureImg();
   img.src = url;
@@ -251,6 +280,7 @@ function showUrl(url) {
   if (el.dataset.picture === key) return;
   freeOwn();
   delete el.dataset.early;
+  delete el.dataset.drawn;
   el.dataset.picture = key;
   const img = pictureImg();
   img.referrerPolicy = "no-referrer";
@@ -306,7 +336,7 @@ export async function applyBackdrop(prefs) {
     current = { id: p.background, dim: p.backgroundDim, blur: p.backgroundBlur, filters, extremes: pictureExtremes(null, filters) };
     if (day) root.setAttribute("data-backdrop-day", String(day.day)); else root.removeAttribute("data-backdrop-day");
     root.setAttribute("data-backdrop", day ? "daily" : p.background);
-    showPicture({ id: day ? "daily:" + key : p.background }, { wideAvif: base + "-wide.avif", tallAvif: base + "-tall.avif" });
+    showPicture({ id: day ? "daily:" + key : p.background, day: !!day }, { wideAvif: base + "-wide.avif", tallAvif: base + "-tall.avif" });
     paint();
     watchTheme();
     return;

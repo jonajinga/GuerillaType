@@ -790,6 +790,41 @@ if (!BASE) {
     chk(requests.filter((u) => /-(wide|tall)\.avif/.test(u)).every((u) => u === st.src) && errors.length === 0, "no other picture is asked for, and no uncaught error", errors.join(" | "));
     await context.close();
   }
+  /* Beside a scroll bar the picture does not fill the window, and a
+     browser counts a picture as the page's largest paint (backdrop.js,
+     drawDay). Playwright hides the bars, so this browser keeps them. */
+  {
+    const barred = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      const context = await barred.newContext({ viewport: { width: 1350, height: 940 }, serviceWorkers: "block" });
+      await context.route((u) => !u.href.startsWith(BASE) && !(DATA && u.href.startsWith(DATA)), (route) => route.abort());
+      await context.addInitScript(() => {
+        window.__largest = [];
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__largest.push(!!(e.element && e.element.closest(".backdrop"))); }).observe({ type: "largest-contentful-paint", buffered: true });
+      });
+      const page = await context.newPage();
+      const shown = () => page.waitForSelector("body > .backdrop canvas.is-loaded", { state: "attached", timeout: 15000 }).then(() => page.waitForTimeout(700)).catch(() => {});
+      const look = (how) => page.evaluate((how) => ({
+        how, bar: innerWidth - document.documentElement.clientWidth, drawn: !!document.querySelector("body > .backdrop canvas.is-loaded"),
+        early: !!document.querySelector("body > .backdrop[data-early]"), entries: window.__largest.length, counted: window.__largest.filter(Boolean).length,
+      }), how);
+      await page.goto(BASE + "/rhymes/");
+      await shown();
+      seen.push(await look("first"));
+      await setPrefs(page, { dailyPicture: true });
+      await page.goto(BASE + "/rhymes/");
+      await shown();
+      await page.waitForFunction(() => { const m = JSON.parse(localStorage.getItem("tt:paint") || "null"); return !!(m && m.p && m.p.day); }, null, { timeout: 8000 }).catch(() => {});
+      await page.goto(BASE + "/rhymes/");
+      await shown();
+      seen.push(await look("saved"));
+      await context.close();
+    }
+    await barred.close();
+    chk(seen.every((s) => s.bar > 0 && s.entries > 0 && s.drawn && s.counted === 0 && s.early === (s.how === "saved")),
+      "beside a scroll bar the day's picture is never the page's largest paint, fetched or laid in early (six visits each)", JSON.stringify(seen.filter((s) => !(s.bar > 0 && s.entries > 0 && s.drawn && s.counted === 0 && s.early === (s.how === "saved")))));
+  }
   /* Nothing is fetched under a person's hands. */
   {
     const { context, page, requests } = await fresh();
