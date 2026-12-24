@@ -149,7 +149,7 @@ export default withPlaceIcons([
     rule: "Type a word before it hits your ship.",
     goal: "Shoot down the asteroids before they reach your ship.",
     hook: "Words drift in from every side as asteroids. Type one to shoot it down before it hits your ship.",
-    folds: true,
+    folds: ["modes", "picks"],
     picks: { name: "Ship", list: [{ id: "dart", label: "Dart" }, { id: "beetle", label: "Beetle" }, { id: "skiff", label: "Skiff" }] },
     why: "It trains you to find a word anywhere on the screen and type it without looking away.",
     modes: [
@@ -204,7 +204,7 @@ export default withPlaceIcons([
     hook: "Words fall toward six towers. Type one to shoot it down.",
     /* The pictures on the start screen (games/picks.js), drawn from the stage
        itself by scripts/draw-game-picks.mjs. */
-    folds: true,
+    folds: ["modes", "picks"],
     picks: { name: "Hour", list: [{ id: "dusk", label: "Dusk" }, { id: "snow", label: "Snow" }, { id: "rain", label: "Rain" }, { id: "dawn", label: "Dawn" }] },
     why: "It trains you to choose the most urgent word on the screen and type it cleanly under pressure.",
     modes: [

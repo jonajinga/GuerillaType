@@ -22,7 +22,7 @@ Branch `task/art-sky`, from `task/train-13` with `task/fireworks-shells` merged 
 
 ## Open
 
-- The start screens fold as Typing Race's does (`games/folds.js`, taken from `task/art-course` as it stood at 43de2c74, with one change: the first picture's name is "Speed" for the race and "Mode" for the rest). Take that branch's later version if it has moved on.
+- The start screens fold as Typing Race's does. `games/folds.js` and `game-shell.njk` are `task/art-course`'s own, as they stood at 62edc8cc, where `folds` is a list. One line in `game.css` is this branch's: a game with exactly two modes shows them in two columns on a phone.
 - The two What's new files are `release-tba-*`; whoever merges gives them their numbers.
 - Nobody has listened to the sounds, played on a real phone, or gone through either game by hand with a screen reader.
 - Several players in Guard: the stage takes any list of words, but it draws one launcher.
