@@ -215,3 +215,14 @@ Notes from the coordinating session's reading of the first pass, December 24, 20
 4. **Two more directions that differ in kind**: a world the child fills (a pond, a garden, a night sky), and a journey told as one long story with a character of its own.
 5. **Echo, Rest, and Word and picture** drawn as lessons that can be typed.
 6. Still owed from the brief: a mistake shown on its own board, the end of a stage, the bridge, the grown person's view, and the reading of sources.
+
+### Decisions made, December 24, 2026
+
+The owner asked the coordinating session to decide in their place. These are that session's decisions, not the owner's own.
+
+- Decided as recommended: the course keeps the name First keys (1); the gorilla keeps the story's rule and the firefly leads (3); the course has a small count of words of its own (5); which stops are done is kept in that browser, and the privacy page says so (6); the research hosts are allowed (9).
+- No coins and no XP in the course (7).
+- Done for today after three lessons, and the child may still go on (8).
+- Still open: the direction (2), and flat or painted (4). They are chosen when all three directions and the painted one are drawn, and those go to the coordinating session first.
+
+Then the building is planned in small releases, each whole by itself. The first mends what a child meets right after First keys, since that is the fault the owner named.
