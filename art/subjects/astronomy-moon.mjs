@@ -17,7 +17,7 @@ export const unit = {
     { term: "tide", means: "The regular rise and fall of the sea, caused mostly by the pull of the Moon.", line: 12, from: ["ECL", "TIDES"] },
   ],
   check: [
-    { term: "phase", ask: "Does the Earth's shadow make the phases of the Moon?", keys: [[["no", "not", "doesnt", "never"]]], not: ["yes"], answer: "no", why: "The phases come from how much of the lit half we can see.", from: ["QUESTIONS"] },
+    { term: "phase", ask: "Does the Earth's shadow make the phases of the Moon?", keys: [[["no", "nope", "does not", "doesnt", "never"]]], not: ["yes"], answer: "no", why: "The phases come from how much of the lit half we can see.", from: ["QUESTIONS"] },
     { term: "crescent", ask: "What do we call the thin, curved shape of the Moon a few days after new Moon?", keys: [[["crescent", "crescents"]]], not: ["what"], answer: "a crescent", why: "The rest of the Moon is there too, but it is night on that part.", from: ["ECL", "PHASES"] },
     { term: "new Moon", ask: "How much of the Moon does the Sun light at new Moon?", keys: [[["half", "50", "fifty", "1 2"]]], not: ["how"], answer: "half", why: "The lit half faces away from us, so we cannot see it.", from: ["PHASES", "QUESTIONS"] },
     { term: "full Moon", ask: "At full Moon, is the Moon on the same side of us as the Sun, or on the opposite side?", keys: [[["opposite", "other", "across"]]], not: ["or", "both", "neither"], answer: "on the opposite side", why: "That is why the full Moon rises as the Sun sets.", from: ["PHASES"] },
