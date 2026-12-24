@@ -54,7 +54,7 @@ export function startGift(core, id, from, { to = null, back = () => core.close()
     let list;
     try { list = (await (await loadApi()).giftFriends(id)).friends; } catch (e) { if (core.spec === s) core.set({ extra: null, line: words(e) }); return; }
     if (core.spec !== s) return;
-    if (!list.length) { core.set({ extra: null, line: "You can give to friends, and you have none here yet.", buttons: [{ label: "Find friends", href: "/you/friends/", icon: "heart" }, { label: "Go back", act: "back", icon: "x" }] }); return; }
+    if (!list.length) { core.set({ extra: null, line: "You have no friends here yet.", buttons: [{ label: "Find friends", href: "/you/friends/", icon: "heart" }, { label: "Go back", act: "back", icon: "x" }] }); return; }
     const ul = document.createElement("ul");
     ul.className = "glist__rows";
     for (const f of list) {

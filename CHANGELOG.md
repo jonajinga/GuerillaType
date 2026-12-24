@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (People and groups): fewer words among friends and camps (2026-12-24)
+
+- Notes on Friends, Camp race, Reading together, Relay, Bracket, a family, gifts, live races, and the Service board lose what the page or its guide already says.
+- A row that shows marks keeps the room for all of them, so the fifth box on Most improved is whole at 390 px. The Service table sets a flag apart from the codename.
+
 ## Release 882: two bags of sand (2026-12-24)
 
 - Writing well's sixth unit, Omit needless words, for age 11 and up (art/stories/needless.mjs, art/subjects/writing-needless.mjs). Thirteen lines, five terms, and six questions, from rules 11, 12, 13, and 18 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-omit-needless-words.md). Writing well is whole.

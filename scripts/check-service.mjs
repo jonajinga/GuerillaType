@@ -334,7 +334,7 @@ if (!built) {
     const wins = [...board.matchAll(/<button\b[^>]*\bdata-win="?(\w+)"?[^>]*>([^<]*)</g)].map((m) => `${m[1]}:${m[2]}`);
     chk(same(wins, ["day:Today", "week:This week", "last:Last week", "all:All time"]), "its period control has four buttons, Today first", JSON.stringify(wins));
     chk(!t.includes("How points are counted") && /href="?\/guide\/service\/"?/.test(board) && rules.includes("weeks start on Monday at 00:00 UTC"), "the rules are the guide's alone, one press away, and say when a week starts");
-    chk(t.includes("Points for time spent typing with care, from any kind of typing. It measures effort, not skill, so it is apart from your rank and level."), "it says in a line what the board measures");
+    chk(t.includes("Points for time spent typing with care: effort, not skill."), "it says in a line what the board measures");
     chk(/<h2[^>]*id="?svc-mine-h"?[^>]*>Your last run</.test(board) && /id="?svc-last"?/.test(board) && /id="?svc-place"?/.test(board) && /data-svc-next/.test(board), "its card is Your last run, with the breakdown, the place and the next milestone");
     chk(/href="?\/leaderboards\/service\/"?/.test(guide), "the guide links to the board");
     chk(text(privacy).includes("Service. Your service points are counted in your browser") && text(privacy).includes("while that switch is off, the Service board leaves you out"), "the privacy page says what is kept and how to stay off the board");
