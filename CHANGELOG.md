@@ -10,6 +10,53 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The game's gate: part 12 is the fire and the place, part 15 the places.
 
 ## Release TBA: Typing Race on a road (2026-12-24)
+## Release 903: a cat on a roof, and light that left its star years ago (2026-12-24)
+
+- Astronomy's sixth and last unit, Stars and galaxies, for age 11 and up (art/stories/stars.mjs, art/subjects/astronomy-stars.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-stars.md). The sky over the roof is the true one for the middle of August at 43 degrees north; the four stars, the nearest star's distance, the line of the Sun's life, and the galaxy's width with the Sun in it are drawn to scale; and nothing in it can frighten a child.
+
+## Release 902: a goat, a marmot, and a ball that never lands (2026-12-24)
+
+- Astronomy's fifth unit, Orbits, for age 11 and up (art/stories/orbits.mjs, art/subjects/astronomy-orbits.mjs). Twelve lines, six terms, and six questions, from eleven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-orbits.md). Every path is worked out and moved by equal times: the slow balls land 18, 31, 56, and 94 degrees around the Earth, the fifth goes round, and the comet goes 12 times as fast near the Sun as far from it.
+
+## Release 901: 156 more poems (2026-12-24)
+
+- The importer no longer leaves out a poem for a word in it (the owner, December 24, 2026: "yes poems should come back"). 161 poems came out of the books again. Three wait for the owner in `poems-left-out.json`, three were on the site already in another copy, and "The Drunkard's Funeral" came off the held list because the poem after it is there again.
+- Each that came back was compared with its book by `verse-source`, and 148 were read whole (`notes/poem-readings.md`). About 30 misprints are mended, "Venus and Adonis", "The Rape of Lucrece", and "The Sleepers" have their names, and a Roman numeral at the end of a title keeps its capitals. No address changed.
+- Four poems out of children's books stay off the children's shelf for what they are about (`poems-grown.json`).
+
+## Release 900: a letter a child has become surer of (2026-12-24)
+
+- The owner allowed it on December 24, 2026 (plans/families.md, F6): in a family, how often each letter was hit and missed in a child's place is kept in that browser for four weeks, and the family's page may name one gain. Nothing is sent.
+- `key-weeks.js` holds all of it, in one line outside every profile, `gt:key-weeks`. A finished run in a child's place adds what the key model counted (engine/session-recorder.js). Nothing is counted before an adult opens the family's page on that computer, where the switch is.
+- A letter needs 30 presses in each week, and Fisher's exact test, held stricter the more letters are compared, so that a week with no gain names one by luck at most once in twenty. A loss is never told, and a child with no gain is not named.
+- First keys is left out, since the privacy page says that no key pressed there is kept. New gate: child-gains.
+
+## Release 899: a yellow ball, and a walnut 3 kilometers away (2026-12-24)
+
+- Astronomy's fourth unit, The Sun and its planets, for age 11 and up (art/stories/planets.mjs, art/subjects/astronomy-planets.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-planets.md). Its model is true to one scale in sizes and in distances: with the Sun a ball 1 meter wide, the Earth is a pea 108 meters off. Every picture says what in it is to scale.
+
+## Release 898: an otter, a tortoise, and two shadows (2026-12-24)
+
+- Astronomy's third unit, Eclipses, for age 11 and up (art/stories/eclipses.mjs, art/subjects/astronomy-eclipses.mjs). Twelve lines, six terms, and six questions, from eight pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-eclipses.md). No picture has the Sun in a sky, nobody faces it, and the one rule for the eyes has no exception told: never without eclipse glasses.
+
+## Release 897: a badger, a bat, and one month of the Moon (2026-12-24)
+
+- Astronomy's second unit, The Moon, for age 11 and up (art/stories/moon.mjs, art/subjects/astronomy-moon.mjs). Twelve lines, six terms, and six questions, from nine pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-moon.md). From above the North Pole everything turns counterclockwise, and the lit half of the Moon is held still while its ground turns with its path.
+
+## Release 896: a squirrel in the snow, and a wombat in the shade (2026-12-24)
+
+- A fifth subject, Astronomy, and its first unit, Day, night, and seasons, for age 11 and up (art/stories/seasons.mjs, art/subjects/astronomy-seasons.mjs). Twelve lines, six terms, and six questions, from twelve pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-seasons.md). The axis leans the same way in every picture, and only the Sun changes sides.
+- The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-astronomy.md.
+- A subject's card shows its count of units only once one is done (src/courses.njk, src/assets/js/pages/courses-page.js): "0/6" told a newcomer little, and the fifth card needed the room under the page's ceiling. The courses gate looks for it.
+
+## Release 895: a mole, a mouse, and a small lamp (2026-12-24)
+
+- Physics' sixth unit and its last, Electricity, for age 11 and up (art/stories/electricity.mjs, art/subjects/physics-electricity.mjs). Twelve lines, six terms, and six questions, from four pages of one public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-electricity.md). The electrons stand 40 apart all around the circuit, start together, and come out of the lamp as many as went in.
+
+## Release 894: one letter from the site's owner (2026-12-24)
+
+- The owner's few lines at the end of the welcome, and the letter that tells an older account it has the owner as a friend, said the same thing in two ways. They now share one wording (`ownerNote` in `src/assets/js/social/welcome.js`), without the "P.S." The owner, December 24, 2026: "yes join the version and drop ps". The inbox gate and the two service tests hold the new words.
+
 ## Release 893: a fox, an owl, and a flashlight (2026-12-24)
 
 - Physics' fifth unit, Light, for age 11 and up (art/stories/light.mjs, art/subjects/physics-light.mjs). Twelve lines, six terms, and six questions, from eleven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-light.md). The angles at the mirror, the water, and the prism are drawn to measure.
@@ -17,6 +64,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 892: the picture library's second batch (2026-12-24)
 
 - plans/background-pictures.md, phase 3: 254 pictures, 137 from the Met and 117 from the Getty, so the library holds 717. A new kind, Early photographs, takes the brown and gray ones of both batches; each keeps words for what it shows (`words`), for the search. dayPlan takes a set of rare names, and names one at most one day in any five. An entry about the library alone says `library: true` and is left out of a build with no data host. The files go up with `npm run r2-sync` before the site ships.
+- Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Eight more in the second batch: three of the Metropolitan's are "Style of", "After", and "Circle of" their painter, three of the Getty's may be by any of three photographers, one is by two, and one is by nobody known. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, the National Park Service's 301, the Metropolitan's 137, and the Getty's 117 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
+- A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
 
 ## Release 891: a frog who makes waves (2026-12-24)
 
@@ -43,6 +92,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## Release 886b: what was put away is offered back (2026-12-24)
+
+- A browser can hold an adult's things put aside for a child's place with nothing left that says so. `room-recover.js` looks for them once a page is at rest, and only where such a place has been. It says so in a sentence, once in a tab, and on Who is typing? for as long as they wait. Nothing is done unasked.
+- A press copies what is there now into the same database, puts the older things back, and joins the newer to them: profiles as an import does, lists by their entries. Any failure leaves everything as it was. Where an account was signed in, the same account is asked for.
+- A new child's place no longer writes over them, and Delete everything deletes them too.
+- Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, and the National Park Service's 301 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
+
+## Release 886a: the songs of a child's place, by reading (2026-12-24)
+
+- Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.
+- The 254 old ballads stay closed there as a kind. They were not read one by one.
+- What a second look at the place found: the challenges that draw a speech or a poem, the text of the year, and the 267 poems picked for everyone are closed; the search leaves out the guide's pages on what a child has not; and a heading, a line, and a row that promised it are gone. The speeches among the lessons stay.
 ## Release 886: fewer words in Account and Settings (2026-12-24)
 
 - Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
@@ -127,6 +188,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The press on Start built the sky three times, at three sizes, before the page had settled. The lines now take their room first, and the sky is built once, after the next painted frame, behind the 3, 2, 1.
 - The press at 390 by 500 with the processor slowed four times: about 90 ms, from about 750.
 - The star-by-star gate counts the builds.
+
+- Each constellation is one file, `games/figures/<its short name>.js`, with its story and its picture, fetched when it is wanted and kept for use offline like any script. The page brought all twenty at once, 22 KB as sent; it now brings a list of them, under 1 KB, and then 1 to 4 KB for a story. This is what lets the other 68 come without weight.
+- `node art/constellations/index.mjs` writes the files that know them all, and the gate checks them. Not a word or a line of a drawing changed: both were compared with what they were, call by call.
+- A night brings its next story while the present one is typed. A story that does not come is said, and another is ready.
+- Fewer words: how to play is said once, and the end says how many stars are clear once.
+- The star-by-star gate reads what a visit downloads (3).
+- The index that Ask the guide reads said each page's address and title again for every passage, and was 57 bytes from its limit of 350 KB. It says them once now: 132 KB for the same 3,326 passages in the same order (`foldPages` and `openPages` in help/terms.js), with a new limit of 200 KB. The account service reads both forms.
 
 ## Release 873: shorter notes in windows and sheets (2026-12-24)
 

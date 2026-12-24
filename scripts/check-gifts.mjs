@@ -130,7 +130,7 @@ if (B && API) {
     const none = await S.open({ url: "/you/items/", answers: service({ own: ["head-boonie"], friends: [] }).answers, profile: { own: ["head-boonie"] } });
     await none.p.click('[data-more="head-boonie"]'); await none.p.click("#item-sheet [data-act=gift]"); await none.p.waitForTimeout(400);
     const e = await sheet(none.p);
-    chk(/none here yet/.test(e.line) && e.buttons[0] === "Find friends", "with no friends yet, it says so and leads to finding one", JSON.stringify(e));
+    chk(/no friends here yet/.test(e.line) && e.buttons[0] === "Find friends", "with no friends yet, it says so and leads to finding one", JSON.stringify(e));
     await none.ctx.close();
     const page = { handle: "SwiftHarbor219", since: "2026-11-01", updatedAt: now, summary: { show: {} }, verified: {}, badges: [], pic: "m:head:grin:teal", wishlist: ["head-boonie", "frame-brass"] };
     for (const friend of [true, false]) {

@@ -24,6 +24,7 @@ function paint() {
     }
     const n = cards.filter(done).length, line = s.querySelector("[data-subject-done]");
     line.textContent = `${n}/${cards.length}`;
+    line.hidden = !n;
     line.setAttribute("aria-label", `${n} of ${cards.length} units done`);
     s.querySelector("[data-subject-due]").hidden = !cards.some((c) => due.includes(c.dataset.unit));
   }
