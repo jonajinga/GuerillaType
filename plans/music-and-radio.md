@@ -33,6 +33,21 @@ The owner, in the coordinating session, after seeing the plan's questions and th
 - **So there is no Orchestra station.** An orchestra goes from a whisper to a shout, by as much as 33 LU at once. Those recordings belong on their composers' shelves, where a person chooses them.
 - **Stations the 230 allow:** Bach at the keyboard (124 pieces), Quiet piano grown with the calm Chopin and Schubert, and Strings (21).
 
+### The rest of the maker's catalog, measured
+
+On December 24, 2026 the other 600 pieces by HoliznaCC0 were measured the same way (`notes/data/music-more-measured.tsv`). Every album's page says CC0. **355 pass, 17.5 hours.** Of the 245 left out, 232 scored above 0.1 for a voice, and most of those are songs. Nobody has listened to them. A shelf was given by the album a piece comes from:
+
+| Shelf | Pieces | Hours | Proposed |
+|---|---|---|---|
+| Old games | 113 | 6.0 | A new station of game music and chip tunes |
+| Synths | 70 | 3.4 | A new station |
+| Lo-fi | 48 | 2.4 | Join Lo-fi, in a new entry after December 27's |
+| The seasons | 24 | 1.3 | Hold. Carols and Halloween pieces need a rule for when they play |
+| None yet | 85 | 3.8 | Hold for the Music page |
+| Left out for a title | 15 | 0.7 | Leave out: a drug, a death, or a joke not for a child |
+
+At 96 kbps the 231 pieces of the first three come to about 510 MB, and all the music to about 1.5 GB of the 8 allowed.
+
 ### The ten to hear first
 
 Nobody has listened to the 224 pieces that joined. These came nearest the limits: 12 LU for the steepest rise, 15 LU for the range, 0.1 for a voice.
