@@ -9,6 +9,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Today deals it as the verse, with the reason "The poem of the day", from January 1, 2027, on a day when a poem is dealt and it fits one sitting. A poem of an author born or died on the date, and an author's day, stand. No day before is changed, and each poem's own turn in the deal is counted as before.
 - The search reads the words of every poem. `/data/poems/w/` holds, in 128 files of about 27 KB compressed, the poems each word is in, and `/data/poems/r/` the rows in files of 256, so a search for a line asks for three or four small files. It starts at two words, comes after the titles and the poets, and shows at most 200. It finds poems that hold all the words, not the words in their order.
 - `npm run poems` holds the list and the search, and `npm run today` the rule.
+## Release TBA (pictures-host): 924 pictures leave the deploy (2026-12-24)
+
+- The large pictures of the backgrounds, of space, and of the myths are served from the data host, as the covers are (`PICTURE_DIRS` in `lib/data-origin.js`), so a deploy sends 924 files fewer. `scripts/r2-sync.mjs` must send them before the release goes live. No visitor sees a change.
+- The small ones stay on the site, since a page shows them at once: the 20 sheets of the backgrounds' chooser and the 136 thumbnails on /myths/. That page and the chooser reach for the data host as they open (`dataConnect`, `reachData`), so the first large picture does not wait for the connection.
+- Offline keeps what it kept: the service worker asks for these pictures by CORS and keeps the answer at its own size. A background saved before the move, in the copy the first paint reads, finds its new address.
+
+## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
+
+- 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
+- The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
+- `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
+- A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
+
 ## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
 
 - `viz/chart.js` takes one or more views, each a way to measure along the foot; the run's are Seconds and Words (`stats/run-detail.js`). Along the words each point is the word's own speed, with a gap where it has none. The second chart, in Words, is gone (`drawSessionChart` in practice-boot.js).

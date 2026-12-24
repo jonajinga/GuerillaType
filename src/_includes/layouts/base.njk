@@ -11,6 +11,10 @@
 {#- The reading data's base and version (src/_data/site.js, data;
     engine/data-url.js reads them). -#}
 <meta name="gt-data" content="{{ site.data.origin }}" data-v="{{ site.data.v }}">
+{#- A page whose next picture is on the data host reaches for it at once
+    (`dataConnect` in its front matter): once for a picture, and once as
+    the service worker asks. -#}
+{% if dataConnect and site.data.origin %}<link rel="preconnect" href="{{ site.data.origin }}"><link rel="preconnect" href="{{ site.data.origin }}" crossorigin>{% endif %}
 {#- Ask the guide is in this build (site.help.on; put away on December 15, 2026): gates read it here. -#}
 {% if site.help.on %}<meta name="gt-help" content="on">{% endif %}
 {% if site.coach.askOn %}<meta name="gt-coach-ask" content="on">{% endif %}
@@ -159,7 +163,7 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
    colors, token names, numbers, and paths on this site. #}
 <script>{% minscript %}
 (function(){try{
-  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, O = {{ site.data.origin | dump | safe }}, Q = function (u) { return typeof u == "string" && (P.test(u) || (!!O && u.indexOf(O + "/") === 0 && /^\/assets\/img\/covers\//.test(u.slice(O.length)) && P.test(u.slice(O.length)))); }, k, v, e, i, x;
+  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, O = {{ site.data.origin | dump | safe }}, Q = function (u) { return typeof u == "string" && (P.test(u) || (!!O && u.indexOf(O + "/") === 0 && /^\/assets\/img\/(covers|backgrounds|space)\//.test(u.slice(O.length)) && P.test(u.slice(O.length)))); }, k, v, e, i, x;
   if (!m || m.v !== 1 || m.theme !== r.getAttribute("data-theme")) return;
   if (m.c) for (k in m.c) { v = m.c[k]; if (/^--[a-z0-9-]+$/.test(k) && typeof v == "string" && H.test(v)) r.style.setProperty(k, v); }
   if (typeof m.bg == "string" && H.test(m.bg)) {
@@ -173,9 +177,11 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
      it; the wide AVIF is the same picture. */
   if (typeof p.src == "string" && /^\/assets\/img\/backgrounds\/[a-z0-9-]+-wide\.jpg$/.test(p.src)) p.src = p.src.slice(0, -4) + ".avif";
   {%- if site.data.origin %}
-  /* A cover chosen before the covers moved to the data host
+  /* A cover or a background kept before it moved to the data host
      (lib/data-origin.js) names it by its old path. */
-  if (typeof p.src == "string" && /^\/assets\/img\/covers\//.test(p.src)) p.src = "{{ site.data.origin }}" + p.src;
+  e = function (u) { return typeof u == "string" && /^\/assets\/img\/(covers|backgrounds|space)\//.test(u) ? O + u : u; };
+  p.src = e(p.src);
+  for (i = 0; p.s && i < p.s.length && i < 4; i++) if (p.s[i]) p.s[i][2] = e(p.s[i][2]);
   {%- endif %}
   ph = typeof p.ph == "string" && p.ph.length <= 4200 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(p.ph) ? p.ph : "";
   if (!/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:._-]{1,80}$/i.test(p.key) || !(Q(p.src) || ph) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
