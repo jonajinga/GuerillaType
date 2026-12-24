@@ -1143,68 +1143,70 @@
     "file": "coach-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 35912,
-    "sha": "afe7d17793907bbf8b0dc2757c3ad47155219685fe2b653df01c831dc13613cd",
+    "bytes": 35628,
+    "sha": "951aff033d62f99ee0c41f393632125a919d623a24003b3251e938bca31670ff",
     "fp": {
       "off": {
-        "hash": "bd961ca8e90aaaacc5128eb9f988d2bc8139deb48ade4585245a021c5396afb0",
-        "n": 71,
+        "hash": "c9f95fda5dd0751209d022e1d0a36d56c1eb5b4591911ff7e7d1b4d6465ff11c",
+        "n": 85,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
           "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
+          "Stats",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "5095b5a4b6603f4adde2f7ebcb410a050a6c0ad2c14980ae22f048205cf1ad02",
-        "n": 71,
+        "hash": "5ce008d0dc5ce130c83fdb530b3ceb53cfd86392dd399edf8fd24d35c46e6583",
+        "n": 85,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
           "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
+          "Stats",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
@@ -1214,68 +1216,70 @@
     "file": "coach-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 36788,
-    "sha": "677eb234b51ebd1352817e6878ec7f99f51d7cab777c46bb288813db6e623aae",
+    "bytes": 36722,
+    "sha": "9e3917e2e6954e11c32aa4ffa0a269d0bfaeed95b9188846fee282ac83d75e4d",
     "fp": {
       "off": {
-        "hash": "99c11cbad413c54cd34ae1e8b119daca2e95dba7f7548afa63c90d00a569abd0",
-        "n": 71,
+        "hash": "02216e53789ce572d588ef7c8f977c29c50fba4b683e94b0216e29e5960cb63e",
+        "n": 85,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
           "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
+          "Stats",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "83d69114fd33a22f4fec667063478ccd9c86bad1c140c5b473c24488cebf7b81",
-        "n": 71,
+        "hash": "2ebd9af2da0c15a1a9cc9e6169d468785e8378aec73d0fb1828a3140b0468f8b",
+        "n": 85,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
           "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
+          "Stats",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
@@ -1285,68 +1289,66 @@
     "file": "coach-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 33114,
-    "sha": "71f21fabd7aa3d35ecfd103f547dfbe7e6ac6ace875261b3ea06a9c5af3b1c78",
+    "bytes": 33704,
+    "sha": "e2cef64f660a16c1a7ebd38312e7b6a8f57faac3d57d7138299c1479e389a613",
     "fp": {
       "off": {
-        "hash": "d760b9108d8840a2e09b98132f1828dd855be6c14b94414733bc91ec0e87b7f5",
-        "n": 70,
+        "hash": "1197b056d34e690accab60df7d5b0aa7e42645044d0fc16e55d0ca341bb881c8",
+        "n": 80,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
-          "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "d760b9108d8840a2e09b98132f1828dd855be6c14b94414733bc91ec0e87b7f5",
-        "n": 70,
+        "hash": "1197b056d34e690accab60df7d5b0aa7e42645044d0fc16e55d0ca341bb881c8",
+        "n": 80,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
-          "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
@@ -1356,68 +1358,66 @@
     "file": "coach-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 34266,
-    "sha": "46ca1b48f291c39463157325a7ec5b3f2bad9c0378217d9d2c0a0cfd5c7fff81",
+    "bytes": 34474,
+    "sha": "1aa82af97e6a8f111d3e9affc84818a46ae33bfba6c0642ff1a3ecf55670ba5c",
     "fp": {
       "off": {
-        "hash": "b2b1391251cb496728c4ad094ba19079d5655e0c77a180a8f270f7d7b21944f9",
-        "n": 70,
+        "hash": "d62ae17a1a182ab728973e2aea8f520ff45614b9259a81df5f390b2ee81c3d32",
+        "n": 80,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
-          "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "b2b1391251cb496728c4ad094ba19079d5655e0c77a180a8f270f7d7b21944f9",
-        "n": 70,
+        "hash": "d62ae17a1a182ab728973e2aea8f520ff45614b9259a81df5f390b2ee81c3d32",
+        "n": 80,
         "texts": [
+          "0 of 2 done",
           "1",
-          "100%",
+          "100% of your mistakes are a key beside t",
           "196",
           "30",
-          "5/6",
+          "5",
+          "All others 0%",
           "Coach",
           "Done.",
-          "Drill your weakest keys",
+          "Keys beside the right one 100%",
           "Keys beside the right one are your most ",
           "Learn",
           "Let the coach choose",
-          "Make a new plan",
           "Mistakes counted",
-          "Mistakes in Stats",
+          "New plan",
           "One quote",
           "Runs counted",
-          "Share of mistakes",
-          "Sittings",
           "Start today's practice",
           "This week",
           "Two 60-second tests",
           "What your stats say",
           "Working on",
-          "of your mistakes are a key beside the ri"
+          "of 6 sittings"
         ],
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       }
@@ -6207,11 +6207,11 @@
     "file": "lesson-page-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31436,
-    "sha": "239835e8fb7e2d4ecc2b8d354e90ad69facb0d7fcec6c56ccde391d0301b5ad1",
+    "bytes": 31442,
+    "sha": "43f642cf958497ed075d206159fd1e4dd7b0173424aa01f5406912b817fe0fa9",
     "fp": {
       "off": {
-        "hash": "4c7740143bbf28de1d726abaa3e16d4470528f40a8fbdd0e20bb2bd9e3a1e0f8",
+        "hash": "ca590b4f477f723fde15b741d911723b0bf902675aa2b68b2cffe70bf0d0cf97",
         "n": 312,
         "texts": [
           "12 wpm",
@@ -6228,7 +6228,7 @@
         "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "d99d52f1c8d520da2ef028fe3780fc87958451651416bd4ed0901ba42e9fcc59",
+        "hash": "5840345909fd47adf22773aab144961984e76ca7233a2f97262f3aa8b12347c8",
         "n": 312,
         "texts": [
           "12 wpm",
@@ -6250,11 +6250,11 @@
     "file": "lesson-page-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 33230,
-    "sha": "02f26fe5ec4e4382464df53cc677e16b6de2627ab7517d7db319f0b9caba697e",
+    "bytes": 33234,
+    "sha": "4ff48e5a883cc865a422cfc5535d95d990e1309f81b19db970cfd857f3aec2d6",
     "fp": {
       "off": {
-        "hash": "b0b922adaf379ced71abbcd25c7c0e35e126ddffb92405df54f9b0fee4328b93",
+        "hash": "0c51d51a7d3cbf7dc9f9299a98a3113743e740a483b7e9a3a8a3d062f3d21a6f",
         "n": 312,
         "texts": [
           "12 wpm",
@@ -6271,7 +6271,7 @@
         "icons": "chevron-left:bdd5d53b pin:a3e97354 rotate-ccw:bfccca56 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "84bbd54afd4b65eb70c052f33bf0e0723403b516064cea9322405a2775af68e2",
+        "hash": "bcba27b7ac01bf368643d101cfcc3803cdb5217a3f103d4ecc571e79f08476f1",
         "n": 312,
         "texts": [
           "12 wpm",
@@ -6293,11 +6293,11 @@
     "file": "lesson-page-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23516,
-    "sha": "6d45459952958b9ff1311f727753941681fee7f94bf12176d9b18d3bfa5f01cc",
+    "bytes": 23472,
+    "sha": "9fcf7c4e5a571be45832fe9b044c9f3fb1064fe0541ec96e1d313e1e41100463",
     "fp": {
       "off": {
-        "hash": "ab37dedb0bd14e19b38f6fae4cc3b069c403f516aa4a9bdd6d94cbd1ea8e260c",
+        "hash": "7bfeb8505d02ee67e44dc0f59376eedd210d065e1adbde9f65838d1324bc06e3",
         "n": 334,
         "texts": [
           "12 wpm",
@@ -6312,7 +6312,7 @@
         "icons": ""
       },
       "on": {
-        "hash": "ab37dedb0bd14e19b38f6fae4cc3b069c403f516aa4a9bdd6d94cbd1ea8e260c",
+        "hash": "7bfeb8505d02ee67e44dc0f59376eedd210d065e1adbde9f65838d1324bc06e3",
         "n": 334,
         "texts": [
           "12 wpm",
@@ -6332,11 +6332,11 @@
     "file": "lesson-page-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 24688,
-    "sha": "918f1d0eebe9fd11de53f4bcd9175dccd7199494a991ea4f990018e387e9b3e1",
+    "bytes": 24740,
+    "sha": "ca14b29880f808366e28b4e264bc7a2a7fdb0f7b8fb819179cd6d3dc8cebd3b5",
     "fp": {
       "off": {
-        "hash": "a04c4e453fa720990dff842d51ed7072e88cef716b556bc717312ca406a8972b",
+        "hash": "b1dac5f5ef20546a3551994171fa1312f26ffb54f55e49fbf28b7e384175a63e",
         "n": 334,
         "texts": [
           "12 wpm",
@@ -6351,7 +6351,7 @@
         "icons": ""
       },
       "on": {
-        "hash": "a04c4e453fa720990dff842d51ed7072e88cef716b556bc717312ca406a8972b",
+        "hash": "b1dac5f5ef20546a3551994171fa1312f26ffb54f55e49fbf28b7e384175a63e",
         "n": 334,
         "texts": [
           "12 wpm",
@@ -9861,11 +9861,11 @@
     "file": "picture-story-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 33444,
-    "sha": "c8302f1f01ff4d1e7ad9e77970f364a0ef6b52d0cf0170117fa832fee1c90988",
+    "bytes": 33500,
+    "sha": "06398e268e2bda350f02317b52e14e674c214f273d63b713788163974ab17a3d",
     "fp": {
       "off": {
-        "hash": "6b6c132b0454a0cf764e3802b704ce03ee7ef8d66691af582769a760b8fc170a",
+        "hash": "ee7a90a5554d807627fcd05a57abb62fe2ec7e7963def86207c3495d481584ba",
         "n": 558,
         "texts": [
           ".",
@@ -9896,7 +9896,7 @@
         "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "6b6c132b0454a0cf764e3802b704ce03ee7ef8d66691af582769a760b8fc170a",
+        "hash": "ee7a90a5554d807627fcd05a57abb62fe2ec7e7963def86207c3495d481584ba",
         "n": 558,
         "texts": [
           ".",
@@ -9932,11 +9932,11 @@
     "file": "picture-story-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 33814,
-    "sha": "6d99d4aad27e12c15d323c3544aed7cdc44b700cd2ac40b0a155f919dd77bee6",
+    "bytes": 33922,
+    "sha": "0caf62daac062fa796c699a35073e203c5471dbc624d56d29cbbd14df23ec17e",
     "fp": {
       "off": {
-        "hash": "3c063ce743adf6c39791730a632dfdc71213908412c7d75efbc88cd04eabd279",
+        "hash": "ae94401e5f940b90d5e207c787cafd9baf1dc757bafb6bbfc51e009c0b61fd2c",
         "n": 558,
         "texts": [
           ".",
@@ -9967,7 +9967,7 @@
         "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "3c063ce743adf6c39791730a632dfdc71213908412c7d75efbc88cd04eabd279",
+        "hash": "ae94401e5f940b90d5e207c787cafd9baf1dc757bafb6bbfc51e009c0b61fd2c",
         "n": 558,
         "texts": [
           ".",
@@ -10461,58 +10461,46 @@
     "file": "poetry-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 31366,
-    "sha": "f18681732f4920fcfb0b399a3f63f34aa823c988da9014956b411a6197bce0cb",
+    "bytes": 28284,
+    "sha": "ca7f52477031061671a61945931466b2d7811b0b63958d2463c20ccd9aeccdde",
     "fp": {
       "off": {
-        "hash": "a80a0a924879010b87740c1d3104ea6eb176f91234ef9c18eb40dae0df690693",
-        "n": 62,
+        "hash": "e5a0b693a6a28fc56347dfa13d63a32dcabecee2982e1cddf4a1bb3912496362",
+        "n": 60,
         "texts": [
-          "2 min",
-          "267 poems",
-          "Emily Dickinson",
-          "Every poem",
+          "24,521 poems",
           "Filters",
-          "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "about 2 minutes to type",
-          "·",
-          "· 1891"
+          "Subjects"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "e252facf796bc136add10eafc7d8b93fde18d6ad10507da99f991559a5de7f04",
-        "n": 62,
+        "hash": "0ab081430498c79a904868e456982029ef933cf83e963d2e4feca2feb505e4d3",
+        "n": 60,
         "texts": [
-          "2 min",
-          "267 poems",
-          "Emily Dickinson",
-          "Every poem",
+          "24,521 poems",
           "Filters",
-          "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "about 2 minutes to type",
-          "·",
-          "· 1891"
+          "Subjects"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10520,58 +10508,46 @@
     "file": "poetry-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 32480,
-    "sha": "a1fe2b664b07418e527ebbece92e4f7c67aab30863c698fe4cbc3f55039dc879",
+    "bytes": 29326,
+    "sha": "7d8f24e73bc6f27e0fbe6af2cd8c2828a2f27d2ed61cd71be2b269d8d9a6a80f",
     "fp": {
       "off": {
-        "hash": "ded6840dee96edf87fc5bbe9332323dd62295b40d8772af668239a363c19bbdd",
-        "n": 62,
+        "hash": "d50fcbeda66d945614fe9b2501ecb0679f328ae0a04b7abd175ebc71a84c7b03",
+        "n": 60,
         "texts": [
-          "2 min",
-          "267 poems",
-          "Emily Dickinson",
-          "Every poem",
+          "24,521 poems",
           "Filters",
-          "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "about 2 minutes to type",
-          "·",
-          "· 1891"
+          "Subjects"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "2fc995c2744ed011dc4324d8e802b02ae55e9a0289ed8005daf9b118700a020d",
-        "n": 62,
+        "hash": "d687bf9c9bb352433964a67cf91c0660f249d698b8873710f087acd7321691f7",
+        "n": 60,
         "texts": [
-          "2 min",
-          "267 poems",
-          "Emily Dickinson",
-          "Every poem",
+          "24,521 poems",
           "Filters",
-          "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "about 2 minutes to type",
-          "·",
-          "· 1891"
+          "Subjects"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10579,74 +10555,66 @@
     "file": "poetry-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 37544,
-    "sha": "66e349d44f9c39335cd151f3492721afc4413421703858f40f7f0cad7d973636",
+    "bytes": 33208,
+    "sha": "f9e0ac3517450fc99939d1dcdd87f6cce5a5aee3096cebc4fb3171d67fb60f83",
     "fp": {
       "off": {
-        "hash": "a7a96430fb02081adc2c52555fd951403233f7ac84abbf7ac99a91e4cdcd2bb9",
-        "n": 83,
+        "hash": "6bf449e38871b0a0d9038e669605506cde2894fce093f85570806b0a569e2258",
+        "n": 79,
         "texts": [
-          "1 min",
           "2 min",
-          "267 poems",
+          "24,521 poems",
           "4 min",
           "Emily Dickinson",
-          "Endymion (opening)",
-          "Every poem",
           "Filters",
           "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
-          "John Keats",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
+          "Robert Frost",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "The Tyger",
-          "Walt Whitman",
-          "William Blake",
-          "about 1 minute to type",
+          "Subjects",
+          "The Road Not Taken",
+          "Well-known poems",
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "a7a96430fb02081adc2c52555fd951403233f7ac84abbf7ac99a91e4cdcd2bb9",
-        "n": 83,
+        "hash": "6bf449e38871b0a0d9038e669605506cde2894fce093f85570806b0a569e2258",
+        "n": 79,
         "texts": [
-          "1 min",
           "2 min",
-          "267 poems",
+          "24,521 poems",
           "4 min",
           "Emily Dickinson",
-          "Endymion (opening)",
-          "Every poem",
           "Filters",
           "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
-          "John Keats",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
+          "Robert Frost",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "The Tyger",
-          "Walt Whitman",
-          "William Blake",
-          "about 1 minute to type",
+          "Subjects",
+          "The Road Not Taken",
+          "Well-known poems",
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -10654,74 +10622,66 @@
     "file": "poetry-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 38798,
-    "sha": "4b2606c58a5ccc6dbcad50e45dc4e4ececd61f525e15c3a4d349268acb4c4e0a",
+    "bytes": 34406,
+    "sha": "b4ae8aaadfca91cd1c90ce8f2e6b95b907e82e9362f81c1743d57d5ec97c1e29",
     "fp": {
       "off": {
-        "hash": "5ed3c30393ef3e0b18b28a55fbab300ed9d1d2655fb19c6a2e4d039e288ef794",
-        "n": 83,
+        "hash": "6ab6cf2c0a20fc29b180fbf4ac58fca276992ce8d3d846c20336af4f71ee737d",
+        "n": 79,
         "texts": [
-          "1 min",
           "2 min",
-          "267 poems",
+          "24,521 poems",
           "4 min",
           "Emily Dickinson",
-          "Endymion (opening)",
-          "Every poem",
           "Filters",
           "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
-          "John Keats",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
+          "Robert Frost",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "The Tyger",
-          "Walt Whitman",
-          "William Blake",
-          "about 1 minute to type",
+          "Subjects",
+          "The Road Not Taken",
+          "Well-known poems",
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "5ed3c30393ef3e0b18b28a55fbab300ed9d1d2655fb19c6a2e4d039e288ef794",
-        "n": 83,
+        "hash": "6ab6cf2c0a20fc29b180fbf4ac58fca276992ce8d3d846c20336af4f71ee737d",
+        "n": 79,
         "texts": [
-          "1 min",
           "2 min",
-          "267 poems",
+          "24,521 poems",
           "4 min",
           "Emily Dickinson",
-          "Endymion (opening)",
-          "Every poem",
           "Filters",
           "Hope is the thing with feathers",
           "I met a traveller from an antique land, ",
-          "John Keats",
           "Library",
           "Ozymandias",
           "Percy Bysshe Shelley, 1818",
           "Poetry",
+          "Poets",
           "Read",
+          "Robert Frost",
           "Search poetry",
-          "Song of Myself (excerpt)",
           "Start typing",
-          "The Tyger",
-          "Walt Whitman",
-          "William Blake",
-          "about 1 minute to type",
+          "Subjects",
+          "The Road Not Taken",
+          "Well-known poems",
           "about 2 minutes to type",
           "about 4 minutes to type",
           "·"
         ],
-        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
+        "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       }
     }
   },
@@ -14336,10 +14296,11 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "5461c45268eaca80c8bbd5a86adbeffc2f3e9c15839058cd15bd9b08680c20f8",
+        "hash": "7081f64fd6010c2ea092e4f6e1fd83d6fec99dc24ceaa824424a466395957770",
         "n": 503,
         "texts": [
           "'",
@@ -14392,7 +14353,8 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -14457,10 +14419,11 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "4fd440428a331c865e1a50024d40a008dc8f6c1c9c72963d077f0bfefbdef7de",
+        "hash": "dc30f2cf5b2bcd7061c9bcf37d3d18f9247280ae0e91a5906b3365e9a0fcccda",
         "n": 503,
         "texts": [
           "'",
@@ -14513,7 +14476,8 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -14521,11 +14485,11 @@
     "file": "subjects-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 32826,
-    "sha": "2fa36f92b41536c5426730ff28e729a5061e9ed66f796099f955972b73182810",
+    "bytes": 32802,
+    "sha": "1b386f0e9b8c2ad20851796a147d1d573768cd1f7cccbebe1de5e9cc42fb9a1e",
     "fp": {
       "off": {
-        "hash": "076d408e455ee18d0bd959bd09977c26152ee1d256e9c615e4799ae3eb0454c4",
+        "hash": "bfc237dd62ec2d6390cb9a5c913ff403760874a33d8ed184276336a2fcb5e2ec",
         "n": 381,
         "texts": [
           "'",
@@ -14574,10 +14538,11 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "076d408e455ee18d0bd959bd09977c26152ee1d256e9c615e4799ae3eb0454c4",
+        "hash": "bfc237dd62ec2d6390cb9a5c913ff403760874a33d8ed184276336a2fcb5e2ec",
         "n": 381,
         "texts": [
           "'",
@@ -14626,7 +14591,8 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -14634,11 +14600,11 @@
     "file": "subjects-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 38280,
-    "sha": "da633e9cc1aed3258d9af23690a3ecc8cdf3684c33f6366851984b9db7cfa023",
+    "bytes": 38236,
+    "sha": "c0771722f2a4dd828fe51ecd4ed7d0a129329309e4e79fe4604040affb9cdec5",
     "fp": {
       "off": {
-        "hash": "0ba9d80f9336a56ad38e55fa2f9d26a1383c669e5faf2b8fee21fb28a3058618",
+        "hash": "413c611e8058cb5c054e3549d0f8d258fb8bccfe8cffcc864b83eddd0b1cb956",
         "n": 381,
         "texts": [
           "'",
@@ -14687,10 +14653,11 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "0ba9d80f9336a56ad38e55fa2f9d26a1383c669e5faf2b8fee21fb28a3058618",
+        "hash": "413c611e8058cb5c054e3549d0f8d258fb8bccfe8cffcc864b83eddd0b1cb956",
         "n": 381,
         "texts": [
           "'",
@@ -14739,7 +14706,8 @@
           "the",
           "u",
           "which"
-        ]
+        ],
+        "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       }
     }
   },
@@ -15415,11 +15383,11 @@
     "file": "tour-computer-dark.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 68132,
-    "sha": "89aa2ffa4c7e457837ce0a033a22dbf559b84b164ee01c22b34b7454a385565e",
+    "bytes": 67002,
+    "sha": "2547ef48263a0bfde93022d058ed6f4e8e5ed333139033596fff05b45458a3e1",
     "fp": {
       "off": {
-        "hash": "445b97ade17cc8f001fb42f60eba27740da97cdec9fef4cb45f5ddcbc8a6b4bd",
+        "hash": "8a8b6230e0117d1df70ed6612b4e9db5ed2dc32256e4332bce04cfb60afe18de",
         "n": 630,
         "texts": [
           "/",
@@ -15483,7 +15451,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
-        "hash": "8d674d6cf442a1a5c189ae6716628175f871cfc8cd2723fcb502cd7a685189ac",
+        "hash": "0c75c23d2080c7b07fe6441b93188b3b695b4606204a9133dea7997811ea77ac",
         "n": 630,
         "texts": [
           "/",
@@ -15550,18 +15518,18 @@
     "onFile": "tour-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 68646,
-    "onSha": "0a1fd7cb52f743a06ebb1d8029253c16ffb6c3afe6f1ad8730628fd4d6a4009d"
+    "onBytes": 68450,
+    "onSha": "e24763e9bd4c119f824e14de53dd09e92907c111922259c976a6f8b27abaf53c"
   },
   "tour-computer-light": {
     "file": "tour-computer-light.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 69720,
-    "sha": "9770ecb9b5560f4c142767808b30cc7c87fe0229ddfaba8f4632864c4f77c666",
+    "bytes": 69458,
+    "sha": "b634ab2a8fd2374f31293350d774d41de49f270f7e70392a0c1193ee195a5adf",
     "fp": {
       "off": {
-        "hash": "fa439bf83fe651fab172db05fea33d37630b5903df7bbcca26b8c356edc7dd67",
+        "hash": "9eaa1b76c7080c5cbc9d224f35ec831977ff5ae4bbefdcfb2e8ab0f24a42ffec",
         "n": 630,
         "texts": [
           "/",
@@ -15625,7 +15593,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
-        "hash": "7e28888d9ea74aad5ee55fbff551048004b79b668c069bc07dd795bef139749f",
+        "hash": "fa467bc89377fba137bd7f6a58adacffd2cfbae83d4bce22527d82844fef449d",
         "n": 630,
         "texts": [
           "/",
@@ -15692,8 +15660,8 @@
     "onFile": "tour-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 70060,
-    "onSha": "dd5f1c94e5d98a904908cf20af74b90e3be7f701c7fb9d64cf054d684ede65e0"
+    "onBytes": 69912,
+    "onSha": "14c9c0a80ce28e66b4e7702d320f85d02e335751ca8bde49ed4b7d1ea9cc49e3"
   },
   "tour-phone-dark": {
     "file": "tour-phone-dark.webp",
@@ -16907,11 +16875,11 @@
     "file": "workbench-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 50012,
-    "sha": "831c2169d9b29791dd890a7e6800b1d98730ef4c145157d16b2bcfa7d812d0e5",
+    "bytes": 49982,
+    "sha": "69d7089c883af77a700e7ccb55c7a2b293294a7dd5dd547037fdc30a83e0b5ae",
     "fp": {
       "off": {
-        "hash": "580ffa77a19efa35f53f7bff146ad4535a7185e04bc4743db073c021be5c7d01",
+        "hash": "5ecfeac8449e7d6ee94e7818b138d40e07f75c956624599280b13592a0d45483",
         "n": 807,
         "texts": [
           "'",
@@ -16978,7 +16946,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "b9598ee2047c6293ebad47f0035ba1e162d24e816635ac55f7be6c447176c6bc",
+        "hash": "bb06465082d0e60fdf4172654389c65665ed2bc07ff9e530e1bdf2f276935377",
         "n": 807,
         "texts": [
           "'",
@@ -17050,11 +17018,11 @@
     "file": "workbench-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 52146,
-    "sha": "d7ba932322b5b97a16559d3eb59913854b072203abdab966b3660514d3a21a30",
+    "bytes": 52158,
+    "sha": "e74cf880b3f7ce03b0a4d7bcfc95a5b68db4c66066f8f21aeea682cd5b204d2a",
     "fp": {
       "off": {
-        "hash": "615baee4f39ce5157e2d3deef88207d31d520d9b5dd796c599fd559f847a80dc",
+        "hash": "5b228afd54f56bdc574b94383c48cd4f42f078dc747be01e2d24cff778146da5",
         "n": 807,
         "texts": [
           "'",
@@ -17121,7 +17089,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "c7b77002f1c174b245fe82ab468863c1118ca53262359e732a427287ae142528",
+        "hash": "b00648064384223b002254fa254e6bee6f6ba354e0006896820e393a5e5f0c17",
         "n": 807,
         "texts": [
           "'",
@@ -17193,11 +17161,11 @@
     "file": "workbench-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 37728,
-    "sha": "0d02d5809431f58ef3894fe7e11f3e148c749c9c46174f78119b1482a64db234",
+    "bytes": 37452,
+    "sha": "d56e34c0357bf42ba1c2cdb16ba735a9a35cafd4c5f6a8b48b88070590cb2fc3",
     "fp": {
       "off": {
-        "hash": "0be470fcc5ee0611eb648b4f2a9aa2e3aff4c9220b59e6dcc90ff4b3a647f015",
+        "hash": "2b09cbab1fac9118de5c9f8b80a1f0fc5a59705ae38fee2dbaf8a20fca54a71a",
         "n": 471,
         "texts": [
           "'",
@@ -17264,7 +17232,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "d834c7481018e9936b1573a66bc777cf46e0e3cdbbab21d53331e7d5686cdebb",
+        "hash": "ef91eef88d6a395ce15da800c05b90d267b1b70567bf4b27e65e53040a9721c4",
         "n": 471,
         "texts": [
           "'",
@@ -17336,11 +17304,11 @@
     "file": "workbench-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 39274,
-    "sha": "eb400a377dcd12bf8bc08d5fba9b089fa3e95e75314043e05889d9a2deb3847a",
+    "bytes": 39020,
+    "sha": "27067f710155dc53e6fef87d8b80c4dcddebd906e95ec497e6ecde8b970e8ae1",
     "fp": {
       "off": {
-        "hash": "8d50201ce6756e829b3a95620494f8c2159174b53995824738c5c60092f15153",
+        "hash": "9c12332351dac6daa9568578f9e8dbedbcaec9c33d5468fdc769a5481ed1d1b0",
         "n": 471,
         "texts": [
           "'",
@@ -17407,7 +17375,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "f027c0480c7eb47a8b5c10aefb04ac968b258837537a6ffb76337db58e14fdfe",
+        "hash": "104e8cb2232b076984343a035569562cfed89a4d5324dfee81ab868429aa707c",
         "n": 471,
         "texts": [
           "'",
@@ -17665,11 +17633,11 @@
     "file": "your-texts-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 25610,
-    "sha": "8047682fe4ebdea08b7878faaed53ae175285f73e3a26e04f21b473aa4e17fc3",
+    "bytes": 25456,
+    "sha": "4fd21cdeb7fb488653c1d21425112d300a60ea95ab767355633aff8432b13656",
     "fp": {
       "off": {
-        "hash": "71ca4a9fdc193291a894876b714b54eec54b1c1142cb059901764a11071659d3",
+        "hash": "986fd4e4388e93f6c2b52cb709f80e0d061a5bed1fc081f4f927e877d9bd3247",
         "n": 37,
         "texts": [
           "26,545 words",
@@ -17688,7 +17656,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "9725a790d58c982e0ddd801fd2ad9c3a80596e604cf43d37b2700058d214ae9b",
+        "hash": "72690d0cc0e446282b320c3042b053a381e41065c300e8b6e75f22d1db58d5a5",
         "n": 37,
         "texts": [
           "26,545 words",
@@ -17712,11 +17680,11 @@
     "file": "your-texts-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 26204,
-    "sha": "86d386b6d393966153fd72ff4fc7c34dcb363f2441cf5bdaea9034a8faf27100",
+    "bytes": 26062,
+    "sha": "6430016378ed7b28ca5d0432d504812b22d9ff98f986e3f217291d6dfe4cab2c",
     "fp": {
       "off": {
-        "hash": "ff7f68ecbca3bdea3f22969517a04e64c408da6c65ee77921f5635e076526656",
+        "hash": "79be673d9728b58840d7e1eb22026b9198b9305d02eff60776c5c37edfa9f6c5",
         "n": 37,
         "texts": [
           "26,545 words",
@@ -17735,7 +17703,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "0960589e640109999cea02a545f3d21c299c44bc79f3c9d845b2a3177be5c628",
+        "hash": "20f8afa5b88eae986f87fee4611494b27d34eeb748297ebbc76bdeb5e16debbd",
         "n": 37,
         "texts": [
           "26,545 words",
@@ -17759,11 +17727,11 @@
     "file": "your-texts-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 22892,
-    "sha": "0f6a647d725066fe39a761118cc22c1801b1a099dd7860c3b6b29201f257f5e0",
+    "bytes": 22732,
+    "sha": "b5efde2ce51e1f4e8583334d97f3aebe192b552e2b055050f3b091495eb94299",
     "fp": {
       "off": {
-        "hash": "841f18c47bc5749edcd158f19bd78eac5a8b9d3af6925f06b1d3af9bcb4f9a24",
+        "hash": "ce37b74864ff75177b98faff2a54351bd24aa386d3cf5944d7a6c5252911280b",
         "n": 35,
         "texts": [
           "26,545 words",
@@ -17782,7 +17750,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "841f18c47bc5749edcd158f19bd78eac5a8b9d3af6925f06b1d3af9bcb4f9a24",
+        "hash": "ce37b74864ff75177b98faff2a54351bd24aa386d3cf5944d7a6c5252911280b",
         "n": 35,
         "texts": [
           "26,545 words",
@@ -17806,11 +17774,11 @@
     "file": "your-texts-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 23548,
-    "sha": "5459c8446d2fb344c789c73c6883680081e9ed3212b5940846d16ec95771c1f1",
+    "bytes": 23380,
+    "sha": "6a31df4d4a4f94f41234266903896cfdafd939082358d3747a70ac038c147127",
     "fp": {
       "off": {
-        "hash": "481becddbf27033985ef78388fa72ee82dd9920722eb24455985aa5aad232eaa",
+        "hash": "06d1d70201ecb84acca0228f6aa0f6f83901c7eeba8e93ff48e1be72a7944f2a",
         "n": 35,
         "texts": [
           "26,545 words",
@@ -17829,7 +17797,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "481becddbf27033985ef78388fa72ee82dd9920722eb24455985aa5aad232eaa",
+        "hash": "06d1d70201ecb84acca0228f6aa0f6f83901c7eeba8e93ff48e1be72a7944f2a",
         "n": 35,
         "texts": [
           "26,545 words",
