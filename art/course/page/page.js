@@ -6,6 +6,8 @@ import { createLinks } from "../../../src/assets/js/games/course/links.js";
 import { createTunes } from "../../../src/assets/js/games/course/tunes.js";
 import { figureSvgWith } from "../../../lib/og/figure.js";
 import { CARS } from "../../../src/assets/js/games/course/cars.js";
+import { gamePicks } from "../../../src/assets/js/games/picks.js";
+import { gameFolds } from "../../../src/assets/js/games/folds.js";
 import { startToday, stopToday } from "./today.js";
 import { outfitSvgWith } from "../../../lib/og/outfit-core.js";
 import goggles from "../../../lib/og/depot-items/head-goggles.js";
@@ -91,8 +93,10 @@ const desks = [];
     $(".print", e).append(shot); e.hidden = false; $("#race-again", e).onclick = start; if (innerWidth < 700) d.input.blur(); say(won ? "You won." : `${name} won.`); d.fit(); road.draw();
   }
   const rule = () => { $(".rule", root).textContent = `${CARS[RIVAL[mode]].name} types at ${GHOST[mode]} wpm.`; }; rule();
-  $("#race-place").addEventListener("change", (e) => { place = e.target.value; if (root.dataset.state !== "play") { root.dataset.state = "start"; $(".end", root).hidden = true; prepare(); } });
-  $(".modes", root).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.mode; rule(); for (const x of $(".modes", root).children) x.setAttribute("aria-pressed", String(x === b)); if (root.dataset.state !== "play") { root.dataset.state = "start"; prepare(); } });
+  const again = () => { if (root.dataset.state !== "play") { root.dataset.state = "start"; $(".end", root).hidden = true; prepare(); } };
+  const picks = gamePicks(root); place = picks.now; gameFolds();
+  $("#gx-picks").addEventListener("click", () => { place = picks.now; again(); });
+  $("#gx-modes").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.mode; for (const x of $("#gx-modes").children) x.setAttribute("aria-pressed", String(x === b)); rule(); again(); });
   $(".start", root).onclick = start; prepare(); new MutationObserver(() => { if (root.dataset.state === "start") prepare(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (root.dataset.state === "start") prepare(); });
   window.__race = { whole: () => road.whole(undefined, 1), get text() { return text; }, get road() { return road; }, get cursor() { return cursor; }, get over() { return over; }, start, d };
 }
