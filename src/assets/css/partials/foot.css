@@ -111,7 +111,7 @@
 .foot-log:has(input:focus),:root:not([data-pointer]) .site-footer .foot-log:focus-visible{outline:3px solid #fff2da;outline-offset:3px}
 /* The closing words, and the plate on a line of its own. */
 .site-footer__end{max-width:1072px;margin:16px auto 0;font-size:1rem;line-height:1.5;text-align:center}
-.site-footer__end p{margin:0 0 8px;max-width:none}.site-footer__end a:not(.site-footer__release){color:inherit}
+.site-footer__end p{margin:0 0 8px;max-width:none;text-wrap:balance}.site-footer__end a:not(.site-footer__release){color:inherit}
 .site-footer .site-footer__stamp{display:flex;justify-content:center;margin:0}
 .site-footer .site-footer__release{flex-wrap:wrap;max-width:100%;background:var(--bg-0)}
 /* People online, on the home page: its room is kept while it is empty. */
