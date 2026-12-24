@@ -288,7 +288,7 @@ export default {
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],
             ["Time", (ms / 1000).toFixed(1) + " s"],
-            rec ? ["Record", speedText(rec.wpm, api.unit)] : [title(name), ruleText(ghostWpm, api.unit)],
+            rec ? ["The record", speedText(rec.wpm, api.unit)] : [title(name), ruleText(ghostWpm, api.unit)],
           ],
         };
       },

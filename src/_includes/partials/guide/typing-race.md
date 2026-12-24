@@ -1,14 +1,13 @@
-{% set raceTabs = "six mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, Your best, and The record" if site.accounts.enabled else "five mode tabs named 40 wpm, 60 wpm, 80 wpm, 100 wpm, and Your best" %}
 ## Typing Race
 
 [Typing Race](/practice/race/) is a drive down a road that slides past at the speed you type, against a car that never slows. You finish the same text before it does. It trains you to hold a speed for a whole passage.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-race", "phone", "The Typing Race start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, " + raceTabs + " with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a phone." %}
+{% guideShot "game-race", "phone", "The Typing Race start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a toad in a green car named 40 wpm and a road named for its place, each with an arrow that opens the others, and a wide Start button.", "The Typing Race start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-race", "computer", "The Typing Race start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, " + raceTabs + " with 40 wpm chosen, and a wide Start button.", "The Typing Race start screen on a computer." %}
+{% guideShot "game-race", "computer", "The Typing Race start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two pictures side by side, a toad in a green car named 40 wpm and a road named for its place, each with an arrow that opens the others, and a wide Start button.", "The Typing Race start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 

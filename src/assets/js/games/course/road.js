@@ -16,18 +16,20 @@ import { person } from "../scenery/kit.js";
 import { BOATS } from "../scenery/parts.js";
 import { light, plane, sheet, sprite, film, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
 import { makeCar } from "./cars.js";
-import { LANDS, falling, later, TALL, ROAD, SEA, COATS, HAIR, SKIN, smooth, post } from "./lands.js";
+import { LANDS, falling, later, planks, TALL, ROAD, SEA, COATS, HAIR, SKIN, smooth, post } from "./lands.js";
 
 export const STEP = 25;
 const NEAR = 50, FAR = 91;
-/* The gate over the line: its far post stands in the plane, its near post
-   and its cloth are drawn over the cars. */
+/* The finish: one tall pole with a red flag, drawn over the cars. It was a
+   gate of two posts, and three dark things in a row are a flicker. */
 export function gate(g, k, x, t, reduced) {
-  /* The cloth hangs from the near post's top to the far one's. */
-  const a = [x - 30, -262], b = [x + 44, -ROAD - 172], sway = reduced ? 0 : Math.sin(t * 1.6) * 2.4;
+  /* The flag flies from the pole's top, away from the eye. */
+  const a = [x - 27, -262], b = [x + 58, -ROAD - 166], sway = reduced ? 0 : Math.sin(t * 1.6) * 2.4;
   const at = (q, m) => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q + 5 * Math.sin(q * Math.PI) + m * (44 - q * 13) + (m ? Math.sin(q * 5 + t * 2) * (reduced ? 0 : 1.2) + sway * 0.3 : 0)];
-  g.strokeStyle = k("#5b3a2a"); g.lineWidth = 4; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { g.fillStyle = k((i + j) % 2 ? "#241f25" : "#f6eedd"); g.beginPath(); g.moveTo(...at(i / 8, j / 4)); g.lineTo(...at((i + 1) / 8 + 0.004, j / 4)); g.lineTo(...at((i + 1) / 8 + 0.004, (j + 1) / 4)); g.lineTo(...at(i / 8, (j + 1) / 4)); g.fill(); }
+  /* One red cloth, and a single row of checks at its foot: a whole cloth of
+     checks flickers as it slides by (scripts/check-race-road.mjs, A). */
+  const patch = (q0, q1, m0, m1, c) => { g.fillStyle = k(c); g.beginPath(); g.moveTo(...at(q0, m0)); for (let i = 1; i <= 8; i++) g.lineTo(...at(q0 + ((q1 - q0) * i) / 8, m0)); for (let i = 8; i >= 0; i--) g.lineTo(...at(q0 + ((q1 - q0) * i) / 8, m1)); g.fill(); };
+  patch(0, 1, 0, 1, "#b8382f"); patch(0, 1, 0.79, 1, "#f0dcb4"); for (let i = 0; i < 8; i += 2) patch(i / 8, (i + 1) / 8, 0.79, 1, "#4a3a34");
   post(g, k, x - 30, -14, 250);
 }
 
@@ -103,8 +105,9 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     st.roll += st.you - was + (st.slip > 0.4 ? dt * 260 : 0); st.rroll += st.rival - wasR; st.key -= dt; st.slip = Math.max(0, st.slip - dt * 3.2);
     st.hop += st.hopV * dt; st.hopV -= 520 * dt; if (st.hop < 0) { st.hop = 0; st.hopV = 0; }
     st.tilt += ((Math.max(-1, Math.min(1, (v - st.v) / 420)) * -0.035 + (reduced ? 0 : Math.sin(st.t * 34) * 0.03 * st.slip)) - st.tilt) * Math.min(1, dt * 16);
-    /* The sight runs a little ahead of a fast car, and rests on the line. */
-    const lead = st.over ? 0 : Math.min(60, st.v * 0.12); st.ahead += (lead - st.ahead) * Math.min(1, dt * 2); const aim = st.over ? len + (st.over === 1 ? 80 : 60) - W * 0.17 : st.you - st.ahead * 0.4; st.cam += (aim - st.cam) * (st.over ? Math.min(1, dt * 2.4) : 1);
+    /* The sight runs a little ahead of a fast car, and stays with the car over
+       the line: a car that runs across the view as the land does flickers. */
+    const lead = Math.min(60, st.v * 0.12); st.ahead += (lead - st.ahead) * Math.min(1, dt * 2); st.cam = st.you - st.ahead * 0.4;
     /* With less motion the land stands still: the car drives across a view,
        and at its edge the next view takes its place. */
     if (reduced) { const span = W * 0.56, page = Math.floor(Math.min(st.you, len) / span); st.cam = page * span + W * (at0 - 0.14); }
@@ -114,8 +117,9 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     const near = Math.max(0, 1 - Math.abs(len - Math.max(st.you, st.rival)) / 700); for (const f of folk) f.up += ((near > 0.12 ? 1 : 0.1) - f.up) * Math.min(1, dt * 4);
     if (!st.over) { const d = Math.sign(st.you - st.rival); if (Math.abs(st.you - st.rival) > 24 && d !== st.side) { if (st.side) onEvent(d > 0 ? "pass" : "passed"); st.side = d; } }
     st.near = near;
-    /* From about 55 wpm the land begins to blur, and by 75 it has. */
-    st.haste = reduced ? 0 : smooth(108, 152, st.v); if (planes) for (const q of ["near", "town", "hills"]) planes[q].soft(st.haste);
+    /* The land blurs little by little from about 15 wpm to 40, and clears
+       again slowly: sharp things that rush by flicker. */
+    st.haste = reduced ? 0 : Math.max(smooth(34, 84, st.v), (st.haste || 0) - dt * 0.7); if (planes) for (const q of ["near", "town", "hills"]) planes[q].soft(st.haste);
   }
 
   const sea = (g, from) => seaOn(g, { L, k, W, t: reduced ? 0 : st.t, from, boats });
@@ -166,7 +170,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
   const theirs = () => { const gap = st.rival - st.you; return { t: st.t + 3, v: st.rv, roll: st.rroll, hop: jolt(13, st.rv), tilt: 0, lean: 0, glad: st.over === 2 ? 1 : 0, look: Math.abs(gap) < 170 && gap > 0 ? -0.6 : 0 }; };
   /* People at the rope come clear as the car slows, as the land does. */
   const clear = () => 1 - 0.88 * (st.haste || 0);
-  function people(g, X0) { g.save(); g.globalAlpha = clear(); for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(st.t * 5 + f.at)) * 5 * f.up * (st.near || 0); if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: f.up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(st.t * 6 + f.at)) }); } g.restore(); }
+  function people(g, X0) { g.save(); g.globalAlpha = clear(); for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(st.t * 5 + f.at)) * 5 * f.up * (st.near || 0); if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: f.up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(st.t * 6 + f.at)) }); } g.restore(); planks(g, k, Math.max(-10, X0 + folk[0].x - 26), W + 10, -ROAD + 3); }
   function motes(g, X) { for (const p of dust) { const a = (1 - p.t / p.l) * Math.max(0, Math.min(1, (p.x - st.you + 180) / 60)); g.fillStyle = `rgba(${p.c},${0.42 * a * (L.night ? 0.5 : 1)})`; g.beginPath(); g.ellipse(X + p.x, p.y, p.r * 1.3, p.r * 0.8, 0, 0, TAU); g.fill(); } }
   function flock(x, y) { for (const b of gulls) gull(x + b.x, y + b.y + (reduced ? 0 : Math.sin(st.t * 2 + b.at) * 5), 0.95, reduced ? 0.3 : Math.sin(st.t * 9 + b.at)); }
   function above(to, X0) {
