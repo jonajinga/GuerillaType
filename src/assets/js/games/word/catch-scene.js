@@ -10,19 +10,20 @@ import { mix, css, rgb } from "./stage.js";
 
 const TALL = 96, SEAT = 17, CRATE = [-62, 42, 30];
 export function openOrchard(box, { dark = false, reduced = false } = {}) {
-  const st = createStage(box, { place: orchard(dark), reduced }), k = st.k;
+  const st = createStage(box, { place: orchard(dark), reduced, shares: "far" }), k = st.k;
   /* What hangs near the eye keeps most of its color after sunset. */
   const near = new Map(), kn = (c) => { const id = c + Math.round(st.amount("last") * 6); let v = near.get(id); if (!v) { const q = k(c).match(/\d+/g).slice(0, 3).map(Number); near.set(id, (v = css(mix(q, rgb(c), dark || st.amount("last") ? 0.5 : 0)))); } return v; };
   const lit = "#ffb45e", me = { sit: gorilla(TALL, { view: "front", lit }), left: gorilla(TALL, { view: "front", pose: "throw", turn: "left", lit }), right: gorilla(TALL, { view: "front", pose: "throw", lit }), glad: gorilla(TALL, { view: "front", pose: "throw", face: "grin", lit }), low: gorilla(TALL, { view: "front", face: "tired", lit }) };
-  let cart, heap, crates, lost, crows, bits, flying, streak, done, wind, t = 0, frost = 0, last = 0, sky = null, skyAt = 5, seen = Math.floor(Math.random() * 3);
+  let passed = 0, cart, heap, crates, lost, crows, bits, flying, streak, done, wind, t = 0, frost = 0, last = 0, sky = null, skyAt = 5, seen = Math.floor(Math.random() * 3);
   const unit = () => (st.S < 0.72 ? 0.72 / st.S : st.half > 460 ? 1.22 : 1);
   function reset() { cart = { x: 0, v: 0, go: 0, turned: -9, roll: 0, tilt: 0, reach: 0, side: "right", nod: 0 }; heap = []; crates = []; lost = []; crows = []; bits = []; flying = []; streak = 0; done = null; wind = 0; frost = 0; last = 0; st.forget(); }
   reset();
   const rowAt = (i) => { const row = i < 4 ? 0 : i < 7 ? 1 : 2, n = [4, 3, 2][row], j = i - [0, 4, 7][row]; return [CRATE[0] + CRATE[1] / 2 + (j - (n - 1) / 2) * 10.4, -CRATE[2] - 23 - row * 7.4]; };
   /* A fruit, from its kept picture. */
   const fruitAt = (g, kind, x, y, r) => { g.save(); g.translate(x, y); g.scale(r / 20, r / 20); st.stamp(g, kind, -30, -44, 60, 78, (c) => FRUIT[kind](c, kn, 0, 0, 20)); g.restore(); };
+  const LEAVES = ["#e88a3a", "#c93a2e", "#a9b957", "#e9b94a"], leafAt = (g, c) => st.stamp(g, c, -1, -4, 12, 8, (q) => { q.fillStyle = k(c); leaf(q, 0, 0, 10, 0); });
   const FULL = 9, TOP = 260;
-  const puffLeaves = (x, y, n, force = 40) => { if (reduced) return; for (let i = 0; i < n && bits.length < (st.w < 600 && !window.__ttFullShow ? 12 : 90); i++) bits.push({ x: x + (Math.random() - 0.5) * 16, y, vx: (Math.random() - 0.5) * force, vy: -Math.random() * force * 0.6, a: Math.random() * 6, s: 6 + Math.random() * 5, c: ["#e88a3a", "#c93a2e", "#a9b957", "#e9b94a"][i % 4], at: t, kind: "leaf" }); };
+  const puffLeaves = (x, y, n, force = 40) => { if (reduced) return; for (let i = 0; i < n && bits.length < (st.w < 600 && !window.__ttFullShow ? 12 : 90); i++) bits.push({ x: x + (Math.random() - 0.5) * 16, y, vx: (Math.random() - 0.5) * force, vy: -Math.random() * force * 0.6, a: Math.random() * 6, s: 6 + Math.random() * 5, c: LEAVES[i % 4], at: t, kind: "leaf" }); };
   const drop = (x) => { heap.push(x); if (heap.length > FULL) { crates.push(heap.slice(0, FULL)); heap = heap.slice(FULL); } };
 
   /* The cart and its rider turn about twice in a second at most, and it has a
@@ -52,18 +53,24 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
   const wrong = () => { cart.shake = 1; };
 
   function wheel(g, x, y, r, a) { g.fillStyle = k("#4a3427"); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = k("#b98a55"); g.beginPath(); g.arc(x, y, r * 0.8, 0, TAU); g.fill(); g.fillStyle = k("#6b4d38"); g.beginPath(); g.arc(x, y, r * 0.62, 0, TAU); g.fill(); g.strokeStyle = k("#d9b27c"); g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i < 3; i++) { const q = a + (i * Math.PI) / 3; g.moveTo(x - Math.cos(q) * r * 0.7, y - Math.sin(q) * r * 0.7); g.lineTo(x + Math.cos(q) * r * 0.7, y + Math.sin(q) * r * 0.7); } g.stroke(); g.fillStyle = k("#e2b94e"); g.beginPath(); g.arc(x, y, r * 0.2, 0, TAU); g.fill(); }
-  function drawCart(g, dt) {
-    const u = unit(), l = st.lamps; g.save(); g.translate(cart.x, GROUND + 12); g.scale(u, u); g.rotate(cart.tilt);
-    g.fillStyle = "rgba(20,12,10,.28)"; g.beginPath(); g.ellipse(4, 1, 84, 7, 0, 0, TAU); g.fill();
+  /* What stands still on the cart is laid as two pictures, one behind its
+     rider and one before, and painted again when a fruit lands. */
+  function drawCart(g) {
+    const u = unit(), l = st.lamps, lit = l > 0.1; st.turned(g, cart.x, GROUND + 12, cart.tilt, u);
     /* The lantern on its pole lights the one who rides. */
-    g.strokeStyle = k("#6b4d38"); g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(66, -22); g.lineTo(66, -92); g.lineTo(54, -96); g.stroke();
+    st.group(g, "cart-back", 0, -84, -100, 176, 112, (q) => { q.fillStyle = "rgba(20,12,10,.28)"; q.beginPath(); q.ellipse(4, 1, 84, 7, 0, 0, TAU); q.fill(); q.strokeStyle = k("#6b4d38"); q.lineWidth = 3; q.lineCap = "round"; q.beginPath(); q.moveTo(66, -22); q.lineTo(66, -92); q.lineTo(54, -96); q.stroke(); });
     if (l > 0.05) { glow(g, 54, -80, 92, 0.42 * l); glow(g, 20, -56, 88, 0.26 * l); }
     const why = done ? (done.won ? "glad" : "low") : cart.reach > 0.15 ? cart.side : "sit", bob = reduced ? 0 : Math.sin(t * 2.1) * 0.012 + cart.nod * 0.05, hop = done && done.won && !reduced ? Math.abs(Math.sin(t * 4)) * 5 : 0;
-    me[why].draw(g, 14 + (cart.shake ? Math.sin(t * 40) * 2.5 * cart.shake : 0), -SEAT - 6 - hop, { squash: 1 + bob + cart.reach * 0.05 });
-    for (const [i, f] of heap.entries()) { const [a, b] = rowAt(i); fruitAt(g, f.kind, a, b + 6, 7.5); }
-    st.stamp(g, "cart", -78, -56, 156, 52, (q) => { crate(q, (c) => { q.fillStyle = kn(c); }, CRATE[0], -SEAT - 5, CRATE[1], CRATE[2] - 5); q.fillStyle = k("#6b3f2a"); q.fillRect(-76, -SEAT - 6, 150, 9); q.fillStyle = k("#a86a42"); q.fillRect(-76, -SEAT - 6, 150, 3); q.fillStyle = k("#d8433b"); q.fillRect(-76, -SEAT + 1, 150, 2.4); });
-    g.fillStyle = k("#2f2622"); g.fillRect(48, -97, 12, 3); g.fillRect(47, -80, 14, 3); g.fillStyle = l > 0.1 ? "#ffdf96" : k("#efe3c4"); g.fillRect(49, -94, 10, 14);
-    for (const q of [-46, 44]) { g.save(); g.translate(q, -9); g.rotate(cart.roll); st.stamp(g, "wheel", -14, -14, 28, 28, (v) => wheel(v, 0, 0, 13, 0)); g.restore(); } g.restore();
+    me[why].draw(g, 14 + (cart.shake ? Math.sin(t * 40) * 2.5 * cart.shake : 0), -SEAT - 6 - hop, { squash: 1 + bob + cart.reach * 0.05, scale: st.scale * u });
+    const heaped = `${crates.length} ${heap.length} ${lit}`, shows = st.group(g, "cart-front", heaped, -80, -112, 160, 110, (q) => {
+      for (const [i, f] of heap.entries()) { const [a, b] = rowAt(i); fruitAt(q, f.kind, a, b + 6, 7.5); }
+      st.stamp(q, "crate-front", CRATE[0] - 4, -SEAT - CRATE[2] - 6, CRATE[1] + 8, CRATE[2] + 6, (o) => crate(o, (c) => { o.fillStyle = kn(c); }, CRATE[0], -SEAT - 5, CRATE[1], CRATE[2] - 5)); q.fillStyle = k("#6b3f2a"); q.fillRect(-76, -SEAT - 6, 150, 9); q.fillStyle = k("#a86a42"); q.fillRect(-76, -SEAT - 6, 150, 3); q.fillStyle = k("#d8433b"); q.fillRect(-76, -SEAT + 1, 150, 2.4);
+      q.fillStyle = k("#2f2622"); q.fillRect(48, -97, 12, 3); q.fillRect(47, -80, 14, 3); q.fillStyle = lit ? "#ffdf96" : k("#efe3c4"); q.fillRect(49, -94, 10, 14);
+    });
+    /* A fruit just landed lies where it fell until the picture has it. */
+    const [had, n] = shows.split(" "); for (let i = +had === crates.length ? +n : 0; i < heap.length; i++) { const [a, b] = rowAt(i); fruitAt(g, heap[i].kind, a, b + 6, 7.5); }
+    const c = Math.cos(cart.tilt), z = Math.sin(cart.tilt); for (const q of [-46, 44]) { st.turned(g, cart.x + (q * c + 9 * z) * u, GROUND + 12 + (q * z - 9 * c) * u, cart.tilt + cart.roll, u); st.stamp(g, "wheel", -14, -14, 28, 28, (v) => wheel(v, 0, 0, 13, 0)); }
+    st.upright(g);
   }
   function crow(g, c) {
     const a = t - c.at; if (a < 0) return; const p = reduced ? 1 : Math.min(1, a / 1.1), e = 1 - (1 - p) ** 2, y = GROUND + 17 - (1 - e) * 260, x = c.x + c.from * (20 + (1 - e) * 300), d = -c.from, up = p < 1, peck = !up && !reduced ? Math.max(0, Math.sin(t * 5 + c.x)) * 0.7 : 0.2;
@@ -98,10 +105,7 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
     const want = Math.max(-side, Math.min(side, goal - (done ? 0 : 14 * unit()))), was = cart.x; cart.v += ((want - cart.x) * (cart.till > t || (aim && aim.aim) ? 130 : 24) - cart.v * (cart.till > t || (aim && aim.aim) ? 21 : 9)) * Math.min(dt, 0.033); cart.v = Math.max(-top, Math.min(top, cart.v)); cart.x += cart.v * dt; if (reduced) cart.x = want;
     cart.roll += (cart.x - was) / (13 * unit()); cart.tilt = ease(cart.tilt, reduced ? 0 : Math.max(-0.05, Math.min(0.05, cart.v / 9000)), dt, 9); cart.reach = ease(cart.reach, flying.length ? 1 : 0, dt, flying.length ? 22 : 7); cart.nod = ease(cart.nod, 0, dt, 5); cart.shake = cart.shake > 0.03 && !reduced ? ease(cart.shake, 0, dt, 9) : 0;
     st.frame(dt, (g) => {
-      birds(g); passer(g, dt, fruit); sails(g); flies(g);
-      /* The full crates stand by the road, three high. */
-      for (const [i, c] of crates.entries()) { const col = Math.floor(i / 3), x = -st.half + 62 + col * 46, y = GROUND - 14 - (i % 3) * 25; if (x > st.half - 80) continue; g.save(); g.translate(x, y); st.stamp(g, "crate" + c.slice(0, 4).map((f) => f.kind).join(), -2, -42, 48, 44, (q) => { for (let j = 0; j < 4; j++) FRUIT[c[j].kind](q, kn, 7 + j * 9.4, -28, 6.6); crate(q, (v) => { q.fillStyle = kn(v); }, 0, 0, 42, 25); }); g.restore(); }
-      drawCart(g, dt);
+      drawCart(g);
       for (const f of lost) { if (t < f.at) { const q = 1 - (f.at - t) / f.wait; fruitAt(g, f.kind, f.x, f.y0 + (GROUND + 5 - f.y0) * q * q, f.r); continue; } const a = t - f.at, b = reduced ? 1 : Math.min(1, a / 0.7), y = GROUND + 9 - Math.abs(Math.sin(b * Math.PI * 1.5)) * 26 * (1 - b), x = f.x + f.dir * 16 * b; g.save(); g.translate(x, y); g.rotate(f.dir * b * 1.7); fruitAt(g, f.kind, 0, -4, f.r * 0.8); g.restore(); }
       for (const c of crows) crow(g, c);
       for (const f of fruit) {
@@ -113,15 +117,24 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
         if (frost > 0.03) { g.strokeStyle = `rgba(226,244,255,${0.9 * frost})`; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.2; g.moveTo(f.x + Math.cos(a) * f.r * 1.2, f.y + f.r * 1.2 + Math.sin(a) * f.r * 1.2); g.lineTo(f.x + Math.cos(a) * f.r * 1.6, f.y + f.r * 1.2 + Math.sin(a) * f.r * 1.6); } g.stroke(); }
       }
       flying = flying.filter((f) => { const p = (t - f.at) / f.ms, u = unit(), hx = cart.x + (cart.side === "left" ? -33 : 45) * u, hy = GROUND + 12 - 96 * u; if (p < 1) { const q = p * p; fruitAt(g, f.kind, f.x0 + (hx - f.x0) * p, f.y0 + (hy - f.y0) * q, f.r); return true; } const b = (p - 1) * 2.1; if (b < 1) { const [ax, ay] = rowAt(heap.length % FULL), tx = cart.x + ax * u, ty = GROUND + 12 + ay * u; fruitAt(g, f.kind, hx + (tx - hx) * b, hy + (ty - hy) * b - Math.sin(b * Math.PI) * 26, f.r * (1 - 0.5 * b)); return true; } drop(f); st.busy(); if (f.land) setTimeout(f.land, 0); return false; });
-      bits = bits.filter((b) => { const a = t - b.at; if (a < 0) return true; if (a > (b.kind === "dust" ? 0.8 : 4)) return false; if (b.kind === "dust") { b.vy += 420 * dt; } else { b.vy += (34 - b.vy) * dt * 1.6; b.vx += (Math.sin(t * 2 + b.a) * 26 + wind * 60 - b.vx) * dt; } b.x += b.vx * dt; b.y += b.vy * dt; if (b.y > GROUND + 24) return false; g.globalAlpha = Math.min(1, ((b.kind === "dust" ? 0.8 : 4) - a) * 2); g.fillStyle = k(b.c); if (b.kind === "dust") { g.beginPath(); g.arc(b.x, b.y, b.s, 0, TAU); g.fill(); } else { g.save(); g.translate(b.x, b.y); g.rotate(b.a + Math.sin(t * 2.2 + b.a) * 1.1); g.scale(b.s / 10, b.s / 10); st.stamp(g, "leaf" + b.c, -1, -4, 12, 8, (q) => { q.fillStyle = k(b.c); leaf(q, 0, 0, 10, 0); }); g.restore(); } g.globalAlpha = 1; return true; });
+      bits = bits.filter((b) => { const a = t - b.at; if (a < 0) return true; if (a > (b.kind === "dust" ? 0.8 : 4)) return false; if (b.kind === "dust") { b.vy += 420 * dt; } else { b.vy += (34 - b.vy) * dt * 1.6; b.vx += (Math.sin(t * 2 + b.a) * 26 + wind * 60 - b.vx) * dt; } b.x += b.vx * dt; b.y += b.vy * dt; if (b.y > GROUND + 24) return false; g.globalAlpha = Math.min(1, ((b.kind === "dust" ? 0.8 : 4) - a) * 2); if (b.kind === "dust") { g.fillStyle = k(b.c); g.beginPath(); g.arc(b.x, b.y, b.s, 0, TAU); g.fill(); } else { st.turned(g, b.x, b.y, b.a + Math.sin(t * 2.2 + b.a) * 1.1, b.s / 10); leafAt(g, b.c); st.upright(g); } g.globalAlpha = 1; return true; });
       /* A leaf now and then, more as the streak grows. */
       if (!reduced && t - last > 1.6 - wind * 1.3) { last = t; bits.push({ x: (Math.random() - 0.5) * st.half * 2, y: -st.H + 40, vx: 0, vy: 20, a: Math.random() * 6, s: 8, c: ["#e88a3a", "#a9b957", "#e9b94a"][Math.floor(Math.random() * 3)], at: t, kind: "leaf" }); }
       if (frost > 0.03 && !reduced) { g.fillStyle = `rgba(240,248,255,${0.85 * frost})`; for (let i = 0; i < 46; i++) { const x = (((i * 173) % 1000) / 500 - 1) * st.half, y = -(((i * 311) % 1000) / 1000) * st.H; g.beginPath(); g.arc(x + Math.sin(t + i) * 4, y + Math.sin(t * 0.7 + i * 2) * 5, 1 + (i % 3) * 0.7, 0, TAU); g.fill(); } }
-    });
+    }, { slow: [
+      (g) => { birds(g); passer(g, t - passed, fruit); passed = t; },
+      (g) => { sails(g); flies(g); },
+      (g) => {
+        /* The full crates stand by the road, three high. */
+        for (const [i, c] of crates.entries()) { const col = Math.floor(i / 3), x = -st.half + 62 + col * 46, y = GROUND - 14 - (i % 3) * 25; if (x > st.half - 80) continue; g.save(); g.translate(x, y); st.stamp(g, "crate" + c.slice(0, 4).map((f) => f.kind).join(), -2, -42, 48, 44, (q) => { for (let j = 0; j < 4; j++) FRUIT[c[j].kind](q, kn, 7 + j * 9.4, -28, 6.6); crate(q, (v) => { q.fillStyle = kn(v); }, 0, 0, 42, 25); }); g.restore(); }
+      },
+    ] });
   }
   return {
     st, frame: st.paced(frame), caught, missed, typed, wrong, reset, fruitFor, unit,
-    resize: (w, h) => { st.build(w, h); },
+    resize: (w, h) => {
+      st.build(w, h); st.ready([...Object.keys(FRUIT).map((f) => (g) => fruitAt(g, f, 0, 0, 20)), ...Object.values(me).map((m) => (g) => m.draw(g, 0, 0, { scale: st.scale * unit() })), ...LEAVES.map((c) => (g) => leafAt(g, c)), drawCart]);
+    },
     /* How far the evening has come, 0 to 1. */
     evening(q) { st.light("last", Math.round(q * 36) / 36, 900); },
     /* The end: won, the lamps are lit and it cheers over full crates; lost,

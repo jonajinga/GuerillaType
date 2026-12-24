@@ -180,7 +180,8 @@ export default {
       el.dataset.frag = f.text;
       const tx = document.createElement("span");
       Object.assign(f, { lane: from[Math.floor(Math.random() * from.length)], el, tx, n: -1 });
-      el.append(scene.cloudlet(wide(f)), tx);
+      el.append(tx);
+      setTimeout(() => { if (el.isConnected) el.prepend(scene.cloudlet(wide(f))); }, 0);
       setTimeout(() => S.tap(260, { ms: 500, peak: 0.12, q: 0.6, a: 0.12, pan: pan(f), type: "lowpass" }), 0);
       stage.appendChild(el);
       const key = !endless && api.gameMs < STORM.OPENING_MS ? showHint(f) : "";

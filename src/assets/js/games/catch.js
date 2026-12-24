@@ -77,7 +77,7 @@ export default {
     /* A tag is this tall, and its fruit hangs so far below it. */
     const tagH = () => fs * 1.55 + (single ? 16 : 0);
     const radius = (w) => (15 + Math.min(9, w.text.length)) * Math.max(1, scene.unit() * 0.9) * (single ? 1.5 : 1);
-    const mark = (w, x, y) => Object.assign(w.f, { x: st.x(x), y: st.y(y + tagH()), r: radius(w), aim: w === target });
+    const mark = (w, x, y) => { const f = w.f; f.x = st.x(x); f.y = st.y(y + tagH()); f.r = radius(w); f.aim = w === target; };
     const most = () => (api.pace && !single ? pacedMost(W) : catchMost(W));
     const live = () => round.live;
 
@@ -155,7 +155,10 @@ export default {
         if (!single) w.xf = clearPlace(w.text);
         w.el = el;
         w.f = { kind: w.power ? "apple" : fruitFor([...w.text].length), power: w.power, seed: Math.random() * 6 };
-        S.tap(2600, { ms: 90, peak: 0.05, q: 0.8, pan: panOf(w) });
+        /* Its rustle comes just after the frame that brings it, except the
+           first, which opens the sound before a key is pressed. */
+        const rustle = () => S.tap(2600, { ms: 90, peak: 0.05, q: 0.8, pan: panOf(w) });
+        if (api.gameMs > 1000) setTimeout(rustle, 0); else rustle();
         draw(w, 0);
         stage.appendChild(el);
         place(w);
