@@ -221,7 +221,9 @@ console.log("\n## 6. Leaks, and the end of a round");
   chk(beams.length === 4 && beams.every((b) => b.typing[0] === b.text && b.idle[1] < 0.06 && b.typing[1] < 0.06), "the lighthouse's beam rests on the fragment being typed, and on the lowest when none is begun", JSON.stringify(beams));
   const before = await snap(p);
   chk(before.lamps === 3, "three lamps are lit, one for each fragment that may be let by", String(before.lamps));
-  const leak = await until(p, (s) => s.shields < 3, 20000);
+  /* Watched from inside the page, in every frame: at this rate two fragments
+     may land between two looks from outside. */
+  const leak = await p.evaluate(() => new Promise((done) => { const t0 = performance.now(); const look = () => { const s = window.__ttGame.snapshot(); if (s && s.shields < 3) done(s); else if (performance.now() - t0 > 20000) done(null); else requestAnimationFrame(look); }; look(); }));
   chk(!!leak && leak.lamps === 2, "and a leak puts one out", leak && String(leak.lamps));
   chk(!!leak && leak.shields === 2 && leak.combo === 0 && leak.score === before.score && leak.cleared === before.cleared && leak.leaks === 1, "one leak costs one lamp and the combo, and no points", leak && JSON.stringify({ shields: leak.shields, combo: `${before.combo} -> ${leak.combo}`, score: `${before.score} -> ${leak.score}` }));
   const ended = await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 30000 }).then(() => true).catch(() => false);
