@@ -33,6 +33,7 @@ import { icon } from "../util/icons.js";
 import { linesOf, chase } from "./race-look.js";
 import { gamePicks } from "./picks.js";
 import { gameFolds } from "./folds.js";
+import { RACE } from "./score/themes.js";
 
 const WORDS = 30;
 const DATA = JSON.parse((document.getElementById("gx-data") || {}).textContent || "{\"modes\":[]}");
@@ -80,6 +81,7 @@ export default {
   needed: (mode) => "abcdefghijklmnopqrstuvwxyz " + (mode === "record" ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,;:?!-()'\"" : ""),
   /* A wrong key is a tire that slips. The rest is games/course/tunes.js. */
   sounds: { wrong: { ms: 170, make: (v) => { v.noise({ band: 1100, ms: 140, peak: 0.24 }); v.tone({ from: 120, to: 72, ms: 160, peak: 0.26 }); } } },
+  score: () => RACE,
   hud: () => [
     { id: "speed", label: "Speed" },
   ],
@@ -153,7 +155,7 @@ export default {
 
     stage.classList.add("gx-race");
     stage.innerHTML = `<div class="gx-race__road"></div>${rec ? `<p class="gx-race__note">${recording(rec.name)}<span>, ${esc(speedText(rec.wpm, api.unit))}</span></p>` : ""}`;
-    const tunes = createTunes({ bus: api.soundBus }), HORN = { toad: 0.62, boar: 0.5, wolf: 0.8, fox: 1 };
+    const tunes = createTunes({ bus: api.soundBus, chordNow: api.score && api.score.chord }), HORN = { toad: 0.62, boar: 0.5, wolf: 0.8, fox: 1 };
     const darkNow = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
     const road = createRoad(stage.querySelector(".gx-race__road"), { rival: rivalOf, place, chars: N, dark: darkNow(), own, reduced: api.reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : HORN[beast] || 0.9, e === "pass" ? -0.2 : 0.3) });
     /* The drivers' pictures come a moment after the road. */
@@ -291,6 +293,12 @@ export default {
             rec ? ["The record", speedText(rec.wpm, api.unit)] : [title(name), ruleText(ghostWpm, api.unit)],
           ],
         };
+      },
+      /* The other car within a few letters, and the last quarter for whichever is
+         ahead (score/music.js). */
+      mood() {
+        const g = ghostAt(), gap = Math.abs(cursor - g);
+        return { danger: cursor > 14 ? Math.max(0, Math.min(1, 1.2 - gap / 14)) : 0, progress: cursor / N, last: Math.max(cursor, g) / N > 0.75, over: ended ? ended.won : undefined };
       },
       destroy() { late.forEach(clearTimeout); tunes.off(); typed.classList.remove("gx-typed--tape", "gx-typed--lines"); stage.classList.remove("gx-race"); },
       snapshot() { return { text, cursor, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },

@@ -34,7 +34,9 @@ Press a tile to open its game. The game's first screen has its modes as tabs, ea
 
 A round pauses when you press <kbd>Escape</kbd> or the Pause button, when you leave the page, and when you close a phone's keyboard. The pause menu has **Resume**, which counts down from 3, **Restart**, and **End round**. <kbd>Tab</kbd>, then <kbd>Enter</kbd>, starts the round again. While a round is up the page cannot scroll or be pinched, so nothing moves under you.
 
-{% if site.gameSounds %}The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.{% endif %}
+{% if site.gameSounds %}The games make sounds of their own: a hit, a word destroyed, a life lost, a win. They start on, at a low volume, and begin with the first key you type in a round. The speaker button on the start screen, and **Game sounds** in the pause menu, turn them off and on. [Game volume](/settings/sound/#pref-gameSoundVolume) sets how loud they are.
+
+Typing Race, Boss Battle, and Keep the Fire have music as well. It begins softly, a pulse joins when danger is near, and it is quicker at the last. The speaker button turns it off and on with the sounds, and [**Game music**](/settings/sound/#pref-gameMusic) turns it off alone. It gives way to a background sound.{% endif %}
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

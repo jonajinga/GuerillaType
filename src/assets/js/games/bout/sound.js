@@ -16,19 +16,10 @@
 
    MIXED TO BE LOW, through one compressor and a soft ceiling, with a most to
    how many voices sound at once. */
+import { PLACES } from "./places.js";
+
 export const LEVEL = 0.42;
 const VOICES = 34, HZ = (n) => 440 * 2 ** ((n - 69) / 12);
-/* `chords` are roots and tones in MIDI notes; `line` picks tones from them. */
-const PLACES = {
-  lock: { chords: [[38, 62, 65, 69, 72, 74], [34, 58, 62, 65, 69, 74], [41, 60, 65, 69, 72, 77], [36, 60, 64, 67, 72, 74]], line: [1, 3, 5, 4, 2, 3, 1, 4, 5, 3, 2, 4, 1, 2, 3, 5], echo: 2.6, dark: 2.2, wet: 0.55 },
-  forge: { chords: [[40, 59, 64, 67, 71, 76], [36, 60, 64, 67, 72, 76], [45, 57, 60, 64, 69, 72], [35, 59, 62, 66, 71, 74]], line: [1, 1, 4, 2, 3, 1, 5, 4, 1, 2, 4, 3, 5, 3, 2, 4], echo: 2.2, dark: 3, wet: 0.45 },
-  press: { chords: [[41, 60, 65, 68, 72, 77], [37, 61, 65, 68, 73, 77], [44, 60, 63, 68, 72, 75], [36, 60, 64, 67, 72, 76]], line: [1, 4, 2, 5, 3, 2, 4, 1, 3, 5, 2, 4, 1, 5, 3, 2], echo: 0.9, dark: 5, wet: 0.24 },
-  hill: { chords: [[45, 57, 64, 69, 73, 76], [42, 57, 61, 66, 69, 73], [38, 57, 62, 66, 69, 74], [40, 59, 64, 68, 71, 76]], line: [1, 2, 3, 5, 4, 3, 2, 1, 3, 4, 5, 4, 2, 3, 1, 2], echo: 1.6, dark: 5, wet: 0.34 },
-  belfry: { chords: [[35, 59, 62, 66, 71, 74], [43, 59, 62, 67, 71, 74], [40, 59, 64, 67, 71, 76], [42, 58, 61, 66, 70, 73]], line: [1, 5, 3, 5, 2, 5, 4, 3, 1, 5, 3, 4, 2, 4, 3, 5], echo: 2.4, dark: 2.6, wet: 0.5 },
-  bridge: { chords: [[45, 60, 64, 69, 72, 76], [41, 60, 65, 69, 72, 77], [48, 60, 64, 67, 72, 76], [40, 59, 64, 68, 71, 76]], line: [1, 3, 2, 4, 5, 4, 2, 3, 1, 4, 3, 5, 4, 3, 2, 1], echo: 2, dark: 4, wet: 0.36 },
-  snow: { chords: [[40, 64, 68, 71, 76, 80], [45, 64, 69, 73, 76, 81], [37, 64, 68, 73, 76, 80], [47, 63, 66, 71, 75, 78]], line: [1, 5, 3, 4, 2, 5, 4, 3, 1, 3, 5, 4, 2, 4, 3, 5], echo: 1, dark: 9, wet: 0.24 },
-  ford: { chords: [[43, 62, 67, 71, 74, 79], [40, 64, 67, 71, 76, 79], [36, 64, 67, 72, 76, 79], [38, 62, 66, 69, 74, 78]], line: [1, 2, 4, 3, 5, 3, 2, 4, 1, 3, 5, 4, 3, 2, 4, 5], echo: 0.8, dark: 7, wet: 0.2 },
-};
 const noises = new WeakMap(), airs = new Map();
 function noiseOf(c) { let b = noises.get(c); if (b) return b; b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noises.set(c, b); return b; }
 /* A place's echo takes a moment to work out, so a game asks for it before the
@@ -39,7 +30,7 @@ function airOf(c, where) { const two = warmRoom(where, c.sampleRate), b = c.crea
 
 /* How deep each beast's voice is, in Hz, at its lowest. */
 const VOICE = { lock: 64, forge: 48, press: 82, hill: 38, belfry: 118, ford: 64, bridge: 64, snow: 64 };
-export function boutSound(c, where, { level = LEVEL, out = c.destination, ground = true } = {}) {
+export function boutSound(c, where, { level = LEVEL, out = c.destination, ground = true, chordNow = () => null } = {}) {
   const pl = PLACES[where], master = c.createGain(), ceil = c.createWaveShaper(), comp = c.createDynamicsCompressor(), dry = c.createGain(), wet = c.createGain(), air = c.createConvolver(), noise = noiseOf(c);
   const curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 1.4); ceil.curve = curve; master.gain.value = level; comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.18; dry.gain.value = 0.85; wet.gain.value = pl.wet;
   if (!airs.has(where) || airs.get(where).sampleRate !== c.sampleRate) airs.set(where, airOf(c, where)); air.buffer = airs.get(where); dry.connect(comp); dry.connect(air); air.connect(wet); wet.connect(comp); comp.connect(ceil); ceil.connect(master); master.connect(out);
@@ -61,7 +52,8 @@ export function boutSound(c, where, { level = LEVEL, out = c.destination, ground
   }
   const metal = (t, f, ms, peak) => { [1, 2.76, 5.4, 8.9].forEach((k, i) => tone(t, f * k, ms * (1 - i * 0.2), peak / (1 + i * 1.3), { up: 0.002 })); hiss(t, 0.03, peak * 0.7, { type: "highpass", f: 3000 }); };
   const drop = (t, ms, peak) => { hiss(t, ms, peak, { type: "lowpass", f: 2400, to: 300, up: 0.01 }); hiss(t + 0.05, ms * 1.3, peak * 0.5, { f: 1300, to: 500, q: 0.6, up: 0.05 }); for (let i = 0; i < 4; i++) { const f = 280 + Math.random() * 500; tone(t + 0.16 + i * 0.07 + Math.random() * 0.05, f, 0.08, peak * 0.2, { to: f * 1.9 }); } };
-  const chord = () => pl.chords[Math.floor(words / 2) % 4];
+  /* The music's chord while it plays (games/score/music.js), or the words' own. */
+  const chord = () => pl.chords[chordNow() ?? Math.floor(words / 2) % 4];
 
   /* ---- the ground ---- */
   let rush = null, anger = 0, timer = 0;

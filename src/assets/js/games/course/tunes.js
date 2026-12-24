@@ -21,8 +21,9 @@ function raw() {
 
 /* `bus`: the shell's (games/sounds.js), which gives the context and where
    sounds go, under the site's switch and volume, or null while none may play.
-   Left out, the sound has a context of its own, for a page by itself. */
-export function createTunes({ level = 0.32, bus = null } = {}) {
+   Left out, the sound has a context of its own, for a page by itself.
+   `chordNow`: the chord the round's music is on (games/score/music.js), or null. */
+export function createTunes({ level = 0.32, bus = null, chordNow = () => null } = {}) {
   let c = null, due = 0, out, dry, wet, noise, ground = null, live = 0, on = true, n = 0, chord = 0, words = 0;
   raw();
   function make(early = false) {
@@ -75,8 +76,8 @@ export function createTunes({ level = 0.32, bus = null } = {}) {
     drive(v, near = 0) { if (!ground || !ground.os) return; const t = c.currentTime, rev = v % 0.34 / 0.34; for (const [o, m] of ground.os) o.frequency.setTargetAtTime((44 + v * 52 + rev * 12) * m, t, 0.09); ground.f.frequency.setTargetAtTime(190 + v * 420, t, 0.1); ground.k.gain.setTargetAtTime(0.028 + v * 0.05, t, 0.12); ground.wind.k.gain.setTargetAtTime(0.006 + v * 0.03, t, 0.3); ground.crowd.k.gain.setTargetAtTime(0.0001 + near * near * 0.1, t, 0.25); },
     count(last) { tone(N(last ? 17 : 5), { d: last ? 0.4 : 0.14, peak: 0.1, wave: "triangle" }); if (!last) hiss({ d: 0.2, a: 0.05, type: "lowpass", f: 240, peak: 0.12 }); },
     /* the race */
-    key(x = 0) { bar(CHORDS[chord][RUN[n++ % RUN.length]], 0.085, x * 0.4); },
-    word(clean) { words++; if (words % 3 === 0) chord = (chord + 1) % 4; tone(N(CHORDS[chord][0] - 12), { d: 0.42, peak: 0.13, wave: "triangle" }); if (clean > 2) bar(CHORDS[chord][3] + 12, 0.03 + Math.min(0.03, clean * 0.003), 0.3, 0.05); },
+    key(x = 0) { bar(CHORDS[chordNow() ?? chord][RUN[n++ % RUN.length]], 0.085, x * 0.4); },
+    word(clean) { words++; if (words % 3 === 0) chord = (chord + 1) % 4; tone(N(CHORDS[chordNow() ?? chord][0] - 12), { d: 0.42, peak: 0.13, wave: "triangle" }); if (clean > 2) bar(CHORDS[chordNow() ?? chord][3] + 12, 0.03 + Math.min(0.03, clean * 0.003), 0.3, 0.05); },
     wrong() { hiss({ d: 0.16, f: 1500, to: 520, peak: 0.13, q: 3 }); tone(118, { to: 70, d: 0.16, peak: 0.16 }); },
     gull() { for (const at of [0, 0.17, 0.32]) tone(1250, { to: 900, at, a: 0.03, d: 0.1, peak: 0.02, wave: "triangle", x: -0.3 }); },
     horn(k = 1, x = 0) { for (const [f, at] of [[392 * k, 0], [494 * k, 0.13]]) for (const m of [1, 1.5]) tone(f * m, { at, a: 0.012, d: 0.12, peak: 0.045, wave: "sawtooth", x }); },

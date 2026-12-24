@@ -57,6 +57,7 @@ export default withPlaceIcons([
   },
   {
     id: "race",
+    music: true,
     title: "Typing Race",
     url: "/practice/race/",
     icon: "car",
@@ -91,6 +92,7 @@ export default withPlaceIcons([
   },
   {
     id: "boss",
+    music: true,
     title: "Boss Battle",
     url: "/practice/boss/",
     icon: "swords",
@@ -310,6 +312,7 @@ export default withPlaceIcons([
   },
   {
     id: "fire",
+    music: true,
     title: "Keep the Fire",
     /* The fires to choose from on the start screen, each with the colors its
        small picture is drawn in. A fire is a look and changes no rule

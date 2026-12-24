@@ -41,6 +41,11 @@
    gives its game api.sound(id). The switch on the start screen and in the
    pause menu is the Settings switch, Game sounds.
 
+   MUSIC (games/score/music.js, whose top says how a game uses it). A game
+   names a theme, and its round says how it stands. The start screen's one
+   switch turns the sounds and the music off and on together; the pause menu
+   and Settings have a switch for each.
+
    THE END OF A ROUND may be shown before its card (finale, in finish). It
    counts nothing, a key skips it, and with motion off it is left out.
 
@@ -68,6 +73,7 @@ import { plainKey } from "../engine/plain-keys.js";
 import { setSoundPrefs, soundPrefsOf, getSoundPrefs, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { gamePlayer, GAME_VOLUME } from "./sounds.js";
 import { keptOf } from "./kept.js";
+import { gameMusic, MUSIC_VOLUME } from "./score/music.js";
 import { PACE, HARD_PACE, clampPace, nextPace, paceOf, paceWeight, topPaceOf } from "./pace.js";
 import { tipFor, strip } from "./end-lines.js";
 import { writePreference } from "../util/pref-write.js";
@@ -154,21 +160,30 @@ export function runGame(game) {
   /* The game's sounds, and their switch on the start screen and in the
      pause menu: one preference, the one Settings, Sound shows. */
   const sounds = gamePlayer(game.sounds, prefs);
+  const music = gameMusic(prefs);
+  const scored = !!game.score;
   const soundBtns = root.querySelectorAll("[data-gx-sound]");
+  const isOn = (b) => (b.dataset.gxSound === "music" ? music.on : b.dataset.gxSound === "both" && scored ? sounds.on || music.on : sounds.on);
   function paintSound() {
-    const on = sounds.on;
     soundBtns.forEach((b) => {
+      const on = isOn(b);
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.querySelector("[data-gx-sound-icon]").innerHTML = icon(on ? "volume-2" : "volume-x");
     });
   }
+  /* What the one switch turned off, it turns on again, and no more. */
+  let turnedOff = null;
   soundBtns.forEach((b) => b.addEventListener("click", () => {
-    const on = !sounds.on;
-    writePreference("gameSounds", on);
+    const on = !isOn(b), which = b.dataset.gxSound;
+    const both = which === "both" && scored;
+    if (both && !on) turnedOff = [sounds.on, music.on];
+    const [s, m] = both ? (on && turnedOff) || [true, true] : [which !== "music", which === "music"];
     const now = (getActive() || {}).preferences || {};
     /* On with the volume at nothing would still be silence. */
-    if (on && now.gameSoundVolume === 0) writePreference("gameSoundVolume", GAME_VOLUME);
+    if (s) { writePreference("gameSounds", on); if (on && now.gameSoundVolume === 0) writePreference("gameSoundVolume", GAME_VOLUME); }
+    if (m) { writePreference("gameMusic", on); if (on && now.gameMusicVolume === 0) writePreference("gameMusicVolume", MUSIC_VOLUME); }
     sounds.set((getActive() || {}).preferences);
+    music.set((getActive() || {}).preferences);
     setSoundPrefs(soundPrefsOf((getActive() || {}).preferences));
     paintSound();
   }));
@@ -402,6 +417,7 @@ export function runGame(game) {
     lost(text) { if (tally) tally.lost.push({ t: gameMs, text: text || "" }); },
     sound: (id, how) => sounds.play(id, how),
     soundBus: (ahead) => sounds.bus(ahead),
+    score: music,
     say,
     setBuffer(s) { buffer = s; bad = false; paintLine(); },
     /* The round is over. It ends after the key or frame that ended it
@@ -545,6 +561,7 @@ export function runGame(game) {
        which stands still while the game is paused. */
     if (clock) clock.key(gameMs);
     sounds.key();
+    music.key();
     /* The key the round wanted, where it can say, for the tip. */
     const want = round.want ? round.want(buffer) : null;
     const res = round.key(ch, buffer);
@@ -566,6 +583,7 @@ export function runGame(game) {
     playKey(ch);
     bad = false;
     if (res === "done") {
+      music.word();
       /* The speed of the keys alone: a word's letters after its first,
          over the time from its first key to its last. No card shows it;
          it is held to the site's flag limit (finish, below). */
@@ -672,7 +690,15 @@ export function runGame(game) {
        slow machine the gap between frames says more about the machine
        than about the game. */
     costs[costAt++ % costs.length] = performance.now() - t0;
+    if (state === "play" && round.mood && music.on && ts - moodAt > 100) { moodAt = ts; followRound(round.mood()); }
     if (state === "play") raf = requestAnimationFrame(loop);
+  }
+  /* How the round stands, for its music. A round that is decided before it is
+     over (a car across the line, a fire gone out) has its end at once. */
+  let moodAt = 0, sung = false;
+  function followRound(mood) {
+    if (mood && mood.over !== undefined) { if (!sung) sung = music.end(mood.over); return; }
+    music.follow(mood);
   }
   const costs = new Float32Array(600);
   let costAt = 0;
@@ -705,6 +731,8 @@ export function runGame(game) {
     preload();
     try { noteStarted(pinHereTarget(document.getElementById("gx-pin"))); } catch {}
     sounds.ready();
+    sung = false;
+    music.ready(game.score && game.score(mode));
     if (round && round.destroy) round.destroy();
     el.start.hidden = true;
     el.end.hidden = true;
@@ -783,6 +811,7 @@ export function runGame(game) {
         state = "play";
         root.dataset.state = "play";
         pendingStart = null;
+        music.hold(false);
         if (then) then();
         then = null;
         startLoop();
@@ -819,6 +848,7 @@ export function runGame(game) {
     /* "/" opens search while a game is paused (shortcuts.js). */
     setPaused(true);
     sounds.play("pause");
+    music.hold(true);
     say("Paused.");
     setTimeout(() => { if (state === "pause") el.resumeBtn.focus({ preventScroll: true }); }, 0);
   }
@@ -914,7 +944,7 @@ export function runGame(game) {
     document.documentElement.classList.remove("gx-lock");
     el.pauseMenu.hidden = true;
     el.count.hidden = true;
-    if (!sounds.on) playFinish();
+    if (!sounds.on && !music.on) playFinish();
 
     /* The round's active time and its Service points (release 311). */
     const activeMs = clock ? clock.ms : 0;
@@ -947,8 +977,10 @@ export function runGame(game) {
     /* A round given up makes no sound; one that ran its time closes softly. */
     if (!outcome.quit) {
       const lost = sum.won === false || !!sum.lost;
-      sounds.play(newBest ? "best" : lost ? "lose" : sum.won ? "win" : "wave");
-    }
+      /* The music plays its own end, in the place of these. */
+      const ended = sung || ((lost || sum.won) && music.end(!lost));
+      if (!ended) { music.stop(); sounds.play(newBest ? "best" : lost ? "lose" : sum.won ? "win" : "wave"); }
+    } else music.stop();
     /* Service (release 311): every round's typing counts, kept or not;
        a speed over the site's flag limit counts nothing. */
     const service = save ? reportService({ activeMs, acc, keys, suspect: burst > FLAG_WPM, even, run: true }) : { text: "", line: "" };
@@ -1241,5 +1273,6 @@ export function runGame(game) {
     frameCosts() { return Array.from(costs.slice(0, Math.min(costAt, costs.length))); },
     resetCosts() { costAt = 0; },
     sounds: () => ({ on: sounds.on, ...sounds.stats }),
+    music: () => ({ on: music.on, ...(music.state || {}) }),
   };
 }

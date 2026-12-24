@@ -1488,6 +1488,18 @@ const SOUND = {
           guide: "sound-settings",
           oldNames: [],
         },
+        "pref-gameMusic": {
+          label: "Game music",
+          hint: null,
+          guide: "sound-settings",
+          oldNames: [],
+        },
+        "pref-gameMusicVolume": {
+          label: "Game music volume",
+          hint: null,
+          guide: "sound-settings",
+          oldNames: [],
+        },
         } : {}),
       },
     },

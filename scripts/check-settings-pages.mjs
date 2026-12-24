@@ -117,6 +117,8 @@ const later = {
   "look": ["pref-dailyPicture"],
   "sound": [ /* The games' own sounds and their volume (plans/games.md, G3; December 22, 2026) */
     ...(GAME_SOUNDS ? ["pref-gameSounds"] : []),
+    /* And their music (plans/games-score.md; December 24, 2026) */
+    ...(GAME_SOUNDS ? ["pref-gameMusic"] : []),
     /* Stop after, for the background sound (release 797) */
     "pref-bgStopAfter"],
 };
@@ -125,6 +127,7 @@ const LATER_WITH = {
   "pref-motion": ["pref-motion-note", "motion"],
   "pref-dailyPicture": ["background-daily", "background-look", "pref-dailyPicture-note", "bg-grid-kind", "bg-grid-pictures", "own-address"],
   "pref-gameSounds": ["pref-gameSoundVolume"],
+  "pref-gameMusic": ["pref-gameMusicVolume"],
   "pref-saveResults": ["result-saving"],
   "pref-bestSound": ["best-preview", "best-show", "best-show-open", "best-show-value", "best-show-page", "best-show-page-title"],
   "own-tag-new": ["own-tags", "own-tag-add", "own-tags-status"],
