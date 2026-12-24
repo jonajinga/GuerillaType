@@ -130,10 +130,38 @@ The table is the sketch's. The gate measures the flashing and the text of the ga
 
 The coordinating session settled these by the recommendations above, the owner having left them open: the story as the text, haze for a slip, the order of the modes with none endless, the name, drawings for all 88 in time, more colors than five on the stage, small people on the hill, and a low sound that starts on.
 
+## The day's constellation, planned
+
+Not built. What follows is for the coordinating session to settle.
+
+**What it is.** One constellation a day, the same for everyone, as a fourth mode named Today. It changes at midnight UTC, as Ciphers' Daily does. It is typed exactly as in One constellation, and finding it that way puts it on the chart.
+
+**Which one.** A shuffled deck of the figures that have a story, dealt one a day and shuffled again when it is spent, so that none comes twice in a round of the deck. Each figure carries the date it joins the deck, always a day after its release, so a release never changes the day's figure in the middle of the day. The same few lines work it out on the page and in the account service.
+
+**What puts a person first.** The number of stars clear, and among equals the shorter time. **Recommended**, for three reasons: it is the game's own idea of a good telling; it rewards care before haste; and it is how every game board already ranks, a score and then the time, so the tables need no change. The other choice is speed alone, which would make it a second Typing Race.
+
+**What is posted.** What every game board gets, and nothing more: the ticket, the keys and their times, and the score claimed. No text a person wrote.
+
+**How the service checks it.** By playing the keys again on the game's own rules (`telling` in `constellations-rules.js`), as it does for Ciphers and Typing Golf. The score on the board is the replay's. The checks on timing, on the fastest speed, and on the ticket's age are the ones already there. A round ended before its last star is not posted.
+
+**One round a day.** The first for each account counts, as in the other daily games, and any after it are practice. The story can be typed beforehand in One constellation; that is open to all alike, and I would not hide it.
+
+**A child's place** has no boards (`src/_data/childAway.js`), so Today is played there with no ticket, no place, and no word about a board. **Signed out**, and in the build without accounts, it is a mode with a personal best and nothing else.
+
+**What a visitor sees.** The tab, the button "Start with" the day's figure, and on the end card one line with the place. The privacy page's paragraph on game boards names each daily game for which the server keeps the day, for three days, so the day's constellation joins that list in the same release.
+
+**Ties share a place.** Two rounds with as many stars clear in the same time stand on the same line of the board. The boards now put the earlier round first in such a case, so this one needs a word in their ranking (`rankOf` in `workers/api/src/lb/games.ts`), for this board alone.
+
+**The words come from the server's own copy.** The service works out the day's figure from the ticket's day and holds the round to that figure's lines, so a round of another figure, or of other words, is refused. The board keeps what every board keeps, the best entry of each account for today and for all time, and never the keys. If a table must change, migration 0128 is the one set aside.
+
+**Settled by the coordinating session, December 24, 2026:** the list under the chart shows what a person has found and the next three, which is built; and the three points above on the server, a child's place, and ties.
+
+**To be settled:** the ranking, and the name Today.
+
 ## Phases
 
 1. **The page and one constellation.** Built, with eight stories.
 2. **The other 80**, ten at a time, each with its story, its drawing, and its second reading.
 3. **A night's sky.** Built, on a branch of its own, with two stories more, since the southern summer had too few figures.
-4. **The day's constellation**, and its board.
+4. **The day's constellation**, and its board. Planned, above.
 5. **One sky together**, after its own plan.
