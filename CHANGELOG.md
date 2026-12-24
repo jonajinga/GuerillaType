@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA: Star by Star starts at once (2026-12-24)
+
+- The press on Start built the sky three times, at three sizes, before the page had settled. The lines now take their room first, and the sky is built once, after the next painted frame, behind the 3, 2, 1.
+- The press at 390 by 500 with the processor slowed four times: about 90 ms, from about 750.
+- The star-by-star gate counts the builds.
+
 ## Release 884: fewer words among friends and camps (2026-12-24)
 
 - Notes on Friends, Camp race, Reading together, Relay, Bracket, a family, gifts, live races, and the Service board lose what the page or its guide already says.
