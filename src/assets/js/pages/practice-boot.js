@@ -4070,6 +4070,9 @@ function startEngine(target) {
     if (rtl) el.setAttribute("dir", "rtl");
     else el.removeAttribute("dir");
   }
+  /* How a key is read under this person's layout and modifiers: by the
+     engine, and for the keys kept from before it came (below). */
+  const keyOptions = heldKeys(modKeys(layoutInputOptions(), modIds));
   engine = new TypingEngine({
     /* A Wikipedia article's signs no key types: passed over. */
     autoSkip: runAutoSkip(modIds),
@@ -4171,7 +4174,7 @@ function startEngine(target) {
     /* As the run is configured (runConfig): a challenge turns both off. */
     ignoreCapitalization: rc.ignoreCapitalization,
     skipPunctuation: rc.skipPunctuation,
-    ...heldKeys(modKeys(layoutInputOptions(), modIds)),
+    ...keyOptions,
     adaptive: adaptiveStream,
     onTick: onEngineTick,
     /* A wrong key shows on the on-screen keyboard (viz/live-keyboard.js,
@@ -4323,8 +4326,13 @@ function startEngine(target) {
            function has finished setting the run up. */
         if (key.k === "Escape") { escaped = true; break; }
         engine.now = () => key.t;
-        if (key.k === "Backspace") engine.onBackspace(false);
-        else engine.onChar(key.k, key.t);
+        /* Translated as the engine's own keys are (engine/input-capture.js):
+           null is a key the translation leaves alone, and "" one that types
+           nothing yet. */
+        const out = key.e && keyOptions.emulateKey ? keyOptions.emulateKey(key.e) : null;
+        if (out !== null && out !== undefined) for (const c of out) engine.onChar(c, key.t, key.i);
+        else if (key.k === "Backspace") engine.onBackspace(false);
+        else if (key.k.length === 1) engine.onChar(key.k, key.t, key.i);
       }
     } finally { engine.now = realNow; }
     if (escaped) setTimeout(() => inputEl.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })), 0);
@@ -9116,10 +9124,15 @@ function summaryShort() {
    a letter (the failing ones, how a restart works, the extras) are left
    out, and what is left is compared with an untouched profile's. */
 const NOT_MARKS = ["difficulty", "minWpm", "minAcc", "minBurst", "minBurstMode", "failRulesAlso", "quickEnd", "quickRestart", "paragraphRestart", "repeatQuotes", "punctuation", "numbers"];
+/* Whether the site translates every key into the layout chosen
+   (layoutInputOptions, above). */
+function translatesKeys(p) {
+  return !!(p.preferences || {}).layoutEmulate || String((p.settings || {}).layout || "").includes("~");
+}
 function plainMarks(p) {
   const kept = (who) => { const c = testConfig(who); for (const k of NOT_MARKS) delete c[k]; return JSON.stringify(c); };
   const pr = p.preferences || {};
-  return kept(p) === kept({ preferences: {}, settings: {} }) && !ASSISTS.some((k) => !!pr[k]) && !pr.layoutEmulate && !pr.hideExtraLetters;
+  return kept(p) === kept({ preferences: {}, settings: {} }) && !ASSISTS.some((k) => !!pr[k]) && !translatesKeys(p) && !pr.hideExtraLetters;
 }
 function writeFirstTest() {
   const p = getActive() || profile;
@@ -9160,6 +9173,9 @@ function writeFirstTest() {
      judged or drawn, so the first paint, which marks the keys typed
      before this module loads, marks none (typing-shell.njk). */
   if (!plainMarks(p)) out.nm = 1;
+  /* te: the site translates the keys, so the first paint keeps a dead key
+     too, for the engine to translate. */
+  if (translatesKeys(p)) out.te = 1;
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
