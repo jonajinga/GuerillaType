@@ -1,7 +1,7 @@
 ---
-release: tba-subject-writing
+release: 872
 date: 2026-12-24
-order: 9842
+order: 904
 title: "Why the farmer has a tail"
 labels: [lessons]
 ---
