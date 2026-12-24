@@ -63,6 +63,8 @@ The shell does the rest.
 
 Each lair keeps the chords it has now, with a gait of its own.
 
+**The ground steps back.** A place with a steady sound of its own, a sea or an engine, keeps less of it while the music plays, and all of it where the music does not. `game-music` holds the ground to 5 dB over the music at its calmest.
+
 **In five notes.** The keys of the word games wander over a scale of five notes. Their music's chords use only those five, so that any key agrees with any chord, and neither needs to be told of the other.
 
 **A new best ends brightly**, though the round was lost. Skyline Guard's Classic can end no other way than with every tower down.

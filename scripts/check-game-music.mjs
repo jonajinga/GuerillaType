@@ -9,7 +9,8 @@
         played, beside each game's own keys: a beat of the pulse is at least 3 dB
         under a key; the last layers are at least 2 dB under the keys at 40 wpm;
         no click; no more than 5 dB of change over three seconds; at the end a
-        silence, then the end, then nothing at all. A last layer held for a minute
+        silence, then the end, then nothing at all. The steady ground a place
+        has of its own is no more than 5 dB over the music at its calmest. A last layer held for a minute
         sinks, and rises again with danger.
      C. In the games: nothing is started before the first key, and the first key
         itself makes no part of the music; a pause is silent;
@@ -158,6 +159,26 @@ if (doing("B")) {
     chk(clicks(s) === 0 && change <= 5, `${t.name}: no click, and no jump`, `${clicks(s)} clicks, ${f(change)} dB over three seconds`);
     const gapAt = peak([s.subarray(32.2 * RATE, 32.42 * RATE)]), ending = peak([s.subarray(32.5 * RATE, 36 * RATE)]), after = peak([s.subarray(38 * RATE)]);
     chk(gapAt < 0.001 && ending > 0.01 && after < 0.0001, `${t.name}: a silence, then the end, then nothing`, [gapAt, ending, after].map((v) => v.toFixed(5)).join(", "));
+  }
+  /* The ground a place has of its own, as the game leaves it while the music
+     plays: no more than 5 dB over the calm of it, or the music is lost. The
+     storm is heard at its worst. */
+  for (const t of THEMES.filter((t) => t.name !== "fire")) {
+    const bed = await p.evaluate(async ([name, RATE]) => {
+      const c = new OfflineAudioContext(1, RATE * 16, RATE); Object.defineProperty(c, "state", { get: () => "running" });
+      const real = { setTimeout, setInterval, clearTimeout, clearInterval }, due = new Map(); let id = 0, frame;
+      window.setTimeout = (f, ms = 0) => { due.set(++id, { f, at: c.currentTime + ms / 1000 }); return id; }; window.setInterval = (f, ms) => { due.set(++id, { f, at: c.currentTime + ms / 1000, ms }); return id; }; window.clearTimeout = window.clearInterval = (n) => due.delete(n);
+      const lev = c.createGain(), lim = c.createDynamicsCompressor(), way = c.createGain(), bus = () => ({ c, out: way }), of = async (f) => import(`/assets/js/games/${f}.js`);
+      lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12; lev.gain.value = 0.3; way.connect(lim); lim.connect(lev); lev.connect(c.destination);
+      if (["city", "space"].includes(name)) { const m = (await of("sky-sound")).createSkySound(name, bus, () => 0); frame = () => m.keep(); }
+      else if (["orchard", "gale"].includes(name)) { const { GROUND_SOUND, UNDER } = await of(name === "orchard" ? "catch" : "storm"), m = (await of("word/sound")).createSound({ bus, level: 1 }); m.start(GROUND_SOUND); frame = () => { m.under(UNDER); if (name === "gale") { m.set("rain", 1.4); m.set("wind", 1.2); } else m.set("crickets", 1); }; }
+      else if (name === "race") { const m = (await of("course/tunes")).createTunes({ bus, chordNow: () => 0 }); frame = () => { m.keep("race"); m.drive(0.6, 0); }; }
+      else { const m = (await of("bout/sound")).boutSound(c, name, { out: way, level: 0.7 }); frame = () => { m.under(true); m.anger(1); }; }
+      for (let t = 0.05; t < 15.9; t += 0.05) c.suspend((Math.round((t * RATE) / 128) * 128) / RATE).then(() => { for (const [n, x] of [...due]) if (x.at <= c.currentTime + 1e-6) { if (x.ms) x.at = c.currentTime + x.ms / 1000; else due.delete(n); x.f(); } frame(); c.resume(); });
+      const d = Array.from((await c.startRendering()).getChannelData(0)); Object.assign(window, real); return d;
+    }, [t.name, RATE]);
+    const L = compose(t, RATE).layers, still = L.calm[0].map((v, i) => (v + (L.beat ? L.beat[0][i] : 0)) * t.level * 0.3).subarray(0, 10 * RATE), under = mean(loud([Float32Array.from(bed).subarray(5 * RATE, 15 * RATE)], RATE)), over = mean(loud([still], RATE));
+    chk(under - over <= 5, `${t.name}: the ground of the place leaves room for the music`, `ground ${f(under)}, music at its calmest ${f(over)}`);
   }
   /* Keep the Fire at every fire and place. Only the summit has a sound of its
      own, two gusts of wind, at the loudness the game gives them; the river and the

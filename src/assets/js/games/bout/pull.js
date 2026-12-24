@@ -74,6 +74,7 @@ export async function createPull(host, api, { seats, seed }) {
     wrong() { S.wrong(); S.keyed(); soon(); },
     frame(dt, now, part, last) {
       owed += dt; if (!last) return; heard();
+      if (snd && api.score) snd.under(api.score.chord() !== null);
       const beat = Math.floor(now / BEAT_MS);
       if (was && was.phase === "pull" && beat !== beatNo) { beatNo = beat; if (beat > 0) { S.beat(); if (!api.score || api.score.chord() === null) sound().drum(); } }
       S.grip(part);

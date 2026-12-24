@@ -53,13 +53,15 @@ export function createSkySound(set = "city", bus0 = () => null, chordNow = () =>
     const s = c.createBufferSource(), sf = c.createBiquadFilter(), sg = c.createGain(); s.buffer = noise; s.loop = true; sf.type = set === "city" ? "lowpass" : "bandpass"; sf.frequency.value = set === "city" ? 260 : 190; sf.Q.value = 0.5; sg.gain.value = set === "city" ? 0.32 : 0.5; s.connect(sf); sf.connect(sg); sg.connect(out); s.start(at);
     bed = { out, f, os, stop() { const now = c.currentTime; out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0.0001, now, 0.3); for (const [o] of os) o.stop(now + 1.6); s.stop(now + 1.6); } };
   }
+  /* While the music plays, its own ground takes the place of most of this one. */
+  const UNDER = set === "city" ? 0.13 : 0.07;
   /* Called as the round runs. Each call lets the ground sound for a little
      longer, so when the frames stop, for a pause or the end, it dies away. */
   function keep() {
     /* The ground begins a moment after the first key, which has enough to do. */
     if (!bed) { if (!ready()) return; due ||= c.currentTime + 0.3; if (c.currentTime >= due) ground(); return; } const now = c.currentTime; if (now - fed < 0.2) return; fed = now; const i = chordAt(now + 0.1);
     for (const [o, k] of bed.os) o.frequency.setTargetAtTime(T.bass[i] * k, now, 0.5);
-    bed.out.gain.cancelScheduledValues(now); bed.out.gain.setTargetAtTime(0.17, now, 0.8); bed.out.gain.setTargetAtTime(0.0001, now + 0.6, 0.25);
+    bed.out.gain.cancelScheduledValues(now); bed.out.gain.setTargetAtTime(0.17 * (chordNow() === null ? 1 : UNDER), now, 0.8); bed.out.gain.setTargetAtTime(0.0001, now + 0.6, 0.25);
   }
   const city = set === "city";
   /* A browser is slow the first time it makes an oscillator, a panner, or a

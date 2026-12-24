@@ -6,6 +6,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The theme GALE rolls in D minor, in the five notes of the game's strings, as Catch the Word's does in its own.
 - mood() reads the fragment nearest the sea, and the last lamp or the last 15 seconds.
+- The ground a place has of its own steps back while the music plays, in every game with both: it was up to 16 dB louder than the music in the two sky games. game-music holds it to 5 dB over the music at its calmest.
 
 ## Release tba-catch-music: Catch the Word has music (2026-12-24)
 
