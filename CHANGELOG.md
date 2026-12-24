@@ -32,8 +32,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
 - A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
 
-## Release 900: a letter a child has become surer of (2026-12-24)
-
 ## Release 908: Typing Race on a road (2026-12-24)
 
 - Typing Race stands on the course's road (src/assets/js/games/course/), in five places drawn by chance or chosen (`picks` in src/_data/games.js, games/picks.js, as in Skyline Guard). The start screen shows two pictures, the car to race and the place, and each opens its choices (games/folds.js), so the page keeps to its ceiling of controls. The rules, the bests, the boards, and the keys are as they were.
