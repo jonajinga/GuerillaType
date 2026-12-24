@@ -1,0 +1,88 @@
+---js
+{
+  layout: false,
+  eleventyExcludeFromCollections: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/assets/js/child-place.js" : false),
+  },
+}
+---
+/* The guard of a child's place (src/_data/childBooks.js), loaded only
+   there, by the layout's first script and before anything is drawn. It
+   does two things, so that no page has to remember a child:
+
+   1. The address of a book that is no children's book goes to Who is
+      typing?. The layout has already hidden the page; a page this lets
+      through is shown again, so with this file missing nothing opens.
+   2. Whatever list of books a page asks for comes back holding the
+      children's books alone, and another book's own words do not come. */
+(function () {
+  var MINE = {{ childBooks.mine | dump | safe }}, AT = {{ childBooks.at | dump | safe }}, PARTS = {{ childBooks.parts | dump | safe }};
+  var TEXTS = {{ childBooks.texts | dump | safe }};
+  var mine = {}, texts = {}, to = {};
+  MINE.forEach(function (s, i) { mine[s] = 1; to[AT[i]] = i; });
+  TEXTS.forEach(function (s) { texts[s] = 1; });
+  var has = function (o, s) { return Object.prototype.hasOwnProperty.call(o, s); };
+  /* A typing or reading address: a book of the child's, a story, a
+     speech, or a text of another kind, whose name has a colon in it. */
+  var text = function (s) { return has(mine, s) || has(texts, s) || s.indexOf(":") > 0; };
+  /* Whether an address may be opened. */
+  var open = function (href) {
+    var u; try { u = new URL(href, location.origin); } catch (e) { return false; }
+    if (u.origin !== location.origin) return true;
+    var m = /^\/library\/([^/]+)(?:\/|$)/.exec(u.pathname), s;
+    if (m) { try { s = decodeURIComponent(m[1]); } catch (e) { return false; } return has(mine, s) || PARTS.indexOf(s) >= 0; }
+    if (/^\/(?:practice|read)(?:\/|$)/.test(u.pathname)) return u.searchParams.getAll("book").every(text) && u.searchParams.get("mode") !== "dialogue" && !u.searchParams.has("dialogue");
+    return true;
+  };
+  window.__childBooks = { has: function (s) { return has(mine, s); }, open: open, count: MINE.length };
+  if (!open(location.href)) { document.documentElement.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }
+  if (window.__childAsk) document.documentElement.removeAttribute("data-room-moving");
+
+  var link = function (row, i) { return open(row[i]); };
+  /* A day's pick from a book a child has not: the next one from a book,
+     or another piece of prose, that the child has. */
+  var day = function (d, i, all) {
+    if (!d || !Array.isArray(d.p)) return d;
+    var fine = function (x) { return x && open(x.href); };
+    var p = d.p.map(function (x) {
+      if (!x || fine(x)) return x;
+      for (var k = 1; k < all.length; k++) { var o = all[(i + k) % all.length], y = o && (o.p || []).filter(function (z) { return z && z.s === x.s && fine(z); })[0]; if (y) return y; }
+      return null;
+    }).filter(Boolean);
+    return Object.assign({}, d, { p: p });
+  };
+  var LISTS = {
+    "/data/library.json": function (d) { return d.filter(function (b) { return has(mine, b.slug); }); },
+    "/data/library-list.json": function (d) { d.books = d.books.filter(function (b) { return has(mine, b[0]); }); return d; },
+    "/data/library-covers.json": function (d) { var b = {}; Object.keys(d.books).forEach(function (s) { if (has(mine, s)) b[s] = d.books[s]; }); d.books = b; return d; },
+    "/data/library-similar.json": function (d) { return AT.map(function (i) { return (d[i] || []).filter(function (n) { return has(to, n); }).map(function (n) { return to[n]; }); }); },
+    "/data/search-titles.json": function (d) { d.rows = d.rows.filter(function (r) { return link(r, 3); }).map(function (r) { return d.kinds[r[0]] === "Author" ? [r[0], r[1], "", r[3]] : r; }); return d; },
+    "/data/authors.json": function (d) { return d.map(function (a) { return [a[0], a[1], ""]; }); },
+  };
+  var FAMILIES = [
+    [/^\/data\/daily\/[^/]+\.json$/, function (d) { return Array.isArray(d) ? d.map(day) : d; }],
+    [/^\/data\/authors\/[^/]+\.json$/, function (d) {
+      Object.keys(d).forEach(function (k) {
+        var a = d[k]; if (!a || !a.l || !a.l.book) return;
+        a.l.book = a.l.book.filter(function (r) { return link(r, 1); });
+        if (a.c) { if (a.l.book.length) a.c.book = a.l.book.length; else delete a.c.book; }
+        if (!a.l.book.length) delete a.l.book;
+      });
+      return d;
+    }],
+  ];
+  var ask = window.fetch;
+  window.fetch = function (what, how) {
+    var path = ""; try { path = new URL(typeof what === "string" ? what : what.url || String(what), location.href).pathname; } catch (e) { /* the browser says so itself */ }
+    var m = /^\/data\/books\/([^/]+)\//.exec(path), s = ""; if (m) { try { s = decodeURIComponent(m[1]); } catch (e) { s = ""; } }
+    /* Lines of dialogue come out of every novel. */
+    if ((m && !text(s)) || /^\/data\/dialogue\//.test(path)) return Promise.resolve(new Response("", { status: 404 }));
+    var f = has(LISTS, path) ? LISTS[path] : (FAMILIES.filter(function (x) { return x[0].test(path); })[0] || [])[1];
+    if (!f) return ask.apply(this, arguments);
+    return ask.apply(this, arguments).then(function (r) {
+      if (!r.ok) return r;
+      return r.json().then(function (d) { return new Response(JSON.stringify(f(d)), { status: 200, headers: { "Content-Type": "application/json" } }); });
+    });
+  };
+})();

@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (child-library): a child's place has the children's books alone (2026-12-24)
+
+- A child's place opened every book in the library, those for grown people with the rest. Only its poems were limited. Found by trying it in a browser; decided in the owner's place.
+- `src/child-place-js.njk` (`/assets/js/child-place.js`) guards it, loaded by the layout's first script in a child's place and nowhere else. The page, the typing, and the reader of any other book go to Who is typing?; every list of books a page asks for comes back with the children's books alone; and another book's own words do not come. A book's address is hidden until the guard lets it through, so nothing opens where the guard does not load. The books are those whose kind is Children's (`src/_data/childBooks.js`).
+- Links written into a page are hidden by the child's style sheet, as links to an adult's pages are. The plays, the shelves by theme, dialogue, the book the site types together, and the first and last lines of books are no part of a child's place (`src/_data/childAway.js`).
+- Part I of `npm run child-start` tries the addresses themselves, *Lady Chatterley's Lover* first, and that an adult's place loads none of this and lists every book.
+
 ## Release 853: a private note on a run (2026-12-23)
 
 - The owner asked for it on December 23, 2026 (plans/results-sections.md, section 8). `engine/run-note.js` holds its limit and its cleaning, `run-note-ui.js` its field, on the card and in Stats, and `setSessionNote` in personal.js writes it: `note` and `noteAt` on the run's own record.

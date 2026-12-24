@@ -16,6 +16,11 @@ const AWAY = [
   "you/friends", "you/books", "you/rival", "you/page", "you/inbox", "you/messages",
   "you/trades", "you/exchange", "you/wishlist", "you/account", "you/progress-link",
   "settings/profile-and-data",
+  /* Books that are no children's books (childBooks.js guards the rest):
+     the plays, the shelves by theme, lines of dialogue out of novels, the
+     book the site types together, the first and last lines of books, and
+     the list's later pages. */
+  "plays", "shelves", "dialogue", "site-book", "first-lines", "last-lines", "library/page",
   "contact", "contact-thanks", "board", "reviews", "thanks", "compare", "support", "desk",
 ];
 /* (Only the default is exported: the build takes a file with more as a
