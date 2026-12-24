@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-six: six more places for a show (2026-12-24)
+
+- Desert arches, under the reef, northern lights, lighthouse in a storm, over Jupiter, and Saturn's rings, so Fireworks has sixteen places. The owner asked for "many many more backgrounds", with "things like the moon, mars, other planets".
+- Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
+- What is true: how hard each world pulls, how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
+- The storm has no lightning. Flashes are counted as for the others.
+
 ## Release tba-fireworks-light: Fireworks answers its first keys at once (2026-12-24)
 
 - The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from about 200 ms to about 48.

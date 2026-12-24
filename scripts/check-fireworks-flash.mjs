@@ -24,7 +24,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
 /* The hardest of the many that were played: quick hands on a middling stage. */
 const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "endless 768 760 130 12", "moon 768 760 130 7"];
-const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
+const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3].map((s) => `${p} ${w} ${h} ${[50, 90, 130][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;

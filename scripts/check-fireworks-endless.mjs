@@ -4,7 +4,7 @@
 
    In Node:
      1. The rules: a part is a minute, a rest of eight seconds follows, the
-        ten places take turns, and each part is a little faster. Clean
+        places take turns, and each part is a little faster. Clean
         words bring people, waiting and duds send them home, an empty hill
         ends the show, and a show that is stopped keeps what was held.
      2. The balance, with a scripted typist: a show lasts about as long at
@@ -68,7 +68,7 @@ console.log("\n## 1. The rules");
 {
   const { s, log } = play({ pace: 50, err: 0, most: 420 });
   const rests = log.filter(([k]) => k === "rest").map(([, o]) => o), parts = log.filter(([k]) => k === "part").map(([, o]) => o);
-  chk(parts.every((p, i) => p.place === ENDLESS_PLACES[i % ENDLESS_PLACES.length].id) && ENDLESS_PLACES.length === 10 && Array.from({ length: 20 }, (_, i) => M.routeFrom("moon", mulberry32(i + 1)).map((q) => q.id)).every((r, i, all) => r[0] === "moon" && new Set(r).size === 10 && (!i || r.join() !== all[i - 1].join())) && rests.every((r) => r.s === 8), "the ten places take turns, the chosen one first and the rest in an order of its own, with eight seconds between", parts.map((p) => p.place).join());
+  chk(parts.every((p, i) => p.place === ENDLESS_PLACES[i % ENDLESS_PLACES.length].id) && ENDLESS_PLACES.length === 16 && Array.from({ length: 20 }, (_, i) => M.routeFrom("moon", mulberry32(i + 1)).map((q) => q.id)).every((r, i, all) => r[0] === "moon" && new Set(r).size === 16 && (!i || r.join() !== all[i - 1].join())) && rests.every((r) => r.s === 8), "the sixteen places take turns, the chosen one first and the rest in an order of its own, with eight seconds between", parts.map((p) => p.place).join());
   chk(parts.slice(0, 4).map((p) => p.pace).join() === "50,52,54,56", "each part is 4% of the first pace faster", parts.map((p) => p.pace).join());
   chk(s.part >= 6 && s.typed / (s.part - 1) > 55 && s.typed / (s.part - 1) < 75, "a part is a minute of typing, to the end of its line", (s.typed / (s.part - 1)).toFixed(1));
   chk(!s.shells.length && s.bestVolley >= 8, "no shell is earned, whatever the volley");
