@@ -10,7 +10,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release tba-subject-ecosystems: a kelp forest and its otters (2026-12-24)
 
 - Biology's seventh and last unit, Ecosystems, for age 11 and up (art/stories/ecosystems.mjs, art/subjects/biology-ecosystems.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-ecosystems.md). Approved by the coordinating session in the owner's place.
-- It is the first of a third group, "Living together", whose name shows once it has two units.
+- It is the first of a third group, "Living together". A group of one now shows its name where its subject has other groups (src/_data/subjects.js), and the courses gate holds it to that.
 
 ## Release 846: four fires to choose in Keep the Fire (2026-12-24)
 

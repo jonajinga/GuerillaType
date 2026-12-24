@@ -12,7 +12,7 @@ import { unit as ecosystems } from "./biology-ecosystems.mjs";
 import { unit as evolution } from "./biology-evolution.mjs";
 
 /* A subject's units stand on the page in groups, each named for what it is about. A group shows its
-   name once it has two units. */
+   name once it has two units, or its subject two groups. */
 const subject = (s) => ({ ...s, units: s.groups.flatMap((g) => g.units) });
 
 export const SUBJECTS = [
