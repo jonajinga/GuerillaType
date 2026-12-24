@@ -1,6 +1,8 @@
 # Biology, unit 6: Evolution
 
-For age 14 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/evolution.mjs`; the terms, the check, and the source of each line are in `art/subjects/biology-evolution.mjs`. It waits for the owner, so it is not yet in `art/subjects/index.mjs`, and no page shows it. When it is approved it stands beside Heredity in the group "From parent to child", which then has two units and shows its name.
+For age 14 and up. Written December 24, 2026 from pages of public bodies that were open as it was written. The nine sentences and their captions are in `art/stories/evolution.mjs`; the terms, the check, and the source of each line are in `art/subjects/biology-evolution.mjs`. It stands beside Heredity in the group "From parent to child", which now has two units and shows its name.
+
+The coordinating session approved it on December 24, 2026, in the place of the owner, who was away; it is not their own word. The owner has still to hear its sounds. It asked for one mend, and that is made: the hawk's shadow lay squarely on a brown lizard, which said more than the sentence does, and it now passes over sand, with a pale lizard under one wing tip and a brown one under the other.
 
 ## A second reading, three times
 

@@ -12,7 +12,7 @@
      data-tree    0 to 3      the branches, the living things at their tips, the first fork
      data-names   off         the check takes the names away
 
-   No lizard is caught, since a trial did not show that color decides it; none ever turns from brown to
+   No lizard is caught, and the shadow falls on one of each color, since a trial did not show that color decides it; none ever turns from brown to
    pale, since none did; and brown ones have young too. On the tree all that lives stands at one height,
    and the kinds at the forks are neither drawn nor named. */
 
@@ -71,8 +71,8 @@ ${k("w-eggs", YOUNG.map((x) => egg(x, 500)).join(""))}${k("w-h1", [0, 1, 3, 4].m
 
 /* ---------- The hawk's shadow ---------- */
 const HUNT = k("w-hunt", `${all("sand")}${ripples([[350, 70, 150], [600, 140, 140], [810, 60, 130], [360, 330, 130], [600, 400, 150], [820, 360, 120], [420, 590, 150], [720, 590, 140], [100, 200, 160], [120, 480, 150], [1010, 200, 150], [1040, 460, 160]])}
-${[["bro", 420, 170, 28], ["pal", 610, 90, -14], ["pal", 800, 180, 160], ["bro", 660, 300, 200], ["pal", 430, 400, -30], ["bro", 850, 440, 24], ["pal", 640, 500, 8], ["bro", 190, 330, -20], ["pal", 170, 110, 20], ["pal", 1090, 330, 200], ["bro", 1070, 110, 150], ["pal", 200, 560, 10], ["pal", 1100, 560, 170]].map((a) => lizard(a[0], a[1], a[2], 0.66, a[3])).join("")}
-${k("w-hawk", g("translate(630 330) rotate(14) scale(1.6)", p("ink0", "M-16-22C-50-52-110-62-150-44L-196-8L-176-10L-184 8L-160 2L-162 20L-138 8C-100 12-50 18-20 34L-38 96L-18 90L0 98L18 90L38 96L20 34C50 18 100 12 138 8L162 20L160 2L184 8L176-10L196-8L150-44C110-62 50-52 16-22C14-46 8-56 0-62C-8-56-14-46-16-22Z", ' opacity=".42"')))}`);
+${[["bro", 415, 100, 28], ["pal", 630, 100, -14], ["bro", 845, 110, 160], ["pal", 415, 325, -24], ["bro", 868, 372, 22], ["pal", 415, 545, 12], ["bro", 630, 545, 196], ["pal", 850, 552, -10], ["bro", 190, 330, -20], ["pal", 170, 110, 20], ["pal", 1090, 330, 200], ["bro", 1070, 110, 150], ["pal", 200, 560, 10], ["pal", 1100, 560, 170]].map((a) => lizard(a[0], a[1], a[2], 0.66, a[3])).join("")}
+${k("w-hawk", g("translate(645 300) rotate(10) scale(1.3)", p("ink0", "M-16-22C-50-52-110-62-150-44L-196-8L-176-10L-184 8L-160 2L-162 20L-138 8C-100 12-50 18-20 34L-38 96L-18 90L0 98L18 90L38 96L20 34C50 18 100 12 138 8L162 20L160 2L184 8L176-10L196-8L150-44C110-62 50-52 16-22C14-46 8-56 0-62C-8-56-14-46-16-22Z", ' opacity=".42"')))}`);
 
 /* ---------- Row under row ---------- */
 /* Three early rows at the left and three late ones at the right. The early ones begin large, alone, and
@@ -164,7 +164,7 @@ export const story = {
       b(0, 13, { nest: 2 }, "The egg in the middle opens. This young lizard is paler than the rest, though its parents are brown.", "Two brown lizards, and below them their five young, just out of their eggs. Four are brown, and the one in the middle is paler.", "bright")] },
     { lines: ["Pale lizards are harder to see on white sand, which most likely helped them to live."], beats: [
       b(0, 1, { view: "hunt" }, "Many lizards lie on the white sand. The dark brown ones stand out, and the pale ones do not.", "", "turn"),
-      b(0, 5, { hawk: 1 }, "The shadow of a hawk passes over them.", "", "low"),
+      b(0, 5, { hawk: 1 }, "The shadow of a hawk passes between them. One wing tip falls on a pale lizard, and the other on a brown one.", "", "low"),
       b(0, 15, { hawk: 2 }, "The shadow is gone. In one trial with painted lizards, color made no clear difference to how many lived. The researchers planned to test it again.", "Lizards lie on white sand, some dark brown and some pale. The dark ones are easy to see, and the pale ones are hard to see.", "pop", 3)] },
     { lines: ["Pale parents tend to have pale young, so more pale lizards hatched: this is natural selection."], beats: [
       b(0, 1, { view: "rows", gen: 1 }, "Seven lizards lie in a row. One is pale, and six are dark brown. The numbers in these rows are made up, to show the idea.", "", "turn"),
