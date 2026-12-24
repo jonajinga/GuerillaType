@@ -28,7 +28,7 @@
 <div class="you-page" data-account-root data-you-page="groups-boss">
   {{ you.title("Boss", "Camps", "/camps/", "boss-help", "How a shared boss works", "a-shared-boss") }}
 
-  {{ you.signedOut("A shared boss belongs to a camp of accounts, so the site knows whose runs count.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden aria-busy="true">
     <p class="glist__footnote" id="boss-status" role="status" hidden></p>
@@ -81,10 +81,6 @@
   </div>
 
   {{ you.help("boss-help", "How a shared boss works", [
-    ["Starting", "The person who made a camp picks a boss from Boss Battle. It comes the same day, and back every Monday until they stop it."],
-    ["Health", "2,000 for each member, so a small camp can win."],
-    ["Damage", "Each character you type correctly in a ranked run, a duel, or a camp race does one point of damage, up to 500 a run."],
-    ["The week", "If the boss falls by Sunday (UTC), the camp keeps a mark. If not, nothing is lost, and it comes back at full health."],
     ["Private", "Only the people in the camp see the boss. You see the camp's total and your own part, never anyone else's."]
   ], "", "a-shared-boss") }}
 </div>

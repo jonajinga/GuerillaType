@@ -371,9 +371,9 @@ export function idleReason(id, mode, set = null) {
   const m = BY_ID.get(id);
   if (!m || appliesTo(id, mode, set)) return "";
   if (id === "memory" && VIEW_MODES.has(mode)) return "Memory works on word, quote, dialogue and dictionary tests.";
-  if (m.kind === "words" && mode === "quote") return "A quote keeps its own words.";
-  if (m.kind === "words" && mode === "dialogue") return "A dialogue passage keeps its own words.";
-  if (m.kind === "words" && mode === "dictionary") return "A dictionary entry keeps its own words.";
+  if (m.kind === "words" && mode === "quote") return "This text keeps its own words.";
+  if (m.kind === "words" && mode === "dialogue") return "This text keeps its own words.";
+  if (m.kind === "words" && mode === "dictionary") return "This text keeps its own words.";
   if (set && id === "layouts" && set.layouts.length < 2) return "Choose two layouts or more.";
   return "Not for this test.";
 }

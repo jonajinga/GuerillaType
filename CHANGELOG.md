@@ -18,6 +18,52 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A question may be answered with a whole sentence, whose marks and capitals count (`mend` in src/assets/js/story/check.js). One that is not known is shown a right one, is not called wrong, and is not counted.
 - The courses gate allows the book's one address, for this subject alone, and has a part G for all of this.
 
+## Release 871: fewer words in Settings, duels, and groups (2026-12-24)
+
+- The second release of `plans/fewer-words.md`. A line that repeats its title, its button, or the page above it is gone; the choices of a setting have short names, with what they do in the guide; and one line stands for the thirteen that told of a live race that could not open.
+- In Practice and Your texts, a run that sets no best says why in one line, and a list that is full, a text that did not load, or a link to something gone each have one wording.
+- The counter passes over drawings' paths and lists of words to skip, about 1,300 words it had taken for the interface's own.
+- Kept as they were: what others can see, what is deleted, coins, a child's place, and the founder's welcome letter.
+
+## Release 870: the same thing in the same words (2026-12-24)
+
+- The first release of `plans/fewer-words.md`. A message that said one thing in up to thirty wordings has one: did not load, could not be reached, not ready yet, signed out, needs an account, no matches, needs two people, no longer there.
+- An information window on a page of You or of a group opens with the first words of its article, put in by the build (`data-guide-opening`), and keeps only the rows on who sees what, what is kept or deleted, and coins. About 2,000 words had a second copy there.
+- `npm run words` counts the interface's words as a translator would meet them and holds a ceiling that only goes down.
+- Checks that newer work had overtaken are mended: shared-boss, leaderboards-hub, missions, and social.
+
+## Release 869: Site stats on a phone (2026-12-24)
+
+- The shares on Site stats had bars a few pixels wide on a phone, and each list held the room of seven rows. The bar is under its name, as wide as the list, and a list keeps room for the rows it had when this browser last saw it (`gt:totals-rows`), or for the count the page is built with.
+
+## Release 868: a bracket drawn as a bracket (2026-12-24)
+
+- `plans/plain-to-seen.md`, the second sweep, direction A. The tree (`social/bracket.js`, `treeOf`; `social/bracket-tree.js`) has the first round's names at the left, each person's own picture as they go through, and the trophy at the end, where the winner's picture stands. Your line is heavy and your picture has a ring; what is not decided is dashed. The rows it replaces stay for a screen reader. The pictures come from the camp's member list, so nobody sees more than before.
+
+## Release 867: Relay, Camp race, and Most improved, drawn (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. A relay has a track of its parts over the list; a camp race has checks for those who typed it, bars once you may see the speeds, and Type the race as the page's black button; runs still needed on Most improved are marks, and its button has the site's shape.
+
+## Release 866: Teams, Your rival, Books together, Flags, and Service (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. Bars for the four teams, for you and a rival with the gap hatched, for the chapters of a book two people type, and for each flag's rating, each on one scale from zero. The unit is said once. The Service board's rules leave the page, since the guide says every one of them.
+
+## Release 865: a class and a family, drawn (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`. The teacher sees a bar of speed for each pupil with a mark at the middle of the class, in the rows' own order, and the work done as marks; nobody is marked last, and a pupil sees no more than before. A family's bars are minutes toward the goal, never one person's speed against another's.
+
+## Release 864: Friends, and small faults on signed-in pages (2026-12-24)
+
+- The second sweep of `plans/plain-to-seen.md`, signed in. Friends had a black Duel button for each friend; they are quiet, as are Add friend in every list and Accept when more than one person asks. Each friend's best of the week is a bar as well, with a mark at your own.
+- `npm run one-button-signed` counts the black buttons on the pages of a person signed in, from the gates' own local service filled with made-up people (`scripts/lib/made-up-people.mjs`).
+- The link back stands at the left on a class, a family, Camp race, Reading together, Flags, and Service; the count beside the chosen tab can be read; the rows of People are even, and its two hints wrap; Game boards, Endless boards, Classes, and Families have their gaps; "None yet" on Ranked runs is one phrase.
+
+## Release 863: printer's capitals and flattened dashes in 30 books (2026-12-24)
+
+- `npm run typed-text` failed on 16 paragraphs with a hyphen for a dash and 59 chapters that opened in the printer's capitals. Both are mended in `scripts/import-gutenberg.mjs`, and in the books by importing all 269 again: 30 changed, the rest are the same to the byte, and every book holds every word (0 missing, 0 extra).
+- The gate looks only at a chapter's first paragraph. The same capitals after a section's name inside a chapter, about 210 more, are set in small letters too, where the word is a common one. A name, a sign, a speaker, and the head of a letter keep theirs.
+- No place or best is lost. A kept place fits a paragraph only while its length is the same, so the changes to books already live, 280 paragraphs in 19 of them, are letter for letter; 840 places tried in them with the site's own code were all found. The marks of what is typed go by the paragraph's id, and none moved.
+- What would shorten a line ("ape- like", "L---") is mended only in books not yet live. The 14 live books with such lines say `begun` in their rows and keep them.
 ## Release 862: ice, water, and vapor (2026-12-24)
 
 - Chemistry's sixth and last unit, States of matter, for age 11 and up (art/stories/states.mjs, art/subjects/chemistry-states.mjs). Ten sentences, six terms, and seven questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-states-of-matter.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
@@ -86,6 +132,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - It syncs as a run's tags do, the later `noteAt` winning, and an emptied note keeps its time so that an older one does not come back. It is in the exported data and comes back on import. It goes with its run.
 - Nothing that leaves the browser reads it but the person's own sync copy. In a child's place the field is not drawn (decision 15).
 - New gate: run-note. The privacy page says what is kept, in both builds.
+- Deleting an account always clears its name from the profiles in the browser. The page read whose account it was after the deletion came back, and its own opening check, refused meanwhile, could have cleared that first. sync-e2e forces that order.
+- combinations presses its wrong key on a letter, never on a space, where an extra letter may rightly push its word to the next line.
 
 ## Release 852: a kelp forest and its otters (2026-12-24)
 

@@ -699,7 +699,7 @@ export class ReplayPlayer {
         <span class="replay__badge" data-replay-badge hidden>${this.own ? "You paused here" : "They paused here"}</span>
       </div>
       <p class="replay__verdict" data-replay-verdict aria-live="polite" hidden></p>
-      ${this.own ? "" : `<p class="replay__hint">Space plays or pauses. Left and right step ten keystrokes; Home and End jump to the ends.</p>`}
+      ${this.own ? "" : `<p class="replay__hint">Space plays or pauses. The left and right arrow keys step ten keystrokes, and Home and End jump to the ends.</p>`}
     `;
     this.root.appendChild(wrap);
     this.wrap = wrap;
@@ -813,9 +813,7 @@ export class ReplayPlayer {
     const note = doc.createElement("p");
     note.id = id;
     note.className = "visually-hidden";
-    note.textContent = this.colorWords
-      ? "Each word is tinted by how fast it was typed against the rest of the run: the stronger the tint, the faster."
-      : "Each letter is tinted by how fast it was typed against the rest of the run: the stronger the tint, the faster.";
+    note.textContent = "The stronger the tint, the faster.";
     this.stage.before(note);
     this.surface.setAttribute("aria-describedby", id);
   }

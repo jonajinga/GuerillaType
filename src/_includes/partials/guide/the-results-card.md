@@ -74,4 +74,4 @@ While it is off, one line above the test says so, with **Turn saving on**, and a
 
 ### Why a run set no best
 
-When a test sets no personal best, the card says why in a line under the numbers, and what to do to set one. [Personal bests](/guide/personal-bests/) lists the reasons.
+When a test sets no personal best, the card says why in a line under the numbers. [Personal bests](/guide/personal-bests/) lists the reasons.

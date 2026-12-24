@@ -270,8 +270,11 @@ async function runCase(page, vp, combo, theme, test) {
   const target = await page.evaluate(() => window.__tt.target);
   /* Three right keys and a wrong one, so the numbers change both ways:
      the speed climbs, the accuracy drops from 100%. */
-  await page.keyboard.type(target.slice(0, 3), { delay: 50 });
-  await page.keyboard.type(target[3] === "q" ? "z" : "q", { delay: 50 });
+  /* The wrong key falls on a letter: on a space it is an extra letter,
+     which may rightly push its word onto the next line. */
+  const at = target[3] === " " ? 4 : 3;
+  await page.keyboard.type(target.slice(0, at), { delay: 50 });
+  await page.keyboard.type(target[at] === "q" ? "z" : "q", { delay: 50 });
   await page.waitForTimeout(450);
   const after = await page.evaluate(POS);
   for (const k of ["text", "row", "live", "kb", "hands"]) {

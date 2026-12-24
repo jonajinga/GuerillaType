@@ -16,6 +16,7 @@
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $, $$ } from "../util/dom.js";
+import { barHtml } from "../util/figures.js";
 import { changeText, lastWeekText, scoreText, seasonDateText, teamName } from "../social/teams.js";
 
 let api = null;
@@ -76,10 +77,16 @@ export function mountTeams() {
 
     /* The week: every team, in the service's order, highest first. */
     const rows = new Map($$("li[data-team]", table).map((li) => [li.dataset.team, li]));
+    const top = Math.max(1, ...((box && box.teams) || []).map((t) => t.score || 0)) * 1.04;
     for (const t of (box && box.teams) || []) {
       const li = rows.get(t.id);
       if (!li) continue;
-      $("[data-score]", li).textContent = scoreText(t.score);
+      /* The unit is said once, under the list, and here to a screen reader. */
+      const [, n, rest] = /^([\d,]+)( .+)$/.exec(scoreText(t.score)) || [];
+      const value = $("[data-score]", li);
+      value.textContent = n || scoreText(t.score);
+      if (n) value.insertAdjacentHTML("beforeend", `<span class="visually-hidden">${rest}</span>`);
+      li.firstElementChild.querySelector(".fig-bar").innerHTML = t.score > 0 ? barHtml(t.score, top) : "";
       $("[data-yours]", li).hidden = t.id !== mine.team;
       table.append(li);
     }

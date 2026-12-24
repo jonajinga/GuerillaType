@@ -121,7 +121,7 @@ export async function buyForKeyboard(it) {
     } catch (e) {
       return { ok: false, reason: e && e.code === "short" ? "short" : e && e.code === "not_sold" ? "not-sold" : "service", text: api.tradeErrorText(e) };
     }
-  } catch { return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." }; }
+  } catch { return { ok: false, reason: "service", text: "The service could not be reached. Check your connection and try again." }; }
 }
 
 /* The boards a person made (viz/free-board.js), in preferences.freeBoards.

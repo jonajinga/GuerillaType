@@ -22,7 +22,7 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/you/code-box.njk" as box %}
 <div class="you-page" data-account-root data-you-page="your-groups">
-  {{ you.title("Together", "You", "/menu/you/", "together-help", "How groups work", "camps") }}
+  {{ you.title("Together", "You", "/menu/you/", "together-help", "How groups work", "camps-classes-and-families-on-one-page") }}
 
   <section class="camp-now" id="tog-next" aria-labelledby="tog-next-h" hidden>
     <h2 id="tog-next-h"></h2>
@@ -37,7 +37,7 @@
   <div class="glist">
     <div class="glist__group">
       <div class="glist__rows">
-        <a class="glist__row" href="/camps/"><span class="glist__label">Camps<span class="glist__sub">Friends who keep a fire lit</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+        <a class="glist__row" href="/camps/"><span class="glist__label">Camps</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
         <a class="glist__row" href="/classes/"><span class="glist__label">Classes<span class="glist__sub">A teacher and pupils</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
         <a class="glist__row" href="/families/"><span class="glist__label">Families<span class="glist__sub">A household, of any age</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
       </div>
@@ -45,9 +45,6 @@
   </div>
 
   {{ you.help("together-help", "How groups work", [
-    ["Camps", "Up to eight friends with accounts, who type toward one fire."],
-    ["Classes", "A teacher makes one, and pupils join with its code and no account."],
-    ["Families", "An adult makes one. A child joins with a code and no account."],
     ["Who sees what", "A camp sees its total and nobody's own minutes. A teacher, and the person who made a family, see each person's minutes, speed, and accuracy. Nobody sees what you type, and no group learns of your others."]
-  ], "", "camps") }}
+  ], "", "camps-classes-and-families-on-one-page") }}
 </div>
