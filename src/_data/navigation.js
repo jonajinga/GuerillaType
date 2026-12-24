@@ -145,7 +145,7 @@ const GAME_WORDS = {
   storm: "punctuation storm falling fragments commas quotes dashes game",
   stars: "star shooter asteroids ship space shoot words game",
   golf: "typing golf par strokes holes scorecard backspace proverbs quotes accuracy game",
-  skyline: "skyline guard cities towers missiles defend falling words launcher waves game",
+  skyline: "skyline guard cities city towers missiles defend falling words launcher waves game",
   fire: "keep the fire campfire night watch wood creatures moth beetle boar gnats elder dawn survival waves cards flare game",
   fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
   comingtolight: "coming to light picture photo painting story darkroom museum space game",

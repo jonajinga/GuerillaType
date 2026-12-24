@@ -536,7 +536,7 @@ console.log("\n## I. A text over the limit is edited by chapter");
   await openAt(p, `#edit-${HUGE.id}-chapter-2`, { waitBox: false });
   await p.waitForFunction(() => /too long to edit here/.test(document.querySelector("#import-status-text").textContent), null, { timeout: 60000 });
   const why = await status(p);
-  chk(/Chapter 2 \(“The Enormous Chapter”\) is [\d,]+ characters, and the box holds up to 1,000,000 when you edit\. It is too long to edit here\./.test(why), "I. a chapter over the limit is refused in a sentence that names it, its length and the limit", why);
+  chk(/Chapter 2 \(“The Enormous Chapter”\) is too long to edit here: [\d,]+ characters, and the box holds 1,000,000\./.test(why), "I. a chapter over the limit is refused in a sentence that names it, its length and the limit", why);
   chk(await p.evaluate(() => document.querySelector("#paste-text").disabled && document.querySelector("#paste-save").disabled), "I. and the box and Save are off");
   chk(!(await p.evaluate(() => document.querySelector("#edit-chapter").disabled)) && (await optionsOf(p)).includes("2. The Enormous Chapter"), "I. its option stays, unmarked, and the choice still works");
   await p.selectOption("#edit-chapter", "3");

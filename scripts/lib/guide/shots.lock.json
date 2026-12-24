@@ -3994,41 +3994,39 @@
   "game-catch-computer-dark": {
     "file": "game-catch-computer-dark.webp",
     "width": 1568,
-    "height": 864,
-    "bytes": 21422,
-    "sha": "d3f43d064732a26e4c541543b36c735b87eaade521d8f67115f4e5366cb75598",
+    "height": 1464,
+    "bytes": 37638,
+    "sha": "cae9bc379641748f067c718b32101ea69d0c8dae850c0aee91072b674ca353c5",
     "fp": {
       "off": {
-        "hash": "5c7283ca0533f09704695b3b128293b130fb4bf7d830d7902a3a02c3b069446a",
-        "n": 48,
+        "hash": "d90a937642b62a64a6e95866d76f607f04b7eea2b749ee11a02d3f6d99483826",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "5c7283ca0533f09704695b3b128293b130fb4bf7d830d7902a3a02c3b069446a",
-        "n": 48,
+        "hash": "d90a937642b62a64a6e95866d76f607f04b7eea2b749ee11a02d3f6d99483826",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
@@ -4037,41 +4035,39 @@
   "game-catch-computer-light": {
     "file": "game-catch-computer-light.webp",
     "width": 1568,
-    "height": 864,
-    "bytes": 22150,
-    "sha": "2f99fbf41e08db115cd2d7d205edb5bfa14ec7b6d703e13310742225752f4296",
+    "height": 1464,
+    "bytes": 38386,
+    "sha": "ada506af7db7ecb224a40e39996603ee444f4d8f383e713e47536d770fe06ab1",
     "fp": {
       "off": {
-        "hash": "29703a48ef4520f2fda70a0b889f98bab5d2b61670f4360c94b25ff27ba90de5",
-        "n": 48,
+        "hash": "55e636441121c14fb68eba6e046507c1743133c6ccddeecf9d146f3900cabff8",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "29703a48ef4520f2fda70a0b889f98bab5d2b61670f4360c94b25ff27ba90de5",
-        "n": 48,
+        "hash": "55e636441121c14fb68eba6e046507c1743133c6ccddeecf9d146f3900cabff8",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
@@ -4080,41 +4076,39 @@
   "game-catch-phone-dark": {
     "file": "game-catch-phone-dark.webp",
     "width": 748,
-    "height": 972,
-    "bytes": 19724,
-    "sha": "d11e41886a0b21595dad5e5ff8506a8fe4267d0c53069bb0c07b5f9bf3b3f96b",
+    "height": 1190,
+    "bytes": 25194,
+    "sha": "70a9c2b13a04453929ec46c6e7077a8294a4e45a8da6ffa026dc324aaea6ca1c",
     "fp": {
       "off": {
-        "hash": "e63b15c839caa1b081562800d85c0db3b0ab746665d6e4d405aec46ac7adeafe",
-        "n": 48,
+        "hash": "cebe894be65e867de50ec59735f31a3d0ae398cf2e12e8627de46f8804cfb133",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "e63b15c839caa1b081562800d85c0db3b0ab746665d6e4d405aec46ac7adeafe",
-        "n": 48,
+        "hash": "cebe894be65e867de50ec59735f31a3d0ae398cf2e12e8627de46f8804cfb133",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
@@ -4123,41 +4117,39 @@
   "game-catch-phone-light": {
     "file": "game-catch-phone-light.webp",
     "width": 748,
-    "height": 972,
-    "bytes": 20468,
-    "sha": "fcbd8b8f0faea14a0aefc9051e653a178aff577da1ad772f18c684ccccbdbebb",
+    "height": 1190,
+    "bytes": 25782,
+    "sha": "d2cac2b794d75234424b4e6eb62c5ccf5d240d1b53c0da9c2578b5b75e2db709",
     "fp": {
       "off": {
-        "hash": "836a778ebab178b561ed041d544f69e4b1eb0f11ed8dfa19d1aac2023a6f7e27",
-        "n": 48,
+        "hash": "5d7c4bc365082b1518d6032b2264f3e0da78a37c4f9e63ccb48613b34df7f23c",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "836a778ebab178b561ed041d544f69e4b1eb0f11ed8dfa19d1aac2023a6f7e27",
-        "n": 48,
+        "hash": "5d7c4bc365082b1518d6032b2264f3e0da78a37c4f9e63ccb48613b34df7f23c",
+        "n": 49,
         "texts": [
           "40 wpm",
           "Catch the Word",
           "Classic",
-          "Defuse",
           "Games",
           "Length",
+          "Mode,",
           "Pace",
-          "Sprint",
           "Start",
-          "Type a falling word before it lands. The"
+          "Type a word before its fruit lands."
         ],
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       }
@@ -4166,148 +4158,140 @@
   "game-ciphers-computer-dark": {
     "file": "game-ciphers-computer-dark.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 15534,
-    "sha": "5384a0dd790d60993f64b386a212ba8785c446e7a5c80c7b74e88915aacaed40",
+    "height": 1200,
+    "bytes": 30442,
+    "sha": "148a4169c4c2f3f81bf9311b2e771327571aa9fdc7b659b72f4cdc53af2a09ac",
     "fp": {
       "off": {
-        "hash": "4814365efca4c4a52a55efbf4124ae3abc1fa97d1470cda4db99a48d9962212b",
-        "n": 30,
+        "hash": "84bd73d6a7719cd17cb159edad641ccc0e7ff9dfeecb68326a49dbc6e2630d02",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "4814365efca4c4a52a55efbf4124ae3abc1fa97d1470cda4db99a48d9962212b",
-        "n": 30,
+        "hash": "84bd73d6a7719cd17cb159edad641ccc0e7ff9dfeecb68326a49dbc6e2630d02",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-ciphers-computer-light": {
     "file": "game-ciphers-computer-light.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 16262,
-    "sha": "d75c975e11abd55509bf655ed63d4889dff5cbb7b825e11f2ce03ef02b3866ec",
+    "height": 1200,
+    "bytes": 30906,
+    "sha": "66f42678cfc8cbeae8778f4188720b211dee73bd93b6fb04160962c89c0fa34f",
     "fp": {
       "off": {
-        "hash": "1eb8efc4fd2b7a2ab6e51734422b9340504439dfcc30a182acfd27e47ffd7d83",
-        "n": 30,
+        "hash": "f4965c90d445493b09f971bcb1bc0a39790375687192e776e45669adce9a9fe7",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "1eb8efc4fd2b7a2ab6e51734422b9340504439dfcc30a182acfd27e47ffd7d83",
-        "n": 30,
+        "hash": "f4965c90d445493b09f971bcb1bc0a39790375687192e776e45669adce9a9fe7",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-ciphers-phone-dark": {
     "file": "game-ciphers-phone-dark.webp",
     "width": 748,
-    "height": 654,
-    "bytes": 14422,
-    "sha": "527aa708b50b0534d5d89c62799b96f14f2f011455fe627523b4a7c85a97dd5b",
+    "height": 926,
+    "bytes": 21152,
+    "sha": "49e8c686f52db9eff3c62c57dbcec3f9d79ba7e1d832ed358dea1c197296c520",
     "fp": {
       "off": {
-        "hash": "4ab9185c1366d9d4e05c0ac71e59163209b58b62e292fe6ac3cac57a89e61eae",
-        "n": 30,
+        "hash": "d19163107d45a04b642b03488c351b50585b67e0986bd1b6fab18c0a6f5dadf7",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "4ab9185c1366d9d4e05c0ac71e59163209b58b62e292fe6ac3cac57a89e61eae",
-        "n": 30,
+        "hash": "d19163107d45a04b642b03488c351b50585b67e0986bd1b6fab18c0a6f5dadf7",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-ciphers-phone-light": {
     "file": "game-ciphers-phone-light.webp",
     "width": 748,
-    "height": 654,
-    "bytes": 15142,
-    "sha": "b26f1f2de9d8413ef71b1dbd380d7fa78f115589a4e8e6449bc81fabb8d2a858",
+    "height": 926,
+    "bytes": 21690,
+    "sha": "948b53a045446f9f092813299385d774edb6216e84898c106b7b2e901ccb0eb1",
     "fp": {
       "off": {
-        "hash": "1262311af9ab4cc717d19b79c5bf81256d822ab52743bec9145c5954f7b8a891",
-        "n": 30,
+        "hash": "74e870772814260713f63053c570eec10fffcd669b245050578185caeb2d09a4",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "1262311af9ab4cc717d19b79c5bf81256d822ab52743bec9145c5954f7b8a891",
-        "n": 30,
+        "hash": "74e870772814260713f63053c570eec10fffcd669b245050578185caeb2d09a4",
+        "n": 31,
         "texts": [
           "Ciphers",
           "Classic",
-          "Daily",
           "Games",
-          "Sprint",
+          "Mode,",
           "Start",
           "Type the hidden sentence. A letter you f"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -5150,140 +5134,156 @@
   "game-skyline-computer-dark": {
     "file": "game-skyline-computer-dark.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 14100,
-    "sha": "f2dedfb884c25d7fcf200ad39b75d9ff41fa8241a531c5555b4dcf9552c83b19",
+    "height": 1058,
+    "bytes": 67166,
+    "sha": "b2e4802eb4b77a082552c11d1ff42185f69866f2e635a3229225cc731af11c1f",
     "fp": {
       "off": {
-        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
-        "n": 28,
+        "hash": "340972c9c441f62698d275d780eac52b052f2417cb053cd9fa13c02ea2228f79",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "adaff7c14213fbc7609800b7af1b96e5bf976ac4295b5203f8a05885a830c500",
-        "n": 28,
+        "hash": "340972c9c441f62698d275d780eac52b052f2417cb053cd9fa13c02ea2228f79",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-computer-light": {
     "file": "game-skyline-computer-light.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 14726,
-    "sha": "056233305db3c883a178688533b9807deb8f714064e46b4a64cefe37730e78f0",
+    "height": 1058,
+    "bytes": 67710,
+    "sha": "e57c69ffedff66e6cb16480fb9d6e101f582c303822a5e363b7f4bb1aacaac18",
     "fp": {
       "off": {
-        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
-        "n": 28,
+        "hash": "fa6ffcf5bc83305d3e1599b3c71877bde5c1a2a5d947bab4a672e2ae0ec0c03e",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "ee05e43fcc350a06ac864fb9d25ebf9b80bdb4f42f044834091d23d8f3cd78b5",
-        "n": 28,
+        "hash": "fa6ffcf5bc83305d3e1599b3c71877bde5c1a2a5d947bab4a672e2ae0ec0c03e",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-phone-dark": {
     "file": "game-skyline-phone-dark.webp",
     "width": 748,
-    "height": 654,
-    "bytes": 12876,
-    "sha": "fe0859f083fdb1b64205e4ca228792315e0562d144237a08cfc2190b95f86442",
+    "height": 856,
+    "bytes": 35522,
+    "sha": "02b0fb7b101a939b1ddc84ae8b02c7ef11dd34652a8da5301cc872c01a06fc60",
     "fp": {
       "off": {
-        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
-        "n": 28,
+        "hash": "e6804274be32ed09e665264dc54253d8054fc93e56a2b21604d7eb12713035a0",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "d370c0f2a66cd96422d107ba37dbf1d65fb846fe2d3ead3e3ca81bec1e6d4250",
-        "n": 28,
+        "hash": "e6804274be32ed09e665264dc54253d8054fc93e56a2b21604d7eb12713035a0",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-skyline-phone-light": {
     "file": "game-skyline-phone-light.webp",
     "width": 748,
-    "height": 654,
-    "bytes": 13494,
-    "sha": "0f78dcb0a97699ed50c4e9a8138271375487ca5d15bfc54b0b60e02c9cffe5c9",
+    "height": 856,
+    "bytes": 36190,
+    "sha": "c5dd128e2c87242d0fad57f10e6f0007754475d05f1b1b30f9391c9a0a1c4dbd",
     "fp": {
       "off": {
-        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
-        "n": 28,
+        "hash": "760db53c173831fc6984cf806918e09151c1ee42fa1e78f5fa449e1394d6398a",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "13fca15c40b45fa627e015e241bb4a0bab0b248eba5a7c2bd51165346a88b682",
-        "n": 28,
+        "hash": "760db53c173831fc6984cf806918e09151c1ee42fa1e78f5fa449e1394d6398a",
+        "n": 38,
         "texts": [
           "Classic",
           "Games",
+          "Hour,",
+          "Mode,",
           "Skyline Guard",
-          "Sprint",
+          "Snow",
           "Start",
-          "Type a falling word before it lands on a"
+          "Type a word before it lands."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
@@ -5446,162 +5446,176 @@
   "game-stars-computer-dark": {
     "file": "game-stars-computer-dark.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 15624,
-    "sha": "5fc9911f7148b06c13acef6da4b5201c4edac7fb01b60c769a0ee228cb190211",
+    "height": 1058,
+    "bytes": 38648,
+    "sha": "8c75571c7a443f8bc75dff3f7dbd8e81dcfdc6345e55b1eab85eb16a1ca2e03c",
     "fp": {
       "off": {
-        "hash": "3d737813f89f927a8424063a214193eed71d715f133fa7a237b283a5a43cfd93",
-        "n": 28,
+        "hash": "cb09e9d7ce7c663a82bdaaaeffce38f79b978fe0303dc1a4801165c404c68edb",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "3d737813f89f927a8424063a214193eed71d715f133fa7a237b283a5a43cfd93",
-        "n": 28,
+        "hash": "cb09e9d7ce7c663a82bdaaaeffce38f79b978fe0303dc1a4801165c404c68edb",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-stars-computer-light": {
     "file": "game-stars-computer-light.webp",
     "width": 1568,
-    "height": 600,
-    "bytes": 16376,
-    "sha": "f97677c4dd81cecb9ed812e06260026d8c4fd91b6fc7de21043d57647682f098",
+    "height": 1058,
+    "bytes": 39438,
+    "sha": "6de38d32a663a058f797bd265606ee1f0d8b4841437359629e6880abc8fed84e",
     "fp": {
       "off": {
-        "hash": "a2126aca1878d02b59f8acf30d28d1034ad61c0d1846e8676e93d24b0cac8008",
-        "n": 28,
+        "hash": "dfebc62f04b13fe5679623319c8dc5d9afe62308c0ce260baf456e525394dc3f",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "a2126aca1878d02b59f8acf30d28d1034ad61c0d1846e8676e93d24b0cac8008",
-        "n": 28,
+        "hash": "dfebc62f04b13fe5679623319c8dc5d9afe62308c0ce260baf456e525394dc3f",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-stars-phone-dark": {
     "file": "game-stars-phone-dark.webp",
     "width": 748,
-    "height": 708,
-    "bytes": 14818,
-    "sha": "3072737e103395363e6a810c90925bd23097d74f9e368cccffbe1317a9af3283",
+    "height": 856,
+    "bytes": 23164,
+    "sha": "7ddc32c56f5853b49b7d9e15563bdbb2d3cde3e21bbe8f948746323ace36f12f",
     "fp": {
       "off": {
-        "hash": "0296289d074f6f2f676ac9cff275acfdee8b3c1a817dd6d3e842abf4c7188190",
-        "n": 28,
+        "hash": "e10efa302948339f8ac7b68003aa4881b72b5b8d80bf8e164bd89505eb8133a1",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "0296289d074f6f2f676ac9cff275acfdee8b3c1a817dd6d3e842abf4c7188190",
-        "n": 28,
+        "hash": "e10efa302948339f8ac7b68003aa4881b72b5b8d80bf8e164bd89505eb8133a1",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-stars-phone-light": {
     "file": "game-stars-phone-light.webp",
     "width": 748,
-    "height": 708,
-    "bytes": 15334,
-    "sha": "c1d1bce47f54d174576df6c38e64dc907b44b997b60533502bc76cd84c0d93c5",
+    "height": 856,
+    "bytes": 23598,
+    "sha": "5f1d3d3648c474d7f06058929282f252e74a82d7d903e0b7f2a22a5b07a9e499",
     "fp": {
       "off": {
-        "hash": "0472840436eb91ede19d133774f75e81ecc75b96a94862d85a1faf22e407e64b",
-        "n": 28,
+        "hash": "74f456986e853617b236b883765ad0924d7a32957949e5880e8e3363673bb3d3",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "0472840436eb91ede19d133774f75e81ecc75b96a94862d85a1faf22e407e64b",
-        "n": 28,
+        "hash": "74f456986e853617b236b883765ad0924d7a32957949e5880e8e3363673bb3d3",
+        "n": 38,
         "texts": [
+          "Beetle",
           "Classic",
           "Games",
-          "Sprint",
+          "Mode,",
+          "Ship,",
           "Star Shooter",
           "Start",
-          "Type the word on an asteroid to destroy "
+          "Type a word before it hits your ship."
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
+        "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       }
     }
   },
   "game-storm-computer-dark": {
     "file": "game-storm-computer-dark.webp",
     "width": 1568,
-    "height": 864,
-    "bytes": 21938,
-    "sha": "90234a7ed65b9264e76215efa24d2390d7c3067377ea7cc71afbbae27c8df43b",
+    "height": 1464,
+    "bytes": 47902,
+    "sha": "a73f1b69a21428ff3b647eabb2ff53fa624bf50684dd1e715474af6af05eca84",
     "fp": {
       "off": {
-        "hash": "cca60852aee0b38ea01afd103c354af64023c4a262907188425f33945a52a923",
-        "n": 50,
+        "hash": "38403f3abe8cee9aacac0d253ab610888c333d2bce73ae54e11d8d99c9ee8d95",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
@@ -5609,17 +5623,15 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "cca60852aee0b38ea01afd103c354af64023c4a262907188425f33945a52a923",
-        "n": 50,
+        "hash": "38403f3abe8cee9aacac0d253ab610888c333d2bce73ae54e11d8d99c9ee8d95",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
@@ -5631,22 +5643,20 @@
   "game-storm-computer-light": {
     "file": "game-storm-computer-light.webp",
     "width": 1568,
-    "height": 864,
-    "bytes": 22886,
-    "sha": "7d1c0b610d79d0ca4bab5abc06c5da066fefa6d110ce63a9d5a64e6389cf695d",
+    "height": 1464,
+    "bytes": 48578,
+    "sha": "99eeb6a93572268034f81069146fa7eaeaaa10b4c8c997c274cce6ba05ff278b",
     "fp": {
       "off": {
-        "hash": "8dad9f618574d1d65b0c1d0399b1a7c330320a3c1c194cb935699a076516ad08",
-        "n": 50,
+        "hash": "437c4868bff015c430c0e53414feb5abc6877d90e8788eec64117d7204888cbc",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
@@ -5654,17 +5664,15 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "8dad9f618574d1d65b0c1d0399b1a7c330320a3c1c194cb935699a076516ad08",
-        "n": 50,
+        "hash": "437c4868bff015c430c0e53414feb5abc6877d90e8788eec64117d7204888cbc",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
@@ -5676,22 +5684,20 @@
   "game-storm-phone-dark": {
     "file": "game-storm-phone-dark.webp",
     "width": 748,
-    "height": 972,
-    "bytes": 20424,
-    "sha": "b0b138f7a9081c4015cf4b1106cb80a27c4bba4ac8039273455fdd96e306425b",
+    "height": 1246,
+    "bytes": 31066,
+    "sha": "0b2cd25b5c957ecb4a27c2c8ea07227a18d0cba6e57203cc5183a3bfe6660b6b",
     "fp": {
       "off": {
-        "hash": "8338fe6c727d7ad4b9950d92a5b330e94d7840064b1921e4164b7537a45127a9",
-        "n": 50,
+        "hash": "b4d002bc9b3562ba343f7835615891ce62f9e8cd5a1954efbef99218846c2363",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
@@ -5699,17 +5705,15 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "8338fe6c727d7ad4b9950d92a5b330e94d7840064b1921e4164b7537a45127a9",
-        "n": 50,
+        "hash": "b4d002bc9b3562ba343f7835615891ce62f9e8cd5a1954efbef99218846c2363",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
@@ -5721,22 +5725,20 @@
   "game-storm-phone-light": {
     "file": "game-storm-phone-light.webp",
     "width": 748,
-    "height": 972,
-    "bytes": 21234,
-    "sha": "69be770203a6fe609a63386d4890234776dfb577c56ecea8dec8c3a70d237cc2",
+    "height": 1246,
+    "bytes": 32440,
+    "sha": "9d715c06d87047c66c7d59fad9f8b6671f7309acc8f6405777b7ea1dad485b73",
     "fp": {
       "off": {
-        "hash": "b47bd5687b4046ca2a9154eef09168138e401d2d024533798354bc92aee7b5c3",
-        "n": 50,
+        "hash": "d5c82f06c5cbada98de1c49fe9efe2f4f70e94ab91d200c9ae902a52dde1728e",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"
@@ -5744,17 +5746,15 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "b47bd5687b4046ca2a9154eef09168138e401d2d024533798354bc92aee7b5c3",
-        "n": 50,
+        "hash": "d5c82f06c5cbada98de1c49fe9efe2f4f70e94ab91d200c9ae902a52dde1728e",
+        "n": 49,
         "texts": [
           "40 wpm",
-          "Code",
           "Games",
           "Length",
           "Mixed",
-          "Numbers",
+          "Mode,",
           "Pace",
-          "Prose",
           "Punctuation Storm",
           "Start",
           "Type each falling piece exactly, marks a"

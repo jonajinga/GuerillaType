@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-24
-order: 963
+order: 970
 title: "Coming to Light"
 labels: [games]
 ---

@@ -16,10 +16,10 @@ const WARM = "255,178,92";
 
 /* A plane: x 0 in its middle, `top` units above y 0 and `deep` below.
    res is device pixels to a unit. */
-function plane(W, top, deep, res, L, seed, draw) {
+function plane(W, top, deep, res, L, seed, draw, ox = 0, oy = 0) {
   const cv = document.createElement("canvas"), c = cv.getContext("2d");
   cv.width = Math.max(1, Math.round(W * res)); cv.height = Math.max(1, Math.round((top + deep) * res));
-  cv.style.cssText = `position:absolute;left:50%;margin-left:${-W / 2}px;bottom:${-deep}px;width:${W}px;height:${top + deep}px`;
+  cv.style.cssText = `position:absolute;left:50%;margin-left:${ox - W / 2}px;bottom:${-deep - oy}px;transform-origin:${W / 2}px ${top}px;width:${W}px;height:${top + deep}px`;
   c.scale(res, res); c.translate(W / 2, top); c.lineCap = c.lineJoin = "round";
   const p = {
     c, L, W, half: W / 2, rand: rng(seed), far: 0,
@@ -99,8 +99,9 @@ function pine(p, x, y, h, k = "#2f5c48") {
    shares of its height. */
 const LIMBS = [[.02, -.3, .24, -.64], [-.02, -.34, -.25, -.66], [0, -.46, .12, -.84], [0, -.5, -.11, -.88], [.1, -.44, .36, -.52], [-.1, -.46, -.36, -.54]];
 const HEADS = [[0, -.8, .21], [-.22, -.68, .18], [.22, -.66, .19], [-.07, -.6, .19], [.11, -.88, .14], [-.33, -.56, .13], [.35, -.55, .13], [-.14, -.9, .12], [.04, -.68, .2]];
-function broad(p, x, y, h, dabs = 16) {
+function broad(p, x, y, h, dabs = 16, part = "") {
   const { c, rand: r, L } = p, bark = "#54392a", bough = (k, t, dx = 0) => { p.s(k, t); c.beginPath(); for (const [a, b, d, e] of LIMBS) { c.moveTo(x + a * h + dx, y + b * h); c.quadraticCurveTo(x + (a + d) * h * .42 + dx, y + (b + e) * h * .52, x + d * h + dx, y + e * h); } c.stroke(); };
+  if (part !== "leaf") {
   p.f(bark); c.beginPath(); c.moveTo(x - h * .07, y + h * .012); c.quadraticCurveTo(x - h * .03, y - h * .06, x - h * .03, y - h * .3); c.lineTo(x - h * .014, y - h * .6); c.lineTo(x + h * .014, y - h * .6); c.lineTo(x + h * .034, y - h * .3); c.quadraticCurveTo(x + h * .034, y - h * .06, x + h * .085, y + h * .012); c.fill();
   bough(bark, h * .03); bough(shade(bark, 1.35), h * .007, -h * .008);
   p.s(shade(bark, .66), h * .005); c.beginPath(); for (let i = 0; i < 7; i++) { const a = x + (r() - .5) * h * .05, b = y - h * r() * .34; c.moveTo(a, b); c.quadraticCurveTo(a + h * .008, b - h * .04, a, b - h * .08); } c.stroke();
@@ -110,6 +111,8 @@ function broad(p, x, y, h, dabs = 16) {
     for (const [a, b, d, e] of LIMBS) { const u = (d - a) * h, v = (e - b) * h; grow(x + d * h, y + e * h, Math.atan2(v, u), h * .105, h * .0125); snow.push([x + (a * .4 + d * .6) * h, y + (b * .42 + e * .58) * h, x + (a * .2 + d * .8) * h, y + (b * .2 + e * .8) * h - 2, x + d * h, y + e * h, h * .018]); }
     for (const [a, b, u, v, d, e, t] of snow) { p.s("#f7fafc", Math.max(.7, t * .62)); c.beginPath(); c.moveTo(a, b - t * .55); c.quadraticCurveTo(u, v - t * .6, d, e - t * .5); c.stroke(); } return;
   }
+  }
+  if (part === "wood") return;
   const [k, k2] = L.leaf;
   p.f(shade(k, .66)); for (const [a, b, q] of HEADS) p.dot(x + a * h + h * .02, y + b * h + h * .03, q * h);
   p.f(k); for (const [a, b, q] of HEADS) p.dot(x + a * h, y + b * h, q * h * .95);
@@ -149,10 +152,11 @@ function boat(p, x, y, k = 1) { const { c } = p; p.f("#0c1626", .22); p.dot(x, y
 function water(p, over, foot, glint) {
   const { c, L, half } = p, v = L.vars, deep = foot - LAKE, r = p.rand, g = c.createLinearGradient(0, LAKE, 0, foot);
   g.addColorStop(0, v["sky-3"]); g.addColorStop(.45, v.water); g.addColorStop(1, L.paint("#4f93b4")); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(-half, LAKE, half * 2, deep);
-  const n = 30; for (const o of over) for (let i = 0; i < n; i++) {
-    const t = i / n, y = LAKE + t * deep, from = LAKE - ((i + 1) / n) * deep * 1.9, sway = Math.sin(i * 2.1) * (.4 + t * 5), k = o.res;
-    c.globalAlpha = .72 * (1 - t * .62); if (from + o.top < 0) continue;
-    c.save(); c.translate(0, y + deep / n); c.scale(1, -1); c.drawImage(o.cv, 0, (from + o.top) * k, o.cv.width, ((deep * 1.9) / n) * k, -o.W / 2 + sway, 0, o.W, deep / n + .6); c.restore();
+  /* Each band begins and ends on a whole pixel, since two that overlap would rule a line across the water. */
+  const n = 30, res = over[0].res, snap = (i) => Math.round((LAKE + (i / n) * deep) * res) / res; for (const o of over) for (let i = 0; i < n; i++) {
+    const t = i / n, y = snap(i), tall = snap(i + 1) - y, from = LAKE - ((i + 1) / n) * deep * 1.9, sway = Math.sin(i * 2.1) * (.4 + t * 5), k = o.res;
+    c.globalAlpha = .72 * (1 - t * .62); if (from + o.top < 0 || tall <= 0) continue;
+    c.save(); c.translate(0, y + tall); c.scale(1, -1); c.drawImage(o.cv, 0, (from + o.top) * k, o.cv.width, ((deep * 1.9) / n) * k, -o.W / 2 + sway, 0, o.W, tall); c.restore();
   }
   c.globalAlpha = 1;
   /* The light's path on it, the wind's lines, and lily pads by the shore. */
@@ -207,7 +211,10 @@ export async function scenery(L, o, rest) {
     cabin(p, cx, LAKE - 4, 1); p.f(GRASS[L.season][0]); c.beginPath(); c.moveTo(-half, LAKE); for (let x = -half; x <= half + 14; x += 14) c.lineTo(x, LAKE - 2.4 - 2 * Math.sin(x / 40)); c.lineTo(half, LAKE); c.fill();
     p.warm(cx + 28, LAKE - 10, 110, .4);
   });
-  await put("lake", 80, 60, 29, (p) => { water(p, [out.far, out.ridge, out.shore], 60, o.light); boat(p, o.cabin - 34, LAKE + 12, .46); });
+  await put("lake", 80, 60, 29, (p) => { water(p, [out.far, out.ridge, out.shore], 60, o.light); });
+  /* The same water again, shown in bands that slide (foot.css), so that what stands in it breaks and mends. */
+  { const cv = document.createElement("canvas"), l = out.lake, box = document.createElement("div"); cv.width = l.cv.width; cv.height = l.cv.height; cv.getContext("2d").drawImage(l.cv, 0, 0); box.className = "foot-bands"; box.style.cssText = `left:50%;margin-left:${-W / 2}px;bottom:-60px;width:${W}px;height:140px`; cv.style.cssText = `width:${W}px;height:140px`; box.append(cv); out.ripple = { cv: box }; }
+  out.boat = plane(50, 14, 10, res, L, 30, (p) => boat(p, 0, 0, .46), o.cabin - 34, LAKE + 12);
   await put("trees", 300, 40, 41, (p) => {
     const { rand: r } = p; p.far = .1;
     const list = []; for (let i = 0; i < 64; i++) { const x = -1490 + i * 47 + r() * 24, a = Math.abs(x - o.mid); if (a > 300 && seen(x)) list.push([x, a, i, r()]); else { r(); } }
@@ -220,13 +227,22 @@ export async function scenery(L, o, rest) {
     /* A strip of shingle where the water stops. */
     const edge = (d) => { c.beginPath(); c.moveTo(-half, 330); for (let x = -half; x <= half + 8; x += 8) c.lineTo(x, bankAt(x) + d); c.lineTo(half, 330); c.closePath(); };
     p.f(L.snow ? "#b9c9da" : "#b9a27c"); edge(-5); c.fill(); p.f(L.snow ? "#eef4f9" : "#d9c49a"); edge(-2.6); c.fill(); c.globalAlpha = 1; c.fillStyle = g; edge(2); c.fill();
-    if (o.narrow || W < 1200) reeds(p, o.mid - 262, bankAt(o.mid - 262) + 3, 12); reeds(p, o.mid + 250, bankAt(o.mid + 250) + 3, 12); reeds(p, o.mid - 330, bankAt(o.mid - 330) + 3, 14);
     sward(p, bankAt, 176, W / 4.2, true);
     for (const [x, y, w] of [[-420, 60, 30], [330, 50, 26], [-690, 80, 40], [700, 74, 36], [1010, 60, 40], [-1040, 70, 34]]) rock(p, x, y, w);
     p.warm(o.fireAt, o.fireY, 430, .78 * fire, "255,150,66", 190);
     /* The words stand on the last of it. */
     const h = c.createLinearGradient(0, 120, 0, 190); h.addColorStop(0, v["land-2"] + "00"); h.addColorStop(1, v["land-2"]); c.globalAlpha = 1; c.fillStyle = h; c.fillRect(-half, 120, half * 2, 210);
   });
+  /* What moves on the ground (foot.css): the water's edge as it laps, two rows of grass, and the reeds, each
+     standing on its own x 0, y 0. */
+  await rest(); const near = (x) => bankAt(x) + 3, left = o.mid - (o.narrow || W < 1200 ? 262 : 330);
+  out.lap = plane(W, 12, 46, res, L, 71, (p) => { const { c, rand: r } = p; for (let i = 0; i < W / 26; i++) { const x = (r() - .5) * W, l = 8 + r() * 26; c.strokeStyle = "#ffffff"; c.globalAlpha = (L.night ? .16 : .5) * (.5 + r() * .5); c.lineWidth = 1 + r(); c.beginPath(); c.moveTo(x - l, bankAt(x - l) - 6.500); c.quadraticCurveTo(x, bankAt(x) - 7.500 - r() * 2, x + l, bankAt(x + l) - 6.500); c.stroke(); } });
+  for (const [name, y, size, seed] of [["blades1", 60, 11, 72], ["blades2", 102, 15, 73]]) out[name] = plane(W, 34, 10, res, L, seed, (p) => {
+    const { c, rand: r } = p, G = GRASS[L.season]; if (L.snow) return;
+    for (let i = 0; i < W / 24; i++) { const x = (r() - .5) * W, y0 = (r() - .5) * 9, h = size * (.8 + r() * .7); p.s(G[Math.floor(r() * 3)], 1.500); c.beginPath(); for (let j = -2; j <= 2; j++) { c.moveTo(x + j * 1.700, y0); c.quadraticCurveTo(x + j * 2, y0 - h * .6, x + j * h * .27, y0 - h * (1 - Math.abs(j) * .15)); } c.stroke(); }
+    if (fire) p.warm(o.fireAt, o.fireY - y, 400, .5, "255,150,66");
+  }, 0, y);
+  out.reeds1 = plane(110, 50, 8, res, L, 74, (p) => reeds(p, 0, 0, 13), o.mid + 250, near(o.mid + 250)); out.reeds2 = plane(110, 50, 8, res, L, 75, (p) => reeds(p, 0, 0, 14), left, near(left));
   if (W > 1560) await put("near", 420, 60, 47, (p) => { for (const [x, h] of [[-1260, 340], [-1030, 280], [-880, 370], [880, 350], [1050, 280], [1240, 370]]) if (seen(x, 100)) pine(p, x, 46, h, "#284f3e"); });
   return out;
 }
@@ -236,14 +252,10 @@ export async function scenery(L, o, rest) {
 export function yard(L, o) {
   return plane(1160, 520, 80, o.res, L, 61, (p) => {
     const { c, rand: r } = p, fire = o.fire ? 1 : 0, fy = -18, blob = (x, y, rx, ry) => { c.globalAlpha = L.night ? .34 : .2; c.fillStyle = "#0b0f1c"; p.dot(x, y, rx, ry); };
-    blob(-326, 4, 90, 10); broad(p, -332, 4, 404, 22);
+    blob(-326, 4, 90, 10); broad(p, -332, 4, 404, 22, "wood");
     if (fire) p.warm(122, -40, 560, .42, "255,146,64");
-    for (const [x, y, d] of [[-243, -190, 26], [-428, -196, 24], [-188, -206, 20]]) { p.s("#2b2b33", 1.2); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + d); c.stroke(); lantern(p, x, y + d + 4, 1.05, 84); }
-    /* The pole, and the lamps between it and the tree. */
+    for (const [x, y, d] of LANTERNS) p.glow(x, y + d + 13, 100, .3);
     p.f("#5b3d2a"); c.fillRect(234, -226, 7, 236); p.f("#8f6745"); c.fillRect(234, -226, 2.4, 236); blob(238, 9, 16, 3);
-    const lamps = (x0, y0, x1, y1, sag, n) => { const at = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)]; p.s("#2b2b33", 1.3); c.beginPath(); for (let i = 0; i <= 24; i++) { const q = at(i / 24); i ? c.lineTo(...q) : c.moveTo(...q); } c.stroke();
-      for (let i = 0; i < n; i++) { const [x, y] = at((i + .5) / n), k = o.feast === "lights" ? ["#ff7a66", "#ffd982", "#7fdccf", "#ffb3c6"][i % 4] : "#ffe0a0"; p.f("#2b2b33"); c.fillRect(x - 1.4, y, 2.8, 3); if (L.lamps > .2) { c.globalAlpha = 1; c.fillStyle = k; } else p.f(o.feast === "lights" ? k : "#fff3da"); p.dot(x, y + 5.6, 3.1, 3.6); p.glow(x, y + 5, 34, .5, o.feast === "lights" ? [1, 3, 5].map((q) => parseInt(k.slice(q, q + 2), 16)).join() : WARM); } };
-    lamps(-235, -255, 237, -220, 34, 18);
     /* Split wood, stacked. */
     blob(-352, 6, 60, 6); for (let row = 0; row < 3; row++) for (let i = 0; i < 6 - row; i++) { const x = -396 + i * 16 + row * 8, y = -5 - row * 14; p.f("#6b4630"); p.dot(x, y, 8, 7.4); p.f("#d3a670"); p.dot(x, y, 6.4, 5.9); p.s("#a87a4a", .9); c.beginPath(); c.arc(x, y, 3.4, 0, TAU); c.stroke(); } if (L.snow) { p.f("#f7fafc"); c.beginPath(); c.moveTo(-392, -40); c.quadraticCurveTo(-352, -58, -320, -40); c.quadraticCurveTo(-352, -44, -392, -40); c.fill(); }
 
@@ -251,20 +263,49 @@ export function yard(L, o) {
 
     /* The tripod and the kettle, lit from below. */
     blob(122, 6, 86, 12); p.s("#5d3f2b", 6.5); c.beginPath(); c.moveTo(60, 8); c.lineTo(126, -158); c.moveTo(186, 8); c.lineTo(118, -158); c.moveTo(122, -150); c.lineTo(136, -6); c.stroke(); p.s("#a57850", 2); c.beginPath(); c.moveTo(58.6, 7); c.lineTo(124, -156); c.moveTo(184, 7); c.lineTo(117, -156); c.stroke();
-    p.s("#c9b48c", 3.4); c.beginPath(); for (const y of [-150, -146, -142]) { c.moveTo(114, y); c.lineTo(130, y - 2); } c.stroke(); p.s("#33333d", 2); c.setLineDash([4, 2.4]); c.beginPath(); c.moveTo(122, -142); c.lineTo(122, -122); c.stroke(); c.setLineDash([]);
-    p.s("#33333d", 3.4); c.beginPath(); c.moveTo(104, -102); c.quadraticCurveTo(122, -138, 140, -102); c.stroke(); const pot = c.createLinearGradient(98, 0, 146, 0); pot.addColorStop(0, L.paint("#8b8a96")); pot.addColorStop(.35, L.paint("#565562")); pot.addColorStop(1, L.paint("#33323c")); c.globalAlpha = 1; c.fillStyle = pot; c.beginPath(); c.moveTo(101, -103); c.lineTo(143, -103); c.quadraticCurveTo(155, -76, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(90, -76, 101, -103); c.fill(); c.beginPath(); c.moveTo(143, -94); c.lineTo(159, -104); c.lineTo(163, -98); c.lineTo(148, -82); c.fill(); p.f("#6d6c79"); p.dot(122, -103, 21, 3.6); p.f("#33333d"); p.dot(122, -109, 3.4);
-    if (fire) { c.globalAlpha = 1; const u = c.createLinearGradient(0, -90, 0, -66); u.addColorStop(0, "rgba(255,140,60,0)"); u.addColorStop(1, "rgba(255,140,60,.62)"); c.fillStyle = u; c.beginPath(); c.moveTo(97, -88); c.lineTo(149, -88); c.quadraticCurveTo(150, -73, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(95, -73, 97, -88); c.fill(); }
+    p.s("#c9b48c", 3.4); c.beginPath(); for (const y of [-150, -146, -142]) { c.moveTo(114, y); c.lineTo(130, y - 2); } c.stroke();
     /* The crate, its mug, and the stump with the ax in it. */
-/* A keyboard has the crate to itself, and friends have the stump's place. */
+    /* A keyboard has the crate to itself, and friends have the stump's place. */
     if (o.board) crate(p, -262, -36, 104, 42); else {
     crate(p, -254, -34, 66, 38); p.f("#c8372d"); c.beginPath(); c.roundRect(-237, -52, 18, 18, 2.4); c.fill(); p.f("#ffffff", .22); c.fillRect(-235, -51, 3, 16); p.s("#c8372d", 3); c.beginPath(); c.arc(-218, -43, 5, -1.3, 1.3); c.stroke(); lantern(p, -203, -53, 1.05, 100);
     }
     if (!o.mates) {
     blob(278, 8, 34, 5); p.f("#6b4630"); c.beginPath(); c.moveTo(258, -18); c.lineTo(298, -18); c.quadraticCurveTo(299, 0, 307, 9); c.lineTo(250, 9); c.quadraticCurveTo(257, 0, 258, -18); c.fill(); p.f("#d3a670"); p.dot(278, -18, 20, 6); p.s("#a87a4a", 1); for (const q of [6, 12]) { c.beginPath(); c.ellipse(278, -18, q, q * .3, 0, 0, TAU); c.stroke(); } p.s("#a57850", 4); c.beginPath(); c.moveTo(280, -24); c.lineTo(304, -62); c.stroke(); p.fill("#9aa3ad", [[270, -26], [278, -38], [289, -31], [282, -19]]); p.fill("#d5dce2", [[270, -26], [272, -29], [284, -20], [282, -19]]); if (L.snow) { p.f("#f7fafc"); p.dot(272, -20, 12, 3); }
     }
-    sward2(p, r);
     if (fire) p.warm(122, fy, 330, .5, "255,150,66", 120);
   });
+}
+/* What hangs about the camp and moves in the air. Each is a picture of its
+   own that turns about the point it hangs by, which is its x 0, y 0. The
+   places are the yard's. */
+const LANTERNS = [[-243, -190, 26], [-428, -196, 24], [-188, -206, 20]];
+export const HANGS = { canopy: [-332, -178], ...Object.fromEntries(LANTERNS.map(([x, y], i) => [`lantern${i + 1}`, [x, y]])), sheen: [-60, 0], flap1: [-150, -120], flap2: [-150, -120], string: [1, -237], kettle: [122, -142], tufts: [0, 9] };
+export async function hangings(L, o, rest) {
+  const out = {}, WARMTH = "255,146,64";
+  if (L.leaf) out.canopy = plane(470, 280, 140, o.res, L, 61, (p) => {
+    broad(p, 0, 182, 404, 22, "leaf"); if (o.fire) p.warm(454, 138, 600, .3, WARMTH);
+    for (const [x, y, d] of LANTERNS) p.warm(x + 332, y + d + 191, 86, .34);
+    p.warm(110, -50, 90, .2);
+  });
+  await rest();
+  /* A string of small lamps from the oak to the pole. */
+  out.string = plane(560, 70, 110, o.res, L, 62, (p) => {
+    const { c } = p, n = 18, many = o.feast === "lights", at = (t) => [-236 + 472 * t, -18 + 35 * t + 136 * t * (1 - t)];
+    p.s("#2b2b33", 1.3); c.beginPath(); for (let i = 0; i <= 24; i++) { const q = at(i / 24); i ? c.lineTo(...q) : c.moveTo(...q); } c.stroke();
+    for (let i = 0; i < n; i++) { const [x, y] = at((i + .5) / n), k = many ? ["#ff7a66", "#ffd982", "#7fdccf", "#ffb3c6"][i % 4] : "#ffe0a0"; p.f("#2b2b33"); c.fillRect(x - 1.4, y, 2.8, 3); if (L.lamps > .2) { c.globalAlpha = 1; c.fillStyle = k; } else p.f(many ? k : "#fff3da"); p.dot(x, y + 5.6, 3.1, 3.6); p.glow(x, y + 5, 34, .5, many ? [1, 3, 5].map((q) => parseInt(k.slice(q, q + 2), 16)).join() : WARM); }
+  });
+  /* The kettle on its chain, the tent's two flaps, the light that crosses its long side as the cloth fills, and
+     the grass at the feet of things. */
+  out.kettle = plane(110, 12, 90, o.res, L, 66, (p) => { const { c } = p, fire = o.fire; c.translate(-122, 142); p.s("#33333d", 2); c.setLineDash([4, 2.4]); c.beginPath(); c.moveTo(122, -142); c.lineTo(122, -122); c.stroke(); c.setLineDash([]);
+    p.s("#33333d", 3.4); c.beginPath(); c.moveTo(104, -102); c.quadraticCurveTo(122, -138, 140, -102); c.stroke(); const pot = c.createLinearGradient(98, 0, 146, 0); pot.addColorStop(0, L.paint("#8b8a96")); pot.addColorStop(.35, L.paint("#565562")); pot.addColorStop(1, L.paint("#33323c")); c.globalAlpha = 1; c.fillStyle = pot; c.beginPath(); c.moveTo(101, -103); c.lineTo(143, -103); c.quadraticCurveTo(155, -76, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(90, -76, 101, -103); c.fill(); c.beginPath(); c.moveTo(143, -94); c.lineTo(159, -104); c.lineTo(163, -98); c.lineTo(148, -82); c.fill(); p.f("#6d6c79"); p.dot(122, -103, 21, 3.6); p.f("#33333d"); p.dot(122, -109, 3.4);
+    if (fire) { c.globalAlpha = 1; const u = c.createLinearGradient(0, -90, 0, -66); u.addColorStop(0, "rgba(255,140,60,0)"); u.addColorStop(1, "rgba(255,140,60,.62)"); c.fillStyle = u; c.beginPath(); c.moveTo(97, -88); c.lineTo(149, -88); c.quadraticCurveTo(150, -73, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(95, -73, 97, -88); c.fill(); } });
+  await rest();
+  const cloth = (d, k) => (p) => { const { c } = p; c.translate(150, 120); p.f(k); c.fill(new Path2D(d)); c.translate(-150, -120); p.warm(0, 96, 120, .3); };
+  out.flap1 = plane(130, 6, 136, o.res, L, 67, cloth("M-150-120Q-157-60-204 7H-184Q-154-54-150-120Z", "#fbe0a6")); out.flap2 = plane(130, 6, 136, o.res, L, 68, cloth("M-150-120Q-142-60-96 7H-112Q-146-54-150-120Z", "#b98a3e"));
+  out.sheen = plane(230, 150, 10, o.res, L, 69, (p) => { const { c } = p, g = c.createRadialGradient(40, -70, 8, 40, -70, 78); g.addColorStop(0, `rgba(255,240,205,${L.night ? .16 : .42})`); g.addColorStop(1, "rgba(255,240,205,0)"); c.translate(60, 0); c.clip(new Path2D("M-146-140Q-76-122-3-128Q22-60 46 6H-94Q-116-70-146-140Z")); c.translate(-60, 0); c.fillStyle = g; c.fillRect(-110, -150, 230, 160); });
+  out.tufts = plane(860, 26, 12, o.res, L, 70, (p) => { p.c.translate(0, -9); sward2(p, p.rand); p.c.translate(0, 9); if (o.fire) p.warm(122, -8, 330, .5, "255,150,66"); });
+  LANTERNS.forEach(([, , d], i) => { out[`lantern${i + 1}`] = plane(180, 70, 130, o.res, L, 63 + i, (p) => { const { c } = p; p.s("#2b2b33", 1.2); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, d); c.stroke(); lantern(p, 0, d + 4, 1.05, 80); }); });
+  return out;
 }
 function crate(p, x, y, w, h) { const { c } = p; for (let i = 0; i < 3; i++) { const a = y + (h * i) / 3; p.f(["#a4764c", "#94673f", "#875b37"][i]); c.fillRect(x, a, w, h / 3 - 1.4); p.f("#c99a68"); c.fillRect(x, a, w, 1.5); p.s("#6f4a2e", .8, .8); c.beginPath(); c.moveTo(x + 14, a + 6); c.quadraticCurveTo(x + w * .5, a + 4, x + w - 14, a + 7); c.stroke(); } p.f("#5b3d2a"); c.fillRect(x, y + h - 1.6, w, 1.6); for (const a of [x + 3, x + w - 11]) { p.f("#7a5233"); c.fillRect(a, y, 8, h); p.f("#b5855a"); c.fillRect(a, y, 1.6, h); p.f("#33333d"); for (const b of [.16, .5, .84]) p.dot(a + 4, y + h * b, 1); } if (p.L.snow) { p.f("#f7fafc"); c.beginPath(); c.roundRect(x - 2, y - 3, w + 4, 4.6, 2.3); c.fill(); } }
 /* Grass at the feet of things, so that nothing floats. */
@@ -286,7 +327,6 @@ function tent(p, fire, blob) {
   path("M-150-147Q-168-70-232 7H-88Q-128-72-150-147Z", "#f3cd84"); path("M-150-147Q-140-70-88 7H-108Q-142-66-150-147Z", "#d9a650");
   path("M-150-118Q-160-48-188 7H-112Q-140-48-150-118Z", "#2c2430");
   if (lit > .2) { const q = c.createLinearGradient(0, -110, 0, 8); q.addColorStop(0, `rgba(255,186,92,${.55 * lit})`); q.addColorStop(1, `rgba(255,224,150,${.98 * lit})`); c.globalAlpha = 1; c.fillStyle = q; c.fill(new Path2D("M-150-112Q-159-46-184 7H-116Q-141-46-150-112Z")); path("M-178 7Q-170-14-146-11Q-124-13-120 7Z", "#4c6fb5", .9); path("M-178 7Q-172-10-160-10Q-154-2-156 7Z", "#f3e8d2", .9); }
-  path("M-150-120Q-157-60-204 7H-184Q-154-54-150-120Z", "#fbe0a6"); path("M-150-120Q-142-60-96 7H-112Q-146-54-150-120Z", "#b98a3e"); p.s("#b8493c", 3); c.beginPath(); c.moveTo(-169, -44); c.lineTo(-181, -39); c.moveTo(-130, -44); c.lineTo(-119, -39); c.stroke();
   p.glow(-150, -30, 120, .42);
   if (L.snow) { path("M-158-147Q-150-162-138-151Q-70-136-4-141Q8-139 13-118Q2-112-6-120Q-20-112-36-119Q-58-112-78-121Q-98-114-116-127Q-130-122-140-134Q-150-128-158-147Z", "#f7fafc"); path("M-138-140Q-70-124 6-126L8-119Q-6-120-20-117Q-70-114-138-131Z", "#c9d8e8", .7); }
 }
