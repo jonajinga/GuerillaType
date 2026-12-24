@@ -8,6 +8,33 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Uranus lies on its side: its whole picture is turned, and the light with it (`light` in games/worlds-scene.js). The lands of Earth are our own rough drawing (games/worlds-land.js).
 - Dots that were placed by fixed steps fell into rows, on the Moon and on Mars too; they are now strewn (games/worlds-pencil.js, strew).
 
+## Release 922: the next key keeps its finger's color (2026-12-24)
+
+- On a build with keycaps, a case, or a board of its own, the rule for the next key set its cap to the plain color, over the finger's tint. So with Finger colors on, the one key whose color helps most was the one without it. The plain keyboard was right.
+- With Finger colors on, the next key now sets no fill. Its outline takes the legend's ink, worked out at 4.6:1 on every tint, and the case's ink goes around the base. With Finger colors off nothing changes.
+- `keyboard-one-for-one` read the A key in a text drawn at random, so it failed when the text began with "a". It now sets its text, and reads A as the next key and not, on six keyboards in both themes.
+## Release 921: 49 more books, 2,007 in all (2026-12-24)
+
+- The next 49 books from Project Gutenberg. First books by Bates, Chateaubriand, Freeman, Griffis, Holmes, Kremnitz, Leland, Maeterlinck alone, and Steel, and a book of tales by Bain; and gaps in Swift, Scott, Radcliffe, Disraeli, Bulwer-Lytton, Kingsley, Reade, Thackeray, Gissing, Hardy, Bennett, Galsworthy, Lawrence, Maugham, Hudson, Locke, Kant, Stevenson, Thoreau, George Sand, Mérimée, Wilder, Nexø, Chesnutt, Wharton, Melville, Brown, and London.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all; what they found was mended in the books' rows. The books were not read whole.
+- Left out: _The Ragged Trousered Philanthropists_, whose page has the whole text, first printed in 1955, and not the shorter book of 1914; _Gryll Grange_, whose page says "(Greek passage)" where the Greek should be; and _The Holy War_ and Berkeley's _Principles_, which are one unbroken chapter each.
+- _Colomba_ (release 910) gave 1897 as the year of its translation. The edition that could be found is of 1904, and it says so now.
+- plans/library-growth.md says what a book costs in files, and docs/data.md which words the dictionary's import holds back.
+
+## Release 920: the summit, a fourth place in Keep the Fire (2026-12-24)
+
+- The owner, shown still pictures of it (December 24, 2026): "yes, make the summit the fourth place". `PLACES.summit` in `games/fire-stage.js`: rock with cracks that wander and branch, a near edge that drops into pale cloud and reads at night by the moon on the lip and the fire's light where it is near, and the far side of the valley beyond.
+- Its hours: a second kept picture, of day's end, lies over the night's and is let go as the night deepens; while a round loads only day's end is painted, and the night is painted behind it, a piece at a time. Its cloud: two layers beyond the rock's edge, moved by the page's own compositor, still with motion reduced. Its dress: a paler coat on every creature (`coat`). Its sounds: two gusts of wind, low and seldom (`games/fire-sounds.js`).
+- A fourth picture in the Place row, drawn from the stage at day's end. Tonight stays in the clearing.
+- The game's gate: four places in parts 12 and 15, and the summit's hours, cloud and coat.
+
+## Release 919: three places in Keep the Fire (2026-12-24)
+
+- `PLACES` in `games/fire-stage.js`: the clearing, the river and the snow, read by the one painter (`createWood(canvas, { place })`). No place changes a rule. The clearing is painted as before: compared with the stage before the places at three sizes and with two fires, no pixel differs.
+- The start screen: the fire and the place are two pictures that each open their row (`games/folds.js`, the block Typing Race brought), in place of the row of four fire keys and its name. The seven pictures are drawn from the stage by `scripts/draw-fire-pictures.mjs`. The choices are kept as `preferences.fire` and `preferences.firePlace`. Tonight offers no place and is in the clearing.
+- Flashing, counted on a private page with the same stage at 60 frames to the second: four widths, four paces, three places, the short night and the watch, 336 windows; two a second at most, once, with 0.13 of a part going on to a third.
+- The game's gate: part 12 is the fire and the place, part 15 the places.
+
 ## Release 918: five worlds out of the dark (2026-12-24)
 
 - World by World, at /practice/world-by-world/ (plans/worlds.md): a typed story brings a world out of the dark, a thing for each line. The owner asked for "a planet offshoot" of Star by Star on December 24, 2026, and said "yes build it whole" of the sketch. The first five worlds are the Sun, the Moon, Mars, Jupiter, and Saturn. The other planets, the great moons, and one long trip come in batches.
@@ -197,6 +224,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+## The sentence at the foot of every page is shorter (2026-12-24)
+
+- The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
 
 ## The race chart's scale says no more than four speeds (2026-12-24)
 
