@@ -9,7 +9,7 @@ No company, product, or person is named. No line or caption says that a computer
 | 1. Bits | 0 and 1; patterns; a byte; the worth of a place; letters, grays, and sounds as numbers | Library of Congress on character sets and on sound; NASA on pixels and binary numbers |
 | 2. Memory | places and addresses; reading and writing; two old ways to keep a bit; what is lost with the power; the sizes; copies | NASA's history of computers in spaceflight, and its glossary; National Archives on copies |
 | 3. Logic | true and false as 1 and 0; NOT, AND, and OR; the table of 4 cases; gates and transistors; brackets; adding | a book of 1854 on the laws of thought, for 1 and 0; Library of Congress and National Library of Medicine on searching, for AND, OR, and NOT; NASA's guide to chips |
-| 4. Programs | to come | |
+| 4. Programs | a list of instructions, in order; languages and the compiler; variables, loops, and IF; bugs and debugging | NASA's history of computers in spaceflight, with its glossary and its page on a language; its pages on Voyager and on the shuttle |
 | 5. Networks | to come | |
 | 6. The web | to come | may want a page on a host that is refused here, w3.org |
 
@@ -36,3 +36,9 @@ No company, product, or person is named. No line or caption says that a computer
 - A logic gate is said to "allow voltages to pass through". It puts out a new one of its own, by its rule.
 - The guide to chips uses "gate" for two things: a logic gate, and a part inside one transistor. We use the first alone.
 - The old book calls 1 "the Universe" and 0 "Nothing" for groups of things. It is in its later chapters that 1 is true and 0 is false.
+- Machine code is called "the actual binary language of the computer itself". A machine has no language of its own. It has patterns that make it do things.
+- A "higher order language" is said to have translated programs. A program did that.
+- A compiler is said to "accept" statements. They go in.
+- One page has 1012 errors for every 1,000 lines. It is 10 to 12: the dash was lost.
+- The same glossary gives a kilobyte as 1,024 bytes, where two other pages give 1,000.
+- NASA's laboratory has lessons on coding for schools, which refuse automated visitors. They were not read.

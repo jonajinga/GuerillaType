@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 914: a red panda, a cart, and a card with a 2 on it (2026-12-24)
+
+- How computers work's fourth unit, Programs, for age 11 and up (art/stories/programs.mjs, art/subjects/computers-programs.mjs). Twelve lines, six terms, and six questions, from seven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-programs.md). The garden is 5 stones by 5, and every stone and facing of the cart, for each list of cards, was worked out by a small script and checked against the drawing.
+
 ## Release 913: a beaver, a duck, and a lamp at the landing (2026-12-24)
 
 - How computers work's third unit, Logic, for age 11 and up (art/stories/logic.mjs, art/subjects/computers-logic.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies and one old book, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-logic.md). Every button, path, lamp, and bit is worked out from the tables of NOT, AND, and OR, and no wire is bright up to a gap. The adder is a true one of four gates.

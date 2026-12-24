@@ -21,7 +21,7 @@ Somebody who had not written it opened the pages, read the words before anything
 - **1 byte at each address** is so on this wall, and in nearly every computer now. It was not so in the old ones that the sources tell of: there an address held a longer run of bits, 39 in one and 16 in another.
 - **"Most quick memory".** The rings and the woven wire kept their bits with no power, so the line does not say "all".
 - **Dark lamps with no power are not 0s.** The board keeps no byte at all.
-- **1,000 or 1,024.** A caption says that some people count the second, and no question turns on it.
+- **1,000 or 1,024.** A caption says that some people count the second, and no question turns on it. The glossary at the back of NASA's book on computers in spaceflight (Appendix I, read later for Programs) gives 1,024, so the caption has a page. It is no source of the line, which says 1,000.
 - **The dark does not frighten.** The lamp dims, the moon comes up on the snow, and the lamp comes back.
 
 What no page says, and the reader knows only of themselves: "most"; that a place holds 1 byte in most machines today; that no storage lasts forever; that memory cards are storage; and every byte in the picture, which was worked out.
