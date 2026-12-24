@@ -55,6 +55,19 @@ The judgments the plan rests on, to be tested against sources:
 - (J) Praise for what was done ("You found them all") serves better than praise of the child, and clocks, streaks, and prizes turn play into a test.
 - (J) A voice that speaks over every key becomes noise; a child listens to one that speaks seldom.
 
+**Questions a source must settle**, kept here so that the reading is short when the hosts are open. A host that refuses automated visitors is left alone.
+
+| Question | What in the plan rests on it |
+|---|---|
+| Hand span and key size: at what age can a hand rest on four keys and reach the rows above and below | The test in Rest, and the ages of stages 3 to 6 |
+| The age at which teaching the right fingers pays, and what is worth doing before it | Any finger in stages 1 and 2; Two bumps from about 6 to 7 |
+| How long and how often a young child should sit at it | Lessons of three to five minutes; Done for today after three |
+| Mistakes: showing the right answer at once, against marking the wrong one; looking at the keys | No word, sound, or mark for a mistake; looking is allowed |
+| Praise and prizes: praise of the work against praise of the child; clocks, streaks, and rewards | The one sentence at the end; no coins, XP, speed, or streak |
+| Reading readiness: letter names and shapes, capitals and small letters, and whether finding a key helps a child learn a letter | The order of letters in stage 2; the capital with its small letter; word and picture |
+| A voice that speaks seldom against one that speaks throughout | The table of when the voice speaks |
+| Time at a screen for ages 4 to 8, with a grown person beside the child | Sit beside them the first time; the kind stop |
+
 ## The plan
 
 ### The idea
