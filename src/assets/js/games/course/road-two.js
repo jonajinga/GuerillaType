@@ -8,7 +8,7 @@
 import { person } from "../scenery/kit.js";
 import { light, plane, sheet, sprite, film, still, skyOn, css, mulberry32, TAU } from "./paint.js";
 import { makeCar } from "./cars.js";
-import { LANDS, later, TALL, ROAD, SEA, COATS, HAIR, SKIN } from "./lands.js";
+import { LANDS, later, planks, TALL, ROAD, SEA, COATS, HAIR, SKIN } from "./lands.js";
 import { gate, seaOn, stripOn } from "./road.js";
 import { layRails, drawTrain } from "./train.js";
 
@@ -74,20 +74,20 @@ export function createRoadForTwo(host, { drivers, paints, reduced = false }) {
     t += dt;
     two.forEach((o, i) => {
       /* Home, the first car stops farther on, so that both can be seen. */
-      const want = o.home ? LEN + (o.home === 1 ? 196 : 70) : at[i] * LEN, was = o.u; o.u += (want - o.u) * (1 - Math.exp(-dt * (o.home ? 2.4 : 3.4)));
+      const want = o.home ? LEN + (o.home === 1 ? 176 : 50) : at[i] * LEN, was = o.u; o.u += (want - o.u) * (1 - Math.exp(-dt * (o.home ? 1.5 : 3.4)));
       const v = dt > 0 ? (o.u - was) / dt : 0, dv = v - o.v; o.v += dv * Math.min(1, dt * 9); o.roll += o.u - was + (o.slip > 0.4 ? dt * 260 : 0); o.key -= dt; o.slip = Math.max(0, o.slip - dt * 3.2);
       o.hop += o.hopV * dt; o.hopV -= 520 * dt; if (o.hop < 0) { o.hop = 0; o.hopV = 0; }
       o.tilt += (Math.max(-1, Math.min(1, dv / 420)) * -0.05 + (reduced ? 0 : Math.sin(t * 34 + i) * 0.03 * o.slip) - o.tilt) * Math.min(1, dt * 16);
     });
     const was = train.u; train.u = tr * LEN; train.v = dt > 0 ? (train.u - was) / dt : 0; lead = Math.max(two[0].u, two[1].u); state.v = Math.max(two[0].v, two[1].v); state.near = Math.max(0, 1 - Math.abs(LEN - lead) / 700);
-    const aim = over ? LEN + 130 - W * 0.17 : lead - Math.min(Math.abs(two[0].u - two[1].u), W * 0.4); cam += (Math.max(0, aim) - cam) * Math.min(1, dt * (over ? 2.4 : 5));
+    const aim = lead - Math.min(Math.abs(two[0].u - two[1].u), W * 0.4); cam += (Math.max(0, aim) - cam) * Math.min(1, dt * 2.6);
     /* With less motion the land stands still: the cars drive across a view,
        and near its edge the next view takes its place. */
     if (reduced && !over) { const span = W * 0.4; cam = Math.max(0, Math.floor(Math.min(lead, LEN) / span) * span - W * 0.1); }
     /* The land blurs as it slides past, which keeps what is fine in it from
        flickering, and comes clear slowly. It goes by the sight, and not by
        a car, which leaps ahead of it at each key. */
-    const pan = dt > 0 ? Math.abs(cam - seenAt) / dt : 0; seenAt = cam; drift += (pan - drift) * Math.min(1, dt * 4); const want = reduced ? 0 : smooth(26, 70, drift); haste += (want - haste) * Math.min(1, dt * (want > haste ? 9 : 1.4)); if (planes) for (const q of ["near", "rails", "town", "hills"]) planes[q].soft(haste);
+    const pan = dt > 0 ? Math.abs(cam - seenAt) / dt : 0; seenAt = cam; drift += (pan - drift) * Math.min(1, dt * 4); const want = reduced ? 0 : smooth(14, 44, drift); haste += (want - haste) * Math.min(1, dt * (want > haste ? 9 : 1.4)); if (planes) for (const q of ["near", "rails", "town", "hills"]) planes[q].soft(haste);
     for (const p of bits) { p.t += dt; if (p.t < 0) continue; p.x += (p.vx + Math.sin(t * 3 + p.a) * 26) * dt; p.y = Math.min(-24, p.y + p.vy * dt); p.a += dt * 4; }
   }
 
@@ -110,7 +110,7 @@ export function createRoadForTwo(host, { drivers, paints, reduced = false }) {
     const near = end > -300 && end < W + 300, high = bits.length > 0; if (near !== crowd.on) { crowd.on = near; crowd.cv.style.display = near ? "" : "none"; } if (high !== fx.on) { fx.on = high; fx.cv.style.display = high ? "" : "none"; }
     if (Math.abs(t - fxAt) > 0.05) { fxAt = t; if (near) people(units(crowd), X0); if (high) fall(units(fx), X0); }
   }
-  function people(g, X0) { const up = state.near > 0.12 ? 1 : 0.1; for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(t * 5 + f.at)) * 5 * up * state.near; if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(t * 6 + f.at)) }); } }
+  function people(g, X0) { const up = state.near > 0.12 ? 1 : 0.1; g.save(); g.globalAlpha = 1 - 0.88 * haste; for (const f of folk) { const x = X0 + f.x, hop = reduced ? 0 : Math.abs(Math.sin(t * 5 + f.at)) * 5 * up * state.near; if (x > -30 && x < W + 30) person(g, k, x, -ROAD + 1 - hop, f.s, { ...f.o, up: up * (reduced ? 0.8 : 0.75 + 0.25 * Math.sin(t * 6 + f.at)) }); } g.restore(); planks(g, k, Math.max(-10, X0 + folk[0].x - 26), W + 10, -ROAD + 3); }
   function fall(g, X0) { for (const p of bits) if (p.t > 0) { const e = Math.abs(Math.cos(p.a * 1.7)); g.save(); g.translate(X0 + p.x, p.y); g.rotate(p.a); g.fillStyle = k(p.k); g.fillRect(-4, -2.6 * e - 0.5, 8, 5.2 * e + 1); g.restore(); } }
 
   /* All of it on one canvas, as it stands at this moment, which is how the
