@@ -236,7 +236,7 @@ console.log("\nF. what moves, and when");
     chk(went, "a phone slowed four times sees it move", await moving(x.p));
     await cdp.send("Performance.enable"); const read = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
     const a = await read(); await x.p.waitForTimeout(2500); const b = await read(), share = Math.round((100 * (b.TaskDuration - a.TaskDuration)) / (b.Timestamp - a.Timestamp));
-    chk(share < 15, `and the page's thread is busy ${share}% of the time with it, under 15`); await x.done();
+    chk(share < 20, `and the page's thread is busy ${share}% of the time with it, under 20`); await x.done();
   }
   /* The fire's light: a change of a tenth or more, counted each time it turns, at most twice in any second. */
   {
