@@ -13,16 +13,27 @@ const TABLES = {
   city: { chords: [[146.8, 174.6, 220, 261.6, 293.7, 349.2, 440, 523.3], [116.5, 174.6, 233.1, 261.6, 293.7, 349.2, 466.2, 523.3], [130.8, 174.6, 220, 261.6, 349.2, 392, 440, 523.3], [130.8, 196, 246.9, 261.6, 293.7, 392, 493.9, 523.3]], bass: [73.4, 58.3, 87.3, 65.4], echo: 1.5, dark: 4.6 },
   space: { chords: [[164.8, 185, 246.9, 277.2, 329.6, 370, 493.9, 554.4], [146.8, 220, 246.9, 293.7, 329.6, 440, 493.9, 587.3], [185, 220, 277.2, 329.6, 370, 440, 554.4, 659.3], [138.6, 207.7, 246.9, 277.2, 329.6, 415.3, 493.9, 554.4]], bass: [41.2, 55, 46.2, 34.6], echo: 2.8, dark: 2.1 },
 };
+/* The hiss and the echo, reckoned sample by sample while the round loads, since
+   on a slow phone the reckoning would hold up the first key. */
+const RATE = 48000;
+function reckon(T) {
+  const noise = new Float32Array(RATE * 2), n = Math.floor(RATE * T.echo);
+  for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 2 - 1;
+  const echo = [0, 1].map(() => { const d = new Float32Array(n); let low = 0; for (let i = 0; i < n; i++) { const s = i / RATE; low += (Math.random() * 2 - 1 - low) * (0.55 * Math.exp(-s * T.dark) + 0.04); d[i] = low * Math.exp((-s * 5) / T.echo) * Math.min(1, s * 80); } return d; });
+  return { noise, echo };
+}
+const laid = (c, sides) => { const b = c.createBuffer(sides.length, sides[0].length, c.sampleRate); sides.forEach((d, i) => b.copyToChannel(d, i)); return b; };
 /* `bus` is the shell's (games/sounds.js, bus): the context and where sounds go,
    under the Game sounds switch and its volume, or null while none may play. */
 export function createSkySound(set = "city", bus0 = () => null) {
-  const T = TABLES[set]; let c = null, bus, wet, noise, voices = 0, bed = null, t0 = 0, fed = 0;
+  const T = TABLES[set], raw = reckon(T); let c = null, bus, wet, noise, voices = 0, bed = null, t0 = 0, fed = 0;
+  /* The echo joins a moment after the first key, for the same reason. */
   function ready() {
     const to = bus0(); if (!to) return false; if (c === to.c) return true;
     c = to.c; voices = 0; bed = null; t0 = c.currentTime;
     bus = c.createGain(); const squeeze = c.createDynamicsCompressor(); squeeze.threshold.value = -18; squeeze.knee.value = 12; squeeze.ratio.value = 7; squeeze.attack.value = 0.003; squeeze.release.value = 0.18; const lid = c.createWaveShaper(), curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 1.4); lid.curve = curve;
-    bus.connect(squeeze); const echo = c.createConvolver(), n = Math.floor(c.sampleRate * T.echo), b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let low = 0; for (let i = 0; i < n; i++) { const s = i / c.sampleRate; low += (Math.random() * 2 - 1 - low) * (0.55 * Math.exp(-s * T.dark) + 0.04); d[i] = low * Math.exp((-s * 5) / T.echo) * Math.min(1, s * 80); } } echo.buffer = b; wet = c.createGain(); wet.gain.value = set === "city" ? 0.5 : 0.85; wet.connect(echo); echo.connect(squeeze); squeeze.connect(lid); lid.connect(to.out);
-    noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return true;
+    bus.connect(squeeze); const ctx = c; wet = c.createGain(); wet.gain.value = set === "city" ? 0.5 : 0.85; setTimeout(() => { const echo = ctx.createConvolver(); echo.buffer = laid(ctx, raw.echo); wet.connect(echo); echo.connect(squeeze); }, 250); squeeze.connect(lid); lid.connect(to.out);
+    noise = laid(c, [raw.noise]); return true;
   }
   const chordAt = (at) => Math.floor(Math.max(0, at - t0) / 6.4) % 4, chord = () => T.chords[chordAt(c.currentTime)];
   const env = (at, peak, attack, ms, pan, send) => { const e = c.createGain(); e.gain.setValueAtTime(0.0001, at); e.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + attack); e.gain.exponentialRampToValueAtTime(0.0001, at + ms); let out = e; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); e.connect(p); out = p; } out.connect(bus); if (send) { const s = c.createGain(); s.gain.value = send; out.connect(s); s.connect(wet); } return e; };

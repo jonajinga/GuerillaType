@@ -96,7 +96,7 @@ export function createGuardStage(box, { hour = "dusk", reduced = false, slots, l
     /* The end: a lantern goes up for every word shot down. */
     end({ won, count }) { ended = { won, t: 0, count: Math.min(90, count), sent: 0 }; falls.clear(); mood = won ? "proud" : "tired"; moodFor = 99; level = 0; charge = 0; aimTo = 0; if (won) { cheer = 5; state.forEach((s, i) => { s.want = 1; if (s.up) s.wave = -i * 0.16; }); } if (reduced) for (let i = 0; i < ended.count; i++) { const l = lantern(i, 9); l.y = l.stay; lanterns.push(l); } },
     get ended() { return ended; }, get spare() { return spare; }, get flying() { return shots.length + bits.count + rings.filter((r) => !r.still).length + ribbons.length; }, set(standing) { standing.forEach((up, i) => { if (!up) { state[i].up = 0; state[i].down = 9; } }); if (w) layBare(); }, colors(k) { look = k; },
-    draw(dt, view) { t += dt; step(dt); paint(dt, view); },
+    draw(dt, view) { t += dt; dt = Math.min(dt, 0.25); step(dt); paint(dt, view); },
     remove() { cv.remove(); },
   };
   const lantern = (i, age = 0) => ({ x: w * (0.04 + 0.92 * ((i * 0.618) % 1)), y: h - (BANK + 6 + rand() * 40) * S, v: (74 + rand() * 96) * Math.max(0.7, S), s: (0.95 + rand() * 0.8) * Math.max(0.7, S), age, stay: h * (0.07 + ((i * 0.377) % 1) * 0.42), at: rand() * 6, c: rand() < 0.7 ? "#ffb95c" : "#ff8f5a" });

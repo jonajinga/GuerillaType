@@ -171,7 +171,8 @@ console.log("\n## 3. Typing a word");
   const { ctx, p, errors, requests } = await game("classic", { rate: 2 });
   const s0 = await until(p, (s) => s.words.length >= 2, 15000);
   chk(!!s0, "two words are falling", JSON.stringify(s0 && { words: s0.words.length }));
-  chk(!requests.some((r) => /\/assets\/vendor\//.test(r.url)), "the stage is all our own, with no library");
+  /* Every page loads the tooltips' library; the stage loads none of its own. */
+  chk(!requests.some((r) => /\/assets\/vendor\/(?!tippy-)/.test(r.url)), "the stage is all our own, with no library");
   /* A round's anonymous totals, posted to the account service and answered
      by the stand-in above, send a record and load nothing. */
   const foreign = requests.filter((r) => ["script", "stylesheet", "fetch", "xhr"].includes(r.type) && !r.url.startsWith(ORIGIN + "/") && !THIRD_PARTY_HOSTS.has(new URL(r.url).hostname) && !r.url.startsWith("data:") && !(r.method === "POST" && new URL(r.url).pathname === "/totals/run"));
@@ -225,18 +226,19 @@ console.log("\n## 4. Classic: a word that lands, and every city down");
   let under = null;
   if (hit && before) under = hit.standing.filter((x) => !x).length === 1 && hit.cities === 5;
   chk(!!hit && under && hit.lost === 1, "a word that lands brings down the tower under it", JSON.stringify(hit && { landed: hit.landed, standing: hit.standing }));
-  /* The ink along the top edge of each plate, as a share of its width:
-     whole for a word that can do harm, broken for one that cannot. */
+  /* The top edge of each plate, read across: a dash and its gap are 7 px, so a
+     broken edge turns from dark to light about twice in every 7 px, and a whole
+     one hardly ever. Given as turns for each dash there would be. */
   const edges = { spent: [], live: [] };
   for (const t0 = Date.now(); Date.now() - t0 < 15000 && (await stateOf(p)) === "play" && !(edges.spent.length >= 3 && edges.live.length >= 3); ) {
     const seen = await p.evaluate(() => {
       const c = document.querySelector(".gx-sky__canvas"), x = c.getContext("2d"), k = c.width / c.clientWidth;
       return window.__ttGame.snapshot().words.filter((w) => w.p > 0.05 && w.p < 0.8).map((w) => {
         let most = 0;
-        for (let dy = -3; dy <= 3; dy++) {
-          const d = x.getImageData(Math.round((w.label.x + 6) * k), Math.round((w.label.y + dy) * k), Math.round((w.label.w - 12) * k), 1).data; let ink = 0;
-          for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128 && d[i] < 225) ink++;   // empty canvas reads as black
-          most = Math.max(most, ink / (d.length / 4));
+        for (let dy = -4; dy <= 4; dy++) {
+          const d = x.getImageData(Math.round((w.label.x + 6) * k), Math.round((w.label.y + dy) * k), Math.round((w.label.w - 12) * k), 1).data; let turns = 0, side = 0;
+          for (let i = 8; i < d.length; i += 4) if (Math.abs(d[i] - d[i - 8]) > 40 && Math.sign(d[i] - d[i - 8]) !== side) { side = Math.sign(d[i] - d[i - 8]); turns++; }
+          most = Math.max(most, turns / (d.length / 4 / k / 7));
         }
         return [w.spent, most];
       });
@@ -244,7 +246,7 @@ console.log("\n## 4. Classic: a word that lands, and every city down");
     for (const [spent, ink] of seen) edges[spent ? "spent" : "live"].push(ink);
     await p.waitForTimeout(60);
   }
-  chk(edges.spent.length >= 1 && edges.spent.every((v) => v < 0.85) && edges.live.length >= 1 && edges.live.every((v) => v > 0.95), "a word on its way to a city already down has a dashed edge, and no other has", JSON.stringify({ spent: edges.spent.slice(0, 5), live: edges.live.slice(0, 5) }));
+  chk(edges.spent.length >= 1 && edges.spent.every((v) => v > 1.4) && edges.live.length >= 1 && edges.live.every((v) => v < 0.7), "a word on its way to a city already down has a dashed edge, and no other has", JSON.stringify({ spent: edges.spent.slice(0, 5), live: edges.live.slice(0, 5) }));
   const ended = await waitState(p, "end", 60000);
   await p.waitForTimeout(250);
   const e = await p.evaluate(() => ({

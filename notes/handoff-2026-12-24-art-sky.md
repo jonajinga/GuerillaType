@@ -1,20 +1,27 @@
 # Handoff: the sky games' new stages (December 24, 2026)
 
-Branch `task/art-sky`, from `task/train-13`. The brief is `plans/games-art.md`. Step 2, the playable trial, is done; step 3, the owner's play, is next. Nothing is in the site.
+Branch `task/art-sky`, from `task/train-13` with `task/fireworks-shells` merged in. The brief is `plans/games-art.md`. Skyline Guard and Star Shooter are both built into the site on this branch. Nothing is merged: the owner plays the trial page first.
 
 ## What is here
 
-- `art/trials/sky/`: both games on new stages, with the live rules files, their sounds, and a page that plays today's games beside them. `node art/trials/sky/build.mjs` writes it to `.cache/sky-trial/index.html`.
-- `guard-stage.js` and `stars-stage.js` know no rule. Each game file has the shape of the live one (`create(api, mode)`), so building in is a move and not a rewrite.
-- The scenery's `parts.js` is read from `task/fireworks-shells` while it is not on this branch. `kit.js` and `light.js` are used as they are; no shared file was changed.
+- **Guard:** `games/skyline.js` joins the parts, `skyline-stage.js` draws, and `skyline-place.js` paints the city at its four hours. The rules file is as it was; "cities" are "towers" wherever a reader sees them, and saved bests keep their key.
+- **Star Shooter:** `games/stars.js`, `stars-stage.js`, `stars-place.js`, with three ships. The rules file is as it was.
+- **Shared by both:** `sky-sound.js` (the sounds), `picks.js` and the `g.picks` row in `game-shell.njk` (the pictures on a start screen), `own-figure.js` (the player's own gorilla), and in `scenery/` the new `flight.js`, `look.js`, and `end.js`. No scenery file that was there before is changed.
+- **The gate:** `npm run sky-stage` measures flashing, speed, the words, and the asteroids. It needs no build and takes about two minutes. `scripts/draw-game-picks.mjs` draws the start pictures again.
+- **The trial:** `art/trials/sky/` still builds its page, with the games as they were beside the new ones. The site's versions have moved on from it.
 
 ## Learned
 
-- Recoil at 16 keys a second is a flicker. Each shot throws the ship less the sooner it follows the last.
-- A backdrop that leans must follow slowly, or bright rings flash behind the ship.
+- A spring stepped a long way at once flies apart. After a stall the ship spun wildly, and a longer step froze the page. Springs now go in short steps, and a drawn step is never more than a quarter of a second.
+- Measure flashing in more than one round. Settings that passed one seed failed two of the next three.
+- Fast typing is what flashes: bolts, recoil, and flames all soften the sooner one shot follows the last.
 - Without a graphics chip the paint is the cost, not the script. Kept pictures are laid point for point, and light is laid only where it lands.
-- Measure speed in a late wave with a long streak. The first wave alone passed when the game did not.
+- Measure speed in a late wave with a long streak.
+- The hiss and the echo are reckoned while the round loads, since doing it at the first key held that key up.
 
-## Not done
+## Open
 
-What the player wears, the screen reader's check, Star Shooter's other places, a listen to the sounds by a person, a real phone, and the gates (nothing is in the site to check). Several players in Guard: the stage takes any list of words, but it draws one launcher.
+- `npm run calm`: the pictures on Guard's start screen are four more controls, 18 against a ceiling of 14, and Star Shooter's are three more. A ceiling rises only with the owner's word.
+- The two What's new files are `release-tba-*`; whoever merges gives them their numbers.
+- Nobody has listened to the sounds, played on a real phone, or gone through either game by hand with a screen reader.
+- Several players in Guard: the stage takes any list of words, but it draws one launcher.

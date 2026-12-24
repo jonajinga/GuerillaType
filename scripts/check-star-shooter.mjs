@@ -217,7 +217,7 @@ console.log("\n## 3, 4. The libraries; typing a word");
   const { ctx, p, errors, requests } = await game("classic");
   const s0 = await until(p, (s) => s.rocks.length >= 2, 15000);
   chk(!!s0, "two asteroids are on screen", JSON.stringify(s0 && { rocks: s0.rocks.length }));
-  chk(!requests.some((r) => /\/assets\/vendor\//.test(r.url)), "the stage is all our own, with no library");
+  chk(!requests.some((r) => /\/assets\/vendor\/(?!tippy-)/.test(r.url)), "the stage is all our own, with no library");
   const foreign = requests.filter((r) => ["script", "stylesheet", "fetch", "xhr"].includes(r.type) && !r.url.startsWith(ORIGIN + "/") && !THIRD_PARTY_HOSTS.has(new URL(r.url).hostname) && !r.url.startsWith("data:"));
   chk(foreign.length === 0, "no script or data from another server", JSON.stringify(foreign.map((r) => r.url)));
   if (s0) {
