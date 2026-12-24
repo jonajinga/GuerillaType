@@ -503,7 +503,7 @@ async function browserHalf(B) {
     await page.waitForFunction(() => localStorage.getItem("tt:list-order:quotes"), null, { timeout: 15000 }).catch(() => {});
     const rows = await page.evaluate(() => new Set(JSON.parse(localStorage.getItem("tt:list-order:quotes") || "[]")).size);
     const count = await page.evaluate(() => document.getElementById("quotes-count").textContent.trim());
-    chk(/no longer on the site/.test(note), "the quotes list says the quote that link opened is no longer on the site", note);
+    chk(/no longer here/.test(note), "the quotes list says the quote that link opened is no longer on the site", note);
     chk(rows === a.length && count.startsWith(`${a.length.toLocaleString("en-US")} quotes`), "the list holds every quote on the site and says how many, from the data", `${rows} rows, "${count}"`);
 
     /* A profile's marks on a gone quote are let go quietly there. */

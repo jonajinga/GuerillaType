@@ -311,7 +311,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   <footer class="book-reader__footer">
     <div class="book-reader__type">
       <button type="button" class="btn" id="book-type-page">Type this page</button>
-      <button type="button" class="btn btn--icon" id="book-reset-page" hidden aria-label="Reset this page" data-tip="Reset this page: take the typed mark off its paragraphs. The rest of the {{ noun }} keeps its marks.">{% inlineSvg "eraser" %}</button>
+      <button type="button" class="btn btn--icon" id="book-reset-page" hidden aria-label="Reset this page" data-tip="Reset this page: take the typed mark off its paragraphs. The rest keeps its marks.">{% inlineSvg "eraser" %}</button>
     </div>
     <nav class="book-reader__nav" aria-label="Chapters and pages">
       <label class="visually-hidden" for="book-chapter-select">Chapter</label>
@@ -731,7 +731,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     if (!keys.length) return;
     const ok = await confirmModal({
       title: "Reset this page?",
-      message: `This takes the typed mark off ${keys.length} paragraph${keys.length === 1 ? "" : "s"} on this page. The rest of the {{ noun }} keeps its marks.`,
+      message: `This takes the typed mark off ${keys.length} paragraph${keys.length === 1 ? "" : "s"} on this page. The rest keeps its marks.`,
       confirmLabel: "Reset page",
       danger: true,
     });

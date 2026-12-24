@@ -333,7 +333,7 @@ if (!B) {
     p3.on("pageerror", (e) => errors.push(`${p3.url().replace(B, "")}: ${String(e).slice(0, 120)}`));
     await p3.goto(`${B}/library/?gone=1`, { waitUntil: "load" });
     const line = await p3.waitForSelector("#library-gone:not([hidden])", { timeout: 15000 }).then((el) => el.innerText()).catch(() => "");
-    chk(/no longer in the library/.test(line), "the library says the book that link opened is gone", line);
+    chk(/no longer here/.test(line), "the library says the book that link opened is gone", line);
     await p3.goto(`${B}/library/`, { waitUntil: "load" });
     chk(await p3.isHidden("#library-gone"), "and says nothing without such a link");
     const marks = await p3.evaluate(async (s) => {

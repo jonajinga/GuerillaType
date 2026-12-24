@@ -595,7 +595,7 @@ const PROSE = (word) => Array.from({ length: 40 }, (_, i) => `${word} sentence $
       over: [!!m.fileTooLarge("a.md", "", 48_000_001), !!m.fileTooLarge("a.docx", "", 100_000_001), !!m.fileTooLarge("notes", "text/plain", 50_000_000)],
     };
   });
-  chk(out.text === "This file is 61.2 MB, and a text file may be 48 MB. Split it, or paste the part you want.",
+  chk(out.text === "This file is 61.2 MB, and a file may be 48 MB. Split it, or paste the part you want.",
     "a text file past 48 MB is refused with its size and the limit", JSON.stringify(out.text));
   chk(out.pdf === "This file is 310 MB, and a file may be 100 MB. Split it, or paste the part you want.",
     "a PDF past 100 MB is refused with its size and the limit", JSON.stringify(out.pdf));

@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## One way to say a thing (2026-12-24)
+
+- The words of the interface had passed their ceiling with the new games. About twenty sentences that were said in two or more ways are said in one: a file that could not be read, a full browser, a link to something gone, the eight achievements for every mode of a game, the way on to the next part, and the notes of the readers and the Ciphers.
+- The languages at the foot of the drills are one list on every page, with the page's own language marked and not a link.
+
 ## Release 938: Coming to Light (2026-12-24)
 
 - plans/coming-to-light.md. A game in which a picture comes up as its true story is typed: games/light.js, light-sheet.js, light-stories.js, light-day.js, light-sounds.js, and pages/coming-to-light-boot.js. Three ways to take shape (`preferences.lightWay`), and mistakes kept blurred if asked (`preferences.lightBlur`, off). The last frame is the picture's own file, which `npm run coming-to-light` compares point for point in each way.

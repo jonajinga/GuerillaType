@@ -28,8 +28,7 @@ const REASONS = [
 /* What went wrong, in words, and what to do next. */
 function reasonText(err, page) {
   const code = err && err.code;
-  if (page && code === "not_found") return "That page is no longer there, so there is nothing to report.";
-  if (code === "not_found") return "That run is no longer there, so there is nothing to report.";
+  if (code === "not_found") return "It is no longer there, so there is nothing to report.";
   if (code === "self") return "That is your own run.";
   if (code === "rate_limited") return "That is enough reports for today. Try again tomorrow.";
   return `${errorText(err)}`;
@@ -55,7 +54,7 @@ export function openReportRun({ kind, id, handle, say = () => {}, opener = docum
       <div class="glist glist--inset"><div class="glist__rows" role="radiogroup" aria-label="Reason">
         ${REASONS.map(([v, words], k) => `<label class="glist__row"><span class="glist__label">${words}</span><input type="radio" name="reason" value="${v}"${k === 0 ? " checked" : ""}></label>`).join("")}
       </div></div>
-      <p class="info-modal__hint">Only the site's owner sees it, marked as yours. The ${page ? "page" : "run"} stays up until it has been looked at.</p>
+      <p class="info-modal__hint">Only the site's owner sees it, marked as yours. It stays up until it has been looked at.</p>
       <p class="info-modal__hint" role="status" data-note hidden></p>
       <div class="info-modal__actions">
         <button type="button" class="btn" data-cancel>Cancel</button>

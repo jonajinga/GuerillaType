@@ -249,7 +249,7 @@ export function attachReader(R) {
       + `<section aria-labelledby="hl-panel-hs"><h3 id="hl-panel-hs" class="hl-panel__h">${found.length === 1 ? "1 highlight" : `${found.length} highlights`}</h3>`
       + (found.length ? list : `<p class="hl-panel__empty">None yet. Select words in the text and choose a style, or press <kbd>H</kbd> on a paragraph.</p>`)
       + `</section>`
-      + (lost.length ? `<section aria-labelledby="hl-panel-lost"><h3 id="hl-panel-lost" class="hl-panel__h">Not found in the current text</h3><p class="hl-panel__empty">The text changed since these were made. Each is kept with its words and its note: Find it again, then select the passage it belongs to.</p><ol class="hl-panel__list">${lost.map((r) => itemHtml(r, true)).join("")}</ol></section>` : "")
+      + (lost.length ? `<section aria-labelledby="hl-panel-lost"><h3 id="hl-panel-lost" class="hl-panel__h">Not found in the current text</h3><p class="hl-panel__empty">The text changed since these were made. Each is kept with its words and its note.</p><ol class="hl-panel__list">${lost.map((r) => itemHtml(r, true)).join("")}</ol></section>` : "")
       + `<div class="hl-panel__foot">${hs.length || tn ? `<button type="button" class="btn btn--small" data-export="md">${icon("download")}<span>Export as Markdown</span></button><button type="button" class="btn btn--small" data-export="txt">${icon("download")}<span>Export as plain text</span></button>` : ""}${all}</div>`
       + `</div>`;
   }

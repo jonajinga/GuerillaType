@@ -67,7 +67,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 {#- A book withdrawn from the library (src/assets/js/engine/gone-books.js):
     its old address leads here with ?gone=1 (src/_redirects), and
     pages/library-boot.js shows this line. #}
-{% if pagination.pageNumber == 0 %}<p class="lib-gone" id="library-gone" role="status" hidden>The book that link opened is no longer in the library. Pick another from the list below.</p>{% endif %}
+{% if pagination.pageNumber == 0 %}<p class="lib-gone" id="library-gone" role="status" hidden>What that link opened is no longer here. Pick another from the list below.</p>{% endif %}
 {% call lc.bar(cfg) %}<a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
 {% if pagination.pageNumber == 0 %}
 {% import "partials/shelf.njk" as shelfUi %}

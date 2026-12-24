@@ -3202,7 +3202,7 @@ async function buildText() {
     if (state.bookPage != null) {
       const start = starts[state.bookPage];
       const slice = start == null ? [] : ch.paragraphs.slice(start, state.bookPage + 1 < starts.length ? starts[state.bookPage + 1] : ch.paragraphs.length);
-      if (!slice.length) return "This book has no such page. Open the book's page and choose where to start.";
+      if (!slice.length) return "That place is not in this book. Open the book's page and choose where to start.";
       state._pageParaIds = slice.map((p) => p.id);
       // Cumulative end-cursor for each paragraph in the joined target
       // (paragraphs are joined with one space). Used at finish time to
@@ -3223,7 +3223,7 @@ async function buildText() {
     const para = state.bookParaId
       ? ch.paragraphs.find((p) => p.id === state.bookParaId)
       : ch.paragraphs[0];
-    if (!para) return "This chapter has no such paragraph. Open the book's page and choose where to start.";
+    if (!para) return "That place is not in this book. Open the book's page and choose where to start.";
     state._pageParaIds = [para.id];
     /* Its end, as on a page. Without it the finish handler read a
        missing end as 0, and marked the paragraph typed however little
@@ -3787,7 +3787,7 @@ function lettersCardHtml(out) {
        lessons to go on, while the next letter waits. */
     out.next && under ? nextLetterLine(out.est) : "",
   ].filter(Boolean).join(" ");
-  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${wholeAccuracy(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
+  const cell = (r) => (r.conf == null ? `<td colspan="3">Not enough presses yet: ${Math.round(r.n)} of ${Letters.MIN_PRESSES}.</td>` : `<td class="r">${htmlEscape(sp(r.wpm))}</td><td class="r">${wholeAccuracy(r.acc)}%</td><td class="r">${Math.round(r.conf * 100)}%</td>`);
   const table = `<table class="letters-table"><caption class="sr-only">Each unlocked ${one}</caption><thead><tr><th scope="col">${one === "letter" ? "Letter" : "Key"}</th><th scope="col" class="r">Speed</th><th scope="col" class="r">Accuracy</th><th scope="col" class="r">Confidence</th></tr></thead><tbody>${open.map((r) => `<tr${r.state === "focus" ? ` class="letters-table__focus"` : ""}><th scope="row">${htmlEscape(r.ch)}${r.state === "focus" ? ` <span class="letters-table__tag">focus</span>` : ""}</th>${cell(r)}</tr>`).join("")}</tbody></table>`;
   /* One block, centered like the rest of the card (release 201; the owner's
      approval of 28 November 2026): its title, every letter of the
@@ -7263,14 +7263,12 @@ function renderResults(r) {
     } else if (isWiki() && !paraMode) {
       /* A Wikipedia article's pages are its sections, and a long one is
          typed in parts: the next is a part of this page, or the next page. */
-      const nx = nextBookPos();
-      const inPage = !!(nx && nx.ch === (state.bookCh || 0));
       const parts = wikiParts() > 1;
-      row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : inPage ? "Go on to the next part of this page." : "Go on to the next page of this article.", true));
+      row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : "Go on to the next part.", true));
       row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
     } else {
     const ownBook = isCustomBook(state.bookSlug);
-    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : ownBook && paraMode ? "Go on to the next part of this text." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : ownBook && state._pace === "chapter" ? "Go on to the next chapter of this text." : `Go on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : ownBook && paraMode ? "Go on to the next part." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : ownBook && state._pace === "chapter" ? "Go on to the next part." : `Go on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? `Type this ${ownBook ? "part" : "paragraph"} again from the start.` : ownBook && state._pace === "chapter" ? "Type this chapter again from the start." : "Type this page again from the start."));
     }
     if (isStory() || isSpeech() || isPlay()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
