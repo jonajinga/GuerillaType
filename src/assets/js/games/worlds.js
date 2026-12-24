@@ -49,7 +49,7 @@ export default {
   id: "worldbyworld",
   sounds,
   ownsLine: true,
-  needed: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:'",
+  needed: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,:'-",
   hud: () => [{ id: "lines", label: "Lines" }],
   formatScore: (n, unit) => speedText(n, unit),
   speedMode: () => true,

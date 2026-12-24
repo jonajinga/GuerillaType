@@ -624,7 +624,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    each a key, its picture on a night of its own in every theme. */
 .wbw{max-width:72rem;margin:0 auto}
 .gx:is([data-state="count"],[data-state="play"],[data-state="pause"],[data-state="loading"]) ~ .wbw{display:none}
-.wbw__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--space-4)}
+.wbw__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(6.25rem,11vw,9.5rem),1fr));gap:var(--space-4) var(--space-3)}
 .wbw__list li{margin:0}
 .wbw__list button{display:grid;grid-template-rows:auto 1fr auto;gap:var(--space-1);width:100%;height:100%;padding:0 0 var(--space-2);border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
 .wbw__list canvas{display:block;width:100%;aspect-ratio:1;border-radius:var(--radius);background:#0a1024}

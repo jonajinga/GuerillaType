@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 924: six more worlds (2026-12-24)
+
+- World by World: Mercury, Venus, Earth, Uranus, Neptune, and Pluto, ten lines each, so eleven worlds in all, offered in their order out from the Sun (plans/worlds.md). Every line was read again against its page by a reader who had not written it: one was wrong and seven were loosened or made plainer (art/worlds/sources.json).
+- Uranus lies on its side: its whole picture is turned, and the light with it (`light` in games/worlds-scene.js). The lands of Earth are our own rough drawing (games/worlds-land.js).
+- Dots that were placed by fixed steps fell into rows, on the Moon and on Mars too; they are now strewn (games/worlds-pencil.js, strew).
+
 ## Release 923: one run, one friend, one text, one collection (2026-12-24)
 
 - Each looked at with only one of it, at 390 px and at 1440 (the owner's aim: draw it, or leave it out). On Stats after one run, By kind of typing, Errors, Letters and words, and Library were tiles with only a name. Four now say something true from the first run ("1 of 7 days", "Word lists", "0 wrong keys", "0 missed words"), and Library waits until a text of the library is begun, as Endurance and Games do. With no run in the last 30 days, which left most of the tiles empty for somebody coming back, the figures are of all time. From 1024 px the reports are a list, where a name needs no figure, so the early ones show only on the tiles.

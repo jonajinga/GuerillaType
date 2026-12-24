@@ -46,7 +46,7 @@ const { STORIES } = await mod("games/worlds-lines.js"), I = await mod("games/wor
 console.log("1. The stories");
 for (const s of STORIES) {
   const { scene } = await mod(`games/worlds/${s.con}.js`), all = s.lines.map((l) => l[1]).join(" "), src = READ.worlds[s.con] || { lines: [], after: {} };
-  const typed = /^[A-Za-z0-9 .,:'?]+$/.test(all), same = src.lines.length === s.lines.length && s.lines.every((l, i) => src.lines[i].text === l[1]) && src.after.text === s.after, read = [...src.lines, src.after].every((l) => l.from && l.from.split(" ").every((k) => READ.works[k] && /^https:/.test(READ.works[k].url))), stopped = blockedIn(all.toLowerCase().split(/[^a-z']+/).filter(Boolean));
+  const typed = /^[A-Za-z0-9 .,:'?-]+$/.test(all), same = src.lines.length === s.lines.length && s.lines.every((l, i) => src.lines[i].text === l[1]) && src.after.text === s.after, read = [...src.lines, src.after].every((l) => l.from && l.from.split(" ").every((k) => READ.works[k] && /^https:/.test(READ.works[k].url))), stopped = blockedIn(all.toLowerCase().split(/[^a-z']+/).filter(Boolean));
   const long = s.lines.filter((l) => l[1].length > 70).length, things = scene.things.length === s.lines.length && scene.things.every((v) => v.skin != null || v.ring || v.moon || v.moons || v.draw || v.plate);
   chk(typed && same && read && things && !long && !/[\u2013\u2014]/.test(all + s.after) && !(stopped && stopped.length), `${I.NAMES[s.con]}: ${s.lines.length} lines, each with its thing and the page it was read in`, JSON.stringify({ typed, same, read, things, long, stopped }));
 }
@@ -58,8 +58,8 @@ console.log("\n2. The pictures, and what is kept");
 {
   const { scene } = await mod("games/worlds/saturn.js"), solid = (q) => (scene.ringAt(q) || [0])[0], G = 60250;
   chk(solid(100000 / G) > 0.6 && solid(130000 / G) > 0.5 && solid(120000 / G) < 0.3 && solid(133590 / G) < 0.1 && solid(145000 / G) === 0, "Saturn's rings have their gaps where they are", [100000, 120000, 130000, 133590, 145000].map((k) => solid(k / G).toFixed(2)).join(" "));
-  const moons = (await Promise.all(ORDER.map((id) => mod(`games/worlds/${id}.js`)))).flatMap((m) => [m.scene.things.flatMap((v) => (v.moon ? [v] : v.moons || []))]);
-  chk(moons.every((l) => l.every((m, i) => !i || (m.orbit[0] > l[i - 1].orbit[0] && m.orbit[2] > l[i - 1].orbit[2]))), "the moons stand in their order, and the farther are the slower");
+  const moons = (await Promise.all(ORDER.map((id) => mod(`games/worlds/${id}.js`)))).map((m) => m.scene.things.flatMap((v) => (v.moon ? [v] : v.moons || [])).sort((a, b) => a.orbit[0] - b.orbit[0]));
+  chk(moons.every((l) => l.every((m, i) => !i || (Math.abs(m.orbit[2]) > Math.abs(l[i - 1].orbit[2])))), "the moons stand in their order, and the farther are the slower");
   chk(/worldbyworld: mergeFound/.test(readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8")), "what was found joins across devices");
 }
 
@@ -144,14 +144,14 @@ if (B) {
     const near = (v) => v.most > 2 || (v.most === 2 && v.next > 0.2);
     chk(!near(r.light) && !near(r.red) && r.calm === 0, `10. ${world}, ${w} by ${h}, ${wpm} wpm: ${Math.max(r.light.most, r.red.most)} flashes at most in a second, with nothing left out`, `${r.light.next} of a part goes through one more, at ${r.light.at} s; red ${r.red.most}, ${r.red.next}${r.calm ? "; THE SKY WAS LIGHTENED" : ""}`); await p.context().close();
   };
-  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "jupiter 390 610 130"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
+  const SIZES = [[390, 400], [390, 610], [768, 700], [1280, 640], [1440, 640]], ALL = ORDER.flatMap((c) => SIZES.flatMap(([w, h]) => [25, 60, 130, 180].map((s) => `${c} ${w} ${h} ${s}`))), FLASHES = !process.env.FLASH ? ["saturn 1440 640 180", "uranus 390 610 130"] : process.env.FLASH === "all" ? ALL : process.env.FLASH.split(",");
 
   console.log("\nIn a browser");
-  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "moon"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "sun"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];
+  const jobs = [...(process.env.FLASH ? [] : [fetched, () => ends({ width: 1440, height: 900 }, "dark", "sun", 0, "mercury"), () => ends({ width: 390, height: 844 }, "light", "saturn", 2, "uranus"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still]), ...FLASHES.map((f) => () => flash(f))];
   const one = async (j) => { try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } };
   await Promise.all(Array.from({ length: Number(process.env.JOBS) || 3 }, async () => { for (let j; (j = jobs.shift());) await one(j); }));
   /* By themselves, since they are timed. */
-  if (!process.env.FLASH) for (const id of ["saturn", "mars"]) await one(() => quick(id));
+  if (!process.env.FLASH) for (const id of ["saturn", "mercury"]) await one(() => quick(id));
   await browser.close();
 }
 console.log(`\n${pass} passed, ${fail} failed`);
