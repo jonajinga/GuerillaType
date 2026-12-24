@@ -11,7 +11,7 @@ gameId: starbystar
 {% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
 {#- The chart (assets/js/games/constellations-chart.js), drawn by the page's
     script. The maps are pictures; the list under them has every
-    constellation that can be typed, with the same facts in words. -#}
+    constellation found and the next three, and All opens the rest. -#}
 <section class="sbs" id="sbs" aria-labelledby="sbs-title">
   <header class="sbs__head"><h2 id="sbs-title">The chart of the sky</h2><p class="sbs__found" id="sbs-found"></p></header>
   <div class="sbs__maps" id="sbs-maps">
@@ -20,5 +20,6 @@ gameId: starbystar
   </div>
   <p class="sbs__said" id="sbs-said" role="status"></p>
   <ul class="sbs__list" id="sbs-list"></ul>
+  <button type="button" class="btn sbs__all" id="sbs-all" aria-label="All constellations with a story" hidden>All</button>
 </section>
 <script type="module" src="/assets/js/pages/star-by-star-boot.js?v={{ cssVersion }}"></script>

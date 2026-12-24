@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-starbystar", "phone", "The Star by Star start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, and a wide button that starts Orion.", "The Star by Star start screen on a phone." %}
+{% guideShot "game-starbystar", "phone", "The Star by Star start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named One constellation, Northern night, and Southern night with One constellation chosen, and a wide button that starts Orion.", "The Star by Star start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-starbystar", "computer", "The Star by Star start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, and a wide button that starts Orion.", "The Star by Star start screen on a computer." %}
+{% guideShot "game-starbystar", "computer", "The Star by Star start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named One constellation, Northern night, and Southern night with One constellation chosen, and a wide button that starts Orion.", "The Star by Star start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -16,9 +16,17 @@
 1. Press **Start with Orion**, or the name of whichever constellation is offered. The next one offered is the next you have not found.
 2. Type the line under the sky, its capitals and its punctuation too. Each right key lifts the firework.
 3. The line's last key bursts it, and its star stays. The next line is ready at once.
-4. After the last line, look at the figure for as long as you like, up to 14 seconds. Press <kbd>Enter</kbd> or **Go on** for the round's last screen.
+4. After the last line, look at the figure for as long as you like, up to 14 seconds, or about 6 in a night. Press <kbd>Enter</kbd> or **Go on** for the round's last screen.
 
 There is no clock, and nothing can be lost.
+
+### A night's sky
+
+**Northern night** and **Southern night** run from nightfall to dawn, in five minutes of typing. You type the constellations that are up tonight, one after another, and the ones that set first come first. Each stands as it truly does at that hour, so in the south Orion is on his head. The bar above the sky shows the time of night, by the sun. The night waits while you look at a finished figure.
+
+The northern sky is seen from halfway between the equator and the pole, about as far north as Madrid or New York, and the southern from about as far south as Cape Town or Sydney. The date is your device's.
+
+Dawn ends the night. A figure half made keeps its stars for the score, but only a whole one goes on the chart.
 
 ### Clear stars and haze
 
@@ -28,13 +36,15 @@ A star's size never depends on your typing. It is the star's true brightness.
 
 ### The chart of the sky
 
-Under the start screen, and under the round's last screen, is a chart of all {{ starStories.all }} constellations in two maps, north and south. The ones you have found stand out with their pictures. The rest are faint. {{ starStories.stories.length }} have a story to type so far. Press one on the chart, or in the list under it, to type it.
+Under the start screen, and under the round's last screen, is a chart of all {{ starStories.all }} constellations in two maps, north and south. The ones you have found stand out with their pictures. The rest are faint. {{ starStories.stories.length }} have a story to type so far. Press one on the chart to type it. The list under the chart holds the ones you have found and the next three, and **All** opens the rest.
 
 The places and the brightness of the stars come from the records of Wikidata, which are in the public domain. The lines that join them and the pictures were drawn for this game. The fine dust around the stars is only dust.
 
 ### How Star by Star is scored
 
-The score is your speed, from the first key to the last star. The time you spend looking at the figure is not counted. Your best over every constellation is the game's personal best, and the list under the chart keeps your best in each.
+In **One constellation** the score is your speed, from the first key to the last star. The time you spend looking at the figure is not counted. Your best over every constellation is the mode's personal best, and the list under the chart keeps your best in each.
+
+In a night the score is the number of stars you place, and the north and the south each keep a best.
 
 ### Where the stories come from
 

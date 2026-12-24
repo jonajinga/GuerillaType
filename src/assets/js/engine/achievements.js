@@ -276,7 +276,7 @@ export const GAME_KEYS = {
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
   fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
   fire: ["fire-short", "fire-long", "fire-calm"],
-  starbystar: ["starbystar-figure"],
+  starbystar: ["starbystar-figure", "starbystar-north", "starbystar-south"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */
 export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"]];
@@ -1563,6 +1563,7 @@ export const ALL_ACHIEVEMENTS = [
   { id: "fire-all-modes", name: "Every night", desc: `Finish a night in each of the ${countWord(GAME_KEYS.fire.length)} modes of Keep the Fire.`, group: "Keep the Fire", test: (p) => playedAll(p, GAME_KEYS.fire), requires: fromGame },
   { id: "starbystar-first", name: "First light", desc: "Type a whole constellation in Star by Star.", group: "Star by Star", test: (p) => figuresFound(p) >= 1, requires: fromGame },
   { id: "starbystar-8", name: "Eight lights", desc: "Find eight constellations in Star by Star.", group: "Star by Star", test: (p) => figuresFound(p) >= 8, requires: fromGame },
+  { id: "starbystar-dawn", name: "Until dawn", desc: "Type through a night of Star by Star.", group: "Star by Star", test: (p) => gameSum(p, GAME_KEYS.starbystar, "wins") >= 1, requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only

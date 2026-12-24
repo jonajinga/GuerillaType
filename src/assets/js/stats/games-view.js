@@ -118,7 +118,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
       tr.dataset.mode = mode.key;
       const name = make("th", "game-stats__mode", mode.ghost ? `Ghost at ${inUnit(`${mode.ghost} wpm`, unit)}` : mode.label);
       name.scope = "row";
-      const score = !row.best ? "None yet" : ["race", "starbystar"].includes(game.id) ? speedText(row.best, unit) : Math.round(row.best).toLocaleString();
+      const score = !row.best ? "None yet" : ["race", "starbystar"].includes(game.id) && !mode.counts ? speedText(row.best, unit) : Math.round(row.best).toLocaleString();
       const cells = [
         ...(game.scores === false ? [] : [score]),
         row.rounds.toLocaleString(),

@@ -301,14 +301,15 @@ export default withPlaceIcons([
     newest: true,
     url: "/practice/star-by-star/",
     icon: "star",
-    /* One mode, so the end card's button leads back to the chart. */
-    changeLabel: "Chart of the sky",
     rule: "Type a line, and a firework leaves a star where it belongs.",
     goal: "Type the story of a constellation. Each line puts one of its stars in the sky.",
     hook: "Each line of a story sends up a firework that leaves a star. Type them all, and the constellation shows itself.",
     why: "It trains you to type whole sentences steadily, because a clean line leaves a clear star.",
     modes: [
       { id: "figure", key: "starbystar-figure", label: "One constellation", line: "One story, a line for each star, with no clock. Nothing is lost." },
+      /* `counts`: its score is a number, where the game's own is a speed. */
+      { id: "north", key: "starbystar-north", counts: true, label: "Northern night", line: "Five minutes from nightfall to dawn, with the constellations that are up tonight, seen from the north." },
+      { id: "south", key: "starbystar-south", counts: true, label: "Southern night", line: "The same night, seen from the south." },
     ],
     aliases: {},
     howto: [
@@ -316,6 +317,7 @@ export default withPlaceIcons([
       "A wrong key is counted and not typed. A line with no wrong key leaves a clear star, and one with a wrong key leaves its star in haze.",
       "When the last star is up, the lines join and the figure shows itself. Press <kbd>Enter</kbd> to go on.",
       "The score is your speed from the first key to the last star.",
+      "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
       "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
     ],
   },

@@ -210,7 +210,10 @@ export function runGame(game) {
      quiet sweep, plans/quiet.md, section 7): the best under the name,
      and nothing there before there is one. The line under the tabs is
      shown only to say why a mode cannot start yet. */
-  const scoreText = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
+  /* A game's score is a speed, or it is points. One whose modes differ
+     (Star by Star) says which are which (`speedMode`). */
+  const isSpeed = (id = mode) => !!game.formatScore && (!game.speedMode || game.speedMode(id));
+  const scoreText = (n, id = mode) => (isSpeed(id) ? game.formatScore(n, UNIT) : n.toLocaleString());
   function paintModes() {
     el.modes.forEach((b) => {
       const id = formOf(b.dataset.gxMode);
@@ -220,7 +223,7 @@ export function runGame(game) {
       b.toggleAttribute("data-blocked", !!block);
       const slot = b.querySelector("[data-gx-best]");
       const score = readBest(id).score;
-      const html = score ? `<span class="visually-hidden">, personal best </span>${esc(scoreText(score))}` : "";
+      const html = score ? `<span class="visually-hidden">, personal best </span>${esc(scoreText(score, id))}` : "";
       if (slot && slot.innerHTML !== html) slot.innerHTML = html;
     });
     const block = game.modeBlocked && game.modeBlocked(mode, { readBest });
@@ -670,7 +673,7 @@ export function runGame(game) {
     mountKeyboard();
     layout();
     el.arena.querySelector(".gx-hud__mode").textContent = modeOf(mode).label;
-    el.hudBest.textContent = readBest(mode).score ? (game.formatScore ? game.formatScore(readBest(mode).score, UNIT) : readBest(mode).score.toLocaleString()) : "None yet";
+    el.hudBest.textContent = readBest(mode).score ? scoreText(readBest(mode).score) : "None yet";
     buffer = ""; bad = false;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {}, rights: [], lost: [], missed: {} };
     api.pace = hasPace(mode) ? paceOf(getActive(), keyOf(mode)) : null;
@@ -956,16 +959,16 @@ export function runGame(game) {
     el.endTitle.textContent = title;
     /* Typing Race's score is its speed, so the card says it once, exact,
        and has no row for it. */
-    el.endScore.innerHTML = game.formatScore
+    el.endScore.innerHTML = isSpeed()
       ? `<span class="gx-end__big">${esc(speedText(wpm, UNIT))}</span>`
-      : `<span class="gx-end__big">${score.toLocaleString()}<span class="gx-end__unit"> points</span></span>`;
+      : `<span class="gx-end__big">${score.toLocaleString()}<span class="gx-end__unit"> ${esc(sum.unit || "points")}</span></span>`;
     const scoreSaid = el.endScore.textContent.trim();
     /* The score counts up as the card comes, and it alone: a setting such as
        the pace is not earned (plans/motion-2.md, M8). */
     countUp([el.endScore.querySelector(".gx-end__big")]);
     const rows = [
       ["Accuracy", keys ? acc + "%" : "Nothing typed"],
-      ...(game.formatScore ? [] : [["Speed", speedText(wpm, UNIT)]]),
+      ...(isSpeed() ? [] : [["Speed", speedText(wpm, UNIT)]]),
       ...(sum.rows || []),
     ];
     /* A round won says so in the good color (December 12, 2026). */
@@ -992,12 +995,12 @@ export function runGame(game) {
         + `</table>`;
     }
     const after = readBest(mode);
-    const fmt = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
+    const fmt = (n) => scoreText(n);
     const bestText = isBest
       ? (before.score ? `Your last best was ${fmt(before.score)}.` : newBest ? "Your first personal best in this mode." : "Your first score in this mode.")
       /* A race's best is kept in whole wpm, so a round as fast is level
          with it, whatever its decimals. */
-      : game.formatScore && kept && counts && score === after.score ? "Level with your personal best, to the whole wpm."
+      : isSpeed() && kept && counts && score === after.score ? "Level with your personal best, to the whole wpm."
         : after.score ? `Your personal best: ${fmt(after.score)}.` : "";
     /* The round's service points (util/service-line.js) and a Service
        milestone's quiet line (engine/service.js, milestoneLine). */
@@ -1029,7 +1032,7 @@ export function runGame(game) {
       el.endQuiet.hidden = !(quiet && lib && lib.quietHtml);
       el.endQuiet.innerHTML = el.endQuiet.hidden ? "" : lib.quietHtml(quiet);
     }
-    say(`${title}. ${scoreSaid}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}${game.formatScore ? "" : `, speed ${rows[1][1]}`}.${earned.length ? " Achievement earned." : ""}`, { only: true });
+    say(`${title}. ${scoreSaid}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}${isSpeed() ? "" : `, speed ${rows[1][1]}`}.${earned.length ? " Achievement earned." : ""}`, { only: true });
     /* A game may mark a new personal best its own way (Star Shooter's
        fireworks); it is told whether motion is reduced. */
     if (newBest) {
@@ -1043,7 +1046,7 @@ export function runGame(game) {
            off, the show at a game's end is quiet too. */
         return m.celebrateBest({
           prefs, host: el.end, quiet: !sounds.on,
-          deed: { now: score, prev: before.score, unit: "", figure: big ? fmt(score) : "", gain: game.formatScore || !before.score ? "" : (score - before.score).toLocaleString("en-US") },
+          deed: { now: score, prev: before.score, unit: "", figure: big ? fmt(score) : "", gain: isSpeed() || !before.score ? "" : (score - before.score).toLocaleString("en-US") },
         });
       }).catch(() => {});
     }

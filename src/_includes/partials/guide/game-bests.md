@@ -24,7 +24,7 @@ high -> best
 - Any other kept round whose score is higher than your best in that mode sets your best.
 {% endguideFlow %}
 
-The score is the same number the round showed: points in every game but two. In Typing Race it is your speed in a win, and in Star by Star your speed over a whole constellation, both in your speed unit. Typing Golf's best is the points of the round, up to a perfect card.
+The score is the same number the round showed: points in every game but two. In Typing Race it is your speed in a win, and in Star by Star's One constellation your speed over the whole figure, both in your speed unit. A night in Star by Star scores its stars. Typing Golf's best is the points of the round, up to a perfect card.
 
 ### What a game best is not
 

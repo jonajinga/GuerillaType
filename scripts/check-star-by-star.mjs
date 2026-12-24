@@ -15,10 +15,17 @@
         being one; a space before a line costs nothing; the best speed, the
         most stars clear and the count are kept, and never go down; the
         next figure is the first not found; two devices join.
+     A night: the sun stands where it does on four days of the year; a
+        figure is highest when it crosses the south, and leans as it rises
+        and sets; Orion is upright in the north and on his head in the
+        south; no figure is told that is not up while one is; one not yet
+        told comes first; and the night has figures all year in both
+        places.
    In a browser:
      4. A figure to its end at 1440 dark and at 390 light: the picture, the
         words, Enter and only the end card; what the profile keeps; the
-        chart's count; the next figure from its button; no error.
+        chart's count; the list and its All; the next figure from its
+        button; no error.
      5. A wrong key: haze, and the end card says how many are clear.
      6. By ear: each line is said as it comes, and the name at the end.
      7. Every line of every story whole and in view at 320, 390 and 1440,
@@ -26,6 +33,8 @@
      8. Less motion: nothing flies, and the figure is still made.
      9. Flashing (WCAG 2.3.1, lib/flash.mjs), at 200 words a minute: no part
         of the view flashes more than three times in any second.
+    10. A night in the north and one in the south, from figure to figure to
+        dawn: the score is its stars, and what was made whole is kept.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-star-by-star.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -84,6 +93,19 @@ console.log("\n3. The rules");
   const merge = readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8"); chk(/starbystar: mergeStarByStar/.test(merge), "what was found joins across devices");
 }
 
+console.log("\n3b. A night");
+{
+  const N = await mod("games/constellations-night.js"), figures = STORIES.map((s) => FIGURES.find((f) => f.con === s.con)), ori = figures.find((f) => f.con === "Ori"), day = (m, d) => new Date(Date.UTC(2026, m - 1, d, 12));
+  const suns = [[3, 20, 0, 0], [6, 21, 90, 23.4], [9, 23, 180, 0], [12, 21, 270, -23.4]].map(([m, d, ra, dec]) => { const [a, b] = N.sun(day(m, d)); return Math.abs(((a - ra + 540) % 360) - 180) < 1.2 && Math.abs(b - dec) < 0.6; });
+  chk(suns.every(Boolean), "the sun is where it is at the two equinoxes and the two solstices");
+  const north = N.stands(ori.ra, ori.dec, 40, ori.ra), south = N.stands(ori.ra, ori.dec, -35, ori.ra), rise = N.stands(ori.ra, ori.dec, 40, ori.ra - 60), set = N.stands(ori.ra, ori.dec, 40, ori.ra + 60);
+  chk(Math.abs(north.high - (50 + ori.dec)) < 0.01 && Math.abs(north.lean) < 0.01 && Math.abs(Math.abs(south.lean) - Math.PI) < 0.01 && rise.lean < -0.4 && set.lean > 0.4, "Orion stands upright in the north, on his head in the south, and leans as he rises and sets");
+  let bad = [], few = [];
+  for (const place of ["north", "south"]) for (let m = 1; m <= 12; m++) { const n = N.nightOf({ date: day(m, 15), place, figures }), told = []; for (let k = 0; k < 1; k += 0.14) { const up = n.up(k).map((f) => f.con), f = n.pick(k, told); if (up.length > 1 && !up.includes(f.con)) bad.push(`${place} ${m} ${f.con} down`); if (up.some((c) => !told.includes(c)) && told.includes(f.con)) bad.push(`${place} ${m} ${f.con} again`); if (told.at(-1) === f.con) bad.push(`${place} ${m} ${f.con} twice running`); told.push(f.con); } if (new Set(told).size < 5) few.push(`${place} ${m}: ${new Set(told).size}`); }
+  chk(!bad.length, "every figure told is up, and one not yet told comes first", bad.slice(0, 5).join(", "));
+  chk(!few.length, "a night in any month, in either place, has five figures or more to tell", few.join(", "));
+}
+
 if (B) {
   const browser = await chromium.launch();
   const open = async (view, figure, extra = {}) => {
@@ -118,9 +140,22 @@ if (B) {
     chk(e.state === "end" && /is whole/.test(e.title) && !e.out.length && !e.cut, `4. ${w}: Enter opens the end card and presses nothing on it; its words fit`, JSON.stringify({ state: e.state, out: e.out }));
     chk(e.stats.includes(`${of - slips} of ${of}`), `5. ${w}: the end card says how many stars are clear`, e.stats);
     chk(kept && kept.figures[figure] && kept.figures[figure].n === 1 && kept.figures[figure].c === of - slips && /^1\/88/.test(e.found), `4. ${w}: the profile keeps it, and the chart counts it`, JSON.stringify([kept, e.found]));
+    const rows = () => p.evaluate(() => [...document.querySelectorAll("#sbs-list [data-con]")].map((b) => b.dataset.con)); const some = await rows(); await p.click("#sbs-all"); const every = await rows(), at = await p.evaluate(() => [document.activeElement.dataset.con, document.getElementById("sbs-all").offsetParent === null]);
+    chk(some.length === 4 && some.includes(figure) && every.length === STORIES.length && at[1] && !some.includes(at[0]) && every.includes(at[0]), `4. ${w}: the list has what was found and the next three; All opens the rest, and goes to the first of them`, `${some.join(" ")} | ${at.join(" ")}`);
     await p.waitForTimeout(1200); await p.click("#gx-next"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 }).catch(() => {});
     const then = await snap(p); chk(then.state === "play" && then.con === n, `4. ${w}: Next begins the next figure`, `${e.next}: ${then.con}`);
     chk(!p.errors.length, `4. ${w}: no error`, p.errors.join(" | ")); await p.context().close();
+  };
+
+  /* A night, six times as fast as it is played. */
+  const nights = async (view, place) => {
+    const p = await open(view, "", {}), w = `10. ${place}, ${view.width}`; await p.click(`[data-gx-mode="${place}"]`); const label = await p.textContent("#game-start"); await p.evaluate(() => { window.__ttGameRate = 8; }); await begin(p);
+    const seen = [], t0 = Date.now(); let s = await snap(p), low = 1e9;
+    while (Date.now() - t0 < 75000) { s = await snap(p); if (s.state !== "play") break; if (seen.at(-1) !== s.con) seen.push(s.con); if (s.done) { await p.keyboard.press("Enter"); await p.waitForTimeout(90); continue; } low = Math.min(low, await p.evaluate(() => { const n = document.querySelector(".gx-sbs__now"); return innerHeight - (n && n.offsetParent ? n.getBoundingClientRect().bottom : 0); })); await p.keyboard.type(R.fold(s.text.slice(s.at)), { delay: 6 }).catch(() => {}); }
+    await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(1200);
+    const e = await p.evaluate(async () => { const g = (await import("/assets/js/profiles.js")).getActive().gameStats || {}; return { state: window.__ttGame.state, score: document.getElementById("gx-end-score").textContent, stats: document.getElementById("gx-end-stats").textContent, tip: document.getElementById("gx-end-tip").textContent, best: (g.byMode || {}), found: Object.keys((g.starbystar || {}).figures || {}).length, wide: document.documentElement.scrollWidth <= innerWidth }; }), m = e.best[`starbystar-${place}`] || {};
+    chk(/Start/.test(label) && !/with/.test(label) && seen.length >= 2 && e.state === "end" && /stars?/.test(e.score) && m.highScore > 0 && m.wins === 1 && e.wide && low >= 0, `${w}: a night goes from figure to figure and ends at dawn, its score the stars`, JSON.stringify({ seen: seen.join(" "), score: e.score, wins: m.wins, low }));
+    chk(e.found >= 1 && /Tonight/.test(e.tip) && !p.errors.length, `${w}: the figures made whole are on the chart`, `${e.found}, ${e.tip} ${p.errors.join()}`); await p.context().close();
   };
 
   const fits = async (view) => {
@@ -162,7 +197,7 @@ if (B) {
   };
 
   console.log("\nIn a browser");
-  const jobs = [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, () => flash(390, 610, "Lyr"), () => flash(1440, 640, "Cru"), () => flash(1440, 640, "Del")];
+  const jobs = [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south"), () => flash(390, 610, "Lyr"), () => flash(1440, 640, "Cru"), () => flash(1440, 640, "Del")];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

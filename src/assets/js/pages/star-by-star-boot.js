@@ -15,10 +15,13 @@ const asked = new URLSearchParams(location.search).get("figure");
 if (asked) choose(ORDER.find((c) => c.toLowerCase() === asked.toLowerCase()) || null);
 runGame(game);
 
-const root = $("gx"), start = $("game-start"), box = $("sbs"), maps = $("sbs-maps"), said = $("sbs-said"), list = $("sbs-list");
+const root = $("gx"), start = $("game-start"), box = $("sbs"), maps = $("sbs-maps"), said = $("sbs-said"), list = $("sbs-list"), all = $("sbs-all");
 const lines = Object.fromEntries(STORIES.map((s) => [s.con, s.lines.length]));
 const word = start.lastChild;
-const play = (con) => { choose(con); start.click(); };
+/* A constellation of its own is the first tab's; a night chooses its own. */
+const modes = [...document.querySelectorAll("[data-gx-mode]")], single = modes[0];
+const alone = () => single.getAttribute("aria-pressed") === "true";
+const play = (con) => { if (!alone()) single.click(); choose(con); start.click(); };
 
 /* The page may be any theme, a person's own too, so the chart asks the
    ground itself whether it is dark. */
@@ -32,14 +35,24 @@ function draw() {
 }
 /* A count as figures, and in words for a screen reader. */
 const short = (figures, said) => `<span aria-hidden="true">${figures}</span><span class="visually-hidden">${said}</span>`;
+let whole = false;
 function words() {
   const found = foundNow(), n = Object.keys(found).length;
-  word.textContent = `Start with ${inLine(figure())}`;
+  word.textContent = alone() ? `Start with ${inLine(figure())}` : "Start";
   $("sbs-found").innerHTML = short(`${n}/${FIGURES.length}`, `${n} of ${FIGURES.length} constellations found`);
-  list.innerHTML = ORDER.map((c) => { const f = found[c]; return `<li><button type="button" data-con="${c}"><span>${nameOf(c)}</span><small>${f ? `${short(`${f.c}/${lines[c]}`, `${f.c} of ${lines[c]} stars clear`)}<b>${speedText(f.w)}</b>` : short(`0/${lines[c]}`, `${lines[c]} stars, not found yet`)}</small></button></li>`; }).join("");
+  /* The list holds what has been found and the next three, so that the page
+     does not grow with the sky. The rest are on the chart, and All opens them
+     here for whoever cannot use a picture. */
+  const near = ORDER.filter((c) => !found[c]).slice(0, 3), rows = whole ? ORDER : ORDER.filter((c) => found[c] || near.includes(c));
+  list.innerHTML = rows.map((c) => { const f = found[c]; return `<li><button type="button" data-con="${c}"><span>${nameOf(c)}</span><small>${f ? `${short(`${f.c}/${lines[c]}`, `${f.c} of ${lines[c]} stars clear`)}<b>${speedText(f.w)}</b>` : short(`0/${lines[c]}`, `${lines[c]} stars, not found yet`)}</small></button></li>`; }).join("");
+  all.hidden = rows.length === ORDER.length;
 }
 function fresh() { words(); requestAnimationFrame(draw); }
 onFigure(fresh); fresh();
+all.addEventListener("click", () => {
+  const had = new Set([...list.querySelectorAll("[data-con]")].map((b) => b.dataset.con)); whole = true; words();
+  const first = [...list.querySelectorAll("[data-con]")].find((b) => !had.has(b.dataset.con)); if (first) first.focus();
+});
 list.addEventListener("click", (e) => { const b = e.target.closest("[data-con]"); if (b) play(b.dataset.con); });
 ["sbs-north", "sbs-south"].forEach((id, i) => $(id).addEventListener("click", (e) => {
   const f = sides[i] && sides[i].at(e.offsetX, e.offsetY); if (!f) return;
@@ -52,4 +65,5 @@ new ResizeObserver(() => draw()).observe(maps);
 new MutationObserver(() => requestAnimationFrame(draw)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
 /* Back from a round, and another profile: the chart is what that profile found. */
 new MutationObserver(() => { if (/^(start|end)$/.test(root.dataset.state)) fresh(); }).observe(root, { attributes: true, attributeFilter: ["data-state"] });
+new MutationObserver(words).observe(single, { attributes: true, attributeFilter: ["aria-pressed"] });
 for (const e of ["gt:profiles-saved", "gt:synced"]) addEventListener(e, () => { if (!box.offsetParent) return; fresh(); });

@@ -11,11 +11,17 @@
 
    THE SCORE IS THE SPEED, as in Typing Race, over the time from the first
    key to the last star: the picture may be looked at for as long as a person
-   likes, and the clock has stopped (`ms` in the summary, games/shell.js). */
+   likes, and the clock has stopped (`ms` in the summary, games/shell.js).
+
+   A NIGHT'S SKY (constellations-night.js) is the same game, one figure after
+   another, from nightfall to dawn. Five minutes of typing are a night, and
+   while a finished figure is looked at, the night waits. Its score is the
+   stars placed. A figure half made at dawn keeps its stars for the score. */
 import sounds, { noteOf } from "./constellations-sounds.js";
 import { telling, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { STORIES } from "./constellations-lines.js";
 import { FIGURE } from "./constellation-field.js";
+import { nightOf } from "./constellations-night.js";
 import { createHeavens } from "./constellations-sky.js";
 import { getActive } from "../profiles.js";
 import { speedText } from "../util/speed-unit.js";
@@ -35,6 +41,10 @@ export function choose(con) { chosen = STORY[con] ? con : null; heard(); }
 export const onFigure = (f) => { heard = f; };
 /* How long the picture is looked at before the end card comes by itself. */
 const LOOK_S = 14, QUIET_S = 1.6;
+/* A night: how long it takes, how long a finished figure stands in it, and
+   the part of it at each end that is not yet dark. */
+const NIGHT_MS = 300000, STAND_S = 6.5, DUSK = 0.05, DAWN = 0.88;
+const PLACE = { north: "north", south: "south" };
 let last = null;
 
 export default {
@@ -42,27 +52,36 @@ export default {
   sounds,
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .,'?",
-  hud: [{ id: "stars", label: "Stars" }],
+  hud: (mode) => [{ id: "stars", label: "Stars" }, ...(PLACE[mode] ? [{ id: "hour", label: "Time" }] : [])],
   formatScore: (n, unit) => speedText(n, unit),
-  startSay: () => `${nameOf(figure())}, ${COUNTS[figure()]} stars. Type each line. A line with no wrong key leaves a clear star.`,
+  speedMode: (mode) => !PLACE[mode],
+  startSay: (mode) => PLACE[mode] ? "The night lasts five minutes of typing. Type each line to place a star. Dawn ends it." : `${nameOf(figure())}, ${COUNTS[figure()]} stars. Type each line. A line with no wrong key leaves a clear star.`,
 
-  create(api) {
-    const con = figure(), story = STORY[con], fig = FIGURE[con], { stage, line } = api, typed = document.getElementById("gx-typed");
-    chosen = con;
-    const game = telling(story), s = game.state, of = story.lines.length;
+  create(api, mode) {
+    const { stage, line } = api, typed = document.getElementById("gx-typed"), night = PLACE[mode] ? nightOf({ place: PLACE[mode], figures: ORDER.map((c) => FIGURE[c]) }) : null;
+    /* The figure being told, and its telling. A night has one after another:
+       `told` are the ones made whole, with what each came to. */
+    let con, story, fig, game, s, of, from = 0; const told = [], all = { stars: 0, clear: 0 };
+    const hour = () => (night ? Math.min(1, typedMs / NIGHT_MS) : 0);
     stage.classList.add("gx-sbs");
     const sky = createHeavens(stage, { reduced: api.reduced });
-    sky.open(fig, story.lines.map(([l]) => fig.stars.findIndex((v) => v[4] === l)));
+    let typedMs = 0, looked = 0, over = false;
+    function tell(which) {
+      con = which; story = STORY[con]; fig = FIGURE[con]; game = telling(story); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
+      sky.open(fig, story.lines.map(([l]) => fig.stars.findIndex((v) => v[4] === l)), night ? night.at(fig, hour()).lean : 0);
+    }
+    tell(night ? night.pick(0).con : figure());
+    if (!night) chosen = con;
     line.classList.add("gx-sbs-line");
     typed.innerHTML = `<div class="gx-sbs__now" data-sky="now"></div><div class="gx-sbs__next" data-sky="next"></div>`;
     const now = typed.querySelector("[data-sky=now]"), next = typed.querySelector("[data-sky=next]");
     /* The end's own words, and the way on, outside the hidden line. */
-    const tale = document.createElement("div"); tale.className = "gx-sbs__tale"; tale.hidden = true; tale.innerHTML = `<p class="gx-sbs__name">${esc(nameOf(con))}</p><p class="gx-sbs__after">${story.after}</p><button type="button" class="btn gx-sbs__on" tabindex="-1">Go on <kbd>Enter</kbd></button>`;
+    const tale = document.createElement("div"); tale.className = "gx-sbs__tale"; tale.hidden = true; tale.innerHTML = `<p class="gx-sbs__name"></p><p class="gx-sbs__after"></p><button type="button" class="btn gx-sbs__on" tabindex="-1">Go on <kbd>Enter</kbd></button>`;
     const on = tale.querySelector("button"); for (const e of ["pointerdown", "mousedown"]) on.addEventListener(e, (ev) => ev.preventDefault()); on.addEventListener("click", () => leave()); line.append(tale);
     /* The sky is up during the 3, 2, 1, and shows how fast the device is
        before the first key. */
     let begun = api.reduced, warm = 0; const wait = () => { if (begun) return; sky.step(1 / 60); warm = requestAnimationFrame(wait); }; wait();
-    let typedMs = 0, looked = 0, over = false;
+    const dim = () => { if (!night) return; const k = hour(); sky.light(k < DUSK ? 0.5 * (1 - k / DUSK) : k > DAWN ? 0.78 * ((k - DAWN) / (1 - DAWN)) : 0); }; dim();
 
     /* ---- the line. The letters are changed in place, so a key touches two of them. */
     let drawn = -1, cells = [];
@@ -80,18 +99,25 @@ export default {
     let roomFor = 0;
     function room() {
       const wide = typed.clientWidth; if (!wide || wide === roomFor) return; roomFor = wide;
-      for (const [el, skip] of [[now, 0], [next, 1]]) { const was = [...el.childNodes]; el.style.minHeight = "0"; let tall = 0; for (const [, text] of story.lines.slice(skip)) { el.textContent = text; tall = Math.max(tall, el.offsetHeight); } el.replaceChildren(...was); el.style.minHeight = `${tall}px`; }
+      for (const [el, skip] of [[now, 0], [next, 1]]) { const was = [...el.childNodes]; el.style.minHeight = "0"; let tall = 0; for (const [, text] of (night ? STORIES.flatMap((v) => v.lines.slice(skip)) : story.lines.slice(skip))) { el.textContent = text; tall = Math.max(tall, el.offsetHeight); } el.replaceChildren(...was); el.style.minHeight = `${tall}px`; }
     }
-    const stars = () => api.hud("stars", `${s.line} of ${of}`);
+    const stars = () => { api.hud("stars", night ? String(all.stars) : `${s.line} of ${of}`); if (night) api.hud("hour", night.clock(hour())); };
     const pan = () => { const p = sky.starAt(Math.min(s.line, of - 1)); return p ? (p[0] / Math.max(1, api.width)) * 1.4 - 0.7 : 0; };
-    /* Out of the key press that asked for it: the end card's first button
-       takes the focus, and the same Enter would press it. */
-    function leave() { if (!s.done || over) return; over = true; setTimeout(() => { over = false; api.end({}); }, 0); }
+    /* On from a figure that is whole: to the end card, or in a night to the
+       next figure. Out of the key press that asked for it, since the end
+       card's first button takes the focus, and the same Enter would press it. */
+    function leave() {
+      if (!s.done || over) return;
+      if (night && hour() < 1) { tell(night.pick(hour(), told.map((v) => v.con)).con); typed.hidden = false; tale.hidden = true; drawn = -1; stars(); paint(); api.nextKey(game.want()); api.say(`${nameOf(con)}. ${game.text}`); return; }
+      over = true; setTimeout(() => { over = false; api.end({}); }, 0);
+    }
+    function dawn() { if (over) return; over = true; setTimeout(() => { over = false; api.end({ dawn: true }); }, 0); }
 
     return {
       start() { begun = true; cancelAnimationFrame(warm); stars(); paint(); api.nextKey(game.want()); api.say(game.text); },
       frame(dt, ms, lastPiece = true) {
-        if (!s.done) typedMs = ms; else { looked += dt / 1000; if (looked > LOOK_S) leave(); }
+        if (!s.done) typedMs = night ? typedMs + dt : ms; else { looked += dt / 1000; if (looked > (night ? STAND_S : LOOK_S)) leave(); }
+        if (night && lastPiece) { api.hud("hour", night.clock(hour())); dim(); if (!s.done && hour() >= 1) dawn(); }
         if (lastPiece) sky.step(Math.min(0.05, dt / 1000));
       },
       want: () => game.want(),
@@ -105,8 +131,10 @@ export default {
           const clear = s.clears[s.clears.length - 1], at = pan(), star = sky.place(clear);
           api.sound(`star${noteOf(star[2])}`, { pan: at }); if (clear === 1) api.bump("clear");
           api.streak(s.clears.length - 1 - s.clears.map((c) => c === 1).lastIndexOf(false));
-          stars();
+          all.stars++; if (clear === 1) all.clear++; stars();
           if (res === "whole") {
+            told.push({ con, clear: s.clears.filter((c) => c === 1).length, ms: typedMs - from, chars: s.lines.reduce((a, l) => a + l.length, 0) });
+            tale.firstElementChild.textContent = nameOf(con); tale.children[1].innerHTML = story.after;
             sky.finish(); api.sound("join"); typed.hidden = true; tale.hidden = false; api.nextKey(null);
             const words_ = document.createElement("p"); words_.innerHTML = story.after; api.say(`${nameOf(con)} is whole. ${words_.textContent} Press Enter to go on.`);
           } else { paint(); api.say(game.text); }
@@ -122,20 +150,32 @@ export default {
       paintLine() {},
       resize(w, h) { room(); sky.resize(w, h); },
       summary(out) {
-        const done = s.done, clear = s.clears.filter((c) => c === 1).length, before = foundNow(), wpm = typedMs > 0 ? ((s.lines.slice(0, s.line).reduce((a, l) => a + l.length, 0) + s.at) / 5) / (typedMs / 60000) : 0;
-        const found = done ? withRound(before, con, { wpm, clear }) : before; last = { con, done, clear, of, found, first: done && !before[con] };
+        const before = foundNow(); let found = before;
+        for (const v of told) found = withRound(found, v.con, { wpm: (v.chars / 5) / (v.ms / 60000), clear: v.clear });
+        const keep = (p) => { if (told.length) p.gameStats.starbystar = { figures: found }; }, kept = ["Found", `${Object.keys(found).length} of 88`];
+        if (night) {
+          const names = [...new Set(told.map((v) => v.con))].map(inLine); last = { night: true, found };
+          return {
+            score: all.stars, unit: all.stars === 1 ? "star" : "stars", count: all.stars, ms: typedMs, won: out.dawn ? true : null, title: out.dawn ? "Dawn" : "Round ended",
+            rows: [["Stars clear", `${all.clear} of ${all.stars}`], ["Constellations", String(names.length)], kept],
+            tip: names.length ? `Tonight: ${names.length > 1 ? `${names.slice(0, -1).join(", ")}${names.length > 2 ? "," : ""} and ${names.at(-1)}` : names[0]}.` : "A figure is kept when its last star is up.",
+            keep,
+          };
+        }
+        const done = s.done, clear = s.clears.filter((c) => c === 1).length, wpm = typedMs > 0 ? ((s.lines.slice(0, s.line).reduce((a, l) => a + l.length, 0) + s.at) / 5) / (typedMs / 60000) : 0;
+        last = { con, done, clear, of, found, first: done && !before[con] };
         const then = done ? nextFigure(ORDER, found, con) : null;
         return {
           score: wpm, count: s.clears.length, counts: done, ms: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
-          rows: [["Stars clear", `${clear} of ${of}`], ["Found", `${Object.keys(found).length} of 88`]],
+          rows: [["Stars clear", `${clear} of ${of}`], kept],
           tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "Every star is clear.",
           ...(then ? { next: { label: `Next: ${inLine(then)}`, go: () => choose(then) } } : {}),
-          keep(p) { if (done) p.gameStats.starbystar = { figures: found }; },
+          keep,
         };
       },
       destroy() { begun = true; cancelAnimationFrame(warm); sky.remove(); stage.classList.remove("gx-sbs"); line.classList.remove("gx-sbs-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.innerHTML = ""; },
-      snapshot() { return { con, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, calm: sky.calm }; },
+      snapshot() { return { con, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, calm: sky.calm, ...(night ? { hour: hour(), told: told.map((v) => v.con), stars: all.stars } : {}) }; },
     };
   },
   afterEnd() { heard(last); },

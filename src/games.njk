@@ -38,7 +38,7 @@ pageSlug: games
   </header>
   <div class="game-grid">
     {%- for g in games %}
-    <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{{ m.key }}{% if not loop.last %} {% endif %}{% endfor %}"{% if g.id == "race" or g.id == "starbystar" %} data-game-speed{% endif %}>
+    <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{% if not m.counts %}{% if not loop.first %} {% endif %}{{ m.key }}{% endif %}{% endfor %}"{% if g.id == "race" or g.id == "starbystar" %} data-game-speed{% endif %}>
       <span class="game-tile__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
       <span class="game-tile__title">{{ g.title }}</span>
       <span class="game-tile__best" data-game-top="{{ g.id }}" hidden></span>

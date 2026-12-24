@@ -39,7 +39,7 @@ A wrong key does not move the line on. A space typed after the last mark of a li
 ## Modes, and how a run ends
 
 1. **One constellation.** One to three minutes at 50 wpm. It ends when the last star is up. The card gives speed, accuracy, and how many stars are clear, and it keeps the best speed for each figure and the most stars clear.
-2. **A night's sky.** Dusk to dawn in five minutes. The sky turns as it truly does for the season, so figures rise in the east and set in the west, and the player types what is up. It asks for one thing, north or south, and opens with the present season. Dawn ends the run. The score is the number of stars placed, with one best for the north and one for the south. A figure half made at dawn keeps its stars, and nothing is taken away.
+2. **A night's sky.** Nightfall to dawn in five minutes of typing, as a mode for the north and one for the south. The sky is the true one of the day it is played, seen from 40 degrees north or 35 south, and the player types what is up, the first to set coming first. A figure leans as it does at that hour, and stands still while it is told. The score is the number of stars placed, with one best for the north and one for the south. A figure half made at dawn keeps its stars for the score, and nothing is taken away.
 3. **The day's constellation.** The same one for everyone, once a day, with a board where accounts are on.
 
 **Not recommended: an endless one.** A story has an end, and the chart is the long game.
@@ -89,7 +89,7 @@ One sky and one figure, with a line for each person, on different stars. A star 
 
 ## The stories, and the second reading
 
-`src/assets/js/games/constellations-lines.js` holds the stories, and `art/constellations/sources.json` holds the source of every line. Each source was opened and read. A second reader who had not written the lines opened every source again and read all of them against it, in two rounds; 29 were corrected. `npm run star-by-star` fails if a line changes without its source.
+`src/assets/js/games/constellations-lines.js` holds the stories, and `art/constellations/sources.json` holds the source of every line. Each source was opened and read. A second reader who had not written the lines opened every source again and read all of them against it, in three rounds; 36 were corrected. `npm run star-by-star` fails if a line changes without its source.
 
 **Stories of living peoples wait.** The sketch told stories of the Mi'kmaq, the Māori, and the Boorong from books of 1858, 1871, and 1900 written by outsiders, and a Japanese one from 1905. None is in the game. Each comes back when a newer source by that people, or made with them, agrees (`art/constellations/waiting.md`).
 
@@ -134,6 +134,6 @@ The coordinating session settled these by the recommendations above, the owner h
 
 1. **The page and one constellation.** Built, with eight stories.
 2. **The other 80**, ten at a time, each with its story, its drawing, and its second reading.
-3. **A night's sky.**
+3. **A night's sky.** Built, on a branch of its own, with two stories more, since the southern summer had too few figures.
 4. **The day's constellation**, and its board.
 5. **One sky together**, after its own plan.

@@ -94,7 +94,7 @@ import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The games whose score is a speed, so the card has no second one. */
-const BY_SPEED = new Set(["race", "starbystar"]);
+const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && mode === "figure");
 /* The guide's ids, for the information button on each start screen. */
 /* A game's article. One written since the guide was split into pages is
    in no table of old addresses: its address is its own page. */
@@ -133,7 +133,7 @@ const ALL_GAMES = [
   { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
   /* Star by Star (plans/constellations.md); its own gate is
      check-star-by-star.mjs. */
-  { id: "starbystar", url: "/practice/star-by-star/", modes: [["figure", "starbystar-figure"]], quit: true },
+  { id: "starbystar", url: "/practice/star-by-star/", modes: [["figure", "starbystar-figure"], ["north", "starbystar-north"], ["south", "starbystar-south"]], quit: true },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the
@@ -408,13 +408,13 @@ for (const view of VIEWS) {
         focus: document.activeElement && document.activeElement.id, lock: document.documentElement.classList.contains("gx-lock"),
         running: document.body.hasAttribute("data-running"),
       }));
-      chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && (BY_SPEED.has(g.id) ? !c.stats.includes("Speed") : c.stats.includes("Speed")) && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
+      chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && (bySpeed(g, mode) ? !c.stats.includes("Speed") : c.stats.includes("Speed")) && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
       if (g.id === "race" && longPlay) chk(/You won|New personal best/.test(c.title), `C. ${tag}: typing the whole text beats the ghost`, c.title);
       if (g.id === "race" && mode === "pro") chk(/ghost won/i.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
       if (g.id === "boss") chk(/You won|New personal best/.test(c.title), `C. ${tag}: five bosses defeated wins the round`, c.title);
 
       const card = await readCard(p);
-      const shown = speedOf(BY_SPEED.has(g.id) ? card.score : card.stats.Speed);
+      const shown = speedOf(bySpeed(g, mode) ? card.score : card.stats.Speed);
       chk(card.right > 0 && Math.abs(shown - roundSpeed(card)) <= 0.011, `C. ${tag}: the card's speed is the right keys over the round's time`, JSON.stringify({ shown, is: +roundSpeed(card).toFixed(3), right: card.right, ms: Math.round(card.ms) }));
       /* The last frame may run past the end by a frame: 50 ms, at the gate's rate. */
       if (SPRINTS[key]) chk(card.ms >= SPRINTS[key] && card.ms <= SPRINTS[key] + 50 * (g.rate || 4) + 1, `C. ${tag}: the Sprint lasts ${SPRINTS[key] / 1000} seconds of the round's time`, Math.round(card.ms));

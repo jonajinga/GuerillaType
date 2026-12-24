@@ -576,5 +576,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .sbs__list button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--space-3);width:100%;min-height:48px;padding:var(--space-3) 2px;border:0;background:none;color:var(--fg-0);font:inherit;text-align:left;cursor:pointer}
 .sbs__list button:hover > span{text-decoration:underline;text-underline-offset:3px}
 .sbs__list small{display:flex;gap:var(--space-4);color:var(--fg-2);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
+.sbs__all{min-height:48px;margin-top:var(--space-3)}
+.sbs__all[hidden]{display:none}
 .sbs__list b{font-weight:var(--fw-regular)}
 @media (max-width:640px){.sbs__maps{grid-template-columns:minmax(0,1fr)}}

@@ -42,7 +42,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
   const rand = mulberry32(Math.floor(Math.random() * 2 ** 31));
 
   /* Dots to a point: fewer on a device that has proved slow. */
-  let sharp = 2;
+  let sharp = 2, lean = 0;
   function resize(nw, nh) {
     if (!nw || !nh) return;
     w = nw; h = nh; u = Math.max(240, Math.min(760, Math.min(w * 1.05, h * 1.1))); dpr = Math.min(sharp, window.devicePixelRatio || 1); thick = Math.max(1.35, Math.min(2.2, u / 330));
@@ -59,11 +59,15 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
      the hill. */
   const floor = () => h - Math.min(158 * land.S, h * 0.32);
   function frameOf(f) {
-    const l = flat(f), far = (q, s) => Math.max(...l.stars.map((v) => v[q] * s)) + 0.07, room = PICTURES[f.con] ? roomOf(PICTURES[f.con]) : [0, 0, 0, 0], R = [far(1, -1), far(0, 1), far(1, 1), far(0, -1)].map((v, i) => Math.max(v, room[i])), top = Math.max(14, h * 0.035), high = floor() - top - 4, wide = Math.min(w - 28, 760), r = Math.min(wide / (R[1] + R[3]), high / (R[0] + R[2]));
-    return { ra: f.ra, dec: f.dec, cx: l.cx, cy: l.cy, scale: r / l.far, r, x: w / 2 + ((R[3] - R[1]) / 2) * r, y: top + R[0] * r + (high - (R[0] + R[2]) * r) / 2 };
+    /* The four sides of the figure and its picture, as they lean. */
+    const l = flat(f), co = Math.cos(lean), si = Math.sin(lean), room = PICTURES[f.con] ? roomOf(PICTURES[f.con]) : null;
+    const round = room ? Array.from({ length: 24 }, (_, i) => { const x = Math.cos((i / 24) * TAU), y = Math.sin((i / 24) * TAU); return lean ? [x * (x > 0 ? room[1] : room[3]) * 1.18, y * (y > 0 ? room[2] : room[0]) * 1.18] : [x * (x > 0 ? room[1] : room[3]), y * (y > 0 ? room[2] : room[0])]; }) : [];
+    const X = [...l.stars, ...round].map(([x, y]) => [x * co - y * si, x * si + y * co]), far = (q, s) => Math.max(...X.slice(0, l.stars.length).map((v) => v[q] * s + 0.07), ...X.slice(l.stars.length).map((v) => v[q] * s));
+    const R = [far(1, -1), far(0, 1), far(1, 1), far(0, -1)], top = Math.max(14, h * 0.035), high = floor() - top - 4, wide = Math.min(w - 28, 760), r = Math.min(wide / (R[1] + R[3]), high / (R[0] + R[2]));
+    return { ra: f.ra, dec: f.dec, cx: l.cx, cy: l.cy, lean, scale: r / l.far, r, x: w / 2 + ((R[3] - R[1]) / 2) * r, y: top + R[0] * r + (high - (R[0] + R[2]) * r) / 2 };
   }
   function paintSky(v) {
-    const g = bg, at = lens(v.ra, v.dec), put = (p) => [v.x + (p[0] - v.cx) * v.scale, v.y + (p[1] - v.cy) * v.scale];
+    const g = bg, at = lens(v.ra, v.dec), co = Math.cos(v.lean) * v.scale, si = Math.sin(v.lean) * v.scale, put = ([a, b]) => { a -= v.cx; b -= v.cy; return [v.x + a * co - b * si, v.y + a * si + b * co]; };
     g.setTransform(dpr, 0, 0, dpr, 0, 0); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#040817"); gr.addColorStop(0.55, "#0b1330"); gr.addColorStop(1, "#1d2850"); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, w, h);
     /* The Milky Way: soft light with a brighter heart, dust that parts it, and
        a grain too fine to be told apart, which is what it is. */
@@ -84,13 +88,14 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
       const m = FIELD[i + 2] / 10, c = TINT[FIELD[i + 3]]; g.fillStyle = css(c, Math.max(0.3, 0.8 - m * 0.08)); g.beginPath(); g.arc(x, y, Math.max(0.55, 1.75 - m * 0.2) * Math.max(0.85, thick / 1.8), 0, TAU); g.fill();
     }
   }
-  const starAt = (i) => [view.x + L.stars[i][0] * view.r, view.y + L.stars[i][1] * view.r];
+  const starAt = (i) => { const [a, b] = L.stars[i], co = Math.cos(view.lean), si = Math.sin(view.lean); return [view.x + (a * co - b * si) * view.r, view.y + (a * si + b * co) * view.r]; };
 
   /* Another figure: the sky turns to it. `go` is the order its stars go up. */
-  function open(f, go) {
+  function open(f, go, leans = 0) {
+    lean = leans;
     const old = fig && view; fig = f; L = flat(f); cut = null; view = frameOf(f); order = go; placed = f.stars.map(() => null); next = 0; whole = 0; sparks = []; Object.assign(rocket, { on: false, want: 0, at: 0, knock: 0 });
     /* The short way round, and no pole in the middle of the picture. */
-    if (old && !reduced && !still) { let d = view.ra - old.ra; d = ((d + 540) % 360) - 180; from = { v: { ...old, ra: view.ra - d }, at: t }; } else { from = null; paintSky(view); }
+    if (old && !reduced && !still) { let d = view.ra - old.ra; d = ((d + 540) % 360) - 180; const q = Math.atan2(Math.sin(view.lean - old.lean), Math.cos(view.lean - old.lean)); from = { v: { ...old, ra: view.ra - d, lean: view.lean - q }, at: t }; } else { from = null; paintSky(view); }
   }
   const between = (a, b, k) => Object.fromEntries(Object.keys(b).map((q) => [q, q === "scale" || q === "r" ? Math.exp(Math.log(a[q]) + (Math.log(b[q]) - Math.log(a[q])) * k) : a[q] + (b[q] - a[q]) * k]));
 
@@ -119,6 +124,13 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
     /* Where there is room beside the figure, a willow on each side of it. */
     if (w > 900) for (const [i, q] of [0.13, 0.87].entries()) for (const e of throwShell("willow", { t: 2.5 + i * 0.5, x: w * q, y: h * 0.26, w, h, u, rand, foot: h, size: 0.9, lift: 0.7 })) { const v = { ...e, t: e.t + t, smoke: false, glow: false }; sky.add(v); if (e.kind === "shell") glows.push({ at: v.t + e.lift, x: e.x, y: e.y, r: e.r, rgb: NIGHT_COLORS[e.c1], k: 0.4 }); } lastGlow = lights(ev, lastGlow - t) + t; for (const e of ev) { ground.add({ ...e, t: e.t + t }); if (e.wide) for (const q of [0.2, 0.5, 0.8]) glows.push({ at: t + e.t + 0.2, x: w * q, y: h - 90 * land.S, r: 20, rgb: NIGHT_COLORS[C.GOLD], k: 0.32, lasts: 1.4 }); }
   }
+  /* Nightfall and dawn, for a night's sky: light laid over the stars behind
+     the figure, by its strength alone, so that it costs nothing to change. */
+  let glow = null;
+  function light(k) {
+    if (!glow) { glow = document.createElement("div"); glow.style.cssText = "position:absolute;inset:0;pointer-events:none;background:linear-gradient(#24386f 0%,#5d6aa5 38%,#d99a7c 66%,#ffcf8f 82%)"; back.after(glow); }
+    const s = k.toFixed(2); if (glow.style.opacity !== s) glow.style.opacity = s;
+  }
   /* All at once, for a picture of a finished figure or one part way. */
   function show(clears, whole_ = true) { clears.forEach((c, q) => { if (c != null) placed[order[q]] = { at: t - 9, clear: c, seed: q }; }); next = clears.filter((c) => c != null).length; if (whole_) whole = t - 9; }
 
@@ -134,7 +146,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
   function drawHang(dt) {
     const g = hg; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); if (!fig || from) return;
     if (whole) {
-      const a = reduced ? 9 : t - whole; if (PICTURES[fig.con]) { cut = cut || plate(PICTURES[fig.con], { r: view.r, dpr, stars: L.stars }); lay(g, cut, view.x, view.y, reduced ? 1 : ease((a - 1.4) / 1.9), { stars: L.stars }); }
+      const a = reduced ? 9 : t - whole; if (PICTURES[fig.con]) { cut = cut || plate(PICTURES[fig.con], { r: view.r, dpr, stars: L.stars }); lay(g, cut, view.x, view.y, reduced ? 1 : ease((a - 1.4) / 1.9), { stars: L.stars, turn: view.lean }); }
       g.lineCap = "round"; g.lineWidth = thick * 0.95; const each = Math.min(0.16, 1.6 / fig.links.length);
       fig.links.forEach(([i, j], q) => { const k = ease((a - q * each) / 0.34); if (!k) return; const [x1, y1] = starAt(i), [x2, y2] = starAt(j), d = Math.hypot(x2 - x1, y2 - y1) || 1, gap = Math.min(d * 0.2, thick * 5), ux = (x2 - x1) / d, uy = (y2 - y1) / d, l = (d - gap * 2) * k; g.strokeStyle = "rgba(255,226,166,.72)"; g.beginPath(); g.moveTo(x1 + ux * gap, y1 + uy * gap); g.lineTo(x1 + ux * (gap + l), y1 + uy * (gap + l)); g.stroke(); });
     }
@@ -187,5 +199,5 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
     watch();
   }
   resize(box.clientWidth, box.clientHeight);
-  return { resize, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front]) c.remove(); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
+  return { resize, light, open, lift, word, slip, place, finish, show, step, starAt: (q) => starAt(order[q]), remove() { for (const c of [back, hang, air, front, glow]) if (c) c.remove(); }, get turning() { return !!from; }, get whole() { return whole ? t - whole : 0; }, get size() { return { w, h, floor: floor() }; }, get now() { return t; }, get next() { return next; }, get calm() { return calm; }, canvases: [back, hang, air, front], cheer() { land.cheer(1.6); }, picture: () => cut };
 }

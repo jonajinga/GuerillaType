@@ -5118,15 +5118,18 @@
   "game-starbystar-computer-dark": {
     "file": "game-starbystar-computer-dark.webp",
     "width": 1568,
-    "height": 464,
-    "bytes": 14412,
-    "sha": "83752a24c6a826d09bc0badf102b1acf0ffde08a6a1d79bd59c67359609a64bb",
+    "height": 600,
+    "bytes": 18436,
+    "sha": "ed7db3dd3ed82ff7a8b604f84935470ae657267773254da75a9b1e968cecb069",
     "fp": {
       "off": {
-        "hash": "15bed8e7ed8849d42cc28b0cec5cb0ad888db70ce15cb7f568eae9d914f1e239",
-        "n": 23,
+        "hash": "74aef4ca6c28e89b43745ff8f8fdedcc7dd45de37d319cba3038312091667b5b",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"
@@ -5134,10 +5137,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "15bed8e7ed8849d42cc28b0cec5cb0ad888db70ce15cb7f568eae9d914f1e239",
-        "n": 23,
+        "hash": "74aef4ca6c28e89b43745ff8f8fdedcc7dd45de37d319cba3038312091667b5b",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"
@@ -5149,15 +5155,18 @@
   "game-starbystar-computer-light": {
     "file": "game-starbystar-computer-light.webp",
     "width": 1568,
-    "height": 464,
-    "bytes": 14740,
-    "sha": "2105b55f4fff6736c6ac25a5b9fc34bb09d40e2883a3a342c291a1597a30b1bb",
+    "height": 600,
+    "bytes": 19312,
+    "sha": "92ab399596357cadb65cf9a4af6bd0a85ba37a53de0bec58f6e7179eca407b7a",
     "fp": {
       "off": {
-        "hash": "bf00353e7cb43c5724fffa90f250097f8a8954d8463ba1535f589d20b17a8e29",
-        "n": 23,
+        "hash": "b3dd02a1464c224651045ea4c94a055099f195dafb7e7f0487537dd661d6faa0",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"
@@ -5165,10 +5174,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "bf00353e7cb43c5724fffa90f250097f8a8954d8463ba1535f589d20b17a8e29",
-        "n": 23,
+        "hash": "b3dd02a1464c224651045ea4c94a055099f195dafb7e7f0487537dd661d6faa0",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"
@@ -5180,15 +5192,18 @@
   "game-starbystar-phone-dark": {
     "file": "game-starbystar-phone-dark.webp",
     "width": 748,
-    "height": 518,
-    "bytes": 13108,
-    "sha": "4cc36057ac1253c336d88b3ce302d64b62d0ff473152200201bf76374e1f2418",
+    "height": 664,
+    "bytes": 17728,
+    "sha": "d536938fc2a3057d062b3e7c899066d4779bcb7f8224acec39713c41e9d5e687",
     "fp": {
       "off": {
-        "hash": "d30e2b0b731b9e9ab151a5c939eff31c66a56f61cc61277fb42a3dd36feb8448",
-        "n": 23,
+        "hash": "3ec1881447f7310adfe720ea6b6bcdab20d4142e34773ee2733f75c65855df41",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"
@@ -5196,10 +5211,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "d30e2b0b731b9e9ab151a5c939eff31c66a56f61cc61277fb42a3dd36feb8448",
-        "n": 23,
+        "hash": "3ec1881447f7310adfe720ea6b6bcdab20d4142e34773ee2733f75c65855df41",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"
@@ -5211,15 +5229,18 @@
   "game-starbystar-phone-light": {
     "file": "game-starbystar-phone-light.webp",
     "width": 748,
-    "height": 518,
-    "bytes": 13620,
-    "sha": "5c4bb4a360dbfac546bea9fd48258e3fa382489300321b44d21aa341bd8350f7",
+    "height": 664,
+    "bytes": 18548,
+    "sha": "9752d77f90714a9ac44d49d472af706641baed8ac3a41dc1689b746b1f0feb29",
     "fp": {
       "off": {
-        "hash": "32c36b75740718ac2af946fdc45ca59a21bc7bdf3aacfa600a44ac43c68d80cd",
-        "n": 23,
+        "hash": "5becf933897610f31ff96a21d319b3df3c11b39986a94f3d144155a6a4287402",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"
@@ -5227,10 +5248,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 pin:a3e97354 play:6c8c4e83 volume-2:06e769e9"
       },
       "on": {
-        "hash": "32c36b75740718ac2af946fdc45ca59a21bc7bdf3aacfa600a44ac43c68d80cd",
-        "n": 23,
+        "hash": "5becf933897610f31ff96a21d319b3df3c11b39986a94f3d144155a6a4287402",
+        "n": 30,
         "texts": [
           "Games",
+          "Northern night",
+          "One constellation",
+          "Southern night",
           "Star by Star",
           "Start with Orion",
           "Type a line, and a firework leaves a sta"

@@ -1,6 +1,6 @@
 {
  "about": "Where each line of Star by Star was read. `from` names the works. `second` says when a reader who had not written the line opened the source again and what came of it.",
- "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings.",
+ "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings. The Great Dog and the Bull were read the same way later that day, and 7 more corrected.",
  "works": {
   "H": {
    "title": "Hesiod, The Astronomy, fragments 3 and 4, in Hesiod, the Homeric Hymns, and Homerica (1914)",
@@ -15,7 +15,7 @@
    "url": "https://www.gutenberg.org/ebooks/1727"
   },
   "V": {
-   "title": "Ovid, The Metamorphoses, book 2, fables 2 and 4, in English prose (1893)",
+   "title": "Ovid, The Metamorphoses, book 2, fables 2, 4, and 14, in English prose (1893)",
    "url": "https://www.gutenberg.org/ebooks/21765"
   },
   "T": {
@@ -77,6 +77,14 @@
   "NB": {
    "title": "NASA, Big Dipper over Pyramid Mountain",
    "url": "https://science.nasa.gov/image-article/apod-2023-december-10-big-dipper-over-pyramid-mountain/"
+  },
+  "NC": {
+   "title": "NASA, The Dog Star, Sirius, and its tiny companion",
+   "url": "https://science.nasa.gov/asset/hubble/the-dog-star-sirius-and-its-tiny-companion/"
+  },
+  "ND": {
+   "title": "NASA, Messier 1",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/"
   }
  },
  "figures": {
@@ -434,6 +442,82 @@
    "after": {
     "text": "Herodotus wrote the story down. He says that a small bronze of a man on a dolphin stood at Tainaron, where Arion came ashore.",
     "from": "D"
+   }
+  },
+  "CMa": {
+   "lines": [
+    {
+     "text": "Mirzam, the announcer, rises just before Sirius.",
+     "from": "A"
+    },
+    {
+     "text": "Sirius is the brightest star in the night sky.",
+     "from": "NC"
+    },
+    {
+     "text": "The Greeks long ago called this Orion's dog,",
+     "from": "A"
+    },
+    {
+     "text": "or Laelaps, a hound that belonged to Cephalus.",
+     "from": "A"
+    },
+    {
+     "text": "He ran so fast that Jupiter set him in the sky.",
+     "from": "A"
+    },
+    {
+     "text": "In old Egypt, when Sirius came up just before the summer sun,",
+     "from": "A"
+    },
+    {
+     "text": "the new year began, and the Nile started to rise.",
+     "from": "A"
+    },
+    {
+     "text": "The Romans blamed the star for the heat of the dog days.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "Sirius has a companion, the small, faint remains of a star that used up its fuel. The two go around each other every 50 years.",
+    "from": "NC"
+   }
+  },
+  "Tau": {
+   "lines": [
+    {
+     "text": "Aldebaran, the follower, comes after the Pleiades.",
+     "from": "A"
+    },
+    {
+     "text": "Near it is Ain, the Arabic word for an eye.",
+     "from": "A"
+    },
+    {
+     "text": "Jupiter took the shape of a bull as white as snow.",
+     "from": "V"
+    },
+    {
+     "text": "Europa, a king's daughter, hung flowers on his horns,",
+     "from": "V"
+    },
+    {
+     "text": "and when she sat on his back, he walked into the sea.",
+     "from": "V"
+    },
+    {
+     "text": "He carried her far out, and she held on by a horn.",
+     "from": "V"
+    },
+    {
+     "text": "El Nath, the butting one, is the tip of the other horn.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "In 1054, astronomers in China saw what looked like a new star by the southern horn. For nearly a month it showed in the daytime. What is left of it is the Crab Nebula.",
+    "from": "ND A"
    }
   }
  }

@@ -95,4 +95,23 @@ export const STORIES = Object.freeze([
     d A dolphin took him on its back and carried him to land.
     g He appeared before the crew as they were lying about him.`,
   "Herodotus wrote the story down. He says that a small bronze of a man on a dolphin stood at Tainaron, where Arion came ashore."),
+  S("CMa", `
+    b Mirzam, the announcer, rises just before Sirius.
+    a Sirius is the brightest star in the night sky.
+    g The Greeks long ago called this Orion's dog,
+    i or Laelaps, a hound that belonged to Cephalus.
+    o He ran so fast that Jupiter set him in the sky.
+    d In old Egypt, when Sirius came up just before the summer sun,
+    e the new year began, and the Nile started to rise.
+    h The Romans blamed the star for the heat of the dog days.`,
+  "Sirius has a companion, the small, faint remains of a star that used up its fuel. The two go around each other every 50 years."),
+  S("Tau", `
+    a Aldebaran, the follower, comes after the Pleiades.
+    e Near it is Ain, the Arabic word for an eye.
+    g Jupiter took the shape of a bull as white as snow.
+    d Europa, a king's daughter, hung flowers on his horns,
+    l and when she sat on his back, he walked into the sea.
+    z He carried her far out, and she held on by a horn.
+    b El Nath, the butting one, is the tip of the other horn.`,
+  "In 1054, astronomers in China saw what looked like a new star by the southern horn. For nearly a month it showed in the daytime. What is left of it is the Crab Nebula."),
 ]);
