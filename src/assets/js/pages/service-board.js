@@ -131,7 +131,7 @@ function boardRow(e, mine) {
 function render(data) {
   const entries = Array.isArray(data.entries) ? data.entries : [];
   el.rows.replaceChildren(...entries.map((e) => boardRow(e, !!(data.me && e.rank === data.me.rank))));
-  el.empty.textContent = win === "all" ? "Nobody is on this board yet." : win === "last" ? "Nobody was on last week's board." : win === "day" ? "Nobody is on today's board yet. Be the first." : "Nobody is on this week's board yet. Be the first.";
+  el.empty.textContent = win === "all" ? "Nobody is on this board yet." : win === "last" ? "Nobody was on last week's board." : "Nobody is on this board yet. Be the first.";
   el.empty.hidden = entries.length > 0;
   el.board.hidden = false;
   el.heading.textContent = SERVICE_WINDOW_NAMES[win];
@@ -157,7 +157,7 @@ async function load() {
   paintSeg();
   paintMine();
   if (!document.querySelector('meta[name="gt-api"]')) return;
-  say("Loading the board…");
+  say("Loading…");
   try {
     const api = await import("../net/service-api.js");
     const data = await api.getServiceBoard(win, { anonymous: !signedIn() });
@@ -176,10 +176,10 @@ async function load() {
       : err && err.status === 400 && win === "day"
         ? "Today's board is not open yet. Your points are kept."
         : err && err.offline
-          ? "The board could not be reached. Check the connection and try again."
+          ? "The service could not be reached. Check your connection and try again."
           : err && err.code === "rate_limited"
             ? "Too many requests just now. Wait a minute and try again."
-            : "The board could not be loaded. Try again in a minute.");
+            : "This did not load. Try again later.");
     paintMine();
   }
 }

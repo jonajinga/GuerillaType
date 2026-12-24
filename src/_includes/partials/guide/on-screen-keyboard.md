@@ -11,7 +11,7 @@ The on-screen keyboard is a drawing of a keyboard under the text that marks the 
 | [**Keyboard shape**](/settings/keyboard/#pref-keyboardShape) | Staggered rows, split in two halves, straight columns (ortholinear), split in straight columns, Alice, steno in staggered rows, steno in straight columns | Staggered rows |
 | [**Layout to draw**](/settings/keyboard/#pref-keyboardLayout) | The keyboard layout, or any other layout | The keyboard layout |
 | [**Key labels**](/settings/keyboard/#pref-keyboardLabels) | Fading, Lowercase, Capitals, Follow the Shift key, Blank keys | Fading |
-| [**Keys to draw**](/settings/keyboard/#pref-keyboardKeys) | Letters only, letters and the number row, the full keyboard | Letters and the number row |
+| [**Keys to draw**](/settings/keyboard/#pref-keyboardKeys) | Letters, letters and the number row, full | Letters and the number row |
 | [**Color-code keyboard by finger**](/settings/keyboard/#pref-keyboardFingerColors) | On or off | On |
 
 **Keyboard size** is kept on this device, like the typing font size.
@@ -28,7 +28,7 @@ These shapes, and **Keys to draw**, are for the plain keyboard. A whole keyboard
 
 With **Fading**, every label shows until Stats shows you have learned that key, and then the key is blank. If you start to miss it, its label comes back. Choose **Lowercase** to keep every label. **Follow the Shift key** shows each key's Shift character while you hold Shift. **Blank keys** is for practice without reading them.
 
-**Letters only** is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter and Backspace, and a capital lights the Shift key of the other hand too.
+**Letters** is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter and Backspace, and a capital lights the Shift key of the other hand too.
 
 **Color-code keyboard by finger** tints each key with the color of the finger that types it, adds a legend strip, and pulses the next key when the keyboard lights it.
 

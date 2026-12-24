@@ -174,7 +174,7 @@ console.log("\n## P. The words, and the privacy page");
     const got = [V.leadLine(s), V.noResultLine(s), V.footLine(s)];
     chk(got[0] === lead && got[1] === none && got[2] === foot, `${s.open ? "open" : "closed"}, ${s.voted ? "voted" : "not voted"}, ${s.result ? "a result" : "no result"}: ${lead}`, got.join(" | "));
   }
-  chk(V.NOT_READY === "Votes are not ready yet. Try again later." && V.TOO_NEW === "Voting opens 24 hours after an account is created.", "an older service, and an account under a day old, in plain words");
+  chk(V.NOT_READY === "This is not ready yet. Try again later." && V.TOO_NEW === "Voting opens 24 hours after an account is created.", "an older service, and an account under a day old, in plain words");
   chk(V.dayText("2026-11-29") === "November 29, 2026" && V.dayText("nope") === "", "a day as the site writes dates");
   const priv = read("src/privacy.md");
   const missing = PRIVACY.filter((s) => !priv.includes(s));
@@ -387,7 +387,7 @@ const now = (open, result = null) => ({ body: { vote: VOTE, open, result } });
 /* An older service. */
 {
   const { p, ctx } = await open("/board/vote/", () => null);
-  chk((await text(p, "#vote-lead")) === "Votes are not ready yet. Try again later." && !(await vis(p, "#vote-form")), "an older service: votes are not ready yet", await text(p, "#vote-lead"));
+  chk((await text(p, "#vote-lead")) === "This is not ready yet. Try again later." && !(await vis(p, "#vote-form")), "an older service: votes are not ready yet", await text(p, "#vote-lead"));
   await ctx.close();
 }
 

@@ -8,7 +8,7 @@ Everything is under **Profiles** in [Settings, Profile and data](/settings/profi
 
 1. To change profiles, choose one in the [Active profile](/settings/profile-and-data/#profile-select) list and press **Switch**. The page reloads, and every page then shows that profile.
 2. To add one, press [New profile](/settings/profile-and-data/#profile-add), type a name, and press **Create profile**. The new profile is empty, and it opens at once.
-3. To rename the one that is open, press [Rename this profile](/settings/profile-and-data/#profile-rename).
+3. To rename the one that is open, press [Rename profile](/settings/profile-and-data/#profile-rename).
 
 A run going in another tab blocks a switch, and the page says so. Finish the run, then switch. A run is always saved to the profile it began in.
 
@@ -27,7 +27,7 @@ This does not lock the account. While it is signed in, anyone at this computer c
 
 {% endif %}### Delete a profile
 
-[Delete this profile](/settings/profile-and-data/#profile-delete) deletes the profile that is open, with its runs, achievements, settings, highlights and notes, and its background picture and font file. It asks you to type "delete" first, and it cannot be undone. Make a [backup](/guide/backups/) before you delete a profile you may want again. If it was your only profile, the site makes a new empty one named Default.
+[Delete profile](/settings/profile-and-data/#profile-delete) deletes the profile that is open, with its runs, achievements, settings, highlights and notes, and its background picture and font file. It asks you to type "delete" first, and it cannot be undone. Make a [backup](/guide/backups/) before you delete a profile you may want again. If it was your only profile, the site makes a new empty one named Default.
 
 {% if site.accounts.enabled %}A profile in your account is deleted everywhere. The page says so before you confirm, and each of your other devices drops it the next time it syncs.{% endif %}
 

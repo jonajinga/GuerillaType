@@ -330,7 +330,7 @@ export function createQuizRun({ resultsEl, stage }) {
       if (ladderOn) await armLadder(mine); else if (chainOn) await armChain(mine); else await armQuiz(mine);
     } catch {
       if (mine !== token) return;
-      say(`The ${NOUNS[quiz.id]} did not load. Check your connection and reload the page.`);
+      say("This did not load. Check your connection and reload the page.");
       return;
     }
     if (mine !== token || !run) return;

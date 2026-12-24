@@ -85,7 +85,7 @@ export function mountFind({ signal } = {}) {
       if (search.value.trim()) apply();
       if (enter) openFirst();
     }).catch(() => {
-      if (search.value.trim()) say("The settings did not load. Check your connection, then try again.", true);
+      if (search.value.trim()) say("This did not load. Check your connection and try again.", true);
     });
   }
   function say(line, now) {

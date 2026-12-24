@@ -104,7 +104,7 @@ function build() {
     opener = null;
     if (back && back.isConnected) { try { back.focus({ preventScroll: true }); } catch {} }
   });
-  img.addEventListener("error", () => { statusEl.textContent = "The picture did not load. Check your connection, then try again."; });
+  img.addEventListener("error", () => { statusEl.textContent = "This did not load. Check your connection and try again."; });
 }
 
 function close() {
@@ -166,7 +166,7 @@ export async function openPicture(el) {
   if (key.startsWith("myth:")) {
     let all;
     try { all = await getMyths(); } catch {
-      import("./dom.js").then((m) => m.toast && m.toast("The picture did not load. Check your connection, then try again.")).catch(() => {});
+      import("./dom.js").then((m) => m.toast && m.toast("This did not load. Check your connection and try again.")).catch(() => {});
       return;
     }
     const m = all.pictures && all.myths ? all.pictures[all.myths[key.slice(5)]] : null;
@@ -175,7 +175,7 @@ export async function openPicture(el) {
   }
   let all;
   try { all = await getData(); } catch {
-    import("./dom.js").then((m) => m.toast && m.toast("The picture did not load. Check your connection, then try again.")).catch(() => {});
+    import("./dom.js").then((m) => m.toast && m.toast("This did not load. Check your connection and try again.")).catch(() => {});
     return;
   }
   const i = all.items ? all.items[key] : undefined;
