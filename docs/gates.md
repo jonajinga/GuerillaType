@@ -42,6 +42,26 @@ BASE_URL=http://127.0.0.1:8765 npm run voice
 `gatesFor(files)` picks gates for `--changed`: a changed `scripts/check-x.mjs` picks `x`; a whole-site input (`eleventy.config.js`, the layouts, `site.js`) picks every gate; `package.json` picks the gates whose commands changed. Any other file goes to `scripts/lib/pick-gates.mjs`, which picks each gate that names the file by its folder and name (`engine/metrics.js`), opens the page it builds, or imports it. So a gate says what it covers by naming the modules it reads by their path, and the pages it opens. If yours is about a file or a page that many gates use, such as `profiles.js` or the typing test, name it in the comment at the top: past a number, only that counts. `npm run gate-picker` holds the rules.
 `--shard=2/3` runs the second of three shares of the gates chosen. The Changed check runs each share on its own machine.
 
+## Lighthouse over HTTP/2
+
+`check-lighthouse` has served the site over HTTP/2 since December 24, 2026, because the live host does. Over HTTP/1.1, as before, a browser asks for six files at a time, and the typing page has more than three hundred, so the check read a page as slower than a visitor's browser finds it. The change is one of measure and not a gain in speed. The bar stays at 95.
+
+The same build with accounts off, on a phone, performance only. Each figure is the better of two runs where the first was under 95. The two rounds of each protocol were run by turns on one machine:
+
+| Page | HTTP/2 | HTTP/1.1 |
+|---|---|---|
+| `/` | 80, 68 | 76, 68 |
+| `/practice/` | 76, 74 | 76, 77 |
+| `/practice/typing-golf/` | 99, 88 | 94, 97 |
+| `/library/` | 81, 73 | 78, 76 |
+| `/quotes/` | 91, 93 | 86, 85 |
+| `/stats/` | 81, 75 | 77, 79 |
+| `/about/` | 94, 89 | 87, 93 |
+
+One build moves up to 12 points from round to round, which is more than the protocols differ by on any page but Quotes. On a computer every page read 95 to 100 under both. Best practices read 96 throughout, since that machine could not reach the analytics host and the browser logged it.
+
+`LH_HTTP1=1 npm run lighthouse` measures the old way.
+
 ## Writing a gate
 
 1. Make `scripts/check-<name>.mjs` and add `"<name>": "node scripts/check-<name>.mjs"` to `package.json`.
