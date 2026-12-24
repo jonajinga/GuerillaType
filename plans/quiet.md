@@ -415,3 +415,5 @@ Standing, with a gate each:
 **And the guide from A to Z (December 23, 2026).** Decided by the coordinating session in the owner's place: only the measured figure. `/guide/a-z/` at 1440 px with accounts on is 17.7 screens tall, from 17.5, for the names of the articles on Skyline Guard and Subjects.
 
 **And two units more (December 23, 2026).** Decided by the coordinating session in the owner's place: only the measured figures. Subjects (/courses/) lists Making proteins and DNA and genes after The cell, a title and an age apiece: 64 words at 390 and 100 at 1440, 66 and 109 with accounts, and 13 controls in the first screen at both sizes, from 11.
+
+- `/authors/?a=charles-dickens`, 9 wrapped titles at 390, from 8 (December 24, 2026, decided in the owner's place): one more book, whose title takes two lines, and a title is never cut.
