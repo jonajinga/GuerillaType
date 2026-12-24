@@ -993,7 +993,7 @@ if (!BASE) {
       };
     });
     const f = B.backgroundFiles(pick);
-    chk(st.attr === pick.id && st.src === origin + f.wideAvif && st.w === 1920, `on a computer, ${pick.title} shows from this site, the wide AVIF`, `${st.src} ${st.w}`);
+    chk(st.attr === pick.id && st.src === (DATA || origin) + f.wideAvif && st.w === 1920, `on a computer, ${pick.title} shows from this site, the wide AVIF`, `${st.src} ${st.w}`);
     chk(st.body === "rgba(0, 0, 0, 0)" && st.z === "-1", "the picture sits behind the page and the body lets it through", `${st.body} z ${st.z}`);
     chk(st.hidden === "true" && st.alt === "", "the picture is hidden from screen readers, with an empty alt");
     const pics = requests.filter((u) => u.includes("/assets/img/backgrounds/"));
@@ -1019,9 +1019,9 @@ if (!BASE) {
     const bc = judge(cc);
     chk(bc.length === 0, "a built theme: every color holds its contrast over the picture", bc.join(", "));
     const hosts = externalHosts(requests);
-    const added = [...hosts].filter((h) => !hostsOff.has(h));
+    const added = [...hosts].filter((h) => !hostsOff.has(h) && !(DATA && h === new URL(DATA).host));
     chk(added.length === 0, "with a picture and a recorded set on, no new host is contacted", added.join(" "));
-    chk(requests.filter((u) => /\.(mp3|avif|jpe?g)(\?|$)/.test(u)).every((u) => u.startsWith(origin)), "every sound and picture comes from this site");
+    chk(requests.filter((u) => /\.(mp3|avif|jpe?g)(\?|$)/.test(u)).every((u) => u.startsWith(origin) || (!!DATA && u.startsWith(DATA))), "every sound and picture comes from this site");
     /* Reduced motion and paper. */
     await page.emulateMedia({ reducedMotion: "reduce" });
     const tr = await page.evaluate(() => getComputedStyle(document.querySelector(".backdrop__img")).transitionDuration);
@@ -1045,7 +1045,7 @@ if (!BASE) {
     await page.goto(BASE + "/practice/");
     await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
     const st = await page.evaluate(() => ({ src: document.querySelector(".backdrop__img").currentSrc, filter: getComputedStyle(document.querySelector(".backdrop__img")).filter }));
-    chk(st.src === origin + B.backgroundFiles(pick).tallAvif, "on a phone held upright, the tall cut", st.src);
+    chk(st.src === (DATA || origin) + B.backgroundFiles(pick).tallAvif, "on a phone held upright, the tall cut", st.src);
     chk(/blur\(6px\)/.test(st.filter), "Soft blur blurs the picture", st.filter);
     const c = await contrastOnPage(page);
     chk(Math.abs(c.dim - 0.94) < 0.001 && judge(c).length === 0, "Strong dimming on a dark theme holds every color's contrast", `${c.dim} ${judge(c).join(", ")}`);
@@ -1555,7 +1555,7 @@ if (!BASE) {
     chk(on.value === pick.id && prof === pick.id && on.layer === pick.id, "choosing a Space picture saves it and puts it behind the page", JSON.stringify({ value: on.value, layer: on.layer }));
     const files = B.backgroundFiles(pick);
     const got = requests.slice(mark).filter((u) => /\/assets\/img\/(space|backgrounds)\/[^/]+\.(avif|jpg)/.test(u)).map((u) => new URL(u).pathname);
-    chk(on.src === origin + files.wideAvif && on.w === SP.SPACE_SIZES.wide[0] && on.alt === "" && got.length === 1 && got[0] === files.wideAvif,
+    chk(on.src === (DATA || origin) + files.wideAvif && on.w === SP.SPACE_SIZES.wide[0] && on.alt === "" && got.length === 1 && got[0] === files.wideAvif,
       `on a computer, its wide AVIF alone is fetched, ${SP.SPACE_SIZES.wide[0]} pixels wide, from this site, with an empty alt`, `${on.src} ${on.w} ${got.join(" ")}`);
     const straight = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     chk(!!on.credit && on.others === 1 && straight(on.credit.text).includes(straight(pick.credit)) && on.credit.links.includes(SP.spacePage(pick)) && on.credit.links.includes("https://creativecommons.org/licenses/by/4.0/") && /CC BY 4\.0/.test(on.credit.text),
@@ -1589,7 +1589,7 @@ if (!BASE) {
       await p2.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
       const src = await p2.evaluate(() => { const i = document.querySelector(".backdrop__img"); return i && { src: i.currentSrc, w: i.naturalWidth }; });
       const got2 = r2.filter((u) => /\/assets\/img\/space\/[^/]+\.avif/.test(u)).map((u) => new URL(u).pathname);
-      chk(!!src && src.src === origin + files.tallAvif && src.w === SP.SPACE_SIZES.tall[0] && got2.join() === files.tallAvif, "on a phone, its tall AVIF alone is fetched", JSON.stringify(src) + " " + got2.join(" "));
+      chk(!!src && src.src === (DATA || origin) + files.tallAvif && src.w === SP.SPACE_SIZES.tall[0] && got2.join() === files.tallAvif, "on a phone, its tall AVIF alone is fetched", JSON.stringify(src) + " " + got2.join(" "));
       await c2.close();
     }
   }
@@ -1646,7 +1646,7 @@ if (!BASE) {
       chk(after !== before && pic && pic.tone === "dark", `dark pictures, run ${k + 1}: a different picture, and a dark one`, `${before} -> ${after}`);
       chk(p.background === after, "the new picture is saved as the choice", p.background);
       chk(p.backgroundDim === "strong" && p.backgroundBlur === "soft" && st.dim === "0.94" && st.blur === "6", "the dimming and blur stay as they were", JSON.stringify(st));
-      chk(files.length === 1 && files[0].startsWith(origin + "/assets/img/backgrounds/" + after + "-"), "one picture file is fetched for the change, the new one, from this site", files.join(" "));
+      chk(files.length === 1 && files[0].startsWith((DATA || origin) + "/assets/img/backgrounds/" + after + "-"), "one picture file is fetched for the change, the new one, from this site", files.join(" "));
       seen.push(after);
     }
     await page.goto(BASE + "/privacy/");
