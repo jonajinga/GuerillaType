@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-world-by-world: five worlds out of the dark (2026-12-24)
+
+- World by World, at /practice/world-by-world/ (plans/worlds.md): a typed story brings a world out of the dark, a thing for each line. The owner asked for "a planet offshoot" of Star by Star on December 24, 2026, and said "yes build it whole" of the sketch. The first five worlds are the Sun, the Moon, Mars, Jupiter, and Saturn. The other planets, the great moons, and one long trip come in batches.
+- The pictures are drawn dot by dot, once, in small slices while the 3, 2, 1 goes by (games/worlds-scene.js). In the sketch the last key of a round waited 0.6 to 0.8 seconds on a slow phone, because the end card changed the sky's size and every ball was drawn again. The gate now counts how often they are made and times the last key.
+- The line under the sky is one file for both story games (games/story-line.js), taken out of games/constellations.js with nothing changed. What is found joins across devices by one rule for both (sync/merge.js, mergeFound).
+- New gate, world-by-world (scripts/check-world-by-world.mjs). Every line was read again against its page by a reader who had not written it (art/worlds/sources.json).
+
 ## Release 910: 58 more books, 1,958 in all (2026-12-24)
 
 - The next 58 books from Project Gutenberg, chosen by the gaps in the library. First books by Mackenzie, Godwin, Galt, Inchbald, Mrs. Henry Wood, George Moore, Schreiner, La Fayette, Mérimée, Storm, Valera, Chamisso, Kúnos, Honeÿ, Croker, Ryder, Helen Hunt Jackson, Andy Adams, Foster, Parkman, Sojourner Truth, Keckley, Gilbert White, Walton, Cellini, and Gosse; and gaps in Scott, Fielding, Edgeworth, Peacock, Gaskell, George Eliot, Thackeray, Hardy, Wells, Bennett, Galsworthy, Forster, Hudson, Maugham, France, Mann, Galdós, Turgenev, Tolstoy, Hamsun, Sōseki, Howells, Dreiser, Cather, Descartes, Voltaire, Stevenson, and Bird.

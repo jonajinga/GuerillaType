@@ -334,9 +334,6 @@ export default withPlaceIcons([
   {
     id: "starbystar",
     title: "Star by Star",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. */
-    newest: true,
     url: "/practice/star-by-star/",
     icon: "star",
     rule: "Type a line, and a firework leaves a star where it belongs.",
@@ -359,6 +356,31 @@ export default withPlaceIcons([
       "Daily is one constellation for everyone, and changes at midnight UTC.",
       "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
       "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
+    ],
+  },
+  {
+    id: "worldbyworld",
+    title: "World by World",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. */
+    newest: true,
+    url: "/practice/world-by-world/",
+    icon: "worldbyworld",
+    changeLabel: "Choose a world",
+    rule: "Type a line, and something of the world comes out of the dark.",
+    goal: "Type the story of a world. Each line brings a part of it into the sky.",
+    hook: "Each line of a story brings a part of a world out of the dark: its clouds, its rings, a moon, or a craft on its way past.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves a clear picture.",
+    modes: [
+      { id: "world", key: "worldbyworld-world", label: "One world", line: "One story of ten lines, with no clock. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "Each line of the story brings one thing: the ball itself, its clouds, a ring, a moon, or a craft. It comes as you type, and the last key of the line finishes it.",
+      "A wrong key is counted and not typed. A line with a wrong key leaves its part in haze.",
+      "When the last line is typed, look for as long as you like, and press <kbd>Enter</kbd> to go on.",
+      "The score is your speed from the first key to the last.",
+      "Under the start screen are the worlds. One you have typed to the end shows its picture there. Press any of them to type it.",
     ],
   },
 ]);

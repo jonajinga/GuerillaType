@@ -82,6 +82,12 @@ export default {
         covers: ["game:starbystar", "page:/practice/star-by-star/"],
         also: ["games", "game-bests", "fireworks", "accuracy-before-speed"],
         open: [{ label: "Open Star by Star", href: "/practice/star-by-star/" }] },
+      { slug: "world-by-world", title: "World by World",
+        summary: "How typing a story brings a world out of the dark: the lines and what each brings, haze, the worlds you have found, and what is drawn to scale.",
+        asks: ["world by world game", "planet game", "type a story about saturn", "solar system typing game", "which worlds can i type", "is the picture to scale"],
+        covers: ["game:worldbyworld", "page:/practice/world-by-world/"],
+        also: ["star-by-star", "games", "game-bests", "accuracy-before-speed"],
+        open: [{ label: "Open World by World", href: "/practice/world-by-world/" }] },
     ] },
     { title: "Around the games", articles: [
       { slug: "boss-raid", title: "Boss raid", accounts: true, rooms: true,

@@ -100,7 +100,7 @@ console.log("\n3. The rules");
   chk(JSON.stringify(b.Ori) === '{"w":50,"c":8,"n":2}', "the best speed and the most stars clear are kept, and never go down", JSON.stringify(b));
   chk(JSON.stringify(R.cleanFound({ figures: { Ori: { w: 9e9, c: 99, n: 1 }, Bad: { n: 3 }, Leo: { n: 0 } } }, { Ori: 8, Leo: 9 })) === '{"Ori":{"w":400,"c":8,"n":1}}', "what a profile holds is cleaned before it is read");
   chk(R.nextFigure(["a", "b", "c"], { a: 1 }, null) === "b" && R.nextFigure(["a", "b", "c"], { b: 1, c: 1 }, "b") === "a" && R.nextFigure(["a", "b"], { a: 1, b: 1 }, "b") === "a", "the next figure is the first not found, and round again when all are");
-  const merge = readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8"); chk(/starbystar: mergeStarByStar/.test(merge), "what was found joins across devices");
+  const merge = readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8"); chk(/starbystar: mergeFound/.test(merge), "what was found joins across devices");
 }
 
 console.log("\n3b. A night");
