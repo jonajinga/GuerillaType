@@ -20,7 +20,7 @@
   var AWAY = {{ childAway.pattern | safe }};
   var MINE = {{ childBooks.mine | dump | safe }}, AT = {{ childBooks.at | dump | safe }};
   var set = function (l) { var o = Object.create(null); l.forEach(function (s) { o[s] = 1; }); return o; };
-  var mine = set(MINE), stories = set({{ childBooks.stories | dump | safe }}), quotes = set({{ childBooks.quotes | dump | safe }}), shut = set({{ childBooks.shut | dump | safe }}), authors = set({{ childBooks.authors | dump | safe }}), to = {};
+  var mine = set(MINE), stories = set({{ childBooks.stories | dump | safe }}), quotes = set({{ childBooks.quotes | dump | safe }}), shut = set({{ childBooks.shut | dump | safe }}), dares = set({{ childBooks.dares | dump | safe }}), authors = set({{ childBooks.authors | dump | safe }}), to = {};
   AT.forEach(function (n, i) { to[n] = i; });
   /* The files of quotes are drawn from by weight; these are the weights of
      the child's quotes, and the page's own cannot take their place. */
@@ -48,7 +48,7 @@
     if (/^\/authors\/$/.test(u.pathname)) return !q.get("a") || !!authors[q.get("a")];
     if (!/^\/(?:practice|read)(?:\/|$)/.test(u.pathname)) return true;
     if (/^\/read/.test(u.pathname) && (own(q.get("poem")) || q.has("eb") || q.has("wiki") || (q.has("quote") && !quotes[q.get("quote")]) || shut["song:" + q.get("song")] || shut["rhyme:" + q.get("rhyme")])) return false;
-    return q.getAll("book").every(text) && !/^(dialogue|encyclopedia|wikipedia)$/.test(q.get("mode") || "") && !q.has("dialogue") && (!q.get("qid") || !!quotes[q.get("qid")]) && !own(q.get("pid")) && !/^(tx-(speech|poem)-|speech-run$|poetry-run$)/.test(q.get("challenge") || "");
+    return q.getAll("book").every(text) && !/^(dialogue|encyclopedia|wikipedia)$/.test(q.get("mode") || "") && !q.has("dialogue") && (!q.get("qid") || !!quotes[q.get("qid")]) && !own(q.get("pid")) && !dares[q.get("challenge")];
   };
   window.__childBooks = { has: function (s) { return !!mine[s]; }, open: open, count: MINE.length };
   if (!reads(new URL(location.href))) { document.documentElement.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }

@@ -11,6 +11,9 @@
                than not; the songs of such things, and of drink, that a
                reading found (src/data/songs-grown.json); and the songs and
                rhymes with a coarse word
+     dares     the challenges whose text is no child's: each says where its
+               text comes from, and one from a source not named in FIT is
+               closed, so a new kind of challenge is closed until it is read
      authors   whose page has something of these, or of the kinds a child
                has whole
      weights   the quotes' files, weighed for these quotes alone
@@ -26,6 +29,7 @@ import books from "./books.js";
 import stories from "./stories.js";
 import quotes from "./quotes.js";
 import authorIndex from "./authorIndex.js";
+import challenges from "./challengesJson.js";
 import { shardWeights } from "../assets/js/engine/quotes.js";
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -55,6 +59,12 @@ const shutOf = (kind, dir) => readdirSync(dir).filter((f) => f.endsWith(".json")
   .filter(([id, x]) => id && x && x.chapters && (x.kind === "ballad" || GROWN.has(id) || words(x.chapters).some((t) => COARSE.test(t)))).map(([id]) => `${kind}:${id}`);
 const shut = [...shutOf("song", "src/data/songs"), ...shutOf("rhyme", "src/data/rhymes")];
 
+/* Words, lists, and marks; pangrams; a text of the child's own; and quotes,
+   which come out of the child's quotes. */
+const FIT = new Set(["wordlist", "lang", "code", "symbols", "numbers", "punctuation", "mountain", "pangrams", "literal", "quote", "yours"]);
+const grown = new Set(challenges.filter((c) => !c.alias && !FIT.has((c.source || {}).type)).map((c) => c.id));
+const dares = challenges.filter((c) => grown.has(c.alias || c.id)).map((c) => c.id);
+
 /* The kinds a child has whole, or by the poems' own rule. */
 const WHOLE = ["poem", "song", "rhyme", "twister", "parable", "selftalk"];
 const by = new Set([...kids, ...fit, ...said].map((x) => x.author));
@@ -68,4 +78,4 @@ const links = [
   `a[href^="/practice/?ranked="]`,
 ].join(",");
 
-export default { mine, at, stories: fit.map((s) => s.slug), quotes: said.map((q) => q.id), shut, authors, weights: shardWeights(said), links };
+export default { mine, at, stories: fit.map((s) => s.slug), quotes: said.map((q) => q.id), shut, dares, authors, weights: shardWeights(said), links };
