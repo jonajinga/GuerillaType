@@ -74,11 +74,15 @@ const flash = async (place, view, wpm) => {
     }
     return n.sum(f / 60);
   }, { src: counter.toString(), place, dark: !!view.dark, wpm, near: view.dark ? 1.06 : 0.94 });
-  chk(out.light.most <= 2 && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark, lost" : "light, won"}, ${wpm} wpm: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most}; room ${out.light.most < 2 ? "ample" : out.light.next} at ${out.light.at} s ${errors.join(" ")}`); await ctx.close();
+  /* A case at two must also have room to spare: a fifth, where a quarter is the line. */
+  chk((out.light.most < 2 || (out.light.most === 2 && out.light.next <= 0.2)) && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark, lost" : "light, won"}, ${wpm} wpm: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most}; room ${out.light.most < 2 ? "ample" : out.light.next} at ${out.light.at} s ${errors.join(" ")}`); await ctx.close();
 };
 /* Three at a time, on any machine: the count is by the race's own clock. */
 const SWEEP = (process.env.SWEEP || "").split(",").filter(Boolean).map((q) => q.split("x").map(Number)), views = SWEEP.length ? SWEEP.map(([width, height]) => ({ width, height })) : [{ width: 1280, height: 800 }, { width: 390, height: 844, dark: true }], speeds = (process.env.WPM || "42,60,130").split(",").map(Number);
-{ const jobs = PLACES.flatMap((place) => speeds.flatMap((wpm) => views.map((view) => [place, view, wpm]))); await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); })); }
+{ const jobs = PLACES.flatMap((place) => speeds.flatMap((wpm) => views.map((view) => [place, view, wpm])));
+  /* Two that went over once, in open country and with a tall screen. */
+  if (!SWEEP.length) for (const place of ["coast", "pass"]) if (PLACES.includes(place)) jobs.push([place, { width: 768, height: 1024 }, 180]);
+  await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); })); }
 if (SWEEP.length) { await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 console.log("\nB. a key and its paint");

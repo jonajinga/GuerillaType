@@ -57,8 +57,14 @@ export function plane({ wide, tall, u, res, L, far = 0, seed = 1, blur = 0, pain
     const w = Math.min(TILE, big.width - x); sc.clearRect(0, 0, 64, 64); sc.drawImage(big, x, 0, w, big.height, 0, 0, 64, 64); const a = sc.getImageData(0, 0, 64, 64).data; let top = -1; for (let i = 3; i < a.length; i += 4) if (a[i]) { top = Math.floor(i / 256); break; } if (top < 0) continue;
     const cut = Math.floor((Math.max(0, top - 1) / 64) * big.height), t = canvas(w, big.height - cut); t.getContext("2d").drawImage(big, -x, -cut); tiles.push({ t, x: x / k, w: w / k, h: (big.height - cut) / k });
   }
-  /* Smooth from side to side, so a quarter of the width holds it all. */
-  const smeared = !blur ? [] : tiles.map((v) => { const q = 0.25, t = canvas(Math.ceil(v.t.width * q), v.t.height), c2 = t.getContext("2d"), x0 = v.x * k, top = big.height - v.t.height, n = 28; c2.scale(t.width / v.t.width, 1); c2.globalCompositeOperation = "lighter"; c2.globalAlpha = 1 / n; for (let i = 0; i < n; i++) c2.drawImage(big, -x0 + ((i + 0.5) / n - 0.5) * blur * k, -top); return { t, x: v.x, w: v.w, h: v.h }; });
+  /* Smooth from side to side, so a quarter of the width holds it all. Three
+     passes of four copies make 64 steps, and four at a time keep their color:
+     many thin ones each lose a little of it. */
+  const smear = () => {
+    let from = canvas(big.width / 4, big.height); from.getContext("2d").drawImage(big, 0, 0, from.width, from.height);
+    for (const far of [1, 0.25, 0.0625]) { const to = canvas(from.width, from.height), c2 = to.getContext("2d"); c2.globalCompositeOperation = "lighter"; c2.globalAlpha = 0.25; for (let i = 0; i < 4; i++) c2.drawImage(from, ((i + 0.5) / 4 - 0.5) * far * blur * k * (from.width / big.width), 0); from = to; }
+    return tiles.map((v) => { const z = from.width / big.width, t = canvas(Math.ceil(v.t.width * z), v.t.height); t.getContext("2d").drawImage(from, v.x * k * z, big.height - v.t.height, v.t.width * z, v.t.height, 0, 0, t.width, t.height); return { t, x: v.x, w: v.w, h: v.h }; });
+  }, smeared = blur ? smear() : [];
   big.width = big.height = 1;
   /* On the page a plane is one element that the browser slides: a frame then
      costs a change of place and no painting. Tiles out of sight are put out. */
