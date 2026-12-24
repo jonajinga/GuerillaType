@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 931: the tour, a file, and a run not posted, in fewer words (2026-12-24)
+
+- The first three of ten groups of words (the owner: "the less text we have for the ui/UX the better", since the site will be translated). An error still says what happened and what to do next.
+- A run not posted: ranked runs, quotes, game rounds, and endless runs each said the same reasons in words of their own. They share one list now, `lb/not-posted.js`.
+- The tour: the card points at the thing it speaks of, so it no longer names every part of it.
+- A file that cannot be read: one or two short sentences for each kind. A file of an unknown kind and one that failed say the same, since what to do is the same.
+
 ## Release 930: the camp moves (2026-12-24)
 
 - The owner: "Yes but is it animated nicely?" It was not: the flame was one drawing stretched to and fro, and the rest stood still. Then: "yes and make sure things like the flag is also animated with motion", and to the gorilla's breathing and blinking, "yes definitely". The rule in CLAUDE.md and docs/rules.md says so.

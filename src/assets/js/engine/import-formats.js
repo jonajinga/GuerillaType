@@ -516,7 +516,7 @@ export function parseRtf(src, filename = "") {
 /* ── messages ───────────────────────────────────────────────────── */
 
 export const UNREADABLE = (what) =>
-  `This ${what} could not be read; it may be damaged. Save it again from the app that made it, or paste the text instead.`;
+  `This ${what} could not be read. Save it again from the app that made it, or paste the text.`;
 
 /* A file refused for its size before a byte of it is read.
 
@@ -547,17 +547,16 @@ export function fileTooLarge(name, type, size) {
   const limit = text ? FILE_LIMITS.text : FILE_LIMITS.other;
   if (bytes <= limit) return "";
   return text
-    ? `This file is ${megabytes(bytes)} MB, and a text file over ${megabytes(limit)} MB holds more than one text can keep. Split it into smaller files, or paste the part you want.`
-    : `This file is ${megabytes(bytes)} MB, and the largest file this page can read is ${megabytes(limit)} MB. Save the part you want as a smaller file, or paste the text instead.`;
+    ? `This file is ${megabytes(bytes)} MB, and a text file may be ${megabytes(limit)} MB. Split it, or paste the part you want.`
+    : `This file is ${megabytes(bytes)} MB, and a file may be ${megabytes(limit)} MB. Split it, or paste the part you want.`;
 }
 
 /* What to say about a file that is not text at all, by what it is. */
 export function notTextMessage(kind) {
-  if (kind === "image") return "This is a picture, not a text. If it is a photo of a page, turn it into text with a text-recognition (OCR) app first, then add the text here.";
-  if (kind === "doc") return "This is an older Word file (.doc), which this page cannot read. Open it and save it as .docx or as plain text (.txt), then add that.";
-  if (kind === "empty") return "This file is empty. Choose another file, or paste the text instead.";
-  if (/^other:(mobi|azw|azw3|kfx|prc)$/.test(kind)) return "This is a Kindle book, which this page cannot read. Save it as EPUB or plain text in a book app first, then add that.";
-  if (/^other:(pages|key|numbers|iba)$/.test(kind)) return "This is an Apple iWork file, which this page cannot read. Export it as Word (.docx), EPUB or plain text, then add that.";
-  if (/^other:/.test(kind) || kind === "zip" || kind === "binary") return "This file is not a text this page can read. Add a .txt, .md, .docx, .odt, .rtf, .html, .epub or .pdf file, or paste the text instead.";
-  return "This file could not be read. Add a .txt, .md, .docx, .odt, .rtf, .html, .epub or .pdf file, or paste the text instead.";
+  if (kind === "image") return "This is a picture, not a text. If it shows a page, turn it into text with a text-recognition (OCR) app, then add that.";
+  if (kind === "doc") return "This is an older Word file. Save it as .docx or .txt, then add that.";
+  if (kind === "empty") return "This file is empty. Choose another, or paste the text.";
+  if (/^other:(mobi|azw|azw3|kfx|prc)$/.test(kind)) return "This is a Kindle book. Save it as EPUB or .txt in a book app, then add that.";
+  if (/^other:(pages|key|numbers|iba)$/.test(kind)) return "This is an Apple iWork file. Export it as Word, EPUB, or .txt, then add that.";
+  return "This file could not be read. Add a .txt, .md, .docx, .odt, .rtf, .html, .epub or .pdf file, or paste the text.";
 }
