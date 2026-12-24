@@ -58,6 +58,16 @@ export const ORCHARD = {
   pulse: "9 . . . 6 . . 4 8 . . . 6 . . .",
   bright: ["3 . 5 . 4 . 3 . . . 2 . 4 . . .", "5 . 4 . 3 . 2 . . . 3 . 4 . 5 ."], brush: "4 2 5 2 4 2 5 3 4 2 5 2 4 3 5 3",
 };
+/* Punctuation Storm: D minor, rolling, in the five notes of the game's keys
+   (games/storm.js). */
+export const GALE = {
+  name: "gale", bpm: 100, level: 1, push: 0.75, sing: 0.95,
+  chords: [[38, 62, 65, 69, 72, 74], [41, 60, 65, 67, 69, 77], [43, 62, 65, 67, 72, 74], [36, 60, 62, 67, 69, 72]],
+  far: ["5 . . . . . . . . . 3 . . . . .", ". . . . . . . . 4 . . . . . 2 ."],
+  walk: "7 . . 4 . . 6 . . . 4 . . . . .",
+  pulse: "9 . . 5 . . 7 . . 5 . . 7 . 5 .",
+  bright: ["2 . . 3 . . 5 . . 4 . . 3 . 4 .", "5 . . 4 . . 3 . . 4 . . 2 . 3 ."], brush: "5 2 2 4 2 2 6 2 2 4 2 2 5 2 4 3",
+};
 /* Tug of War: eight beats to a heave, which is 3.8 seconds (games/tug-rules.js,
    BEAT_MS), so that each heave falls on the first beat of a chord. The one great
    drum is the heave's; the rest walk up to it. The chords are the place's own. */

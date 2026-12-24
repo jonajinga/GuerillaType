@@ -58,6 +58,7 @@ The shell does the rest.
 | Skyline Guard | The lowest word over a tower that stands | None | The last tower, or the last 20 seconds of a Sprint |
 | Star Shooter | The nearest asteroid | None | The last life, or the last 15 seconds of a Sprint |
 | Catch the Word | The lowest word, or how little of the bar is left | None | The last life, or the last 15 seconds of a round with a clock |
+| Punctuation Storm | The fragment nearest the sea | None | The last lamp, or the last 15 seconds before the storm blows out |
 | Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
 
 Each lair keeps the chords it has now, with a gait of its own.
@@ -81,7 +82,6 @@ Each lair keeps the chords it has now, with a gait of its own.
 
 | Game | What the music would do |
 | --- | --- |
-| Punctuation Storm | Danger is the lowest fragment. Last is the last shield, or the last seconds before the storm blows out. |
 | Fireworks | None during a show, whose bursts are its music. A ground alone could be tried under the pauses. |
 | Typing Golf, Ciphers, Star by Star, One at a time in any game, and the picture stories | None. They have no clock, and quiet is part of them. |
 

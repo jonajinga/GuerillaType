@@ -121,6 +121,7 @@ export default withPlaceIcons([
   },
   {
     id: "storm",
+    music: true,
     title: "Punctuation Storm",
     url: "/practice/storm/",
     icon: "cloud-lightning",

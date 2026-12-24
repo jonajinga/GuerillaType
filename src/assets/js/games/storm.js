@@ -31,6 +31,7 @@ import { STORM, SHIFTED, loadAt, makeEndless, makeStorm } from "./storm-rules.js
 import { getActive } from "../profiles.js";
 import { onDark } from "./word/stage.js";
 import { gameFolds } from "./folds.js";
+import { GALE } from "./score/themes.js";
 
 gameFolds();
 
@@ -46,6 +47,8 @@ export function hardestKey(text) {
   const rank = (c) => (COMMON.includes(c) ? COMMON.indexOf(c) : 40) + (SHIFTED.test(c) ? 20 : 0);
   return list.sort((a, b) => rank(b) - rank(a))[0];
 }
+/* The end of the 90 seconds, for the music. */
+const FINAL_MS = 15000;
 const isEndless = (mode) => /-endless$/.test(mode);
 const KEY_NAMES = { ",": "comma", ".": "period", "'": "apostrophe", '"': "quotation mark", "-": "hyphen", "_": "underscore", ":": "colon", ";": "semicolon", "`": "backtick" };
 
@@ -81,6 +84,7 @@ export default {
     { id: "score", label: "Score" },
     { id: "combo", label: "Combo" },
   ],
+  score: () => GALE,
   startSay: (mode) => (isEndless(mode) ? "Fragments fall. Type each one exactly." : "Fragments fall for 90 seconds. Type each one exactly."),
 
   async create(api, mode) {
@@ -287,6 +291,12 @@ export default {
           title: out.title || (out.quit ? "Round ended" : "Round over"),
           rows: [["Cleared", nFragments(cleared)], ["Leaks", nFragments(leaks)], ["Longest combo", String(bestCombo)]],
         };
+      },
+      /* The fragment nearest the sea, and the last lamp or the last seconds
+         (score/music.js). */
+      mood() {
+        const near = storm.live.reduce((m, f) => Math.max(m, f.p), 0);
+        return { danger: Math.max(0, Math.min(1, (near - 0.5) / 0.45)), last: storm.shields === 1 || (!endless && api.gameMs > STORM.LENGTH_MS - FINAL_MS) };
       },
       destroy() { ended = true; S.stop(); scene.remove(); stage.classList.remove("gx-storm"); },
       snapshot() {

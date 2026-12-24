@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-storm-music: Punctuation Storm has music (2026-12-24)
+
+- The theme GALE rolls in D minor, in the five notes of the game's strings, as Catch the Word's does in its own.
+- mood() reads the fragment nearest the sea, and the last lamp or the last 15 seconds.
+
 ## Release tba-catch-music: Catch the Word has music (2026-12-24)
 
 - The theme ORCHARD has only the five notes the game's keys wander over, so any key agrees with any chord, and word/sound.js is untouched.
