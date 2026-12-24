@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 915: a seal, a walrus, and a fish in four parts (2026-12-24)
+
+- How computers work's fifth unit, Networks, for age 11 and up (art/stories/networks.mjs, art/subjects/computers-networks.mjs). Twelve lines, six terms, and six questions, from five pages of the bodies that keep the standards of the Internet and the web, and one of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-networks.md). The trips of the four cards over six islands and six piers were worked out by a small script, which card is lost and where among them, and every picture agrees with it.
+- The courses gate takes four standards of the Internet and one help page of the web's as sources for this subject, each by its own address (scripts/check-courses.mjs, BOOKS).
+
 ## Release 914: a red panda, a cart, and a card with a 2 on it (2026-12-24)
 
 - How computers work's fourth unit, Programs, for age 11 and up (art/stories/programs.mjs, art/subjects/computers-programs.mjs). Twelve lines, six terms, and six questions, from seven pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-programs.md). The garden is 5 stones by 5, and every stone and facing of the cart, for each list of cards, was worked out by a small script and checked against the drawing.
