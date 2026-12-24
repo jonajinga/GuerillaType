@@ -22,6 +22,7 @@ A module gives two things.
 - `after` names whose story it is, and is empty for one written for the site.
 - `poem: true` says that the words are a poem's own. The page then says "By" and not "After". A poem's words stay as they were written, in a story offered to children too (the owner, December 23, 2026), so the word filter reads only the title's line for lists, `say`, and `look`, which are ours.
 - A story with a `lesson`, an id of `src/_data/lessons.js`, uses no key that the course has not taught by the end of that lesson, and it stands on the lessons page after it. `npm run story-keys` holds it to both.
+- A line may be a sentence mended. Its page then has `before: ["..."]`, the sentence as it stood, and `fault: ["..."]`, the words of it that are at fault, one of each for its line. It stands over the line and is said to a screen reader with its marks by name (`src/assets/js/story/mend.js`), and it is never typed.
 - A line may hold curly quotes; a person types the straight ones. A poem may hold its long dash, typed with the hyphen.
 - A sound's parts are the two voices of `src/assets/js/games/sounds.js`. `step` raises it by half steps.
 

@@ -40,7 +40,7 @@ A pin keeps a setup. The pin button in the test bar opens **Pinned and recent**,
 
 A preset keeps all your settings under a name, so you can put them back with one press. It holds how the site looks and sounds and how a test goes. It is a copy of your settings as they were when you saved it, and it does not change when you change your settings later.
 
-In [Settings, Profile and data](/settings/profile-and-data/#setting-preset-name), under **Presets**, write a name of up to 24 characters and press **Save these settings**. Each preset has **Apply**, which puts its settings over yours, and **Delete**. To update one, save again under the same name. You can keep up to 8.
+In [Settings, Profile and data](/settings/profile-and-data/#setting-preset-name), under **Presets**, write a name of up to 24 characters and press **Save**. Each preset has **Apply**, which puts its settings over yours, and **Delete**. To update one, save again under the same name. You can keep up to 8.
 
 A preset leaves out your tags and Save results, and so does applying one. It keeps your settings, not your runs or your stats. Like your tags, presets are yours alone{% if site.accounts.enabled %}, and when you are signed in they go to your other devices with the rest of your settings{% endif %}.
 

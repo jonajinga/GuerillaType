@@ -92,12 +92,9 @@
 <script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
 
 {% import "partials/you/macros.njk" as you %}
-{%- if site.accounts.enabled %}
-{% set votesHelp = [["Votes", "With an account at least a day old, press Vote to back a post, and press it again to take your vote back. Your inbox tells you when a post you voted for changes, unless you turn off Follow on the post. Each post shows how many voted and how many follow it, never who."]] %}
-{%- else %}{% set votesHelp = [] %}{% endif %}
 {%- if site.accounts.api %}{% set addYours = [["Add yours", "Write to me from the <a href=\"/contact/\">contact form</a>. Your message stays private, under You, then Messages."]] %}{% else %}{% set addYours = [] %}{% endif %}
 {{ you.help("board-help", "How the board works", [
   ["Who sent it", "A post never shows who sent it. I never publish a problem about security or privacy."]
-].concat(addYours).concat(votesHelp), "", "the-feedback-board") }}
+].concat(addYours).concat([["Votes", "Each post shows how many voted and how many follow it, never who."]] if site.accounts.enabled else []), "", "the-feedback-board") }}
 </div>
 <script type="module" src="/assets/js/pages/board-page.js?v={{ cssVersion }}"></script>

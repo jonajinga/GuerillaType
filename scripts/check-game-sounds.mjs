@@ -25,7 +25,7 @@ import GAMES from "../src/_data/games.js";
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
-const FILES = { catch: "catch", race: "race", boss: "boss", storm: "storm", stars: "stars", golf: "golf", skyline: "skyline", ciphers: "ciphers", fireworks: "fireworks", fire: "fire" };
+const FILES = { catch: "catch", race: "race", boss: "boss", storm: "storm", stars: "stars", golf: "golf", skyline: "skyline", ciphers: "ciphers", fireworks: "fireworks", fire: "fire", starbystar: "constellations" };
 const browser = await chromium.launch();
 
 async function open(url, prefs = {}, view = { width: 1280, height: 800 }) {

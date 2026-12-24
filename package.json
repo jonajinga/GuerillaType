@@ -280,6 +280,7 @@
     "fireworks-flash": "node scripts/check-fireworks-flash.mjs",
     "fireworks-pieces": "node scripts/check-fireworks-pieces.mjs",
     "keep-the-fire": "node scripts/check-keep-the-fire.mjs",
+    "star-by-star": "node scripts/check-star-by-star.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",

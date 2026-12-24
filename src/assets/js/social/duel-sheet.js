@@ -308,7 +308,7 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
      recorded duel goes on as before. */
   async function chooseLive(friend, recorded) {
     busy(true);
-    say("Making your live duel…");
+    say("Making your duel…");
     try {
       const m = await api();
       const lv = await liveApi();
@@ -342,7 +342,7 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
      in a line on the lobby; the link is there to share. */
   async function chooseLiveGroup(handles) {
     busy(true);
-    say("Making your live race…");
+    say("Making your duel…");
     try {
       const m = await api();
       const lv = await liveApi();

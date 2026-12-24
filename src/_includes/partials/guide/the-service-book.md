@@ -1,6 +1,6 @@
 ## The service book
 
-The Service book lists your service points week by week and run by run, with the last twelve weeks as a chart. It is worked out in your browser from your profile, in both builds of the site.
+The Service book lists your service points week by week and run by run, with the last twelve weeks as a chart. It is worked out in your browser from your profile, with or without an account.
 
 ### How to open the Service book
 

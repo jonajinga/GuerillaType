@@ -28,6 +28,75 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The end card has a photograph of the best hole above the scorecard. The line that said "Hole 1 of 9, Par 34" over the text is gone, since the bar says it.
 - A new gate, `npm run golf-links`, holds flashing, a key's time, and the size of the words.
 
+## Release 882: two bags of sand (2026-12-24)
+
+- Writing well's sixth unit, Omit needless words, for age 11 and up (art/stories/needless.mjs, art/subjects/writing-needless.mjs). Thirteen lines, five terms, and six questions, from rules 11, 12, 13, and 18 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-omit-needless-words.md). Writing well is whole.
+
+## Release 881: a train that packs lunch (2026-12-24)
+
+- Writing well's fifth unit, The paragraph, for age 11 and up (art/stories/paragraph.mjs, art/subjects/writing-paragraph.mjs). Twelve lines, five terms, and six questions, from rules 9 and 10 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-paragraph.md).
+- A line may be one that is made better and not mended: its label, what a screen reader hears, and its underline say so (story/mend.js, pages/story.css).
+- Two speeches stand as two paragraphs on one page of a unit, and Enter or the space bar makes the break (story/player.js, pages/story-boot.js). The gate types them (scripts/check-courses.mjs).
+
+## Release 880: an elephant who is late (2026-12-24)
+
+- Writing well's fourth unit, Quotation marks, for age 11 and up (art/stories/quotes.mjs, art/subjects/writing-quotes.mjs). Twelve lines, five terms, and six questions, from the 1918 book and a federal manual of 1928 with a later printing that bears it out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-quotation-marks.md).
+- A screen reader hears which quotation mark opens and which one closes (story/mend.js).
+
+## Release 879: a snail that is a house (2026-12-24)
+
+- Writing well's third unit, The apostrophe, for age 11 and up (art/stories/apostrophe.mjs, art/subjects/writing-apostrophe.mjs). Twelve lines, six terms, and six questions, from the 1918 book and a federal manual of 1928, each rule of which a later printing bears out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-the-apostrophe.md).
+- In a whole sentence, a missing or misplaced apostrophe is a fault and no slip of spelling (src/assets/js/story/check.js), and a screen reader hears the apostrophe named (story/mend.js).
+
+## Release 878: two moons in a window (2026-12-24)
+
+- Writing well's second unit, The comma, for age 11 and up (art/stories/comma.mjs, art/subjects/writing-comma.mjs). Eleven lines, six terms, and six questions, from rules 2, 3, and 4 of the 1918 text, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-comma.md). Approved by the coordinating session in the owner's place.
+
+## Release 877: ten more constellations in Star by Star (2026-12-24)
+
+- Phase 2 of plans/constellations.md, the first ten of the 78 left: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Eighty lines, each from a source that was opened, and each read again by a reader who had not written it; 13 of the 90 texts were corrected.
+- Ten drawings by hand over the true places of the stars. A figure that stands on its head in the sky is drawn upright and laid where its stars are (`within`).
+- They join the nights at once. They join the day's deck on January 13, 2027, when the third deck is dealt, so no day before it changes. If this release comes later than that, move SECOND in games/constellations-day.js to the first day of a later deck before it goes out.
+- The star-by-star gate pins the first twenty days.
+- Flashes are counted at four sizes, from 25 to 180 wpm, in the dark, at dusk, and at dawn, with nothing left out: `FLASH=all npm run star-by-star`. The gate itself keeps a fast case and one of the worst.
+
+## Release 876: the day's constellation in Star by Star (2026-12-24)
+
+- Phase 4 of plans/constellations.md. A fourth mode, Daily: one constellation a day for everyone, from midnight UTC, dealt from a shuffled deck (games/constellations-day.js) that a new figure joins only at its next shuffle.
+- A board, starbystar-daily, for the day alone. The account service tells the story again from the keys by the game's own rules (replayTelling), and ranks by clear stars, then by the time to the last star. Equal rounds share a place, which no other game board does (`ties`). No table changed.
+- A telling after the day's first asks for no ticket, and the end card says why it is not posted. A child's place has the mode and no board, as in every game.
+- The privacy page names it beside the other daily rounds.
+- The four modes are pictures, as Fireworks' are, and only the chosen one's name is written under them: One constellation, Daily, North sky, and South sky (art/icons/signs.mjs). The gate measures that every name fits on the narrowest phone.
+
+## Release 875: a night's sky in Star by Star (2026-12-24)
+
+- Phase 3 of plans/constellations.md. Two more modes, a night in the north and one in the south: five minutes of typing from nightfall to dawn, with the figures that are up on the day it is played.
+- games/constellations-night.js works out the sun, the hours, and how each figure stands; it draws nothing. The sky learned to lean, so a figure rises, stands, and sets as it does.
+- The Great Dog and the Bull were written and drawn, since the southern summer had too few figures for a night.
+- The shell learned that a game's modes may differ in kind: `speedMode` says which score a speed and which a count, and `counts` marks the same in _data/games.js for the games page and Stats.
+- The star-by-star gate now fails if any month, in either half of the world, has fewer than five figures to tell.
+
+## Release 874: Star by Star (2026-12-24)
+
+- The owner: "perhaps a constellation game as a separate game where the users type something related and they send fireworks up that make the points of constellations", and then "star by star is good to go, keep building it". Phase 1 of plans/constellations.md.
+- games/constellations.js joins the parts: the rules, the stories, the sky, the pictures, the sounds, and the chart. The shells and the scenery are the ones Fireworks uses.
+- The stars are read from Wikidata's records, one at a time, and each keeps its record's number (art/constellations/). Every line of a story has its source and a second reading.
+- The shell learned two things: a round may say where its typing ended (`untilMs`, beside Fireworks' `typedMs`), so that looking at the picture costs no speed, and a game may offer its own next round (`next`). A game of one mode shows no tab for it.
+- Each figure found is kept in gameStats.starbystar and joins across devices.
+- New gate: star-by-star.
+
+## Release 873: shorter notes in windows and sheets (2026-12-24)
+
+- Notes and rows that the page or the guide already says are gone from the windows on Camps, Account, Friends, Service, Relay, and Bracket, and from the sheets for pins, tags, word lists, and presets. What protects a person stays: who sees a vote, and that turning a public page off deletes it.
+- The checks that quoted the longer lines read the shorter ones. The service check reads the page's color from the root, since a picture behind the page leaves the body clear.
+
+## Release 872: a farmer with a goat's tail (2026-12-24)
+
+- A third subject, Writing well, and its first unit, The sentence, for age 11 and up (art/stories/sentence.mjs, art/subjects/writing-sentence.mjs). Twelve lines, five terms, and six questions, from the 1918 text of one book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-sentence.md). Approved by the coordinating session in the owner's place.
+- A line may be a sentence mended (src/assets/js/story/mend.js): the one at fault stands over it, its fault underlined, and is said to a screen reader with its marks by name.
+- A question may be answered with a whole sentence, whose marks and capitals count (`mend` in src/assets/js/story/check.js). One that is not known is shown a right one, is not called wrong, and is not counted.
+- The courses gate allows the book's one address, for this subject alone, and has a part G for all of this.
+
 ## Release 871: fewer words in Settings, duels, and groups (2026-12-24)
 
 - The second release of `plans/fewer-words.md`. A line that repeats its title, its button, or the page above it is gone; the choices of a setting have short names, with what they do in the guide; and one line stands for the thirteen that told of a live race that could not open.
@@ -231,7 +300,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Everything that loops is a layer moved or faded, and it stops out of view and on a hidden page. A device where more than a quarter of 60 frames come late has the scene still for that visit.
 - The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
 - New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
-- It rests, and is not painted, while a run is on or a game covers the page: behind a phone's keyboard the foot can count as in view (gate footer, part F).
+- It rests while a run is on or a game covers the page, and under a game its picture is not drawn at all: behind a phone's keyboard the foot can count as in view (gate footer, part F).
 
 ## Release 839: the keyboard you build is the one you type on (2026-12-23)
 

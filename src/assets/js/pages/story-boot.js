@@ -22,6 +22,7 @@ import { getActive, updateActive, testConfig, physicalKeyboardOn } from "../prof
 import { countWords, linesOf, stateAt } from "../story/shape.js";
 import { mountScene } from "../story/scene.js";
 import { createPlayer } from "../story/player.js";
+import { heard, lineAt, mendsOf, paintMend } from "../story/mend.js";
 import { createTeller } from "../story/tell.js";
 import { attachTestReader, readAloudLevel } from "../a11y/test-reader.js";
 import { gamePlayer } from "../games/sounds.js";
@@ -96,11 +97,31 @@ function go(state) {
   document.documentElement.toggleAttribute("data-story-run", state === "run");
 }
 const place = () => {
-  const at = linesOf(story);
-  let n = 0, i = 0;
-  while (i < at.length - 1 && n + at[i].split(" ").length <= player.done) n += at[i++].split(" ").length;
-  $("story-place").textContent = root.dataset.state !== "run" ? "" : book ? book.place(player.done) : `${i + 1} of ${at.length}`;
+  $("story-place").textContent = root.dataset.state !== "run" ? "" : book ? book.place(player.done) : `${lineAt(story, player.done) + 1} of ${linesOf(story).length}`;
 };
+
+/* The sentence to be mended, over the line that mends it. Each has its
+   room from the start, laid over the others, so nothing moves as they
+   change. It is said once, after what the last line did and before the
+   first word of its own. */
+let mends = [], mendSaid = -1;
+function laySentences() {
+  mends = mendsOf(story);
+  const host = $("story-mend");
+  if (!host || !mends.some(Boolean)) return;
+  host.hidden = false;
+  host.replaceChildren(...mends.map((m) => { const p = document.createElement("p"); if (m) paintMend(p, m); return p; }));
+}
+function mendNow() {
+  if (!mends.some(Boolean)) return;
+  const at = lineAt(story, player.done), m = mends[at];
+  [...$("story-mend").children].forEach((p, i) => p.classList.toggle("is-now", i === at && !!m));
+  $("story-mend-heard").textContent = m ? heard(m) : "";
+  if (at <= mendSaid) return;
+  const again = m && at > 0 && mends[at - 1] && mends[at - 1].text === m.text;      // two lines of one page: said once
+  mendSaid = at;
+  if (m && !again && reader && readAloudLevel(prefs()) !== "results" && player.done > 0) reader.describe(heard(m));
+}
 
 const beatAt = new Map();
 function onWord(done, before) {
@@ -108,6 +129,7 @@ function onWord(done, before) {
   delete root.dataset.described;
   scene.show(stateAt(story, done).set, { live: forward });
   tell.word(done, before);
+  mendNow();
   if (book) book.word(done);
   if (forward) {
     const beat = beatAt.get(done);
@@ -139,6 +161,7 @@ function engineOptions() {
     indicateTypos: c.indicateTypos,
     caret: (p.settings || {}).caret || "line",
     cursor: rendererCursor(cursorLook(pr, p.settings)),
+    enterBreaks: TALK(),
     autoScroll: false,                          // the page is one screen, and never scrolls by itself
     physicalKeyboard: () => physicalKeyboardOn(),
     adaptive: { onChar: (prev, ch, ok, ms, prev2) => { if (presses.length < 20000) presses.push([prev, ch, ok, ms, prev2]); } },
@@ -160,10 +183,12 @@ function play(from) {
   player.start({ from });
   if (reader) reader.detach();
   const level = readAloudLevel(prefs());
-  reader = attachTestReader(player.engine, { host: $("story-reader"), input, level, label: story.title, queue: true });
+  reader = attachTestReader(player.engine, { host: $("story-reader"), input, level, label: story.title, queue: true, extraDescribedBy: ["story-mend-heard"] });
   tell = createTeller({ caption, story, reader, aloud: level !== "results" });
   tell.from(from);
   place();
+  mendSaid = -1;
+  mendNow();
   if (prefs().mobileKeyboard === true) {
     mountVirtualKeyboard({ layout: (getActive() || {}).settings?.layout || "qwerty", needed: linesOf(story).join(""), input });
     highlightNextKey(player.engine.targetArr[0]);
@@ -210,6 +235,14 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && pla
 input.addEventListener("blur", () => { if (player) player.rest(); });
 input.addEventListener("keydown", () => { if (sounds) sounds.key(); });
 input.addEventListener("input", () => { if (sounds) sounds.key(); });
+/* Where two speeches are two paragraphs, Enter makes the break, as Space
+   does. Anywhere else in the text it does nothing, as on every story. */
+const TALK = () => !!story && story.pages.some((p) => p.talk);
+root.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.target !== input || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !TALK() || player.breaks) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
 
 /* The picture and the words are in view together, above a phone's
    keyboard as well: the words take what they need, and the picture the
@@ -269,6 +302,7 @@ async function boot() {
   work.className = "work";
   if (story.from) work.textContent = story.from.work;
   $("story-by").replaceChildren(...(story.from ? ["From ", work, `, ${story.from.year}.`] : story.after ? [`${story.poem ? "By" : "After"} ${story.after}.`] : []), `${story.from || story.after ? " " : ""}${data.unit ? `${story.ages}. ` : ""}${countWords(story)} words.`);
+  laySentences();
   player = createPlayer({ host: $("story-type"), inputEl: input, textEl: $("story-text"), story, engine: engineOptions(), onWord, onEnd: finish, onMove: (ch) => { if (virtualKeyboardOn()) highlightNextKey(ch); } });
   tell = createTeller({ caption, story });
   tell.from(0);
