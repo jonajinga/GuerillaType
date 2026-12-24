@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-physics-electricity: a mole, a mouse, and a small lamp (2026-12-24)
+
+- Physics' sixth unit and its last, Electricity, for age 11 and up (art/stories/electricity.mjs, art/subjects/physics-electricity.mjs). Twelve lines, six terms, and six questions, from four pages of one public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-electricity.md). The electrons stand 40 apart all around the circuit, start together, and come out of the lamp as many as went in.
+
 ## Release tba-physics-light: a fox, an owl, and a flashlight (2026-12-24)
 
 - Physics' fifth unit, Light, for age 11 and up (art/stories/light.mjs, art/subjects/physics-light.mjs). Twelve lines, six terms, and six questions, from eleven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-light.md). The angles at the mirror, the water, and the prism are drawn to measure.
