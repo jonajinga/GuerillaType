@@ -9,3 +9,4 @@ labels: [library]
 - New: History and memoir have grown the most, with Xenophon, Josephus, Bartolomé de las Casas, Frederick Douglass, Ida B. Wells, Emmeline Pankhurst, and Mary Antin.
 - New: So have philosophy, with Spinoza, Pascal, Hume, Mill, and Bergson, and tales, with _The Blue Fairy Book_, _The Red Fairy Book_, and _The Arabian Nights_.
 - Better: A book that has no cover picture has a plain drawn one, with its title.
+- Better: [First lines](/first-lines/) and [Last lines](/last-lines/) open with 100 lines and not 200, so each page is half as long. Show more brings the rest.
