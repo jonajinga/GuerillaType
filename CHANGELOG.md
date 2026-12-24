@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 886: fewer words in Account and Settings (2026-12-24)
+
+- Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
+- The word count leaves out the groups' descriptions in `util/settings-copy.js`, which only search reads, as it already left out the explanations. A description that a page prints is still counted from the page.
+
 ## Release 885: the first key of a game (2026-12-24)
 
 - A game makes no sound until a key is typed, and so it made the browser's audio context under that first key, which cost it 30 ms or more on a slow phone. The shell now makes the context at the start of a round, in silence, and only with game sounds on (`ready` in games/sounds.js). It waits for the next painted frame, so the press itself answers first.
