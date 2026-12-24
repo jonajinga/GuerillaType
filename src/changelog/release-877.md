@@ -1,7 +1,7 @@
 ---
 release: 877
 date: 2026-12-24
-order: 909
+order: 910
 title: "Ten more constellations"
 labels: [games]
 ---
