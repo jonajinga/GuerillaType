@@ -36,7 +36,11 @@ import { dirOfText } from "../engine/text-direction.js";
    answers with the runs the chart can be compared with, each
    { id, name, short, run }, `run` its keystrokes, its text and how it was
    typed, as this input has them. Asked for once the chart is drawn, so a card
-   whose chart is never opened reads nothing. */
+   whose chart is never opened reads nothing.
+
+   `input.replay` ties the chart to a replay of the same run: its `ask(ms,
+   pressed)` is told the moment of each place a person reads, and `follow(ms)`,
+   which is put on it here once the chart is drawn, moves the chart's line. */
 export function mountRunDetail(host, input) {
   const slots = input && input.slots;
   if (!host && !slots) return null;
@@ -99,7 +103,7 @@ export function mountRunDetail(host, input) {
     host.innerHTML = charsHtml + chartHtml + wordsHtml;
   }
   const figure = (slots ? slots.chart : host) && (slots ? slots.chart : host).querySelector("[data-run-chart]");
-  if (figure) whenWide(figure, () => drawChart(figure, chartOf(run, unit, fromZero, input), othersOf(input, unit, run.series.seconds)));
+  if (figure) whenWide(figure, () => drawChart(figure, chartOf(run, unit, fromZero, input), othersOf(input, unit, run.series.seconds), input.replay ? tie(run, input.replay) : null));
   wireWords(slots ? slots.words : host);
   return run;
 }
@@ -195,17 +199,35 @@ const othersOf = (input, unit, n) => (typeof input.others === "function" ? async
     },
   };
 }) : null);
-export async function drawChart(figure, config, others = null) {
+/* A place on the chart and a moment of the run, each way. By the second, a
+   place is the end of its second; by the word, the moment its word began. */
+function tie(run, replay) {
+  const words = run.words, last = run.series.seconds - 1;
+  const momentOf = (view, i) => (view === "words" ? words[i] && words[i].at : (i + 1) * 1000);
+  const placeOf = (view, ms) => {
+    if (!(ms > 0)) return -1;
+    if (view !== "words") return Math.min(last, Math.ceil(ms / 1000) - 1);
+    let k = -1;
+    for (let i = 0; i < words.length && words[i].at != null && words[i].at <= ms; i++) k = i;
+    return k;
+  };
+  return {
+    onPlace: (view, i, pressed) => { const ms = momentOf(view, i); if (ms != null) replay.ask(ms, pressed); },
+    chart: (c) => { replay.follow = (ms) => c.follow(placeOf(c.view(), ms)); },
+  };
+}
+export async function drawChart(figure, config, others = null, tied = null) {
   try {
     const { createChart } = tries ? await import(`../viz/chart.js?retry=${tries}`) : await import("../viz/chart.js");
     if (!figure.isConnected) return;
-    const chart = createChart(figure, config);
+    const chart = createChart(figure, tied ? { ...config, onPlace: tied.onPlace } : config);
+    if (tied) tied.chart(chart);
     if (others) others().then((runs) => chart.offer("seconds", runs)).catch((e) => console.warn("[run detail] others", e));
   } catch (e) {
     tries++;
     console.warn("[run detail] chart", e);
     figure.innerHTML = `<p class="run-chart__gone" role="status">The chart could not be loaded. Check your connection, then try again. <button type="button" class="btn run-chart__btn">Try again</button></p>`;
-    figure.querySelector("button").addEventListener("click", () => drawChart(figure, config, others));
+    figure.querySelector("button").addEventListener("click", () => drawChart(figure, config, others, tied));
   }
 }
 

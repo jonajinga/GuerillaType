@@ -1,5 +1,5 @@
 ---
-release: tba-books-gutenberg-3
+release: tba-books-five
 date: 2026-12-24
 order: 9835
 title: "Oz to its last book, and The Tale of Genji"
