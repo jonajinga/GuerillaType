@@ -1377,7 +1377,10 @@ mounted.add(card);
       showError(explain(e, "Your account could not be deleted. Please try again."));
       return;
     }
-    const gone = getAccount();
+    /* Whose it was is `s`, read before the account went: the page's own
+       check of who is signed in may have come back refused meanwhile and
+       cleared it, and the profiles would then keep a dead account's name. */
+    const gone = s;
     forgetLocally();
     focusCard();
     // The profiles here are nobody's now: drop the bookkeeping that says
