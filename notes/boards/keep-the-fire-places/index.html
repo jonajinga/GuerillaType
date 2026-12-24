@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep the Fire: the river and the snow</title>
+<style>
+:root { --paper: #ffffff; --panel: #f4f4f3; --ink: #111111; --soft: #333333; --muted: #55555a; --rule: #c9c9c6; --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #111111; --panel: #1b1b1b; --ink: #f2f2f0; --soft: #d9d9d6; --muted: #b4b4b0; --rule: #4a4a4d; } }
+:root[data-theme="dark"] { --paper: #111111; --panel: #1b1b1b; --ink: #f2f2f0; --soft: #d9d9d6; --muted: #b4b4b0; --rule: #4a4a4d; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--sans); }
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: flex; flex-direction: column; gap: 1.25rem; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.1; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 1.25rem; margin: 1.5rem 0 .25rem; }
+p { margin: 0; max-width: 68ch; color: var(--soft); }
+.note { color: var(--muted); font-size: .92rem; }
+ul.plain { margin: 0; padding-left: 1.2rem; max-width: 68ch; color: var(--soft); }
+#stage { position: relative; width: 100%; height: min(72vh, 46rem); min-height: 26rem; border-radius: 12px; overflow: hidden; background: #0d1422; touch-action: manipulation; }
+#stage canvas.wood { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#plates { position: absolute; inset: 0; pointer-events: none; }
+.plate { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 6px; background: #fbfaf6; color: #14161c; font: 600 17px/1.35 var(--mono); white-space: nowrap; box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.plate b { color: #9a9ca4; font-weight: 600; }
+.plate.on { outline: 2px solid #f0c65a; }
+.plate.gnats { background: none; box-shadow: none; padding: 0; }
+.plate.gnats i { position: absolute; transform: translate(-50%, -100%); font: 700 15px/1 var(--mono); font-style: normal; color: #14161c; background: #fbfaf6; border-radius: 4px; padding: 2px 4px; }
+#hud { position: absolute; left: 10px; top: 8px; right: 10px; width: fit-content; padding: 3px 10px; border-radius: 6px; background: rgba(8,10,22,.72); color: #f4f1e6; font: 600 clamp(11px, 3vw, 14px)/1.5 var(--mono); white-space: pre-wrap; }
+#title { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); padding: 4px 16px; border-radius: 8px; background: rgba(8,10,22,.72); color: #f8e6b0; font: 700 clamp(1.1rem, 3vw, 1.6rem)/1.3 var(--sans); opacity: 0; transition: opacity .3s; text-align: center; }
+#title.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #title { transition: none; } }
+#typed { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); min-width: min(26rem, 92%); padding: 8px 14px; border-radius: 8px; background: #fbfaf6; color: #14161c; font: 600 20px/1.3 var(--mono); border: 2px solid #14161c; }
+#typed b { color: #9a9ca4; } #typed.bad { border-color: #b3261e; }
+#typed .cur { display: inline-block; width: 2px; height: 1.1em; background: #14161c; vertical-align: -0.15em; margin: 0 1px; }
+#typed .hint { color: #6a6c74; font-weight: 500; }
+#cards { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); width: min(40rem, 94%); padding: 12px 14px; border-radius: 10px; background: rgba(251,250,246,.97); color: #14161c; }
+#cards p { color: #14161c; font-weight: 600; margin-bottom: 6px; }
+#cards ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#cards li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 10px; padding: 6px 8px; border: 1px solid #c9c9c6; border-radius: 8px; }
+#cards li.on { border-color: #14161c; box-shadow: inset 0 0 0 1px #14161c; }
+#cards .name { font: 700 17px/1.4 var(--mono); } #cards .name b { color: #9a9ca4; }
+#panel { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; background: rgba(6,8,20,.38); overflow: auto; }
+#panel .box { width: min(34rem, 100%); padding: 16px; border-radius: 12px; background: var(--paper); color: var(--ink); display: grid; gap: 12px; }
+#panel h2 { margin: 0; font-size: 1.05rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); color: var(--ink); font: 600 1rem/1.2 var(--sans); cursor: pointer; }
+.row button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#start { min-height: 48px; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); font: 700 1.05rem/1 var(--sans); cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #2f6fdd; outline-offset: 2px; }
+#pace { width: 100%; }
+#field { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; }
+#end { color: var(--ink); font-weight: 600; }
+.stills { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 12px; }
+.stills figure { margin: 0; } .stills img { width: 100%; height: auto; display: block; border-radius: 8px; } .stills figcaption { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Keep the Fire: the river and the snow</h1>
+  <p>Two more places to keep a fire, for you to play before either goes into the site. Both run on the game's real rules and its real painter. At the river the fire burns on an island in the shallows; in the snow the wood is white and the pool is ice. A place is a look and changes no rule.</p>
+  <div id="stage">
+    <div id="plates"></div>
+    <div id="hud" aria-live="off"></div>
+    <div id="title" role="status"></div>
+    <div id="cards" hidden></div>
+    <div id="typed"></div>
+    <input id="field" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Type here">
+    <div id="panel"><div class="box">
+      <p id="end" role="status"></p>
+      <h2 id="h-place">Place</h2><div class="row" id="places" role="group" aria-labelledby="h-place"></div>
+      <h2 id="h-way">Way</h2><div class="row" id="ways" role="group" aria-labelledby="h-way"></div>
+      <h2 id="h-fire">Fire</h2><div class="row" id="fires" role="group" aria-labelledby="h-fire"></div>
+      <label for="pace"><b>Pace</b> <span id="pace-now">40 wpm</span></label><input id="pace" type="range" min="15" max="130" step="5" value="40">
+      <button type="button" id="start">Start</button>
+    </div></div>
+  </div>
+  <p class="note">Type a creature's word before it reaches the fire. Between waves, type a card's word. Type <kbd>flare</kbd> to clear the light, press <kbd>Enter</kbd> to let go of a word, and <kbd>Esc</kbd> to stop. On a phone, touch the picture to bring up the keyboard.</p>
+  <h2>What to look at</h2>
+  <ul class="plain">
+    <li>Whether each place reads at a glance as what it is, and whether the words stay easy to read over water and over snow.</li>
+    <li>At the river, a creature wades wherever there is no gravel, with rings round its feet. The two gravel spits lead to the banks.</li>
+    <li>In the snow there is snowfall, and none with motion reduced. The ways in and the hearth are trodden bare.</li>
+  </ul>
+  <h2>Stills</h2>
+  <div class="stills">
+    <figure><img src="river-1440.jpg" alt="The river: a fire on a gravel island in moonlit shallows, with spits of gravel to a bank at either side and stepping stones up and down the stream." loading="lazy"><figcaption>The river</figcaption></figure>
+    <figure><img src="snow-1440.jpg" alt="The snow: the fire in a white wood by night, with trodden ways through the drifts and a frozen pool." loading="lazy"><figcaption>The snow</figcaption></figure>
+    <figure><img src="river-390.jpg" alt="The river on a phone, taller than it is wide." loading="lazy"><figcaption>The river at 390 pixels wide</figcaption></figure>
+    <figure><img src="snow-390.jpg" alt="The snow on a phone, taller than it is wide." loading="lazy"><figcaption>The snow at 390 pixels wide</figcaption></figure>
+  </div>
+  <h2>What this page is not</h2>
+  <ul class="plain">
+    <li>It has no sound, no saved best, and the plain gorilla as keeper. The word plates are simple and may overlap; the site's own do not.</li>
+    <li>Nothing here is timed on a real phone.</li>
+  </ul>
+</main>
+<script src="play.js"></script>
+</body>
+</html>
