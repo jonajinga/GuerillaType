@@ -33,7 +33,8 @@
         four times, a frame held four frames' work, and One at a time read
         4.2 and 4.3 ms by chance.
      L. A key is seen soon where it is hardest: 390 by 500, as a phone is
-        with its keyboard up, the processor slowed four times. From the
+        with its keyboard up, two pixels to a point, the processor slowed
+        four times. From the
         press to the paint, at most 40 ms at the middle and under 100 at
         the slowest twentieth (plans/games-art.md). A tall window hid a
         page that took twice as long here.
@@ -145,8 +146,8 @@ else {
   const SHOTS = process.env.SHOTS || "";
   const browser = await chromium.launch();
   const VIEWS = { phone: { width: 390, height: 500 }, desk: { width: 1440, height: 900 } };
-  async function open(view, { mode = "battle", theme = "light", reduced = false, rate = 1, touch = false } = {}) {
-    const ctx = await browser.newContext({ viewport: VIEWS[view], deviceScaleFactor: SHOTS ? 2 : 1, colorScheme: theme, reducedMotion: reduced ? "reduce" : "no-preference", hasTouch: touch });
+  async function open(view, { mode = "battle", theme = "light", reduced = false, rate = 1, touch = false, dots = SHOTS ? 2 : 1 } = {}) {
+    const ctx = await browser.newContext({ viewport: VIEWS[view], deviceScaleFactor: dots, colorScheme: theme, reducedMotion: reduced ? "reduce" : "no-preference", hasTouch: touch });
     const p = await ctx.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(String(e)));
     await p.addInitScript((r) => { window.__ttGameRate = r; }, rate);
@@ -226,7 +227,7 @@ else {
   ]);
   /* By itself, since it times keys. */
   {
-    const { ctx, p } = await open("phone", { rate: 1 });
+    const { ctx, p } = await open("phone", { rate: 1, dots: 2 });
     const cdp = await ctx.newCDPSession(p);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.click("#game-start");
