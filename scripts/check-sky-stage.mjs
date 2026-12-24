@@ -81,7 +81,7 @@ if (only.includes("A")) {
     }, { w, h, id: pick[0], wpm, leave: mode === "sprint" ? 0 : 4 }); // a Sprint sends the next word when one is gone, so there none is left
     const most = Math.max(r.light.most, r.red.most, r.end ? r.end.light.most : 9, r.end ? r.end.red.most : 9), key = `${pick[1]}, ${mode}, ${w} px`, o = all.get(key) || { most: 0, at: [], bad: [] };
     o.most = Math.max(o.most, most); o.at.push(`${wpm} wpm ${r.light.most}, end ${r.end ? r.end.light.most : "none"}`);
-    if (errors.length || most > 2 || r.spare || r.broke < (mode === "sprint" ? wpm / 20 : 2) || r.n < 300) o.bad.push(`${wpm} wpm, round ${seed}: ${JSON.stringify(r)} ${errors.join(" ")}`);
+    if (errors.length || most > 2 || r.spare || r.broke < (mode === "sprint" ? Math.min(8, wpm / 20) : 2) /* Guard sends a word about every two seconds, however fast the typing */ || r.n < 300) o.bad.push(`${wpm} wpm, round ${seed}: ${JSON.stringify(r)} ${errors.join(" ")}`);
     all.set(key, o); await ctx.close();
   } }));
   for (const [key, o] of all) chk(!o.bad.length, `${key}: at most ${o.most} in a second`, o.bad.length ? o.bad.join(" | ") : o.at.sort().join("; "));
