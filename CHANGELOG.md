@@ -7,6 +7,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The next 59 books from Project Gutenberg, by `scripts/import-gutenberg.mjs` as it stands. They fill gaps by author: Cooper, Scott, Hardy, Gaskell, Eliot, Zola, Balzac, Turgenev, Melville, Kipling, Muir, Alcott, Montgomery, and Baum, with first books by Manzoni, Galdós, Proust, Murasaki, Malthus, M. R. James, and Futrelle.
 - Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of 58, and what they found was mended in each book's row: publishers' lists at the ends, and about a dozen plain misprints. The books were not read whole.
 - Chosen by hand from the books of Project Gutenberg most asked for that the library did not have. Left out: _Cousin Betty_, whose page marks no chapters; Boswell's _Johnson_ in one piece; _Fifty Famous Stories Retold_, whose words are printed in syllables; and _The Oregon Trail_, for its contempt of the people it describes.
+
+## Release 852: a kelp forest and its otters (2026-12-24)
+
+- Biology's seventh and last unit, Ecosystems, for age 11 and up (art/stories/ecosystems.mjs, art/subjects/biology-ecosystems.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-ecosystems.md). Approved by the coordinating session in the owner's place.
+- It is the first of a third group, "Living together". A group of one now shows its name where its subject has other groups (src/_data/subjects.js), and the courses gate holds it to that.
+
 ## Release 851: eleven more poets (2026-12-23)
 
 - About 580 poems from 12 more books: Schiller, Hafiz in Gertrude Bell's English, Kabir, Toru Dutt, Adam Lindsay Gordon, Melville, William Johnson Cory, Violet Jacob, Ruth Pitter, Harriet Beecher Stowe, and Susanna Moodie. All but one of the 580 agreed with their books, and about 45 were read whole by the coding agent that added them.
@@ -382,6 +388,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is chosen is kept in `preferences.charts.run` (`util/chart-choices.js`), stamped choice by choice (engine/pref-depth.js) and carried in the settings file. The lines leave the card's layout: turning one off no longer makes it Custom. A Custom card that had a line off starts with it off, and its `cardChart` is left as stored, for an older copy of the site on another device. The three switches in Settings write the same values.
 - The chart stands on the paper, where every theme promises its lines and its red 3 to 1. An hour's run draws two points for each pixel at most, its lowest and its highest.
 - New gate: chart. Six others read the chart once its section is open; results-details, results-card and storage-migrations hold the new rules.
+
 ## Release 801: the coach counts in whole presses, and the most comes first (2026-12-23)
 
 - "85% over 102.2 presses", on the Coach page. Since release 510 the coach ranks keys from the skill track, whose counts fade with time, and `weakKeys` showed the faded count as it was. It is rounded where it is said; the ranking still uses it whole. The pairs, triples, keys, fingers and missed words of Stats were read through: those with fading counts were rounded already, and the rest are plain counts.
@@ -422,6 +429,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A story may name a lesson. The lessons page then offers it between that lesson and the next, as a row that is no lesson: it has no number, nothing waits on it, and a search, a filter, or another sort leaves it out. It is not offered on a layout whose home row differs (offHome in src/_data/course.js).
 - New gate: story-keys holds such a story to the keys taught by its lesson, and checks its place in the course.
 - A story written for the site has no "After" line.
+
 ## Release 795: the cards between waves, whole on a phone (2026-12-23)
 
 - In Keep the Fire, with a phone's keyboard up, two cards of two lines made the panel about 22 px taller than the stage. It was centered, so its top went under the figures, where scrolling cannot reach. The panel is centered only while it fits, and its spaces are smaller on any stage under 560 px tall (`game.css`, `games/shell.js`).
@@ -430,6 +438,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 794: room above Build your keyboard (2026-12-23)
 
 - In the Shop's Keyboards part, the row Build your keyboard touched the cards above it, because a row under a part's shelves had no margin above (`profile.css`). `check-depot` measures the space.
+
 ## Release 793: a race's results stand in line (2026-12-23)
 
 - On a race's results page the winner's flag lay on the word Recording, and a picture that wears something is drawn larger and pushed its row's name and rating out of line with the others. The word has a column of its own, under the name between 768 and 1023 px, and every picture has one width of column (`race-results.css`).
@@ -495,9 +504,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What a page has is written on <html> at the build, as data-page-has (lib/page-has.js): a test, its bar, a table of contents, a book's header. What comes and goes is kept in util/page-marks.js alone: data-sheet, data-sheet-menu, data-sheet-pins, data-results-up, data-text-whole, data-tags-open, data-held-header, data-held-bar. A mark is read again from the page whenever the state could have changed, by the attribute itself, by the thing being taken off the page, or by a return to the page, so no way of closing a sheet can leave it behind. The rules on the keyboard, the hands, and a run in progress became plain siblings.
 - New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
 - No What's new entry: a visitor sees nothing new.
+
 ## Release TBA (slips S4): a phone's two spaces (2026-12-22)
 
 - A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
+
 ## Release TBA (slips S6): pages from before are asked to reload (2026-12-22)
 
 - 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
@@ -1152,6 +1163,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - On the workbench, new colors cross the keyboard from left to right, and the keys of another board come up in the same order (dressKeyboard). Nothing moves on the first drawing or with less motion asked for.
 - A thing bought in the Shop lands in its sheet, once (social/item-sheet.js), and its drawing no longer empties while the sheet changes its words. check-depot holds it.
 - check-workbench holds the base, the tilt, the tap inside a frame, the crossing, and the stillness.
+
 ## Release 706: fifteen faults of motion (2026-12-22)
 
 - The evaluation of the site's motion (plans/motion-2.md) found sixteen plain faults; fifteen are mended here and one was withdrawn (the replay cursor's glide is meant). Changes of look, M2 and after, wait for the owner.
@@ -1445,6 +1457,7 @@ People, with every button whole:
 - Self-talk's Writer filter took a name for each book, so a writer of four books was there four times.
 - Runs from friends: the button left in release 402, but the inbox's switch, the guide, the privacy page and POST /inbox/run stayed. All are gone. The account service still draws a notice it has kept, and keeps `runs` among the switches for a page loaded before.
 - Stats, Progress: with no lesson typed, Lessons showed for a moment and went once its script had come. It is hidden in the page now, and the script shows it.
+
 ## Release 671: five facts on space, corrected (2026-12-22)
 
 - Every fact of space-1 was compared with its Wikipedia article as well as its source. lf-space-0011 said a comet's core was 50 times the size of a typical one, where the article gives 50 times the mass. In 0016, 0027, 0038 and 0050 the two gave different figures, and the figure was left out.
@@ -1513,6 +1526,7 @@ G12 of plans/games.md.
 
 - `social/duel-replay.js` draws the race's chart of a duel's two runs under Watch the replay, from the answer it already asks for, so no new request. It follows the replay, and a press on a word moves an open one. The list above then wears the lines' marks (`duel-chart` on the box, `pages/duel-run.js`), since a phone's chart names no line.
 - A camp's race has no chart: it keeps no keystrokes (migration 0022), and the plan now says so.
+
 ## Release 662: the old test is held before the sheet closes (2026-12-22)
 
 - Found by mode-switch, once in several runs. In the phone's sheet, a mode with a page of its own (mental math, a proverb and the rest) closed the sheet, waited for the history to settle (44 ms in the middle, 213 at the longest, on a slowed processor), and only then stopped the old test, which took a key in between: 3 of 36 slowed trials lost one, and 0 of 36 after. holdForLeaving comes first now (practice-boot.js, chooseModeRow), and mode-switch, C, reads the page at the moment the sheet closes.
@@ -1525,6 +1539,7 @@ G12 of plans/games.md.
 - Let visitors race my recordings, in Settings under Privacy, on from the start (an opt_outs row, `visitor_races`; no migration), read at every race and not only when the candidates are.
 - The privacy page and the guide say what a visitor's race sends, what is counted, and that a block cannot hold against somebody with no account.
 - A recording's picture is dressed as in any other race (657): the answer carries `worn`, and the race page is told by a `look` before the room, as a room tells it.
+
 ## Release 660: the Games page, one link for each game (2026-12-22)
 
 The owner's choice of December 22, 2026, of two drawings.
@@ -1544,6 +1559,7 @@ The owner's choice of December 22, 2026, of two drawings.
 - Numbers is a fourth mode (storm-numbers), of 90 seconds only. Every storm now asks for a round in each of the four modes, in either length; whoever has earned it keeps it.
 - No ligatures on any game's stage or line, in the drills' lists of keys, or on the keyboard page's typing line (the typing test and every drill had none already): the typing font drew <= as one sign and -> as an arrow, so the storm asked for keys it did not show.
 - The balance gate, first written for Boss Battle, plays the storm at four paces in every mode: a typist 15 percent under the pace mostly loses, one at it wins between a third and nine in ten, one 15 percent over mostly wins. The typist is a script; no person has played it yet.
+
 ## Release 658: links between modes change in place (2026-12-22)
 
 - On /practice/, a link to a plain test (time, words, quote, dialogue, dictionary, zen) starts it with no page load (practice-boot.js, goInPlace). The address is the link's own, one more entry in the history (history.state.ttTest), and Back and Forward start the test of the entry they reach (onEntry). Measured before it was built, from the press to the new text: 183 ms to 25 for words on a computer, 1,036 to 149 on a slow phone, on a local server.
@@ -1670,6 +1686,7 @@ G9 of plans/games.md.
 - The rated batches are one list, engine/ranked-facts/batches.js, which the boards, the picker, the hub and Ranked runs read; all.js loads them for the account service and the checks. check-rating, section F, runs once for each batch and pins each. A batch is 50 facts.
 - Ranked runs, Another run: the switch for punctuation and numbers, and the length under Songs, were marked hidden and drawn all the same, since a row's own display won. check-leaderboards, H2, holds it.
 - Before the batch went live, each fact was compared with its Wikipedia article as well as its source. Where the two gave different figures, the figure was left out: eleven facts changed, listed in notes/long-facts/earth-1.md, and the frozen file was written again.
+
 ## Release 646: the start, and where the race was won (2026-12-22)
 
 - Migration 0115: `live_race_runs.start_ms`, from Go to the arrival of a racer's first position by the room's clock. The room already kept that arrival, so no message changes. It is shown to a tenth and decides nothing.
@@ -1708,6 +1725,7 @@ G9 of plans/games.md.
 
 - plans/games.md, G2, under the owner's rule 4 of December 22, 2026: "A game's start screen carries one rule line of at most 14 words under its title; the page's ceiling rises by that count, once." The lines are `rule` in src/_data/games.js.
 - The seven game pages with a calm ceiling had their words raised by the line's own count, by hand, and nothing else raised. check-games holds the line to the data and to 14 words.
+
 ## Release 640: a switch of modes happens once (2026-12-22)
 
 - The owner: "sometimes when i switch modes it switches then reloads which throws users off and interrupts typing." Four faults, each measured before it was mended.
@@ -1728,6 +1746,7 @@ G9 of plans/games.md.
 - Esc before the first key opens no card and lets go of the text, so Tab moves on. End test, on a phone, still ends a test that has not begun.
 - Gates: results-card has a section for all of it (Q); achievements, best-fireworks, stats-additions, test-config and five others know the new words. scripts/lib/not-first-run.mjs starts a gate's profile after its first run.
 - With accounts, on a 320 by 568 phone, a repeated run's card with both Previous text and Duel had three rows of quiet buttons, and More ran 8 px under the screen. The coin line takes 8 px less above it there.
+
 ## Release 638: the results card counts every coin a lesson brings (2026-12-22)
 
 - pages/practice-boot.js counted the run's coins before a lesson's, a drill's and a challenge's best was written, so the coins of the achievements those bests earn were in the ledger and not on the card, nor in the balance kept from the account service. The count now comes after the second judging of achievements.
