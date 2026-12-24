@@ -292,6 +292,7 @@
     "world-by-world": "node scripts/check-world-by-world.mjs",
     "crew": "node scripts/check-crew.mjs",
     "crew-flash": "node scripts/check-crew-flash.mjs",
+    "coming-to-light": "node scripts/check-coming-to-light.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",
     "word-lists": "node scripts/check-word-lists.mjs",

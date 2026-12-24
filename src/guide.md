@@ -147,6 +147,8 @@ crumbs:
 
 {% include "partials/guide/world-by-world.md" %}
 {% include "partials/guide/all-hands.md" %}
+
+{% include "partials/guide/coming-to-light.md" %}
 {% include "partials/guide/why-games.md" %}
 {% include "partials/guide/game-bests.md" %}
 {% if site.accounts.enabled %}{% if site.playRooms %}{% include "partials/guide/boss-raid.md" %}

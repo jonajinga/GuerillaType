@@ -279,6 +279,7 @@ export const GAME_KEYS = {
   starbystar: ["starbystar-figure", "starbystar-daily", "starbystar-north", "starbystar-south"],
   worldbyworld: ["worldbyworld-world"],
   crew: ["crew-mail"],
+  comingtolight: ["comingtolight-picture", "comingtolight-daily"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */
 export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"]];
@@ -1577,6 +1578,8 @@ export const ALL_ACHIEVEMENTS = [
   { id: "crew-mail", name: "The mail is in", desc: "Bring the mail in on a run of All Hands.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "wins") >= 1, requires: fromGame },
   { id: "crew-clean", name: "Every word heard", desc: "Finish a run of All Hands with a leg made and every call of yours clean.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "cleanRuns") >= 1, requires: fromGame },
   { id: "crew-early", name: "Ahead of the call", desc: "Work ten controls in All Hands before their calls are finished.", group: "All Hands", test: (p) => gameSum(p, GAME_KEYS.crew, "early") >= 10, requires: fromGame },
+  { id: "comingtolight-first", name: "First print", desc: "Bring up a whole picture in Coming to Light.", group: "Coming to Light", test: (p) => figuresFound(p, "comingtolight") >= 1, requires: fromGame },
+  { id: "comingtolight-10", name: "Ten prints", desc: "Bring up ten pictures in Coming to Light.", group: "Coming to Light", test: (p) => figuresFound(p, "comingtolight") >= 10, requires: fromGame },
 ];
 
 /* An achievement marked `accounts` is about a part of the site that only

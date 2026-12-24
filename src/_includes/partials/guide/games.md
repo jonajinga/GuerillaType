@@ -49,7 +49,7 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star and World by World the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
+In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
 
 ### What a kept game round counts toward
 
@@ -70,4 +70,4 @@ A round with fewer than 10 right keys is not kept, and the last screen says so. 
 
 Catch the Word, Typing Race, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire use the common words of your [word list's](/guide/word-lists/) language, so with Spanish 5k chosen the words are Spanish. A list that is not a language's, such as code or numbers, means English, and so does a language whose list has too few words of the lengths a game needs{% if held.rtl %}, or one written right to left{% endif %}. The game's start screen says when that happens. In these games a plain letter types its accented form, so `e` types `é`, and the accented key works too.
 
-Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, Fireworks has its own sentences, and Star by Star and World by World have their stories. All six are in English, and so are the Elder's phrases in Keep the Fire.
+Punctuation Storm has its own fragments, Typing Golf plays proverbs and quotes, Ciphers decodes proverbs and short lines of its own, Fireworks has its own sentences, and Star by Star, World by World, and Coming to Light have their stories. All seven are in English, and so are the Elder's phrases in Keep the Fire.
