@@ -113,7 +113,7 @@ const WAITING = [268];
    the thresholds of suspicion from the account service's
    (plans/open-source.md): the live site reads as before. 611 builds the
    same pages in less time. */
-const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611, 905];
+const NO_ENTRY = [77, 79, 85, 86, 109, 126, 190, 478, 585, 587, 607, 608, 611];
 
 /* Numbers that were never used: 615 and 616 were promised to the word
    lists and the list mixes, which shipped later as 652 and 653. Every
