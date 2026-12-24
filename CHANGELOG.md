@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA: the first key of a game (2026-12-24)
+
+- A game makes no sound until a key is typed, and so it made the browser's audio context under that first key, which cost it 30 ms or more on a slow phone. The shell now makes the context at the start of a round, in silence, and only with game sounds on (`ready` in games/sounds.js). It waits for the next painted frame, so the press itself answers first.
+- Measured at 390 by 500 with the processor slowed four times, the middle of seven rounds, each in a new browser: Star by Star 64 ms to 24, Boss Battle 56 to 32. Fireworks stayed near 130, which is its own drawing and not the sound.
+- The first key wakes a context that a phone has put to sleep, and its sound waits for nothing.
+- Play together does the same for its rooms. The game-sounds gate holds all of it (C2).
+
 ## Release 877: ten more constellations in Star by Star (2026-12-24)
 
 - Phase 2 of plans/constellations.md, the first ten of the 78 left: Andromeda, Perseus, Cassiopeia, Pegasus, the Twins, the Eagle, the Northern Crown, the Ram, the Archer, and the Centaur. Eighty lines, each from a source that was opened, and each read again by a reader who had not written it; 13 of the 90 texts were corrected.

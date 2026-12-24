@@ -675,6 +675,7 @@ export function runGame(game) {
     root.dataset.state = "loading";
     preload();
     try { noteStarted(pinHereTarget(document.getElementById("gx-pin"))); } catch {}
+    sounds.ready();
     if (round && round.destroy) round.destroy();
     el.start.hidden = true;
     el.end.hidden = true;
