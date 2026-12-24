@@ -53,7 +53,7 @@ export function openStorm(box, { dark = false, reduced = false } = {}) {
      a wave running through it, it is drawn as it is. */
   function sea(g, row) {
     if (st.w >= 600 || (row !== 3 && row && fx.some((f) => f.kind === "wave"))) { seaLive(g, row); return; }
-    const from = s.x + 90, one = TAU * (70 + row * 26), wide = st.half + 30 - from + one, tall = 0.45 + storm * 1.5, a = 4 + row * 3.4, y0 = -s.sea + [10, 40, 78, 116][row];
+    const from = s.x + 20, one = TAU * (70 + row * 26), wide = st.half + 30 - from + one, tall = 0.45 + storm * 1.5, a = 4 + row * 3.4, y0 = -s.sea + [10, 40, 78, 116][row];
     const slide = (((t * (0.8 + row * 0.12) + row * 2) / TAU) * one) % one;
     g.save(); g.beginPath(); g.rect(from, y0 - 60, st.half + 30 - from, -y0 + 66); g.clip(); g.translate(0, y0); g.scale(1, tall); g.translate(0, -y0);
     st.stamp(g, `sea${row}`, 0, -40, Math.ceil(wide), 40 - y0 * 2.4 + 8, (q) => {
@@ -63,7 +63,7 @@ export function openStorm(box, { dark = false, reduced = false } = {}) {
     }, from - slide, y0 - 40, 2);
     g.restore();
   }
-  function seaLive(g, row) { const from = s.x + 90, to = st.half + 30, c = ["#467a90", "#3b6a80", "#305a70", "#264c62"][row]; g.fillStyle = k(c, 0.16 - row * 0.05); g.beginPath(); g.moveTo(from, 6); for (let x = from; x <= to; x += st.w < 600 ? 22 : 11) g.lineTo(x, seaAt(x, row)); g.lineTo(to, 6); g.fill(); g.strokeStyle = k("#d7ecee", 0.1); g.globalAlpha = 0.3 + storm * 0.45; g.lineWidth = 1.2 + row * 0.7; g.lineCap = "round"; g.beginPath(); for (let x = from + ((row * 40) % 60); x < to; x += 104 - row * 9) { const a = x + Math.sin(t * 0.4 + x) * 10, l = 15 + row * 5; const y = seaAt(a + l / 2, row); g.moveTo(a, y + 2); g.quadraticCurveTo(a + l / 2, y - 1.5, a + l, y + 2); } g.stroke(); g.globalAlpha = 1; }
+  function seaLive(g, row) { const from = s.x + 20, to = st.half + 30, c = ["#467a90", "#3b6a80", "#305a70", "#264c62"][row]; g.fillStyle = k(c, 0.16 - row * 0.05); g.beginPath(); g.moveTo(from, 6); for (let x = from; x <= to; x += st.w < 600 ? 22 : 11) g.lineTo(x, seaAt(x, row)); g.lineTo(to, 6); g.fill(); g.strokeStyle = k("#d7ecee", 0.1); g.globalAlpha = 0.3 + storm * 0.45; g.lineWidth = 1.2 + row * 0.7; g.lineCap = "round"; g.beginPath(); for (let x = from + ((row * 40) % 60); x < to; x += 104 - row * 9) { const a = x + Math.sin(t * 0.4 + x) * 10, l = 15 + row * 5; const y = seaAt(a + l / 2, row); g.moveTo(a, y + 2); g.quadraticCurveTo(a + l / 2, y - 1.5, a + l, y + 2); } g.stroke(); g.globalAlpha = 1; }
   function effect(g, f) {
     const a = t - f.at, y0 = f.y, floor = -s.sea + 44; g.lineCap = "round";
     if (f.kind === "rain") { if (a > 1.1) return false; for (let i = 0; i < 16; i++) { const x = f.x + ((i * 37) % 90) - 45, d = ((i * 53) % 30) / 100, p = Math.max(0, a - d) / 0.6; if (p <= 0) continue; if (p < 1) { const y = y0 + 20 + (floor - y0) * p * p; st.stamp(g, "comma", x - 6, y - 5, 12, 18, (c) => { c.fillStyle = c.strokeStyle = "#bfe0f2"; c.lineCap = "round"; c.beginPath(); c.arc(x, y, 3.4, 0, TAU); c.fill(); c.lineWidth = 2.4; c.beginPath(); c.moveTo(x + 2.4, y); c.quadraticCurveTo(x + 3, y + 7, x - 3, y + 10); c.stroke(); }); } else { const q = (p - 1) / 0.6; if (q < 1 && (i % 2 || st.w >= 600)) { g.strokeStyle = `rgba(214,238,246,${0.8 * (1 - q)})`; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, floor + ((i * 29) % 40), 4 + q * 15, 1.4 + q * 4, 0, 0, TAU); g.stroke(); } } } return true; }

@@ -77,7 +77,17 @@ export function createStage(box, { place, reduced = false, small = 0.8 }) {
     if (Math.abs(to - (amount[name] || 0)) < 0.03 && !(want[name] && want[name].ms)) ms = 1;
     want[name] = { to, from: amount[name] || 0, at: t, ms: Math.max(1, ms) }; if (ms < 20) { amount[name] = to; tones.clear(); if (w) mixNow(); }
   }
-  function lights() { let moved = false; for (const n in want) { const q = want[n]; if (!q.ms) continue; const p = Math.min(1, ((t - q.at) * 1000) / q.ms); amount[n] = q.from + (q.to - q.from) * p; moved = true; if (p >= 1) delete q.ms; } if (moved && (t - mixAt > 0.22 || t < mixAt || !Object.values(want).some((q) => q.ms))) due = true; }
+  /* What has moved is owed a mix. A small shift is mixed once or twice on its
+     way and once at its end, a great one (the morning) four times a second:
+     mixing is the dearest thing done here. */
+  let owed = false, great = -9;
+  function lights() {
+    for (const n in want) {
+      const q = want[n]; if (!q.ms) continue; const p = Math.min(1, ((t - q.at) * 1000) / q.ms);
+      amount[n] = q.from + (q.to - q.from) * p; owed = true; if (Math.abs(q.to - q.from) > 0.12) great = t; if (p >= 1) delete q.ms;
+    }
+    if (owed && (t < mixAt || t - mixAt > (t - great < 0.5 ? 0.22 : 0.8))) { owed = false; due = true; }
+  }
   /* A paint in the light of the moment, for what is drawn each frame. */
   const tones = new Map();
   function k(c, far = 0) {
