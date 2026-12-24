@@ -255,8 +255,13 @@ export function yard(L, o) {
     p.s("#33333d", 3.4); c.beginPath(); c.moveTo(104, -102); c.quadraticCurveTo(122, -138, 140, -102); c.stroke(); const pot = c.createLinearGradient(98, 0, 146, 0); pot.addColorStop(0, L.paint("#8b8a96")); pot.addColorStop(.35, L.paint("#565562")); pot.addColorStop(1, L.paint("#33323c")); c.globalAlpha = 1; c.fillStyle = pot; c.beginPath(); c.moveTo(101, -103); c.lineTo(143, -103); c.quadraticCurveTo(155, -76, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(90, -76, 101, -103); c.fill(); c.beginPath(); c.moveTo(143, -94); c.lineTo(159, -104); c.lineTo(163, -98); c.lineTo(148, -82); c.fill(); p.f("#6d6c79"); p.dot(122, -103, 21, 3.6); p.f("#33333d"); p.dot(122, -109, 3.4);
     if (fire) { c.globalAlpha = 1; const u = c.createLinearGradient(0, -90, 0, -66); u.addColorStop(0, "rgba(255,140,60,0)"); u.addColorStop(1, "rgba(255,140,60,.62)"); c.fillStyle = u; c.beginPath(); c.moveTo(97, -88); c.lineTo(149, -88); c.quadraticCurveTo(150, -73, 143, -68); c.lineTo(103, -68); c.quadraticCurveTo(95, -73, 97, -88); c.fill(); }
     /* The crate, its mug, and the stump with the ax in it. */
+/* A keyboard has the crate to itself, and friends have the stump's place. */
+    if (o.board) crate(p, -262, -36, 104, 42); else {
     crate(p, -254, -34, 66, 38); p.f("#c8372d"); c.beginPath(); c.roundRect(-237, -52, 18, 18, 2.4); c.fill(); p.f("#ffffff", .22); c.fillRect(-235, -51, 3, 16); p.s("#c8372d", 3); c.beginPath(); c.arc(-218, -43, 5, -1.3, 1.3); c.stroke(); lantern(p, -203, -53, 1.05, 100);
+    }
+    if (!o.mates) {
     blob(278, 8, 34, 5); p.f("#6b4630"); c.beginPath(); c.moveTo(258, -18); c.lineTo(298, -18); c.quadraticCurveTo(299, 0, 307, 9); c.lineTo(250, 9); c.quadraticCurveTo(257, 0, 258, -18); c.fill(); p.f("#d3a670"); p.dot(278, -18, 20, 6); p.s("#a87a4a", 1); for (const q of [6, 12]) { c.beginPath(); c.ellipse(278, -18, q, q * .3, 0, 0, TAU); c.stroke(); } p.s("#a57850", 4); c.beginPath(); c.moveTo(280, -24); c.lineTo(304, -62); c.stroke(); p.fill("#9aa3ad", [[270, -26], [278, -38], [289, -31], [282, -19]]); p.fill("#d5dce2", [[270, -26], [272, -29], [284, -20], [282, -19]]); if (L.snow) { p.f("#f7fafc"); p.dot(272, -20, 12, 3); }
+    }
     sward2(p, r);
     if (fire) p.warm(122, fy, 330, .5, "255,150,66", 120);
   });

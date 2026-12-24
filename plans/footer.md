@@ -1,6 +1,6 @@
 # The footer: the camp
 
-Written December 23, 2026, on `task/plan-footer`. The owner approved it the same day: "i approve the plain to seen and the footer plans entirely". Every decision below stands as recommended. It is built on `task/footer-camp`, in two releases, which take in the six that follow: first the camp itself, whole; then what is a person's own.
+Written December 23, 2026, on `task/plan-footer`. The owner approved it the same day: "i approve the plain to seen and the footer plans entirely". Every decision below stands as recommended. It is built on `task/footer-camp`, in two releases, which take in the six that follow: first the camp itself, whole (release 840); then what is a person's own (release 847).
 
 The owner's words: first, "the footer is very underwhelming at this time - based on what we've done get back to me with a world class/best in class/sky is the limit footer"; then, of the three directions shown, "the camp, but i want it world class/best in class/sky is the limit there."
 
@@ -68,7 +68,9 @@ Before this work the slowed phone in snow took 35 percent, and 1440 px in snow h
 
 `node art/footer/camp/check.cjs` holds the board to this: 13,824 lights, where the lowest contrast of any word is 5.51 to 1, and 300 states, with no word cut, no sign over another, every target 44 px or more, every group closed at the start, no move when the drawing comes, and no letter taken unasked.
 
-Not yet tried: a real phone, a screen reader, the site's other themes, text at twice its size, and Safari and Firefox.
+Those are the board's figures. As built, with the painted country, the scripts are about 21 KB gzip and the longest pause was 83 ms on a page the size of a phone with the processor slowed four times.
+
+Not yet tried: a real phone, a screen reader by hand, and Safari and Firefox.
 
 ## The releases
 

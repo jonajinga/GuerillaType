@@ -91,7 +91,11 @@ else {
     /* Chosen on Settings, as a person does. Written into storage by this gate,
        it once stood where no page keeps it, and gate and page were wrong
        together. */
-    if (layout) { await p.goto(`${B}/settings/keyboard/`); await p.waitForSelector("#set-layout"); await p.waitForTimeout(400); await p.selectOption("#set-layout", layout); await p.waitForTimeout(400); }
+    if (layout) { await p.goto(`${B}/settings/keyboard/`); await p.waitForSelector("#set-layout");
+      /* Chosen again until it is kept: a busy machine shows the list before the page listens to it. */
+      const kept = () => p.evaluate((id) => Object.values({ ...localStorage }).some((v) => v.includes(`"layout":"${id}"`)), layout);
+      for (let i = 0; i < 20 && !(await kept()); i++) { await p.selectOption("#set-layout", layout); await p.waitForTimeout(400); }
+    }
     await p.goto(B + url);
     if (url === "/first-keys/") await p.waitForSelector("#fk[data-ready]");
     return { p, c };
