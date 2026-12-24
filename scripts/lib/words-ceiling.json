@@ -1,12 +1,18 @@
 {
   "what": "The most words the interface may have, each different string once. Only goes down (scripts/check-words.mjs).",
-  "total": 69354,
+  "total": 68470,
   "raised": [
     {
       "area": "The whole interface",
       "from": 69716,
       "to": 69736,
       "by": "the coordinating session in the owner's place, December 24, 2026: Writing well and its first unit, The sentence"
+    },
+    {
+      "area": "The whole interface",
+      "from": 69354,
+      "to": 69542,
+      "by": "the coordinating session in the owner's place, December 24, 2026: Star by Star with its nights and its Daily, and five units of Writing well"
     }
   ]
 }

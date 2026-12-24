@@ -9,7 +9,7 @@ export default {
   rule: "Hit the boss together. Type rally to bring back a friend.",
   sizes: Array.from({ length: SEATS[1] - SEATS[0] + 1 }, (_, i) => ({ v: SEATS[0] + i, label: `${SEATS[0] + i} seats` })),
   hud: [["hearts", "Hearts"], ["boss", "Boss"], ["combo", "Combo"], ["rally", "Rallies"]],
-  sayStart: "Boss raid. Type words to hit the boss. When it winds up, finish your word or type the guard word.",
+  get sayStart() { return `${this.title}. ${game.startSay("battle")}`; },
 
   /* `room` is a room in this browser or the service's; `who(n)` names a seat. */
   async start({ api, size, room, who, say, seatArt }) {

@@ -167,14 +167,14 @@ mounted.add(card);
     if (pkStatus) pkStatus.textContent = "Checking your passkeys\u2026";
     try { paintPasskeys(await listPasskeys()); } catch (e) {
       pkFor = null;
-      if (pkStatus) pkStatus.textContent = e && e.offline ? "Your passkeys could not be checked: the sign-in service could not be reached." : "Your passkeys could not be checked. Reload the page to try again.";
+      if (pkStatus) pkStatus.textContent = e && e.offline ? "The service could not be reached. Check your connection and try again." : "This did not load. Check your connection and try again.";
     }
   }
   if (pkAdd) pkAdd.addEventListener("click", async () => {
     pkAdd.disabled = true;
     try {
       paintPasskeys(await addPasskey());
-      showStatus("The passkey is added. Next time, choose Sign in with a passkey.");
+      showStatus("The passkey is added.");
     } catch (e) {
       if (!(e && e.cancelled)) showError(explain(e, "That did not work. Try again."));
     } finally {
@@ -236,7 +236,7 @@ mounted.add(card);
     const note = $("#account-offline");
     if (!note) return;
     note.hidden = !offline;
-    note.textContent = offline ? "The server could not be reached to confirm this session. It will be checked again next time." : "";
+    note.textContent = offline ? "The service could not be reached. Check your connection and try again." : "";
   }
 
   /* The API bounces a failed sign-in back as ?auth_error=<reason> rather
@@ -245,7 +245,7 @@ mounted.add(card);
   const AUTH_ERRORS = {
     email_unverified: "That account has no verified email address. Verify it with the provider, then try again.",
     expired_state: "That sign-in took too long, or was started in a different browser. Try again.",
-    state_mismatch: "That sign-in could not be matched to this browser. Try again.",
+    state_mismatch: "That sign-in took too long, or was started in a different browser. Try again.",
     missing_code: "The provider did not complete the sign-in. Try again.",
     expired_link: "That sign-in link has expired or was already used. Ask for a new one below.",
   };
@@ -464,7 +464,7 @@ mounted.add(card);
      It says what happened, and Sync now reloads the page: a module that
      failed to load is remembered as failed by the page that asked for
      it, so asking again from the same page cannot work. */
-  const SYNC_UNAVAILABLE = "Sync could not start on this page: part of the site could not be loaded. Your work is saved on this device. Press Sync now to reload the page and try again.";
+  const SYNC_UNAVAILABLE = "Sync could not start. Your work is saved on this device. Press Sync now to try again.";
   let syncUnavailable = false;
   function followSync(session) {
     if (!syncStatus) return;
@@ -578,8 +578,8 @@ mounted.add(card);
       const name = profileName(shown);
       pub.profileName.textContent = name || "On another device";
       pubSay(name
-        ? `Showing the profile “${name}”. It is republished after each sync when it changes.`
-        : "Showing a profile that is not in this browser. The device that holds it keeps it up to date.");
+        ? `Showing the profile “${name}”.`
+        : "Showing a profile that is not in this browser.");
     } else if (pubServer) {
       pubSay("");
     }
@@ -725,7 +725,7 @@ mounted.add(card);
       }
     } catch (e) {
       if (seq !== pubSeq) return;
-      pubSay(e && e.offline ? "Whether your public profile is on could not be checked: the server could not be reached." : "Whether your public profile is on could not be checked. Try again later.");
+      pubSay(e && e.offline ? "The service could not be reached. Check your connection and try again." : "This did not load. Check your connection and try again.");
     }
     paintPublic(pubFor);
   }
@@ -1128,7 +1128,7 @@ mounted.add(card);
       [friends, blocks] = await Promise.all([api.getFriends(), api.getBlocks()]);
     } catch (e) {
       if (seq !== frSeq) return;
-      frSay(e && e.offline ? "Your friends could not be listed: the server could not be reached." : "Your friends could not be listed. Try again later.");
+      frSay(e && e.offline ? "The service could not be reached. Check your connection and try again." : "Your friends could not be listed. Try again later.");
       return;
     }
     if (seq !== frSeq) return;
@@ -1270,7 +1270,7 @@ mounted.add(card);
       return;
     }
     send.disabled = true;
-    const waiting = check.on ? setTimeout(() => showStatus("Checking that you are a person. This takes a few seconds."), 800) : 0;
+    const waiting = check.on ? setTimeout(() => showStatus("Checking that you are a person."), 800) : 0;
     try {
       const token = await check.token();
       clearTimeout(waiting);

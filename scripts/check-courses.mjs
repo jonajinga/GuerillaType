@@ -41,6 +41,14 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
    text of the scans that their office had made. */
 const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
+/* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
+   mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens
+   a sentence and is followed as a name would be, and a small word after "say", "word", or their like. */
+const SMALL = "they|they'll|because|it's|its|hers|theirs|yours|we|but|and|or|if|when|who|that|not|said|don't|men|women|womens|children|childrens|after|[a-z]+'s";
+const BARE = [new RegExp(`(?:^|[.!?] )(?:${SMALL}) (?:is (?:already )?(?:a word|short)|means|says it|comes|goes|ends|joins|shows|and [a-z]+ are run)\\b`, "i"),
+  /\bafter said that\b/i,
+  new RegExp(`\\b(?:says?|(?:the|no) word|short for|such as|as in|the s of|between|begin with) (?:${SMALL}|it is)(?=[ ,.;?])(?! (?:is|was|are|were|the|a) )`, "i")];
+const bareWord = (t) => { const x = t.replace(/"[^"]*"/g, "\"\""); return BARE.some((r) => r.test(x)); };
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail ? `\n        ${detail}` : ""}`); if (ok) pass++; else fail++; };
 
@@ -65,12 +73,17 @@ for (const { s, u } of UNITS) {
   const bad = `${all} ${said}`.split(/[^A-Za-z']+/).filter((w) => w && isBlocked(w));
   chk(!bad.length, "the word filter lets every word by", bad.join());
 
+  if (s.id === "writing") {
+    const told = [...lines, story.start.look, ...beatsOf(story).flatMap((b) => [b.say, b.look]), ...u.terms.map((t) => t.means), ...u.check.flatMap((q) => [q.ask, q.why])].filter(Boolean), names = told.filter(bareWord);
+    chk(!names.length, "a word spoken of as a word stands in quotation marks", names.join(" | "));
+  }
+
   console.log("B. the drawing");
   const unknown = beatsOf(story).flatMap((b) => Object.entries(b.set).filter(([k, v]) => !(k in story.start.set) || (String(v) !== String(story.start.set[k]) && !scene.css.includes(`[data-${k}="${v}"]`))).map((x) => x.join("=")));
   chk(!unknown.length, "its style sheet knows every state", unknown.join());
   const beats = beatsOf(story); let w = 0;
   chk(lines.every((l) => { const from = w; w += l.split(" ").length; return beats.some((b) => b.say && b.after > from && b.after <= w); }) && beats.at(-1).look, "every sentence has a caption, and the last picture is told whole");
-  chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') , "nothing runs by itself, and the names can be taken away");
+  chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') && /class="(?:[^"]* )?[a-z]+-names"/.test(scene.svg), "nothing runs by itself, and the names can be taken away");
   const kb = gzipSync(J({ story, scene, unit: { ...u, story: 0, scene: 0 } }), { level: 9 }).length / 1024;
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
 
@@ -87,6 +100,8 @@ for (const { s, u } of UNITS) {
 }
 {
   console.log("\n## The rules of an answer, and of coming back");
+  const plain = ["They comes right after trains.", "Because says it all.", "It says it is.", "With no apostrophe, its shows an owner. It's means it is.", "Children is already a word for many.", "Such words as this, such as its or hers."];
+  chk(plain.every(bareWord) && !["\"They\" comes right after a sentence about trains.", "A child says it well.", "The goat wags its tail.", "After it's done, they come home.", "If they come, we go."].some(bareWord), "a bare word spoken of is seen, and the same word at work is not", plain.filter((x) => !bareWord(x)).join(" | "));
   const Q = { keys: [[["nucleus"], ["no", "lack"]]], not: ["wall"] };
   chk(mark("Bacteria LACK a nucleus.", Q).right && mark("no nucleus", Q).right && !mark("nucleus", Q).right && !mark("no nucleus, a wall", Q).right, "key words decide, in any wording");
   chk(mark("no nucleous", Q).spelled === "nucleus" && !mark("no nukleuss", Q).right, "a slip is right and shown, and two in a short word are not");
@@ -173,6 +188,7 @@ else {
       const row = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).textContent();
       const badge = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).getAttribute("data-unit-state");
       out.push([await row() === "Done" && await badge() === "done", "E. the unit's card has a check, whatever the count"]);
+      out.push([await p.locator("#checks-back").isVisible(), "E. and with a unit done there is the switch that keeps checks from coming back"]);
       const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => `${e.textContent} ${e.getAttribute("aria-label")}`), next: [...document.querySelectorAll('[data-unit-state="next"]')].map((e) => e.closest("[data-unit]").dataset.unit), one: [...document.querySelectorAll(".unit-card__title,.unit-card__mark")].every((e) => e.scrollWidth <= e.clientWidth + 1), open: document.querySelector("[data-subject]").open, tall: Math.max(...[...document.querySelectorAll(".subject__card")].map((e) => Math.round(e.getBoundingClientRect().height))), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, e.querySelectorAll(".unit-card__pic svg").length, e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
       out.push([shelf.done[0] === `1/${SUBJECTS[0].units.length} 1 of ${SUBJECTS[0].units.length} units done` && J(shelf.next) === J(SUBJECTS.map((x) => x.units.find((y) => y.id !== u.id).id)) && shelf.one && shelf.tall <= 200, "E. the subject is one low card, and counts the units done, of those on the page, and the next one is marked", J(shelf.done)]);
       out.push([J(shelf.cards) === J(UNITS.map((x) => [x.u.id, 1, 0])) && J(shelf.groups) === J(SUBJECTS.flatMap((x) => x.groups.filter((g) => g.units.length > 1 || x.groups.length > 1).map((g) => [g.title, g.units.length]))) && shelf.h1 === "Subjects", "E. each unit stands by its own picture, which has no words, in groups named where they hold two or more", J(shelf)]);
@@ -212,6 +228,9 @@ else {
       out.push([k.runs === 0, "E. and the sentences are no run", J(k)]);
       const roles = await p.evaluate(() => ({ told: document.getElementById("unit-told").getAttribute("role"), by: document.getElementById("unit-answer").getAttribute("aria-labelledby"), more: document.getElementById("unit-answer").getAttribute("aria-describedby") }));
       out.push([roles.told === "status" && roles.by === "unit-ask" && roles.more === "unit-means", "F. the field is named by its question, and the answer is spoken", J(roles)]);
+      await p.goto(`${B}/courses/`, { waitUntil: "load" });
+      await p.waitForSelector('[data-unit-state="next"]', { state: "attached" });
+      out.push([!await p.locator("#checks-back").isVisible(), "E. before a unit is done there is no switch, since there is no check to come back"]);
       await close();
       return out;
     }),

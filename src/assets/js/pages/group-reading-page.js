@@ -144,7 +144,7 @@ export function mountGroupReading() {
     sec.append(h);
     if (ul.children.length) sec.append(ul);
     const lines = reading
-      ? [scheduleText(reading), "Only members see this. When everyone finishes, the camp earns a mark."]
+      ? [scheduleText(reading), "Only members see this."]
       : group.mine ? [] : ["Nothing yet. The person who made the camp starts one."];
     if (lines.length) {
       const p = document.createElement("p");

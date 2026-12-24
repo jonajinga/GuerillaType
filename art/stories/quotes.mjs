@@ -134,7 +134,7 @@ export const story = {
       b(0, 6, { late: 1 }, "Now a balloon is around the words, and it comes from the mouse.", "The mouse stands on the stage. Her balloon holds an elephant who runs beside a clock.", "bright")] },
     { lines: ["When the spoken words come last, put a comma before them."], beats: [
       b(0, 5, { view: "here" }, "In her balloon the elephant stands on a red ring. Between her and the balloon is a gap.", "", "turn"),
-      b(0, 10, {}, "Nothing stands between said and the spoken words.")] },
+      b(0, 10, {}, "Nothing stands between \"said\" and the spoken words.")] },
     { lines: ["The elephant said, \"I am here.\""], before: ["The elephant said \"I am here.\""], fault: ["said \"I"], beats: [
       b(0, 2, { here: 1 }, "A round plate with a comma fills the gap.", "The elephant stands on the stage and speaks. Between her and her balloon is a round plate with a comma.", "bright")] },
     { lines: ["Words that come after \"said that\" take no quotation marks."], beats: [

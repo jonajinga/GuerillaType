@@ -387,6 +387,7 @@ document.addEventListener("touchmove", (e) => { if (!$("tg-arena").hidden && !(e
 async function begin() {
   if (state === "loading" || state === "play") return;
   state = "loading"; root.dataset.state = "play";
+  player.ready();
   $("tg-start").hidden = true; $("tg-end").hidden = true; $("tg-arena").hidden = false; $("tg-ask").hidden = true;
   document.documentElement.classList.add("gx-lock");
   try { $("tg-input").focus({ preventScroll: true }); } catch { /* no focus */ }

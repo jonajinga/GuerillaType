@@ -7,7 +7,7 @@
      data-card    0 to 4      how many of the row have come
      data-sign    0, 2 to 5   in the empty place of the first row: a cloud, a whole disc, a disc with a notch, and one electron outside the notch
      data-lit     0 to 7      the columns marked; He, Ne, Ar; F, Cl; hydrogen marked apart
-     data-desk    0 to 2      the table on the paper, and a question mark
+     data-draft   0 to 2      the table on the paper, and a question mark
      data-names   off         the check takes the names away
 
    The cards and the small map of the table stand side by side where the picture is wide, and one over the
@@ -144,7 +144,7 @@ ${from(1, 6).map((i) => `${on("row", [i], `.p-r${i}`, "opacity:1")}${on("row", f
 ${from(1, 4).map((j) => from(1, 6).map((i) => (ROWS[i - 1].length < j ? "" : `${S}[data-row="${i}"]${at("card", ...from(j, 4))} :is(.p-r${i},.p-m${i}) .p-k${j}{opacity:1;transform:none}`)).join("")).join("")}
 ${on("lit", [1, 7], ".p-bands", "opacity:.8")}${on("lit", [7], ".p-hy", "opacity:1")}${Object.entries(LIT).map(([s, ns]) => on("lit", [s], `:is(${from(1, 18).filter((n) => !ns.includes(n)).map((n) => `.p-c${n}`).join()})`, "opacity:.22")).join("")}
 ${on("sign", [2], ".p-cloud", "opacity:1")}${on("sign", [2], ".p-no", "opacity:1")}${on("sign", [3], ":is(.p-full,.p-nf)", "opacity:1")}${on("sign", [4, 5], ":is(.p-notch,.p-nn)", "opacity:1")}.p-one{transform:translate(120px,-6px)}${on("sign", [5], ".p-one", "opacity:1;transform:none")}
-${on("desk", [1, 2], ".p-d1", "opacity:1")}${on("desk", [2], ".p-d2", "opacity:1")}
+${on("draft", [1, 2], ".p-d1", "opacity:1")}${on("draft", [2], ".p-d2", "opacity:1")}
 ${on("names", ["off"], ".p-tags", "opacity:0")}
 ${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .p-names{opacity:0}`;
 
@@ -153,7 +153,7 @@ export const scene = { css, svg, boxes };
 
 /* ---------- The unit ---------- */
 const b = (line, word, set, say, look, sound, step) => ({ at: [line, word], set, ...(say ? { say } : {}), ...(look ? { look } : {}), ...(sound ? { sound } : {}), ...(step ? { step } : {}) });
-const START = { view: "shelf", whole: 0, row: 0, card: 0, sign: 0, lit: 0, desk: 0 };
+const START = { view: "shelf", whole: 0, row: 0, card: 0, sign: 0, lit: 0, draft: 0 };
 export const story = {
   id: "table", title: "The periodic table", after: "", ages: "Age 11 and up", grain: "line",
   about: "Where eighteen elements stand, what each is found in, and why a column is alike.",
@@ -205,8 +205,8 @@ export const story = {
       b(0, 15, { sign: 5 }, "A gold dot, for one electron, comes near the notch.", "Fluorine and chlorine are lit, in the column before the last. A blue disc, for a set of outer electrons, has one notch in it, and a gold dot for one electron is just above the notch.", "bright")] },
     { lines: ["Dmitri Mendeleev made a periodic table over 150 years ago, when some elements were still unknown."], beats: [
       b(0, 1, { view: "desk", sign: 0, lit: 0 }, "A sheet of paper lies on a wooden desk, beside an oil lamp, an ink pot, and a quill.", "", "turn"),
-      b(0, 5, { desk: 1 }, "Small squares appear on the paper, in columns. Mendeleev set the elements in order by what they were like. This sheet is made up for the picture, and is no copy of his.", "", "pop", 2),
-      b(0, 12, { desk: 2 }, "A question mark is set beside the squares, for the elements that nobody knew yet.", "", "pop", 4),
+      b(0, 5, { draft: 1 }, "Small squares appear on the paper, in columns. Mendeleev set the elements in order by what they were like. This sheet is made up for the picture, and is no copy of his.", "", "pop", 2),
+      b(0, 12, { draft: 2 }, "A question mark is set beside the squares, for the elements that nobody knew yet.", "", "pop", 4),
       b(0, 15, { view: "whole", whole: 2 }, "Today's table comes back, with a square for each of the 118 known elements.", "The whole periodic table as 118 squares, in rows and columns. The first eighteen are gold and numbered from 1 to 18.", "bright")] },
   ],
   cover: { ...START, view: "grid", lit: 0 },
