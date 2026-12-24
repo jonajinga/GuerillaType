@@ -5,7 +5,7 @@
 
    In the scenery's units: y 0 at the foot of the stage, up less than 0. The
    rails lie at RAIL. A train's x is the front of its engine. */
-import { shade } from "../../src/assets/js/games/scenery/kit.js";
+import { shade } from "../scenery/kit.js";
 const TAU = Math.PI * 2;
 export const RAIL = 146;
 

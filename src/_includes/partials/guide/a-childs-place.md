@@ -14,7 +14,7 @@ Once a place is made, your picture's menu has **Who is typing?** Press the child
 
 It opens on a page of the child's own, with the picture book, letters, lessons, and games. [First keys](/guide/first-keys/) is there for a child who cannot read yet.
 
-A child's place has the lessons, the tests, the books, and the games played alone, with stats and settings of its own. On its poetry page are the poems from children's books. It has no leaderboards, no strangers, no friends or camps, no chat or messages, no trades, no Share, and nothing about giving. It is not counted in the visits or the site totals. It needs no connection.
+A child's place has the lessons, the tests, the books, the games played alone, and [a race of two](/guide/a-race-of-two/) at one keyboard, with stats and settings of its own. On its poetry page are the poems from children's books. It has no leaderboards, no strangers, no friends or camps, no chat or messages, no trades, no Share, and nothing about giving. It is not counted in the visits or the site totals. It needs no connection.
 
 ### Come back to your own
 

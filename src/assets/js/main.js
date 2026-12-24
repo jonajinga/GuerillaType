@@ -196,6 +196,8 @@ if (document.querySelector('meta[name="gt-api"]')) {
 
 /* A picture book goes by itself 90 days after its last word (story/book.js). */
 try { if (localStorage.getItem("gt:books")) import("./story/book.js").then((m) => m.readBooks()).catch(() => {}); } catch {}
+/* So do the names of a race of two, 90 days after the last (games/two/rules.js). */
+try { if (localStorage.getItem("gt:two")) import("./games/two/rules.js").then((m) => m.readTwo()).catch(() => {}); } catch {}
 
 /* Share buttons, every page. The listener is delegated from the
    document, so a button rendered later (the results card is built when

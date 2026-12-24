@@ -1476,6 +1476,8 @@ export async function mountSettings({ signal } = {}) {
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).
     try { localStorage.removeItem("gt:books"); } catch {}
+    // The two names of a race at one keyboard (games/two/rules.js).
+    try { localStorage.removeItem("gt:two"); } catch {}
     location.reload();
   });
 

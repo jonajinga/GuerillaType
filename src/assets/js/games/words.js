@@ -56,6 +56,8 @@ const FALLBACK = [
 export const WORD_NEEDS = {
   catch: [[3, 5], [3, 7], [4, 9], [5, 12], [6, 12]],
   race: [[2, 8]],
+  /* A race of two: games/two/rules.js. */
+  two: [[2, 8]],
   boss: [[3, 5], [5, 7], [4, 7], [5, 8], [3, 4], [4, 5]],
   /* Star Shooter: stars-rules.js LENGTHS. */
   stars: [[3, 6], [3, 8], [4, 10], [5, 12]],

@@ -67,7 +67,7 @@ It ends by itself after about five minutes, with **Done for today**.
 | `families-book-b` | The long walk. Everyone's minutes move the family. |
 | `families-book-c` | Side by side: two people, one keyboard. The adult types the line, the child one word. |
 | `families-race-a` | Two equal tracks. |
-| `families-race-b`, `families-finish` | **The pick.** Two kites, and a line of cloud that is each one's usual. |
+| `families-race-b`, `families-finish` | The first pick; see below. Two kites, and a line of cloud that is each one's usual. |
 | `families-home` | The family as an adult sees it, with Send Grandma her verse and the quiet note. |
 | `families-sees` | What your family sees, for a teenager. A child has the same page. |
 | `families-new`, `families-grandmother`, `families-thirteen` | Adding a child, what a link opens, and moving up at 13. |
@@ -90,7 +90,9 @@ The first book is "I Saw a Ship A-Sailing", in four verses. They draw the ship, 
 
 ### A race of two usuals
 
-The cloud is your usual, whoever you are, and the kites show how far above it each one went. No winner is named: "You both flew above your usual", or "Mia flew above the cloud".
+**Decided on December 24, 2026,** by the coordinating session in the owner's place, after a trial: a train takes the place of the kites and the cloud. Two cars drive the coast road of Typing Race, and the train on the shore goes at your usual, whoever you are. Each road is 30 seconds of its driver's usual, so one train is both's. No winner is named in words: "You both beat the train!", or "Mia beat the train!".
+
+At one computer the two type at once, each on half of the keyboard with words that half can type, or by turns where a layout's half has too few. A warm-up finds each one's usual, since half a keyboard has a usual of its own, and each race refines it. No speed is kept.
 
 - **Your usual** is the better of two medians: your last 10 runs, and the 30 before them.
 - A least accuracy of 90 percent, or 80 for a child under 10. Kites within 3 points are level.

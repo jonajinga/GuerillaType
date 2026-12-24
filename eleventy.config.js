@@ -216,6 +216,7 @@ const CSS_ORDER = [
   "pages/story.css",
   "pages/course.css",
   "pages/first-keys.css",
+  "pages/race-of-two.css",
   "pages/article.css",
   /* The guide's pictures, tabs, charts and flow charts (shortcodes in
      scripts/lib/guide/): a page partial of the article bundle, so only
@@ -410,6 +411,8 @@ const PAGE_BUNDLES = {
   story: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css"],
   /* First keys, and the page a child's place opens on. */
   firstkeys: ["pages/apple.css", "pages/first-keys.css"],
+  /* A race of two at one keyboard. */
+  raceoftwo: ["pages/apple.css", "pages/race-of-two.css"],
   course: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/story.css", "pages/course.css"],
   /* The library's lists share quotes.css (one row style for books,
      quotes, poems, idioms, parables and word lists, 1 November 2026);
@@ -480,6 +483,7 @@ const PAGE_CSS_RULES = [
   [/^\/picture-stories\/(play\/)?$/, "story"],
   [/^\/courses\/(unit\/)?$/, "course"],
   [/^\/(first-keys|child)\/$/, "firstkeys"],
+  [/^\/games\/race-of-two\/$/, "raceoftwo"],
   [/^\/games\/together\/$/, "together"],
   [/^\/(library|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|stories|speeches|plays|songs|rhymes|tongue-twisters|self-talk|facts|authors|first-lines|last-lines)\/$/, "corpus"],
   // The dictionary, A to Z (release 214), before the books' own pages.

@@ -98,6 +98,10 @@
   "title": "First keys",
   "description": "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
  },
+ "/games/race-of-two/": {
+  "title": "A race of two",
+  "description": "Two people race at one keyboard, each against their own usual speed. One types on the left half and one on the right, or they take turns."
+ },
  "/picture-stories/": {
   "title": "Picture stories",
   "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."
