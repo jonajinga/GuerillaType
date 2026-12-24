@@ -4,7 +4,7 @@ A subject is learned here by typing it. Each sentence draws a part of the pictur
 
 ### How a unit goes
 
-Press **Learn**, then **Subjects**, choose a unit, and press **Start**. A subject is one card, with the count of its units done. Press it to fold its units away, or to open them. A done unit has a check, and the next one a dot.
+Press **Learn**, then **Subjects**, choose a unit, and press **Start**. A subject is one card, and once you have done a unit it shows how many are done. Press it to fold its units away, or to open them. A done unit has a check, and the next one a dot.
 
 1. **Type the sentences.** Each word that names a part adds it to the picture. A wrong key waits for the right one, and nothing counts down.
 2. **Type the words.** Each new word stands above its meaning. Type it once, and the next one comes. **Go to the check** passes over them.
