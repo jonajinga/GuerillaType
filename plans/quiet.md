@@ -398,6 +398,8 @@ Standing, with a gate each:
 
 **And By work, when it is empty (December 23, 2026).** Decided by the coordinating session in the owner's place: only the measured figures. The report opened to a bare title, which tells a person nothing, and now says "No works yet." On /stats/#by-work at 1440, words of interface go from 68 to 71 with accounts off and from 77 to 80 with accounts on. At 390 no ceiling moved.
 
+**And Endless in Fireworks (December 23, 2026).** The owner asked for "an endless mode for fireworks", and approved it with "bests of time and score should be made available". The coordinating session allowed the start screen the one choice more that this asks for: 17 controls in the first screen, from 16, at 390 and 1440 px in both builds. Its words do not rise, since the four shows are icons now and only the chosen one's name is shown.
+
 **And two poems on the shelf (December 23, 2026).** Decided by the coordinating session in the owner's place: only the measured figures. The shelf (/picture-stories/) holds "The Owl and the Pussy-Cat" and "Ozymandias", each a title and who it is for: 62 words at 390 and 98 at 1440, 64 and 107 with accounts; 2.6 screens at 390, for a second row of covers; and 13 controls in the first screen at 1440.
 
 **And the names on the drawn keyboard (December 23, 2026).** The owner saw the names run past their keys on a phone and asked for them smaller. They now fit the cap, under 12 px where the drawing is small, so they are no longer counted as small text unless they are under 6 px. `npm run onscreen-keyboard` holds each one inside its cap and at 6 px or more.

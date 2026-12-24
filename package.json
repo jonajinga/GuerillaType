@@ -270,6 +270,7 @@
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ciphers": "node scripts/check-ciphers.mjs",
     "fireworks": "node scripts/check-fireworks.mjs",
+    "fireworks-endless": "node scripts/check-fireworks-endless.mjs",
     "keep-the-fire": "node scripts/check-keep-the-fire.mjs",
     "ocr-cleanup": "node scripts/check-ocr-cleanup.mjs",
     "typeable-census": "node scripts/check-typeable-census.mjs",

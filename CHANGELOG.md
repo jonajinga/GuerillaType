@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 834: Fireworks without end (2026-12-23)
+
+- The owner asked for an endless mode for Fireworks, and approved it: "bests of time and score should be made available". The rules are `places` in games/fireworks-rules.js, 240 new sentences are in games/fireworks-more.js, and the crowd on the hill is in games/fireworks-sky.js. plans/games.md has the figures.
+- A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
+- The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
+- New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
+
 ## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
 
 - 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
