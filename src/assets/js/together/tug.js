@@ -71,7 +71,7 @@ export default {
     line.innerHTML = `
       <div class="gx-bl__strike"><span class="gx-bl__label">Beat</span><span class="gx-bl__bar tw-bar"><span class="gx-bl__fill"></span><i></i></span></div>
       <div class="tw-words"><p class="tw-word" data-w="1"><b>1</b><span></span></p><p class="tw-word" data-w="2"><b>2</b><span></span></p></div>`;
-    const fill = line.querySelector(".gx-bl__fill"), cards = [...line.querySelectorAll(".tw-word")];
+    const fill = line.querySelector(".gx-bl__fill"), cards = [...line.querySelectorAll(".tw-word")], shown = [];
     let st = null, m = newMeasure(), h = 0, n = 0, pull = -1, at = 0, offered = 0, firstAt = 0, lastAt = 0;
     let pair = null, mine = 0, typed = 0, waiting = false, drummed = -1, ended = "", left = 0;
     const t = () => room.now() - (st ? st.from : room.start);
@@ -92,7 +92,9 @@ export default {
         card.classList.toggle("is-on", on);
         card.classList.toggle("is-off", !!off);
         const g = [...w], done = on ? typed : 0;
-        card.lastElementChild.innerHTML = w ? `<span class="gx-bl__done">${esc(g.slice(0, done).join(""))}</span><span class="gx-bl__cur is-on">${esc(g[done] || "")}</span>${esc(g.slice(done + 1).join(""))}` : "&nbsp;";
+        const html = w ? `<span class="gx-bl__done">${esc(g.slice(0, done).join(""))}</span><span class="gx-bl__cur is-on">${esc(g[done] || "")}</span>${esc(g.slice(done + 1).join(""))}` : "&nbsp;";
+        /* Only the card that changed: a key writes one of them. */
+        if (html !== shown[i]) { shown[i] = html; card.lastElementChild.innerHTML = html; }
       });
       line.toggleAttribute("data-waiting", waiting || !pair);
       const w = pair && !waiting ? pair[mine ? mine - 1 : 0] : null;

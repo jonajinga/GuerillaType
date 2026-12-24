@@ -29,7 +29,9 @@
         choices of a wind-up.
      J. A round with no key ends lost, named for the boss.
      K. The game's own work in a frame is under 4 ms at the 95th
-        percentile.
+        percentile. The rounds here run at twice the speed and no more: at
+        four times, a frame held four frames' work, and One at a time read
+        4.2 and 4.3 ms by chance.
    SHOTS=dir keeps a picture of each boss and wind-up. */
 import { makeBattle, bossOrder, times, BOSSES, HEARTS, HEAL, STAGGER_MS, COUNTER, mult, letterWorth } from "../src/assets/js/games/boss-rules.js";
 import { GUARDS, SENTENCES, guardFor, sentencesFor } from "../src/assets/js/games/boss-words.js";

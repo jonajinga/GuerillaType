@@ -419,7 +419,7 @@ function loop(ts) {
   let dt = Math.max(0, ts - lastTs) * rate();
   lastTs = ts;
   const t0 = performance.now();
-  for (let n = 0; dt > 0 && n < 400; n++) { const d = Math.min(50, dt); dt -= d; ms += d; /* drawn once, at the last piece */ round.frame(d, ms, dt <= 0); if (state !== "play") return; }
+  for (let n = 0; dt > 0 && n < 400; n++) { const d = Math.min(50, dt); dt -= d; if (!live.ended) ms += d; /* the end being shown is not play */ /* drawn once, at the last piece */ round.frame(d, ms, dt <= 0); if (state !== "play") return; }
   const left = room.start - room.now(), n = Math.ceil(left / 1000);
   $("tg-count").hidden = !(n > 0 && n <= 3);
   if (!$("tg-count").hidden && $("tg-count").textContent !== String(n)) { $("tg-count").textContent = String(n); player.play("countdown"); }
@@ -432,6 +432,7 @@ function loop(ts) {
 function onChar(raw) {
   if (state !== "play") return;
   for (const c of raw === "—" ? ["-", "-"] : [raw]) {
+    if (live.ended) return;
     clock.key(ms); player.key();
     const got = round.key(plainKey(c));
     if (got === "bad") { wrong++; player.play("wrong") || playMistake(); round.paintLine("", true); }
