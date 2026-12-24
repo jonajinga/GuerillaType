@@ -57,6 +57,18 @@
         <p class="glist__footnote">Only you see the others' numbers. Press someone to take them out.</p>
       </section>
 
+      {#- One letter a child has become surer of, from counts that never
+          leave this computer (key-weeks.js). Drawn only where a child has
+          a place. -#}
+      <section class="glist__group" id="family-gains" aria-labelledby="family-gains-title" hidden>
+        <h2 class="glist__title" id="family-gains-title">Gains</h2>
+        <ul class="glist__rows" id="family-gains-list"></ul>
+        <div class="glist__rows">
+          <label class="glist__row"><span class="glist__label">Count hits and misses</span><span class="switch"><input type="checkbox" id="family-gains-on" aria-describedby="family-gains-note" checked><span class="switch__track"></span></span></label>
+        </div>
+        <p class="glist__footnote" id="family-gains-note">For each letter of a run in a child's place on this computer. The counts stay in this browser for four weeks. Off deletes them.</p>
+      </section>
+
       <div class="glist__group">
         <div class="glist__rows">
           <button type="button" class="glist__row glist__row--danger" id="family-close"><span class="glist__label">Close the family</span></button>

@@ -1,0 +1,138 @@
+---js
+{
+  layout: false,
+  eleventyExcludeFromCollections: true,
+  eleventyComputed: {
+    permalink: (data) => (data.site && data.site.accounts && data.site.accounts.enabled ? "/assets/js/child-place.js" : false),
+  },
+}
+---
+/* The guard of a child's place (src/_data/childBooks.js), loaded only
+   there, by the layout's first script and before anything is drawn. It
+   does two things, so that no page has to remember a child:
+
+   1. The address of a text that is no part of a child's place goes to
+      Who is typing?. The layout has already hidden the page; a page this
+      lets through is shown again, so with this file missing nothing opens.
+   2. Whatever list of texts a page asks for comes back holding the
+      child's alone, and another book's own words do not come. */
+(function () {
+  var AWAY = {{ childAway.pattern | safe }};
+  var MINE = {{ childBooks.mine | dump | safe }}, AT = {{ childBooks.at | dump | safe }};
+  var set = function (l) { var o = Object.create(null); l.forEach(function (s) { o[s] = 1; }); return o; };
+  var mine = set(MINE), stories = set({{ childBooks.stories | dump | safe }}), quotes = set({{ childBooks.quotes | dump | safe }}), shut = set({{ childBooks.shut | dump | safe }}), dares = set({{ childBooks.dares | dump | safe }}), authors = set({{ childBooks.authors | dump | safe }}), to = {};
+  AT.forEach(function (n, i) { to[n] = i; });
+  /* The files of quotes are drawn from by weight; these are the weights of
+     the child's quotes, and the page's own cannot take their place. */
+  try { Object.defineProperty(window, "__ttQW", { value: {{ childBooks.weights | dump | safe }}, writable: false }); } catch (e) { /* the files are tried in turn */ }
+  /* What a typing or reading address names: a book of the child's, a
+     story, or a text of another kind, whose name has a colon in it. */
+  var text = function (s) { return !!(mine[s] || stories[s] || (s.indexOf(":") > 0 && !/^(wiki|eb):/.test(s) && !shut[s])); };
+  /* The poems picked for everyone, whose ids name no poet before two
+     hyphens, are written for grown people; the children's are elsewhere. */
+  var own = function (id) { return !!id && id.indexOf("--") < 0; };
+  /* The guide's pages on what a child's place has not. */
+  var NONE = /^\/guide\/(dialogue-test|encyclopedia-mode|1911-encyclopedia|wikipedia|plays|speeches|shelves|first-lines-and-last-lines|the-sites-book|sharing-a-run|link-previews|share-.*|leaderboards|ranked-.*|how-ranking-works|rating|weekly-.*|most-improved|teams|duels|.*-duels|best-of-three|online-now|the-daily-race|live-group-races|watching-a-race|race-replays|a-race-as-a-video|racing-signed-out|say-in-a-race|friends|finding-people|invite-links|what-friends-did|study-partners-and-rivals|books-together|camps|camp-.*|a-shared-boss|notifications|the-inbox|messages|your-public-page|what-others-can-see|signing-.*|passkeys|your-codename|accounts|account-settings|sync-between-devices|contact-and-suggestions|the-feedback-board|trading-post|gifts|gift-exchange|the-wishlist)\//;
+  /* Whether a link leads to what is a child's: no adult's page, and no
+     text that is closed. */
+  var open = function (href) {
+    var u; try { u = new URL(href, location.origin); } catch (e) { return false; }
+    return u.origin !== location.origin || (!AWAY.test(u.pathname) && reads(u));
+  };
+  /* Whether the text an address names is a child's. The adult's pages are
+     the layout's to turn away: it lets one of them open, the page to sign
+     in on, where the way back to the adult's own place is lost. */
+  var reads = function (u) {
+    var m = /^\/(library|stories)\/([^/]+)(?:\/|$)/.exec(u.pathname), q = u.searchParams, s;
+    if (m) { try { s = decodeURIComponent(m[2]); } catch (e) { return false; } return m[1] === "stories" ? !!stories[s] || s === "page" : !!mine[s] || s === "dictionary"; }
+    if (/^\/authors\/$/.test(u.pathname)) return !q.get("a") || !!authors[q.get("a")];
+    if (!/^\/(?:practice|read)(?:\/|$)/.test(u.pathname)) return true;
+    if (/^\/read/.test(u.pathname) && (own(q.get("poem")) || q.has("eb") || q.has("wiki") || (q.has("quote") && !quotes[q.get("quote")]) || shut["song:" + q.get("song")] || shut["rhyme:" + q.get("rhyme")])) return false;
+    return q.getAll("book").every(text) && !/^(dialogue|encyclopedia|wikipedia)$/.test(q.get("mode") || "") && !q.has("dialogue") && (!q.get("qid") || !!quotes[q.get("qid")]) && !own(q.get("pid")) && !dares[q.get("challenge")];
+  };
+  window.__childBooks = { has: function (s) { return !!mine[s]; }, open: open, count: MINE.length };
+  if (!reads(new URL(location.href))) { document.documentElement.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }
+  if (window.__childAsk) document.documentElement.removeAttribute("data-room-moving");
+
+  /* A few words that promise what is not here. */
+  addEventListener("DOMContentLoaded", function () {
+    var said = { "Letters, myths, and dialogue": "Letters and myths" };
+    document.querySelectorAll("h2, h3").forEach(function (h) { var t = said[h.textContent.trim()]; if (t) h.textContent = t; });
+  });
+  var link = function (row, i) { return open(row[i]); };
+  var some = function (d, keep) { var o = {}; Object.keys(d).forEach(function (k) { if (keep[k]) o[k] = d[k]; }); return o; };
+  /* A day's pick that is no part of a child's place (a poem among them,
+     since the day's poems are for everyone) gives way to one that
+     is, of a later day: from the same part of the set, or, where that part
+     has none, any prose or verse. No pick comes twice in a day. */
+  var day = function (d, i, all) {
+    if (!d || !Array.isArray(d.p)) return d;
+    var used = {}, kept = function (x) { return x && x.k !== "poem" && open(x.href); }, fine = function (x) { return kept(x) && !used[x.k + x.id]; };
+    var take = function (x) { used[x.k + x.id] = 1; return x; };
+    d.p.forEach(function (x) { if (fine(x)) take(x); });
+    var from = function (slots) { for (var k = 1; k < all.length; k++) { var o = all[(i + k) % all.length], y = o && (o.p || []).filter(function (z) { return z && slots.indexOf(z.s) >= 0 && fine(z); })[0]; if (y) return y; } return null; };
+    var p = d.p.map(function (x) {
+      if (!x || kept(x)) return x;
+      var y = from([x.s]) || from(["prose", "verse"]);
+      return y ? Object.assign({}, take(y), { s: x.s }) : null;
+    }).filter(Boolean);
+    var out = Object.assign({}, d, { p: p }); delete out.theme;
+    return out;
+  };
+  var LISTS = {
+    "/data/library.json": function (d) { return d.filter(function (b) { return mine[b.slug]; }); },
+    "/data/library-list.json": function (d) { d.books = d.books.filter(function (b) { return mine[b[0]]; }); return d; },
+    "/data/library-covers.json": function (d) { d.books = some(d.books, mine); return d; },
+    "/data/library-similar.json": function (d) { return AT.map(function (i) { return (d[i] || []).filter(function (n) { return n in to; }).map(function (n) { return to[n]; }); }); },
+    "/data/search-titles.json": function (d) { d.rows = d.rows.filter(function (r) { return link(r, 3); }).map(function (r) { return d.kinds[r[0]] === "Author" ? [r[0], r[1], "", r[3]] : r; }); return d; },
+    "/data/authors.json": function (d) { return d.filter(function (a) { return authors[a[0]]; }).map(function (a) { return [a[0], a[1], ""]; }); },
+    "/data/stories.json": function (d) { return d.filter(function (s) { return stories[s.slug]; }); },
+    "/data/speeches.json": function () { return []; },
+    "/data/poetry.json": function (d) { return d.filter(function (p) { return !own(p.id); }); },
+    "/data/year-texts.json": function () { return {}; },
+    "/data/challenges.json": function (d) { return d.filter(function (c) { return open("/practice/?challenge=" + c.id); }); },
+    "/data/guide/find.json": function (d) { d.pages = d.pages.filter(function (p) { return !NONE.test(p.url); }); return d; },
+    "/data/search-pages.json": function (d) { d.pages = d.pages.filter(function (p) { return open(p.url) && !NONE.test(p.url); }); return d; },
+    "/data/songs.json": function (d) { return d.filter(function (s) { return !shut["song:" + s.id]; }); },
+    "/data/rhymes.json": function (d) { return Array.isArray(d) ? d.filter(function (s) { return !shut["rhyme:" + s.id]; }) : d; },
+    "/data/quotes.json": function (d) { return d.filter(function (q) { return quotes[q.id]; }); },
+    "/data/quotes-list.json": function (d) { d.rows = d.rows.filter(function (r) { return quotes[r[0]]; }); return d; },
+    /* Settings a child's place has not are not found there. */
+    "/data/settings.json": function (d) { d.find = d.find.filter(function (r) { return open("/settings/" + r.group + "/"); }); return d; },
+    /* No switch to type out of Wikipedia, and none of a page turned away. */
+    "/data/commands.json": function (d) { d.rows = d.rows.filter(function (r) { return r.mod !== "wiki" && open(r.page || "/"); }); return d; },
+    "/data/quotes-passages.json": function (d) { return some(d, quotes); },
+  };
+  var FAMILIES = [
+    [/^\/data\/daily\/[^/]+\.json$/, function (d) { return Array.isArray(d) ? d.map(day) : d; }],
+    [/^\/data\/quotes\/\d+\.json$/, function (d) { return some(d, quotes); }],
+    [/^\/data\/authors\/[^/]+\.json$/, function (d) {
+      d = some(d, authors);
+      Object.keys(d).forEach(function (k) {
+        var a = d[k], c = a.c || {};
+        ["book", "story", "speech"].forEach(function (kind) {
+          var l = a.l && a.l[kind]; if (!l) return;
+          l = l.filter(function (r) { return link(r, 1); });
+          if (l.length) { a.l[kind] = l; c[kind] = l.length; } else { delete a.l[kind]; delete c[kind]; }
+        });
+        a.q = (a.q || []).filter(function (x) { return quotes[Array.isArray(x) ? x[0] : x.id]; });
+        if (!a.q.length) { delete a.q; delete c.quote; if (a.s) delete a.s.quote; }
+        if (a.x) a.x = a.x.filter(function (r) { return authors[r[1]]; });
+      });
+      return d;
+    }],
+  ];
+  var ask = window.fetch;
+  window.fetch = function (what, how) {
+    var path = "", host = "", here = false; try { var u = new URL(typeof what === "string" ? what : what.url || String(what), location.href); path = u.pathname; host = u.hostname; here = u.origin === location.origin; } catch (e) { /* the browser says so itself */ }
+    var m = /^\/data\/books\/([^/]+)\//.exec(path), s = ""; if (m) { try { s = decodeURIComponent(m[1]); } catch (e) { s = ""; } }
+    /* Lines of dialogue come out of every novel. */
+    if (/(^|\.)wikipedia\.org$/.test(host) || (here && AWAY.test(path)) || (m && !text(s)) || /^\/data\/(dialogue|eb1911|wikipedia)\//.test(path)) return Promise.resolve(new Response("", { status: 404 }));
+    var f = Object.prototype.hasOwnProperty.call(LISTS, path) ? LISTS[path] : (FAMILIES.filter(function (x) { return x[0].test(path); })[0] || [])[1];
+    if (!f) return ask.apply(this, arguments);
+    return ask.apply(this, arguments).then(function (r) {
+      if (!r.ok) return r;
+      return r.json().then(function (d) { return new Response(JSON.stringify(f(d)), { status: 200, headers: { "Content-Type": "application/json" } }); });
+    });
+  };
+})();

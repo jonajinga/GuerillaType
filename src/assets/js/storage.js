@@ -9,6 +9,7 @@ import { backfillKept } from "./engine/kept-rank.js";
 import { ensureZenBests } from "./engine/zen-bests.js";
 import { freshQuarters } from "./engine/pref-depth.js";
 import { nowIso } from "./util/clock.js";
+import { adultsOnly } from "./room.js";
 
 const NS = "tt:";
 export const KEY_PROFILES = NS + "profiles";
@@ -183,6 +184,7 @@ export function getDeviceId() {
    lessons and could re-unlock lesson achievements. Tolerable as a local
    quirk; not tolerable once we promise account deletion. */
 export function clearAllAppData({ keepDeviceId = false } = {}) {
+  adultsOnly();
   const doomed = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {

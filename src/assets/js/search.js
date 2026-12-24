@@ -119,6 +119,9 @@ const saveData = () => { try { return !!(navigator.connection && navigator.conne
 /* A module worker runs here: the browser reads the `type` asked for
    (an older Safari runs classic workers only, and never reads it). */
 function moduleWorkers() {
+  /* A child's place reads its lists on this thread, where its guard is
+     (src/child-place-js.njk): a worker would fetch them whole. */
+  if (window.__childBooks) return false;
   let ok = false;
   try { new Worker("data:,", { get type() { ok = true; return "module"; } }).terminate(); } catch {}
   return ok;

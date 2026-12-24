@@ -26,6 +26,13 @@ export function readRoom() {
    adult's may still be finishing something as its place is put away. */
 export const pageRoom = () => (typeof document !== "undefined" && document.documentElement?.hasAttribute?.("data-child") ? "child" : "own");
 export const inChildRoom = () => pageRoom() === "child";
+/* Whether an act that reaches past one place must be refused: on a page of
+   a child's place, on one of the adult's still open while a child's is, and
+   while a move is on. The acts themselves ask, so it holds however one was
+   begun: a button, the command line, another tab. */
+export const childsPlace = () => { const r = readRoom(); return inChildRoom() || !!(r && (r.at === "child" || r.to)); };
+export const NOT_HERE = "That is not part of a child's place.";
+export function adultsOnly() { if (childsPlace()) throw Object.assign(new Error(NOT_HERE), { code: "child" }); }
 
 /* The fence. A page may write in localStorage only while its own room is
    open and no move is on. So a sync that ends a moment too late, in this

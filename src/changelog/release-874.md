@@ -1,7 +1,7 @@
 ---
 release: 874
 date: 2026-12-24
-order: 907
+order: 908
 title: "Star by Star"
 labels: [games]
 ---

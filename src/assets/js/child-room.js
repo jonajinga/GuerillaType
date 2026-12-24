@@ -4,8 +4,9 @@
    told that a child's place exists. */
 
 import { deleteProfile, getActive, getProfiles, newProfile, runningProfileId } from "./profiles.js";
-import { readRoom } from "./room.js";
-import { forgetRooms, readAside, writeAside, writeRoom } from "./room-move.js";
+import { adultsOnly, readRoom } from "./room.js";
+import { forget, forgetChild } from "./key-weeks.js";
+import { dropAside, forgetRooms, readAside, writeAside, writeRoom } from "./room-move.js";
 
 const PROFILES = "tt:profiles", ACTIVE = "tt:active-profile", META = "tt:meta";
 const DBS = ["tt-texts", "tt-custom", "tt-replays", "gt-highlights", "gt-own-picture", "gt-own-font", "gt-wikipedia"];
@@ -22,7 +23,15 @@ export const couldMove = () => {
 
 /* A new place, for a name or for a profile already here. Returns its id. */
 export async function addChild({ name, from = null }) {
+  adultsOnly();
   if (runningProfileId()) throw new Error("A run is going on in another tab. Finish it first.");
+  /* Things of the adult's that were never put back (room-recover.js) keep a
+     name of their own, or the first move would be written over them. */
+  if (!readRoom()) {
+    const old = await readAside("own");
+    if (old && !(await readAside("stray"))) await writeAside("stray", old);
+    if (old) await dropAside("own");
+  }
   const me = getActive();
   let child = from ? getProfiles().find((p) => p.id === from) : null;
   if (!child) {
@@ -64,6 +73,7 @@ const drop = (name) => new Promise((done) => { try { const r = indexedDB.deleteD
 /* Deletes a child's place for good. With the last one, all that was kept
    for children goes, and the lock with it. */
 export async function removeChild(id) {
+  adultsOnly();
   const r = readRoom(), kids = ((r && r.kids) || []).filter((k) => k.id !== id);
   if (!kids.length) { await wipeChildren(); return; }
   const aside = await readAside("child");
@@ -73,8 +83,11 @@ export async function removeChild(id) {
     await writeAside("child", aside);
   }
   writeRoom({ kids });
+  forgetChild(id);
 }
 export async function wipeChildren() {
+  adultsOnly();
   await forgetRooms();
+  forget();
   for (const n of DBS) await drop(`${n}-child`);
 }

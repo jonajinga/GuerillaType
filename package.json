@@ -205,6 +205,8 @@
     "family-lock": "node scripts/check-family-lock.mjs",
     "picture-book": "node scripts/check-picture-book.mjs",
     "child-start": "node scripts/check-child-start.mjs",
+    "child-gains": "node scripts/check-child-gains.mjs",
+    "child-settings": "node scripts/check-child-settings.mjs",
     "group-cost": "node scripts/check-group-cost.mjs",
     "families": "node scripts/check-families.mjs",
     "speaks": "node scripts/check-speaks.mjs",

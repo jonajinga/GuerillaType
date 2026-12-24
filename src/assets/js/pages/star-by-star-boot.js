@@ -6,7 +6,8 @@
 import { runGame } from "../games/shell.js";
 import game, { ORDER, nameOf, inLine, foundNow, figure, dayFigure, choose, onFigure } from "../games/constellations.js";
 import { FIGURES } from "../games/constellation-field.js";
-import { STORIES } from "../games/constellations-lines.js";
+import { COUNTS as lines } from "../games/constellations-index.js";
+import { fetchFigure, pictureOf } from "../games/constellations-figures.js";
 import { drawChart } from "../games/constellations-chart.js";
 import { speedText } from "../util/speed-unit.js";
 
@@ -16,7 +17,6 @@ if (asked) choose(ORDER.find((c) => c.toLowerCase() === asked.toLowerCase()) || 
 runGame(game);
 
 const root = $("gx"), start = $("game-start"), box = $("sbs"), maps = $("sbs-maps"), said = $("sbs-said"), list = $("sbs-list"), all = $("sbs-all");
-const lines = Object.fromEntries(STORIES.map((s) => [s.con, s.lines.length]));
 const word = start.lastChild;
 /* A constellation of its own is the first tab's; a night chooses its own. */
 const modes = [...document.querySelectorAll("[data-gx-mode]")], single = modes[0];
@@ -27,12 +27,20 @@ const play = (con) => { if (!alone()) single.click(); choose(con); start.click()
 /* The page may be any theme, a person's own too, so the chart asks the
    ground itself whether it is dark. */
 const dark = () => { const c = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [255, 255, 255]).map(Number); return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] < 128; };
-let seen = false, drawn = "", sides = [];
+let seen = false, drawn = "", sides = [], coming = false;
+/* The pictures of the constellations found come after the chart is up, a few
+   at a time, and it is drawn again when the last of them is here. */
+async function pictures(found) {
+  const need = Object.keys(found).filter((c) => !pictureOf(c)); if (!need.length || coming) return; coming = true;
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let c; (c = need.shift());) await fetchFigure(c); }));
+  coming = false; requestAnimationFrame(draw);
+}
 function draw() {
   if (!seen || !box.offsetParent) return;
-  const found = foundNow(), room = maps.querySelector("figure").clientWidth, size = Math.floor(Math.min(room, 640)), key = JSON.stringify([size, dark(), found]);
+  const found = foundNow(), room = maps.querySelector("figure").clientWidth, size = Math.floor(Math.min(room, 640)), had = Object.keys(found).filter(pictureOf).length, key = JSON.stringify([size, dark(), found, had]);
   if (!size || key === drawn) return; drawn = key;
   sides = [["sbs-north", 1], ["sbs-south", -1]].map(([id, side]) => drawChart($(id), { size, side, dark: dark(), found, next: ORDER, dpr: Math.min(2, devicePixelRatio || 1) }));
+  pictures(found);
 }
 /* A count as figures, and in words for a screen reader. */
 const short = (figures, said) => `<span aria-hidden="true">${figures}</span><span class="visually-hidden">${said}</span>`;

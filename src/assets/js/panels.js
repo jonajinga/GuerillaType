@@ -38,6 +38,7 @@ import { icon } from "./util/icons.js";
 import { contentsOf } from "./contents.js";
 import { scrollerOf, addressHash } from "./util/scroller.js";
 import { afterClose } from "./util/close-after-fade.js";
+import { inChildRoom } from "./room.js";
 
 const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
 /* A module that failed to arrive is kept as a failure by the browser
@@ -69,6 +70,18 @@ function loadKind(kind) {
    /settings/ and /settings/<group>/, all of them in the one dialog. */
 const SETTINGS_PAGE = /^\/settings\/([a-z-]+\/)?$/;
 const kindOf = (pathname) => (SETTINGS_PAGE.test(pathname) ? "settings" : Object.keys(PANELS).find((k) => PANELS[k].path === pathname) || null);
+
+/* A window opens what the page it holds would open. In a child's place the
+   layout turns some addresses away before they are drawn, and nothing in a
+   window passes the layout, so it asks the same guard
+   (src/child-place-js.njk) and lets the page itself say so. */
+const turnedAway = (address) => {
+  if (!inChildRoom()) return false;
+  const kid = window.__childBooks;
+  if (kid && kid.open(address)) return false;
+  location.assign(address);
+  return true;
+};
 
 /* ---------------- what each kind needs, fetched once ---------------- */
 
@@ -164,6 +177,7 @@ export function openPanel(href, { opener = null, push = true } = {}) {
   const u = new URL(href, location.href);
   const kind = kindOf(u.pathname);
   if (!kind) return false;
+  if (turnedAway(u.pathname + u.hash)) return true;
   build();
   /* The dialog that is open already: go to the part the link names, or
      to another page of Settings, in its place. */
@@ -262,6 +276,7 @@ async function fill(kind, path, hash, my, { moved = false } = {}) {
       const hub = await fetchPage(path);
       const to = settingsTarget(hub.where, hash);
       if (to && !stale()) {
+        if (turnedAway(to.path + to.hash)) return;
         path = current.path = to.path;
         hash = to.hash;
         moved = true;

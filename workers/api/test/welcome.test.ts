@@ -10,7 +10,7 @@ import { welcomeText } from "../../../src/assets/js/social/welcome.js";
    each new account's Field Post, once, with its handle, and with the
    owner's handle and Send a duel (release 134 had Add as a friend too;
    since 22 November 2026 a new account starts as the owner's friend) in a
-   P.S. when OWNER_ACCOUNT names another account; no P.S. otherwise. */
+   last lines when OWNER_ACCOUNT names another account; none otherwise. */
 
 beforeEach(clearAll);
 
@@ -62,7 +62,7 @@ describe("the welcome dispatch", () => {
     owner = boss.u.id;
     const a = await signIn(undefined, { welcome: true });
     const [w] = welcomes(await inbox(a.h));
-    expect(w.welcome.ps).toBe(`P.S. I am ${boss.u.handle}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`);
+    expect(w.welcome.ps).toBe(`I am ${boss.u.handle}, and I built this place. I have added you as a friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`);
     /* Already friends (social/owner-friend.ts), so no Add friend. */
     expect(w.welcome.links).toEqual([
       { action: "duel", handle: boss.u.handle, label: "Send a duel" },
@@ -70,12 +70,12 @@ describe("the welcome dispatch", () => {
     expect(welcomeText(w.welcome)).toContain(boss.u.handle);
   });
 
-  it("leaves the P.S. out with no OWNER_ACCOUNT, for the owner's own account, and across a block", async () => {
+  it("leaves the owner's lines out with no OWNER_ACCOUNT, for the owner's own account, and across a block", async () => {
     const a = await signIn(undefined, { welcome: true });
     const [none] = welcomes(await inbox(a.h, undefined));
     expect(none.welcome.ps).toBeNull();
     expect(none.welcome.links).toEqual([]);
-    expect(welcomeText(none.welcome)).not.toContain("P.S.");
+    expect(welcomeText(none.welcome)).not.toContain("I built this place");
 
     const [gone] = welcomes(await inbox(a.h, "no-such-account"));
     expect(gone.welcome.ps).toBeNull();
