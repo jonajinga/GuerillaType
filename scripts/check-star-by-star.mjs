@@ -244,16 +244,16 @@ if (B) {
     const p = await open({ width: w, height: h + 100 }, con), base = `${B}/assets/js/games/`, z = 8;
     const r = await p.evaluate(async ([con, w, h, z, base, src]) => {
       const counter = (0, eval)(`(${src})`), { createHeavens } = await import(`${base}constellations-sky.js`), { STORIES } = await import(`${base}constellations-lines.js`), { FIGURE } = await import(`${base}constellation-field.js`), { telling, fold } = await import(`${base}constellations-rules.js`);
-      const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
+      window.__ttFullShow = true; const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
       const st = STORIES.find((s) => s.con === con), f = FIGURE[con], sky = createHeavens(box, {}), g = telling(st), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z);
       sky.open(f, st.lines.map(([l]) => f.stars.findIndex((v) => v[4] === l))); let t = 0, due = 0, tail = 0;
       while (tail < 6) {
         if (g.state.done) tail += 1 / 60; else for (due += 1 / 60; due >= 0.06 && !g.state.done; due -= 0.06) { const s = g.state, l = s.line, res = g.key(fold(g.want())); if (res === "star" || res === "whole") { sky.place(1); if (res === "whole") sky.finish(); } else { sky.lift(s.at / s.lines[l].length); if (res === "word") sky.word(); } }
         sky.step(1 / 60); t += 1 / 60; for (const v of sky.canvases) x.drawImage(v, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
       }
-      return n.sum(t);
+      return { ...n.sum(t), calm: sky.calm };
     }, [con, w, h, z, base, counter.toString()]);
-    chk(r.light.most <= 3 && r.red.most <= 3, `9. ${w}: ${con} at 200 wpm: no part of the view flashes more than three times in a second`, JSON.stringify(r)); await p.context().close();
+    chk(r.calm === 0, `9. ${w}: ${con}: nothing was left out while the flashes were counted`, r.calm); chk(r.light.most <= 3 && r.red.most <= 3, `9. ${w}: ${con} at 200 wpm: no part of the view flashes more than three times in a second`, JSON.stringify(r)); await p.context().close();
   };
 
   console.log("\nIn a browser");

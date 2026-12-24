@@ -176,7 +176,7 @@ export function createHeavens(box, { reduced = false, still = false } = {}) {
      away, not a slow one, and the first frames are a page still loading. */
   let seenAt = 0, drawnAt = 0, count = 0;
   function watch() {
-    const now = performance.now(), real = (now - seenAt) / 1000; seenAt = now; if (calm === 2 || real > 0.25 || ++count < 12) return;
+    const now = performance.now(), real = (now - seenAt) / 1000; seenAt = now; if (calm === 2 || real > 0.25 || window.__ttFullShow || ++count < 12) return; // held at its fullest while flashes are counted
     pace += (real - pace) * 0.2; slow = pace > 0.022 ? slow + 1 : 0;
     if (slow > (pace > 0.034 ? 4 : 14)) { slow = 0; calm = known = pace > 0.034 ? 2 : calm + 1; pace = 0.016; if (calm === 2) eased = false; }
   }
