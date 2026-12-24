@@ -39,7 +39,7 @@ Press **Play a sample**, or type in the box under the picker, to hear a sound be
 
 {% if site.gameSounds %}### The sounds of the games
 
-[**Game sounds**](/settings/sound/#pref-gameSounds) are the games' own: a hit, a word destroyed, a life lost, a win. They start on, and [**Game volume**](/settings/sound/#pref-gameSoundVolume) sets how loud they are, 30% at first.
+[**Game sounds**](/settings/sound/#pref-gameSounds) are the games' own: a hit, a word destroyed, a life lost, a win. They start on, and [**Game volume**](/settings/sound/#pref-gameSoundVolume) sets how loud they are, 30% at first. [**Game music**](/settings/sound/#pref-gameMusic) follows the round in three of the games, with a [volume](/settings/sound/#pref-gameMusicVolume) of its own.
 {% endif %}
 ### Mute everything at once
 

@@ -25,7 +25,7 @@
         {%- if site.gameSounds %}
         {#- Game sounds (games/sounds.js): the Settings switch, here and in
             the pause menu. The script paints whether it is on. -#}
-        <button type="button" class="btn btn--quiet btn--icon" id="gx-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds" data-gx-sound><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span></button>
+        <button type="button" class="btn btn--quiet btn--icon" id="gx-sound" aria-pressed="true" aria-label="Game sounds" data-tip="Game sounds" data-gx-sound="both"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span></button>
         {%- endif %}
         <a class="info-btn" href="{{ g.title | slugify | guideHref }}" aria-label="How to play {{ g.title }}" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
       </div>
@@ -171,7 +171,8 @@
           <button type="button" class="btn btn--primary" id="gx-resume" data-start-key>{% inlineSvg "play" %}Resume</button>
           <button type="button" class="btn" id="gx-restart">{% inlineSvg "rotate-ccw" %}Restart</button>
           {%- if site.gameSounds %}
-          <button type="button" class="btn" id="gx-pause-sound" aria-pressed="true" data-gx-sound><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game sounds</button>
+          <button type="button" class="btn" id="gx-pause-sound" aria-pressed="true" data-gx-sound="sounds"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game sounds</button>{% if g.music %}
+          <button type="button" class="btn" id="gx-pause-music" aria-pressed="true" data-gx-sound="music"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game music</button>{% endif %}
           {%- endif %}
           <button type="button" class="btn" id="gx-quit">{% inlineSvg "flag" %}End round</button>
         </div>
