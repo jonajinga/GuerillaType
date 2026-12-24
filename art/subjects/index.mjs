@@ -15,6 +15,7 @@ import { unit as paragraph } from "./writing-paragraph.mjs";
 import { unit as needless } from "./writing-needless.mjs";
 import { unit as motion } from "./physics-motion.mjs";
 import { unit as forces } from "./physics-forces.mjs";
+import { unit as work } from "./physics-energy.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -41,6 +42,6 @@ export const SUBJECTS = [
     { title: "Sentences together", units: [paragraph, needless] },
   ] }),
   subject({ id: "physics", title: "Physics", about: "How things move, and what moves them.", groups: [
-    { title: "How things move", units: [motion, forces] },
+    { title: "How things move", units: [motion, forces, work] },
   ] }),
 ];
