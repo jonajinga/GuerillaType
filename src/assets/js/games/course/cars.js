@@ -6,9 +6,9 @@
 
    A car faces right; its ground is y 0 and its middle x 0. What does not
    move is kept as two pictures, one behind the driver and one before. */
-import { figure } from "../../src/assets/js/games/fire-figures.js";
-import { shade, poly } from "../../src/assets/js/games/scenery/kit.js";
-import { figureSvgWith } from "../../lib/og/figure.js";
+import { figure } from "../fire-figures.js";
+import { shade, poly } from "../scenery/kit.js";
+import { figureSvgWith } from "../../og/figure.js";
 import { kept, headOf, whoOf, furOf, bustOn, css, mix, TAU } from "./paint.js";
 
 /* id: the ghost's creature. body: the outline from the tail over the top to
@@ -63,6 +63,7 @@ function guards(c, k, d) { for (const [x, r] of d.wheels) { c.strokeStyle = k(sh
 const BOX = [-96, -130, 200, 140];
 const FOX = { fox: [66, -84, 0.62, 40], wolf: [106, -114, 0.5, 48], boar: [92, -92, 0.5, 48] };
 export function makeCar(id, { L, k: px, own = null, paint = null }) {
+  /* `paint`: a color in place of the car's own, for a second driver. */
   const d = paint ? { ...CARS[id], paint } : CARS[id], k = (q) => css(L.paint(q));
   const front = kept(BOX, px, (c) => { shell(c, k, d); guards(c, k, d); const [sx, sy] = d.seat; c.strokeStyle = k("#c9d2da"); c.lineWidth = 1.6; c.beginPath(); c.moveTo(sx + 26, sy - 6); c.lineTo(sx + 20, sy - 24); c.stroke(); c.fillStyle = "rgba(226,240,246,.42)"; poly(c, [[sx + 27, sy - 6], [sx + 21, sy - 24], [sx + 17, sy - 23], [sx + 22, sy - 5]]); c.fill(); });
   const back = kept(BOX, px, (c) => { const [sx, sy] = d.seat; c.fillStyle = k("#5b3a2a"); c.beginPath(); c.roundRect(sx - 22, sy - 14, 12, 24, 5); c.fill(); c.fillStyle = k("#7d5038"); c.beginPath(); c.roundRect(sx - 21, sy - 14, 4, 22, 2); c.fill(); });
@@ -103,12 +104,16 @@ export function makeCar(id, { L, k: px, own = null, paint = null }) {
   }
   return {
     d, k,
+    /* Whether its driver's pictures have come. */
+    get ready() { return !own || !!(head("determined") && head("grin")); },
     /* st: t, v (units a second), roll (the wheels' turn), hop, tilt, lean,
-       glad, struck, look, key, finger, lights */
+       glad, struck, look, key, finger; under: the beam of its lamp alone;
+       bare: all but that */
     draw(g, x, y, s, st) {
       g.save(); g.translate(x, y); g.scale(s, s);
-      if (!st.plain) { g.fillStyle = L.night ? "rgba(8,8,24,.42)" : "rgba(52,30,40,.34)"; g.beginPath(); g.ellipse(9, 1.5, 74, 6, 0, 0, TAU); g.fill(); }
-      if (L.night && !st.plain) { const [lx, ly] = d.lamp, b = g.createLinearGradient(lx, 0, lx + 190, 0); b.addColorStop(0, "rgba(255,232,170,.5)"); b.addColorStop(1, "rgba(255,232,170,0)"); g.fillStyle = b; g.beginPath(); g.moveTo(lx, ly - 3); g.lineTo(lx + 190, ly - 22); g.lineTo(lx + 190, 9); g.lineTo(lx, ly + 5); g.fill(); }
+      if (!st.plain && !st.under) { g.fillStyle = L.night ? "rgba(8,8,24,.42)" : "rgba(52,30,40,.34)"; g.beginPath(); g.ellipse(9, 1.5, 74, 6, 0, 0, TAU); g.fill(); }
+      if (L.night && !st.plain && !st.bare) { const [lx, ly] = d.lamp, b = g.createLinearGradient(lx, 0, lx + 190, 0); b.addColorStop(0, "rgba(255,232,170,.5)"); b.addColorStop(1, "rgba(255,232,170,0)"); g.fillStyle = b; g.beginPath(); g.moveTo(lx, ly - 3); g.lineTo(lx + 190, ly - 22); g.lineTo(lx + 190, 9); g.lineTo(lx, ly + 5); g.fill(); }
+      if (st.under) { g.restore(); return; }
       g.save(); g.translate(0, -(st.hop || 0)); g.rotate(st.tilt || 0);
       back(g); if (own) gorilla(g, st); else creature(g, st); front(g); g.restore();
       for (const w of wheels) { g.save(); g.translate(w.x, -w.r - (st.hop || 0) * 0.35); wheel(g, k, w.r, st.roll / w.r); g.restore(); }

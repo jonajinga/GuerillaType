@@ -1,10 +1,10 @@
 /* The trial of the course: both games played through on one page, with the
    rules the site has now (games/pace, games/golf-rules.js, race-look.js) and
    the new stage, sounds, and endings. */
-import { createRoad, STEP } from "../road.js";
-import { createLinks } from "../links.js";
-import { createTunes } from "../tunes.js";
-import { CARS, RIVAL } from "../cars.js";
+import { createRoad, STEP } from "../../../src/assets/js/games/course/road.js";
+import { createLinks } from "../../../src/assets/js/games/course/links.js";
+import { createTunes } from "../../../src/assets/js/games/course/tunes.js";
+import { CARS, RIVAL } from "../../../src/assets/js/games/course/cars.js";
 import { startToday, stopToday } from "./today.js";
 import { outfitSvgWith } from "../../../lib/og/outfit-core.js";
 import goggles from "../../../lib/og/depot-items/head-goggles.js";
@@ -44,7 +44,7 @@ const desks = [];
 
 /* ---- Typing Race ---- */
 {
-  const root = $("#race"), tapeEl = $(".text", root), hud = $(".speed", root); let road = null, mode = "easy", pool = null, text = "", chars = [], cursor = 0, ms = 0, clean = 0, streak = 0, wrongs = 0, lines = null, places = [], over = "", overAt = 0, shot = null, count = 0, bad = false, hudAt = 0, dim = [0, 0, 1], pace = 0;
+  const root = $("#race"), tapeEl = $(".text", root), hud = $(".speed", root); let road = null, mode = "easy", place = "coast", pool = null, text = "", chars = [], cursor = 0, ms = 0, clean = 0, streak = 0, wrongs = 0, lines = null, places = [], over = "", overAt = 0, shot = null, count = 0, bad = false, hudAt = 0, dim = [0, 0, 1], pace = 0;
   const ghostAt = () => Math.min(text.length, (ms / 1000) * ((GHOST[mode] * 5) / 60));
   const words = async () => { if (!pool) pool = await loadWords("race"); const pick = makePicker(pool.words, { useMissed: false, lang: pool.lang }); return Array.from({ length: 30 }, () => pick({ min: 2, max: 8 }) || "word").join(" "); };
   /* Whole lines of whole words: the one being typed and the next, and on a
@@ -80,7 +80,7 @@ const desks = [];
   });
   let overT = 0; desks.push(Object.assign(d, { stop }));
   function finish(how) { over = how; overAt = ms; if (how === "won") { road.win(); tunes.won(); } else { road.lose(); tunes.lost(); } }
-  async function prepare() { text = await words(); cursor = 0; road = createRoad(d.cv, { mode, chars: text.length, hour: isDark() ? "dusk" : "gold", own: own("head-goggles"), reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : CARS[RIVAL[mode]].honk, e === "pass" ? -0.2 : 0.3) }); paintText(); d.fit(); setTimeout(() => road && !d.on && road.draw(), 250); setTimeout(() => road && !d.on && road.draw(), 900); }
+  async function prepare() { text = await words(); cursor = 0; road = createRoad(d.cv, { mode, chars: text.length, place, dark: isDark(), own: own("head-goggles"), reduced, onEvent: (e) => tunes.horn(e === "pass" ? 1.25 : CARS[RIVAL[mode]].honk, e === "pass" ? -0.2 : 0.3) }); paintText(); d.fit(); setTimeout(() => road && !d.on && road.draw(), 250); setTimeout(() => road && !d.on && road.draw(), 900); }
   function stop() { d.halt(); tunes.off(); root.dataset.state = "start"; root.classList.remove("held"); prepare(); }
   async function start() { tunes.on("race"); $(".end", root).hidden = true; if (over || cursor) await prepare(); ms = 0; places = []; clean = streak = wrongs = 0; over = ""; shot = null; bad = false; pace = 0; count = 3; root.dataset.count = 3; hud.textContent = "0 wpm"; begin(d); tunes.count(false); d.run(); }
   function end() {
@@ -89,6 +89,7 @@ const desks = [];
     $(".print", e).append(shot); e.hidden = false; $("#race-again", e).onclick = start; if (innerWidth < 700) d.input.blur(); say(won ? "You won." : `${name} won.`); d.fit(); road.draw();
   }
   const rule = () => { $(".rule", root).textContent = `${CARS[RIVAL[mode]].name} types at ${GHOST[mode]} wpm.`; }; rule();
+  $("#race-place").addEventListener("change", (e) => { place = e.target.value; if (root.dataset.state !== "play") { root.dataset.state = "start"; $(".end", root).hidden = true; prepare(); } });
   $(".modes", root).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.mode; rule(); for (const x of $(".modes", root).children) x.setAttribute("aria-pressed", String(x === b)); if (root.dataset.state !== "play") { root.dataset.state = "start"; prepare(); } });
   $(".start", root).onclick = start; prepare(); new MutationObserver(() => { if (root.dataset.state === "start") prepare(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (root.dataset.state === "start") prepare(); });
   window.__race = { whole: () => road.whole(undefined, 1), get text() { return text; }, get road() { return road; }, get cursor() { return cursor; }, get over() { return over; }, start, d };
@@ -96,12 +97,12 @@ const desks = [];
 
 /* ---- Typing Golf ---- */
 {
-  const root = $("#golf"), textEl = $(".text", root), info = $(".hole", root), card = $(".card", root), HOLES = 3; const links = createLinks($(".scene", root), { own: own("head-straw"), reduced });
+  const root = $("#golf"), textEl = $(".text", root), info = $(".hole", root), card = $(".card", root), round = () => $("#golf-round").value.split("-").map(Number); let first = 1, HOLES = 9; const links = createLinks($(".scene", root), { own: own("head-straw"), reduced });
   const all = JSON.parse($("#gx-holes").textContent).short; let holes = [], h = -1, text = [], spans = [], pos = 0, err = null, strokes = 0, backs = 0, between = 0, done = [], lastAt = 0, t = 0, over = 0, prints = [], ended = false;
   links.on = (e) => { if (e === "strike") tunes.crack(); else { tunes[e](); prints[done.length - 1] = null; landed = 0; } }; let landed = -1;
   const paint = () => { spans.forEach((s, i) => { if (i === pos && err !== null) s.dataset.err = err;  s.className = i < pos ? "done" : i === pos ? (err === null ? "cur" : "bad") : ""; }); const s = spans[pos]; textEl.toggleAttribute("data-bad", err !== null); if (s) { const y = tops[pos]; if (y !== lineAt) { lineAt = y; textEl.firstElementChild.style.transform = `translateY(${-Math.max(0, y - 38)}px)`; } } $(".word", root).textContent = !between && err === null ? "" : between ? `${resultName(done[done.length - 1].over)}, ${done[done.length - 1].strokes} strokes` : "Press Backspace"; };
-  const board = () => { info.innerHTML = `Hole ${h + 1} of ${HOLES}<span>Par ${text.length}</span><span>Strokes <b>${strokes}</b></span>`; card.innerHTML = Array.from({ length: HOLES }, (_, i) => `<li${i === h && !between ? ' class="now"' : ""}>${done[i] ? overShort(done[i].over) : ""}</li>`).join(""); };
-  function hole(i) { h = i; text = [...holes[i].text]; pos = 0; err = null; strokes = backs = 0; between = 0; lastAt = 0; textEl.innerHTML = `<div>${text.join("").split(" ").map((w, k, a) => `<span class=w>${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}${k < a.length - 1 ? "<i> </i>" : ""}</span>`).join("")}</div>`; spans = [...textEl.querySelectorAll("i")]; shown = 0; lineAt = -1; tops = spans.map((s) => s.offsetTop); links.hole(i, text.length); paint(); board(); say(`Hole ${i + 1}, par ${text.length}. ${holes[i].text}`); }
+  const board = () => { info.innerHTML = `Hole ${first + h}<span>Par ${text.length}</span><span>Strokes <b>${strokes}</b></span>`; card.innerHTML = Array.from({ length: HOLES }, (_, i) => `<li${i === h && !between ? ' class="now"' : ""}>${done[i] ? overShort(done[i].over) : ""}</li>`).join(""); };
+  function hole(i) { h = i; text = [...holes[i].text]; pos = 0; err = null; strokes = backs = 0; between = 0; lastAt = 0; textEl.innerHTML = `<div>${text.join("").split(" ").map((w, k, a) => `<span class=w>${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}${k < a.length - 1 ? "<i> </i>" : ""}</span>`).join("")}</div>`; spans = [...textEl.querySelectorAll("i")]; shown = 0; lineAt = -1; tops = spans.map((s) => s.offsetTop - spans[0].offsetTop); links.hole(first - 1 + i, text.length); paint(); board(); say(`Hole ${first + i}, par ${text.length}. ${holes[i].text}`); }
   const d = desk(root, {
     size: (w, hh, dpr) => links.resize(w, hh, dpr), stop,
     key(ch) {
@@ -113,14 +114,15 @@ const desks = [];
     frame(dt) { t += dt; links.step(dt); links.draw(); if (landed >= 0) { landed += dt; if (landed > 0.3) { prints[done.length - 1] = links.whole(); landed = -1; } } if (between > 0) { between -= dt; if (between <= 0) { if (h >= HOLES - 1) { ended = true; setTimeout(end, 500); } else hole(h + 1); } } },
   });
   desks.push(Object.assign(d, { stop }));
-  function stop() { d.halt(); tunes.off(); root.dataset.state = "start"; root.classList.remove("held"); h = -1; links.hole(0, 34); links.step(1); links.draw(); }
-  function start() { tunes.on("golf"); $(".end", root).hidden = true; holes = course(all, Math.random).slice(0, HOLES); done = []; prints = []; ended = false; t = 0; links.hole(0, 30); hole(0); begin(d); d.run(); }
+  function stop() { d.halt(); tunes.off(); root.dataset.state = "start"; root.classList.remove("held"); h = -1; links.hole(first - 1, 34); links.step(1); links.draw(); }
+  function start() { tunes.on("golf"); $(".end", root).hidden = true; const [a, z] = round(); first = a; HOLES = z - a + 1; holes = course(all, Math.random).slice(0, HOLES); done = []; prints = []; ended = false; t = 0; hole(0); begin(d); d.run(); }
   function end() {
     d.halt(); tunes.off(); root.dataset.state = "end"; const sum = (k) => done.reduce((n, c) => n + c[k], 0), ov = sum("over"), pts = done.reduce((n, c) => n + pointsFor(c.over), 0), e = $(".end", root);
-    e.innerHTML = `<div class="prints three">${done.map((c, i) => `<figure class="print" style="--a:${[-2, 1, -1][i]}deg"><figcaption>Hole ${i + 1}, ${esc(resultName(c.over).toLowerCase())}</figcaption></figure>`).join("")}</div><div class="told"><h3>Three holes, ${overWords(ov)}</h3><p class="big">${pts} points</p><table><thead><tr><th>Hole</th>${done.map((_, i) => `<th>${i + 1}</th>`).join("")}<th>Total</th></tr></thead><tbody>${[["Par", "par"], ["Strokes", "strokes"]].map(([a, k]) => `<tr><th>${a}</th>${done.map((c) => `<td>${c[k]}</td>`).join("")}<td>${sum(k)}</td></tr>`).join("")}<tr><th>Result</th>${done.map((c) => `<td>${overShort(c.over)}</td>`).join("")}<td>${overShort(ov)}</td></tr></tbody></table><button class="go" id="golf-again">Play again</button></div>`;
-    e.querySelectorAll(".print").forEach((f, i) => { if (prints[i]) f.prepend(prints[i]); }); e.hidden = false; $("#golf-again", e).onclick = start; if (innerWidth < 700) d.input.blur(); say(`Three holes, ${overWords(ov)}.`); d.fit(); links.draw();
+    e.innerHTML = `<div class="prints three">${done.map((c, i) => `<figure class="print" style="--a:${[-2, 1, -1][i % 3]}deg"><figcaption>${first + i}: ${esc(resultName(c.over).toLowerCase())}</figcaption></figure>`).join("")}</div><div class="told"><h3>${overWords(ov)[0].toUpperCase() + overWords(ov).slice(1)}</h3><p class="big">${pts} points</p><table><thead><tr><th>Hole</th>${done.map((_, i) => `<th>${first + i}</th>`).join("")}<th>Total</th></tr></thead><tbody>${[["Par", "par"], ["Strokes", "strokes"]].map(([a, k]) => `<tr><th>${a}</th>${done.map((c) => `<td>${c[k]}</td>`).join("")}<td>${sum(k)}</td></tr>`).join("")}<tr><th>Result</th>${done.map((c) => `<td>${overShort(c.over)}</td>`).join("")}<td>${overShort(ov)}</td></tr></tbody></table><button class="go" id="golf-again">Play again</button></div>`;
+    e.querySelectorAll(".print").forEach((f, i) => { if (prints[i]) f.prepend(prints[i]); }); e.hidden = false; $("#golf-again", e).onclick = start; if (innerWidth < 700) d.input.blur(); say(`${overWords(ov)}.`); d.fit(); links.draw();
   }
-  $(".start", root).onclick = start; d.fit(); links.hole(0, 34); const still = () => { if (!d.on) { links.step(0.016); links.draw(); } }; for (const w of [300, 1200]) setTimeout(still, w);
+  $("#golf-round").addEventListener("change", () => { first = round()[0]; if (root.dataset.state !== "play") { root.dataset.state = "start"; $(".end", root).hidden = true; links.hole(first - 1, 34); links.still(); setTimeout(still, 500); } });
+  $(".start", root).onclick = start; d.fit(); links.hole(0, 34); function still() { if (!d.on) links.still(); } for (const w of [300, 1200]) setTimeout(still, w);
   window.__golf = { whole: () => links.whole(1), links, get text() { return text.join(""); }, get pos() { return pos; }, get err() { return err; }, get between() { return between; }, get ended() { return ended; }, start, d };
 }
 
