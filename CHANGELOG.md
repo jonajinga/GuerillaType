@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-subject-apostrophe: a snail that is a house (2026-12-24)
+
+- Writing well's third unit, The apostrophe, for age 11 and up (art/stories/apostrophe.mjs, art/subjects/writing-apostrophe.mjs). Twelve lines, six terms, and six questions, from the 1918 book and a federal manual of 1928, read at both by somebody who had not written them, and signed (notes/boards/stories/unit-the-apostrophe.md).
+- In a whole sentence, a missing or misplaced apostrophe is a fault and no slip of spelling (src/assets/js/story/check.js), and a screen reader hears the apostrophe named (story/mend.js).
+
 ## Release tba-subject-comma: two moons in a window (2026-12-24)
 
 - Writing well's second unit, The comma, for age 11 and up (art/stories/comma.mjs, art/subjects/writing-comma.mjs). Eleven lines, six terms, and six questions, from rules 2, 3, and 4 of the 1918 text, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-comma.md). Approved by the coordinating session in the owner's place.

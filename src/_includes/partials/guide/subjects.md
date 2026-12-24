@@ -37,7 +37,7 @@ To stop this, turn off **Checks come back** at the foot of the [Subjects](/cours
 
 ### How the facts are checked
 
-Every sentence, word, and question names its sources, which are pages of public bodies. Writing well has one source, *The Elements of Style*, the book of 1918. Someone who did not write the unit reads all of it against them before it goes on the site. At the end of a unit, open **Checked against** to see the pages and the day. If you find a mistake, press **Tell me** there.
+Every sentence, word, and question names its sources, which are pages of public bodies. Writing well rests on *The Elements of Style*, the book of 1918, and on a federal style manual of 1928. Someone who did not write the unit reads all of it against them before it goes on the site. At the end of a unit, open **Checked against** to see the pages and the day. If you find a mistake, press **Tell me** there.
 
 ### What a unit keeps
 

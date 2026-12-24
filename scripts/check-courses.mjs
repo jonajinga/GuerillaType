@@ -36,8 +36,9 @@ const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
 /* Whose pages may stand behind a sentence: public bodies, free to use. */
 const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|europa\.eu|gov\.uk)\//;
 /* One more, for Writing well alone (approved in the owner's place, December 24, 2026): its rules are those of
-   one book, which is in the public domain, and no public body has its text. Nothing from a later edition. */
-const BOOK = { writing: "https://en.wikisource.org/wiki/The_Elements_of_Style" };
+   one book, which is in the public domain, and no public body has its text. Nothing from a later edition.
+   For the apostrophe, of which that book says little, a federal manual of 1928, in its office's own scan. */
+const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail ? `\n        ${detail}` : ""}`); if (ok) pass++; else fail++; };
@@ -50,7 +51,7 @@ for (const { s, u } of UNITS) {
   const uses = [...lines.map((l, i) => [l, u.lines[i]]), ...u.terms.map((t) => [t.term, t.from]), ...u.check.map((q) => [q.ask, q.from])];
   const bare = uses.filter(([, from]) => !from || !from.length || from.some((id) => !u.sources[id]));
   chk(!bare.length && u.lines.length === lines.length, "every sentence, term, and question names a source in the list", bare.map((x) => x[0]).join(" | "));
-  const poor = Object.entries(u.sources).filter(([, x]) => !x.title || !x.publisher || !(PUBLIC.test(x.url) || x.url === BOOK[s.id]) || !/^\d{4}-\d\d-\d\d$/.test(x.read));
+  const poor = Object.entries(u.sources).filter(([, x]) => !x.title || !x.publisher || !(PUBLIC.test(x.url) || (BOOKS[s.id] || []).includes(x.url)) || !/^\d{4}-\d\d-\d\d$/.test(x.read));
   chk(!poor.length, "each source has a title, a publisher, a public body's address, and its day", poor.map((x) => x[0]).join());
   const idle = Object.keys(u.sources).filter((id) => !uses.some(([, from]) => (from || []).includes(id)));
   chk(!idle.length, "and stands behind something", idle.join());
@@ -92,7 +93,9 @@ for (const { s, u } of UNITS) {
   chk(mark("it rained; we went in", M).right && mark("It rained. We went in", M).right && !mark("It rained. we went in.", M).right && !mark("It rained, we went in.", M).right && !mark("It rained we went in", M).right, "in a whole sentence the marks and the capitals inside it count, and its first letter and last period do not");
   chk(mark("It rained, so we went in.", M).unknown && !mark("It rained, we went in", M).unknown && !mark("fish", M).unknown, "an answer made of its words may be right, and the fault itself is not");
   chk(mark(";", { keys: [[["semicolon"]]], alone: ";" }).right && !mark("a; b", { keys: [[["semicolon"]]], alone: ";" }).right, "a mark alone is an answer only by itself");
-  chk(named("It rained, we ran.") === "It rained comma we ran period", "the marks of a sentence at fault are said by name");
+  const A = { seen: "One dogs bowl was empty.", mend: ["One dog's bowl was empty."] }, G = { seen: "The three girl's tent was dry.", mend: ["The three girls' tent was dry."] };
+  chk(mark("One dog\u2019s bowl was empty", A).right && !mark("One dogs bowl was empty.", A).right && !mark("One dogs' bowl was empty.", A).right && !mark("The three girl's tent was dry.", G).right && mark("The three girls' tent was dry.", G).right && !mark("The womens choir sang.", { seen: "x", mend: ["The women's choir sang."] }).right, "an apostrophe is a mark, and leaving it out or moving it is no slip of spelling");
+  chk(named("It rained, we ran.") === "It rained comma we ran period" && named("the seals' hats, a seal's hat") === "the seals apostrophe hats comma a seal apostrophe s hat", "the marks of a sentence at fault are said by name");
   let u = null, now = Date.parse("2026-12-23T12:00:00Z");
   u = afterCheck(u, { right: 5, of: 6, now });
   const first = (Date.parse(u.due) - now) / DAY; now = Date.parse(u.due); u = afterCheck(u, { right: 4, of: 4, now });
