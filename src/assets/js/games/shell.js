@@ -1058,7 +1058,9 @@ export function runGame(game) {
     if (api.pace) el.endStats.insertAdjacentHTML("beforeend", `<div class="gx-end__stat"><dt>Pace</dt><dd>${esc(sum.pace || ruleText(api.pace, UNIT))}</dd></div>`);
     paintLook(sum);
     /* A game may add a table of its round (Typing Golf's scorecard):
-       { caption, head, rows, foot }, text only. */
+       { caption, head, rows, foot }, text only. It may add marks, one a
+       row: { className, d, fill }, a small drawing before the row's name,
+       built as nodes and hidden from a screen reader. */
     if (el.endCard) {
       const card = sum.card;
       el.endCard.hidden = !(card && card.rows && card.rows.length);
@@ -1067,6 +1069,16 @@ export function runGame(game) {
         + `<tbody>${card.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td class="gx-end__num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr>`).join("")}</tbody>`
         + (card.foot ? `<tfoot><tr>${card.foot.map((c, i) => (i ? `<td class="gx-end__num">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join("")}</tr></tfoot>` : "")
         + `</table>`;
+      if (!el.endCard.hidden && card.marks) {
+        const node = (tag, attrs) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+        el.endCard.querySelectorAll("tbody th").forEach((th, i) => {
+          const mark = card.marks[i];
+          if (!mark) return;
+          const svg = node("svg", { class: mark.className, viewBox: "0 0 20 20", "aria-hidden": "true" });
+          svg.append(node("path", { d: mark.d, fill: mark.fill }));
+          th.prepend(svg);
+        });
+      }
     }
     const after = readBest(mode);
     const fmt = (n) => scoreText(n);

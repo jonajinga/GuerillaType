@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Crew game trial</title>
+<script>
+/* The theme before first paint: the address, else the system. */
+(function () {
+  var t = new URLSearchParams(location.search).get("theme");
+  if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="trial.css">
+</head>
+<body>
+
+<main>
+<section class="start" id="start" aria-labelledby="title">
+  <header class="start-head">
+    <h1 id="title"></h1>
+    <button type="button" class="btn s" id="theme"></button>
+  </header>
+  <p class="rule" id="rule"></p>
+  <button type="button" class="toggle" id="sound" aria-pressed="true"><span class="sw" aria-hidden="true"></span><span></span></button>
+  <div class="modes" id="modes" role="group" aria-label="Mode"></div>
+  <p class="mode-line" id="mode-line"></p>
+  <div class="pace" role="group" aria-labelledby="pace-name">
+    <span id="pace-name"></span>
+    <div class="stepper">
+      <button type="button" class="btn" id="pace-down">&minus;</button>
+      <output id="pace-out" class="num" aria-live="polite"></output>
+      <button type="button" class="btn" id="pace-up">+</button>
+    </div>
+  </div>
+  <button type="button" class="btn p big" id="go"></button>
+  <div class="trial-strip" id="trial-strip"></div>
+</section>
+
+<section class="lobby" id="lobby" aria-labelledby="lobby-title" hidden>
+  <h2 id="lobby-title"></h2>
+  <p class="muted" id="lobby-note"></p>
+  <ul class="seats" id="lobby-seats"></ul>
+  <div class="acts">
+    <button type="button" class="btn p big" id="lobby-go" disabled></button>
+    <button type="button" class="btn big" id="lobby-back"></button>
+  </div>
+</section>
+
+<section class="play" id="play" aria-label="The flight" hidden>
+  <input id="input" class="quiet" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done">
+  <div class="scene" id="scene">
+    <div class="gx-crew stage" id="stage" aria-hidden="true"><canvas id="sky"></canvas></div>
+    <div class="hud" id="hud">
+      <div class="chip hud-leg"><b id="hud-name"></b><span id="hud-of"></span></div>
+      <div class="chip hud-worked"><span class="pips" id="hud-pips" aria-hidden="true"></span><span class="sr" id="hud-worked"></span></div>
+      <ul class="crew-row" id="crew-row" hidden></ul>
+      <span class="hud-gap"></span>
+      <button type="button" class="btn icon" id="say" aria-haspopup="dialog" aria-expanded="false" hidden></button>
+      <button type="button" class="btn icon" id="kbd" hidden><svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M2 1h20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 5h0M9.600 5h0M14.400 5h0M19 5h0M5 8.500h0M9.600 8.500h0M14.400 8.500h0M19 8.500h0M7 12h10"/></svg></button>
+      <button type="button" class="btn icon" id="pause"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 2h4v12H3zM9 2h4v12H9z"/></svg></button>
+    </div>
+    <div class="gauge" id="gauge">
+      <span><span class="sr" id="hud-height-l"></span> <b class="num" id="hud-height"></b></span>
+      <span class="track" aria-hidden="true"><i id="hud-bar"></i></span>
+      <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 0l4 6H9l4 6H8v2H6v-2H1l4-6H3Z"/></svg>
+    </div>
+    <div class="line-place" id="mine-line"></div>
+    <div class="order-place" id="mine-order"></div>
+    <div class="hands" id="hands" hidden>
+      <p class="hands-cry" id="hands-cry"></p>
+      <p class="hands-word" id="hands-word"></p>
+      <ul class="hands-seats" id="hands-seats"></ul>
+      <p class="hands-end" id="hands-end"></p>
+    </div>
+  </div>
+  <div class="console" id="mine-panel"></div>
+  <div class="second" id="second" hidden></div>
+  <p id="toast" aria-hidden="true" hidden></p>
+  <div class="over sheet" id="sheet" role="dialog" aria-label="Say" hidden><div class="card" id="sheet-card"><div class="phrases" id="phrases"></div><button type="button" class="btn" id="sheet-close"></button></div></div>
+  <div class="over" id="count" aria-hidden="true" hidden></div>
+  <div class="over" id="rest" hidden><div class="card"><p class="kicker" id="rest-made"></p><h2 id="rest-name"></h2><p id="rest-line"></p></div></div>
+  <div class="over" id="paused" role="dialog" aria-modal="true" aria-labelledby="paused-title" hidden>
+    <div class="card">
+      <h2 id="paused-title"></h2>
+      <p id="paused-note"></p>
+      <div class="acts">
+        <button type="button" class="btn p" id="resume"></button>
+        <button type="button" class="toggle" id="sound2" aria-pressed="true"><span class="sw" aria-hidden="true"></span><span></span></button>
+        <button type="button" class="btn" id="quit"></button>
+      </div>
+    </div>
+  </div>
+  <p class="sr" id="live" aria-live="polite" aria-atomic="true"></p>
+</section>
+
+<section class="end" id="end" aria-labelledby="end-title" hidden>
+  <h2 id="end-title" tabindex="-1"></h2>
+  <p class="muted" id="end-sub"></p>
+  <p class="score num" id="end-score"></p>
+  <p class="muted" id="end-best"></p>
+  <dl class="stats" id="end-stats"></dl>
+  <div class="acts">
+    <button type="button" class="btn p big" id="again"></button>
+    <button type="button" class="btn big" id="change"></button>
+  </div>
+  <div class="tip"><h3 id="tip-head"></h3><p id="tip"></p></div>
+  <div class="tip"><h3 id="log-head"></h3><p id="log-new"></p></div>
+  <h3 id="crew-head"></h3>
+  <table class="crew-table"><tbody id="end-crew"></tbody></table>
+  <p class="muted" id="end-note"></p>
+</section>
+</main>
+
+<script type="module" src="crew.js"></script>
+</body>
+</html>

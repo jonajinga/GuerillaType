@@ -11,8 +11,10 @@
      c.see(data, t)                 one frame's pixels at t seconds; give it
                                     every frame at 60 a second
      c.sum(secs)                    { light, red }, each { most, at, from,
-                                    next }: `next` is how much of a part goes
-                                    through one pair more, a quarter being the line */
+                                    next, third }: `next` is how much of a
+                                    part goes through one pair more, a quarter
+                                    being the line, and `third` how much goes
+                                    through three, whatever `most` is */
 export function counter(cw, ch, z) {
   const n = cw * ch, lin = Float32Array.from({ length: 256 }, (_, v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   const track = () => ({ ext: new Float32Array(n).fill(-1), dir: new Int8Array(n), times: Array.from({ length: n }, () => []) }), L = track(), R = track();
@@ -36,7 +38,7 @@ export function counter(cw, ch, z) {
             const sh = best / (bw * bh); share[q] = Math.max(share[q] || 0, sh); if (sh >= 0.25 && q > top.most) Object.assign(top, { most: q, at: s, from: spot });
           }
         }
-        out[name] = { ...top, next: +(share[top.most + 1] || 0).toFixed(2) };
+        out[name] = { ...top, next: +(share[top.most + 1] || 0).toFixed(2), third: +(share[3] || 0).toFixed(2) };
       }
       return out;
     },

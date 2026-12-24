@@ -146,6 +146,7 @@ crumbs:
 {% include "partials/guide/star-by-star.md" %}
 
 {% include "partials/guide/world-by-world.md" %}
+{% include "partials/guide/all-hands.md" %}
 
 {% include "partials/guide/coming-to-light.md" %}
 {% include "partials/guide/why-games.md" %}

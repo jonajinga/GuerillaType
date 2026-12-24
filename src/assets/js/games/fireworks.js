@@ -294,10 +294,10 @@ export default {
     return {
       start() { waiting = false; game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
       frame(dt, _ms, last = true) {
-        const d = dt / 1000, held = s.volley, phase = s.phase;
+        const d = dt / 1000, held = s.volley, phase = s.phase, from = performance.now();
         game.advance(d);
         if (phase !== "acts" && s.phase === "end") return;
-        sky.step(d, last);
+        sky.step(d, last, performance.now() - from);
         ui.fuse.style.transform = `scaleX(${game.fuse().toFixed(3)})`;
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (noteLeft > 0 && (noteLeft -= dt) <= 0) paintHeld();

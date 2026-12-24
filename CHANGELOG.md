@@ -12,6 +12,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - A NASA picture whose record gives no day it was taken now has its year alone (19), and one known only by the day NASA released it says "released" (11). The Library of Congress's 47 were compared with their records: twelve of them gave a date too exactly (8), or a maker left out, garbled, or named alone where the record names more (6), two of them both; one more only reads better. The Getty's 117 dates all agree. With this every date and maker in the library has been compared with its own record.
 
+## Release 933: All Hands, alone (2026-12-24)
+
+- `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.
+- The scenery kit (`games/scenery/`) and `lib/og/figure.js` are taken unchanged from the branches that own them.
+- `RULES.SOLO_EASE` went from 0.93 to 0.952: with the game's own three, whose speeds follow their tempers, a typist at 80 wpm brought the mail in 28 runs in 100, under the band.
+- The owner, December 24, 2026, after playing it: "yes, all hands is good to go". Before that: nothing of the scenery is drawn over a crew window (the gate draws each moment with and without it), a tilted ship is always laid from its cached picture, which was most of the flash near the limit at 1440, and `window.__ttCrew` gives a copy to read and the writing half only to a driven browser. The end card marks each seat.
+- One monthly mission from February 2027, six runs, since the missions gate asks one of every game.
+- Not built: One at a time, Today's run, the logbook, choosing the crew, and playing together.
+
+## Release 932: The whole photograph of a race's finish (2026-12-24)
+
+- The race's end card was one line too tall on a phone when its service points line wrapped ("No service points: accuracy 80% is under 85%.", or a week in five figures), which put two buttons 13 px under the tab bar. `games-words` caught it now and then, when its robot typed too fast to earn points.
+- The photograph keeps its own shape at every size, where it was cropped to a strip that cut off the driver's head, and is 7rem tall on a phone.
+- `games-words` puts the longest lines in the card itself and measures the buttons again, so it no longer waits on chance.
+
 ## Release 931: the tour, a file, and a run not posted, in fewer words (2026-12-24)
 
 - The first three of ten groups of words (the owner: "the less text we have for the ui/UX the better", since the site will be translated). An error still says what happened and what to do next.
@@ -50,6 +65,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The first key: the sound's own graph, one of each kind of part, and the first notes are made in silence while the round counts down (sound.js, lay), and Ciphers no longer reads the page's layout under a key.
 - The modes of all three word games are one picture that opens the others (games/folds.js; `folds` in src/_data/games.js), drawn by art/word/modes/build.mjs from the games' own places.
 - check-games K reads a word against its own solid plate where the stage is painted. It also has a new part, V, for the orchard.
+
+## Fireworks answers its first keys at once (2026-12-24)
+
+- The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from about 200 ms to about 48.
+- On a machine that is slow the ground was drawn a piece at a time in 1 ms of each frame, and single pieces took up to 3.5 ms. The pieces are smaller, each has a name, and the stage learns what each takes and does not begin one that will not fit in what the shells, their sound, and the words leave of the frame. The round's own work at the 95th percentile fell from 3.4 to 4.3 ms to about 3, and in a show at true speed the ground moves 14 times a second where it moved 8.
+- Gate: fireworks holds that each key of the first word shows within 60 ms on a slow phone.
 
 ## Release 926: Star Shooter over a ringed planet (2026-12-24)
 
@@ -513,6 +534,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The owner, December 23, 2026: "Every page but the test". `typed: true` in a page's front matter puts data-typing-page on <html>, and there the day's picture is neither laid in by base.njk nor asked for by look.js; the copy for the next page is kept (util/paint-mirror.js, data-daily-plain). The pages are the home page, /practice/ and everything under it, the picture stories, the 911 dispatcher, Play together, and the change of layout. A chosen picture shows there as before.
 - engine/picture-look.js holds the dimming and the contrast plan, out of engine/backgrounds.js, so a page with a daily picture does not load the lists.
 - picture-chooser.js is the chooser in Settings. background-picker.js still serves the You picture page.
+- The picture's coming styles its own layer and no more. The layer was put first in the page, and its values stood on the root; each made the browser style every element again, about 0.15 s apiece on a slow phone at the Library. It stands last now, with the values on itself (gate `sounds-backgrounds`).
 
 ## Release 858: a fire, a bucket, and a firefly (2026-12-24)
 

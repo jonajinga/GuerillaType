@@ -24,11 +24,14 @@ import { createScenery } from "./scenery/engine.js";
 /* How light the last stage had to be, so that the next round on the same
    machine begins there and is not slow while it finds out. */
 let lightest = 0;
+/* What the shells, their sound, and the ground may have of a frame together
+   on a slow machine, in ms. The ground has what the others leave. */
+const ROOM = 2.5;
 
 export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false, people = null } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
-  const back = make(), air = make(), low = make(false); let front = make(), spareFront = null, piece = null;
-  let w = 0, h = 0, u = 400, dpr = 1, fine = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, wait = 0, share = 1, busyLow = false, sent = false, look = { place, hour, season, weather };
+  const back = make(), air = make(), low = make(false); let front = make(), spareFront = null, piece = null, name = "", left = 0; const took = {};
+  let w = 0, h = 0, u = 400, dpr = 1, fine = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, wait = 0, share = 1, busyLow = false, sent = false, held = false, look = { place, hour, season, weather };
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
   const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1 }); s.resize(w, h); if (lightest) s.ease(lightest); return s; };
 
@@ -62,11 +65,13 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
       /* Less sharp from here on: the next picture is smaller, and the place is
          not made again for it, which would hold up a key. */
       const cw = Math.round(w * fine), ch = Math.round(h * fine); if (spareFront.width !== cw || spareFront.height !== ch) { spareFront.width = cw; spareFront.height = ch; }
-      piece = land.parts(spareFront.getContext("2d"), t, dt, look3());
+      name = ""; piece = land.parts(spareFront.getContext("2d"), t, dt, look3());
     }
-    const from = performance.now(); let over = false;
-    while (!over && performance.now() - from < ms) over = piece.next().done;
-    if (!over) return false;
+    /* A piece that would run past the time is left for a frame with more
+       room, and after three frames it is drawn whatever it takes. */
+    const from = performance.now(); let now = from, over = false;
+    while (!over && (left > 0 || now - from + (took[name] || 0) < ms)) { const was = now, next = piece.next(); now = performance.now(); took[name] = Math.max(now - was, (took[name] || 0) * 0.9); name = next.value; over = next.done; left = 0; }
+    if (!over) { if (now === from) left++; return false; }
     piece = null; [front, spareFront] = [spareFront, front]; front.style.visibility = ""; spareFront.style.visibility = "hidden"; return true;
   }
 
@@ -85,8 +90,9 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
      of a quarter second or more is a pause and says nothing. */
   let before = 0;
   /* `draw` false: time passes and nothing is drawn, for a frame that holds
-     more than one step. */
-  function step(dt, draw = true) {
+     more than one step. `spent`: the milliseconds that something else has
+     had of this frame, which the ground then goes without. */
+  function step(dt, draw = true, spent = 0) {
     t += dt; since += dt; if (!sky || !draw) return 0;
     /* Before anything is painted, never after: easing empties the canvas, and
        an empty frame in the middle of a show is a flash of the whole sky. */
@@ -101,11 +107,12 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     let want = Math.min(0.3, n * 0.018); if (swell) { const q = t - swell.t0; want = 0; for (let i = 1; i < swell.at.length; i++) { const [a, x] = swell.at[i - 1], [b, y] = swell.at[i]; if (q >= a && q <= b) want = x + ((y - x) * (q - a)) / (b - a || 1); } if (q > swell.at[swell.at.length - 1][0]) swell = null; }
     dim += (want - dim) * Math.min(1, dt * 1.6);
     glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
+    const alone = sent && !held; sent = false; held = alone;
     if (!sky.spare) { paint(since); since = 0; }
     /* The frame that sends a rocket up is the answer to a key, and carries
-       nothing else. */
-    else if (sent) sent = false;
-    else if (piece || turn++ % [1, 2, 4, 10][sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, sky.spare > 1 ? 1 : 2); }
+       nothing else; but never two of them running. */
+    else if (alone) { /* the ground waits a frame */ }
+    else if (piece || turn++ % [1, 2, 1, 10][sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, (sky.spare > 2 ? ROOM - 1 : ROOM) - spent - (performance.now() - t0)); }
     const end = performance.now(), gap = before ? t0 - before : 0; before = t0;
     if (gap < 250) slow = end - t0 > 14 || gap > 26 ? slow + (gap > 40 ? 3 : 1) : Math.max(0, slow - 1);
     return n + m;

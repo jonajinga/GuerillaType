@@ -36,7 +36,7 @@ const HEARD_AHEAD_S = 0.25;
    the largest crowd has, or as many as there is room for. */
 export function createShow(box, { place, id = place.id, hour = "night", season = "summer", weather = "clear", reduced = false, people = null, bus = () => null }) {
   const stage = createStage(box, { place, hour, season, weather, reduced, people });
-  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0, fresh = false;
+  let here = id, begun = [], opened = [], lastLight = -9, sounds = [], mix = null, mixOn = null, later = [], hangs = 0, stills = 0, stillAt = -9, thrown = 0, ends = 0, watching = 0, fresh = false, late = false;
 
   function up(events, { room = true } = {}) {
     if (!events.length) return;
@@ -72,8 +72,8 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
   /* The shells' sound desk, with its echo, which takes a slow phone a fifth
      of a second to make. */
   function desk(b) { if (b && (!mix || mixOn !== b.c)) { mix = shellSounds(b.c, { out: b.out, width: stage.size.w }); mixOn = b.c; } }
-  function hear() {
-    const now = stage.now;
+  function hear(dt = 0) {
+    const now = stage.now + dt;
     if (!sounds.length || sounds[0].at > now + HEARD_AHEAD_S) return;
     const b = bus();
     desk(b);
@@ -126,14 +126,17 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     /* One thing the show was told, live or played again. Gives back how long
        the finale lasts. */
     tell(kind, o) { if (window.__ttFullShow) (window.__ttTold ||= []).push([+stage.now.toFixed(2), kind, o.id || "", +(o.x || 0).toFixed(2), +(o.size || 0).toFixed(2)]); return kind === "off" ? show.release(true) : kind === "lapse" ? show.release(false) : show[kind](o); },
-    step(dt, draw = true) {
+    step(dt, draw = true, spent = 0) {
       const now = stage.now + dt;
       for (const l of later.filter((v) => v.t <= now)) l.run();
       later = later.filter((v) => v.t > now);
-      stage.step(dt, draw);
       /* On a slow machine the light answers the key, and the sound comes in the
-         frame after. */
-      if (fresh && stage.spare) fresh = false; else hear();
+         frame after, before the ground takes its share. Never later than that,
+         however many rockets follow one another. */
+      const from = performance.now();
+      if (fresh && stage.spare && !late) late = true; else { late = false; hear(dt); }
+      fresh = false;
+      stage.step(dt, draw, spent + performance.now() - from);
     },
     groundIn,
     /* Before the round: what the first shell will need, painted now. */

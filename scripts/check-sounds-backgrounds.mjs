@@ -833,6 +833,30 @@ if (!BASE) {
     chk(seen.every((s) => s.bar > 0 && s.entries > 0 && s.drawn && s.counted === 0 && s.early === (s.how === "saved")),
       "beside a scroll bar the day's picture is never the page's largest paint, fetched or laid in early (six visits each)", JSON.stringify(seen.filter((s) => !(s.bar > 0 && s.entries > 0 && s.drawn && s.counted === 0 && s.early === (s.how === "saved")))));
   }
+  /* The picture's coming restyles its own layer and not the whole page:
+     on the Library each full pass took a slow phone about 0.15 s. The page
+     is at rest first; then every style pass is counted. */
+  {
+    const { context, page } = await fresh();
+    let go;
+    const held = new Promise((r) => { go = r; });
+    await context.route("**/data/picture-days.json*", async (route) => { await held; await route.continue(); });
+    await page.goto(BASE + "/library/");
+    await page.waitForTimeout(2500);
+    const cdp = await context.newCDPSession(page), seen = [];
+    cdp.on("Tracing.dataCollected", (e) => seen.push(...e.value));
+    await cdp.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: ["devtools.timeline"] } });
+    go();
+    await page.waitForFunction(() => document.querySelector(".backdrop") && document.documentElement.hasAttribute("data-backdrop-dim"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const ended = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
+    await cdp.send("Tracing.end");
+    await ended;
+    const passes = seen.filter((e) => e.name === "UpdateLayoutTree" && e.args && e.args.elementCount).map((e) => e.args.elementCount);
+    const drawn = await page.evaluate(() => [...document.querySelectorAll("*")].filter((e) => e.getClientRects().length).length);
+    chk((await behind(page)).layer && passes.length > 0 && drawn > 1000 && Math.max(...passes) < drawn / 4, "the day's picture comes to the Library without the whole page being styled again", `passes over ${passes.join(", ")} elements; ${drawn} are drawn`);
+    await context.close();
+  }
   /* Nothing is fetched under a person's hands. */
   {
     const { context, page, requests } = await fresh();

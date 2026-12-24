@@ -1,0 +1,12 @@
+---
+layout: layouts/base.njk
+permalink: /practice/all-hands/
+title: "All Hands: keep the airship up with your crew"
+description: "A patched airship carries the mail, and you crew it. Type your orders to call them, work your own controls by name, and keep the ship above the treetops for five legs."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-all-hands
+gameId: crew
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+<script type="module" src="/assets/js/pages/all-hands-boot.js?v={{ cssVersion }}"></script>
