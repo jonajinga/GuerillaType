@@ -28,7 +28,7 @@
    kept as its small soft copy only; a picture from another site is not
    copied, and comes as before, once the modules run. */
 
-import { dataUrl, dataBase } from "../engine/data-url.js";
+import { dataBase } from "../engine/data-url.js";
 import { KEY_PROFILES } from "../storage.js";
 
 const KEY = "tt:paint";
@@ -36,11 +36,10 @@ const root = document.documentElement;
 const HEX = /^#[0-9a-f]{3,8}$/i;
 const PH = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/;
 const PATH = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/;
-/* A cover comes from the data host in production (engine/data-url.js),
+/* A cover or a background comes from the data host in production (engine/data-url.js),
    which the next page's first script also allows (base.njk). */
-const COVERS = dataUrl("/assets/img/covers/"), ORIGIN = dataBase().origin;
-const PICTURES = dataUrl("/assets/img/pictures/");
-const okPath = (u) => PATH.test(u) || (!!ORIGIN && (u.startsWith(COVERS) || u.startsWith(PICTURES)) && PATH.test(u.slice(ORIGIN.length)));
+const ORIGIN = dataBase().origin;
+const okPath = (u) => PATH.test(u) || (!!ORIGIN && /^\/assets\/img\/(?:covers|backgrounds|space|pictures)\//.test(u.startsWith(`${ORIGIN}/`) ? u.slice(ORIGIN.length) : "") && PATH.test(u.slice(ORIGIN.length)));
 let timer = 0;
 let last = null;
 

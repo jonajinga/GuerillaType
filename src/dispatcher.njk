@@ -21,7 +21,7 @@ description: "A made-up caller reports an emergency in your device's voice, and 
 
   <section id="dispatcher-setup" aria-label="Choices">
     <form class="dispatcher__start" id="dispatcher-start">
-      <button type="submit" class="btn btn--primary btn--big btn--block">Take a call</button>
+      <button type="submit" class="btn btn--primary btn--big btn--block" data-start-key>Take a call</button>
       <div class="glist">
         <div class="glist__group">
           <div class="glist__rows">
@@ -92,7 +92,7 @@ description: "A made-up caller reports an emergency in your device's voice, and 
     <h3 class="dispatcher__record-title">The record</h3>
     <dl class="dispatcher__record" id="dispatcher-record"></dl>
     <div class="ap-pair">
-      <button type="button" class="btn btn--primary" id="dispatcher-next">Next call</button>
+      <button type="button" class="btn btn--primary" id="dispatcher-next" data-start-key>Next call</button>
       <button type="button" class="btn" id="dispatcher-change">Change choices</button>
     </div>
   </section>

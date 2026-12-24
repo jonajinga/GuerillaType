@@ -36,7 +36,7 @@ hidePageHeader: true
       <p class="story__missing" id="story-missing" role="status" hidden></p>
       <div class="story__view">{{ apple.seg("Show", [["picture", "Picture"], ["captions", "Captions"], ["words", "Words only"]], "picture", "story-view") }}</div>
       <div class="story__acts">
-        <button type="button" class="btn btn--primary btn--big story__go" id="story-go" disabled>Start</button>
+        <button type="button" class="btn btn--primary btn--big story__go" id="story-go" data-start-key disabled>Start</button>
         <button type="button" class="btn btn--big" id="unit-again" hidden>Take the check</button>
       </div>
     </section>
@@ -71,10 +71,16 @@ hidePageHeader: true
 
     <section class="story__end" id="story-end" aria-labelledby="story-end-title" hidden>
       <h2 class="story__title" id="story-end-title" tabindex="-1">Done</h2>
+      {% set look = "Look at again" %}{% include "partials/story-last.njk" %}
+      <section class="story-look" id="unit-known" aria-labelledby="unit-known-title" hidden>
+        <h3 class="story-look__title" id="unit-known-title">Known</h3>
+        <ul class="unit-known" id="unit-known-list"></ul>
+      </section>
       <p class="story__by" id="story-end-line"></p>
       <div class="story__acts">
         <a class="btn btn--primary btn--big" id="unit-on" href="/courses/">All subjects</a>
-        <button type="button" class="btn btn--big" id="story-again">Type it again</button>
+        <button type="button" class="btn btn--big" id="unit-recheck">Take the check again</button>
+        <a class="btn btn--big" id="unit-all" href="/courses/" hidden>All subjects</a>
       </div>
       <div class="story__whole" id="story-whole" hidden></div>
       <details class="unit__sources"><summary id="unit-read"></summary><ul id="unit-sources"></ul></details>

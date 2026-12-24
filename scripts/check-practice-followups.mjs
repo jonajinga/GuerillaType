@@ -400,12 +400,11 @@ const readSession = (pg) => pg.evaluate(() => {
   await Promise.race([page.evaluate(() => window.__sheetClosed), page.waitForTimeout(5000)]);
   await page.waitForFunction(() => { const d = document.querySelector("dialog.share-sheet"); return (!d || !d.open) && document.activeElement && document.activeElement.id === "tt-share"; }, null, { timeout: 5000 }).catch(() => {});
 
-  // B4. Enter on Details opens it, and Tab then reaches Send feedback,
-  //     which Enter presses. Send feedback lives in Details since the
-  //     results card of 31 October, and opens the contact page with the
-  //     test filled in since the contact page of the same day.
-  const fbSel = '#tt-results button[onclick*="openFeedbackModal"]';
-  chk(!(await page.isVisible(fbSel)), "B. Send feedback is not on the first screen, with Details closed");
+  // B4. Enter on Details opens it, and Tab then reaches a section and the
+  //     last button in it, Arrange this card, which Enter presses. (Send
+  //     feedback was that button until December 23, 2026.)
+  const lastSel = "#tt-results #tt-card-edit";
+  chk(!(await page.isVisible(lastSel)), "B. Arrange this card is not on the first screen, with Details closed");
   /* From Share, which still has focus after Escape: Tab reaches
      Details, and Enter opens it. */
   await tabTo("card/SUMMARY:Details");
@@ -414,25 +413,22 @@ const readSession = (pg) => pg.evaluate(() => {
   await page.waitForTimeout(300);
   chk(await page.evaluate(() => document.getElementById("tt-results-details").open), "B. Enter on Details opens it");
   chk((await active()).key === "card/SUMMARY:Details", "B. and focus is on its heading", JSON.stringify((await active()).key));
-  /* Its sections start closed: Send feedback is in This run, which Tab
-     reaches and Enter opens. */
+  /* Its sections start closed: the button is in Run log, which Tab reaches
+     and Enter opens. */
   cardOrder = await tabStops();
   at = cardOrder.indexOf("card/SUMMARY:Details");
-  await tabTo("card/SUMMARY:This run");
+  await tabTo("card/SUMMARY:Run log");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);
-  chk(await page.isVisible(fbSel), "B. and the card's Send feedback button is there, in the This run section");
+  chk(await page.isVisible(lastSel), "B. and Arrange this card is there, in the Run log section");
   /* The replay in Details is built as it opens; count after it is in. */
   await page.waitForSelector("#tt-results-replay [data-replay]", { timeout: 5000 }).catch(() => {});
   cardOrder = await tabStops();
-  at = cardOrder.indexOf("card/SUMMARY:This run");
-  await tabTo("Send feedback");
-  chk(/^card\/.*Send feedback/.test((await active()).key), "B. Tab reaches the card's Send feedback (not the toolbar's)", JSON.stringify({ at: (await active()).key, order: cardOrder }));
+  at = cardOrder.indexOf("card/SUMMARY:Run log");
+  await tabTo("card/tt-card-edit");
+  chk((await active()).key === "card/tt-card-edit", "B. Tab reaches Arrange this card", JSON.stringify({ at: (await active()).key, order: cardOrder }));
   await page.keyboard.press("Enter");
-  await page.waitForURL(/\/contact\//, { timeout: 5000 }).catch(() => {});
-  const fbUrl = new URL(page.url());
-  chk(fbUrl.pathname === "/contact/" && fbUrl.searchParams.get("about") === "test" && /wpm/.test(fbUrl.searchParams.get("test") || ""),
-    "B. Enter on Send feedback opens the contact page with the test filled in", page.url());
+  chk(await page.waitForSelector(".gt-panel[open] #results-card", { timeout: 15000 }).then(() => true, () => false), "B. Enter on it opens the card's layout over the card", page.url());
   /* Put Details back as a new visitor finds it: closed. */
   await page.goBack({ waitUntil: "load" }).catch(() => {});
   await page.evaluate(async () => {

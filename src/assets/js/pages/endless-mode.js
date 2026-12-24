@@ -351,7 +351,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
       <p class="results__note" id="tt-seq-board" role="status" hidden></p>
       <div class="results__parts">
         <div class="results__actions" data-part="actions">
-          <button type="button" class="btn results__btn btn--primary" id="tt-seq-next" aria-label="Try again" aria-keyshortcuts="Enter"><span class="results__btn-label">Try again</span><kbd class="results__key" aria-hidden="true">Enter</kbd></button>
+          <button type="button" class="btn results__btn btn--primary" id="tt-seq-next" data-start-key aria-label="Try again" aria-keyshortcuts="Enter"><span class="results__btn-label">Try again</span><kbd class="results__key" aria-hidden="true">Enter</kbd></button>
           <button type="button" class="btn results__btn" id="tt-seq-share" data-main aria-label="Share this test">${RESULT_ICONS.share}<span class="results__btn-label">Share this test</span></button>
         </div>
       </div>`;

@@ -16,7 +16,7 @@
 
    and src/data/held/pictures.json, the catalog the chooser reads: everything a
    card, a search and a credit need, and the names of the sheets. The
-   picture files go to the data host with scripts/pictures-sync.mjs and
+   picture files go to the data host with scripts/r2-sync.mjs and
    never into git or the site's own files.
 
    A cut over its budget is written again at a lower quality. A file that

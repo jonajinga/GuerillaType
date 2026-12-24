@@ -25,20 +25,47 @@ export const unitHtml = (t) => esc(t).replace(/ (wpm|cpm|wps|cps|wph|ms|s)$/, " 
 export const capHtml = (k, { wrong = false } = {}) => `<kbd class="fig-cap${wrong ? " fig-cap--wrong" : ""}">${esc(k === " " ? "space" : k)}</kbd>`;
 const nameHtml = (r) => (r.keys ? r.keys.map((k) => capHtml(k)).join("") : esc(r.name));
 
+/* One bar, `v` of `top`: a track where the end of the scale means
+   something, a tick at `usual`, and hatching up to `to`. */
+export function barHtml(v, top, { usual = null, to = null, soft = false } = {}) {
+  const at = (x) => pct((x / (top || 1)) * 100), w = at(v), end = to == null ? w : at(to);
+  return `<i${soft ? ' class="is-soft"' : ""} style="width:${w}%"></i>${end - w >= 0.5 && !soft ? `<b style="left:${w}%;width:${r1(end - w)}%"></b>` : ""}${usual == null ? "" : `<u style="left:${at(usual)}%"></u>`}`;
+}
+
 /* Bars. rows: [{ name | keys, v, text, soft }]. `top` is the end of the
    scale, the largest by default. `usual` puts a tick on every bar and,
    under them, its words. `gap` hatches what a bar lacks of the longest. */
 export function barsHtml(rows, { top = 0, usual = null, gap = false, words = "", tag = "div" } = {}) {
   const t = top || Math.max(...rows.map((r) => r.v), usual ? usual.v : 0) || 1;
-  const html = rows.map((r) => {
-    const w = pct((r.v / t) * 100), to = usual ? pct((usual.v / t) * 100) : gap ? 100 : w;
-    return `<span class="fig-row"><span class="fig-row__name">${nameHtml(r)}</span><span class="fig-bar${top ? " fig-bar--track" : ""}"><i${r.soft ? ' class="is-soft"' : ""} style="width:${w}%"></i>${to - w >= 0.5 && !r.soft ? `<b style="left:${w}%;width:${r1(to - w)}%"></b>` : ""}${usual ? `<u style="left:${to}%"></u>` : ""}</span><span class="fig-row__fig">${unitHtml(r.text)}</span></span>`;
-  }).join("");
+  const html = rows.map((r) => `<span class="fig-row"><span class="fig-row__name">${nameHtml(r)}</span><span class="fig-bar${top ? " fig-bar--track" : ""}">${barHtml(r.v, t, { usual: usual ? usual.v : null, to: usual ? usual.v : gap ? t : null, soft: r.soft })}</span><span class="fig-row__fig">${unitHtml(r.text)}</span></span>`).join("");
   return drawn("fig-bars", html, words, tag) + (usual && usual.text ? `<${tag} class="fig-key" aria-hidden="true"><i></i>${esc(usual.text)}</${tag}>` : "");
 }
 
+/* Upright bars from zero, as the items of a list, each with its figure
+   over it and its name under it: { name, v, fig, say }. One with no
+   figure yet is an empty mark. */
+export function columnsHtml(items) {
+  const top = Math.max(...items.map((x) => x.v || 0)) || 1;
+  return items.map((x) => `<li class="fig-col"><span class="visually-hidden" data-tip-sub>${esc(x.say)}</span><span class="fig-col__in" aria-hidden="true">${x.v == null ? "<u></u>" : `<b>${esc(x.fig)}</b><i style="height:${pct((x.v / top) * 100)}%"></i>`}</span><span class="fig-col__name" aria-hidden="true">${esc(x.name)}</span></li>`).join("");
+}
+
+/* One share and its figure, on a tile. */
+export const barTile = (share, text) => `<span class="fig-bar fig-bar--track">${barHtml(share, 1)}</span><small>${esc(text)}</small>`;
+/* The two smallest drawings, for a tile with a name and no axis: a line
+   of points, oldest first, and plain columns from zero. */
+export function sparkHtml(points) {
+  const lo = Math.min(...points), span = Math.max(...points) - lo || 1;
+  return `<svg class="fig-spark" viewBox="0 0 100 34" preserveAspectRatio="none" focusable="false"><path d="M${points.map((v, i) => `${r1((i / Math.max(1, points.length - 1)) * 100)} ${r1(31 - ((v - lo) / span) * 28)}`).join("L")}"/></svg>`;
+}
+export function colsHtml(values) {
+  const top = Math.max(...values, 0) || 1;
+  return `<span class="fig-mini">${values.map((v) => `<i style="height:${pct((v / top) * 100)}%"></i>`).join("")}</span>`;
+}
+
+/* One pair: the key wanted, then the key pressed, and how often. */
+export const pairHtml = (x) => `${capHtml(x.want)}<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h20M16 1.5 21.5 6 16 10.5"/></svg>${capHtml(x.typed, { wrong: true })}<b>${esc(x.n)}</b>`;
 /* The keys mixed up: the one wanted, then the one pressed, and how often. */
-export const pairsHtml = (items, words = "", tag = "div") => drawn("fig-pairs", items.map((x) => `<span class="fig-pair">${capHtml(x.want)}<svg viewBox="0 0 24 12"><path d="M1 6h20M16 1.5 21.5 6 16 10.5"/></svg>${capHtml(x.typed, { wrong: true })}<b>${esc(x.n)}</b></span>`).join(""), words, tag);
+export const pairsHtml = (items, words = "", tag = "div") => drawn("fig-pairs", items.map((x) => `<span class="fig-pair">${pairHtml(x)}</span>`).join(""), words, tag);
 
 /* A line of points, oldest first, with a word at each end and a dashed
    level at the first. */

@@ -216,7 +216,7 @@ await p.click("#who-make-go");
 
 /* ---------------- B ---------------- */
 console.log("\nB. the adult's place put away");
-chk(await at(p, "child") === "child" && new URL(p.url()).pathname === "/practice/", "the child's place opens, on Practice", p.url());
+chk(await at(p, "child") === "child" && new URL(p.url()).pathname === "/child/", "the child's place opens, on the child's own page", p.url());
 await settled(p);
 await tab.waitForURL("**/who/", { timeout: 8000 }).catch(() => {});
 chk(new URL(tab.url()).pathname === "/who/" && !(await tab.textContent("main")).includes(MARK), "the other tab has left what it showed", tab.url());
@@ -255,7 +255,7 @@ await p.goto(`${B}/practice/?duel=abc`); await p.waitForURL("**/who/**", { timeo
 chk(new URL(p.url()).pathname === "/who/", "and so does Practice asked for a duel");
 for (const w of [1280, 390]) {
   await p.setViewportSize({ width: w, height: 844 });
-  for (const path of ["/", "/practice/", "/lessons/", "/library/", "/games/", "/stats/", "/settings/", "/today/", "/menu/you/", "/menu/compete/", "/menu/learn/", "/families/join/", "/guide/", "/about/"]) {
+  for (const path of ["/", "/child/", "/first-keys/", "/practice/", "/lessons/", "/library/", "/games/", "/stats/", "/settings/", "/today/", "/menu/you/", "/menu/library/", "/menu/learn/", "/families/join/", "/guide/", "/about/"]) {
     await p.goto(B + path); await settle(350);
     const open = await p.$('[aria-controls="picture-menu"]:visible');
     if (open) { await open.click().catch(() => {}); await settle(250); }
@@ -268,7 +268,7 @@ for (const w of [1280, 390]) {
     if (bad.length) chk(false, `${path} at ${w}: no link to what is left out, and nothing of the adult's`, bad.join(", "));
   }
 }
-chk(true, "fourteen pages and your picture's menu looked over, at 1280 and 390 px");
+chk(true, "sixteen pages and your picture's menu looked over, at 1280 and 390 px");
 await p.setViewportSize({ width: 1280, height: 900 });
 const typeRun = async (q) => {
   await q.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
@@ -290,6 +290,9 @@ await typeRun(p);
 chk(!!(await p.$("#tt-share")) && !(await shown()).length, "a run's card has no Share, nor has a book, Today, or Stats", (await shown()).join(", "));
 await p.evaluate(() => { document.getElementById("tt-share")?.click(); window.ttOpenShareSheet({ title: "x", text: "x", fullUrl: "/", kind: "result" }); }); await settle(400);
 chk(!(await p.$("[data-share-heading]")), "and the sheet opens for nobody there");
+/* A picture book is the computer's: the child types in it, and the adult finishes it. */
+const BOOK = JSON.stringify({ ship: { at: new Date().toISOString(), last: new Date().toISOString(), done: 20, by: [{ from: 0, to: 20, who: CHILD_NAME }] } });
+await p.evaluate((b) => localStorage.setItem("gt:books", b), BOOK);
 chk(!forChild.length, "a child's run and visits are counted nowhere", forChild.join(", "));
 {
   const v = await browser.newContext(), q = await v.newPage(), got = counted(q);
@@ -311,6 +314,8 @@ await tryNumbers(p, "202481");
 chk(/4 tries are left/.test(await text(p, "#who-back-note")) && (await room(p)).at === "child" && await p.inputValue("#who-code") === "", "wrong numbers open nothing, and say how many tries are left", await text(p, "#who-back-note"));
 await tryNumbers(p, SIX);
 chk(await at(p, "own") === "own" && await signedIn(p), "the right ones open it, signed in", p.url());
+chk((await p.evaluate(() => localStorage.getItem("gt:books"))) === BOOK, "a picture book the child began is there for the adult to finish");
+await p.evaluate(() => localStorage.removeItem("gt:books"));
 const after = await keys(p);
 const same = ["tt:word-lists", "gt:messages", "gt:search-recent", "tt:custom-texts"].filter((k) => before[k] !== after[k]);
 chk(!same.length && JSON.parse(after["tt:profiles"]).some((x) => x.name === MARK) && !after["tt:profiles"].includes(CHILD_NAME), "everything of the adult's is as it was, and nothing of the child's is among it", same.join(", "));

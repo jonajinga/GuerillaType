@@ -36,7 +36,7 @@ import http from "node:http";
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { DATA_HOST, DATA_DIRS, COVER_DIR, MOVED_DIRS, R2_DIR, manifestOf, versionOf } from "../lib/data-origin.js";
+import { DATA_HOST, DATA_DIRS, COVER_DIR, MOVED_DIRS, PICTURE_DIRS, LIBRARY_DIR, STAYS, isMoved, R2_DIR, manifestOf, versionOf } from "../lib/data-origin.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "_site");
@@ -60,7 +60,7 @@ const rel = (p) => path.relative(ROOT, p);
 /* ── A. the sources ───────────────────────────────────────────────── */
 console.log("\nA. every address of the moved files goes through the base");
 {
-  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/covers)\//;
+  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|backgrounds|space|myths))\/(?!sheets\/)/;
   const WRAP = /\b(?:dataUrl|DU|dataHref)\(/;
   const isComment = (l) => /^\s*(\/\/|\/\*|\*|\{#|#|<!--)/.test(l);
   const files = [
@@ -149,10 +149,10 @@ if (!NO_BUILD) {
 
     /* Every concrete address of a moved file. Unprefixed: a path at the
        start of a value. Prefixed: the base and the path. */
-    const PATHS = "(?:assets\\/img\\/covers\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
+    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
     const BARE = new RegExp(`(?<![A-Za-z0-9.:_/-])\\/${PATHS}`, "g");
     const FULL = new RegExp(`${origin ? origin.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") : "(?!)"}\\/${PATHS}`, "g");
-    const moved = MOVED_DIRS.map((d) => path.join(SITE, d) + path.sep);
+    const moved = [...DATA_DIRS, COVER_DIR].map((d) => path.join(SITE, d) + path.sep);
     const scan = all.filter((f) => /\.(html|json|js|css|md|txt|xml|webmanifest)$/.test(f) && !moved.some((d) => f.startsWith(d)));
     const bare = [], missing = [];
     let named = 0;
@@ -168,7 +168,8 @@ if (!NO_BUILD) {
         named++;
         /* A script's own paths are held to the base in A: it writes
            them through dataUrl, which adds the base in the browser. */
-        if (prod) { if (!f.endsWith(".js")) bare.push(`${rel(f)}: ${m[0]}`); }
+        /* The myths' list is read through dataUrl as well (reader/myth-picture.js, util/picture-viewer.js). */
+        if (prod) { if (!f.endsWith(".js") && rel(f) !== "_site/data/myth-pictures.json") bare.push(`${rel(f)}: ${m[0]}`); }
         else if (!has(m[0].slice(1))) missing.push(`${rel(f)}: ${m[0]}`);
       }
       if (prod) for (const m of t.matchAll(FULL)) {
@@ -182,8 +183,12 @@ if (!NO_BUILD) {
 
     if (prod) {
       console.log("\nC. the production build");
-      const inSite = MOVED_DIRS.filter((d) => fs.existsSync(path.join(SITE, d)));
-      chk(!inSite.length, "no moved folder is in _site", inSite.join(", "));
+      const inSite = all.map((f) => path.relative(SITE, f).split(path.sep).join("/")).filter((k) => isMoved(`/${k}`));
+      chk(!inSite.length, "no moved file is in _site", inSite.slice(0, 5).join(", "));
+      /* The small pictures a page shows at once are the site's own. */
+      const small = PICTURE_DIRS.flatMap((d) => walk(path.join(ROOT, "src", d)).map((f) => path.relative(path.join(ROOT, "src"), f).split(path.sep).join("/"))).filter((k) => STAYS.test(k));
+      const lost = small.filter((k) => !fs.existsSync(path.join(SITE, k)));
+      chk(small.length > 100 && !lost.length, `the backgrounds' sheets and the myths' thumbnails stay on the site (${small.length})`, lost.slice(0, 5).join(", "));
       const mf = path.join(ROOT, R2_DIR, "manifest.json");
       let man = null;
       try { man = JSON.parse(fs.readFileSync(mf, "utf8")); } catch {}
@@ -197,7 +202,8 @@ if (!NO_BUILD) {
         chk(!notListed.length && !notThere.length, `the manifest lists every file, with its size and hash, and nothing else (${real.length})`,
           [...notListed.slice(0, 10).map((k) => `not listed: ${k}`), ...notThere.slice(0, 10).map((k) => `not there: ${k}`)].join("\n       "));
         chk(man.version === v, "the manifest's version is the pages'", `${man.version} against ${v}`);
-        const dirs = MOVED_DIRS.filter((d) => !real.some((f) => f.key.startsWith(`${d}/`)));
+        /* The picture library is in no build: r2-sync sends it from where it was made. */
+        const dirs = MOVED_DIRS.filter((d) => d !== LIBRARY_DIR && !real.some((f) => f.key.startsWith(`${d}/`)));
         chk(!dirs.length, "every moved folder is in it", dirs.join(", "));
         const extra = fs.readdirSync(path.join(ROOT, R2_DIR)).filter((n) => n !== "manifest.json" && !MOVED_DIRS.some((d) => d.split("/")[0] === n));
         chk(!extra.length, "the folder holds nothing else", extra.join(", "));

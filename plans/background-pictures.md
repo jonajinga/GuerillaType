@@ -82,7 +82,7 @@ They are 947 files and 39.5 MB. The catalog is 117 KB, less when compressed.
 A person who picks no picture downloads one a day, and none after pressing None. The thumbnails come forty to a sheet, and a sheet is asked for only when one of its pictures comes into view.
 
 - `scripts/fetch-pictures.mjs` fetches each picture from its holder, one at a time to a host with a rest between, cuts it, measures whether it is light or dark, and writes the sheets and the catalog. It stops asking a host that answers 403 or 429.
-- `scripts/pictures-sync.mjs` uploads what the data host lacks. `--dry-run` says what would go. It keeps a manifest of its own, so an upload of the reading data can never delete a picture. It refuses to change a file under a name already served.
+- `npm run r2-sync` uploads the library with the reading data, from `.cache/pictures`, since no build holds it. `--dry-run` says what would go. On a machine without the library it keeps the pictures the host has in the manifest, and `--prune` never deletes one. It stops if a name already on the host would get another file.
 
 **Order.** Upload first, then ship the site that names the pictures.
 
@@ -141,7 +141,7 @@ Measured on the first 295 pictures, with the lightest and darkest points of each
 ## 7. Phases
 
 1. The list, the scripts, the chooser, and the daily picture (this branch).
-2. The upload, by the coordinating session, before the site that names the pictures: `node scripts/pictures-sync.mjs --dry-run`, then without it.
+2. The upload, by the coordinating session, before the site that names the pictures: `npm run r2-sync -- --dry-run`, then without it.
 3. More pictures, in batches, each a release of data only. The whole stays under 2 GB on the data host.
 
 Before each upload every finished picture is looked at by eye, both cuts side by side, for a recognizable living person, a private name, lettering, and a near copy of another. That was done for these 463 on December 23, 2026. No recognizable living person and no private name was found. Six pictures were taken out as near copies, dull, or cut badly, and 59 were cut again to lose a caption, a white edge, or the mount of a screen.

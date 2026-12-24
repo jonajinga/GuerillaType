@@ -44,6 +44,16 @@ async function open(url, { width = 390, heavy = false, answers = null, scheme = 
   const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, colorScheme: scheme, serviceWorkers: "block", reducedMotion: "reduce", ...(heavy ? { storageState: heavyState } : {}) });
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(`${url} at ${width}: ${String(e).slice(0, 160)}`));
+  /* Now and then the browser gives a new context every key of its storage
+     but the large profile: the site found none, as on a first visit, and
+     began a blank one. So the check puts back what is missing, on an
+     address that runs none of the site's code. */
+  if (heavy) {
+    await p.goto(B + "/robots.txt", { waitUntil: "load" });
+    const kept = heavyState.origins.find((o) => o.origin === new URL(B).origin).localStorage;
+    const missing = await p.evaluate((names) => names.filter((n) => localStorage.getItem(n) == null), kept.map((e) => e.name));
+    if (missing.length) await p.evaluate((all) => { for (const e of all) localStorage.setItem(e.name, e.value); }, kept.filter((e) => missing.includes(e.name)));
+  }
   if (answers) {
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
@@ -225,10 +235,10 @@ const PARTS = {
       });
       await p.reload({ waitUntil: "load" });
       await seen(p, "#now .stats-move");
-      const r = await p.evaluate(() => { const v = document.querySelector('[data-now="wpm"]'), mv = v.querySelector(".stats-move > [aria-hidden]"), k = document.getElementById("now-key"); return { said: v.textContent.replace(/\s+/g, " "), dir: v.querySelector(".stats-move").dataset.dir, arrow: !!mv.querySelector("svg"), key: !k.hidden && !!k.querySelector(".key-cap"), pct: k.textContent, words: !!document.getElementById("now-words"), faces: new Set([...document.querySelectorAll("#now .glist__value")].map((e) => getComputedStyle(e).fontFamily)).size }; });
+      const r = await p.evaluate(() => { const v = document.querySelector('[data-now="wpm"]'), mv = v.querySelector(".stats-move > [aria-hidden]"), k = document.getElementById("now-key"); return { said: v.textContent.replace(/\s+/g, " "), dir: v.querySelector(".stats-move").dataset.dir, arrow: !!mv.querySelector("svg"), key: !k.hidden && !!k.querySelector(".fig-cap"), pct: k.textContent, words: !!document.getElementById("now-words"), faces: new Set([...document.querySelectorAll("#now .fig-row__fig, #now .fig-note__fig")].map((e) => getComputedStyle(e).fontFamily)).size }; });
       chk(r.dir === "up" && r.arrow && /4\.00 wpm higher than last month, at 64\.00 wpm$/.test(r.said), `Stats, This month, ${width} px: an arrow and how far, before the figure, and the whole of it in words for a screen reader`, r);
       chk(r.key && /\d%$/.test(r.pct.trim()) && !r.words && r.faces === 1, `Stats, This month, ${width} px: the key missed most is the last row, and no sentence repeats the table`, r);
-      chk((await lines(p, '#now .glist__value')).every((n) => n === 1), `Stats, This month, ${width} px: every figure on one line`);
+      chk((await lines(p, '#now .fig-row__fig')).every((n) => n === 1), `Stats, This month, ${width} px: every figure on one line`);
       await done();
     }
   },
@@ -338,9 +348,9 @@ const PARTS = {
   async figures() {
     for (const width of [390, 1440]) {
       const { p, done } = await open("/stats/#by-kind", { width, heavy: true });
-      await seen(p, "#by-kind-list .kind-pair");
-      const r = await p.evaluate(() => { const f = (e) => getComputedStyle(e).fontFamily, body = f(document.querySelector("#by-kind-title")); return { head: document.getElementById("by-kind-head").textContent, text: document.querySelector("#by-kind-list .glist__value").textContent, right: [...document.querySelectorAll("#by-kind-list .kind-pair b")].map((e) => Math.round(e.getBoundingClientRect().right)), odd: [...document.querySelectorAll(".stats-view .glist__value, .slow-keys__value")].filter((e) => f(e) !== body).length }; });
-      chk(r.head === "wpmAccuracy" && /^\d+\.\d\d wpm, \d+%$/.test(r.text) && new Set(r.right).size === 1, `Stats, By kind, ${width} px: speed and accuracy in two columns, named once, and whole to a screen reader`, r);
+      await seen(p, "#by-kind-list .fig-row__fig");
+      const r = await p.evaluate(() => { const f = (e) => getComputedStyle(e).fontFamily, body = f(document.querySelector("#by-kind-title")), figs = [...document.querySelectorAll("#by-kind-list .fig-row__fig")], n = figs.map((e) => parseFloat(e.textContent)); return { row: document.querySelector("#by-kind-list .fig-row").innerText.replace(/\s+/g, " "), right: figs.map((e) => Math.round(e.getBoundingClientRect().right)), down: n.every((x, i) => !i || x <= n[i - 1]), tick: document.querySelectorAll("#by-kind-list .fig-bar u").length === n.length && !document.getElementById("by-kind-usual").hidden, odd: [...document.querySelectorAll(".stats-view .glist__value, .slow-keys__value, .fig-row__fig")].filter((e) => f(e) !== body).length }; });
+      chk(/\d+ runs?, \d+% accuracy \d+\.\d\d wpm$/.test(r.row) && new Set(r.right).size === 1 && r.down && r.tick, `Stats, By kind, ${width} px: the fastest first, its runs and accuracy under its name, and a tick at the average`, r);
       chk(r.odd === 0, `Stats, ${width} px: every report's figures are in Inter`, `${r.odd} are not`);
       await done();
     }

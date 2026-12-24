@@ -242,7 +242,8 @@ console.log("\nH. what stands between the last key and the card");
   /* A run first, so that there are profiles to read. */
   await finishRun(p);
   await p.waitForTimeout(700);
-  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" });
+  /* Long enough to have a chart, which a run under five seconds has not. */
+  await p.goto(B + "/practice/?mode=words&words=25", { waitUntil: "load" });
   await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
   await p.waitForTimeout(400);
   await p.evaluate(() => {
@@ -262,12 +263,12 @@ console.log("\nH. what stands between the last key and the card");
   chk(end.parses > 0 && end.parses <= 30, "H. the profiles are parsed at most 30 times", JSON.stringify(end));
   chk(end.opensAtEnd > 0 && end.opens === end.opensAtEnd, "H. the replay store was opened during the run, not after it", JSON.stringify(end));
   await p.waitForTimeout(900);
-  const chart = () => p.evaluate(() => document.querySelectorAll("#results-wpm-chart > *").length);
+  const chart = () => p.evaluate(() => document.querySelectorAll("#results-speed .run-detail__chart svg > *").length);
   const closed = await chart();
-  await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; d.querySelector("#results-sec-words").open = true; });
-  await p.waitForTimeout(300);
+  await p.evaluate(() => { const d = document.getElementById("tt-results-details"); d.open = true; d.querySelector("#results-sec-chart").open = true; });
+  await p.waitForSelector("#results-speed .run-detail__chart svg path", { state: "attached", timeout: 8000 }).catch(() => {});
   const opened = await chart();
-  chk(closed === 0 && opened > 4, "H. the words' chart is drawn when its section opens", `${closed} parts, then ${opened}`);
+  chk(closed === 0 && opened > 4, "H. the chart is drawn when its section opens", `${closed} parts, then ${opened}`);
   await ctx.close();
 }
 

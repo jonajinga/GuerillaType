@@ -29,8 +29,11 @@ export function inPage(arg) {
   const r2 = (v) => Math.round(v / 2) * 2;
   const lines = [], texts = new Set();
   const skip = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "LINK", "META", "HEAD"]);
+  /* Nothing here has a box, so nothing of it can show. To ask for the style of a row that is not displayed is
+     slow: the 8,000 rows of /quotes/ took over a minute, and this takes a moment. */
+  const bare = (el) => !el.getClientRects().length && ![...el.querySelectorAll("*")].some((e) => e.getClientRects().length);
   const walk = (el) => {
-    if (skip.has(el.tagName)) return;
+    if (skip.has(el.tagName) || bare(el)) return;
     const b = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     if (cs.display === "none") return;
@@ -43,6 +46,9 @@ export function inPage(arg) {
       if (own) texts.add(own.slice(0, 40));
       lines.push([el.tagName.toLowerCase(), own, r2(b.left - fr.left), r2(b.top - fr.top), r2(b.width), r2(b.height), cs.color, cs.backgroundColor, cs.fontSize, cs.fontFamily.split(",")[0].trim()].join("␟"));
     }
+    /* What a page has not drawn, because it is out of view (content-visibility),
+       can show nothing here, and asking after each part of it draws it whole. */
+    if (!inside && cs.contentVisibility === "auto") return;
     for (const c of el.children) walk(c);
   };
   walk(root);
@@ -59,7 +65,16 @@ export async function iconsInPage(arg) {
   const file = (url) => { if (!files.has(url)) files.set(url, fetch(url).then((q) => { if (!q.ok) throw new Error(`${url} answered ${q.status}`); return q.text(); }).then((t) => new DOMParser().parseFromString(t, "image/svg+xml").documentElement)); return files.get(url); };
   const nameOf = (url) => url.startsWith("data:") ? "drawing" : new URL(url, location.href).pathname.split("/").pop().replace(/\.svg$/, "");
   const shown = (el, cs) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && cs.visibility !== "hidden" && cs.opacity !== "0" && (frameEl || (b.right > 0 && b.bottom > top && b.left < innerWidth && b.top < innerHeight)); };
-  for (const el of [root, ...root.querySelectorAll("*")]) {
+  /* As in inPage(): nothing that has no box, and nothing inside a part the page has not drawn. */
+  const bare = (el) => !el.getClientRects().length && ![...el.querySelectorAll("*")].some((e) => e.getClientRects().length);
+  const all = [], gather = (el) => {
+    if (bare(el)) return;
+    all.push(el);
+    if (!frameEl && getComputedStyle(el).contentVisibility === "auto") { const b = el.getBoundingClientRect(); if (!(b.right > 0 && b.bottom > top && b.left < innerWidth && b.top < innerHeight)) return; }
+    for (const c of el.children) gather(c);
+  };
+  gather(root);
+  for (const el of all) {
     if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") continue;
     const cs = getComputedStyle(el); if (!shown(el, cs)) continue;
     const b = el.getBoundingClientRect(), small = b.width <= 96 && b.height <= 96, tag = el.tagName.toLowerCase();

@@ -561,16 +561,18 @@ function isTextField(el) {
    scroll, lets it up and opens nothing. A mouse that slides off lets it up
    too, but may come back and click, as on any button.
    One function for every row of keys: the phone's bar, and the header's
-   buttons from 768 px. It returns how long the key that is down must still
+   buttons from 768 px, and the button that starts typing. `says` marks the
+   row itself while a key of it is down or its page is on its way (the bar's
+   lit key goes out). It returns how long the key that is down must still
    stay so. */
 const DOWN_MS = 80, CLICK_MS = 400;
-function wireKeys(row, keys) {
+function wireKeys(row, keys, says = false) {
   let downKey = null, downAt = 0, upTimer = 0;
   const keyLeft = () => (downKey ? Math.max(0, DOWN_MS - (performance.now() - downAt)) : 0);
   const keyOf = (e) => (e.target.closest ? e.target.closest(keys) : null);
   let press = null, strayed = false, spoken = null, giveUp = 0;
-  const up = () => { clearTimeout(upTimer); delete row.dataset.pressing; if (downKey) { delete downKey.dataset.down; downKey = null; } };
-  const down = (key) => { up(); downKey = key; downAt = performance.now(); key.dataset.down = ""; if (key.tagName === "A") row.dataset.pressing = ""; };
+  const up = () => { clearTimeout(upTimer); if (says) delete row.dataset.pressing; if (downKey) { delete downKey.dataset.down; downKey = null; } };
+  const down = (key) => { up(); downKey = key; downAt = performance.now(); key.dataset.down = ""; if (says && key.tagName === "A") row.dataset.pressing = ""; };
   /* The click that follows a lifted finger may come late on a busy phone, so
      the key waits for it (CLICK_MS) and does not blink; the click itself
      lets it up. */
@@ -598,8 +600,9 @@ function wireKeys(row, keys) {
   /* The keyboard's own keys: Enter, and Space, which opens a tab as it
      opens You, since the bar is a row of keys. */
   row.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
     const key = keyOf(e);
-    if (!key || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "Enter" && e.key !== " ")) return;
+    if (!key || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === " " && key.tagName === "A") e.preventDefault();
     if (!e.repeat) { strayed = false; spoken = key; down(key); }
   });
@@ -620,13 +623,13 @@ function wireKeys(row, keys) {
     if (!downKey) down(key);
     letGo();
   }, true);
-  const arrived = () => { clearTimeout(giveUp); delete row.dataset.going; row.querySelectorAll("[data-going]").forEach((k) => delete k.dataset.going); };
+  const arrived = () => { clearTimeout(giveUp); if (says) delete row.dataset.going; row.querySelectorAll("[data-going]").forEach((k) => delete k.dataset.going); };
   /* Asked last of all, so that a click another script has answered lights nothing. */
   window.addEventListener("click", (e) => {
     const key = keyOf(e);
     if (!key || !row.contains(key) || key.tagName !== "A" || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     arrived();
-    row.dataset.going = ""; key.dataset.going = "";
+    if (says) row.dataset.going = ""; key.dataset.going = "";
     /* A page that never comes (the connection went) gives the key back. */
     giveUp = setTimeout(arrived, 12000);
   });
@@ -635,9 +638,13 @@ function wireKeys(row, keys) {
   return keyLeft;
 }
 if (header) wireKeys(header, ".section-nav__button, .header-search, .header-pic");
+/* The button that starts typing, the results card's actions, choices side by
+   side, the mode bar's, and a run's tools, on any page and in any sheet, now
+   or drawn later (plans/keys.md). */
+wireKeys(body, ".btn[data-start-key], .results__btn, .seg__opt, .tabs__btn, .kb-toggle__btn, .contrib-toggle__btn, .lines-switch > a, .mode-bar__opt, .test-bar__btn, .tt-live-end");
 
 if (bar) {
-  const keyLeft = wireKeys(bar, ".tab-bar__tab");
+  const keyLeft = wireKeys(bar, ".tab-bar__tab", true);
   /* 1. A text field, text area or select has focus: gone the moment
         someone taps the text, the search box or a form, before the
         keyboard starts to rise. */

@@ -21,6 +21,10 @@ A station keeps to the clock. Everyone who tunes in hears the same moment of the
 
 Under the picker, a line says what is on, who made it, and what comes next. Between runs, the button in the corner of the typing page says the station and the piece.
 
+{% endif %}{% if bgSounds.hosted.length %}{{ bgSounds.hosted.length }} of the stations' pieces come from this site's own data host, `{{ site.data.origin | replace("https://", "") }}`, one at a time as they play. If one does not load, the station is silent until its next piece, and the line under the picker says so.
+
+{% endif %}{% if site.accounts.api %}No one listens to every piece before it joins. If one is wrong for typing, with a voice in it or a sudden noise, press **Not fit for typing** while it plays. The [contact page](/contact/) opens with its name filled in.
+
 {% endif %}### Start it and stop it
 
 Press **Play** in Settings, or in the **Sound** window of your picture's menu. The same button pauses it. With [**Start with my first key**](/settings/sound/#pref-bgFirstKey) on, the first key of a test starts the sound instead, with no press of Play. That switch starts off. Pausing the sound in a tab keeps it paused there.

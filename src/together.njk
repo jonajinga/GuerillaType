@@ -61,7 +61,7 @@
       </div>
       <p class="tg-note" id="tg-note" role="status"></p>
       <div class="tg-actions">
-        <button type="button" class="btn btn--primary btn--big gx-start__go" id="tg-go" hidden>{% inlineSvg "play" %}<span id="tg-go-text">Start</span></button>
+        <button type="button" class="btn btn--primary btn--big gx-start__go" id="tg-go" data-start-key hidden>{% inlineSvg "play" %}<span id="tg-go-text">Start</span></button>
         <button type="button" class="btn btn--big" id="tg-make" hidden>{% inlineSvg "users" %}<span id="tg-make-text">Invite friends</span></button>
         <a class="btn btn--big" id="tg-signin" href="/you/account/" hidden>Sign in</a>
         <span id="tg-say" hidden></span>
@@ -99,7 +99,7 @@
     <h2 class="gx-end__title" id="tg-end-title">Round over</h2>
     <p class="gx-end__score"><span class="gx-end__big" id="tg-end-big"></span></p>
     <div class="gx-end__actions">
-      <button type="button" class="btn btn--primary btn--big" id="tg-again">{% inlineSvg "rotate-ccw" %}<span id="tg-again-text">Play again</span></button>
+      <button type="button" class="btn btn--primary btn--big" id="tg-again" data-start-key>{% inlineSvg "rotate-ccw" %}<span id="tg-again-text">Play again</span></button>
       <button type="button" class="btn btn--big" id="tg-change">Change</button>
       <span id="tg-end-say" hidden></span>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>

@@ -94,6 +94,10 @@
   "title": "A unit",
   "description": "Type a unit of a subject one sentence at a time. The picture gains each part as you name it, and a short check follows."
  },
+ "/first-keys/": {
+  "title": "First keys",
+  "description": "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
+ },
  "/picture-stories/": {
   "title": "Picture stories",
   "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."
@@ -1045,5 +1049,37 @@
   "title": "Trades",
   "description": "List your gear and trade it with other people, item for item or item for GuerillaCoin.",
   "accounts": true
+ },
+ "/library/captivity-and-restoration/": {
+  "title": "The Captivity of Mary Rowlandson",
+  "description": "Type Mary Rowlandson’s narrative of her captivity and restoration, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/extraordinary-popular-delusions/": {
+  "title": "Extraordinary Popular Delusions by Mackay",
+  "description": "Type Extraordinary Popular Delusions and the Madness of Crowds by Charles Mackay, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/a-brief-account-of-the-destruction-of-the-indies/": {
+  "title": "The Destruction of the Indies by Las Casas",
+  "description": "Type A Brief Account of the Destruction of the Indies by Bartolomé de las Casas, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/on-heroes-and-hero-worship/": {
+  "title": "On Heroes and Hero-Worship by Carlyle",
+  "description": "Type On Heroes, Hero-Worship, and the Heroic in History by Thomas Carlyle, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/letters-of-john-keats/": {
+  "title": "Letters of John Keats",
+  "description": "Type Letters of John Keats to His Family and Friends by John Keats, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/groundwork-of-the-metaphysics-of-morals/": {
+  "title": "The Metaphysic of Morals by Immanuel Kant",
+  "description": "Type Fundamental Principles of the Metaphysic of Morals by Immanuel Kant, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/an-enquiry-concerning-the-principles-of-morals/": {
+  "title": "The Principles of Morals by David Hume",
+  "description": "Type An Enquiry Concerning the Principles of Morals by David Hume, a public-domain book, a paragraph at a time, with your place kept."
+ },
+ "/library/the-expression-of-the-emotions/": {
+  "title": "The Expression of the Emotions by Darwin",
+  "description": "Type The Expression of the Emotions in Man and Animals by Charles Darwin, a public-domain book, a paragraph at a time, with your place kept."
  }
 }

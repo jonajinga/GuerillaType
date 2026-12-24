@@ -8,7 +8,14 @@
      npm run r2-sync -- --prune       also delete what the bucket holds and
                                       the folder does not (never otherwise)
 
-   Options: --dir=<folder> (default .cache/r2-data), --bucket=<name>
+   The picture library (.cache/pictures, scripts/fetch-pictures.mjs) goes
+   with it, when it is there. No build holds the library, so a run on a
+   machine without it keeps the pictures the bucket has in the manifest,
+   and --prune never deletes one. A picture's name holds its version, so a
+   run stops if a name the bucket has would get another file.
+
+   Options: --dir=<folder> (default .cache/r2-data), --library=<folder>
+   (default .cache/pictures), --bucket=<name>
    (default guerillatype-data), --jobs=<n> uploads at once (default 6),
    --live=<url> where the live manifest is read (default
    https://data.guerillatype.com/manifest.json).
@@ -42,7 +49,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { manifestOf, versionOf, MOVED_DIRS, DATA_HOST, R2_DIR } from "../lib/data-origin.js";
+import { manifestOf, versionOf, MOVED_DIRS, LIBRARY_DIR, LIBRARY_ROOT, DATA_HOST, R2_DIR } from "../lib/data-origin.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -53,6 +60,8 @@ const opt = (name) => {
 const DRY = !!opt("dry-run");
 const PRUNE = !!opt("prune");
 const DIR = path.resolve(ROOT, String(opt("dir") || R2_DIR));
+const LIBRARY = path.resolve(ROOT, String(opt("library") || LIBRARY_ROOT));
+const inLibrary = (key) => key.startsWith(`${LIBRARY_DIR}/`);
 const BUCKET = String(opt("bucket") || "guerillatype-data");
 const JOBS = Math.max(1, Number(opt("jobs")) || 6);
 const LIVE = String(opt("live") || `${DATA_HOST}/manifest.json`);
@@ -134,7 +143,7 @@ async function pool(items, n, fn) {
 
 async function main() {
   if (!fs.existsSync(DIR)) fail(`no folder ${path.relative(ROOT, DIR)}: build the site for production first (GT_DATA_ORIGIN=https://data.guerillatype.com npx @11ty/eleventy)`);
-  const files = manifestOf(DIR, MOVED_DIRS);
+  let files = manifestOf(DIR, MOVED_DIRS.filter((d) => d !== LIBRARY_DIR));
   if (!files.length) fail(`${path.relative(ROOT, DIR)} holds none of ${MOVED_DIRS.join(", ")}`);
   const version = versionOf(files);
   /* The build's own manifest, when there is one, must be this folder. */
@@ -147,11 +156,17 @@ async function main() {
     }
   }
   const { files: live, kept } = await liveFiles();
+  const library = manifestOf(LIBRARY, [LIBRARY_DIR]), mine = new Set(library.map((f) => f.key));
+  const changedName = library.find((f) => live[f.key] && live[f.key].sha256 !== f.sha256);
+  if (changedName) fail(`${changedName.key} is in the bucket with other contents: a picture that changes needs a new version`);
+  const there = Object.values(live).filter((f) => inLibrary(f.key) && !mine.has(f.key));
+  files = [...files, ...library, ...there].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const here = new Set(files.map((f) => f.key));
   const changed = files.filter((f) => !live[f.key] || live[f.key].sha256 !== f.sha256 || live[f.key].size !== f.size);
   const gone = [...new Set([...Object.keys(live), ...kept])].filter((k) => !here.has(k)).sort();
   const bytes = changed.reduce((n, f) => n + f.size, 0);
   console.log(`r2-sync: ${files.length} files, version ${version}; the bucket's manifest names ${Object.keys(live).length}.`);
+  console.log(`r2-sync: the picture library: ${library.length} files here (${(library.reduce((n, f) => n + f.size, 0) / 1e6).toFixed(1)} MB), ${there.length} more in the bucket alone.`);
   console.log(`r2-sync: ${changed.length} to upload (${(bytes / 1048576).toFixed(1)} MB), ${gone.length} in the bucket and not here${gone.length ? (PRUNE ? ", to delete" : " (kept; --prune deletes them)") : ""}.`);
   if (DRY) {
     for (const f of changed.slice(0, 20)) console.log(`  upload ${f.key}`);
@@ -161,7 +176,7 @@ async function main() {
     return;
   }
   if (!TOKEN || !ACCOUNT) fail("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be set");
-  await pool(changed, JOBS, (f) => send("PUT", f.key, fs.readFileSync(path.join(DIR, f.key))));
+  await pool(changed, JOBS, (f) => send("PUT", f.key, fs.readFileSync(path.join(inLibrary(f.key) ? LIBRARY : DIR, f.key))));
   /* What stays in the bucket though the folder no longer has it, so a
      later --prune still finds it. */
   const manifest = JSON.stringify({ version, origin: DATA_HOST, files, kept: PRUNE ? [] : gone });

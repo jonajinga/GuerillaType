@@ -28,7 +28,9 @@
         at 360 px, and with text at 200 percent, with the cursor; an
         address with no story says so.
      I. In a child's place (a build with accounts): it is found, it plays,
-        and nothing is sent.
+        its last page starts with the gentler form, and nothing is sent.
+     K. The last page: the figures in both forms, the words that slipped
+        with their moments, the run it keeps in Stats, and its own best.
 
    Usage: node scripts/check-picture-story.mjs     (npm run picture-story)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-picture-story.mjs */
@@ -38,6 +40,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { STORIES } from "../art/stories/index.mjs";
 import { beatsOf, countWords, draw, linesOf, stateAt, wordsOf } from "../src/assets/js/story/shape.js";
+import { against, bare, clock, formOf, LOOK_MS, momentOf, readRun } from "../src/assets/js/story/last-run.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -118,6 +121,23 @@ for (const { story, scene } of STORIES) {
   chk(/The picture stories you finished/.test(read("src/privacy.md")), "the privacy page says so");
 }
 
+{
+  console.log("\n## K. The last page's figures");
+  const { story } = STORIES[0], text = linesOf(story).join(" "), n = text.length, third = text.split(" ").slice(0, 2).join(" ").length + 1;
+  const log = [...text].map((c, i) => [c, i === 10 ? 60000 : i ? 200 : 9000]);
+  const run = readRun(story, { keylog: log, erroredCursors: [third, third, third + 1], correctChars: n, targetLen: n, ms: 1 });
+  chk(run.ms === (n - 2) * 200 + LOOK_MS && LOOK_MS === 3000, "a long look at the picture counts three seconds, and the wait before the first key nothing", String(run.ms));
+  chk(Math.abs(run.wpm - n / 5 / (run.ms / 60000)) < 0.01, "the speed is over the time at the keys", String(run.wpm));
+  chk(run.slips === 2 && Math.abs(run.acc - ((n - 2) / n) * 100) < 1e-9 && run.clean === run.words - 1, "a letter is one slip, however often it was wrong", J(run));
+  chk(J(run.missed) === J([{ word: bare(text.split(" ")[2]), slips: 2, done: 3 }]), "the word that slipped is named, with its moment", J(run.missed));
+  const many = readRun(story, { keylog: log, erroredCursors: [...text].map((_, i) => i), correctChars: n, targetLen: n, ms: 1 });
+  chk(many.missed.length === 3 && many.missed.every((m, i, a) => !i || a[i - 1].done < m.done), "at most three are shown, in the story's order", J(many.missed));
+  chk(against(null, run).was === null && against({ wpm: 1 }, run).best && !against({ wpm: 999 }, run).best, "a first run beats nothing, and a faster one its best");
+  chk(formOf({}, true) === "words" && formOf({}, false) === "speed" && formOf({ storyFigures: "speed" }, true) === "speed" && clock(66000) === "1:06", "a child's place starts with the gentler form, until somebody chooses");
+  chk(momentOf(story, "pitcher") > 0 && momentOf(story, "nowhere") === countWords(story), "a term is found where the story first says it");
+  chk(/storiesDone/.test(read("src/assets/js/sync/merge.js")) && /best speed, accuracy, and time in each/.test(read("src/privacy.md")), "the best syncs, and the privacy page says what is in it");
+}
+
 if (!B) {
   console.log("\n(BASE_URL not set: the browser half was skipped)");
 } else {
@@ -130,7 +150,7 @@ if (!B) {
     const c = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: "block", ...ctx });
     const p = await c.newPage(), errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    p.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !(/ERR_CONNECTION_REFUSED/.test(m.text()) && /\/totals\/run$/.test(m.location().url || ""))) errors.push(m.text()); });
     if (prefs) {
       await p.goto(`${B}/picture-stories/`, { waitUntil: "load" });
       await p.evaluate(async (pr) => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { x.preferences = { ...(x.preferences || {}), ...pr }; return x; }); }, prefs);
@@ -167,13 +187,41 @@ if (!B) {
       const ahead = await shows(p, 10);
       for (let i = ten; i > wordEnd(6); i--) await p.keyboard.press("Backspace");
       out.push([ahead && await shows(p, 6), "D. Backspace takes the picture back, past the start of a line as well"]);
-      await p.keyboard.type(TEXT.slice(wordEnd(6)), { delay: 8 });
+      /* At a speed a person could type: a faster run is flagged, and counts toward nothing. */
+      await p.keyboard.type(TEXT.slice(wordEnd(6)), { delay: 70 });
       await p.waitForSelector("#story[data-state=end]", { timeout: 8000 }).catch(() => {});
-      const end = await p.evaluate(() => ({ state: document.getElementById("story").dataset.state, on: document.activeElement.id, line: document.getElementById("story-end-line").textContent, whole: document.getElementById("story-whole").innerText, done: JSON.parse(localStorage.getItem("tt:profiles"))[0].storiesDone, runs: (JSON.parse(localStorage.getItem("tt:profiles"))[0].sessions || []).length }));
-      out.push([end.state === "end" && end.on === "story-end-title" && LINES.every((l) => end.whole.includes(l)) && await shows(p, countWords(story)), "D. the last word ends it: The end has the focus, over the whole picture and the whole story", J(end)]);
-      out.push([/^\d+ words at [\d.]+ wpm, [\d.]+% accuracy\.$/.test(end.line) && end.done && Object.keys(end.done[story.id]).sort().join() === "acc,at,wpm" && end.runs === 0, "D. it keeps the day, the speed, and the accuracy, and is no run in the stats", J(end.done)]);
+      const me = () => p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return { done: x.storiesDone || {}, runs: x.sessions || [], prefs: x.preferences || {}, bests: Object.keys(x.testBests || {}).length }; });
+      const last = () => p.evaluate(() => ({
+        figs: [...document.querySelectorAll("#story-figs .story-fig")].map((e) => [e.querySelector("dt").textContent, e.querySelector("dd").textContent, (e.querySelector(".story-fig__was") || {}).textContent || ""]),
+        cards: [...document.querySelectorAll("#story-cards .story-card")].map((e) => [e.querySelector("strong").textContent, (e.querySelector(".story-card__note") || {}).textContent || "", e.getAttribute("aria-pressed"), e.querySelectorAll("svg").length, e.querySelectorAll("text").length]),
+        on: (document.querySelector("[data-story-figures][aria-pressed=true]") || {}).dataset?.storyFigures,
+      }));
+      const end = await p.evaluate(() => ({ state: document.getElementById("story").dataset.state, on: document.activeElement.id, whole: document.getElementById("story-whole").textContent, shut: !document.querySelector(".story-fold").open }));
+      out.push([end.state === "end" && end.on === "story-end-title" && LINES.every((l) => end.whole.includes(l)) && end.shut && await shows(p, countWords(story)), "D. the last word ends it: The end has the focus, over the whole picture, with the whole story closed under it", J(end)]);
+      const one = await last(), slipped = bare(TEXT.split(" ")[2]);
+      out.push([J(one.figs.map((f) => f[0])) === J(["Speed", "Accuracy", "Time"]) && /^[\d.]+ wpm$/.test(one.figs[0][1]) && /^[\d.]+%$/.test(one.figs[1][1]) && /^\d+:\d\d$/.test(one.figs[2][1]) && one.figs.every((f) => !f[2]) && one.on === "speed", "K. the last page gives the speed, the accuracy, and the time, and claims no best the first time", J(one)]);
+      out.push([J(one.cards) === J([[slipped, "", "false", 1, 0]]), "K. the word that slipped stands beside a small picture of its moment", J(one.cards)]);
+      await p.click(".story-card");
+      const back = await shows(p, 3), told = await p.locator("#story-moment").textContent();
+      await p.click(".story-card");
+      out.push([back && told === stateAt(story, 3).look && await shows(p, countWords(story)), "K. pressed, it takes the picture back to that moment and tells it, and pressed again it brings the end", told]);
+      const kept = await readUntil(me, (v) => v.runs.length > 0), run = kept.runs[0] || {}, own = kept.done[story.id] || {};
+      out.push([kept.runs.length === 1 && run.mode === "story" && run.st === story.id && run.errors === 1 && !run.suspect && !run.pb && !run.link && kept.bests === 0, "K. it is one run in the stats, by the story's name, and sets no best of a test", J(run)]);
+      out.push([Object.keys(own).sort().join() === "acc,at,ms,wpm" && Math.abs(own.wpm - run.wpm) < 0.02 && own.ms === run.ms, "K. its own best keeps the day, the speed, the accuracy, and the time", J(own)]);
+      await p.click('[data-story-figures="words"]');
+      const two = await last();
+      out.push([J(two.figs) === J([["Words typed", String(countWords(story)), ""], ["Without a slip", String(countWords(story) - 1), ""]]) && !two.cards[0][1] && (await me()).prefs.storyFigures === "words", "K. Words shows the words typed and how many without a slip, with no speed, and is kept", J(two)]);
+      const mark = () => p.locator(`[data-story-done="${story.id}"]`).innerText().catch(() => "");
       await p.goto(`${B}/picture-stories/`, { waitUntil: "load" });
-      out.push([await readUntil(() => p.locator(`[data-story-done="${story.id}"]`).isVisible(), (v) => v), "D. the shelf then has a check beside it"]);
+      const gentle = await readUntil(mark, (v) => v);
+      await p.evaluate(async () => { const { updateActive } = await import("/assets/js/profiles.js"); updateActive((x) => { x.preferences.storyFigures = "speed"; return x; }); });
+      await p.reload({ waitUntil: "load" });
+      const fast = await readUntil(mark, (v) => /Best/.test(v));
+      out.push([gentle.trim() === "Typed" && /^Best: [\d.]+ wpm$/.test(fast.trim()) && await p.locator("[data-story-done]:not([hidden])").count() === 1, "D. the shelf then says so under it, with its best, and nothing under the others", J([gentle, fast])]);
+      await p.goto(`${B}/stats/`, { waitUntil: "load" });
+      await p.evaluate(() => { for (const d of document.querySelectorAll("details")) d.open = true; });
+      const row = await readUntil(() => p.evaluate(() => (document.querySelector("[data-history-id] .history__of") || { parentElement: null }).parentElement?.textContent || ""), (v) => v);
+      out.push([row === `${story.title}Picture story`, "K. History names the story", row]);
       out.push([!errors.length, "D. no error in the console", errors.join(" | ")]);
       await close();
       return out;
@@ -200,7 +248,8 @@ if (!B) {
       out.push([await p.evaluate(() => { const l = document.querySelector("#story-reader .tt-sr-live"); return l.getAttribute("role") === "log" && l.getAttribute("aria-atomic") === "false"; }), "E. in a log, so that nothing said takes another's place"]);
       await p.waitForSelector("#story[data-state=end]", { timeout: 8000 }).catch(() => {});
       out.push([await p.evaluate(() => { const l = document.querySelector("#story-reader .tt-sr-live"); return l.getClientRects().length > 0 && !l.closest("[hidden]"); }), "E. and the last is still there to be said when the story has ended"]);
-      out.push([await p.evaluate(() => !Object.keys((JSON.parse(localStorage.getItem("tt:profiles"))[0].storiesDone) || {}).length), "E. with Save results off, a finished story is not kept"]);
+      await p.waitForTimeout(600);
+      out.push([await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("tt:profiles"))[0]; return !Object.keys(x.storiesDone || {}).length && !(x.sessions || []).length; }), "E. with Save results off, a finished story is not kept, and is no run"]);
       await close();
       const w = await open({ prefs: { storyView: "words", readAloud: "results" } });
       await w.p.keyboard.type(TEXT.slice(0, wordEnd(8)), { delay: 8 });
@@ -320,7 +369,7 @@ if (!B) {
       return [
         [!short.length, `J. ${s.title}: each page's lines are whole and in view under the picture, above a phone's keyboard`, short.join(" | ")],
         [ended === "end" && Object.entries(last).every(([k, v]) => d[k] === String(v)) && !errors.length, `J. ${s.title}: a plain keyboard types it to its end`, `${ended} ${errors.join()}`],
-        [by === `${s.after ? `${s.poem ? "By" : "After"} ${s.after}. ` : ""}${countWords(s)} words.`, `J. ${s.title}: its first page says whose it is and how long`, by],
+        [by === `${s.from ? `From ${s.from.work}, ${s.from.year}. ` : s.after ? `${s.poem ? "By" : "After"} ${s.after}. ` : ""}${countWords(s)} words.`, `J. ${s.title}: its first page says whose it is and how long`, by],
       ];
     })()),
     (async () => {
@@ -338,13 +387,15 @@ if (!B) {
       await p.click(".story-cover");
       await p.waitForSelector("#story[data-ready]", { timeout: 10000 });
       await p.click("#story-go");
-      await p.keyboard.type(TEXT, { delay: 6 });
+      await p.keyboard.type(TEXT, { delay: 70 });      // as fast as a person: a faster run is flagged, and nothing is kept of it
       await p.waitForSelector("#story[data-state=end]", { timeout: 10000 });
-      const end = await p.evaluate(() => ({ child: document.documentElement.hasAttribute("data-child"), at: location.pathname, share: [...document.querySelectorAll("main :is(a,button)")].filter((e) => e.getClientRects().length && /share/i.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }));
+      const end = await p.evaluate(() => ({ child: document.documentElement.hasAttribute("data-child"), at: location.pathname, best: !!document.querySelector(".story-fig__was"), kept: JSON.parse(localStorage.getItem("tt:profiles") || "[]").map((x) => x.storiesDone).find((x) => x && Object.keys(x).length), form: (document.querySelector("[data-story-figures][aria-pressed=true]") || {}).dataset?.storyFigures, share: [...document.querySelectorAll("main :is(a,button)")].filter((e) => e.getClientRects().length && /share/i.test(e.textContent + (e.getAttribute("aria-label") || ""))).length }));
       await p.waitForTimeout(1500);
       await c.close();
       return [
         [inside && seen && end.child && end.at === "/picture-stories/play/", "I. in a child's place Learn leads to the stories, and one plays to its end", J({ inside, seen, end })],
+        [!end.best && end.kept && Object.values(end.kept).every((k) => J(Object.keys(k)) === J(["at"])), "I. there a story keeps the day it was finished, with no speed, no accuracy, and no best", J(end)],
+        [end.form === "words", "I. there the last page starts with the gentler form", String(end.form)],
         [!sent.length && !end.share, "I. there nothing is sent, and there is no Share", J({ sent, share: end.share })],
       ];
     })(),

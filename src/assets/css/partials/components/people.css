@@ -208,6 +208,7 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 /* ---- history (stats) ---- */
 .history__tags{white-space:normal}
 .history__tag{display:inline-block;padding:0 .35rem;border:1px solid var(--rule);font-size:.75rem;color:var(--fg-1);margin:0 .15rem .15rem 0}
+.history__of{display:block;font-size:.75rem;color:var(--fg-1)}
 
 /* The flat and quiet look (the owner's decisions of 31 October 2026,
    plans/app.md 3 to 5), folded in from look.css on 1 November. */

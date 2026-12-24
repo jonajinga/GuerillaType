@@ -26,6 +26,11 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {%- macro fig(label, attr, key, init, sub, subInit) -%}
 <div class="glist__row"><span class="glist__label">{{ label | safe }}{% if sub %}<span class="glist__sub" data-tip-sub data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span><span class="glist__value" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
 {%- endmacro -%}
+{#- A figure as a bar (util/figures.js, barHtml; plans/plain-to-seen.md):
+    its name with its line in a tip, the bar, and the figure at its end. -#}
+{%- macro bar(label, attr, key, init, sub, subInit) -%}
+<div class="fig-row"><span class="fig-row__name"><span>{{ label }}{% if sub %}<span class="glist__sub" data-tip-sub data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span></span><span class="fig-bar fig-bar--track" aria-hidden="true" data-bar="{{ key }}"></span><span class="fig-row__fig" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
+{%- endmacro -%}
 {%- macro head(id, title, guide, about, extra, lead) -%}
 <div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ lead | safe }}{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="{{ guide | guideHref }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
 {%- endmacro -%}
@@ -165,7 +170,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 
   {# With no runs yet: one line and one button. The short script above
      the markup shows it before the first paint. #}
-  {{ apple.empty("Type your first test and your stats will appear here.", "Start a 30-second test", { cls: "stats-first", href: "/practice/?mode=time&duration=30", btnCls: "stats-cta" }) }}
+  {{ apple.empty("Type your first test and your stats will appear here.", "Start a 30-second test", { start: true, cls: "stats-first", href: "/practice/?mode=time&duration=30", btnCls: "stats-cta" }) }}
 
   <div class="stats-sum">
     {#- 7 days is today and the six days before it, 30 days and 12 months
@@ -267,26 +272,31 @@ description: "Your progress: your speed over time, a calendar of the days you pr
      last month, and the key missed most often. #}
   <section class="stats-section" id="now">
     {{ head("now-title", "This month", "this-month", "this month's figures") }}
-    <div class="glist"><div class="glist__rows" id="now-tiles">
-      {{ fig("Average speed", "now", "wpm", "None yet", "wpmSub", "&nbsp;") }}
-      {{ fig("Average accuracy", "now", "acc", "None yet", "accSub", "&nbsp;") }}
-      {{ fig("Time typed", "now", "hours", "None yet", "hoursSub", "&nbsp;") }}
-      {{ fig("Words typed", "now", "words", "0", "wordsSub", "&nbsp;") }}
-      {{ fig("Days practiced", "now", "days", "0", "daysSub", "&nbsp;") }}
-      <div class="glist__row" id="now-key" hidden><span class="glist__label">Most missed key</span><span class="glist__value" data-now="key"></span></div>
-    </div></div>
+    <div class="fig-card">
+      <div class="fig-rows" id="now-tiles">
+        {{ bar("Speed", "now", "wpm", "None yet", "wpmSub", "&nbsp;") }}
+        {{ bar("Accuracy", "now", "acc", "None yet", "accSub", "&nbsp;") }}
+        {{ bar("Time", "now", "hours", "None yet", "hoursSub", "&nbsp;") }}
+        {{ bar("Words", "now", "words", "0", "wordsSub", "&nbsp;") }}
+        {{ bar("Days", "now", "days", "0", "daysSub", "&nbsp;") }}
+      </div>
+      <p class="fig-key" id="now-mark" aria-hidden="true" hidden><i></i>Last month</p>
+      <p class="fig-note" id="now-key" hidden><span>Most missed key</span><span class="fig-note__fig" data-now="key"></span></p>
+    </div>
   </section>
 
   {# Accuracy that means something (stats/accuracy-view.js). #}
   <section class="stats-section" id="accuracy">
     {{ head("accuracy-title", "Accuracy", "accuracy-in-stats", "the accuracy figures", '<span class="stats-section__note" id="accuracy-note"></span>') }}
-    <div class="glist"><div class="glist__rows" id="accuracy-tiles">
-      {{ fig("Average accuracy", "acc", "average", "None yet", "averageSub", "") }}
-      {{ fig("Clean runs", "acc", "clean", "None yet") }}
-      {{ fig("Errors per 1,000 keys", "acc", "errors", "None yet", "errorsSub", "") }}
-      {{ fig("Accuracy at speed", "acc", "fast", "None yet", "fastSub", "") }}
-      {{ fig("Mistakes fixed", "acc", "fixed", "None yet", "fixedSub", "") }}
-    </div></div>
+    <div class="fig-card">
+      <p class="fig-lead"><b data-acc="average">None yet</b><span class="visually-hidden">average accuracy. <span data-acc="averageSub"></span></span><span class="fig-lead__note" data-tip-row><span data-acc="errors"></span> errors per 1,000 keys<span class="glist__sub" data-tip-sub data-acc="errorsSub"></span></span></p>
+      <div class="fig-rows" id="accuracy-tiles">
+        {{ bar("Faster runs", "acc", "fast", "None yet", "fastSub", "") }}
+        {{ bar("Slower runs", "acc", "slow", "None yet") }}
+        {{ bar("Clean runs", "acc", "clean", "None yet") }}
+        {{ bar("Mistakes fixed", "acc", "fixed", "None yet", "fixedSub", "") }}
+      </div>
+    </div>
   </section>
 
   {# Level and measured speed (engine/skill.js; T7). Filled by stats/skill-view.js;
@@ -375,16 +385,19 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 </section>
 
 {# ───────────── Endurance (release 33, E7 to E9; stats/endurance-view.js) ─────────────
-   The best speed held for each of six lengths, as one curve, each point
-   a record of its own; then the long runs, each opening its page
+   The best speed held for each of six lengths, as six bars, each a
+   record of its own; then the long runs, each opening its page
    (/long-run/). Its own range (release 30's), all time at first. #}
 <section class="stats-view stats-category" id="endurance-report" data-stats-view data-off aria-labelledby="endurance-report-title">
   {{ topi("endurance-report-title", "Endurance", "endurance-report-in-stats", "Endurance in Stats") }}
   {{ range("endurance-report", "Endurance", "all") }}
   <section class="stats-section" id="speed-by-length">
     {{ head("speed-by-length-title", "Speed by length") }}
-    <div class="stats-chart stats-endurance__chart" aria-hidden="true"><svg id="endurance-curve-svg"></svg></div>
-    <div class="glist"><ul class="glist__rows" id="endurance-curve-rows"></ul></div>
+    <div class="fig-card">
+      <ul class="fig-cols" id="endurance-lengths"></ul>
+      <p class="fig-foot" id="endurance-lengths-note"></p>
+    </div>
+    <a class="btn btn--block" id="endurance-next" hidden></a>
   </section>
   <section class="stats-section" id="long-runs">
     {{ head("long-runs-title", "Long runs") }}
@@ -479,8 +492,10 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       <button type="button" class="seg__opt" data-kind-view="layout" aria-pressed="false" hidden>Layout</button>
     </div>
     <p class="stats-report__empty" data-report-empty="by-kind" hidden>No runs in this time.</p>
-    <div class="kind-head" id="by-kind-head" aria-hidden="true" hidden><span>wpm</span><span>Accuracy</span></div>
-    <div class="glist"><ul class="glist__rows" id="by-kind-list"></ul></div>
+    <div class="fig-card" id="by-kind-card" hidden>
+      <ul class="fig-rows fig-rows--wide" id="by-kind-list"></ul>
+      <p class="fig-key" id="by-kind-usual" hidden><i aria-hidden="true"></i><span></span></p>
+    </div>
     <p class="stats-section__note" id="by-kind-note"></p>
   </section>
 </section>
@@ -550,16 +565,19 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <p class="stats-section__note" id="error-kinds-note"></p>
     {#- Keys you mix up (release 260; engine/confusions.js): each pair
         worth a drill starts one. -#}
-    <p class="mix-ups" id="mix-ups" hidden></p>
+    <div class="fig-card mix-ups" id="mix-ups" hidden></div>
   </section>
   <section class="stats-section" id="early-and-late">
     {{ head("early-and-late-title", "Early and late in a run") }}
     <p class="stats-section__lede" id="error-halves-line"></p>
-    <div class="glist"><div class="glist__rows" id="error-halves">
-      {{ fig("First half", "halves", "early", "None yet") }}
-      {{ fig("Second half", "halves", "late", "None yet") }}
-      {{ fig("Speed, second half", "halves", "pace", "None yet", "paceSub", "") }}
-    </div></div>
+    <div class="fig-card">
+      <div class="fig-rows" id="error-halves">
+        {{ bar("First half", "halves", "early", "None yet") }}
+        {{ bar("Second half", "halves", "late", "None yet") }}
+      </div>
+      <p class="fig-key">Errors per 1,000 keys</p>
+      <p class="fig-note" data-tip-row><span>Speed, second half<span class="glist__sub" data-tip-sub data-halves="paceSub"></span></span><b data-halves="pace">None yet</b></p>
+    </div>
   </section>
 </section>
 
@@ -579,7 +597,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="missed-words" id="missed-words-list"></div>
     <div class="glist" id="slow-words-box" hidden><ol class="glist__rows slow-words" id="slow-words-list"></ol></div>
     <div class="stats-section__actions">
-      <a class="btn btn--primary" id="word-list-practice" href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
+      <a class="btn btn--primary" id="word-list-practice" data-start-key href="/practice/?mode=words&words=25&lang=missed">Practice these</a>
       <button type="button" class="btn" id="missed-words-reset">Clear</button>
     </div>
   </section>
@@ -611,6 +629,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
         named in words (pages/stats-boot.js). -#}
     {#- Each word list's language, for By kind of typing (stats/reports-paint.js). -#}
     <script type="application/json" id="list-langs">{ {%- for w in wordlistsPlain.concat(wordlistsHidden) %}{% if w.lang %}{{ w.id | dump | safe }}:{{ w.lang | dump | safe }},{% endif %}{% endfor -%} "":""}</script>
+    <script type="application/json" id="story-names">{ {%- for s in pictureStories %}{{ s.id | dump | safe }}:{{ s.title | dump | safe }},{% endfor %}{% for s in subjects %}{% for u in s.units %}{{ u.id | dump | safe }}:{{ u.title | dump | safe }},{% endfor %}{% endfor -%} "":""}</script>
     <script type="application/json" id="mode-bests-names">{"lists":{ {%- for w in wordlistsPlain.concat(wordlistsHidden) %}{{ w.id | dump | safe }}:{{ w.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} },"layouts":{ {%- for l in layouts %}{{ l.id | dump | safe }}:{{ l.name | dump | safe }}{% if not loop.last %},{% endif %}{% endfor -%} }}</script>
   </section>
 
@@ -678,7 +697,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    it, and a sort. #}
 <section class="stats-view stats-category" id="by-work" data-stats-view data-off aria-labelledby="by-work-title">
   {{ topi("by-work-title", "By work", "by-work-in-stats", "typing by work") }}
-  <p class="stats-report__empty" data-report-empty="by-work"></p>
+  <p class="stats-report__empty" data-report-empty="by-work" hidden>No works yet.</p>
   <div class="stats-works__tools" id="by-work-tools" hidden>
     <div class="seg seg--full" id="by-work-sort" role="group" aria-label="Sort the works by">
       <button type="button" class="seg__opt" data-sort="recent" aria-pressed="true">Recent</button>
@@ -698,12 +717,13 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <section class="stats-view stats-category" id="games" data-stats-view data-off aria-labelledby="games-title">
   {{ top("games-title", "Games") }}
   <section class="stats-section" id="game-stats">
+    <p class="stats-report__empty" id="game-stats-none" hidden>No games yet.</p>
     <div id="game-stats-root" class="game-stats"></div>
     <script type="application/json" id="game-stats-names">[
       {%- for g in games -%}
       {"id":{{ g.id | dump | safe }},"title":{{ g.title | dump | safe }},"url":{{ g.url | dump | safe }},"wins":{{ "true" if g.wins else "false" }},"modes":[
         {%- for m in g.modes -%}
-        {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}}{% if not loop.last %},{% endif %}
+        {"key":{{ m.key | dump | safe }},"label":{{ m.label | dump | safe }}{% if m.ghost %},"ghost":{{ m.ghost }}{% endif %}{% if m.times %},"times":true{% endif %}}{% if not loop.last %},{% endif %}
         {%- endfor -%}
       ]}{% if not loop.last %},{% endif %}
       {%- endfor -%}

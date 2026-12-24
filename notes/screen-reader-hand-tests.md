@@ -138,7 +138,7 @@ Before each test, open Settings, find Screen reader, and choose the level the te
 
 ## 14. The chart of a run (all screen readers)
 
-1. Finish a test of ten words or more, press Details, then open Chart. Press Tab to Show, then Enter.
+1. Finish a test of ten words or more, press Details, then open Speed. Press Tab to Show, then Enter.
    You should hear Show as a button that is collapsed, then "Speed, switch, on", inside a group named "Lines on the chart".
 2. Press Down Arrow, then Space, then Escape.
    You should hear "Raw speed, switch, on", then off, and land back on Show.
@@ -148,6 +148,10 @@ Before each test, open Settings, find Screen reader, and choose the level the te
    You should hear the button is pressed, then a table named "This run, second by second, in wpm", with the column's name and the time said at each figure.
 5. Press Tab to the Speed header, then Enter twice.
    You should hear that Speed is sorted from the largest, then from the smallest, with the focus still on it.
+6. Do a one-minute test and open its chart again. Press Tab past the chart to the two handles under it, and press Right Arrow on the first.
+   You should hear each as a slider with a name that says which end it is, then its second, and that the chart shows from there.
+7. On the chart, press plus, then 0.
+   You should hear "Showing 16s to 46s." or the like, then "Showing all of it."
 
 ## What to send back
 

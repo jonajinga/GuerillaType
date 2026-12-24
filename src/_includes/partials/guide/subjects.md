@@ -1,6 +1,6 @@
 ## Subjects
 
-A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. Biology is the first, and its first unit is *The cell*, for age 11 and up.
+A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. Biology is the first. Its units are *The cell*, for age 11 and up, and *Making proteins*, *DNA and genes*, *How cells get energy*, and *Heredity*, for age 14 and up. Each has its own small picture on the page, which tells how you did once you have taken its check.
 
 ### How a unit goes
 
@@ -11,6 +11,8 @@ Press **Learn**, then **Subjects**, choose a unit, and press **Start**.
 3. **Take the check.** The sentences are gone, and so are the names in the picture. Type each answer and press **Check**. **First letter** gives you a start.
 
 An answer needs its key word and not a whole sentence. Capital letters do not matter, and a small slip in a long word is still right: you see how it is spelled. After each answer you read why. The unit is done when you have taken its check, whatever the count.
+
+At the end you see how many you had right, with the speed and the accuracy of the sentences, or the words you typed and how many without a slip. **Look at again** shows what you missed: press one, and the picture goes back to the sentence that drew it. **Known** lists the rest. **Take the check again** asks four questions.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
@@ -37,4 +39,4 @@ Every sentence, word, and question names its sources, which are pages of public 
 
 ### What a unit keeps
 
-This browser keeps the day you typed a unit, how many answers were right, and the day the check comes back. It also keeps the words you missed, and those never leave it. Your answers are not kept. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.
+The sentences you typed are a run in your [stats](/stats/), as other practice is. This browser also keeps the day you typed a unit, how many answers were right, and the day the check comes back. It keeps the words you missed in a check too, and those never leave it. Your answers are not kept. With [Save results](/settings/after-a-run/#pref-saveResults) off, nothing is kept.

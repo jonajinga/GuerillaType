@@ -1,5 +1,5 @@
 /* The last runs of one test as a small line, oldest first, on the results
-   card (Compared with you): the usual speed drawn across it, dashed, and
+   card (Against your record): the usual speed drawn across it, dashed, and
    the run just typed at its end, marked. A key under it names the two
    marks and gives their figures; a screen reader hears every run in one
    sentence. Drawn as a string, at once: no library and no motion. */

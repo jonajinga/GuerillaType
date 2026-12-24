@@ -347,7 +347,7 @@ console.log("a new picture each day");
   chk(wrong.length === 0, "who gets one: a person who never chose a picture, None or a random one, and otherwise what the switch says", wrong.join(", "));
   /* A new game or typed page says so in its front matter, or the day's
      picture would stand behind it. */
-  const src = path.join(ROOT, "src"), typedPages = ["index.njk", "practice.njk", "picture-story.njk", "dispatcher.njk", "bridge.njk", "together.njk", ...fs.readdirSync(path.join(src, "practice")).filter((n) => n.endsWith(".njk")).map((n) => `practice/${n}`)];
+  const src = path.join(ROOT, "src"), typedPages = ["index.njk", "practice.njk", "picture-story.njk", "dispatcher.njk", "bridge.njk", "together.njk", "course-unit.njk", "first-keys.njk", ...fs.readdirSync(path.join(src, "practice")).filter((n) => n.endsWith(".njk")).map((n) => `practice/${n}`)];
   const silent = typedPages.filter((n) => !/^\s*typed: true,?$/m.test(fs.readFileSync(path.join(src, n), "utf8").split("\n---")[0]));
   chk(typedPages.length > 10 && silent.length === 0, "every page a test, a game or a race is typed on says so (typed: true)", silent.join(", "));
   const names = Array.from({ length: 300 }, (_, i) => `picture-${i}-1`);

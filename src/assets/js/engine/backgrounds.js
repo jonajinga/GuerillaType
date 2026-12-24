@@ -943,7 +943,7 @@ export function thumbOf(b) {
 export function backgroundFiles(b) {
   /* A Space picture: a wide and a tall AVIF, its thumbnail in its own sheets. */
   if (isSpaceBackground(b)) return spaceFiles(b);
-  const base = `/assets/img/backgrounds/${b.id}-${b.v}`;
+  const base = dataUrl(`/assets/img/backgrounds/${b.id}-${b.v}`);
   return {
     wideAvif: `${base}-wide.avif`, tallAvif: `${base}-tall.avif`,
     thumb: thumbOf(b),

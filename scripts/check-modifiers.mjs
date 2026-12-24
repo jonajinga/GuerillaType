@@ -459,7 +459,7 @@ try {
     const full = await dur("no-preference");
     const reduced = await dur("reduce");
     chk(full >= 0.3 && reduced < 0.01, "with motion the words fade; with reduced motion they go at once", `${full}s, ${reduced}s`);
-    const css = read("src/assets/css/partials/components/modifiers.css");
+    const css = read("src/assets/css/partials/pages/modifiers.css");
     /* Only the motion modifiers move (9 November 2026): their keyframes
        turn, sway or drift and never touch opacity or color, so nothing
        flashes; and reduced motion stops each of them. */
