@@ -1,7 +1,7 @@
 ---
 release: 875
 date: 2026-12-24
-order: 908
+order: 909
 title: "A night's sky"
 labels: [games]
 ---

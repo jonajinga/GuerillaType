@@ -5,6 +5,10 @@
  * each of those joins one here, so the sea is one place whether it was
  * painted or photographed. Space and the covers follow, as they are.
  *
+ * The brown and gray photographs of the first hundred years stand together
+ * (the owner's session, December 24, 2026), so the other rows stay in
+ * color; each carries the words of what it shows, for the search.
+ *
  * Runs in the browser and in Node. */
 export const PICTURE_KINDS = [
   { id: "mountains", name: "Mountains" },
@@ -27,6 +31,7 @@ export const PICTURE_KINDS = [
   { id: "color", name: "Color and light" },
   { id: "textures", name: "Patterns and textures" },
   { id: "asia", name: "Pictures from China and Japan" },
+  { id: "photographs", name: "Early photographs" },
   { id: "maps", name: "Old maps" },
 ];
 export const MUSEUM_KINDS = {

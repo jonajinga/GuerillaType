@@ -204,6 +204,7 @@ For a teacher: each unit has an address of its own that can be sent to a class (
 | **Writing well** | The sentence; The comma; The apostrophe; Quotation marks; The paragraph; Omit needless words | Every mark of punctuation | None. Built on William Strunk's *The Elements of Style* of 1918, which is public domain. |
 | **How computers work** | Bits; Logic; Memory; Programs; Networks; The web | Digits, brackets, and symbols | Little. |
 | **Physics** | Motion; Forces; Energy; Waves; Electricity | Units and numbers | Little. |
+| **Astronomy** | Day, night, and seasons; The Moon; Eclipses; The Sun and its planets; Orbits; Stars and galaxies | Units, numbers, and dates | Little. |
 
 After these, one at a time and each with its own reader: Earth and space, the human body, music, geography, how laws are made, and history. The site already has 227 science lists, 123 lists of medicine, 96 of history, and the 1911 encyclopedia to point to. It has no list about money, and that course needs one written.
 

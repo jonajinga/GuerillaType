@@ -72,7 +72,8 @@ export function mountFind({ signal } = {}) {
   function openFirst() {
     enter = false;
     search.removeAttribute("data-enter");
-    const a = search.value.trim() ? list.querySelector("a") : null;
+    /* The first a person can see: in a child's place some are hidden. */
+    const a = search.value.trim() ? [...list.querySelectorAll("a")].find((x) => x.getClientRects().length) : null;
     if (a) a.click();
   }
   let announceTimer = 0;

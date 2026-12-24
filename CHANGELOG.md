@@ -9,6 +9,32 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A letter needs 30 presses in each week, and Fisher's exact test, held stricter the more letters are compared, so that a week with no gain names one by luck at most once in twenty. A loss is never told, and a child with no gain is not named.
 - First keys is left out, since the privacy page says that no key pressed there is kept. New gate: child-gains.
 
+## Release 896: a squirrel in the snow, and a wombat in the shade (2026-12-24)
+
+- A fifth subject, Astronomy, and its first unit, Day, night, and seasons, for age 11 and up (art/stories/seasons.mjs, art/subjects/astronomy-seasons.mjs). Twelve lines, six terms, and six questions, from twelve pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-seasons.md). The axis leans the same way in every picture, and only the Sun changes sides.
+- The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-astronomy.md.
+- A subject's card shows its count of units only once one is done (src/courses.njk, src/assets/js/pages/courses-page.js): "0/6" told a newcomer little, and the fifth card needed the room under the page's ceiling. The courses gate looks for it.
+
+## Release 895: a mole, a mouse, and a small lamp (2026-12-24)
+
+- Physics' sixth unit and its last, Electricity, for age 11 and up (art/stories/electricity.mjs, art/subjects/physics-electricity.mjs). Twelve lines, six terms, and six questions, from four pages of one public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-electricity.md). The electrons stand 40 apart all around the circuit, start together, and come out of the lamp as many as went in.
+
+## Release 894: one letter from the site's owner (2026-12-24)
+
+- The owner's few lines at the end of the welcome, and the letter that tells an older account it has the owner as a friend, said the same thing in two ways. They now share one wording (`ownerNote` in `src/assets/js/social/welcome.js`), without the "P.S." The owner, December 24, 2026: "yes join the version and drop ps". The inbox gate and the two service tests hold the new words.
+
+## Release 893: a fox, an owl, and a flashlight (2026-12-24)
+
+- Physics' fifth unit, Light, for age 11 and up (art/stories/light.mjs, art/subjects/physics-light.mjs). Twelve lines, six terms, and six questions, from eleven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-light.md). The angles at the mirror, the water, and the prism are drawn to measure.
+
+## Release 892: the picture library's second batch (2026-12-24)
+
+- plans/background-pictures.md, phase 3: 254 pictures, 137 from the Met and 117 from the Getty, so the library holds 717. A new kind, Early photographs, takes the brown and gray ones of both batches; each keeps words for what it shows (`words`), for the search. dayPlan takes a set of rare names, and names one at most one day in any five. An entry about the library alone says `library: true` and is left out of a build with no data host. The files go up with `npm run r2-sync` before the site ships.
+
+## Release 891: a frog who makes waves (2026-12-24)
+
+- Physics' fourth unit, Waves, for age 11 and up (art/stories/waves.mjs, art/subjects/physics-waves.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-waves.md). The water, the ropes, and the dots of the air are drawn to measure.
+
 ## Release 890: 47 more books, 1,900 in all (2026-12-24)
 
 - The next 47 books from Project Gutenberg. First books by Lermontov, D'Annunzio, Blasco Ibáñez, Freud, Kandinsky, Longinus, Margaret Fuller, Crèvecoeur, Eastman, Rebecca West, Marcus Clarke, Emily Post, Crane, and Werner; and gaps in Cooper, Scott, Hardy, Zola, Melville, Kipling, Wharton, Haggard, Meredith, Gissing, Tagore, Hearn, Nietzsche, and Aristotle.
@@ -30,6 +56,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
 
+## Release 886a: the songs of a child's place, by reading (2026-12-24)
+
+- Each of the 800 songs that are no old ballad was read by a second reader (a coding agent, not a person) for what it is about. 118 are closed in a child's place: songs of murder, hanging, seduction, and drink (`src/data/songs-grown.json`). One that a reader doubted is closed too, but for "What Shall We Do with the Drunken Sailor?" No song is closed for an old word for a people.
+- The 254 old ballads stay closed there as a kind. They were not read one by one.
+- What a second look at the place found: the challenges that draw a speech or a poem, the text of the year, and the 267 poems picked for everyone are closed; the search leaves out the guide's pages on what a child has not; and a heading, a line, and a row that promised it are gone. The speeches among the lessons stay.
 ## Release 886: fewer words in Account and Settings (2026-12-24)
 
 - Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
@@ -111,6 +142,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The shell learned two things: a round may say where its typing ended (`untilMs`, beside Fireworks' `typedMs`), so that looking at the picture costs no speed, and a game may offer its own next round (`next`). A game of one mode shows no tab for it.
 - Each figure found is kept in gameStats.starbystar and joins across devices.
 - New gate: star-by-star.
+- The press on Start built the sky three times, at three sizes, before the page had settled. The lines now take their room first, and the sky is built once, after the next painted frame, behind the 3, 2, 1.
+- The press at 390 by 500 with the processor slowed four times: about 90 ms, from about 750.
+- The star-by-star gate counts the builds.
+
+- Each constellation is one file, `games/figures/<its short name>.js`, with its story and its picture, fetched when it is wanted and kept for use offline like any script. The page brought all twenty at once, 22 KB as sent; it now brings a list of them, under 1 KB, and then 1 to 4 KB for a story. This is what lets the other 68 come without weight.
+- `node art/constellations/index.mjs` writes the files that know them all, and the gate checks them. Not a word or a line of a drawing changed: both were compared with what they were, call by call.
+- A night brings its next story while the present one is typed. A story that does not come is said, and another is ready.
+- Fewer words: how to play is said once, and the end says how many stars are clear once.
+- The star-by-star gate reads what a visit downloads (3).
+- The index that Ask the guide reads said each page's address and title again for every passage, and was 57 bytes from its limit of 350 KB. It says them once now: 132 KB for the same 3,326 passages in the same order (`foldPages` and `openPages` in help/terms.js), with a new limit of 200 KB. The account service reads both forms.
 
 ## Release 873: shorter notes in windows and sheets (2026-12-24)
 
@@ -231,6 +272,22 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Chemistry's second unit, The periodic table, for age 11 and up (art/stories/table.mjs, art/subjects/chemistry-table.mjs). Twelve sentences, five terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-the-periodic-table.md, which lists what is left out until its pages can be opened). Approved by the coordinating session in the owner's place.
 - With Atoms it makes the group "What things are made of", whose name now shows.
+
+## Release 853b: a child's place has only its own settings (2026-12-24)
+
+- In a child's place, Settings holds what belongs to that place. Account, and Profile and data, are the adult's, wherever they are opened from.
+- What deletes, imports, or makes and takes out places asks first whose place is open (`adultsOnly`, `room.js`), so it holds for every page and tab.
+- New gate `child-settings`, run in both builds.
+
+## Release 853a: a child's place has the children's books alone (2026-12-24)
+
+- A child's place opened every book in the library, those for grown people with the rest. Only its poems were limited. Found by trying it in a browser; decided in the owner's place.
+- `src/child-place-js.njk` (`/assets/js/child-place.js`) guards it, loaded by the layout's first script in a child's place and nowhere else. The page, the typing, and the reader of any other book go to Who is typing?; every list of books a page asks for comes back with the children's books alone; and another book's own words do not come. A book's address is hidden until the guard lets it through, so nothing opens where the guard does not load. The books are those whose kind is Children's (`src/_data/childBooks.js`).
+- Links written into a page are hidden by the child's style sheet, as links to an adult's pages are. The plays, the shelves by theme, dialogue, the book the site types together, and the first and last lines of books are no part of a child's place (`src/_data/childAway.js`).
+- The rest of its reading, by the rule the poems have: of 665 short stories those that are fairy tales or come out of a children's book; of 8,020 quotes the 126 out of children's books; the songs and rhymes, without the old ballads and the few with a coarse word, until the songs have been read one by one. The speeches, the 1911 encyclopedia, Wikipedia, ranked and group runs, and links that somebody shared are closed. An old book's words for a people close nothing (the owner: "I don't care about the slurs, I want all of those books back"). Today fills a closed pick with one of a later day. An author with nothing left for a child has no page there.
+- The search reads its lists on the page's own thread in a child's place, since a worker's requests do not pass the guard. Figures on the menus that count what a child has not are not shown there.
+- Looked at and left open, as harmless: idioms, facts, fables, proverbs, riddles, recipes, tongue twisters, word lists, the dictionary, the letters, the myths, dictation (which reads the child's quotes), a child's own texts.
+- Part I of `npm run child-start` tries the addresses themselves, *Lady Chatterley's Lover* first, and that an adult's place loads none of this and lists every book.
 
 ## Release 853: a private note on a run (2026-12-23)
 

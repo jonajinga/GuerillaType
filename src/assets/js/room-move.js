@@ -14,7 +14,7 @@
    The copy of the room now open is then dropped, so there is always one
    of everything. */
 
-import { KEY_LAST, KEY_ROOM, fence, raw, readRoom } from "./room.js";
+import { KEY_LAST, KEY_ROOM, adultsOnly, fence, raw, readRoom } from "./room.js";
 
 const DB = "gt-rooms", STORE = "rooms";
 /* What belongs to the browser and not to a person: the room itself, the
@@ -66,7 +66,9 @@ export function writeRoom(patch) {
   localStorage.setItem(KEY_ROOM, JSON.stringify(next));
   return next;
 }
-export const forgetRooms = async () => { localStorage.removeItem(KEY_ROOM); localStorage.removeItem(KEY_LAST); await dropAside("child").catch(() => {}); };
+/* From the adult's place alone: with the line gone, a place put aside
+   could not be found again. */
+export const forgetRooms = async () => { adultsOnly(); localStorage.removeItem(KEY_ROOM); localStorage.removeItem(KEY_LAST); await dropAside("child").catch(() => {}); };
 
 /* The adult's notifications: the service has dropped this device once it
    knows (auth/place.ts), and until then the browser itself forgets the
