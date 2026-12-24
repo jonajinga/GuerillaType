@@ -26,11 +26,13 @@ export const CARS = {
     body: (c) => { c.moveTo(-70, -16); c.lineTo(-78, -46); c.quadraticCurveTo(-60, -40, -42, -38); c.quadraticCurveTo(-34, -29, -20, -29); c.quadraticCurveTo(-6, -29, 0, -37); c.quadraticCurveTo(40, -36, 72, -18); c.lineTo(72, -12); c.lineTo(-62, -11); c.closePath(); } },
 };
 
-function wheel(c, k, r, a) {
+/* `v`, units a second: the spokes melt into a pale disc as a wheel spins up. */
+function wheel(c, k, r, a, v = 0) {
+  const fast = Math.max(0, Math.min(1, (v - 50) / 90));
   c.fillStyle = k("#1d1b20"); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill();
   c.strokeStyle = k("#3f3b42"); c.lineWidth = r * 0.1; c.beginPath(); c.arc(0, 0, r * 0.88, 2.6, 4.9); c.stroke();
-  c.fillStyle = k("#e9dcc0"); c.beginPath(); c.arc(0, 0, r * 0.64, 0, TAU); c.fill(); c.fillStyle = k("#77654f"); c.beginPath(); c.arc(0, 0, r * 0.54, 0, TAU); c.fill();
-  c.strokeStyle = k("#f1e6cc"); c.lineWidth = r * 0.1; c.beginPath(); for (let i = 0; i < 6; i++) { const q = a + (i / 6) * Math.PI; c.moveTo(Math.cos(q) * r * 0.58, Math.sin(q) * r * 0.58); c.lineTo(-Math.cos(q) * r * 0.58, -Math.sin(q) * r * 0.58); } c.stroke();
+  c.fillStyle = k("#e9dcc0"); c.beginPath(); c.arc(0, 0, r * 0.64, 0, TAU); c.fill(); c.fillStyle = k("#77654f"); c.beginPath(); c.arc(0, 0, r * 0.54, 0, TAU); c.fill(); if (fast) { c.save(); c.globalAlpha *= fast; c.fillStyle = k("#b9aa90"); c.fill(); c.restore(); }
+  c.save(); c.globalAlpha *= 1 - 0.78 * fast; c.strokeStyle = k("#f1e6cc"); c.lineWidth = r * 0.1; c.beginPath(); for (let i = 0; i < 6; i++) { const q = a + (i / 6) * Math.PI; c.moveTo(Math.cos(q) * r * 0.58, Math.sin(q) * r * 0.58); c.lineTo(-Math.cos(q) * r * 0.58, -Math.sin(q) * r * 0.58); } c.stroke(); c.restore();
   c.fillStyle = k("#d9b04c"); c.beginPath(); c.arc(0, 0, r * 0.18, 0, TAU); c.fill();
 }
 function shell(c, k, d) {
@@ -114,7 +116,7 @@ export function makeCar(id, { L, k: px, own = null, paint = null }) {
       if (st.under) { g.restore(); return; }
       g.save(); g.translate(0, -(st.hop || 0)); g.rotate(st.tilt || 0);
       back(g); if (own) gorilla(g, st); else creature(g, st); front(g); g.restore();
-      for (const w of wheels) { g.save(); g.translate(w.x, -w.r - (st.hop || 0) * 0.35); wheel(g, k, w.r, st.roll / w.r); g.restore(); }
+      for (const w of wheels) { g.save(); g.translate(w.x, -w.r - (st.hop || 0) * 0.35); wheel(g, k, w.r, st.roll / w.r, st.v); g.restore(); }
       if (L.night) { const [lx, ly] = d.lamp; g.fillStyle = "#fff3cf"; g.beginPath(); g.ellipse(lx + 1.4, ly, 2.6, 4.6, 0, 0, TAU); g.fill(); g.fillStyle = "#ff8a70"; g.fillRect(d.tail, -28, 3.4, 5); }
       g.restore();
     },

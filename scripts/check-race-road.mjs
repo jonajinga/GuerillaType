@@ -16,7 +16,11 @@
      D. The road loads when a race starts, and not before.
      E. With less motion the land stands still between two views.
 
-   Usage: BASE_URL=http://127.0.0.1:8765 npm run race-road   (PLACES=city) */
+   Usage: BASE_URL=http://127.0.0.1:8765 npm run race-road   (PLACES=city)
+   A sweep of the flashing alone, after a change to the scene:
+     SWEEP=768x1024,1440x900 WPM=20,75,100,180 npm run race-road
+   `room` is how much of a part goes through one flash more; a quarter is
+   over the line. */
 import { chromium } from "./lib/gate-browser.mjs";
 import { counter } from "./lib/flash.mjs";
 import GAMES from "../src/_data/games.js";
@@ -62,7 +66,7 @@ const flash = async (place, view, wpm) => {
     const { createRoad } = await import("/assets/js/games/course/road.js"), { ownFigure } = await import("/assets/js/games/own-figure.js"), at = document.getElementById("gx-stage"), w = at.clientWidth, h = at.clientHeight, box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;visibility:hidden`; document.body.append(box);
     const N = 110, road = createRoad(box, { place, dark, chars: N, rival: { id: "fox" }, own: { id: "gate", who: "gorilla", figureOf: await ownFigure() } }); road.resize(w, h, 1); await new Promise((r) => setTimeout(r, 500));
     const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = make(cw, ch, z); let at0 = 0, f = 0, won = 0;
-    for (; f < 60 * 45 && won < 80; f++) {
+    for (; f < 60 * 75 && won < 80; f++) {
       const t = f / 60, theirs = Math.min(N, (t * wpm * near * 5) / 60), you = won ? at0 : Math.min(N, Math.floor((t * wpm * 5) / 60));
       if (you > at0) { at0 = you; if (you % 23 === 0) road.wrong(); road.key(you); if (you % 6 === 0) road.word(true); }
       if (won || you >= N || theirs >= N) { if (!won) (you >= N ? road.win() : road.lose()); won++; }
@@ -70,10 +74,12 @@ const flash = async (place, view, wpm) => {
     }
     return n.sum(f / 60);
   }, { src: counter.toString(), place, dark: !!view.dark, wpm, near: view.dark ? 1.06 : 0.94 });
-  chk(out.light.most <= 2 && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark, lost" : "light, won"}, ${wpm} wpm: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most} ${errors.join(" ")}`); await ctx.close();
+  chk(out.light.most <= 2 && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark, lost" : "light, won"}, ${wpm} wpm: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most}; room ${out.light.most < 2 ? "ample" : out.light.next} at ${out.light.at} s ${errors.join(" ")}`); await ctx.close();
 };
 /* Three at a time, on any machine: the count is by the race's own clock. */
-{ const jobs = PLACES.flatMap((place) => [42, 60, 130].flatMap((wpm) => [[place, { width: 1280, height: 800 }, wpm], [place, { width: 390, height: 844, dark: true }, wpm]])); await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); })); }
+const SWEEP = (process.env.SWEEP || "").split(",").filter(Boolean).map((q) => q.split("x").map(Number)), views = SWEEP.length ? SWEEP.map(([width, height]) => ({ width, height })) : [{ width: 1280, height: 800 }, { width: 390, height: 844, dark: true }], speeds = (process.env.WPM || "42,60,130").split(",").map(Number);
+{ const jobs = PLACES.flatMap((place) => speeds.flatMap((wpm) => views.map((view) => [place, view, wpm]))); await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); })); }
+if (SWEEP.length) { await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 console.log("\nB. a key and its paint");
 const speed = async (place) => {
