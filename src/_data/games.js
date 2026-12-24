@@ -61,27 +61,31 @@ export default withPlaceIcons([
     icon: "car",
     words: true,
     wins: true,
-    rule: "Type the text to the finish before the ghost does.",
-    goal: "Type the text to the finish before the ghost does.",
-    hook: "Race a ghost that types at a speed you choose.",
+    rule: "Type to the finish before the other car does.",
+    goal: "Type to the finish before the other car does.",
+    hook: "Drive a road at the speed you type, against a car that never slows.",
+    /* The pictures on the start screen (games/picks.js), drawn from the road
+       itself by scripts/draw-game-picks.mjs. */
+    folds: ["modes", "picks"],
+    picks: { name: "Place", list: [{ id: "coast", label: "Coast" }, { id: "pass", label: "Pass" }, { id: "desert", label: "Desert" }, { id: "city", label: "City" }, { id: "snow", label: "Snow" }] },
     why: "It trains you to hold a speed for a whole passage.",
     modes: [
-      { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The ghost types at 40 wpm." },
-      { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The ghost types at 60 wpm." },
-      { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The ghost types at 80 wpm." },
-      { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The ghost types at 100 wpm." },
-      { id: "best", key: "race-best", label: "Your best", line: "The ghost types at the speed of your fastest win." },
+      { id: "easy", key: "race-easy", label: "40 wpm", ghost: 40, line: "The toad types at 40 wpm." },
+      { id: "medium", key: "race-medium", label: "60 wpm", ghost: 60, line: "The boar types at 60 wpm." },
+      { id: "hard", key: "race-hard", label: "80 wpm", ghost: 80, line: "The wolf types at 80 wpm." },
+      { id: "pro", key: "race-pro", label: "100 wpm", ghost: 100, line: "The fox types at 100 wpm." },
+      { id: "best", key: "race-best", label: "Your best", line: "You race yourself at the speed of your fastest win." },
       /* `accounts`: a mode only the build with accounts has, so the
          achievements that ask for every mode leave it out. */
-      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The ghost is the fastest run posted on a ranked text, played back key for key." }] : []),
+      ...(ACCOUNTS ? [{ id: "record", key: "race-record", accounts: true, label: "The record", line: "The other car is the fastest run posted on a ranked text, played back key for key." }] : []),
     ],
     aliases: {},
     howto: [
-      "You and the ghost type the same 30 words. The ghost types at exactly its speed, counting five characters as a word, and never makes a mistake.",
+      "You and the other driver type the same 30 words. A toad drives at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, and never makes a mistake.",
       "Your car moves with every right key. A wrong key is counted and not typed: type the right one to go on.",
-      "Finish first to win. Your speed in a win is your personal best for that ghost if it is your fastest.",
-      "Your best races a ghost at the speed of your fastest win, so there is always one race you have not won yet.",
-      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The ghost is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
+      "Finish first to win. Your speed in a win is your personal best for that speed if it is your fastest.",
+      "Your best races you, in a silver car, at the speed of your fastest win, so there is always one race you have not won yet.",
+      ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The other car is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
   },
   {
@@ -92,6 +96,8 @@ export default withPlaceIcons([
     words: true,
     wins: true,
     rule: "Type to hit. Guard or counter.",
+    /* Drawn from the game's own stage by scripts/draw-game-picks.mjs. */
+    folds: ["modes"],
     goal: "Defeat five bosses in a row before they defeat you.",
     hook: "Five bosses, each with a rule of its own. Type to hit them, and guard when they strike.",
     why: "It trains you to stay accurate with a clock running, to keep an even rhythm, and to judge how long a word will take.",
@@ -181,6 +187,7 @@ export default withPlaceIcons([
     howto: [
       "A round is nine holes, and each hole is a short text. Its par is its number of characters, spaces and punctuation included: the keys a clean typing takes.",
       "Every right key is a stroke, and so is every <kbd>Backspace</kbd>. Type a hole without a mistake and you make par.",
+      "The line you type is the line the ball flies. A ring shows where it will come down: in the cup at par, and farther from it with each stroke over.",
       "A wrong key is typed in red and struck through, and nothing more types until <kbd>Backspace</kbd> takes it out. So each mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again another.",
       "A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over, and none for more. Your score is the points of the round, so 27 is a perfect card.",
       "There is no clock. After the ninth hole a scorecard shows each hole's par, your strokes and the result.",
@@ -243,19 +250,41 @@ export default withPlaceIcons([
     url: "/practice/fireworks/",
     icon: "sparkles",
     wins: true,
-    rule: "Each clean word launches a rocket. Set them off before the fuse runs out.",
+    rule: "Clean words launch rockets. Set them off before the fuse ends.",
     goal: "Type the line. Each word with no wrong key launches a rocket.",
     hook: "Every clean word is a rocket. Hold them in the sky, and choose when to set them off.",
     why: "It trains you to carry your speed across the gap between words, and to type each word cleanly.",
     modes: [
-      { id: "square", key: "fireworks-square", label: "Town square", icon: "town-square", pace: true, line: "The square, the streets and the rooftops of a small town." },
-      { id: "harbor", key: "fireworks-harbor", label: "Harbor", icon: "harbor", pace: true, line: "The pier, the boats and the far shore, over still water." },
-      { id: "fair", key: "fireworks-fair", label: "Hill fair", icon: "hill-fair", pace: true, line: "The climb, the fair and the way home, under a big wheel." },
+      /* `was`: the modes this one took the place of, whose bests are its
+         own (games/kept.js). */
+      { id: "show", key: "fireworks-show", was: ["fireworks-square", "fireworks-harbor", "fireworks-fair"], label: "Show", icon: "fireworks", pace: true, line: "Three acts and a finale, in the place you choose." },
       /* `times`: a mode with two bests, how long a round lasted and its
          score (games/shell.js). */
-      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The three places in turn, a little faster each time, until the crowd has gone home or you stop." },
+      { id: "endless", key: "fireworks-endless", label: "Endless", icon: "endless", pace: true, times: true, line: "The place you choose and then the others, a little faster each time, until the crowd has gone home or you stop." },
     ],
-    aliases: {},
+    /* Where a show is given: a choice apart from the mode (the owner,
+       December 23, 2026: "many many more backgrounds"). */
+    places: [
+      { group: "Towns", list: [
+        { id: "square", label: "Town square" },
+        { id: "rooftops", label: "City rooftops" },
+        { id: "castle", label: "Castle" },
+      ] },
+      { group: "Water", list: [
+        { id: "harbor", label: "Harbor" },
+        { id: "lanterns", label: "River of lanterns" },
+        { id: "bend", label: "River bend" },
+      ] },
+      { group: "Hills and mountains", list: [
+        { id: "fair", label: "Hill fair" },
+        { id: "village", label: "Snow village" },
+      ] },
+      { group: "Other worlds", list: [
+        { id: "moon", label: "The Moon" },
+        { id: "mars", label: "Mars" },
+      ] },
+    ],
+    aliases: { square: "show", harbor: "show", fair: "show" },
     howto: [
       "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
       "A word typed with no wrong key launches a rocket on its last letter. Press the space between words yourself.",
@@ -263,9 +292,10 @@ export default withPlaceIcons([
       "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
       "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
-      "The finale is ten seconds in which every right key is a rocket.",
+      "The finale is ten seconds in which every right key is a rocket. Then the last fireworks go up by themselves, made from the words you typed.",
+      "Choose one of ten places, each with sentences of its own. Your best is for a show, whatever its place.",
       "The pace sets how fast the fuse burns, and a harder pace pays more for each rocket that joins in time. Finish a show at your pace or faster and the next one is offered.",
-      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. The place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
+      "Endless goes on for as long as you keep a crowd. Clean words bring people, and slow typing and duds send them home. It begins in the place you chose, and the place changes each minute, after a rest, and the pace rises a little. Your longest show and your highest score are both kept, and a show you stop counts.",
       "Twelve shells are there to earn, each a burst of its own shape. An earned shell joins your later shows and is yours for good. Endless flies the ones you have, and earns none.",
     ],
   },
@@ -329,9 +359,6 @@ export default withPlaceIcons([
   {
     id: "starbystar",
     title: "Star by Star",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. */
-    newest: true,
     url: "/practice/star-by-star/",
     icon: "star",
     rule: "Type a line, and a firework leaves a star where it belongs.",
@@ -354,6 +381,31 @@ export default withPlaceIcons([
       "Daily is one constellation for everyone, and changes at midnight UTC.",
       "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
       "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
+    ],
+  },
+  {
+    id: "worldbyworld",
+    title: "World by World",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. */
+    newest: true,
+    url: "/practice/world-by-world/",
+    icon: "worldbyworld",
+    changeLabel: "Choose a world",
+    rule: "Type a line, and a part of the world comes out of the dark.",
+    goal: "Type a line, and a part of the world comes out of the dark.",
+    hook: "Each line of a story brings a part of a world out of the dark: its clouds, its rings, a moon, or a craft on its way past.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves a clear picture.",
+    modes: [
+      { id: "world", key: "worldbyworld-world", label: "One world", line: "One story of ten lines, with no clock. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "Each line of the story brings one thing: the ball itself, its clouds, a ring, a moon, or a craft. It comes as you type, and the last key of the line finishes it.",
+      "A wrong key is counted and not typed. A line with a wrong key leaves its part in haze.",
+      "When the last line is typed, look for as long as you like, and press <kbd>Enter</kbd> to go on.",
+      "The score is your speed from the first key to the last.",
+      "Under the start screen are the worlds. One you have typed to the end shows its picture there. Press any of them to type it.",
     ],
   },
 ]);

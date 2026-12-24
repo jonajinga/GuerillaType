@@ -89,13 +89,9 @@ const lost = [];
 const twice = [];
 const firsts = new Map(), titled = new Map();
 
-// The words of contempt that some of these books carry. A poem with one is left out, unless a Black poet wrote it.
-const HARD = /\b(nigg(?:er|a|ra|ah|uh)\w*|coons?|darkies|darky|darkey\w*|pickaninn\w*|piccaninn\w*|chinam[ae]n|chinks?(?= )(?=\s+(laundry|man|men))|squaws?|sambo|kikes?|sheeny|dagos?|redskins?|blackamoors?|half-breeds?)\b/i;
 /** Title pages, thanks and lists that are set as verse is. */
 const PAGES = new Set(["sassoon_the-war-poems", "carroll_words-by-lewis-carroll", "lanier_poems-of-sidney-lanier", "lanier_mr-laniers-published-works-previous-to-the-present-volume", "crane_privately-reprinted", "bridges_the-growth-of-love", "bridges_new-poems", "holmes_the-poetical-works", "greenaway_under-the-window", "ledwidge_the-complete-poems", "lampman_archibald-lampman", "pound_cathay", "chinese_cathay", "graves_robert-graves", "belloc_first-published-by-eveleigh-nash-1907", "millay_thanks-are-due-to-the-editors-of-ainslies-the-dial-pearsons", "greenaway_engraved-and-printed-by-edmund-evans-ltd"]);
 const BROKEN = new Set([400, 424, 596, 11986, 63010, 1021, 16265, 22922, 27175, 27176, 29879]);
-const OWN = new Set(["hughes", "cullen", "mckay", "dunbar", "jwjohnson", "gdjohnson", "harper", "fordham", "forten", "wheatley", "epjohnson"]);
-const LEFT_OUT = new Set(["lindsay/the congo"]);
 const JUNK = /^(other notes to|with an appreciation|this book is|(first|second|third|fourth) quarter$|appendix|completion of the copyright|by|edited by|poems by|printed|published|new york|london|boston|houghton|the macmillan|the real mother goose|list of|a list of|alphabetical|expanded contents|principal chinese|books of|pictures and rhymes|memorial|dedication|dedicated|end of|poetry of|letter to|a backward glance|.* and other (verses|poems|rhymes)$|page|chorus|count|part the|illustrated|selections|to the publisher|biograph|prefat|h\. ?d$|b\. ?t\. ?b|with an? essay|with and essay|notes? to|the seeker$|earlier poems$|sonnets$|decorat|transcrib|copyright|author’s|works|.*\bco$|.*& (co|sons)\b|\W*$)/i;
 const BAD = /[[\]|{}<>\\]|footnote|illustration|\bpg\b|project gutenberg|https?:|^\t*(line|ll?\.) ?\d|\b1[5-9]\d\d\b.*\b1[5-9]\d\d\b/i;
 const capital = (/** @type {string} */ t) => t.replace(/\p{Lu}{3,}/gu, (w) => (ROMAN.test(w) || !/\p{Ll}/u.test(t) ? w : w[0] + w.slice(1).toLowerCase())).replace(/\b(Mr|Mrs|Dr)\. (And|Of|The)\b/g, (_, a, b) => `${a}. ${b.toLowerCase()}`).replace(/\s*\.$/, (m) => (/\b(Mr|Mrs|St|Jr|Esq|etc)$/.test(t.slice(0, -1)) ? m : ""));
@@ -153,7 +149,6 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
   const alias = plain(poets[row.poet].name).split(" ").pop() || "";
   if (/^_?(all rights reserved|pictures & rhymes for children|by the same author)/i.test(lines[0]?.trim() || "")) return drop("not a poem", row);
   if (PAGES.has(`${row.poet}_${slug(title || first)}`)) return drop("not a poem", row);
-  if ((HARD.test(text) && !OWN.has(row.poet)) || LEFT_OUT.has(`${row.poet}/${plain(title)}`)) return drop("left out for its words", row);
   // The same poem from two books: the first book named in sources.mjs has it.
   const key = `${alias} ${plain(first).split(" ").slice(0, 10).join(" ")}`;
   if (firsts.has(key)) {
@@ -265,6 +260,7 @@ for (const [id, name, year, o] of /** @type {any[]} */ (MANY)) {
 
 // Names the books give that nobody would look for.
 const RENAME = /** @type {Record<string, [string, string?]>} */ ({
+  "shakespeare|even as the sun with purple": ["Venus and Adonis"], "shakespeare|from the besieged ardea": ["The Rape of Lucrece"], "whitman|i wander all night in my vision": ["The Sleepers"],
   "crane|i explain the silvered passing of a ship": ["I Explain the Silvered Passing of a Ship"],
   "henley|out of the night that covers me": ["Invictus"], "holmes|ay tear her tattered ensign down": ["Old Ironsides"], "longfellow|listen my children and you shall hear": ["Paul Revere’s Ride", "The Landlord’s Tale"],
   "tennyson|sweet and low sweet and low": ["Sweet and Low"], "clement-clarke-moore|twas the night before christmas when all": ["A Visit from St. Nicholas"], "burns|scots wha hae wi wallace bled": ["Scots Wha Hae", "Robert Bruce’s March to Bannockburn"],
@@ -279,6 +275,7 @@ for (let i = poems.length - 1; i >= 0; i--) { const k = pieceOf(poems[i]); if (k
 
 /* Poems whose names have grown since they were given an address. */
 const ADDRESS = /** @type {Record<string, string>} */ ({
+  "william-shakespeare--venus-and-adonis": "william-shakespeare--even-as-the-sun-with-purple-colourd-face",
   "james-russell-lowell--the-vision-of-sir-launfal-part-second": "james-russell-lowell--prelude-to-part-second",
   "stephen-crane--i-have-heard-the-sunset-song-of-the-birches": "stephen-crane--i-have-heard-the-sunset-song-of-the",
   "stephen-crane--there-was-a-land-where-lived-no-violets": "stephen-crane--there-was-a-land-where-lived-no",
@@ -290,6 +287,7 @@ for (const p of poems) {
   /* The poet's name and the title, with "--" between: the poem's address
      is /poem/<poet>/<title>/, and an id is at most 80 letters, digits and
      hyphens everywhere on the site. */
+  p.title = p.title.replace(/(^|—)([IVX][ivx]+)$/, (/** @type {string} */ m) => m.toUpperCase());
   const who = slug(poets[p.poet].name).slice(0, 36).replace(/-+$/, "");
   const named = `${who}--${slug(p.title).split("-").slice(0, 9).join("-").slice(0, 71 - who.length).replace(/-+$/, "") || "poem"}`;
   const base = ADDRESS[named] || named;
@@ -324,6 +322,8 @@ for (const [id, was, is] of MENDED) {
   if (!text || !seen) throw new Error(`${id}: "${was}" is not in its book any more; take its mend out of scripts/verse/mended.mjs`);
   p.body = text.replace(seen, () => is).split("\n\n").map((x) => (x[0] === "\0" ? JSON.parse(x.slice(1)) : x.split("\n")));
 }
+/* The name of a first part, which was read as a motto of the whole. */
+{ const p = poems.find((x) => x.id === "vachel-lindsay--the-congo"), h = p?.body.findIndex((/** @type {any} */ x) => x.h) ?? -1; if (h === 0 && p.motto?.length === 1) { p.sub = p.body[0].h; p.body[0] = { h: p.motto[0] }; delete p.motto; } }
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const put = (f, v) => writeFileSync(join(OUT, f), v);

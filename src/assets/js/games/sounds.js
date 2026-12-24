@@ -184,8 +184,10 @@ export function gamePlayer(own = {}, prefs = {}) {
     /* For a game that makes sounds as its picture goes (Fireworks): where
        they go, under the same switch and volume; null while none may play.
        `ahead`: before the first key, to make ready what will be needed, in
-       the context that ready() opened; nothing may sound in it yet. */
-    bus(ahead = false) { const c = !on || volume <= 0 ? null : typed ? liveContext() : ahead ? existingContext() : null; return c ? { c, out: output(c) } : null; },
+       the context that ready() opened; nothing may sound in it yet.
+       "make", for a game that asks once as its round starts, makes the
+       context if ready() has not come to it. */
+    bus(ahead = false) { const c = !on || volume <= 0 ? null : typed || ahead === "make" ? liveContext() : ahead ? existingContext() : null; return c ? { c, out: output(c) } : null; },
     stats,
   };
 }

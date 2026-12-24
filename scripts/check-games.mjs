@@ -75,7 +75,8 @@
      check-games-words    race (with M and N), words (L, in three games)
                           and pages (J, and How to play in the guide)
      check-games-sky      storm, stars and skyline
-     check-games-more     golf, ciphers, fireworks, fire and starbystar
+     check-games-more     golf, ciphers, fireworks, fire, starbystar and
+                          worldbyworld
      check-games-frames   frames (I), which times frames and runs alone
 
    A game's part is A to F and K for that game, in every mode and view.
@@ -94,11 +95,11 @@ import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The games whose score is a speed, so the card has no second one. */
-const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode));
+const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode)) || g.id === "worldbyworld";
 /* The guide's ids, for the information button on each start screen. */
 /* A game's article. One written since the guide was split into pages is
    in no table of old addresses: its address is its own page. */
-const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "star-by-star"]);
+const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "star-by-star", "world-by-world"]);
 const articleOf = async (id) => (NEW_ARTICLES.has(id) ? `/guide/${id}/` : guideHrefAt(id, B));
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
 /* The parts this gate takes, when no other gate has named its own. */
@@ -128,13 +129,16 @@ const ALL_GAMES = [
   /* Fireworks (plans/games.md, section 6); its own gate is
      check-fireworks.mjs. A show runs about 90 seconds. Endless, which
      has two bests and no end of its own, is check-fireworks-endless.mjs. */
-  { id: "fireworks", url: "/practice/fireworks/", modes: [["square", "fireworks-square"], ["harbor", "fireworks-harbor"], ["fair", "fireworks-fair"]], quit: true, rate: 8 },
+  { id: "fireworks", url: "/practice/fireworks/", modes: [["show", "fireworks-show"]], quit: true, rate: 8 },
   /* Keep the Fire (plans/games.md, section 6); its own gate is
      check-keep-the-fire.mjs. A night runs four minutes or more. */
   { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"], ["tonight", "fire-tonight"], ["watch", "fire-watch"]], quit: true, rate: 8 },
   /* Star by Star (plans/constellations.md); its own gate is
      check-star-by-star.mjs. */
   { id: "starbystar", url: "/practice/star-by-star/", modes: [["figure", "starbystar-figure"], ["daily", "starbystar-daily"], ["north", "starbystar-north"], ["south", "starbystar-south"]], quit: true },
+  /* World by World (plans/worlds.md); its own gate is
+     check-world-by-world.mjs. */
+  { id: "worldbyworld", url: "/practice/world-by-world/", modes: [["world", "worldbyworld-world"]], quit: true },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the
@@ -185,12 +189,17 @@ async function waitState(p, want, ms = 8000) {
   while (Date.now() - t0 < ms) { if ((await stateOf(p)) === want) return true; await p.waitForTimeout(40); }
   return false;
 }
-async function press(p, sel, touch) { if (touch) await p.tap(sel); else await p.click(sel); }
+/* A choice folded behind its picture (games/folds.js) is opened first, as a person would. */
+async function press(p, sel, touch) {
+  const fold = await p.evaluate((sel) => { const row = document.querySelector(sel)?.closest("[id][hidden]"); return row && document.querySelector(`[data-gx-fold="${row.id}"]`) ? `[data-gx-fold="${row.id}"]` : ""; }, sel);
+  if (fold) { if (touch) await p.tap(fold); else await p.click(fold); }
+  if (touch) await p.tap(sel); else await p.click(sel);
+}
 
 /* What a person would type next, read from the round. */
 function nextText(s) {
   if (!s) return "";
-  if (s.game === "race") return s.text.slice(s.cursor, s.cursor + 24);
+  if (s.game === "race") return (s.text || "").slice(s.cursor, s.cursor + 24);
   /* The guard word once it is begun, else the word in hand; none as the
      round ends. */
   if (s.game === "boss") return s.between || s.word == null ? "" : s.target === "guard" ? s.guard.slice(s.guarded) : s.word.slice(s.typed);
@@ -218,7 +227,7 @@ function nextText(s) {
     const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
     return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
   }
-  if (s.game === "starbystar") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (s.game === "starbystar" || s.game === "worldbyworld") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
     return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
@@ -411,7 +420,7 @@ for (const view of VIEWS) {
       }));
       chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && (bySpeed(g, mode) ? !c.stats.includes("Speed") : c.stats.includes("Speed")) && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
       if (g.id === "race" && longPlay) chk(/You won|New personal best/.test(c.title), `C. ${tag}: typing the whole text beats the ghost`, c.title);
-      if (g.id === "race" && mode === "pro") chk(/ghost won/i.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
+      if (g.id === "race" && mode === "pro") chk(/The fox won/.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
       if (g.id === "boss") chk(/You won|New personal best/.test(c.title), `C. ${tag}: five bosses defeated wins the round`, c.title);
 
       const card = await readCard(p);
@@ -715,14 +724,15 @@ if (gameOf("race")) {
     await waitState(p, "end", 8000);
     await p.waitForTimeout(300);
     const e = await p.evaluate(() => { const f = document.querySelector(".gx-chase"), svg = f && f.querySelector("svg"); return { one: document.querySelectorAll(".gx-chase").length, strip: document.getElementById("gx-end-strip").hidden, cap: f && f.textContent.replace(/\s+/g, " ").trim(), label: svg && svg.getAttribute("aria-label"), tall: svg && svg.getBoundingClientRect().height, side: document.documentElement.scrollWidth <= innerWidth, speeds: (document.getElementById("gx-end").textContent.match(/wpm/g) || []).length }; });
-    chk(e.one === 1 && e.strip && /You ?Ghost ?[\d.]+ seconds ahead/.test(e.cap) && /You finished/.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
+    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /and the toad's, .*You finished [\d.]+ seconds ahead of the toad\./.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
     await ctx.close();
   }
   const { ctx, p } = await newPage(VIEWS[1]);
   await openGame(p, gameOf("race"), "easy");
   await press(p, "#game-start", false);
   await waitState(p, "play");
-  chk((await snap(p)).lines === null && await p.evaluate(() => !document.querySelector(".gx-tape__line")), "N. a computer keeps the one moving line");
+  const two = await p.evaluate(() => { const win = document.querySelector(".gx-tape__win").getBoundingClientRect(), all = [...document.querySelectorAll(".gx-tape__line")], at = all.indexOf(document.querySelector(".gx-tape__c.is-cur").closest(".gx-tape__line")), inside = (e) => { const r = e.getBoundingClientRect(); return r.top >= win.top - 1 && r.bottom <= win.bottom + 1 && r.right <= win.right + 1; }; return { at, seen: all.filter(inside).length, next: all.length < 2 || inside(all[1]) }; });
+  chk(two.at === 0 && two.seen === 2 && two.next, "N. a computer shows two whole lines, the one being typed and the next", JSON.stringify(two));
   await ctx.close();
 }
 
@@ -798,7 +808,7 @@ if (has("pages")) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar,worldbyworld" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
   /* The page no longer links each mode, so the search does. */
   const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
@@ -823,7 +833,7 @@ if (has("pages")) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "star-by-star"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "star-by-star", "world-by-world"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
@@ -836,7 +846,7 @@ if (has("pages")) {
 if (WORDS.length) {
   console.log("\nL. the words follow the word list's language");
   const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
-  const seen = (s) => (s.game === "race" ? s.text.split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
+  const seen = (s) => (s.game === "race" ? (s.text || "").split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
   const view = VIEWS[1];
   let accented = 0;
   for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "battle", "es-1k", "es"], ["boss", "battle", "en-1k", "en"], ["boss", "battle", "vi-1k", "vi"], ["catch", "classic", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {
@@ -893,6 +903,7 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   fireworks: [".gx-fw__w:not(.is-done) span:not(.is-cur)", 2],
   /* Star by Star: the letters of the line under the sky. */
   starbystar: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
+  worldbyworld: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   /* Ciphers: the cipher letters, the puzzle itself. They are small, and
      drawn whole an I has 9 pixels of ink, an L 13 and a J 14, under the
      15 asked for below, so the letters measured are the first others. */

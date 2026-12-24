@@ -18,6 +18,10 @@
      4. In a browser: no worn piece reaches outside the figure's box, in any
         view, whole or as a head and shoulders.
      5. A figure asked for smaller than plainBelow wears nothing.
+     7. Pulling, from a side: every character has the body, in its own fur;
+        the feet stay where they are whatever the lean, and the hands move
+        back with it; every item is in the drawing, and inside the box at
+        no lean and at the most.
 
    Usage: npm run figure   (no served build is needed) */
 import { readdirSync } from "node:fs";
@@ -27,7 +31,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const at = (f) => pathToFileURL(join(ROOT, f)).href;
-const { figureSvgWith, FIGURE_VIEWS, FIGURE_POSES, SLOTS } = await import(at("lib/og/figure.js"));
+const { figureSvgWith, FIGURE_VIEWS, FIGURE_POSES, SLOTS, MOST_LEAN } = await import(at("lib/og/figure.js"));
 const { outfitSvg } = await import(at("lib/og/outfit.js"));
 const { DEPOT_ART } = await import(at("lib/og/depot-art.js"));
 const { CHARACTERS } = await import(at("lib/og/picture.js"));
@@ -77,9 +81,11 @@ console.log("\n## 4. Nothing outside its box");
 {
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 900, height: 700 } }), out = [];
   const jobs = []; for (const id of ITEMS) for (const view of FIGURE_VIEWS) for (const turn of TURNS) for (const crop of CROPS) { if (view === "back" && slotOf(id) && slotOf(id).on === "chest") continue; jobs.push({ id, view, turn, crop }); }
+  /* And pulling, upright and leaning as far as it goes. */
+  for (const id of ITEMS) for (const turn of TURNS) for (const lean of [0, MOST_LEAN]) jobs.push({ id, view: "side", pose: "pull", lean, turn, crop: "whole" });
   for (let i = 0; i < jobs.length; i += 120) {
     const part = jobs.slice(i, i + 120);
-    await page.setContent(`<body style="margin:0">${part.map((j) => `<div data-job="${j.id} ${j.view} ${j.turn} ${j.crop}" style="display:inline-block;width:160px;overflow:visible">${fig({ ...j, worn: [j.id], size: 160 }).svg}</div>`).join("")}</body>`);
+    await page.setContent(`<body style="margin:0">${part.map((j) => `<div data-job="${j.id} ${j.view}${j.pose ? ` pull ${j.lean}` : ""} ${j.turn} ${j.crop}" style="display:inline-block;width:160px;overflow:visible">${fig({ ...j, worn: [j.id], size: 160 }).svg}</div>`).join("")}</body>`);
     out.push(...await page.evaluate(() => [...document.querySelectorAll("[data-job]")].flatMap((d) => { const svg = d.querySelector("svg"), box = svg.getBoundingClientRect(), id = d.dataset.job.split(" ")[0], crop = d.dataset.job.endsWith("bust"); /* A piece's room is what it paints: its shapes, leaving out what only cuts or fills another (a mask, a clip, a pattern) and what is itself cut by one. */
       const room = (g) => { let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity; for (const e of g.querySelectorAll("path, rect, circle, ellipse, polygon, polyline, line, use")) { if (e.closest("defs, mask, clipPath, pattern, symbol")) continue; let cut = false; for (let q = e; q && q !== g.parentNode; q = q.parentNode) if (q.getAttribute && (q.getAttribute("clip-path") || q.getAttribute("mask"))) cut = true; if (cut) continue; const k = e.getBoundingClientRect(); if (k.width < 0.01 && k.height < 0.01) continue; l = Math.min(l, k.left); t = Math.min(t, k.top); r = Math.max(r, k.right); b = Math.max(b, k.bottom); } return l === Infinity ? g.getBoundingClientRect() : { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t }; };
       return [...svg.querySelectorAll(`[data-gear="${id}"], [data-look="${id}"]`)].map((g) => { const r = room(g), over = Math.max(box.left - r.left, r.right - box.right, box.top - r.top, r.bottom - box.bottom); return { job: d.dataset.job, over: Math.round(over), crop, empty: r.width < 1 || r.height < 1 }; }); })));
@@ -101,6 +107,29 @@ console.log("\n## 6. Small, it wears nothing");
 {
   const small = fig({ view: "front", crop: "bust", size: 20, plainBelow: 32, worn: ["head-boonie"] }).svg, large = fig({ view: "front", crop: "bust", size: 44, plainBelow: 32, worn: ["head-boonie"] }).svg, off = fig({ view: "front", show: false, worn: ["head-boonie"] }).svg;
   chk(!marked(small, "head-boonie") && marked(large, "head-boonie") && !marked(off, "head-boonie"), "under plainBelow, or with show off, nothing worn is drawn; over it, it is");
+}
+
+console.log("\n## 7. Pulling");
+{
+  /* A drawing's parts and their places, leaving out the ids a head makes afresh each time. */
+  const parts = (svg) => (svg.match(/data-part="[^"]+"|transform="[^"]+"| d="[^"]{0,40}/g) || []).join("|");
+  const bad = [], furs = new Set();
+  for (const who of CHARACTERS.map((c) => c.id)) for (const turn of TURNS) {
+    const up = fig({ who, pose: "pull", lean: 0, turn }), back = fig({ who, pose: "pull", lean: MOST_LEAN, turn }), over = fig({ who, pose: "pull", lean: 90, turn });
+    const dir = turn === "left" ? -1 : 1, fur = (up.svg.match(/data-part="body" fill="([^"]+)"/) || [])[1];
+    furs.add(fur);
+    if (!up.points.hands || !back.points.hands) { bad.push(`${who} ${turn}: no hands`); continue; }
+    if (String(up.points.feet) !== String(back.points.feet)) bad.push(`${who} ${turn}: the feet move with the lean`);
+    if (!((up.points.hands[0] - back.points.hands[0]) * dir > 40 && (up.points.head[0] - back.points.head[0]) * dir > 60)) bad.push(`${who} ${turn}: the hands and head do not move back with the lean`);
+    if (String(over.points.hands) !== String(back.points.hands) || parts(over.svg) !== parts(back.svg)) bad.push(`${who} ${turn}: a lean past the most is not held to it`);
+    if (!/data-part="keyboard"/.test(up.svg) || !/data-part="upper"/.test(up.svg)) bad.push(`${who} ${turn}: not the pulling body`);
+    if ((who.startsWith("orangutan")) !== (fur === "#B0521F")) bad.push(`${who}: the wrong fur`);
+  }
+  chk(!bad.length && furs.size === 2, `every character pulls from a side in its own fur, with its board on its back; the feet stay, and the hands and head go back with the lean, up to ${MOST_LEAN} degrees`, bad.slice(0, 5).join("; "));
+  const missing = ITEMS.filter((id) => !marked(fig({ pose: "pull", lean: 20, worn: [id] }).svg, id));
+  chk(!missing.length, "every item is in the drawing of a figure that pulls", missing.slice(0, 6).join("; "));
+  const still = parts(fig({ view: "front", pose: "pull" }).svg) === parts(fig({ view: "front", pose: "sit" }).svg) && parts(fig({ pose: "pull", crop: "bust" }).svg) === parts(fig({ pose: "sit", crop: "bust" }).svg) && parts(fig({ pose: "pull" }).svg) !== parts(fig({ pose: "sit" }).svg);
+  chk(still, "pulling is a side's whole figure: from the front, or as a head and shoulders, it is the figure as it was");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -837,7 +837,7 @@ export function mountInbox() {
   /* The welcome dispatch's words (22 November 2026), and those of the
      dispatch that says an older account is now the owner's friend: the
      paragraphs, the list, the close and the name, and, when the account
-     service named the owner, the P.S. with its way on, Send a duel,
+     service named the owner, the owner's lines with their way on, Send a duel,
      which asks the account service for a duel with the owner and opens
      it, as Duel on Friends does. A new account is the owner's friend
      from the start (the owner, 22 November 2026), so a duel can follow
@@ -893,7 +893,7 @@ export function mountInbox() {
     if (w.sign) para(w.sign, "inbox__welcome-sign");
     if (w.ps) {
       const ps = para(w.ps, "inbox__welcome-ps");
-      /* The owner's picture beside the P.S. (22 November 2026): the
+      /* The owner's picture beside those lines (22 November 2026): the
          one the owner chose, which the account service names. */
       const boss = (Array.isArray(w.links) && w.links[0] && w.links[0].handle) || "";
       if (w.psPic) {

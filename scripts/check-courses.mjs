@@ -38,8 +38,12 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
 /* One more, for Writing well alone (approved in the owner's place, December 24, 2026): its rules are those of
    one book, which is in the public domain, and no public body has its text. Nothing from a later edition.
    For what that book says little of, a federal manual of 1928 and a later printing of it that agrees, in the
-   text of the scans that their office had made. */
-const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
+   text of the scans that their office had made. How computers work has one old book as well, out of copyright,
+   for the rule that true is 1 and false is 0: no public body's page was found that says so. And it has the
+   standards of the Internet, pages of the body that keeps the web's, and a short history of the web, each
+   by its own address. */
+const RFC = "https://www.rfc-editor.org/rfc/rfc";
+const BOOKS = { computers: ["https://www.gutenberg.org/ebooks/15114", `${RFC}1983`, `${RFC}791`, `${RFC}9293`, `${RFC}1034`, `${RFC}9110`, `${RFC}3986`, `${RFC}8446`, "https://www.w3.org/help/", "https://www.w3.org/MarkUp/Guide/", "https://www.w3.org/TR/webarch/", "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"], writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
 /* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
    mistake to the eye. In the subject about writing, a few shapes show one that is bare: a small word that opens
@@ -83,9 +87,11 @@ for (const { s, u } of UNITS) {
   chk(!unknown.length, "its style sheet knows every state", unknown.join());
   const beats = beatsOf(story); let w = 0;
   chk(lines.every((l) => { const from = w; w += l.split(" ").length; return beats.some((b) => b.say && b.after > from && b.after <= w); }) && beats.at(-1).look, "every sentence has a caption, and the last picture is told whole");
-  chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') , "nothing runs by itself, and the names can be taken away");
+  chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') && /class="(?:[^"]* )?[a-z]+-names"/.test(scene.svg), "nothing runs by itself, and the names can be taken away");
   const kb = gzipSync(J({ story, scene, unit: { ...u, story: 0, scene: 0 } }), { level: 9 }).length / 1024;
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
+  /* A card's style sheet sizes every svg in it, so one inside another would be stretched over the whole card. */
+  chk((u.scene.svg.match(/<svg\b/g) || []).length === 1, "it is one svg, with none inside it");
 
   console.log("C. the check");
   const wrong = u.check.filter((q) => !mark(q.answer, q).right || mark("", q).right || mark("I do not know", q).right || mark(q.ask.replace(/.*"(.+)".*/, "$1"), q).right || mark(q.seen || "", q).right);
@@ -188,6 +194,8 @@ else {
       const row = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).textContent();
       const badge = () => p.locator(`[data-unit="${u.id}"] [data-unit-state]`).getAttribute("data-unit-state");
       out.push([await row() === "Done" && await badge() === "done", "E. the unit's card has a check, whatever the count"]);
+      out.push([await p.locator("#checks-back").isVisible(), "E. and with a unit done there is the switch that keeps checks from coming back"]);
+      out.push([J(await p.evaluate(() => [...document.querySelectorAll("[data-subject-done]")].map((e) => e.getClientRects().length > 0))) === J(SUBJECTS.map((x) => x.id === s.id)), "E. a subject shows its count once a unit in it is done, and not before"]);
       const shelf = await p.evaluate(() => ({ done: [...document.querySelectorAll("[data-subject-done]")].map((e) => `${e.textContent} ${e.getAttribute("aria-label")}`), next: [...document.querySelectorAll('[data-unit-state="next"]')].map((e) => e.closest("[data-unit]").dataset.unit), one: [...document.querySelectorAll(".unit-card__title,.unit-card__mark")].every((e) => e.scrollWidth <= e.clientWidth + 1), open: document.querySelector("[data-subject]").open, tall: Math.max(...[...document.querySelectorAll(".subject__card")].map((e) => Math.round(e.getBoundingClientRect().height))), cards: [...document.querySelectorAll(".unit-card")].map((e) => [e.dataset.unit, e.querySelectorAll(".unit-card__pic svg").length, e.querySelectorAll("text").length]), groups: [...document.querySelectorAll(".subject__group")].map((e) => [e.textContent, e.nextElementSibling.children.length]), h1: document.querySelector("h1").textContent.trim() }));
       out.push([shelf.done[0] === `1/${SUBJECTS[0].units.length} 1 of ${SUBJECTS[0].units.length} units done` && J(shelf.next) === J(SUBJECTS.map((x) => x.units.find((y) => y.id !== u.id).id)) && shelf.one && shelf.tall <= 200, "E. the subject is one low card, and counts the units done, of those on the page, and the next one is marked", J(shelf.done)]);
       out.push([J(shelf.cards) === J(UNITS.map((x) => [x.u.id, 1, 0])) && J(shelf.groups) === J(SUBJECTS.flatMap((x) => x.groups.filter((g) => g.units.length > 1 || x.groups.length > 1).map((g) => [g.title, g.units.length]))) && shelf.h1 === "Subjects", "E. each unit stands by its own picture, which has no words, in groups named where they hold two or more", J(shelf)]);
@@ -227,6 +235,9 @@ else {
       out.push([k.runs === 0, "E. and the sentences are no run", J(k)]);
       const roles = await p.evaluate(() => ({ told: document.getElementById("unit-told").getAttribute("role"), by: document.getElementById("unit-answer").getAttribute("aria-labelledby"), more: document.getElementById("unit-answer").getAttribute("aria-describedby") }));
       out.push([roles.told === "status" && roles.by === "unit-ask" && roles.more === "unit-means", "F. the field is named by its question, and the answer is spoken", J(roles)]);
+      await p.goto(`${B}/courses/`, { waitUntil: "load" });
+      await p.waitForSelector('[data-unit-state="next"]', { state: "attached" });
+      out.push([!await p.locator("#checks-back").isVisible(), "E. before a unit is done there is no switch, since there is no check to come back"]);
       await close();
       return out;
     }),

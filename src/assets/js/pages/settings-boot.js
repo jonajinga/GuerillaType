@@ -167,6 +167,8 @@ export async function mountSettings({ signal } = {}) {
     try { await (await import("../own-font.js")).removeOwnFont(gone); } catch {}
     /* And its highlights and notes (highlights/store.js). */
     try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
+    /* And the counts of its letters, if it is a child's (key-weeks.js). */
+    try { if (localStorage.getItem("gt:key-weeks")) (await import("../key-weeks.js")).forgetChild(gone); } catch {}
     deleteProfile(gone);
     settleTheme(before);
     window.location.reload();
@@ -1431,7 +1433,7 @@ export async function mountSettings({ signal } = {}) {
     });
     if (!ok) return;
     const before = (getActive().preferences || {}).themePreset || "";
-    if (!resetSettings()) { toast("Not reset: this browser has no room left. Export a backup, then delete a profile you no longer need.", "bad"); return; }
+    if (!resetSettings()) { toast("Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.", "bad"); return; }
     settleTheme(before);
     Analytics.prefToggled({ key: "resetSettings", value: true });
     reloadWith("Every setting is back to its default.");
@@ -1566,6 +1568,10 @@ export async function mountSettings({ signal } = {}) {
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).
     try { localStorage.removeItem("gt:books"); } catch {}
+    // The two names of a race at one keyboard (games/two/rules.js).
+    try { localStorage.removeItem("gt:two"); } catch {}
+    // And the counts of a child's letters (key-weeks.js).
+    try { localStorage.removeItem("gt:key-weeks"); } catch {}
     location.reload();
   });
 

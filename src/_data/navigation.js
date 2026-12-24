@@ -149,6 +149,7 @@ const GAME_WORDS = {
   fire: "keep the fire campfire night watch wood creatures moth beetle boar gnats elder dawn survival waves cards flare game",
   fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
   starbystar: "star by star constellation constellations stars sky chart orion lion swan scorpion story myth firework game",
+  worldbyworld: "world by world planet planets solar system sun moon mars jupiter saturn rings space titan europa game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
 /* Play's large places, in the board's order (the owner, 22 November
@@ -160,7 +161,7 @@ const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
    src/_data/games.js joins Race and puzzle until it is placed here. A
    block holds four rows, so a game past the fourth of its block is
    reached through All games and by search (IN_PANEL). */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame", starbystar: "star" };
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame", starbystar: "star", worldbyworld: "worldbyworld" };
 const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
@@ -1091,8 +1092,8 @@ const indexPages = new Map(allItems().filter((i) => /^\/[a-z-]+\/$/.test(i.href)
    link of the same words over it said nothing new. So do the drills of
    a language (/drills/fr/), whose title has "Drills" over it. The page
    that plays a picture story, or a unit of a subject, leaves by the button
-   at its top. */
-const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/first-keys/", "/picture-stories/", "/courses/"]);
+   at its top, and so does a race of two, under Games. */
+const OWN_WAY_BACK = new Set(["/settings/", "/texts/", "/drills/", "/first-keys/", "/picture-stories/", "/courses/", "/games/"]);
 /* A page the menus link is not an item of the page above it: the
    dictionary, A to Z (release 214), at /library/dictionary/, is the
    Library's, not a book's. */

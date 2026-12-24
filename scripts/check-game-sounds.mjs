@@ -30,7 +30,7 @@ import GAMES from "../src/_data/games.js";
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
-const FILES = { catch: "catch", race: "race", boss: "boss", storm: "storm", stars: "stars", golf: "golf", skyline: "skyline", ciphers: "ciphers", fireworks: "fireworks", fire: "fire", starbystar: "constellations" };
+const FILES = { catch: "catch", race: "race", boss: "boss", storm: "storm", stars: "stars", golf: "golf", skyline: "skyline", ciphers: "ciphers", fireworks: "fireworks", fire: "fire", starbystar: "constellations", worldbyworld: "worlds" };
 const browser = await chromium.launch();
 
 async function open(url, prefs = {}, view = { width: 1280, height: 800 }) {
@@ -110,22 +110,29 @@ console.log("\nC. in a round");
   await p.waitForFunction(() => window.__ttGame.snapshot().phase === "fight");
   await p.keyboard.press("#");
   const h1 = await heard(p);
+  /* Boss Battle's own sound (games/bout/sound.js) is made just after the
+     first key, and counts what it plays. */
+  const bout = () => p.evaluate(() => window.__ttGame.snapshot().art.played);
+  await p.waitForTimeout(150);
   chk(h1.played === 1 && h1.last === "wrong", "a wrong key makes the soft tick", JSON.stringify(h1));
   const word = await p.evaluate(() => window.__ttGame.snapshot().word);
   await p.keyboard.type(word);
-  const h2 = await heard(p);
-  chk(h2.played > h1.played && ["hit", "destroyBig"].includes(h2.last), "a word finished is heard as a hit", JSON.stringify(h2));
+  await p.waitForTimeout(300);
+  const b2 = await bout();
+  chk(b2 > word.length, "each letter of a word, and the word finished, are heard", `${b2} for ${word}`);
   await p.keyboard.press("Escape");
   await stateIs(p, "pause");
   chk((await heard(p)).last === "pause", "so is a pause");
   const pb = await p.evaluate(() => { const b = document.getElementById("gx-pause-sound"), r = b.getBoundingClientRect(); return { h: r.height, w: r.width, on: b.getAttribute("aria-pressed") }; });
   chk(pb.h >= 44 && pb.w >= 44 && pb.on === "true", "the pause menu has the switch, on", JSON.stringify(pb));
   await p.click("#gx-pause-sound");
-  const n = (await heard(p)).played;
+  const n = (await heard(p)).played, bn = await bout();
   await p.click("#gx-resume");
   await stateIs(p, "play");
   await p.keyboard.press("#");
-  chk((await heard(p)).played === n && (await prefsOf(p)).gameSounds === false, "turned off there, the round goes on in silence, and the profile keeps it");
+  await p.keyboard.press(await p.evaluate(() => { const s = window.__ttGame.snapshot(); return [...s.word][s.typed] || "#"; }));
+  await p.waitForTimeout(100);
+  chk((await bout()) === bn && (await heard(p)).played === n && (await prefsOf(p)).gameSounds === false, "turned off there, the round goes on in silence, and the profile keeps it");
   await p.evaluate(() => { window.__ttGameRate = 12; });
   await stateIs(p, "end", 30000);
   chk((await heard(p)).played === n, "to its end");

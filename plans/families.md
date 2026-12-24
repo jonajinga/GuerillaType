@@ -67,7 +67,7 @@ It ends by itself after about five minutes, with **Done for today**.
 | `families-book-b` | The long walk. Everyone's minutes move the family. |
 | `families-book-c` | Side by side: two people, one keyboard. The adult types the line, the child one word. |
 | `families-race-a` | Two equal tracks. |
-| `families-race-b`, `families-finish` | **The pick.** Two kites, and a line of cloud that is each one's usual. |
+| `families-race-b`, `families-finish` | The first pick; see below. Two kites, and a line of cloud that is each one's usual. |
 | `families-home` | The family as an adult sees it, with Send Grandma her verse and the quiet note. |
 | `families-sees` | What your family sees, for a teenager. A child has the same page. |
 | `families-new`, `families-grandmother`, `families-thirteen` | Adding a child, what a link opens, and moving up at 13. |
@@ -90,7 +90,9 @@ The first book is "I Saw a Ship A-Sailing", in four verses. They draw the ship, 
 
 ### A race of two usuals
 
-The cloud is your usual, whoever you are, and the kites show how far above it each one went. No winner is named: "You both flew above your usual", or "Mia flew above the cloud".
+**Decided on December 24, 2026,** by the coordinating session in the owner's place, after a trial: a train takes the place of the kites and the cloud. Two cars drive the coast road of Typing Race, and the train on the shore goes at your usual, whoever you are. Each road is 30 seconds of its driver's usual, so one train is both's. No winner is named in words: "You both beat the train!", or "Mia beat the train!".
+
+At one computer the two type at once, each on half of the keyboard with words that half can type, or by turns where a layout's half has too few. A warm-up finds each one's usual, since half a keyboard has a usual of its own, and each race refines it. No speed is kept.
 
 - **Your usual** is the better of two medians: your last 10 runs, and the 30 before them.
 - A least accuracy of 90 percent, or 80 for a child under 10. Kites within 3 points are level.
@@ -144,6 +146,8 @@ An adult's or a teenager's place on a shared computer closes when another face i
 ### The quiet note
 
 Once a week, on the family's page and never by email: the days typed, one thing that got better, and one sentence an adult might say. The child sees the very same note.
+
+**Built, as Gains (December 24, 2026).** The owner allowed the counts, for four weeks and in the browser alone, so nothing of this is sent, and the service keeps no row of it. The family's page names one letter for a child who has a place on that computer. Only the adult sees it: that the child would see the same note was set aside the same day. What follows is the plan as it was first drawn.
 
 It needs each key's right and wrong presses, week by week, which nothing keeps today. F6 first keeps those counts in the child's browser, for four weeks, and the first note comes after two. It names one gain, on a key pressed at least 30 times in each week, and only that gain is sent. The sentence claims no more than was counted: "You found B more often this week than last." No red, and no brother or sister beside it.
 
@@ -203,7 +207,7 @@ F1 can ship now. F2 needs the mending above, and child mode (G4) before it or wi
 | F3 | The young child's start, and a child's page. | A page, `a11y/speech.js` | None | New `child-start`: with and without a voice, nothing sent, no timer | Three young children press the first key without help. |
 | F4 | The first picture book, side by side, and printed. | A page, the book's drawing, a print style | None | New `family-book`: every verse adds its part, in both themes; the paper folds in order; no name is sent | Two people finish it, print it, and keep it. |
 | F5 | The book passed on, stamps, a link for a grandmother, a second adult. | `families.ts`, `net/families-api.js`, Join | One migration, number to be given: the second adult, the day a closing takes effect, roles, helpers' keys, books, and turns. Additive; see below. | `group-cost`, `child-mode`; `families` deletes a maker's account and finds the family with the other adult | Six books are ready. A grandmother types her verse from a link in under a minute, with one button. |
-| F6 | The quiet note, and what your family sees. | The family's page, `class-summary.js` | One migration, number to be given: a row a week for each person, deleted after twelve. Additive. | `child-mode` | The adult and the child see the same words. |
+| F6 | The quiet note, and what your family sees. The note is built in the browser alone (Gains); the rest is not. | The family's page, `class-summary.js` | One migration, number to be given: a row a week for each person, deleted after twelve. Additive. | `child-gains` | What is kept stays in that browser, goes after four weeks, and names a gain, never a loss. |
 | F7 | A race of two usuals. | `handicap.js`, the race page | None for one computer. For different times, one migration, number to be given. Additive. | New `fair-race`: replays mixed pairs | On real runs, neither age is above its usual 15 races in 100 more often than the other. |
 | F8 | Moving up at 13. | Account, the family's page | None | `sync-merge` | Only what was chosen moves. |
 
