@@ -94,7 +94,7 @@ ogImageAlt: "Quotes on GuerillaType: lines from books, poems, plays and speeches
 </div>
 
 {% import "partials/list-pager.njk" as lp %}
-{{ lp.pager("quotes-pager", "Pages of the quotes", pagination.hrefs, pagination.pageNumber) }}
+{{ lp.pager("quotes-pager", pagination.hrefs, pagination.pageNumber) }}
 
 {# The list of every quote is over 2 MB, so it comes only when it is
    needed (pages/quotes-boot.js). A page opened with a search or a filter,

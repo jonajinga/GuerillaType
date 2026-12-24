@@ -63,7 +63,7 @@ eleventyComputed:
 </div>
 
 {% import "partials/list-pager.njk" as lp %}
-{{ lp.pager("lines-pager", "Pages of the " + bl.which + " lines", bl.pages, bl.at) }}
+{{ lp.pager("lines-pager", bl.pages, bl.at) }}
 
 {# Opened with a search or a filter, the page needs every row at once, and
    asks for them before its script arrives. #}
