@@ -38,7 +38,7 @@ const same = (typed, want) => typed === want || typesLetter(typed, want);
 const fireNow = () => { const p = getActive(), id = p && p.preferences && p.preferences.fire; return FIRES[id] ? id : "wood"; };
 function fireChoice() {
   const keys = [...document.querySelectorAll("[data-gx-fire]")]; if (!keys.length) return;
-  const show = () => { const now = fireNow(); for (const b of keys) b.setAttribute("aria-pressed", String(b.dataset.gxFire === now)); };
+  const name = document.querySelector("#gx-firenow b"), show = () => { const now = fireNow(); for (const b of keys) { const on = b.dataset.gxFire === now; b.setAttribute("aria-pressed", String(on)); if (on && name) name.textContent = b.dataset.gxFireName || ""; } };
   for (const b of keys) b.addEventListener("click", () => { if (FIRES[b.dataset.gxFire]) writePreference("fire", b.dataset.gxFire, { quiet: true }); show(); });
   show();
 }
@@ -280,7 +280,7 @@ export default {
       },
       snapshot() {
         return {
-          baked: wood.baked, phase: s.phase, wave: s.wave, waves: s.waves, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          baked: wood.baked, fire, phase: s.phase, wave: s.wave, waves: s.waves, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
           target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
         };
       },

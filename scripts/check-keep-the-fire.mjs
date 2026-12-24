@@ -31,6 +31,9 @@
     10. Reduced motion: no sparks, the keeper stands still by the fire,
         and the night still plays.
     11. A phone with its keyboard up: the cards and the line in view.
+    12. The fires: four picture keys on the start screen, each with its
+        name for a screen reader; only the chosen one's name is written;
+        the choice is kept; and the fire chosen is the fire that burns.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-keep-the-fire.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -340,6 +343,22 @@ console.log("\n## 11. A phone with its keyboard up");
     chk(tall && tall.ask >= 0 && tall.foot >= 0 && tall.over <= 0, `at ${w} by ${h} the line and three cards, two with the longest words there are, are whole`, JSON.stringify(tall));
   }
   chk(rest && rest.names.length === 3 && rest.names.every(Boolean) && rest.line, "the three cards' words and the line are in view", JSON.stringify(rest));
+  await ctx.close();
+}
+
+console.log("\n## 12. The fires");
+{
+  const ctx = await browser.newContext({ viewport: WIDE, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await p.goto(`${B}/practice/keep-the-fire/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  const read = () => p.evaluate(() => { const keys = [...document.querySelectorAll("[data-gx-fire]")], now = document.querySelector("#gx-firenow"); return { ids: keys.map((k) => k.dataset.gxFire), names: keys.map((k) => k.getAttribute("aria-label") || ""), written: keys.map((k) => k.textContent.trim()), pressed: keys.filter((k) => k.getAttribute("aria-pressed") === "true").map((k) => k.getAttribute("aria-label")), shown: now ? now.textContent.trim() : "", hidden: now ? now.getAttribute("aria-hidden") : "" }; });
+  const a = await read();
+  chk(a.ids.join() === "wood,copper,driftwood,charcoal" && a.names.every(Boolean) && new Set(a.names).size === 4, "four picture keys, each with its own name for a screen reader", a.names.join(", "));
+  chk(a.written.every((t) => t === "") && a.pressed.length === 1 && a.shown === a.pressed[0] && a.hidden === "true", "only the chosen fire's name is written, under the row, and the key itself says which is chosen", JSON.stringify({ shown: a.shown, pressed: a.pressed }));
+  await p.click('[data-gx-fire="driftwood"]'); const b = await read(); await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 }); const c = await read();
+  chk(b.pressed.join() === "Driftwood" && b.shown === "Driftwood" && c.pressed.join() === "Driftwood" && c.shown === "Driftwood", "a fire chosen is shown as chosen, and is kept when the page is opened again", JSON.stringify({ after: b.pressed, again: c.pressed }));
+  await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 }); const s = await snap(p);
+  chk(s && s.fire === "driftwood" && !errors.length, "and it is the fire that burns in the night", `${s && s.fire} ${errors.join("; ")}`);
   await ctx.close();
 }
 
