@@ -1,0 +1,71 @@
+/* Plain misprints of a book's page, and lines it wrapped, put right one by
+   one: the poem's id, what the page has, and what it should have. A tab is
+   one step of indent, and an empty line parts two stanzas. The importer
+   stops if a page no longer has what is named here, so that a mend is
+   taken out when its book is corrected. */
+
+/** @type {[string, string, string][]} */
+export const MENDED = [
+  ["bliss-carman--a-vagabond-song", "rise and-follow", "rise and follow"],
+  ["bliss-carman--winter-streams", "from there icy bells", "from their icy bells"],
+  ["charlotte-druitt-cole--christmas-eve", "In Christmas Eve", "On Christmas Eve"],
+  ["countee-cullen--for-a-lady-i-know", "heaven\n\nHer", "heaven\nHer"],
+  ["friedrich-schiller--the-celebrated-woman", "Steinberg hock! 13", "Steinberg hock!"],
+  ["g-k-chesterton--the-wife-of-flanders", "owe?34", "owe?"],
+  ["george-arnold--sweet-september", "dry leafs rustle", "dry leaf’s rustle"],
+  ["harriet-prescott-spofford--a-snowdrop", "But march himself", "But March himself"],
+  ["henry-wadsworth-longfellow--elegiac", "AU have vanished", "All have vanished"],
+  ["herman-melville--stonewall-jackson-2", "_My Maryland!_“", "_My Maryland!_”"],
+  ["herman-melville--the-haglets", "aim foretold:\n\n", "aim foretold:\n"],
+  ["hilaire-belloc--the-frog", "people say Who keep", "people say\n\tWho keep"],
+  ["hilaire-belloc--the-vulture", "reason why\n\nHe very, very rarely feels\n\t\tAs", "reason why\nHe very, very rarely feels\n\tAs"],
+  ["hilaire-belloc--the-vulture", "\n\t\tHis neck", "\n\tHis neck"],
+  ["hilaire-belloc--the-vulture", "\n\t\tTo only", "\n\tTo only"],
+  ["laura-e-richards--swing-song", "come work with me.\n\nLearn", "come work with me.\nLearn"],
+  ["mother-goose--the-mulberry-bush", "round the mulberry bush.\nOn", "round the mulberry bush,\nOn"],
+  ["mother-goose--the-mulberry-bush", "wash our clothes.\nWash", "wash our clothes,\nWash"],
+  ["rupert-brooke--the-old-vicarage-grantchester", "\n\n* epsilon-iota’/-theta-epsilon gamma-epsilon-nu-omicron-iota /-mu-eta-nu\n\n", "\n\n"],
+  ["robert-burns--auld-lang-syne", "o’kindness", "o’ kindness"],
+  ["rudyard-kipling--gunga-din", "lao!1", "lao!"],
+  ["rudyard-kipling--the-way-through-the-woods", "ring-dove broods.\nAnd", "ring-dove broods,\nAnd"],
+  ["rudyard-kipling--the-way-through-the-woods", "whistles his mate.\n(They fear not men in the woods.\nBecause they see so few)\n", "whistles his mate,\n(They fear not men in the woods,\nBecause they see so few.)\n"],
+  ["stephen-crane--the-chatter-of-a-death-demon-from-a-tree", "from a treetop.", "from a tree-top."],
+  ["thomas-nashe--spring", "to-witta-too!", "to-witta-woo!"],
+  ["walter-de-la-mare--silver", "sleeps the dog\n", "sleeps the dog;\n"],
+  ["william-johnson-cory--school-fencibles", "pierce our\nQueen", "pierce our Queen"],
+  ["william-johnson-cory--school-fencibles", "corsair crews?", "corsair crews?”"],
+  ["william-shakespeare--when-daffodils-begin-to-peer", "The, lark", "The lark"],
+  // Another poem follows this one in its book, with no name over it.
+  ["william-wordsworth--she-dwelt-among-th-untrodden-ways", "\n\nA slumber did my spirit seal;\n\tI had no human fears:\nShe seemed a thing that could not feel\n\tThe touch of earthly years.\n\nNo motion has she now, no force;\n\tShe neither hears nor sees,\nRolled round in earth’s diurnal course\n\tWith rocks and stones and trees!", ""],
+];
+
+/* Books whose printer turned the end of a long line over onto a line of
+   its own. Every line of their verse starts with a capital, so a line that
+   starts with a small letter after a long one is the end of that line. */
+export const TURNED = new Set([262, 328, 579, 680, 1358, 1365, 2622, 3753, 4783, 5625, 7400, 7846, 8208, 8497, 8820, 9567, 9574, 9870, 13310, 21766, 22531, 22726, 33417, 36661, 59474, 59726, 66785, 69969]);
+
+/** A poem with its turned lines whole again, or as it was where the lines do not all fit the rule. */
+export function unturn(/** @type {any[]} */ body, /** @type {{ has(w: string): boolean }} */ lexicon) {
+  const low = (/** @type {string} */ s) => /^[^\p{L}]*\p{Ll}/u.test(s) && !/^[\s_]*[’'‘]/.test(s), all = body.filter(Array.isArray).flat();
+  const full = all.filter((l) => !low(l));
+  if (all.length < 4 || full.length < all.length / 2) return body;
+  const most = Math.max(...full.map((l) => l.trim().length));
+  let fit = 0, odd = 0;
+  const out = body.map((b) => {
+    if (!Array.isArray(b)) return b;
+    /** @type {string[]} */
+    const lines = [];
+    b.forEach((l, i) => {
+      const was = i ? b[i - 1].trim().length : 0;
+      if (!i || !low(l)) return lines.push(l);
+      if (was < Math.max(36, 0.72 * most) || l.trim().length > 0.75 * was) { odd++; return lines.push(l); }
+      fit++;
+      const at = lines.length - 1, half = /(\p{L}+)-$/u.exec(lines[at])?.[1];
+      /* A word parted at the turn is one word; "land-breeze" keeps its hyphen. */
+      if (half && lexicon.has((half + /^\p{L}+/u.exec(l.trim())?.[0]).toLowerCase())) lines[at] = lines[at].slice(0, -1);
+      lines[at] += (half ? "" : " ") + l.trim();
+    });
+    return lines;
+  });
+  return fit && odd <= fit * 0.15 ? out : body;
+}

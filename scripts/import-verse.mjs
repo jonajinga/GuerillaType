@@ -16,6 +16,7 @@ import { htmlLines, textLines } from "./verse/lines.mjs";
 import { cut, tidyTitle, typeset, ROMAN } from "./verse/cut.mjs";
 import { SE, PG, MANY } from "./verse/sources.mjs";
 import { JOINED, RETITLE, NO_POEM } from "./verse/joined.mjs";
+import { MENDED, TURNED, unturn } from "./verse/mended.mjs";
 import { MORE } from "./verse/more.mjs";
 import { POETS } from "./verse/poets.mjs";
 import { FORMS, SUBJECTS, subjectsOf, formOf } from "./verse/shelves.mjs";
@@ -24,7 +25,8 @@ import { setWords } from "./verse/cut.mjs";
 const seDir = ".cache/poems/se", pgDir = ".cache/poems/pg";
 const at = process.argv.indexOf("--report"), report = at > 0 ? process.argv[at + 1] : "";
 const OUT = "src/data/poems";
-setWords(new Set(JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8")).words ?? JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8"))));
+const LEXICON = new Set(JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8")).words ?? JSON.parse(readFileSync("src/data/words/en-50k.json", "utf8")));
+setWords(LEXICON);
 const LONGEST = 17000; // words; the epics are in the book library, with chapters
 
 const plain = (/** @type {string} */ s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/æ/g, "ae").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim();
@@ -42,7 +44,7 @@ for (const [key, [name, born, died, about, aka]] of Object.entries(POETS)) {
   for (const x of [name, ...(aka || "").split(";").filter(Boolean)]) byName.set(plain(x), key);
 }
 for (const x of ["unknown", "anonymous", "anon", "old song", "traditional", "old carol", "author unknown", "ballad", "old ballad", "old english carol", "from the greek"]) byName.set(x, "anon");
-for (const [x, k] of [["mother goose", "goose"], ["charlotte bronte", "bronte"], ["emily bronte", "bronte"], ["anne bronte", "bronte"], ["emily jane bronte", "bronte"], ["george gordon byron", "byron"], ["lord byron", "byron"], ["george gordon noel byron", "byron"], ["george noel gordon lord byron", "byron"], ["alfred tennyson lord tennyson", "tennyson"], ["alfred lord tennyson", "tennyson"], ["percy b shelley", "shelley"], ["h w longfellow", "longfellow"], ["r l stevenson", "stevenson"], ["william butler yeats", "yeats"], ["h h", "helen-hunt-jackson"], ["helen hunt jackson", "helen-hunt-jackson"], ["thomas stearns eliot", "eliot"], ["t s eliot", "eliot"], ["elizabeth barrett barrett browning", "ebb"], ["dante gabriel charles rossetti", "dgrossetti"], ["ada crapsey", "crapsey"], ["christina g rosetti", "crossetti"], ["lord tennyson", "tennyson"], ["ben johnson", "ben-jonson"]]) byName.set(x, k);
+for (const [x, k] of [["mother goose", "goose"], ["alice gary", "alice-cary"], ["charlotte bronte", "bronte"], ["emily bronte", "bronte"], ["anne bronte", "bronte"], ["emily jane bronte", "bronte"], ["george gordon byron", "byron"], ["lord byron", "byron"], ["george gordon noel byron", "byron"], ["george noel gordon lord byron", "byron"], ["alfred tennyson lord tennyson", "tennyson"], ["alfred lord tennyson", "tennyson"], ["percy b shelley", "shelley"], ["h w longfellow", "longfellow"], ["r l stevenson", "stevenson"], ["william butler yeats", "yeats"], ["h h", "helen-hunt-jackson"], ["helen hunt jackson", "helen-hunt-jackson"], ["thomas stearns eliot", "eliot"], ["t s eliot", "eliot"], ["elizabeth barrett barrett browning", "ebb"], ["dante gabriel charles rossetti", "dgrossetti"], ["ada crapsey", "crapsey"], ["christina g rosetti", "crossetti"], ["lord tennyson", "tennyson"], ["ben johnson", "ben-jonson"]]) byName.set(x, k);
 for (const [k, name, born, died] of /** @type {[string, string, number, number][]} */ ([["helen-hunt-jackson", "Helen Hunt Jackson", 1830, 1885]])) poets[k] = { key: k, name, born, died, about: "", n: 0 };
 /** The poet an anthology names, with the years it gives; a poet new to the library is added. */
 function poetOf(/** @type {string} */ printed) {
@@ -107,6 +109,13 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
     if (i && !/^\W*\p{Lu}{2,}[’'\p{Lu}]* \p{Ll}/u.test(one[0])) continue;
     one[0] = one[0].replace(/^(\W*)(\p{Lu}[\p{Lu}’'-]+(?:[ ,]+(?:\p{Lu}[\p{Lu}’'-]+|[IOA])(?![\p{Ll}]))*)(?=[\s,;:.!?—]|$)/u, (_m, a, b) => a + b.split(" ").map((/** @type {string} */ w, /** @type {number} */ i) => (i === 0 ? w[0] + w.slice(1).toLowerCase() : /^[IO]\b/.test(w) ? w : w.toLowerCase())).join(" "));
   }
+  if (TURNED.has(book.ref)) body.splice(0, body.length, ...unturn(body, LEXICON));
+  /* The sisters who wrote a book together set their letters under their poems. */
+  const end = body.at(-1);
+  if (book.ref === 77549 && Array.isArray(end) && /^[aj]\.t\.$/i.test(end.at(-1).trim())) end.pop();
+  /* A line in brackets, alone over the first stanza, says what the poem is. */
+  const over = Array.isArray(body[0]) && body.length > 1 && !p.sub && p.title && body[0].length === 1 ? /^_?\((.*)\)\.?_?$/.exec(body[0][0].trim())?.[1] : "";
+  if (over) { body.shift(); p = { ...p, sub: over.replace(/_/g, "").replace(/\.$/, "") }; }
   const lines = linesOf(body);
   const row = { ...p, body, poet: p.poet || o.poet, book: book.i, child: o.child ? 1 : 0 };
   let title = capital((p.title || "").replace(/_/g, "").replace(/\u00ad/g, "").replace(/[*†]+$/, "").trim()), sub = capital((p.sub || "").replace(/_/g, "").replace(/\u00ad/g, "").trim());
@@ -161,7 +170,7 @@ function add(/** @type {any} */ p, /** @type {any} */ book, /** @type {any} */ o
     row.byFirst = 1;
     if (num) sub = [o.each || (p.over || []).at(-1) || "", num].filter(Boolean).join(" "); 
   }
-  row.title = typeset(title); row.sub = sub.length > 140 ? "" : sub; row.first = first; row.words = words; row.n = lines.length; row.tr = o.tr || "";
+  row.title = typeset(title).replace(/\u2060/g, ""); row.sub = sub.length > 140 ? "" : sub; row.first = first; row.words = words; row.n = lines.length; row.tr = o.tr || "";
   poems.push(row);
 }
 
@@ -248,6 +257,7 @@ for (const [id, name, year, o] of /** @type {any[]} */ (MANY)) {
 
 // Names the books give that nobody would look for.
 const RENAME = /** @type {Record<string, [string, string?]>} */ ({
+  "crane|i explain the silvered passing of a ship": ["I Explain the Silvered Passing of a Ship"],
   "henley|out of the night that covers me": ["Invictus"], "holmes|ay tear her tattered ensign down": ["Old Ironsides"], "longfellow|listen my children and you shall hear": ["Paul Revere’s Ride", "The Landlord’s Tale"],
   "tennyson|sweet and low sweet and low": ["Sweet and Low"], "clement-clarke-moore|twas the night before christmas when all": ["A Visit from St. Nicholas"], "burns|scots wha hae wi wallace bled": ["Scots Wha Hae", "Robert Bruce’s March to Bannockburn"],
   "wordsworth|i wandered lonely as a cloud": ["I Wandered Lonely as a Cloud", "Daffodils"], "clement-moore|twas the night before christmas when all": ["A Visit from St. Nicholas"],
@@ -286,6 +296,11 @@ poems.sort((a, b) => (order.get(a.poet) || 0) - (order.get(b.poet) || 0) || a.wa
 
 // --- writing -------------------------------------------------------------------------------------------------------------------
 
+for (const [id, was, is] of MENDED) {
+  const p = poems.find((x) => x.id === id), text = p?.body.map((x) => (Array.isArray(x) ? x.join("\n") : `\0${JSON.stringify(x)}`)).join("\n\n");
+  if (!text?.includes(was)) throw new Error(`${id}: "${was}" is not in its book any more; take its mend out of scripts/verse/mended.mjs`);
+  p.body = text.replace(was, is).split("\n\n").map((x) => (x[0] === "\0" ? JSON.parse(x.slice(1)) : x.split("\n")));
+}
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 const put = (f, v) => writeFileSync(join(OUT, f), v);
