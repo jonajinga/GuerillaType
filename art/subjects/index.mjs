@@ -2,6 +2,7 @@
    npm run courses). A unit is added here when its sentences, terms, and questions have all been read
    against their sources by somebody who did not write them. */
 import { unit as atoms } from "./chemistry-atoms.mjs";
+import { unit as table } from "./chemistry-table.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -21,6 +22,6 @@ export const SUBJECTS = [
     { title: "Living together", units: [ecosystems] },
   ] }),
   subject({ id: "chemistry", title: "Chemistry", about: "What things are made of, and how they change.", groups: [
-    { title: "What things are made of", units: [atoms] },
+    { title: "What things are made of", units: [atoms, table] },
   ] }),
 ];
