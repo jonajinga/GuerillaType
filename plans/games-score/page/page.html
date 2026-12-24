@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Music that follows the round</title>
+<meta name="claude:search" content="A playable trial of music for three typing games: a campfire to defend, five bosses to beat, and a car race. The music is made in the browser in layers that come in as danger grows and at the last moments, with a switch between playing with it and without it, and buttons to hear each layer alone.">
+<script>{const r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)"),given=r.dataset.theme;if(!given){const f=()=>{if(!r.dataset.theme||r.dataset.ours){r.dataset.ours="1";r.dataset.theme=m.matches?"dark":"light"}};f();m.addEventListener("change",f);new MutationObserver(()=>{if(r.dataset.theme!==(m.matches?"dark":"light"))delete r.dataset.ours;if(!r.dataset.theme)f()}).observe(r,{attributes:true,attributeFilter:["data-theme"]})}}</script>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500&family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>/*SITE*/</style>
+<style>
+body{margin:0;background:var(--bg-0);color:var(--fg-0);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:20px 16px 56px}h1{font:500 clamp(32px,5vw,46px)/1.08 "EB Garamond",Georgia,serif;margin:0 0 14px}h2{font:500 28px/1.15 "EB Garamond",Georgia,serif;margin:36px 0 10px}p{margin:0 0 10px;max-width:66ch}
+button,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);background:var(--bg-0);border-radius:var(--radius);padding:8px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--fg-0);outline-offset:2px}[aria-pressed=true]{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row label{margin-left:auto;display:flex;gap:8px;align-items:center}
+#play{max-width:none;padding:0;margin:12px 0 0;min-height:520px;height:clamp(520px,72vh,680px)}
+#play .gx-arena{position:relative;height:100%;padding:0;touch-action:manipulation;z-index:1}#play .gx-arena>*{max-width:none}#play .gx-stage{margin-inline:0;width:auto}
+.top{display:flex;gap:10px;align-items:center;padding:6px 0;flex:none}.two{display:flex;flex:none}.two button{padding:8px 12px}.two button+button{margin-left:-1px}#quit{margin-left:auto}
+#play .gx-stat{flex-direction:row;gap:6px;align-items:baseline;min-width:0}#play .gx-stat__value{font-size:18px}#play .gx-stats{gap:18px}
+.gx-arena:not([data-state=count],[data-state=play],[data-state=pause]) #quit{visibility:hidden}
+.cover{position:absolute!important;inset:0;margin:0!important;display:grid;place-items:center;pointer-events:none;z-index:3}.cover>*{pointer-events:auto}
+#start{font-size:18px;padding:14px 26px;background:var(--fg-0);color:var(--bg-0);border:3px solid var(--bg-0);box-shadow:0 8px 30px #0006}#start b{display:block;font-weight:400;font-size:15px}
+.gx-arena:not([data-state=start]) .begin,.gx-arena:not([data-state=pause]) .paused{display:none}.paused p{background:var(--bg-0);border:1px solid var(--rule);padding:12px 20px;margin:0;font-weight:600}
+#over{pointer-events:auto}#over[hidden]{display:none}#over div{background:var(--bg-0);border:1px solid var(--rule);padding:20px 24px;margin:16px;max-width:420px;text-align:center}#over h2{margin:0 0 6px}#again{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+#play .gx-count{color:#fff;-webkit-text-stroke:9px #17120f;paint-order:stroke fill;z-index:3;max-width:none}
+.gx-arena[data-state=start] .gx-line,.gx-arena[data-state=load] .gx-line{opacity:.55}
+.said{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 40px}.said h2{margin-top:28px}.said ul{margin:0;padding-left:20px;max-width:62ch}.said li{margin-bottom:7px}.said b{font-variant-numeric:tabular-nums}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:699px),(max-height:479px){[data-playing],[data-playing] body{overflow:hidden}[data-playing] #play .gx-arena{position:fixed;inset:0 0 auto;z-index:50;padding-inline:8px}[data-playing] #play .gx-stage{margin-inline:-8px}
+.top{flex-wrap:wrap;gap:4px 8px;padding:4px 0}.top .gx-stats{order:3;flex:1 0 100%}.two button{padding:6px 10px;font-size:15px}#play{height:560px}[data-playing] .gx-arena[data-compact] .gx-stats{flex:1 1 0;order:0}[data-playing] .gx-arena[data-compact] .gx-stat:nth-child(n+2){display:none}.row label{margin-left:0}}
+</style></head><body><main>
+<h1>Music that follows the round</h1>
+<div class="row"><button type="button" data-game="fire" aria-pressed="true">Keep the Fire</button><button type="button" data-game="boss" aria-pressed="false">Boss Battle</button><button type="button" data-game="race" aria-pressed="false">Typing Race</button>
+<label for="speed">Speed <select id="speed"><option value="25">25 wpm</option><option value="40" selected>40 wpm</option><option value="60">60 wpm</option><option value="80">80 wpm</option><option value="100">100 wpm</option></select></label></div>
+<div class="gx" id="play"><section class="gx-arena" id="gx-arena" data-state="load" aria-label="The game">
+<div class="top"><div class="two" role="group" aria-label="Music"><button type="button" data-score="on" aria-pressed="true">With the score</button><button type="button" data-score="off" aria-pressed="false">Without it</button></div><dl class="gx-stats" id="gx-stats"></dl><button type="button" id="quit">End</button></div>
+<div class="gx-stage" id="gx-stage" aria-hidden="true"></div>
+<div class="gx-line" id="gx-line"><div class="gx-typed" id="gx-typed" aria-hidden="true"></div><input id="keys" class="gx-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></div>
+<div class="gx-count" id="gx-count" aria-hidden="true" hidden></div>
+<div class="cover begin"><button type="button" id="start">Start<b></b></button></div><div class="cover paused"><p>Paused. Press any key.</p></div>
+<div class="cover" id="over" hidden><div><h2></h2><p></p><button type="button" id="again">Play again</button></div></div>
+</section></div><p class="visually-hidden" id="say" role="status"></p>
+<h2>Hear each part</h2><div class="row" id="parts"></div>
+<!--SAID-->
+</main>
+<script type="application/json" id="gx-data">/*DATA*/</script><script type="text/plain" id="worker">/*WORKER*/</script><script>/*JS*/</script></body></html>
