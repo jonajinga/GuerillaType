@@ -2,6 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 930: the camp moves (2026-12-24)
+
+- The owner: "Yes but is it animated nicely?" It was not: the flame was one drawing stretched to and fro, and the rest stood still. Then: "yes and make sure things like the flag is also animated with motion", and to the gorilla's breathing and blinking, "yes definitely". The rule in CLAUDE.md and docs/rules.md says so.
+- `foot/fire.js` draws the fire frame by frame: five tongues whose waves climb them, licks that break off, embers, and the kettle's steam, with the light behind the camp in step. It runs in a worker, which is the same file, and on the page at half the rate where a browser cannot do that.
+- `foot/paint.js` parts what moves from what does not, each a plane that turns about the point it hangs by or stands on: the oak's leaves, the lamps, the lanterns, the kettle, the tent's flaps, the grass, the reeds, the water's edge, the ripples, and the boat. The bands of the reflection end on whole pixels, which takes away faint lines.
+- The flag is twelve strips. Each rises, falls, and leans a little after the one before it, and more toward the free edge. `windOf` in `foot/light.js` gives each weather its wind: how far things move, how high and how quick the flag's wave is, and how fast the clouds go.
+- The gorilla is a box of his own that breathes. The bandana's two ends turn about the knot. A blink is four small drawings at uneven times, by the logo's own eyes, and he does not blink while he winks. Friends and visitors breathe too.
+- A part of the camp whose drawing has not changed is left alone, so a wink starts nothing else again.
+- The test of whether a device keeps up looks at one frame in eight, not at every one. Looking at each made the page's thread work, and that work was what it found: with the processor slowed four times, a phone's page was judged too slow for a scene it can show.
+- More than a screen out of view, or anywhere out of view while a run is on, the camp is not drawn at all (`data-far`). Scrolled away on a phone's page it had held 66 layers where the page alone has 8; now it holds 9. In the race of two, at a quarter of the speed, a key took 40 ms with the camp drawn below the screen, and 20 with it left out. The sky's drawings are as wide as the window and not 3,000 px.
+- The gate `footer`, part F, holds: the flag in 24 seasons and weathers; no two things in the same time; the breath and the blinks; the fire's light, which may turn by a tenth twice in a second at most; a phone slowed four times, where the scene moves and takes under 15 percent of the page's thread; and all of it still with less motion, during a run, and under a game. Part B now reads every part of the camp's drawing.
+
 ## Release 929: Punctuation Storm at a lighthouse (2026-12-24)
 
 - The rules, the points, and the bests are untouched; every mode stands on the new stage. The shields' hearts are gone from the strip above: the lamps at the gallery are the count, and the screen reader is told the number.
