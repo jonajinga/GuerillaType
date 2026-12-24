@@ -32,6 +32,8 @@ import CHILD from "../src/_data/childAway.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8"), bare = (f) => read(f).replace(/\/\*[\s\S]*?\*\//g, "");
+/* FULL=1 counts the flashing at nine paces and not three. */
+const FULL = process.env.FULL === "1";
 const B = (process.env.BASE_URL || "").replace(/\/$/, ""), J = JSON.stringify;
 let pass = 0, fail = 0;
 const chk = (ok, what, x = "") => { if (ok) pass++; else fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${what}${ok || !x ? "" : `  -- ${x}`}`); };
@@ -154,7 +156,10 @@ else {
        one's usual, so slow and quick are how long a race takes. A few large
        steps are a child's keys, and many small ones a quick typist's. */
     const { p, c } = await open({ viewport: { width: 1280, height: 800 } });
-    for (const [w, h, first, second, keys, wrong, what] of [[1240, 420, 30, 30.6, [24, 150], 0, "a close finish at the usual pace"], [1240, 420, 19, 19.4, [60, 160], 0, "a quick race and a close finish"], [1240, 420, 48, 50, [18, 60], 3, "a slow race with wrong keys"], [1240, 420, 22, 36, [40, 140], 0, "one far ahead"], [390, 400, 30, 33, [24, 150], 2, "a phone"], [390, 400, 30, 30.6, [30, 150], 0, "a phone, and a close finish"], [390, 400, 19, 20, [60, 160], 0, "a phone, and a quick race"], [390, 400, 48, 52, [18, 60], 3, "a phone, and a slow race"]]) {
+    const KINDS = [[1240, 420, 30, 30.6, [24, 150], 0, "a close finish at the usual pace"], [1240, 420, 48, 50, [18, 60], 3, "a slow race with wrong keys"], [1240, 420, 22, 36, [40, 140], 0, "one far ahead"], [390, 400, 30, 30.6, [30, 150], 0, "a close finish"], [390, 400, 48, 52, [18, 60], 3, "a slow race with wrong keys"]];
+    /* A fault once showed only at two widths, and only between two speeds. */
+    for (const [w, h] of [[390, 400], [768, 460], [1240, 420], [1240, 560]]) for (const pace of FULL ? [16, 19, 22, 26, 30, 34, 40, 46, 54] : [19, 26, 34]) KINDS.push([w, h, pace, pace * 1.08, [pace, pace * 5], pace % 4 ? 0 : 2, `${pace} seconds`]);
+    for (const [w, h, first, second, keys, wrong, what] of KINDS) {
       const n = await p.evaluate(async ({ w, h, first, second, keys, wrong, src }) => {
         const { createRoadForTwo } = await import("/assets/js/games/course/road-two.js"), counter = new Function(`return (${src})`)(), host = document.createElement("div"); host.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;overflow:hidden`; document.body.append(host);
         const { figureSvgWith } = await import("/assets/js/og/figure.js"), { outfitSvgLoaded } = await import("/assets/js/og/outfit-lazy.js"), of = (id) => ({ id, who: "gorilla", figureOf: (o) => figureSvgWith(outfitSvgLoaded, { who: "gorilla", ...o }) });
@@ -166,7 +171,7 @@ else {
         }
         host.remove(); return count.sum(secs);
       }, { w, h, first, second, keys, wrong, src: counter.toString() });
-      chk(n.light.most <= 2 && n.red.most <= 2, `${what}: ${n.light.most} in a second at most`, J(n));
+      chk(n.light.most <= 2 && n.red.most <= 2, `${w} by ${h}, ${what}: ${n.light.most} in a second at most`, J(n));
     }
     await c.close();
   }
