@@ -63,6 +63,14 @@ Branch `task/fire-tonight`, from `task/train-14` with the icon session's `task/i
 - **Not built, by decision put to the coordinator:** a choice of word list. Tonight must have one list; the watch uses the person's own. A chooser for the watch would come after, as practice that keeps no best.
 - **Known and not mine:** `check-motion` part A fails on `pages/first-keys.css` in the train.
 
+## After step 4: where it stands (December 24, 2026)
+
+- `task/fire-tonight` was pushed at cd62c658c with `task/train-15` merged, for the coordinating session to number and join. On top of the step-4 commit it has the choice of words for the watch (`wordLists`, `listWords`, `preferences.fireWords`), a best for each list and language (`keyOf` in the shell), and the watch's board for the common English words only (`offBoard`).
+- The replay is ruled out for now: see plans/keep-the-fire.md, "Measured, and decided". Do not move the round to fixed steps.
+- The figure's pulling pose is on `task/figure-pull` (1647e4660).
+- **The river and the snow** are on `task/fire-places` (28ec860c6, on top of `task/fire-tonight`): `PLACES` in `games/fire-stage.js`, chosen by `createWood(canvas, { place })`. Nothing in the game chooses a place yet. The owner plays them first on a private page whose source is `notes/boards/keep-the-fire-places/` (build: `node notes/boards/keep-the-fire-places/build.mjs <the checkout of task/fire-places>`; the built `play.js` is not committed). The page: https://claude.ai/artifact/JDHYDndK32eiwUPwtYg27f
+- Still to do when the owner has seen the places: how a place is chosen in the game (a third row of picture keys would raise the page's ceilings again; the plan's road of fires is the other way), the clearing's picture checked to be unchanged by pixel, the gate's part for places, and the flash count for the snowfall.
+
 ## Owed to other sessions, after step 4
 
 `lib/og/figure.js`: a pulling pose from the side (`pose: "pull"`, a `lean` in degrees, points for hands and feet) and a side body in each character's own fur, for Tug of War. The bout session's own drawing is in `art/bout/tug-stage.js`, `puller()`; take its proportions.
