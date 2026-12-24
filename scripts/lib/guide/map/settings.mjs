@@ -174,7 +174,7 @@ export default {
         slug: "key-sounds", title: "Key sounds",
         summary: "The sounds a key can make, the error sound, volume, the time warning, the buzz on a phone, and the switch that mutes everything.",
         asks: ["typing sounds", "keyboard click sound", "turn on key sounds", "change the error sound", "mute the site", "vibrate on a mistake", "sound for each key", "time warning"],
-        covers: ["setting:pref-soundMuted", "setting:pref-soundTheme", "setting:pref-soundRelease", "setting:pref-errorSound", "setting:pref-errorSoundAlone", "setting:pref-soundVolume", "setting:pref-timeWarning", "setting:pref-haptics", ...(GAME_SOUNDS ? ["setting:pref-gameSounds", "setting:pref-gameSoundVolume"] : [])],
+        covers: ["setting:pref-soundMuted", "setting:pref-soundTheme", "setting:pref-soundRelease", "setting:pref-errorSound", "setting:pref-errorSoundAlone", "setting:pref-soundVolume", "setting:pref-timeWarning", "setting:pref-haptics", ...(GAME_SOUNDS ? ["setting:pref-gameSounds", "setting:pref-gameSoundVolume", "setting:pref-gameMusic", "setting:pref-gameMusicVolume"] : [])],
         also: ["background-sound", "sound-settings", "the-workbench", "accessibility"],
         open: [{ label: "Open Settings, Sound", href: "/settings/sound/" }],
       },

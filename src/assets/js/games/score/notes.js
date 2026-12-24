@@ -79,48 +79,12 @@ function sheet(rate, beat, beats, channels, tail = 3) {
   };
 }
 
-/* ---- the themes ----
-   `chords` are in the form of games/bout/sound.js: a root, then five tones.
-   `lines` are read as steps of a chord's five tones, by sixteenths of a bar;
-   a dot is a rest. Eight bars, two for each chord. */
+/* `chords` are in the form of games/bout/sound.js: a root, then five tones, as
+   MIDI notes. A line is read by sixteenths of a bar: in `far` and `bright` a
+   number is one of the chord's five tones, elsewhere it is how strong the note
+   is, to 9, and a dot is a rest. Eight bars, two for each chord. */
 const BARS = 8, BAR = 4;
 const at16 = (line, then) => { const a = line.replace(/ /g, ""); for (let i = 0; i < a.length; i++) if (a[i] !== ".") then(i / 4, a[i], i); };
-
-/* Keep the Fire: D minor, slow, and the A major of it, which its cards sing. */
-const FIRE = {
-  bpm: 66, level: 0.46, push: 0.8, heart: true,
-  chords: [[38, 62, 65, 69, 74, 77], [34, 62, 65, 70, 74, 77], [43, 62, 67, 70, 74, 79], [45, 61, 64, 69, 73, 76]],
-  far: ["4 . . . . . . . . . 3 . . . . .", ". . . . 5 . . . . . . . . . . .", ". . . . . . 3 . . . . . 4 . . .", ". . . . . . . . . . . . . . . ."],
-  pulse: "9 . . . 5 . . . 7 . . . 5 . . .",
-  bright: ["3 . 5 . 4 . 3 . 5 . 4 . 3 . 4 .", "3 . 4 . 5 . 4 . 3 . 5 . 4 . . ."], brush: "4 2 3 2 5 2 3 2 4 2 3 2 5 2 3 3",
-};
-/* Typing Race: D major, over the four chords its keys already play. */
-const RACE = {
-  bpm: 112, level: 0.48, push: 0.78,
-  chords: [[38, 62, 66, 69, 74, 78], [35, 62, 66, 71, 74, 78], [43, 62, 67, 71, 74, 79], [45, 61, 64, 69, 73, 76]],
-  far: ["1 . . 3 . . 2 . . . 3 . . . . .", "1 . . 2 . . 3 . . . 4 . . . 2 ."],
-  walk: "7 . . . . . 4 . 6 . . . . . 4 .",
-  pulse: "9 . 4 . 6 . 4 . 8 . 4 . 6 . 5 .",
-  bright: ["3 . 4 5 . 4 . 3 4 . 5 . 4 . 3 .", "5 . 4 3 . 4 . 5 4 . 3 . 5 . 4 ."], brush: "6 2 3 2 7 2 3 2 6 2 3 2 7 2 4 3",
-};
-/* Boss Battle: each lair keeps its own chords (games/bout/sound.js), and has a
-   gait of its own and three drums of its own, one for each third of a beast. */
-const LAIRS = {
-  press: { bpm: 96, beat: "9 . . . . . . . 7 . . . . . . .", more: ". . . . 6 . . 4 . . . . 7 . . .", most: "4 . 3 . 4 . 3 3 4 . 3 . 4 . 3 3" },
-  hill: { bpm: 76, beat: "9 . . . . . 5 . 7 . . . . . . .", more: ". . . . 6 . . . . . 4 . 6 . . .", most: "4 . 2 3 4 . 2 . 4 . 2 3 4 . 3 ." },
-  forge: { bpm: 84, beat: "9 . . . 5 . . . 8 . . . 5 . . .", more: ". . 5 . . . 7 . . . 5 . . . 7 4", most: "3 . 5 . 3 . 5 . 3 . 5 . 3 3 5 ." },
-  lock: { bpm: 80, beat: "9 . . . . . . 5 . . 7 . . . . .", more: ". . . . 7 . . . . . . . 6 . 4 .", most: "4 . 3 . 5 . 3 . 4 . 3 3 5 . 3 ." },
-  /* The clock of the belfry ticks on this beat. */
-  belfry: { bpm: 120, beat: "9 . . . . . . . 6 . . . . . . .", more: ". . . . 7 . . . . . . . 7 . . 4", most: "5 . 3 . 5 . 3 . 5 . 3 . 5 . 3 3" },
-};
-export const LAIR_NAMES = Object.keys(LAIRS);
-export function themeOf(name, places) {
-  if (name === "fire") return FIRE; if (name === "race") return RACE;
-  return { ...LAIRS[name], level: 0.6, sing: 1.4, chords: places[name].chords,
-    far: ["2 . . . . . . . . . . . . . . .", ". . . . . . . . 3 . . . . . . ."], pulse: "9 . 4 . 6 . 4 . 7 . 4 . 6 . 4 .",
-    bright: ["3 . . 4 . . 5 . 4 . . 3 . . 4 .", "5 . . 4 . . 3 . 4 . . 5 . . 3 ."], brush: null };
-}
-
 const num = (c) => Number(c) / 9;
 /* A theme's layers and its two ends, as arrays of samples. */
 export function compose(theme, rate = 24000) {
@@ -141,7 +105,7 @@ export function compose(theme, rate = 24000) {
   layers.near = make(1, (s, b, ch) => at16(theme.pulse, (o, v) => s.low(b + o, root(ch), 0.17 * (theme.push || 1) * num(v), { half: 0.075, a: 0.02 })));
   layers.last = make(2, (s, b, ch, bar) => {
     at16(theme.bright[bar % 2], (o, v, i) => s.pluck(b + o, ch[+v] + 12, 0.05 * (theme.sing || 1), { half: 0.11, room: 0.5, x: i % 4 < 2 ? -0.35 : 0.35 }));
-    if (theme.brush) at16(theme.brush, (o, v, i) => s.brush(b + o, 0.24 * num(v), { x: i % 2 ? 0.3 : -0.3 }));
+    if (theme.brush) at16(theme.brush, (o, v, i) => s.brush(b + o, 0.24 * (theme.sing || 1) * num(v), { x: i % 2 ? 0.3 : -0.3 }));
     /* A heart: two soft thumps on every beat. */
     if (theme.heart) for (let q = 0; q < 4; q++) { s.drum(b + q, 74, 0.15, { half: 0.06, tap: 0.03 }); s.drum(b + q + 0.27, 62, 0.1, { half: 0.07, tap: 0.02 }); }
     if (theme.beat) for (let q = 0; q < 8; q++) s.brush(b + q / 2 + 0.25, 0.12, { x: 0.3 });

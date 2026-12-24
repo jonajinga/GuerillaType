@@ -1488,6 +1488,18 @@ const SOUND = {
           guide: "sound-settings",
           oldNames: [],
         },
+        "pref-gameMusic": {
+          label: "Game music",
+          hint: "Follows how the round goes. It stops while a background sound plays.",
+          guide: "sound-settings",
+          oldNames: [],
+        },
+        "pref-gameMusicVolume": {
+          label: "Game music volume",
+          hint: null,
+          guide: "sound-settings",
+          oldNames: [],
+        },
         } : {}),
       },
     },

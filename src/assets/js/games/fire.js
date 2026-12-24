@@ -29,6 +29,7 @@ import { ELDERS } from "./fire-lines.js";
 import sounds from "./fire-sounds.js";
 import { loadWords, commonWords, listWords, fits, letters, makePicker, typesLetter } from "./words.js";
 import { PACE } from "./pace.js";
+import { FIRE } from "./score/themes.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const same = (typed, want) => typed === want || typesLetter(typed, want);
@@ -101,6 +102,7 @@ function seededPick(words, rand) {
 export default {
   id: "fire",
   sounds,
+  score: (mode) => (mode === "calm" ? null : FIRE),
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyz ",
   /* The game board (lb/game-post.js): Tonight played again on this device
@@ -131,6 +133,10 @@ export default {
     const pick = drawn ? seededPick(words, drawn) : makePicker(words, { lang, useMissed: !listed });
     const typedEl = document.getElementById("gx-typed");
     const sound = (name, how) => api.sound(name, how);
+    /* While the music plays, a key is a note of its chord, with the spark under
+       it, and a word done is its root. Else a spark has no pitch. */
+    const RUN = [1, 3, 2, 4, 3, 5, 4, 2]; let ran = 0;
+    const tuned = (name, midi, how) => { const t = api.score && api.score.tones; if (t) api.sound(name, { ...how, shift: midi(t) - 69 }); return !!t; };
 
     stage.classList.add("gx-fire");
     stage.innerHTML = `<canvas class="gx-fire__wood"></canvas><div class="gx-fire__plates"></div>
@@ -253,9 +259,9 @@ export default {
         if (c.gnats) api.say(`Gnats: ${c.gnats.join(", ")}.`);
         else api.say(`${SEES[c.kind]}: ${c.text}.`);
       },
-      hit(c) { if (c) sound(own("spark"), { soft: 0.6, pan: panOf(c) }); else sound("hit"); },
+      hit(c) { const how = { pan: c ? panOf(c) : 0 }, sung = tuned("note", (t) => t[RUN[ran++ % 8]], how); if (c) sound(own("spark"), { soft: sung ? 0.3 : 0.6, ...how }); else if (!sung) sound("hit"); },
       slip() {},
-      gone({ c, late }) { wood.scatter(c, late); if (!c.gnats) sound(c.kind === "elder" ? "destroyBig" : "scatter", { pan: panOf(c) }); },
+      gone({ c, late }) { wood.scatter(c, late); if (!c.gnats) { ran = 0; tuned("root", (t) => t[1] - 12, { pan: panOf(c) }); sound(c.kind === "elder" ? "destroyBig" : "scatter", { pan: panOf(c) }); } },
       gnats({ c, letter, n }) {
         const at = wood.gnatPlaces({ ...c, gnats: [...c.gnats, ...Array(n).fill(letter)] });
         for (let i = 0; i < n; i++) { const [x, y] = at[at.length - 1 - i]; wood.pop(x, y); }
@@ -269,7 +275,7 @@ export default {
         api.say(`${mended ? "A log mended. " : ""}Wave over. ${cards.map((c) => `${c}: ${CARDS[c].does(s.has[c] || 0)}`).join(" ")}`);
       },
       take({ card }) { sound("upgrade"); title(card[0].toUpperCase() + card.slice(1), 1300); },
-      dawn() { sound("dawn"); title("Dawn", 4000); api.say("Dawn. The fire is still burning."); },
+      dawn() { if (!(api.score && api.score.tones)) sound("dawn"); title("Dawn", 4000); api.say("Dawn. The fire is still burning."); },
       out() { title("The fire is out", 4000); api.say("The fire is out."); },
     };
     const game = night({
@@ -347,6 +353,11 @@ export default {
           rows,
           ...(worst && worst[1] > 1 ? { tip: `You lost most logs to ${plural[worst[0]]}. ${TIP[worst[0]]}` } : {}),
         };
+      },
+      /* How near the nearest creature is, and how low the fire (score/music.js). */
+      mood() {
+        const on = s.phase === "wave", near = s.creatures.reduce((m, c) => Math.max(m, 1 - c.p / (game.light() * 1.45)), 0);
+        return { danger: on ? Math.min(1, near * 1.15 + (s.logs <= 2 ? 0.2 : 0)) : 0, progress: 0, last: on && (s.logs <= 1 || (s.wave === s.waves && s.creatures.some((c) => c.kind === "elder"))), over: s.phase === "dawn" ? true : s.phase === "out" ? false : undefined };
       },
       destroy() {
         stage.classList.remove("gx-fire");

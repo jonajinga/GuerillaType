@@ -2,7 +2,7 @@
 
 The owner, December 24, 2026: "evaluate how during runs of specific games we can use sound, like speeding up the music, to add intensity", and then "yes, make the trial page of three games".
 
-Nothing here is in the site. The trial is a private page, and its source is `plans/games-score/`. It waits for the owner to play it.
+The owner played the trial and said, "The scores are fantastic" (December 24, 2026). The first three games are built on `task/games-score`. The trial page's source is in the history, at `f80c56d6`.
 
 ## What was agreed
 
@@ -17,30 +17,35 @@ The beat never changes speed. "Quicker" is more notes on the same beat, so no te
 
 ## The shape
 
+It is `src/assets/js/games/score/`:
+
 | File | What it is |
 | --- | --- |
-| `notes.js` | The themes, and the notes and sounds of each layer. It touches no page, runs in a worker, and is measured in Node. |
-| `score.js` | The player. A game gives it numbers, and it decides what sounds, and on which beat. |
-| `measure.mjs` | Peaks, loudness, and the seam of every loop. |
-| `page/` | The trial page, a scripted typist, and the checks `key.mjs` (a key to its paint) and `mix.mjs` (what is heard, at 40, 80, and 120 wpm). |
+| `music.js` | What the shell and a game speak to, and the setting. Its top says how a game uses it. |
+| `player.js` | Lets the layers in and out, on the beat. Loaded when a round with music begins. |
+| `notes.js` | Writes a theme's layers as loops. It touches no page and runs in `worker.js`. |
+| `themes.js` | The themes. |
 
-A game says how the round stands, and no more:
+A game names its theme, and its round says how it stands:
 
 ```js
-api.score.follow({ danger: 0.7, progress: 0.4, last: false });
+score: (mode) => (mode === "calm" ? null : FIRE),
+mood: () => ({ danger: 0.7, progress: 0.4, last: false }),
 ```
 
 - `danger`, 0 to 1, lets the pulse in at 0.45 and out at 0.28, and says how loud it is.
 - `progress`, 0 to 1, adds a drum at each third, in a theme that has drums.
 - `last`, yes or no, brings the quicker beat and the bright line.
 
-The shell would do the rest: `ready()` at the press that starts a round, `key()` at each key, `word()` when a word is done, `hold()` for a pause, and `end(won)`.
+The shell does the rest.
 
-**Off the key's path.** Every layer is rendered in a worker while the start screen stands. All layers of a theme are of one length, and run together from one start, so a layer comes in by its loudness alone. A key makes no part of the score.
+**A long last.** At one heart the last layer sinks to two fifths after 30 seconds, by degrees, and rises again when danger does.
+
+**Off the key's path.** Every layer is rendered in a worker as the round begins. All layers of a theme are of one length and keep one count, so a layer comes in at its own place in the loop. Only the layers that are heard run. A key makes no part of the music.
 
 **In key.** The score says which of its four chords sounds, and the notes a key makes are taken from it. The key's own note is never held back for the beat. A finished word has a soft answer on the next half beat, and that is the part which falls in time.
 
-**It gives way.** It is silent under Mute all sounds and the Game sounds switch, which own the way out. `quiet()` is asked eight times a second whether a background sound of the person's own is playing. In the site it would have a switch of its own, on at first.
+**It gives way.** It is silent under Mute all sounds, and while a background sound of the person's own plays. It has a switch and a volume of its own in Settings, on at first. The speaker on a start screen turns the sounds and the music off together.
 
 **Never the only sign.** Each number is read from what the picture already shows: the creatures' places and the logs, the wind-up and the hearts, the two cars.
 
@@ -56,7 +61,7 @@ Each lair keeps the chords it has now, with a gait of its own.
 
 ## The other games
 
-| Game | What the score would do |
+| Game | What the music would do |
 | --- | --- |
 | Boss raid | As Boss Battle. The room holds the boss's health, so every seat hears the same drums. |
 | Tug of War | Danger is how near the water our front player stands. Last is the final pull. It has a drum now, and the score's would replace it. |
@@ -67,16 +72,7 @@ Each lair keeps the chords it has now, with a gait of its own.
 | Fireworks | None during a show, whose bursts are its music. A ground alone could be tried under the pauses. |
 | Typing Golf, Ciphers, Star by Star, One at a time in any game, and the picture stories | None. They have no clock, and quiet is part of them. |
 
-## Before it could go into the site
+## What is next
 
-1. The owner plays the trial and says whether the music helps or hurts their typing. No script can tell that.
-2. Hear it on a real phone. A phone's speaker has little under 200 Hz, and the pulse was written for that, but it was not heard on one.
-3. `score.js` and `notes.js` move to `src/assets/js/games/`, with one line in each game. The game-sounds gate would read the layers as well.
-4. A switch, Game music, in Settings and on the start screen, with its words in both builds and a line in the guide.
-5. A child's place would have it too. Nothing in it is among what a child's place leaves out (`src/_data/childAway.js`).
-
-## Open
-
-- **Should the last layer stay for a whole last life?** In Boss Battle one heart may last three minutes. The trial keeps it. If it tires, let it fall back to the pulse after thirty seconds.
-- **One switch or two?** Recommended: two. Someone may want the hits without the music.
-- **Which first?** Recommended: Typing Race, which is short and has one clear last stretch.
+1. Hear it on a real phone. A phone's speaker has little under 200 Hz. The pulse was written for that, but nobody has heard it on one.
+2. The other games in the table, one commit each, as their new art lands.

@@ -34,11 +34,11 @@ export function typingSoundChosen(prefs) {
   const p = prefs || {};
   return chosen(p.soundTheme) || chosen(p.bgSound) || (p.errorSoundAlone === true && p.errorSound !== "off");
 }
-/* Is there anything to hear at all? The games' sounds count: on unless
-   turned off, or their volume is at nothing. */
+/* Is there anything to hear at all? The games' sounds and their music count:
+   on unless turned off, or their volume is at nothing. */
 export function soundChosen(prefs) {
   const p = prefs || {};
-  return typingSoundChosen(p) || (GAME_SOUNDS && p.gameSounds !== false && p.gameSoundVolume !== 0);
+  return typingSoundChosen(p) || (GAME_SOUNDS && ((p.gameSounds !== false && p.gameSoundVolume !== 0) || (p.gameMusic !== false && p.gameMusicVolume !== 0)));
 }
 
 /* The fireworks on a new best have a sound of their own (fx/shell-sound.js).

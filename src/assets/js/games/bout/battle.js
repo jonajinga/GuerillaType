@@ -17,12 +17,12 @@
    after the word has been painted, never in the key itself. */
 import { createBattleStage } from "./battle-stage.js";
 import { boutSound, warmRoom } from "./sound.js";
+import { LAIR as PLACE } from "./places.js";
 import { figureSvgWith } from "../../og/figure.js";
 import { outfitSvgLoaded } from "../../og/outfit-lazy.js";
 import { parsePicture } from "../../og/picture.js";
 import { ownFigure } from "../own-figure.js";
 
-const PLACE = { typo: "press", slow: "hill", shift: "forge", back: "lock", dead: "belfry" };
 const LOUD = 0.7, SILENT = new Proxy({}, { get: () => () => {} });
 const count = (w) => [...w].length;
 /* The seats the game plays, by the color of their mark (util/racer-mark.js,
@@ -48,7 +48,7 @@ export async function createBattle(host, api, { calm = false, first, party = nul
     const b = gone || at === want ? null : api.soundBus();
     if (!b) return;
     if (snd) snd.stop(0.8);
-    snd = boutSound(b.c, PLACE[(at = want)], { out: b.out, level: LOUD });
+    snd = boutSound(b.c, PLACE[(at = want)], { out: b.out, level: LOUD, chordNow: api.score ? api.score.chord : undefined });
   }
   const soon = (then) => { if (at === want) return; clearTimeout(making); making = setTimeout(() => { make(); if (snd && then) then(); }, 24); };
   /* A round that stands still, paused or left, is silent. */

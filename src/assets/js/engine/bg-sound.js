@@ -45,7 +45,7 @@
    short fade where the browser lets it (bg-sound-ui.js, continueBg). A
    tab in the background keeps playing: the person chose it. No analytics
    event is sent, ever (question 37). */
-import { liveContext, existingContext, bgOutput, keySoundsOn } from "./audio-context.js";
+import { liveContext, existingContext, bgOutput, keySoundsOn, setBackgroundOn } from "./audio-context.js";
 import { bgById, BG_MUSIC, BG_DEFAULT_VOLUME, bgName, bgBy } from "./bg-catalog.js";
 import { bgOnAir, bgPiece } from "./bg-running.js";
 export { bgPiece };
@@ -70,6 +70,7 @@ const listeners = new Set();
 
 function emit() {
   const s = bgState();
+  setBackgroundOn(status === "playing" || status === "loading");
   for (const fn of listeners) { try { fn(s); } catch (e) { console.warn("[background sound]", e); } }
 }
 export function onBgChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }

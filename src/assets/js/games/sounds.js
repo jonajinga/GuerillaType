@@ -138,7 +138,7 @@ export function gamePlayer(own = {}, prefs = {}) {
     bus.connect(lim); lim.connect(level); level.connect(c.destination);
     return bus;
   }
-  function play(id, { combo = 0, soft = 1, pan = 0 } = {}) {
+  function play(id, { combo = 0, soft = 1, pan = 0, shift = null } = {}) {
     const spec = table[id];
     if (!spec || !on || volume <= 0 || !typed) return false;
     const c = liveContext();
@@ -155,8 +155,9 @@ export function gamePlayer(own = {}, prefs = {}) {
       out = p;
     }
     /* Up to a third of a semitone either way, so a run of one sound does
-       not rattle. */
-    render(c, out, spec, { combo, soft, shift: (Math.random() - 0.5) * 0.66, at: now });
+       not rattle. A sound that is a note of the music (`shift`, in
+       semitones) is played as it is. */
+    render(c, out, spec, { combo, soft, shift: shift ?? (Math.random() - 0.5) * 0.66, at: now });
     stats.played++; stats.last = id;
     return true;
   }

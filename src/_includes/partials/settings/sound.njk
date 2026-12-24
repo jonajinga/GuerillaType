@@ -47,6 +47,9 @@
     {%- if site.gameSounds %}
     {{ row.toggle("pref-gameSounds", { checked: true }) }}
     {{ row.range("pref-gameSoundVolume", { min: 0, max: 100, step: 5, value: 30 }) }}
+    {#- And their music (games/score/music.js). -#}
+    {{ row.toggle("pref-gameMusic", { checked: true }) }}
+    {{ row.range("pref-gameMusicVolume", { min: 0, max: 100, step: 5, value: 30 }) }}
     {%- endif %}
   {{ row.endgroup("sounds") }}
 
