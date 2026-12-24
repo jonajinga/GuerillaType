@@ -8,6 +8,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
 - What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
+- Watch it again: the acts, played back in 13 seconds, show one shell in every 0.4 s, where a quick show had sent up twenty in a second. `fireworks-flash` counts the show played again too (a last word, `again`).
 
 ## Release 933: All Hands, alone (2026-12-24)
 

@@ -429,7 +429,10 @@ async function replay(box, done, btn) {
   const sky = (again = createShow(frame, { place: art, id: done.place, reduced: reducedMotion() }));
   const list = done.record, t0 = list[0].t, end = list[list.length - 1].t, first = list.find((e) => e.finale), cut = first ? first.t : end;
   const at = (e) => (e.finale ? REPLAY_ACTS_S + 0.4 + ((e.t - cut) / Math.max(0.01, end - cut)) * REPLAY_FINALE_S : ((e.t - t0) / Math.max(0.01, cut - t0)) * REPLAY_ACTS_S);
-  const due = list.map((e) => ({ e, t: 0.4 + at(e) }));
+  /* A quick show in 13 seconds is twenty shells in a second, more than a small
+     sky can hold without flashing. So the acts show one in every 0.4 s. */
+  let sent = -1;
+  const due = list.map((e) => ({ e, t: 0.4 + at(e) })).filter(({ e, t }) => { if (e.finale || e.kind !== "throw") return true; if (t < sent + 0.4) return false; sent = t; return true; });
   let i = 0, t = 0, before = performance.now(), over = 0.4 + REPLAY_ACTS_S + REPLAY_FINALE_S + 2.5;
   btn.textContent = "Watch from the start";
   frame.scrollIntoView({ block: "nearest", behavior: "instant" });
