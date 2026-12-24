@@ -7,20 +7,28 @@
      s.set(name, 0..1)    how much of one of the ground's layers is heard
      s.note(...), s.tap(...)   the two voices the games are written with
 
-   Everything goes through one compressor. No more than 18 voices at once. */
-import { audioContext } from "../../src/assets/js/engine/audio-context.js";
+   On the site the shell's player gives the way out (`bus`, api.soundBus): its
+   switch, its volume, and its rule that nothing plays before the first key.
+   alive() is called each frame; when the frames stop, as in a pause, the
+   ground fades by itself, and it comes back with them.
 
-export function createSound({ on = true, level = 0.58 } = {}) {
+   Everything goes through one compressor. No more than 18 voices at once. */
+import { audioContext } from "../../engine/audio-context.js";
+
+export function createSound({ on = true, level = 0.58, bus: given = null } = {}) {
+  let waiting = null, hush = 0, quiet = false, armed = 0;
   let c = null, bus = null, out = null, air = null, layers = {}, live = 0, noise = null;
   function open() {
+    if (given) { const b = given(); if (!b) return null; if (c === b.c) return c; c = b.c; bus = b.out; airOf(); return c; }
     if (c) return c; c = audioContext(); if (!c) return null;
     out = c.createGain(); out.gain.value = on ? level : 0; const lim = c.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.2;
-    bus = c.createGain(); bus.connect(lim); lim.connect(out); out.connect(c.destination);
+    bus = c.createGain(); bus.connect(lim); lim.connect(out); out.connect(c.destination); airOf(); return c;
+  }
+  function airOf() {
     noise = c.createBuffer(1, c.sampleRate * 3, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     /* Open air: a short dark echo. */
     const n = Math.floor(c.sampleRate * 1.6), b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const q = b.getChannelData(ch); let low = 0; for (let i = 0; i < n; i++) { const s = i / c.sampleRate; low += ((Math.random() * 2 - 1) - low) * (0.5 * Math.exp(-s * 4) + 0.05); q[i] = low * Math.exp(-s * 3.6) * Math.min(1, s * 80); } }
     const v = c.createConvolver(); v.buffer = b; air = c.createGain(); air.gain.value = 0.5; air.connect(v); v.connect(bus);
-    return c;
   }
   const ready = () => { if (!on) return false; if (!open()) return false; if (c.state === "suspended") c.resume(); return live < 18; };
   const place = (node, pan, wet) => { let last = node; if (pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); node.connect(p); last = p; } last.connect(bus); if (wet) { const q = c.createGain(); q.gain.value = wet; last.connect(q); q.connect(air); } };
@@ -38,7 +46,7 @@ export function createSound({ on = true, level = 0.58 } = {}) {
   /* The ground: { name: { hz, q, type, peak, swell: [hz, depth] } } of noise,
      or { chord: [hz], peak } of soft tones. */
   function start(ground) {
-    stop(); if (!on || !open()) return; if (c.state === "suspended") c.resume();
+    waiting = ground; stop(); if (!on || !open()) return; waiting = null; if (c.state === "suspended") c.resume();
     for (const [name, d] of Object.entries(ground)) {
       const e = c.createGain(), stops = []; e.gain.value = 0.0001; e.gain.setTargetAtTime(d.peak * (d.from ?? 1), c.currentTime, 1.2); e.connect(bus);
       const swell = (param, hz, depth) => { const o = c.createOscillator(), k = c.createGain(); o.frequency.value = hz; k.gain.value = depth; o.connect(k); k.connect(param); o.start(); stops.push(o); };
@@ -47,9 +55,15 @@ export function createSound({ on = true, level = 0.58 } = {}) {
       layers[name] = { e, stops, peak: d.peak };
     }
   }
-  function stop(fade = 0.5) { for (const l of Object.values(layers)) { l.e.gain.setTargetAtTime(0.0001, c.currentTime, fade / 3); for (const s of l.stops) s.stop(c.currentTime + fade + 0.1); } layers = {}; }
+  function stop(fade = 0.5) { for (const l of Object.values(layers)) { l.e.gain.setTargetAtTime(0.0001, c.currentTime, fade / 3); for (const s of l.stops) s.stop(c.currentTime + fade + 0.1); } layers = {}; clearTimeout(hush); quiet = false; }
+  function alive() {
+    if (waiting) start(waiting);
+    if (quiet) { quiet = false; for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(Math.max(0.0001, l.peak * (l.now ?? 1)), c.currentTime, 0.3); }
+    const at = performance.now(); if (at - armed < 150 && armed) return; armed = at;
+    clearTimeout(hush); hush = setTimeout(() => { quiet = true; armed = 0; for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(0.0001, c.currentTime, 0.08); }, 400);
+  }
   return {
-    note, tap, start, stop, set(name, k, secs = 0.6) { const l = layers[name]; if (l) l.e.gain.setTargetAtTime(Math.max(0.0001, l.peak * k), c.currentTime, secs); },
+    note, tap, start, stop, alive, set(name, k, secs = 0.6) { const l = layers[name]; if (!l || (l.now !== undefined && Math.abs(l.now - k) < 0.04)) return; l.now = k; if (!quiet) l.e.gain.setTargetAtTime(Math.max(0.0001, l.peak * k), c.currentTime, secs); },
     turn(v) { on = v; if (out) out.gain.setTargetAtTime(on ? level : 0, c.currentTime, 0.05); }, get on() { return on; }, get context() { return c; },
   };
 }

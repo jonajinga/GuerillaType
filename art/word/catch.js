@@ -4,9 +4,9 @@
    what lands. */
 import { loadWords, makePicker, typesLetter, firstKey } from "../../src/assets/js/games/words.js";
 import { makeRound, multiplier, points, POWER, ROUND_MS, LIVES, catchMost, pacedMost } from "../../src/assets/js/games/catch-rules.js";
-import { openOrchard } from "./catch-scene.js";
-import { fruitFor, GROUND } from "./orchard.js";
-import { scale, walker } from "./sound.js";
+import { openOrchard } from "../../src/assets/js/games/word/catch-scene.js";
+import { fruitFor, GROUND } from "../../src/assets/js/games/word/orchard.js";
+import { scale, walker } from "../../src/assets/js/games/word/sound.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 /* G major, five notes, on a thing like a thumb piano. */

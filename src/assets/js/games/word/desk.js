@@ -1,8 +1,8 @@
 /* Ciphers' first place: a desk at a window, late on a winter's night. Five
    beacons stand on the hills outside, from near to far; each message that is
    read lights the next. */
-import { house, poly, shade, pine, TAU } from "../../src/assets/js/games/scenery/kit.js";
-import { hills } from "../../src/assets/js/games/scenery/parts.js";
+import { house, poly, shade, pine, TAU } from "../scenery/kit.js";
+import { hills } from "../scenery/parts.js";
 
 const NIGHT = { hour: "night", season: "winter", sky: ["#0a1330", "#1c2c58", "#465a8c"], haze: "#33487a", on: [0.62, 0.58, 0.6], lamps: 1, stars: 1 };
 const EVEN = { hour: "dusk", season: "winter", sky: ["#26407e", "#6f79ae", "#e0a9a0"], haze: "#8088b4", on: [0.78, 0.72, 0.72], lamps: 1, stars: 0.4 };
@@ -15,7 +15,7 @@ export const BEACON = (r, i) => { const w = r.x1 - r.x0, q = [[0.36, 30, 1], [0.
 const brass = (c, x, y, w, h) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, "#8a6420"); g.addColorStop(0.32, "#f0cf7e"); g.addColorStop(0.6, "#b88a34"); g.addColorStop(1, "#6e4c16"); c.fillStyle = g; c.fillRect(x, y, w, h); };
 function books(p, x, y, list) { const c = p.c; let a = x; for (const [w, h, k] of list) { p.f(k); c.fillRect(a, y - h, w, h); p.f(shade(k, 1.35)); c.fillRect(a, y - h, 1.8, h); p.f("#d9b65c"); c.fillRect(a + 2.4, y - h + 6, w - 4.4, 1.6); c.fillRect(a + 2.4, y - 9, w - 4.4, 1.6); a += w + 0.8; } }
 export const deskPlace = (dark) => ({ H, half }) => { const r = room(half, H), D = r.edge; return {
-  seed: 23, moon: [0.5 + (r.x1 - 74) / (half * 2), 0.075],
+  seed: 23, flat: true, still: true, moon: [0.5 + (r.x1 - 74) / (half * 2), 0.075],
   lights: { first: dark ? NIGHT : EVEN, dawn: DAWN },
   behind: [
     { up: 0, far: 0.62, tall: Math.ceil(H), paint(p) { const c = p.c, k = ["#dfe8f4", "#cfdcec", "#b9c9de"]; for (const [i, y, bow] of [[0, 92, 12], [1, 74, 10], [2, 50, 14]]) { p.f(k[2 - i]); c.beginPath(); c.moveTo(-p.half, D); for (let x = -p.half; x <= p.half + 8; x += 8) c.lineTo(x, r.sill - y - bow * Math.sin(x / (120 - i * 20) + i * 2.1)); c.lineTo(p.half, D); c.fill(); } } },
@@ -46,9 +46,12 @@ export function paintDesk(g, k, r, half, H, lamps) {
   g.strokeStyle = k("#573420"); g.lineWidth = 1.2; g.globalAlpha = 0.5; g.beginPath(); for (let i = 0; i < 44; i++) { const y = D + 8 + rnd() ** 1.2 * -D, x = -half + rnd() * half * 2, l = 60 + rnd() * 190; g.moveTo(x, y); g.bezierCurveTo(x + l * 0.3, y + 4, x + l * 0.7, y - 4, x + l, y + 1); } g.stroke(); g.globalAlpha = 1;
   /* The pool of lamplight. */
   const [lx, ly] = r.lamp; g.save(); g.beginPath(); g.rect(-half - 2, D, half * 2 + 4, -D + 4); g.clip(); g.translate(lx - 40, ly + 90); g.scale(1, 0.56); const q = g.createRadialGradient(0, 0, 0, 0, 0, 640); q.addColorStop(0, `rgba(255,206,122,${0.6 * lamps})`); q.addColorStop(0.45, `rgba(255,186,98,${0.24 * lamps})`); q.addColorStop(1, "rgba(255,170,80,0)"); g.globalCompositeOperation = "lighter"; g.fillStyle = q; g.fillRect(-900, -640, 1800, 1500); g.restore();
+  paintLamp(g, r);
+}
+export function paintLamp(g, r) {
+  const [lx, ly] = r.lamp;
   /* The lamp: a brass foot and stem, and a green glass shade lit from in it. */
   g.fillStyle = "rgba(20,10,6,.4)"; g.beginPath(); g.ellipse(lx, ly + 4, 46, 9, 0, 0, TAU); g.fill(); brass(g, lx - 34, ly - 6, 68, 9); g.beginPath(); g.ellipse(lx, ly - 6, 34, 7, 0, 0, TAU); g.fillStyle = "#e8c36c"; g.fill(); brass(g, lx - 4, ly - 104, 8, 98); g.fillStyle = "#f0cf7e"; g.beginPath(); g.arc(lx, ly - 34, 7, 0, TAU); g.fill();
   const sh = (a) => { g.beginPath(); g.moveTo(lx - 64, ly - 96); g.quadraticCurveTo(lx - 58 + a, ly - 136, lx - 26 + a, ly - 142); g.lineTo(lx + 26 - a, ly - 142); g.quadraticCurveTo(lx + 58 - a, ly - 136, lx + 64, ly - 96); g.closePath(); }; g.fillStyle = "#1c6b4c"; sh(0); g.fill(); g.fillStyle = "#2f9468"; g.beginPath(); g.moveTo(lx - 64, ly - 96); g.quadraticCurveTo(lx - 58, ly - 136, lx - 26, ly - 142); g.lineTo(lx - 2, ly - 142); g.quadraticCurveTo(lx - 34, ly - 132, lx - 38, ly - 96); g.fill(); g.fillStyle = "#8fdcb0"; g.beginPath(); g.ellipse(lx - 40, ly - 122, 4, 11, 0.6, 0, TAU); g.fill();
   g.fillStyle = "#ffe9b0"; g.beginPath(); g.ellipse(lx, ly - 96, 64, 7, 0, 0, TAU); g.fill(); brass(g, lx - 9, ly - 150, 18, 9);
 }
-export { hills };

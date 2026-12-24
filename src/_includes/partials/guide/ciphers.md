@@ -15,7 +15,7 @@
 
 A dispatch is a short sentence, a proverb or a line of the game's own, in a cipher: each letter stands for another, and the same cipher letter always stands for the same plain letter. Each cipher letter is shown small, under the place its plain letter goes. Some letters are given at the start.
 
-Type the sentence from its start, its letters and its spaces. Punctuation is passed over, and capitals do not matter. Type the right letter where one is still hidden, and it shows in every place that cipher letter stands. A key under the sentence lists the pairs found so far.
+Type the sentence from its start, its letters and its spaces. Punctuation is passed over, and capitals do not matter. Type the right letter where one is still hidden, and it shows in every place that cipher letter stands. A machine under the sentence has a drum for each cipher letter, and a drum turns to its plain letter when you find it. Each dispatch you decode lights a beacon outside the window.
 
 ### How a round of Ciphers begins and ends
 

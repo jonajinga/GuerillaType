@@ -9,10 +9,19 @@
 
    Each falling word is one element, moved by `transform` alone. Its
    place is kept as fractions of the stage (xf across, p down), so a
-   resize or a turn of the phone moves nothing a player is reading. */
+   resize or a turn of the phone moves nothing a player is reading.
+
+   THE STAGE is an orchard (games/word/orchard.js and catch-scene.js, to the
+   standard in plans/games-art.md): a word hangs on a tag and its fruit
+   under it, which the player's own gorilla catches from a cart. The scene is
+   told what happened and knows no rule. It loads as a round begins. In
+   Defuse the fruit hangs on a thread, and falls when the bar runs out. The
+   evening comes on with the round. The scene's sound is games/word/sound.js,
+   through the shell's own switch and volume. */
 
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { icon } from "../util/icons.js";
+import { onDark } from "./word/stage.js";
 import { makeRound, multiplier, points, POWER, SPRINT_MS, ROUND_MS, LIVES, catchMost, pacedMost } from "./catch-rules.js";
 
 export { POWER, SPRINT_MS, multiplier, points };
@@ -20,8 +29,16 @@ export { POWER, SPRINT_MS, multiplier, points };
 const nWords = (n) => `${n} ${n === 1 ? "word" : "words"}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/* G major, five notes, on a thing like a thumb piano. */
+const WOOD = [[1, 1, 1], [2.98, 0.22, 0.35], [5.9, 0.08, 0.16]];
+const GROUND_SOUND = { wind: { hz: 420, q: 0.3, peak: 0.1, swell: [0.09, 0.45], sweep: 160 }, leaves: { hz: 3600, q: 0.6, type: "bandpass", peak: 0.024, swell: [0.17, 0.6] }, crickets: { hz: 4700, q: 22, type: "bandpass", peak: 0.09, from: 0, swell: [7.5, 0.5] }, hum: { chord: [98, 146.8], peak: 0.06 } };
+/* How long the evening takes in a round with no end. */
+const EVENING_MS = 180000;
+
 export default {
   id: "catch",
+  /* The basket's own knock; the notes are the scene's. */
+  sounds: { catch: { ms: 160, make: (v) => { v.noise({ band: 620, ms: 60, peak: 0.16 }); v.tone({ from: 392, to: 400, ms: 140, peak: 0.16, wave: "triangle" }); } } },
   needed: "abcdefghijklmnopqrstuvwxyz",
   lineHint: "Type a falling word",
   consts: { POWER, SPRINT_MS, ROUND_MS, LIVES },
@@ -34,7 +51,8 @@ export default {
   startSay: (mode) => (mode.startsWith("defuse") ? "One word at a time." : "Words fall from the top."),
 
   async create(api, mode) {
-    const { words, lang } = await loadWords("catch");
+    const [{ words, lang }, { openOrchard }, { fruitFor, GROUND }, { createSound, scale, walker }, { loadMe }] = await Promise.all([loadWords("catch"), import("./word/catch-scene.js"), import("./word/orchard.js"), import("./word/sound.js"), import("./word/me.js")]);
+    await loadMe();
     const pick = makePicker(words, { lang });
     const stage = api.stage;
     let W = api.width, H = api.height, fs = 20;
@@ -47,12 +65,19 @@ export default {
 
     stage.classList.add("gx-catch");
     stage.dataset.mode = mode;
-    stage.innerHTML = `<div class="gx-catch__ground" aria-hidden="true"></div>`
+    stage.innerHTML = `<div class="gx-catch__place" aria-hidden="true"></div>`
       + `<div class="gx-catch__banner" hidden></div>`;
-    const ground = stage.querySelector(".gx-catch__ground");
+    const scene = openOrchard(stage.querySelector(".gx-catch__place"), { dark: onDark(), reduced: api.reduced }), st = scene.st;
+    const S = createSound({ bus: api.soundBus, level: 1 }), N = scale(196, [0, 2, 4, 7, 9]), walk = walker(11);
+    let root = 0;
+    S.start(GROUND_SOUND);
     const banner = stage.querySelector(".gx-catch__banner");
 
-    const widthOf = (text) => text.length * 0.6 * fs + 16;
+    const widthOf = (text) => text.length * 0.6 * fs + 27;
+    /* A tag is this tall, and its fruit hangs so far below it. */
+    const tagH = () => fs * 1.55 + (single ? 16 : 0);
+    const radius = (w) => (15 + Math.min(9, w.text.length)) * Math.max(1, scene.unit() * 0.9) * (single ? 1.5 : 1);
+    const mark = (w, x, y) => Object.assign(w.f, { x: st.x(x), y: st.y(y + tagH()), r: radius(w), aim: w === target });
     const most = () => (api.pace && !single ? pacedMost(W) : catchMost(W));
     const live = () => round.live;
 
@@ -67,12 +92,16 @@ export default {
       const ww = widthOf(w.text);
       if (single) {
         const x = Math.max(4, (W - ww) / 2);
-        w.el.style.transform = `translate3d(${x}px, ${Math.round(H * 0.32)}px, 0)`;
+        const y = Math.round(Math.min(H * 0.32, H - 40 - tagH() - radius(w) * 3 * st.S));
+        w.el.style.transform = `translate3d(${x}px, ${Math.max(4, y)}px, 0)`;
+        mark(w, x + ww / 2, Math.max(4, y));
+        w.f.hangs = tagH() / st.S;
         return;
       }
       const x = 4 + w.xf * Math.max(0, W - ww - 8);
-      const y = w.p * Math.max(0, H - fs * 1.9);
+      const y = w.p * Math.max(0, H + (GROUND + 12) * st.S - tagH() - radius(w) * 2.35 * st.S);
       w.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      mark(w, x + ww / 2, y);
     }
 
     function draw(w, typed) {
@@ -114,10 +143,6 @@ export default {
       stage.appendChild(f);
       setTimeout(() => f.remove(), 700);
     }
-    const hitMark = (node) => {
-      node.classList.remove("is-hit");
-      if (!api.reduced) { void node.offsetWidth; node.classList.add("is-hit"); }
-    };
     /* Where a word is across the stage, as a sound's place: -0.6 to 0.6. */
     const panOf = (w) => (single ? 0 : (w.xf - 0.5) * 1.2);
 
@@ -128,6 +153,8 @@ export default {
         el.className = "gx-fall" + (w.power ? " gx-fall--power" : "") + (single ? " gx-fall--single" : "");
         if (!single) w.xf = clearPlace(w.text);
         w.el = el;
+        w.f = { kind: w.power ? "apple" : fruitFor([...w.text].length), power: w.power, seed: Math.random() * 6 };
+        S.tap(2600, { ms: 90, peak: 0.05, q: 0.8, pan: panOf(w) });
         draw(w, 0);
         stage.appendChild(el);
         place(w);
@@ -142,8 +169,10 @@ export default {
         drop(w, "miss");
         if (wasTarget) { api.setBuffer(""); api.nextKey(null); }
         api.lost(w.text);
-        api.sound("life", { soft: sprint ? 0.5 : 1 });
-        hitMark(ground);
+        api.sound("life", { soft: sprint ? 0.3 : 0.6 });
+        scene.missed(w.f);
+        S.tap(130, { ms: 170, peak: 0.8, q: 0.7, to: 60, type: "lowpass", pan: panOf(w) });
+        for (const q of [0, 170]) S.tap(1050, { ms: 110, peak: 0.2, q: 5, at: 900 + q, to: 720 });
         api.say(sprint ? `Missed ${w.text}.` : `Missed ${w.text}. ${round.lives} ${round.lives === 1 ? "life" : "lives"} left.`);
         paintHud();
       } else if (what === "thaw") {
@@ -151,6 +180,7 @@ export default {
         banner.hidden = true;
       } else if (what === "over") {
         over = true;
+        for (const o of live()) { o.el.remove(); }
         paintHud();
         if (w === "won") { won = true; api.end({ won: true, title: `You lasted ${ROUND_MS / 1000} seconds` }); }
         else if (w === "time") api.end({ title: "Time is up" });
@@ -165,7 +195,13 @@ export default {
       if (single) gain += Math.round(gain * 0.5 * Math.max(0, w.left / w.total));
       gain = Math.round(gain * api.weight);
       score += gain;
-      api.sound(w.power ? "power" : w.text.length >= 8 ? "destroyBig" : "destroy", { combo, pan: panOf(w) });
+      /* Three notes of a chord, higher as the combo grows, then the fruit in
+         the crate. */
+      api.sound("catch", { soft: 0.7, pan: panOf(w) });
+      root = (root + [0, 3, 1, 2][combo % 4]) % 5;
+      [0, 2, 4].forEach((s, i) => S.note(N(root + s + Math.min(4, Math.floor(combo / 5))), { ms: 620, peak: 0.22, at: i * 38, parts: WOOD, pan: panOf(w), wet: 0.5 }));
+      const thup = () => S.tap(300, { ms: 90, peak: 0.5, q: 1.2, to: 150 });
+      scene.caught({ ...w.f, streak: combo, land: thup });
       float(w, "+" + gain);
       const also = round.caught(w);
       drop(w, "caught");
@@ -178,6 +214,7 @@ export default {
         for (const o of also) {
           score += Math.round(points(o.text, combo) * POWER.CLEAR_PAYOUT * api.weight);
           drop(o, "caught");
+          scene.caught({ ...o.f, streak: combo, land: thup });
         }
         api.say(also.length ? `Clear. ${nWords(also.length)} caught.` : "Clear.");
       }
@@ -189,6 +226,8 @@ export default {
       target = w;
       if (w) w.el.classList.add("is-target");
     }
+    /* Each right key plucks a note, and shakes the fruit. */
+    function pluck(w) { S.note(N(walk(combo) + 5), { ms: 260, peak: 0.2, parts: WOOD, pan: panOf(w), wet: 0.35 }); scene.typed(w.f); }
     const held = () => (target && live().includes(target) ? target : null);
 
     return {
@@ -198,7 +237,8 @@ export default {
       },
       resize(w, h) {
         W = w; H = h;
-        fs = Math.round(Math.max(20, Math.min(30, W / 32)));
+        scene.resize(w, h);
+        fs = Math.round(Math.max(20, Math.min(30, W / 36)));
         if (single) fs = Math.round(Math.max(26, Math.min(48, W / 14)));
         stage.style.setProperty("--gx-word", fs + "px");
         for (const o of live()) place(o);
@@ -209,26 +249,38 @@ export default {
         if (round.frozenMs > 0) banner.querySelector("span").textContent = `Frozen ${Math.ceil(round.frozenMs / 1000)}s`;
         for (const w of live()) {
           if (!single) { place(w); continue; }
+          w.f.late = w.left / w.total < 0.3;
           if (w.fill) w.fill.style.transform = `scaleX(${Math.max(0, w.left / w.total).toFixed(3)})`;
           w.el.classList.toggle("is-late", w.left / w.total < 0.3);
         }
         if (sprint) paintHud();
+        const came = Math.min(1, api.gameMs / (timed ? round.lasts : EVENING_MS));
+        scene.evening(Math.max(0, (came - 0.12) / 0.8));
+        S.alive();
+        S.set("crickets", came);
+        scene.frame(dt / 1000, { fruit: live().map((w) => w.f), frozen: round.frozenMs > 0 });
       },
+      /* The round is over: a moment to see how it went, before the card. */
+      finale(out) { if (out.quit) return 0; scene.finish({ won: !!out.won || sprint }); return api.reduced ? 700 : 2400; },
+      finaleFrame(dt) { S.alive(); scene.frame(dt / 1000); },
       key(ch, buf) {
+        st.key();
         if (!buf) {
           if (ch === " ") return "ignore";
           const w = live().find((o) => typesLetter(ch, o.text[0]));
-          if (!w) { combo = 0; paintHud(); return "bad"; }
+          if (!w) { combo = 0; paintHud(); scene.wrong(); return "bad"; }
           lock(w);
           if (w.text.length === 1) { catchWord(w); return "done"; }
           draw(w, 1);
+          pluck(w);
           return "ok";
         }
         const w = held();
         if (!w) return "bad";
-        if (!typesLetter(ch, w.text[buf.length])) { combo = 0; paintHud(); return "bad"; }
+        if (!typesLetter(ch, w.text[buf.length])) { combo = 0; paintHud(); scene.wrong(); return "bad"; }
         if (buf.length + 1 === w.text.length) { catchWord(w); return "done"; }
         draw(w, buf.length + 1);
+        pluck(w);
         return "ok";
       },
       want: (buf) => { const w = held(); return w ? w.text[buf.length] : null; },
@@ -252,13 +304,14 @@ export default {
           rows,
         };
       },
-      destroy() { stage.classList.remove("gx-catch", "is-frozen"); },
+      destroy() { S.stop(); scene.remove(); stage.classList.remove("gx-catch", "is-frozen"); },
       snapshot() {
         const c = round.counts;
         return {
           score, ...c, lives: round.lives, combo, bestCombo, defused: single ? c.caught : 0,
           frozen: round.frozenMs > 0, frozenMs: round.frozenMs,
           target: held() ? target.text : null,
+          scene: scene.snapshot(),
           words: live().map((w) => ({ text: w.text, p: w.p, power: w.power, left: w.left, total: w.total })),
         };
       },

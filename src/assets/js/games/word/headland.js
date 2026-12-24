@@ -2,8 +2,8 @@
    storm, and a small steamer that is coming home by its light. Four lights:
    the dark, a lighter hour that shows as the storm lifts, the sky lit from
    behind by lightning, and the morning after. */
-import { rocks } from "../../src/assets/js/games/scenery/parts.js";
-import { house, pane, poly, shade, TAU } from "../../src/assets/js/games/scenery/kit.js";
+import { rocks } from "../scenery/parts.js";
+import { house, pane, poly, shade, TAU } from "../scenery/kit.js";
 
 const DARK = { hour: "night", sky: ["#070b18", "#121c33", "#27405a"], haze: "#223750", on: [0.3, 0.36, 0.5], lamps: 1, stars: 0 };
 const LIFT = { hour: "dusk", sky: ["#1b2c50", "#3f6383", "#9db7ac"], haze: "#577a8c", on: [0.52, 0.6, 0.7], lamps: 0.9, stars: 0 };

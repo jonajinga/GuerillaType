@@ -13,11 +13,11 @@
 
 ### What you do in Catch the Word
 
-Words fall. Type the first letter of one and it is picked, and you finish it letter by letter. No two words on screen start with the same letter, so the first letter always picks one word. The word is caught the moment you type its last letter, and nothing needs pressing after it.
+You are in an orchard, and each word hangs from the boughs with a fruit under it. The longer the word, the larger the fruit. Type the first letter of one and it is picked, and you finish it letter by letter, while your gorilla brings its cart beneath to catch the fruit. No two words on screen start with the same letter, so the first letter always picks one word. The word is caught the moment you type its last letter, and nothing needs pressing after it.
 
 ### How a round of Catch the Word begins and ends
 
-Choose a mode and press **Start**. A countdown of 3, 2, 1 runs, and then the words fall. In Classic and Defuse you have three lives, and a landed word costs one. Keep a life for 90 seconds and you have won. Sprint ends when 60 seconds are up. Pause, then **End round**, ends it early, and the round is scored as it stands.
+Choose a mode and press **Start**. A countdown of 3, 2, 1 runs, and then the words fall. The evening comes on as you play. In Classic and Defuse you have three lives, and a landed word costs one. Keep a life for 90 seconds and you have won. Sprint ends when 60 seconds are up. Pause, then **End round**, ends it early, and the round is scored as it stands.
 
 ### Choosing a pace and a length
 

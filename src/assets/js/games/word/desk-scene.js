@@ -2,15 +2,15 @@
    pendulum, steam from a cup, a cat's breath, and the gorilla across the desk,
    who looks up when a message is read. */
 import { createStage, glow, ease } from "./stage.js";
-import { deskPlace, room, BEACON, paintDesk } from "./desk.js";
-import { gorilla } from "./figure.js";
-import { TAU } from "../../src/assets/js/games/scenery/kit.js";
+import { deskPlace, room, BEACON, paintDesk, paintLamp } from "./desk.js";
+import { gorilla } from "./me.js";
+import { TAU } from "../scenery/kit.js";
 
 export function openDesk(box, { dark = false, reduced = false } = {}) {
-  const st = createStage(box, { place: deskPlace(dark), reduced }), k = st.k, T = 212, lit = "#ffbf6a";
+  const st = createStage(box, { place: (o) => ({ ...deskPlace(dark)(o), after: (g, paint) => { const q = room(o.half, o.H); paintDesk(g, paint, q, o.half, o.H, 1); pile(g); } }), reduced }), k = st.k, T = 212, lit = "#ffbf6a";
   const me = { sit: gorilla(T, { view: "front", lit }), up: gorilla(T, { view: "front", pose: "throw", lit }), glad: gorilla(T, { view: "front", pose: "throw", face: "grin", lit }) };
-  const table = st.patch(), alive = st.patch(); let r = room(200, 700), t = 0, fires, read, nod, done, piled, paintedAt = "";
-  function reset() { fires = 0; read = -9; nod = 0; done = null; piled = 0; paintedAt = ""; st.forget(); }
+  const pane = st.patch(), alive = st.patch(); let r = room(200, 700), t = 0, fires, read, nod, done, piled;
+  function reset() { fires = 0; read = -9; nod = 0; done = null; piled = 0;  st.forget(); }
   reset();
   function snow(g) { if (reduced) return; g.save(); g.beginPath(); g.rect(r.x0, r.top, r.x1 - r.x0, r.sill - r.top); g.clip(); g.fillStyle = k("#f2f7ff"); const w = r.x1 - r.x0, h = r.sill + st.H; for (let i = 0; i < 46; i++) { const a = (i * 0.618) % 1, b = (i * 0.377) % 1, y = -st.H + ((a + t * (0.05 + b * 0.05)) % 1) * h, x = r.x0 + ((b * 1.7 + t * 0.008 + Math.sin(t * 0.5 + i) * 0.012) % 1) * w; g.globalAlpha = 0.5 + b * 0.5; g.beginPath(); g.arc(x, y, 0.9 + b * 1.5, 0, TAU); g.fill(); } g.restore(); }
   function beacon(g, i) {
@@ -32,21 +32,22 @@ export function openDesk(box, { dark = false, reduced = false } = {}) {
 
   function frame(dt) {
     t += dt; nod = ease(nod, 0, dt, 3);
-    st.frame(dt, (g) => {
-      snow(g); for (let i = 4; i >= 0; i--) beacon(g, i);
-    });
-    const key = [st.w, st.h, piled, st.lamps.toFixed(1)].join(), half = st.half, H = st.H;
-    if (key !== paintedAt) { paintedAt = key; table.draw(-half, r.edge - 130, half * 2, 130 - r.edge, (g) => { paintDesk(g, k, r, half, H, 1); pile(g); }); }
+    st.frame(dt, () => {});
+    const half = st.half, H = st.H;
+    /* The window, by itself: what is outside it, and its own bars again over
+       that. Only so much of the wall is drawn each time. */
+    const top = Math.max(-H, r.sill - 230), high = r.sill - top; pane.draw(r.x0, top, r.x1 - r.x0, high, (g) => { snow(g); for (let i = 4; i >= 0; i--) beacon(g, i); st.frontPiece(g, r.x0, top, r.x1 - r.x0, high); if (r.lamp[0] - 66 < r.x1) paintLamp(g, r); });
     /* The gorilla sits behind the desk and before the wall. */
-    alive.draw(-half, -H, half * 2, done ? H : H + r.edge + (half < 560 ? 60 : 250), (g) => {
+    const y0 = r.edge - (half < 560 ? 190 : 210); alive.draw(-half, y0, half * 2, (done ? 0 : r.edge + (half < 560 ? 40 : 140)) - y0, (g) => {
       clock(g); sheets(g); const glad = done && done.won, why = glad ? "glad" : t - read < 1.7 && !reduced ? "up" : "sit";
       g.save(); g.beginPath(); g.rect(-half, -H, half * 2, H + r.edge + 1); g.clip(); glow(g, r.me[0] + 40, r.me[1] - 130, 150, 0.2); me[why].draw(g, r.me[0], r.me[1] + nod * 5, { squash: 1 + (reduced ? 0 : Math.sin(t * 1.4) * 0.008) }); g.restore(); glow(g, r.lamp[0], r.lamp[1] - 92, 150, 0.32); cup(g); cat(g);
     });
   }
   return {
-    st, frame: st.paced(frame, 3), reset, get room() { return r; }, resize(w, h) { st.build(w, h); r = room(st.half, st.H); paintedAt = ""; },
+    st, frame: st.paced(frame, 3), reset, get room() { return r; }, resize(w, h) { st.build(w, h); r = room(st.half, st.H);  },
     /* The gorilla nods at a letter found; a message read lights a beacon. */
-    found() { nod = 1; }, message(pileIt) { read = t; fires = Math.min(5, fires + 1); if (pileIt) piled = Math.min(5, piled + 1); },
-    finish({ won, texts = [] }) { if (won) { done = { won, texts, at: t }; fires = 5; piled = 0; st.light("dawn", 1, 3200); } }, set fires(v) { fires = v; piled = v; }, remove() { st.remove(); },
+    found() { nod = 1; }, message(pileIt) { read = t; fires = Math.min(5, fires + 1); if (pileIt) { piled = Math.min(5, piled + 1); if (st.half >= 560) st.again(); } },
+    snapshot: () => ({ fires, piled, sheets: done ? done.texts.length : 0 }),
+    finish({ won, texts = [], fires: lit5 = 5 }) { if (won) { done = { won, texts, at: t }; fires = lit5; piled = 0; st.again(); st.light("dawn", 1, 3200); } }, set fires(v) { fires = v; piled = v; st.again(); }, remove() { st.remove(); },
   };
 }

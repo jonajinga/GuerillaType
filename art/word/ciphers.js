@@ -3,8 +3,8 @@
    machine of twenty-six drums, one for each cipher letter, and a drum turns to
    its plain letter when it is found. */
 import { POINTS, GIVEN, NEXT_MS, dispatch, board, speedPoints, classicLines, isLetter, ALPHABET } from "../../src/assets/js/games/ciphers-rules.js";
-import { openDesk } from "./desk-scene.js";
-import { scale, walker } from "./sound.js";
+import { openDesk } from "../../src/assets/js/games/word/desk-scene.js";
+import { scale, walker } from "../../src/assets/js/games/word/sound.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 /* A minor, five notes, low and soft; a bell of brass for a message read. */

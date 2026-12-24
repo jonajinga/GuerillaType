@@ -3,13 +3,14 @@
 import catchNew from "../catch.js";
 import stormNew from "../storm.js";
 import ciphersNew from "../ciphers.js";
-import catchOld from "../../../src/assets/js/games/catch.js";
-import stormOld from "../../../src/assets/js/games/storm.js";
-import ciphersOld from "../../../src/assets/js/games/ciphers.js";
+import catchOld from "../today/catch.js";
+import stormOld from "../today/storm.js";
+import ciphersOld from "../today/ciphers.js";
 import { gamePlayer } from "../../../src/assets/js/games/sounds.js";
 import { paceWeight } from "../../../src/assets/js/games/pace.js";
 import { plainKey } from "../../../src/assets/js/engine/plain-keys.js";
-import { createSound } from "../sound.js";
+import { createSound } from "../../../src/assets/js/games/word/sound.js";
+import { loadMe } from "../../../src/assets/js/games/word/me.js";
 import { BELOW } from "./notes.js";
 
 const $ = (id) => document.getElementById(id), root = document.documentElement;
@@ -100,4 +101,5 @@ $("hour").onclick = (e) => { if (e.target.dataset.v) { root.dataset.theme = e.ta
 $("motion").onclick = (e) => { if (e.target.dataset.v !== undefined) { less = e.target.dataset.v === "less"; press($("motion"), less ? "less" : ""); start(); } }; press($("motion"), less ? "less" : "");
 function notes() { $("below").innerHTML = BELOW[GAMES[at].now.id]; }
 window.__trial = { api, key, get state() { return state; }, get round() { return round; }, get scene() { return scene; }, play, preview, set pace(v) { pace = v; }, set old(v) { old = v; start(); }, skip(ms) { gameMs += ms; } };
-go(at); requestAnimationFrame(frame);
+/* On the site it is the player's own; here, the plain mark in a red bandana. */
+loadMe({ band: "red" }).then(() => { go(at); requestAnimationFrame(frame); });

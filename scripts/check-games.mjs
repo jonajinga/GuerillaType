@@ -71,7 +71,7 @@
    than 15 beside others; now its parts are shared out among gates that run
    side by side. Each sets GAMES_PARTS and imports this file:
 
-     check-games          catch and boss (with E, G, H, M and P)
+     check-games          catch and boss (with E, G, H, M, P and V)
      check-games-words    race (with M and N), words (L, in three games)
                           and pages (J, and How to play in the guide)
      check-games-sky      storm, stars and skyline
@@ -720,6 +720,31 @@ if (gameOf("race")) {
   await ctx.close();
 }
 
+/* V: the orchard. What is typed is seen: a caught word's fruit is in the
+   crate, a landed one lies on the road, and a round's end is shown before
+   its card. */
+if (has("catch")) {
+  console.log("\nthe orchard");
+  const { ctx, p } = await newPage(VIEWS[1]);
+  await openGame(p, gameOf("catch"), "classic");
+  await p.click("#game-start");
+  await waitState(p, "play");
+  for (let i = 0; i < 2; i++) { await p.waitForFunction(() => window.__ttGame.snapshot().words.length > 0); await p.keyboard.type((await snap(p)).words[0].text, { delay: 20 }); await p.waitForTimeout(300); }
+  await p.waitForFunction(() => { const s = window.__ttGame.snapshot().scene; return s.heap === 2 && s.flying === 0; }, null, { timeout: 4000 }).catch(() => {});
+  const v1 = (await snap(p)).scene;
+  chk(v1.heap === 2 && v1.lost === 0, "V. two words caught, and two fruits in the crate", JSON.stringify(v1));
+  await p.evaluate(() => { window.__ttGameRate = 12; });
+  await p.waitForFunction(() => window.__ttGame.snapshot().missed === 1, null, { timeout: 15000 });
+  const v2 = (await snap(p)).scene;
+  chk(v2.lost === 1 && v2.crows === 1, "V. a word that lands leaves its fruit on the road, and a crow comes", JSON.stringify(v2));
+  await p.waitForFunction(() => window.__ttGame.state === "ending", null, { timeout: 20000 });
+  const v3 = await p.evaluate(() => ({ arena: !document.getElementById("gx-arena").hidden, card: !document.getElementById("gx-end").hidden }));
+  chk(v3.arena && !v3.card, "V. the round's end is shown before its card", JSON.stringify(v3));
+  await waitState(p, "end");
+  chk(await p.evaluate(() => !document.querySelector(".gx-place")), "V. and the stage is gone when the card is up");
+  await ctx.close();
+}
+
 /* H: reduced motion. */
 if (has("catch")) {
   console.log("\nreduced motion");
@@ -918,6 +943,7 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
   const items = await p.evaluate(([sel, thin]) => {
     const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
+    const plateOf = (el) => { if (!document.querySelector("#gx-stage .gx-place")) return null; for (let e = el; e && e.id !== "gx-stage"; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) === 1) return c.slice(0, 3); } return null; };
     const ar = document.getElementById("gx-arena").getBoundingClientRect();
     const stage = document.getElementById("gx-stage").getBoundingClientRect();
     const box = { left: Math.max(ar.left, 0), top: Math.max(ar.top, 0), right: Math.min(ar.right, innerWidth), bottom: Math.min(ar.bottom, innerHeight) };
@@ -925,7 +951,9 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
       const r = e.getBoundingClientRect();
       let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
       const cs = getComputedStyle(e);
-      return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), arenaBg: bgOf(document.getElementById("gx-arena")),
+      return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), /* A word on a solid plate of its own, over a painted stage, is read
+           against that plate: the arena's ground never shows round it. */
+arenaBg: plateOf(e) || bgOf(document.getElementById("gx-arena")),
         inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
     });
   }, [sel, thin]);

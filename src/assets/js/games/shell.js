@@ -41,6 +41,8 @@
    gives its game api.sound(id). The switch on the start screen and in the
    pause menu is the Settings switch, Game sounds.
 
+   THE END OF A ROUND may be shown before its card (finale, in finish).
+
    PACE (games/pace.js, whose top says how a game uses it). A mode marked
    `pace` in the data has a stepper on the start screen. The round reads
    api.pace and api.weight, and a win keeps topPace and offers the next.
@@ -842,13 +844,22 @@ export function runGame(game) {
     $("gx-strip-lost").lastElementChild.textContent = `${n} lost`;
   }
 
+  function showEnd(of, ms) {
+    return new Promise((done) => {
+      const t0 = performance.now(); let was = t0;
+      const step = (now) => { if (now - t0 >= ms || document.hidden) { done(); return; } of.finaleFrame(Math.min(MAX_DT, Math.max(0, now - was))); was = now; requestAnimationFrame(step); };
+      setTimeout(done, ms + 600);
+      requestAnimationFrame(step);
+    });
+  }
   async function finish(outcome) {
     cancelAnimationFrame(raf); raf = 0;
     clearTimeout(countTimer);
     state = "ending";
     preload();
     const sum = round.summary ? round.summary(outcome) : {};
-    if (round.destroy) round.destroy();
+    const shows = round.finale ? round.finale({ ...outcome, won: sum.won }) || 0 : 0, ended = round;
+    if (!shows && round.destroy) round.destroy();
     setRunning(false);
     boardWasUp = vkbd;
     unmountKeyboard();
@@ -958,6 +969,10 @@ export function runGame(game) {
       if (isBest) Analytics.gameNewBest({ mode: keyOf(mode), score });
     } catch {}
 
+    /* A game may show how the round went before its card: finale(outcome)
+       gives the time it takes in ms, and finaleFrame(dt) draws it. The round
+       is over and kept by now, so nothing here is counted. */
+    if (shows) { await showEnd(ended, shows / rate()); if (ended.destroy) ended.destroy(); }
     /* The end screen. */
     el.arena.hidden = true;
     el.end.hidden = false;

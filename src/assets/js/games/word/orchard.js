@@ -1,8 +1,8 @@
 /* Catch the Word's first place: an orchard on a hill, in the last hour and a
    half of an October day. The round takes it from gold to dusk, when the
    lamps are lit. The player's gorilla rides a picker's cart under the trees. */
-import { hills, faraway } from "../../src/assets/js/games/scenery/parts.js";
-import { house, poly, shade, TAU } from "../../src/assets/js/games/scenery/kit.js";
+import { hills, faraway } from "../scenery/parts.js";
+import { house, poly, shade, TAU } from "../scenery/kit.js";
 
 const GOLD = { hour: "day", season: "fall", sky: ["#62aad6", "#c9ddc9", "#ffdf9c"], haze: "#e6c597", on: [1.02, 0.94, 0.8], lamps: 0, stars: 0 };
 const DUSK = { hour: "dusk", season: "fall", sky: ["#2b3569", "#a8598a", "#ffa873"], haze: "#8d5f86", on: [0.66, 0.52, 0.62], lamps: 0.95, stars: 0.3 };
@@ -56,7 +56,7 @@ function boughs(p, H) {
 export const GROUND = -40;
 
 export const orchard = (dark) => ({ H, half }) => ({
-  seed: 41, moon: dark ? [0.24, 0.24] : [0.22, 0.3],
+  seed: 41, flat: true, moon: dark ? [0.24, 0.24] : [0.22, 0.3],
   lights: dark ? { first: DUSK, last: NIGHT } : { first: GOLD, last: DUSK },
   behind: [
     { up: 0, far: 0.86, tall: 420, paint(p) { hills(p, 236, 60, 2.2, "#7c86a0"); hills(p, 196, 48, 4.9, "#6d8478", 9); } },

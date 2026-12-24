@@ -18,12 +18,12 @@
         Enter empties the line without a penalty.
      5. A phone's smart punctuation types the plain key: a curly quote
         types ", an em dash from "--" types two hyphens.
-     6. A leak costs one shield and the combo, and no points; three end
+     6. A leak costs one lamp and the combo, and no points; three end
         the round, and the round is kept under its mode's key.
      7. The storm (games/storm-rules.js): one short fragment at a time for
         20 seconds, its hardest key shown beside it, with a hand only
         where there is a keyboard; then more and faster with game time
-        alone, by the round's pace. Whoever keeps a shield for 90 seconds
+        alone, by the round's pace. Whoever keeps a lamp for 90 seconds
         has won. How hard it is at each pace is the balance gate's.
      10. Points are worth the round's pace, and the board's bound with
         them (games/game-check.js).
@@ -203,9 +203,27 @@ console.log("\n## 6. Leaks, and the end of a round");
     typedKeys += s0.fragments[0].text.length;
     await p.waitForTimeout(100);
   }
+  /* The beam rests on the fragment being typed, or the one nearest the sea. */
+  const beams = [];
+  for (let i = 0; i < 4; i++) {
+    const s0 = await until(p, (s) => s.fragments.length >= 1 && s.beam && s.beam.on, 8000);
+    if (!s0) break;
+    const text = s0.fragments.slice().sort((x, y) => y.p - x.p)[0].text;
+    await p.waitForTimeout(450);
+    const idle = await snap(p);
+    await p.keyboard.type(text.slice(0, 2), { delay: 30 });
+    await p.waitForTimeout(250);
+    const typing = await snap(p);
+    beams.push({ text, idle: [idle.beam.on, +idle.beam.off.toFixed(3)], typing: [typing.beam.on, +typing.beam.off.toFixed(3)] });
+    await p.keyboard.type(text.slice(2), { delay: 5 });
+    await p.waitForTimeout(100);
+  }
+  chk(beams.length === 4 && beams.every((b) => b.typing[0] === b.text && b.idle[1] < 0.06 && b.typing[1] < 0.06), "the lighthouse's beam rests on the fragment being typed, and on the lowest when none is begun", JSON.stringify(beams));
   const before = await snap(p);
+  chk(before.lamps === 3, "three lamps are lit, one for each fragment that may be let by", String(before.lamps));
   const leak = await until(p, (s) => s.shields < 3, 20000);
-  chk(!!leak && leak.shields === 2 && leak.combo === 0 && leak.score === before.score && leak.cleared === before.cleared && leak.leaks === 1, "one leak costs one shield and the combo, and no points", leak && JSON.stringify({ shields: leak.shields, combo: `${before.combo} -> ${leak.combo}`, score: `${before.score} -> ${leak.score}` }));
+  chk(!!leak && leak.lamps === 2, "and a leak puts one out", leak && String(leak.lamps));
+  chk(!!leak && leak.shields === 2 && leak.combo === 0 && leak.score === before.score && leak.cleared === before.cleared && leak.leaks === 1, "one leak costs one lamp and the combo, and no points", leak && JSON.stringify({ shields: leak.shields, combo: `${before.combo} -> ${leak.combo}`, score: `${before.score} -> ${leak.score}` }));
   const ended = await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 30000 }).then(() => true).catch(() => false);
   const end = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, focus: document.activeElement.id, stage: document.querySelectorAll("#gx-stage [data-frag]").length }));
   chk(ended && /storm wins|personal best/i.test(end.title) && end.focus === "gx-again", "three leaks end the round: the storm wins, and Play again has focus", JSON.stringify(end));
@@ -260,7 +278,7 @@ console.log("\n## 7. The storm");
   }
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 8000 }).catch(() => {});
   const w = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, ms: window.__ttGame.snapshot().gameMs, m: JSON.parse(localStorage.getItem("tt:profiles"))[0].gameStats.byMode["storm-mixed-90"], next: document.getElementById("gx-next").textContent }));
-  chk(w.m && w.m.wins === 1 && w.m.topPace === 40 && w.ms >= 90000 && w.ms <= 90301 && w.next === "Try 45 wpm", "whoever keeps a shield for 90 seconds has outlasted it, and is offered the next pace", JSON.stringify(w));
+  chk(w.m && w.m.wins === 1 && w.m.topPace === 40 && w.ms >= 90000 && w.ms <= 90301 && w.next === "Try 45 wpm", "whoever keeps a lamp for 90 seconds has outlasted it, and is offered the next pace", JSON.stringify(w));
   await ctx.close();
   const ph = await game("mixed", { view: { width: 390, height: 844 }, mobile: true });
   const s = await until(ph.p, (x) => x.fragments.length >= 1, 8000);
@@ -383,7 +401,7 @@ console.log("\n## 11. Endless");
   const mid = { pace: s0.pace, weight: s0.weight, hud: await p.evaluate(() => [...document.querySelectorAll("#gx-stats [data-hud]")].map((e) => e.dataset.hud).join()) };
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 40000 }).catch(() => {});
   const by = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].gameStats.byMode);
-  chk(mid.pace === null && mid.weight === 1 && mid.hud === "score,shields,combo" && by.storm.rounds === 8 && by.storm.highScore === 5120 && !("storm-mixed-90" in by), "an endless round has no clock, and is kept beside the old rounds with the old best still standing", JSON.stringify({ mid, by }));
+  chk(mid.pace === null && mid.weight === 1 && mid.hud === "score,combo" && by.storm.rounds === 8 && by.storm.highScore === 5120 && !("storm-mixed-90" in by), "an endless round has no clock, and is kept beside the old rounds with the old best still standing", JSON.stringify({ mid, by }));
   await p.goto(B + "/games/", { waitUntil: "load" });
   const tile = await p.evaluate(() => document.querySelector('.game-tile[data-game-id="storm"] [data-game-top]').textContent);
   chk(tile === "Best 5,120", "the games page shows an endless best on the storm's tile", tile);

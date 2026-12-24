@@ -17,13 +17,20 @@
    date. The sentences are on the page (src/_data/cipherLines.js); the
    rules are games/ciphers-rules.js, which the gate reads in Node.
 
-   Nothing moves. A newly shown letter fades in (opacity only), and with
-   reduced motion it simply appears. */
+   THE STAGE is a desk at a window, late on a winter's night
+   (games/word/desk.js and desk-scene.js, to plans/games-art.md): the
+   sentence is on a sheet of paper, and the key is a machine of twenty-six
+   drums, one for each cipher letter, each of which turns to its plain letter
+   when that is found. A dispatch that is read lights a beacon outside. This
+   is a game of thought, so little moves and the sounds are the quietest of
+   the word games. With reduced motion a letter simply appears. */
 
 import {
   POINTS, GIVEN, SPRINT_MS, NEXT_MS, CLASSIC_DISPATCHES, dispatch, board, speedPoints, utcDay, dailyDispatch,
   classicLines, sprintLines, isLetter, spellCipher, spellKnown,
+  ALPHABET,
 } from "./ciphers-rules.js";
+import { onDark } from "./word/stage.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const DAILY_KEY = "gt:ciphers-daily";
@@ -42,9 +49,20 @@ const dayName = (day) => {
 };
 const secs = (ms) => `${Math.max(0, Math.round(ms / 1000))} s`;
 
+/* A minor, five notes, low and soft; a bell of brass for a dispatch read. */
+const BELL = [[1, 1, 1], [2.76, 0.24, 0.5], [5.4, 0.08, 0.25]];
+const DESK_SOUND = { hush: { hz: 300, q: 0.3, peak: 0.05, swell: [0.06, 0.5] }, lamp: { chord: [110, 164.8], peak: 0.035 } };
+const gear = (r, n) => {
+  let d = "";
+  for (let i = 0; i < n; i++) for (const [q, m] of [[0, 0.82], [0.2, 0.82], [0.32, 1], [0.68, 1], [0.8, 0.82]]) { const a = ((i + q) / n) * Math.PI * 2; d += `${d ? "L" : "M"}${(Math.cos(a) * r * m).toFixed(1)} ${(Math.sin(a) * r * m).toFixed(1)}`; }
+  return `<svg class="gx-ciph__gear" viewBox="${-r} ${-r} ${r * 2} ${r * 2}" width="${r * 2}" height="${r * 2}"><path d="${d}Z" fill="#b88a34"/><circle r="${r * 0.66}" fill="#e0b85c"/><circle r="${r * 0.52}" fill="#a87a2a"/><path d="M0 ${-r * 0.6}V${r * 0.6}M${-r * 0.52} ${-r * 0.3}L${r * 0.52} ${r * 0.3}M${-r * 0.52} ${r * 0.3}L${r * 0.52} ${-r * 0.3}" stroke="#e0b85c" stroke-width="${r * 0.13}"/><circle r="${r * 0.2}" fill="#6e4c16"/></svg>`;
+};
+
 export default {
   id: "ciphers",
   ownsLine: true,
+  /* A dispatch read: a small bell of brass, under the scene's own notes. */
+  sounds: { read: { ms: 390, make: (v) => { v.tone({ from: 440, ms: 380, peak: 0.16 }); v.tone({ from: 1214, ms: 180, peak: 0.05 }); } } },
   needed: "abcdefghijklmnopqrstuvwxyz ",
   consts: { POINTS, GIVEN, SPRINT_MS, CLASSIC_DISPATCHES },
   hud: (mode) => (mode === "sprint"
@@ -63,7 +81,9 @@ export default {
   skipBoard: (mode) => mode === "daily" && readDay() === utcDay(),
   notCounted: (mode) => (mode === "daily" ? "Not posted: only your first round of today's dispatch goes on the board." : ""),
 
-  create(api, mode) {
+  async create(api, mode) {
+    const [{ openDesk }, { createSound, scale, walker }, { loadMe }] = await Promise.all([import("./word/desk-scene.js"), import("./word/sound.js"), import("./word/me.js")]);
+    await loadMe();
     const pool = poolOf();
     const stage = api.stage;
     const line = document.getElementById("gx-line");
@@ -86,18 +106,27 @@ export default {
     let cells = [];
 
     stage.classList.add("gx-ciph");
-    stage.innerHTML = `<div class="gx-ciph__box">
-        <p class="gx-ciph__head" aria-hidden="true"></p>
-        <p class="gx-ciph__text" aria-hidden="true"></p>
-        <p class="gx-ciph__by" aria-hidden="true" hidden></p>
-        <p class="gx-ciph__result" aria-hidden="true" hidden></p>
-        <div class="gx-ciph__keybox" aria-hidden="true"><p class="gx-ciph__keyhead">Key</p><ul class="gx-ciph__key"></ul></div>
+    stage.innerHTML = `<div class="gx-ciph__place"></div><div class="gx-ciph__box">
+        <div class="gx-ciph__paper" aria-hidden="true">
+          <p class="gx-ciph__head"></p>
+          <p class="gx-ciph__text"></p>
+          <p class="gx-ciph__foot"><span class="gx-ciph__result" hidden></span><span class="gx-ciph__by" hidden></span></p>
+        </div>
+        <div class="gx-ciph__keybox" aria-hidden="true"><div class="gx-ciph__gears">${gear(26, 14)}${gear(18, 10)}${gear(26, 14)}</div><div class="gx-ciph__key">${[...ALPHABET].map((c) => `<span class="gx-ciph__drum" data-c="${c}"><span class="gx-ciph__kc">${c.toUpperCase()}</span><span class="gx-ciph__win"><span class="gx-ciph__kp"></span></span></span>`).join("")}</div></div>
       </div>`;
+    const scene = openDesk(stage.querySelector(".gx-ciph__place"), { dark: onDark(), reduced: api.reduced });
+    const S = createSound({ bus: api.soundBus, level: 1 }), N = scale(110, [0, 3, 5, 7, 10]), walk = walker(8);
+    const paper = stage.querySelector(".gx-ciph__paper"), box = stage.querySelector(".gx-ciph__box");
+    const gears = [...stage.querySelectorAll(".gx-ciph__gear")], drums = {};
+    stage.querySelectorAll(".gx-ciph__drum").forEach((e) => { drums[e.dataset.c] = e; });
+    let notch = 0, second = 0, asked = null, tall = false;
+    S.start(DESK_SOUND);
+    const turn = (by) => { notch += by; gears.forEach((g, i) => { g.style.transform = `rotate(${((i === 1 ? -1 : 1) * notch * 360) / (i === 1 ? 10 : 14)}deg)`; }); };
+    const ratchet = (n) => { for (let i = 0; i < n; i++) S.tap(1500 + i * 60, { ms: 22, peak: 0.09, q: 5, at: i * 62, wet: 0.1 }); };
     const headEl = stage.querySelector(".gx-ciph__head");
     const textEl = stage.querySelector(".gx-ciph__text");
     const byEl = stage.querySelector(".gx-ciph__by");
     const resultEl = stage.querySelector(".gx-ciph__result");
-    const keyEl = stage.querySelector(".gx-ciph__key");
 
     const hiddenCount = () => (b ? [...new Set(b.chars.filter(isLetter).map((c) => c.toLowerCase()))].filter((l) => !b.known.has(l)).length : 0);
     const toFind = () => (d ? [...new Set([...d.text.toLowerCase()].filter(isLetter))].filter((l) => !d.given.has(l)).length : 0);
@@ -151,12 +180,31 @@ export default {
     function paintCursor() {
       if (curAt >= 0 && cells[curAt]) cells[curAt].classList.remove("is-cur");
       curAt = !b || b.done || between ? -1 : b.pos;
-      if (curAt >= 0 && cells[curAt]) cells[curAt].classList.add("is-cur");
+      if (asked) asked.classList.remove("is-asked");
+      asked = curAt >= 0 && b.hidden() ? drums[d.key[b.want()]] : null;
+      if (asked) asked.classList.add("is-asked");
+      if (curAt >= 0 && cells[curAt]) { cells[curAt].classList.add("is-cur"); if (tall) cells[curAt].scrollIntoView({ block: "nearest" }); }
     }
-    function paintKey() {
-      const pairs = d ? [...b.known].map((p) => [d.key[p].toUpperCase(), p]).sort((x, y) => x[0].localeCompare(y[0])) : [];
-      keyEl.innerHTML = pairs.map(([c, p]) => `<li class="gx-ciph__pair${b.found.has(p) ? " is-found" : ""}"><span class="gx-ciph__kc">${c}</span><span class="gx-ciph__kp">${p}</span></li>`).join("");
+    /* The drums. A letter found by typing, or shown, rolls a few letters
+       past before its own; the letters given stand there already. */
+    function paintKey(fresh = null) {
+      for (const p of ALPHABET) {
+        const e = d && drums[d.key[p]];
+        if (!e) continue;
+        const known = b.known.has(p);
+        e.classList.toggle("gx-ciph__pair", known);
+        e.classList.toggle("is-found", b.found.has(p));
+        const kp = e.querySelector(".gx-ciph__kp");
+        if (kp.textContent !== (known ? p : "")) kp.textContent = known ? p : "";
+        if (p !== fresh || api.reduced) continue;
+        const win = kp.parentElement;
+        win.dataset.run = Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * 26)]).join("\n");
+        win.classList.remove("is-rolling");
+        void win.offsetWidth;
+        win.classList.add("is-rolling");
+      }
     }
+    stage.addEventListener("animationend", (e) => { if (e.target.classList) e.target.classList.remove("is-rolling"); });
     /* The line under the stage: the score and what to do next. The shell
        says whether the last key was wrong. */
     function paintLine(_buffer, bad = false) {
@@ -183,11 +231,16 @@ export default {
       startedAt = api.gameMs; firstAt = -1; keysHere = 0; wrongHere = 0; ptsHere = 0; saidWrong = false;
       headEl.innerHTML = mode === "daily"
         ? `Today's dispatch <span class="gx-ciph__sub">${esc(dayName(day))}</span>`
-        : mode === "sprint" ? `Dispatch ${n + 1}` : `Dispatch ${n + 1} of ${total}`;
+        : "";
+      headEl.hidden = mode !== "daily";
+      paper.classList.remove("is-read");
+      if (!api.reduced && n) paper.animate([{ transform: "translateY(-34px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" });
+      S.tap(2300, { ms: 190, peak: 0.08, q: 0.6, a: 0.05, to: 1300 });
       byEl.hidden = true;
       resultEl.hidden = true;
       buildText();
-      paintCursor(); paintKey(); paintHud(); paintLine(); nextKey();
+      tall = box.scrollHeight > box.clientHeight + 2;
+      paintKey(); paintCursor(); paintHud(); paintLine(); nextKey();
       const lead = mode === "daily" ? "Today's dispatch" : mode === "sprint" ? `Dispatch ${n + 1}` : `Dispatch ${n + 1} of ${total}`;
       api.say(`${lead}. ${b.chars.join("").split(" ").length} words, ${toFind()} letters to find. In cipher: ${spellCipher(d.cipher)}.`);
     }
@@ -198,7 +251,13 @@ export default {
       ptsHere += speed;
       if (firstAt >= 0) { typingMs += Math.max(0, lastAt - firstAt); chars += Math.max(0, keysHere - 1); }
       decoded++;
-      api.sound("power");
+      api.sound("read", { soft: 0.6 });
+      /* The cipher sinks into the paper, the words rise one after another,
+         and a beacon answers. */
+      paper.classList.add("is-read");
+      scene.message(true);
+      if (!api.reduced) textEl.querySelectorAll(".gx-ciph__w").forEach((w, i) => w.animate([{ transform: "none" }, { transform: "translateY(-5px)", color: "#a13a1e", offset: 0.4 }, { transform: "none" }], { duration: 760, delay: 90 * i, easing: "ease-in-out" }));
+      [0, 2, 4, 7].forEach((s, i) => S.note(N(s + 5), { ms: 1500, peak: 0.13, at: i * 150, parts: BELL, wet: 0.7 }));
       card.push({ text: d.text, ms, wrong: wrongHere, points: Math.max(0, ptsHere), hints: b.hinted.size });
       if (mode === "daily" && !replay) writeDay(day);
       between = true;
@@ -247,11 +306,24 @@ export default {
     }
 
     return {
+      resize(w, h) { scene.resize(w, h); tall = box.scrollHeight > box.clientHeight + 2; },
       start() {
         if (!pool.length) { api.end({ title: "No dispatches to decode" }); return; }
         startDispatch();
       },
+      /* The round is over: the dispatches lie open on the desk. */
+      finale(out) {
+        if (out.quit || !card.length) return 0;
+        stage.classList.add("is-over");
+        scene.finish({ won: true, texts: card.slice(-5).map((c) => c.text), fires: Math.min(5, card.length) });
+        return api.reduced ? 900 : 1200 + 300 * Math.min(5, card.length);
+      },
+      finaleFrame(dt) { S.alive(); scene.frame(dt / 1000); },
       frame(dt) {
+        S.alive();
+        scene.frame(dt / 1000);
+        second += dt;
+        if (second > 1000) { second -= 1000; S.tap(notch % 2 ? 2100 : 1800, { ms: 16, peak: 0.03, q: 7 }); }
         /* Sprint is 60 seconds of the round, the pause between two
            dispatches among them. */
         if (mode === "sprint") {
@@ -267,6 +339,7 @@ export default {
         }
       },
       key(ch) {
+        scene.st.key();
         if (between || !b || b.done) return "ignore";
         if (ch === "?") { sayWord(); return "ignore"; }
         const want = b.want();
@@ -283,13 +356,20 @@ export default {
         if (firstAt < 0) firstAt = api.gameMs;
         lastAt = api.gameMs;
         keysHere++;
+        turn(1);
+        S.tap(900, { ms: 26, peak: 0.12, q: 1.6 });
+        if (ch !== " ") S.note(N(walk(0) + 5), { ms: 300, peak: 0.055, wet: 0.3 });
         points += POINTS.key; ptsHere += POINTS.key;
         if (res === "decode") {
           found++;
           points += POINTS.decode; ptsHere += POINTS.decode;
           reveal(want);
-          api.sound("hit", { soft: 0.7 });
-          paintKey();
+          api.sound("hit", { soft: 0.3 });
+          paintKey(want);
+          turn(2);
+          ratchet(6);
+          S.note(N(walk(4) + 8), { ms: 760, peak: 0.12, at: 400, parts: BELL, wet: 0.5 });
+          scene.found();
           const places = b.places(want);
           api.say(`${d.key[want].toUpperCase()} is ${want}: ${places} ${places === 1 ? "place" : "places"}.`);
         }
@@ -304,7 +384,7 @@ export default {
         if (l) {
           hints++;
           reveal(l);
-          paintKey(); paintHud(); paintLine(); nextKey();
+          paintKey(l); ratchet(4); paintCursor(); paintHud(); paintLine(); nextKey();
           const places = b.places(l);
           api.say(`${d.key[l].toUpperCase()} is ${l}: ${places} ${places === 1 ? "place" : "places"}. Shown, for no points.`);
         }
@@ -312,14 +392,14 @@ export default {
       },
       paintLine(buffer, bad) { paintLine(buffer, bad); },
       summary,
-      destroy() { stage.classList.remove("gx-ciph"); line.removeAttribute("data-bad"); },
+      destroy() { S.stop(); scene.remove(); stage.classList.remove("gx-ciph", "is-over"); line.removeAttribute("data-bad"); },
       snapshot() {
         return {
           index: n, total, mode, day, replay, between, over, points, decoded, found, hints, wrongs,
           text: d ? d.text : "", cipher: d ? d.cipher : "", key: d ? { ...d.key } : {},
           given: d ? [...d.given] : [], known: b ? [...b.known] : [], pos: b ? b.pos : 0,
           rest: b && !between ? b.rest() : "", hidden: b ? b.hidden() : false, sprintLeft: SPRINT_MS - api.gameMs,
-          card: card.map((c) => ({ ...c })), lines: lines.map((l) => l.text),
+          card: card.map((c) => ({ ...c })), scene: scene.snapshot(), lines: lines.map((l) => l.text),
         };
       },
     };
