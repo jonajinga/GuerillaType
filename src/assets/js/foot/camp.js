@@ -18,6 +18,7 @@ import { reducedMotion, motionToken, onMotionChange } from "../util/motion.js";
 import { campLight, seasonOf, weatherOf, inSouth, dayNo } from "./light.js";
 import { campScene, campPaint, guestOf, feastOf } from "./scene.js";
 import { footLog } from "./log.js";
+import { matesKept } from "./mates.js";
 
 const foot = document.querySelector(".site-footer"), root = document.documentElement;
 const FED = "gt:foot-fed", STILL = "gt:foot-still", WARM_MINUTES = 10;
@@ -52,9 +53,10 @@ async function boot() {
   const day = dayNo(moment()), sets = Number(foot.dataset.lineSets) || 1, per = Number(foot.dataset.linesEach) || 1;
   /* The picture and the line come apart, so that one lost leaves the other. */
   const [parts, lines] = await Promise.all([json("parts").catch(() => null), json(`lines-${turn(Math.floor(day / per), sets)}`).catch(() => null)]);
-  let face = "", was = "", seen = "", timer = 0, turnNo = 0, planes = {};
+  let face = "", was = "", seen = "", timer = 0, turnNo = 0, planes = {}, mine = null, mineOf = "";
 
   async function paint() {
+    if (busy() && foot.hasAttribute("data-camp")) return;   // it is painted when they stop
     if (!parts) return;
     const now = moment(), css = getComputedStyle(root);
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone, south = inSouth(zone), dark = css.colorScheme.includes("dark");
@@ -64,18 +66,19 @@ async function boot() {
     for (const k in L.vars) foot.style.setProperty(`--c-${k}`, L.vars[k]);
     foot.toggleAttribute("data-edge", L.edge); foot.toggleAttribute("data-snow", L.snow);
     const o = { fire, weather, dark, guest: guestOf(now, L.night), feast: feastOf(now), face: face || (hour < 5 || hour >= 23 ? "sleepy" : "calm") };
+    o.mine = mine;
     /* What is painted, and for what room: a new face alone paints nothing. */
-    const at = room(), sight = JSON.stringify([o.fire, weather, dark, o.guest, o.feast, hour, today(now), L.vars, at]), key = sight + o.face;
+    const at = room(), sight = JSON.stringify([o.fire, weather, dark, o.guest, o.feast, hour, today(now), L.vars, at, !!(mine && mine.keyboard), !!(mine && mine.mates.length)]), key = sight + o.face + JSON.stringify(mine);
     if (key === was) return;
     was = key;
-    const a = campScene(parts, L, o, at), fresh = sight !== seen, mine = ++turnNo;
+    const a = campScene(parts, L, o, at), fresh = sight !== seen, turnMine = ++turnNo;
     const hang = (box) => { for (const slot of box.querySelectorAll("[data-plane]")) if (planes[slot.dataset.plane]) slot.append(planes[slot.dataset.plane].cv); };
     /* The camp answers at once, on the ground it has, and the country
        follows when all of it is painted. */
     camp.innerHTML = a.camp; hang(camp);
     if (!fresh) return;
     const next = await campPaint(L, o, at, rest);
-    if (mine !== turnNo && seen) return;
+    if (turnMine !== turnNo && seen) return;
     planes = next; seen = sight;
     foot.style.setProperty("--cabin", `${1500 + at.cabin + 42}px`);
     art.innerHTML = `<div class="foot-heaven"></div>${a.back}${a.air}`;
@@ -96,7 +99,19 @@ async function boot() {
     foot.style.setProperty("--cz", Math.min(1, Math.max(.7, room / 600)).toFixed(3));
   }
 
-  const drawn = paint();
+  /* What is the person's own comes after the scene, and only for somebody
+     who has any of it. */
+  async function own() {
+    let p = null; try { p = getActive(); } catch { return; }
+    const prefs = (p && p.preferences) || {}, held = [prefs.outfit, ((prefs.quarters || {}).places || {}).keyboard, prefs.codenameFlag, matesKept(), prefs.keyboard], as = JSON.stringify(held);
+    if (as === mineOf) return;
+    mineOf = as;
+    const any = (Array.isArray(held[0]) && held[0].length) || held[1] || held[3].length || held[4];
+    try { mine = any ? await (await import("./mine.js")).drawMine(p) : null; } catch { mine = null; }
+    paint();
+  }
+
+  const drawn = paint(); own();
   if (log && lines && lines.length) {
     const [text, by] = lines[turn(day, per) % lines.length];
     const bar = footLog(log, {
@@ -111,7 +126,7 @@ async function boot() {
         clearTimeout(timer); timer = setTimeout(() => { face = ""; paint(); }, 1500);
       },
     });
-    addEventListener("gt:profiles-saved", () => { paint(); bar.refresh(); });
+    addEventListener("gt:profiles-saved", () => { paint(); own(); bar.refresh(); });
   } else if (log) log.hidden = true;
 
   /* The hour goes on, and so does the theme. */
@@ -125,11 +140,16 @@ async function boot() {
   foot.setAttribute("data-camp", "");
 }
 
+/* Somebody is typing a run, or a game covers the page. A phone's keyboard
+   leaves so short a window that the foot counts as in view behind it, and
+   the scene would be drawn where nobody sees it, at the keys' expense. */
+const busy = () => root.classList.contains("gx-lock") || document.body.hasAttribute("data-running");
+
 /* When the camp may move. It counts 60 frames once they have settled; when
    more than a quarter come late, the scene stands still, and the visit
    remembers it. */
 function watch(seen) {
-  let inView = false, raf = 0, last = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
+  let inView = false, moving = null, raf = 0, last = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
   const frame = (t) => {
     if (last && ++n > 20 && t - last > 26) late++;
     last = t;
@@ -138,13 +158,18 @@ function watch(seen) {
     if (late > 15) { foot.setAttribute("data-still", ""); keep(STILL, "1"); }
   };
   const set = () => {
-    const on = inView && !document.hidden;
+    const on = inView && !document.hidden && !busy();
+    if (on === moving) return;
+    moving = on; seen(on);
     foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); raf = last = 0;
     if (on && !judged && !reducedMotion()) { n = late = 0; raf = requestAnimationFrame(frame); }
   };
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; seen(inView); set(); }).observe(foot);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; set(); }).observe(foot);
+  const busier = new MutationObserver(set);
+  busier.observe(root, { attributes: true, attributeFilter: ["class"] });
+  busier.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
   document.addEventListener("visibilitychange", set);
-  onMotionChange(set);
+  onMotionChange(() => { moving = null; set(); });
 }
 
 if (foot && !foot.hasAttribute("data-camp")) boot().catch(() => {});

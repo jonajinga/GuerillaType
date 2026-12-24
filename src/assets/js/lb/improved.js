@@ -46,7 +46,7 @@ export function mineView(me, need, speed) {
 /* The one line when the board cannot be shown. A service from before
    release 54 answers 404: not ready, said plainly. */
 export function failText(err) {
-  if (err && err.status === 404) return "Most improved is not ready yet. Try again later.";
-  if (err && err.offline) return "The board could not be reached. Check the connection and try again.";
-  return "The board could not be loaded. Try again later.";
+  if (err && err.status === 404) return "This is not ready yet. Try again later.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
+  return "This did not load. Try again later.";
 }

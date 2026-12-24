@@ -386,7 +386,7 @@ const prof = await firstDl;
 chk(/^typing-tutor-profiles-/.test(prof.suggestedFilename()), "Export JSON saves the profiles as before", prof.suggestedFilename());
 await dst.p.waitForSelector("dialog[open]", { timeout: 15000 }).catch(() => {});
 const dlg = ((await dst.p.textContent("dialog[open]").catch(() => "")) || "").replace(/\s+/g, " ");
-chk(/Save your texts too\?/.test(dlg) && /The backup holds your profiles\. Your texts are not in it\./.test(dlg) && /Save texts too/.test(dlg) && /Profiles only/.test(dlg),
+chk(/Save your texts too\?/.test(dlg) && /Your texts are not in the backup\./.test(dlg) && /Save texts too/.test(dlg) && /Profiles only/.test(dlg),
   "with texts saved, it says the backup holds no texts and offers them", JSON.stringify(dlg.slice(0, 120)));
 const second = await download(dst.p, () => dst.p.click("dialog[open] [data-ok]"));
 let p2 = null;

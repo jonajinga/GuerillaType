@@ -182,7 +182,7 @@ console.log("\nD. combinations");
   chk(M.activeIds(s, "quote").join() === "fade,memory", "a quote keeps its words, so only the view applies", M.activeIds(s, "quote").join());
   chk(!M.activeIds(s, "time").includes("memory") && M.activeIds(s, "words").includes("memory") && M.activeIds(s, "dialogue").includes("memory") && M.activeIds(s, "dictionary").includes("memory"), "memory works on word, quote, dialogue and dictionary tests only");
   chk(!M.activeIds(s, "words").includes("layouts") && M.idleReason("layouts", "words", s) === "Choose two layouts or more.", "layout cycling needs two layouts, and says so");
-  chk(M.idleReason("backward", "quote", s) === "A quote keeps its own words." && M.idleReason("backward", "dialogue", s) === "A dialogue passage keeps its own words." && M.idleReason("backward", "dictionary", s) === "A dictionary entry keeps its own words." && M.idleReason("memory", "time", s) === "Memory works on word, quote, dialogue and dictionary tests.", "an idle modifier says why");
+  chk(M.idleReason("backward", "quote", s) === "This text keeps its own words." && M.idleReason("backward", "dialogue", s) === "This text keeps its own words." && M.idleReason("backward", "dictionary", s) === "This text keeps its own words." && M.idleReason("memory", "time", s) === "Memory works on word, quote, dialogue and dictionary tests.", "an idle modifier says why");
   chk(M.activeIds(s, "lesson").length === 0, "nothing applies outside the mode bar's tests");
   /* Release 111. */
   const r113 = ["reversed", "shuffled", "missing", "everyOther", "blurAhead", "breathe", "wave"];
@@ -217,7 +217,7 @@ console.log("\nF. no best");
   chk(R.noBestReason(r) === "modified" && R.NO_BEST_REASONS.includes("modified"), "a modified test sets no best: \"modified\"");
   chk(R.noBestReason({ ...r, mods: "" }) === null, "the same test without modifiers may set one");
   chk(R.noBestReason({ ...r, context: "link" }) === "link" && R.noBestReason({ ...r, mode: "zen" }) === "practice", "practice and links keep their own reasons");
-  chk(R.noBestText("modified") === "A run with modifiers sets no best. Turn the modifiers off to set one.", "the card says why, and what to do", R.noBestText("modified"));
+  chk(R.noBestText("modified") === "A run with modifiers sets no best.", "the card says why, and what to do", R.noBestText("modified"));
   chk(R.setupNote({ rule: "standard", extras: "p", mods: "backward.mirror" }) === "punctuation · with backward, mirrored", "the history's setup names them", R.setupNote({ rule: "standard", extras: "p", mods: "backward.mirror" }));
   const rec = read("src/assets/js/engine/session-recorder.js");
   chk(/entry\.mods = result\.mods/.test(rec), "the recorder keeps the code with the run");
@@ -567,7 +567,7 @@ try {
     await openOptions(st.p);
     await st.p.click("#tt-mods");
     const idle = await st.p.evaluate(() => [...document.querySelectorAll("#tt-mods-form [data-mod] .mods-row__idle")].filter((e) => !e.hidden).map((e) => e.textContent));
-    chk(idle.includes("A quote keeps its own words."), "on a quote, a words modifier says it does nothing here", idle.join(" | "));
+    chk(idle.includes("This text keeps its own words."), "on a quote, a words modifier says it does nothing here", idle.join(" | "));
     const ql = await st.p.evaluate(() => document.getElementById("tt-heading").textContent);
     chk(/with memory$/.test(ql) && !/backward/.test(ql), "and the quote is labeled with what applies", ql);
     await st.ctx.close();

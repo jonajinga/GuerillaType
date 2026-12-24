@@ -1,6 +1,6 @@
 import type { Env } from "../env.js";
 import { busy } from "./limits.js";
-import { termsOf, termFile } from "../../../../src/assets/js/help/terms.js";
+import { termsOf, termFile, openPages } from "../../../../src/assets/js/help/terms.js";
 
 /* The passage index the build writes (scripts/guide-index.mjs), read from
    the site itself: /data/guide/index.json on APP_ORIGIN, and the passages'
@@ -46,7 +46,7 @@ export async function readIndex(env: Env): Promise<GuideIndex> {
     try { await cache?.put(url, copy); } catch {}
   }
   let index: unknown;
-  try { index = await res.json(); } catch { throw busy(); }
+  try { index = openPages(await res.json()); } catch { throw busy(); }
   if (!valid(index)) throw busy();
   held = { at: Date.now(), origin, index };
   return index;

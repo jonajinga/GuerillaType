@@ -88,6 +88,13 @@ export function mountListControls(opts) {
   const root = opts.root;
   const results = opts.results;
   if (!root || !results) return null;
+  /* A child's place (src/child-place-js.njk): the page as it was built
+     holds rows that are no part of it. */
+  const kid = typeof window !== "undefined" && window.__childBooks;
+  if (kid) {
+    for (const el of [...results.querySelectorAll(opts.rowSelector || ".lc-row")]) { const a = el.querySelector("a[href]"); if (a && !kid.open(a.href)) el.remove(); }
+    root.dataset.childBooks = "";
+  }
   const page = root.dataset.lc;
   const one = root.dataset.lcOne || "item", many = root.dataset.lcMany || "items";
   const pageSize = Number(root.dataset.lcPage) || opts.pageSize || 200;
@@ -347,15 +354,12 @@ export function mountListControls(opts) {
     if (showBtn) showBtn.textContent = `Show ${fmt(n)} ${noun(n)}`;
     if (emptyEl) {
       /* A list with nothing in it and nothing chosen is the page's own
-         empty state ("Nothing is on the board yet."): "No posts match
-         these filters" would say a second thing at once (16 November
+         empty state ("Nothing is on the board yet."): "No matches"
+         would say a second thing at once (16 November
          2026). */
       emptyEl.hidden = n > 0 || (!f && total === 0);
       if (!n && emptyText) {
-        const said = state.q.trim();
-        emptyText.textContent = results.hasAttribute("data-lc-failed") ? "The list did not load. Check your connection and reload the page." : (opts.emptyText && opts.emptyText(state)) || (said
-          ? `No ${many} match "${said}"${nChosen ? " with these filters" : ""}.`
-          : `No ${many} match these filters.`);
+        emptyText.textContent = results.hasAttribute("data-lc-failed") ? "This did not load. Check your connection and reload the page." : (opts.emptyText && opts.emptyText(state)) || "No matches";
       }
     }
     clearTimeout(liveTimer);

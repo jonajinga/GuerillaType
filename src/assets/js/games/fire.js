@@ -15,8 +15,11 @@
    the edge of the light. Nothing is lost, the night keeps its waves and
    its cards, and the screen reader is told each word as it comes. */
 
-import { night, CARDS, MOST_LOGS, LOGS } from "./fire-rules.js";
-import { createWood } from "./fire-stage.js";
+import { night, CARDS, MOST_LOGS, LOGS, kindOf, tonightPlan, WATCH } from "./fire-rules.js";
+import { mulberry32 } from "../util/rng.js";
+import { createWood, FIRES } from "./fire-stage.js";
+import { getActive } from "../profiles.js";
+import { writePreference } from "../util/pref-write.js";
 import { figureSvgWith } from "../og/figure.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
@@ -24,29 +27,108 @@ import { shownPicture } from "../social/my-picture.js";
 import { ownWorn } from "../social/worn.js";
 import { ELDERS } from "./fire-lines.js";
 import sounds from "./fire-sounds.js";
-import { loadWords, makePicker, typesLetter } from "./words.js";
-import { KINDS } from "./fire-rules.js";
+import { loadWords, commonWords, listWords, fits, letters, makePicker, typesLetter } from "./words.js";
 import { PACE } from "./pace.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const same = (typed, want) => typed === want || typesLetter(typed, want);
 /* How far each creature's drawing reaches above and below its middle. */
-const ROOM = { moth: [22, 20], beetle: [27, 24], boar: [30, 27], elder: [106, 52] };
-const SEES = { moth: "A moth", beetle: "A beetle", boar: "A boar", elder: "The Elder" };
+/* Which fire burns: a look chosen on the start screen and kept on this
+   device with the profile (preferences.fire). It changes no rule. */
+const fireNow = () => { const p = getActive(), id = p && p.preferences && p.preferences.fire; return FIRES[id] ? id : "wood"; };
+function fireChoice() {
+  const keys = [...document.querySelectorAll("[data-gx-fire]")]; if (!keys.length) return;
+  const name = document.querySelector("#gx-firenow b"), show = () => { const now = fireNow(); for (const b of keys) { const on = b.dataset.gxFire === now; b.setAttribute("aria-pressed", String(on)); if (on && name) name.textContent = b.dataset.gxFireName || ""; } };
+  for (const b of keys) b.addEventListener("click", () => { if (FIRES[b.dataset.gxFire]) writePreference("fire", b.dataset.gxFire, { quiet: true }); show(); });
+  show();
+}
+if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fireChoice, { once: true }); else fireChoice(); }
+const ROOM = { moth: [22, 20], beetle: [27, 24], boar: [30, 27], elder: [106, 52], fox: [26, 24], wolf: [32, 28], hedgehog: [22, 20], toad: [20, 18] };
+const SEES = { moth: "A moth", beetle: "A beetle", boar: "A boar", elder: "The Elder", fox: "A fox", wolf: "A wolf", hedgehog: "A hedgehog", toad: "A toad" };
+/* Tonight's date, the same for everyone: the day in UTC, as the other daily rounds have it. */
+const utcDay = () => new Date().toISOString().slice(0, 10);
+const dayText = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+/* The day whose night this device has played to its end: Tonight counts once a day. */
+const TONIGHT_KEY = "gt:fire-tonight";
+const readDay = () => { try { return localStorage.getItem(TONIGHT_KEY) || ""; } catch { return ""; } };
+const writeDay = (d) => { try { localStorage.setItem(TONIGHT_KEY, d); } catch {} };
+/* The language of the watch's words on this device. Its board is for the
+   common English words, so a watch in another language asks for no ticket
+   and keeps a best of its own, by the language. */
+let watchLang = "en";
+if (typeof document !== "undefined") loadWords("fire-watch").then((src) => { watchLang = src.lang || "en"; }).catch(() => {});
+/* The list a watch is kept on, chosen on the start screen and kept with
+   the profile (preferences.fireWords); empty, the person's common words. */
+const listIds = () => (typeof document === "undefined" ? [] : [...document.querySelectorAll("#gx-firewords-in option")].map((o) => o.value));
+const listNow = () => { const p = getActive(), id = p && p.preferences && p.preferences.fireWords; return id && listIds().includes(id) ? id : ""; };
+function wordsChoice() {
+  const box = document.getElementById("gx-firewords"), pick = document.getElementById("gx-firewords-in"); if (!box || !pick) return;
+  const show = () => { const w = document.querySelector('[data-gx-mode="watch"]'); box.hidden = !(w && w.getAttribute("aria-pressed") === "true"); };
+  pick.value = listNow();
+  pick.addEventListener("change", () => writePreference("fireWords", pick.value, { quiet: true }));
+  for (const b of document.querySelectorAll("[data-gx-mode]")) new MutationObserver(show).observe(b, { attributes: true, attributeFilter: ["aria-pressed"] });
+  show();
+}
+if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wordsChoice, { once: true }); else wordsChoice(); }
+const otherWords = (mode) => mode === "watch" && (!!listNow() || watchLang !== "en");
+/* A list that has too few words of each creature's own length is drawn by
+   its own lengths: a short, a middling or a long word of that list. */
+const SIZE_OF = { moth: 0, toad: 0, fox: 1, beetle: 1, hedgehog: 1, boar: 2, wolf: 2 };
+function thirds(words) {
+  const n = words.map(letters).sort((a, b) => a - b), a = n[Math.floor(n.length / 3)], b = Math.max(a + 1, n[Math.floor((n.length * 2) / 3)]);
+  return [[n[0], a], [a + 1, b], [b + 1, n[n.length - 1]]];
+}
+const BASE_SAY = "Type a creature's word before it reaches the fire. Between waves, type the word of the card you want. Type flare to clear the light.";
+
+/* A picker for a night drawn from a seed: the same words for the same
+   draws, and no word again within thirty. */
+function seededPick(words, rand) {
+  const recent = [], pools = new Map();
+  return ({ min, max, avoid }) => {
+    const span = `${min}-${max}`;
+    if (!pools.has(span)) pools.set(span, words.filter((w) => letters(w) >= min && letters(w) <= max));
+    const pool = pools.get(span);
+    for (let i = 0; i < 60 && pool.length; i++) {
+      const w = pool[Math.floor(rand() * pool.length)];
+      if (recent.includes(w) || (avoid && avoid(w))) continue;
+      recent.push(w); if (recent.length > 30) recent.shift();
+      return w;
+    }
+    return null;
+  };
+}
 
 export default {
   id: "fire",
   sounds,
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyz ",
+  /* The game board (lb/game-post.js): Tonight played again on this device
+     asks for no ticket, and its card says why it was not posted. */
+  skipBoard: (mode) => (mode === "tonight" && readDay() === utcDay()) || otherWords(mode),
+  offBoard: otherWords,
+  keyOf: (mode) => (otherWords(mode) ? `fire-watch-${listNow() || watchLang}` : ""),
+  notCounted: (mode) => (mode === "tonight" ? "Not posted: only your first night of the date, played to its end, goes on the board." : mode === "watch" ? "Not posted: the board takes only the common English words." : ""),
+  nowOf: (mode) => (mode === "tonight" ? dayText(utcDay()) : ""),
   hud: (mode) => [{ id: "wave", label: "Wave" }, ...(mode === "calm" ? [] : [{ id: "logs", label: "Logs" }]), { id: "score", label: "Score" }],
   startSay: (mode) => (mode === "calm" ? "One creature at a time, and it waits for you. Type its word. Between waves, type the word of the card you want."
-    : "Type a creature's word before it reaches the fire. Between waves, type the word of the card you want. Type flare to clear the light."),
+    : mode === "tonight" ? `Tonight's night, the same for everyone. ${BASE_SAY}` : mode === "watch" ? `There is no dawn. Keep the fire as long as you can. ${BASE_SAY}` : BASE_SAY),
 
   async create(api, mode) {
     const calm = mode === "calm", { stage, line } = api;
-    const { words, lang } = await loadWords("fire");
-    const pick = makePicker(words, { lang });
+    /* Tonight is one night for each date, drawn from the date: its waves,
+       its creatures and its words, which are the common English ones for
+       everyone. The watch has no dawn. Both bring the four creatures of
+       fire-figures-more.js, which no other way loads. */
+    const day = api.ticketDay || utcDay();
+    const plan = mode === "tonight" ? tonightPlan(day) : mode === "watch" ? WATCH : null;
+    const drawn = mode === "tonight" ? mulberry32(plan.seed) : null, again = mode === "tonight" && readDay() === day;
+    if (plan) { try { await import("./fire-figures-more.js"); } catch { return null; } }
+    const chosen = mode === "watch" && listNow() ? await listWords(listNow()) : null, listed = chosen && chosen.length >= 90 ? chosen : null;
+    const { words, lang } = drawn ? { words: await commonWords(), lang: "en" } : listed ? { words: listed, lang: "en" } : await loadWords(plan ? "fire-watch" : "fire");
+    if (mode === "watch" && !listed) watchLang = lang || "en";
+    const bySize = listed && !fits(listed, "fire-watch") ? thirds(listed) : null;
+    const pick = drawn ? seededPick(words, drawn) : makePicker(words, { lang, useMissed: !listed });
     const typedEl = document.getElementById("gx-typed");
     const sound = (name, how) => api.sound(name, how);
 
@@ -63,7 +145,8 @@ export default {
     const mine = parsePicture(shownPicture()) || {}, mark = mine.kind === "mark" ? mine : {}, worn = mark.kind ? ownWorn() : [];
     try { await loadDepotItems(worn); } catch { /* the plain gorilla will do */ }
     const keeperOf = (o) => { try { return figureSvgWith(outfitSvgLoaded, { who: mark.who, band: mark.band, worn, ink: "#0b0f0e", paper: "#f1ead8", seed: "fire", ...o }); } catch { return null; } };
-    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf });
+    const fire = fireNow(), own = (name) => (fire === "wood" ? name : `${name}-${fire}`);
+    const wood = createWood(stage.querySelector("canvas"), { reduced: api.reduced, keeperOf, fire });
     let titleLeft = 0, crackle = 3, hurt = 0, choosing = "";
     const title = (text, ms = 2200) => { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = ms; };
 
@@ -161,7 +244,7 @@ export default {
     }
 
     const on = {
-      wave({ n, of }) { title(n === of ? "The last wave" : `Wave ${n} of ${of}`); api.say(n === of ? "The last wave." : `Wave ${n} of ${of}.`); if (n > 1) sound("wave"); },
+      wave({ n, of }) { const text = n === of ? "The last wave" : s.endless ? `Wave ${n}` : `Wave ${n} of ${of}`; title(text); api.say(`${text}.`); if (n > 1) sound("wave"); },
       come(c) {
         if (c.kind === "elder") { sound("elder"); title("The Elder comes"); if (!calm) api.say("The Elder comes."); }
         if (!calm && !c.gnats) api.say(c.text);
@@ -170,7 +253,7 @@ export default {
         if (c.gnats) api.say(`Gnats: ${c.gnats.join(", ")}.`);
         else api.say(`${SEES[c.kind]}: ${c.text}.`);
       },
-      hit(c) { if (c) sound("spark", { soft: 0.6, pan: panOf(c) }); else sound("hit"); },
+      hit(c) { if (c) sound(own("spark"), { soft: 0.6, pan: panOf(c) }); else sound("hit"); },
       slip() {},
       gone({ c, late }) { wood.scatter(c, late); if (!c.gnats) sound(c.kind === "elder" ? "destroyBig" : "scatter", { pan: panOf(c) }); },
       gnats({ c, letter, n }) {
@@ -190,8 +273,8 @@ export default {
       out() { title("The fire is out", 4000); api.say("The fire is out."); },
     };
     const game = night({
-      pace: api.pace || PACE.start, long: mode === "long", phone: api.width < 640, calm, rand: api.rand || Math.random, elders: ELDERS, same,
-      word: (kind, taken) => { const [min, max] = KINDS[kind].letters; return pick({ min, max, avoid: taken }); },
+      pace: api.pace || PACE.start, long: mode === "long", phone: api.width < 640, calm, plan, rand: drawn || api.rand || Math.random, elders: ELDERS, same,
+      word: (kind, taken) => { const [min, max] = bySize ? bySize[SIZE_OF[kind] ?? 1] : kindOf(kind).letters; return pick({ min, max, avoid: taken }); },
       on: (what, detail) => on[what](detail),
     });
     const s = game.state;
@@ -205,7 +288,7 @@ export default {
       line.toggleAttribute("data-bad", s.slipped);
     }
     function paintHud() {
-      api.hud("wave", `${Math.max(1, s.wave)} of ${s.waves}`);
+      api.hud("wave", s.endless ? String(Math.max(1, s.wave)) : `${Math.max(1, s.wave)} of ${s.waves}`);
       if (!calm) api.hud("logs", String(s.logs));
       api.hud("score", s.score.toLocaleString("en-US"));
       const n = s.flares, f = s.flareAt;
@@ -233,7 +316,7 @@ export default {
         if (last) wood.draw(s, { lightAt: game.light(), done: game.progress(), mood: s.phase === "dawn" ? "dawn" : s.phase === "out" ? "tired" : hurt > 0 || s.logs <= 1 ? "worried" : "calm" });
         if (last) { layPlates(owed); owed = 0; }
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
-        if (!calm && (crackle -= d) <= 0) { crackle = 2.5 + Math.random() * 4; if (s.logs) sound("crackle", { soft: 0.5 }); }
+        if (!calm && (crackle -= d) <= 0) { crackle = 2.5 + Math.random() * 4; if (s.logs) sound(own("crackle"), { soft: 0.5 }); }
         if (phase !== s.phase || logs !== s.logs) paint();
       },
       key(ch) {
@@ -248,14 +331,19 @@ export default {
       resize(w, h) { wood.resize(w, h); flareBox = null; for (const p of plates.values()) p.x = null; },
       summary(out) {
         const dawn = s.phase === "dawn";
-        const rows = [["Waves", `${dawn ? s.waves : Math.max(0, s.wave - (s.phase === "rest" || s.phase === "go" ? 0 : 1))} of ${s.waves}`], ["Scattered", s.scattered.toLocaleString("en-US")]];
+        const kept = dawn ? s.waves : Math.max(0, s.wave - (s.phase === "rest" || s.phase === "go" ? 0 : 1));
+        const rows = [["Waves", s.endless ? String(kept) : `${kept} of ${s.waves}`], ["Scattered", s.scattered.toLocaleString("en-US")]];
         if (!calm) rows.push(["Logs left", String(s.logs)]);
         const worst = Object.entries(s.lostTo).sort((a, b) => b[1] - a[1])[0];
-        const plural = { moth: "moths", beetle: "beetles", boar: "boars", gnats: "gnats", elder: "the Elder" };
-        const TIP = { moth: "They are quick: take them first.", beetle: "Start one before it reaches the light.", boar: "Start them while they are still among the trees.", gnats: "One letter clears every gnat that carries it.", elder: "Each word of its phrase pushes it back." };
+        const plural = { moth: "moths", beetle: "beetles", boar: "boars", gnats: "gnats", elder: "the Elder", fox: "foxes", wolf: "wolves", hedgehog: "hedgehogs", toad: "toads" };
+        const TIP = { moth: "They are quick: take them first.", beetle: "Start one before it reaches the light.", boar: "Start them while they are still among the trees.", gnats: "One letter clears every gnat that carries it.", elder: "Each word of its phrase pushes it back.", fox: "They are quick: take them as they come.", wolf: "A wolf takes two logs: start it while it is among the trees.", hedgehog: "Their words are long: start one early.", toad: "They are slow, and their words are short: they can wait." };
+        /* Tonight counts once a day, and played to its end. */
+        const ended = !out.quit && (dawn || s.phase === "out");
+        if (mode === "tonight" && ended && !again) writeDay(day);
         return {
-          score: s.score, count: s.scattered, ...(dawn && !calm ? { won: true } : !calm && !out.quit ? { lost: true } : {}),
-          title: dawn ? "The fire lasted till dawn" : out.quit ? "Night ended" : "The fire is out",
+          ...(mode === "tonight" ? { counts: ended && !again } : {}),
+          score: s.score, count: s.scattered, ...(dawn && !calm ? { won: true } : !calm && !out.quit && !s.endless ? { lost: true } : {}),
+          title: dawn ? "The fire lasted till dawn" : out.quit ? (s.endless ? "Watch ended" : "Night ended") : s.endless && kept ? `The fire lasted ${kept} ${kept === 1 ? "wave" : "waves"}` : "The fire is out",
           rows,
           ...(worst && worst[1] > 1 ? { tip: `You lost most logs to ${plural[worst[0]]}. ${TIP[worst[0]]}` } : {}),
         };
@@ -267,7 +355,7 @@ export default {
       },
       snapshot() {
         return {
-          baked: wood.baked, phase: s.phase, wave: s.wave, waves: s.waves, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
+          baked: wood.baked, fireKind: fire, phase: s.phase, wave: s.wave, waves: s.endless ? 0 : s.waves, endless: s.endless, day: plan && plan.day ? plan.day : "", list: listed ? listNow() : "", bySize, kinds: plan && plan.kinds ? plan.kinds : null, logs: s.logs, points: s.score, flares: s.flares, flareAt: s.flareAt, combo: s.combo, light: game.light(), cards: s.cards.slice(), card: s.card, cardAt: s.cardAt, took: s.took.slice(), scattered: s.scattered, sparks: wood.sparks, fire: { ...wood.fire }, keeper: wood.keeper,
           target: s.target ? s.target.id : null, creatures: s.creatures.map((c) => ({ id: c.id, kind: c.kind, text: c.text, done: c.done, p: c.p, gnats: c.gnats ? c.gnats.slice() : null })), consts: { LOGS, MOST_LOGS },
         };
       },

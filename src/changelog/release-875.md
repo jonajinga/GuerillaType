@@ -1,0 +1,9 @@
+---
+release: 875
+date: 2026-12-24
+order: 909
+title: "A night's sky"
+labels: [games]
+---
+- New: Star by Star has a night in the north and a night in the south. Type from nightfall to dawn, through the constellations that are truly up tonight. Your score is the stars you place.
+- New: The Great Dog and the Bull have stories and pictures.

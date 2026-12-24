@@ -204,6 +204,7 @@ For a teacher: each unit has an address of its own that can be sent to a class (
 | **Writing well** | The sentence; The comma; The apostrophe; Quotation marks; The paragraph; Omit needless words | Every mark of punctuation | None. Built on William Strunk's *The Elements of Style* of 1918, which is public domain. |
 | **How computers work** | Bits; Logic; Memory; Programs; Networks; The web | Digits, brackets, and symbols | Little. |
 | **Physics** | Motion; Forces; Energy; Waves; Electricity | Units and numbers | Little. |
+| **Astronomy** | Day, night, and seasons; The Moon; Eclipses; The Sun and its planets; Orbits; Stars and galaxies | Units, numbers, and dates | Little. |
 
 After these, one at a time and each with its own reader: Earth and space, the human body, music, geography, how laws are made, and history. The site already has 227 science lists, 123 lists of medicine, 96 of history, and the 1911 encyclopedia to point to. It has no list about money, and that course needs one written.
 
@@ -360,12 +361,23 @@ The owner approved the drawings and the figures on December 23, 2026: "yes to bo
 
 Decided by the coordinating session on December 23, 2026, in the place of the owner, who was away.
 
-- **Each unit has its own small picture,** in groups named for what they are about. A group of one shows no name until it has two.
+- **Each unit has its own small picture,** in groups named for what they are about. A group of one shows its name where its subject has other groups, and none where it is the only one.
 - **A subject is one card,** decided on December 24, 2026: its picture, its name, "3/6", and **Check due** when one is. It opens its units in place, and there is no page for each subject. Biology stood open while it was alone. Since Chemistry came, a subject begins folded, unless a check in it is due. What a person folds or opens is kept in the preference `subjectsOpen`.
 - **The subject's picture never changes.** It is its first unit's. A card that changes its face is harder to find among many.
 - **Marks, at the right of a unit's card, under the subject's arrow:** a check for a unit done, a dot for the next one, and **Check due**. The count of right answers is not there, since "5/6" could be taken for the subject's own count. The unit's last page gives it.
 - **The ages stand on a unit's first page,** and not on its card.
 - **The count is of the units on the page.** No unit that is not yet drawn is shown, counted, or named.
+
+## What Writing well settled
+
+Decided by the coordinating session on December 24, 2026, in the place of the owner, who was away.
+
+- **A sentence to be mended stands over the line that mends it,** with its fault underlined. The picture draws what it says, and changes at the word that mends it. It is said to a screen reader before the line, its marks by name, and it is never the thing typed.
+- **A check may ask for a whole sentence,** and there the marks count. An answer the unit does not know may still be right: the page shows one that is, and why, and does not count the person's.
+- **One source, the 1918 text of *The Elements of Style*,** at the one address that the courses gate allows by name for this subject alone. The unit on the apostrophe may also use the Style Manual of the Government Printing Office of 1928, cited by page, once its scan is opened.
+- **"Make this better" and not "Mend this"** stands over a sentence that is not wrong, such as one in the passive, and its underline is straight.
+- **Two speeches are two typed lines on one page.** Going on to the second, with Enter or the space bar, is the new paragraph.
+- **The six units** and the rules behind each are in `notes/boards/stories/unit-the-sentence.md`.
 
 ## Not verified
 

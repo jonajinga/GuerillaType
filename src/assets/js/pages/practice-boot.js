@@ -496,8 +496,9 @@ import { quietLines } from "../util/quiet-lines.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
+import { inChildRoom } from "../room.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
-import { keepRunChoices, recordChoices, keepRecordChoices } from "../util/chart-choices.js";
+import { keepRunChoices, choicesOf, keepChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -2491,7 +2492,7 @@ async function buildText() {
       q = await quoteById(params.get("qid"));
       /* A link to a quote taken off the site: say so plainly, and type
          another (the fallback below picks one). */
-      if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
+      if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("What that link opened is no longer on the site, so here is another one.");
     } else if (params.get("collection")) {
       /* The older address, a collection's quotes in turn (before release
          44, Type collection opened it; an address kept from then still
@@ -2598,7 +2599,7 @@ async function buildText() {
     if (early && (did ? early.sel === "id" : early.sel === state.dialogue)) d = await dialogueById(early.did);
     if (!d && did) {
       d = await dialogueById(did);
-      if (!d) toast("The passage that link opened is no longer on the site, so here is another one.");
+      if (!d) toast("What that link opened is no longer on the site, so here is another one.");
     }
     if (!d) d = await randomDialogue(state.dialogue, lastId);
     if (!d) {
@@ -2650,7 +2651,7 @@ async function buildText() {
     if (early && (wid ? early.wid === wid : early.sel === sel)) { d = await dictionaryById(early.wid); review = !!(d && early.review); }
     if (!d && wid) {
       d = await dictionaryById(wid);
-      if (!d) toast("The word that link opened is no longer in the dictionary here, so here is another one.");
+      if (!d) toast("What that link opened is no longer on the site, so here is another one.");
     }
     if (!d && !wid && sel === "today") d = await wordOfTheDay();
     if (!d && !wid && sel !== "today") {
@@ -2815,6 +2816,7 @@ async function buildText() {
          that holds the spot it names, or the one left last time. */
       const pid = params.get("pid"), store = await import("../engine/poem-store.js");
       let item = null;
+      if (store.gonePoem(pid)) { location.replace(store.poemMovedTo(pid)); return await new Promise(() => {}); }
       if (store.isShared(pid)) {
         const whole = await store.poemById(pid);
         if (whole && whole.parts && !params.get("part") && startAt && startAt.key === spotKey({ kind: "poem", id: pid })) {
@@ -3046,7 +3048,7 @@ async function buildText() {
         let song;
         try { song = await m.loadSong(id); } catch {
           state._bookMissing = true;
-          return "This song did not load. Check your connection and reload the page.";
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!song) {
           state._bookMissing = true;
@@ -3063,7 +3065,7 @@ async function buildText() {
         let art;
         try { art = await m.loadArticle(id); } catch {
           state._bookMissing = true;
-          return "This article did not load. Check your connection and reload the page.";
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!art) {
           state._bookMissing = true;
@@ -3081,7 +3083,7 @@ async function buildText() {
         let rec;
         try { rec = await m.loadShort(kind, state.bookSlug.slice(kind.length + 1)); } catch {
           state._bookMissing = true;
-          return `This ${SHORT_NOUN[kind]} did not load. Check your connection and reload the page.`;
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!rec) {
           state._bookMissing = true;
@@ -3109,7 +3111,7 @@ async function buildText() {
         let item;
         try { item = await m.loadItem(kind, state.bookSlug.slice(kind.length + 1)); } catch {
           state._bookMissing = true;
-          return `This ${names.noun} did not load. Check your connection and reload the page.`;
+          return "This did not load. Check your connection and reload the page.";
         }
         if (!item) {
           state._bookMissing = true;
@@ -3537,7 +3539,7 @@ async function loadModSource(ids) {
   } catch (err) {
     console.warn("[modifiers] text", kind, err);
     modSource = null;
-    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list. Check your connection, then start a new test.");
+    toast(kind === "wiki" ? "This did not load, so this test uses the word list. Check your connection, then start a new test." : "This did not load, so this test uses the word list. Check your connection, then start a new test.");
   }
 }
 /* The word filter, in the language of the list a word came from. */
@@ -4672,7 +4674,7 @@ function handleFinish(result) {
   if (!lateLoaded) {
     loadLate().then(() => finishRun(result), (err) => {
       console.error(err);
-      toast("This result could not be saved, because part of the page did not load. Reload the page to try again.");
+      toast("This result could not be saved. Reload the page to try again.");
     });
     return;
   }
@@ -6857,9 +6859,13 @@ function slowKeysOfRun() {
      nothing about a key. */
   let allMs = 0, allN = 0;
   for (const e of Object.values(runKeyStats)) { allMs += e.sumMs; allN += e.timed; }
+  const meanAll = allN ? Math.round(allMs / allN) : 0;
+  /* Every key of the run, for the table. */
+  const all = Object.entries(runKeyStats).map(([ch, e]) => ({ ch, n: e.n, missed: e.missed, ms: e.timed ? Math.round(e.sumMs / e.timed) : 0 }));
+  const none = { keys: [], missed: [], slow: [], all, meanMs: 0 };
   const rows = Object.entries(runKeyStats).filter(([ch, e]) => !/\s/.test(ch) && e.n >= 5);
   const timed = rows.filter(([, e]) => e.timed > 0).map(([, e]) => e.sumMs / e.timed);
-  if (rows.length < 3 || !timed.length) return { keys: [], meanMs: 0 };
+  if (rows.length < 3 || !timed.length) return none;
   const meanMs = timed.reduce((a, b) => a + b, 0) / timed.length;
   const sd = Math.sqrt(timed.reduce((a, b) => a + (b - meanMs) ** 2, 0) / timed.length) || 1;
   const keys = rows.map(([ch, e]) => {
@@ -6867,10 +6873,13 @@ function slowKeysOfRun() {
     const z = avg ? Math.max(0, Math.min(3, (avg - meanMs) / sd)) / 3 : 0;
     return { ch, ms: Math.round(avg), n: e.n, missed: e.missed, score: 0.6 * (e.missed / e.n) + 0.4 * z };
   }).filter((k) => k.missed > 0 || k.ms >= meanMs * 1.15)
-    .sort((a, b) => b.score - a.score || b.ms - a.ms)
-    .slice(0, 8);
-  return { keys, meanMs: allN ? Math.round(allMs / allN) : 0 };
+    .sort((a, b) => b.score - a.score || b.ms - a.ms);
+  /* The same keys apart: those missed, each as warm as its share of misses, and
+     those slow, as warm as the time it took over the average. */
+  const apart = (is, score) => keys.filter(is).map((k) => ({ ...k, score: score(k) })).sort((a, b) => b.score - a.score || b.ms - a.ms).slice(0, MARKED_KEYS);
+  return { keys: keys.slice(0, MARKED_KEYS), missed: apart((k) => k.missed > 0, (k) => k.missed / k.n), slow: apart((k) => k.ms >= meanMs * 1.15, (k) => k.ms - meanMs), all, meanMs: meanAll };
 }
+const MARKED_KEYS = 8;
 
 /* A break reminder that fell due during this run waits for its end, as
    a row of the card (engine/breaks.js). Each run is counted once, even
@@ -7455,13 +7464,20 @@ function renderResults(r) {
      marked, each with its own numbers in a tooltip; a layout or a text the
      board cannot draw gets the keys as a row of their own. */
   const offParts = hiddenParts(resultPrefs());
-  const weakBoard = weak.length ? slowKeyboardHtml(weak, drawnLayout(prefs, runLayout())) : "";
+  const keysAs = choicesOf("keys"), boardOf = (keys, what) => slowKeyboardHtml(keys, drawnLayout(prefs, runLayout()), what);
+  const keyBoards = { missed: boardOf(slowKeys.missed, "the keys you missed"), slow: boardOf(slowKeys.slow, "your slow keys") };
+  /* Missed or Slow, where there are both; else the one there is. */
+  const bothBoards = !!(keyBoards.missed && keyBoards.slow);
+  if (!bothBoards) keysAs.view = keyBoards.missed ? "missed" : "slow";
+  const weakBoard = weak.length ? keyBoards[keysAs.view] : "";
   const weakList = weakBoard ? "" : `<div class="results__weakkeys">${weak.map((k) => {
     const name = htmlEscape(keyLabel(k.ch));
     return `<span class="results__weakkey" data-tip="'${name}': ${keyNumbers(k)}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
   }).join("")}</div>`;
-  const weakTip = `${weakBoard ? "The warmer the key, the more it slowed you down. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.`;
-  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : mixedKeys && !weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-body"><div class="results__more">${mixedKeys}</div></div></div>` : "";
+  const slowestKey = slowKeys.all.filter((k) => k.ms && k.n >= 5 && !/\s/.test(k.ch)).sort((a, b) => b.ms - a.ms)[0];
+  const weakTip = `${weakBoard ? "The warmer the key, the more often you missed it, or the longer it took. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.${slowestKey ? " Slowest counts only keys you pressed five times or more." : ""}`;
+  const segHtml = (label, name, list, on) => `<div class="seg run-chart__views" role="group" aria-label="${label}">${list.map(([v, t]) => `<button type="button" class="seg__opt" aria-pressed="${v === on}" data-${name}="${v}">${t}</button>`).join("")}</div>`;
+  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row results__row--wide" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body"><div class="run-chart__bar">${bothBoards ? segHtml("What the keyboard shows", "keys-view", [["missed", "Missed"], ["slow", "Slow"]], keysAs.view) : ""}<button type="button" class="btn run-chart__btn" data-keys-as-table aria-pressed="false">Table</button></div><div data-keys-board>${weakBoard}${weakList}</div><div data-keys-table hidden></div><p class="results__facts results__weakavg"><span>Average key <b class="results__fig">${slowKeys.meanMs} ms</b></span>${slowestKey ? ` <span>Slowest <b class="results__fig">${htmlEscape(keyLabel(slowestKey.ch))} ${slowestKey.ms} ms</b></span>` : ""}</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : mixedKeys && !weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-body"><div class="results__more">${mixedKeys}</div></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's
@@ -7530,9 +7546,9 @@ function renderResults(r) {
       detailRow("Slowest words", "", `id="results-slowest-row" hidden`),
       detailRow("Characters", `<div class="results__chars"><p class="run-detail__chars" id="results-errors-row" data-errors-row><span class="run-detail__stat"><strong>${errs.toLocaleString("en-US")}</strong> ${errs === 1 ? "mistake" : "mistakes"}</span></p><div id="results-chars"></div></div>`, `id="results-chars-row"`),
       lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
-      detailRow("Each word", `
-          <button type="button" class="btn btn--small results__more-btn" id="results-words-all" aria-expanded="false" aria-controls="results-words" hidden></button>
-          <div id="results-words"></div>`, `id="results-words-row"`, { tip: "The darker the word, the faster you typed it. A wavy line is a mistake left in, and a dotted line is one you fixed.", label: "What the marks mean" }),
+      detailRow("Every word", `<div class="run-chart__bar">${segHtml("Every word as", "words-as", [["strip", "In order"], ["table", "Table"]], choicesOf("words").table ? "table" : "strip")}</div>
+          <div data-words-strip><button type="button" class="btn btn--small results__more-btn" id="results-words-all" aria-expanded="false" aria-controls="results-words" hidden></button>
+          <div id="results-words"></div></div><div data-words-table hidden></div>`, `id="results-words-row"`, { tip: "The darker the word, the faster you typed it. A wavy line is a mistake left in, and a dotted line is one you fixed.", label: "What the marks mean" }),
     ],
     chart: !counted ? [] : [
       /* The run second by second, as wide as the section (the owner,
@@ -7552,6 +7568,7 @@ function renderResults(r) {
       factsRow("Setup", setupFacts(r), `id="results-setup-row"`),
       factsRow("Typed", typedFacts(r), `id="results-typed-row"`),
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
+      r.failed || r._notSaved || !r._sessionId || inChildRoom() ? "" : `<div id="tt-run-note" class="results__row"></div>`,
       quiet.rest ? detailRow("Notes", quiet.rest, `id="results-notes-row"`) : "",
       `<div class="results__row results__row--wide"><div class="results__row-body results__more">${arrange}</div></div>`,
     ],
@@ -7579,7 +7596,7 @@ function renderResults(r) {
     </header>
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
-    ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
+    ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">Results in the console is on. To see them here, turn it off in Settings, under After a run.</p>` : ""}
     ${quiet.shown}
     ${lettersCard.block}
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
@@ -7694,6 +7711,9 @@ function renderResults(r) {
   if (quoteDuelOk) paintQuoteDuel(r);
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
+  /* The note's field, once Run log opens (run-note-ui.js). */
+  const noteRow = document.getElementById("tt-run-note");
+  if (noteRow && whenWide) whenWide(noteRow, () => import("../run-note-ui.js").then((m) => { if (noteRow.isConnected) m.mountRunNote(noteRow, r._sessionId); }).catch((e) => console.warn("[results] note", e)));
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId, { usualWith: (tag) => usualWithTag(r, meta, tag) });
   mountQuoteMarks(document.getElementById("tt-quote-marks"), resultQuoteId());
   mountCardFavorite(document.getElementById("tt-card-favorite"), resultQuoteId(), document.getElementById("tt-quote-marks"));
@@ -7771,6 +7791,7 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
+  runInput.replay = replayTie();
   if (!r.failed && !r._notSaved) {
     const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s));
     if (speeds.length >= USUAL_MIN) runInput.usual = middleOf(speeds);
@@ -7822,6 +7843,12 @@ function renderResults(r) {
       all.addEventListener("click", () => { tiles.hidden = !tiles.hidden; all.setAttribute("aria-expanded", String(!tiles.hidden)); });
     }
   }
+  /* The two tables and their controls: their code comes when a section that has
+     one opens (stats/run-tables.js). */
+  const tableIn = (id, start) => { const row = document.getElementById(id); if (row && whenWide) whenWide(row, () => import("../stats/run-tables.js").then((m) => { if (row.isConnected) start(m, row); }).catch((e) => console.warn("[results] tables", e))); };
+  /* The row can hold the keys mixed up alone, with no keyboard to draw. */
+  if (document.querySelector("#results-keys-row [data-keys-as-table]")) tableIn("results-keys-row", (m, row) => m.mountKeys(row, { boards: keyBoards, keys: slowKeys.all.map((k) => ({ ...k, name: keyLabel(k.ch) })), choices: keysAs, keep: (c) => keepChoices("keys", c) }));
+  if (words.length) tableIn("results-words-row", (m, row) => m.mountWords(row, { words, unit: unitNow, choices: choicesOf("words"), keep: (c) => keepChoices("words", c) }));
   const peak = detail && detail.series ? Math.max(0, ...detail.series.burst) : 0;
   const fastest = document.getElementById("results-fastest");
   if (fastest && peak > 0) { fastest.innerHTML = `Fastest second <b class="results__fig">${htmlEscape(spv(peak))}</b>`; fastest.hidden = false; }
@@ -7888,6 +7915,7 @@ function renderResults(r) {
         prefs: prefsFromMask(prefsMask(runPrefs)),
         model: { mode: r.mode, dur: (r.mode === "time" || r.mode === "tape") ? r.duration : Math.round(secs), lang: r.lang },
         own: true,
+        onMove: (ms) => { if (runInput.replay.follow) runInput.replay.follow(ms); },
       });
     } catch (e) { console.warn("[results] replay", e); resultsReplay = null; replayRow.hidden = true; syncSections(); }
   };
@@ -8563,10 +8591,27 @@ function drawRecord(r, meta) {
       drawChart(figure, recordChart({
         runs: [...runs.reverse().map((s) => ({ at: s.at, wpm: runWpm(s), acc: Number(s.acc) || 0 })), { at: Date.now(), wpm: exactWpm(r), acc: r.accuracy }],
         usual: middleOf(recent.map((s) => runWpm(s))), usualAcc: accs.length >= USUAL_MIN ? middleOf(accs) : 0, best: bestOfTest(r, meta),
-        unit: unitNow, decimals: showDecimals(resultPrefs()), choices: recordChoices(), onChoice: keepRecordChoices,
+        unit: unitNow, decimals: showDecimals(resultPrefs()), choices: choicesOf("record"), onChoice: (c) => keepChoices("record", c),
       }));
     } catch (e) { console.warn("[results] record", e); const row = document.getElementById("results-record-row"); if (row) row.hidden = true; }
   });
+}
+/* The chart and the replay below it follow each other (stats/run-detail.js,
+   `replay`). A place read on the chart moves the replay there, when its section
+   is open. While it plays, only a press or a key does, so that a mouse passing
+   over the chart leaves it alone. The replay types the run again from its start
+   to reach a moment, so a place is asked for no oftener than it takes. */
+function replayTie() {
+  let to = 0, timer = 0, cost = 0;
+  return {
+    follow: null,
+    ask(ms, pressed) {
+      const sec = document.getElementById("results-sec-replay");
+      if (!resultsReplay || !sec || !sec.open || (resultsReplay.playing && !pressed)) return;
+      to = ms;
+      if (!timer) timer = setTimeout(() => { timer = 0; if (!resultsReplay) return; const t0 = performance.now(); resultsReplay.seekTime(to); cost = performance.now() - t0; }, Math.min(500, 16 + cost * 4));
+    },
+  };
 }
 /* The runs the chart can stand beside this one (stats/run-detail.js, `others`):
    the best of the same test, unless this is it, and the one typed before.
@@ -8806,7 +8851,7 @@ function layoutInputOptions() {
       getLayoutId: () => layoutId,
       onMismatch: () => {
         try { sessionStorage.setItem("tt:layoutHint", "1"); } catch {}
-        toast("These keys do not match the keyboard layout chosen in Settings, so the heatmap and finger stats will land on the wrong keys. Change the layout in Settings.");
+        toast("These keys do not match your layout, so the heatmap and finger stats will be wrong. Change it in Settings.");
       },
     });
   }
@@ -9454,7 +9499,7 @@ async function bootEndless(turn) {
       console.error(err);
       endlessLoading = null;
       clearTimeout(slowTimer);
-      hintEl.textContent = "This run did not load. Check your connection and reload the page.";
+      hintEl.textContent = "This did not load. Check your connection and reload the page.";
       return;
     }
   }
@@ -9645,7 +9690,7 @@ async function bootQuiz(turn) {
       console.error(err);
       quizLoading = null;
       clearTimeout(slowTimer);
-      hintEl.textContent = "This quiz did not load. Check your connection and reload the page.";
+      hintEl.textContent = "This did not load. Check your connection and reload the page.";
       return;
     }
   }
@@ -11713,7 +11758,7 @@ function flashPrompt(line) {
 }
 function toldLongText(name, out) {
   if (name === "restart-paragraph") {
-    if (out === "refused") toast("Backspace is limited, so there is no going back to the start of the paragraph. Set Backspace to Allowed in Settings to use Restart paragraph.");
+    if (out === "refused") toast("Backspace is limited. Set it to Allowed in Settings to use Restart paragraph.");
     else if (out === "restarted") flashPrompt("Back to the start of the paragraph.");
     else if (out === "start") flashPrompt("The cursor is at the start of the paragraph already.");
     return;
@@ -11733,7 +11778,7 @@ function skippedText(sk) {
   if (sk.paragraphs) parts.push(n(sk.paragraphs, "paragraph"));
   if (sk.parts) parts.push(n(sk.parts, "part"));
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "part of the text";
-  return `You skipped ${what}, ${n(sk.chars, "character")} in all. They count toward nothing: not your speed, your accuracy or your keys, and a paragraph with a skipped part is not marked typed.`;
+  return `You skipped ${what}, ${n(sk.chars, "character")} in all. They count toward nothing, and a paragraph with a skipped part is not marked typed.`;
 }
 /* Does a run's skipped part fall in [a, b)? */
 function skippedWithin(result, a, b) {

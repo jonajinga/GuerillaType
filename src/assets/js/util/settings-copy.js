@@ -111,7 +111,7 @@ const HOURS = Array.from({ length: 24 }, (_, h) => ({
 const ACCOUNT = {
   id: "account",
   title: "Account",
-  sub: "Optional. Everything on this site keeps working signed out, and nothing here is locked behind an account.",
+  sub: "Everything on this site works signed out.",
   accountsOnly: true,
   newGroup: "account",
   groups: [
@@ -147,7 +147,7 @@ const ACCOUNT = {
       id: "push-kinds",
       title: "Tell me about",
       sub: null,
-      footnote: "At most one every 15 minutes. More arriving sooner come together in the next.",
+      footnote: "At most one every 15 minutes.",
       guide: "your-notifications",
       controls: {
         "push-duels": { label: "Duels and races", hint: null, guide: "your-notifications", oldNames: [], accountsOnly: true },
@@ -451,7 +451,7 @@ const TYPING_TEST = {
       page: "restart-page",
       title: null,
       sub: null,
-      footnote: "Tab, then Enter restarts a test whichever key you choose.",
+      footnote: "Tab, then Enter always works.",
       beside: "one level down",
       guide: "restart-keys",
       controls: {
@@ -485,7 +485,7 @@ const TYPING_TEST = {
       page: "letters-page",
       title: null,
       sub: null,
-      footnote: "The next letter unlocks when the newest unlocked letter is this fast and every unlocked letter this accurate.",
+      footnote: "Reach both targets to unlock a letter.",
       beside: "one level down",
       guide: "typing-test-settings",
       controls: {
@@ -729,7 +729,7 @@ const WHILE_YOU_TYPE = {
           guide: "while-you-type-settings",
           oldNames: [],
           choices: [
-            { value: "0", label: "As the screen draws" },
+            { value: "0", label: "Automatic" },
             { value: "60", label: "At most 60 a second" },
             { value: "30", label: "At most 30 a second" },
             { value: "15", label: "At most 15 a second" },
@@ -848,8 +848,8 @@ const WHILE_YOU_TYPE = {
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
-            { value: "10", label: "Every 10 minutes of typing", short: "Every 10 minutes" },
-            { value: "25", label: "Every 25 minutes of typing", short: "Every 25 minutes" },
+            { value: "10", label: "Every 10 minutes", short: "Every 10 minutes" },
+            { value: "25", label: "Every 25 minutes", short: "Every 25 minutes" },
           ],
         },
       },
@@ -901,7 +901,7 @@ const LOOK = {
         "pref-background": {
           label: "Picture behind the page",
           shortLabel: "Picture",
-          hint: "A painting, a print, a textile or a decorated paper from the public domain, behind every page: {pictures} to choose from. Then {space} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {covers} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site, unless you give the address of a picture on another site, below. Or Your picture, first in the grid: a picture of your own, below.",
+          hint: "A picture behind every page: {pictures} paintings, prints, photographs, and papers, sorted by kind, then {space} pictures of space from NASA and the Webb and Hubble space telescopes, and the {covers} covers and pictures of the books, short stories, and parables. Until you choose, a new one comes each day, on every page but those you type a test, a game, or a race on. Only the picture behind the page is downloaded, from this site, unless you give the address of a picture on another site. Or use a picture of your own.",
           guide: "look-settings",
           oldNames: [],
           choices: [
@@ -910,6 +910,12 @@ const LOOK = {
             { value: "url", label: "A picture from an address" },
           ],
           choicesFrom: "after these, src/_data/backgrounds.js and src/_data/spaceBackgrounds.js",
+        },
+        "pref-dailyPicture": {
+          label: "A new picture each day",
+          hint: "The picture behind the page changes each day, at the first page you open. It stands on every page but those you type a test, a game, or a race on, which stay plain until you choose a picture yourself. It is on until you choose a picture, None, or a random picture after each run. To have no picture, turn this off or press None. While it is on, the kind and the tone shown in the chooser are the ones it picks from. It never changes while a page is open.",
+          guide: "look-settings",
+          oldNames: [],
         },
         "pref-randomBackground": {
           label: "Random picture after each run",
@@ -959,9 +965,9 @@ const LOOK = {
           guide: "look-settings",
           oldNames: [],
           choices: [
-            { value: "cover", label: "Cover: fill the window, cutting off what does not fit" },
-            { value: "contain", label: "Contain: the whole picture, with the page color around it" },
-            { value: "stretch", label: "Stretch: fill the window, out of proportion" },
+            { value: "cover", label: "Fill the window" },
+            { value: "contain", label: "Whole picture" },
+            { value: "stretch", label: "Stretch" },
           ],
         },
         "pref-backgroundUrl": {
@@ -971,6 +977,21 @@ const LOOK = {
           oldNames: [],
         },
       },
+    },
+    /* The switch at the head of the chooser of a picture. */
+    {
+      id: "background-daily",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {},
+    },
+    {
+      id: "background-look",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {},
     },
     {
       id: "background-address",
@@ -1089,8 +1110,8 @@ const READING = {
           guide: "reading-settings",
           oldNames: [],
           choices: [
-            { value: "hidden", label: "Hidden during a run", short: "Hidden" },
-            { value: "underline", label: "Shown as an underline", short: "Underlined" },
+            { value: "hidden", label: "Hidden", short: "Hidden" },
+            { value: "underline", label: "Underlined", short: "Underlined" },
           ],
         },
       },
@@ -1179,7 +1200,7 @@ const TEXT_AND_CURSOR = {
       title: null,
       shortLabel: "How the text looks",
       sub: null,
-      footnote: "None of these moves the text. With Motion off in Accessibility, or a system set to reduce motion, there is no sliding, fading or glow.",
+      footnote: "Reduced motion stops these effects.",
       beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {
@@ -1295,7 +1316,7 @@ const TEXT_AND_CURSOR = {
       page: "cursor-more",
       title: null,
       sub: null,
-      footnote: "With Motion off in Accessibility, or a system set to reduce motion, there is no blinking and no trail.",
+      footnote: "Reduced motion stops these effects.",
       beside: "one level down",
       guide: "text-and-cursor-settings",
       controls: {
@@ -1342,12 +1363,12 @@ const TEXT_AND_CURSOR = {
           guide: "text-and-cursor-settings",
           oldNames: [],
           choices: [
-            { value: "shape", label: "As the style draws it" },
-            { value: "1", label: "Hairline: 1 pixel" },
-            { value: "2", label: "Thin: 2 pixels" },
-            { value: "3", label: "Medium: 3 pixels" },
-            { value: "4", label: "Bold: 4 pixels" },
-            { value: "6", label: "Heavy: 6 pixels" },
+            { value: "shape", label: "Automatic" },
+            { value: "1", label: "1 pixel" },
+            { value: "2", label: "2 pixels" },
+            { value: "3", label: "3 pixels" },
+            { value: "4", label: "4 pixels" },
+            { value: "6", label: "6 pixels" },
           ],
         },
         "pref-cursorHeight": {
@@ -1565,9 +1586,9 @@ const KEYBOARD = {
           guide: "keyboard-settings",
           oldNames: ["What the keyboard lights"],
           choices: [
-            { value: "next", label: "The next key to press, and the finger for it", short: "The next key to press" },
-            { value: "react", label: "Each key for a moment as you press it", short: "Each key as you press it" },
-            { value: "static", label: "Nothing: a plain keyboard", short: "Nothing" },
+            { value: "next", label: "The next key to press", short: "The next key to press" },
+            { value: "react", label: "Each key as you press it", short: "Each key as you press it" },
+            { value: "static", label: "Nothing", short: "Nothing" },
           ],
         },
         "pref-keyboardSize": {
@@ -1583,13 +1604,13 @@ const KEYBOARD = {
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
-            { value: "staggered", label: "Staggered rows, like most keyboards", short: "Staggered" },
-            { value: "split", label: "Split in two halves", short: "Split" },
-            { value: "matrix", label: "Straight columns (ortholinear)", short: "Columns" },
-            { value: "split-matrix", label: "Split, in straight columns", short: "Split columns" },
-            { value: "alice", label: "Alice: split, each half turned inward", short: "Alice" },
-            { value: "steno", label: "Steno, in staggered rows", short: "Steno" },
-            { value: "steno-matrix", label: "Steno, in straight columns", short: "Steno columns" },
+            { value: "staggered", label: "Staggered", short: "Staggered" },
+            { value: "split", label: "Split", short: "Split" },
+            { value: "matrix", label: "Straight columns", short: "Columns" },
+            { value: "split-matrix", label: "Split columns", short: "Split columns" },
+            { value: "alice", label: "Alice", short: "Alice" },
+            { value: "steno", label: "Steno", short: "Steno" },
+            { value: "steno-matrix", label: "Steno columns", short: "Steno columns" },
           ],
         },
         "pref-keyboardLayout": {
@@ -1619,18 +1640,18 @@ const KEYBOARD = {
         "pref-keyboardKeys": {
           label: "Keys to draw",
           shortLabel: "Keys",
-          hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace. Once you have built a keyboard, its number row is always drawn, and a whole keyboard keeps its own keys.",
+          hint: "Letters is the smallest drawing and the easiest to read on a phone. Full adds Tab, Caps Lock, Shift, Enter, and Backspace. Once you have built a keyboard, its number row is always drawn, and a whole keyboard keeps its own keys.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
-            { value: "letters", label: "Letters only", short: "Letters" },
+            { value: "letters", label: "Letters", short: "Letters" },
             { value: "numbers", label: "Letters and the number row", short: "Number row" },
-            { value: "full", label: "The full keyboard", short: "Full" },
+            { value: "full", label: "Full", short: "Full" },
           ],
         },
         "pref-keyboardFingerColors": {
           label: "Color-code keyboard by finger",
-          hint: "Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.",
+          hint: "Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Needs the on-screen keyboard to be on.",
           guide: "keyboard-settings",
           oldNames: [],
         },
@@ -1673,7 +1694,7 @@ const KEYBOARD = {
           oldNames: [],
           choices: [
             { value: "lessons", label: "In the lessons that teach the keys", short: "First lessons" },
-            { value: "on", label: "In every test", short: "Always" },
+            { value: "on", label: "Always", short: "Always" },
             { value: "off", label: "Off" },
           ],
         },
@@ -1683,9 +1704,9 @@ const KEYBOARD = {
       id: "this-device",
       title: "This device",
       sub: null,
-      subAccounts: "Both belong to this device: your account does not carry them to your other devices.",
+      subAccounts: "Both stay on this device.",
       footnote: null,
-      footnoteAccounts: "Both belong to this device: your account does not carry them to your other devices.",
+      footnoteAccounts: "Both stay on this device.",
       controls: {
         "pref-physicalKeyboard": {
           label: "This device has a physical keyboard",
@@ -1768,10 +1789,10 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
           choices: [
-            { value: "minimal", label: "Minimal: speed, accuracy and the actions", short: "Minimal" },
-            { value: "standard", label: "Standard: the usual card", short: "Standard" },
-            { value: "everything", label: "Everything: every part", short: "Everything" },
-            { value: "custom", label: "Custom: your own layout", short: "Custom" },
+            { value: "minimal", label: "Minimal", short: "Minimal" },
+            { value: "standard", label: "Standard", short: "Standard" },
+            { value: "everything", label: "Everything", short: "Everything" },
+            { value: "custom", label: "Custom", short: "Custom" },
           ],
         },
         "pref-cardHead1": {
@@ -1949,9 +1970,9 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
           choices: [
-            { value: "off", label: "Off: each second as it was", short: "Off" },
-            { value: "light", label: "Light: averaged over three seconds", short: "Light" },
-            { value: "strong", label: "Strong: averaged over seven seconds", short: "Strong" },
+            { value: "off", label: "Off", short: "Off" },
+            { value: "light", label: "Light", short: "Light" },
+            { value: "strong", label: "Strong", short: "Strong" },
           ],
         },
         "pref-cardChartHeight": {
@@ -2179,9 +2200,9 @@ const ACCESSIBILITY = {
           guide: "accessibility-settings",
           oldNames: [],
           choices: [
-            { value: "words", label: "Each word as you reach it", short: "Each word" },
-            { value: "words-errors", label: "Each word, and every mistake", short: "Words and mistakes" },
-            { value: "results", label: "Nothing while you type", short: "Nothing" },
+            { value: "words", label: "Each word", short: "Each word" },
+            { value: "words-errors", label: "Words and mistakes", short: "Words and mistakes" },
+            { value: "results", label: "Nothing", short: "Nothing" },
           ],
         },
       },
@@ -2199,10 +2220,10 @@ const ACCESSIBILITY = {
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
-            { value: "words", label: "Each word as you reach it" },
+            { value: "words", label: "Each word" },
             { value: "lesson-keys", label: "Each key and its finger in lessons and drills, each word elsewhere" },
-            { value: "keys", label: "Each key and its finger, in every test" },
-            { value: "sentences", label: "Each sentence before you type it" },
+            { value: "keys", label: "Each key" },
+            { value: "sentences", label: "Each sentence" },
           ],
         },
         "pref-speechVoice": {
@@ -2344,7 +2365,7 @@ const PRIVACY = {
       controls: {
         "privacy-discover": {
           label: "Show me in Discover",
-          hint: "On, other signed-in people can find you in Discover, with your codename, picture and rank, and the reason you are suggested. Off, nobody is suggested yours there. You still see who is suggested to you.",
+          hint: "On, other signed-in people can find you in Discover, with your codename, picture and rank, and the reason you are suggested. Off, you are never suggested. You still see who is suggested to you.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

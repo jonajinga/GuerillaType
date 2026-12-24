@@ -34,17 +34,18 @@
 .totals__hist[data-hist="acc"]{--n:11}
 .totals__axis{display:flex;justify-content:space-between;max-width:none;margin:0;padding:0 2px;font-size:var(--fs-200);color:var(--fg-2)}
 .totals__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--space-5)}
-/* Each list keeps room for its most rows: the top six and Other. */
+/* Each list keeps room for the rows it had when this browser last saw
+   it, or for the count the page is built with, so nothing moves. */
 /* On the page's own paper, so the room kept for a short list does not
    show as an empty card. */
-.totals .totals__shares{min-height:calc(7 * 2rem);padding:0 var(--space-4);border-radius:0;background:none;font-variant-numeric:tabular-nums}
+.totals .totals__shares{min-height:calc(var(--rows, 7) * 3rem);padding:0 var(--space-4);border-radius:0;background:none;font-variant-numeric:tabular-nums}
 /* A row is as tall as its name needs, never a fixed height: a name that wraps
    makes its own row taller instead of running into the next (December 9, 2026).
-   The bar and the percent have fixed columns, so they line up down the list. */
-.totals__share{display:grid;grid-template-columns:minmax(0,1fr) 3.5rem 4.5rem;align-items:center;column-gap:var(--space-2);min-height:2rem;padding:.25rem 0;font-size:var(--fs-200)}
+   The bar is under the name and the percent, as wide as the list. */
+.totals__share{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px var(--space-2);min-height:3rem;align-content:center;padding:.25rem 0;font-size:var(--fs-200)}
 .totals__share-name{min-width:0;overflow-wrap:anywhere;color:var(--fg-0)}
-.totals__bar{display:block;height:.6rem;width:calc(var(--w) * 100%);min-width:2px;background:var(--accent);border-radius:2px}
-.totals__pct{text-align:right;white-space:nowrap;color:var(--fg-1)}
+.totals__bar{grid-row:2;grid-column:1 / -1;display:block;height:.6rem;width:calc(var(--w) * 100%);min-width:2px;background:var(--accent);border-radius:2px}
+.totals__pct{grid-row:1;grid-column:2;text-align:right;white-space:nowrap;color:var(--fg-1)}
 .totals__empty{display:block;line-height:2rem;color:var(--fg-2)}
 .totals__figures .is-few{color:var(--fg-2)}
 @media (forced-colors:active){.totals__day-bar,.totals__bar{background:CanvasText}}

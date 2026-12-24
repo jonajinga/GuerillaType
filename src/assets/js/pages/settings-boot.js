@@ -7,7 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
-import { dbName, readRoom } from "../room.js";
+import { childsPlace, dbName, NOT_HERE, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
 import { themeOf, settleTheme } from "../util/open-profile.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
@@ -24,7 +24,9 @@ import { mountThemeGrid } from "./settings-themes.js";
 import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { syncModControls, mountModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
-import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb, renderCoverGroups, ensureBackgroundOption } from "../background-picker.js";
+import { ensureBackgroundOption } from "../background-picker.js";
+import { mountPictureChooser } from "../picture-chooser.js";
+import { dailyOn, isLibraryBackground, libraryKey } from "../engine/daily-picture.js";
 import { isCoverBackground, coverLine, coverRights, BACKGROUNDS, museumPage, sourceOf } from "../engine/backgrounds.js";
 import { icon } from "../util/icons.js";
 import { SPACE_BACKGROUNDS, spacePage, spaceSource } from "../engine/space-backgrounds.js";
@@ -96,7 +98,7 @@ export async function mountSettings({ signal } = {}) {
            begun in either way (release 245), but switching under it would
            leave that tab typing in one profile while every other page
            shows another. */
-        if (runningProfileId()) { toast("A run is going on in another tab. Finish it, then switch profiles.", "bad"); return; }
+        if (runningProfileId()) { toast("A run is going on in another tab. Finish it first.", "bad"); return; }
         const before = themeOf();
         setActiveId(id);
         settleTheme(before);
@@ -109,7 +111,7 @@ export async function mountSettings({ signal } = {}) {
       title: "New profile",
       label: "Profile name",
       initial: "New profile",
-      placeholder: "For example, Evenings",
+      placeholder: "",
       confirmLabel: "Create profile",
     });
     if (!name) return;
@@ -142,6 +144,7 @@ export async function mountSettings({ signal } = {}) {
     syncProfileSelect();
   });
   $("#profile-delete")?.addEventListener("click", async () => {
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     // A profile in an account is deleted everywhere, and the confirmation
     // has to say so before, not after.
     const synced = !!((getActive().sync || {}).mode === "account");
@@ -155,6 +158,7 @@ export async function mountSettings({ signal } = {}) {
       typed: "delete",
     });
     if (!ok) return;
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const before = themeOf();
     /* Its own background picture goes with it (own-picture.js). */
     const gone = getActiveId();
@@ -163,6 +167,8 @@ export async function mountSettings({ signal } = {}) {
     try { await (await import("../own-font.js")).removeOwnFont(gone); } catch {}
     /* And its highlights and notes (highlights/store.js). */
     try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
+    /* And the counts of its letters, if it is a child's (key-weeks.js). */
+    try { if (localStorage.getItem("gt:key-weeks")) (await import("../key-weeks.js")).forgetChild(gone); } catch {}
     deleteProfile(gone);
     settleTheme(before);
     window.location.reload();
@@ -179,14 +185,14 @@ export async function mountSettings({ signal } = {}) {
       if (!n) return;
       const ok = await confirmModal({
         title: "Save your texts too?",
-        message: `The backup holds your profiles. Your texts are not in it. They can be saved as a second file, which the Your texts page reads back: ${n.toLocaleString("en-US")} ${n === 1 ? "text" : "texts"}.`,
+        message: `Your texts are not in the backup. Save them as a second file? ${n.toLocaleString("en-US")} ${n === 1 ? "text" : "texts"}.`,
         confirmLabel: "Save texts too",
         cancelLabel: "Profiles only",
       });
       if (!ok) return;
       const [{ exportAll }, { saveFile }] = await Promise.all([import("../engine/texts-backup.js"), import("../util/save-file.js")]);
       const out = await exportAll();
-      if (!out.count) { toast("Your texts could not be read back from this browser, so they were not saved. Open Your texts and use Export all.", "bad"); return; }
+      if (!out.count) { toast("Your texts were not saved. Open Your texts and use Export all.", "bad"); return; }
       saveFile(out.blob, out.name);
       toast(`Exported ${out.count.toLocaleString("en-US")} ${out.count === 1 ? "text" : "texts"} as ${out.name}.`);
     } catch {}
@@ -1088,38 +1094,78 @@ export async function mountSettings({ signal } = {}) {
        its credit. Their cards join the grid when it arrives. */
     let coverData = null, coverAsk = null;
     const gridStatus = gridRoot && gridRoot.querySelector(".bg-grid__status");
+    const prefsNow = () => (getActive() || {}).preferences || {};
     const loadCovers = () => {
       if (!coverAsk) {
         coverAsk = import("../engine/cover-backgrounds.js").then((m) => m.loadCoverChoices()).then((data) => {
           coverData = data;
-          if (picker) { renderCoverGroups(gridRoot.querySelector(".bg-grid__scroll"), data, { idPrefix: "bg", select: pick }); picker.rescan(); }
+          if (picker) picker.addCovers(data);
           sync();
         }).catch(() => {
           coverAsk = null;
-          if (gridStatus && picker) gridStatus.textContent = "The covers did not load. Check your connection, then open this page again.";
+          if (gridStatus && picker) gridStatus.textContent = "This did not load. Check your connection and try again.";
         });
       }
       return coverAsk;
     };
+    /* The library (/data/pictures.json), in a build with a data host. */
+    let libraryAsk = null, library = null;
+    const loadLibrary = () => {
+      if (!libraryAsk) {
+        libraryAsk = fetch("/data/pictures.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((cat) => {
+          library = cat;
+          if (picker && cat.pictures.length) picker.addLibrary(cat);
+          sync();
+        }).catch(() => {
+          libraryAsk = null;
+          if (gridStatus && picker) gridStatus.textContent = "This did not load. Check your connection and try again.";
+        });
+      }
+      return libraryAsk;
+    };
+    const dailyBox = document.getElementById("pref-dailyPicture");
+    const address = document.getElementById("own-address");
+    const ownActions = gridRoot && gridRoot.querySelector(".own-picture__actions");
     const draw = () => {
       if (picker || !gridRoot) return picker;
-      renderBackgroundGrid(gridRoot.querySelector(".bg-grid__scroll"), { idPrefix: "bg", own: true });
-      picker = mountBackgroundPicker(gridRoot, { select: pick, onOwn: askFile });
-      setOwnThumb(gridRoot, ownUrl);
-      if (coverData) { renderCoverGroups(gridRoot.querySelector(".bg-grid__scroll"), coverData, { idPrefix: "bg", select: pick }); picker.rescan(); }
-      else loadCovers();
+      picker = mountPictureChooser(gridRoot, {
+        select: pick,
+        isDaily: () => dailyOn(prefsNow()),
+        /* With none kept here yet, Your picture asks for a file. */
+        onOwn: (choose) => { if (ownActions) ownActions.hidden = false; if (ownKept) choose(); else askFile(); },
+        onAddress: () => { if (address) { address.hidden = false; const f = document.getElementById("pref-backgroundUrl"); if (f) f.focus(); } },
+        /* The kind and the tone shown are the daily picture's too. */
+        onFilter: ({ kind, tone }) => {
+          if (!dailyOn(prefsNow())) return;
+          writePreference("dailyKind", kind);
+          writePreference("dailyTone", tone);
+          applyPreference("dailyKind");
+          setTimeout(sync, 0);
+        },
+      });
+      const p = prefsNow();
+      if (dailyOn(p) && (p.dailyKind || p.dailyTone)) picker.filterTo(p.dailyKind, p.dailyTone);
+      /* Read already, for the credit of a picture of its own. */
+      if (library && library.pictures.length) picker.addLibrary(library); else loadLibrary();
+      if (coverData) picker.addCovers(coverData); else loadCovers();
+      sync();
       return picker;
     };
+    if (dailyBox) dailyBox.addEventListener("change", () => {
+      writePreference("dailyPicture", dailyBox.checked);
+      applyPreference("dailyPicture");
+      sync();
+      if (picker) picker.refresh();
+    });
     function showOwnState(rec) {
       if (ownUrl) { URL.revokeObjectURL(ownUrl); ownUrl = null; }
       ownKept = !!rec;
       if (rec) ownUrl = URL.createObjectURL(rec.blob);
-      if (gridRoot && picker) setOwnThumb(gridRoot, ownUrl);
       if (deleteBtn) deleteBtn.hidden = !rec;
       if (chooseBtn) chooseBtn.textContent = rec ? "Choose another picture" : "Choose a picture";
       if (status) {
         if (rec) status.textContent = `Your picture is kept in this browser, ${rec.w} by ${rec.h} pixels.`;
-        else if (pick.value === "own") status.textContent = "This browser keeps no picture for this profile. Choose one to show it here.";
+        else if (pick.value === "own") status.textContent = "Your picture is not in this browser.";
         else status.textContent = "";
       }
     }
@@ -1187,9 +1233,20 @@ export async function mountSettings({ signal } = {}) {
     }
     const ids = ["pref-background", "pref-backgroundDim", "pref-backgroundBlur", "pref-backgroundBrightness", "pref-backgroundSaturation", "pref-backgroundOpacity", "pref-backgroundFit"];
     const sync = () => {
-      const on = !!pick.value;
+      const p = prefsNow(), daily = dailyOn(p);
+      const on = !!pick.value || daily;
+      if (dailyBox) dailyBox.checked = daily;
+      const rand = document.getElementById("pref-randomBackground");
+      if (rand && daily) rand.value = "off";
+      if (address && pick.value === "url") address.hidden = false;
+      if (ownActions && (pick.value === "own" || ownKept)) ownActions.hidden = false;
+      const said = document.getElementById("pref-background-value");
+      if (said && dailyBox) said.textContent = daily ? "Daily" : (pick.options[pick.selectedIndex] || { textContent: "" }).textContent.split(/[:,]/)[0].trim();
       ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row", "pref-backgroundFit-row"].forEach((id) => { const row = document.getElementById(id); if (row) row.hidden = !on; });
-      if (status && !ownKept) status.textContent = pick.value === "own" ? "This browser keeps no picture for this profile. Choose one to show it here." : "";
+      const looks = document.getElementById("background-look");
+      if (looks) looks.hidden = !on;
+      if (status && !ownKept) status.textContent = pick.value === "own" ? "Your picture is not in this browser." : "";
+      if (picker && isLibraryBackground(pick.value) && !library) loadLibrary();
       pictureCredit();
       coverCredit();
     };
@@ -1219,7 +1276,7 @@ export async function mountSettings({ signal } = {}) {
       btn.href = "/guide/background-pictures/";
       btn.setAttribute("data-opens", "bg-rights");
       btn.setAttribute("aria-haspopup", "dialog");
-      btn.setAttribute("aria-label", "About this picture's source and license");
+      btn.setAttribute("aria-label", "About this picture");
       btn.innerHTML = icon("info");
       line.append(" ", btn);
       const sheet = document.createElement("dialog");
@@ -1237,20 +1294,46 @@ export async function mountSettings({ signal } = {}) {
       const own = document.getElementById("own-picture");
       if (own) own.after(box);
     }
+    /* What is behind the page now: the choice, or the day's picture, named
+       by the file daily.js put there. */
+    let todays = null;
     function pictureCredit() {
+      const daily = dailyOn(prefsNow());
+      if (daily) {
+        /* Named once the chooser, where the credit is, has been drawn. */
+        if (!picker) return;
+        /* A line in its place at once, so the pictures under it stay put. */
+        if (!document.querySelector("[data-background-credit]")) creditBox("backgroundCredit", "today", "The picture of the day", "", ["Its source is on the way."]);
+        import("../daily.js").then((m) => m.dailyPicture(prefsNow(), { now: true })).then((t) => {
+          const key = t ? t.key : "";
+          if (todays === key && document.querySelector("[data-background-credit]")) return;
+          todays = key;
+          if (key && t.dir.endsWith("/pictures/") && !library) { loadLibrary().then(() => { if (dailyOn(prefsNow())) creditOf(`pic:${key}`); }); return; }
+          if (dailyOn(prefsNow())) creditOf(!key ? "" : t.dir.endsWith("/pictures/") ? `pic:${key}` : key.replace(/-\d+$/, ""));
+        }).catch(() => {});
+        return;
+      }
+      todays = null;
+      creditOf(pick.value);
+    }
+    function creditOf(id) {
       const old = document.querySelector("[data-background-credit]");
-      if (old && old.dataset.backgroundCredit === pick.value) return;
+      if (old && old.dataset.backgroundCredit === id) return;
       if (old) old.remove();
       const link = (href, text, rel = "noopener") => { const a = document.createElement("a"); a.href = href; a.rel = rel; a.textContent = text; return a; };
-      const m = BACKGROUNDS.find((b) => b.id === pick.value);
-      const sp = m ? null : SPACE_BACKGROUNDS.find((b) => b.id === pick.value);
+      const m = BACKGROUNDS.find((b) => b.id === id);
+      const sp = m ? null : SPACE_BACKGROUNDS.find((b) => b.id === id);
+      const key = libraryKey(id), lib = key && library && library.pictures.find((x) => `${x.id}-${x.v}` === key);
       if (m) {
         const src = sourceOf(m);
-        creditBox("backgroundCredit", pick.value, m.title, [m.artist, m.year].filter(Boolean).join(", "), [link(museumPage(m), src.name), `, ${src.license}.`]);
+        creditBox("backgroundCredit", id, m.title, [m.artist, m.year].filter(Boolean).join(", "), [link(museumPage(m), src.name), `, ${src.license}.`]);
       } else if (sp) {
         const src = spaceSource(sp);
         const line = /[.]$/.test(sp.credit) ? sp.credit : sp.credit + ".";
-        creditBox("backgroundCredit", pick.value, sp.title, "", [`Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, "."]);
+        creditBox("backgroundCredit", id, sp.title, "", [`Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, "."]);
+      } else if (lib) {
+        const h = library.holders[lib.h];
+        creditBox("backgroundCredit", id, lib.t, [lib.w, lib.by, lib.d].filter(Boolean).join(", "), [link(lib.p, h.name), `, ${h.rights}.`]);
       }
     }
     /* A cover's credit, in the same place and form as a museum
@@ -1278,6 +1361,7 @@ export async function mountSettings({ signal } = {}) {
         applyPreference(id.slice(5));
       });
     });
+    { const r = document.getElementById("pref-randomBackground"); if (r) r.addEventListener("change", () => setTimeout(() => { sync(); applyPreference("background"); if (picker) picker.refresh(); }, 0)); }
     sync();
     /* A picture from an address (the owner's decision of 9 November
        2026): saved, and chosen, only when the person presses Use this
@@ -1308,7 +1392,7 @@ export async function mountSettings({ signal } = {}) {
         let u = null;
         try { u = new URL(urlIn.value.trim()); } catch {}
         if (!u || u.protocol !== "https:") {
-          if (urlSay) urlSay.textContent = "That is not an address starting https://. Paste the whole address of the picture, then press Use this picture.";
+          if (urlSay) urlSay.textContent = "Paste an address that starts with https://.";
           return;
         }
         writePreference("backgroundUrl", u.href);
@@ -1318,7 +1402,7 @@ export async function mountSettings({ signal } = {}) {
         sync();
         if (picker) picker.refresh();
         applyPreference("background");
-        if (urlSay) urlSay.textContent = "Behind every page now. If no picture shows, the address may not be a picture, or its site may not allow it.";
+        if (urlSay) urlSay.textContent = "If no picture shows, try another address.";
       });
     }
     syncBackground = () => {
@@ -1366,7 +1450,7 @@ export async function mountSettings({ signal } = {}) {
     // In profiles.js because a reset has to be remembered, not just done:
     // see resetAdaptiveModel().
     resetAdaptiveModel();
-    toast("Done. Practice will learn your weak keys again as you type.");
+    toast("Done.");
   });
   /* Deleting everything also empties the saved texts and the replays,
      whose code is fetched while the page is idle rather than while it
@@ -1377,6 +1461,7 @@ export async function mountSettings({ signal } = {}) {
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
   $("#reset-all")?.addEventListener("click", async () => {
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
     /* Signed in? Only builds with accounts carry the API tag, and only a
        signed-in browser holds a session cache. Read straight from
@@ -1414,6 +1499,8 @@ export async function mountSettings({ signal } = {}) {
       typed: "delete",
     });
     if (!ok) return;
+    /* Asked again: another tab may have put the adult's place away since. */
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }, { clearOwnFonts }] = await loadWipeStores();
     /* Sign out first, for real. Clearing the session cache alone left the
        session cookie valid on the server, so on a shared computer the
@@ -1472,12 +1559,16 @@ export async function mountSettings({ signal } = {}) {
     });
     // Any child's place on this computer (child-room.js).
     if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
+    // And an adult's things put aside and never put back (room-recover.js).
+    try { await (await import("../room-move.js")).forgetAside(); } catch {}
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).
     try { localStorage.removeItem("gt:books"); } catch {}
     // The two names of a race at one keyboard (games/two/rules.js).
     try { localStorage.removeItem("gt:two"); } catch {}
+    // And the counts of a child's letters (key-weeks.js).
+    try { localStorage.removeItem("gt:key-weeks"); } catch {}
     location.reload();
   });
 

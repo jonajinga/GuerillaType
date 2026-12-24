@@ -38,8 +38,8 @@ pageSlug: ranked
         <div class="rk-run__head"><h2 class="rk-run__title" id="ranked-{{ id }}-name" data-ranked-name>{{ name }}</h2><p class="rk-run__reset" data-ranked-reset hidden></p></div>
         {{- caller() if caller }}
         <dl class="rk-run__figs">
-          <div><dt>Your best</dt><dd data-ranked-best>None <small>yet</small></dd></div>
-          <div><dt>Your place</dt><dd data-ranked-place>Not <small>ranked</small></dd></div>
+          <div><dt>Your best</dt><dd class="is-none" data-ranked-best>None yet</dd></div>
+          <div><dt>Your place</dt><dd class="is-none" data-ranked-place>Not ranked</dd></div>
           <div data-ranked-gap aria-hidden="true" hidden><dt></dt><dd></dd></div>
         </dl>
         <p class="visually-hidden" data-ranked-next hidden></p>
@@ -60,7 +60,7 @@ pageSlug: ranked
   <div class="cp-stack">
     {#- Signed out: one line and one button, for all the cards. -#}
     <div class="rk-join" id="ranked-signed-out" hidden>
-      <p class="rk-note">A ranked run needs an account.</p>
+      <p class="rk-note">This needs an account.</p>
       <a class="btn btn--primary btn--block" href="/you/account/">Sign in to get ranked</a>
     </div>
     <ul class="rk-runs" id="ranked-cards">

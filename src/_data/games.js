@@ -277,9 +277,15 @@ export default withPlaceIcons([
   {
     id: "fire",
     title: "Keep the Fire",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. Keep the Fire took it from Fireworks (plans/games.md). */
-    newest: true,
+    /* The fires to choose from on the start screen, each with the colors its
+       small picture is drawn in. A fire is a look and changes no rule
+       (games/fire-stage.js FIRES; plans/keep-the-fire.md, section 33). */
+    fires: [
+      { id: "wood", label: "Wood", colors: ["#c9321c", "#ffa826", "#fff6d6"] },
+      { id: "copper", label: "Copper", colors: ["#0f6b4a", "#4fd07a", "#f1ffe0"] },
+      { id: "driftwood", label: "Driftwood", colors: ["#1c4a9a", "#58b8f0", "#f0fbff"] },
+      { id: "charcoal", label: "Charcoal", colors: ["#a8482a", "#f4dcc0", "#ffffff"] },
+    ],
     url: "/practice/keep-the-fire/",
     icon: "flame",
     words: true,
@@ -289,10 +295,26 @@ export default withPlaceIcons([
     hook: "Creatures come out of a dark wood from every side. Type a word to scatter one, and keep the fire until dawn.",
     why: "It trains you to choose the most urgent word, and to go on choosing for minutes at a time.",
     modes: [
-      { id: "short", key: "fire-short", label: "Short night", pace: true, line: "Five waves, about four minutes. The Elder comes in the last." },
-      { id: "long", key: "fire-long", label: "Long night", pace: true, line: "Eight waves, about six and a half minutes. The Elder comes twice." },
-      { id: "calm", key: "fire-calm", label: "One at a time", line: "No clock. One creature comes, and waits for you. Nothing is lost." },
+      { id: "short", key: "fire-short", label: "Short night", icon: "fire-short", pace: true, line: "Five waves, about four minutes. The Elder comes in the last." },
+      { id: "long", key: "fire-long", label: "Long night", icon: "fire-long", pace: true, line: "Eight waves, about six and a half minutes. The Elder comes twice." },
+      { id: "calm", key: "fire-calm", label: "One at a time", icon: "fire-calm", line: "No clock. One creature comes, and waits for you. Nothing is lost." },
+      /* Tonight is drawn from the date (fire-rules.js, tonightPlan), and the
+         watch has no dawn (WATCH). Both bring four more creatures. */
+      { id: "tonight", key: "fire-tonight", label: "Tonight", icon: "fire-tonight", pace: true, line: "One night for each date, the same for everyone. Six waves, about five minutes." },
+      { id: "watch", key: "fire-watch", label: "The watch", icon: "fire-watch", pace: true, line: "No dawn. Each wave is harder than the last, until the fire is out." },
     ],
+    /* The words a watch may be kept on (games/fire.js): the first is the
+       person's own common words, and each other is one of the site's lists
+       (src/data/words/<id>.json), which keeps a best of its own. */
+    wordLists: [
+      { id: "", label: "Common words" },
+      { id: "en-5k", label: "5,000 words" },
+      { id: "en-10k", label: "10,000 words" },
+      { id: "en-mammals", label: "Mammals" },
+      { id: "en-birds", label: "Birds" },
+    ],
+    /* The start screen opens on the way last played (games/shell.js). */
+    keepsMode: true,
     aliases: {},
     howto: [
       "The fire has five logs. A creature that reaches it takes one, a boar takes two and the Elder three. With no logs left the fire is out.",
@@ -302,7 +324,41 @@ export default withPlaceIcons([
       "Between waves three cards are offered. Type a card's word to take it: more light, more logs, a second spark, and others.",
       "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
       "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
+      "Tonight is one night for each date, the same for everyone, with the common English words. Two more creatures come in it, drawn from the date: a fox is quick, a toad is slow with a short word, a hedgehog is slow with a long one, and a wolf takes two logs.",
+      "The watch can be kept on another list of words, chosen on its start screen: longer lists of common words, or the names of mammals or birds. Each list keeps its own best.",
+      "The watch has no dawn, and all four of those creatures. Each wave is harder than the last and the Elder comes in every fourth. Past the eighth wave the light draws in, and there is wood for three kindlings. It ends when the fire is out.",
+      ...(ACCOUNTS ? ["Signed in, Tonight and The watch each have a board. Tonight's is for the day, and only your first night of the date, played to its end, goes on it. The watch's is for the week."] : []),
       "A night never gets harder or easier because of how you are doing. The pace and the wave set it, and you choose the pace before it starts.",
+    ],
+  },
+  {
+    id: "starbystar",
+    title: "Star by Star",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. */
+    newest: true,
+    url: "/practice/star-by-star/",
+    icon: "star",
+    rule: "Type a line, and a firework leaves a star where it belongs.",
+    goal: "Type the story of a constellation. Each line puts one of its stars in the sky.",
+    hook: "Each line of a story sends up a firework that leaves a star. Type them all, and the constellation shows itself.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves a clear star.",
+    modes: [
+      { id: "figure", key: "starbystar-figure", label: "One constellation", icon: "one-figure", line: "One story, a line for each star, with no clock. Nothing is lost." },
+      { id: "daily", key: "starbystar-daily", label: "Daily", icon: "day-figure", line: "One constellation a day, the same for everyone. It changes at midnight UTC." },
+      /* `counts`: its score is a number, where the game's own is a speed. */
+      { id: "north", key: "starbystar-north", counts: true, label: "North sky", icon: "north-night", line: "Five minutes from nightfall to dawn, with the constellations that are up tonight, seen from the north." },
+      { id: "south", key: "starbystar-south", counts: true, label: "South sky", icon: "south-night", line: "The same night, seen from the south." },
+    ],
+    aliases: {},
+    howto: [
+      "A story has a line for each star of its constellation. The last key of a line bursts the firework and leaves the star.",
+      "A wrong key is counted and not typed. A line with no wrong key leaves a clear star, and one with a wrong key leaves its star in haze.",
+      "When the last star is up, the lines join and the figure shows itself. Press <kbd>Enter</kbd> to go on.",
+      "The score is your speed from the first key to the last star.",
+      "Daily is one constellation for everyone, and changes at midnight UTC.",
+      "In a night, one constellation follows another as they set. Its score is the stars you place before dawn.",
+      "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
     ],
   },
 ]);

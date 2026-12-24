@@ -33,8 +33,8 @@
         chart of each word and the stats page's trend start at 0; off,
         each starts a little under its slowest speed.
      D. Your picture: chosen from a file, made smaller (at most 2560
-        pixels), shown behind the page from a blob: address, first in
-        the grid with its own thumbnail; it survives a reload, no request
+        pixels), shown behind the page from a blob: address, chosen by
+        the first button above the kinds; it survives a reload, no request
         ever carries it, it is in no sync upload, backup, settings file
         or preset (the settings file says so), a profile without it here
         shows no picture and says so, a random picture after each run
@@ -535,27 +535,31 @@ const backdropState = (page) => page.evaluate(() => {
 {
   const { ctx, page, errors, requests } = await newPage({ colorScheme: "dark" });
   await fresh(page);
+  /* None first: a profile that has chosen nothing gets the day's picture. */
+  await setPrefs(page, { background: "" });
   await openSettings(page, "#background-settings");
   const png = await makePicture(page);
+  const dataHost = await page.evaluate(() => (document.querySelector('meta[name="gt-data"]') || { content: "" }).content);
   /* The page shows a name and a value (plans/quiet.md, decision 3):
      what Your picture is and where it is kept is said in the guide. */
-  const hint = await page.evaluate(async (guideUrl) => { const d = new DOMParser().parseFromString(await (await fetch(guideUrl)).text(), "text/html"); return ([...d.querySelectorAll("p")].find((x) => /^Your picture, the first card/.test(x.textContent)) || { textContent: "" }).textContent; }, GUIDE_ALL);
+  const hint = await page.evaluate(async (guideUrl) => { const d = new DOMParser().parseFromString(await (await fetch(guideUrl)).text(), "text/html"); return ([...d.querySelectorAll("p")].find((x) => /^Your picture, above the kinds/.test(x.textContent)) || { textContent: "" }).textContent; }, GUIDE_ALL);
   chk(/JPEG, PNG, WebP, GIF or AVIF/.test(hint) && /25 MB/.test(hint) && /2,560 pixels/.test(hint) && /never uploaded and never synced/.test(hint) && /backups and the settings file leave it out/.test(hint), "D. the guide states the kinds of file, the size limit, the size it is made, and where it is kept", hint);
-  /* The grid: Your picture first, an icon until there is one. */
-  /* The cards are drawn as the grid comes into view; under load the
-     first scroll can land before the picker's script is ready, so it
-     scrolls again before waiting on, up to 30 s in all. */
+  /* The chooser: Your picture above the kinds, and no file buttons until
+     there is something to do with them. */
+  /* The cards are drawn as the chooser comes into view; under load the
+     first scroll can land before its script is ready, so it scrolls again
+     before waiting on, up to 30 s in all. */
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView());
     const drawn = await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 2, null, { timeout: 10000 }).then(() => true, () => false);
     if (drawn) break;
     if (i === 2) throw new Error("D. the picker's cards were not drawn in 30 s");
   }
-  let grid = await page.evaluate(() => { const cards = [...document.querySelectorAll("#bg-grid .bg-card")]; return { first: cards[0].dataset.backgroundId, second: cards[1].dataset.backgroundId, name: cards[0].querySelector(".bg-card__title").textContent, empty: cards[0].hasAttribute("data-empty"), icon: !!cards[0].querySelector("svg.icon--image") }; });
-  chk(grid.first === "own" && grid.second === "" && grid.name === "Your picture" && grid.empty && grid.icon, "D. the grid shows Your picture first, then None; with none kept, an icon", JSON.stringify(grid));
+  let grid = await page.evaluate(() => ({ firsts: [...document.querySelectorAll("#bg-grid [data-first]")].map((b) => b.dataset.first).join(), name: document.querySelector('#bg-grid [data-first="own"]').textContent.trim(), pressed: document.querySelector('#bg-grid [data-first="own"]').getAttribute("aria-pressed"), actions: !document.querySelector("#bg-grid .own-picture__actions").hidden }));
+  chk(grid.firsts === "own,none,url" && grid.name === "Your picture" && grid.pressed === "false" && !grid.actions, "D. the chooser shows Your picture first, then None; with none kept, unmarked and with no file buttons", JSON.stringify(grid));
   const before = requests.length;
-  /* Pressing the card with none kept asks for a file. */
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }).catch(() => null), page.click('#bg-grid .bg-card[data-background-id="own"] .bg-card__pick')]);
+  /* Pressing it with none kept asks for a file. */
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 5000 }).catch(() => null), page.click('#bg-grid [data-first="own"]')]);
   chk(!!chooser, "D. pressing Your picture with none kept asks for a file");
   if (chooser) await chooser.setFiles({ name: "holiday-photo.png", mimeType: "image/png", buffer: png });
   else await page.setInputFiles("#own-picture-file", { name: "holiday-photo.png", mimeType: "image/png", buffer: png });
@@ -566,13 +570,20 @@ const backdropState = (page) => page.evaluate(() => {
   chk(rec && rec.w === 2560 && rec.h === 1707 && /image\/(webp|jpeg)/.test(rec.type) && rec.size < png.length, "D. the picture is made smaller in the browser: 3000 by 2000 kept as 2560 by 1707, and fewer bytes", JSON.stringify(rec) + ` from ${png.length} bytes`);
   chk(rec && !/name|file|date|lastModified/i.test(rec.keys.replace(/blob/, "")), "D. neither the file's name nor its date is kept", rec && rec.keys);
   chk(pr.background === "own" && bd.attr === "own" && bd.src.startsWith("blob:") && bd.loaded && bd.nw === 2560, "D. it is chosen, and shown behind the page from a blob: address", JSON.stringify(bd));
-  const status = await page.evaluate(() => ({ s: document.getElementById("own-picture-status").textContent, del: !document.getElementById("own-picture-delete").hidden, thumb: (document.querySelector('#bg-grid .bg-card[data-background-id="own"] img') || {}).src || "", pressed: document.querySelector('#bg-grid .bg-card[data-background-id="own"] .bg-card__pick').getAttribute("aria-pressed"), rows: ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row"].map((id) => !document.getElementById(id).hidden) }));
-  chk(/kept in this browser, 2560 by 1707 pixels/.test(status.s) && status.del && status.thumb.startsWith("blob:") && status.pressed === "true" && status.rows.every(Boolean), "D. Settings says it is kept, offers Delete, marks the card with its thumbnail, and shows the dimming, blur, brightness, saturation and opacity", JSON.stringify(status));
+  const status = await page.evaluate(() => ({ s: document.getElementById("own-picture-status").textContent, del: !document.getElementById("own-picture-delete").hidden, actions: !document.querySelector("#bg-grid .own-picture__actions").hidden, another: document.getElementById("own-picture-choose").textContent, pressed: document.querySelector('#bg-grid [data-first="own"]').getAttribute("aria-pressed"), cards: document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]").length, rows: ["pref-backgroundDim-row", "pref-backgroundBlur-row", "pref-backgroundBrightness-row", "pref-backgroundSaturation-row", "pref-backgroundOpacity-row"].map((id) => !document.getElementById(id).hidden) }));
+  chk(/kept in this browser, 2560 by 1707 pixels/.test(status.s) && status.del && status.actions && status.another === "Choose another picture" && status.pressed === "true" && status.cards === 0 && status.rows.every(Boolean), "D. Settings says it is kept, offers another and Delete, marks Your picture and no card, and shows the dimming, blur, brightness, saturation and opacity", JSON.stringify(status));
   const after = requests.slice(before);
   const carried = after.filter((r) => r.body > 2000 || r.method !== "GET" && r.body > 0 && !/umami|gateway/.test(r.url));
-  chk(!carried.length && after.every((r) => r.url.startsWith(origin) || r.url.startsWith("blob:") || /umami/.test(r.url)) && !after.some((r) => r.body > 2000), "D. no request carries it: nothing sent with a body of any size, and nothing to another host", JSON.stringify(after.filter((r) => r.body || !r.url.startsWith(origin)).slice(0, 4)));
+  chk(!carried.length && after.every((r) => r.url.startsWith(origin) || (!!dataHost && r.url.startsWith(dataHost)) || r.url.startsWith("blob:") || /umami/.test(r.url)) && !after.some((r) => r.body > 2000), "D. no request carries it: nothing sent with a body of any size, and nothing to another host", JSON.stringify(after.filter((r) => r.body || !r.url.startsWith(origin)).slice(0, 4)));
+
+  /* With one kept, pressing it again chooses it, and asks for no file. */
+  await page.click('#bg-grid [data-first="none"]');
+  const [asked] = await Promise.all([page.waitForEvent("filechooser", { timeout: 1000 }).catch(() => null), page.click('#bg-grid [data-first="own"]')]);
+  await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+  chk(!asked && (await profile(page)).preferences.background === "own", "D. with a picture kept, Your picture chooses it and asks for no file");
 
   /* The filters, live, over it. */
+  await page.evaluate(() => { document.querySelector("#background-look details").open = true; });
   await page.selectOption("#pref-backgroundDim", "light");
   await page.selectOption("#pref-backgroundBlur", "soft");
   await page.selectOption("#pref-backgroundBrightness", "150");
@@ -660,7 +671,7 @@ const backdropState = (page) => page.evaluate(() => {
   await openSettings(page, "#background-settings");
   await page.waitForTimeout(500);
   const other = await page.evaluate(() => ({ attr: document.documentElement.getAttribute("data-backdrop"), layer: !!document.querySelector(".backdrop"), status: document.getElementById("own-picture-status").textContent }));
-  chk(other.attr === null && !other.layer && /keeps no picture for this profile/.test(other.status), "D. a profile with Your picture chosen but none kept here (another device's) shows no picture, and Settings says so", JSON.stringify(other));
+  chk(other.attr === null && !other.layer && /^Your picture is not in this browser\.$/.test(other.status), "D. a profile with Your picture chosen but none kept here (another device's) shows no picture, and Settings says so", JSON.stringify(other));
   await page.evaluate(async (id) => { const m = await import("/assets/js/profiles.js"); m.setActiveId(id); }, firstId);
 
   /* Delete your picture. */
@@ -688,6 +699,7 @@ console.log("F. High contrast and reduced motion");
 for (const [name, opts] of [["a high contrast mode", { forcedColors: "active" }], ["reduced motion", { reducedMotion: "reduce" }]]) {
   const { ctx, page, errors } = await newPage(opts);
   await fresh(page);
+  await setPrefs(page, { background: "" });
   await openSettings(page, "#background-settings");
   await page.setInputFiles("#own-picture-file", { name: "p.png", mimeType: "image/png", buffer: await makePicture(page, { w: 800, h: 500 }) });
   await page.waitForFunction(() => !!document.querySelector(".backdrop__img"), null, { timeout: 15000 }).catch(() => {});

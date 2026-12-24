@@ -65,6 +65,7 @@ import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
 import { AIM_IDS } from "../engine/coach/kinds.js";
 import { runQ4 } from "../engine/error-kinds.js";
+import { cleanNote } from "../engine/run-note.js";
 import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES, DROPPED_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
@@ -874,8 +875,8 @@ export function clampStamps(side, limitMs) {
     for (const [path, m] of Object.entries(out.listStamps)) ls[path] = atMap(m);
     out.listStamps = ls;
   }
-  if (Array.isArray(out.sessions) && out.sessions.some((r) => r && late(r.tagsAt))) {
-    out.sessions = out.sessions.map((r) => (r && late(r.tagsAt) ? { ...r, tagsAt: lim } : r));
+  for (const at of ["tagsAt", "noteAt"]) if (Array.isArray(out.sessions) && out.sessions.some((r) => r && late(r[at]))) {
+    out.sessions = out.sessions.map((r) => (r && late(r[at]) ? { ...r, [at]: lim } : r));
   }
   /* The days of what you type instead (release 272): a day after the
      limit's day is that day. */
@@ -1395,7 +1396,8 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
                   the folded profile, so a device still on an older
                   build cannot bring the read mark back.
 
-   And one that rides on a record of its own: a run's tags. A session is
+   And two that ride on a record of their own: a run's tags, and its note
+   (engine/run-note.js), by the same rule, each by its own time. A session is
    unioned by id (rule 3) and the copies of one run are the same run, so
    which copy unionById keeps does not matter except for its tags, which
    a person may have changed on either device after the run. Each copy's
@@ -1562,6 +1564,19 @@ function foldSocial(P, L, remotes, resets) {
       if (!t) return r;
       if (r.tagsAt === t.at && JSON.stringify(r.tags) === JSON.stringify(t.tags)) return r;
       return { ...r, tags: t.tags, tagsAt: t.at };
+    });
+  }
+  /* A run's note: the same. An emptied note is one too, and wins by its time. */
+  const noted = new Map();
+  for (const s of all) {
+    for (const r of arr(s.sessions)) {
+      if (r && typeof r === "object" && r.id != null && str(r.noteAt)) noted.set(r.id, laterRecord(noted.get(r.id), { note: cleanNote(r.note), at: str(r.noteAt) }));
+    }
+  }
+  if (noted.size) {
+    P.sessions = P.sessions.map((r) => {
+      const t = r && noted.get(r.id);
+      return !t || (r.noteAt === t.at && r.note === t.note) ? r : { ...r, note: t.note, noteAt: t.at };
     });
   }
 }
@@ -1824,7 +1839,16 @@ function mergeGameStats(a, b) {
     bestStreak: max(a.bestStreak, b.bestStreak),
     byMode,
     ...(a.fireworks || b.fireworks ? { fireworks: mergeFireworks(a.fireworks, b.fireworks) } : {}),
+    ...(a.starbystar || b.starbystar ? { starbystar: mergeStarByStar(a.starbystar, b.starbystar) } : {}),
   };
+}
+/* The constellations found in Star by Star (games/constellations-rules.js):
+   one found on either device is found, with the better speed, the more stars
+   clear and the higher count of the two. */
+function mergeStarByStar(a, b) {
+  const x = obj(obj(a).figures), y = obj(obj(b).figures), figures = {};
+  for (const k of keysOf(x, y).sort()) { const m = obj(x[k]), n = obj(y[k]); figures[k] = { w: max(m.w, n.w), c: max(m.c, n.c), n: max(m.n, n.n) }; }
+  return { figures };
 }
 /* Fireworks' shells and what counts toward them (games/
    fireworks-rules.js, cleanCareer): a shell earned on either device is

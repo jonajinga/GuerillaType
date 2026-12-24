@@ -89,7 +89,7 @@ export const notReady = (err) => !!err && err.status === 404 && err.message === 
 
 /* An ApiError from these routes, as a sentence. */
 export function inboxErrorText(err) {
-  if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
   if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
     case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
@@ -104,7 +104,7 @@ export function inboxErrorText(err) {
     case "not_shared": return "You can ask for a rematch only from a duel you both took.";
     case "bad_words": return "That run cannot be a duel.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
+    case "unauthenticated": return "You are signed out. Sign in again.";
     case "not_friend": return "You can send this only to a friend.";
     case "not_found": return "That is no longer there.";
     default: return (err && err.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.";

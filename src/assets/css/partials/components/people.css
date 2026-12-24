@@ -28,6 +28,18 @@
 .run-tags__note,.quote-marks__note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 .run-tags__note:empty,.quote-marks__note:empty{display:none}
 
+/* ---- a note on a run ----
+   On the results card and in Stats (run-note-ui.js). The field is as tall as
+   its text, so nothing scrolls inside it. */
+.run-note__label{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.4;color:var(--fg-2);text-transform:none;letter-spacing:normal}
+.run-note__label label{display:inline;margin:0;font:inherit;color:inherit;text-transform:none;letter-spacing:normal}
+.run-note__box{min-width:0;max-width:62ch;font-family:var(--font-sans);font-size:1rem}
+textarea.run-note__field{display:block;box-sizing:border-box;width:100%;min-height:calc(2 * 1.5em + 1.1rem + 2px);margin:0;padding:.5rem .75rem;font-family:var(--font-sans);font-size:1rem;line-height:1.5;resize:none;overflow:hidden;overflow-wrap:anywhere}
+.run-note__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--space-3);margin:.25rem 0 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;font-variant-numeric:tabular-nums;color:var(--fg-2)}
+.day-run__noted{margin-left:.35em;font-size:var(--fs-150,.8125rem);color:var(--fg-2)}
+.history__note{display:inline-flex;align-items:center;min-height:var(--tap-target);padding-inline:.35rem}
+@media print{.run-note__foot{display:none}}
+
 /* ---- favorite and rating ----
    The heart and star (util/icons.js, and the quote page's own
    markup): an outline at rest, filled when on. */
@@ -89,6 +101,10 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .friends__more{flex:none;margin-right:calc(var(--space-2) * -1)}
 .friends__empty{color:var(--fg-2)}
 .friends__count{margin-left:.35em;font-weight:var(--fw-regular);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.seg__opt[aria-pressed="true"] > .friends__count{color:inherit}
+/* On a phone every row of People has its buttons on a line of their own,
+   whatever the length of the name. */
+@media (max-width:479.98px){.person > .friends__acts{flex:1 0 100%;justify-content:flex-end;margin-top:-1.6rem}}
 
 /* Who you are, at the top of the You page (partials/you/header.njk). */
 .you-head{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5);font-family:var(--font-sans)}
@@ -159,6 +175,10 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 .you-partner{margin:0 0 var(--space-4);color:var(--fg-1)}
 .together__row .glist__label{flex:1 1 auto;min-width:0}
 .together__row > .btn{flex:none}
+.together__title{color:inherit;text-underline-offset:3px}
+.together__row:has(> .together__bars){flex-wrap:wrap}
+.together__bars{flex:1 0 100%;margin:0 0 var(--space-2)}
+#race-list .glist__value{flex:none}
 /* Tell, at the end of a race on /r/ (share/ghost.js). */
 .race-tell{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);margin:var(--space-3) 0 0}
 .race-tell__note{margin:0;color:var(--fg-2);font-size:var(--fs-200)}

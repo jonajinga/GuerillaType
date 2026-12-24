@@ -75,7 +75,7 @@
      check-games-words    race (with M and N), words (L, in three games)
                           and pages (J, and How to play in the guide)
      check-games-sky      storm, stars and skyline
-     check-games-more     golf, ciphers, fireworks and fire
+     check-games-more     golf, ciphers, fireworks, fire and starbystar
      check-games-frames   frames (I), which times frames and runs alone
 
    A game's part is A to F and K for that game, in every mode and view.
@@ -93,10 +93,12 @@ import sharp from "sharp";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
+/* The games whose score is a speed, so the card has no second one. */
+const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode));
 /* The guide's ids, for the information button on each start screen. */
 /* A game's article. One written since the guide was split into pages is
    in no table of old addresses: its address is its own page. */
-const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire"]);
+const NEW_ARTICLES = new Set(["fireworks", "keep-the-fire", "star-by-star"]);
 const articleOf = async (id) => (NEW_ARTICLES.has(id) ? `/guide/${id}/` : guideHrefAt(id, B));
 const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
 /* The parts this gate takes, when no other gate has named its own. */
@@ -129,7 +131,10 @@ const ALL_GAMES = [
   { id: "fireworks", url: "/practice/fireworks/", modes: [["square", "fireworks-square"], ["harbor", "fireworks-harbor"], ["fair", "fireworks-fair"]], quit: true, rate: 8 },
   /* Keep the Fire (plans/games.md, section 6); its own gate is
      check-keep-the-fire.mjs. A night runs four minutes or more. */
-  { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
+  { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"], ["tonight", "fire-tonight"], ["watch", "fire-watch"]], quit: true, rate: 8 },
+  /* Star by Star (plans/constellations.md); its own gate is
+     check-star-by-star.mjs. */
+  { id: "starbystar", url: "/practice/star-by-star/", modes: [["figure", "starbystar-figure"], ["daily", "starbystar-daily"], ["north", "starbystar-north"], ["south", "starbystar-south"]], quit: true },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the
@@ -213,6 +218,7 @@ function nextText(s) {
     const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
     return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
   }
+  if (s.game === "starbystar") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (s.game === "storm") {
     const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
     return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
@@ -247,7 +253,7 @@ async function readCard(p) {
       title: document.getElementById("gx-end-title").textContent, score: document.getElementById("gx-end-score").textContent.trim(),
       stats: Object.fromEntries([...document.querySelectorAll("#gx-end-stats .gx-end__stat")].map((x) => [x.querySelector("dt").textContent, x.querySelector("dd").textContent])),
       best: document.getElementById("gx-end-best").textContent, gold: !!document.querySelector("#gx-end-best .is-new"),
-      right: s.right, ms: s.gameMs, floor: br && br.height ? Math.round(br.top) : innerHeight,
+      right: s.right, ms: s.speedMs || s.gameMs, floor: br && br.height ? Math.round(br.top) : innerHeight,
       buttons: [box("#gx-again"), box("#gx-change"), box(".gx-end__actions a")],
     };
   });
@@ -403,13 +409,13 @@ for (const view of VIEWS) {
         focus: document.activeElement && document.activeElement.id, lock: document.documentElement.classList.contains("gx-lock"),
         running: document.body.hasAttribute("data-running"),
       }));
-      chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && (g.id === "race" ? !c.stats.includes("Speed") : c.stats.includes("Speed")) && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
+      chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && (bySpeed(g, mode) ? !c.stats.includes("Speed") : c.stats.includes("Speed")) && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
       if (g.id === "race" && longPlay) chk(/You won|New personal best/.test(c.title), `C. ${tag}: typing the whole text beats the ghost`, c.title);
       if (g.id === "race" && mode === "pro") chk(/The fox won/.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
       if (g.id === "boss") chk(/You won|New personal best/.test(c.title), `C. ${tag}: five bosses defeated wins the round`, c.title);
 
       const card = await readCard(p);
-      const shown = speedOf(g.id === "race" ? card.score : card.stats.Speed);
+      const shown = speedOf(bySpeed(g, mode) ? card.score : card.stats.Speed);
       chk(card.right > 0 && Math.abs(shown - roundSpeed(card)) <= 0.011, `C. ${tag}: the card's speed is the right keys over the round's time`, JSON.stringify({ shown, is: +roundSpeed(card).toFixed(3), right: card.right, ms: Math.round(card.ms) }));
       /* The last frame may run past the end by a frame: 50 ms, at the gate's rate. */
       if (SPRINTS[key]) chk(card.ms >= SPRINTS[key] && card.ms <= SPRINTS[key] + 50 * (g.rate || 4) + 1, `C. ${tag}: the Sprint lasts ${SPRINTS[key] / 1000} seconds of the round's time`, Math.round(card.ms));
@@ -709,7 +715,7 @@ if (gameOf("race")) {
     await waitState(p, "end", 8000);
     await p.waitForTimeout(300);
     const e = await p.evaluate(() => { const f = document.querySelector(".gx-chase"), svg = f && f.querySelector("svg"); return { one: document.querySelectorAll(".gx-chase").length, strip: document.getElementById("gx-end-strip").hidden, cap: f && f.textContent.replace(/\s+/g, " ").trim(), label: svg && svg.getAttribute("aria-label"), tall: svg && svg.getBoundingClientRect().height, side: document.documentElement.scrollWidth <= innerWidth, speeds: (document.getElementById("gx-end").textContent.match(/wpm/g) || []).length }; });
-    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /You finished/.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
+    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /and the toad's, .*You finished [\d.]+ seconds ahead of the toad\./.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
     await ctx.close();
   }
   const { ctx, p } = await newPage(VIEWS[1]);
@@ -793,7 +799,7 @@ if (has("pages")) {
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
   /* The page no longer links each mode, so the search does. */
   const found = JSON.parse(await (await fetch(B + "/data/search-pages.json")).text()).pages.map((x) => x.url);
   const unfound = GAMES.flatMap((g) => g.modes.slice(1).map((m) => `${g.url}?mode=${m.id}`)).filter((u) => !found.includes(u));
@@ -818,7 +824,7 @@ if (has("pages")) {
   const { ctx, p } = await newPage(VIEWS[0]);
   await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
-  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
+  const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers", "fireworks", "keep-the-fire", "star-by-star"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("p") && d.textContent.trim().length > 40); }));
   await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { top: Math.round(r.top) }; });
@@ -831,7 +837,7 @@ if (has("pages")) {
 if (WORDS.length) {
   console.log("\nL. the words follow the word list's language");
   const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
-  const seen = (s) => (s.game === "race" ? s.text.split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
+  const seen = (s) => (s.game === "race" ? (s.text || "").split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
   const view = VIEWS[1];
   let accented = 0;
   for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "battle", "es-1k", "es"], ["boss", "battle", "en-1k", "en"], ["boss", "battle", "vi-1k", "vi"], ["catch", "classic", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {
@@ -886,6 +892,8 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   golf: [".gx-golf__c:not(.is-space)", 2],
   /* Fireworks: the letters of the line under the sky. */
   fireworks: [".gx-fw__w:not(.is-done) span:not(.is-cur)", 2],
+  /* Star by Star: the letters of the line under the sky. */
+  starbystar: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   /* Ciphers: the cipher letters, the puzzle itself. They are small, and
      drawn whole an I has 9 pixels of ink, an L 13 and a J 14, under the
      15 asked for below, so the letters measured are the first others. */

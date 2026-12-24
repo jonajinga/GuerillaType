@@ -198,7 +198,7 @@
  },
  "/games/": {
   "title": "Typing games",
-  "description": "Play typing games with falling words, a car race, boss battles, asteroids, golf, ciphers, fireworks, and a campfire; each keeps your best."
+  "description": "Play typing games with falling words, a car race, boss battles, asteroids, golf, ciphers, fireworks, a campfire, and stars; each keeps your best."
  },
  "/guide/": {
   "title": "Guide",
@@ -260,6 +260,10 @@
  "/library/": {
   "title": "Book library",
   "description": "Browse public-domain books, filter by genre, era, or length, and type them a page at a time with your place kept."
+ },
+ "/library/a-sentimental-journey/": {
+  "title": "A Sentimental Journey by Laurence Sterne",
+  "description": "Type A Sentimental Journey Through France and Italy by Laurence Sterne, a public-domain book, a paragraph at a time, with your place kept."
  },
  "/library/a-strange-manuscript-found-in-a-copper-cylinder/": {
   "title": "A Strange Manuscript by De Mille",
@@ -499,6 +503,10 @@
  "/practice/keep-the-fire/": {
   "title": "Keep the Fire typing game",
   "description": "Creatures come out of a dark wood from every side. Type their words to scatter them, choose your help, and keep the fire until dawn."
+ },
+ "/practice/star-by-star/": {
+  "title": "Star by Star typing game",
+  "description": "Type a constellation's story. Each line sends up a firework that leaves a star, until the figure shows itself on a chart of the sky."
  },
  "/practice/game/": {
   "title": "Catch the Word typing game",

@@ -16,7 +16,7 @@
     {%- if site.accounts.enabled %}
     {#- Suggest to a friend (release 57): the theme in use, to a friend's
         inbox. Signed in only (social/suggest.js; main.js opens it). -#}
-    {{ row.action("settings-theme-suggest", { label: "Suggest this theme to a friend", attrs: 'data-suggest data-suggest-live="theme"', row: "data-signed-in-only" }) }}
+    {{ row.action("settings-theme-suggest", { label: "Suggest to a friend", attrs: 'data-suggest data-suggest-live="theme"', row: "data-signed-in-only" }) }}
     {%- endif %}
     {{ row.select("pref-randomTheme") }}
     {{ row.opens("theme-builder-open", { label: settingsCopy.title("own-theme"), sub: "theme-builder-more", row: 'id="own-theme"' }) }}
@@ -28,11 +28,12 @@
      engine/backgrounds.js (src/_data/backgrounds.js). The setting itself
      is the select #pref-background, hidden from sight and from screen
      readers: the picker one level down is how it is chosen
-     (background-picker.js, wired by settings-boot.js), and the select is
+     (picture-chooser.js, wired by settings-boot.js), and the select is
      what the page's search, its changed marker, its Reset and links to
      the setting know. Saved per profile like every preference here;
-     look.js shows the picture, live on this page too. Off by default.
-     The dimming and blur rows show only once a picture is chosen. #}
+     look.js shows the picture, live on this page too. A person who has
+     chosen nothing gets the day's picture (engine/daily-picture.js).
+     The dimming and the rest stand in the chooser, once there is a picture. #}
   {{ row.group("background-settings") }}
     {% call row.opens("pref-background-open", { label: settingsCopy.label("pref-background"), labelId: "pref-background-label", sub: "background-picker", value: "pref-background-value", row: 'id="pref-background-row"' }) %}
         <select id="pref-background" class="visually-hidden" tabindex="-1" aria-hidden="true" aria-label="{{ settingsCopy.label("pref-background", "plain") | safe }}">
@@ -52,24 +53,6 @@
           {% for c in backgrounds.randomSets %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
           <optgroup label="One kind">{% for g in backgrounds.groups %}<option value="kind:{{ g.id }}">{{ g.name }}</option>{% endfor %}</optgroup>
     {% endcall %}
-    {% call row.select("pref-backgroundDim", { row: 'id="pref-backgroundDim-row" hidden' }) %}
-          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {% call row.select("pref-backgroundBlur", { row: 'id="pref-backgroundBlur-row" hidden' }) %}
-          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {# The picture's brightness, saturation and opacity (backdrop.js), for
-       any picture, shown with the dimming and blur once one is chosen. #}
-    {% call row.select("pref-backgroundBrightness", { row: 'id="pref-backgroundBrightness-row" hidden' }) %}
-          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {% call row.select("pref-backgroundSaturation", { row: 'id="pref-backgroundSaturation-row" hidden' }) %}
-          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {% call row.select("pref-backgroundOpacity", { row: 'id="pref-backgroundOpacity-row" hidden' }) %}
-          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-    {% endcall %}
-    {{ row.select("pref-backgroundFit", { selected: "cover", row: 'id="pref-backgroundFit-row" hidden' }) }}
   {{ row.endgroup("background-settings") }}
 
   {#- Ask the guide's button (plans/live-help.md, L1): in a build with the
@@ -99,7 +82,7 @@
         </div>
         <input type="search" id="theme-grid-search" class="theme-grid__search" placeholder="Find a theme" aria-label="Find a theme by name" autocomplete="off">
       </div>
-      <p class="visually-hidden" id="theme-grid-hint">{{ themes.length }} themes. Arrow keys move between them, and Enter or Space chooses one. The star beside a theme adds it to your favorites.</p>
+      <p class="visually-hidden" id="theme-grid-hint">Arrow keys move. Enter chooses.</p>
       <p class="theme-grid__status" id="theme-grid-status" role="status"></p>
       <div class="theme-grid__scroll">
       {% for mode in ["light", "dark"] %}
@@ -118,33 +101,39 @@
   {#- One level down: the background picker, with your own picture and a
       picture from an address under it. -#}
   {{ row.subpage("background-picker", settingsCopy.label("pref-background")) }}
+        {#- The chooser (picture-chooser.js): the kinds, Light and Dark and
+            the search, the daily picture, the three first choices, and one
+            row of each kind. Filled by the script. -#}
         <div class="bg-grid" id="bg-grid" data-toc-skip>
           <div class="bg-grid__tools">
             <div class="bg-grid__filters seg" role="group" aria-label="Show">
               <button type="button" class="seg__opt" data-bg-filter="all" aria-pressed="true">All</button>
-              <button type="button" class="seg__opt" data-bg-filter="light" aria-pressed="false">Light pictures</button>
-              <button type="button" class="seg__opt" data-bg-filter="dark" aria-pressed="false">Dark pictures</button>
+              <button type="button" class="seg__opt" data-bg-filter="light" aria-pressed="false">Light</button>
+              <button type="button" class="seg__opt" data-bg-filter="dark" aria-pressed="false">Dark</button>
             </div>
-            <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture, book or artist" aria-label="Find a picture or cover by its title, author or artist" autocomplete="off">
+            <select class="bg-grid__kind" id="bg-grid-kind" aria-label="Kind of picture"><option value="">All kinds</option></select>
+            <input type="search" id="bg-grid-search" class="bg-grid__search" placeholder="Find a picture" aria-label="Find a picture" autocomplete="off">
           </div>
-          <p class="visually-hidden" id="bg-grid-hint">Arrow keys move between the pictures, and Enter or Space chooses one. A picture's title and artist show when you point at it or move to it; a cover's book and author show beside it.</p>
-          <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
-          {#- Filled by background-picker.js. The box has a fixed height, so
-              filling it moves nothing else on the page. -#}
-          <div class="bg-grid__scroll" id="bg-grid-scroll" role="group" aria-labelledby="pref-background-label" aria-describedby="bg-grid-hint"></div>
-        </div>
-        {#- Your picture (own-picture.js; plans/options.md, section 12,
-            item 10). Wired by settings-boot.js. -#}
-        <div class="own-picture" id="own-picture">
-          <div class="own-picture__actions">
-            <button type="button" class="btn btn--small" id="own-picture-choose">Choose a picture</button>
-            <button type="button" class="btn btn--small" id="own-picture-delete" hidden>Delete your picture</button>
-            <input type="file" id="own-picture-file" accept="{{ backgrounds.ownAccept }}" hidden>
+          {{ row.group("background-daily") }}
+            {{ row.toggle("pref-dailyPicture", { checked: true, describedby: "pref-dailyPicture-note" }) }}
+          {{ row.endgroup("background-daily") }}
+          <p class="settings-note" id="pref-dailyPicture-note">Not on the typing test, the games, or the races. Press a picture to keep it. For none, turn this off or press None.</p>
+          <div class="bg-grid__first" role="group" aria-label="Your own choice">
+            <button type="button" class="bg-grid__choice" data-first="own" aria-pressed="false">Your picture</button>
+            <button type="button" class="bg-grid__choice" data-first="none" aria-pressed="false">None</button>
+            <button type="button" class="bg-grid__choice" data-first="url" aria-pressed="false" aria-controls="own-address">An address</button>
           </div>
-          <p class="settings-note own-picture__status" id="own-picture-status" role="status"></p>
-        </div>
-        {#- The chosen picture's credit is drawn by settings-boot.js
-            (pictureCredit), here, after Your picture. -#}
+          {#- Your picture (own-picture.js), wired by settings-boot.js, which
+              draws the chosen picture's credit (creditBox) after it. -#}
+          <div class="own-picture" id="own-picture">
+            <div class="own-picture__actions" hidden>
+              <button type="button" class="btn btn--small" id="own-picture-choose">Choose a picture</button>
+              <button type="button" class="btn btn--small" id="own-picture-delete" hidden>Delete your picture</button>
+              <input type="file" id="own-picture-file" accept="{{ backgrounds.ownAccept }}" hidden>
+            </div>
+            <p class="settings-note own-picture__status" id="own-picture-status" role="status"></p>
+          </div>
+          <div id="own-address" hidden>
     {# A picture from an address (the owner's decision of 9 November
        2026): off unless chosen. backdrop.js shows it with no referrer. #}
     {{ row.group("background-address") }}
@@ -157,6 +146,36 @@
     </div>
     <p class="settings-note" id="pref-backgroundUrl-status" role="status"></p>
     {{ row.endgroup("background-address") }}
+          </div>
+          {#- How the picture looks: closed until pressed, so the pictures are
+              near the top, and shown while there is a picture. A link to one
+              of its settings opens it (settings-page.js, reveal). -#}
+          {{ row.group("background-look", { row: "hidden" }) }}
+          <details class="settings-more"><summary class="settings-more__summary">How the picture looks {% inlineSvg "chevron-down" %}</summary>
+    {% call row.select("pref-backgroundDim", { row: 'id="pref-backgroundDim-row" hidden' }) %}
+          {% for d in backgrounds.dims %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultDim %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundBlur", { row: 'id="pref-backgroundBlur-row" hidden' }) %}
+          {% for d in backgrounds.blurs %}<option value="{{ d.id }}"{% if d.id == backgrounds.defaultBlur %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {# The picture's brightness, saturation and opacity (backdrop.js), for
+       any picture, shown with the dimming and blur once one is chosen. #}
+    {% call row.select("pref-backgroundBrightness", { row: 'id="pref-backgroundBrightness-row" hidden' }) %}
+          {% for d in backgrounds.brightness %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundSaturation", { row: 'id="pref-backgroundSaturation-row" hidden' }) %}
+          {% for d in backgrounds.saturation %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {% call row.select("pref-backgroundOpacity", { row: 'id="pref-backgroundOpacity-row" hidden' }) %}
+          {% for d in backgrounds.opacity %}<option value="{{ d.value }}"{% if d.value == 100 %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    {% endcall %}
+    {{ row.select("pref-backgroundFit", { selected: "cover", row: 'id="pref-backgroundFit-row" hidden' }) }}
+          </details>
+          {{ row.endgroup("background-look") }}
+          <p class="visually-hidden" id="bg-grid-hint">Arrow keys move. Enter chooses.</p>
+          <p class="bg-grid__status" id="bg-grid-status" role="status"></p>
+          <div class="bg-grid__pictures" id="bg-grid-pictures" role="group" aria-labelledby="pref-background-label" aria-describedby="bg-grid-hint" data-calm-content></div>
+        </div>
   {{ row.endsubpage() }}
 
   {#- One level down: a theme of your own. -#}
@@ -200,7 +219,7 @@
       <p class="theme-builder__warn" id="theme-builder-warn" hidden></p>
 
       <div class="theme-builder__preview" aria-label="Live preview">
-        <p>"<em>The quick brown fox</em>" is sample text in the chosen palette.</p>
+        <p><em>The quick brown fox</em> jumps over the lazy dog.</p>
         <div class="theme-builder__preview-row">
           <button type="button" class="btn btn--small btn--primary">Primary</button>
           <button type="button" class="btn btn--small">Default</button>

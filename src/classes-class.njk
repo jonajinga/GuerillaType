@@ -45,7 +45,7 @@
 
       <div class="glist__group">
         <div class="glist__rows">
-          <button type="button" class="glist__row" id="lesson-open" aria-haspopup="dialog"><span class="glist__label">Start the lesson<span class="glist__sub">Five steps for the big screen</span></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
+          <button type="button" class="glist__row" id="lesson-open" aria-haspopup="dialog"><span class="glist__label">Start the lesson</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></button>
         </div>
         <p class="glist__footnote">If something goes wrong in a lesson, <a href="/contact/?about=problem">tell me</a>.</p>
       </div>
@@ -54,7 +54,7 @@
         <h2 class="glist__title" id="class-work-title">Work</h2>
         <div class="glist__rows">
           <button type="button" class="glist__row" id="class-work-open" aria-haspopup="dialog">
-            <span class="glist__label"><span id="class-work-what">None set</span><span class="glist__sub" id="class-work-done"></span></span>
+            <span class="glist__label"><span id="class-work-what">None set</span><span class="glist__sub" id="class-work-done"></span><span class="work-marks" id="class-work-marks" aria-hidden="true"></span></span>
             <span class="glist__value" id="class-work-act">Set work</span>
           </button>
         </div>
@@ -63,6 +63,7 @@
       <section class="glist__group" aria-labelledby="class-pupils-title">
         <h2 class="glist__title" id="class-pupils-title">Pupils</h2>
         <ul class="glist__rows" id="class-pupils"></ul>
+        <p class="fig-key" id="class-middle" hidden><i aria-hidden="true"></i><span></span></p>
         <p class="glist__footnote" id="class-pupils-note">Press a pupil for their five weakest keys. Only you see this page.</p>
       </section>
 
@@ -176,11 +177,7 @@
   </dialog>
 
   {{ you.help("class-help", "How a class works", [
-    ["The code", "Pupils type it on Join a class. They need no account. Copy link gives an address with the code already in it, and Show large fills the screen with both."],
-    ["Names", "The site picks each pupil's name. Ask each pupil which name is theirs, and keep your own list."],
     ["What you see", "Lessons passed, speed and accuracy over the last 30 runs, minutes typed this week (since Monday), and the five weakest keys. A pupil's browser sends these when Practice opens, a few seconds after the first run, then at most every five minutes, and as the pupil leaves the site. Work that is done is sent at once."],
-    ["Start the lesson", "Five steps for the big screen: join, the new keys, a line typed together, practice, and stop. Press Next, or the Right Arrow or Page Down key. It sets the keys as the class's work, shows no names, and makes no sound."],
-    ["Work", "One piece at a time. New keys or a lesson stage are done when every lesson in them is passed; a test, Training or adaptive practice when the pupil has typed it once since you set it."],
     ["Closing", "Close the class deletes it and every pupil's numbers for good."]
   ], "", "classes") }}
 </div>

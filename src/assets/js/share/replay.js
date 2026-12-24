@@ -574,6 +574,10 @@ export class ReplayPlayer {
        it has to decide what /r/ is allowed to report first. */
     this.onEvent = typeof opts.onEvent === "function" ? opts.onEvent : () => {};
 
+    /* Told the moment it stands at, in ms of the run, each time it moves:
+       the results card's chart follows it (stats/run-detail.js). */
+    this.onMove = typeof opts.onMove === "function" ? opts.onMove : null;
+
     this._build(opts.button);
     this._buildEngine();
     this.seek(0, { silent: true });
@@ -695,7 +699,7 @@ export class ReplayPlayer {
         <span class="replay__badge" data-replay-badge hidden>${this.own ? "You paused here" : "They paused here"}</span>
       </div>
       <p class="replay__verdict" data-replay-verdict aria-live="polite" hidden></p>
-      ${this.own ? "" : `<p class="replay__hint">Space plays or pauses. Left and right step ten keystrokes; Home and End jump to the ends.</p>`}
+      ${this.own ? "" : `<p class="replay__hint">Space plays or pauses. The left and right arrow keys step ten keystrokes, and Home and End jump to the ends.</p>`}
     `;
     this.root.appendChild(wrap);
     this.wrap = wrap;
@@ -809,9 +813,7 @@ export class ReplayPlayer {
     const note = doc.createElement("p");
     note.id = id;
     note.className = "visually-hidden";
-    note.textContent = this.colorWords
-      ? "Each word is tinted by how fast it was typed against the rest of the run: the stronger the tint, the faster."
-      : "Each letter is tinted by how fast it was typed against the rest of the run: the stronger the tint, the faster.";
+    note.textContent = "The stronger the tint, the faster.";
     this.stage.before(note);
     this.surface.setAttribute("aria-describedby", id);
   }
@@ -1256,6 +1258,14 @@ export class ReplayPlayer {
     if (this.own && this.liveEl) this.liveEl.hidden = !this.playing && !this.idx;
     this._paintTint();
     this._paintKeys();
+    if (this.onMove) this.onMove(this.idx ? this.clock : 0);
+  }
+
+  /* Go to a moment of the run: after every key struck by then. */
+  seekTime(ms) {
+    let k = 0;
+    while (k < this.times.length && this.times[k] <= ms) k++;
+    return this.seek(k);
   }
 
   /* Everything the gate needs, and nothing that would let it cheat:

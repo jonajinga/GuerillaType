@@ -17,7 +17,7 @@
        c:     the tokens of a theme built in Settings, hex only,
        p:     the background picture, when it is one of the site's own
               files: { id, key, src, s: [[type, media, srcset]], d, b, f,
-              fit, css, ph } }, where ph is a small soft copy of a picture
+              fit, css, ph, day } }, where `day` is the day of a daily picture and ph is a small soft copy of a picture
               of your own (a data: URL of at most 4 KB) when src is empty
 
    It is read from the page itself, not from the profile, so every way a
@@ -29,6 +29,7 @@
    copied, and comes as before, once the modules run. */
 
 import { dataBase } from "../engine/data-url.js";
+import { KEY_PROFILES } from "../storage.js";
 
 const KEY = "tt:paint";
 const root = document.documentElement;
@@ -38,7 +39,7 @@ const PATH = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/;
 /* A cover or a background comes from the data host in production (engine/data-url.js),
    which the next page's first script also allows (base.njk). */
 const ORIGIN = dataBase().origin;
-const okPath = (u) => PATH.test(u) || (!!ORIGIN && /^\/assets\/img\/(?:covers|backgrounds|space)\//.test(u.startsWith(`${ORIGIN}/`) ? u.slice(ORIGIN.length) : "") && PATH.test(u.slice(ORIGIN.length)));
+const okPath = (u) => PATH.test(u) || (!!ORIGIN && /^\/assets\/img\/(?:covers|backgrounds|space|pictures)\//.test(u.startsWith(`${ORIGIN}/`) ? u.slice(ORIGIN.length) : "") && PATH.test(u.slice(ORIGIN.length)));
 let timer = 0;
 let last = null;
 
@@ -77,7 +78,20 @@ function picture() {
   const layer = document.querySelector("body > .backdrop");
   const img = layer && layer.querySelector("img.backdrop__img");
   const style = document.getElementById("backdrop-style");
+  /* A page that is typed on shows no picture of the day (look.js), and
+     leaves the copy the last page made for the next one. */
+  if (!id && root.hasAttribute("data-daily-plain")) {
+    try {
+      const was = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (was && was.v === 1 && was.p && was.p.day && was.theme === root.getAttribute("data-theme")) return was.p;
+    } catch {}
+    return null;
+  }
   if (!id || !img || !style) return null;
+  /* The day's picture: kept with its day, and only in a browser that
+     keeps a profile already, so a first visit still stores nothing. */
+  const day = Number(root.getAttribute("data-backdrop-day")) || 0;
+  if (day) { try { if (!localStorage.getItem(KEY_PROFILES)) return null; } catch { return null; } }
   const src = img.getAttribute("src") || "";
   /* Your own picture: only its small soft copy (backdrop.js), which the
      next page shows until the picture itself has loaded. */
@@ -91,6 +105,7 @@ function picture() {
     .map((el) => [el.type, el.media || "", el.getAttribute("srcset") || ""])
     .filter((x) => okPath(x[2]));
   return {
+    ...(day ? { day } : {}),
     id,
     key,
     src: okPath(src) ? src : "",
@@ -140,7 +155,7 @@ function soon() {
 export function watchPaint() {
   new MutationObserver(soon).observe(root, {
     attributes: true,
-    attributeFilter: ["data-theme", "style", "data-backdrop", "data-backdrop-dim", "data-backdrop-blur", "data-backdrop-filter", "data-backdrop-fit", "data-backdrop-ph"],
+    attributeFilter: ["data-theme", "style", "data-backdrop", "data-backdrop-dim", "data-backdrop-blur", "data-backdrop-filter", "data-backdrop-fit", "data-backdrop-ph", "data-backdrop-day"],
   });
   addEventListener("pagehide", () => { if (timer) savePaint(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) savePaint(); });

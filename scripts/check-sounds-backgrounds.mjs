@@ -25,6 +25,10 @@
        THIRD-PARTY-NOTICES.md with its credit, page, license and date;
      - a random picture after each run: the sets it offers, each one's
        pictures, and a pick that never repeats the picture showing;
+     - a new picture each day (engine/daily-picture.js): who gets one, the
+       same picture for the same day, none again within the gap, few days
+       changed by new pictures, one for a day the plan does not reach;
+       every kind a museum group joins is one the chooser has;
      - every recorded file and every picture is credited in
        THIRD-PARTY-NOTICES.md, with its source page;
      - contrast, worked out with this file's own arithmetic (a copy, so
@@ -48,23 +52,28 @@
        it decodes, and each key plays one cut that starts at its sound;
        when the file cannot be had, the fallback plays, the file is not
        asked for again on each key, and Settings says what happened;
-     - the background is off for a new visitor, with no request for
-       backdrop.js or an image; on, the chosen picture shows from this
+     - a first visit gets the day's picture and stores nothing; nothing is
+       asked for it while keys go down; a page that is typed on shows none
+       and asks for none, and keeps the day's copy for the next plain page; None and its switch take it away,
+       on this page and the next; a chosen picture or a random one ends
+       it; with None chosen, no request for backdrop.js or an image; with
+       a picture chosen, it shows from this
        site (the wide cut on a computer, the tall one on a phone), the
        body lets it through, and text holds its contrast over it on a
        light, a dark and a built theme, also after a live theme change;
      - no fade with reduced motion, no picture on paper, and switching
        it off in Settings takes it away at once;
      - with a picture and a recorded set on, no new host is contacted;
-     - the picker: Your picture and None first (check-look-extras has
-       Your picture), and every picture grouped by kind under
-       headings, one card in the Tab order, the chosen one marked; no
-       thumbnail loads until the picker is in sight, then only those in
-       view, all from this site; nothing shifts as they load; the arrow
+     - the chooser: Your picture, None and An address above (check-
+       look-extras has Your picture), one row of each kind with its
+       count, one card in the Tab order, the chosen one marked; no
+       thumbnail loads until it is in sight, then only those near the
+       view; nothing above the pictures moves as they are drawn; the arrow
        keys move, Enter and Space choose, a focused card shows its
-       title and artist; the filters and the search narrow it; a choice
-       made through the select moves the mark;
-     - the picker draws all its cards quickly, and a credit names each
+       title and artist; a kind's name opens all of it, with each name
+       under its picture; Light, Dark and the search narrow it, title
+       matches first; a choice made through the select moves the mark;
+     - the chooser and the You page's picker draw quickly, and a credit names each
        museum and its terms;
      - a random picture after each run: off, a run changes nothing; on,
        each run puts on a different picture from the chosen set (dark
@@ -105,6 +114,8 @@ const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 
 const S = await imp("src/assets/js/engine/sounds.js");
+const D = await imp("src/assets/js/engine/daily-picture.js");
+const K = await imp("src/assets/js/engine/picture-kinds.js");
 const B = await imp("src/assets/js/engine/backgrounds.js");
 const themesData = (await imp("src/_data/themes.js")).default;
 const notices = fs.readFileSync(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8");
@@ -323,6 +334,42 @@ console.log("a random picture after each run");
   chk(/"pref-randomBackground": "off"/.test(sp) && /"pref-randomBackground": "[^"]*random[^"]*"/.test(sp), "Settings knows its default (for Reset) and its search words");
 }
 
+/* ---------------- a new picture each day, without a browser ---------------- */
+console.log("a new picture each day");
+{
+  const cases = [
+    ["never chosen", {}, true], ["no preferences at all", undefined, true], ["random after each run off", { randomBackground: "off" }, true],
+    ["None", { background: "" }, false], ["a picture", { background: B.BACKGROUNDS[0].id }, false], ["a library picture", { background: "pic:a-1" }, false],
+    ["random after each run", { randomBackground: "any" }, false], ["the switch on over None", { background: "", dailyPicture: true }, true],
+    ["the switch off, nothing chosen", { dailyPicture: false }, false],
+  ];
+  const wrong = cases.filter(([, p, want]) => D.dailyOn(p) !== want).map(([n]) => n);
+  chk(wrong.length === 0, "who gets one: a person who never chose a picture, None or a random one, and otherwise what the switch says", wrong.join(", "));
+  /* A new game or typed page says so in its front matter, or the day's
+     picture would stand behind it. */
+  const src = path.join(ROOT, "src"), typedPages = ["index.njk", "practice.njk", "picture-story.njk", "dispatcher.njk", "bridge.njk", "together.njk", "course-unit.njk", "first-keys.njk", ...fs.readdirSync(path.join(src, "practice")).filter((n) => n.endsWith(".njk")).map((n) => `practice/${n}`)];
+  const silent = typedPages.filter((n) => !/^\s*typed: true,?$/m.test(fs.readFileSync(path.join(src, n), "utf8").split("\n---")[0]));
+  chk(typedPages.length > 10 && silent.length === 0, "every page a test, a game or a race is typed on says so (typed: true)", silent.join(", "));
+  const names = Array.from({ length: 300 }, (_, i) => `picture-${i}-1`);
+  const from = D.FIRST_DAY + 40, plan = D.dayPlan(names, from, 200), later = D.dayPlan(names, from + 30, 170);
+  chk(plan.length === 200 && plan.every((n) => names.includes(n)) && JSON.stringify(plan.slice(30)) === JSON.stringify(later) && D.pickOfDay(names, from) === D.pickOfDay([...names].reverse(), from),
+    "the same day gives the same picture, from whichever day a plan is built and in whatever order the list is");
+  const near = (list, gap) => list.filter((n, i) => list.slice(Math.max(0, i - gap), i).includes(n)).length;
+  const short = names.slice(0, 10);
+  chk(near(D.dayPlan(names, D.FIRST_DAY, 400), 120) === 0 && near(D.dayPlan(short, D.FIRST_DAY, 60), 5) === 0, "no picture comes back within 120 days, or within half a short list");
+  const rare = new Set(names.slice(0, 120)), mixed = D.dayPlan(names, D.FIRST_DAY, 400, 120, rare), old = mixed.map((n) => rare.has(n));
+  chk(old.some(Boolean) && old.every((x, i) => !x || !old.slice(Math.max(0, i - 4), i).some(Boolean)), "an early photograph comes at most one day in any five, however many there are");
+  const more = D.dayPlan([...names, ...Array.from({ length: 6 }, (_, i) => `new-${i}-1`)], D.FIRST_DAY, 90);
+  const changed = D.dayPlan(names, D.FIRST_DAY, 90).filter((n, i) => more[i] !== n).length;
+  chk(changed <= 9, "two percent more pictures change few days", `${changed} of 90`);
+  const pl = { from, days: plan.slice(0, 90) };
+  chk(D.fromPlan(pl, from) === plan[0] && D.fromPlan(pl, from + 89) === plan[89] && [from + 90, from + 1000, from - 1, from - 500].every((d) => pl.days.includes(D.fromPlan(pl, d))) && D.fromPlan({ from, days: [] }, from) === "" && D.pickOfDay([], from) === "",
+    "a day the plan does not reach still takes one from it, and an empty plan none");
+  const ids = new Set(K.PICTURE_KINDS.map((k) => k.id));
+  const lost = B.BACKGROUND_GROUPS.filter((g) => !ids.has(K.MUSEUM_KINDS[g.id])).map((g) => g.id);
+  chk(lost.length === 0 && Object.values(K.MUSEUM_KINDS).every((k) => ids.has(k)), "every museum group joins a kind the chooser has", lost.join(" "));
+}
+
 /* ---------------- contrast, without a browser ---------------- */
 console.log("contrast over any picture");
 function rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
@@ -442,6 +489,42 @@ if (!BASE) {
     const c = document.getElementById("settings-shell");
     return (document.getElementById("pref-maxLineWidth-out") || {}).textContent && (!c || c.hasAttribute("data-mounted"));
   }, null, { timeout: 15000 }).catch(() => {});
+
+  /* The build's data host, if it has one, and then the library's pictures. */
+  let DATA = "", LIB = [];
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(BASE + "/privacy/");
+    DATA = await page.evaluate(() => (document.querySelector('meta[name="gt-data"]') || { content: "" }).content);
+    if (DATA) LIB = (await (await fetch(BASE + "/data/pictures.json")).json()).pictures;
+    await context.close();
+  }
+  const libId = (p) => `pic:${p.id}-${p.v}`;
+  /* The chooser's kinds, worked out here: the library's pictures and the
+     museum's take turns, then Space, then the covers. */
+  const coverChoices = await (await fetch(BASE + "/data/cover-backgrounds.json")).json();
+  const inTurns = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean);
+  const KINDS = [
+    ...K.PICTURE_KINDS.map((k) => ({ ...k, items: inTurns(
+      LIB.filter((p) => p.g === k.id).map((p) => ({ id: libId(p), title: p.t, tone: p.tone })),
+      B.BACKGROUNDS.filter((b) => K.MUSEUM_KINDS[b.group] === k.id)) })),
+    { ...SP.SPACE_GROUP, items: SP.SPACE_BACKGROUNDS },
+    ...B.COVER_GROUPS.map((g) => ({ ...g, cover: true, items: coverChoices.items.filter((r) => r[2] === g.id).map((r) => ({ id: B.coverBackgroundId(r[0]), title: r[3] })) })),
+  ].filter((k) => k.items.length);
+  const plural = (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "picture" : "pictures"}`;
+  const ready = (page) => page.waitForFunction((n) => document.querySelectorAll("#bg-grid .bg-grid__open").length === n, KINDS.length, { timeout: 15000 }).catch(() => {});
+  /* The first view: each row's kind, count and cards. */
+  const rows = (page) => page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-grid__open")].map((b) => ({
+    kind: b.dataset.kind, count: b.querySelector(".bg-grid__count").textContent,
+    ids: [...b.closest("h4").nextElementSibling.querySelectorAll(".bg-card")].map((c) => c.dataset.backgroundId),
+    tones: [...b.closest("h4").nextElementSibling.querySelectorAll(".bg-card:not(.bg-card--cover)")].map((c) => c.dataset.tone),
+  })));
+  const cardIds = (page) => page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].map((c) => c.dataset.backgroundId));
+  /* Every card of a long list, drawn by End on its first. */
+  const drawAll = async (page) => { await page.focus("#bg-grid .bg-card__pick[tabindex='0']"); await page.keyboard.press("End"); };
+  const openKind = async (page, id) => { await page.selectOption("#bg-grid-kind", id); };
+  const prefsOf = (page) => page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive() || {}).preferences || {}; });
 
   /* ---- made in the browser: every theme plays, and each is its own ---- */
   console.log("sounds in the browser");
@@ -681,20 +764,199 @@ if (!BASE) {
     await context.close();
   }
 
-  /* ---- background: off by default, nothing fetched ---- */
+  /* ---- a new picture each day ---- */
+  console.log("a new picture each day in the browser");
+  const dailyAsk = /\/data\/picture-days\.json|\/data\/pictures\.json|\/assets\/img\/(pictures|backgrounds)\/[^/]+\.avif|backdrop\.js/;
+  const imgShown = (page) => page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
+  const behind = (page) => page.evaluate(() => {
+    const i = document.querySelector(".backdrop__img");
+    return { attr: document.documentElement.getAttribute("data-backdrop"), layer: !!document.querySelector(".backdrop"), src: i ? i.currentSrc : "", day: document.documentElement.getAttribute("data-backdrop-day") };
+  });
+  {
+    const { context, page, requests, errors } = await fresh();
+    await page.goto(BASE + "/about/");
+    await imgShown(page);
+    const st = await behind(page);
+    const today = await page.evaluate(async () => (await import("/assets/js/engine/daily-picture.js")).dayOf());
+    const plan = await (await fetch(BASE + "/data/picture-days.json")).json();
+    const key = D.fromPlan(plan, today);
+    chk(st.attr === "daily" && Number(st.day) === today && !!key && st.src.endsWith(`${plan.dir}${key}-wide.avif`), "a first visit shows the day's picture, the one the plan names", JSON.stringify(st));
+    chk(plan.days.length === 90 && plan.dir === (DATA ? D.LIBRARY_DIR : "/assets/img/backgrounds/") && plan.days.every((n) => (DATA ? LIB.some((p) => `${p.id}-${p.v}` === n && p.g !== "maps" && !p.q) : B.BACKGROUNDS.some((b) => `${b.id}-${b.v}` === n))),
+      `the plan holds 90 days, from ${DATA ? "the library, with no old map and no nearly black picture" : "the museum pictures this site serves"}`);
+    if (DATA) {
+      const old = plan.days.map((n) => (LIB.find((p) => `${p.id}-${p.v}` === n) || {}).g === D.RARE_KIND);
+      chk(old.every((x, i) => !x || !old.slice(Math.max(0, i - 4), i).some(Boolean)), `the plan has an early photograph at most one day in any five (${old.filter(Boolean).length} of 90)`);
+      const early = LIB.filter((p) => p.g === D.RARE_KIND);
+      chk(early.length > 50 && early.every((p) => /^photograph \w+/.test(p.w || "")), "each early photograph has words for what it shows, so a search for sea or forest finds it", early.filter((p) => !/^photograph \w+/.test(p.w || "")).map((p) => p.id).slice(0, 5).join(", "));
+    }
+    await page.waitForTimeout(800);
+    const kept = await page.evaluate(() => Object.keys(localStorage));
+    chk(kept.length === 0, "and stores nothing in localStorage", kept.join(" "));
+    await page.goto(BASE + "/privacy/");
+    await imgShown(page);
+    chk((await behind(page)).src === st.src, "the next page shows the same one");
+    chk(requests.filter((u) => /-(wide|tall)\.avif/.test(u)).every((u) => u === st.src) && errors.length === 0, "no other picture is asked for, and no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+  /* Nothing is fetched under a person's hands. */
+  {
+    const { context, page, requests } = await fresh();
+    /* The page's load is held until the keys are going, so the picture
+       cannot be asked for before the first one. */
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await context.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { const i = new Image(); i.src = "/__hold.png"; i.hidden = true; document.body.append(i); }));
+    await context.route("**/__hold.png", async (route) => { await held; await route.fulfill({ status: 404, body: "" }); });
+    await page.goto(BASE + "/about/", { waitUntil: "domcontentloaded" });
+    for (let i = 0; i < 70; i++) { await page.keyboard.type("asdf"[i % 4], { delay: 30 }); if (i === 10) release(); }
+    const asked = requests.filter((u) => dailyAsk.test(u));
+    chk(asked.length === 0, "nothing is asked for the day's picture while keys go down", asked.join(" "));
+    await imgShown(page);
+    chk((await behind(page)).attr === "daily", "and it comes once the keys have stopped");
+    await context.close();
+  }
+  /* A page that is typed on stays plain until a picture is chosen. */
+  {
+    const { context, page, requests, errors } = await fresh();
+    const TYPED = ["/", "/practice/", "/practice/game/"];
+    const plainAt = async (path) => {
+      requests.length = 0;
+      await page.goto(BASE + path);
+      await page.waitForTimeout(3500);
+      return { path, ...(await behind(page)), typed: await page.evaluate(() => document.documentElement.hasAttribute("data-typing-page")), asked: requests.filter((u) => dailyAsk.test(u)) };
+    };
+    for (const path of TYPED) {
+      const st = await plainAt(path);
+      chk(st.typed && !st.layer && st.attr === null && st.asked.length === 0, `with nothing chosen, ${path} shows no picture and asks for none`, JSON.stringify(st));
+    }
+    /* The switch turned on by hand changes nothing there. */
+    await setPrefs(page, { dailyPicture: true });
+    const byHand = await plainAt("/practice/");
+    chk(!byHand.layer && byHand.asked.length === 0, "nor with the switch turned on by hand", JSON.stringify(byHand));
+    /* With the day's copy from a plain page in tt:paint. */
+    await page.goto(BASE + "/about/");
+    await imgShown(page);
+    await page.waitForFunction(() => { const m = JSON.parse(localStorage.getItem("tt:paint") || "null"); return !!(m && m.p && m.p.day); }, null, { timeout: 8000 }).catch(() => {});
+    const copy = () => page.evaluate(() => JSON.stringify((JSON.parse(localStorage.getItem("tt:paint") || "null") || {}).p || null));
+    const kept = await copy();
+    chk(/"day":\d+/.test(kept), "a plain page keeps a copy of the day's picture, with its day", kept);
+    for (const path of TYPED) {
+      const st = await plainAt(path);
+      const still = await copy();
+      chk(!st.layer && st.attr === null && st.asked.length === 0 && still === kept, `${path} lays the day's copy in nowhere, and keeps it`, `${JSON.stringify(st)} ${still}`);
+    }
+    /* daily.js held back, so only the copy can have put the picture there. */
+    await context.route(/\/assets\/js\/daily\.js/, (route) => route.abort());
+    await page.goto(BASE + "/about/", { waitUntil: "domcontentloaded" });
+    const early = await behind(page);
+    chk(early.layer && early.day !== null && kept.includes(early.attr), "the next plain page lays it in early, from the copy", JSON.stringify(early));
+    await context.unroute(/\/assets\/js\/daily\.js/);
+    /* A chosen picture shows where a person types, too. */
+    await setPrefs(page, { background: B.BACKGROUNDS[0].id, dailyPicture: false });
+    await page.goto(BASE + "/practice/");
+    await imgShown(page);
+    const chosen = await behind(page);
+    chk(chosen.attr === B.BACKGROUNDS[0].id && chosen.layer, "a chosen picture shows on /practice/", JSON.stringify(chosen));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+  /* None and the switch take it away, and it stays away. */
+  for (const how of ["None", "the switch"]) {
+    const { context, page, requests, errors } = await fresh();
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
+    await ready(page);
+    await imgShown(page);
+    await page.waitForSelector("[data-background-credit]", { timeout: 10000 }).catch(() => {});
+    const before = await page.evaluate(() => {
+      const t = document.getElementById("pref-dailyPicture"), note = document.getElementById("pref-dailyPicture-note");
+      return {
+        on: t.checked, note: note.textContent, described: (t.getAttribute("aria-describedby") || "").includes(note.id), value: document.getElementById("pref-background-value").textContent,
+        credit: (document.querySelector("[data-background-credit]") || {}).textContent || "",
+        src: document.querySelector(".backdrop__img").currentSrc,
+        dim: document.getElementById("pref-backgroundDim-row").hidden,
+        marked: document.querySelectorAll("#bg-grid [aria-pressed=true]:not([data-bg-filter])").length,
+      };
+    });
+    if (how === "None") {
+      chk(before.on && before.value === "Daily" && !before.dim && before.marked === 0, "with nothing chosen the switch is on, the row reads New each day, its dimming shows, and no picture is marked", JSON.stringify({ ...before, note: "", credit: "" }));
+      chk(before.described && /turn this off/.test(before.note) && /press None/.test(before.note), "the switch's note tells how to have no picture", before.note);
+      const named = DATA ? (LIB.find((p) => before.src.includes(`/${p.id}-${p.v}-`)) || {}).t : (B.BACKGROUNDS.find((b) => before.src.includes(`/${b.id}-${b.v}-`)) || {}).title;
+      chk(!!named && before.credit.includes(named), "the chooser credits the day's picture", `${named} | ${before.credit}`);
+      await page.click('#bg-grid [data-first="none"]');
+    } else await page.evaluate(() => document.getElementById("pref-dailyPicture").click());
+    await page.waitForTimeout(500);
+    const off = { ...(await behind(page)), ...(await page.evaluate(() => ({ on: document.getElementById("pref-dailyPicture").checked, dim: document.getElementById("pref-backgroundDim-row").hidden }))), p: await prefsOf(page) };
+    chk(!off.layer && off.attr === null && !off.on && off.dim && off.p.dailyPicture === false, `${how} takes the day's picture away at once, and the switch is off`, JSON.stringify({ ...off, p: off.p.dailyPicture }));
+    requests.length = 0;
+    await page.goto(BASE + "/about/");
+    await page.waitForTimeout(3500);
+    const next = await behind(page);
+    chk(!next.layer && next.attr === null && !requests.some((u) => dailyAsk.test(u)), `and after ${how} the next page has no picture and asks for none`, JSON.stringify(next));
+    if (how === "the switch") {
+      await page.goto(BASE + "/settings/");
+      await settled(page);
+      await page.selectOption("#pref-randomBackground", "any");
+      await page.evaluate(() => document.getElementById("pref-dailyPicture").click());
+      await imgShown(page);
+      const again = await prefsOf(page);
+      chk((await behind(page)).attr === "daily" && again.dailyPicture === true && again.randomBackground === "off", "turned on again it brings the picture back at once, and ends the one after each run", JSON.stringify([again.dailyPicture, again.randomBackground]));
+      await page.selectOption("#pref-randomBackground", "any");
+      await page.waitForTimeout(300);
+      const rand = await prefsOf(page);
+      chk(rand.dailyPicture === false && (await behind(page)).attr !== "daily" && !(await page.evaluate(() => document.getElementById("pref-dailyPicture").checked)), "a random picture after each run ends the daily one", JSON.stringify([rand.dailyPicture, rand.randomBackground]));
+    }
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+  /* A chosen picture ends it; a kind and a tone narrow it. */
+  {
+    const { context, page, errors } = await fresh();
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
+    await ready(page);
+    await imgShown(page);
+    await page.click("#bg-grid [data-bg-filter='dark']");
+    await page.waitForTimeout(800);
+    const narrowed = await prefsOf(page);
+    const src = (await behind(page)).src;
+    const dark = ([...LIB, ...B.BACKGROUNDS].find((p) => src.includes(`/${p.id}-${p.v}-`)) || {}).tone === "dark";
+    chk(narrowed.dailyTone === "dark" && narrowed.dailyPicture !== false && dark, `Dark, chosen while it is on, is saved for it, and the day's picture is a dark one`, `${narrowed.dailyTone} ${src}`);
+    await page.click("#bg-grid [data-bg-filter='all']");
+    const id = (await cardIds(page))[0];
+    await page.click(`#bg-grid [data-background-id="${id}"] .bg-card__pick`);
+    await page.waitForFunction((v) => document.documentElement.getAttribute("data-backdrop") === v, id, { timeout: 10000 }).catch(() => {});
+    const p = await prefsOf(page);
+    chk(p.background === id && p.dailyPicture === false && !(await page.evaluate(() => document.getElementById("pref-dailyPicture").checked)), "a chosen picture ends the daily one", JSON.stringify([p.background, p.dailyPicture]));
+    await page.goto(BASE + "/about/");
+    await page.waitForTimeout(3500);
+    const next = await behind(page);
+    chk(next.attr === id && next.day === null, "and stays on the next page", JSON.stringify(next));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- None chosen: no picture, nothing fetched ---- */
   console.log("background in the browser");
   const externalHosts = (reqs) => new Set(reqs.map((u) => new URL(u)).filter((u) => u.origin !== origin && /^https?:$/.test(u.protocol)).map((u) => u.host));
   let hostsOff;
   {
     const { context, page, requests, errors } = await fresh();
+    await setPrefs(page, { background: "" });
+    /* The page before it, opened with nothing chosen, asks for a picture. */
+    await page.goto("about:blank");
+    requests.length = 0;
     await page.goto(BASE + "/practice/");
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(3500);
     await page.goto(BASE + "/settings/");
     await settled(page);
+    await page.waitForTimeout(800);
     const st = await page.evaluate(() => ({ attr: document.documentElement.getAttribute("data-backdrop"), layer: !!document.querySelector(".backdrop"), value: document.getElementById("pref-background").value, dimHidden: document.getElementById("pref-backgroundDim-row").hidden }));
-    chk(st.attr === null && !st.layer && st.value === "", "a new visitor has no background, and None is chosen in Settings");
+    chk(st.attr === null && !st.layer && st.value === "", "with None chosen there is no background, and Settings holds None");
     chk(st.dimHidden, "the dimming and blur rows wait until a picture is chosen");
-    chk(!requests.some((u) => /\/assets\/img\/backgrounds\/|backdrop\.js/.test(u)), "no picture, thumbnail or backdrop.js is fetched while it is off and the picker is out of sight");
+    chk(!requests.some((u) => /\/assets\/img\/(backgrounds|pictures)\/|backdrop\.js|picture-days/.test(u)), "no picture, thumbnail or backdrop.js is fetched while it is off and the picker is out of sight", requests.filter((u) => /\/assets\/img\/(backgrounds|pictures)\/|backdrop\.js|picture-days/.test(u)).join(" "));
     hostsOff = externalHosts(requests);
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
@@ -739,7 +1001,7 @@ if (!BASE) {
       };
     });
     const f = B.backgroundFiles(pick);
-    chk(st.attr === pick.id && st.src === origin + f.wideAvif && st.w === 1920, `on a computer, ${pick.title} shows from this site, the wide AVIF`, `${st.src} ${st.w}`);
+    chk(st.attr === pick.id && st.src === (DATA || origin) + f.wideAvif && st.w === 1920, `on a computer, ${pick.title} shows from this site, the wide AVIF`, `${st.src} ${st.w}`);
     chk(st.body === "rgba(0, 0, 0, 0)" && st.z === "-1", "the picture sits behind the page and the body lets it through", `${st.body} z ${st.z}`);
     chk(st.hidden === "true" && st.alt === "", "the picture is hidden from screen readers, with an empty alt");
     const pics = requests.filter((u) => u.includes("/assets/img/backgrounds/"));
@@ -765,9 +1027,9 @@ if (!BASE) {
     const bc = judge(cc);
     chk(bc.length === 0, "a built theme: every color holds its contrast over the picture", bc.join(", "));
     const hosts = externalHosts(requests);
-    const added = [...hosts].filter((h) => !hostsOff.has(h));
+    const added = [...hosts].filter((h) => !hostsOff.has(h) && !(DATA && h === new URL(DATA).host));
     chk(added.length === 0, "with a picture and a recorded set on, no new host is contacted", added.join(" "));
-    chk(requests.filter((u) => /\.(mp3|avif|jpe?g)(\?|$)/.test(u)).every((u) => u.startsWith(origin)), "every sound and picture comes from this site");
+    chk(requests.filter((u) => /\.(mp3|avif|jpe?g)(\?|$)/.test(u)).every((u) => u.startsWith(origin) || (!!DATA && u.startsWith(DATA))), "every sound and picture comes from this site");
     /* Reduced motion and paper. */
     await page.emulateMedia({ reducedMotion: "reduce" });
     const tr = await page.evaluate(() => getComputedStyle(document.querySelector(".backdrop__img")).transitionDuration);
@@ -791,7 +1053,7 @@ if (!BASE) {
     await page.goto(BASE + "/practice/");
     await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
     const st = await page.evaluate(() => ({ src: document.querySelector(".backdrop__img").currentSrc, filter: getComputedStyle(document.querySelector(".backdrop__img")).filter }));
-    chk(st.src === origin + B.backgroundFiles(pick).tallAvif, "on a phone held upright, the tall cut", st.src);
+    chk(st.src === (DATA || origin) + B.backgroundFiles(pick).tallAvif, "on a phone held upright, the tall cut", st.src);
     chk(/blur\(6px\)/.test(st.filter), "Soft blur blurs the picture", st.filter);
     const c = await contrastOnPage(page);
     chk(Math.abs(c.dim - 0.94) < 0.001 && judge(c).length === 0, "Strong dimming on a dark theme holds every color's contrast", `${c.dim} ${judge(c).join(", ")}`);
@@ -816,6 +1078,7 @@ if (!BASE) {
     chk(!on.dimHidden, "the dimming and blur rows appear");
     const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences; });
     chk(prof.background === pick.id, "the choice is saved in the profile");
+    await page.evaluate(() => { document.querySelector("#background-look details").open = true; });
     await page.selectOption("#pref-backgroundDim", "strong");
     await page.waitForTimeout(100);
     const dim = await page.evaluate(() => document.documentElement.getAttribute("data-backdrop-dim"));
@@ -840,97 +1103,162 @@ if (!BASE) {
     await context.close();
   }
 
-  /* ---- the picker: lazy thumbnails, keys, the chosen mark ---- */
-  console.log("the picture picker");
+  /* ---- the chooser: lazy thumbnails, rows, keys, the chosen mark ---- */
+  console.log("the picture chooser");
   {
     const { context, page, requests, errors } = await fresh();
-    await page.addInitScript(() => {
-      document.addEventListener("DOMContentLoaded", () => {
-        const box = document.getElementById("bg-grid-scroll");
-        window.__boxAtStart = box ? box.getBoundingClientRect().height : -1;
-      });
-    });
+    await setPrefs(page, { background: "" });
+    requests.length = 0;
     await page.goto(BASE + "/settings/");
     await settled(page);
-    const thumbs = () => requests.filter((u) => u.includes("/assets/img/backgrounds/sheets/"));
-    const early = await page.evaluate(() => ({ cards: document.querySelectorAll("#bg-grid .bg-card").length, box: document.getElementById("bg-grid-scroll").getBoundingClientRect().height }));
-    chk(thumbs().length === 0 && early.cards === 0, "while the picker is out of sight, no card is drawn and no thumbnail loads", `${early.cards} cards, ${thumbs().length} thumbnails`);
+    const thumbs = () => requests.filter((u) => /\/assets\/img\/(backgrounds|pictures)\/sheets\//.test(u));
+    const head = () => page.evaluate(() => {
+      const top = document.getElementById("bg-grid").getBoundingClientRect().top;
+      return [".bg-grid__tools", "#pref-dailyPicture", "#pref-dailyPicture-note", ".bg-grid__first", "#bg-grid-pictures"].map((s) => Math.round(document.querySelector("#bg-grid " + s).getBoundingClientRect().top - top)).join(" ");
+    });
+    const early = { cards: await page.evaluate(() => document.querySelectorAll("#bg-grid .bg-card").length), head: await head() };
+    chk(thumbs().length === 0 && early.cards === 0, "while the chooser is out of sight, no card is drawn and no thumbnail loads", `${early.cards} cards, ${thumbs().length} thumbnails`);
     await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
-    await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card").length > 0, null, { timeout: 10000 }).catch(() => {});
+    await ready(page);
+    await page.waitForTimeout(800);
+    const got = await rows(page);
+    const want = KINDS.map((k) => ({ kind: k.id, count: plural(k.items.length), ids: k.items.slice(0, 4).map((x) => x.id) }));
+    chk(JSON.stringify(got.map(({ kind, count, ids }) => ({ kind, count, ids }))) === JSON.stringify(want), `one row of each kind, ${KINDS.length} in all, with its count and its first four: the museum's and the library's kinds, then Space, then the covers`, JSON.stringify(got.map((r) => `${r.kind} ${r.count}`)));
     const st = await page.evaluate(() => ({
-      cards: document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover):not(.bg-card--space)").length,
-      own: (document.querySelectorAll("#bg-grid .bg-card")[0] || {}).dataset?.backgroundId,
-      none: (document.querySelectorAll("#bg-grid .bg-card")[1] || {}).dataset?.backgroundId,
-      pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
+      first: [...document.querySelectorAll("#bg-grid .bg-grid__first [data-first]")].map((b) => b.dataset.first + ":" + b.getAttribute("aria-pressed")).join(" "),
+      above: !!(document.querySelector("#bg-grid .bg-grid__first").compareDocumentPosition(document.getElementById("bg-grid-pictures")) & Node.DOCUMENT_POSITION_FOLLOWING),
+      pressed: document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]").length,
       tabbable: [...document.querySelectorAll("#bg-grid .bg-card__pick")].filter((b) => b.tabIndex === 0).length,
-      headings: [...document.querySelectorAll("#bg-grid .bg-grid__heading:not([data-cover-group])")].map((h) => h.textContent),
-      boxNow: document.getElementById("bg-grid-scroll").getBoundingClientRect().height, boxStart: window.__boxAtStart,
-      frames: [...document.querySelectorAll("#bg-grid .bg-card__frame")].slice(0, 5).map((f) => f.getBoundingClientRect().height),
+      kinds: [...document.getElementById("bg-grid-kind").options].map((o) => o.value),
+      box: (() => { const b = document.getElementById("bg-grid-pictures"); return { overflow: getComputedStyle(b).overflowY, cut: b.scrollHeight - b.clientHeight }; })(),
       selectHidden: (() => { const s = document.getElementById("pref-background"); return s.getAttribute("aria-hidden") === "true" && s.tabIndex === -1; })(),
+      frames: [...document.querySelectorAll("#bg-grid .bg-card__frame")].filter((f) => f.offsetParent).map((f) => f.getBoundingClientRect().height),
+      drawn: [...document.querySelectorAll("#bg-grid .bg-card__frame")].filter((f) => f.offsetParent).map((f) => ({ top: f.getBoundingClientRect().top, bottom: f.getBoundingClientRect().bottom, drawn: !!f.dataset.drawn, h: innerHeight })),
     }));
-    /* Your picture (check-look-extras) first, then None. */
-    chk(st.cards === N + 2 && st.own === "own" && st.none === "", `scrolled near, the grid holds Your picture and None first, and every museum picture (${st.cards} cards)`);
-    chk(JSON.stringify(st.headings) === JSON.stringify([...B.BACKGROUND_GROUPS.map((g) => g.name), "Space"]), "the pictures are grouped by kind, under headings, and Space follows them", st.headings.join(" | "));
-    chk(st.pressed.length === 1 && st.pressed[0] === "" && st.tabbable === 1, "None is marked chosen, and one card is in the Tab order");
-    chk(said("pref-background").includes("{pictures} to choose from") && /one of \{\{ backgrounds\.length \}\}/.test(fs.readFileSync(new URL("../src/_includes/partials/guide/background-pictures.md", import.meta.url), "utf8")), "the guide counts the pictures from the data, and Search still knows the row by what it said");
-    chk(st.selectHidden, "the select behind the grid is hidden from screen readers and from Tab");
-    chk(st.boxStart > 0 && Math.abs(st.boxStart - early.box) < 1 && Math.abs(st.boxStart - st.boxNow) < 1 && st.frames.every((h) => h > 20), "the grid's box keeps its size before and after its cards are drawn, and each card has its shape before its thumbnail loads, so nothing shifts", `${st.boxStart} ${early.box} ${st.boxNow} ${st.frames.join(",")}`);
-    await page.waitForTimeout(800);
+    chk(st.first === "own:false none:true url:false" && st.above, "Your picture, None and An address stand above the pictures, and None is marked chosen", st.first);
+    chk(st.pressed === 0 && st.tabbable === 1, "no picture is marked, and one card is in the Tab order");
+    chk(JSON.stringify(st.kinds) === JSON.stringify(["", ...KINDS.map((k) => k.id)]), "the list of kinds holds All kinds and every kind", st.kinds.join(" "));
+    chk(st.box.overflow === "visible" && st.box.cut <= 1, "the pictures scroll with the page, not in a box of their own", JSON.stringify(st.box));
+    chk(said("pref-background").includes("{pictures} paintings, prints, photographs, and papers") && /one of \{\{ pictureLibrary\.all \| num \}\} pictures/.test(fs.readFileSync(new URL("../src/_includes/partials/guide/background-pictures.md", import.meta.url), "utf8")), "the guide counts the pictures from the data, and Search still knows the row by what it said");
+    chk(st.selectHidden, "the select behind the chooser is hidden from screen readers and from Tab");
+    const now = await head();
+    chk(now === early.head && st.frames.every((h) => h > 20), "nothing above the pictures moves as they are drawn, and each card has its shape before its thumbnail loads", `${early.head} | ${now}`);
+    const inView = st.drawn.filter((f) => f.bottom > 0 && f.top < f.h), far = st.drawn.filter((f) => f.top > f.h + 400);
+    chk(inView.length > 0 && inView.every((f) => f.drawn) && far.length > 0 && far.every((f) => !f.drawn), "only the cards near the view are drawn", `${inView.length} in view, ${far.length} far below`);
     const seen = thumbs().length;
-    chk(seen > 0 && seen < N, `in view, only the sheets of the thumbnails in sight load (${seen} sheets for ${N} pictures)`);
-    /* To the last museum picture: the covers follow it. */
-    await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const last = [...b.querySelectorAll(".bg-card:not(.bg-card--cover):not(.bg-card--space)")].pop(); b.scrollTop = last.offsetTop - b.offsetTop; });
-    await page.waitForTimeout(800);
-    chk(thumbs().length > seen, `scrolling the grid loads more (${thumbs().length})`);
-    chk(thumbs().every((u) => u.startsWith(origin)) && requests.every((u) => !/\.(avif|webp|jpe?g)(\?|$)/.test(u) || u.startsWith(origin)), "every thumbnail comes from this site");
-    chk(!requests.some((u) => /\/assets\/img\/backgrounds\/[^/]+\.(avif|jpg)/.test(u)), "the thumbnails load, never a full picture, until one is chosen");
-    await page.evaluate(() => { document.getElementById("bg-grid-scroll").scrollTop = 0; });
-    /* Keys. */
+    await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-grid__open")].pop().scrollIntoView());
+    await page.evaluate(async () => { for (const h of document.querySelectorAll("#bg-grid .bg-grid__open")) { h.scrollIntoView(); await new Promise((r) => setTimeout(r, 60)); } });
+    await page.waitForTimeout(600);
+    chk(seen > 0 && thumbs().length > seen, `scrolling down the page loads more sheets (${seen}, then ${thumbs().length})`);
+    chk(thumbs().every((u) => u.startsWith(origin) || (!!DATA && u.startsWith(DATA))) && requests.every((u) => !/\.(avif|webp|jpe?g)(\?|$)/.test(u) || u.startsWith(origin) || (!!DATA && u.startsWith(DATA))), `every thumbnail comes from this site${DATA ? " or its data host" : ""}`);
+    chk(!requests.some((u) => /-(wide|tall)\.(avif|jpg)/.test(u)), "the thumbnails load, never a full picture, until one is chosen");
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
+    /* Keys, in the rows. */
+    const at = () => page.evaluate(() => { const c = document.activeElement.closest(".bg-card"); const r = c && c.getBoundingClientRect(); return c ? { id: c.dataset.backgroundId, top: r.top + scrollY, left: r.left, tab: document.activeElement.tabIndex } : {}; });
     await page.focus("#bg-grid .bg-card__pick[tabindex='0']");
+    const one = await at();
     await page.keyboard.press("ArrowRight");
-    let f = await page.evaluate(() => document.activeElement.closest(".bg-card")?.dataset.backgroundId);
-    chk(f === B.BACKGROUNDS.find((b) => b.group === B.BACKGROUND_GROUPS[0].id).id, "ArrowRight moves from None to the first picture", f);
+    const two = await at();
+    chk(one.id === want[0].ids[0] && two.id === want[0].ids[1] && two.tab === 0, "ArrowRight moves to the next card, which takes the place in the Tab order", `${one.id} ${two.id}`);
     await page.waitForTimeout(300); // the name fades in over 120 ms
-    const shown = await page.evaluate(() => { const n = document.activeElement.querySelector(".bg-card__name"); return getComputedStyle(n).opacity; });
+    const shown = await page.evaluate(() => getComputedStyle(document.activeElement.querySelector(".bg-card__name")).opacity);
     chk(Number(shown) === 1, "the focused picture shows its title and artist", shown);
-    const hiddenName = await page.evaluate(() => { const c = [...document.querySelectorAll("#bg-grid .bg-card")].find((x) => x.dataset.backgroundId && x.dataset.backgroundId !== "own" && x !== document.activeElement.closest(".bg-card")); return getComputedStyle(c.querySelector(".bg-card__name")).opacity; });
-    chk(Number(hiddenName) === 0, "a picture not pointed at or focused keeps its name hidden", hiddenName);
+    const hiddenName = await page.evaluate(() => { const c = [...document.querySelectorAll("#bg-grid .bg-card")].find((x) => x !== document.activeElement.closest(".bg-card")); return getComputedStyle(c.querySelector(".bg-card__name")).opacity; });
+    chk(Number(hiddenName) === 0, "in the rows, a picture not pointed at or focused keeps its name hidden", hiddenName);
     await page.keyboard.press("ArrowDown");
-    const down = await page.evaluate(() => { const c = document.activeElement.closest(".bg-card"); return { id: c?.dataset.backgroundId, top: c?.getBoundingClientRect().top }; });
-    chk(down.id && down.id !== f, "ArrowDown moves to a picture in the next row", down.id);
+    const down = await at();
+    chk(down.id === want[1].ids[1] && down.top > two.top + 1 && Math.abs(down.left - two.left) < 2, "ArrowDown moves to the card below, in the next kind", down.id);
+    await page.keyboard.press("ArrowUp");
+    const up = await at();
+    await page.keyboard.press("ArrowLeft");
+    const left = await at();
+    await page.keyboard.press("End");
+    const last = await at();
+    await page.keyboard.press("Home");
+    const home = await at();
+    chk(up.id === two.id && left.id === one.id && last.id === want[want.length - 1].ids.slice(-1)[0] && home.id === one.id, "ArrowUp and ArrowLeft go back, End goes to the last card and Home to the first", `${up.id} ${left.id} ${last.id} ${home.id}`);
+    await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => !!document.querySelector(".backdrop__img"), null, { timeout: 10000 }).catch(() => {});
-    const chosen = await page.evaluate(() => ({
-      value: document.getElementById("pref-background").value,
-      pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
-      saved: null, layer: document.documentElement.getAttribute("data-backdrop"),
-      credit: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).map((p) => p.dataset.backgroundCredit),
-      changed: document.getElementById("pref-background-row").hasAttribute("data-changed"),
-    }));
-    const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.background; });
-    chk(chosen.value === down.id && prof === down.id && chosen.layer === down.id, "Enter chooses the focused picture: saved, and shown behind the page", JSON.stringify(chosen));
-    chk(chosen.pressed.length === 1 && chosen.pressed[0] === down.id, "only the chosen picture is marked");
-    chk(chosen.credit.length === 1 && chosen.credit[0] === down.id, "its credit shows under the picker");
+    await page.waitForTimeout(300);
+    const read = async () => ({
+      ...(await page.evaluate(() => ({
+        value: document.getElementById("pref-background").value,
+        pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
+        firsts: [...document.querySelectorAll("#bg-grid [data-first][aria-pressed=true]")].map((b) => b.dataset.first),
+        layer: document.documentElement.getAttribute("data-backdrop"),
+        credit: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).map((p) => p.dataset.backgroundCredit),
+        changed: document.getElementById("pref-background-row").hasAttribute("data-changed"),
+      }))),
+      saved: (await prefsOf(page)).background,
+    });
+    const chosen = await read();
+    chk(chosen.value === two.id && chosen.saved === two.id && chosen.layer === two.id, "Enter chooses the focused picture: saved, and shown behind the page", JSON.stringify(chosen));
+    chk(chosen.pressed.length === 1 && chosen.pressed[0] === two.id && chosen.firsts.length === 0, "only the chosen picture is marked");
+    chk(chosen.credit.length === 1 && chosen.credit[0] === two.id, "its credit shows in the chooser", chosen.credit.join(" "));
     chk(chosen.changed, "the setting shows as changed, with its Reset");
-    /* Home goes to the first card, Your picture (check-look-extras), and
-       None is next to it. */
-    await page.keyboard.press("Home");
-    const home = await page.evaluate(() => document.activeElement.closest(".bg-card")?.dataset.backgroundId);
-    await page.keyboard.press("ArrowRight");
+    await page.focus('#bg-grid [data-first="none"]');
     await page.keyboard.press(" ");
     await page.waitForTimeout(200);
-    const back = await page.evaluate(() => ({ value: document.getElementById("pref-background").value, layer: !!document.querySelector("body > .backdrop") }));
-    chk(home === "own" && back.value === "" && !back.layer, "Home goes back to the first card, Your picture; None is next to it, and Space chooses it", JSON.stringify({ home, ...back }));
-    /* Filters and search. */
-    await page.click("[data-bg-filter='dark']");
-    const darkShown = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover):not(.bg-card--space)")].filter((c) => !c.hidden && c.dataset.backgroundId && c.dataset.backgroundId !== "own").map((c) => c.dataset.tone));
-    chk(darkShown.length === tones.dark && darkShown.every((t) => t === "dark"), `Dark pictures shows the ${tones.dark} dark museum pictures`, darkShown.length);
-    await page.click("[data-bg-filter='all']");
+    const back = await read();
+    chk(back.value === "" && !(await page.evaluate(() => !!document.querySelector("body > .backdrop"))) && back.pressed.length === 0 && back.firsts.join() === "none", "Space on None chooses it, and the mark moves to it", JSON.stringify(back));
+    await page.focus("#bg-grid .bg-card__pick[tabindex='0']");
+    await page.keyboard.press(" ");
+    await page.waitForTimeout(300);
+    chk((await read()).saved === two.id, "Space chooses a card too");
+    await page.click('#bg-grid [data-first="none"]');
+    /* A choice made through the select moves the mark. */
+    await page.selectOption("#pref-background", B.BACKGROUNDS.find((b) => got.some((r) => r.ids.includes(b.id))).id);
+    await page.waitForTimeout(150);
+    const thru = await read();
+    chk(thru.pressed.length === 1 && thru.pressed[0] === thru.value && thru.firsts.length === 0, "a choice made through the select (Reset, a preset) moves the mark too", JSON.stringify(thru));
+    await page.selectOption("#pref-background", "");
+
+    /* A kind's name opens all of it, each name under its picture. */
+    const open = KINDS.find((k) => k.id === "sea") || KINDS[0];
+    await page.click(`#bg-grid .bg-grid__open[data-kind="${open.id}"]`);
+    await drawAll(page);
+    await page.waitForTimeout(400);
+    const inKind = await page.evaluate(() => ({
+      ids: [...document.querySelectorAll("#bg-grid .bg-card")].map((c) => c.dataset.backgroundId), headings: document.querySelectorAll("#bg-grid .bg-grid__open").length,
+      kind: document.getElementById("bg-grid-kind").value, status: document.getElementById("bg-grid-status").textContent,
+      under: [...document.querySelectorAll("#bg-grid .bg-card")].every((c) => { const n = c.querySelector(".bg-card__name"), f = c.querySelector(".bg-card__frame"); return getComputedStyle(n).opacity === "1" && n.getBoundingClientRect().top >= f.getBoundingClientRect().bottom - 1 && n.textContent.trim().length > 2; }),
+    }));
+    chk(inKind.kind === open.id && inKind.headings === 0 && inKind.status === plural(open.items.length) && JSON.stringify(inKind.ids) === JSON.stringify(open.items.map((x) => x.id)), `a kind's name opens all of it (${open.name}, ${open.items.length}), and the list of kinds names it`, JSON.stringify({ ...inKind, ids: inKind.ids.length }));
+    chk(inKind.under, "in a kind, each picture's name shows under it");
+    await openKind(page, "");
+    await ready(page);
+    chk((await rows(page)).length === KINDS.length, "All kinds goes back to the rows");
+
+    /* Light and Dark. */
+    for (const tone of ["light", "dark"]) {
+      await page.click(`#bg-grid [data-bg-filter='${tone}']`);
+      const t = await rows(page);
+      const wantT = KINDS.filter((k) => !k.cover).map((k) => [k.id, k.items.filter((x) => x.tone === tone)]).filter(([, l]) => l.length).map(([id, l]) => `${id} ${plural(l.length)}`);
+      const gotT = t.filter((r) => KINDS.some((k) => k.id === r.kind && !k.cover)).map((r) => `${r.kind} ${r.count}`);
+      chk(JSON.stringify(gotT) === JSON.stringify(wantT) && t.every((r) => r.tones.every((x) => x === tone)), `${tone === "light" ? "Light" : "Dark"} narrows every row and its count to that tone`, gotT.join(", "));
+    }
+    await page.click("#bg-grid [data-bg-filter='all']");
+
+    /* The search. */
     await page.fill("#bg-grid-search", "hokusai");
-    const hok = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+    const hok = await cardIds(page);
     const wantHok = B.BACKGROUNDS.filter((b) => /hokusai/i.test(b.artist)).map((b) => b.id);
-    chk(JSON.stringify(hok.sort()) === JSON.stringify(wantHok.sort()), "typing an artist's name narrows the grid to their pictures", hok.join(" "));
+    chk(JSON.stringify(hok.filter((id) => !id.startsWith("pic:")).sort()) === JSON.stringify(wantHok.sort()), "typing an artist's name narrows the chooser to their pictures", hok.join(" "));
+    const word = "lake";
+    await page.fill("#bg-grid-search", word);
+    await drawAll(page);
+    const found = (await cardIds(page)).filter((id) => !id.startsWith("cover:"));
+    const rank = (id) => { const k = KINDS.find((x) => x.items.some((i) => i.id === id)); const item = k.items.find((i) => i.id === id); return item.title.toLowerCase().includes(word) ? 0 : k.name.toLowerCase().includes(word) ? 1 : 2; };
+    const ranks = found.map(rank);
+    chk(ranks.includes(0) && ranks.includes(1) && ranks.every((r, i) => !i || r >= ranks[i - 1]), `a search puts title matches first, then the kind's pictures, then the rest ("${word}", ${found.length})`, ranks.join(""));
+    const named = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card:not(.bg-card--cover) .bg-card__name")].every((n) => getComputedStyle(n).opacity === "1" && getComputedStyle(n).position === "static"));
+    chk(named, "in a search, each picture's name shows under it");
+    await page.fill("#bg-grid-search", "zzzzqqqq");
+    const none0 = await page.evaluate(() => ({ n: document.querySelectorAll("#bg-grid .bg-card").length, s: document.getElementById("bg-grid-status").textContent }));
+    chk(none0.n === 0 && none0.s === "No picture has that name, maker, or place.", "a search that finds nothing says so", JSON.stringify(none0));
     await page.fill("#bg-grid-search", "");
+
     /* A Met picture's credit names the Met and Open Access. */
     const met = B.BACKGROUNDS.find((b) => b.source === "met");
     await page.selectOption("#pref-background", met.id);
@@ -940,25 +1268,55 @@ if (!BASE) {
     /* Release 296: the picture viewer's rule, in Settings: one line (the work in italics, the artist, the year) and an i button for the source and license. */
     const bl = await page.evaluate((id) => { const l = document.querySelector(`[data-background-credit="${id}"] .background-credit__line`); return { first: l.firstChild.tagName, text: l.textContent.replace(/\s+/g, " ").trim(), btn: !!l.querySelector('a.info-btn[data-opens="bg-rights"][aria-label]'), links: l.querySelectorAll("a:not(.info-btn)").length, h: Math.round(l.getBoundingClientRect().height) }; }, met.id);
     chk(bl.first === "I" && bl.text.includes(met.artist) && bl.btn && bl.links === 0, "a museum picture's credit is one line, the work in italics and the artist, with an i button beside it", JSON.stringify(bl));
-    const mark = await page.evaluate((id) => document.querySelector(`#bg-grid .bg-card[data-background-id="${id}"] .bg-card__pick`).getAttribute("aria-pressed"), met.id);
-    chk(mark === "true", "a choice made through the select (Reset, a preset) moves the mark too");
-    await page.selectOption("#pref-background", "");
-    /* A link to the setting lands on the chosen card, not the hidden select. */
-    await page.goto(BASE + "/privacy/");
-    await page.goto(BASE + "/settings/#pref-background");
-    await settled(page);
-    await page.waitForTimeout(500);
-    const landed = await page.evaluate(() => ({ cls: document.activeElement.className, id: document.activeElement.closest(".bg-card")?.dataset.backgroundId }));
-    chk(landed.cls === "bg-card__pick" && landed.id === "", "a link to the setting puts the focus on the chosen card", JSON.stringify(landed));
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }
+  /* On a phone, two of each row show, and the keys keep to them. */
+  {
+    const { context, page } = await fresh({ width: 390, height: 844 });
+    await setPrefs(page, { background: "" });
+    await page.goto(BASE + "/settings/");
+    await settled(page);
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
+    await ready(page);
+    const vis = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-grid__list--row")].map((u) => [...u.children].filter((c) => c.offsetParent).length));
+    await page.focus("#bg-grid .bg-card__pick[tabindex='0']");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const at = await page.evaluate(() => document.activeElement.closest(".bg-card").dataset.backgroundId);
+    chk(vis.length === KINDS.length && vis.every((n, i) => n === Math.min(2, KINDS[i].items.length)) && at === KINDS[1].items[0].id, "on a phone each row shows two, and the arrow keys pass over the rest", `${vis.join("")} ${at}`);
+    await context.close();
+  }
 
-  /* ---- the picker with every picture: fast, and each museum credited ---- */
+  /* ---- fast, and each museum credited ---- */
   {
     const { context, page, errors } = await fresh();
     await page.goto(BASE + "/settings/");
     await settled(page);
+    const first = await page.evaluate(async (data) => {
+      const m = await import("/assets/js/picture-chooser.js");
+      const cat = data ? await (await fetch("/data/pictures.json")).json() : null;
+      const covers = await (await import("/assets/js/engine/cover-backgrounds.js")).loadCoverChoices();
+      const times = [];
+      for (let k = 0; k < 3; k++) {
+        const root = document.createElement("div");
+        root.innerHTML = '<select class="bg-grid__kind"></select><input class="bg-grid__search"><p class="bg-grid__status"></p><div class="bg-grid__pictures"></div>';
+        const sel = document.createElement("select");
+        document.body.append(root, sel);
+        const t0 = performance.now();
+        const c = m.mountPictureChooser(root, { select: sel });
+        if (cat) c.addLibrary(cat);
+        c.addCovers(covers);
+        c.filterTo("book-covers", "");
+        c.filterTo("", "");
+        void root.scrollHeight;
+        times.push(performance.now() - t0);
+        root.remove(); sel.remove();
+      }
+      return Math.min(...times);
+    }, !!DATA);
+    chk(first < 250, `the chooser draws its rows, a long kind and its rows again in under a quarter of a second (${first.toFixed(0)} ms)`);
+    /* The picker the You page's picture uses (background-picker.js). */
     const ms = await page.evaluate(async () => {
       const m = await import("/assets/js/background-picker.js");
       const times = [];
@@ -976,7 +1334,7 @@ if (!BASE) {
       }
       return Math.min(...times);
     });
-    chk(ms < 250, `the picker draws all ${N + 1} cards in well under a quarter of a second (${ms.toFixed(0)} ms)`);
+    chk(ms < 250, `the You picture's picker draws all ${N + 1} cards in well under a quarter of a second (${ms.toFixed(0)} ms)`);
     for (const src of Object.keys(B.SOURCES)) {
       const b = B.BACKGROUNDS.find((x) => x.source === src);
       await page.selectOption("#pref-background", b.id);
@@ -992,54 +1350,67 @@ if (!BASE) {
   /* ---- the covers: in the picker, behind the page, credited ---- */
   console.log("covers as backgrounds in the browser");
   {
-    const pickData = await (await fetch(BASE + "/data/cover-backgrounds.json")).json();
+    const pickData = coverChoices;
     const files = await (await fetch(BASE + "/data/cover-files.json")).json();
     const total = pickData.items.length;
-    const want = B.COVER_GROUPS.map((g) => [g.name, pickData.items.filter((r) => r[2] === g.id).length]).filter(([, n]) => n);
+    const groups = KINDS.filter((k) => k.cover);
+    const want = groups.map((g) => [g.name, g.items.length]);
     const { context, page, requests, errors } = await fresh();
+    await setPrefs(page, { background: "" });
+    requests.length = 0;
     await page.goto(BASE + "/settings/");
     await settled(page);
     const coverReq = () => requests.filter((u) => /\/data\/cover-|\/assets\/img\/covers\//.test(u)).map((u) => new URL(u).pathname);
     chk(coverReq().length === 0, "while the picker is out of sight, nothing of the covers is fetched", coverReq().join(" "));
     await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
-    await page.waitForFunction((n) => document.querySelectorAll("#bg-grid .bg-card--cover").length === n, total, { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(500);
-    const st = await page.evaluate(() => {
-      const heads = [...document.querySelectorAll("#bg-grid .bg-grid__heading[data-cover-group]")];
-      return {
-        cards: document.querySelectorAll("#bg-grid .bg-card--cover").length,
-        groups: heads.map((h) => [h.textContent, document.querySelectorAll(`#bg-grid .bg-grid__list[data-bg-group="${h.dataset.bgGroup}"] .bg-card`).length]),
-        after: (() => { const all = [...document.querySelectorAll("#bg-grid .bg-card")]; const first = all.findIndex((c) => c.classList.contains("bg-card--cover")); return all.slice(first).every((c) => c.classList.contains("bg-card--cover")); })(),
-        options: [...document.getElementById("pref-background").options].filter((o) => o.value.startsWith("cover:")).length,
-        named: [...document.querySelectorAll("#bg-grid .bg-card--cover")].slice(0, 50).every((c) => { const b = c.querySelector(".bg-card__pick"); return b.textContent.trim().length > 2 && getComputedStyle(c.querySelector(".bg-card__name")).opacity === "1"; }),
-        frame: (() => { const f = document.querySelector("#bg-grid .bg-card--cover:not(.bg-card--art) .bg-card__frame"); const r = f.getBoundingClientRect(); return [r.width, r.height]; })(),
-      };
-    });
-    chk(st.cards === total && JSON.stringify(st.groups) === JSON.stringify(want) && st.after, `every cover on the site follows the museum's pictures, ${total} in all, under ${want.map(([g, n]) => `${g} (${n})`).join(", ")}`, JSON.stringify(st.groups));
-    chk(st.options === total, "the hidden select holds an option for each cover, so the page's Reset and search know them", st.options);
-    chk(st.named && st.frame[0] === 48 && st.frame[1] === 72, "a cover's card names its book and author beside its thumbnail, 48 by 72, always shown", JSON.stringify(st.frame));
+    await ready(page);
+    await page.waitForTimeout(800);
     const early = coverReq();
-    chk(early.includes("/data/cover-backgrounds.json") && !early.some((u) => u.includes("/sheets/")), "drawing the grid fetches the list of covers; no sheet loads while the museum's pictures fill the box", early.join(" "));
-    /* Scroll to the covers: their sheets load, a few, never a cover file. */
-    await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const c = b.querySelector(".bg-card--cover"); b.scrollTop = c.offsetTop - b.offsetTop - 30; });
+    chk(early.includes("/data/cover-backgrounds.json") && !early.some((u) => u.includes("/sheets/")), "drawing the chooser fetches the list of covers; no sheet loads while the cover rows are far below", early.join(" "));
+    const t = await rows(page);
+    const tail = t.slice(-groups.length);
+    chk(JSON.stringify(tail.map((r) => r.kind)) === JSON.stringify(groups.map((g) => g.id)) && tail.every((r, k) => r.count === plural(want[k][1]) && r.ids.every((id) => id.startsWith("cover:"))) && want.reduce((n, [, c]) => n + c, 0) === total && t.slice(0, -groups.length).every((r) => r.ids.every((id) => !id.startsWith("cover:"))),
+      `every cover on the site follows the other kinds, ${total} in all, under ${want.map(([g, n]) => `${g} (${n})`).join(", ")}`, JSON.stringify(tail.map((r) => r.count)));
+    const look = () => page.evaluate(() => ({
+      named: [...document.querySelectorAll("#bg-grid .bg-card--cover")].every((c) => { const b = c.querySelector(".bg-card__pick"); return b.textContent.trim().length > 2 && getComputedStyle(c.querySelector(".bg-card__name")).opacity === "1"; }),
+      frame: (() => { const f = [...document.querySelectorAll("#bg-grid .bg-card--cover:not(.bg-card--art) .bg-card__frame")].find((x) => x.offsetParent); const r = f.getBoundingClientRect(); return [r.width, r.height]; })(),
+    }));
+    const inRows = await look();
+    chk(inRows.named && inRows.frame[0] === 48 && inRows.frame[1] === 72, "a cover's card names its book and author beside its thumbnail, 48 by 72, always shown", JSON.stringify(inRows.frame));
+    /* Into the covers: their sheets load, a few, never a cover file. */
+    await page.evaluate((id) => document.querySelector(`#bg-grid .bg-grid__open[data-kind="${id}"]`).scrollIntoView(), groups[0].id);
     await page.waitForTimeout(900);
     const sheets = coverReq().filter((u) => u.includes("/sheets/"));
-    const drawn = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card--cover .bg-card__frame")].filter((f) => f.style.backgroundImage).length);
-    chk(sheets.length >= 1 && sheets.length <= 3 && sheets.every((u) => /\/sheets\/picker-1-/.test(u) || /\/sheets\/picker-2-/.test(u)) && drawn > 0 && drawn < 400 && !coverReq().some((u) => u.endsWith(".avif")),
-      `in view, the covers' thumbnails come from ${sheets.length} sheet${sheets.length === 1 ? "" : "s"} of a hundred, and only the cards near the view are drawn (${drawn})`, sheets.join(" "));
+    chk(sheets.length >= 1 && sheets.length <= 3 && sheets.every((u) => /\/sheets\/(picker|fables)-\d+-/.test(u)) && !coverReq().some((u) => u.endsWith(".avif")),
+      `in view, the covers' thumbnails come from ${sheets.length} sheet${sheets.length === 1 ? "" : "s"} of a hundred`, sheets.join(" "));
+    /* A long kind is drawn as it is scrolled to. */
+    const long = groups.reduce((a, g) => (g.items.length > a.items.length ? g : a));
+    await openKind(page, long.id);
+    await page.waitForTimeout(600);
+    const some = await page.evaluate(() => ({ cards: document.querySelectorAll("#bg-grid .bg-card").length, drawn: [...document.querySelectorAll("#bg-grid .bg-card__frame")].filter((f) => f.dataset.drawn).length }));
+    await page.evaluate(() => document.querySelector("#bg-grid .bg-grid__more").scrollIntoView());
+    await page.waitForFunction((n) => document.querySelectorAll("#bg-grid .bg-card").length > n, some.cards, { timeout: 5000 }).catch(() => {});
+    const after = await page.evaluate(() => document.querySelectorAll("#bg-grid .bg-card").length);
+    await drawAll(page);
+    const all = await cardIds(page);
+    chk(some.cards < long.items.length && some.drawn < some.cards && after > some.cards && JSON.stringify(all) === JSON.stringify(long.items.map((x) => x.id)) && (await look()).named,
+      `a long kind (${long.name}, ${long.items.length}) is drawn some cards at a time: scrolling and End bring the rest, each named`, JSON.stringify({ some, after, all: all.length }));
+    await openKind(page, "");
     /* Search: by title, and by the painting's painter. */
     const pooh = pickData.items.find((r) => /Winnie-the-Pooh/.test(r[3])) || pickData.items[0];
     await page.fill("#bg-grid-search", pooh[3].slice(0, 12));
     await page.waitForTimeout(250);
-    const found = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+    const found = await cardIds(page);
     chk(found.includes(B.coverBackgroundId(pooh[0])) && found.length < 40, `typing part of a title finds its cover (${found.length} shown)`, found.slice(0, 5).join(" "));
     if (pooh[11]) {
       await page.fill("#bg-grid-search", pooh[11]);
       await page.waitForTimeout(250);
-      const byPainter = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+      await drawAll(page);
+      const byPainter = await cardIds(page);
       chk(byPainter.includes(B.coverBackgroundId(pooh[0])), `typing the painter's name finds the cover too (${pooh[11]})`, byPainter.slice(0, 5).join(" "));
     }
-    const dark = await page.evaluate(() => { document.querySelector("[data-bg-filter='dark']").click(); return [...document.querySelectorAll("#bg-grid .bg-card--cover")].filter((c) => !c.hidden).every((c) => c.dataset.tone === "dark"); });
+    await page.fill("#bg-grid-search", "");
+    const dark = await page.evaluate(() => { document.querySelector("[data-bg-filter='dark']").click(); const c = [...document.querySelectorAll("#bg-grid .bg-card--cover")]; return c.length > 0 && c.every((x) => x.dataset.tone === "dark"); });
     await page.click("[data-bg-filter='all']");
     chk(dark, "Dark pictures narrows the covers to the dark ones too");
     /* Choose it. */
@@ -1062,9 +1433,11 @@ if (!BASE) {
       };
     });
     const id = B.coverBackgroundId(pooh[0]);
+    const option = await page.evaluate((v) => ([...document.getElementById("pref-background").options].find((o) => o.value === v) || {}).textContent || "", id);
+    chk(option.includes(pooh[3]), "the hidden select gains an option naming the chosen cover, so the row and Reset know it", option);
     const prof = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.getActive().preferences.background; });
     chk(on.value === id && prof === id && on.layer === id && on.pressed.length === 1 && on.pressed[0] === id, "choosing a cover saves it, marks it, and puts it behind the page", JSON.stringify({ value: on.value, layer: on.layer, pressed: on.pressed }));
-    chk(on.src === origin + B.coverFile(pooh[0], files[pooh[0]]) && on.w === 1000 && on.alt === "", "the background is the cover's own AVIF, 1000 pixels wide, from this site, with an empty alt", `${on.src} ${on.w}`);
+    chk(on.src === new URL(B.coverFile(pooh[0], files[pooh[0]]), DATA || origin).href && on.w === 1000 && on.alt === "", "the background is the cover's own AVIF, 1000 pixels wide, from where this build keeps the covers, with an empty alt", `${on.src} ${on.w}`);
     const fetched = requests.slice(mark).filter((u) => /\/assets\/img\/covers\/[^/]+\.avif/.test(u));
     chk(fetched.length === 1, "one cover file is fetched, no more", fetched.join(" "));
     chk(!!on.credit && on.credit.text.includes(pooh[11] || "") && /CC0/.test(on.credit.text) && on.credit.href === `https://standardebooks.org/ebooks/${pooh[0].replace(/_/g, "/")}` && on.museumCredits === 0,
@@ -1089,6 +1462,7 @@ if (!BASE) {
     chk(again === id && lists.join() === "/data/cover-files.json", "on another page the cover shows, with the list of files fetched and not the picker's", `${again} ${lists.join(" ")}`);
     await page.goto(BASE + "/settings/");
     await settled(page);
+    await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
     await page.waitForSelector("[data-cover-credit]", { timeout: 10000 }).catch(() => {});
     const back = await page.evaluate(() => ({ value: document.getElementById("pref-background").value, credit: !!document.querySelector("[data-cover-credit]"), dimHidden: document.getElementById("pref-backgroundDim-row").hidden }));
     chk(back.value === id && back.credit && !back.dimHidden, "Settings opened with a cover chosen holds it, credits it and shows its dimming", JSON.stringify(back));
@@ -1126,47 +1500,46 @@ if (!BASE) {
   {
     const { context, page, requests, errors } = await fresh();
     const spaceReq = () => requests.filter((u) => u.includes("/assets/img/space/")).map((u) => new URL(u).pathname);
+    await setPrefs(page, { background: "" });
+    requests.length = 0;
     await page.goto(BASE + "/settings/");
     await settled(page);
     await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView({ block: "start" }));
-    await page.waitForFunction(() => document.querySelectorAll("#bg-grid .bg-card--space").length > 0, null, { timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(500);
-    chk(spaceReq().length === 0, "while the Space group is out of the grid's view, none of its sheets or pictures loads", spaceReq().join(" "));
+    await ready(page);
+    await page.waitForTimeout(800);
+    chk(spaceReq().length === 0, "while the Space row is far below, none of its sheets or pictures loads", spaceReq().join(" "));
+    const t = await rows(page);
+    const k = t.findIndex((r) => r.kind === "space");
     const st = await page.evaluate(() => {
-      const h = document.querySelector('#bg-grid .bg-grid__heading[data-bg-group="space"]');
-      const list = document.querySelector('#bg-grid .bg-grid__list[data-bg-group="space"]');
-      const all = [...document.querySelectorAll("#bg-grid .bg-card")];
-      const firstSpace = all.findIndex((c) => c.classList.contains("bg-card--space"));
-      const lastSpace = all.length - 1 - [...all].reverse().findIndex((c) => c.classList.contains("bg-card--space"));
-      return {
-        heading: h && h.textContent, labelled: list && list.getAttribute("aria-labelledby") === (h && h.id),
-        cards: list ? list.querySelectorAll(".bg-card--space").length : 0,
-        between: all.slice(0, firstSpace).every((c) => !c.classList.contains("bg-card--cover")) && all.slice(firstSpace, lastSpace + 1).every((c) => c.classList.contains("bg-card--space")),
-        options: [...document.querySelectorAll('#pref-background optgroup[label="Space"] option')].length,
-      };
+      const b = document.querySelector('#bg-grid .bg-grid__open[data-kind="space"]');
+      return { labelled: b.closest("h4").nextElementSibling.getAttribute("aria-labelledby") === b.id, options: document.querySelectorAll('#pref-background optgroup[label="Space"] option').length };
     });
-    chk(st.heading === "Space" && st.labelled && st.cards === SN && st.between, `the picker has a Space group, after the museum's kinds and before the covers, with all ${SN} pictures`, JSON.stringify(st));
+    chk(k === K.PICTURE_KINDS.filter((x) => KINDS.some((y) => y.id === x.id)).length && t[k].count === plural(SN) && st.labelled, `the chooser has a Space row, after the other pictures' kinds and before the covers, counting all ${SN}`, JSON.stringify(t[k]));
     chk(st.options === SN, "the hidden select holds an option for each, so the page's Reset and search know them", st.options);
     chk(said("pref-background").includes("{space} pictures of space"), "Search knows the row by the pictures of space too");
-    /* Scroll to Space: its sheets load, a sheet for many cards, and never a full picture. */
-    await page.evaluate(() => { const b = document.getElementById("bg-grid-scroll"); const c = b.querySelector(".bg-card--space"); b.scrollTop = c.offsetTop - b.offsetTop - 30; });
+    /* Open Space: its sheets load, a sheet for many cards, and never a full picture. */
+    await openKind(page, "space");
     await page.waitForTimeout(800);
     const sheets = spaceReq();
-    const drawn = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card--space .bg-card__frame")].filter((f) => f.style.backgroundImage).length);
+    const drawn = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card__frame")].filter((f) => f.dataset.drawn).length);
     chk(sheets.length >= 1 && sheets.length <= 2 && sheets.every((u) => /^\/assets\/img\/space\/sheets\/space-\d+-[0-9a-f]{10}\.webp$/.test(u)) && drawn > 0 && drawn < SN,
       `in view, the Space thumbnails come from ${sheets.length} sheet${sheets.length === 1 ? "" : "s"}, and only the cards near the view are drawn (${drawn})`, sheets.join(" "));
-    const frame = await page.evaluate(() => { const f = document.querySelector("#bg-grid .bg-card--space .bg-card__frame[style]"); const r = f.getBoundingClientRect(); return { w: r.width, h: r.height, bg: f.style.backgroundSize }; });
+    const frame = await page.evaluate(() => { const f = document.querySelector("#bg-grid .bg-card__frame[data-drawn]"); const r = f.getBoundingClientRect(); return { w: r.width, h: r.height, bg: f.querySelector(".bg-card__cell").style.backgroundSize }; });
     chk(Math.abs(frame.w / frame.h - 1.6) < 0.05 && /%/.test(frame.bg), "a Space card has a museum card's shape, its cell scaled to fit", JSON.stringify(frame));
+    await drawAll(page);
+    chk(JSON.stringify(await cardIds(page)) === JSON.stringify(SP.SPACE_BACKGROUNDS.map((b) => b.id)), `Space opened holds all ${SN} pictures`);
+    await openKind(page, "");
     /* The search finds a picture by what it shows, and by its telescope. */
     const pick = SP.SPACE_BACKGROUNDS.find((b) => b.object && b.source === "webb") || SP.SPACE_BACKGROUNDS[0];
     const objName = pick.object.split(",")[0].trim();
     await page.fill("#bg-grid-search", objName);
     await page.waitForTimeout(250);
-    const found = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+    const found = (await cardIds(page)).filter((id) => !id.startsWith("pic:"));
     chk(found.includes(pick.id) && found.length < 20, `typing an object's name finds its picture ("${objName}", ${found.length} shown)`, found.slice(0, 6).join(" "));
     await page.fill("#bg-grid-search", "James Webb");
     await page.waitForTimeout(250);
-    const webb = await page.evaluate(() => [...document.querySelectorAll("#bg-grid .bg-card")].filter((c) => !c.hidden).map((c) => c.dataset.backgroundId));
+    await drawAll(page);
+    const webb = await cardIds(page);
     chk(webb.length === SP.SPACE_BACKGROUNDS.filter((b) => b.source === "webb").length && webb.every((id) => id.startsWith("webb-")), `typing "James Webb" finds the Webb pictures (${webb.length})`);
     await page.fill("#bg-grid-search", objName);
     await page.waitForTimeout(250);
@@ -1190,7 +1563,7 @@ if (!BASE) {
     chk(on.value === pick.id && prof === pick.id && on.layer === pick.id, "choosing a Space picture saves it and puts it behind the page", JSON.stringify({ value: on.value, layer: on.layer }));
     const files = B.backgroundFiles(pick);
     const got = requests.slice(mark).filter((u) => /\/assets\/img\/(space|backgrounds)\/[^/]+\.(avif|jpg)/.test(u)).map((u) => new URL(u).pathname);
-    chk(on.src === origin + files.wideAvif && on.w === SP.SPACE_SIZES.wide[0] && on.alt === "" && got.length === 1 && got[0] === files.wideAvif,
+    chk(on.src === (DATA || origin) + files.wideAvif && on.w === SP.SPACE_SIZES.wide[0] && on.alt === "" && got.length === 1 && got[0] === files.wideAvif,
       `on a computer, its wide AVIF alone is fetched, ${SP.SPACE_SIZES.wide[0]} pixels wide, from this site, with an empty alt`, `${on.src} ${on.w} ${got.join(" ")}`);
     const straight = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     chk(!!on.credit && on.others === 1 && straight(on.credit.text).includes(straight(pick.credit)) && on.credit.links.includes(SP.spacePage(pick)) && on.credit.links.includes("https://creativecommons.org/licenses/by/4.0/") && /CC BY 4\.0/.test(on.credit.text),
@@ -1224,7 +1597,7 @@ if (!BASE) {
       await p2.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
       const src = await p2.evaluate(() => { const i = document.querySelector(".backdrop__img"); return i && { src: i.currentSrc, w: i.naturalWidth }; });
       const got2 = r2.filter((u) => /\/assets\/img\/space\/[^/]+\.avif/.test(u)).map((u) => new URL(u).pathname);
-      chk(!!src && src.src === origin + files.tallAvif && src.w === SP.SPACE_SIZES.tall[0] && got2.join() === files.tallAvif, "on a phone, its tall AVIF alone is fetched", JSON.stringify(src) + " " + got2.join(" "));
+      chk(!!src && src.src === (DATA || origin) + files.tallAvif && src.w === SP.SPACE_SIZES.tall[0] && got2.join() === files.tallAvif, "on a phone, its tall AVIF alone is fetched", JSON.stringify(src) + " " + got2.join(" "));
       await c2.close();
     }
   }
@@ -1281,7 +1654,7 @@ if (!BASE) {
       chk(after !== before && pic && pic.tone === "dark", `dark pictures, run ${k + 1}: a different picture, and a dark one`, `${before} -> ${after}`);
       chk(p.background === after, "the new picture is saved as the choice", p.background);
       chk(p.backgroundDim === "strong" && p.backgroundBlur === "soft" && st.dim === "0.94" && st.blur === "6", "the dimming and blur stay as they were", JSON.stringify(st));
-      chk(files.length === 1 && files[0].startsWith(origin + "/assets/img/backgrounds/" + after + "-"), "one picture file is fetched for the change, the new one, from this site", files.join(" "));
+      chk(files.length === 1 && files[0].startsWith((DATA || origin) + "/assets/img/backgrounds/" + after + "-"), "one picture file is fetched for the change, the new one, from this site", files.join(" "));
       seen.push(after);
     }
     await page.goto(BASE + "/privacy/");

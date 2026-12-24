@@ -30,7 +30,7 @@ const SECRET = "Sent secretly, it arrives wrapped, from a secret friend. They ha
 /* A part of the sheet made here; the sheet gives it back when it closes. */
 const part = (cls) => { const el = document.createElement("div"); el.className = cls; el._home = document.createElement("div"); return el; };
 /* The words of a refusal: the service says what to do. */
-const words = (e) => (e && e.status && e.message ? e.message : "The account service could not be reached. Check the connection and try again.");
+const words = (e) => (e && e.status && e.message ? e.message : "The service could not be reached. Check your connection and try again.");
 
 /* A thing beside a face, in the picture's place. */
 const between = (id, friend, wrapped) => ({
@@ -54,7 +54,7 @@ export function startGift(core, id, from, { to = null, back = () => core.close()
     let list;
     try { list = (await (await loadApi()).giftFriends(id)).friends; } catch (e) { if (core.spec === s) core.set({ extra: null, line: words(e) }); return; }
     if (core.spec !== s) return;
-    if (!list.length) { core.set({ extra: null, line: "You can give to friends, and you have none here yet.", buttons: [{ label: "Find friends", href: "/you/friends/", icon: "heart" }, { label: "Go back", act: "back", icon: "x" }] }); return; }
+    if (!list.length) { core.set({ extra: null, line: "You have no friends here yet.", buttons: [{ label: "Find friends", href: "/you/friends/", icon: "heart" }, { label: "Go back", act: "back", icon: "x" }] }); return; }
     const ul = document.createElement("ul");
     ul.className = "glist__rows";
     for (const f of list) {

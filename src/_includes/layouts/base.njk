@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ site.language }}" data-theme="light">
+<html lang="{{ site.language }}" data-theme="light"{% if typed %} data-typing-page{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -115,7 +115,11 @@ if ((!who && s.to) || idle || (!who && s.leave > Date.now() - 1e4)) d.setAttribu
 if (at === "own") { if ((s.kids || []).length) d.setAttribute("data-kids", ""); return; }
 d.setAttribute("data-child", "");
 document.write('<link rel="stylesheet" href="/assets/css/rooms/child.css?v={{ cssVersion }}">');
-if ({{ childAway.pattern | safe }}.test(p) && !(s.lost && p === "/you/account/") || /[?&]({{ childAway.queries }})=/.test(location.search) && !who) { d.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); }
+if ({{ childAway.pattern | safe }}.test(p) && !(s.lost && p === "/you/account/") || /[?&]({{ childAway.queries }})=/.test(location.search) && !who) { d.setAttribute("data-room-moving", ""); location.replace("/who/?not=1"); return; }
+{# A text's address waits, hidden, for the guard to let it through
+   (src/child-place-js.njk), so a guard that does not come opens nothing. #}
+if ((/^\/(library|stories)\/[^\/]+/.test(p) || /^\/(practice|read|authors)\//.test(p) && location.search) && !d.hasAttribute("data-room-moving")) { d.setAttribute("data-room-moving", ""); window.__childAsk = true; }
+document.write('<script src="/assets/js/child-place.js?v={{ cssVersion }}"><\/script>');
 }catch(e){}})();
 </script>{% endif %}
 
@@ -163,7 +167,7 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
    colors, token names, numbers, and paths on this site. #}
 <script>{% minscript %}
 (function(){try{
-  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, O = {{ site.data.origin | dump | safe }}, Q = function (u) { return typeof u == "string" && (P.test(u) || (!!O && u.indexOf(O + "/") === 0 && /^\/assets\/img\/(covers|backgrounds|space)\//.test(u.slice(O.length)) && P.test(u.slice(O.length)))); }, k, v, e, i, x;
+  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, O = {{ site.data.origin | dump | safe }}, Q = function (u) { return typeof u == "string" && (P.test(u) || (!!O && u.indexOf(O + "/") === 0 && /^\/assets\/img\/(covers|backgrounds|space|pictures)\//.test(u.slice(O.length)) && P.test(u.slice(O.length)))); }, k, v, e, i, x;
   if (!m || m.v !== 1 || m.theme !== r.getAttribute("data-theme")) return;
   if (m.c) for (k in m.c) { v = m.c[k]; if (/^--[a-z0-9-]+$/.test(k) && typeof v == "string" && H.test(v)) r.style.setProperty(k, v); }
   if (typeof m.bg == "string" && H.test(m.bg)) {
@@ -173,6 +177,9 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
   if (m.cs === "dark" || m.cs === "light") { e = d.querySelector('meta[name="color-scheme"]'); if (e) e.setAttribute("content", m.cs); }
   var p = m.p, s = [], pre = null, ph;
   if (!p) return;
+  /* The day's picture (daily.js) is laid in place on its own day only, and
+     never on a page a test, game or race is typed on (data-typing-page). */
+  if (p.day) { if (r.hasAttribute("data-typing-page")) return; x = new Date(); if (p.day !== Math.round(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5)) return; r.setAttribute("data-backdrop-day", p.day); }
   /* A picture saved before its JPEG was dropped (December 21, 2026) names
      it; the wide AVIF is the same picture. */
   if (typeof p.src == "string" && /^\/assets\/img\/backgrounds\/[a-z0-9-]+-wide\.jpg$/.test(p.src)) p.src = p.src.slice(0, -4) + ".avif";
@@ -202,10 +209,10 @@ addEventListener("keydown",function(e){if(e.key!=="Tab"&&!/^(Arrow|Page|Home$|En
     window.gtEarlyBackdrop = l;
     return;
   }
-  e = d.createElement("link"); e.rel = "preload"; e.as = "image"; e.setAttribute("fetchpriority", "high");
+  e = d.createElement("link"); e.rel = "preload"; e.as = "image"; e.setAttribute("fetchpriority", p.day ? "low" : "high");
   if (pre) { e.type = pre[0]; e.href = pre[2]; } else e.href = p.src;
   d.head.appendChild(e);
-  img.className = "backdrop__img"; img.setAttribute("fetchpriority", "high");
+  img.className = "backdrop__img"; img.setAttribute("fetchpriority", p.day ? "low" : "high");
   img.addEventListener("load", function(){ img.classList.add("is-loaded"); }, { once: true });
   img.addEventListener("error", function(){ img.hidden = true; }, { once: true });
   for (i = 0; i < s.length; i++) { x = d.createElement("source"); x.type = s[i][0]; if (s[i][1]) x.media = s[i][1]; x.srcset = s[i][2]; pic.appendChild(x); }

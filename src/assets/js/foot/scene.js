@@ -65,13 +65,23 @@ function fireArt(n) {
   const coals = n ? `<ellipse cy="2" rx="46" ry="9" fill="#ff7a2e" opacity=".55"/>${[-34, -20, -6, 9, 23, 36].map((x, i) => `<ellipse cx="${x}" cy="${i % 2 ? 7 : 3}" rx="7" ry="4" fill="${i % 2 ? "#ffb357" : "#e2512a"}"/>`).join("")}` : "";
   return `<defs>${blend("f-1", "#c22f22", "#f58a2c", -128)}${blend("f-2", "#f4752a", "#ffc552", -86)}${blend("f-3", "#ffc95e", "#fffbe2", -46)}</defs><ellipse cy="6" rx="64" ry="13" fill="${C("dark")}" opacity=".45"/>${[-58, -36, -12, 14, 38, 60].map((x, i) => `<ellipse cx="${x}" cy="${[3, 11, 15, 15, 11, 3][i]}" rx="14" ry="9" fill="${C(i % 2 ? "stone" : "stone-l")}"/>`).join("")}${coals}${log(16, -4, -2)}${n > 1 ? log(-32, 6, -10) : ""}${n ? `<g class="flames" transform="scale(${n > 1 ? 1.12 : .72})">${flames}</g>` : ""}${log(-14, 4, 0)}${n ? "" : P("wood-l", "M-24-14L-6-30L2-14ZM4-14L16-28L24-14Z")}`;
 }
-/* The camp itself. */
+/* A friend in a camp blanket, as in a camp's own picture, turned to the fire. */
+function mate(head, x, s, tone) {
+  return `<g class="mate" transform="translate(${x} 0) scale(${-s} ${s})"><g transform="translate(-52 -182)">${head}</g>${P(tone, "M-67-60Q-68-116-52-125Q-34-122-16-90Z")}${P(tone, "M-26-92C-54-86-64-68-68-40L-74 2Q-74 12-60 12H60Q74 12 74 2L68-40C64-68 54-86 34-92Q4-76-26-92Z")}${P("cream", "M-71-18Q0-6 71-18L72-9Q0 4-72-9Z", ` opacity=".85"`)}${P("dark", "M-30-91L-20 12H-60Q-74 12-74 2L-68-40C-64-68-54-86-30-91Z", ` opacity=".24"`)}</g>`;
+}
+/* The camp itself. mine: what the person has (foot/mine.js), or nothing. */
 function campArt(m, L, o) {
-  const { fire, guest, feast, face } = o; let s = "";
+  const { fire, guest, feast, face } = o, mine = o.mine || {}, mates = mine.mates || []; let s = "";
   if (guest && GUESTS[guest].in === "camp") s += GUESTS[guest].d();
+  if (mine.medal) s += `<g class="medal" transform="translate(-150 -62)"><path d="M0-26V0" stroke="${C("red")}" stroke-width="9"/><path d="M-1.5-26h3V0h-3Z" fill="${C("cream")}"/><circle cy="9" r="11" fill="${C("brass")}"/><path d="M0 2l2 4.4 4.8.5-3.600 3.200 1 4.700L0 12.400l-4.200 2.400 1-4.700-3.600-3.200 4.800-.500Z" fill="${C("canvas-l")}"/></g>`;
+  /* The flag moves in a light wind: a wave along its edge, folds, and the hour's own shade over its colors. */
+  if (mine.flag) s += `<path d="M-262 8V-226" stroke="${C("wood")}" stroke-width="5.500" stroke-linecap="round"/><path d="M-263.500 8V-226" stroke="${C("wood-l")}" stroke-width="1.800" stroke-linecap="round"/><circle cx="-262" cy="-230" r="5" fill="${C("brass")}"/><g class="own-flag" transform="translate(-259 -222) scale(.84)"><clipPath id="foot-wave"><path d="M0 1Q22 10 48 5T108 7V69Q84 60 54 67T0 66Z"/></clipPath><linearGradient id="foot-folds"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#000" stop-opacity=".24"/><stop offset=".68" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient><g clip-path="url(#foot-wave)">${mine.flag}<path d="M0 0H108V72H0Z" fill="url(#foot-folds)"/><path d="M0 0H108V72H0Z" fill="#0c1430" opacity="${n1(L.lamps * .5)}"/></g></g>`;
+  if (mates[1]) s += mate(mates[1], 306, .56, "teal");
+  if (mates[0]) s += mate(mates[0], 236, .66, "red");
+  if (mine.keyboard) s += `<g class="board" transform="translate(-258 -107)">${mine.keyboard}</g>`;
   if (feast === "typewriter") s += `<g transform="translate(-246 -74)">${P("cream", "M18-28H60V6H18Z")}${P("dark", "M4 6H74L82 40H-4Z")}${P("iron", "M-4 0H82V10H-4Z")}${[0, 1, 2].map((r) => [0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${10 + i * 11 + r * 2}" cy="${18 + r * 7}" r="2.600" fill="${C("cream")}"/>`).join("")).join("")}</g>`;
   /* He who lives here. */
-  s += `<g class="him" transform="translate(-74 ${-164 + 6}) scale(.424) translate(-98 -62)">${gorilla(m, face, L.night && !o.dark, fire)}</g>`;
+  s += `<g class="him" transform="translate(-74 ${-164 + 6}) scale(.424) translate(-98 -62)">${gorilla(m, face, L.night && !o.dark, fire)}${mine.beret || ""}</g>`;
   if (feast === "pumpkin") s += `<g transform="translate(196 -12)">${P("fox", "M-26 16Q-40-2-26-18Q-12-28 0-20Q12-28 26-18Q40-2 26 16Q12 24 0 18Q-12 24-26 16Z")}${P("lamp", "M-16-6l6-7 5 7ZM6-6l5-7 6 7ZM-15 3Q0 14 16 3L10 11 5 8 0 13-6 8-10 11Z")}${P("tree", "M-3-20Q-4-30 5-31L6-26Q3-24 4-20Z")}</g>`;
   return s;
 }
@@ -89,7 +99,7 @@ const air = (kind, more = "", leaf = null) => `<div class="foot-air ${kind}${mor
 export async function campPaint(L, o, at, rest) {
   const high = L.sun ?? L.moon, light = high === null || !["clear", "wind", "cloud"].includes(o.weather) ? null : (-430 + 860 * high) * at.sky;
   const planes = await scenery(L, { ...at, fire: o.fire, weather: o.weather, light }, rest);
-  await rest(); planes.yard = yard(L, { res: at.near, fire: o.fire, feast: o.feast });
+  await rest(); planes.yard = yard(L, { res: at.near, fire: o.fire, feast: o.feast, board: !!(o.mine && o.mine.keyboard), mates: !!(o.mine && o.mine.mates.length) });
   return planes;
 }
 /* The whole scene: the layers behind the signs, the camp, and what falls.

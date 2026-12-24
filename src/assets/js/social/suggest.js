@@ -130,11 +130,11 @@ export async function openSuggest(btn) {
   try {
     r = await m.getSuggest();
   } catch (e) {
-    say(m.notReady(e) ? "Suggestions are not ready yet. Try again later." : m.inboxErrorText(e));
+    say(m.notReady(e) ? "This is not ready yet. Try again later." : m.inboxErrorText(e));
     return;
   }
   const friends = Array.isArray(r && r.friends) ? r.friends : [];
-  if (!friends.length) { say("You have no friends here yet. A friend is someone you follow who follows you back."); return; }
+  if (!friends.length) { say("You have no friends yet."); return; }
   const cap = Number(r.cap) || 5;
   let left = Math.max(0, Number(r.left) || 0);
   let chosen = null;
@@ -142,7 +142,7 @@ export async function openSuggest(btn) {
     send.hidden = false;
     send.disabled = !chosen || !left;
     send.textContent = chosen && left ? `Send to ${chosen}` : "Send";
-    say(left ? `${left} of ${cap} left today.` : `You have sent all ${cap} suggestions for today. You can send more tomorrow.`);
+    say(`${left} of ${cap} left today.`);
   };
   for (const f of friends) {
     if (!f || typeof f.handle !== "string") continue;
@@ -244,7 +244,7 @@ export function mountChoosing() {
       end();
       toast(`Sent to ${handle}.`);
     } catch (err) {
-      const msg = m.notReady(err) ? "Suggestions are not ready yet. Try again later."
+      const msg = m.notReady(err) ? "This is not ready yet. Try again later."
         : err && err.code === "off" ? `${handle} is not taking suggestions.` : m.inboxErrorText(err);
       if (m.notReady(err) || (err && (err.code === "off" || err.code === "not_friend" || err.code === "suggest_limit"))) end();
       toast(msg, "bad");

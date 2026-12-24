@@ -27,7 +27,9 @@
    Then by the board's check (game-boards.js):
      replay  the round is drawn again from the seed and its keys played
              on the game's rules (ciphers-rules.js replayCiphers,
-             golf-rules.js replayGolf). The score is the replay's.
+             golf-rules.js replayGolf), or the day's story told again by
+             them (constellations-rules.js replayTelling). The score is
+             the replay's.
      race    the speed is worked out from the right keys and the time of
              the last; it must be the card's, and a win over the ghost.
      bounds  the score must be one the right keys could earn.
@@ -54,6 +56,8 @@ import { replayChain } from "../puzzles/chain.js";
 import { replayLadder, ladderOfDay, ladderScore, LADDER_TOP } from "../puzzles/ladder.js";
 import { replayCiphers, seeded } from "./ciphers-rules.js";
 import { replayGolf, course, HOLES, dailyCourse, dailyScore } from "./golf-rules.js";
+import { replayTelling } from "./constellations-rules.js";
+import { figureOfDay } from "./constellations-day.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
 import { timingFlags } from "../engine/verify.js";
 import { FLAG_WPM } from "../engine/limits.js";
@@ -100,7 +104,8 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
 
 /* checkRound({ board, seed, day, log, claimed, pools, texts, wallMs })
      claimed  { score, ms, won?, count?, quit?, pace? }: the card's
-     pools    { ciphers, golfShort }: games/pools.js, and { chainWords }
+     pools    { ciphers, golfShort, stories }: games/pools.js and
+              games/constellations-lines.js, and { chainWords }
               for Word chain, with { ladders } for Word ladder
      texts    Typing Golf's long course: the round's nine holes
      wallMs   how long the ticket has existed
@@ -182,6 +187,18 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     /* The daily course counts whole, by its strokes over par. */
     if (spec.par && rep.holes !== HOLES) flags.push("not_finished");
     score = spec.par ? dailyScore(rep.over) : rep.points;
+  } else if (spec.check === "replay" && spec.game === "starbystar") {
+    const story = (pools.stories || []).find((s) => s.con === figureOfDay(day));
+    if (!story) { flags.push("no_round"); return out(0, 0, 0, ms); }
+    const rep = replayTelling(story, events);
+    rights = rep.rights; wrongs = rep.wrongs; score = rep.clear;
+    if (!rep.done) flags.push("not_whole");
+    if (c.score !== rep.clear) flags.push("mismatch");
+    if (rights < GAME_MIN_KEYS) flags.push("short");
+    if (rep.ms > 0 && rights / (rep.ms / 1000) > L.keysPerSec) flags.push("too_fast");
+    /* The time is to the last star: the picture may be looked at for as
+       long as a person likes. */
+    return out(score, rights, wrongs, rep.ms);
   } else if (spec.check === "chain") {
     const rep = replayChain({ seed, events: events.map(([t, k]) => [t, k]), words: pools.chainWords || new Set() });
     flags.push(...rep.flags);
@@ -217,7 +234,10 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
         if (n < 0 || n > rights) flags.push("mismatch");
         most = Math.ceil(11 * rights * (1 + 0.1 * Math.max(0, n - 1)) * weight + n);
       } else {
-        most = Math.ceil((spec.perKey * rights + (spec.bonus || 0)) * weight);
+        /* A bonus that can be had again as the round goes on (Keep the
+           Fire's watch): once, and once more for each `bonusEvery` of its time. */
+        const times = spec.bonusEvery ? 1 + Math.floor(Math.max(0, ms) / spec.bonusEvery) : 1;
+        most = Math.ceil((spec.perKey * rights + (spec.bonus || 0) * times) * weight);
         if (spec.max != null) most = Math.min(most, Math.ceil(spec.max * weight));
       }
       if (c.score > most) flags.push("score_bound");

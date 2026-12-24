@@ -42,14 +42,14 @@ async function load() {
   try {
     const r = await fetch(`${root.dataset.api}/totals/book`, { credentials: "omit", referrerPolicy: "no-referrer" });
     /* A service from before release 64 has no such address. */
-    if (r.status === 404) { line.textContent = "The site’s book is not ready yet. Try again later."; return; }
+    if (r.status === 404) { line.textContent = "This is not ready yet. Try again later."; return; }
     if (!r.ok) throw new Error(String(r.status));
     const p = readProgress(await r.json());
     if (!p) { line.textContent = "The book is changing. Try again in a few minutes."; return; }
     paint(p);
     if (p.open === null) { line.textContent = `${progressLine(p)} The site has typed the whole book.`; line.classList.remove("visually-hidden"); root.querySelector("[data-sb-figs]").hidden = true; }
   } catch {
-    line.textContent = "The progress could not be loaded. Try again in a few minutes.";
+    line.textContent = "This did not load. Try again later.";
   }
 }
 

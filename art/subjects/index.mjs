@@ -2,23 +2,59 @@
    npm run courses). A unit is added here when its sentences, terms, and questions have all been read
    against their sources by somebody who did not write them. */
 import { unit as atoms } from "./chemistry-atoms.mjs";
+import { unit as table } from "./chemistry-table.mjs";
+import { unit as bonds } from "./chemistry-bonds.mjs";
+import { unit as reactions } from "./chemistry-reactions.mjs";
+import { unit as acids } from "./chemistry-acids.mjs";
+import { unit as states } from "./chemistry-states.mjs";
+import { unit as sentence } from "./writing-sentence.mjs";
+import { unit as comma } from "./writing-comma.mjs";
+import { unit as apostrophe } from "./writing-apostrophe.mjs";
+import { unit as quotes } from "./writing-quotes.mjs";
+import { unit as paragraph } from "./writing-paragraph.mjs";
+import { unit as needless } from "./writing-needless.mjs";
+import { unit as motion } from "./physics-motion.mjs";
+import { unit as forces } from "./physics-forces.mjs";
+import { unit as work } from "./physics-energy.mjs";
+import { unit as waves } from "./physics-waves.mjs";
+import { unit as light } from "./physics-light.mjs";
+import { unit as electricity } from "./physics-electricity.mjs";
+import { unit as seasons } from "./astronomy-seasons.mjs";
+import { unit as moon } from "./astronomy-moon.mjs";
+import { unit as eclipses } from "./astronomy-eclipses.mjs";
+import { unit as planets } from "./astronomy-planets.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
 import { unit as energy } from "./biology-energy.mjs";
 import { unit as heredity } from "./biology-heredity.mjs";
+import { unit as ecosystems } from "./biology-ecosystems.mjs";
 import { unit as evolution } from "./biology-evolution.mjs";
 
 /* A subject's units stand on the page in groups, each named for what it is about. A group shows its
-   name once it has two units. */
+   name once it has two units, or its subject two groups. */
 const subject = (s) => ({ ...s, units: s.groups.flatMap((g) => g.units) });
 
 export const SUBJECTS = [
   subject({ id: "biology", title: "Biology", about: "What living things are made of, and how they work.", groups: [
     { title: "Inside the cell", units: [cell, proteins, dna, energy] },
     { title: "From parent to child", units: [heredity, evolution] },
+    { title: "Living together", units: [ecosystems] },
   ] }),
   subject({ id: "chemistry", title: "Chemistry", about: "What things are made of, and how they change.", groups: [
-    { title: "What things are made of", units: [atoms] },
+    { title: "What things are made of", units: [atoms, table, bonds, reactions, acids, states] },
+  ] }),
+  subject({ id: "writing", title: "Writing well", about: "How to mend a sentence, one rule at a time.", groups: [
+    { title: "Sentences and their marks", units: [sentence, comma, apostrophe, quotes] },
+    { title: "Sentences together", units: [paragraph, needless] },
+  ] }),
+  subject({ id: "physics", title: "Physics", about: "How things move, and what moves them.", groups: [
+    { title: "How things move", units: [motion, forces, work] },
+    { title: "Waves and light", units: [waves, light] },
+    { title: "Electricity", units: [electricity] },
+  ] }),
+  subject({ id: "astronomy", title: "Astronomy", about: "What is in the sky, and why it moves as it does.", groups: [
+    { title: "Earth and Moon", units: [seasons, moon, eclipses] },
+    { title: "The solar system", units: [planets] },
   ] }),
 ];

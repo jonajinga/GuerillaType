@@ -148,6 +148,7 @@ const GAME_WORDS = {
   skyline: "skyline guard cities towers missiles defend falling words launcher waves game",
   fire: "keep the fire campfire night watch wood creatures moth beetle boar gnats elder dawn survival waves cards flare game",
   fireworks: "fireworks rockets show sky volley finale town square harbor hill fair game",
+  starbystar: "star by star constellation constellations stars sky chart orion lion swan scorpion story myth firework game",
   ciphers: "ciphers cipher code decode dispatch secret message cryptogram substitution letters puzzle daily game",
 };
 /* Play's large places, in the board's order (the owner, 22 November
@@ -159,7 +160,7 @@ const BIG_GAMES = { catch: 2, stars: 3, race: 4, boss: 5, skyline: 6 };
    src/_data/games.js joins Race and puzzle until it is placed here. A
    block holds four rows, so a game past the fourth of its block is
    reached through All games and by search (IN_PANEL). */
-const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame" };
+const GAME_ICONS = { catch: "arrow-down-to-line", stars: "star", skyline: "skyline", storm: "cloud-lightning", race: "car", boss: "crown", golf: "flag", ciphers: "key-round", fireworks: "sparkles", fire: "flame", starbystar: "star" };
 const ARCADE = ["catch", "stars", "skyline", "storm", "fire"];
 const GAME_PLACE = (g) => (ARCADE.includes(g.id) ? { panel: "Arcade", at: ARCADE.indexOf(g.id) + 1 } : { panel: "Race and puzzle", at: games.filter((x) => !ARCADE.includes(x.id)).indexOf(g) + 1 });
 const IN_PANEL = 4;
@@ -659,7 +660,7 @@ const sections = [
           /* Picture stories (release story-crow; plans/stories-and-courses.md): a story typed, whose picture answers each word. */
           { label: "Picture stories", href: "/picture-stories/", panel: "Lessons", at: 3, icon: "picturestories", keywords: "picture story stories crow pitcher salad owl cat poem lear ozymandias shelley aesop fable children kids beginner drawing illustrated" },
           /* Subjects (release subjects; plans/stories-and-courses.md, C1): a subject typed, whose picture grows and whose check comes back. */
-          { label: "Subjects", href: "/courses/", panel: "Lessons", at: 4, icon: "subjects", keywords: "subject subjects course courses biology cell science learn school study class unit check" },
+          { label: "Subjects", href: "/courses/", panel: "Lessons", at: 4, icon: "subjects", keywords: "subject subjects course courses biology chemistry writing grammar punctuation sentence semicolon cell science learn school study class unit check" },
           /* The tour moved to the foot of Settings (the owner, 22
              November 2026); ?tour starts it (tour/tour.js). */
         ],
@@ -825,7 +826,7 @@ const sections = [
         label: "Together",
         line: "Camps, classes, families, and teams",
         items: [
-          { label: "Together", href: "/together/", panel: "People", at: 2, icon: "camps", keywords: "together groups camps camp classes class families family join code friends teacher pupils household" },
+          { label: "Together", href: "/together/", panel: "People", at: 2, icon: "together", keywords: "together groups camps camp classes class families family join code friends teacher pupils household" },
           { label: "Join", href: "/join/", panel: "People", at: 3, icon: "link", keywords: "join code class code family code teacher gave me a code" },
           { label: "Teams", href: "/teams/", panel: "People", at: 4, icon: "teams", keywords: "teams team bandana color red gold green blue week score choose for me" },
           /* One row for the three since Together (the owner, December 23,

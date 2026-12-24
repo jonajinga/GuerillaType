@@ -405,7 +405,11 @@ async function openCase(browser, base, { w = 1280, h = 800, day = CAMPAIGN_DAY, 
      asks answer 404 here; with accounts, the account service's address is
      a local port nobody listens on. Neither is about giving. */
   const elsewhere = (u) => { try { const x = new URL(u); return (x.origin === new URL(base).origin && x.pathname.startsWith("/api/")) || (ACCOUNTS && x.origin === new URL(site.accounts.api).origin); } catch { return false; } };
-  p.on("console", (m) => { if (m.type() === "error" && !elsewhere(m.location().url || "")) problems.push(`${name || "case"}: console: ${m.text()} ${m.location().url || ""}`); });
+  /* Another gate may have its Worker on that port at the same moment. It
+     refuses this page's origin, and the browser then gives the page as the
+     error's place and the service's address in its words. */
+  const refused = (s) => ACCOUNTS && s.startsWith(`Access to fetch at '${new URL(site.accounts.api).origin}/`);
+  p.on("console", (m) => { if (m.type() === "error" && !refused(m.text()) && !elsewhere(m.location().url || "")) problems.push(`${name || "case"}: console: ${m.text()} ${m.location().url || ""}`); });
   p.on("pageerror", (e) => problems.push(`${name || "case"}: page error: ${e}`));
   p.on("request", (r) => { if (/ko-fi/i.test(r.url())) toKofi.push(`${name || "case"}: ${r.url()}`); });
   const go = async (path, wait = 0) => { await p.goto(base + path, { waitUntil: "load" }); if (wait) await p.waitForTimeout(wait); };

@@ -266,7 +266,7 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
   d.showModal();
 
   if (!signedInHandle()) {
-    groups.innerHTML = `<p class="duel-sheet__needs">A duel needs an account, so the site knows who is who.</p>
+    groups.innerHTML = `<p class="duel-sheet__needs">This needs an account.</p>
       <a class="btn btn--primary" href="/you/account/">Sign in</a>`;
     return d;
   }
@@ -292,9 +292,8 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
     note.className = "glist__footnote";
     note.id = "duel-live-note";
     const paint = () => {
-      note.textContent = liveBox.checked
-        ? (sent ? "You race at the same time, on a fresh text. The run you just typed is not used." : "You race at the same time, on a fresh text.")
-        : "A recorded duel: you type it, and they type it when they like.";
+      note.textContent = "On a fresh text.";
+      note.hidden = !liveBox.checked;
     };
     liveBox.addEventListener("change", () => { saveLiveChoice(liveBox.checked); paint(); liveSync(); });
     paint();
@@ -309,7 +308,7 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
      recorded duel goes on as before. */
   async function chooseLive(friend, recorded) {
     busy(true);
-    say("Making your live duel…");
+    say("Making your duel…");
     try {
       const m = await api();
       const lv = await liveApi();
@@ -343,7 +342,7 @@ export function openDuelSheet({ words, run, card, quote, name, live = false } = 
      in a line on the lobby; the link is there to share. */
   async function chooseLiveGroup(handles) {
     busy(true);
-    say("Making your live race…");
+    say("Making your duel…");
     try {
       const m = await api();
       const lv = await liveApi();

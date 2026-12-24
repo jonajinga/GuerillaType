@@ -131,13 +131,11 @@
   {% include "partials/you/item-sheet.njk" %}
 
   {%- set depotHelp = [
-    ["GuerillaCoin", "Coins you earn by typing. They are never sold for money, and nothing on the site costs money. They buy gear for your picture" ~ (" and your room" if site.quarters.on else " and keyboards") ~ ", and nothing they buy changes how the site works."],
     ["Earning", "Your first run " ~ rewards.first ~ ", a daily mission " ~ rewards.daily ~ ", a weekly " ~ rewards.weekly ~ ", a monthly " ~ rewards.monthly ~ ", your year's " ~ (rewards.annual | num) ~ ", a week's campaign " ~ rewards.campaign ~ ", an achievement " ~ rewards.achievement ~ (", a live race " ~ raceCoins.coins if site.accounts.enabled else "") ~ ", and a service milestone " ~ service.milestoneCoins ~ ". Each counts once."],
     ["Supply drops", "Now and then after a good run, a crate on the results card holds " ~ rewards.drop ~ " coins: at most one a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words."],
     ["Prices", "Standard gear costs " ~ depotPrices.standard ~ ", Rare " ~ depotPrices.rare ~ ", and Unique " ~ depotPrices.unique ~ ". Holiday gear is sold only in season."],
     ["Selling back", "Sell back what you bought for half its price, rounded down. " ~ ("Kinds, styles, and anything earned" if site.quarters.on else "What you earned") ~ " can't be sold back."],
-    ["Keyboards", "A keyboard stays in your items, and one at a time" ~ (" sits on the desk in your room" if site.quarters.on else " dresses the keyboard under your typing text") ~ "."],
-    ["Country flags", "Every country and territory in the ISO 3166-1 list, to fly in place of a camp flag. A flag says nothing about where you live."]
+    ["Country flags", "A flag says nothing about where you live."]
   ] %}
   {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices. Nobody else sees them unless you list an item in Trades."], ["Trades", "Once you open Trades, the account service keeps your coins and your gear, and checks each purchase and sale here. Gear listed, offered, or traded to you under a day ago waits to be sold back."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
   {{ you.help("depot-help", "How GuerillaCoin works", depotHelp, "depot-about", "guerillacoin") }}

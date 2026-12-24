@@ -382,7 +382,7 @@ const PAGE_BUNDLES = {
   coach: ["pages/apple.css", "pages/figures.css", "pages/coach.css", "pages/popup.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
-  leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
+  leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/figures.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/figures.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
@@ -480,7 +480,7 @@ function bundleOrder(name) {
 /* The bundle for a page's address; "" for a page with no page partial. */
 const PAGE_CSS_RULES = [
   [/^\/(practice\/)?$/, "practice"],
-  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|guard|ciphers|fireworks|keep-the-fire)\/$/, "game"],
+  [/^\/practice\/(game|race|boss|storm|star-shooter|typing-golf|guard|ciphers|fireworks|keep-the-fire|star-by-star)\/$/, "game"],
   [/^\/games\/$/, "games"],
   [/^\/picture-stories\/(play\/)?$/, "story"],
   [/^\/courses\/(unit\/)?$/, "course"],
@@ -1102,7 +1102,7 @@ export default async function (eleventyConfig) {
      runs in every build, the dev server's too, and reads the entries
      again each time. */
   let siteRelease = null;
-  const readSiteRelease = () => { siteRelease = readRelease("./src/changelog", process.env.GT_ACCOUNTS === "1"); };
+  const readSiteRelease = () => { siteRelease = readRelease("./src/changelog", process.env.GT_ACCOUNTS === "1", offSite()); };
   readSiteRelease();
   eleventyConfig.on("eleventy.before", readSiteRelease);
   eleventyConfig.addGlobalData("footLines", () => footLineSets());
@@ -1484,11 +1484,13 @@ export default async function (eleventyConfig) {
      busy day are the same). An entry marked `accounts: true` tells of
      something only the build with accounts has, so the build without
      them leaves it out, as src/_data/site.js decides (GT_ACCOUNTS=1).
+     One marked `library: true` tells of the picture library, which only a
+     build with a data host offers.
      The entries are not pages of their own (src/changelog/
      changelog.11tydata.json); /changelog/ and its feed list them. */
   const ACCOUNTS_ON = process.env.GT_ACCOUNTS === "1";
   eleventyConfig.addCollection("whatsNew", (api) => api.getFilteredByGlob("./src/changelog/*.md")
-    .filter((e) => ACCOUNTS_ON || !e.data.accounts)
+    .filter((e) => (ACCOUNTS_ON || !e.data.accounts) && (offSite() || !e.data.library))
     .sort((a, b) => Number(b.data.order) - Number(a.data.order)));
   /* Each line of an entry begins "New:", "Better:" or "Fixed:". The page
      shows the word as a small tag before the line, and marks the line

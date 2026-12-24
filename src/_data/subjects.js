@@ -17,8 +17,9 @@ export default SUBJECTS.map((s) => ({
   /* The subject's own picture, its first unit's, which never changes. */
   cover: cover(s.units[0], s.id),
   css: [...new Set(s.units.map((u) => u.scene.css))].join(""),
-  /* The groups as the page shows them: each unit by its number, and a name where there are two or more. */
-  groups: s.groups.map((g) => ({ title: g.units.length > 1 ? g.title : "", at: g.units.map((u) => s.units.indexOf(u)) })),
+  /* The groups as the page shows them: each unit by its number, and a name where it has two or more, or where
+     its subject has other groups, so that it is not read as part of the one above it. */
+  groups: s.groups.map((g) => ({ title: g.units.length > 1 || s.groups.length > 1 ? g.title : "", at: g.units.map((u) => s.units.indexOf(u)) })),
   units: s.units.map((u, i) => {
     const sources = usedBy(u).map((id) => ({ id, ...u.sources[id] }));
     return {
@@ -37,7 +38,7 @@ export default SUBJECTS.map((s) => ({
         scene: u.scene,
         unit: {
           id: u.id, subject: s.title, n: i + 1,
-          terms: u.terms.map(({ term, means }) => ({ term, means })),
+          terms: u.terms.map(({ term, means, line }) => ({ term, means, line })),
           check: u.check.map(({ from, ...q }) => q),
           sources, day: u.read.day,
           next: s.units[i + 1] ? { title: s.units[i + 1].story.title, href: `/courses/unit/?c=${s.id}&u=${i + 2}` } : null,

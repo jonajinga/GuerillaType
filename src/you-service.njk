@@ -27,7 +27,7 @@
     <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
     <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.logbook(48) | safe }}</span><span>Service book</span></h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/service/" aria-label="How the Service book works" aria-haspopup="dialog" data-opens="service-help">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/the-service-book/" aria-label="How the Service book works" aria-haspopup="dialog" data-opens="service-help">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
@@ -62,13 +62,9 @@
   <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
 
   {%- set serviceHelp = [
-    ["Service points", "One for each second you type, less one for each percent of accuracy under 100. Every kind of typing earns them."],
-    ["Weeks", "A week begins on Monday at midnight UTC, the same moment for everyone."],
     ["Milestones", "Every " + (service.milestonePoints | num) + " points in a week is a milestone, worth " + service.milestoneCoins + " GuerillaCoin, up to " + service.weekCoinCap + " coins a week."],
-    ["Week after", "The figure under each run's points is the week's total once that run was counted."],
-    ["Older runs", "Runs from before the book kept their points show by the week, one row a week."],
     ["Counted here", "In your browser, from your profile. Export CSV downloads every run and week."]
   ] %}
-  {{ you.help("service-help", "How the Service book works", serviceHelp, "service-about", "service") }}
+  {{ you.help("service-help", "How the Service book works", serviceHelp, "service-about", "the-service-book") }}
 </div>
 <script type="module" src="/assets/js/pages/books-page.js?v={{ cssVersion }}"></script>

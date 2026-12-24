@@ -8,6 +8,7 @@ import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
 import { cursorLook } from "./util/cursor-look.js";
 import { DEEP_PREFERENCES, DROPPED_PARTS, dropLayout } from "./engine/pref-depth.js";
+import { adultsOnly } from "./room.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -37,6 +38,9 @@ const DEFAULT_PREFERENCES = {
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
   gameLength: {},       // "timed" or "endless", by game, where a game has both (games/shell.js); empty until chosen
+  gameMode: {},         // the mode last played, by game, where a game opens on it (games/shell.js, keepsMode); empty until played
+  fireWords: "",        // the list a watch in Keep the Fire is kept on; empty, the common words (games/fire.js)
+  fire: "wood",         // the fire that burns in Keep the Fire: a look, and no rule (games/fire-stage.js FIRES)
   gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
   gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
   soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
@@ -1058,7 +1062,10 @@ export function renameProfile(id, name) {
   saveProfiles(ps, id);
 }
 
+/* The list in a child's place holds every child's on the computer, so
+   taking one off it, or a file into it, is the adult's to do. */
 export function deleteProfile(id) {
+  adultsOnly();
   let ps = getProfilesToChange();
   const gone = ps.find((p) => p.id === id);
   ps = ps.filter((p) => p.id !== id);
@@ -1279,6 +1286,7 @@ export function exportSettings() {
    (one added to the site after it was saved) stays as it is. Resolves
    to the number of settings read; throws with a sentence to show. */
 export async function importSettings(file) {
+  adultsOnly();
   let data = null;
   try { data = JSON.parse(await file.text()); } catch { data = null; }
   if (data && Array.isArray(data.profiles)) throw new Error("This is a profile backup, not a settings file. Load it with Import JSON, above.");
@@ -1329,6 +1337,7 @@ export function applySettingsValues(settingsIn, preferencesIn, leave = LEAVE_OUT
 
    merge.js is fetched only when somebody imports. */
 export async function importJson(file) {
+  adultsOnly();
   const text = await file.text();
   /* A file that is not JSON at all says so in the site's words, not the
      browser's parser's ("Unexpected token...") (release 244). */

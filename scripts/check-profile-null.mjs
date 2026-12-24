@@ -333,6 +333,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        skips a null element and null-checks the one it settles on. */
     "src/assets/js/picture-menu.js",
     "src/assets/js/profiles.js",
+    /* Since release 886b: an adult's stored profiles that were put aside
+       and never put back; `used` leaves out an entry that is empty or not
+       an object, and importJson does the joining. */
+    "src/assets/js/room-recover.js",
     /* Since release 94: the share card's picture, read without loading
        profiles.js; it skips a null element and null-checks the one it
        settles on. */
@@ -341,6 +345,9 @@ console.log("\n## G. Census: who reads the raw storage key");
        only compares the event's key with the name. */
     "src/assets/js/social/you-button.js",
     "src/assets/js/storage.js",
+    /* Since the picture of the day: it asks only whether the list is
+       stored at all, and reads nothing in it. */
+    "src/assets/js/util/paint-mirror.js",
     /* Since release 156: Learn's pre-paint reader marks each stage and
        names the next lesson. It skips a null element and null-checks
        the profile it settles on, inside a try. */

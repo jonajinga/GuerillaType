@@ -43,10 +43,13 @@
               name, where the page has no headings
      named    true where a numbered chapter's name is its first line
      keep     true where the numbers before the chapters' names stay
-     drop     classes left out besides the usual */
+     drop     classes left out besides the usual
+     begun    true for a book that was live before a rule that shortens
+              its lines: they keep their lengths, so a kept place fits */
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { openingCaps } from "./lib/typeset.mjs";
 import { parseXml, importChecked, keepInitials, bookWords, wordsOf } from "./import-standard-ebooks.mjs";
 
 const CACHE = ".cache/gutenberg", LIST = "scripts/lib/gutenberg-books.json";
@@ -308,8 +311,52 @@ export function chaptersOf(parts, row) {
   for (const c of chapters) c.x = c.x.map((x) => { const t = words(x); return !/\p{Ll}/u.test(t) && t.split(" ").length > 3 && (t.match(/\p{Lu}/gu) || []).length > 12 && /^<p>/.test(x) && !/<br/.test(x) ? `<p>${esc(titleCase(t))}${/[.]$/.test(t) ? "." : ""}</p>` : x; });
   /* Words an old book sets in capitals to open a chapter. */
   const text = chapters.map((c) => c.x.map(words).join(" ")).join(" "), seen = (w) => (text.match(new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "gu")) || []).length;
-  for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>)*[“‘"']?\p{Lu})\s*<b>(\p{Lu}+)<\/b>/u, "$1$2").replace(/^(<p>)<b>(\p{Lu}+)<\/b>/u, "$1$2");
+  /* A large first letter and the word after it are one word, unless the
+     letter is a word itself: "I <b>WAS</b>", and not "A <b>BOUT</b>". */
+  for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>)*[“‘"']?(\p{Lu}))(\s*)<b>(\p{Lu}+)<\/b>/u, (_, front, one, gap, rest) => front + (gap && /[AIO]/.test(one) && !seen((one + rest).toLowerCase()) ? " " : "") + rest).replace(/^(<p>)<b>(\p{Lu}+)<\/b>/u, "$1$2");
   for (const c of chapters) if (c.x.length) c.x[0] = c.x[0].replace(/^((?:<[^>]+>|[“‘"'\s])*)((?:[AI]\s(?=\p{Lu}{2}))?\p{Lu}[\p{Lu}’']+(?:[\s,]+(?:\p{Lu}[\p{Lu}’']+|[AI](?=\s\p{Lu}\p{Lu})))*)(?=[\s,;]+(?:<[^>]+>)*[“‘"']?(?:\p{Ll}|I\b|\p{Lu}[\p{Ll}. ]))/u, (m, a, b) => a + b.split(/([\s,]+)/).map((w, k) => { if (!/\p{Lu}{2}|\p{Lu}['’]\p{Lu}/u.test(w)) return w; const low = w.toLowerCase(), cap = low.replace(/\p{L}/u, (l) => l.toUpperCase()); if (/^I['’]/.test(w)) return `I${low.slice(1)}`; return !k || !seen(low) || seen(cap) > seen(low) ? cap : low; }).join(""));
+  /* The rest of a printer's openings: "T<small>HIS</small> work", "MR. SCOTT
+     was", and, inside a chapter, the first words after a section's name.
+     There, and in the second paragraph, only for a word the book also has
+     in small letters: a name or a sign in capitals is the author's. */
+  const opens = (t) => /^([“‘"'([]*)((?:\p{Lu}[\p{Lu}’'-]*\.?,?\s+)*?\p{Lu}[\p{Lu}’'-]+\.?)(?=[,;]?\s+[“‘"'(]*\p{L}*\p{Ll})/u.exec(t);
+  const common = (t) => { const m = opens(t); if (!m || m[1] || /[.,]/.test(m[2]) || m[2].split(/\s+/).length > 4 || !/^,?\s+\p{Ll}/u.test(t.slice(m[0].length))) return false; const w = /\p{L}+/u.exec(m[2])[0], next = /\p{L}+/u.exec(m[2].slice(w.length)); const it = w.length > 1 ? w : next && next[0]; return !!it && seen(it.toLowerCase()) > 1; };
+  const often = chapters.reduce((n, c) => n + c.x.filter((x) => common(words(x))).length, 0) > 3;
+  for (const c of chapters) c.x = c.x.map((x, k) => {
+    if (k && !(/^<p\b/.test(x) && (k === 1 || often) && common(words(x)))) return x;
+    const flat = x.replace(/<\/?(?:small|span)\b[^>]*>/g, ""), t = words(flat.replace(/<\/?(?:b|i|em|strong|a)\b[^>]*>/g, "")), m = opens(t);
+    if (!m || m[1].includes("(") || /^[IVXLC]+\.$/.test(m[2]) || (openingCaps(t) === t && (!common(t) || /<br/.test(flat.slice(0, 60 + m[0].length)))) || (/\.$/.test(m[2]) && /^\s*\p{Lu}/u.test(t.slice(m[0].length)) && !/^(MR|MRS|DR|ST|MESSRS)\.$/.test(m[2]))) return x;
+    let first = true, before = "";
+    const set = m[2].replace(/\p{Lu}[\p{Lu}’']*/gu, (w) => {
+      const low = w.toLowerCase(), cap = w[0] + low.slice(1), was = first, prev = before; first = false; before = w;
+      if (w === "I" || /^I[’']/.test(w)) return w[0] + low.slice(1);
+      if (was) return cap;
+      if (w.length === 1) return w === "A" ? "a" : w;
+      return prev !== "I" && (!seen(low) || seen(cap) > seen(low)) ? cap : low;
+    });
+    /* Letter for letter, past the tags between. */
+    const put = m[1] + set;
+    let at = 0;
+    return flat.replace(/<[^>]+>|&[^;\s]+;|[^<&]/gu, (ch) => { if (/^<br/.test(ch) && /\s/.test(put[at] || "")) at++; if (ch[0] === "<" || at >= put.length) return ch; const now = put[at]; if (/\s/.test(ch)) { if (/\s/.test(now)) at++; return ch; } at++; return ch.length === 1 ? now : ch; });
+  });
+  /* A dash the page flattened to one hyphen: against a stop it can only
+     have been a dash ("prison,-the"), and after a sentence's end, or
+     before a quotation. Each is one character for one. */
+  const between = (x, f) => x.replace(/(<[^>]+>)|([^<]+)/g, (_, tag, t) => tag || f(t));
+  const dashed = (t) => t.replace(/(?<=[,;:!?])-(?=[A-Za-z"'‘“(])/g, "—").replace(/(?<=\p{Ll}{4}\.)-(?=(?:\p{Lu}\p{Ll}|I ))/gu, "—").replace(/(?<=\p{Ll}{3})-(?=“\p{Ll})/gu, "—");
+  for (const c of chapters) c.x = c.x.map((x) => between(x, dashed));
+  /* What makes a line shorter waits for a book no one has begun: a place
+     kept in a paragraph fits it only while its length is the same
+     (engine/resume-spot.js), so a row says `begun`. */
+  if (!row.begun) {
+    /* "ape- like", a word parted at a line's end; or, where small words
+       mostly follow, a dash ("any inclination- nay,"). */
+    const parted = [...chapters.flatMap((c) => c.x.map(words)).join("\n").matchAll(/(?<=\p{Ll}{2})- (\p{Ll}+)/gu)].map((m) => m[1]).filter((w) => !/^(and|or|nor|to|over)$/.test(w));
+    const dash = parted.filter((w) => /^(a|an|the|if|it|not|what|which|who|yet|but|since|this|these|that|could|in|nay|then|for|as)$/.test(w)).length > parted.length / 3;
+    const shorter = (t) => (dash ? t.replace(/(?<=\p{Ll}{2})- (?=\p{Ll})/gu, "—") : t.replace(/(?<=\p{Ll}{2})- (?=\p{Ll}{3})(?!(?:and|nor|but|over|than|through|to|or|as|in|for)\b)/gu, "-"))
+      .replace(/(?<![-—])-{3,4}(?![-—])/g, "——").replace(/(?<=[\p{L}”,])\s?--(?=$|\s|[”’])/gu, "—");
+    for (const c of chapters) c.x = c.x.map((x) => between(x, shorter));
+  }
   const end = chapters.filter((c) => c.x.length).at(-1);
   while (end && end.x.length > 1 && /^(the end|finis|end|\*+)[.!]?$/i.test(words(end.x.at(-1)))) end.x.pop();
   return { chapters: chapters.filter((c) => c.x.length), out };

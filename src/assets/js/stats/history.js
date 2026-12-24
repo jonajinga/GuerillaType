@@ -26,6 +26,7 @@ import { htmlEscape } from "../util/dom.js";
 import { localDayIso, fmtDuration } from "../util/format.js";
 import { loadD3 } from "./d3-loader.js";
 import { TAG_IDS, tagLabel, cleanTags, isOwnTag } from "../engine/social.js";
+import { noteOf } from "../engine/run-note.js";
 import { modeName } from "./mode-names.js";
 import { setupNote, testKey, setupOfRun } from "../engine/test-rules.js";
 import { speedUnit, speedUnitOf, speedValue, toUnit, runWpm, runRaw, ruleText, tickText } from "../util/speed-unit.js";
@@ -50,7 +51,7 @@ export const PRESETS_MAX = 8;
    has no `tag` and reads as "any". */
 /* A run's word list by its id, as ever; a mix by its lists. */
 const listWords = (id) => mixName(id, { whole: true }) || id;
-const EMPTY_FILTER = { mode: "", lang: "", len: "", from: "", to: "", pb: false, tag: "" };
+const EMPTY_FILTER = { mode: "", lang: "", len: "", from: "", to: "", pb: false, tag: "", note: false };
 
 const COLUMNS = [
   ["at", "When", "l"],
@@ -147,6 +148,7 @@ export function buildRows(sessions) {
       /* The picture story, or the unit of a subject, by its id. */
       story: typeof s.st === "string" ? s.st : "",
       tags: cleanTags(s.tags),
+      noted: !!noteOf(s),
       /* A long run (pages/endurance-run.js): its row opens the run in
          full (/long-run/; release 33, E1 and E6). */
       long: Array.isArray(s.sp) && s.sp.length > 0,
@@ -241,6 +243,7 @@ export function applyFilter(rows, f) {
     if (q.to && r.day > q.to) return false;
     if (q.pb && !r.pb) return false;
     if (q.tag && !(r.tags || []).includes(q.tag)) return false;
+    if (q.note && !r.noted) return false;
     return true;
   });
 }
@@ -413,6 +416,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <label class="history__field"><span>To</span><input type="date" name="to" data-filter="to"></label>
       <label class="history__field"><span>Tag</span><select name="tag" data-filter="tag"><option value="">any</option>${tags.map((t) => `<option value="${htmlEscape(t)}">${htmlEscape(tagLabel(t))}</option>`).join("")}</select></label>
       <label class="history__field history__field--check" data-tip="The fastest test of each setup among the runs kept here. A best set more than a thousand runs ago is in Personal bests above, not in this table."><input type="checkbox" name="pb" data-filter="pb"><span>Personal bests only</span></label>
+      <label class="history__field history__field--check"><input type="checkbox" name="note" data-filter="note"><span>With a note</span></label>
       <button type="button" class="btn btn--small btn--ghost" data-history-clear>Clear</button>
     </form>
     <div class="history__presets" data-history-presets>
@@ -502,7 +506,7 @@ export function mountHistory(root, sessions, opts = {}) {
     const page = shown.slice(start, start + PAGE_SIZE);
     tbody.innerHTML = page.length
       ? page.map(rowHtml).join("")
-      : `<tr><td colspan="${COLUMNS.length + 2}" class="muted">No runs match this filter.</td></tr>`;
+      : `<tr><td colspan="${COLUMNS.length + 2}" class="muted">No matches</td></tr>`;
     $("[data-history-count]").textContent = shown.length === rows.length
       ? `${rows.length} ${rows.length === 1 ? "run" : "runs"}`
       : `${shown.length} of ${rows.length} runs`;
@@ -546,7 +550,7 @@ export function mountHistory(root, sessions, opts = {}) {
       <td class="history__setup">${r.setup ? htmlEscape(r.setup) : '<span class="muted" data-tip="This run was recorded before its extras and rules were kept.">not kept</span>'}</td>
       <td class="r">${htmlEscape(r.timeLabel)}</td>
       <td class="history__tags">${(r.tags || []).map((t) => `<span class="history__tag">${htmlEscape(tagLabel(t))}</span>`).join(" ")}</td>
-      <td class="history__share" data-share-slot></td>
+      <td class="history__share" data-share-slot>${r.noted ? `<a class="history__note" href="/stats/?run=${encodeURIComponent(r.id)}">Note</a>` : ""}</td>
     </tr>`;
   }
 

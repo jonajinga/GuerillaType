@@ -312,7 +312,7 @@ const readSession = (pg) => pg.evaluate(() => {
      until it is opened; what is inside a closed one is drawn nowhere
      and is not a tab stop, so the walk counts only what is drawn. A
      <summary> is a tab stop of its own. */
-  const tabStops = () => page.$$eval("#tt-results a[href]:not([tabindex='-1']), #tt-results button:not([tabindex='-1']), #tt-results summary, #tt-results input:not([type=hidden]):not([tabindex='-1']), #tt-results [tabindex]:not([tabindex='-1'])",
+  const tabStops = () => page.$$eval("#tt-results a[href]:not([tabindex='-1']), #tt-results button:not([tabindex='-1']), #tt-results summary, #tt-results input:not([type=hidden]):not([tabindex='-1']), #tt-results textarea, #tt-results [tabindex]:not([tabindex='-1'])",
     (els) => els.filter((el) => el.checkVisibility())
       .map((el) => "card/" + (el.id || (el.tagName + ":" + (el.getAttribute("aria-label") || (el.textContent || "").trim().slice(0, 24))))));
   let cardOrder = await tabStops();
@@ -421,9 +421,12 @@ const readSession = (pg) => pg.evaluate(() => {
   await page.keyboard.press("Enter");
   await page.waitForTimeout(300);
   chk(await page.isVisible(lastSel), "B. and Arrange this card is there, in the Run log section");
-  /* The replay in Details is built as it opens; count after it is in. */
+  /* The replay in Details and the note's field are built as they open; count
+     after they are in. */
   await page.waitForSelector("#tt-results-replay [data-replay]", { timeout: 5000 }).catch(() => {});
+  await page.waitForSelector("#tt-run-note textarea", { timeout: 5000 }).catch(() => {});
   cardOrder = await tabStops();
+  chk(cardOrder.some((k) => k.startsWith("card/run-note-")), "B. the note's field is among what Tab reaches", JSON.stringify(cardOrder));
   at = cardOrder.indexOf("card/SUMMARY:Run log");
   await tabTo("card/tt-card-edit");
   chk((await active()).key === "card/tt-card-edit", "B. Tab reaches Arrange this card", JSON.stringify({ at: (await active()).key, order: cardOrder }));

@@ -9,6 +9,7 @@
    only asks while somebody is signed in, so a signed-out visitor never
    loads it and never sends any of these. */
 
+import { keepMates } from "../foot/mates.js";
 import { apiFetch } from "./api.js";
 
 const enc = encodeURIComponent;
@@ -19,7 +20,7 @@ const enc = encodeURIComponent;
    `following` with mutual: true. `quiet` because this is a read made
    when the card is drawn: a 401 here must not sign anybody out from a
    page that was only looking. */
-export const getFriends = () => apiFetch("/friends", { quiet: true });
+export const getFriends = () => apiFetch("/friends", { quiet: true }).then(keepMates);
 
 /* POST /friends/:handle -> { handle, mutual }. 404 for a handle that is
    not an account (or one either of you has blocked: the two look the

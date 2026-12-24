@@ -4,11 +4,15 @@ A camp can race together, play an elimination bracket of duels, or run a relay i
 
 ### Camp race
 
-Each camp has a Camp race row: the person who made the camp starts a race on 25 words the site picks, and each member types it once within a day. Only a run typed to the end counts. The site replays your keystrokes to measure your speed, as for a duel. You see the others' speeds once you have typed it, and everyone's once the day is over.
+Each camp has a Camp race row: the person who made the camp starts a race on 25 words the site picks, and each member types it once within a day. Only a run typed to the end counts.
+
+The site replays your keystrokes to measure your speed, as for a duel. You see the others' speeds once you have typed it, and everyone's once the day is over.
 
 ### Bracket
 
-Each camp on Camps has a Bracket row and a Relay row. In a [bracket](/bracket/), the person who made the camp starts an elimination bracket of duels, and everyone in the camp is drawn into it at random. Each duel is 25 common words, typed once by each of the two, and a round lasts three days: if only one of the two has typed by then, that one goes through, and if neither has, the site picks one. The handicap, which scores each player against their own average, is off unless the person who made the camp turns it on.
+In a [bracket](/bracket/), the person who made the camp starts an elimination bracket of duels, and everyone in the camp is drawn into it at random.
+
+Each camp on Camps has a Bracket row and a Relay row. Each duel is 25 common words, typed once by each of the two, and a round lasts three days: if only one of the two has typed by then, that one goes through, and if neither has, the site picks one. The handicap, which scores each player against their own average, is off unless the person who made the camp turns it on.
 
 ### Relay
 

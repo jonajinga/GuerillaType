@@ -61,6 +61,7 @@ import { capNote } from "../stats/kept-range.js";
 import { weakestKeys, listKeys } from "../engine/weak-keys.js";
 import { RETIRED_LESSONS } from "../engine/course.js";
 import { tagLabel } from "../engine/social.js";
+import { noteOf } from "../engine/run-note.js";
 
 
 /* ── The parts, loaded so that one can fail alone ────────────────────
@@ -706,12 +707,13 @@ function dayRunHtml(s, r) {
       <details class="day-run__details">
         <summary class="day-run__summary">
           <span class="day-run__time">${htmlEscape(hhmm)}</span>
-          <span class="day-run__kind">${htmlEscape(kind)}</span>
+          <span class="day-run__kind">${htmlEscape(kind)}${noteOf(s) ? ` <span class="day-run__noted">Note</span>` : ""}</span>
           <span class="day-run__wpm tabular"><strong>${spv(runWpm(s))}</strong> ${UNIT}</span>
           <span class="day-run__acc tabular">${wholeAccuracy(Number(s.acc) || 0)}%</span>
         </summary>
         <div class="day-run__body">
           <dl class="day-run__facts">${facts}</dl>
+          <div data-day-run-note></div>
           <div class="day-run__detail" data-day-run-detail></div>
           <div class="day-run__actions" data-share-slot></div>
         </div>
@@ -729,6 +731,7 @@ async function mountDayRun(li) {
   const host = li.querySelector("[data-day-run-detail]");
   const s = sessionsById.get(li.getAttribute("data-session-id") || "");
   if (!host || !s) return;
+  import("../run-note-ui.js").then((m) => m.mountRunNote(li.querySelector("[data-day-run-note]"), s.id)).catch((err) => console.warn("[stats] note", err));
   let replay = null;
   try { replay = await getReplay(s.id); } catch { replay = null; }
   const th = s.link && s.link.th;
@@ -1272,7 +1275,6 @@ if (resetMissedBtn) {
     try {
       const ok = await confirmModal({
         title: slow ? "Clear your slow words?" : "Clear your missed words?",
-        message: slow ? "The list starts again with the next word you pause before." : "The list starts again with the next word you miss.",
         confirmLabel: "Clear the list",
         danger: true,
         typed: "clear",
@@ -1736,7 +1738,7 @@ document.addEventListener("click", async (e) => {
   if (!code) return;
   const ok = await confirmModal({
     title: "Delete this link?",
-    message: "The run is deleted from this site and the link stops working, everywhere within a minute. Anyone who opens it after that is told it has expired. The run stays in your stats. This cannot be undone.",
+    message: "The run is deleted from this site and the link stops working, everywhere within a minute. The run stays in your stats. This cannot be undone.",
     confirmLabel: "Delete link",
     danger: true,
     typed: "delete",

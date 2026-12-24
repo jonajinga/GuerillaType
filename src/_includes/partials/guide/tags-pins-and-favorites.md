@@ -12,6 +12,12 @@ Once you have used tags, the three you use most stand as buttons, each with the 
 
 **Result tags**, in [Settings, After a run](/settings/after-a-run/), chooses which tags are offered, up to 16 of them.
 
+<h3 id="a-note-on-a-run">A note on a run</h3>
+
+Under the tags in **Run log** is **Note**, a field for a few words of your own: what you changed, how it felt, what to try next. It holds up to 280 characters and saves by itself, a moment after you stop typing or when you leave it. Clear the field to remove the note. Only you see it: it is in nothing you share and on no public page{% if site.accounts.enabled %}. Signed in, it is kept with your runs on your other devices{% endif %}.
+
+In [Stats](/stats/#history), a run with a note says **Note** at the end of its row in History. Press it to open the run, where you can read the note and change it. **With a note**, among the filters, shows those runs alone.
+
 <h3 id="tags-before-a-test">Tags before a test</h3>
 
 You can choose tags before you type, too. In the test bar, open **Options**, then **Tags**, and turn on the tags you want. They go on every run you finish until you turn them off, so a week on a new keyboard needs one press, not one on every card. While any are on, a quiet line above the text names them, with **Change tags** to open the list again. **Turn all off** clears them. A run can carry up to 8.
@@ -34,7 +40,7 @@ A pin keeps a setup. The pin button in the test bar opens **Pinned and recent**,
 
 A preset keeps all your settings under a name, so you can put them back with one press. It holds how the site looks and sounds and how a test goes. It is a copy of your settings as they were when you saved it, and it does not change when you change your settings later.
 
-In [Settings, Profile and data](/settings/profile-and-data/#setting-preset-name), under **Presets**, write a name of up to 24 characters and press **Save these settings**. Each preset has **Apply**, which puts its settings over yours, and **Delete**. To update one, save again under the same name. You can keep up to 8.
+In [Settings, Profile and data](/settings/profile-and-data/#setting-preset-name), under **Presets**, write a name of up to 24 characters and press **Save**. Each preset has **Apply**, which puts its settings over yours, and **Delete**. To update one, save again under the same name. You can keep up to 8.
 
 A preset leaves out your tags and Save results, and so does applying one. It keeps your settings, not your runs or your stats. Like your tags, presets are yours alone{% if site.accounts.enabled %}, and when you are signed in they go to your other devices with the rest of your settings{% endif %}.
 

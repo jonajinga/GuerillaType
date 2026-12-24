@@ -49,9 +49,9 @@ function stood(text, gap, ms) {
 {
   const N = 100, run = Array.from({ length: 101 }, (_, i) => [i * 100, i > 49 && i < 55 ? 44 : i]);
   const mine = (ms) => Array.from({ length: 100 }, (_, i) => [((i + 1) * ms) / 100, i + 1]);
-  const won = chase({ places: mine(8000), ms: 8000, N, ghost: run, rival: "record", won: true });
+  const won = chase({ places: mine(8000), ms: 8000, N, ghost: run, rival: "the record", won: true });
   chk(won.line === "2.0 seconds ahead" && won.say === "Your place in the race and the record's, start to end. You finished 2.0 seconds ahead of the record.", "A. a win over a recorded ghost", won.say);
-  const lost = chase({ places: mine(20000).slice(0, 50), ms: 10000, N, ghost: run, rival: "record" });
+  const lost = chase({ places: mine(20000).slice(0, 50), ms: 10000, N, ghost: run, rival: "the record" });
   chk(lost.line === "50 characters behind" && lost.say.endsWith("You were 50 characters behind the record at the end."), "A. a loss to one", lost.say);
   chk(won.ghost.some(([, y], i) => i && y < won.ghost[i - 1][1]) && won.ghost.every(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1) && won.ghost.at(-1)[1] === 0.8, "A. the ghost's line is its own, with its going back, inside the drawing", JSON.stringify(won.ghost.slice(-3)));
 }
@@ -130,7 +130,7 @@ if (!API) {
     });
     chk(/New personal best|You beat the record/.test(e.title) && e.kept && e.kept.wins === 1 && e.kept.highScore > 0, `E. ${tag}: the win is kept under a key of its own`, JSON.stringify(e.kept));
     chk(e.best === 45, `E. ${tag}: and leaves the speed of Your best alone`, String(e.best));
-    chk(/The record96\.41 wpm/.test(e.stats) && e.whose === "Recording: BrassKestrel482" && e.who === "The record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, e.stats);
+    chk(/The record96\.41 wpm/.test(e.stats) && e.whose === "Recording: BrassKestrel482" && e.who === "The record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, `${e.stats} ${e.whose} ${e.who} ${e.say}`);
     chk((await cut(p, ".gx-end__stat dd, .gx-end__title, .gx-strip__cap span, .gx-race__whose")).length === 0, `D. ${tag}: nothing is cut off on the end card`);
     chk(e.board === "" && !p.sent.some((x) => /\/lb\//.test(x)), `E. ${tag}: nothing is posted`, p.sent.join(" "));
     await p.waitForTimeout(1200);
