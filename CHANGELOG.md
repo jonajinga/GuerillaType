@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The typing page is held less while it loads (2026-12-24)
+
+- The page's modules, more than three hundred, were asked for in one go, which held a slow phone's page for about 0.2 seconds. They are asked for sixteen at a time (base.njk).
+- What cuts a word into its letters (engine/modifiers.js) is made at the first word that asks for it, and a keyboard layout (engine/layouts.js) is worked out when it is first used. Both were made on every typing page as it loaded.
+
 ## Release 934: Music that follows the round (2026-12-24)
 
 - The owner asked how sound could add intensity to a round, and said of the trial, "The scores are fantastic". Typing Race, Boss Battle, and Keep the Fire have it first.

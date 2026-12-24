@@ -456,9 +456,12 @@ export function mixedLists(code) {
 /* ── The words ───────────────────────────────────────────────────────
    Letters are cut into what a reader sees as one letter (a letter and
    its accent stay together), so a word spelled backward keeps é as é. */
-const segmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+let segmenter;
 export function letters(word) {
   const w = String(word || "");
+  /* Made at the first word that asks for it: making it takes a slow phone
+     about 70 ms, and every typing page loads this file. */
+  if (segmenter === undefined) segmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
   return segmenter ? Array.from(segmenter.segment(w), (x) => x.segment) : Array.from(w);
 }
 export function reverseWord(word) {

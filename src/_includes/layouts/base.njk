@@ -554,10 +554,12 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
     (partials/practice/typing-shell.njk, __ttWait): the requests wait for
     that, a second at most, so they do not share the connection with it
     either. Every other page's requests wait for the first faces (__gtFonts, set by
-    the fonts' script above). check-book-speed reads the list from data-late-modules. -#}
+    the fonts' script above). check-book-speed reads the list from data-late-modules.
+    Sixteen at a time: the typing page's three hundred and more, asked for
+    in one go, held a slow phone's page for about 0.2 seconds. -#}
 {%- set lateModules = practiceShell.modules if preloadPractice else (pageModules[preloadModules] if preloadModules else null) %}
 {%- if lateModules %}
-<script data-late-modules>requestAnimationFrame(function(){setTimeout(function(){var go=function(){var m={{ lateModules | dump | safe }},v="?v={{ cssVersion }}";for(var i=0;i<m.length;i++){var l=document.createElement("link");l.rel="modulepreload";l.href=m[i]+v;document.head.appendChild(l);}},w=window.__ttWait||window.__gtFonts;if(w&&w.then)Promise.race([w,new Promise(function(r){setTimeout(r,1000);})]).then(go,go);else go();},0);});</script>
+<script data-late-modules>requestAnimationFrame(function(){setTimeout(function(){var go=function(){var m={{ lateModules | dump | safe }},v="?v={{ cssVersion }}",i=0,some=function(){for(var e=i+16;i<m.length&&i<e;i++){var l=document.createElement("link");l.rel="modulepreload";l.href=m[i]+v;document.head.appendChild(l);}if(i<m.length)setTimeout(some,0);};some();},w=window.__ttWait||window.__gtFonts;if(w&&w.then)Promise.race([w,new Promise(function(r){setTimeout(r,1000);})]).then(go,go);else go();},0);});</script>
 {%- endif %}
 
 {% include "partials/head/boot-recovery.njk" %}

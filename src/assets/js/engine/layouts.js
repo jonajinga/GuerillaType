@@ -124,8 +124,14 @@ function build(entry) {
   };
 }
 
+/* Each layout is worked out when it is first asked for, and kept: every
+   typing page loads this file, and a person types on one or two of them. */
+const lazy = (all, id, make) => Object.defineProperty(all, id, {
+  enumerable: true, configurable: true,
+  get() { const value = make(); Object.defineProperty(all, id, { value, enumerable: true, configurable: true, writable: true }); return value; },
+});
 const BUILT = {};
-for (const e of REGISTRY) BUILT[e.id] = build(e);
+for (const e of REGISTRY) lazy(BUILT, e.id, () => build(e));
 
 /* Every selectable layout, in menu order. Numpad is a partial layout
    with its own geometry, so it has no code table. */
@@ -207,7 +213,7 @@ export function layoutRows(id) {
    because the numpad still lives here. */
 const rowsOf = (id) => layoutRows(id).map((row, ri) => row.slice(ri === 0 ? 1 : 0).map((k) => k.ch).join(""));
 const RAW = {};
-for (const e of REGISTRY) RAW[e.id] = rowsOf(e.id);
+for (const e of REGISTRY) lazy(RAW, e.id, () => rowsOf(e.id));
 /* A step of the bridge is found here by its address, and is not in the list. */
 export const LAYOUTS = new Proxy(RAW, { get: (t, id) => (id in t ? t[id] : isStep(id) && getLayout(id) ? t[id] : undefined), ownKeys: (t) => Object.keys(t).filter((k) => !isStep(k)) });
 // 10-key calculator pad. Derived from NUMPAD_KEYS above.
