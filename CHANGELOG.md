@@ -9,11 +9,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
 
-## Release tba-fireworks-still: Fireworks with less motion is calmer (2026-12-24)
-
-- With less motion each word, and each right key of the finale, puts up a still picture in the place of the last. Now a picture stands for 0.7 s, and what is typed sooner is in the next one, so quick hands no longer change the sky many times in a second (`still` in games/fireworks-stage.js).
-- Gate: `fireworks-flash` counts that view too (a sixth word, `calm`), at 220 wpm in its own run. It also holds that the first picture comes at once, that none waits longer than 0.75 s, and that the finale's is shown.
-
 ## Release 933: All Hands, alone (2026-12-24)
 
 - `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.
@@ -320,6 +315,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+## Release 886e: Fireworks with less motion is calmer (2026-12-24)
+
+- With less motion each word, and each right key of the finale, puts up a still picture in the place of the last. Now a picture stands for 0.7 s, and what is typed sooner is in the next one, so quick hands no longer change the sky many times in a second (`still` in games/fireworks-stage.js).
+- Gate: `fireworks-flash` counts that view too (a sixth word, `calm`), at 220 wpm in its own run. It also holds that the first picture comes at once, that none waits longer than 0.75 s, and that the finale's is shown.
+
 ## The sentence at the foot of every page is shorter (2026-12-24)
 
 - The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
