@@ -174,10 +174,13 @@ export default {
         sound("setOff");
         sky.cheer(2);
         const grand = owned.filter((id) => id !== "comet"), great = volley >= 10 ? OUR_FIGURES[figures++ % OUR_FIGURES.length] : volley >= 6 && grand.length ? staged(grand[Math.floor(rand() * grand.length)]) : ["brocade", "silver-willow", "chrysanthemum"][Math.floor(rand() * 3)];
-        tell("throw", { id: great, x: clamp(padX(s.wi, s.words.length), 0.28, 0.72), y: 0.3, size: Math.min(1.7, 1.1 + 0.05 * volley), colors, lead: 0.4 });
+        /* The great one stands on the other side of the sky from the words to
+           come, and what goes up with it keeps clear of it. */
+        const gx = padX(s.wi, s.words.length) < 0.5 ? 0.72 : 0.28;
+        tell("throw", { id: great, x: gx, y: 0.3, size: Math.min(1.7, 1.1 + 0.05 * volley), colors, lead: 0.4 });
         /* As many beside it as the stage has room for, one after another. */
-        const sides = Math.min(volley >> 1, Math.max(2, Math.floor(api.width / 300)));
-        for (let i = 0; i < sides; i++) tell("throw", { id: ["peony", "chrysanthemum", "dahlia", "eye"][i % 4], x: 0.08 + (0.84 * (i + 0.5)) / sides, y: between(0.18, 0.4), size: 0.62, colors: SETS[(lines * 5 + i * 7) % SETS.length], lead: 0.6 + i * 0.26 });
+        const sides = Math.min(volley >> 1, Math.max(0, Math.floor(api.width / 300) - 1));
+        for (let i = 0; i < sides; i++) tell("throw", { id: ["peony", "chrysanthemum", "dahlia", "eye"][i % 4], x: gx > 0.5 ? 0.06 + (0.4 * (i + 0.5)) / sides : 0.54 + (0.4 * (i + 0.5)) / sides, y: between(0.18, 0.4), size: 0.62, colors: SETS[(lines * 5 + i * 7) % SETS.length], lead: 0.6 + i * 0.26 });
         note(`${times(mult)}, ${fmt(points)} points`);
         api.say(`Set off. ${fmt(points)} points.`);
       },
@@ -193,7 +196,7 @@ export default {
         owned.push(id);
         const shell = SHELLS.find((k) => k.id === id);
         title(`New shell: ${shell.name}`);
-        tell("throw", { id: staged(id), x: s.wi < s.words.length / 2 ? 0.78 : 0.22, y: 0.28, size: 1.35, colors, lead: 0.7 });
+        tell("throw", { id: staged(id), x: s.wi < s.words.length / 2 ? 0.78 : 0.22, y: 0.28, size: 1.15, colors, lead: 0.7 });
         sound("shell");
       },
       finale() {

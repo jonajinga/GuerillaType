@@ -83,7 +83,7 @@ for (const { s, u } of UNITS) {
   chk(!unknown.length, "its style sheet knows every state", unknown.join());
   const beats = beatsOf(story); let w = 0;
   chk(lines.every((l) => { const from = w; w += l.split(" ").length; return beats.some((b) => b.say && b.after > from && b.after <= w); }) && beats.at(-1).look, "every sentence has a caption, and the last picture is told whole");
-  chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') , "nothing runs by itself, and the names can be taken away");
+  chk(!/infinite/.test(scene.css) && scene.css.includes('[data-names="off"]') && scene.css.includes('[data-box="narrow"') && /class="(?:[^"]* )?[a-z]+-names"/.test(scene.svg), "nothing runs by itself, and the names can be taken away");
   const kb = gzipSync(J({ story, scene, unit: { ...u, story: 0, scene: 0 } }), { level: 9 }).length / 1024;
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
 
