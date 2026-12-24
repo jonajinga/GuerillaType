@@ -204,7 +204,7 @@ export default {
     function over(won) { ended = { won }; rolls = 0; if (won) road.win(); else road.lose(); tunes.cheer(won ? 2.2 : 1.2, won ? 1 : 0.5); }
 
     return {
-      start() { paintHud(); api.nextKey(text[0]); api.say(`Go. ${text.split(" ")[0]}`); },
+      start() { tunes.lay(); paintHud(); api.nextKey(text[0]); api.say(`Go. ${text.split(" ")[0]}`); },
       resize(w, h) {
         wide = w;
         tapeFs = wide < 480 ? 22 : 26;

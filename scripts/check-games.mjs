@@ -720,7 +720,7 @@ if (gameOf("race")) {
     await waitState(p, "end", 8000);
     await p.waitForTimeout(300);
     const e = await p.evaluate(() => { const f = document.querySelector(".gx-chase"), svg = f && f.querySelector("svg"); return { one: document.querySelectorAll(".gx-chase").length, strip: document.getElementById("gx-end-strip").hidden, cap: f && f.textContent.replace(/\s+/g, " ").trim(), label: svg && svg.getAttribute("aria-label"), tall: svg && svg.getBoundingClientRect().height, side: document.documentElement.scrollWidth <= innerWidth, speeds: (document.getElementById("gx-end").textContent.match(/wpm/g) || []).length }; });
-    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /You finished/.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
+    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /and the toad's, .*You finished [\d.]+ seconds ahead of the toad\./.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
     await ctx.close();
   }
   const { ctx, p } = await newPage(VIEWS[1]);
@@ -842,7 +842,7 @@ if (has("pages")) {
 if (WORDS.length) {
   console.log("\nL. the words follow the word list's language");
   const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
-  const seen = (s) => (s.game === "race" ? s.text.split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
+  const seen = (s) => (s.game === "race" ? (s.text || "").split(" ") : s.game === "boss" ? [s.word] : (s.words || []).filter((w) => !w.power).map((w) => w.text)).filter(Boolean);
   const view = VIEWS[1];
   let accented = 0;
   for (const [id, mode, lang, want] of [["catch", "classic", "es-1k", "es"], ["race", "easy", "es-1k", "es"], ["boss", "battle", "es-1k", "es"], ["boss", "battle", "en-1k", "en"], ["boss", "battle", "vi-1k", "vi"], ["catch", "classic", "vi-1k", "en"], ["race", "easy", "vi-1k", "vi"]]) {

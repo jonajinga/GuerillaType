@@ -23,10 +23,10 @@ function raw() {
    sounds go, under the site's switch and volume, or null while none may play.
    Left out, the sound has a context of its own, for a page by itself. */
 export function createTunes({ level = 0.32, bus = null } = {}) {
-  let c = null, out, dry, wet, noise, ground = null, live = 0, on = true, n = 0, chord = 0, words = 0;
+  let c = null, due = 0, out, dry, wet, noise, ground = null, live = 0, on = true, n = 0, chord = 0, words = 0;
   raw();
-  function make() {
-    if (bus) { const to = bus(); if (!to) return false; if (c === to.c) return true; c = to.c; lay(to.out, 1); return true; }
+  function make(early = false) {
+    if (bus) { const to = bus(early); if (!to) return false; if (c === to.c) return true; c = to.c; lay(to.out, 1); return true; }
     if (c) return true; const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
     try { c = new A({ latencyHint: "interactive" }); } catch { return false; }
     lay(c.destination, on ? level : 0); return true;
@@ -60,12 +60,15 @@ export function createTunes({ level = 0.32, bus = null } = {}) {
   }
   return {
     on(kind) { if (!make()) return; const go = () => bed(kind); if (c.state === "running") go(); else c.resume().then(go, () => {}); n = 0; chord = 0; words = 0; },
-    off() { if (!ground) return; const old = ground; ground = null; old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); setTimeout(() => old.all.forEach((s) => { try { s.stop(); } catch { /* it had ended */ } }), 1400); },
+    /* Lays the way from each sound to the ear while the round counts down, in
+       silence: made under the first key, it held that key up. */
+    lay() { if (bus) make(true); },
+    off() { due = 0; if (!ground) return; const old = ground; ground = null; old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); setTimeout(() => old.all.forEach((s) => { try { s.stop(); } catch { /* it had ended */ } }), 1400); },
     set(v) { on = v; if (c) out.gain.setTargetAtTime(v ? level : 0, c.currentTime, 0.03); }, get isOn() { return on; },
-    /* Called as the round runs, with the shell's bus: it begins the ground at
-       the first key and lets it sound a little longer each time, so that when
+    /* Called as the round runs, with the shell's bus: it begins the ground a
+       moment after the first key, which has enough to do, and lets it sound a little longer each time, so that when
        the frames stop, for a pause or the end, it dies away. */
-    keep(kind) { if (!make()) return; if (!ground) bed(kind); if (!ground) return; const t = c.currentTime; if (t - (ground.fed || 0) < 0.2) return; ground.fed = t; const v = ground.g.gain; v.cancelScheduledValues(t); v.setTargetAtTime(1, t, 0.4); v.setTargetAtTime(0.0001, t + 0.6, 0.2); },
+    keep(kind) { if (!make()) return; if (!due) due = c.currentTime + 0.3; if (!ground && c.currentTime >= due) bed(kind); if (!ground) return; const t = c.currentTime; if (t - (ground.fed || 0) < 0.2) return; ground.fed = t; const v = ground.g.gain; v.cancelScheduledValues(t); v.setTargetAtTime(1, t, 0.4); v.setTargetAtTime(0.0001, t + 0.6, 0.2); },
     cheer(secs = 2.2, much = 1) { if (ready()) claps(secs, much); },
     hold(v) { if (c) (v ? c.suspend() : c.resume()).catch(() => {}); },
     /* the engine, 0 to 1; the people, 0 to 1 */
