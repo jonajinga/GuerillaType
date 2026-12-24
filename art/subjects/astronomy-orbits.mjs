@@ -17,7 +17,7 @@ export const unit = {
     { term: "year", means: "The time that a planet takes to go around the Sun once.", line: 12, from: ["NEPTUNE", "MERCURY"] },
   ],
   check: [
-    { term: "satellite", ask: "High above the air, does a satellite need an engine to keep it going?", keys: [[["no", "nope", "never", "does not", "doesnt", "it needs none"]]], not: ["yes"], answer: "no", why: "Nothing slows it down there, so it keeps its speed.", from: ["BASICS4", "BASICS2"] },
+    { term: "satellite", ask: "High above the air, does a satellite need an engine to keep it going?", keys: [[["no", "nope", "never", "does not", "doesnt", "it needs none"]]], not: ["yes"], answer: "no", why: "Almost nothing slows it down there, so it keeps its speed.", from: ["BASICS4", "BASICS2"] },
     { term: "free fall", ask: "People float in a space station. Is it because there is no gravity there, or because they are falling?", keys: [[["falling", "fall", "falls", "freefall"]]], not: ["is"], answer: "they are falling", why: "They and the station fall around the Earth together.", from: ["MICRO"] },
     { term: "space station", ask: "Does the Earth's gravity reach the space station?", keys: [[["yes", "yeah", "yep", "it does"]]], not: ["no", "not", "never"], answer: "yes", why: "It is about 90 percent as strong there as on the ground.", from: ["MICRO"] },
     { term: "ellipse", ask: "What do we call the shape of a planet's orbit, a circle that is a little flattened?", keys: [[["ellipse", "ellipses", "elliptical"]]], not: ["what", "eclipse", "eclipses"], answer: "an ellipse", why: "A planet's is so little flattened that it looks like a circle.", from: ["KEPLER", "BASICS3"] },

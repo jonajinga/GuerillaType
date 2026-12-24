@@ -166,7 +166,7 @@ export const story = {
       b(0, 11, { ball: "h" }, "A ball thrown a little faster still goes farther out on the other side. Its path is a flattened circle, and it too comes back to the mountaintop.", "", "pop")] },
     { lines: ["High above the air, a satellite needs no push to keep going."], beats: [
       b(0, 4, { ball: "i" }, "A satellite is anything that goes around a larger body in space, as this ball does now. Only one force acts on it, the Earth's pull, which always points to the middle of the Earth.", "", "turn"),
-      b(0, 11, { ball: "j" }, "The pull turns the ball and does not drive it along. Nothing slows it down, so it keeps its speed. Real satellites go around with their engines off nearly all the time.")] },
+      b(0, 11, { ball: "j" }, "The pull turns the ball and does not drive it along. Almost nothing slows it down, so it keeps its speed. Real satellites go around with their engines off nearly all the time.")] },
     { lines: ["People in a space station float because they and the station are in free fall."], beats: [
       b(0, 4, { view: "station" }, "This is the International Space Station, about 400 kilometers up. The Earth's gravity is still about 90 percent as strong there as on the ground.", "", "turn"),
       b(0, 14, { view: "inside" }, "In free fall nothing but gravity acts on a thing. The people and the station fall around the Earth together, so nobody is pressed to the floor.", "", "pop")] },

@@ -15,7 +15,7 @@ For age 11 and up. Written December 24, 2026. The twelve lines and their caption
 Somebody who had not written it opened the pages, read the words before anything was drawn, worked out every path, and changed all twelve lines, some of them a little. Then they read the captions against the pictures, measured everything that moves, and signed them with three captions, one last look, and six points of the drawing changed, which are made.
 
 - **There is gravity in space.** It is still about 90 percent as strong at the space station, and the people float because they are falling.
-- **A satellite needs no push,** since nothing slows it down.
+- **A satellite needs no push,** since almost nothing slows it down. "Almost" is for the space station, which meets a trace of air and is pushed up again from time to time.
 - **Nothing pushes a planet outward,** and if the pull stopped it would go straight on, not away from the Sun.
 - **A planet's orbit is no long oval.** The first ellipse is marked "Flattened far too much".
 - **The people in the station drift one way.** In the first drawing they swung back, which a thing in free fall cannot do.
