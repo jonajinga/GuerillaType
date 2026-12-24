@@ -165,6 +165,7 @@ old("settings", "Settings", "The gear", ["/settings/"], "options change");
 was("inbox", "Inbox", "The tray, with something coming in", ["/you/inbox/"], "notices");
 was("achievements", "Achievements", "The medal on its ribbon", ["/stats/#achievements"], "earned awards");
 was("friends", "Friends", "Two people", ["/you/friends/"], "follow");
+PLACES.together = P("Together", "Three people, hand in hand", ["/together/"], "groups camps classes families friends", (t) => { const one = (x, k = 1) => [t.o(x, 5.4, 2.7 * k), poly([[x - 2.2 * k, 9.6], [x + 2.2 * k, 9.6], [x + 3.4 * k, 20.6], [x - 3.4 * k, 20.6]])]; if (t.on && !t.z) return t.glyph(...one(6.4, 1.3), ...one(17.6, 1.3), t.l("M6.4,12L12,15.6L17.6,12", 2.4)); t.glyph(...one(4.4), ...one(12), ...one(19.6), t.l("M4.4,11.2L8.2,14.4L12,11.2L15.8,14.4L19.6,11.2", 1.9)); });
 PLACES.camps = P("Camps", "The tent", ["/camps/"], "groups", (t) => { t.ink(bar(9.9, 0.8, 13, 6, 2 * t.thin), bar(14.1, 0.8, 11, 6, 2 * t.thin)); t.form(round([[12, 2.8], [23.2, 21.8], [0.8, 21.8]], [0.6, 1.2, 1.2]), { foot: false }); const d = round([[12, 11.4], [17.4, 21.8], [6.6, 21.8]], 0.3); t.on ? t.cut(d) : t.ink(d); });
 was("classes", "Classes", "The schoolhouse", ["/classes/"], "teacher students");
 was("families", "Families", "A house with a heart in it", ["/families/"], "household");

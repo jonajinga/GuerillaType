@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 850: Together has an icon of its own (2026-12-24)
+
+- /together/ had borrowed the tent of Camps since the page was made. It has three people, hand in hand.
+- The page is in the menus only with accounts, so the `icons` gate, run without them, never saw the borrowed icon. The gate now runs its checks for both builds each time.
+
 ## Release 849: the chart and the replay follow each other (2026-12-23)
 
 - `chart.js` tells its caller each place a person reads (`onPlace`) and can be moved from outside (`follow`), which it ignores while a person reads it. `share/replay.js` gains `seekTime(ms)` and `onMove`. `stats/run-detail.js` turns a place into a moment and back, by the second or by the word; a word now carries the moment it began (`at`, engine/metrics.js).
