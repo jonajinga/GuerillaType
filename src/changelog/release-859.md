@@ -1,7 +1,7 @@
 ---
 release: 859
 date: 2026-12-24
-order: 892
+order: 893
 title: "A new picture behind the page each day"
 labels: [look-and-sound, settings]
 ---

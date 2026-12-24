@@ -8,6 +8,7 @@ import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
 import { cursorLook } from "./util/cursor-look.js";
 import { DEEP_PREFERENCES, DROPPED_PARTS, dropLayout } from "./engine/pref-depth.js";
+import { adultsOnly } from "./room.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -1062,7 +1063,10 @@ export function renameProfile(id, name) {
   saveProfiles(ps, id);
 }
 
+/* The list in a child's place holds every child's on the computer, so
+   taking one off it, or a file into it, is the adult's to do. */
 export function deleteProfile(id) {
+  adultsOnly();
   let ps = getProfilesToChange();
   const gone = ps.find((p) => p.id === id);
   ps = ps.filter((p) => p.id !== id);
@@ -1283,6 +1287,7 @@ export function exportSettings() {
    (one added to the site after it was saved) stays as it is. Resolves
    to the number of settings read; throws with a sentence to show. */
 export async function importSettings(file) {
+  adultsOnly();
   let data = null;
   try { data = JSON.parse(await file.text()); } catch { data = null; }
   if (data && Array.isArray(data.profiles)) throw new Error("This is a profile backup, not a settings file. Load it with Import JSON, above.");
@@ -1333,6 +1338,7 @@ export function applySettingsValues(settingsIn, preferencesIn, leave = LEAVE_OUT
 
    merge.js is fetched only when somebody imports. */
 export async function importJson(file) {
+  adultsOnly();
   const text = await file.text();
   /* A file that is not JSON at all says so in the site's words, not the
      browser's parser's ("Unexpected token...") (release 244). */

@@ -1,7 +1,7 @@
 ---
 release: 872
 date: 2026-12-24
-order: 905
+order: 906
 title: "Why the farmer has a tail"
 labels: [lessons]
 ---

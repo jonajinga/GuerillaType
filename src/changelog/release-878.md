@@ -1,7 +1,7 @@
 ---
 release: 878
 date: 2026-12-24
-order: 911
+order: 912
 title: "Two moons, for want of two commas"
 labels: [lessons]
 ---

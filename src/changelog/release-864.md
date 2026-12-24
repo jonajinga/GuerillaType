@@ -1,7 +1,7 @@
 ---
 release: 864
 date: 2026-12-24
-order: 897
+order: 898
 title: "Friends at a glance"
 labels: [friends, compete]
 accounts: true

@@ -21,6 +21,14 @@
      G. All of it on one screen at five sizes; still, with less motion.
      H. A child's page, by the verses done and the days of this week; in
         an adult's own place it is not shown (accounts on).
+     I. The reading of a child's place (accounts on; src/child-place-js.njk,
+        src/_data/childBooks.js): the children's books and no others, by
+        address, in every list, in the search, on an author's page, and
+        among the day's picks; of the short stories, the fairy tales and
+        those out of a children's book; of the quotes, those out of a
+        children's book; and no speeches, encyclopedia, or Wikipedia. With
+        its guard kept from loading nothing opens, and an adult's place is
+        as it was.
 
    Usage: node scripts/check-child-start.mjs     (npm run child-start)
           BASE_URL=http://localhost:8765 node scripts/check-child-start.mjs */
@@ -29,6 +37,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { asks, big, bumpSteps, drawnRows, ends, lettersOf, MOST, nameSteps, shows } from "../src/assets/js/firstkeys/steps.js";
 import CHILD from "../src/_data/childAway.js";
+import READING from "../src/_data/childBooks.js";
 import { getLayout, LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -239,6 +248,96 @@ else {
       for (const path of ["/you/account/", "/you/messages/", "/families/", "/settings/profile-and-data/", "/contact/"]) { await q.goto(B + path); await q.waitForURL("**/who/**", { timeout: 6000 }).catch(() => {}); if (new URL(q.url()).pathname !== "/who/") out.push(`${path} opened`); }
       chk(!out.length, "and an adult's address typed by hand opens Who is typing? in its place", out.join(" | "));
       await k.close();
+    }
+    console.log("\n## I. The books of a child's place");
+    {
+      const all = JSON.parse(readFileSync(join(ROOT, "_site", "data", "library.json"), "utf8"));
+      const kids = new Set(all.filter((b) => b.genre === "children").map((b) => b.slug)), other = all.filter((b) => !kids.has(b.slug)).map((b) => b.slug);
+      /* Adults' books by name, then some from all through the list. */
+      const grown = ["lady-chatterleys-lover", "the-confessions", ...other.filter((_, i) => i % 250 === 7)].filter((s) => other.includes(s)), mine = ["winnie-the-pooh", "heidi", ...[...kids].slice(-3)].filter((s) => kids.has(s));
+      const { p: q, c: k } = await open({ url: "/child/", before: child });
+      const at = async (path) => { await q.goto(B + path, { waitUntil: "load" }).catch(() => {}); await q.waitForTimeout(250); await q.waitForLoadState("load").catch(() => {}); return q.evaluate(() => ({ path: location.pathname, seen: getComputedStyle(document.body).visibility === "visible" })); };
+      const shut = [], shown = [];
+      for (const s of grown) for (const path of [`/library/${s}/`, `/practice/?book=${s}&ch=0&page=0`, `/practice/?book=${s}&ch=0&p=p0`, `/read/?book=${s}`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
+      /* What is written for grown people, whole or in part. */
+      const quotesAll = JSON.parse(readFileSync(join(ROOT, "_site", "data", "quotes.json"), "utf8")), grownQuote = quotesAll.find((x) => /\bsuicide\b/.test(x.text) && !READING.quotes.includes(x.id)).id;
+      for (const path of ["/speeches/", `/speeches/${JSON.parse(readFileSync(join(ROOT, "_site", "data", "speeches.json"), "utf8"))[0].slug}/`, "/stories/boule-de-suif/", "/practice/?book=boule-de-suif&ch=0&page=0", "/practice/?book=alcibiades-to-the-spartans&ch=0&page=0", "/library/encyclopedia/", "/read/?eb=abortion", "/practice/?book=eb:abortion", "/practice/?mode=encyclopedia", "/wikipedia/", "/read/?wiki=en:736", "/practice/?book=wiki:en:736", `/practice/?mode=quote&quote=id&qid=${grownQuote}`, `/read/?quote=${grownQuote}`, `/practice/?book=${READING.shut[0]}`, `/read/?song=${READING.shut[0].slice(5)}`, "/practice/?ranked=time-60", "/s/", "/r/?x=1", "/practice/?grouprace=x", "/library/page/2/", "/plays/", "/shelves/horror/", "/dialogue/", "/practice/?mode=dialogue", `/practice/?book=heidi&book=${grown[0]}`, `/library/${grown[0]}/index.html`]) { const r = await at(path); if (r.path !== "/who/") shown.push(`${path} -> ${r.path}`); }
+      chk(grown[0] === "lady-chatterleys-lover" && grown.length > 5 && !shown.length, `the page, the typing, and the reader of ${grown.length} other books, Lady Chatterley's Lover first, and of what else is written for grown people, open Who is typing?`, shown.slice(0, 6).join(" | "));
+      const said = (await q.textContent("#who-said")).trim();
+      chk(said === "That page is not part of a child's place.", "which says why", said);
+      for (const s of mine) for (const path of [`/library/${s}/`, `/practice/?book=${s}&ch=0&page=0`, `/read/?book=${s}`]) { const r = await at(path); if (r.path === "/who/" || !r.seen) shut.push(`${path} -> ${r.path} ${r.seen}`); }
+      for (const path of ["/library/", "/stories/", "/stories/hansel-and-gretel/", "/practice/?book=hansel-and-gretel&ch=0&page=0", "/library/dictionary/", "/practice/?mode=quote", "/quotes/", "/practice/?mode=idiom", "/practice/?mode=parable", "/songs/", "/practice/?book=song:auld-lang-syne", "/dictation/", "/picture-stories/", "/lessons/", "/courses/", "/games/"]) { const r = await at(path); if (r.path === "/who/" || !r.seen) shut.push(`${path} -> ${r.path} ${r.seen}`); }
+      chk(mine.length > 3 && !shut.length, `a children's book opens on all three (${mine.length} tried), and so do the fairy tales, the quotes, and the rest that is a child's`, shut.slice(0, 6).join(" | "));
+
+      await q.goto(`${B}/library/`); await q.waitForFunction(() => !document.querySelector("[data-lc-wait]"), null, { timeout: 15000 }).catch(() => {}); await q.waitForTimeout(500);
+      const lib = await q.evaluate(() => ({ rows: [...document.querySelectorAll("#library-list .lc-row")].map((r) => r.dataset.id), count: document.getElementById("library-count").textContent.trim(), links: [...document.querySelectorAll('a[href^="/library/"]')].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")) }));
+      chk(lib.rows.length === kids.size && lib.rows.every((s) => kids.has(s)) && lib.count.startsWith(`${kids.size} books`), `the Library lists and counts the ${kids.size} children's books`, `${lib.rows.length} rows, "${lib.count}"`);
+      const slug = (h) => { const m = /^\/library\/([^/?#]+)\//.exec(h); return m && !["dictionary", "encyclopedia"].includes(m[1]) ? m[1] : null; };
+      /* A story is typed at the same address, and is no book. */
+      const texts = new Set(READING.stories);
+      const stray = (hs) => [...new Set(hs.map(slug).filter((s) => s && !kids.has(s) && !texts.has(s)))];
+      chk(!stray(lib.links).length, "and shows a link to no other", stray(lib.links).join(", "));
+      await q.fill("#library-search", "chatterley"); await q.waitForTimeout(500);
+      chk(await q.$$eval("#library-list .lc-row", (rs) => rs.filter((r) => r.getClientRects().length).length) === 0, "its search finds none");
+
+      const data = await q.evaluate(async ([bad]) => {
+        const j = (u) => fetch(u).then((r) => r.json()), list = await j("/data/library-list.json"), sim = await j("/data/library-similar.json"), t = await j("/data/search-titles.json");
+        return { lib: (await j("/data/library.json")).map((b) => b.slug), list: list.books.map((b) => b[0]), sim: sim.length, most: Math.max(...sim.flat()), covers: Object.keys((await j("/data/library-covers.json")).books), search: t.rows.map((r) => r[3]), words: (await fetch(`/data/books/${bad}/index.json`)).status, lines: (await fetch("/data/dialogue/index.json")).status };
+      }, [grown[0]]);
+      chk([data.lib, data.list].every((l) => l.length === kids.size && l.every((s) => kids.has(s))) && data.covers.every((s) => kids.has(s)) && data.sim === kids.size && data.most < kids.size && !stray(data.search).length && data.words === 404 && data.lines === 404, "every list of books a page asks for holds the children's alone, and another book's words do not come", J({ ...data, lib: data.lib.length, list: data.list.length, covers: data.covers.length, search: stray(data.search).slice(0, 4) }));
+
+      /* A place kept in a book that is not the child's, and every page a
+         book is met on. */
+      await q.evaluate((s) => { const all = JSON.parse(localStorage.getItem("tt:profiles")); all[0].bookProgress = { [s]: { typed: { "0:p0": Date.now() } }, heidi: { typed: { "0:p0": Date.now() } } }; localStorage.setItem("tt:profiles", J(all)); function J(x) { return JSON.stringify(x); } }, grown[0]);
+      const met = [];
+      const gone = eval(CHILD.pattern), shutPath = (h) => gone.test(h) || (/^\/stories\/([^/]+)\//.test(h) && !texts.has(/^\/stories\/([^/]+)/.exec(h)[1]));
+      for (const path of ["/", "/library/", "/today/", "/menu/library/", "/menu/practice/", "/menu/learn/", "/modes/", "/practice/", "/stories/", "/stories/hansel-and-gretel/", "/authors/", "/authors/?a=d-h-lawrence", "/authors/?a=mark-twain", "/library/heidi/", "/stats/", "/challenges/", "/quotes/"]) {
+        await at(path); await q.waitForTimeout(700);
+        for (const s of stray(await q.$$eval("a[href]", (as) => as.filter((a) => a.origin === location.origin && a.getClientRects().length && getComputedStyle(a).visibility !== "hidden").flatMap((a) => { const b = new URL(a.href).searchParams.get("book"); return [a.pathname, b && !b.includes(":") ? `/library/${b}/` : ""]; })))) met.push(`${path}: ${s}`);
+        for (const h of await q.$$eval("a[href]", (as) => as.filter((a) => a.origin === location.origin && a.getClientRects().length && getComputedStyle(a).visibility !== "hidden").map((a) => a.pathname + (/mode=(dialogue|encyclopedia|wikipedia)/.test(a.search) ? "MODE" : "")))) if (shutPath(h) || /MODE$/.test(h)) met.push(`${path}: ${h}`);
+      }
+      chk(!met.length, "no page a book is met on shows another: the first page, Today, authors, a book's own page, stats, and Continue reading", met.slice(0, 8).join(" | "));
+      await at("/today/"); await q.waitForTimeout(900);
+      const picks = await q.$$eval("a.today-pick", (as) => as.filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")));
+      chk(picks.length === 6 && new Set(picks).size === 6, "Today still has six picks, none of them twice", picks.join(" "));
+      /* Quotes drawn at random, for the test and for dictation. */
+      const drawn = await q.evaluate(async () => { const m = await import("/assets/js/engine/quotes.js"), out = []; for (let i = 0; i < 40; i++) { const x = await m.randomQuote(["short", "medium", "long", "any"][i % 4]); out.push(x && x.id); } return out; });
+      chk(drawn.every((id) => READING.quotes.includes(id)) && new Set(drawn).size > 8, "every quote drawn at random is out of a children's book", J(drawn.filter((id) => !READING.quotes.includes(id)).slice(0, 4)));
+      for (const [path, list, n] of [["/quotes/", "#quotes-rows .lib-item", READING.quotes.length], ["/stories/", ".story-row", READING.stories.length]]) {
+        await at(path); await q.waitForTimeout(1500);
+        const got = await q.evaluate((sel) => ({ n: document.querySelectorAll(sel).length, count: document.querySelector("[data-lc-count]").textContent.trim() }), list);
+        chk(got.n === n && got.count.startsWith(`${n} `), `${path} lists and counts the ${n} of a child's place`, J(got));
+      }
+      await q.goto(`${B}/library/`); await q.waitForTimeout(400); await q.keyboard.press("Control+k"); await q.waitForSelector("dialog[open] input", { timeout: 6000 }).catch(() => {});
+      await q.keyboard.type("lady chatterley", { delay: 20 }); await q.waitForTimeout(1500);
+      const found = await q.$$eval("dialog[open] a[href]", (as) => as.filter((a) => a.getClientRects().length).map((a) => a.pathname));
+      chk(await q.$("dialog[open] input") !== null && !stray(found).length, "the search window finds no other book", stray(found).join(", "));
+      /* Read on the page's own thread, where the guard is. */
+      for (const [ask, bad] of [["encyclopedia", /Encyclopedia article|\/read\/\?eb=/], ["wikipedia", /modifier: Wikipedia/], ["mark twain", /\d+ books/], ["speech in court", /Speech ·/]]) {
+        await q.fill("dialog[open] input", ask); await q.waitForTimeout(1200);
+        const text = await q.$eval("dialog[open]", (d) => d.innerText + [...d.querySelectorAll("a[href]")].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")).join(" "));
+        chk(!bad.test(text), `asked for "${ask}", it offers nothing that is closed`, (bad.exec(text) || [""])[0]);
+      }
+      await k.close();
+
+      const { p: w, c: wc } = await open({ url: "/child/", before: child });
+      await w.route("**/assets/js/child-place.js*", (r) => r.abort());
+      await w.goto(`${B}/library/${grown[0]}/`, { waitUntil: "load" }).catch(() => {}); await w.waitForTimeout(300);
+      chk(await w.evaluate(() => getComputedStyle(document.body).visibility) === "hidden", "with the guard kept from loading, the book is not shown");
+      errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_FAILED|status of 404/.test(e)));
+      await wc.close();
+
+      /* An adult's place, in a browser that has a child's too. */
+      const own = () => { if (!localStorage.getItem("gt:room")) { localStorage.setItem("gt:room", JSON.stringify({ at: "own", kids: [{ id: "k1", name: "Mia" }] })); localStorage.setItem("gt:room-last", String(Date.now())); } };
+      const { p: g, c: gc } = await open({ url: "/about/", before: own }), asked = [];
+      g.on("request", (r) => { if (/child-place\.js|rooms\/child\.css/.test(r.url())) asked.push(r.url()); });
+      await g.goto(`${B}/library/${grown[0]}/`); const there = new URL(g.url()).pathname;
+      await g.goto(`${B}/library/`); await g.waitForTimeout(2500);
+      const rows = await g.$$eval("#library-list .lc-row", (r) => r.length);
+      chk(there === `/library/${grown[0]}/` && rows === all.length && !asked.length, "an adult's place is as it was: every book, and none of this loaded", J([there, rows, all.length, asked.length]));
+      /* It asks the account service who is there, which this gate has not. */
+      errors.splice(0, errors.length, ...errors.filter((e) => !/ERR_CONNECTION_REFUSED/.test(e)));
+      await gc.close();
     }
     const o = await open({ url: "/child/" });
     await o.p.waitForURL("**/who/**", { timeout: 8000 }).catch(() => {});

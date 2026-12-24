@@ -1,7 +1,7 @@
 ---
 release: 884
 date: 2026-12-24
-order: 917
+order: 918
 title: "Fewer words among friends and camps"
 labels: [friends, compete]
 accounts: true
