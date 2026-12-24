@@ -211,10 +211,10 @@ console.log("B. Color");
     await settingsReady(p);
     await p.waitForSelector("#pref-cursorColorCustom-row:not([hidden])");
     const note = await p.textContent("#pref-cursorColorCustom-check");
-    chk(/^Hard to see on this theme: [\d.]+:1/.test(note), `B. ${scheme}: Settings says the color is hard to see, with its ratio`, note);
+    chk(/^Hard to see\. Practice uses the nearest clear color\.$/.test(note), `B. ${scheme}: Settings says the color is hard to see`, note);
     await p.fill("#pref-cursorColorCustom", easy).catch(async () => { await p.evaluate((v) => { const el = document.getElementById("pref-cursorColorCustom"); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }, easy); });
     const note2 = await p.textContent("#pref-cursorColorCustom-check");
-    chk(/^Easy to see on this theme/.test(note2) && (await profile(p)).preferences.cursorColorCustom === easy, `B. ${scheme}: and that a good one is easy to see, and saves it`, note2);
+    chk(/^Easy to see\.$/.test(note2) && (await profile(p)).preferences.cursorColorCustom === easy, `B. ${scheme}: and that a good one is easy to see, and saves it`, note2);
     /* Over a picture, dimmed: 3:1 against the page mixed with white and
        with black, as backdrop.js holds the text. */
     await setPrefs({ cursorColor: "custom", cursorColorCustom: scheme === "light" ? "#c8a040" : "#7a5a20", background: "strawberry-thief", backgroundDim: "light" }, {}, p);

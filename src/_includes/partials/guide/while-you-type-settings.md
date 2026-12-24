@@ -20,7 +20,7 @@ The first rows are on the group's page. The rest are under **Advanced** in **Liv
 | **[Timer and live numbers color](/settings/while-you-type/#pref-liveColor)** | The color of the numbers, their bars and the timer bar: the theme's accent, the text color, or its faint color. | Accent; Text; Faint. Starts at Accent. |
 | **[Timer and live numbers strength](/settings/while-you-type/#pref-liveFade)** | How strongly they show. Until you choose a strength, they go to 75% while you type, and come back in full when you pause or the run ends. A high contrast mode always shows them in full. At 50% and 25% they are hard to read on some themes. In the Corner style the small numbers use the text color in place of the accent, which can be hard to read that small. | 100%; 75%; 50%; 25% |
 | **[Update speed and accuracy every](/settings/while-you-type/#pref-reportFrequency)** | How often the speed and accuracy update. Page waits for the end of a run, and so does Line on the tape. The time keeps counting either way. | Word; Line; Page. Starts at Word. |
-| **[Frame rate](/settings/while-you-type/#pref-fpsLimit)** | Draws the live numbers, the timer bar and the pace cursor at most this often, for an old or busy computer. It is kept on this device. | As the screen draws; At most 60 a second; At most 30 a second; At most 15 a second. Starts at As the screen draws. |
+| **[Frame rate](/settings/while-you-type/#pref-fpsLimit)** | Draws the live numbers, the timer bar and the pace cursor at most this often, for an old or busy computer. It is kept on this device. | Automatic; At most 60 a second; At most 30 a second; At most 15 a second. Starts at Automatic. |
 
 ### A second cursor to race
 
@@ -56,6 +56,6 @@ The pace cursor is fainter than yours and moves at a speed you pick. It is never
 
 | Setting | What it does | Choices |
 |---|---|---|
-| **[Break reminder](/settings/while-you-type/#pref-breakReminder)** | When that much typing adds up, the results card of the run that reaches it says so, with **Take a break**. A reminder never stops a run: it waits for the run's end. | Off; Every 10 minutes of typing; Every 25 minutes of typing. Starts at Every 25 minutes of typing. |
+| **[Break reminder](/settings/while-you-type/#pref-breakReminder)** | When that much typing adds up, the results card of the run that reaches it says so, with **Take a break**. A reminder never stops a run: it waits for the run's end. | Off; Every 10 minutes; Every 25 minutes. Starts at Every 25 minutes. |
 
 **Take a break** shows a short stretch for the eyes, neck, shoulders, wrists and hands, in words with simple drawings, and **Done** brings the card back. The count starts again after a break you take there, or after five minutes or more with no run, and a reminder you pass over comes back after the same time again. The count is kept in this browser. For the eyes, the 20-20-20 rule is a good habit: every 20 minutes, look at something 20 feet away for 20 seconds.

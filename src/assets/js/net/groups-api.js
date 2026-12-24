@@ -129,23 +129,23 @@ export const notReady = (err) => !!err && err.status === 404 && err.message === 
 
 /* An ApiError from these routes, as a sentence. */
 export function groupErrorText(err) {
-  if (err && err.offline) return "The account service could not be reached. Check the connection and try again.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
   if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
     case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "unauthenticated": return "You are signed out. Sign in again to use camps.";
-    case "not_found": return "That camp is gone.";
+    case "unauthenticated": return "You are signed out. Sign in again.";
+    case "not_found": return "That is no longer there.";
     default: return (err && err.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.";
   }
 }
 
 /* An ApiError from the reading routes (release 66), as a sentence. */
 export function readingErrorText(err) {
-  if (notReady(err)) return "Reading together is not ready yet. Try again later.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
-    case "open": return "This camp is already reading a book.";
-    case "alone": return "Reading together needs two people. Invite a friend first.";
+    case "open": return "This camp already has one under way.";
+    case "alone": return "This needs two people. Invite a friend first.";
     case "bad_start": return "The first chapter opens this week or next. Choose again.";
     case "not_owner": return "Only the person who made the camp can do that.";
     default: return groupErrorText(err);
@@ -155,16 +155,16 @@ export function readingErrorText(err) {
 /* An ApiError from the bracket routes (release 68), as a sentence. A
    service from before release 68 knows none of them. */
 export function bracketErrorText(err) {
-  if (notReady(err)) return "Brackets are not ready yet. Try again later.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
-    case "open": return "This camp already has a bracket under way.";
-    case "alone": return "A bracket needs two people. Invite a friend first.";
+    case "open": return "This camp already has one under way.";
+    case "alone": return "This needs two people. Invite a friend first.";
     case "typed": return "You have already typed this duel.";
     case "ended": return (err && err.message) || "This duel is over.";
     case "no_average": return "A handicap bracket needs your average. Type a few tests first.";
-    case "not_owner": return "Only the person who made the camp can start a bracket.";
-    /* "That bracket is gone." or "That camp is gone." */
-    case "not_found": return (err && err.message) || "That bracket is gone.";
+    case "not_owner": return "Only the person who made the camp can do that.";
+    /* "That is no longer there." or "That is no longer there." */
+    case "not_found": return (err && err.message) || "That is no longer there.";
     default: return groupErrorText(err);
   }
 }
@@ -172,7 +172,7 @@ export function bracketErrorText(err) {
 /* An ApiError from the group league routes, as a sentence. An account
    service from before release 67 answers 404 to every one. */
 export function leagueErrorText(err) {
-  if (notReady(err)) return "The camp league is not ready yet. Try again later.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
     case "too_small": return `A camp needs at least ${MIN_MEMBERS} members to enter. Invite more friends first.`;
     case "named": return "The name stays once the camp has entered the camp league.";
@@ -183,14 +183,14 @@ export function leagueErrorText(err) {
 
 /* An ApiError from the relay routes (release 68), as a sentence. */
 export function relayErrorText(err) {
-  if (notReady(err)) return "Relays are not ready yet. Try again later.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
-    case "open": return "This camp already has a relay under way.";
-    case "alone": return "A relay needs two people. Invite a friend first.";
+    case "open": return "This camp already has one under way.";
+    case "alone": return "This needs two people. Invite a friend first.";
     case "not_turn": return "It is not your turn.";
     case "ended": return "This relay has ended.";
-    case "not_owner": return "Only the person who made the camp can start a relay.";
-    case "not_found": return (err && err.message) || "That relay is gone.";
+    case "not_owner": return "Only the person who made the camp can do that.";
+    case "not_found": return (err && err.message) || "That is no longer there.";
     default: return groupErrorText(err);
   }
 }
@@ -198,12 +198,12 @@ export function relayErrorText(err) {
 /* An ApiError from the group race routes, as a sentence. */
 export function raceErrorText(err) {
   switch (err && err.code) {
-    case "open": return "This camp already has a race open.";
-    case "alone": return "A race needs two people. Invite a friend first.";
+    case "open": return "This camp already has one under way.";
+    case "alone": return "This needs two people. Invite a friend first.";
     case "typed": return "You have already typed this race.";
     case "ended": return "This race has ended.";
-    /* "That race is gone." or, starting one, "That camp is gone." */
-    case "not_found": return (err && err.message) || "That race is gone.";
+    /* "That is no longer there." or, starting one, "That is no longer there." */
+    case "not_found": return (err && err.message) || "That is no longer there.";
     default: return groupErrorText(err);
   }
 }
@@ -211,13 +211,13 @@ export function raceErrorText(err) {
 /* An ApiError from the shared boss routes (release 69), as a sentence.
    An account service from before release 69 knows none of them. */
 export function bossErrorText(err) {
-  if (notReady(err)) return "Shared bosses are not ready yet. Try again later.";
+  if (notReady(err)) return "This is not ready yet. Try again later.";
   switch (err && err.code) {
     case "open": return "This camp already has a boss. Stop it to start another.";
-    case "alone": return "A boss needs two people. Invite a friend first.";
+    case "alone": return "This needs two people. Invite a friend first.";
     case "bad_boss": return "Choose a boss from the list.";
     case "not_owner": return "Only the person who made the camp can do that.";
-    case "not_found": return "That camp is gone.";
+    case "not_found": return "That is no longer there.";
     default: return groupErrorText(err);
   }
 }

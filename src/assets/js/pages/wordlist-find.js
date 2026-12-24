@@ -315,7 +315,7 @@ export async function openFind(choose, now = "") {
   count.setAttribute("aria-expanded", "false");
   setChosen(chosen, isMix(now) ? mixesOf(getActive()).find((m) => m.id === now) : null);
   d.showModal();
-  const failed = () => { note.textContent = "The lists did not load. Check your connection, then open this again."; };
+  const failed = () => { note.textContent = "This did not load. Check your connection and try again."; };
   let all;
   try { all = await loadLangs(); } catch { failed(); return; }
   if (!sel.options.length) for (const [code, label] of all) sel.add(new Option(label, code));

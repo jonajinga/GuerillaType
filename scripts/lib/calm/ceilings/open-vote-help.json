@@ -3,7 +3,7 @@
   "page": "/board/vote/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 100, "first": 2, "screens": 0.7, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 100, "first": 2, "screens": 0.6, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 54, "first": 2, "screens": 0.4, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 54, "first": 2, "screens": 0.3, "wrapped": 0, "counts": 0, "twice": 0, "depth": 1, "layers": 1 }
   }
 }

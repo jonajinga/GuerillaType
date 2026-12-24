@@ -180,7 +180,7 @@ if (!API) {
     const p = document.getElementById("tt-ranked");
     return p ? { text: p.textContent, ordinary: (document.getElementById("tt-ranked-ordinary") || {}).href || "", stageHidden: document.getElementById("tt-stage").hidden } : null;
   });
-  chk(panel && /not available/.test(panel.text), "ranked mode says ranked runs are not available here", panel && panel.text.trim().slice(0, 80));
+  chk(panel && /not available/i.test(panel.text), "ranked mode says ranked runs are not available here", panel && panel.text.trim().slice(0, 80));
   chk(panel && /mode=words&words=50/.test(panel.ordinary), "and offers the ordinary 50-word test", panel && panel.ordinary);
   chk(panel && panel.stageHidden, "no surface is offered for a ranked run that cannot be submitted");
   chk(await page.evaluate(() => { const c = document.getElementById("tt-caption"); return !c || c.hidden || !/Ranked/.test(c.textContent); }), "and no line says Ranked");
@@ -394,7 +394,7 @@ try {
   await ap.waitForSelector("#tt-ranked-signin", { timeout: 15000 });
   await ap.waitForTimeout(600);
   const sp = await ap.evaluate(() => ({ text: document.getElementById("tt-ranked").textContent, stageHidden: document.getElementById("tt-stage").hidden, ordinary: (document.getElementById("tt-ranked-ordinary") || {}).href || "" }));
-  chk(/Ranked runs need an account/.test(sp.text), "ranked mode says ranked runs need an account, and offers Sign in", sp.text.trim().slice(0, 60));
+  chk(/This needs an account/.test(sp.text), "ranked mode says ranked runs need an account, and offers Sign in", sp.text.trim().slice(0, 60));
   chk(/mode=words&words=50/.test(sp.ordinary), "and offers the ordinary test", sp.ordinary);
   chk(sp.stageHidden, "the surface is not offered for a ranked run");
   chk(anonApi.length === 0, "and no request went to the API", anonApi.map((x) => x.p).join(", "));

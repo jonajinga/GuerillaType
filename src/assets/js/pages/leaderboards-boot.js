@@ -429,7 +429,7 @@ async function loadApi() {
 
 async function load() {
   const mine = ++seq;
-  say("Loading the board…");
+  say("Loading…");
   try {
     const lb = await loadApi();
     const s = spec();
@@ -480,7 +480,7 @@ async function load() {
     el.boardBox.hidden = true;
     el.stand.hidden = true; el.stand.setAttribute("data-painted", "");
     el.play.hidden = true;
-    say(err && err.offline ? "The boards could not be reached. Check the connection and try again." : errorText(err));
+    say(err && err.offline ? "The service could not be reached. Check your connection and try again." : errorText(err));
   }
 }
 
@@ -1380,7 +1380,7 @@ async function boot() {
   if (!document.querySelector('meta[name="gt-api"]')) {
     // Not reachable in a real build (the page is only built with
     // accounts), but a page with no service must not ask it.
-    say("Leaderboards are not available on this version of the site.");
+    say("This is not part of this version of the site.");
     el.controls.hidden = true;
     return;
   }

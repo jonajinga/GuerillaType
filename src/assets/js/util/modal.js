@@ -113,6 +113,7 @@ export function confirmModal({
   /* A list of sentences is drawn as paragraphs, one blank line between. */
   const msgEl = el.querySelector("[data-message]");
   msgEl.textContent = Array.isArray(message) ? message.join("\n\n") : message;
+  msgEl.hidden = !msgEl.textContent;
   msgEl.toggleAttribute("data-paragraphs", Array.isArray(message));
   const okBtn = el.querySelector("[data-ok]");
   const cancelBtn = el.querySelector("[data-cancel]");

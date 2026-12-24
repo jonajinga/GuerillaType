@@ -21,6 +21,8 @@ import { $ } from "../util/dom.js";
 import { discNode } from "../social/person.js";
 import { insigniaInLine } from "../social/rank-tag.js";
 import { setInGroup } from "../social/in-group.js";
+import { iconNode } from "../util/icons.js";
+import { barHtml, barNode } from "../util/figures.js";
 import { endedText, startedText, untilText } from "../social/group-race.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 
@@ -67,7 +69,9 @@ export function mountGroupRace() {
     const ul = document.createElement("ul");
     ul.className = "glist__rows";
     const open = race && !race.ended;
+    let go = null;
     if (race) {
+      const top = Math.max(1, ...(race.members || []).map((m) => m.wpm || 0)) * 1.04;
       for (const m of race.members || []) {
         const li = document.createElement("li");
         li.className = "glist__row person";
@@ -75,19 +79,21 @@ export function mountGroupRace() {
         const l = label(m.me ? `${m.handle} (you)` : m.handle);
         /* Where the rank is written, the picture has no patch (release 252). */
         const written = insigniaInLine(l, m.handle, m.rankNo);
-        li.append(discNode(m.handle, "", m.pic, m.rankNo, { patch: !written }), l, value(memberValue(m, race)));
+        const v = value(memberValue(m, race));
+        /* Typed is a check, with its word for a screen reader. */
+        if (v.textContent === "Typed") v.replaceChildren(iconNode("check"), Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "Typed" }));
+        li.append(discNode(m.handle, "", m.pic, m.rankNo, { patch: !written }), l, v);
+        if (m.wpm > 0) { li.classList.add("bar-row", "bar-row--pic"); li.append(barNode(barHtml(m.wpm, top))); }
         ul.append(li);
       }
       if (race.open) {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.className = "glist__row";
+        /* The page's black button, for the first race that waits (paint). */
+        const a = go = document.createElement("a");
+        a.className = "btn btn--block";
         a.id = `race-type-${group.id}`;
         a.dataset.raceAction = "type";
         a.href = `/practice/?grouprace=${encodeURIComponent(race.id)}`;
-        a.append(label("Type the race"), value(`Open until ${untilText(race.endsAt)}`));
-        li.append(a);
-        ul.append(li);
+        a.textContent = "Type the race";
       }
     }
     if (group.mine && !open) {
@@ -104,13 +110,14 @@ export function mountGroupRace() {
     sec.append(h);
     if (ul.children.length) sec.append(ul);
     /* When the race closes, or that there is none yet. */
-    const note = !race ? "No race yet." : race.ended ? endedText(race.endsAt) : race.typed ? `Open until ${untilText(race.endsAt)}` : "";
+    const note = !race ? "No race yet." : race.ended ? endedText(race.endsAt) : `Open until ${untilText(race.endsAt)}`;
     if (note) {
       const p = document.createElement("p");
       p.className = "glist__footnote";
       p.textContent = note;
       sec.append(p);
     }
+    if (go) sec.append(go);
     return sec;
   }
 
@@ -139,6 +146,8 @@ export function mountGroupRace() {
       const races = Array.isArray(data && data.races) ? data.races : [];
       setInGroup(s.user && s.user.id, races.length);
       list.replaceChildren(...races.map(drawGroup));
+      const first = list.querySelector('[data-race-action="type"]');
+      if (first) first.classList.add("btn--primary");
       none.hidden = races.length > 0;
     } catch (e) {
       if (mine !== seq) return;

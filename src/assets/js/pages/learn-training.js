@@ -61,7 +61,7 @@ async function drawMap() {
   try {
     const j = await (await fetch(`/data/words/${Letters.orderListFor(lang)}.json`)).json();
     T = Letters.trainingState(Array.isArray(j) ? j : (j && j.words) || [], layout, lang, p.preferences, p.letters && p.letters[Letters.progressKey(lang, layout)]);
-  } catch { status.textContent = "Your letters could not be loaded. Try again in a moment."; return; }
+  } catch { status.textContent = "This did not load. Try again later."; return; }
   const { order, rec, target } = T;
   const all = Letters.letterRows(rec, order, target);
   const stage = Letters.currentStage(rec, order, target);

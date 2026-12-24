@@ -1,7 +1,7 @@
 ---
-release: tba-books-mend
+release: 863
 date: 2026-12-24
-order: 9836
+order: 895
 title: "Chapters open in plain letters"
 labels: [library]
 ---

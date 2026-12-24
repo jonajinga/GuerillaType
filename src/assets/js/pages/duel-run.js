@@ -107,8 +107,8 @@ const DUEL = {
   send: (m, id, log) => m.sendDuelRun(id, log),
   errorText: (m, e) => m.inboxErrorText(e),
   back: `<a class="btn btn--primary" href="/you/inbox/">Open your inbox</a>`,
-  notHere: ["Duels are not available here", "Duels are not part of this version of the site."],
-  needAccount: ["Duels need an account", "A duel is between two friends, so the site has to know who is who."],
+  notHere: ["Not available here", "This is not part of this version of the site."],
+  needAccount: ["This needs an account", ""],
   gone: ["This duel is gone", "Its link is not one the site made.", "It was deleted, or one of you blocked the other.", "Its text is not one this version of the site has."],
   closed: (d) => (d.handicap && d.handicap.declined
     ? ["This duel has ended", d.handicap.asked ? "You declined the handicap." : `${d.with || "Your friend"} declined the handicap.`]
@@ -302,8 +302,8 @@ const GROUP_RACE = {
   send: (m, id, log) => m.sendRaceRun(id, log),
   errorText: (m, e) => m.raceErrorText(e),
   back: `<a class="btn btn--primary" href="/camps/race/">Open Camp race</a>`,
-  notHere: ["Camp races are not available here", "Camp races are not part of this version of the site."],
-  needAccount: ["A camp race needs an account", "A camp race is between accounts, so the site knows who typed what."],
+  notHere: ["Not available here", "This is not part of this version of the site."],
+  needAccount: ["This needs an account", ""],
   gone: ["This race is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its camp.", "Its text is not one this version of the site has."],
   closed: (r) => (r.typed
     ? ["You have typed this race", `You typed ${raceSoFar(r)}`]
@@ -334,8 +334,8 @@ const BRACKET = {
   send: async (m, id, log, d) => m.sendBracketRun(id, log, d && d.handicap ? (await import("../social/my-average.js")).browserAverage() : null),
   errorText: (m, e) => m.bracketErrorText(e),
   back: backTo("/bracket/", "Open Bracket"),
-  notHere: ["Brackets are not available here", "Brackets are not part of this version of the site."],
-  needAccount: ["A bracket needs an account", "A bracket is played between accounts, so the site knows who typed what."],
+  notHere: ["Not available here", "This is not part of this version of the site."],
+  needAccount: ["This needs an account", ""],
   gone: ["This duel is gone", "Its link is not one the site made.", "Its bracket was deleted, or you are no longer in its camp.", "Its text is not one this version of the site has."],
   closed: (d) => (d.mine ? ["You have typed this duel", bracketResult(d)] : ["This duel is over", bracketResult(d)]),
   name: (d) => (d && d.group ? `${roundName(d.round, d.rounds)} of the bracket in ${d.group.name}` : "Bracket"),
@@ -352,8 +352,8 @@ const RELAY = {
   /* Only your part of the text, as the service replays it. */
   textOf: (d) => partsOf(rankedText(d.board, d.seed), d.parts)[d.part],
   back: backTo("/relay/", "Open Relay"),
-  notHere: ["Relays are not available here", "Relays are not part of this version of the site."],
-  needAccount: ["A relay needs an account", "A relay is typed by accounts, so the site knows who typed which part."],
+  notHere: ["Not available here", "This is not part of this version of the site."],
+  needAccount: ["This needs an account", ""],
   gone: ["This relay is gone", "Its link is not one the site made.", "It was deleted, or you are no longer in its camp.", "Its text is not one this version of the site has."],
   closed: (d) => (d.ended
     ? ["This relay has ended", d.finished ? `Every part is typed: ${timeText(d.totalMs)} in all.` : "It ended before every part was typed."]
@@ -485,7 +485,7 @@ const OPEN = {
   send: (m, id, log) => m.sendOpenRun(id, log, countNow()),
   errorText: (m, e) => m.inboxErrorText(e),
   back: (d) => `<a class="btn btn--primary" href="/d/${d && d.code ? encodeURIComponent(d.code) : ""}">Open the duel</a>`,
-  notHere: ["Open duels are not available here", "Open duels are not part of this version of the site."],
+  notHere: ["Not available here", "This is not part of this version of the site."],
   needAccount: ["", ""],
   gone: ["This duel is not open", "Its link is not one the site made.", "It may have ended, or its maker has not typed it yet.", "Its text is not one this version of the site has."],
   closed: (d) => (d.mine ? ["You have typed your duel", "Share its link, and see who took it, on the duel's page."]
@@ -677,8 +677,8 @@ const DAILY = {
   back: (d) => (d && d.none
     ? `<a class="btn btn--primary" id="tt-daily-ranked" data-start-key href="${DAILY_RUN_URL}">Type the daily ranked run</a>`
     : `<a class="btn btn--primary" href="/d/">Open Duels</a>`),
-  notHere: ["Today's duel is not available here", "Duels are not part of this version of the site."],
-  needAccount: ["Today's duel needs an account", "It is typed against someone else's run, so the site has to know who you are."],
+  notHere: ["Not available here", "This is not part of this version of the site."],
+  needAccount: ["This needs an account", ""],
   gone: ["Today's duel is gone", "Its link is not one the site made.", "It could not be found. Open Duels to ask for it again.", "Its text is not one this version of the site has."],
   closed: (d) => (d.none
     ? ["No one else has typed today's text yet", "When someone else types it as a ranked run, their run becomes your duel."]
@@ -755,7 +755,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
   function show(title, body, actions = "", extra = "") {
     panel.innerHTML = `
       ${title ? `<h2 class="ranked-panel__title" id="${P}-title">${htmlEscape(title)}</h2>` : ""}
-      <p class="ranked-panel__body" id="${P}-note">${htmlEscape(body)}</p>${extra}
+      ${body ? `<p class="ranked-panel__body" id="${P}-note">${htmlEscape(body)}</p>` : ""}${extra}
       ${actions ? `<p class="ranked-panel__actions">${actions}</p>` : ""}`;
     panel.hidden = false;
     stage.hidden = true;
@@ -813,7 +813,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
        its text is the frozen quote, loaded first. */
     if (/^q-/.test(String(d.board || ""))) {
       const ok = await import("../lb/quote-board.js").then((m) => m.loadQuoteBoards()).catch(() => false);
-      if (!ok) { show(kind.label, `The ${kind.label.toLowerCase()}'s text did not load. Check your connection and try again.`, tryAgain); return null; }
+      if (!ok) { show(kind.label, `This did not load. Check your connection and try again.`, tryAgain); return null; }
     }
     /* A relay's part (release 68) is its own slice of the text. */
     try { text = kind.textOf ? kind.textOf(d) : textOfDuel(d); if (!text) throw new Error("no text"); }

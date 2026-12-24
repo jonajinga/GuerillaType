@@ -63,10 +63,10 @@ export function familyErrorText(err) {
   if (notReady(err)) return WORDS.notReady;
   switch (err && err.code) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "unauthenticated": return "You are signed out. Sign in again to see your families.";
+    case "unauthenticated": return "You are signed out. Sign in again.";
     case "no_family": return WORDS.noFamily;
     case "gone": return WORDS.gone;
-    case "not_found": return "That family is gone.";
+    case "not_found": return "That is no longer there.";
     default: return (err && err.message) || "That did not work. Try again.";
   }
 }

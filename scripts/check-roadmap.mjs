@@ -192,7 +192,7 @@ console.log("\n## U. The service cannot be reached");
   await p.goto(BASE + "/roadmap/", { waitUntil: "load" });
   await loaded(p);
   const s = await p.evaluate(() => ({ state: document.getElementById("roadmap-state").textContent, rows: document.querySelectorAll(".roadmap-row").length }));
-  chk(s.rows === all.length && (copy ? /^This is the list as of [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest could not be loaded\.$/.test(s.state) : s.state === "The roadmap could not be loaded. Try again later."),
+  chk(s.rows === all.length && (copy ? /^This is the list as of [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest could not be loaded\.$/.test(s.state) : s.state === "This did not load. Try again later."),
     "the build's rows stay, with the day the copy was made, or the roadmap says it could not be loaded (49.3 A)", JSON.stringify(s));
   await ctx.close();
 }

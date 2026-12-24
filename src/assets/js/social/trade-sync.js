@@ -172,7 +172,7 @@ export async function whereCoinsAre(waiting) {
   } catch (e) {
     /* A service from before Trades keeps no coins. */
     if (e && e.status === 404) return { where: "here" };
-    return { where: "unknown", text: m ? m.tradeErrorText(e) : "The account service could not be reached. Check the connection and try again." };
+    return { where: "unknown", text: m ? m.tradeErrorText(e) : "The service could not be reached. Check your connection and try again." };
   }
 }
 export const PURSE_WAIT = "Asking your account how many coins you have. One moment.";
@@ -212,7 +212,7 @@ export async function buyQuartersHere(key) {
       return { ok: false, reason: e && e.code === "short" ? "short" : "service", text: m.tradeErrorText(e) };
     }
   } catch {
-    return { ok: false, reason: "service", text: "The account service could not be reached. Check the connection and try again." };
+    return { ok: false, reason: "service", text: "The service could not be reached. Check your connection and try again." };
   }
 }
 

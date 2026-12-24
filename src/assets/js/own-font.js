@@ -154,7 +154,7 @@ export async function saveOwnFont(profileId, file) {
   try {
     await tx("readwrite", (store) => { store.put(record); });
   } catch {
-    return { ok: false, message: "This browser would not keep the font: it may be in a private window, or out of room. Try again in a normal window, or choose a smaller file." };
+    return { ok: false, message: "This browser would not save it. It may be out of room, or set to keep nothing. Choose a smaller file." };
   }
   return { ok: true, record };
 }

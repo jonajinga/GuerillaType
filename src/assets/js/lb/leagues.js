@@ -32,7 +32,7 @@ export function introText(up, down) {
   return `Each Monday I place you on a board of about ${SIZE} typists near your rating. When the week ends, the top ${up} move up a league and the bottom ${down} move down.`;
 }
 export const NOTE = "Others on your board see only your rank, your codename and your best score of the week. Nothing can be sent to you from a board. You can leave in one step.";
-export const SIGNED_OUT = "Weekly leagues need an account.";
+export const SIGNED_OUT = "This needs an account.";
 export const NO_BOARD = "You have no board this week. Each Monday I place everyone who posted a ranked run the week before and has not left the leagues.";
 export const UNLISTED = "You are listed once you post a rated run this week.";
 export const EMPTY = "Nobody on your board has posted a rated run this week yet.";
@@ -63,9 +63,9 @@ export const entryLabel = (e) => `${ordinal(e.rank)} ${e.me ? "You" : e.handle}`
 /* The one line when the page cannot be shown. A service from before
    release 55 answers 404: not ready, said plainly. */
 export function failText(err) {
-  if (err && err.status === 404) return "Weekly leagues are not ready yet. Try again later.";
-  if (err && err.offline) return "The leagues could not be reached. Check the connection and try again.";
-  return "The leagues could not be loaded. Try again later.";
+  if (err && err.status === 404) return "This is not ready yet. Try again later.";
+  if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
+  return "This did not load. Try again later.";
 }
 
 /* When joining or leaving fails. */
