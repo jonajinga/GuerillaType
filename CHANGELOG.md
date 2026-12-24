@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 857: what keeps atoms joined (2026-12-24)
+
+- Chemistry's third unit, Bonds, for age 11 and up (art/stories/bonds.mjs, art/subjects/chemistry-bonds.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-bonds.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
+- The guide no longer lists each unit with its age: it names the two subjects, and a unit's first page gives the age.
+
 ## Release 856: Tonight and The watch in Keep the Fire (2026-12-24)
 
 - Step 4 of plans/keep-the-fire.md, section 33. `night()` in `games/fire-rules.js` takes an optional `plan`; without one it is the short or the long night as before. Proof: the three older ways played on the old file and the new from the same seeds with the same keys, 360 nights and 704,014 events, none different; and parts 3 to 5 of the game's gate print the same figures.
