@@ -16,9 +16,11 @@ export const OWN = Object.freeze({
   gold: { sky: ["#4f97c4", "#c9d8cf", "#ffd796"], haze: "#e3c7a4", on: [1.04, 0.95, 0.83], lamps: 0.12, stars: 0 },
   evening: { sky: ["#3c5c9c", "#d99a92", "#ffb873"], haze: "#c99a94", on: [0.92, 0.75, 0.72], lamps: 0.6, stars: 0.08 },
   dusk: { sky: ["#16234f", "#53508f", "#e08d7c"], haze: "#5f5a8f", on: [0.54, 0.5, 0.7], lamps: 1, stars: 0.5 },
+  /* No air, so no haze: a black sky and hard light. */
+  moon: { sky: ["#04050b", "#070912", "#0c0f1c"], haze: "#8a8e9c", on: [0.86, 0.87, 0.93], lamps: 0.9, stars: 1 },
   night: HOURS.night,
 });
-export const light = (hour, season = "summer") => ({ ...lightOf({ hour, season, own: OWN }), night: hour === "dusk" || hour === "night" });
+export const light = (hour, season = "summer") => ({ ...lightOf({ hour, season, own: OWN }), night: hour === "dusk" || hour === "night" || hour === "moon" });
 
 export const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 

@@ -2,13 +2,13 @@
    (scripts/lib/flash.mjs), each played by itself for twenty seconds at 60
    frames a second with a wrong key now and then:
      node art/course/flash.mjs <the built page> [race|golf] [width] [height] [wpm] [light|dark]
-   PLACE=city names the race's place. SKIP=town,near leaves planes out, to find which one it is.
+   PLACE=city names the race's place, and ROUND=7-9 the holes. SKIP=town,near leaves planes out, to find which one it is.
    It ends with an error at more than two in a second. */
 import { createRequire } from "node:module"; import path from "node:path"; import { counter } from "../../scripts/lib/flash.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright"), [file, game = "race", W = 390, H = 844, wpm = 100, theme = "light", mode = "pro"] = process.argv.slice(2);
 const b = await chromium.launch(process.env.GT_CHROMIUM_PATH ? { executablePath: process.env.GT_CHROMIUM_PATH } : {}), p = await b.newPage({ viewport: { width: +W, height: +H }, colorScheme: theme }); p.on("pageerror", (e) => console.log(String(e.stack).slice(0, 400)));
 await p.route(/^https?:/, (r) => r.abort()); await p.goto("file://" + path.resolve(file)); await p.waitForTimeout(900);
-if (game === "race") { await p.click(`[data-mode="${mode}"]`); if (process.env.PLACE) await p.selectOption("#race-place", process.env.PLACE); await p.waitForTimeout(700); } await p.click(`#${game}-start`); await p.waitForTimeout(250);
+if (game === "race") { await p.click(`[data-mode="${mode}"]`); if (process.env.PLACE) await p.selectOption("#race-place", process.env.PLACE); await p.waitForTimeout(700); } if (game === "golf" && process.env.ROUND) await p.selectOption("#golf-round", process.env.ROUND); await p.click(`#${game}-start`); await p.waitForTimeout(250);
 const out = await p.evaluate(async ({ game, src, wpm, skip }) => {
   const make = new Function(`return (${src})`)(), it = window["__" + game], d = it.d; d.halt(); if (skip) it.road.state.skip = skip; const z = 5, w = d.stage.clientWidth, h = d.stage.clientHeight, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = make(cw, ch, z), secs = 15, every = 60 / ((wpm * 5) / 60); let next = game === "race" ? 115 : 5, k = 0;
   const send = (key) => d.input.dispatchEvent(new KeyboardEvent("keydown", { key, cancelable: true })); let f = 0; const t0 = performance.now();

@@ -18,7 +18,7 @@ export function makeGolfer({ L, own }) {
     const hand = f > 0 ? 90 - 104 * f : 90 + 112 * q, club = f > 0 ? 84 - 164 * f : 84 + 172 * q;
     const r = 50 + (f > 0 ? 15 * f : q * 12), cx = 0, cy = -98; return { hx: cx + Math.cos(hand * D) * r, hy: cy + Math.sin(hand * D) * r, club: club * D, turn: f > 0 ? f : -q };
   }
-  function draw(g, x, y, s, { q = 0, f = 0, face = "determined", nod = 0, joy = 0, t = 0, reduced = false } = {}) {
+  function draw(g, x, y, s, { q = 0, f = 0, face = "determined", nod = 0, joy = 0, t = 0, reduced = false, glass = false } = {}) {
     const p = pose(q, f), tw = p.turn, breath = reduced ? 0 : Math.sin(t * 1.7) * 0.8, hop = joy && !reduced ? Math.abs(Math.sin(t * 7)) * 8 * joy : 0;
     g.save(); g.translate(x, y); g.scale(s, s);
     g.fillStyle = L.night ? "rgba(8,10,30,.4)" : "rgba(34,40,30,.34)"; g.beginPath(); g.ellipse(16, 1, 58, 7, 0, 0, TAU); g.fill();
@@ -37,6 +37,7 @@ export function makeGolfer({ L, own }) {
     g.strokeStyle = paper; g.lineWidth = 2.8; g.beginPath(); g.moveTo(-24 + tw * 4, -113 + breath); g.quadraticCurveTo(8 + tw * 4, -84, 25, -50); g.stroke();
     /* the head */
     const img = head(face) || head("determined"); if (img) { g.save(); g.translate(5 + tw * 5, -139 + breath + Math.abs(tw) * 1.4); g.rotate(nod + tw * 0.05); bustOn(g, img, 80); g.restore(); }
+    if (glass) { const x = 5 + tw * 5, y = -141 + breath, a = g.createRadialGradient(x - 14, y - 18, 6, x, y, 54); a.addColorStop(0, "rgba(255,255,255,.34)"); a.addColorStop(0.5, "rgba(190,220,255,.1)"); a.addColorStop(1, "rgba(190,220,255,.26)"); g.fillStyle = a; g.beginPath(); g.arc(x, y, 53, 0, TAU); g.fill(); g.strokeStyle = "#eef2f8"; g.lineWidth = 2.6; g.stroke(); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 44, 3.5, 4.3); g.stroke(); }
     /* the arms, both to the grip */
     if (joy > 0.4) { g.strokeStyle = fur; g.lineWidth = 15; g.beginPath(); g.moveTo(-31, -103); g.quadraticCurveTo(-58, -112, -53, -152); g.stroke(); } else { g.strokeStyle = fur; g.lineWidth = 14; g.beginPath(); g.moveTo(-31 + tw * 6, -103 + breath); g.quadraticCurveTo((-31 + p.hx) / 2 - 17 + tw * 6, (-103 + p.hy) / 2 + 4, p.hx, p.hy); g.stroke(); }
     g.strokeStyle = fur; g.lineWidth = 14; g.beginPath(); g.moveTo(31 + tw * 6, -103 + breath); g.quadraticCurveTo((31 + p.hx) / 2 + 15 + tw * 5, (-103 + p.hy) / 2 + 5, p.hx + 1, p.hy + 1); g.stroke();
