@@ -1,0 +1,26 @@
+# How computers work: the units, and what they rest on
+
+Asked for on December 24, 2026, by the coordinating session in the place of the owner, who was away: Bits; Logic; Memory; Programs; Networks; The web. For age 11 and up. The unit's keys are digits, brackets, and symbols that any keyboard has.
+
+No company, product, or person is named. No line or caption says that a computer knows, reads, wants, or understands: it keeps patterns, and people's rules say what they stand for.
+
+| Unit | What it teaches | Pages |
+| --- | --- | --- |
+| 1. Bits | 0 and 1; patterns; a byte; the worth of a place; letters, grays, and sounds as numbers | Library of Congress on character sets and on sound; NASA on pixels and binary numbers |
+| 2. Logic | to come | |
+| 3. Memory | to come | |
+| 4. Programs | to come | |
+| 5. Networks | to come | |
+| 6. The web | to come | may want a page on a host that is refused here, w3.org |
+
+## The sources' own mistakes and loose words, so far
+
+- A page of problems writes the top place of a 16-bit number as 65,536. It is 32,768. The sum it gives, 65,535, is right.
+- The same page says that each place is twice the one on its left. It is twice the one on its right, as its own table shows.
+- 8 bits are said to store numbers "up to" 256. They go to 255, and have 256 patterns.
+- One page calls eight digits "8 binary numbers". They are 8 digits, and make one number.
+- One page says that computers "understand", are "fussy", and "only like" on and off. They do none of these.
+- The same page counts "three dark gray pixels" and names four. Four is right.
+- "256 shades of gray between black and white" include black and white.
+- One page calls binary a language. It is a way to write numbers.
+- The letter codes are given as 41 and 61. Those are in base 16: 65 and 97 in everyday counting.

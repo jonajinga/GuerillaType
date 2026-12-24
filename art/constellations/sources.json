@@ -1,6 +1,6 @@
 {
  "about": "Where each line of Star by Star was read. `from` names the works. `second` says when a reader who had not written the line opened the source again and what came of it.",
- "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings. The Great Dog and the Bull were read the same way later that day, and 7 more corrected. The second ten were read the same way on December 24, 2026: 77 of their 90 lines and closing texts were found right, and 13 were corrected.",
+ "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings. The Great Dog and the Bull were read the same way later that day, and 7 more corrected. The second ten were read the same way on December 24, 2026: 77 of their 90 lines and closing texts were found right, and 13 were corrected. The third ten were read the same way later that day: 83 of their 102 lines and closing texts were found right, and 19 were corrected.",
  "works": {
   "H": {
    "title": "Hesiod, The Astronomy, fragments 3 and 4, in Hesiod, the Homeric Hymns, and Homerica (1914)",
@@ -145,6 +145,46 @@
   "NK": {
    "title": "NASA, Messier 22",
    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-22/"
+  },
+  "W": {
+   "title": "Hesiod, Works and Days, lines 564 to 617, in Hesiod, the Homeric Hymns, and Homerica (1914)",
+   "url": "https://www.gutenberg.org/ebooks/348"
+  },
+  "V1": {
+   "title": "Ovid, The Metamorphoses, book 1, fables 3, 4, 8, and 9, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/21765"
+  },
+  "V9": {
+   "title": "Ovid, The Metamorphoses, book 9, fables 1 and 2, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/26073"
+  },
+  "AR": {
+   "title": "Apollonius Rhodius, The Argonautica, books 1, 2, and 4, in English prose (1912)",
+   "url": "https://www.gutenberg.org/ebooks/830"
+  },
+  "NL": {
+   "title": "NASA, What's up, June 2023",
+   "url": "https://science.nasa.gov/resource/whats-up-june-2023-skywatching-tips-from-nasa/"
+  },
+  "NO": {
+   "title": "NASA, Messier 87",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87/"
+  },
+  "NP": {
+   "title": "NASA, Messier 13",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-13/"
+  },
+  "NQ": {
+   "title": "NASA, Messier 77",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-77/"
+  },
+  "NR": {
+   "title": "NASA, Caldwell 63",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-63/"
+  },
+  "NS": {
+   "title": "NASA, Caldwell 92",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-92/"
   }
  },
  "figures": {
@@ -978,6 +1018,454 @@
    "after": {
     "text": "His bright front foot is Alpha Centauri. It is three stars, not one, and they are the nearest to our sun, about four light-years away.",
     "from": "A NJ"
+   }
+  },
+  "Boo": {
+   "lines": [
+    {
+     "text": "Farmers once told the season by Arcturus, his bright star.",
+     "from": "W A"
+    },
+    {
+     "text": "Sixty days after midwinter it rose from the sea at dusk,",
+     "from": "W"
+    },
+    {
+     "text": "and that was the time to prune the vines.",
+     "from": "W"
+    },
+    {
+     "text": "When dawn found it in the sky, the grapes were ripe.",
+     "from": "W"
+    },
+    {
+     "text": "They lay ten days in the sun, and five in the shade,",
+     "from": "W"
+    },
+    {
+     "text": "and on the sixth the juice was drawn off into jars.",
+     "from": "W"
+    },
+    {
+     "text": "Odysseus watched the Herdsman too, to steer his raft by night.",
+     "from": "O5"
+    }
+   ],
+   "after": {
+    "text": "Arcturus is the fourth brightest star in the sky. Its light takes about 37 years to reach us.",
+    "from": "NL"
+   }
+  },
+  "Vir": {
+   "lines": [
+    {
+     "text": "In the first age of the world, no one needed a law or a judge.",
+     "from": "V1"
+    },
+    {
+     "text": "It was always spring, and grain grew in fields no one had plowed.",
+     "from": "V1"
+    },
+    {
+     "text": "Honey dripped from the green oaks.",
+     "from": "V1"
+    },
+    {
+     "text": "In the second age came winter, and people first lived in houses.",
+     "from": "V1"
+    },
+    {
+     "text": "The third was fierce, and quick to go to war.",
+     "from": "V1"
+    },
+    {
+     "text": "The last was the age of iron, and of lies and theft.",
+     "from": "V1"
+    },
+    {
+     "text": "Men dug up iron and gold, and went to war with both.",
+     "from": "V1"
+    },
+    {
+     "text": "One after another the gods went away.",
+     "from": "V1"
+    },
+    {
+     "text": "The last of them to go was the maiden Astraea.",
+     "from": "V1"
+    },
+    {
+     "text": "Some call her Justice, and put the Scales in her hands.",
+     "from": "A"
+    },
+    {
+     "text": "In the sky she holds an ear of wheat,",
+     "from": "A"
+    },
+    {
+     "text": "and at night she still lets people see her.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "Among her stars is a crowd of some 2,000 galaxies. The greatest of them, M87, holds several trillion stars.",
+    "from": "NO"
+   }
+  },
+  "Her": {
+   "lines": [
+    {
+     "text": "Juno grew tired of giving him orders before he tired of them.",
+     "from": "V9"
+    },
+    {
+     "text": "He crushed the lion of Nemea in his arms.",
+     "from": "V9"
+    },
+    {
+     "text": "When he cut a head from the Hydra, two grew in its place,",
+     "from": "V9"
+    },
+    {
+     "text": "but he killed it all the same.",
+     "from": "V9"
+    },
+    {
+     "text": "He beat the boar that laid Arcadia waste,",
+     "from": "V9"
+    },
+    {
+     "text": "and took a great bull by the horns.",
+     "from": "V9"
+    },
+    {
+     "text": "In Thrace there were horses that were fed on human flesh.",
+     "from": "V9"
+    },
+    {
+     "text": "He killed them, and their master too.",
+     "from": "V9"
+    },
+    {
+     "text": "He won a belt worked with gold from the river Thermodon,",
+     "from": "V9"
+    },
+    {
+     "text": "and the apples that a sleepless dragon guarded.",
+     "from": "V9"
+    },
+    {
+     "text": "He drove off the cattle of Geryon, who had three bodies,",
+     "from": "V9"
+    },
+    {
+     "text": "and was not afraid of Cerberus, the dog with three heads.",
+     "from": "V9"
+    },
+    {
+     "text": "For a while he even held up the sky,",
+     "from": "V9"
+    },
+    {
+     "text": "and his neck did not give way.",
+     "from": "V9"
+    }
+   ],
+   "after": {
+    "text": "With binoculars you can find a small patch of light in him. It is M13, a swarm of more than 100,000 stars.",
+    "from": "NP"
+   }
+  },
+  "Aur": {
+   "lines": [
+    {
+     "text": "Erichthonius was an early king of Athens, and he was lame.",
+     "from": "A"
+    },
+    {
+     "text": "He needed an easy way to go about,",
+     "from": "A"
+    },
+    {
+     "text": "so he made the first chariot with four horses.",
+     "from": "A"
+    },
+    {
+     "text": "Zeus so admired his skill that he gave him a place in the sky.",
+     "from": "A"
+    },
+    {
+     "text": "Most old maps show him with a whip, but with no chariot.",
+     "from": "A"
+    },
+    {
+     "text": "A goat leans on his shoulder, and her kids lie on his wrist.",
+     "from": "A"
+    },
+    {
+     "text": "Some say that she is the goat who nursed Zeus.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "The goat is the bright star Capella. The small stars close beside her are the Kids.",
+    "from": "A"
+   }
+  },
+  "Dra": {
+   "lines": [
+    {
+     "text": "Ladon was the dragon who guarded the golden apples.",
+     "from": "AR"
+    },
+    {
+     "text": "They grew in the garden of Atlas,",
+     "from": "AR"
+    },
+    {
+     "text": "where the nymphs sang as they went about their work.",
+     "from": "AR"
+    },
+    {
+     "text": "Then Heracles shot the dragon and took the apples.",
+     "from": "AR"
+    },
+    {
+     "text": "A day later the sailors of the Argo passed that way,",
+     "from": "AR"
+    },
+    {
+     "text": "mad with thirst, and looking for a spring.",
+     "from": "AR"
+    },
+    {
+     "text": "They saw the dragon lying by the trunk of the apple tree.",
+     "from": "AR"
+    },
+    {
+     "text": "He lay quite still, except for the end of his tail.",
+     "from": "AR"
+    },
+    {
+     "text": "There was poison from the Hydra on the arrows,",
+     "from": "AR"
+    },
+    {
+     "text": "and the flies that came to his wounds died there.",
+     "from": "AR"
+    },
+    {
+     "text": "The nymphs were weeping, and held their arms above their heads.",
+     "from": "AR"
+    },
+    {
+     "text": "The nymphs turned to dust when the men came close.",
+     "from": "AR"
+    },
+    {
+     "text": "Orpheus begged them for water. They pitied the men,",
+     "from": "AR"
+    },
+    {
+     "text": "and told them of a spring that Heracles had kicked from a rock.",
+     "from": "AR"
+    }
+   ],
+   "after": {
+    "text": "Thuban, a star in the Dragon's tail, was the pole star when the pyramids of Egypt were new.",
+    "from": "A"
+   }
+  },
+  "UMi": {
+   "lines": [
+    {
+     "text": "The North Star is the tip of the Little Bear's tail.",
+     "from": "A N3"
+    },
+    {
+     "text": "It hardly moves, and the other stars seem to go around it.",
+     "from": "N3"
+    },
+    {
+     "text": "The sailors of Phoenicia steered by the Little Bear,",
+     "from": "A"
+    },
+    {
+     "text": "while the Greeks still looked to the Great Bear.",
+     "from": "A"
+    },
+    {
+     "text": "Then a wise man named Thales, they say,",
+     "from": "A"
+    },
+    {
+     "text": "told the Greeks that the small one was the better guide.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "Homer and Hesiod never speak of the Little Bear. The Greeks had no such constellation until about 600 B.C.",
+    "from": "A"
+   }
+  },
+  "Cep": {
+   "lines": [
+    {
+     "text": "Cepheus was king of the Ethiopians.",
+     "from": "V4"
+    },
+    {
+     "text": "The god Ammon made the king's daughter pay for her mother's words.",
+     "from": "V4"
+    },
+    {
+     "text": "He could only weep, and hold her where she was chained to a rock.",
+     "from": "V4"
+    },
+    {
+     "text": "Perseus said that he would save her if he might marry her,",
+     "from": "V4"
+    },
+    {
+     "text": "and the king said yes, and promised him the kingdom too.",
+     "from": "V4"
+    }
+   ],
+   "after": {
+    "text": "The pole of the sky moves slowly among the stars. About the year 7500 it will be near Alderamin, the king's brightest star.",
+    "from": "A"
+   }
+  },
+  "Cet": {
+   "lines": [
+    {
+     "text": "There was a roar from the sea, and a monster raised its head.",
+     "from": "V4"
+    },
+    {
+     "text": "It drove the water before it, as a ship does with its bow.",
+     "from": "V4"
+    },
+    {
+     "text": "Perseus flew up, and it struck at his shadow.",
+     "from": "V4"
+    },
+    {
+     "text": "Then he dropped on its back, as an eagle takes a snake.",
+     "from": "V4"
+    },
+    {
+     "text": "It reared, and dived, and turned about like a hunted boar.",
+     "from": "V4"
+    },
+    {
+     "text": "The spray wet his wings, and he dared not trust them any longer.",
+     "from": "V4"
+    },
+    {
+     "text": "He held to a rock with his left hand,",
+     "from": "V4"
+    },
+    {
+     "text": "and drove his sword into the monster again and again.",
+     "from": "V4"
+    },
+    {
+     "text": "All along the shore, the people shouted for joy.",
+     "from": "V4"
+    }
+   ],
+   "after": {
+    "text": "In the Sea Monster is M77, a galaxy with a very bright heart, where a great black hole is drawing matter in.",
+    "from": "NQ"
+   }
+  },
+  "Aqr": {
+   "lines": [
+    {
+     "text": "Some say that the Water Bearer is Deucalion.",
+     "from": "A"
+    },
+    {
+     "text": "In his time a flood covered all but the top of one mountain.",
+     "from": "V1"
+    },
+    {
+     "text": "People rowed where they had plowed, and caught fish in the elms.",
+     "from": "V1"
+    },
+    {
+     "text": "Dolphins swam in the woods, and wolves among the sheep.",
+     "from": "V1"
+    },
+    {
+     "text": "Birds looked for land until they fell into the sea.",
+     "from": "V1"
+    },
+    {
+     "text": "One little boat came to rest on Mount Parnassus,",
+     "from": "V1"
+    },
+    {
+     "text": "with Deucalion in it, and Pyrrha his wife.",
+     "from": "V1"
+    },
+    {
+     "text": "Triton blew his great shell, and the waters turned back.",
+     "from": "V1"
+    },
+    {
+     "text": "There was no one left on earth but those two,",
+     "from": "V1"
+    },
+    {
+     "text": "and Deucalion wept to find it so quiet.",
+     "from": "V1"
+    }
+   ],
+   "after": {
+    "text": "In the Water Bearer is the Helix, a ring of gas thrown off by a dying star. It looks nearly half as wide as the full moon, but it takes binoculars and a dark sky to see it.",
+    "from": "NR"
+   }
+  },
+  "Car": {
+   "lines": [
+    {
+     "text": "The Keel is a part of the Argo, the ship that Jason sailed.",
+     "from": "A"
+    },
+    {
+     "text": "Athena had set in her a beam of oak that could speak.",
+     "from": "AR A"
+    },
+    {
+     "text": "Two rocks in the sea crashed together, and stood in her way.",
+     "from": "AR"
+    },
+    {
+     "text": "The crew sent a dove between them, to see if it would live,",
+     "from": "AR"
+    },
+    {
+     "text": "and the rocks took only the ends of its tail.",
+     "from": "AR"
+    },
+    {
+     "text": "Then they rowed, and the sea threw them back.",
+     "from": "AR"
+    },
+    {
+     "text": "Athena held off one rock with her hand and pushed the ship on,",
+     "from": "AR"
+    },
+    {
+     "text": "and the two rocks have never moved since.",
+     "from": "AR"
+    }
+   ],
+   "after": {
+    "text": "Among her stars is the Carina Nebula. In it is Eta Carinae, whose largest star gives out 5 million times as much light as the sun.",
+    "from": "NS"
    }
   }
  }

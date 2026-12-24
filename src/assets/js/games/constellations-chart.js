@@ -48,7 +48,9 @@ export function drawChart(canvas, { size, side = 1, dark = true, found = {}, nex
       if (![-1, 1].every((s) => Math.hypot(x + s * tw - c, Math.abs(y - c) + th) < R - 4) || laid.some((b) => Math.abs(b[0] - x) < b[2] + tw + 4 && Math.abs(b[1] - y) < th * 2.1)) continue;
       const over = every.filter((p) => Math.abs(p[0] - x) < tw && Math.abs(p[1] - y) < th).length + far * 0.5; if (!best || over < best[2]) best = [x, y, over];
     }
-    const [x, y] = best || [mx, B + th * 1.5]; laid.push([x, y, tw]); g.strokeStyle = K.page; g.lineWidth = 4; g.strokeText(f.name, x, y); g.fillStyle = found[f.con] ? K.name : K.next; g.fillText(f.name, x, y);
+    /* Where there is no room, no name: pressing a figure says it. */
+    if (!best) continue;
+    const [x, y] = best; laid.push([x, y, tw, f.con]); g.strokeStyle = K.page; g.lineWidth = 4; g.strokeText(f.name, x, y); g.fillStyle = found[f.con] ? K.name : K.next; g.fillText(f.name, x, y);
   }
-  return { at: (x, y) => { let best = null, far = R * 0.16; for (const f of mine) { const d = Math.min(...f.stars.map((s) => { const p = at(s[0], s[1]); return Math.hypot(p[0] - x, p[1] - y); })); if (d < far) { far = d; best = f; } } return best; } };
+  return { names: laid, at: (x, y) => { let best = null, far = R * 0.16; for (const f of mine) { const d = Math.min(...f.stars.map((s) => { const p = at(s[0], s[1]); return Math.hypot(p[0] - x, p[1] - y); })); if (d < far) { far = d; best = f; } } return best; } };
 }

@@ -49,10 +49,11 @@ function words() {
   const found = foundNow(), n = Object.keys(found).length;
   word.textContent = alone() ? `Start with ${inLine(figure())}` : today() ? `Start with ${inLine(dayFigure())}` : "Start";
   $("sbs-found").innerHTML = short(`${n}/${FIGURES.length}`, `${n} of ${FIGURES.length} constellations found`);
-  /* The list holds what has been found and the next three, so that the page
-     does not grow with the sky. The rest are on the chart, and All opens them
-     here for whoever cannot use a picture. */
-  const near = ORDER.filter((c) => !found[c]).slice(0, 3), rows = whole ? ORDER : ORDER.filter((c) => found[c] || near.includes(c));
+  /* The list holds the next three and up to six of those found, the ones
+     with a star in haze first, so that the page does not grow with the sky.
+     The rest are on the chart, and All opens them here for whoever cannot
+     use a picture. */
+  const near = ORDER.filter((c) => !found[c]).slice(0, 3), hazy = (c) => found[c].c < lines[c], mine = ORDER.filter((c) => found[c]).sort((a, b) => hazy(b) - hazy(a)).slice(0, 6), rows = whole ? ORDER : ORDER.filter((c) => mine.includes(c) || near.includes(c));
   list.innerHTML = rows.map((c) => { const f = found[c]; return `<li><button type="button" data-con="${c}"><span>${nameOf(c)}</span><small>${f ? `${short(`${f.c}/${lines[c]}`, `${f.c} of ${lines[c]} stars clear`)}<b>${speedText(f.w)}</b>` : short(`0/${lines[c]}`, `${lines[c]} stars, not found yet`)}</small></button></li>`; }).join("");
   all.hidden = rows.length === ORDER.length;
 }
