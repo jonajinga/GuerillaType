@@ -10,6 +10,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The flag is fourteen strips that rise, fall, and lean in turn. Fireflies come out on summer nights. `data-wind` makes everything in the air move more.
 - A part of the camp whose drawing has not changed is left alone, so a wink no longer starts the others again.
 - Only the fire is drawn by script. On a phone's page with the processor slowed four times, the page's thread is about 1 percent busy with it.
+- The test of whether a device keeps up looks at one frame in eight, not at every one. Looking at each made the page's thread work, and that work was what it found: with the processor slowed four times, a phone's page was judged too slow for a scene it can show.
 - The gate `footer`, part F, compares the fire's pictures: in view, at rest while a run is on, with less motion, and with no worker.
 
 ## Release 853b: a child's place has only its own settings (2026-12-24)

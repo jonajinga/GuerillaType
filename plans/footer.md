@@ -66,7 +66,7 @@ The scene is about 800 elements. An hour's change takes some 7 ms on the build m
 | 390 px, clear, snow, or rain, slowed four times | 17 ms | 17 ms | 21 to 26% |
 | Out of view | 17 ms | 17 ms | 1 to 4% |
 
-Before this work the slowed phone in snow took 35 percent, and 1440 px in snow had a middle frame of 33 ms. Every loop stops when the camp leaves the window and when the page is hidden. The script watches 60 frames; if more than a quarter are late, the scene stands still and the visit remembers it. On this machine, which has no graphics chip, it does so in snow at 1440 px. A real phone is still to be tried.
+Before this work the slowed phone in snow took 35 percent, and 1440 px in snow had a middle frame of 33 ms. Every loop stops when the camp leaves the window and when the page is hidden. The script watches 20 frames, one in about eight; if more than a quarter are late, the scene stands still and the visit remembers it. On this machine, which has no graphics chip, it does so in snow at 1440 px. A real phone is still to be tried.
 
 `node art/footer/camp/check.cjs` holds the board to this: 13,824 lights, where the lowest contrast of any word is 5.51 to 1, and 300 states, with no word cut, no sign over another, every target 44 px or more, every group closed at the start, no move when the drawing comes, and no letter taken unasked.
 

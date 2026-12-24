@@ -166,24 +166,25 @@ async function boot() {
    the scene would be drawn where nobody sees it, at the keys' expense. */
 const busy = () => root.classList.contains("gx-lock") || document.body.hasAttribute("data-running");
 
-/* When the camp may move. It counts 60 frames once they have settled; when
-   more than a quarter come late, the scene stands still, and the visit
-   remembers it. */
+/* When the camp may move. It looks at one frame in about eight, 20 times;
+   when more than a quarter come late, the scene stands still, and the visit
+   remembers it. It must look seldom: the scene asks nothing of the page's
+   own thread, so a look at every frame was itself the load it found, and a
+   slow phone was kept from a scene it could show. */
 function watch(seen, stilled) {
-  let inView = false, moving = null, raf = 0, last = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
-  const frame = (t) => {
-    if (last && ++n > 20 && t - last > 26) late++;
-    last = t;
-    if (n < 80) { raf = requestAnimationFrame(frame); return; }
-    judged = true; raf = 0;
-    if (late > 15) { foot.setAttribute("data-still", ""); keep(STILL, "1"); stilled(); }
-  };
+  let inView = false, moving = null, raf = 0, wait = 0, n = 0, late = 0, judged = foot.toggleAttribute("data-still", kept(STILL) === "1");
+  const look = () => { raf = requestAnimationFrame((a) => { raf = requestAnimationFrame((b) => {
+    if (++n > 4 && b - a > 36) late++;
+    if (n < 24) { wait = setTimeout(look, 120); return; }
+    judged = true;
+    if (late > 5) { foot.setAttribute("data-still", ""); keep(STILL, "1"); stilled(); }
+  }); }); };
   const set = () => {
     const on = inView && !document.hidden && !busy();
     if (on === moving) return;
     moving = on; seen(on);
-    foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); raf = last = 0;
-    if (on && !judged && !reducedMotion()) { n = late = 0; raf = requestAnimationFrame(frame); }
+    foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); clearTimeout(wait);
+    if (on && !judged && !reducedMotion()) { n = late = 0; look(); }
   };
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; set(); }).observe(foot);
   const busier = new MutationObserver(set);
