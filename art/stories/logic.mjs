@@ -184,10 +184,10 @@ export const story = {
       b(0, 7, { view: "chip" }, "No paw presses a transistor. The electricity of a bit turns it on or off, and it has no moving parts.", "", "turn"),
       b(0, 11, { view: "pair" }, "Some transistors are turned on by a 1, and some are turned off by it, like the two kinds of button. A NOT gate can be made with only 2. A chip as small as a thumbnail can hold billions.", "", "pop")] },
     { lines: ["Brackets come first: NOT (1 AND 0) = NOT 0 = 1."], beats: [
-      b(0, 6, { view: "nesta" }, "First do what is in the brackets. 1 and 0 go into the AND gate, and 0 comes out.", "", "turn"),
+      b(0, 6, { view: "nesta" }, "The brackets stand around 1 AND 0, so do that first. 1 and 0 go into the AND gate, and 0 comes out.", "", "turn"),
       b(0, 11, { step: 1 }, "Then that 0 goes into the NOT gate, and 1 comes out.", "", "bright")] },
     { lines: ["Move the brackets, and it changes: (NOT 1) AND 0 = 0."], beats: [
-      b(0, 7, { view: "nestb", step: 0 }, "Now the NOT gate comes first, because it is in the brackets. The 1 goes in, and 0 comes out.", "", "turn"),
+      b(0, 7, { view: "nestb", step: 0 }, "Now the brackets stand around NOT 1, so the NOT gate comes first. The 1 goes in, and 0 comes out.", "", "turn"),
       b(0, 11, { step: 1 }, "That 0 and the other 0 go into the AND gate, and 0 comes out. The bits were the same, and the answer is not.", "", "low")] },
     { lines: ["Gates can add bits, and in binary 1 + 1 = 10 (two)."], beats: [
       b(0, 3, { view: "sums", step: 0 }, "Here are all 4 sums of two bits. The left digit is 1 only when both bits are 1, so an AND gate can make it.", "", "turn"),
