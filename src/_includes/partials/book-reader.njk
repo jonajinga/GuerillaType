@@ -247,7 +247,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     {%- for para in about.paras %}
     <p>{{ para | safe }}</p>
     {%- endfor %}
-    {% if not about.ours %}<p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>{% endif %}
+    {% if not about.ours %}<p class="book-about__credit">From the <a href="{{ book.source.url }}">Standard Ebooks edition</a>.</p>{% endif %}
   </div>
 </dialog>
 {%- endif %}

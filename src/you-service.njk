@@ -62,7 +62,6 @@
   <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
 
   {%- set serviceHelp = [
-    ["Service points", "One for each second you type, less one for each percent of accuracy under 100. Every kind of typing earns them."],
     ["Milestones", "Every " + (service.milestonePoints | num) + " points in a week is a milestone, worth " + service.milestoneCoins + " GuerillaCoin, up to " + service.weekCoinCap + " coins a week."],
     ["Counted here", "In your browser, from your profile. Export CSV downloads every run and week."]
   ] %}

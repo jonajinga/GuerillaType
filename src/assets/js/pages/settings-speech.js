@@ -72,7 +72,7 @@ export function mountSpeechSettings({ signal } = {}) {
       voiceSel.disabled = true;
     } else {
       voiceHint.removeAttribute("data-tip");
-      voiceHint.textContent = `The voices on this device for ${name}, the language of your word list. Each language keeps its own choice.`;
+      voiceHint.textContent = "";
       voiceSel.disabled = false;
     }
   }
