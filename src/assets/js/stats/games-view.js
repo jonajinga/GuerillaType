@@ -15,6 +15,7 @@
    kept before 8 November has no accuracy recorded. Text only, through
    textContent. */
 import { inUnit } from "../util/speed-unit.js";
+import { lastedText } from "../games/lasted.js";
 
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -24,6 +25,7 @@ export function modeRow(m) {
   const at = typeof m.lastPlayedAt === "string" && !isNaN(Date.parse(m.lastPlayedAt)) ? m.lastPlayedAt : null;
   return {
     best: num(m.highScore),
+    longest: num(m.bestSeconds),
     rounds: Math.round(num(m.rounds)),
     wins: Math.round(num(m.wins)),
     at,
@@ -103,7 +105,9 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     wrap.setAttribute("role", "region");
     wrap.setAttribute("aria-labelledby", head.id);
     const table = make("table", "chart-table game-stats__table");
-    const cols = ["Mode", ...(game.scores === false ? [] : ["Best score"]), "Rounds", ...(game.wins ? ["Wins"] : []), "Last played"];
+    /* A mode that keeps its longest round as well (Fireworks' Endless). */
+    const timed = rows.some((r) => r.mode.times);
+    const cols = ["Mode", ...(game.scores === false ? [] : ["Best score"]), ...(timed ? ["Longest"] : []), "Rounds", ...(game.wins ? ["Wins"] : []), "Last played"];
     const thead = make("thead");
     const htr = make("tr");
     cols.forEach((c, i) => {
@@ -121,6 +125,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
       const score = !row.best ? "None yet" : game.id === "race" ? speedText(row.best, unit) : Math.round(row.best).toLocaleString();
       const cells = [
         ...(game.scores === false ? [] : [score]),
+        ...(timed ? [!mode.times ? "Not timed" : row.longest ? lastedText(row.longest) : "None yet"] : []),
         row.rounds.toLocaleString(),
         ...(game.wins ? [row.wins.toLocaleString()] : []),
         row.at ? dateText(row.at) : "Not recorded",
