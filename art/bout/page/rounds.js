@@ -26,7 +26,7 @@ export function room({ game, size, pace, order = [], leadMs = 2600, seed = Math.
 const count = (w) => [...w].length;
 /* What a boss round tells the new stage and its sound, for the player's own seat. */
 function tellBoss({ stage: S, sound, end, raid }) {
-  let over = false, since = 0;
+  let over = false, since = 0, due = 0;
   S.onLand = (s) => { if (s.eaten) return; if (!s.last) { sound().hit(0.2, false); return; } if (s.p.i !== 0 && raid) sound().hit(0.1); else { sound().hit(s.big); if (s.counter) sound().counter(); sound().hurt(s.big); } };
   S.onBreak = () => sound().broke();
   return {
@@ -34,7 +34,7 @@ function tellBoss({ stage: S, sound, end, raid }) {
     on(name, d, battle) {
       const s = battle.s; if (over) return;
       if (name === "arrive") { since = s.t; if (!raid && d.boss) { S.show(d.boss.id).then(() => { if (over) return; S.arrive(); sound(d.boss.id).arrive(); }); } else { S.arrive(); sound().arrive(); } }
-      if (name === "wind") { S.wind(); sound().wind(d.ms / 1000); }
+      if (name === "wind") { due = s.t + d.ms + 700; S.wind(); sound().wind(d.ms / 1000); }
       if (name === "guard") { S.guard(0); sound().guard(); if (!raid) sound().roar(); }
       if (name === "hit") { const hp = Math.max(0, s.hp / s.hpMax); S.hit(0, { text: [...s.word], combo: d.combo, counter: d.counter, hp }); sound().word(count(s.word), d.combo); }
       if (name === "heal") { S.heal(); sound().heal(); }
@@ -45,7 +45,7 @@ function tellBoss({ stage: S, sound, end, raid }) {
     },
     frame(battle) {
       const s = battle.s, hp = s.hp / s.hpMax, T = battle.times, id = battle.boss().id; if (over || !S.beast) return {};
-      if (s.phase === "fight") { S.typed(0, s.word ? [...s.word].slice(0, s.typed).join("") : "", s.combo); if (s.guard) S.guarding(0, s.guarded / count(s.guard)); if (!s.wind && !s.stagger && ["wind", "dazed"].includes(S.beast.pose)) S.rest(); }
+      if (s.phase === "fight") { S.typed(0, s.word ? [...s.word].slice(0, s.typed).join("") : "", s.combo); if (s.guard) S.guarding(0, s.guarded / count(s.guard)); /* In a raid the strike falls on the others though you have guarded, so it stays wound up until then. */ if (!s.wind && !s.stagger && ["wind", "dazed"].includes(S.beast.pose) && !(raid && S.beast.pose === "wind" && s.t < due)) S.rest(); }
       const angry = Math.min(1, (1 - hp) * 1.15); sound().anger(angry);
       return { windAt: s.wind ? Math.min(1, s.winding / s.windMs) : 0, bite: id === "back" ? Math.min(1, s.bite / T.bite) : 0, idle: id === "slow" && s.phase === "fight" ? Math.min(1, s.idle / T.patience) : 0, clock: s.phase === "fight" ? Math.min(1, s.clock / s.span) : 0, angry };
     },

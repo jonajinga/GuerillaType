@@ -9,7 +9,7 @@ const real = window.fetch; window.fetch = (u, o) => (String(u).endsWith("/data/w
 const $ = (id) => document.getElementById(id), coarse = matchMedia("(pointer: coarse)").matches, HEART = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17C4 12.500 2 9.500 2 6.500A4.200 4.200 0 0110 4.600 4.200 4.200 0 0118 6.500C18 9.500 16 12.500 10 17z"/></svg>';
 const GAMES = {
   boss: { title: "Boss Battle", place: "The drowned lock", where: "lock", rule: "Type words to hit it. When it winds up, finish your word or type the guard word.", make: (el, o) => createBattleStage(el, { players: PEOPLE.slice(0, 1), ...o }), round: soloRound, won: "You won", lost: "You were beaten" },
-  raid: { title: "Boss raid", place: "The mountain's forge", where: "forge", rule: "Hit the boss together. Type rally to bring back a friend.", make: (el, o) => createBattleStage(el, { players: PEOPLE.slice(0, 4), ...o }), round: raidRound, won: "The raid is won", lost: "The party is down" },
+  raid: { title: "Boss raid", place: "The mountain's forge", where: "forge", rule: "Hit the boss together. Type rally to bring back a friend.", make: (el, o) => createBattleStage(el, { players: PEOPLE.slice(0, 4), top: () => 52, ...o }), round: raidRound, won: "The raid is won", lost: "The party is down" },
   tug: { title: "Tug of War", place: "The ford", where: "ford", rule: "Two sides, one rope. Land a word before each beat.", make: (el, o) => createTugStage(el, { place: TUGS[tugAt][0], players: PEOPLE.slice(0, 6), ...o }), round: tugRound, won: "Your side wins", lost: "Their side wins" },
 };
 /* Tug of War's three places, and the sound of each. */

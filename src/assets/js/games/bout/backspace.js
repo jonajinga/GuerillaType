@@ -67,7 +67,7 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
   const POSES = {
     idle: () => ({ x: 0, y: 0, rot: 0, lid: 0.24 - anger * 0.12, brow: anger * 0.8, fin: 0.35 + anger * 0.35, coil: 0, rise: 0, heat: anger * 0.35 }),
     wind: () => ({ x: 34, y: -22, rot: 0.15, lid: 0.02, brow: 1, fin: 1, coil: 1, rise: 0, heat: 0.55 + wind * 0.45 }),
-    strike: () => ({ x: -88, y: 70, rot: -0.14, lid: 0, brow: 1, fin: 1, coil: -0.7, rise: 0, heat: 1 }),
+    strike: () => ({ x: -58, y: 46, rot: -0.1, lid: 0, brow: 1, fin: 1, coil: -0.7, rise: 0, heat: 1 }),
     dazed: () => ({ x: -18, y: 56, rot: -0.2, lid: 0.72, brow: -0.8, fin: 0, coil: 0.3, rise: 0, heat: 0 }),
     reel: () => ({ x: 60, y: -30, rot: 0.28, lid: 0.9, brow: -0.6, fin: 0.9, coil: 0.8, rise: 0, heat: 0 }),
     fall: () => ({ x: -10, y: 190, rot: -0.44, lid: 1, brow: -0.6, fin: 0, coil: 0.2, rise: -1.25, heat: 0 }),
@@ -140,10 +140,10 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
   return {
     armor: A, body, get t() { return t; }, get heat() { return body.get("heat"); },
     get pose() { return pose; },
-    to(name) { pose = name; if (name === "strike") body.kick({ x: -300, y: 160 }); if (name === "reel") body.kick({ x: 150, rot: 0.5 }); },
+    to(name) { pose = name; if (name === "strike") body.kick({ x: -180, y: 100 }); if (name === "reel") body.kick({ x: 150, rot: 0.5 }); },
     set({ anger: a = anger, bite: b = bite, wind: w = wind }) { anger = a; bite = b; wind = w; },
     /* Struck: how hard, 0 to 1. */
-    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1 || pose === "fall") return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 1.2) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; body.kick({ x: 230 * k, rot: 1.5 * k, y: -80 * k, jaw: 1.5 * k, fin: 2 * k }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
+    struck(q, k) { flush = Math.max(flush, 0.35 + k * 0.65); if (q) q.shove = 1; if (reduced || k < 0.1 || pose === "fall" || pose === "strike") return; /* a quick typist's blows push it once, not back and forth */ const fresh = Math.min(1, (t - hitAt) / 1.2) ** 2; hitAt = t; k *= 0.15 + 0.6 * fresh; body.kick({ x: 230 * k, rot: 1.5 * k, y: -80 * k, jaw: 1.5 * k, fin: 2 * k }); if (fresh > 0.9 && k > 0.4) shut = 0.7; },
     snap() { body.set({}); body.kick({ jaw: -14, rot: -0.7, x: -60 }); body.s.jaw.to = 0; open = -0.25; },
     /* Made ahead, in a frame that is left out on a slow machine. */
     prep() { lite = true; N = 8; HEADK(A.key("head")); BACKK(A.key("back")); },
@@ -153,7 +153,7 @@ export function createBackspace({ scale = 1, seed = 11, reduced = false } = {}) 
     step(dt) {
       t += dt; const p = (POSES[pose] || POSES.idle)(); flush = Math.max(0, flush - dt * 4.5); shut = Math.max(0, shut - dt * 5); open = Math.min(0, open + dt);
       blink -= dt; if (blink < 0) { blink = 2 + r() * 4; shut = 1; }
-      p.jaw = pose === "strike" ? 1.05 : pose === "wind" ? 0.4 + wind * 0.3 : pose === "reel" ? 0.4 : pose === "dazed" ? 0.36 : pose === "fall" ? 0.4 : open < 0 ? 0 : 0.05 + bite * 0.62;
+      p.jaw = pose === "strike" ? 0.85 : pose === "wind" ? 0.4 + wind * 0.3 : pose === "reel" ? 0.4 : pose === "dazed" ? 0.36 : pose === "fall" ? 0.4 : open < 0 ? 0 : 0.05 + bite * 0.62;
       body.go(p); /* out like a whip, back like a crane */ const hit = pose === "strike"; const down = pose === "fall"; for (const n of ["x", "y"]) { body.s[n].stiff = hit ? 210 : down ? 0.8 : 3.4; body.s[n].damp = hit ? 24 : down ? 1.8 : 3.8; } /* its jaw opens slowly and shuts at once, the one time */ body.s.jaw.stiff = open < 0 ? 120 : 34; body.s.jaw.damp = open < 0 ? 18 : 11; body.s.rise.stiff = down ? 0.42 : 4; body.s.rise.damp = down ? 1.3 : 4; body.s.rot.stiff = hit ? 90 : 9; body.s.rot.damp = hit ? 17 : 6;
       body.step(dt, reduced); A.step(dt);
     },

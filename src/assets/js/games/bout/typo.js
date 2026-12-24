@@ -37,7 +37,7 @@ export function createTypo({ scale = 1, seed = 31, reduced = false } = {}) {
   return {
     armor: A, body, get heat() { return body.get("heat"); }, get pose() { return pose; }, get flush() { return flush; }, get breath() { return Math.sin(t); },
     to(name) { pose = name; if (name === "strike") body.kick({ x: -150, reach: 3 }); if (name === "reel") body.kick({ x: 140, fat: -0.8 }); }, set({ anger: a = anger, wind: w = wind }) { anger = a; wind = w; },
-    struck(q, k) { flush = 0.4 + k * 0.6; if (q) q.shove = 1; if (reduced || k < 0.1 || pose === "fall") return; const fresh = Math.min(1, (t - hitAt) / 1.2) ** 2; hitAt = t; k *= 0.2 + 0.7 * fresh; body.kick({ x: 130 * k, fat: -1 * k, y: 40 * k }); /* its eyes are large and pale, so a blow does not make them blink */ },
+    struck(q, k) { flush = 0.4 + k * 0.6; if (q) q.shove = 1; if (reduced || k < 0.1 || pose === "fall" || pose === "strike") return; const fresh = Math.min(1, (t - hitAt) / 1.2) ** 2; hitAt = t; k *= 0.2 + 0.7 * fresh; body.kick({ x: 130 * k, fat: -1 * k, y: 40 * k }); /* its eyes are large and pale, so a blow does not make them blink */ },
     /* Fed by a wrong key. */
     swell() { if (!reduced) body.kick({ fat: 0.9 }); }, lookAt(v) { body.s.look.to = v; }, enter(v = 0) { body.set({ rise: v }); },
     step(dt) { t += dt; flush = Math.max(0, flush - dt * 4.5); shut = Math.max(0, shut - dt * 5); blink -= dt; if (blink < 0) { blink = 2 + r() * 4; shut = 1; } body.go((POSES[pose] || POSES.idle)()); const hit = pose === "strike"; for (const k of ["x", "lean", "reach"]) { body.s[k].stiff = hit ? 170 : 7; body.s[k].damp = hit ? 21 : 5; } body.s.rise.stiff = pose === "fall" ? 0.8 : 4; body.s.rise.damp = pose === "fall" ? 1.8 : 4; body.step(dt, reduced); A.step(dt); },

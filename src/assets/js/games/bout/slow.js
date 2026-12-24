@@ -35,7 +35,7 @@ export function createSlow({ scale = 1, seed = 47, reduced = false } = {}) {
   return {
     armor: A, body, get heat() { return body.get("heat"); }, get pose() { return pose; }, get flush() { return flush; }, get breath() { return Math.sin(t * 0.8); },
     to(name) { pose = name; if (name === "strike") body.kick({ x: -420 }); if (name === "reel") body.kick({ x: 150, rot: 0.6 }); }, set({ anger: a = anger, wind: w = wind, idle: i = idle }) { anger = a; wind = w; idle = i; },
-    struck(q, k) { flush = 0.4 + k * 0.6; if (q) q.shove = 1; if (reduced || k < 0.1 || pose === "fall") return; const fresh = Math.min(1, (t - hitAt) / 1.2) ** 2; hitAt = t; k *= 0.2 + 0.7 * fresh; body.kick({ x: 160 * k, y: 40 * k, rot: 0.7 * k }); }, lookAt(v) { body.s.look.to = v; }, enter() { body.set({ down: 0 }); },
+    struck(q, k) { flush = 0.4 + k * 0.6; if (q) q.shove = 1; if (reduced || k < 0.1 || pose === "fall" || pose === "strike") return; const fresh = Math.min(1, (t - hitAt) / 1.2) ** 2; hitAt = t; k *= 0.2 + 0.7 * fresh; body.kick({ x: 160 * k, y: 40 * k, rot: 0.7 * k }); }, lookAt(v) { body.s.look.to = v; }, enter() { body.set({ down: 0 }); },
     step(dt) { t += dt; flush = Math.max(0, flush - dt * 4.5); body.go((POSES[pose] || POSES.idle)()); const hit = pose === "strike"; for (const k of ["x", "y", "rot"]) { body.s[k].stiff = hit ? 190 : 5; body.s[k].damp = hit ? 23 : 4.6; } body.step(dt, reduced); A.step(dt); },
     draw(g) {
       const br = reduced ? 0 : Math.sin(t * 0.8), down = body.get("down"), dy = down * 46 - br * 2, sway = reduced ? 0 : Math.sin(t * 0.4) * 5; g.lineCap = g.lineJoin = "round"; g.fillStyle = "rgba(8,14,18,.42)"; ell(g, 10, 4, 236, 20);

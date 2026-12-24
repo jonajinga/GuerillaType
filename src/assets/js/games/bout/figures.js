@@ -29,7 +29,7 @@ export function createFigure(figureOf, { px, turn = "right", warm = [255, 170, 9
   return { ready, get(view, pose, face) { return (last = kept.get(id(view, pose, face)) || kept.get(id(view, "sit", face)) || kept.get(id(view, pose, "calm")) || last); } };
 }
 /* The G board as it is held up against a blow: the mark's own, paper and ink. */
-export function board(px) {
-  const cv = canvas(px * 1.5, px * 0.66), c = cv.getContext("2d"), w = cv.width, h = cv.height, r = h * 0.14; c.fillStyle = "#14110f"; c.beginPath(); c.roundRect(0, 0, w, h, r); c.fill(); c.fillStyle = "#f4eddc"; c.beginPath(); c.roundRect(h * 0.05, h * 0.05, w - h * 0.1, h * 0.84, r * 0.8); c.fill(); c.fillStyle = "#cbbfa4"; c.fillRect(h * 0.1, h * 0.84, w - h * 0.2, h * 0.05);
+export function board(px, paper = "#f4eddc") {
+  const cv = canvas(px * 1.5, px * 0.66), c = cv.getContext("2d"), w = cv.width, h = cv.height, r = h * 0.14; c.fillStyle = "#14110f"; c.beginPath(); c.roundRect(0, 0, w, h, r); c.fill(); c.fillStyle = paper; c.beginPath(); c.roundRect(h * 0.05, h * 0.05, w - h * 0.1, h * 0.84, r * 0.8); c.fill(); c.fillStyle = "#cbbfa4"; c.fillRect(h * 0.1, h * 0.84, w - h * 0.2, h * 0.05);
   c.fillStyle = "#14110f"; const k = (x, y, a) => { c.beginPath(); c.roundRect(x, y, a, h * 0.18, h * 0.035); c.fill(); }; const cell = (w - h * 0.24) / 10; for (let i = 0; i < 10; i++) k(h * 0.12 + i * cell + 1, h * 0.13, cell - 3); for (let i = 0; i < 9; i++) k(h * 0.12 + (i + 0.45) * cell, h * 0.36, cell - 3); k(h * 0.12, h * 0.59, cell * 1.8); k(h * 0.12 + cell * 2, h * 0.59, cell * 5.4); k(h * 0.12 + cell * 7.6, h * 0.59, cell * 2.3); return cv;
 }
