@@ -48,7 +48,7 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
     if (!nw || !nh || (nw === w && nh === h)) return; w = nw; h = nh; dpr = Math.min(dprMost, window.devicePixelRatio || 1); L = lair.layout(w, h, P.length);
     /* Its head keeps under what is written at the top, down to a size that is
        still a beast's. `tall` is its height in its own units. */
-    const over = top(); if (over) L.beast.s = Math.max(L.beast.s * 0.68, Math.min(L.beast.s, (L.y0 - over) / (lair.tall * L.S)));
+    const over = top(); if (over) L.beast.s = Math.max(L.beast.s * (P.length > 1 ? 0.56 : 0.68), Math.min(L.beast.s, (L.y0 - over) / ((P.length > 1 && lair.tallest || lair.tall) * L.S)));
     for (const c of [ground, base]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     const e = { w, h, ...L }, c = base.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); lair.bake(c, e); lair.dark(c, e); caps.clear(); moodAt = -1; moodNow = -1; paintMood(0);
     /* what stands nearest, cut to its own corners */
@@ -74,7 +74,7 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
   function plateAt(q) { const o = beast.where(q); if (Array.isArray(o)) return [...toStage(o[0], o[1]), o[2]]; const m = o.m; return m ? [(m.a * o.x + m.c * o.y + m.e) / res, (m.b * o.x + m.d * o.y + m.f) / res, o.a] : [...toStage(o.x, o.y - 200), 0]; }
   const handOf = (p) => { const f = p.fig.get("back", "throw", "calm"); return f ? [p.x + (f.hand[0] - f.feet[0]) / dpr, p.y + (f.hand[1] - f.feet[1]) / dpr - p.size * 0.08] : [p.x, p.y - p.size]; };
   /* The letters over a player's hand: an arc that closes up as it fills. */
-  function arc(p, i, n) { const [hx, hy] = handOf(p), size = p.size * (P.length > 1 ? 0.21 : p.rush > 0.6 ? 0.19 : 0.25), room = P.length > 1 ? p.size * 1.15 : p.size * 1.5, gap = Math.min(size * 1.08, room / Math.max(1, n)), x = hx + (i - (n - 1) / 2) * gap + p.dir * size * 0.3, q = n > 1 ? (i / (n - 1)) * 2 - 1 : 0; return [clamp(x, size * 0.6, w - size * 0.6), hy - size * 0.95 + q * q * size * 0.32, q * 0.13, size]; }
+  function arc(p, i, n) { const [hx, hy] = handOf(p), size = p.size * (P.length > 1 ? (p.rush > 0.6 ? 0.165 : 0.21) : p.rush > 0.6 ? 0.19 : 0.25), room = P.length > 1 ? p.size * 1.15 : p.size * 1.5, gap = Math.min(size * 1.08, room / Math.max(1, n)), x = hx + (i - (n - 1) / 2) * gap + p.dir * size * 0.3, q = n > 1 ? (i / (n - 1)) * 2 - 1 : 0; return [clamp(x, size * 0.6, w - size * 0.6), hy - size * 0.95 + q * q * size * 0.32, q * 0.13, size]; }
 
   /* ---- what the game tells it ---- */
   const S = {
@@ -87,7 +87,7 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
        dark place is a flicker. */
     hit(i, { text, combo = 0, counter = false, hp }) {
       const p = P[i]; if (!p || !beast) return; const heat = heatOf(combo), n = Math.max(1, text.length), q = beast.armor.next, col = colorOf(p, heat); /* Two words a second and more: smaller keys, so that so many in one place do not flicker. */ p.rush += ((p.throwT < 0.6 ? 1 : 0) - p.rush) * 0.5; p.typed = ""; p.throwT = 0; p.guard = 0;
-      if (counter) { const [x, y] = arc(p, 0, 1); shots.push({ p, q, text: text[0] || "G", x0: x, y0: y, t: -0.02, d: 0.24, size: p.size * (P.length > 1 ? 0.36 : 0.62), col, heat: 4, last: true, counter: true, hp, big: 1 }); }
+      if (counter) { const [x, y] = arc(p, 0, 1); shots.push({ p, q, text: text[0] || "G", x0: x, y0: y, t: -0.02, d: 0.24, size: p.size * (P.length > 1 ? (i === me ? 0.36 : 0.26) : 0.62), col, heat: 4, last: true, counter: true, hp, big: 1 }); }
       else for (let j = 0; j < n; j++) { const [x, y, , size] = arc(p, j, n); shots.push({ p, q, text: text[j], x0: x, y0: y, t: -j * 0.013, d: 0.18, size: size * (1 + heat * 0.09) * (P.length > 1 && i !== me ? 0.76 : 1), size0: size, col, heat, last: j === n - 1, hp, big: clamp((combo / 10) * 0.6 + n / 18), j }); }
       if (reduced) for (const s of shots.splice(0)) if (s.last) land(s);
     },
@@ -119,10 +119,10 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
     if (s.eaten) { if (S.onLand) S.onLand(s); return; } const [x, y] = plateAt(s.q), k = s.big, near0 = s.last, many = P.length > 1, own = many ? hex(mix(s.p.color, "#ffffff", 0.2)) : null; if (near0 && beast.lookAt) beast.lookAt(clamp((s.p.x - w / 2) / (w * 0.4), -1, 1));
     /* In a party a blow is one mark in the striker's own color, and nothing
        else falls, so that four at once can still be told apart. */
-    if (many) { if (near0 && !reduced) fx.burst("spark", x, y, s.counter ? 9 : 4, { force: (150 + 160 * k) * L.S, life: 0.35, r: 2.6 + k, k: own, g: 100 }); }
+    if (many) { if (near0 && !reduced) fx.burst("spark", x, y, s.counter ? 6 : 3, { force: (150 + 160 * k) * L.S, life: 0.35, r: 2.6 + k, k: own, g: 100 }); }
     else if (!reduced) { fx.burst("spark", x, y, s.counter ? 18 : s.last ? 5 : 1, { force: (200 + 260 * k) * L.S, life: 0.3, r: 1.8 + k, k: s.heat > 1 ? ["#fff0b8", "#ffb040"] : ["#fff6e0", "#e8d6ac"], g: 260 }); fx.burst("chip", x, y, s.counter ? 18 : 2, { force: (160 + 220 * k) * L.S, r: (3 + 3 * k) * L.S, k: [tint(s.q.col || "#d2a04c", 0.8), tint(s.q.col || "#d2a04c", 1.3)], g: 900 * L.S, life: 0.8 }); }
     beast.struck(s.q, near0 ? clamp(0.18 + k * 0.7 + (s.counter ? 0.5 : 0)) : 0.05);
-    if (!near0) { if (S.onLand) S.onLand(s); return; } /* four at once: only a counter, or your own blow, leaves a ring */ if (!reduced && (many ? s.counter || (s.p.i === me && s.p.rush < 0.6) : s.p.rush < 0.6)) fx.ring(x, y, (30 + 70 * k) * L.S, { flat: 1, life: many ? 0.45 : 0.32, k: many ? own : s.heat > 1 ? "rgba(255,206,110,.6)" : "rgba(255,246,224,.5)", w: 3 + 3 * k });
+    if (!near0) { if (S.onLand) S.onLand(s); return; } /* four at once: only your own blow leaves a ring, and a smaller one */ if (!reduced && s.p.rush < 0.6 && (!many || s.p.i === me)) fx.ring(x, y, (30 + 70 * k) * L.S * (many ? 0.6 : 1), { flat: 1, life: many ? 0.45 : 0.32, k: many ? own : s.heat > 1 ? "rgba(255,206,110,.6)" : "rgba(255,246,224,.5)", w: 3 + 3 * k });
     if (s.counter) { jolt(0.8); freeze = reduced ? 0 : 0.09; }
     settle(s.hp, s.p.dir, own); if (S.onLand) S.onLand(s);
   }
@@ -153,8 +153,8 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
     const f = p.down && p.out > 0.5 ? p.fig.get("front", "sit", "tired") : p.joy ? p.fig.get("front", Math.sin(t * 5 + p.i) > -0.2 ? "throw" : "sit", "proud") : p.fig.get("back", (p.held || (p.throwT > 0.05 && p.throwT < 0.16) || p.guard > 0.05) && p.throwT > 0.05 ? "throw" : "sit", p.face); if (!f) return;
     const br = reduced ? 0 : Math.sin(t * 1.7 + p.i * 1.3) * 0.009, fw = p.throwT < 0.3 && !reduced ? Math.sin((p.throwT / 0.3) * Math.PI) * 0.16 : 0, hop = p.joy && !reduced && ended !== "lost" ? Math.abs(Math.sin(t * 4.4 + p.i * 0.9)) * p.size * 0.1 * Math.max(0, 1 - endT / 9) : 0, kx = -p.dir * p.knock * 0.9 * L.S;
     g.fillStyle = "rgba(2,4,12,.42)"; ell(g, p.x + kx, p.y, p.size * 0.33, p.size * 0.07);
-    g.save(); g.translate(p.x + kx, p.y - hop); g.rotate(p.dir * (fw - clamp(p.knock / 60, -0.3, 0.5) * 0.5) + (p.out && !p.joy ? 0.02 * Math.sin(t * 0.8) : 0)); g.scale(1, 1 + br - (p.guard > 0.6 ? 0.05 : 0) + (p.up ? Math.sin(p.up * 9) * 0.05 * p.up : 0)); if (p.down && !p.joy) g.globalAlpha = 0.86; g.drawImage(f.cv, -f.feet[0] / dpr, -f.feet[1] / dpr, f.w / dpr, f.h / dpr); g.globalAlpha = 1; g.restore();
-    if (p.guard > 0.02) { const q = Math.min(1, p.guard * 2.4), bw = p.board.width / dpr, bh = p.board.height / dpr; g.save(); g.translate(p.x + p.dir * p.size * (alone ? 0.36 : 0.05), p.y - p.size * (alone ? 0.74 : 0.98) - (1 - q) * -p.size * 0.4); g.rotate(p.dir * (alone ? 1.15 : 0.06)); g.globalAlpha = q; g.drawImage(p.board, -bw / 2, -bh / 2, bw, bh); g.restore(); g.globalAlpha = 1; }
+    g.save(); g.translate(p.x + kx, p.y - hop); g.rotate(p.dir * (fw - clamp(p.knock / 60, -0.3, 0.5) * 0.5) + (p.out && !p.joy ? p.dir * -0.62 * p.out + 0.02 * Math.sin(t * 0.8) : 0)); g.scale(1, 1 + br - (p.guard > 0.6 ? 0.05 : 0) + (p.up ? Math.sin(p.up * 9) * 0.05 * p.up : 0)); if (p.down && !p.joy) g.globalAlpha = 0.6; /* fallen: tipped over, and faint */ g.drawImage(f.cv, -f.feet[0] / dpr, -f.feet[1] / dpr, f.w / dpr, f.h / dpr); g.globalAlpha = 1; g.restore();
+    if (p.guard > 0.02) { const q = Math.min(1, p.guard * 2.4), bw = p.board.width / dpr, bh = p.board.height / dpr; g.save(); g.translate(p.x + p.dir * p.size * (alone ? 0.36 : 0.05), p.y - p.size * (alone ? 0.74 : 0.98) - (1 - q) * -p.size * 0.4); g.rotate(p.dir * (alone ? 1.15 : 0.06)); g.globalAlpha = q * (alone ? 1 : 0.8); g.drawImage(p.board, -bw / 2, -bh / 2, bw, bh); g.restore(); g.globalAlpha = 1; }
     /* the word in hand */
     const n = p.typed.length; if (!n || p.down) return; const heat = heatOf(p.combo), col = colorOf(p, heat), wob = p.wrongT < 0.3 && !reduced ? Math.sin(p.wrongT * 60) * (0.3 - p.wrongT) * 16 : 0;
     if (heat > 1 && !reduced) { const [x0, y0] = arc(p, 0, n), [x1] = arc(p, n - 1, n), e = g.createRadialGradient((x0 + x1) / 2, y0, 2, (x0 + x1) / 2, y0, p.size * 0.7); e.addColorStop(0, `rgba(255,170,70,${0.08 * heat})`); e.addColorStop(1, "rgba(255,140,40,0)"); g.globalCompositeOperation = "lighter"; g.fillStyle = e; g.fillRect((x0 + x1) / 2 - p.size * 0.7, y0 - p.size * 0.7, p.size * 1.4, p.size * 1.4); g.globalCompositeOperation = "source-over"; }

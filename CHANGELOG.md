@@ -2,11 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba-art-bout: Boss Battle on a painted stage (2026-12-24)
+## Release tba-art-bout: Boss Battle and Boss raid on a painted stage (2026-12-24)
 
 - Not joined to a train: it waits until the owner has played the trial. The owner asked that the new art, motion, and sound reach every game.
 - games/bout/ holds the stage: one file a beast (typo, slow, shift, backspace, deadline), one a lair, the stage itself, and the sound. games/bout/battle.js stands between it and games/boss.js and decides nothing. The rules, the words, the bests, and both modes are as they were.
-- A raid still uses the drawings in games/boss-art.js, and so does a browser that cannot load the new stage.
+- Boss raid shares the lairs. Each seat stands in the picture the room already gives for it, and what the others do is read from the room's own state. The messages, the rooms, and the service are untouched. A browser that cannot load the new stage keeps the drawings in games/boss-art.js.
 - The stage is fetched when a round starts, about 49 KB packed. On a slow machine it draws fewer pixels, then every other frame, and leaves the frame after a key to the word.
 - New gate: boss-flash plays all five bosses with three typists and holds to two flashes in a second. It found faults the trial's own measure had missed: The Backspace's jaw, The Deadline's face, The Typo's sway, and the letters of a fast typist. Each now moves more slowly, or is smaller or dimmer.
 - Gates: boss holds that each boss is seen in its own lair with its name and rule whole; game-sounds counts the new sound.

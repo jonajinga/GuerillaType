@@ -9,3 +9,6 @@ labels: [games]
 - New: Your own gorilla stands before it. Each letter you type becomes a key over its hand, and the finished word is thrown at the boss.
 - New: Every lair has its own sound, made in your browser, under the Game sounds switch. Right keys play its tune.
 - Better: The first boss's name and rule show while the round counts down.
+{% if site.accounts.enabled -%}
+- New: In Boss raid, the whole party stands before the beast. Each player's blows are in the color of the mark by their name.
+{% endif -%}

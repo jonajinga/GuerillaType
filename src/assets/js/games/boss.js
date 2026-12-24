@@ -1,8 +1,8 @@
 /* Boss Battle (plans/games.md, section 4). The rules are in
    boss-rules.js, the words in boss-words.js, and the picture and its
    sound in bout/battle.js, loaded when a round is; this file holds the
-   round and gives it its keys. A raid, and a browser that could not load
-   the picture, keep the drawings in boss-art.js.
+   round and gives it its keys. A browser that could not load the
+   picture keeps the drawings in boss-art.js.
 
    WHERE THINGS STAND. The boss has the stage. Everything a person
    types is on the line below it, in one row that never moves: the guard
@@ -105,14 +105,14 @@ export default {
       </div>`;
     const order = seat ? seat.order : bossOrder(rand, hasWon());
     let art = null;
-    if (!seat) {
+    if (!seat || seat.party) {
       const lair = document.createElement("div");
       lair.className = "gx-boss__lair";
       stage.prepend(lair);
       try {
         const { createBattle } = await import("./bout/battle.js");
         stage.classList.add("gx-boss--lit");
-        art = await createBattle(lair, api, { calm, first: BOSSES[order[0]].id });
+        art = await createBattle(lair, api, { calm, first: BOSSES[order[0]].id, party: seat && seat.party });
       } catch { lair.remove(); stage.classList.remove("gx-boss--lit"); art = null; }
     }
     const S = (c) => stage.querySelector(c), L = (c) => line.querySelector(c);
@@ -316,6 +316,7 @@ export default {
 
     return {
       battle,
+      room(st) { if (art) art.room(st); },
       tell(name, d) { if (HAPPENS[name]) HAPPENS[name](d || {}); },
       start() {
         const boss = battle.boss();
