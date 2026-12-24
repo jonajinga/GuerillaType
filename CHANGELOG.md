@@ -2,6 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 839: the keyboard you build is the one you type on (2026-12-23)
+
+- The owner: "I'd really like it if the keyboard a user designs is used one for one (look and act like) it on typing sessions and not a dumbed down version."
+- One function draws a build for the workbench and for every page that is typed on (keyboards/shown.js). The typing page gains the case of a plain shape, the mat, the rest, the cable, the Fn key with its jobs, and the knob (keyboards/controls.js), and a phone draws the whole board. The number row is drawn for anyone with a build, whatever Keys to draw says.
+- Lights while you type starts at Effects. It joined ON_BY_DEFAULT (profiles.js), so a stamp tells a choice from the old default: a person who set Calm keeps it.
+- The finger colors and Fading start on, and would hide the colors and names of a build. They rest on a build with a look of its own until the person sets them (keyboards/aids.js), and writePreference stamps that choice even where the value is the same. In a lesson that teaches the keys, each finger's color is a mark at the foot of the cap.
+- On a low screen the drawing is made smaller so that the text and the whole board are in view together (live-aids.css). The edge light hugs the drawing and not its box.
+- The site's Typing keyboard wears the build too (keyboards/tapped.js), and sends a key coming up, so Your keyboard sounds as it is let go.
+- A name on a key is measured in the face it is drawn in, against the face of its cap and not its base. One with no room for 6 px has a mark or a shorter name, and keys that belong together change together (STANDS and TOGETHER, viz/live-keyboard.js). `onscreen-keyboard` has a part K, which holds every name inside its cap at 390 and 360 px.
+- `typing-perf` has the heaviest build there is ("whole").
+- New gate: `keyboard-one-for-one`. It draws the same builds on both pages, for each form, at 390 and 1440 px, in both themes, and compares them part by part.
+
 ## Release 838: a poem for every date (2026-12-23)
 
 - `src/data/poem-days.json` names one poem for each of the 366 dates, short and in season, no poet more than 12 times. Coding agents chose them, not a person, and the 49 chosen last were each read whole; a person is still wanted for the list.

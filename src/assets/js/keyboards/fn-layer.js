@@ -1,16 +1,17 @@
 /* The jobs on the drawn keyboard, and the knob (release K6, made general by
    plans/keyboards-free.md, release 2).
 
-   The workbench draws a key called Fn on the bottom row, left of the space
-   bar, or takes the board's own Fn key where it has one. While it is held, or
+   A key called Fn stands on the bottom row, left of the space bar, or is the
+   board's own where it has one (viz/live-keyboard.js). While it is held, or
    while the workbench's switch is on, every key with a job (keyboards/jobs.js)
    shows the job's short word in place of its letter, and a press on the cap,
    or on the real key, does it.
 
    A browser cannot read a real keyboard's Fn key, so none is borrowed for it:
    a person may choose a key of their own to hold (jobs-keys.js), which works
-   on every page. This file is the drawing alone, and only the workbench
-   loads it.
+   on every page. This file is the drawing alone. The workbench loads it, and so
+   does every page the keyboard is typed on (keyboards/controls.js), where
+   nothing is opened by a pointer while a run is going (`env.busy`).
 
    The knob is for a 75 percent keyboard. It is a slider to a screen reader:
    arrow keys, Home and End move it, and dragging it turns it. 44 px, so a
@@ -43,7 +44,7 @@ export function mountFnLayer(env) {
 
   /* The layer is open while this key is held. */
   function holds(g) {
-    g.addEventListener("pointerdown", (e) => { e.preventDefault(); held = true; try { g.setPointerCapture(e.pointerId); } catch {} apply(); env.onHold && env.onHold(true); });
+    g.addEventListener("pointerdown", (e) => { e.preventDefault(); if (env.busy && env.busy()) return; held = true; try { g.setPointerCapture(e.pointerId); } catch {} apply(); env.onHold && env.onHold(true); });
     const up = () => { if (!held) return; held = false; apply(); env.onHold && env.onHold(false); };
     g.addEventListener("pointerup", up);
     g.addEventListener("pointercancel", up);
@@ -53,31 +54,10 @@ export function mountFnLayer(env) {
   /* Draw the key and the second legends, after the keyboard is drawn. */
   function paint() {
     svg.querySelectorAll(".live-kb__fnlbl").forEach((n) => n.remove());
-    svg.querySelectorAll(".live-kb__fn").forEach((n) => { if (n.dataset.own === undefined) n.remove(); });
-    /* A whole keyboard has an Fn key of its own: it is the one that holds the layer. */
-    const own = svg.querySelector('[data-key="_fn"]:not(.live-kb__fn)');
-    if (own) { own.classList.add("live-kb__fn"); own.dataset.own = ""; own.setAttribute("data-held", shown ? "true" : "false"); holds(own); }
-    const space = own || svg.querySelector('[data-key="_fn"]') ? null : svg.querySelector('.live-kb__key--space .live-kb__cap, [data-key="_space"] .live-kb__cap');
-    if (space) {
-      /* It stands on a base like the space bar's, in the same profile. */
-      const num = (e, a) => +e.getAttribute(a), base = space.parentNode.querySelector(".live-kb__wall") || space;
-      const x = num(base, "x"), y = num(space, "y"), h = num(space, "height"), side = num(space, "x") - x;
-      const keyW = 56, left = x - keyW - 6;
-      if (left >= 0) {
-        const g = el("g", { class: "live-kb__key live-kb__key--mod live-kb__fn", "data-key": "_fn", "data-finger": "", "data-hand": "left", "data-held": shown ? "true" : "false" });
-        /* turned with the space bar beside it (Alice) */
-        const turn = space.parentNode.getAttribute("transform");
-        if (turn) g.setAttribute("transform", turn);
-        g.appendChild(el("rect", { x: left, y: num(base, "y"), width: keyW, height: num(base, "height"), rx: num(base, "rx"), ry: num(base, "ry"), class: "live-kb__wall" }));
-        g.appendChild(el("rect", { x: left + side, y, width: keyW - 2 * side, height: h, rx: num(space, "rx"), ry: num(space, "ry"), class: "live-kb__cap" }));
-        const t = el("text", { x: left + keyW / 2, y: y + h / 2, dy: "0.32em", "text-anchor": "middle", "data-mid": "", class: "live-kb__lbl live-kb__lbl--mod" });
-        t.textContent = "Fn";
-        t.dataset.room = String(keyW - 6);
-        g.appendChild(t);
-        holds(g);
-        svg.appendChild(g);
-      }
-    }
+    /* The Fn key, the board's own or the one drawn by the space bar
+       (viz/live-keyboard.js): it holds the layer. */
+    const own = svg.querySelector('[data-key="_fn"]');
+    if (own) { own.classList.add("live-kb__fn"); own.setAttribute("data-held", shown ? "true" : "false"); if (own.dataset.holds === undefined) { own.dataset.holds = ""; holds(own); } }
     for (const key of svg.querySelectorAll("[data-fn-action]")) key.removeAttribute("data-fn-action");
     for (const [code, a] of Object.entries(env.jobs())) {
       const key = svg.querySelector(`[data-code="${code}"]`);
@@ -100,18 +80,22 @@ export function mountFnLayer(env) {
     env.onAction(key.getAttribute("data-fn-action"));
   };
   svg.addEventListener("click", onClick);
+  /* The text keeps the keyboard's focus when a drawn key is pressed. */
+  const onDown = (e) => { if (env.keepFocus && e.target.closest && e.target.closest(".live-kb__fn, [data-fn-action]")) e.preventDefault(); };
+  svg.addEventListener("mousedown", onDown);
 
   return {
     paint,
     /* The workbench's switch. */
     setSwitch(on) { switched = !!on; apply(); },
     get shown() { return shown; },
-    destroy() { svg.removeEventListener("click", onClick); },
+    destroy() { svg.removeEventListener("click", onClick); svg.removeEventListener("mousedown", onDown); },
   };
 }
 
 /* THE KNOB. A round control on the top right of the keyboard that turns the
-   volume. env: { host, label, get(): 0..1, set(v) }. Returns { draw(), remove() }. */
+   volume. env: { host, label, get(): 0..1, set(v), keepFocus }. With keepFocus a
+   drag leaves the focus in the text. Returns { draw(), remove() }. */
 export function mountKnob(env) {
   const { host } = env;
   let node = null, drag = null;
@@ -152,7 +136,8 @@ export function mountKnob(env) {
     });
     /* Dragging turns it: the angle of the pointer around the knob's
        center, from its bottom left (0) to its bottom right (1). */
-    node.addEventListener("pointerdown", (e) => { e.preventDefault(); node.focus(); drag = true; try { node.setPointerCapture(e.pointerId); } catch {} move(e); });
+    node.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!env.keepFocus) node.focus(); drag = true; try { node.setPointerCapture(e.pointerId); } catch {} move(e); });
+    if (env.keepFocus) node.addEventListener("mousedown", (e) => e.preventDefault());
     node.addEventListener("pointermove", (e) => { if (drag) move(e); });
     const end = () => { drag = null; };
     node.addEventListener("pointerup", end);

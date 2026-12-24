@@ -24,6 +24,9 @@ export function writePreference(key, value, { quiet = false } = {}) {
   const saved = updateActive((p) => {
     p.preferences = p.preferences || {};
     p.preferences[key] = value;
+    /* An aid that rests on a build is turned on there by the value it already
+       has (keyboards/aids.js), so the choice itself is stamped. */
+    if (key === "keyboardFingerColors" || key === "keyboardLabels") p.preferencesAt = { ...(p.preferencesAt || {}), [key]: new Date().toISOString() };
     /* A strength chosen here is chosen, even the 100 already stored (the
        command line can name it): it then applies while typing, in place
        of the quieter strength (profiles.js liveFadeChosen). */

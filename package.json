@@ -111,6 +111,7 @@
     "library-shelves": "node scripts/check-library-shelves.mjs",
     "apple": "node scripts/check-apple.mjs",
     "workbench": "node scripts/check-workbench.mjs",
+    "keyboard-one-for-one": "node scripts/check-keyboard-one-for-one.mjs",
     "keyboard-wear": "node scripts/check-keyboard-wear.mjs",
     "keyboard-real": "node scripts/check-keyboard-real.mjs",
     "keyboard-together": "node scripts/check-keyboard-together.mjs",
