@@ -151,7 +151,7 @@ await p.tap("#g-blank"); await settle(p);
 await p.goto(B + "/practice/game/", { waitUntil: "load" });
 await p.waitForFunction(() => document.readyState === "complete");
 await p.waitForTimeout(600);
-await p.tap('[data-gx-mode="sprint"]'); await settle(p);
+await p.tap('[data-gx-fold="gx-modes"]'); await p.tap('[data-gx-mode="sprint"]'); await settle(p);
 s = await shown(p);
 const sprint = await p.evaluate(() => document.querySelector('[data-gx-mode="sprint"]').getAttribute("aria-pressed") === "true");
 chk(s.n === 0 && sprint, "E. on a game, tapping Sprint switches the mode and opens no tooltip", JSON.stringify({ s, sprint }));

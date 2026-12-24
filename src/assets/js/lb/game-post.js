@@ -16,6 +16,7 @@
    the gt-api tag. Signed out it does nothing and says nothing. */
 
 import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
+import { NEXT_ROUND, WHY, notPosted } from "./not-posted.js";
 import { gameBoard } from "../games/game-boards.js";
 import { overText, stepsOver } from "../puzzles/ladder.js";
 import { dailyOver, overText as parText } from "../games/golf-rules.js";
@@ -45,29 +46,25 @@ export function scoreText(board, n, ms) {
 
 /* Why a round was refused, as the end of "Not posted: ...". */
 const REASONS = {
-  bot: "the keys' timing looks like a program's, not a person's.",
-  too_fast: "it is faster than a person types.",
+  ...WHY,
   score_bound: "the score is more than its keys could earn.",
-  mismatch: "the server's count of the round differs from the card's.",
   overtime: "it ran past the mode's time.",
-  too_quick: "it took longer than its ticket has existed.",
-  short: "it had fewer than 10 right keys.",
+  ticket_expired: "it took more than three hours.",
   not_won: "only a win goes on the board.",
-  bad_log: "the round's record could not be read.",
-  bad_mark: "the round's record could not be read.",
+  bad_mark: WHY.bad_log,
   bad_holes: "the round's holes are not the course's.",
   no_round: "the round could not be drawn again.",
   not_finished: "only a course played to its ninth hole goes on the board.",
   not_whole: "only a whole constellation goes on the board.",
   not_solved: "only a ladder climbed to its end goes on the board.",
 };
-export const reasonLine = (code) => `Not posted: ${REASONS[code] || "the server would not take it."} Your next round can post.`;
+export const reasonLine = (code) => notPosted(REASONS[code] || WHY.refused, NEXT_ROUND);
 
 const WHEN = { week: "this week", day: "today", all: "of all time" };
 
 /* The line for the service's answer. `name` is "Ciphers, Sprint". */
 export function outcomeOf(res, board, name) {
-  if (!res) return { state: "refused", text: "Not posted: the server did not answer. Your next round can post." };
+  if (!res) return { state: "refused", text: notPosted(WHY.no_answer, NEXT_ROUND) };
   if (!res.accepted && res.reason === "posting_off") return { state: "refused", reason: "posting_off", text: OFF_TEXT };
   if (!res.accepted) return { state: "refused", reason: res.reason, text: reasonLine(res.reason) };
   const w = (Array.isArray(res.windows) && res.windows[0]) || { window: "week", rank: res.rank, improved: true };
@@ -148,7 +145,7 @@ export async function postRound(box, start, round) {
   /* A round that asked for no ticket because it cannot count says why. */
   if (!round.counts || (s.error === "no_ticket" && round.notCounted)) { show({ state: "refused", reason: "not_counted", text: round.notCounted || "Not posted: this round does not count toward a best." }); return; }
   if (s.error === "played_today") { show({ state: "refused", reason: s.error, text: `Not posted: this account has had today's ${gameBoard(round.board)?.thing || (gameBoard(round.board)?.par ? "course" : round.board === "fire-tonight" ? "night" : "dispatch")}, and it counts once a day.` }); return; }
-  if (s.error || !s.ticket) { show({ state: "refused", reason: s.error || "no_ticket", text: "Not posted: the round began without a ticket from the server. Your next round can post." }); return; }
+  if (s.error || !s.ticket) { show({ state: "refused", reason: s.error || "no_ticket", text: notPosted(WHY.no_ticket, NEXT_ROUND) }); return; }
   show({ state: "posting", text: `Posting to ${round.name}…` });
   let res = null;
   try {
@@ -158,10 +155,7 @@ export async function postRound(box, start, round) {
     const code = err && err.code;
     show({
       state: "refused", reason: code || "error",
-      text: err && err.offline ? "Not posted: the account service could not be reached. Your next round can post."
-        : code === "ticket_expired" ? "Not posted: the round's ticket lasts three hours, and this round took longer. Your next round can post."
-          : code === "rate_limited" ? "Not posted: too many requests just now. Your next round can post."
-            : "Not posted: the server would not take it. Your next round can post.",
+      text: reasonLine(err && err.offline ? "offline" : code),
     });
     return;
   }

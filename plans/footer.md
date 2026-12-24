@@ -24,6 +24,8 @@ The page ends at a camp by a lake, where the gorilla keeps a fire. The links are
 
 **The standard of the art** (the owner, December 23, 2026: "The quality standard for the art in this footer should be the same art quality found in the fireworks game session"). The country and the camp's goods are painted plane by plane on canvases (`foot/paint.js`), by the ways of that game's places: a paint for each thing, which the hour lights and the distance fades; lamps that throw a pool of light on what is near; water that shows what stands over it; and leaves, grass, and snow made of many small marks. The sky, the gorilla, the fire, and whoever comes by stay drawings. The planes are painted one at a time with a rest between, so that no key waits, and again only when the light, the day, or the width changes. The code is the footer's own, since the game's kit is not on main; once it is, the two may share one.
 
+**The motion** (the owner, December 24, 2026: "Yes but is it animated nicely?", and then "yes and make sure things like the flag is also animated with motion"). The fire is drawn frame by frame in a worker (`foot/fire.js`). Whatever would move in life moves, each thing about the point it hangs by or stands on and in a slow time of its own, so that nothing beats together: leaves, lamps, lanterns, kettle, tent, grass, reeds, ripples, boat, smoke, clouds, and flag. The day's weather is the wind (`windOf`). Nothing flashes. The gorilla breathes and blinks, slow and small ("yes definitely"), and nods and winks as before.
+
 **Depth.** The layers part as the page scrolls. The browser does it from the stylesheet, and a browser that cannot simply shows them still.
 
 ## What stays true
@@ -64,7 +66,7 @@ The scene is about 800 elements. An hour's change takes some 7 ms on the build m
 | 390 px, clear, snow, or rain, slowed four times | 17 ms | 17 ms | 21 to 26% |
 | Out of view | 17 ms | 17 ms | 1 to 4% |
 
-Before this work the slowed phone in snow took 35 percent, and 1440 px in snow had a middle frame of 33 ms. Every loop stops when the camp leaves the window and when the page is hidden. The script watches 60 frames; if more than a quarter are late, the scene stands still and the visit remembers it. On this machine, which has no graphics chip, it does so in snow at 1440 px. A real phone is still to be tried.
+Before this work the slowed phone in snow took 35 percent, and 1440 px in snow had a middle frame of 33 ms. Every loop stops when the camp leaves the window and when the page is hidden. The script watches 20 frames, one in about eight; if more than a quarter are late, the scene stands still and the visit remembers it. On this machine, which has no graphics chip, it does so in snow at 1440 px. A real phone is still to be tried.
 
 `node art/footer/camp/check.cjs` holds the board to this: 13,824 lights, where the lowest contrast of any word is 5.51 to 1, and 300 states, with no word cut, no sign over another, every target 44 px or more, every group closed at the start, no move when the drawing comes, and no letter taken unasked.
 

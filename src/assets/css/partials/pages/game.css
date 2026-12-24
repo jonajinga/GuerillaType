@@ -230,9 +230,26 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-stage,.gx-typed{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0,"dlig" 0}
 /* ── Catch the Word ─────────────────────────────────────────────── */
 .gx-catch{--gx-word:22px}
-.gx-catch__ground{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rule);transform-origin:50% 100%}
-.gx-catch__ground.is-hit{animation:gx-ground var(--gx-hit) ease-out}
-@keyframes gx-ground{from{background:var(--bad);transform:scaleY(2)}to{background:var(--rule);transform:none}}
+/* The word games' painted places (games/word/stage.js), from edge to edge. */
+.gx-arena > :is(.gx-catch,.gx-storm,.gx-ciph){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)))}
+.gx-place,.gx-place canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+/* The count over them: paper edged in ink, which reads on a dark sky and a light one. */
+#gx:is([data-game="catch"],[data-game="storm"],[data-game="ciphers"]) .gx-count{color:#fff6e2;-webkit-text-stroke:.12em #1c1712;paint-order:stroke fill}
+/* The tag a word hangs on in the orchard: ink, paper, wood, and red, with
+   blue for a frost and gold for a clear, each 4.5 to 1 or better. The stage
+   is painted, so these keep their colors in both themes. */
+.gx-catch .gx-fall{height:1.55em;padding:0 12px;color:#2a1a10;background:#fdf3dc;border:1.5px solid #8a5f3a;border-radius:7px;font-weight:var(--fw-semibold);z-index:1}
+.gx-catch .gx-fall__done{color:#8f2c22}
+.gx-catch .gx-fall.is-target{background:#fdf3dc;box-shadow:0 0 0 3px #2a1a10,0 0 0 5px #fdf3dc;z-index:2}
+.gx-catch .gx-fall--power,.gx-catch .gx-fall--power.is-target{background:#ffe08a;border:2px dashed #8a5f0a}
+.gx-catch.is-frozen .gx-fall{color:#2a1a10;background:#d9f1ff;border-color:#1d5f88}
+.gx-catch .gx-fall--single{height:auto;padding:6px 12px 9px}
+.gx-catch .gx-fall__bar{border-color:#2a1a10}
+.gx-catch .gx-fall__fill{background:#2a1a10}
+.gx-catch .gx-fall--single.is-late .gx-fall__fill{background:#b8382f}
+.gx-catch .gx-fall--single.is-late .gx-fall__bar{border-color:#b8382f}
+.gx-catch .gx-float{color:#fff;-webkit-text-stroke:4px #2a1a10;paint-order:stroke fill;font-size:1.3rem;z-index:3}
+.gx-catch .gx-catch__banner{color:#2a1a10;background:#d9f1ff;border-color:#1d5f88;z-index:3}
 .gx-fall{
   position:absolute;left:0;top:0;will-change:transform;
   display:flex;align-items:center;gap:0;
@@ -254,7 +271,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-catch__banner{position:absolute;top:var(--space-3);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3);border:1px solid var(--fg-0);border-radius:var(--radius-pill);background:var(--bg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .gx-catch__banner[hidden]{display:none}
 .gx-catch__banner .icon{width:1.25rem;height:1.25rem}
-.gx-catch.is-frozen .gx-fall{color:var(--fg-1)}
 /* Defuse: one word in the middle, its bar under it. */
 .gx-fall--single{flex-direction:column;align-items:stretch;gap:var(--space-2);padding:var(--space-2) var(--space-3)}
 .gx-fall--single .gx-fall__done{order:0}
@@ -293,20 +309,17 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-tape__c.is-bad{color:var(--bad);box-shadow:inset 0 -3px 0 var(--bad);background:var(--bg-3)}
 
 /* ── Punctuation Storm ───────────────────────────────────────── */
-.gx-storm{--lanes:2}
-.gx-storm__lanes{position:absolute;inset:0;background:repeating-linear-gradient(to right, transparent 0, transparent calc(100% / var(--lanes) - 1px), var(--rule-soft) calc(100% / var(--lanes) - 1px), var(--rule-soft) calc(100% / var(--lanes)))}
-.gx-storm__hint{position:absolute;left:0;top:0;display:flex;align-items:center;gap:var(--space-2);white-space:nowrap;font-size:var(--fs-200);color:var(--fg-1);will-change:transform}
-.gx-storm__hint kbd{display:grid;place-items:center;min-width:48px;height:48px;padding:0 var(--space-2);border:2px solid var(--fg-0);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font-family:var(--font-typing);font-size:1.75rem;line-height:1}
-.gx-storm__gutter{position:absolute;left:0;right:0;bottom:0;height:var(--gx-gutter,44px);border-top:2px solid var(--fg-0);background:var(--bg-1)}
-.gx-storm__gutter.is-hit{animation:gx-gutter var(--gx-hit) ease-out}
-@keyframes gx-gutter{from{border-top-color:var(--bad);box-shadow:0 -3px 0 var(--bad)}to{border-top-color:var(--fg-0);box-shadow:0 0 0 transparent}}
-.gx-fall--frag{border:1px solid var(--rule)}
+/* The storm's slate: night, cream, and gold, with the same in both themes. */
+.gx-storm .gx-fall--frag{height:1.6em;padding:0 11px;color:#f6f1e2;background:#101a2b;border:1.5px solid #8fa6c4;border-radius:7px;z-index:1}
+.gx-storm .gx-fall--frag .gx-fall__done{color:#ffd36b}
+.gx-storm .gx-fall--frag.is-target{background:#101a2b;border-color:#ffd36b;box-shadow:0 0 0 2px #ffd36b;z-index:2}
+.gx-storm__hint{position:absolute;left:0;top:0;z-index:1;display:flex;align-items:center;gap:7px;padding:4px;white-space:nowrap;font-size:var(--fs-200);font-weight:var(--fw-semibold);color:#f6f1e2;background:#101a2b;border-radius:9px;will-change:transform}
+.gx-storm__hint span{padding-right:6px}
+.gx-storm__hint kbd{display:grid;place-items:center;min-width:44px;height:44px;padding:0 var(--space-2);border:0;border-radius:7px;background:#f6f1e2;color:#101a2b;font-family:var(--font-typing);font-size:1.75rem;line-height:1}
 
 /* ── Star Shooter (games/stars.js): one canvas, drawn in the theme's
    ink and paper; the banner says which power-up is on. ── */
 .gx-stars__sky{position:absolute;inset:0;display:block;width:100%;height:100%}
-.gx-stars.is-hit{animation:gx-stars-hit var(--gx-hit) ease-out}
-@keyframes gx-stars-hit{from{box-shadow:inset 0 0 0 4px var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
 /* A new personal best: fireworks over the end screen, never in the way. */
 
 /* ── Typing Golf (games/golf.js): the hole's text set large, done
@@ -356,43 +369,62 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* ── Skyline Guard (games/skyline.js): one canvas, drawn in the theme's
    ink and paper, the cities along the ground and the words falling. ── */
 .gx-sky__canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
-.gx-sky.is-hit{animation:gx-sky-hit .4s ease-out}
-@keyframes gx-sky-hit{from{box-shadow:inset 0 -6px 0 0 var(--bad)}to{box-shadow:inset 0 0 0 0 var(--bad)}}
+.gx-arena > :is(.gx-sky, .gx-stars){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)));background:#1b2358}
+/* Flush with the card's edge, over its title. */
+.gx-scene-end{position:relative;height:clamp(9rem,26vh,16rem);margin:calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) var(--space-4);border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;background:#1b2358}
+@media (max-width:640px){.gx-scene-end{height:4.5rem;margin:calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) var(--space-3)}}
 /* ── Ciphers (games/ciphers.js): the sentence as cells, the plain letter
    above and the cipher letter small under it; a word never breaks, so a
    line wraps between words; a newly shown letter fades in (opacity
    only). ── */
-.gx-ciph{display:flex;align-items:center;justify-content:center;overflow-y:auto}
-.gx-ciph__box{width:100%;max-width:48rem;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3) var(--space-2)}
-.gx-ciph__head{margin:0;font-weight:var(--fw-semibold);color:var(--fg-0)}
-.gx-ciph__sub{margin-left:var(--space-2);font-weight:var(--fw-regular);color:var(--fg-1)}
-.gx-ciph__text{margin:0;display:flex;flex-wrap:wrap;row-gap:var(--space-2);font-family:var(--font-typing);font-size:clamp(1.375rem,6vw,2.25rem);line-height:1.2;color:var(--fg-0)}
+/* The desk's paper and its machine (games/ciphers.js): ink, faded ink, red,
+   cream, and brass. Painted, so the same in both themes. */
+.gx-ciph__box{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;gap:34px;padding:0 var(--space-2) var(--space-3);overflow-y:auto;transition:opacity .4s linear}
+.gx-ciph__box::before{content:"";flex:0 1000 33%}
+.gx-ciph.is-over .gx-ciph__box{opacity:0}
+.gx-ciph__paper{position:relative;flex:none;width:min(100%,46rem);margin:auto 0;padding:var(--space-3) var(--space-4);border-radius:3px;background:#f8eed6;color:#241a12;box-shadow:0 2px 0 #d8c8a4,0 12px 26px rgba(24,10,4,.5);will-change:transform}
+.gx-ciph__paper::before{content:"";position:absolute;inset:6px;border:1px solid #cdb98e;border-radius:2px;pointer-events:none}
+.gx-ciph__head{margin:0 0 var(--space-2);padding:0 3px;font-size:var(--fs-200);font-weight:var(--fw-semibold)}
+.gx-ciph__head[hidden]{display:none}
+.gx-ciph__sub{margin-left:var(--space-2);font-weight:var(--fw-regular);color:#5b4836}
+.gx-ciph__text{margin:0;padding:3px;display:flex;flex-wrap:wrap;row-gap:6px;font-family:var(--font-typing);font-size:clamp(1.25rem,5.7vw,2.1rem);line-height:1.15}
 .gx-ciph__w{display:inline-flex;white-space:nowrap}
-.gx-ciph__cell{display:inline-flex;flex-direction:column;align-items:center;min-width:.72em;padding:0 .04em;border-radius:var(--radius-sm)}
+.gx-ciph__cell{display:inline-flex;flex-direction:column;align-items:center;min-width:.7em;padding:0 .03em;border-radius:var(--radius-sm)}
 .gx-ciph__cell.is-space{min-width:.5em}
-.gx-ciph__p{display:block;min-height:1.2em;min-width:.62em;text-align:center;border-bottom:2px solid transparent}
-.gx-ciph__c{display:block;font-family:var(--font-sans);font-size:max(.75rem,.55em);line-height:1.4;letter-spacing:.02em;color:var(--fg-1)}
-.gx-ciph__cell.is-blank .gx-ciph__p{border-bottom-color:var(--fg-2)}
-.gx-ciph__cell.is-given .gx-ciph__p{color:var(--fg-1)}
-.gx-ciph__cell.is-found .gx-ciph__p{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.gx-ciph__p{display:block;min-height:1.15em;min-width:.62em;text-align:center;border-bottom:2px solid transparent}
+.gx-ciph__c{display:block;font-family:var(--font-sans);font-size:max(.8rem,.5em);line-height:1.35;color:#5b4836;transition:opacity .6s linear}
+.gx-ciph__cell.is-blank .gx-ciph__p{border-bottom-color:#8a7458}
+.gx-ciph__cell.is-found .gx-ciph__p{font-weight:var(--fw-semibold);color:#8f2c22}
 .gx-ciph__cell.is-hint .gx-ciph__p{text-decoration:underline dotted;text-underline-offset:.15em}
-.gx-ciph__cell.is-cur{background:var(--bg-3);box-shadow:inset 0 -3px 0 var(--fg-0)}
-.gx-ciph__cell.is-cur.is-blank .gx-ciph__p{border-bottom-color:var(--fg-0)}
+.gx-ciph__cell.is-cur{background:#f0c95c;box-shadow:inset 0 -3px 0 #241a12}
 .gx-ciph__cell.is-new .gx-ciph__p{animation:gx-ciph-in var(--gx-hit) ease-out}
 @keyframes gx-ciph-in{from{opacity:0}to{opacity:1}}
-.gx-ciph__by{margin:0;font-size:var(--fs-200);color:var(--fg-1)}
+.gx-ciph__paper.is-read .gx-ciph__c{opacity:0}
+.gx-ciph__paper.is-read .is-found .gx-ciph__p{color:inherit}
+.gx-ciph__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--space-3);min-height:1.5em;margin:var(--space-1) 0 0;padding:0 3px;font-size:var(--fs-200);color:#5b4836}
+.gx-ciph__result{font-weight:var(--fw-semibold);color:#241a12}
 .gx-ciph__by[hidden],.gx-ciph__result[hidden]{display:none}
-.gx-ciph__result{margin:0;font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
-.gx-ciph__keybox{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2)}
-.gx-ciph__keyhead{margin:0;font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1)}
-.gx-ciph__key{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}
-.gx-ciph__pair{display:inline-flex;align-items:baseline;gap:3px;padding:1px 6px;border:1px solid var(--rule);border-radius:var(--radius-sm);font-variant-numeric:tabular-nums}
-.gx-ciph__kc{font-size:var(--fs-200);color:var(--fg-1)}
-.gx-ciph__kp{font-family:var(--font-typing);color:var(--fg-0)}
-.gx-ciph__pair.is-found .gx-ciph__kp{font-weight:var(--fw-semibold)}
+.gx-ciph__keybox{position:relative;flex:none;width:min(100%,46rem);padding:12px 8px 9px;border-radius:12px;background:#573018 linear-gradient(#6a3f26,#4a2917);box-shadow:inset 0 2px 0 #95613c,inset 0 0 0 3px #3a1f11,0 10px 24px rgba(24,10,4,.5)}
+.gx-ciph__key{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px 2px;position:relative}
+.gx-ciph__drum{display:flex;flex-direction:column-reverse;align-items:center;gap:1px}
+.gx-ciph__kc{font-size:.8125rem;font-weight:var(--fw-semibold);line-height:1.2;color:#f3dca4}
+.gx-ciph__win{position:relative;width:min(100%,38px);height:clamp(26px,7.6vw,38px);border:2.5px solid #c99a42;border-radius:7px;background:linear-gradient(#1b120c,#33231a 50%,#1b120c);overflow:hidden;font:700 clamp(17px,4.9vw,24px)/calc(clamp(26px,7.6vw,38px) - 5px) var(--font-typing);color:#241a12;text-align:center}
+.gx-ciph__pair .gx-ciph__win{background:linear-gradient(#cdb98e,#fff6de 45%,#c4ae80)}
+.gx-ciph__kp{display:block}
+.gx-ciph__win.is-rolling .gx-ciph__kp{opacity:0}
+.gx-ciph__win.is-rolling::before{content:attr(data-run);position:absolute;left:0;right:0;top:0;white-space:pre;animation:gx-ciph-roll .43s steps(6) forwards}
+@keyframes gx-ciph-roll{to{transform:translateY(-100%)}}
+.gx-ciph__drum.is-asked .gx-ciph__win{border-color:#ffe08a;box-shadow:0 0 0 2px #ffe08a}
+.gx-ciph__drum.is-asked .gx-ciph__kc{color:#241a12;background:#ffe08a;border-radius:4px;padding:0 5px}
+.gx-ciph__gears{position:absolute;right:26px;top:-27px;z-index:-1;display:flex;align-items:center}
+.gx-ciph__gear{will-change:transform;transition:transform .13s ease-out}
+.gx-ciph__gear+.gx-ciph__gear{margin-left:-5px}
 .gx-ciph__pts{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
-.gx-arena[data-compact] .gx-ciph__by,.gx-arena[data-compact] .gx-ciph__keybox{display:none}
-.gx-arena[data-compact] .gx-ciph__text{font-size:clamp(1.125rem,5vw,1.75rem)}
+@media(max-height:760px){.gx-ciph__box{gap:12px}.gx-ciph__gears{display:none}}
+.gx-arena[data-compact] .gx-ciph__keybox,.gx-arena[data-compact] .gx-ciph__foot{display:none}
+.gx-arena[data-compact] .gx-ciph__box{padding:6px 8px}
+.gx-arena[data-compact] .gx-ciph__box::before{flex-basis:12%}
+.gx-arena[data-compact] .gx-ciph__text{font-size:clamp(1.125rem,5vw,1.6rem)}
 /* The scorecard at the end of a round. */
 .gx-end__card{margin:0 auto var(--space-4);max-width:28rem;overflow-x:auto}
 .gx-end__card[hidden]{display:none}
@@ -404,18 +436,15 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 
 /* ── Reduced motion: no decoration moves. The falling and racing that
    are the game still do, smoothly. ── */
-.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-catch__ground.is-hit,.gx[data-reduced] .gx-storm__gutter.is-hit,.gx[data-reduced] .gx-stars.is-hit,.gx[data-reduced] .gx-sky.is-hit,.gx[data-reduced] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
+.gx[data-reduced] .gx[data-reduced] .gx-count.is-tick,.gx[data-reduced] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
+.gx[data-reduced] :is(.gx-ciph__gear,.gx-ciph__c,.gx-ciph__box){transition:none}
 @media (prefers-reduced-motion:reduce){
-  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-catch__ground.is-hit,.gx-storm__gutter.is-hit,.gx-stars.is-hit,.gx-sky.is-hit,.gx-ciph__cell.is-new .gx-ciph__p{animation:none}
+  .gx-count.is-tick,.gx-fall.is-caught,.gx-fall.is-missed,.gx-float,.gx-ciph__cell.is-new .gx-ciph__p{animation:none}
 }
 :root[data-motion="off"] .gx-count.is-tick,
 :root[data-motion="off"] .gx-fall.is-caught,
 :root[data-motion="off"] .gx-fall.is-missed,
 :root[data-motion="off"] .gx-float,
-:root[data-motion="off"] .gx-catch__ground.is-hit,
-:root[data-motion="off"] .gx-storm__gutter.is-hit,
-:root[data-motion="off"] .gx-stars.is-hit,
-:root[data-motion="off"] .gx-sky.is-hit,
 :root[data-motion="off"] .gx-ciph__cell.is-new .gx-ciph__p{animation:none}
 
 /* With reduced motion nothing on a game's stage moves or fades: every
@@ -455,11 +484,14 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-fold[aria-expanded="true"] .icon{rotate:180deg}
 .gx-modes[hidden],.gx-picks[hidden]{display:none}
 .gx-modes--drawn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1)}
+.gx-modes--drawn:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:600px){.gx-modes--drawn{display:flex}}
 .gx-modes--drawn .gx-mode{padding:3px 3px var(--space-1)}
 .gx-modes--drawn .gx-mode img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
 /* Five of them: only the chosen one shows its name. */
 #gx[data-game="race"] .gx-pick:not([aria-pressed="true"]) span{opacity:0}
+/* Four modes stand in one row on a phone. */
+#gx[data-game="storm"] .gx-modes--drawn{grid-template-columns:repeat(4,minmax(0,1fr))}
 
 /* ── Fireworks (games/fireworks.js): a night sky of its own in both
    themes, the typed line under it in ink and paper ──

@@ -1,0 +1,140 @@
+/* What the two stages of the sky trial share: a painter for the scenery kit,
+   the light that a burst throws on a place, the player's gorilla as a kept
+   picture, a word's plate, and the pieces that fly. Nothing here knows a rule
+   of either game. */
+import { css, rgb } from "../../../src/assets/js/games/scenery/light.js";
+import { figureSvgWith } from "../../../lib/og/figure.js";
+import { PLATES } from "./plates.js";
+import { outfitSvgWith } from "../../../lib/og/outfit-core.js";
+
+export const TAU = Math.PI * 2;
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+export const ease = (t) => 1 - (1 - clamp(t)) ** 3;
+
+/* The kit's painter (scenery/kit.js) over any canvas. mode: 0 no window lit,
+   1 about half, 2 all of them. */
+export function painter(c, L, rand, { bare = false, far = 0, half = 800, mode = 1 } = {}) {
+  return {
+    c, L, rand, half, W: half * 2, bare, far, mode, hour: L.hour, u: 1, wall: "#888888",
+    f: (k) => { c.fillStyle = css(L.paint(k, far, bare)); },
+    s: (k, t) => { c.strokeStyle = css(L.paint(k, far, bare)); c.lineWidth = t; },
+    lamp: (draw) => { c.save(); if (bare || !L.lamps || !mode) c.globalAlpha = 0; draw(bare || !mode ? 0 : L.lamps * (1 - far * 0.35)); c.restore(); },
+    glow: (x, y, r, a) => { if (bare || !L.lamps || !mode) return; c.save(); c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,190,96,${a * L.lamps * (1 - far * 0.4)})`); g.addColorStop(1, "rgba(255,170,80,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); },
+    smoke: () => { rand(); rand(); },
+    see: (x, m = 90) => Math.abs(x) < half + m,
+  };
+}
+
+/* THE LIGHT THAT FALLS ON A PLACE. `bare` is the place in its own paint with
+   no hour in it, kept small. What burns is poured into a smaller picture of
+   the light, slowly, and the place is shown through that. It is taken up and
+   given back over most of a second, so no wall ever blinks. */
+export function createLight({ slow = 1.8 } = {}) {
+  let w = 1, h = 1, bare = null, pool, pc, now, nc, tmp, tc, list = [], dark = true, seen = [];
+  return {
+    size(nw, nh, img) { w = nw; h = nh; bare = img; const lw = Math.max(24, w / 10), lh = Math.max(24, h / 10); pool = canvas(lw, lh); pc = pool.getContext("2d"); now = canvas(lw, lh); nc = now.getContext("2d"); tmp = canvas(img.width, img.height); tc = tmp.getContext("2d"); pc.fillStyle = "#000"; pc.fillRect(0, 0, lw, lh); },
+    burst(x, y, r, color, k = 0.8, lasts = 1.6) { list.push({ x, y, r, c: rgb(color), k, lasts, age: 0 }); if (list.length > 12) list.shift(); },
+    clear() { list = []; },
+    draw(g, dt, steady = []) {
+      const lw = pool.width, lh = pool.height, low = (v) => v.y + v.r > h * 0.46; for (const v of list) v.age += dt; /* What burns too high to reach a wall is left out. */ list = list.filter((v) => v.age < v.lasts && low(v)); steady = steady.filter(low);
+      if (!list.length && !steady.length && dark) return;
+      nc.globalCompositeOperation = "source-over"; nc.fillStyle = "#000"; nc.fillRect(0, 0, lw, lh); nc.globalCompositeOperation = "lighter";
+      for (const v of [...list, ...steady]) { const k = v.age === undefined ? v.k : v.k * Math.min(1, v.age / 0.08) * (1 - v.age / v.lasts) ** 1.5; if (k < 0.01) continue; const x = (v.x / w) * lw, y = (v.y / h) * lh, r = (v.r / w) * lw, q = nc.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, css(v.c, k)); q.addColorStop(0.4, css(v.c, k * 0.5)); q.addColorStop(1, css(v.c, 0)); nc.fillStyle = q; nc.fillRect(x - r, y - r, r * 2, r * 2); }
+      pc.globalAlpha = dt > 0 ? 1 - Math.exp(-dt * slow * 2) : 1; pc.drawImage(now, 0, 0); pc.globalAlpha = 1;
+      dark = !list.length && !steady.length && (this.rest = (this.rest || 0) + dt) > 2; if (list.length || steady.length) this.rest = 0;
+      tc.globalCompositeOperation = "copy"; tc.drawImage(bare, 0, 0); tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, 0, tmp.width, tmp.height);
+      /* Only the part with something to light: the sky takes none, and neither
+         does what no light has reached this last second. */
+      let x0 = w, x1 = 0; for (const v of [...list, ...steady]) { x0 = Math.min(x0, v.x - v.r); x1 = Math.max(x1, v.x + v.r); } seen.push([dt, Math.max(0, x0), Math.min(w, x1)]); let kept = 0, from = 0; for (let i = seen.length - 1; i >= 0; i--) { kept += seen[i][0]; if (kept > 1.2) { from = i; break; } } seen.splice(0, from); x0 = Math.min(...seen.map((v) => v[1])); x1 = Math.max(...seen.map((v) => v[2])); if (x1 <= x0) return; const sx = Math.floor((x0 / w) * tmp.width), sw = Math.max(1, Math.ceil((x1 / w) * tmp.width) - sx);
+      const cut = 0.44, sy = Math.floor(tmp.height * cut); g.globalCompositeOperation = "lighter"; g.drawImage(tmp, sx, sy, sw, tmp.height - sy, (sx / tmp.width) * w, (sy / tmp.height) * h, (sw / tmp.width) * w, h - (sy / tmp.height) * h); g.globalCompositeOperation = "source-over";
+    },
+  };
+}
+
+/* The player's own gorilla, kept as pictures: one for each face. `rim` is the
+   edge the light catches. */
+export function createKeeper({ view = "front", crop = "whole", ink = "#0c0f13", paper = "#f4ead6", band = "red", worn = [], artOf = () => null } = {}) {
+  const kept = new Map(); let px = 0;
+  const head = (o) => outfitSvgWith(artOf, o);
+  function get(face, size) {
+    if (Math.abs(size - px) > 1) { kept.clear(); px = size; }
+    let f = kept.get(face); if (f) return f.ready ? f : null;
+    f = { ready: false }; kept.set(face, f);
+    const made = figureSvgWith(head, { who: "gorilla", band, worn, view, crop, face, pose: "sit", ink, paper, seed: "sky" }), im = new Image();
+    im.onload = () => { const [bx, by, bw, bh] = made.box, k = size / bh, mk = (fill) => { const o = canvas(bw * k, bh * k), q = o.getContext("2d"); q.drawImage(im, 0, 0, o.width, o.height); if (fill) { q.globalCompositeOperation = "source-in"; q.fillStyle = fill; q.fillRect(0, 0, o.width, o.height); } return o; }; Object.assign(f, { ready: true, pic: mk(), rim: mk("#ffd9a0"), cool: mk("#9fc0ff"), w: bw * k, h: size, fx: (made.points.feet[0] - bx) * k, fy: (made.points.feet[1] - by) * k }); };
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(made.svg);
+    return null;
+  }
+  return { get, warm(faces, size) { for (const f of faces) get(f, size); } };
+}
+
+/* A word's plate. Light in the light theme and dark in the dark one; both
+   stand over 4.5 to 1. What is typed goes quiet and is underlined, what is
+   left stays plain. */
+export const isLight = () => { const t = document.documentElement.dataset.theme; return t ? t === "light" : !matchMedia("(prefers-color-scheme: dark)").matches; };
+export function plate(g, b, text, done, on, { fs, font, faint = false, shake = 0 }) {
+  const k = PLATES[isLight() ? "light" : "dark"], x = b.x + shake, L = [...text];
+  g.fillStyle = "rgba(4,6,14,.34)"; g.beginPath(); g.roundRect(x, b.y + 2, b.w, b.h, 7); g.fill();
+  g.fillStyle = k.paper; g.beginPath(); g.roundRect(x, b.y, b.w, b.h, 7); g.fill();
+  g.lineWidth = on ? 2.4 : 1; g.strokeStyle = on ? k.on : k.edge; if (faint) g.setLineDash([4, 3]); g.stroke(); g.setLineDash([]);
+  g.font = `${on ? 700 : 600} ${fs}px ${font}`; g.textBaseline = "middle"; g.textAlign = "left";
+  const a = L.slice(0, done).join(""), z = L.slice(done).join(""), ty = b.y + b.h / 2 + 1; let tx = x + (b.w - g.measureText(text).width) / 2;
+  if (a) { g.fillStyle = k.done; g.fillText(a, tx, ty); const dw = g.measureText(a).width; g.fillStyle = k.line; g.fillRect(tx, ty + fs * 0.52, dw, 2.4); tx += dw; }
+  g.fillStyle = k.ink; g.fillText(z, tx, ty);
+}
+
+/* THE PIECES THAT FLY. Sparks, shards with a lit face, smoke, and letters,
+   each moved by its own weight and the air. Kept to a number a slow phone can
+   draw; past it the oldest go. */
+export function createPieces({ gravity = 260, most = 420, floor = Infinity } = {}) {
+  let sparks = [], shards = [], puffs = [], letters = [], end = floor;
+  const life = (a, n) => { if (a.length > n) a.splice(0, a.length - n); };
+  return {
+    set floor(v) { end = v; }, get count() { return sparks.length + shards.length + puffs.length + letters.length; },
+    spark(o) { sparks.push({ age: 0, life: 0.9, drag: 1.9, g: 1, w: 2, tail: 0.05, ...o }); life(sparks, most); },
+    shard(o) { shards.push({ age: 0, life: 1.6, drag: 0.3, g: 1, rot: 0, vr: 0, ...o }); life(shards, 90); },
+    puff(o) { puffs.push({ age: 0, life: 1.2, vx: 0, vy: 0, grow: 26, a: 0.3, ...o }); life(puffs, 110); },
+    letter(o) { letters.push({ age: 0, life: 0.85, rot: 0, ...o }); life(letters, 40); },
+    clear() { sparks = []; shards = []; puffs = []; letters = []; },
+    step(dt) {
+      for (const p of sparks) { p.age += dt; const q = Math.max(0, 1 - p.drag * dt); p.vx *= q; p.vy = p.vy * q + gravity * p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.swirl) { const a = p.swirl * dt, c = Math.cos(a), s = Math.sin(a), vx = p.vx * c - p.vy * s; p.vy = p.vx * s + p.vy * c; p.vx = vx; } if (p.y > end) { p.y = end; p.vy *= -0.3; p.vx *= 0.5; } }
+      for (const p of shards) { p.age += dt; const q = Math.max(0, 1 - p.drag * dt); p.vx *= q; p.vy = p.vy * q + gravity * p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.trail && Math.random() < dt * 26) this.puff({ x: p.x, y: p.y, r: 2.4, grow: 9, life: 0.7, a: 0.26, c: p.trail }); if (p.y > end) { p.y = end; p.vy *= -0.24; p.vx *= 0.4; p.vr *= 0.3; } }
+      for (const p of puffs) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.grow * dt * (1 - p.age / p.life); }
+      for (const p of letters) { p.age += dt; p.vy += gravity * 1.3 * dt * p.g; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
+      const on = (p) => p.age < p.life; sparks = sparks.filter(on); shards = shards.filter(on); puffs = puffs.filter(on); letters = letters.filter(on);
+    },
+    under(g) { for (const p of puffs) { const k = p.age / p.life; g.fillStyle = css(p.c, p.a * (1 - k) * Math.min(1, p.age * 12 + 0.3)); g.beginPath(); g.arc(p.x, p.y, Math.max(0.1, p.r), 0, TAU); g.fill(); } },
+    over(g, { add = true, font = "monospace", fs = 18, ink = "#fff7e6" } = {}) {
+      for (const p of shards) { const a = clamp((p.life - p.age) / (p.life * 0.4)); g.save(); g.globalAlpha = a; g.translate(p.x, p.y); g.rotate(p.rot); g.beginPath(); p.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = p.c; g.fill(); if (p.edge) { g.strokeStyle = p.edge; g.lineWidth = p.edgeW || 1; g.stroke(); } g.restore(); }
+      if (add) g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+      /* Sparks of one color and one stage of fading are drawn as one line. */
+      const sets = new Map(); for (const p of sparks) { const k = 1 - p.age / p.life, step = k > 0.6 ? 2 : k > 0.28 ? 1 : 0, id = p.c + step; let l = sets.get(id); if (!l) sets.set(id, (l = { c: p.c, step, w: p.w, list: [] })); l.list.push(p); }
+      for (const l of sets.values()) { g.strokeStyle = l.c; g.globalAlpha = [0.3, 0.7, 1][l.step]; g.lineWidth = l.w * [0.5, 0.75, 1][l.step]; g.beginPath(); for (const p of l.list) { g.moveTo(p.x - p.vx * p.tail, p.y - p.vy * p.tail); g.lineTo(p.x + 0.1, p.y); } g.stroke(); }
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+      if (letters.length) { g.font = `700 ${fs}px ${font}`; g.textAlign = "center"; g.textBaseline = "middle"; for (const p of letters) { g.save(); g.globalAlpha = clamp((1 - p.age / p.life) * 1.5); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = "rgba(6,8,16,.7)"; g.fillText(p.ch, 1, 1.5); g.fillStyle = ink; g.fillText(p.ch, 0, 0); g.restore(); } g.textAlign = "left"; }
+    },
+  };
+}
+/* A stone with faces: a ring of points, a smaller ring in it, and a middle.
+   Each face has a way it leans, and is lit by where the sun is, so a stone
+   that turns shows its light side to the sun all the way round. */
+export function stone(rand, { n = 10, squash = 1, rough = 0.24, lobes = 1 } = {}) {
+  const outer = [], inner = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, r = 1 - rough * rand(), bow = lobes > 1 ? 0.7 + 0.36 * Math.abs(Math.cos(a)) : 1; outer.push([Math.cos(a) * r * bow * (lobes > 1 ? 1.18 : 1), Math.sin(a) * r * bow * squash]); }
+  const m = Math.max(4, Math.round(n / 2)); for (let i = 0; i < m; i++) { const a = ((i + 0.5) / m) * TAU; inner.push([outer[(i * 2) % n][0] * 0.42 + Math.cos(a) * 0.12, outer[(i * 2) % n][1] * 0.42 + Math.sin(a) * 0.12]); }
+  const faces = [], add = (...p) => { const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cy = p.reduce((s, q) => s + q[1], 0) / p.length, l = Math.hypot(cx, cy) || 1, out = Math.min(1, l * 1.15); faces.push({ p, nx: (cx / l) * out, ny: (cy / l) * out, nz: Math.sqrt(Math.max(0, 1 - out * out)), j: 0.9 + rand() * 0.2, cx, cy }); };
+  for (let i = 0; i < n; i++) { const a = Math.floor(i / 2) % m, b = Math.floor((i + 1) / 2) % m; add(outer[i], outer[(i + 1) % n], inner[b], ...(a === b ? [] : [inner[a]])); }
+  add(...inner);
+  const pits = Array.from({ length: 3 }, () => { const a = rand() * TAU, d = 0.2 + rand() * 0.42; return [Math.cos(a) * d, Math.sin(a) * d * squash, 0.09 + rand() * 0.1]; });
+  return { outer, inner, faces, pits };
+}
+export function drawStone(g, s, r, rot, color, { sun = [0.62, -0.62, 0.48], low = 0.24, high = 1.12, warm = [1, 1, 1], pits = true } = {}) {
+  const c = rgb(color), co = Math.cos(rot), si = Math.sin(rot), lx = sun[0] * co + sun[1] * si, ly = -sun[0] * si + sun[1] * co;
+  g.save(); g.rotate(rot); g.lineJoin = "round"; g.lineWidth = 0.8;
+  for (const f of s.faces) { const k = (low + (high - low) * Math.max(0, f.nx * lx + f.ny * ly + f.nz * sun[2])) * f.j, q = css([c[0] * k * warm[0], c[1] * k * warm[1], c[2] * k * warm[2]]); g.fillStyle = q; g.strokeStyle = q; g.beginPath(); f.p.forEach(([x, y], i) => (i ? g.lineTo(x * r, y * r) : g.moveTo(x * r, y * r))); g.closePath(); g.fill(); g.stroke(); }
+  if (pits) for (const [x, y, q] of s.pits) { g.fillStyle = "rgba(8,8,14,.3)"; g.beginPath(); g.ellipse(x * r, y * r, q * r, q * r * 0.8, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(255,240,220,.2)"; g.beginPath(); g.arc(x * r, y * r, q * r, Math.atan2(-ly, -lx) - 1, Math.atan2(-ly, -lx) + 1); g.stroke(); }
+  g.restore();
+}
+/* A crack that a key leaves: a broken line from the edge toward the middle. */
+export const crack = (rand, from) => { const pts = []; let a = from, d = 0.98; for (let i = 0; i < 5; i++) { pts.push([Math.cos(a) * d, Math.sin(a) * d]); a += (rand() - 0.5) * 0.7; d -= 0.16 + rand() * 0.08; } return pts; };
+export function drawCracks(g, cracks, r, rot, color, w = 1.4) { if (!cracks.length) return; g.save(); g.rotate(rot); g.strokeStyle = color; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); for (const c of cracks) c.forEach(([x, y], i) => (i ? g.lineTo(x * r, y * r) : g.moveTo(x * r, y * r))); g.stroke(); g.restore(); }

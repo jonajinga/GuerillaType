@@ -430,7 +430,7 @@ const BOTH_BUILDS = ["child-settings", "boot-recovery", "keyboard-one-for-one", 
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
 /* keystroke and frame timings: nothing else running (games-frames: the games at a slowed processor; fireworks: its scene has 4 ms; quarters-perf slows the CPU four times and times the picture's draw) */
-const ALONE = ["typing-perf", "quarters-perf", "games-frames", "game-music", "game-music-keys", "fireworks", "race-road", "golf-links", "boss"];
+const ALONE = ["typing-perf", "quarters-perf", "games-frames", "game-music", "game-music-keys", "fireworks", "race-road", "golf-links", "boss", "sky-stage", "footer"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",
@@ -850,13 +850,16 @@ try {
     onTasks.push({ name: "accounts lane", browser: true, est: laneGates.reduce((s, g) => s + est(g), 0), ready: false,
       gates: laneGates.map((g) => onSpec(g, LANE_BOTH.includes(g) ? `${g}@accounts` : g)) });
   }
-  for (const g of BOTH_BUILDS.filter((x) => selected.includes(x))) {
+  /* A gate that runs alone runs alone in this build too (4, below). */
+  const aloneOn = ALONE.filter((g) => selected.includes(g) && BOTH_BUILDS.includes(g));
+  let onServed = false, onReady = null;
+  for (const g of BOTH_BUILDS.filter((x) => selected.includes(x) && !ALONE.includes(x))) {
     onTasks.push({ name: `${g}@accounts`, browser: usesBrowser(g), est: est(`${g}@accounts`), ready: false, gates: [{ ...onSpec(g, `${g}@accounts`), browser: usesBrowser(g) }] });
   }
   tasks.push(...onTasks);
-  if (onTasks.length) {
-    onOk.then(async (err) => {
-      if (!err) { try { await serve(join(MIRROR, "_site"), PORT_ON); } catch (e) { err = e; } }
+  if (onTasks.length || aloneOn.length) {
+    onReady = onOk.then(async (err) => {
+      if (!err) { try { await serve(join(MIRROR, "_site"), PORT_ON); onServed = true; } catch (e) { err = e; } }
       for (const t of onTasks) { if (err) t.buildError = err; t.ready = true; }
       poke();
     });
@@ -909,16 +912,18 @@ try {
   }
 
   /* 4. alone, then last */
-  for (const g of [...ALONE.filter((x) => selected.includes(x)), ...(selected.includes(LAST) ? [LAST] : [])]) {
-    stamp(`${g}, alone`);
-    let r = await runGate(g, { env: offEnv });
-    r.browser = true;
-    if (r.code !== 0) {
-      const again = await runGate(g, { env: offEnv, suffix: ".retry" });
+  await onReady;
+  const alone = [...ALONE.filter((x) => selected.includes(x)), ...(selected.includes(LAST) ? [LAST] : [])].flatMap((g) => [{ g, label: g, cwd: ROOT, env: offEnv, suffix: "" }, ...(aloneOn.includes(g) ? [{ g, label: `${g}@accounts`, cwd: MIRROR, env: onRunEnv, suffix: "@accounts" }] : [])]);
+  for (const { g, label, cwd, env, suffix } of alone) {
+    stamp(`${label}, alone`);
+    let r = suffix && !onServed ? { gate: label, code: 1, ms: 0, tally: "the accounts build was not served", fails: [], log: "" } : await runGate(g, { cwd, env, suffix });
+    r.gate = label; r.browser = true;
+    if (r.code !== 0 && (!suffix || onServed)) {
+      const again = await runGate(g, { cwd, env, suffix: `${suffix}.retry` });
       r.retry = { code: again.code, ms: again.ms, tally: again.tally, fails: again.fails, log: again.log };
     }
     results.push(r);
-    console.log(`${r.code === 0 ? "ok  " : r.retry?.code === 0 ? "ok? " : "FAIL"} ${g.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
+    console.log(`${r.code === 0 ? "ok  " : r.retry?.code === 0 ? "ok? " : "FAIL"} ${label.padEnd(28)} ${String(secs(r.ms)).padStart(4)}s  ${r.tally}`);
   }
 } catch (e) {
   failedEarly = e;
