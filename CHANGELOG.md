@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Tonight and The watch in Keep the Fire (2026-12-24)
+
+- Step 4 of plans/keep-the-fire.md, section 33. `night()` in `games/fire-rules.js` takes an optional `plan`; without one it is the short or the long night as before. Proof: the three older ways played on the old file and the new from the same seeds with the same keys, 360 nights and 704,014 events, none different; and parts 3 to 5 of the game's gate print the same figures.
+- Tonight (`tonightPlan(day)`): six waves, levels and Elders and two of four new creatures drawn from the UTC date, with a seed for the night's own draws and the common English words, so the same keys give the same night. At the pace a scripted typist sees dawn in 46 to 73 of 100 nights.
+- The watch (`WATCH`): no dawn; past the eighth wave each is 0.75 of a level harder, the light draws in by 4 in 100 a wave down to three tenths, kindle can be taken three times and flare whenever offered. At the pace half of watches end in waves 8 to 10; a typist at 1.6 of the pace ends inside half an hour.
+- Fox, toad, hedgehog and wolf (`MORE`, `games/fire-figures-more.js`, loaded only by these two ways).
+- The start screen: five picture keys for the ways (icons by the icon family, `fire-short` and the rest), the date under Tonight (`nowOf`), and the way last played kept as `preferences.gameMode` (`keepsMode` in `src/_data/games.js`; `games/shell.js`).
+- The game's gate has parts 13 and 14.
+- Boards, with accounts: `fire-tonight` (the day's, one ticket a day for each account, and on the device only the first night of the date played to its end counts) and `fire-watch` (the week's), both held to bounds as the other action games are: 90 points a right key before the pace's weight, where a scripted night never passed 61, and 1,000 for each Elder, two in Tonight and one for each 160 seconds of a watch (`bonusEvery` in `games/game-check.js`). No migration: the boards' tables are the ones there are. A round played again from its keys is not built; it is the larger work of plans/keep-the-fire.md.
+
 ## Release 846: four fires to choose in Keep the Fire (2026-12-24)
 
 - Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.

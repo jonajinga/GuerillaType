@@ -37,6 +37,7 @@ const DEFAULT_PREFERENCES = {
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
   gameLength: {},       // "timed" or "endless", by game, where a game has both (games/shell.js); empty until chosen
+  gameMode: {},         // the mode last played, by game, where a game opens on it (games/shell.js, keepsMode); empty until played
   fire: "wood",         // the fire that burns in Keep the Fire: a look, and no rule (games/fire-stage.js FIRES)
   gamePace: {},         // the pace chosen in each game's mode, by the mode's key; empty, near your own speed (games/pace.js)
   gameSounds: true, gameSoundVolume: 0.3,   // the games' own sounds, on at a low volume (games/sounds.js; the owner, December 22, 2026)
