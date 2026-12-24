@@ -1,7 +1,7 @@
 ---
-release: tba-fireworks-again
+release: 886f
 date: 2026-12-24
-order: 9834
+order: 978
 title: "Fireworks, played again"
 labels: [games]
 ---
