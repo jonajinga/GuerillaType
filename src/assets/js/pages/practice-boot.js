@@ -7196,6 +7196,7 @@ function renderResults(r) {
      December 23, 2026; plans/results-sections.md, section 8): `more` stands
      with the text in Run log, and `keysMore` under the keys to work on. */
   const more = [], keysMore = [];
+  let mixedKeys = "";
   /* Share, the second of the card's two main buttons (the board's card,
      plans/apple-sitewide.md, phase 3: Next test and Share, equal). The
      button is emitted bare; every data-share-* attribute on
@@ -7329,7 +7330,11 @@ function renderResults(r) {
        when a key this run typed in another's place makes a pair you
        have mixed up often enough to drill, counted with this run. */
     const mixed = mixedPairs(r);
-    if (mixed.length) keysMore.push(moreBtn("Practice the keys you mixed up", { attrs: `id="tt-practice-confusions" href="${htmlEscape(drillHref(mixed))}"` }, "A short drill of the pairs of keys you mixed up, in words that hold both."));
+    if (mixed.length) {
+      /* It has a row of its own when no key was slow enough to work on. */
+      mixedKeys = moreBtn("Practice the keys you mixed up", { attrs: `id="tt-practice-confusions" href="${htmlEscape(drillHref(mixed))}"` }, "A short drill of the pairs of keys you mixed up, in words that hold both.");
+      keysMore.push(mixedKeys);
+    }
   }
   /* A failed run in a lesson, a book or a text of its own still gets
      the same text again, the reason it can be failed at all. */
@@ -7466,7 +7471,7 @@ function renderResults(r) {
     return `<span class="results__weakkey" data-tip="'${name}': ${keyNumbers(k)}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
   }).join("")}</div>`;
   const weakTip = `${weakBoard ? "The warmer the key, the more it slowed you down. A dashed edge means you missed it. Press a marked key for its numbers. " : ""}The average leaves out pauses over ${KEY_PAUSE_MS / 1000} seconds.`;
-  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : "";
+  const weakRow = weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-head"><h4 class="results__row-title results__weaklabel">Keys to work on</h4>${tipButton(weakTip, "About these keys")}</div><div class="results__row-body">${weakBoard}${weakList}<p class="results__weakavg">Your keys averaged <b class="results__fig">${slowKeys.meanMs} ms</b> in this run.</p>${keysMore.length ? `<div class="results__more">${keysMore.join("")}</div>` : ""}</div></div>` : mixedKeys && !weak.length && !offParts.has("keys") ? `<div class="results__row" id="results-keys-row"><div class="results__row-body"><div class="results__more">${mixedKeys}</div></div></div>` : "";
   /* Coaching (release 408): up to three items from this run's saved
      record and its own keys, none for a failed or unsaved run, nor with
      the switch off; a short or lesson run has only its place in the week's

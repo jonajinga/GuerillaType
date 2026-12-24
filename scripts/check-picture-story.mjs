@@ -320,7 +320,7 @@ if (!B) {
       return [
         [!short.length, `J. ${s.title}: each page's lines are whole and in view under the picture, above a phone's keyboard`, short.join(" | ")],
         [ended === "end" && Object.entries(last).every(([k, v]) => d[k] === String(v)) && !errors.length, `J. ${s.title}: a plain keyboard types it to its end`, `${ended} ${errors.join()}`],
-        [by === `${s.after ? `${s.poem ? "By" : "After"} ${s.after}. ` : ""}${countWords(s)} words.`, `J. ${s.title}: its first page says whose it is and how long`, by],
+        [by === `${s.from ? `From ${s.from.work}, ${s.from.year}. ` : s.after ? `${s.poem ? "By" : "After"} ${s.after}. ` : ""}${countWords(s)} words.`, `J. ${s.title}: its first page says whose it is and how long`, by],
       ];
     })()),
     (async () => {
