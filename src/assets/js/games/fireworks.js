@@ -271,13 +271,20 @@ export default {
     }
     function setOff() { if (!endless && s.phase === "close") game.closeIn(0); else if (game.setOff()) paint(); }
 
+    /* While the count goes down the place is alive already. It is a pleasure to
+       look at, and a slow machine finds out how much of it to draw before the
+       first key instead of on it. */
+    let waiting = !api.reduced, idleAt = 0;
+    const idle = (now) => { if (!waiting) return; sky.ready(); sky.step(idleAt ? Math.min(0.05, (now - idleAt) / 1000) : 0); idleAt = now; requestAnimationFrame(idle); };
+    if (waiting) { sky.warm(); requestAnimationFrame(idle); }
+
     return {
-      start() { game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
+      start() { waiting = false; game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
       frame(dt, _ms, last = true) {
-        const d = dt / 1000, held = s.volley, phase = s.phase;
+        const d = dt / 1000, held = s.volley, phase = s.phase, from = performance.now();
         game.advance(d);
         if (phase !== "acts" && s.phase === "end") return;
-        sky.step(d, last);
+        sky.step(d, last, performance.now() - from);
         ui.fuse.style.transform = `scaleX(${game.fuse().toFixed(3)})`;
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (noteLeft > 0 && (noteLeft -= dt) <= 0) paintHeld();
@@ -331,6 +338,7 @@ export default {
         };
       },
       destroy() {
+        waiting = false;
         sky.remove();
         stage.classList.remove("gx-fw");
         line.classList.remove("gx-fw-line");

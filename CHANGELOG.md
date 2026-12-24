@@ -6,6 +6,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
 
+## Fireworks answers its first keys at once (2026-12-24)
+
+- The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from about 200 ms to about 48.
+- On a machine that is slow the ground was drawn a piece at a time in 1 ms of each frame, and single pieces took up to 3.5 ms. The pieces are smaller, each has a name, and the stage learns what each takes and does not begin one that will not fit in what the shells, their sound, and the words leave of the frame. The round's own work at the 95th percentile fell from 3.4 to 4.3 ms to about 3, and in a show at true speed the ground moves 14 times a second where it moved 8.
+- Gate: fireworks holds that each key of the first word shows within 60 ms on a slow phone.
+
 ## The race chart's scale says no more than four speeds (2026-12-24)
 
 - Every line of the scale is still drawn; past four, every other one has its figure. The replay page's words changed with the speeds of the race before. No entry in What's new. `race-chart` holds it over every pair of speeds from 10 to 160.
