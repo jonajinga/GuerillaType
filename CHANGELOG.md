@@ -4,7 +4,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release tba-art-bout: Boss Battle, Boss raid, and Tug of War on painted stages (2026-12-24)
 
-- Not joined to a train: it waits until the owner has played the trial. The owner asked that the new art, motion, and sound reach every game.
+- Joins after Typing Race and Typing Golf. The owner asked that the new art, motion, and sound reach every game.
 - games/bout/ holds the stage: one file a beast (typo, slow, shift, backspace, deadline), one a lair, the stage itself, and the sound. games/bout/battle.js stands between it and games/boss.js and decides nothing. The rules, the words, the bests, and both modes are as they were.
 - Boss raid shares the lairs. Each seat stands in the picture the room already gives for it, and what the others do is read from the room's own state. The messages, the rooms, and the service are untouched. A browser that cannot load the new stage keeps the drawings in games/boss-art.js.
 - The stage is fetched when a round starts, about 49 KB packed. On a slow machine it draws fewer pixels, then every other frame, and leaves the frame after a key to the word.

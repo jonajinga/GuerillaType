@@ -41,7 +41,7 @@ export default {
   rule: "Two sides, one rope. Land a word before each beat.",
   sizes: [1, 2, 3, 4].map((v) => ({ v, label: `${v} a side` })),
   hud: [["won", "Pulls"], ["heave", "Heave"], ["step", "In step"]],
-  sayStart: "Tug of War. Type the short word or the long one before the beat.",
+  get sayStart() { return `${this.title}. ${this.rule}`; },
   sounds: {
     drum: { ms: 190, make: (v) => { v.tone({ from: 150, to: 62, ms: 170, peak: 0.42 }); v.noise({ low: 500, ms: 40, peak: 0.16 }); } },
     step: { ms: 330, make: (v) => { v.tone({ from: 523, ms: 150, peak: 0.2, wave: "triangle" }); v.tone({ from: 784, ms: 200, peak: 0.2, wave: "triangle", at: 110 }); } },

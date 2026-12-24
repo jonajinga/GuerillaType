@@ -268,19 +268,20 @@ export default {
       bite({ eats }) { if (eats || calm) { say("Bitten", 700, "bad"); own("bite"); } },
       strike({ why, hearts }) {
         pose("strike", 420);
-        say(why === "pause" ? "You paused" : "Struck", 1100, "bad");
+        const paused = why === "pause" ? "You paused" : "";
+        say(paused || "Struck", 1100, "bad");
         own("life");
         api.lost(s.word);
         if (!api.reduced && !art) { stage.classList.remove("is-struck"); void stage.offsetWidth; stage.classList.add("is-struck"); }
         paintHud();
-        api.say(`${why === "pause" ? "You paused. " : ""}${battle.boss().name} strikes. ${hearts ? `${plural(hearts, "heart")} left. ${spoken(s.word)}` : seat ? "You are down." : "No hearts left."}`);
+        api.say(`${paused && `${paused}. `}${battle.boss().name} strikes. ${hearts ? `${plural(hearts, "heart")} left. ${spoken(s.word)}` : seat ? "You are down" : "No hearts left."}`);
       },
       beaten({ boss, last: end }) {
         pose("fall");
         say(end ? "All five are beaten" : `${boss.name} is beaten`, 1400, "good");
         own("destroyBig");
         if (art && !end) art.ready(BOSSES[order[s.at + 1]].id);
-        api.say(`${boss.name} is beaten.`);
+        api.say(`${boss.name} is beaten`);
       },
       down({ up }) { say(up ? "You are back" : "You are down", up ? 1200 : 1e9, up ? "good" : "bad"); paintLine(); paintHud(); },
       over({ won }) { ended = true; api.end({ won }); },
