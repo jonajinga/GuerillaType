@@ -54,6 +54,10 @@
 import { BACKGROUNDS, BACKGROUND_GROUPS, COVER_GROUPS, backgroundFiles, OWN_BACKGROUND, OWN_BACKGROUND_NAME, isCoverBackground } from "./engine/backgrounds.js";
 import { SPACE_BACKGROUNDS, SPACE_GROUP, isSpaceBackground, spaceThumb, spaceBy, spaceSource } from "./engine/space-backgrounds.js";
 import { icon } from "./util/icons.js";
+import { reachData } from "./engine/data-url.js";
+
+/* The cards are on this site; the picture pressed is on the data host. */
+reachData();
 
 const el = (tag, cls, attrs = {}) => {
   const e = document.createElement(tag);

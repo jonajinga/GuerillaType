@@ -159,8 +159,25 @@ self.addEventListener("fetch", (event) => {
   // a copy of an older version of the same file still serves. The covers
   // go straight through: an image from another origin can only be kept
   // as an opaque answer, which costs a cache far more than its size, and
-  // their addresses never change, so the browser keeps them a year.
+  // their addresses never change, so the browser keeps them a year. The
+  // backgrounds, space, and the myths were kept for offline while this
+  // site served them, and still are: asked for by name of origin (cors),
+  // which the data host allows, so the answer can be kept at its size.
   if (url.origin === DATA_ORIGIN) {
+    if (/^\/assets\/img\/(backgrounds|space|myths)\//.test(url.pathname)) {
+      event.respondWith((async () => {
+        const cached = await caches.match(req.url);
+        if (cached) return cached;
+        let fresh;
+        try { fresh = await fetch(req.url, { mode: "cors", credentials: "omit" }); } catch { return fetch(req); }
+        if (fresh.ok) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          cache.put(req.url, fresh.clone());
+        }
+        return fresh;
+      })());
+      return;
+    }
     if (url.pathname.startsWith("/data/")) {
       event.respondWith((async () => {
         try {

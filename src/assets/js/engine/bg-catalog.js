@@ -7,7 +7,7 @@
      off      nothing plays
      noise    made in the browser (engine/bg-noise.js); downloads nothing
      loop     a recorded ambience loop, downloaded whole when played
-     station  music that keeps to the clock (engine/bg-stations.js)
+     station  music that keeps to the clock (engine/bg-running.js)
      shuffle  every music track, in a shuffled order
      music    one music track, streamed when played
 
@@ -15,9 +15,7 @@
    scripts/make-bg-audio.mjs writes from scripts/bg-audio-sources.json:
    change the music there. */
 import { BG_TRACKS } from "./bg-tracks.js";
-import { HOSTED } from "./bg-hosted.js";
-import { STATIONS, onAir } from "./bg-stations.js";
-import { dataBase, dataUrl } from "./data-url.js";
+import { dataBase } from "./data-url.js";
 
 export const BG_DEFAULT_VOLUME = 0.3;
 
@@ -36,25 +34,21 @@ export const BG_SHUFFLE = { id: "music", kind: "shuffle", name: "All music, shuf
 export const BG_LOOPS = BG_TRACKS.filter((t) => t.kind === "loop");
 export const BG_MUSIC = BG_TRACKS.filter((t) => t.kind === "music");
 
-/* The pieces on the data host (scripts/music-sources.json), for the
-   stations alone. A build that names no data host has none of them, and
-   its stations play the site's own. */
-const ZERO = "https://creativecommons.org/publicdomain/zero/1.0/";
-export const BG_HOSTED = HOSTED.flatMap((s) => s.pieces.map(([id, version, name, seconds, page]) => ({
-  id, kind: "music", hosted: true, name, artist: s.artist, ...(s.composer ? { composer: s.composer } : {}), seconds,
-  get file() { return dataUrl(`/audio/${id}-${version}.m4a`); },
-  credit: { title: name, by: s.artist, url: `${s.base}${page}/`, license: s.license, licenseUrl: s.license === "CC0" ? ZERO : "https://creativecommons.org/publicdomain/mark/1.0/" },
-})));
-const byId = new Map([...BG_MUSIC, ...BG_HOSTED].map((t) => [t.id, t]));
-/* The pieces a station plays here. At build time src/_data/bgSounds.js
-   says whether there is a data host (setDataBase). */
-const track = (id) => { const t = byId.get(id); return t && (!t.hosted || dataBase().origin) ? t : undefined; };
-export const bgPiece = (id) => byId.get(id) || null;
-/* A station with none of its pieces here is no station here. */
-export const bgStationsHere = () => STATIONS.filter((s) => s.lists.some((l) => l.pieces.some(track))).map((s) => ({ ...s, kind: "station" }));
+/* The stations by name. What each plays is in engine/bg-running.js,
+   which only the player loads, so a page with no sound chosen does not
+   fetch the lists. `own`: some of its pieces are the site's own, so it
+   is a station in a build that names no data host too. At build time
+   src/_data/bgSounds.js says whether there is one (setDataBase). */
+const ALL_STATIONS = [
+  { id: "st-lofi", kind: "station", name: "Lo-fi", own: true },
+  { id: "st-quiet-piano", kind: "station", name: "Quiet piano", own: true },
+  { id: "st-lively-piano", kind: "station", name: "Lively piano" },
+  { id: "st-bach", kind: "station", name: "Bach at the keyboard" },
+  { id: "st-strings", kind: "station", name: "Strings" },
+  { id: "st-long-still", kind: "station", name: "Long and still" },
+];
+export const bgStationsHere = () => ALL_STATIONS.filter((s) => s.own || dataBase().origin);
 export const BG_STATIONS = bgStationsHere();
-/* What is on now, and what comes next. `now` is in seconds. */
-export const bgOnAir = (row, now) => (row && row.kind === "station" ? onAir(row, now, track) : null);
 
 export const BG_SOUNDS = [BG_OFF, ...BG_STATIONS, ...BG_NOISES, ...BG_LOOPS, ...(BG_MUSIC.length ? [BG_SHUFFLE] : []), ...BG_MUSIC];
 
@@ -86,6 +80,12 @@ export function bgPrefsOf(prefs) {
   };
 }
 
+/* Who a piece is by, in words. A classical piece from the data host is
+   credited to its composer and the collection it comes from: the
+   collection's page names who plays. */
+export const bgFrom = (t) => (t.hosted && t.composer ? "from" : t.composer ? "played by" : "by");
+export const bgBy = (t) => (t.composer ? `${t.composer}, ${bgFrom(t)} ${t.artist}` : t.artist);
+
 /* What plays, and who made it, as parts the page puts together: plain
    text, and a link where a source page exists. */
 export function bgCreditParts(row) {
@@ -97,7 +97,7 @@ export function bgCreditParts(row) {
   const lic = c.license === "CC0" ? "CC0" : c.license === "Public domain" ? "Public domain" : c.license;
   if (row.kind === "music") {
     const what = row.composer ? `${row.name} (${row.composer})` : row.name;
-    return [`${what} by `, { href: c.url, text: row.artist || c.by }, `. ${lic}.`];
+    return [`${what} ${bgFrom(row) === "from" ? "from" : "by"} `, { href: c.url, text: row.artist || c.by }, `. ${lic}.`];
   }
   return [`${row.name}, recorded by `, { href: c.url, text: c.by }, ` (${c.site}). ${lic}.`];
 }
