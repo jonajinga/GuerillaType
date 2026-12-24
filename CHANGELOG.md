@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Site stats on a phone (2026-12-24)
+
+- The shares on Site stats had bars a few pixels wide on a phone, and each list held the room of seven rows. The bar is under its name, as wide as the list, and a list keeps room for the rows it had when this browser last saw it (`gt:totals-rows`), or for the count the page is built with.
+
 ## Release tba: a bracket drawn as a bracket (2026-12-24)
 
 - `plans/plain-to-seen.md`, the second sweep, direction A. The tree (`social/bracket.js`, `treeOf`; `social/bracket-tree.js`) has the first round's names at the left, each person's own picture as they go through, and the trophy at the end, where the winner's picture stands. Your line is heavy and your picture has a ring; what is not decided is dashed. The rows it replaces stay for a screen reader. The pictures come from the camp's member list, so nobody sees more than before.

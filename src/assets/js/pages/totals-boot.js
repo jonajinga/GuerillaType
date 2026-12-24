@@ -137,6 +137,7 @@ function paint(t) {
     }
     showGroup(body, merged.length > 0);
     body.innerHTML = merged.map((x) => `<li class="totals__share"><span class="totals__share-name">${x.name.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</span><span class="totals__bar" style="--w:${x.share.toFixed(4)}"></span><span class="totals__pct">${pct(x.share)}</span></li>`).join("");
+    if (merged.length) keepRows(key, merged.length);
   }
 }
 
@@ -145,6 +146,10 @@ function paint(t) {
    has no span: All time is drawn from it (its runs chart was always the
    30 days before today), and any other period says it could not load. */
 const asked = new Map();
+/* How many rows a list has, for the room it keeps on the next visit. */
+function keepRows(key, n) {
+  try { localStorage.setItem("gt:totals-rows", JSON.stringify({ ...JSON.parse(localStorage.getItem("gt:totals-rows") || "{}"), [key]: n })); } catch {}
+}
 function fromOld(t, period) {
   if (period !== "all" || !t || !t.all) return null;
   const runs = (Array.isArray(t.perDay) ? t.perDay : []).map((d) => ({ from: d.day, to: d.day, runs: d.runs }));

@@ -84,15 +84,19 @@ pageSlug: totals
       </ol>
     </section>
 
-    {%- set SHARES = [["modes", "Kinds of practice"], ["langs", "Word lists"], ["layouts", "Keyboard layouts"]] %}
+    {%- set SHARES = [["modes", "Kinds of practice", 7], ["langs", "Word lists", 4], ["layouts", "Keyboard layouts", 3]] %}
     <div class="totals__grid">
     {%- for s in SHARES %}
     <section class="glist__group" aria-labelledby="totals-{{ s[0] }}">
       <h2 class="glist__title" id="totals-{{ s[0] }}">{{ s[1] }}</h2>
-      <ul class="glist__rows totals__shares" data-shares="{{ s[0] }}"><li class="totals__share totals__empty">&nbsp;</li></ul>
+      <ul class="glist__rows totals__shares" data-shares="{{ s[0] }}" style="--rows:{{ s[2] }}"><li class="totals__share totals__empty">&nbsp;</li></ul>
     </section>
     {%- endfor %}
     </div>
+    {#- The room each list had here last time, set before the first paint. #}
+    <script>{% minscript %}
+(function () { try { var r = JSON.parse(localStorage.getItem("gt:totals-rows") || "{}"); document.querySelectorAll("[data-shares]").forEach(function (u) { var n = r[u.dataset.shares]; if (n > 0 && n < 8) u.style.setProperty("--rows", n); }); } catch (e) {} })();
+{% endminscript %}</script>
 
     {#- The spread of speed and accuracy: one bar a band, to the busiest
         band, a band with no run left empty. #}
