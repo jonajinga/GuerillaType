@@ -2,10 +2,6 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: the picture library's credits in the picture library (2026-12-24)
-
-- Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Eight more in the second batch: three of the Metropolitan's are "Style of", "After", and "Circle of" their painter, three of the Getty's may be by any of three photographers, one is by two, and one is by nobody known. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, the National Park Service's 301, the Metropolitan's 137, and the Getty's 117 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
-
 ## Release 897: a badger, a bat, and one month of the Moon (2026-12-24)
 
 - Astronomy's second unit, The Moon, for age 11 and up (art/stories/moon.mjs, art/subjects/astronomy-moon.mjs). Twelve lines, six terms, and six questions, from nine pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-moon.md). From above the North Pole everything turns counterclockwise, and the lit half of the Moon is held still while its ground turns with its path.
@@ -31,6 +27,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 892: the picture library's second batch (2026-12-24)
 
 - plans/background-pictures.md, phase 3: 254 pictures, 137 from the Met and 117 from the Getty, so the library holds 717. A new kind, Early photographs, takes the brown and gray ones of both batches; each keeps words for what it shows (`words`), for the search. dayPlan takes a set of rare names, and names one at most one day in any five. An entry about the library alone says `library: true` and is left out of a build with no data host. The files go up with `npm run r2-sync` before the site ships.
+- Fourteen of NASA's pictures carried the day their file was posted, or a day out, and now carry the day or the month their own record gives. Four works from the Cleveland Museum of Art name their painter as "Attributed to", as the museum does. Eight more in the second batch: three of the Metropolitan's are "Style of", "After", and "Circle of" their painter, three of the Getty's may be by any of three photographers, one is by two, and one is by nobody known. Found by a second reader of Coming to Light's stories, and then by comparing every date and maker of NASA's 75, Cleveland's 40, the National Park Service's 301, the Metropolitan's 137, and the Getty's 117 with their own records. No file changes, only `scripts/lib/pictures-source.json` and `src/data/held/pictures.json`.
 
 ## Release 891: a frog who makes waves (2026-12-24)
 
