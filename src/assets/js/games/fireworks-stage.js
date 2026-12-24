@@ -31,7 +31,7 @@ const ROOM = 2.5;
 export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false, people = null } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
   const back = make(), air = make(), low = make(false); let front = make(), spareFront = null, piece = null, name = "", left = 0; const took = {};
-  let w = 0, h = 0, u = 400, dpr = 1, fine = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, wait = 0, share = 1, busyLow = false, sent = false, look = { place, hour, season, weather };
+  let w = 0, h = 0, u = 400, dpr = 1, fine = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, wait = 0, share = 1, busyLow = false, sent = false, held = false, look = { place, hour, season, weather };
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
   const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1 }); s.resize(w, h); if (lightest) s.ease(lightest); return s; };
 
@@ -107,10 +107,11 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     let want = Math.min(0.3, n * 0.018); if (swell) { const q = t - swell.t0; want = 0; for (let i = 1; i < swell.at.length; i++) { const [a, x] = swell.at[i - 1], [b, y] = swell.at[i]; if (q >= a && q <= b) want = x + ((y - x) * (q - a)) / (b - a || 1); } if (q > swell.at[swell.at.length - 1][0]) swell = null; }
     dim += (want - dim) * Math.min(1, dt * 1.6);
     glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
+    const alone = sent && !held; sent = false; held = alone;
     if (!sky.spare) { paint(since); since = 0; }
     /* The frame that sends a rocket up is the answer to a key, and carries
-       nothing else. */
-    else if (sent) sent = false;
+       nothing else; but never two of them running. */
+    else if (alone) { /* the ground waits a frame */ }
     else if (piece || turn++ % [1, 2, 1, 10][sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, (sky.spare > 2 ? ROOM - 1 : ROOM) - spent - (performance.now() - t0)); }
     const end = performance.now(), gap = before ? t0 - before : 0; before = t0;
     if (gap < 250) slow = end - t0 > 14 || gap > 26 ? slow + (gap > 40 ? 3 : 1) : Math.max(0, slow - 1);
