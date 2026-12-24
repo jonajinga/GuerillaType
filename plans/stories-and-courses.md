@@ -360,7 +360,7 @@ The owner approved the drawings and the figures on December 23, 2026: "yes to bo
 
 Decided by the coordinating session on December 23, 2026, in the place of the owner, who was away.
 
-- **Each unit has its own small picture,** in groups named for what they are about. A group of one shows no name until it has two.
+- **Each unit has its own small picture,** in groups named for what they are about. A group of one shows its name where its subject has other groups, and none where it is the only one.
 - **A subject is one card,** decided on December 24, 2026: its picture, its name, "3/6", and **Check due** when one is. It opens its units in place, and there is no page for each subject. Biology stood open while it was alone. Since Chemistry came, a subject begins folded, unless a check in it is due. What a person folds or opens is kept in the preference `subjectsOpen`.
 - **The subject's picture never changes.** It is its first unit's. A card that changes its face is harder to find among many.
 - **Marks, at the right of a unit's card, under the subject's arrow:** a check for a unit done, a dot for the next one, and **Check due**. The count of right answers is not there, since "5/6" could be taken for the subject's own count. The unit's last page gives it.
