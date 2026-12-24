@@ -145,11 +145,6 @@
 
 /* ── The arena: fixed to the visible screen while a round is up ── */
 html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
-/* The camp at the foot of the page rests while the arena covers it. In a
-   short window, such as a phone's with its keyboard up, it counted as in
-   view, and went on being painted behind the game: a key took twice as long
-   to show (64 ms and not 32, slowed four times). */
-html.gx-lock .site-footer{display:none}
 .gx-arena{
   position:fixed;left:0;right:0;top:0;height:100vh;z-index:var(--z-bar);
   display:flex;flex-direction:column;
