@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 907: a dormouse, a weaver bird, and a nut in a shell (2026-12-24)
+
+- How computers work's second unit, Memory, for age 11 and up (art/stories/memory.mjs, art/subjects/computers-memory.mjs). Twelve lines, six terms, and six questions, from ten pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-memory.md). The 16 boxes hold real bytes, which spell a line; the magnetism runs around each ring and never out of it; a woven wire passes each rim on its true side; and each square of 1,000 dots is one dot of the next.
+
 ## Release 906: when nothing loads, and when nothing is there yet (2026-12-24)
 
 - Search stood on "Searching…" for good when its lists did not come, and said "Nothing matches" once the connection was back, since it never asked for the texts again. It says that they did not load, and the next key asks again. Today left six blank rows; one line now says why.
