@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 886c: two more stations, and more Lo-fi (2026-12-24)
+
+- 227 more pieces by the maker of most of Lo-fi join from the data host, 11.5 hours, each CC0 on its own page. Two new stations: Old games (109 pieces) and Synths (70). Lo-fi goes from 85 pieces to 133 on December 30, by a new entry in its lists. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- The picker puts the stations under three headings, Calm, Lively, and Classical, since there are eight. A station's heading is its `group` in `engine/bg-catalog.js`.
+
 ## Release 886b: what was put away is offered back (2026-12-24)
 
 - A browser can hold an adult's things put aside for a child's place with nothing left that says so. `room-recover.js` looks for them once a page is at rest, and only where such a place has been. It says so in a sentence, once in a tab, and on Who is typing? for as long as they wait. Nothing is done unasked.
@@ -398,6 +403,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
 - The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
 - New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
+
+## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
+
+- 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
+- Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
+- The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
+- The site's own Goldberg pieces and the Nocturne Op. 9 No. 2 are credited to their collections too. Their files and ids stay.
+- `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
+- A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
 
 ## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
 
