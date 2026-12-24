@@ -39,14 +39,24 @@ import { shade, poly, TAU } from "./scenery/kit.js";
 import { tone, fern, tuft, rock, flower, log, stump, woodpile, tent, kettle, mug, TREES } from "./scenery/woods.js";
 import { drawFigure, figure, viewOf } from "./fire-figures.js";
 
-const SPARKS = 160, WARM = [255, 170, 92], TEAL = [90, 230, 210], VIOLET = [190, 130, 255], MOON = [0.2, 0.27, 0.44];
+const SPARKS = 160, LAMP = [255, 170, 92], TEAL = [90, 230, 210], VIOLET = [190, 130, 255], MOON = [0.2, 0.27, 0.44];
+/* The four fires. A fire is a look and nothing more: the colors of its flame
+   from foot to heart, the light it throws on the clearing, and its ember. No
+   fire changes a rule, so a best means the same with any of them. */
+export const FIRES = Object.freeze({
+  wood: { name: "Wood", flame: ["#c9321c", "#f26a1b", "#ffa826", "#ffe08a", "#fff6d6"], light: [255, 170, 92], ember: "#ffd98a", sparks: ["#f08d42", "#f3c65a"] },
+  copper: { name: "Copper", flame: ["#0f6b4a", "#1f9a5c", "#4fd07a", "#b6f29a", "#f1ffe0"], light: [140, 232, 150], ember: "#c9f58c", sparks: ["#4fd07a", "#b6f29a"] },
+  driftwood: { name: "Driftwood", flame: ["#1c4a9a", "#2f7fd0", "#58b8f0", "#b0e4ff", "#f0fbff"], light: [130, 190, 255], ember: "#b0e4ff", sparks: ["#58b8f0", "#b0e4ff"] },
+  charcoal: { name: "Charcoal", flame: ["#a8482a", "#e0a070", "#f4dcc0", "#fff4e6", "#ffffff"], light: [255, 226, 196], ember: "#fff4e6", sparks: ["#f4dcc0", "#ffffff"] },
+});
 const FACE = { calm: "calm", worried: "surprised", dawn: "proud", tired: "tired" };
 /* How large each kind is drawn, and how far under its place its feet are, so
    that it stands inside the room the game leaves round it for its word. */
 const SIZE = { moth: 0.56, beetle: 0.78, boar: 0.4, elder: 0.58, gnats: 1 }, FOOT = { moth: 6, beetle: 16, boar: 24, elder: 48, gnats: 0 };
 const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
 
-export function createWood(canvas, { reduced = false, keeperOf = null } = {}) {
+export function createWood(canvas, { reduced = false, keeperOf = null, fire: fireId = "wood" } = {}) {
+  const FIRE = FIRES[fireId] || FIRES.wood, WARM = FIRE.light;
   const ctx = canvas.getContext("2d"), host = canvas.parentElement, L = lightOf({ hour: "night" });
   const under = (el, style) => { el.style.cssText = `position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;${style}`; el.setAttribute("aria-hidden", "true"); host.insertBefore(el, canvas); return el; };
   const ground = under(document.createElement("canvas"), ""), shadeEl = under(document.createElement("div"), ""), dawnEl = under(document.createElement("div"), "background:#d9b0a4;mix-blend-mode:soft-light;opacity:0"), glowEl = under(document.createElement("div"), "mix-blend-mode:screen;opacity:0");
@@ -65,7 +75,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null } = {}) {
   const warmth = (l) => Math.max(l[0] - MOON[0], l[1] - MOON[1], l[2] - MOON[2]);
   let lit = MOON;
   const paintOf = (c, gain = 0.8) => { const own = rgb(c), n = L.paint(own, 0); return css([n[0] + own[0] * lit[0] * gain, n[1] + own[1] * lit[1] * gain, n[2] + own[2] * lit[2] * gain]); };
-  const p = { c: null, L, rand: mulberry32(8123), W: 0, half: 0, bare: true, topLight: 0.5, warm: 0, f: (c) => { p.c.fillStyle = paintOf(c); }, s: (c, wd) => { p.c.strokeStyle = paintOf(c); p.c.lineWidth = wd; }, lamp: (f) => f(1), glow: (x, y, r, a, col = WARM) => { const c = p.c; c.save(); c.globalCompositeOperation = "lighter"; const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, css(col, a)); q.addColorStop(1, css(col, 0)); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); } };
+  const p = { c: null, L, rand: mulberry32(8123), W: 0, half: 0, bare: true, topLight: 0.5, warm: 0, f: (c) => { p.c.fillStyle = paintOf(c); }, s: (c, wd) => { p.c.strokeStyle = paintOf(c); p.c.lineWidth = wd; }, lamp: (f) => f(1), glow: (x, y, r, a, col = LAMP) => { const c = p.c; c.save(); c.globalCompositeOperation = "lighter"; const q = c.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, css(col, a)); q.addColorStop(1, css(col, 0)); c.fillStyle = q; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); } };
   const at = (x, y) => { lit = lightAt(x, y); p.warm = Math.max(0, 1 - Math.hypot((x - cx) / (rx * 1.15), (y - cy) / (ry * 1.15))) ** 1.4; return warmth(lit); };
 
   /* ---- the kept picture ---- */
@@ -74,7 +84,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null } = {}) {
     p.c = c; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const caps = [[2.2, 0.82, TEAL], [0.95, 0.9, VIOLET], [-2.5, 1.12, VIOLET], [-0.5, 0.86, TEAL], [1.75, 1.08, TEAL], [2.95, 1.1, VIOLET], [0.35, 1.14, TEAL], [-1.2, 0.96, VIOLET]].map(([a, r, col]) => [...E(a, r), col]);
     const poolAt = E(-0.2 * Math.PI, 1.22), lampAt = E(-0.6 * Math.PI, 1.04);
-    lights = [{ x: cx, y: cy, rx: rx * 1.15, ry: ry * 1.15, k: 1, c: WARM }, { x: poolAt[0], y: poolAt[1], rx: 150 * u, ry: 84 * u, k: 0.42, c: TEAL }, { x: lampAt[0], y: lampAt[1] - BANK, rx: 110 * u, ry: 62 * u, k: 0.55, c: WARM }, ...caps.map(([x, y, col]) => ({ x, y, rx: 64 * u, ry: 36 * u, k: 0.55, c: col }))];
+    lights = [{ x: cx, y: cy, rx: rx * 1.15, ry: ry * 1.15, k: 1, c: WARM }, { x: poolAt[0], y: poolAt[1], rx: 150 * u, ry: 84 * u, k: 0.42, c: TEAL }, { x: lampAt[0], y: lampAt[1] - BANK, rx: 110 * u, ry: 62 * u, k: 0.55, c: LAMP }, ...caps.map(([x, y, col]) => ({ x, y, rx: 64 * u, ry: 36 * u, k: 0.55, c: col }))];
     lit = MOON; const far = Math.max(w, h) * 0.8, base = c.createRadialGradient(cx, cy, 40, cx, cy, far); base.addColorStop(0, paintOf("#4a7a44")); base.addColorStop(0.6, paintOf("#3f6c50")); base.addColorStop(1, paintOf("#35506c")); c.fillStyle = base; c.fillRect(0, 0, w, h);
     c.globalCompositeOperation = "lighter"; for (const v of lights) { c.save(); c.translate(v.x, v.y); c.scale(v.rx, v.ry); const q = c.createRadialGradient(0, 0, 0, 0, 0, 1), col = [0.31 * v.c[0], 0.5 * v.c[1], 0.26 * v.c[2]]; q.addColorStop(0, css(col, v.k * 0.95)); q.addColorStop(0.5, css(col, v.k * 0.5)); q.addColorStop(1, css(col, 0)); c.fillStyle = q; c.fillRect(-1, -1, 2, 2); c.restore(); } c.globalCompositeOperation = "source-over";
     /* the bank, in two wings at the back, each sloping to nothing at its ends */
@@ -139,7 +149,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null } = {}) {
     sprites = T.map((v) => { const [l, r, tp, b] = v.box, cv = document.createElement("canvas"); cv.width = Math.max(1, Math.ceil((l + r) * dpr)); cv.height = Math.max(1, Math.ceil((tp + b) * dpr)); const q = cv.getContext("2d"); q.setTransform(dpr, 0, 0, dpr, l * dpr, tp * dpr); p.c = q; at(v.x, v.y); p.rand = mulberry32(Math.round(v.x * 7 + v.y * 13) + 999); v.f(0, 0, v.x < cx ? 1 : -1); return { z: v.y, cv, x: v.x - l, y: v.y - up(v.x, v.y) - tp, w: l + r, h: tp + b }; });
     p.c = c; for (const s of sprites) c.drawImage(s.cv, s.x, s.y, s.w, s.h);
     const vg = c.createRadialGradient(cx, cy, Math.min(w, h) * 0.5, cx, cy, far * 1.1); vg.addColorStop(0, "rgba(6,8,26,0)"); vg.addColorStop(1, "rgba(6,8,26,.5)"); c.fillStyle = vg; c.fillRect(0, 0, w, h);
-    glowEl.style.background = `radial-gradient(ellipse ${Math.round(rx * 0.62)}px ${Math.round(ry * 0.62)}px at ${Math.round(cx)}px ${Math.round(cy)}px, rgba(255,176,96,.85), rgba(255,150,70,.3) 46%, rgba(255,150,70,0))`;
+    glowEl.style.background = `radial-gradient(ellipse ${Math.round(rx * 0.62)}px ${Math.round(ry * 0.62)}px at ${Math.round(cx)}px ${Math.round(cy)}px, ${css(WARM, 0.85)}, ${css(WARM, 0.3)} 46%, ${css(WARM, 0)})`;
   }
 
   function resize(nw, nh) {
@@ -188,14 +198,14 @@ export function createWood(canvas, { reduced = false, keeperOf = null } = {}) {
     const x = cx, y = cy + 6 * k, LAID = [[-26, 4, 22, -3], [26, 4, -22, -3], [-30, 9, 30, 10], [-16, 14, 20, 13], [-34, -1, -12, 7], [34, -1, 12, 7], [-10, 18, 14, 18]];
     ctx.lineCap = "round"; for (let i = 0; i < logs && i < LAID.length; i++) { const [a, b, c2, d] = LAID[i]; ctx.strokeStyle = "#33241c"; ctx.lineWidth = 10 * k; ctx.beginPath(); ctx.moveTo(x + a * k, y + b * k); ctx.lineTo(x + c2 * k, y + d * k); ctx.stroke(); ctx.strokeStyle = i % 2 ? "#7a5236" : "#6e4a30"; ctx.lineWidth = 5 * k; ctx.beginPath(); ctx.moveTo(x + a * k, y + (b - 2) * k); ctx.lineTo(x + c2 * k, y + (d - 2) * k); ctx.stroke(); }
     if (burn <= 0.02) return; const tt = reduced ? 1.3 : t, up = (0.5 + 0.11 * Math.max(0, burn)) * k;
-    for (const [col, wk, hk] of [["#c9321c", 1, 1], ["#f26a1b", 0.8, 0.88], ["#ffa826", 0.58, 0.72], ["#ffe08a", 0.34, 0.5], ["#fff6d6", 0.16, 0.26]]) for (const [dx, tall, sp, ph] of [[-13, 0.62, 1.7, 0], [12, 0.7, 2.1, 1.4], [-5, 0.9, 1.3, 2.6], [6, 0.96, 1.9, 4.1], [0, 1.2, 1.5, 5.3]]) { const fl = reduced ? 0 : Math.sin(tt * sp * 3.1 + ph) * 0.5 + Math.sin(tt * sp * 7.3 + ph * 2) * 0.24, wd = 13 * wk * up, ht = 62 * tall * hk * up * (reduced ? 1 : 0.92 + 0.1 * Math.sin(tt * sp * 5 + ph)), xx = x + dx * up * (1 - (1 - wk) * 0.3), ln = fl * 8 * hk * k, y0 = y - 2 * k; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(xx - wd, y0); ctx.bezierCurveTo(xx - wd * 1.2, y0 - ht * 0.42, xx - wd * 0.2 + ln * 0.4, y0 - ht * 0.62, xx + ln, y0 - ht); ctx.bezierCurveTo(xx + wd * 0.5 + ln * 0.3, y0 - ht * 0.6, xx + wd * 1.25, y0 - ht * 0.36, xx + wd, y0); ctx.closePath(); ctx.fill(); }
+    for (const [col, wk, hk] of FIRE.flame.map((col, i) => [col, [1, 0.8, 0.58, 0.34, 0.16][i], [1, 0.88, 0.72, 0.5, 0.26][i]])) for (const [dx, tall, sp, ph] of [[-13, 0.62, 1.7, 0], [12, 0.7, 2.1, 1.4], [-5, 0.9, 1.3, 2.6], [6, 0.96, 1.9, 4.1], [0, 1.2, 1.5, 5.3]]) { const fl = reduced ? 0 : Math.sin(tt * sp * 3.1 + ph) * 0.5 + Math.sin(tt * sp * 7.3 + ph * 2) * 0.24, wd = 13 * wk * up, ht = 62 * tall * hk * up * (reduced ? 1 : 0.92 + 0.1 * Math.sin(tt * sp * 5 + ph)), xx = x + dx * up * (1 - (1 - wk) * 0.3), ln = fl * 8 * hk * k, y0 = y - 2 * k; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(xx - wd, y0); ctx.bezierCurveTo(xx - wd * 1.2, y0 - ht * 0.42, xx - wd * 0.2 + ln * 0.4, y0 - ht * 0.62, xx + ln, y0 - ht); ctx.bezierCurveTo(xx + wd * 0.5 + ln * 0.3, y0 - ht * 0.6, xx + wd * 1.25, y0 - ht * 0.36, xx + wd, y0); ctx.closePath(); ctx.fill(); }
   }
 
   /* ---- the keeper ---- */
   const figs = new Map();
   function figOf(mood, pose) { if (!keeperOf) return null; const id = `${mood}|${facing}|${pose}`; let f = figs.get(id); if (f) return f.ready ? f : null; const [view, turn] = facing.split("-"), made = keeperOf({ face: FACE[mood] || "calm", view, turn, pose }); f = { ready: false }; figs.set(id, f); if (!made) return null;
     const im = new Image(); im.onload = () => { const unit = (76 * k) / 412, bw = made.box[2], bh = made.box[3], cw = Math.ceil(bw * unit * 2), ch = Math.ceil(bh * unit * 2), mk = (fill, grad) => { const o = document.createElement("canvas"); o.width = cw; o.height = ch; const q = o.getContext("2d"); q.drawImage(im, 0, 0, cw, ch); if (fill || grad) { q.globalCompositeOperation = "source-in"; if (grad) { const gr = q.createLinearGradient(grad[0] * cw, 0, grad[1] * cw, 0); gr.addColorStop(0, grad[2]); gr.addColorStop(1, grad[3]); q.fillStyle = gr; } else q.fillStyle = fill; q.fillRect(0, 0, cw, ch); } return o; };
-      Object.assign(f, { ready: true, k, pic: mk(), rim: mk("#ffb060"), moon: mk("#8fb0ff"), warm: mk(null, [1, 0, "rgba(150,84,34,.78)", "rgba(150,84,34,0)"]), cold: mk(null, [0, 1, "rgba(10,16,44,.5)", "rgba(10,16,44,0)"]), w: bw * unit, h: bh * unit, fx: (made.points.feet[0] - made.box[0]) * unit, fy: (made.points.feet[1] - made.box[1]) * unit }); };
+      Object.assign(f, { ready: true, k, pic: mk(), rim: mk(css(WARM)), moon: mk("#8fb0ff"), warm: mk(null, [1, 0, css(WARM.map((v) => v * 0.56), 0.78), css(WARM.map((v) => v * 0.56), 0)]), cold: mk(null, [0, 1, "rgba(10,16,44,.5)", "rgba(10,16,44,0)"]), w: bw * unit, h: bh * unit, fx: (made.points.feet[0] - made.box[0]) * unit, fy: (made.points.feet[1] - made.box[1]) * unit }); };
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(made.svg); return null; }
   /* It stands left of the fire and turns to what it throws at. */
   const keepAt = () => [cx - 82 * k, cy + 34 * k];
@@ -237,8 +247,8 @@ export function createWood(canvas, { reduced = false, keeperOf = null } = {}) {
     /* a few fireflies, away from the fire */
     for (let i = 0; i < 9; i++) { const a = i * 2.4 + 0.7, r = 0.78 + ((i * 37) % 50) / 100, tt = reduced ? i : t, x = cx + Math.cos(a) * rx * r + Math.sin(tt * 0.4 + i * 2.1) * 14 * k, y = cy + Math.sin(a) * ry * r + Math.sin(tt * 0.6 + i) * 9 * k, on = reduced ? 0.7 : Math.max(0, Math.sin(tt * 1.1 + i * 1.9)) ** 3; if (on < 0.06 || x < 4 || x > w - 4 || y < 4 || y > h - 4) continue; ctx.globalAlpha = 0.28 * on; ctx.fillStyle = "#c9f58c"; ell(ctx, x, y, 5.4 * k, 5.4 * k); ctx.globalAlpha = 0.95 * on; ctx.fillStyle = "#eaffc4"; ell(ctx, x, y, 1.5 * k, 1.5 * k); } ctx.globalAlpha = 1;
     /* an ember on its way out to a creature, from the keeper's side of the fire */
-    for (let i = throws.length - 1; i >= 0; i--) { const q = throws[i], pr = (t - q.t0) / 0.13; if (pr < 0) continue; const [fx, fy] = fireAt(); if (pr >= 1) { spark(q.x, q.y, q.n, q.hue); throws.splice(i, 1); continue; } ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 3 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(fx + (q.x - fx) * Math.max(0, pr - 0.3), fy + (q.y - fy) * Math.max(0, pr - 0.3) - Math.sin(Math.max(0, pr - 0.3) * Math.PI) * 14 * k); ctx.lineTo(fx + (q.x - fx) * pr, fy + (q.y - fy) * pr - Math.sin(pr * Math.PI) * 14 * k); ctx.stroke(); }
-    ["#f08d42", gold, "#f58a76", "#86cdbd"].forEach((color, hue) => { ctx.strokeStyle = color; ctx.lineWidth = 2.4 * k; ctx.beginPath(); for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0 && HUE[i] === hue) { ctx.moveTo(X[i], Y[i]); ctx.lineTo(X[i] - VX[i] * 0.035, Y[i] - VY[i] * 0.035); } ctx.stroke(); });
+    for (let i = throws.length - 1; i >= 0; i--) { const q = throws[i], pr = (t - q.t0) / 0.13; if (pr < 0) continue; const [fx, fy] = fireAt(); if (pr >= 1) { spark(q.x, q.y, q.n, q.hue); throws.splice(i, 1); continue; } ctx.strokeStyle = FIRE.ember; ctx.lineWidth = 3 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(fx + (q.x - fx) * Math.max(0, pr - 0.3), fy + (q.y - fy) * Math.max(0, pr - 0.3) - Math.sin(Math.max(0, pr - 0.3) * Math.PI) * 14 * k); ctx.lineTo(fx + (q.x - fx) * pr, fy + (q.y - fy) * pr - Math.sin(pr * Math.PI) * 14 * k); ctx.stroke(); }
+    [FIRE.sparks[0], FIRE.sparks[1], "#f58a76", "#86cdbd"].forEach((color, hue) => { ctx.strokeStyle = color; ctx.lineWidth = 2.4 * k; ctx.beginPath(); for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0 && HUE[i] === hue) { ctx.moveTo(X[i], Y[i]); ctx.lineTo(X[i] - VX[i] * 0.035, Y[i] - VY[i] * 0.035); } ctx.stroke(); });
   }
 
   return {
@@ -251,5 +261,7 @@ export function createWood(canvas, { reduced = false, keeperOf = null } = {}) {
     get keeper() { return kept; },
     get sparks() { let n = 0; for (let i = 0; i < SPARKS; i++) if (LEFT[i] > 0) n++; return n; },
     get baked() { return bakedMs; },
+    /* what the browser's sheets are showing, for a count of flashing (scripts/check-keep-the-fire.mjs) */
+    get sheets() { return { cx, cy, rx, ry, ring: 0.13 + 0.87 * light, glow: glowWas, dawn: dawnWas, lit: burn > 0.02, light: WARM }; },
   };
 }
