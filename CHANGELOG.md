@@ -10,8 +10,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The road and the cars are Typing Race's (games/course/), with a second driver and a train.
 - The gate counts the flashing of whole races, slow and quick, wide and narrow, by `scripts/lib/flash.mjs`: two in a second at most. The road was first five near the finish; it is shorter now, its land blurs as it passes, and the sight moves slowly.
 - `gt:two` holds the two names and the way of racing, on this computer alone, for 90 days. No speed is kept or sent. The new gate, `race-of-two`.
-
-## Release TBA: Typing Race on a road (2026-12-24)
+- While a run is on and the foot of the page is below the screen, its picture is not drawn (`data-far`, foot/camp.js). Its layers were handed over with every frame, and that was more than half of what a key cost here: on a quarter of a computer's speed, 40 ms a key before and 19 after. `npm run footer` holds it.
 
 ## Release 912: Boss Battle, Boss raid, and Tug of War on painted stages (2026-12-24)
 

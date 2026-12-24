@@ -164,7 +164,8 @@ function watch(seen) {
     foot.toggleAttribute("data-away", !on); cancelAnimationFrame(raf); raf = last = 0;
     if (on && !judged && !reducedMotion()) { n = late = 0; raf = requestAnimationFrame(frame); }
   };
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; set(); }).observe(foot);
+  /* Below the screen (data-far), it is not drawn at all during a run (foot.css). */
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; foot.toggleAttribute("data-far", !inView); set(); }).observe(foot);
   const busier = new MutationObserver(set);
   busier.observe(root, { attributes: true, attributeFilter: ["class"] });
   busier.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });

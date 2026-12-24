@@ -145,6 +145,10 @@
    leaves the foot in view behind the game. It takes no room, so the page
    keeps its height. */
 html.gx-lock .site-footer :is(.foot-art,.foot-camp){display:none}
+/* Nor during a run while the foot is below the screen. Its layers, seen or
+   not, are handed over with every frame, and in the race of two that was
+   more than half of what a key cost. */
+[data-running] .site-footer[data-far] :is(.foot-art,.foot-camp){display:none}
 
 /* What moves: only in view, only while the page is shown, only with
    motion on, and never on a device that has dropped frames (data-still).
