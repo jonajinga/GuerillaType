@@ -18,7 +18,7 @@ Branch `task/art-sky`, with `task/art-bout` merged in, which holds `task/train-1
 - Fast typing is what flashes: bolts, recoil, and flames all soften the sooner one shot follows the last.
 - Without a graphics chip the paint is the cost, not the script. Kept pictures are laid point for point, and light is laid only where it lands.
 - Measure speed in a late wave with a long streak.
-- The first key must have little to do. The hiss and the echo are reckoned while the round loads, and `lay()` in `sky-sound.js` plays one key unheard while the round counts down. Its handler went from about 15 ms to 6 on a slowed phone.
+- The first key must have little to do. The hiss and the echo are reckoned while the round loads, and `lay()` in `sky-sound.js` practices one key, in a context no speaker plays, while the round counts down. Its handler went from about 15 ms to 6 on a slowed phone.
 
 ## Open
 

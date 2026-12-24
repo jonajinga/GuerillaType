@@ -61,11 +61,15 @@ export function createSkySound(set = "city", bus0 = () => null) {
   }
   const city = set === "city";
   /* A browser is slow the first time it makes an oscillator, a panner, or a
-     filter. So the way out is laid and one key is played where nobody hears it,
-     while the round counts down, and not under the first key. */
+     filter. So while the round counts down the way out is laid, one of each part
+     is made, and one key is practiced in a context that no speaker plays. */
   function lay() {
-    if (!ready(true)) return; const was = [bus, wet], mute = c.createGain(); mute.gain.value = 0; mute.connect(bus);
-    bus = wet = mute; dry = true; try { voicesOf.key(0, 4, 0, 0.2); voicesOf.fire(); } finally { dry = false; [bus, wet] = was; }
+    if (!ready(true)) return;
+    for (const type of ["sine", "triangle"]) c.createOscillator().type = type;
+    if (c.createStereoPanner) c.createStereoPanner(); c.createBiquadFilter(); c.createBufferSource(); if (!window.OfflineAudioContext) return;
+    const was = [c, bus, wet, noise, voices, t0]; dry = true;
+    try { const q = new OfflineAudioContext(1, 256, c.sampleRate); c = q; bus = q.destination; wet = q.createGain(); noise = q.createBuffer(1, 256, q.sampleRate); t0 = 0; voicesOf.key(0, 4, 0, 0.2); voicesOf.fire(); } catch { /* it is only practice */ }
+    [c, bus, wet, noise, voices, t0] = was; dry = false;
   }
   const voicesOf = {
     keep, quiet() { if (bed) { bed.stop(); bed = null; } }, get voices() { return voices; },
