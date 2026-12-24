@@ -60,5 +60,7 @@
   .duo__keys{--cap:min(6.4vw,1.9rem)}
   .duo:not([data-phase="start"]) .duo__keys{display:none}
 }
+/* A small, low window gives the keys' place to the road, and Start is in view. */
+@media (max-width:699px) and (max-height:700px){.duo[data-phase="start"] .duo__keys{display:none}}
 /* While they race, a small screen is all theirs. */
 @media (max-width:767.98px),(max-height:520px){html[data-story-run] .site-header{display:none}html[data-story-run] .site-main{padding-top:var(--space-1);padding-bottom:0}}
