@@ -27,7 +27,7 @@ A wrong key does not move on, and the wind takes the word under the cursor: the 
 
 A call finished with no word lost rings the control it is for, which is then marked on that panel with the setting wanted. A call with a lost word rings nothing, so whoever holds the control must read what is left. You may work a control at any moment, before its call is finished.
 
-### All hands
+### When all hands is called
 
 Now and then a gust, a flock, or a low branch comes, and everything else waits. Type the short word shown before your time runs out. If everyone lands it, the ship rises. Each seat that misses costs height.
 
