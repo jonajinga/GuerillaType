@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (Account and settings): fewer words in Account and Settings (2026-12-24)
+
+- Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.
+- The word count leaves out the groups' descriptions in `util/settings-copy.js`, which only search reads, as it already left out the explanations. A description that a page prints is still counted from the page.
+
 ## Release 884: fewer words among friends and camps (2026-12-24)
 
 - Notes on Friends, Camp race, Reading together, Relay, Bracket, a family, gifts, live races, and the Service board lose what the page or its guide already says.

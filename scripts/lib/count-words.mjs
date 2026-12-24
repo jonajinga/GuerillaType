@@ -96,7 +96,7 @@ export function countWords(root) {
     walkJs.fullAncestor(ast, (node, _s, anc) => {
       const tpl = node.type === "TemplateLiteral", lit = node.type === "Literal" && typeof node.value === "string"; if (!tpl && !lit) return;
       const par = anc[anc.length - 2]; if (!par) return;
-      if (f === "util/settings-copy.js" && anc.some((a) => a.type === "Property" && /^hint/.test(a.key.name || ""))) return;
+      if (f === "util/settings-copy.js" && anc.some((a) => a.type === "Property" && /^(hint|sub|choicesFrom)/.test(a.key.name || ""))) return;
       if (/^(Import|Export(Named|All))/.test(par.type) || (par.type === "Property" && par.key === node && !par.computed) || par.type === "TaggedTemplateExpression") return;
       if ((par.type === "CallExpression" || par.type === "NewExpression") && skipArg(par.callee)) return;
       if (par.type === "CallExpression" && par.callee.property && par.callee.property.name === "setAttribute" && !(par.arguments[1] === node && /^(aria-label|title|placeholder|alt|data-tip|aria-description)$/.test(par.arguments[0].value))) return;
