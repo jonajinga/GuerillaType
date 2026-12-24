@@ -581,6 +581,8 @@ if (!ONLY || ONLY.has("quotes")) {
   let r = await look();
   chk(same(r.shown, want) && r.pager && r.count === `${fmt(ids.length)} quotes, 151 to 300 on this page`, "Q1 /quotes/page/2/ with nothing chosen: its own hundred and fifty, its count and its pager", `${r.shown.length} shown; ${r.count}`);
   await p.fill("[data-lc-q]", "liberty");
+  /* The first search asks for the file of every quote. */
+  await p.waitForFunction(() => / of /.test(document.querySelector("[data-lc-count]").textContent), null, { timeout: 15000 }).catch(() => {});
   await waitDrawn(p);
   r = await look();
   chk(!r.pager && r.shown.length > 0 && /^[\d,]+ of 3,|^[\d,]+ of [\d,]+ quotes/.test(r.count), "Q2 a search there looks through every quote, without the pager", `${r.shown.length} shown; ${r.count}`);
