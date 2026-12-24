@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA: ten more constellations, the third ten (2026-12-24)
+
+- The first batch of the 68 left (plans/constellations.md): the Herdsman, the Maiden, Hercules, the Charioteer, the Dragon, the Little Bear, Cepheus, the Sea Monster, the Water Bearer, and the Keel. Ninety-two lines, each from a source that was opened, and each read again by a reader who had not written it; 19 of the 102 texts were corrected.
+- Ten drawings of our own over the true places of the stars. `person` in games/constellations-pencil.js builds a figure from its joints, so that shoulders, hands and feet can stand on the stars, and `scales` covers a body with scales.
+- They join the nights at once, and the day's deck on February 2, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move THIRD in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first forty days.
+- The chart and its list, before they grow to 88: a name is left off where it would lie on another (pressing a figure says it), and the list holds the next three and up to six of those found, the ones with a star in haze first. With all 30 found the list on a phone was 1,518 pixels tall.
+
 ## Release TBA: Star by Star loads faster (2026-12-24)
 
 - Each constellation is one file, `games/figures/<its short name>.js`, with its story and its picture, fetched when it is wanted and kept for use offline like any script. The page brought all twenty at once, 22 KB as sent; it now brings a list of them, under 1 KB, and then 1 to 4 KB for a story. This is what lets the other 68 come without weight.
