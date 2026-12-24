@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-light: Fireworks answers its first keys at once (2026-12-24)
+
+- The first rocket no longer holds up the key that sends it. The shells' sound desk and the houses as a burst lights them are made while the count goes down, and a stage that has to be less sharp is not painted again for it. At 390 by 500 slowed four times, the slowest key of the first word fell from about 200 ms to about 48.
+- On a machine that is slow the ground was drawn a piece at a time in 1 ms of each frame, and single pieces took up to 3.5 ms. The pieces are smaller, each has a name, and the stage learns what each takes and does not begin one that will not fit in what the shells, their sound, and the words leave of the frame. The round's own work at the 95th percentile fell from 3.4 to 4.3 ms to about 3, and in a show at true speed the ground moves 14 times a second where it moved 8.
+- Gate: fireworks holds that each key of the first word shows within 60 ms on a slow phone.
+
 ## Release 923: one run, one friend, one text, one collection (2026-12-24)
 
 - Each looked at with only one of it, at 390 px and at 1440 (the owner's aim: draw it, or leave it out). On Stats after one run, By kind of typing, Errors, Letters and words, and Library were tiles with only a name. Four now say something true from the first run ("1 of 7 days", "Word lists", "0 wrong keys", "0 missed words"), and Library waits until a text of the library is begun, as Endurance and Games do. With no run in the last 30 days, which left most of the tiles empty for somebody coming back, the figures are of all time. From 1024 px the reports are a list, where a name needs no figure, so the early ones show only on the tiles.

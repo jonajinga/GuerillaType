@@ -72,8 +72,8 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
   /* The shells' sound desk, with its echo, which takes a slow phone a fifth
      of a second to make. */
   function desk(b) { if (b && (!mix || mixOn !== b.c)) { mix = shellSounds(b.c, { out: b.out, width: stage.size.w }); mixOn = b.c; } }
-  function hear() {
-    const now = stage.now;
+  function hear(dt = 0) {
+    const now = stage.now + dt;
     if (!sounds.length || sounds[0].at > now + HEARD_AHEAD_S) return;
     const b = bus();
     desk(b);
@@ -126,14 +126,15 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     /* One thing the show was told, live or played again. Gives back how long
        the finale lasts. */
     tell(kind, o) { if (window.__ttFullShow) (window.__ttTold ||= []).push([+stage.now.toFixed(2), kind, o.id || "", +(o.x || 0).toFixed(2), +(o.size || 0).toFixed(2)]); return kind === "off" ? show.release(true) : kind === "lapse" ? show.release(false) : show[kind](o); },
-    step(dt, draw = true) {
+    step(dt, draw = true, spent = 0) {
       const now = stage.now + dt;
       for (const l of later.filter((v) => v.t <= now)) l.run();
       later = later.filter((v) => v.t > now);
-      stage.step(dt, draw);
       /* On a slow machine the light answers the key, and the sound comes in the
-         frame after. */
-      if (fresh && stage.spare) fresh = false; else hear();
+         frame after, before the ground takes its share. */
+      const from = performance.now();
+      if (fresh && stage.spare) fresh = false; else hear(dt);
+      stage.step(dt, draw, spent + performance.now() - from);
     },
     groundIn,
     /* Before the round: what the first shell will need, painted now. */
