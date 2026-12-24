@@ -12,7 +12,8 @@
         slowest twentieth, on a phone's page slowed four times; the median
         frame is a 60 fps frame. A case over its limit is run twice more and judged by the middle one.
      C. The start screen shows one car and one place, each a picture that opens
-        the others; a choice closes its row, and the race is run by it.
+        the others; a choice closes its row, and the race is run by it. The
+        pictures in a closed row load when it opens.
      D. The road loads when a race starts, and not before.
      E. With less motion the land stands still between two views.
 
@@ -43,9 +44,15 @@ console.log("\nC, D. the pictures, and when the road loads");
 {
   const { ctx, p, errors, asked } = await open();
   await p.waitForTimeout(500);
+  /* The page's first car, the one the address asks for, and a place. All of
+     them at once made the page's largest picture late on a phone. */
+  const early = asked.filter((u) => /\/games\/race-[\w-]+\.webp/.test(u)).map((u) => u.split("/").pop());
+  chk(early.length > 0 && early.length <= 3, "the pictures of a closed row are not asked for", early.join(" "));
+  await p.click('[data-gx-fold="gx-picks"]'); await p.waitForTimeout(700);
   const s = await p.evaluate(() => ({ all: document.querySelectorAll("[data-gx-pick] img").length, on: document.querySelectorAll('[data-gx-pick][aria-pressed="true"]').length, whole: [...document.querySelectorAll("[data-gx-pick] img")].every((i) => i.naturalWidth > 0), side: document.documentElement.scrollWidth <= innerWidth }));
   chk(s.all === 5 && s.on === 1 && s.whole && s.side, "five places, one chosen", JSON.stringify(s));
   const fold = (id) => p.evaluate((id) => { const b = document.querySelector(`[data-gx-fold="${id}"]`), row = document.getElementById(id), on = row.querySelector('[aria-pressed="true"]'); return { open: b.getAttribute("aria-expanded") === "true" && !row.hidden, name: b.querySelector(".gx-fold__name").textContent, same: b.querySelector("img").getAttribute("src") === on.querySelector("img").getAttribute("src"), drawn: b.querySelector("img").naturalWidth > 0, tall: b.getBoundingClientRect().height, here: document.activeElement === b }; }, id);
+  await p.click('[data-gx-fold="gx-picks"]');
   const was = [await fold("gx-modes"), await fold("gx-picks")];
   chk(was.every((x) => !x.open && x.same && x.drawn && x.tall >= 44) && was[0].name === "100 wpm", "one car and one place show, and their rows are closed", JSON.stringify(was));
   await p.click('[data-gx-fold="gx-picks"]'); await p.click('[data-gx-fold="gx-modes"]');

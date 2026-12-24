@@ -182,8 +182,9 @@ export function gamePlayer(own = {}, prefs = {}) {
     },
     get on() { return on && volume > 0; },
     /* For a game that makes sounds as its picture goes (Fireworks): where
-       they go, under the same switch and volume; null while none may play. */
-    bus() { const c = on && volume > 0 && typed ? liveContext() : null; return c ? { c, out: output(c) } : null; },
+       they go, under the same switch and volume; null while none may play.
+       `early`, before the first key, is to lay its way out and not to play. */
+    bus(early = false) { const c = on && volume > 0 && (typed || early) ? liveContext() : null; return c ? { c, out: output(c) } : null; },
     stats,
   };
 }
