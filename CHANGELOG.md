@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 872: a farmer with a goat's tail (2026-12-24)
+
+- A third subject, Writing well, and its first unit, The sentence, for age 11 and up (art/stories/sentence.mjs, art/subjects/writing-sentence.mjs). Twelve lines, five terms, and six questions, from the 1918 text of one book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-sentence.md). Approved by the coordinating session in the owner's place.
+- A line may be a sentence mended (src/assets/js/story/mend.js): the one at fault stands over it, its fault underlined, and is said to a screen reader with its marks by name.
+- A question may be answered with a whole sentence, whose marks and capitals count (`mend` in src/assets/js/story/check.js). One that is not known is shown a right one, is not called wrong, and is not counted.
+- The courses gate allows the book's one address, for this subject alone, and has a part G for all of this.
+
 ## Release 871: fewer words in Settings, duels, and groups (2026-12-24)
 
 - The second release of `plans/fewer-words.md`. A line that repeats its title, its button, or the page above it is gone; the choices of a setting have short names, with what they do in the guide; and one line stands for the thirteen that told of a live race that could not open.
