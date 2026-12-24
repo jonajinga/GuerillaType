@@ -130,7 +130,7 @@ export const getMe = (opts = {}) => apiFetch("/auth/me", { ...opts });
 export const logout = () => apiFetch("/auth/logout", { method: "POST", quiet: true });
 export const logoutAll = () => apiFetch("/auth/logout-all", { method: "POST", quiet: true });
 export const rerollHandle = () => apiFetch("/auth/handle/reroll", { method: "POST" });
-export const deleteAccount = () => apiFetch("/auth/account", { method: "DELETE" });
+export const deleteAccount = async () => { (await import("../room.js")).adultsOnly(); return apiFetch("/auth/account", { method: "DELETE" }); };
 
 /* Public profile (M4). The three /me/public calls are the owner's, and
    only ever made from a signed-in page; GET /u/:handle is anybody's,
