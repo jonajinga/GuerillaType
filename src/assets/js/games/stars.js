@@ -1,45 +1,52 @@
-/* Star Shooter (release 110): words drift in from every edge as
-   asteroids toward a ship in the middle. The first letter typed picks
-   the asteroid that starts with it (no two on screen share a first
-   letter), the ship turns to it and fires with each right key, and the
-   last letter destroys it. A big asteroid, a word of SPLIT_MIN letters
-   or more, splits in two, each piece carrying part of the word. An
-   asteroid that reaches the ship costs a life.
+/* Star Shooter (release 110; its stage new in 2026-12): words drift in from
+   every edge as asteroids toward a ship in the middle. The first letter typed
+   picks the asteroid that starts with it (no two on screen share a first
+   letter), the ship turns to it and fires with each right key, and the last
+   letter breaks it. A big asteroid, a word of SPLIT_MIN letters or more, splits
+   in two, each piece carrying part of the word. An asteroid that reaches the
+   ship costs a life.
 
-   Classic has three lives and builds with time; Sprint is 60 seconds,
-   the next asteroid coming as soon as one is gone,
-   with no lives. A third mode, Survival, gave way to Keep the Fire
-   (plans/games.md): its address leads there (pages/star-shooter-boot.js)
-   and its best stays in the profile, under Retired in Stats.
+   Classic has three lives and builds with time; Sprint is 60 seconds, the next
+   asteroid coming as soon as one is gone, with no lives. A third mode, Survival,
+   gave way to Keep the Fire (plans/games.md): its address leads there
+   (pages/star-shooter-boot.js) and its best stays in the profile, under Retired
+   in Stats.
 
-   Everything on the stage is drawn on one <canvas>, in the theme's own
-   ink and paper, read from its CSS. Each asteroid's place is its angle
-   from the ship and how far along its trip it is (0 at the edge, 1 at
-   the ship), so a resize or a turn of the phone moves nothing a player
-   is reading. anime.js (served from this site, scripts/vendor-libs.mjs)
-   moves what is only decoration: the ship's turn, the shots and the
-   bursts. With reduced motion none of that is drawn: the ship faces its
-   target at once and a destroyed asteroid is simply gone. */
+   This file joins the parts and holds no rule of its own:
+     games/stars-rules.js   how often they come, how fast, how a word parts,
+                            the points, and where the plates stand
+     games/stars-stage.js   the picture and every answer to a key
+     games/stars-place.js   the ringed planet
+     games/sky-sound.js     the sound, into the shell's own bus
+     games/picks.js         which ship, by chance or by choice
 
-import { reducedMotion } from "../util/motion.js";
+   Each asteroid's place is its angle from the ship and how far along its trip
+   it is (0 at the edge, 1 at the ship), so a resize or a turn of the phone moves
+   nothing a player is reading. With reduced motion nothing flies: the ship faces
+   its target at once and a broken asteroid is simply gone. */
+
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import {
   LIVES, SPRINT_MS, SPLIT_MIN,
   lengths, gapMs, travelMs, maxOnScreen, points, splitWord, edgeDistance, angleGap, sprintDue, placePlates,
 } from "./stars-rules.js";
-
-export const ANIME_URL = "/assets/vendor/animejs-4.5.0/anime.js";
-
-let animeP = null;
-function loadAnime() {
-  if (!animeP) animeP = import(ANIME_URL).catch(() => { animeP = null; return null; });
-  return animeP;
-}
-/* Asked for while the start screen is up, so the first shot has it. */
-if (!reducedMotion()) loadAnime();
+import { createStarsStage, kindOf } from "./stars-stage.js";
+import { createSkySound } from "./sky-sound.js";
+import { gamePicks } from "./picks.js";
+import { gameFolds } from "./folds.js";
+import { lookOf } from "./scenery/look.js";
+import { sceneEnd } from "./scenery/end.js";
+import { ownFigure } from "./own-figure.js";
+import { reducedMotion } from "../util/motion.js";
 
 const TAU = Math.PI * 2;
+/* An asteroid broken this far along its trip was close. */
+const CLOSE = 0.7;
+
+const picks = gamePicks();
+gameFolds();
+let last = null;                 // the round just ended, for its end card
 
 export default {
   id: "stars",
@@ -54,81 +61,40 @@ export default {
   startSay: () => "Asteroids drift toward your ship from every side.",
 
   async create(api, mode) {
-    const { words, lang } = await loadWords("stars");
+    const [{ words, lang }, figureOf] = await Promise.all([loadWords("stars"), ownFigure()]);
     const pick = makePicker(words, { lang });
     let other = null;
     if (lang !== "en") {
       try { other = (await import("../engine/wordfilter-langs.js")).BLOCKED_BY_LANG[lang] || new Set(); } catch { other = new Set(); }
     }
     const clean = (w) => !(lang === "en" ? isBlocked(w) : isBlocked(w, other));
-    const stage = api.stage;
-    const sprint = mode === "sprint";
-    const reduced = api.reduced;
-    let A = null;                                 // anime.js, once loaded
-    if (!reduced) loadAnime().then((m) => { A = m; });
+    const box = api.stage, sprint = mode === "sprint", reduced = api.reduced, ship = picks.take();
+    box.classList.add("gx-stars");
+    box.dataset.mode = mode;
+    box.innerHTML = "";
+    const look = lookOf(box, () => stage.colors(look.now));
+    const stage = createStarsStage(box, { ship, reduced, lives: sprint ? 0 : LIVES, figureOf, look: look.now });
+    const sound = createSkySound("space", api.soundBus);
+    const pen = document.createElement("canvas").getContext("2d");
 
-    let W = api.width, H = api.height, fs = 20, dpr = 1;
-    let rocks = [];             // { id, text, theta, omega, p, rate, r, shape, rot, spin, piece, labelW }
-    let nextId = 1;
-    let target = null;
+    let W = api.width, H = api.height, fs = 20;
+    let rocks = [];             // { id, text, theta, omega, p, rate, r, piece, big, labelW, typed, side, plate }
+    let nextId = 1, target = null;
     let score = 0, combo = 0, bestCombo = 0, destroyed = 0, missed = 0, splits = 0, lives = LIVES, over = false;
-    let spawnIn = 400, since = 0;
-    const ship = { angle: 0 };
-    let shots = [], bursts = [], rings = [];
+    let spawnIn = 400, since = 0, owed = 0;
     const fx = { shots: 0, bursts: 0, turns: 0 };
-    let dots = [];
-    const col = {};
 
-    stage.classList.add("gx-stars");
-    stage.dataset.mode = mode;
-    stage.innerHTML = `<canvas class="gx-stars__sky"></canvas>`;
-    const canvas = stage.querySelector("canvas");
-    const ctx = canvas.getContext("2d");
-
-    /* The theme's ink and paper, read again when the theme changes. */
-    function readColors() {
-      const cs = getComputedStyle(stage);
-      const v = (n, d) => (cs.getPropertyValue(n) || "").trim() || d;
-      col.ink = v("--fg-0", "#111"); col.mid = v("--fg-1", "#333"); col.soft = v("--fg-2", "#666");
-      col.paper = v("--bg-0", "#fff"); col.raised = v("--bg-2", "#eee");
-      col.bad = v("--bad", "#b00"); col.good = v("--good", "#060");
-      col.font = v("--font-typing", "monospace");
-    }
-    readColors();
-    const themeWatch = new MutationObserver(() => { readColors(); draw(); });
-    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
-    const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-    const onScheme = () => { readColors(); draw(); };
-    if (mq && mq.addEventListener) mq.addEventListener("change", onScheme);
-
-    const cx = () => W / 2, cy = () => H / 2;
-    const shipR = () => Math.max(12, Math.min(20, Math.min(W, H) / 24));
     const secs = () => api.gameMs / 1000;
-    const margin = () => fs * 0.9;
+    const panOf = (x) => (x / Math.max(1, W)) * 1.4 - 0.7;
+    const radiusFor = (text, piece) => (11 + [...text].length * 2.3) * (fs / 20) * (piece ? 0.82 : 1);
+    function measure(text) { pen.font = `600 ${fs}px ${look.now.font}`; return pen.measureText(text).width; }
     function posOf(r) {
-      const d0 = edgeDistance(W, H, r.theta, margin());
-      const d1 = shipR() + r.r * 0.6;
+      const d0 = edgeDistance(W, H, r.theta, fs * 0.9), d1 = stage.shipR * 1.25 + r.r * 0.6;
       const d = d0 + (d1 - d0) * Math.min(1, r.p);
-      return { x: cx() + Math.cos(r.theta) * d, y: cy() + Math.sin(r.theta) * d };
-    }
-    const radiusFor = (text) => (10 + [...text].length * 2.6) * (fs / 20);
-
-    function paintHud() {
-      api.hud("score", score.toLocaleString());
-      if (sprint) api.hud("time", Math.max(0, Math.ceil((SPRINT_MS - api.gameMs) / 1000)) + "s");
-      else api.hud("lives", lives, LIVES);
-      api.hud("combo", String(combo));
+      return { x: W / 2 + Math.cos(r.theta) * d, y: H / 2 + Math.sin(r.theta) * d };
     }
 
     /* ---- asteroids ---- */
-    function makeShape() {
-      const n = 9 + Math.floor(Math.random() * 4);
-      return Array.from({ length: n }, () => 0.78 + Math.random() * 0.3);
-    }
-    function measure(text) {
-      ctx.font = `${fs}px ${col.font}`;
-      return ctx.measureText(text).width;
-    }
     function freeAngle() {
       let best = Math.random() * TAU, bestGap = -1;
       for (let i = 0; i < 12; i++) {
@@ -140,15 +106,11 @@ export default {
       return best;
     }
     function addRock(text, { piece = false, theta = freeAngle(), p = 0, ms = travelMs(secs()), omega = null } = {}) {
-      const r = {
+      rocks.push({
         id: nextId++, text, theta, p, rate: (1 - p) / Math.max(1500, ms),
         omega: omega != null ? omega : (Math.random() < 0.5 ? -1 : 1) * (0.00002 + Math.random() * 0.00004),
-        r: radiusFor(text) * (piece ? 0.8 : 1), shape: makeShape(), rot: Math.random() * TAU,
-        spin: (Math.random() < 0.5 ? -1 : 1) * (0.0004 + Math.random() * 0.0006),
-        piece, big: !piece && [...text].length >= SPLIT_MIN, labelW: measure(text), typed: 0, side: null, plate: null,
-      };
-      rocks.push(r);
-      return r;
+        r: radiusFor(text, piece), piece, big: !piece && [...text].length >= SPLIT_MIN, labelW: measure(text), typed: 0, side: null, plate: null,
+      });
     }
     function spawnNext() {
       if (rocks.length >= maxOnScreen(W)) return;
@@ -163,63 +125,47 @@ export default {
       rocks = rocks.filter((o) => o !== r);
       if (target === r) target = null;
     }
-
-    /* ---- decoration (anime.js), never with reduced motion ---- */
-    function turnTo(r) {
-      const { x, y } = posOf(r);
-      let want = Math.atan2(y - cy(), x - cx()) + Math.PI / 2;
-      while (want - ship.angle > Math.PI) want -= TAU;
-      while (want - ship.angle < -Math.PI) want += TAU;
-      if (reduced || !A) { ship.angle = want; return; }
-      fx.turns++;
-      A.animate(ship, { angle: want, duration: 140, ease: "outQuad" });
-    }
-    function shoot(r) {
-      if (reduced || !A) return;
-      const { x, y } = posOf(r);
-      const n = shipR();
-      const s = { x0: cx() + Math.sin(ship.angle) * n, y0: cy() - Math.cos(ship.angle) * n, x1: x, y1: y, t: 0 };
-      shots.push(s);
-      fx.shots++;
-      A.animate(s, { t: 1, duration: 110, ease: "linear", onComplete: () => { shots = shots.filter((o) => o !== s); } });
-    }
-    function burst(r) {
-      if (reduced || !A) return;
-      const { x, y } = posOf(r);
-      const n = 10;
-      const parts = Array.from({ length: n }, (_, i) => ({ x, y, a: 1, ang: (i / n) * TAU + Math.random() * 0.4, d: r.r * (0.9 + Math.random() * 0.9) }));
-      const b = { parts };
-      bursts.push(b);
-      fx.bursts++;
-      A.animate(parts, {
-        x: (p) => p.x + Math.cos(p.ang) * p.d,
-        y: (p) => p.y + Math.sin(p.ang) * p.d,
-        a: 0, duration: 520, ease: "outQuad",
-        onComplete: () => { bursts = bursts.filter((o) => o !== b); },
+    const face = (r) => ({ id: r.id, text: r.text, ...posOf(r), r: r.r, p: r.p, piece: r.piece, big: r.big });
+    /* A word's plate: beside its asteroid, clear of the other plates, and
+       always wholly on the stage (stars-rules.js, placePlates). One that changes
+       sides glides there, and with reduced motion is simply there. */
+    function layPlates(dt = 0) {
+      const at = placePlates(rocks.map((r) => ({ ...posOf(r), r: r.r * 1.1, w: r.labelW + 12, h: Math.round(fs * 1.36), side: r.side })), { w: W, h: H, ship: stage.shipR * 1.2 });
+      rocks.forEach((r, i) => {
+        const { x, y } = posOf(r), b = at[i], ox = b.x - x, oy = b.y - y;
+        r.side = b.side;
+        const k = r.plate && !reduced ? 1 - Math.exp(-dt / 45) : 1;
+        r.ox = k === 1 ? ox : r.ox + (ox - r.ox) * k;
+        r.oy = k === 1 ? oy : r.oy + (oy - r.oy) * k;
+        r.plate = { x: Math.max(3, Math.min(W - b.w - 3, x + r.ox)), y: Math.max(3, Math.min(H - b.h - 3, y + r.oy)), w: b.w, h: b.h };
       });
     }
-    function ring(kind) {
-      if (reduced || !A) return;
-      const g = { r: shipR(), a: 1, kind };
-      rings.push(g);
-      A.animate(g, { r: shipR() * 3.2, a: 0, duration: 600, ease: "outQuad", onComplete: () => { rings = rings.filter((o) => o !== g); } });
-    }
+    const view = () => { if (rocks.some((r) => !r.plate)) layPlates(); return { fs, rocks: rocks.map((r) => ({ ...face(r), typed: r === target ? r.typed : 0, on: r === target, box: r.plate })) }; };
 
     /* ---- the round's events ---- */
+    function paintHud() {
+      api.hud("score", score.toLocaleString());
+      if (sprint) api.hud("time", Math.max(0, Math.ceil((SPRINT_MS - api.gameMs) / 1000)) + "s");
+      else api.hud("lives", lives, LIVES);
+      api.hud("combo", String(combo));
+    }
+    const streak = () => { stage.streak(combo); sound.streak(combo); };
     function destroy(r) {
       combo++;
       if (combo > bestCombo) bestCombo = combo;
       api.streak(combo);
       destroyed++;
       score += points(r.text, combo);
-      const pan = posOf(r).x / Math.max(1, W) * 1.2 - 0.6;
-      api.sound("shot", { pan });
-      api.sound(r.big ? "destroyBig" : "destroy", { combo, pan });
-      burst(r);
+      const o = face(r), pan = panOf(o.x);
+      stage.broke(o, o.x, o.y, fs);
+      if (!reduced) fx.bursts++;
+      sound.burst(kindOf(r.text, r.piece), { pan, combo });
+      if (r.p > CLOSE) sound.cheer(pan);
+      streak();
       const at = { theta: r.theta, p: r.p, rate: r.rate };
       removeRock(r);
       if (r.big) {
-        const taken = new Set(rocks.map((o) => firstKey(o.text)));
+        const taken = new Set(rocks.map((q) => firstKey(q.text)));
         const pair = splitWord(r.text, { ok: clean, taken });
         if (pair) {
           splits++;
@@ -234,235 +180,116 @@ export default {
       paintHud();
     }
     function reach(r) {
-      const wasTarget = target === r;
+      const was = target === r, o = face(r);
       removeRock(r);
-      if (wasTarget) { api.setBuffer(""); api.nextKey(null); }
+      if (was) { api.setBuffer(""); api.nextKey(null); stage.calm(); }
       combo = 0;
+      streak();
       missed++;
       api.lost(r.text);
-      api.sound("life", { soft: sprint ? 0.5 : 1 });
-      ring("hit");
       if (!sprint) lives--;
-      stage.classList.remove("is-hit");
-      if (!reduced) { void stage.offsetWidth; stage.classList.add("is-hit"); }
+      stage.hit(o, o.x, o.y, lives);
+      sound.lost(panOf(o.x));
       api.say(sprint ? `${r.text} hit your ship.` : `${r.text} hit your ship. ${lives} ${lives === 1 ? "life" : "lives"} left.`);
       paintHud();
       if (!sprint && lives <= 0) { over = true; api.end({ title: "Your ship is down" }); }
     }
-    function lock(r) {
-      if (target && target !== r) target.typed = 0;
-      target = r;
-      if (r) turnTo(r);
-    }
-
-    /* ---- drawing ---- */
-    function makeDots() {
-      const n = Math.round((W * H) / 9000);
-      dots = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, s: Math.random() < 0.2 ? 2 : 1 }));
-    }
-    function roundRect(x, y, w, h, rad) {
-      ctx.beginPath();
-      ctx.moveTo(x + rad, y);
-      ctx.arcTo(x + w, y, x + w, y + h, rad);
-      ctx.arcTo(x + w, y + h, x, y + h, rad);
-      ctx.arcTo(x, y + h, x, y, rad);
-      ctx.arcTo(x, y, x + w, y, rad);
-      ctx.closePath();
-    }
-    function drawRock(r) {
-      const { x, y } = posOf(r);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(r.rot);
-      ctx.beginPath();
-      r.shape.forEach((k, i) => {
-        const a = (i / r.shape.length) * TAU;
-        const px = Math.cos(a) * r.r * k, py = Math.sin(a) * r.r * k;
-        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
-      });
-      ctx.closePath();
-      ctx.fillStyle = col.paper;
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = r === target ? col.ink : col.soft;
-      ctx.stroke();
-      ctx.restore();
-    }
-    /* A word's plate: beside its asteroid, clear of the other plates, and
-       always wholly on the stage, so a word coming in from the side is
-       read in full (stars-rules.js, placePlates). One that changes sides
-       glides there, and with reduced motion is simply there. */
-    const PAD_X = 6;
-    let owed = 0;   // ms since the plates were last laid
-    function layPlates(dt = 0) {
-      const at = placePlates(rocks.map((r) => ({ ...posOf(r), r: r.r, w: r.labelW + PAD_X * 2, h: Math.round(fs * 1.45), side: r.side })), { w: W, h: H, ship: shipR() });
-      rocks.forEach((r, i) => {
-        const { x, y } = posOf(r), b = at[i], ox = b.x - x, oy = b.y - y;
-        r.side = b.side;
-        const k = r.plate && !reduced ? 1 - Math.exp(-dt / 45) : 1;
-        r.ox = k === 1 ? ox : r.ox + (ox - r.ox) * k;
-        r.oy = k === 1 ? oy : r.oy + (oy - r.oy) * k;
-        r.plate = { x: Math.max(2, Math.min(W - b.w - 2, x + r.ox)), y: Math.max(2, Math.min(H - b.h - 2, y + r.oy)), w: b.w, h: b.h };
-      });
-    }
-    function labelBox(r) {
-      if (!r.plate) layPlates();
-      return r.plate;
-    }
-    function drawLabel(r) {
-      const { x: lx, y: ly, w, h } = labelBox(r);
-      const padX = PAD_X;
-      const on = r === target;
-      roundRect(lx, ly, w, h, 4);
-      ctx.fillStyle = on ? col.raised : col.paper;
-      ctx.fill();
-      ctx.lineWidth = on ? 2 : 1;
-      ctx.strokeStyle = on ? col.ink : col.soft;
-      ctx.stroke();
-      ctx.font = `${fs}px ${col.font}`;
-      ctx.textBaseline = "middle";
-      const n = on ? r.typed : 0;
-      const done = [...r.text].slice(0, n).join("");
-      const rest = [...r.text].slice(n).join("");
-      const tx = lx + padX, ty = ly + h / 2 + 1;
-      if (done) {
-        ctx.fillStyle = col.soft;
-        ctx.fillText(done, tx, ty);
-        const dw = ctx.measureText(done).width;
-        ctx.fillRect(tx, ty + fs * 0.5, dw, 2);
-        ctx.fillStyle = col.ink;
-        ctx.fillText(rest, tx + dw, ty);
-      } else {
-        ctx.fillStyle = col.ink;
-        ctx.fillText(rest, tx, ty);
-      }
-    }
-    function drawShip() {
-      const n = shipR();
-      ctx.save();
-      ctx.translate(cx(), cy());
-      ctx.rotate(ship.angle);
-      ctx.beginPath();
-      ctx.moveTo(0, -n);
-      ctx.lineTo(n * 0.72, n * 0.8);
-      ctx.lineTo(0, n * 0.45);
-      ctx.lineTo(-n * 0.72, n * 0.8);
-      ctx.closePath();
-      ctx.fillStyle = col.paper;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = col.ink;
-      ctx.stroke();
-      ctx.restore();
-    }
-    function draw() {
-      if (!W || !H) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = col.soft;
-      ctx.globalAlpha = 0.45;
-      for (const d of dots) ctx.fillRect(d.x, d.y, d.s, d.s);
-      ctx.globalAlpha = 1;
-      for (const r of rocks) drawRock(r);
-      ctx.strokeStyle = col.ink;
-      ctx.lineWidth = 2;
-      for (const s of shots) {
-        const t = s.t, x = s.x0 + (s.x1 - s.x0) * t, y = s.y0 + (s.y1 - s.y0) * t;
-        const bx = s.x0 + (s.x1 - s.x0) * Math.max(0, t - 0.15), by = s.y0 + (s.y1 - s.y0) * Math.max(0, t - 0.15);
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(x, y); ctx.stroke();
-      }
-      ctx.fillStyle = col.soft;
-      for (const b of bursts) for (const p of b.parts) { ctx.globalAlpha = Math.max(0, p.a); ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); }
-      ctx.globalAlpha = 1;
-      for (const g of rings) {
-        ctx.globalAlpha = Math.max(0, g.a);
-        ctx.strokeStyle = g.kind === "hit" ? col.bad : col.ink;
-        ctx.beginPath(); ctx.arc(cx(), cy(), g.r, 0, TAU); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      drawShip();
-      for (const r of rocks) if (r !== target) drawLabel(r);
-      if (target) drawLabel(target);
-    }
 
     return {
-      start() { paintHud(); spawnNext(); spawnIn = gapMs(0); draw(); },
+      start() { last = null; paintHud(); spawnNext(); spawnIn = gapMs(0); stage.draw(0, view()); },
       resize(w, h) {
         W = w; H = h;
-        dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        canvas.style.width = W + "px";
-        canvas.style.height = H + "px";
-        fs = Math.round(Math.max(18, Math.min(26, W / 34)));
-        for (const r of rocks) { r.labelW = measure(r.text); r.r = radiusFor(r.text) * (r.piece ? 0.8 : 1); r.plate = null; }
-        makeDots();
-        draw();
+        fs = Math.round(Math.max(18, Math.min(22, W / 38)));
+        for (const r of rocks) { r.labelW = measure(r.text); r.r = radiusFor(r.text, r.piece); r.plate = null; }
+        stage.resize(w, h);
+        stage.draw(0, view());
       },
-      frame(dt, _ms, last = true) {
+      frame(dt, _ms, lastPiece = true) {
         if (sprint && api.gameMs >= SPRINT_MS) { paintHud(); api.end({ title: "Time is up" }); return; }
         for (const r of rocks.slice()) {
           r.p += dt * r.rate;
           r.theta += dt * r.omega;
-          if (!reduced) r.rot += dt * r.spin;
           if (r.p >= 1) { reach(r); if (over) return; }
         }
         if (sprint) { since += dt; if (sprintDue(rocks.length, since)) { since = 0; spawnNext(); } }
         else if ((spawnIn -= dt) <= 0) { spawnNext(); spawnIn = gapMs(secs()); }
         owed += dt;
-        if (!last) return;
+        if (!lastPiece) return;
         layPlates(owed);
-        owed = 0;
         if (sprint) paintHud();
-        draw();
+        if (target) { const { x, y } = posOf(target); stage.aim(x, y); }
+        sound.keep();
+        stage.draw(owed / 1000, view());
+        owed = 0;
       },
       key(ch, buf) {
+        const bad = () => { combo = 0; streak(); paintHud(); stage.wrong(); return "bad"; };
+        const right = (r, n) => {
+          const L = [...r.text].length, o = face(r);
+          stage.aim(o.x, o.y);
+          sound.key(n - 1, L, combo, panOf(o.x));
+          stage.shot(o, o.x, o.y, n, L);
+          if (!reduced) fx.shots++;
+          if (n === L) { destroy(r); return "done"; }
+          r.typed = n;
+          return "ok";
+        };
         if (!buf) {
           if (ch === " ") return "ignore";
           const r = rocks.find((o) => typesLetter(ch, o.text[0]));
-          if (!r) { combo = 0; paintHud(); return "bad"; }
-          lock(r);
-          shoot(r);
-          if ([...r.text].length === 1) { destroy(r); return "done"; }
-          r.typed = 1;
-          return "ok";
+          if (!r) return bad();
+          if (target && target !== r) target.typed = 0;
+          target = r;
+          if (!reduced) fx.turns++;
+          return right(r, 1);
         }
         const r = target;
-        const L = r ? [...r.text] : [];
         if (!r || !rocks.includes(r)) return "bad";
-        if (!typesLetter(ch, L[buf.length])) { combo = 0; paintHud(); return "bad"; }
-        shoot(r);
-        if (buf.length + 1 === L.length) { destroy(r); return "done"; }
-        r.typed = buf.length + 1;
-        return "ok";
+        return typesLetter(ch, [...r.text][buf.length]) ? right(r, buf.length + 1) : bad();
       },
       want: (buf) => (target ? [...target.text][buf.length] : null),
-      afterKey(buf) { api.nextKey(target ? [...target.text][buf.length] : null); draw(); },
+      afterKey(buf) { api.nextKey(target ? [...target.text][buf.length] : null); },
       onBuffer(buf) {
         if (!target) return;
-        if (!buf) { target.typed = 0; target = null; api.nextKey(null); }
+        if (!buf) { target.typed = 0; target = null; api.nextKey(null); stage.calm(); }
         else target.typed = buf.length;
-        draw();
       },
       summary(out) {
+        last = { ship, count: destroyed, won: !over, figureOf };
         const rows = [["Destroyed", String(destroyed)], ["Hits taken", String(missed)], ["Longest combo", String(bestCombo)]];
         return { score, count: destroyed, missed, lost: over, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
       },
       destroy() {
-        themeWatch.disconnect();
-        if (mq && mq.removeEventListener) mq.removeEventListener("change", onScheme);
-        stage.classList.remove("gx-stars", "is-hit");
+        look.stop();
+        sound.quiet();
+        stage.remove();
+        box.classList.remove("gx-stars");
       },
       snapshot() {
+        const list = view().rocks;
         return {
-          score, destroyed, missed, lives, combo, splits,
+          score, destroyed, missed, lives, combo, splits, ship,
           fontPx: fs, target: target ? target.text : null,
           width: W, height: H,
-          rocks: rocks.map((r) => ({ text: r.text, p: r.p, rate: r.rate, piece: r.piece, big: r.big, r: r.r, ...posOf(r), label: labelBox(r) })),
-          fx: { ...fx, live: shots.length + bursts.length + rings.length }, anime: !!A,
+          rocks: rocks.map((r, i) => ({ text: r.text, p: r.p, rate: r.rate, piece: r.piece, big: r.big, r: r.r, x: list[i].x, y: list[i].y, label: r.plate })),
+          fx: { ...fx, live: stage.flying },
         };
       },
     };
+  },
+
+  /* What became of the round, over the end card's figures: the asteroids broken
+     join the rings, and the ship flies on, or is come for. */
+  afterEnd({ root }) {
+    const old = root.querySelector(".gx-scene-end");
+    if (old) old.remove();
+    if (!last) return;
+    const { ship, count, won, figureOf } = last;
+    sceneEnd(root, (box, reduced) => {
+      const stage = createStarsStage(box, { ship, reduced, figureOf, look: { font: "sans-serif" } });
+      stage.resize(box.clientWidth, box.clientHeight);
+      stage.end({ won, count });
+      return stage;
+    }, reducedMotion());
   },
 };

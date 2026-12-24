@@ -71,12 +71,12 @@ import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 import { helpInBuilt } from "./lib/help-switch.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { fold, slugify, rank, termsOf, ALLOWED_PAGES, TERM_FILES } from "../src/assets/js/help/terms.js";
+import { fold, slugify, rank, termsOf, ALLOWED_PAGES, TERM_FILES, openPages } from "../src/assets/js/help/terms.js";
 import { passagesOf, joinIndex, PER } from "./lib/guide-index.mjs";
 /* The ceilings of the index in parts: the index a question reads, and one
    file of texts. Set at what the split needs and a little room (the
    coordinating session, December 12, 2026); the guide may grow under them. */
-const INDEX_CEILING = 350 * 1024, PART_CEILING = 100 * 1024;
+const INDEX_CEILING = 200 * 1024, PART_CEILING = 100 * 1024;
 import synonyms from "../src/_data/searchSynonyms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";
@@ -138,7 +138,10 @@ if (!accounts) {
   if (existsSync(INDEX)) {
     const size = statSync(INDEX).size;
     chk(size < INDEX_CEILING, `it is under ${Math.round(INDEX_CEILING / 1024)} KB (${Math.round(size / 1024)} KB)`);
-    const bare = JSON.parse(readFileSync(INDEX, "utf8"));
+    const sent = JSON.parse(readFileSync(INDEX, "utf8"));
+    /* As it is sent, a page's address and title are said once (terms.js, foldPages). */
+    chk(Array.isArray(sent.pages) && !("passages" in sent), "it says each page's address and title once");
+    const bare = openPages(sent);
     /* The index in parts: the passages' texts are in files beside the
        index, PER passages to a file, each of the index's own build, and
        none is large. The checks below read the index with its texts put

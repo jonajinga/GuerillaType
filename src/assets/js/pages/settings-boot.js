@@ -7,7 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
-import { dbName, readRoom } from "../room.js";
+import { childsPlace, dbName, NOT_HERE, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
 import { themeOf, settleTheme } from "../util/open-profile.js";
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
@@ -144,6 +144,7 @@ export async function mountSettings({ signal } = {}) {
     syncProfileSelect();
   });
   $("#profile-delete")?.addEventListener("click", async () => {
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     // A profile in an account is deleted everywhere, and the confirmation
     // has to say so before, not after.
     const synced = !!((getActive().sync || {}).mode === "account");
@@ -157,6 +158,7 @@ export async function mountSettings({ signal } = {}) {
       typed: "delete",
     });
     if (!ok) return;
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const before = themeOf();
     /* Its own background picture goes with it (own-picture.js). */
     const gone = getActiveId();
@@ -165,6 +167,8 @@ export async function mountSettings({ signal } = {}) {
     try { await (await import("../own-font.js")).removeOwnFont(gone); } catch {}
     /* And its highlights and notes (highlights/store.js). */
     try { await (await import("../highlights/store.js")).removeProfile(gone); } catch {}
+    /* And the counts of its letters, if it is a child's (key-weeks.js). */
+    try { if (localStorage.getItem("gt:key-weeks")) (await import("../key-weeks.js")).forgetChild(gone); } catch {}
     deleteProfile(gone);
     settleTheme(before);
     window.location.reload();
@@ -1457,6 +1461,7 @@ export async function mountSettings({ signal } = {}) {
   if ("requestIdleCallback" in window) requestIdleCallback(() => loadWipeStores().catch(() => {}), { timeout: 5000 });
   else setTimeout(() => loadWipeStores().catch(() => {}), 3000);
   $("#reset-all")?.addEventListener("click", async () => {
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const inAccount = getProfiles().some((p) => p && p.sync && p.sync.mode === "account");
     /* Signed in? Only builds with accounts carry the API tag, and only a
        signed-in browser holds a session cache. Read straight from
@@ -1494,6 +1499,8 @@ export async function mountSettings({ signal } = {}) {
       typed: "delete",
     });
     if (!ok) return;
+    /* Asked again: another tab may have put the adult's place away since. */
+    if (childsPlace()) { toast(NOT_HERE, "bad"); return; }
     const [{ deleteAllSaved }, { clear: clearReplays }, { clearOwnPictures }, { clearOwnFonts }] = await loadWipeStores();
     /* Sign out first, for real. Clearing the session cache alone left the
        session cookie valid on the server, so on a shared computer the
@@ -1552,10 +1559,14 @@ export async function mountSettings({ signal } = {}) {
     });
     // Any child's place on this computer (child-room.js).
     if (readRoom()) try { await (await import("../child-room.js")).wipeChildren(); } catch {}
+    // And an adult's things put aside and never put back (room-recover.js).
+    try { await (await import("../room-move.js")).forgetAside(); } catch {}
     // Highlights and notes, in their own IndexedDB database.
     try { await (await import("../highlights/store.js")).clearAll(); } catch {}
     // The picture books kept on this computer (story/book.js).
     try { localStorage.removeItem("gt:books"); } catch {}
+    // And the counts of a child's letters (key-weeks.js).
+    try { localStorage.removeItem("gt:key-weeks"); } catch {}
     location.reload();
   });
 

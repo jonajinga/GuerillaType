@@ -1,7 +1,7 @@
 ---
 release: 863
 date: 2026-12-24
-order: 896
+order: 897
 title: "Chapters open in plain letters"
 labels: [library]
 ---

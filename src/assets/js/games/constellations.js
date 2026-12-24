@@ -19,7 +19,8 @@
    stars placed. A figure half made at dawn keeps its stars for the score. */
 import sounds, { noteOf } from "./constellations-sounds.js";
 import { telling, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
-import { STORIES } from "./constellations-lines.js";
+import { COUNTS, LONG, LONG_NEXT } from "./constellations-index.js";
+import { storyOf, fetchFigure } from "./constellations-figures.js";
 import { FIGURE } from "./constellation-field.js";
 import { figureOfDay } from "./constellations-day.js";
 import { utcDay } from "./ciphers-rules.js";
@@ -29,17 +30,15 @@ import { getActive } from "../profiles.js";
 import { speedText } from "../util/speed-unit.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const STORY = Object.fromEntries(STORIES.map((s) => [s.con, s]));
-export const ORDER = STORIES.map((s) => s.con);
-const COUNTS = Object.fromEntries(STORIES.map((s) => [s.con, s.lines.length]));
+export const ORDER = Object.keys(COUNTS);
 export const nameOf = (con) => FIGURE[con].name;
 export const inLine = (con) => nameOf(con).replace(/^The /, "the ");
 export const foundNow = () => cleanFound(((getActive() || {}).gameStats || {}).starbystar, COUNTS);
 /* The figure the next round is of: the one chosen on the chart or named in
    the address (?figure=Leo), or the next not found. */
 let chosen = null, heard = () => {};
-export function figure() { return chosen && STORY[chosen] ? chosen : nextFigure(ORDER, foundNow()); }
-export function choose(con) { chosen = STORY[con] ? con : null; heard(); }
+export function figure() { return chosen && COUNTS[chosen] ? chosen : nextFigure(ORDER, foundNow()); }
+export function choose(con) { chosen = COUNTS[con] ? con : null; heard(); }
 export const onFigure = (f) => { heard = f; };
 /* The day's figure, and the last day it was finished on this device, whose
    later rounds are practice (Ciphers and Typing Golf keep theirs the same way). */
@@ -53,6 +52,12 @@ const LOOK_S = 14, QUIET_S = 1.6;
    the part of it at each end that is not yet dark. */
 const NIGHT_MS = 300000, STAND_S = 6.5, DUSK = 0.05, DAWN = 0.88;
 const PLACE = { north: "north", south: "south" };
+/* A figure other than `con` that is on hand or can be had now, in three tries. */
+async function another(con, among) {
+  const rest = among.filter((c) => c !== con), near = rest.find(storyOf) || ORDER.find((c) => c !== con && storyOf(c)); if (near) return near;
+  for (const c of rest.slice(0, 3)) if (await fetchFigure(c)) return c;
+  return null;
+}
 let last = null;
 
 export default {
@@ -63,28 +68,46 @@ export default {
   hud: (mode) => [{ id: "stars", label: "Stars" }, ...(PLACE[mode] ? [{ id: "hour", label: "Time" }] : [])],
   formatScore: (n, unit) => speedText(n, unit),
   speedMode: (mode) => !PLACE[mode],
-  startSay: (mode) => PLACE[mode] ? "The night lasts five minutes of typing. Type each line to place a star. Dawn ends it." : `${mode === "daily" ? "Today's constellation. " : ""}${nameOf(mode === "daily" ? dayFigure() : figure())}, ${COUNTS[mode === "daily" ? dayFigure() : figure()]} stars. Type each line. A line with no wrong key leaves a clear star.`,
+  startSay: (mode) => PLACE[mode] ? "Five minutes of typing, until dawn." : `${mode === "daily" ? "Today's constellation. " : ""}${nameOf(mode === "daily" ? dayFigure() : figure())}, ${COUNTS[mode === "daily" ? dayFigure() : figure()]} stars.`,
 
   /* The game board (lb/game-post.js): the day's figure told again on this
      device asks for no ticket, and its card says why it is not posted. */
   skipBoard: (mode) => mode === "daily" && readDay() === utcDay(),
-  notCounted: (mode) => (mode === "daily" ? "Not posted: only your first whole telling of today's constellation goes on the board." : ""),
+  notCounted: (mode) => (mode === "daily" ? "Not posted: only your first whole telling counts." : ""),
 
-  create(api, mode) {
+  async create(api, mode) {
     const daily = mode === "daily", day = api.ticketDay || utcDay();
     const { stage, line } = api, typed = document.getElementById("gx-typed"), night = PLACE[mode] ? nightOf({ place: PLACE[mode], figures: ORDER.map((c) => FIGURE[c]) }) : null;
     /* The figure being told, and its telling. A night has one after another:
        `told` are the ones made whole, with what each came to. */
+    /* A round has its first story before it begins. One that does not come
+       says so and another is offered; a night takes another that is up. */
+    let first = night ? night.pick(0).con : daily ? figureOfDay(day) : figure();
+    if (!await fetchFigure(first)) {
+      const other = await another(first, night ? night.up(0).map((f) => f.con) : ORDER);
+      if (!other) { api.instead(mode, "The story did not load. Check your connection, and press Start again."); return null; }
+      if (!night) { choose(other); api.instead("figure", `${nameOf(first)} did not load. ${nameOf(other)} is ready.`); return null; }
+      first = other;
+    }
     let con, story, fig, game, s, of, from = 0; const told = [], all = { stars: 0, clear: 0 };
     const hour = () => (night ? Math.min(1, typedMs / NIGHT_MS) : 0);
     stage.classList.add("gx-sbs");
-    const sky = createHeavens(stage, { reduced: api.reduced });
+    const sky = createHeavens(stage, { reduced: api.reduced, later: true });
     let typedMs = 0, looked = 0, over = false;
-    function tell(which) {
-      con = which; story = STORY[con]; fig = FIGURE[con]; game = telling(story); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
-      sky.open(fig, story.lines.map(([l]) => fig.stars.findIndex((v) => v[4] === l)), night ? night.at(fig, hour()).lean : 0);
+    /* In a night the next story comes while this one is typed. Which it is
+       depends on the hour, so it is looked up again at each line. */
+    const names = () => told.map((v) => v.con), ahead = () => { if (night) fetchFigure(night.pick(hour(), [...names().filter((c) => c !== con), con]).con); };
+    function onward() {
+      const due = night.pick(hour(), names()).con; if (storyOf(due)) return due;
+      const here = [...night.up(hour()).map((f) => f.con), ...ORDER].filter((c) => storyOf(c) && c !== con);
+      return here.find((c) => !names().includes(c)) || here[0] || con;
     }
-    tell(night ? night.pick(0).con : daily ? figureOfDay(day) : figure());
+    function tell(which) {
+      con = which; story = storyOf(con); fig = FIGURE[con]; game = telling(story); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
+      sky.open(fig, story.lines.map(([l]) => fig.stars.findIndex((v) => v[4] === l)), night ? night.at(fig, hour()).lean : 0);
+      ahead();
+    }
+    tell(first);
     if (!night && !daily) chosen = con;
     line.classList.add("gx-sbs-line");
     typed.innerHTML = `<div class="gx-sbs__now" data-sky="now"></div><div class="gx-sbs__next" data-sky="next"></div>`;
@@ -113,7 +136,7 @@ export default {
     let roomFor = 0;
     function room() {
       const wide = typed.clientWidth; if (!wide || wide === roomFor) return; roomFor = wide;
-      for (const [el, skip] of [[now, 0], [next, 1]]) { const was = [...el.childNodes]; el.style.minHeight = "0"; let tall = 0; for (const [, text] of (night ? STORIES.flatMap((v) => v.lines.slice(skip)) : story.lines.slice(skip))) { el.textContent = text; tall = Math.max(tall, el.offsetHeight); } el.replaceChildren(...was); el.style.minHeight = `${tall}px`; }
+      for (const [el, skip] of [[now, 0], [next, 1]]) { const was = [...el.childNodes]; el.style.minHeight = "0"; let tall = 0; for (const text of (night ? [LONG, LONG_NEXT][skip] : story.lines.slice(skip).map((l) => l[1]))) { el.textContent = text; tall = Math.max(tall, el.offsetHeight); } el.replaceChildren(...was); el.style.minHeight = `${tall}px`; }
     }
     const stars = () => { api.hud("stars", night ? String(all.stars) : `${s.line} of ${of}`); if (night) api.hud("hour", night.clock(hour())); };
     const pan = () => { const p = sky.starAt(Math.min(s.line, of - 1)); return p ? (p[0] / Math.max(1, api.width)) * 1.4 - 0.7 : 0; };
@@ -122,13 +145,17 @@ export default {
        card's first button takes the focus, and the same Enter would press it. */
     function leave() {
       if (!s.done || over) return;
-      if (night && hour() < 1) { tell(night.pick(hour(), told.map((v) => v.con)).con); typed.hidden = false; tale.hidden = true; drawn = -1; stars(); paint(); api.nextKey(game.want()); api.say(`${nameOf(con)}. ${game.text}`); return; }
+      if (night && hour() < 1) { tell(onward()); typed.hidden = false; tale.hidden = true; drawn = -1; stars(); paint(); api.nextKey(game.want()); api.say(`${nameOf(con)}. ${game.text}`); return; }
       over = true; setTimeout(() => { over = false; api.end({}); }, 0);
     }
     function dawn() { if (over) return; over = true; setTimeout(() => { over = false; api.end({ dawn: true }); }, 0); }
 
+    /* The press shows at once, and the sky is built behind the 3, 2, 1. */
+    let up = false, ended = false; const build = () => { up = true; sky.resize(stage.clientWidth, stage.clientHeight); };
+    requestAnimationFrame(() => setTimeout(() => { if (!up && !ended) build(); }, 0));
+
     return {
-      start() { begun = true; cancelAnimationFrame(warm); stars(); paint(); api.nextKey(game.want()); api.say(game.text); },
+      start() { if (!up) build(); begun = true; cancelAnimationFrame(warm); stars(); paint(); api.nextKey(game.want()); api.say(game.text); },
       frame(dt, ms, lastPiece = true) {
         if (!s.done) typedMs = night ? typedMs + dt : ms; else { looked += dt / 1000; if (looked > (night ? STAND_S : LOOK_S)) leave(); }
         if (night && lastPiece) { api.hud("hour", night.clock(hour())); dim(); if (!s.done && hour() >= 1) dawn(); }
@@ -143,7 +170,7 @@ export default {
         if (first) api.sound("rise", { pan: pan() });
         if (res === "star" || res === "whole") {
           const clear = s.clears[s.clears.length - 1], at = pan(), star = sky.place(clear);
-          api.sound(`star${noteOf(star[2])}`, { pan: at }); if (clear === 1) api.bump("clear");
+          api.sound(`star${noteOf(star[2])}`, { pan: at }); if (clear === 1) api.bump("clear"); ahead();
           api.streak(s.clears.length - 1 - s.clears.map((c) => c === 1).lastIndexOf(false));
           all.stars++; if (clear === 1) all.clear++; stars();
           if (res === "whole") {
@@ -163,7 +190,8 @@ export default {
       backspace() {},
       enter() { if (s.done && looked > 0.4) leave(); return "handled"; },
       paintLine() {},
-      resize(w, h) { room(); sky.resize(w, h); },
+      /* The lines take their room first, and the sky what is left. */
+      resize() { room(); if (up) build(); },
       summary(out) {
         const before = foundNow(); let found = before;
         for (const v of told) found = withRound(found, v.con, { wpm: (v.chars / 5) / (v.ms / 60000), clear: v.clear });
@@ -184,13 +212,13 @@ export default {
           score: wpm, ...(daily ? { posts: clear } : {}), count: s.clears.length, counts: done, typedMs, untilMs: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
           rows: [["Stars clear", `${clear} of ${of}`], kept],
-          tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "Every star is clear.",
+          tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "",
           ...(then ? { next: { label: `Next: ${inLine(then)}`, go: () => choose(then) } } : {}),
           keep,
         };
       },
-      destroy() { begun = true; cancelAnimationFrame(warm); sky.remove(); stage.classList.remove("gx-sbs"); line.classList.remove("gx-sbs-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.innerHTML = ""; },
-      snapshot() { return { con, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, calm: sky.calm, ...(night ? { hour: hour(), told: told.map((v) => v.con), stars: all.stars } : {}) }; },
+      destroy() { begun = ended = true; cancelAnimationFrame(warm); sky.remove(); stage.classList.remove("gx-sbs"); line.classList.remove("gx-sbs-line"); line.removeAttribute("data-bad"); tale.remove(); typed.hidden = false; typed.innerHTML = ""; },
+      snapshot() { return { con, line: s.line, at: s.at, text: s.done ? "" : s.lines[s.line], slips: s.slips, clears: s.clears.slice(), done: s.done, looked, typedMs, calm: sky.calm, builds: sky.builds, ...(night ? { hour: hour(), told: told.map((v) => v.con), stars: all.stars } : {}) }; },
     };
   },
   afterEnd() { heard(last); },

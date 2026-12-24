@@ -1,7 +1,7 @@
 ---
 release: tba-golf-holes
 date: 2026-12-24
-order: 9836
+order: 938
 title: "Typing Golf has nine holes to see"
 labels: [games]
 ---

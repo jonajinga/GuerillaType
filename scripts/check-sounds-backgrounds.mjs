@@ -357,6 +357,8 @@ console.log("a new picture each day");
   const near = (list, gap) => list.filter((n, i) => list.slice(Math.max(0, i - gap), i).includes(n)).length;
   const short = names.slice(0, 10);
   chk(near(D.dayPlan(names, D.FIRST_DAY, 400), 120) === 0 && near(D.dayPlan(short, D.FIRST_DAY, 60), 5) === 0, "no picture comes back within 120 days, or within half a short list");
+  const rare = new Set(names.slice(0, 120)), mixed = D.dayPlan(names, D.FIRST_DAY, 400, 120, rare), old = mixed.map((n) => rare.has(n));
+  chk(old.some(Boolean) && old.every((x, i) => !x || !old.slice(Math.max(0, i - 4), i).some(Boolean)), "an early photograph comes at most one day in any five, however many there are");
   const more = D.dayPlan([...names, ...Array.from({ length: 6 }, (_, i) => `new-${i}-1`)], D.FIRST_DAY, 90);
   const changed = D.dayPlan(names, D.FIRST_DAY, 90).filter((n, i) => more[i] !== n).length;
   chk(changed <= 9, "two percent more pictures change few days", `${changed} of 90`);
@@ -781,6 +783,12 @@ if (!BASE) {
     chk(st.attr === "daily" && Number(st.day) === today && !!key && st.src.endsWith(`${plan.dir}${key}-wide.avif`), "a first visit shows the day's picture, the one the plan names", JSON.stringify(st));
     chk(plan.days.length === 90 && plan.dir === (DATA ? D.LIBRARY_DIR : "/assets/img/backgrounds/") && plan.days.every((n) => (DATA ? LIB.some((p) => `${p.id}-${p.v}` === n && p.g !== "maps" && !p.q) : B.BACKGROUNDS.some((b) => `${b.id}-${b.v}` === n))),
       `the plan holds 90 days, from ${DATA ? "the library, with no old map and no nearly black picture" : "the museum pictures this site serves"}`);
+    if (DATA) {
+      const old = plan.days.map((n) => (LIB.find((p) => `${p.id}-${p.v}` === n) || {}).g === D.RARE_KIND);
+      chk(old.every((x, i) => !x || !old.slice(Math.max(0, i - 4), i).some(Boolean)), `the plan has an early photograph at most one day in any five (${old.filter(Boolean).length} of 90)`);
+      const early = LIB.filter((p) => p.g === D.RARE_KIND);
+      chk(early.length > 50 && early.every((p) => /^photograph \w+/.test(p.w || "")), "each early photograph has words for what it shows, so a search for sea or forest finds it", early.filter((p) => !/^photograph \w+/.test(p.w || "")).map((p) => p.id).slice(0, 5).join(", "));
+    }
     await page.waitForTimeout(800);
     const kept = await page.evaluate(() => Object.keys(localStorage));
     chk(kept.length === 0, "and stores nothing in localStorage", kept.join(" "));
