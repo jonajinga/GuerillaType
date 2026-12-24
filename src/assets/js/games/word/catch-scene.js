@@ -16,18 +16,28 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
   const lit = "#ffb45e", me = { sit: gorilla(TALL, { view: "front", lit }), left: gorilla(TALL, { view: "front", pose: "throw", turn: "left", lit }), right: gorilla(TALL, { view: "front", pose: "throw", lit }), glad: gorilla(TALL, { view: "front", pose: "throw", face: "grin", lit }), low: gorilla(TALL, { view: "front", face: "tired", lit }) };
   let cart, heap, crates, lost, crows, bits, flying, streak, done, wind, t = 0, frost = 0, last = 0, sky = null, skyAt = 5, seen = Math.floor(Math.random() * 3);
   const unit = () => (st.S < 0.72 ? 0.72 / st.S : st.half > 460 ? 1.22 : 1);
-  function reset() { cart = { x: 0, v: 0, roll: 0, tilt: 0, reach: 0, side: "right", nod: 0 }; heap = []; crates = []; lost = []; crows = []; bits = []; flying = []; streak = 0; done = null; wind = 0; frost = 0; last = 0; st.forget(); }
+  function reset() { cart = { x: 0, v: 0, go: 0, turned: -9, roll: 0, tilt: 0, reach: 0, side: "right", nod: 0 }; heap = []; crates = []; lost = []; crows = []; bits = []; flying = []; streak = 0; done = null; wind = 0; frost = 0; last = 0; st.forget(); }
   reset();
   const rowAt = (i) => { const row = i < 4 ? 0 : i < 7 ? 1 : 2, n = [4, 3, 2][row], j = i - [0, 4, 7][row]; return [CRATE[0] + CRATE[1] / 2 + (j - (n - 1) / 2) * 10.4, -CRATE[2] - 23 - row * 7.4]; };
   /* A fruit, from its kept picture. */
   const fruitAt = (g, kind, x, y, r) => { g.save(); g.translate(x, y); g.scale(r / 20, r / 20); st.stamp(g, kind, -30, -44, 60, 78, (c) => FRUIT[kind](c, kn, 0, 0, 20)); g.restore(); };
-  const FULL = 9;
+  const FULL = 9, TOP = 260;
   const puffLeaves = (x, y, n, force = 40) => { if (reduced) return; for (let i = 0; i < n && bits.length < (st.w < 600 && !window.__ttFullShow ? 12 : 90); i++) bits.push({ x: x + (Math.random() - 0.5) * 16, y, vx: (Math.random() - 0.5) * force, vy: -Math.random() * force * 0.6, a: Math.random() * 6, s: 6 + Math.random() * 5, c: ["#e88a3a", "#c93a2e", "#a9b957", "#e9b94a"][i % 4], at: t, kind: "leaf" }); };
   const drop = (x) => { heap.push(x); if (heap.length > FULL) { crates.push(heap.slice(0, FULL)); heap = heap.slice(FULL); } };
 
+  /* The cart and its rider turn about twice in a second at most, and it has a
+     top speed, since a lit cart that darts to and fro would flash. The fruit
+     falls to wherever it is. */
+  function steer(x) {
+    if (x === cart.go) return; const way = x < cart.x ? -1 : 1;
+    if (way !== cart.way) { if (t - cart.turned < 0.55) return; cart.way = way; cart.turned = t; cart.side = way < 0 ? "left" : "right"; }
+    cart.go = x;
+  }
+
   /* A caught word lets go of its fruit, and the cart runs under it. */
   function caught(f) {
-    streak = f.streak || 0; cart.side = f.x >= cart.x ? "right" : "left"; cart.go = f.x; cart.till = t + 0.7;
+    streak = f.streak || 0; cart.till = t + 0.7;
+    steer(f.x);
     if (reduced) { drop(f); return; }
     flying.push({ ...f, y0: f.y, x0: f.x, at: t, ms: Math.min(0.46, 0.2 + Math.abs(f.y - GROUND) / 1500) });
     puffLeaves(f.x, f.y, 3 + Math.min(9, Math.floor(streak / 3)));
@@ -83,8 +93,9 @@ export function openOrchard(box, { dark = false, reduced = false } = {}) {
      { x, y, r, kind, power, aim } in units. */
   function frame(dt, { fruit = [], frozen = false } = {}) {
     t += dt; frost = ease(frost, frozen ? 1 : 0, dt, 4); wind = ease(wind, Math.min(1, streak / 20), dt, 1);
-    const aim = fruit.find((f) => f.aim) || (fruit.length ? fruit.reduce((a, b) => (b.y > a.y ? b : a)) : null), side = st.half - 96 * unit(), goal = done ? 0 : cart.till > t ? cart.go : aim ? aim.x : cart.x;
-    const want = Math.max(-side, Math.min(side, goal - (done ? 0 : 14 * unit()))), was = cart.x; cart.v += ((want - cart.x) * (cart.till > t || (aim && aim.aim) ? 130 : 24) - cart.v * (cart.till > t || (aim && aim.aim) ? 21 : 9)) * Math.min(dt, 0.033); cart.x += cart.v * dt; if (reduced) cart.x = want;
+    const aim = fruit.find((f) => f.aim) || (fruit.length ? fruit.reduce((a, b) => (b.y > a.y ? b : a)) : null); if (aim && cart.till <= t) steer(aim.x);
+    const side = st.half - 96 * unit(), goal = done ? 0 : cart.go;
+    const want = Math.max(-side, Math.min(side, goal - (done ? 0 : 14 * unit()))), was = cart.x; cart.v += ((want - cart.x) * (cart.till > t || (aim && aim.aim) ? 130 : 24) - cart.v * (cart.till > t || (aim && aim.aim) ? 21 : 9)) * Math.min(dt, 0.033); cart.v = Math.max(-TOP, Math.min(TOP, cart.v)); cart.x += cart.v * dt; if (reduced) cart.x = want;
     cart.roll += (cart.x - was) / (13 * unit()); cart.tilt = ease(cart.tilt, reduced ? 0 : Math.max(-0.05, Math.min(0.05, cart.v / 9000)), dt, 9); cart.reach = ease(cart.reach, flying.length ? 1 : 0, dt, flying.length ? 22 : 7); cart.nod = ease(cart.nod, 0, dt, 5); cart.shake = cart.shake > 0.03 && !reduced ? ease(cart.shake, 0, dt, 9) : 0;
     st.frame(dt, (g) => {
       birds(g); passer(g, dt, fruit); sails(g); flies(g);
