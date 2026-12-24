@@ -17,6 +17,7 @@
    viz/live-keyboard.js and engine/virtual-keyboard.js. */
 import { chromium } from "./lib/gate-browser.mjs";
 import { engineReady } from "./lib/settled.mjs";
+import { seedTexts } from "./lib/texts-pages.mjs";
 import { aidRests, fingerColorsOf } from "../src/assets/js/keyboards/aids.js";
 import { withNewDefaults } from "../src/assets/js/profiles.js";
 import { KEYBOARDS } from "../src/assets/js/engine/keyboard-catalog.js";
@@ -189,7 +190,10 @@ await Promise.all([
     const p = await windowOf([1440, 900], "dark"), c = { parts: K("form-75", "caps-olive", "case-walnut"), settings: {} };
     await wear(p, c, { keyboardFingerColors: true, keyboardLabels: "fading" });
     const see = () => p.evaluate(() => { const h = document.documentElement, g = document.querySelector('#tt-live-keyboard-svg [data-code="KeyA"]'); return { colors: h.hasAttribute("data-finger-colors"), marks: document.querySelectorAll("#tt-live-keyboard-svg .live-kb__mark").length, cap: getComputedStyle(g.querySelector(".live-kb__cap")).fill, labels: document.getElementById("tt-live-keyboard").dataset.labels }; });
-    await p.goto(BASE + "/practice/?mode=words&count=50"); await engineReady(p); await drawn(p, c); await atRest(p); const rest = await see();
+    /* A text of two parts, set here: A is the next key in one and not in the other. */
+    await seedTexts(p, [{ id: "c_next", title: "Two parts", chapters: [{ title: "Full text", paragraphs: ["ask for a small lamp", "the lamp is small"] }] }]);
+    const part = async (n) => { await p.goto(`${BASE}/practice/?mode=custom&custom=c_next&seg=${n}`); await engineReady(p); await drawn(p, c); await atRest(p); };
+    await part(1); const rest = await see();
     await p.goto(BASE + "/practice/?lesson=1"); await engineReady(p); await drawn(p, c); await atRest(p); const lesson = await see();
     chk(!rest.colors && !rest.marks && rest.labels === "lower" && lesson.marks > 40 && !lesson.colors && lesson.cap === rest.cap, "a build keeps its colors and names in a test, and a lesson marks each finger's color at the foot of the cap", JSON.stringify([rest, lesson]));
     await p.goto(BASE + "/settings/keyboard/"); await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 15000 }).catch(() => {});
@@ -197,8 +201,24 @@ await Promise.all([
     const a = await said();
     await p.evaluate(() => document.getElementById("pref-keyboardFingerColors").click()); await p.selectOption("#pref-keyboardLabels", "fading"); await p.waitForTimeout(300);
     const b = await said();
-    await p.goto(BASE + "/practice/?mode=words&count=50"); await engineReady(p); await drawn(p, c); await atRest(p); const on = await see();
-    chk(JSON.stringify(a) === '[[false,true],["lower",true]]' && JSON.stringify(b) === '[[true,false],["fading",false]]' && on.colors && on.labels === "fading" && on.cap !== rest.cap, "Settings shows each at rest and says why, and turning it on there lays it over the build", JSON.stringify([a, b, on]));
+    await part(1); const on = await see();
+    chk(JSON.stringify(a) === '[[false,true],["lower",true]]' && JSON.stringify(b) === '[[true,false],["fading",false]]' && on.colors && on.labels === "fading" && on.cap !== rest.cap, "Settings shows each at rest and says why, and turning it on there lays it over the build", JSON.stringify([a, b, rest, on]));
+    /* The next key: its finger's color, as on any other key, with a ring that
+       stands at 3:1 or more from it, on the plain keyboard and on builds light,
+       dark, and of ink and paper. */
+    const nextKey = () => p.evaluate(() => {
+      const g = document.querySelector('#tt-live-keyboard-svg [data-code="KeyA"]'), s = getComputedStyle(g.querySelector(".live-kb__cap")), x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      const lum = (c) => { x.fillStyle = c; x.fillRect(0, 0, 1, 1); const [r, v, b] = [...x.getImageData(0, 0, 1, 1).data].map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * v + 0.0722 * b; };
+      const [hi, lo] = [lum(s.fill), lum(s.stroke)].sort((m, n) => n - m);
+      return { next: g.classList.contains("is-next"), cap: s.fill, ring: (hi + 0.05) / (lo + 0.05), wide: parseFloat(s.strokeWidth) };
+    });
+    const bad = [], looks = [["olive", K("form-75", "caps-olive", "case-walnut")], ["ink and paper", K("form-60")], ["navy", K("caps-navy", "case-silver")], ["carbon", K("caps-carbon", "case-graphite")], ["white", K("caps-white", "case-red")], ["plain", ["board-plain"]]];
+    for (const theme of ["dark", "light"]) for (const [name, parts] of looks) {
+      await p.emulateMedia({ colorScheme: theme }); c.parts = parts; await wear(p, c, { keyboardFingerColors: true });
+      await part(1); const other = await nextKey(); await part(0); const next = await nextKey();
+      if (other.next || !next.next || next.cap !== other.cap || next.ring < 3 || next.wide < 2) bad.push([theme, name, other, next]);
+    }
+    chk(!bad.length, "with the finger colors on, the next key keeps its finger's color on every keyboard, in a ring at 3:1 or more", JSON.stringify(bad));
     await p.context().close();
   })(),
   (async () => {

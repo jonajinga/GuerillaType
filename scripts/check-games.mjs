@@ -904,10 +904,11 @@ const TARGETS = { catch: [".gx-fall", 1], storm: [".gx-fall", 2], boss: [".gx-bl
   /* Star by Star: the letters of the line under the sky. */
   starbystar: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
   worldbyworld: [".gx-sbs__w i:not(.is-cur):not(.is-gap)", 2],
-  /* Ciphers: the cipher letters, the puzzle itself. They are small, and
-     drawn whole an I has 9 pixels of ink, an L 13 and a J 14, under the
-     15 asked for below, so the letters measured are the first others. */
-  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 2, "ILJ"] };
+  /* Ciphers: the cipher letters, the puzzle itself. The key is drawn anew
+     each round, so the sentence set below holds all 26 letters, and with
+     any key each letter of the cipher is there, the thin I and T too. */
+  ciphers: [".gx-ciph__cell:not(.is-space):not(.is-mark) .gx-ciph__c", 26] };
+const SET_LINE = { ciphers: "The quick brown fox jumps over the lazy dog." };
 /* Catch the Word's Classic opens with one word at a time, so its Sprint
    and its Guard are looked at too, where two or more are in the air. */
 const ALSO = { catch: [["sprint", 2]] };
@@ -916,12 +917,13 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
   /* Star Shooter draws its words on a canvas, which has no elements to
      measure; its own gate reads the ink from the pixels. */
   if (!TARGETS[g.id]) continue;
-  const [sel, needFirst, thin = ""] = TARGETS[g.id];
+  const [sel, needFirst] = TARGETS[g.id], line = SET_LINE[g.id];
   const need = needHere || needFirst;
   const ctx = await newContext({ viewport: view.viewport, isMobile: !!view.isMobile, hasTouch: !!view.hasTouch, deviceScaleFactor: 1, serviceWorkers: "block", colorScheme: scheme });
   const p = await ctx.newPage();
   await openGame(p, g, mode);
   await p.evaluate(() => { window.__ttGameRate = 2; });
+  if (line) await p.evaluate(([id, text]) => { document.getElementById("gx-" + id).textContent = JSON.stringify([{ text }]); }, [g.id, line]);
   if (view.hasTouch) await p.tap("#game-start"); else await p.click("#game-start");
   await waitState(p, "play");
   /* Boss Battle's first boss walks in before it has a word. */
@@ -934,33 +936,46 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
      word had left its box. */
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; });
   await p.waitForTimeout(100);
-  const items = await p.evaluate(([sel, thin]) => {
+  const items = await p.evaluate(([sel, line, need]) => {
     const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
     const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c.slice(0, 3); } return [255, 255, 255]; };
     const ar = document.getElementById("gx-arena").getBoundingClientRect();
     const stage = document.getElementById("gx-stage").getBoundingClientRect();
     const box = { left: Math.max(ar.left, 0), top: Math.max(ar.top, 0), right: Math.min(ar.right, innerWidth), bottom: Math.min(ar.bottom, innerHeight) };
-    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].filter((e) => !thin || !thin.includes(e.textContent.trim())).slice(0, 4).map((e) => {
+    return [...document.querySelectorAll("#gx-stage " + sel + ", #gx-line " + sel)].filter((e, i, all) => !line || all.findIndex((o) => o.textContent === e.textContent) === i).slice(0, Math.max(4, need)).map((e) => {
       const r = e.getBoundingClientRect();
       let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
       const cs = getComputedStyle(e);
       return { text: e.textContent.trim().slice(0, 16), x: r.left, y: r.top, w: r.width, h: r.height, op, vis: cs.visibility, color: rgb(cs.color).slice(0, 3), bg: bgOf(e), arenaBg: bgOf(document.getElementById("gx-arena")),
         inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.width > 0 && r.height > 0, inStage: r.top < stage.bottom };
     });
-  }, [sel, thin]);
+  }, [sel, line, need]);
   const tag = `${g.id}${needHere ? " " + mode : ""} (${view.name}, ${scheme})`;
   const shown = items.filter((i) => i.inside && i.op > 0.9 && i.vis === "visible" && ratio(i.color, i.bg) >= 4.5 && ratio(i.color, i.arenaBg) >= 4.5);
   chk(items.length >= need && shown.length >= need, `K. ${tag}: ${need} or more targets inside the arena, opaque, at 4.5:1 against it`, JSON.stringify(items.map((i) => ({ t: i.text, inside: i.inside, op: i.op, c: +ratio(i.color, i.bg).toFixed(1), a: +ratio(i.color, i.arenaBg).toFixed(1) }))));
-  /* The pixels: in each target's box, ink at 3:1 or more from its own background. */
-  let inked = 0;
-  const inks = [];
-  for (const i of shown.slice(0, need)) {
+  /* The pixels: in each target's box, ink at 3:1 or more from its own
+     background. Fifteen of them for a word or a letter of a line. A small
+     letter has as much ink as its shape: an I drawn whole in black has 9
+     pixels here and a T 14 to 17. So each letter of a set line is held to
+     itself, drawn once more in black or white in the same place: 6 pixels
+     or more, and half of what the strongest ink gives (the soft edge of a
+     stroke falls under 3:1 sooner in the ink of the page: an L has kept 14
+     of 22). */
+  const inkOf = async (i) => {
     const buf = await p.screenshot({ clip: { x: Math.max(0, i.x), y: Math.max(0, i.y), width: Math.max(1, Math.min(i.w, view.viewport.width - i.x)), height: Math.max(1, i.h) } });
     const { data, info } = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
     let n = 0;
     for (let k = 0; k < data.length; k += info.channels) if (ratio([data[k], data[k + 1], data[k + 2]], i.bg) >= 3) n++;
-    if (n >= 15) inked++;
-    inks.push(`${i.text} ${n}`);
+    return n;
+  };
+  let inked = 0;
+  const inks = [], seen = shown.slice(0, need);
+  for (const i of seen) i.ink = await inkOf(i);
+  if (line) await p.evaluate(([sel, ink]) => { for (const e of document.querySelectorAll("#gx-stage " + sel)) e.style.color = ink; }, [sel, scheme === "dark" ? "#fff" : "#000"]);
+  for (const i of seen) {
+    const most = line ? await inkOf(i) : 0;
+    if (line ? i.ink >= 6 && i.ink >= most * 0.5 : i.ink >= 15) inked++;
+    inks.push(`${i.text} ${i.ink}${line ? ` of ${most}` : ""}`);
   }
   chk(inked >= need, `K. ${tag}: the screenshot shows their ink`, `${inked} of ${need}: ${inks.join(", ")} pixels`);
   await ctx.close();
