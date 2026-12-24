@@ -156,7 +156,8 @@ else {
        one's usual, so slow and quick are how long a race takes. A few large
        steps are a child's keys, and many small ones a quick typist's. */
     const { p, c } = await open({ viewport: { width: 1280, height: 800 } });
-    const KINDS = [[1240, 420, 30, 30.6, [24, 150], 0, "a close finish at the usual pace"], [1240, 420, 48, 50, [18, 60], 3, "a slow race with wrong keys"], [1240, 420, 22, 36, [40, 140], 0, "one far ahead"], [390, 400, 30, 30.6, [30, 150], 0, "a close finish"], [390, 400, 48, 52, [18, 60], 3, "a slow race with wrong keys"]];
+    const KINDS = [[1240, 420, 30, 30.6, [24, 150], 0, "a close finish at the usual pace"], [1240, 420, 48, 50, [18, 60], 3, "a slow race with wrong keys"], [1240, 420, 22, 36, [40, 140], 0, "one far ahead"], [390, 400, 30, 30.6, [30, 150], 0, "a close finish"], [390, 400, 48, 52, [18, 60], 3, "a slow race with wrong keys"],
+      /* The worst of a sweep at 40 to 75 wpm: a window 768 px wide, 40 wpm. */ [736, 560, 22, 22, [73, 73], 0, "both level, to the finish"]];
     /* A fault once showed only at two widths, and only between two speeds. */
     for (const [w, h] of [[390, 400], [768, 460], [1240, 420], [1240, 560]]) for (const pace of FULL ? [16, 19, 22, 26, 30, 34, 40, 46, 54] : [19, 26, 34]) KINDS.push([w, h, pace, pace * 1.08, [pace, pace * 5], pace % 4 ? 0 : 2, `${pace} seconds`]);
     for (const [w, h, first, second, keys, wrong, what] of KINDS) {
