@@ -56,8 +56,9 @@ export function idFromPath(p) {
 /* The years of a poem's book, as they are written: "1890", or "1827 to
    1845" for poems gathered from several. Said only where the edition
    itself says it (Standard Ebooks does, in every book's colophon);
-   Project Gutenberg seldom names the printing its text was made from. */
-export const bookYears = (p) => (!/standardebooks/.test(p.at) ? "" : p.since ? `${p.since} to ${p.year}` : p.year ? String(p.year) : "");
+   Project Gutenberg seldom names the printing its text was made from. A
+   poem in src/data/poems-dated.json says its own. */
+export const bookYears = (p) => (p.dated ? String(p.dated) : !/standardebooks/.test(p.at) ? "" : p.since ? `${p.since} to ${p.year}` : p.year ? String(p.year) : "");
 
 /* What a share link calls one part of a long poem: <id>--p<n>. */
 export const partId = (id, part) => (part > 1 ? `${id}--p${part}` : id);

@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The last poems held back come in (2026-12-24)
+
+- The owner, December 24, 2026, on three poems held for contempt: "Put all three in". They and the two others held for the same reason are published whole, with their dates, off the children's shelf and out of a child's place. `poems-left-out.json` keeps one entry, a preface in prose. No entry in What's new: a visitor would not notice five poems in 25,000.
+- Looked for in the rest of the site: no quote, idiom, song, fact, or dictation text was left out for a slur by an importer or a list. Only the ranked and rated lists leave some out, by their own rule (notes/rated-dialogue-left-out.md, notes/rated-songs-left-out.md).
+
 ## Release 909: Typing Golf's nine holes (2026-12-24)
 
 - Typing Golf has a course (src/assets/js/games/course/links.js): nine painted holes in one order, from a sea cliff to the Moon. Each right key sets a point of the ball's flight, a ring shows where it will come down, and the last key strikes it. The rules, points, bests, boards, and the daily course are as they were.
