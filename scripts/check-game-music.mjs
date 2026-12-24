@@ -185,6 +185,13 @@ if (doing("C")) {
       await p.keyboard.press("Escape"); await stateIs(p, "pause"); await p.waitForTimeout(1800); const h = await hears(p); chk(h < 0.002, "a pause is silent", h.toFixed(4));
       await p.click("#gx-resume"); await stateIs(p, "play"); chk(await playing(p), "and it goes on after one"); chk(!errors.length, "no page errors", errors.join(" | ")); await ctx.close();
     },
+    /* A slow device may take long over the first letter: its frame is held back
+       here, and the music has to wait for it. */
+    async () => {
+      const { ctx, p } = await open("/practice/race/"); await begin(p); await p.waitForTimeout(1500);
+      await p.evaluate(() => { const own = window.requestAnimationFrame.bind(window); let typed = 0; addEventListener("keydown", () => { typed ||= performance.now(); }, { once: true, capture: true }); window.__waits = null; window.requestAnimationFrame = (f) => (typed && performance.now() < typed + 400 ? setTimeout(() => own(f), 400) : own(f)); addEventListener("keydown", () => setTimeout(() => { window.__waits = !window.__ttGame.music().playing; }, 250), { once: true }); });
+      await type(p, { keys: 1 }); await p.waitForFunction(() => window.__waits !== null); chk(await p.evaluate(() => window.__waits) && await playing(p), "the music begins after the first letter is painted, however long that takes"); await ctx.close();
+    },
     /* With the games' sounds off, whatever the first key starts is the music's. */
     async () => {
       const { ctx, p } = await open("/practice/race/", { gameSounds: false }); await begin(p); await p.waitForTimeout(1500);

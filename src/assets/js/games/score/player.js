@@ -16,7 +16,8 @@
    whenever danger does.
 
    OFF THE KEY'S PATH. The notes were rendered before the round, in a worker. The
-   first key sets a timer, and no other key does anything. A tick eight times
+   first key asks to begin once its letter has been painted, however long a slow
+   device takes over that, and no other key does anything. A tick eight times
    a second moves a few loudnesses, on the audio clock.
 
    `bus(early)` gives the context and the way out, or null while nothing may
@@ -117,7 +118,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
     },
     /* Loads the way out and the loops for the round's first theme. */
     ready() { typed = false; now = { danger: 0, progress: 0, last: false }; silent = false; if (ending) { try { ending.stop(); } catch { /* it had ended */ } ending = null; } if (deck) { drop(deck, 0.1); deck = null; } log.length = 0; if (lay() && kept.get(want)) deck = load(want, kept.get(want)); ready = true; },
-    key() { if (typed || !ready) return; typed = true; if (!first) first = setTimeout(begin, 60); },
+    key() { if (typed || !ready) return; typed = true; if (first) return; const mine = first = {}; requestAnimationFrame(() => setTimeout(() => { if (first === mine) begin(); }, 30)); },
     /* Another place in the same round. */
     async move(t) {
       if (want === t.name) return;
@@ -135,11 +136,11 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
     rest(v) { if (v) this.hush(); else if (deck) silent = false; },
     hush() { if (!deck || !deck.start || silent) return; silent = true; sleep(deck, 0.09); log.push([c.currentTime, "hush", true]); },
     /* True if the score plays the end, so that the game's own stays quiet. */
-    end(won) { clearTimeout(first); first = 0; ready = false; clearInterval(timer); timer = 0; if (!deck || !deck.start || !on || held || quiet() || !bus()) { if (deck) drop(deck, 0.1); return false; } if (!silent) this.hush(); const t = c.currentTime + REST; ending = shot(won ? deck.win : deck.loss, t, deck.level); log.push([t, won ? "win" : "loss", true]); drop(deck, 0.12); deck = null; return true; },
+    end(won) { first = 0; ready = false; clearInterval(timer); timer = 0; if (!deck || !deck.start || !on || held || quiet() || !bus()) { if (deck) drop(deck, 0.1); return false; } if (!silent) this.hush(); const t = c.currentTime + REST; ending = shot(won ? deck.win : deck.loss, t, deck.level); log.push([t, won ? "win" : "loss", true]); drop(deck, 0.12); deck = null; return true; },
     hold(v) { held = v; if (deck && deck.start && v) sleep(deck); },
     set(v) { on = v; tick(); },
     get on() { return on; },
-    stop() { clearTimeout(first); first = 0; ready = false; clearInterval(timer); timer = 0; if (deck) drop(deck, 0.25); deck = null; if (ending) { const e = ending; ending = null; try { e.stop(); } catch { /* it had ended */ } } },
+    stop() { first = 0; ready = false; clearInterval(timer); timer = 0; if (deck) drop(deck, 0.25); deck = null; if (ending) { const e = ending; ending = null; try { e.stop(); } catch { /* it had ended */ } } },
     get state() { return { ...now, playing: playing(), theme: want, log: log.slice(), layers: deck ? Object.fromEntries(Object.entries(deck.layers).map(([k, l]) => [k, l.on])) : {} }; },
   };
 }
