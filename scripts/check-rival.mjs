@@ -323,7 +323,7 @@ try {
   chk(st.on && st.status === "Nobody can be paired with you yet. I look every hour.", "on, with nobody else waiting, the page says I look every hour", JSON.stringify(st));
   chk(st.paired && st.handle === "Sparring rival" && st.weekLabel === "Its speed this week" && /\d wpm$/.test(st.week) && st.mine === "No runs yet",
     "and shows the sparring rival, near your speed, with no run of yours this week", JSON.stringify(st));
-  chk(st.sparNote === "Your sparring rival is not a person. It types near your speed until a person turns up. Its speeds, and yours here, come from the runs on this device." && !st.ownerNote,
+  chk(st.sparNote === "Your sparring rival is not a person. Speeds here come from this device." && !st.ownerNote,
     "with a line that says it is not a person", JSON.stringify(st));
   chk(st.links === 0 && st.discs === 0 && !st.rank && st.buttons.length === 0, "no picture, no rank, no link and no End pairing", JSON.stringify(st));
   let row0 = await competeRow(pA);
@@ -407,7 +407,7 @@ try {
   await pC.route(`${API}/rival`, standIn);
   st = await rivalPage(pC);
   chk(st.paired && st.handle === b.handle && st.week === "71.00 wpm" && st.weekLabel === "Their speed this week", "C's page names the owner standing in, with the owner's speed", JSON.stringify(st));
-  chk(st.ownerNote === "Nobody else can be paired with you yet, so I stand in: I run this site. When someone else can be paired with you, they take my place." && !st.sparNote,
+  chk(st.ownerNote === "Nobody else is free yet, so I stand in. I run this site." && !st.sparNote,
     "with the line that says I stand in", JSON.stringify(st));
   chk(st.end && st.endNote === "I stop standing in for you until you have had another rival.", "and End pairing says what it does", JSON.stringify(st));
   row = await competeRow(pC);
