@@ -101,6 +101,9 @@ export const overflow = (p) => p.evaluate(() => {
   const wide = [...document.querySelectorAll("body *")].filter((n) => {
     const r = n.getBoundingClientRect();
     if (!r.width || getComputedStyle(n).position === "fixed") return false;
+    /* The camp at the foot is a picture, wider than a phone on purpose:
+       the footer cuts it at the screen's edge, and nothing in it is read. */
+    if (n.closest('.site-footer [aria-hidden="true"]')) return false;
     return r.right > w + 1 && n.closest("[hidden]") === null;
   }).map((n) => `${n.tagName.toLowerCase()}#${n.id}.${String(n.className).split(" ")[0]}`);
   return { scroll: document.documentElement.scrollWidth > w + 1, wide: wide.slice(0, 5) };

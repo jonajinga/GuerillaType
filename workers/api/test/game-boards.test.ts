@@ -7,6 +7,7 @@ import {
   GIVEN, NEXT_MS, MARK, board as cipherBoard, classicLines, dailyDispatch, dispatch, replayCiphers, seeded, sprintLines,
 } from "../../../src/assets/js/games/ciphers-rules.js";
 import { NEXT_MS as GOLF_NEXT, course, dailyCourse, dailyScore, replayGolf } from "../../../src/assets/js/games/golf-rules.js";
+import { paceWeight } from "../../../src/assets/js/games/pace.js";
 import PROVERBS from "../../../src/data/proverbs.json";
 
 /* The game boards (plans/boards.md, "Game boards"; src/lb/games.ts):
@@ -433,6 +434,49 @@ describe("the action games, held to their bounds", () => {
     const lost = await (await submit(h, { ticket: b.ticket, log: pack(events), claimed: { score: speed, ms: at, won: true } })).json<any>();
     expect(lost.accepted).toBe(false);
     expect(lost.reason).toBe("not_won");
+  });
+});
+
+describe("Keep the Fire's boards", () => {
+  /* Before the pace's weight: 90 a right key, and 1,000 for each Elder. */
+  const most = (keys: number, elders: number, pace: number) => Math.ceil((90 * keys + 1000 * elders) * paceWeight(pace));
+
+  it("gives each account one ticket a day for Tonight", async () => {
+    const { h } = await signIn();
+    expect((await ticketCall(h, "fire-tonight")).status).toBe(200);
+    const again = await ticketCall(h, "fire-tonight");
+    expect(again.status).toBe(409);
+    const body = await again.json<any>();
+    expect(body.error).toBe("played_today");
+    expect(body.message).toContain("today's night");
+    /* And it spends no other daily's. */
+    expect((await ticketCall(h, "ciphers-daily")).status).toBe(200);
+  });
+
+  it("takes Tonight at what its keys could earn at the pace, with two Elders at most, and no more", async () => {
+    const { u, h } = await signIn();
+    const events = playAction(600, 290_000);
+    const a = await issueGameTicket(env, u.id, "fire-tonight", Date.now() - 10 * 60_000);
+    const fair = await (await submit(h, { ticket: a.ticket, log: pack(events), claimed: { score: most(600, 2, 60), ms: 291_000, pace: 60, won: true } })).json<any>();
+    expect(fair.accepted).toBe(true);
+    const day = await (await call("GET", "/lb/games/fire-tonight", h)).json<any>();
+    expect(day.entries.length).toBe(1);
+    const other = await signIn();
+    const b = await issueGameTicket(env, other.u.id, "fire-tonight", Date.now() - 10 * 60_000);
+    const over = await (await submit(other.h, { ticket: b.ticket, log: pack(events), claimed: { score: most(600, 2, 60) + 1, ms: 291_000, pace: 60, won: true } })).json<any>();
+    expect(over.accepted).toBe(false);
+    expect(over.reason).toBe("score_bound");
+  });
+
+  it("lets the watch earn one Elder's worth, and one more for each 160 seconds it lasts", async () => {
+    const { u, h } = await signIn();
+    const a = await issueGameTicket(env, u.id, "fire-watch", Date.now() - 10 * 60_000);
+    const long = await (await submit(h, { ticket: a.ticket, log: pack(playAction(300, 170_000)), claimed: { score: most(300, 2, 60), ms: 170_500, pace: 60 } })).json<any>();
+    expect(long.accepted).toBe(true);
+    const b = await issueGameTicket(env, u.id, "fire-watch", Date.now() - 10 * 60_000);
+    const short = await (await submit(h, { ticket: b.ticket, log: pack(playAction(300, 150_000)), claimed: { score: most(300, 2, 60), ms: 150_500, pace: 60 } })).json<any>();
+    expect(short.accepted).toBe(false);
+    expect(short.reason).toBe("score_bound");
   });
 });
 

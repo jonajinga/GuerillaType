@@ -64,6 +64,14 @@
           Fireworks row does; each key keeps its name for a screen reader. -#}
       <p class="gx-now gx-firenow" id="gx-firenow" aria-hidden="true"><b>{{ g.fires[0].label }}</b></p>
       {%- endif %}
+      {%- if g.wordLists %}
+      {#- The words of Keep the Fire's watch: one list of the site's, chosen
+          here and shown only while the watch is the way chosen (games/fire.js). -#}
+      <div class="gx-length" id="gx-firewords" hidden>
+        <span class="gx-length__name" id="gx-firewords-name">Words</span>
+        <span class="gx-length__box"><select id="gx-firewords-in" aria-labelledby="gx-firewords-name">{% for w in g.wordLists %}<option value="{{ w.id }}">{{ w.label }}</option>{% endfor %}</select>{% inlineSvg "chevron-down" %}</span>
+      </div>
+      {%- endif %}
       {#- Save results off (release 517): one plain line, so nobody forgets. -#}
       <p class="gx-start__line" id="gx-save-off" hidden>Results are not being saved. <a href="/settings/after-a-run/#pref-saveResults">Save results</a> is off.</p>
       {%- if g.words %}

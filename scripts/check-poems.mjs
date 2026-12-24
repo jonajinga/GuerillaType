@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { sharedPoems, poemDays, writeSharedPoems, typeable, PART } from "../lib/poems-shared.js";
+import { sharedPoems, poemDays, writeSharedPoems, typeable, shelfSlug, PART } from "../lib/poems-shared.js";
 import { shardOf, poemHref, idFromPath, partId, splitPart, findKey, poemWords, wordKey, placesOf, MOVED_POEMS, GONE_POEMS, poemMovedTo } from "../src/assets/js/engine/poem-id.js";
 import { partOf, partAt } from "../src/assets/js/engine/poem-store.js";
 import { foldText } from "../src/assets/js/util/fold.js";
@@ -28,7 +28,7 @@ const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x
 const some = (list) => `${list.length}: ${list.slice(0, 4).join(", ")}`;
 const json = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 
-const { poems, rows, people, old } = sharedPoems();
+const { poems, rows, people, old, slugOf, forms, subjects } = sharedPoems();
 console.log("## A. The data");
 {
   const last = new Date().getFullYear() - 96;
@@ -243,6 +243,61 @@ console.log("\n## D. The pages");
       await page.context().close();
     })(),
   ]);
+
+  /* What scripts/check-mode-pages.mjs asks of a list whose rows are all in
+     its page, asked of this one against the data. */
+  console.log("\n## E. The list, against the data");
+  const n = (x) => x.toLocaleString("en-US");
+  {
+    const page = await open("/poetry/", () => true, { javaScriptEnabled: false });
+    const s = await page.$$eval("#corpus-list .lc-row", (els) => [els.length, els.filter((el) => el.offsetParent && el.querySelector("a[href]")).length]), count = await page.$eval("#corpus-count", (el) => el.textContent.trim());
+    chk(s[0] >= 20 && s[0] < 50 && s[1] === s[0] && count === `${total} poems`, "without scripts, the well-known poems are there, each with its link, and the count is the data's", `${s.join(" of ")}; ${count}`);
+    await page.context().close();
+  }
+  const page = await open("/poetry/", ready), long = (k) => (k <= 14 ? "short" : k <= 40 ? "medium" : k <= 100 ? "long" : "longest");
+  const HAS = {
+    subject: (r, v) => r[5].some((i) => shelfSlug(subjects[i]) === v), form: (r, v) => !!r[4] && shelfSlug(forms[r[4]]) === v,
+    length: (r, v) => long(r[3]) === v, for: (r, v) => v === "children" && !!r[6], by: (r, v) => slugOf(r[2]) === v, status: (r, v) => v === "todo",
+  };
+  const now = () => page.evaluate(() => ({ count: document.querySelector("#corpus-count").textContent.trim(), at: location.search, ids: [...document.querySelectorAll('[data-lc-results] .lc-row:not([data-everyone])')].filter((el) => !el.hidden && el.offsetParent).map((el) => el.dataset.id) }));
+  const choose = async (sel, v) => {
+    await page.selectOption(sel, v);
+    await page.waitForFunction(ready, null, { timeout: 15000 }).catch(() => {});
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    return now();
+  };
+  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  await page.click("[data-lc-open]");
+  const fields = await page.$$eval("[data-lc-filter]", (els) => els.map((el) => [el.dataset.lcFilter, [...el.options].map((o) => o.value).filter(Boolean)]));
+  const wrong = [];
+  let tried = 0;
+  for (const [key, all] of fields) {
+    /* The Poet filter's hundreds are tried on 30, from first to last. */
+    const values = all.length > 40 ? Array.from({ length: 30 }, (_, i) => all[Math.round((i * (all.length - 1)) / 29)]) : all;
+    for (const v of values) {
+      const want = HAS[key] ? rows.filter((r) => HAS[key](r, v)).map((r) => r[0]) : null, s = await choose(`[data-lc-filter="${key}"]`, v);
+      tried++;
+      const counted = want && (want.length === rows.length ? s.count.startsWith(`${total} `) || s.count.startsWith(`${total} of ${total}`) : s.count.startsWith(`${n(want.length)} of ${total} poems`));
+      if (!counted || !same([...s.ids].sort(), want.slice(0, 200).sort()) || new URLSearchParams(s.at).get(key) !== v) wrong.push(`${key}=${v}: ${s.ids.length} shown, ${want && want.length} expected, "${s.count}", ${s.at}`);
+    }
+    await choose(`[data-lc-filter="${key}"]`, "");
+  }
+  chk(!wrong.length && tried > 60 && fields.length === Object.keys(HAS).length, `every filter choice (${tried}) shows its poems, says how many of how many, and is in the address`, wrong.slice(0, 3).join("; "));
+  const name = (r) => foldText(r[1]).replace(/^[^a-z0-9]+/, "").replace(/^(the|a|an) /, ""), sorted = (f) => rows.map((r, i) => [r, i]).sort((a, b) => f(a[0], b[0]) || a[1] - b[1]).slice(0, 200).map(([r]) => r[0]);
+  const ORDER = { name: () => sorted((a, b) => name(a).localeCompare(name(b))), length: () => sorted((a, b) => a[3] - b[3]), "length-desc": () => sorted((a, b) => b[3] - a[3]), recent: () => rows.slice(0, 200).map((r) => r[0]) };
+  const sorts = await page.$$eval("[data-lc-sort] option", (els) => els.map((o) => o.value).filter(Boolean)), out = [];
+  for (const so of sorts) {
+    const s = await choose("[data-lc-sort]", so), want = ORDER[so] && ORDER[so]();
+    if (!want || !same(s.ids, want) || new URLSearchParams(s.at).get("sort") !== so) out.push(`${so}: ${s.ids.slice(0, 3)} for ${want && want.slice(0, 3)}`);
+  }
+  chk(!out.length && sorts.length === Object.keys(ORDER).length, `every sort (${sorts.length}) puts the poems in its order, and is in the address`, out.join("; "));
+  await page.context().close();
+  {
+    const page = await open("/poetry/?subject=the-sea&sort=length", ready), s = await page.evaluate(() => ({ count: document.querySelector("#corpus-count").textContent.trim(), f: document.querySelector('[data-lc-filter="subject"]').value, so: document.querySelector("[data-lc-sort]").value, first: document.querySelector("[data-lc-results] .lc-row:not([hidden]):not([data-everyone])").dataset.id }));
+    const sea = rows.filter((r) => HAS.subject(r, "the-sea")), least = Math.min(...sea.map((r) => r[3]));
+    chk(s.f === "the-sea" && s.so === "length" && s.count.startsWith(`${n(sea.length)} of ${total} poems`) && sea.find((r) => r[0] === s.first)?.[3] === least, "an address with a filter and a sort opens with both", s.count);
+    await page.context().close();
+  }
   await browser.close();
 }
 console.log(fail ? `\nFAIL: ${fail}` : "\nPASS");
