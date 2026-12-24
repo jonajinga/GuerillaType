@@ -15,7 +15,8 @@ const AWAY = [
   "classes$", "classes/class", "families$", "families/family",
   "you/friends", "you/books", "you/rival", "you/page", "you/inbox", "you/messages",
   "you/trades", "you/exchange", "you/wishlist", "you/account", "you/progress-link",
-  "settings/profile-and-data",
+  /* The adult's account, and what holds for every place on the computer. */
+  "settings/profile-and-data", "settings/account",
   /* Books that are no children's books (childBooks.js guards the rest):
      the plays, the shelves by theme, lines of dialogue out of novels, the
      book the site types together, the first and last lines of books, and
