@@ -222,6 +222,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The owner, December 23, 2026: "Every page but the test". `typed: true` in a page's front matter puts data-typing-page on <html>, and there the day's picture is neither laid in by base.njk nor asked for by look.js; the copy for the next page is kept (util/paint-mirror.js, data-daily-plain). The pages are the home page, /practice/ and everything under it, the picture stories, the 911 dispatcher, Play together, and the change of layout. A chosen picture shows there as before.
 - engine/picture-look.js holds the dimming and the contrast plan, out of engine/backgrounds.js, so a page with a daily picture does not load the lists.
 - picture-chooser.js is the chooser in Settings. background-picker.js still serves the You picture page.
+- The picture's coming styles its own layer and no more. The layer was put first in the page, and its values stood on the root; each made the browser style every element again, about 0.15 s apiece on a slow phone at the Library. It stands last now, with the values on itself (gate `sounds-backgrounds`).
 
 ## Release 858: a fire, a bucket, and a firefly (2026-12-24)
 

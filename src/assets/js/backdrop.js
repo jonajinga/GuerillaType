@@ -106,7 +106,11 @@ function paint() {
   const px = blurPx(current.blur);
   const colors = Object.entries(plan.overrides).map(([k, v]) => `--${k}:${v} !important`).join(";");
   const look = `--backdrop-bright:${f.brightness / 100};--backdrop-sat:${f.saturation / 100};--backdrop-opacity:${f.opacity / 100}`;
-  styleEl().textContent = `html[data-backdrop]{--backdrop-dim:${plan.dim};--backdrop-blur:${px}px;${look}${colors ? ";" + colors : ""}}`;
+  /* The picture's own values stand on its layer alone. On <html> every
+     element would inherit them and be styled again; only colors that
+     must move for the words' contrast go there. The early script
+     (base.njk) takes a kept copy in this form only. */
+  styleEl().textContent = `${colors ? `html[data-backdrop]{${colors}}` : ""}html[data-backdrop]>body>.backdrop{--backdrop-dim:${plan.dim};--backdrop-blur:${px}px;${look}}`;
   root.setAttribute("data-backdrop-dim", String(plan.dim));
   if (px) root.setAttribute("data-backdrop-blur", String(px));
   else root.removeAttribute("data-backdrop-blur");
@@ -134,7 +138,10 @@ function layer() {
     el = document.createElement("div");
     el.className = "backdrop";
     el.setAttribute("aria-hidden", "true");
-    document.body.prepend(el);
+    /* Last in the page, not first: it is fixed behind everything either
+       way, but a new first child makes the browser style every element
+       again (4,600 on the Library, 0.15 s on a slow phone). */
+    document.body.append(el);
   }
   return el;
 }
