@@ -8,7 +8,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each ghost is a creature: the mode's line, the end card, and the guide name it. The achievements name it too, under the ids they had, and the games report names a race by its speed.
 - The road loads when a race starts. After the last key the car rolls on for 650 ms before the card; the score and the board take the time of the last key.
 - The two lanes and the You and Ghost figures over the stage are gone: a strip on the road shows both. On a computer the text is two whole lines, where it was one that ran on.
-- A new gate, `npm run race-road`, holds flashing, a key's time, and the pictures in every place.
+- The land blurs little by little from about 15 wpm to 40, and the finish is one pole with a red flag. A checkered banner, gaps in a crowd, and a sharp land at a middle speed all flickered.
+- A new gate, `npm run race-road`, holds flashing at three speeds, a key's time, and the pictures in every place.
 
 ## Release TBA: Typing Golf's nine holes (2026-12-24)
 

@@ -3,7 +3,11 @@
    hold in every place, in both themes, on a phone and a wide screen.
 
      A. Nothing flashes more than twice in a second, by the one counter
-        (scripts/lib/flash.mjs), the race typed at 130 wpm to its end.
+        (scripts/lib/flash.mjs), the race run whole at three speeds: slow,
+        with the land sharp; as its blur comes in; and fast. The wide screen
+        is won by a little and the phone's is lost by a little, since the
+        line with both cars at it is where the most happens. One speed was
+        not enough: at 130 wpm it kept to three, and at 55 it made six.
      B. A key reaches its paint in 40 ms at the median, and in under 100 at the
         slowest twentieth, on a phone's page slowed four times; the median
         frame is a 60 fps frame. A case over its limit is run twice more and judged by the middle one.
@@ -50,20 +54,26 @@ console.log("\nC, D. the pictures, and when the road loads");
 }
 
 console.log("\nA. flashing");
-const flash = async (place, view) => {
+const flash = async (place, view, wpm) => {
   const { ctx, p, errors } = await open(view); await p.evaluate(() => { window.requestAnimationFrame = ((real) => (f) => (window.__hold ? 0 : real(f)))(window.requestAnimationFrame.bind(window)); });
   await go(p, place);
-  const out = await p.evaluate(async ({ src, place, dark }) => {
+  const out = await p.evaluate(async ({ src, place, dark, wpm, near }) => {
     window.__hold = true; const make = new Function(`return (${src})`)();
     const { createRoad } = await import("/assets/js/games/course/road.js"), { ownFigure } = await import("/assets/js/games/own-figure.js"), at = document.getElementById("gx-stage"), w = at.clientWidth, h = at.clientHeight, box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;visibility:hidden`; document.body.append(box);
-    const N = 165, road = createRoad(box, { place, dark, chars: N, rival: { id: "fox" }, own: { id: "gate", who: "gorilla", figureOf: await ownFigure() } }); road.resize(w, h, 1); await new Promise((r) => setTimeout(r, 500));
+    const N = 110, road = createRoad(box, { place, dark, chars: N, rival: { id: "fox" }, own: { id: "gate", who: "gorilla", figureOf: await ownFigure() } }); road.resize(w, h, 1); await new Promise((r) => setTimeout(r, 500));
     const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = make(cw, ch, z); let at0 = 0, f = 0, won = 0;
-    for (; f < 60 * 18 && won < 90; f++) { const t = f / 60, you = Math.min(N, Math.floor(t * (130 * 5) / 60)); if (you > at0) { at0 = you; if (you % 23 === 0) road.wrong(); road.key(you); if (you % 6 === 0) road.word(true); } if (you >= N) { if (!won) road.win(); won++; } road.step(1 / 60, { you, rival: Math.min(N, t * 500 / 60) }); x.drawImage(road.whole(undefined, 1), 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t); }
+    for (; f < 60 * 45 && won < 80; f++) {
+      const t = f / 60, theirs = Math.min(N, (t * wpm * near * 5) / 60), you = won ? at0 : Math.min(N, Math.floor((t * wpm * 5) / 60));
+      if (you > at0) { at0 = you; if (you % 23 === 0) road.wrong(); road.key(you); if (you % 6 === 0) road.word(true); }
+      if (won || you >= N || theirs >= N) { if (!won) (you >= N ? road.win() : road.lose()); won++; }
+      road.step(1 / 60, { you, rival: theirs }); x.drawImage(road.whole(undefined, 1), 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
+    }
     return n.sum(f / 60);
-  }, { src: counter.toString(), place, dark: !!view.dark });
-  chk(out.light.most <= 2 && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark" : "light"}: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most} ${errors.join(" ")}`); await ctx.close();
+  }, { src: counter.toString(), place, dark: !!view.dark, wpm, near: view.dark ? 1.06 : 0.94 });
+  chk(out.light.most <= 2 && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark, lost" : "light, won"}, ${wpm} wpm: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most} ${errors.join(" ")}`); await ctx.close();
 };
-for (const place of PLACES) await Promise.all([flash(place, { width: 390, height: 844, dark: true }), flash(place, { width: 1280, height: 800 })]);
+/* Three at a time, on any machine: the count is by the race's own clock. */
+{ const jobs = PLACES.flatMap((place) => [42, 60, 130].flatMap((wpm) => [[place, { width: 1280, height: 800 }, wpm], [place, { width: 390, height: 844, dark: true }, wpm]])); await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); })); }
 
 console.log("\nB. a key and its paint");
 const speed = async (place) => {
