@@ -1,6 +1,6 @@
 # The typing page's speed on a phone
 
-Written December 24, 2026. Nothing here is built yet. The building begins when the release group of December 24 is live.
+Written December 24, 2026. Approved the same day. Step 0, the gate, comes first and changes nothing of the site. Steps 1 to 5 begin when the release group of December 24 is live, one release each.
 
 The front page and `/practice/` are one page, the typing test, so all of this holds for both.
 
@@ -90,7 +90,7 @@ At 1.6 Mbps, 157 KB takes about 0.8 seconds to send and 323 KB about 1.6. That i
 - About 123 scripts come with every page of the site, from `main.js` and the layout: `/about/` asks for that many. Search and sharing are 28 KB of them and are wanted only when they are opened. That would help every page, and it belongs to a second plan once this one has shown its worth.
 - Joining the files into fewer was tried in haste on December 24, and the trial page did not run, so nothing is known of its gain. The site has no bundler by choice ([architecture.md](../docs/architecture.md)), and this plan does not need one.
 
-## What to decide
+## Decided, December 24, 2026
 
-1. **Whether step 1 may show the card a moment late on a very slow line** after a run of a few words. I recommend yes, with the run's speed and accuracy shown at once and the rest under it in room already kept. The other choice is to hold the whole card until it is complete.
-2. **The aim.** I recommend this: the engine starts within 5 seconds on the slow line and 2 on the faster, and `lighthouse` gives 95 for the page on a phone. If the five steps do not reach it, the parts every page loads come next.
+1. **After a run of a few words on a very slow line, the lower parts of the card may come a moment late.** Speed, accuracy, and the actions show at once, and the rest has its room kept, so nothing moves. The parts are asked for as soon as the engine is ready and the line is quiet. If a part cannot be fetched at all, the run is still saved whole, with its coins, missions, and achievements counted once and no more. A check holds this with the line cut after the last key.
+2. **The aim:** the engine starts within 5 seconds on the slow line and 2 on the faster, and `lighthouse` gives 95 for the page on a phone. It is an aim and not a promise. Each step reports what it truly gave, and if the five fall short, the scripts that every page loads come next.
