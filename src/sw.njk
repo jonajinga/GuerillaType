@@ -163,9 +163,10 @@ self.addEventListener("fetch", (event) => {
   // their addresses never change, so the browser keeps them a year. The
   // backgrounds, space, and the myths were kept for offline while this
   // site served them, and still are: asked for by name of origin (cors),
-  // which the data host allows, so the answer can be kept at its size.
+  // which the data host allows, so the answer can be kept at its size. The
+  // picture library is kept the same way.
   if (url.origin === DATA_ORIGIN) {
-    if (/^\/assets\/img\/(backgrounds|space|myths)\//.test(url.pathname)) {
+    if (/^\/assets\/img\/(backgrounds|space|myths|pictures)\//.test(url.pathname)) {
       event.respondWith((async () => {
         const cached = await caches.match(req.url);
         if (cached) return cached;
