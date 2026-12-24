@@ -91,7 +91,7 @@ const open = async (url, { w = 1440, h = w < 700 ? 844 : 900, theme = "light", n
   return { p, asked, done: () => ctx.close() };
 };
 const down = async (p) => { await p.evaluate(() => document.querySelector(".site-footer").scrollIntoView({ block: "end" })); await p.waitForSelector(".site-footer[data-camp]", { timeout: 8000 }); await p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)))); };
-const fire = (p) => p.evaluate(() => { const f = document.querySelector(".flames"); return !f ? 0 : /1\.12/.test(f.getAttribute("transform")) ? 2 : 1; });
+const fire = (p) => p.evaluate(() => { const f = document.querySelector(".foot-flames"); return f ? Number(f.dataset.fire) : 0; });
 
 console.log("\nC. nothing until it is near");
 {
@@ -105,7 +105,7 @@ console.log("\nC. nothing until it is near");
     const s = document.createElement("canvas"); s.width = s.height = 24; const c = s.getContext("2d"); c.drawImage(cv, 0, 0, 24, 24);
     return [e.dataset.plane, c.getImageData(0, 0, 24, 24).data.filter((v, i) => i % 4 === 3 && v > 8).length];
   }));
-  chk(painted.length === 9 && painted.every(([k, n]) => n > 8 || k === "near"), "the camp's planes are painted, and the nearest trees where there is room for them", painted);
+  chk(painted.length === 16 && painted.every(([k, n]) => n > 8 || k === "near" || k === "canopy"), "the camp's planes are painted, the nearest trees where there is room for them, and the leaves in their season", painted);
   await end();
   const home = await open("/", {}); await home.p.waitForTimeout(800);
   chk(home.asked.length === 0 && (await home.p.evaluate(() => getComputedStyle(document.querySelector(".site-footer")).display)) === "none", "the home page, with a test up, shows no footer and asks for nothing", home.asked);
@@ -185,6 +185,20 @@ console.log("\nF. what moves, and when");
   const moving = (p) => p.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect && a.effect.target && a.effect.target.closest(".site-footer")).length);
   const on = await open("/privacy/", { weather: "rain" }); await down(on.p); await on.p.evaluate(() => document.querySelector(".site-footer").removeAttribute("data-still"));
   chk((await moving(on.p)) > 3, "in view it moves", await moving(on.p));
+  /* The fire is drawn in a worker, so its pictures are compared (foot/fire.js). */
+  const flames = (p) => p.evaluate(async () => { const at = () => { const s = document.createElement("canvas"); s.width = 60; s.height = 80; const c = s.getContext("2d"); c.drawImage(document.querySelector(".foot-flames"), 0, 0, 60, 80); return [...c.getImageData(0, 0, 60, 80).data].join(); }; const a = at(); await new Promise((f) => setTimeout(f, 400)); return [a === at() ? "still" : "burns", /[1-9]/.test(a)]; });
+  const lit = () => { const d = new Date(); sessionStorage.setItem("gt:foot-fed", `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`); };
+  {
+    const f = await open("/privacy/", { init: lit }); await down(f.p); await f.p.evaluate(() => sessionStorage.removeItem("gt:foot-still"));
+    if (await f.p.evaluate(() => document.querySelector(".site-footer").hasAttribute("data-still"))) { await f.p.reload({ waitUntil: "load" }); await down(f.p); }
+    chk((await flames(f.p)).join() === "burns,true", "the fire burns", await flames(f.p));
+    await f.p.evaluate(() => document.body.setAttribute("data-running", "")); await f.p.waitForTimeout(200);
+    chk((await flames(f.p)).join() === "still,true", "and rests while a run is on", await flames(f.p)); await f.done();
+    const q = await open("/privacy/", { init: lit, reducedMotion: "reduce" }); await down(q.p); await q.p.waitForTimeout(300);
+    chk((await flames(q.p)).join() === "still,true", "with less motion asked for, it is one still flame", await flames(q.p)); await q.done();
+    const n = await open("/privacy/", { init: () => { delete window.Worker; } }); await n.p.evaluate(lit); await n.p.reload({ waitUntil: "load" }); await down(n.p); await n.p.waitForTimeout(300);
+    chk((await flames(n.p)).join() === "burns,true", "and without a worker it burns all the same", await flames(n.p)); await n.done();
+  }
   /* Behind a game, and behind a phone's keyboard, the foot can count as in view (December 24, 2026). */
   for (const [what, set, unset] of [["a run is on", () => document.body.setAttribute("data-running", ""), () => document.body.removeAttribute("data-running")], ["a game covers the page", () => document.documentElement.classList.add("gx-lock"), () => document.documentElement.classList.remove("gx-lock")]]) {
     await on.p.evaluate(set); await on.p.waitForTimeout(200); const held = await moving(on.p);
@@ -230,7 +244,7 @@ console.log("\nI. what is a person's own");
     m.updateActive((p) => { p.preferences = { ...p.preferences, ...prefs }; p.depot = { ...(p.depot || {}), bought: { "flag-cc-fr": { at: "2026-10-01T00:00:00.000Z" } } }; return p; });
     if (mates) { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { handle: "TestHeron1" } })); sessionStorage.setItem("gt:foot-mates", JSON.stringify({ me: mates, pics: ["m:head:grin:teal:chimpanzee", "m:head:calm:red"] })); }
   }, [prefs, mates]); x.asked.length = 0; await x.p.reload({ waitUntil: "load" }); await down(x.p); await x.p.waitForFunction(() => document.querySelector(".foot-camp .board svg"), null, { timeout: 8000 }).catch(() => {}); };
-  const has = (p) => p.evaluate(() => { const c = document.querySelector(".foot-camp"), n = (s) => c.querySelectorAll(s).length; return { board: n(".board svg"), medal: n(".medal"), flag: n(".own-flag use"), beret: /#b8282e/.test(c.querySelector(".him").innerHTML), mates: n(".mate") }; });
+  const has = (p) => p.evaluate(() => { const c = document.querySelector(".foot-camp"), n = (s) => c.querySelectorAll(s).length; return { board: n(".board svg"), medal: n(".medal"), flag: n(".own-flag"), beret: /#b8282e/.test(c.querySelector(".him").innerHTML), mates: n(".mate") }; });
   const none = await open("/about/", {}); await down(none.p);
   const bare = await has(none.p);
   chk(!bare.board && !bare.medal && !bare.flag && !bare.beret && !bare.mates && !none.asked.some((u) => /mine\.js/.test(u)), "somebody new has a whole camp, and nothing more is loaded for them", bare);

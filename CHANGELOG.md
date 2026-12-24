@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-camp-moves: the camp moves (2026-12-24)
+
+- The owner: "Yes but is it animated nicely?" It was not: the flame was one drawing stretched to and fro, and the lamps, leaves, water, and flag stood still.
+- `foot/fire.js` draws the fire frame by frame: five tongues whose waves climb them, licks that break off, embers, and the kettle's steam, with the light behind the camp in step. It runs in a worker, itself, and hands back to the page, at half the rate, where a browser cannot do that.
+- `foot/paint.js` parts what hangs from the yard: the oak's leaves, the string of lamps, and three lanterns, each a plane that turns about the point it hangs by. The lake lies twice, the upper in bands that slide, and the moored boat is its own plane. The bands of the reflection end on whole pixels, which takes away faint lines.
+- The flag is fourteen strips that rise, fall, and lean in turn. Fireflies come out on summer nights. `data-wind` makes everything in the air move more.
+- A part of the camp whose drawing has not changed is left alone, so a wink no longer starts the others again.
+- Only the fire is drawn by script. On a phone's page with the processor slowed four times, the page's thread is about 1 percent busy with it.
+- The gate `footer`, part F, compares the fire's pictures: in view, at rest while a run is on, with less motion, and with no worker.
+
 ## Release 853b: a child's place has only its own settings (2026-12-24)
 
 - In a child's place, Settings holds what belongs to that place. Account, and Profile and data, are the adult's, wherever they are opened from.

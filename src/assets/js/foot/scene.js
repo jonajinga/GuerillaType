@@ -5,7 +5,7 @@
    out. A layer stands on its horizon, which is y = 0. A picture, not an icon: it is hidden from a screen
    reader, which hears the state of the fire from the log's own words. */
 import { dayNo, roll } from "./light.js";
-import { scenery, yard, bankOf } from "./paint.js";
+import { scenery, yard, hangings, HANGS, bankOf } from "./paint.js";
 
 const n1 = (x) => +x.toFixed(1);
 const rng = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) ^ Math.imul(s ^ (s >>> 13), 3266489917)) >>> 0) / 4294967296;
@@ -58,24 +58,31 @@ function gorilla(m, face, edge, fire) {
   const p = (c, d) => `<path fill="${/^(ink|band|pupil)$/.test(c) ? "var(--ink)" : "var(--paper)"}" fill-rule="evenodd" d="${d}"/>`;
   return `${edge ? `<defs><linearGradient id="foot-rim" gradientUnits="userSpaceOnUse" x1="150" y1="90" x2="400" y2="300"><stop offset="0" stop-color="#a9c3f2"/><stop offset=".42" stop-color="#7f9bd0"/><stop offset=".66" stop-color="${fire ? "#c0683a" : "#53699c"}"/><stop offset=".86" stop-color="${fire ? "#ffa04a" : "#53699c"}"/></linearGradient></defs><path d="${m.outer}" fill="none" stroke="url(#foot-rim)" stroke-width="8" stroke-linejoin="round"/>` : ""}${p("ink", m.body)}${p("paper", m.boardMark)}${m.keys.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--ink)"/>`).join("")}${p("paper", m.ear)}${m.band.map(([c, d]) => p(c, d)).join("")}<g class="face">${m.faces[face].map(([c, d]) => p(c, d)).join("")}</g>`;
 }
-function fireArt(n) {
+export function fireArt(n) {
   const log = (a, x, y) => `<g transform="translate(${x} ${y}) rotate(${a})">${`<rect x="-46" y="-8" width="92" height="16" rx="8" fill="${C("wood")}"/><rect x="-44" y="-8" width="80" height="5" rx="2.5" fill="${C("wood-l")}"/>`}<circle cx="${a > 0 ? 39 : -39}" r="6" fill="${C("wood-l")}"/></g>`;
-  const f = (k, d, c) => `<path class="fl fl-${c}" fill="url(#foot-${k})" d="${d}"/>`, blend = (k, a, b, y) => `<linearGradient id="foot-${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y}" y2="4"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-  const flames = f("f-1", "M-2-128C10-98 42-84 46-42C48-12 28 4 0 4C-28 4-48-12-44-44C-42-62-32-70-30-88C-20-82-15-74-13-66C-4-80-6-104-2-128Z", "a") + f("f-2", "M4-86C10-66 28-54 28-28C28-8 16 3 0 3C-18 3-30-8-28-28C-27-41-19-44-17-57C-10-53-7-47-5-42C2-53 4-69 4-86Z", "b") + f("f-3", "M2-46C6-34 15-28 15-14C15-3 8 2 0 2C-9 2-16-4-15-14C-14-24-2-30 2-46Z", "c");
   const coals = n ? `<ellipse cy="2" rx="46" ry="9" fill="#ff7a2e" opacity=".55"/>${[-34, -20, -6, 9, 23, 36].map((x, i) => `<ellipse cx="${x}" cy="${i % 2 ? 7 : 3}" rx="7" ry="4" fill="${i % 2 ? "#ffb357" : "#e2512a"}"/>`).join("")}` : "";
-  return `<defs>${blend("f-1", "#c22f22", "#f58a2c", -128)}${blend("f-2", "#f4752a", "#ffc552", -86)}${blend("f-3", "#ffc95e", "#fffbe2", -46)}</defs><ellipse cy="6" rx="64" ry="13" fill="${C("dark")}" opacity=".45"/>${[-58, -36, -12, 14, 38, 60].map((x, i) => `<ellipse cx="${x}" cy="${[3, 11, 15, 15, 11, 3][i]}" rx="14" ry="9" fill="${C(i % 2 ? "stone" : "stone-l")}"/>`).join("")}${coals}${log(16, -4, -2)}${n > 1 ? log(-32, 6, -10) : ""}${n ? `<g class="flames" transform="scale(${n > 1 ? 1.12 : .72})">${flames}</g>` : ""}${log(-14, 4, 0)}${n ? "" : P("wood-l", "M-24-14L-6-30L2-14ZM4-14L16-28L24-14Z")}`;
+  const stones = `<ellipse cy="6" rx="64" ry="13" fill="${C("dark")}" opacity=".45"/>${[-58, -36, -12, 14, 38, 60].map((x, i) => `<ellipse cx="${x}" cy="${[3, 11, 15, 15, 11, 3][i]}" rx="14" ry="9" fill="${C(i % 2 ? "stone" : "stone-l")}"/>`).join("")}`;
+  const art = (d) => `<svg class="foot-fire" viewBox="-100 -170 200 200" width="200" height="200" aria-hidden="true" focusable="false">${d}</svg>`;
+  /* The flames burn between the two logs (foot/fire.js). */
+  return art(stones + coals + log(16, -4, -2) + (n > 1 ? log(-32, 6, -10) : "") + (n ? "" : P("wood-l", "M-24-14L-6-30L2-14ZM4-14L16-28L24-14Z"))) + (n ? `<canvas class="foot-fire foot-flames" data-fire="${n}"></canvas>` : "") + art(log(-14, 4, 0));
 }
 /* A friend in a camp blanket, as in a camp's own picture, turned to the fire. */
 function mate(head, x, s, tone) {
   return `<g class="mate" transform="translate(${x} 0) scale(${-s} ${s})"><g transform="translate(-52 -182)">${head}</g>${P(tone, "M-67-60Q-68-116-52-125Q-34-122-16-90Z")}${P(tone, "M-26-92C-54-86-64-68-68-40L-74 2Q-74 12-60 12H60Q74 12 74 2L68-40C64-68 54-86 34-92Q4-76-26-92Z")}${P("cream", "M-71-18Q0-6 71-18L72-9Q0 4-72-9Z", ` opacity=".85"`)}${P("dark", "M-30-91L-20 12H-60Q-74 12-74 2L-68-40C-64-68-54-86-30-91Z", ` opacity=".24"`)}</g>`;
+}
+/* The flag they fly, in strips. Each rises and falls a little after the one
+   before it, more the further it is from the pole, and leans as the wave
+   passes, so that its edges meet its neighbors'. Each is shaded as it turns
+   from the light. */
+function flagArt(flag, L) {
+  const N = 14, w = 108 / N;
+  return !flag ? "" : `<svg class="foot-flag" viewBox="-12 -16 132 250" width="132" height="250" aria-hidden="true" focusable="false"><path d="M-3-4V232" stroke="${C("wood")}" stroke-width="6" stroke-linecap="round"/><path d="M-4.500-4V232" stroke="${C("wood-l")}" stroke-width="2" stroke-linecap="round"/><circle cx="-3" cy="-8" r="5.500" fill="${C("brass")}"/><g class="own-flag" transform="scale(.84)">${Array.from({ length: N }, (_, i) => `<svg x="${n1(i * w)}" y="-14" width="${n1(w + .5)}" height="100" viewBox="${n1(i * w)} -14 ${n1(w + .5)} 100"><g class="wv" style="--a:${n1(i * .5)}px;--k:${n1(i * 1.75)}deg;transform-origin:${n1(i * w)}px 36px;animation-delay:${(-3 + i * .15).toFixed(2)}s">${flag}<path class="sh" d="M0 0H108V72H0Z" style="animation-delay:${(-3 + i * .15).toFixed(2)}s"/><path d="M0 0H108V72H0Z" fill="#0c1430" opacity="${n1(L.lamps * .5)}"/></g></svg>`).join("")}</g></svg>`;
 }
 /* The camp itself. mine: what the person has (foot/mine.js), or nothing. */
 function campArt(m, L, o) {
   const { fire, guest, feast, face } = o, mine = o.mine || {}, mates = mine.mates || []; let s = "";
   if (guest && GUESTS[guest].in === "camp") s += GUESTS[guest].d();
   if (mine.medal) s += `<g class="medal" transform="translate(-150 -62)"><path d="M0-26V0" stroke="${C("red")}" stroke-width="9"/><path d="M-1.5-26h3V0h-3Z" fill="${C("cream")}"/><circle cy="9" r="11" fill="${C("brass")}"/><path d="M0 2l2 4.4 4.8.5-3.600 3.200 1 4.700L0 12.400l-4.200 2.400 1-4.700-3.600-3.200 4.800-.500Z" fill="${C("canvas-l")}"/></g>`;
-  /* The flag moves in a light wind: a wave along its edge, folds, and the hour's own shade over its colors. */
-  if (mine.flag) s += `<path d="M-262 8V-226" stroke="${C("wood")}" stroke-width="5.500" stroke-linecap="round"/><path d="M-263.500 8V-226" stroke="${C("wood-l")}" stroke-width="1.800" stroke-linecap="round"/><circle cx="-262" cy="-230" r="5" fill="${C("brass")}"/><g class="own-flag" transform="translate(-259 -222) scale(.84)"><clipPath id="foot-wave"><path d="M0 1Q22 10 48 5T108 7V69Q84 60 54 67T0 66Z"/></clipPath><linearGradient id="foot-folds"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#000" stop-opacity=".24"/><stop offset=".68" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient><g clip-path="url(#foot-wave)">${mine.flag}<path d="M0 0H108V72H0Z" fill="url(#foot-folds)"/><path d="M0 0H108V72H0Z" fill="#0c1430" opacity="${n1(L.lamps * .5)}"/></g></g>`;
   if (mates[1]) s += mate(mates[1], 306, .56, "teal");
   if (mates[0]) s += mate(mates[0], 236, .66, "red");
   if (mine.keyboard) s += `<g class="board" transform="translate(-258 -107)">${mine.keyboard}</g>`;
@@ -99,6 +106,7 @@ const air = (kind, more = "", leaf = null) => `<div class="foot-air ${kind}${mor
 export async function campPaint(L, o, at, rest) {
   const high = L.sun ?? L.moon, light = high === null || !["clear", "wind", "cloud"].includes(o.weather) ? null : (-430 + 860 * high) * at.sky;
   const planes = await scenery(L, { ...at, fire: o.fire, weather: o.weather, light }, rest);
+  await rest(); Object.assign(planes, await hangings(L, { res: at.near, fire: o.fire, feast: o.feast }, rest));
   await rest(); planes.yard = yard(L, { res: at.near, fire: o.fire, feast: o.feast, board: !!(o.mine && o.mine.keyboard), mates: !!(o.mine && o.mine.mates.length) });
   return planes;
 }
@@ -113,11 +121,18 @@ export function campScene(m, L, o, at) {
   return {
     back: layer("sky", heavens(L, ["rain", "snow", "fog"].includes(o.weather)) + (o.feast === "newyear" && L.night ? burst(-300, -400, "#ffd27a", 0) + burst(130, -450, "#ff8f7a", -1.1) + burst(430, -370, "#8fd9d2", -2) : ""))
       + (L.vars.stars > 0 ? layer("sky tw a", twinkle(1)) + layer("sky tw b", twinkle(2)) : "") + (o.guest === "star" ? layer("sky shoot", GUESTS.star.d()) : "")
-      + slot("clouds") + (g("sky") && o.guest !== "star" ? layer("sky", g("sky")) : "") + slot("far") + slot("ridge") + fog("a") + `<div class="foot-l foot-shore foot-smoke"><i></i><i></i><i></i></div>` + slot("shore") + slot("lake") + layer("lake tw a", glints(9), 60, 40) + layer("lake tw b", glints(9), 60, 40) + (g("lake") ? layer("lake", g("lake")) : "")
+      + slot("clouds") + (g("sky") && o.guest !== "star" ? layer(`sky guest ${o.guest}`, g("sky")) : "") + slot("far") + slot("ridge") + fog("a") + `<div class="foot-l foot-shore foot-smoke"><i></i><i></i><i></i></div>` + slot("shore") + slot("lake") + `<div class="foot-l foot-lake" data-plane="ripple"></div><div class="foot-l foot-lake foot-boat" data-plane="boat"></div>` + layer("lake tw a", glints(9), 60, 40) + layer("lake tw b", glints(9), 60, 40) + (g("lake") ? layer(`lake guest ${o.guest}`, g("lake")) : "")
       + slot("trees") + slot("ground") + (g("shore") ? layer("ground", `<g transform="translate(0 ${n1(bankOf(at.mid)(158) + 6)})">${g("shore")}</g>`) : "") + slot("near") + fog("b"),
-    /* The glow lies on the ground behind the camp. The fire has a small
-       drawing of its own, so that a flicker repaints that and no more. */
-    camp: `<div class="foot-glow"></div><div class="foot-yard" data-plane="yard"></div><svg class="foot-campart" viewBox="-400 -330 800 400" width="800" height="400" aria-hidden="true" focusable="false">${campArt(m, L, o)}</svg><svg class="foot-fire" viewBox="-100 -170 200 200" width="200" height="200" aria-hidden="true" focusable="false">${o.fire ? `<path class="steam" fill="none" stroke="${C("cream")}" stroke-width="3.5" stroke-linecap="round" opacity=".5" d="M36-108q8-10 0-20t2-20"/>` : ""}<g class="blaze">${fireArt(o.fire)}</g></svg>${o.fire ? `<div class="foot-sparks">${"<i></i>".repeat(5)}</div>` : ""}`,
+    /* The camp, in the parts that change by themselves (foot/camp.js). The
+       glow lies on the ground behind it, and what hangs turns about the
+       point it hangs by. */
+    camp: {
+      glow: o.fire ? `<canvas class="foot-glow" data-of="${o.fire}"></canvas>` : "",
+      ground: `<div class="foot-yard"><div data-plane="yard"></div>${Object.entries(HANGS).map(([k, [x, y]]) => `<div class="hang ${k}" data-plane="${k}" style="left:${x}px;top:${y}px"></div>`).join("")}</div>${L.night && L.season === "summer" && !["rain", "fog"].includes(o.weather) ? `<div class="foot-flies">${"<i></i>".repeat(7)}</div>` : ""}`,
+      flag: flagArt(o.mine && o.mine.flag, L),
+      art: `<svg class="foot-campart" viewBox="-400 -330 800 400" width="800" height="400" aria-hidden="true" focusable="false">${campArt(m, L, o)}</svg>`,
+      fire: fireArt(o.fire),
+    },
     air: o.weather === "rain" ? air("rain") : o.weather === "snow" ? air("snow") + air("snow", " two") : o.weather === "wind" && L.season !== "winter" ? air("leaves", "", [C0(L, "leaf"), C0(L, "leaf-l")]) : "",
   };
 }
