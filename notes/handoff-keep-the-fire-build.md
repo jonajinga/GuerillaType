@@ -71,6 +71,14 @@ Branch `task/fire-tonight`, from `task/train-14` with the icon session's `task/i
 - **The river and the snow** are on `task/fire-places` (28ec860c6, on top of `task/fire-tonight`): `PLACES` in `games/fire-stage.js`, chosen by `createWood(canvas, { place })`. Nothing in the game chooses a place yet. The owner plays them first on a private page whose source is `notes/boards/keep-the-fire-places/` (build: `node notes/boards/keep-the-fire-places/build.mjs <the checkout of task/fire-places>`; the built `play.js` is not committed). The page: https://claude.ai/artifact/JDHYDndK32eiwUPwtYg27f
 - Still to do when the owner has seen the places: how a place is chosen in the game (a third row of picture keys would raise the page's ceilings again; the plan's road of fires is the other way), the clearing's picture checked to be unchanged by pixel, the gate's part for places, and the flash count for the snowfall.
 
+## The places, brought to a release (December 24, 2026)
+
+- The owner said yes to the river and the snow. The release branch is `task/fire-places-2` (bc6bb3cfb), built from `task/train-16` with my own commits and the start-screen block (`games/folds.js` and its styles) copied word for word from the Typing Race session's branch; the coordinating session joins it after the race and golf, and if the copies differ the race's stands. `task/fire-places` is the older branch and is not the one to join.
+- The fire and the place are two pictures on the start screen (`looksChoice` in `games/fire.js`; `preferences.firePlace`); the seven pictures are drawn by `scripts/draw-fire-pictures.mjs`. Tonight is always in the clearing.
+- Flashes: counted on the private page (96 cases) and on the game's own page (8 cases): two a second at worst. The page's own counter is in `notes/boards/keep-the-fire-places/src/play.js`.
+- A slowed phone, one page alone, at 390 px with the processor slowed four times, wave 6 of a watch: the round's own work is 2.1 to 2.5 ms a frame at the middle and 3.5 (clearing) to 4.6 ms (river, snow) at the 95th percentile; one frame in ten to twenty comes late. The kept picture takes 0.24 s to paint in the snow, 0.33 s in the clearing and 0.64 s at the river, once at the start. Slowed six times, my typist lost the night before anything could be measured.
+- The next place is sketched in plans/keep-the-fire.md, section 31h: the ridge. Nothing of it is built.
+
 ## Owed to other sessions, after step 4
 
 `lib/og/figure.js`: a pulling pose from the side (`pose: "pull"`, a `lean` in degrees, points for hands and feet) and a side body in each character's own fur, for Tug of War. The bout session's own drawing is in `art/bout/tug-stage.js`, `puller()`; take its proportions.

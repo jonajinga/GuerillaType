@@ -1035,6 +1035,17 @@ So the keeper goes on up the road, a place at a time, and lights each hearth and
 
 At the pass there is a last hearth, and the largest of the creatures, the Elder, who remembers the road when it burned. What it wants, and whether the first keeper is gone or only waiting, is for the last night to tell. Every line of this is ours, and it asks for no words on the screen during play: the story is told by what the places look like and by a sentence or two on the map between nights.
 
+### 31h. The place after the river and the snow: the ridge (a sketch; nothing of it is built)
+
+December 24, 2026. The clearing, the river and the snow are all low ground under trees. The next place should look like none of them at a glance, so it is high and bare: **the ridge**.
+
+- **What is seen.** A shelf of pale rock above the tree line, from the same raised, slanting view. The fire is in a ring of stones on the shelf. Where the wood stood there is sky: the back of the picture is the far side of the valley, low and blue, with a bank of cloud below the shelf and stars over it. Three or four wind-bent pines and a cairn stand at the corners, outside the ring, where nothing tall can hide a creature. The ground is rock in plates with moss in the cracks, lichen that takes the fire's color, and a path of worn steps on each of the four ways.
+- **What moves.** Cloud drifting below the edge, slowly, and grass that leans one way. With motion reduced both are still. No snowfall and no fireflies, so it is the quietest of the four for flashing; the cloud is large and pale, so it must drift and never pulse, and its count comes before anything else is drawn.
+- **What it costs.** It is a fourth entry in `PLACES` and one ground function, as the river has: about the size of `riverGround`, with the rock's plates and the sky. The trees are the firs already drawn, bent. A fourth picture key, which adds no control, since the row is closed until asked for.
+- **The risk.** Words must read over pale rock in firelight. The plates are white with dark letters, as everywhere, so the risk is the ring of light on a pale ground: it may wash out the edge that shows how far the light reaches. The snow has the same ground and reads, by a darker tone outside the ring; the ridge would do the same.
+- **What it is for later.** In the story (section 31g) the pass is where the Elder is met. The ridge is that place, so it can be drawn once and serve both.
+
+
 ## 33. Release one, in the slanting view
 
 This replaces sections 21b and 29 as the plan of the first release. It goes in behind the present game's address, `/practice/keep-the-fire/`, on the newest train.
