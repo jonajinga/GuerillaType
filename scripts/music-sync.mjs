@@ -14,10 +14,10 @@
    NODE_USE_ENV_PROXY=1 behind a proxy that adds the key itself.
 
    scripts/music-sources.json has a row for each recording: its id and
-   version, title, work, composer, player, license, the page that shows
+   version, title, work, composer, collection or maker, license, the page that shows
    it, the file, and `seconds`, the length once made. Each is made as
    make-bg-audio.mjs makes the site's own: silence at each end trimmed to
-   a quarter second, brought to -20 LUFS by one fixed gain, its peak held
+   a quarter second, which fades at the end, brought to -20 LUFS by one fixed gain, its peak held
    under -1.5 dBTP, and encoded as AAC, 96 kbps. The finished file's peak
    is held under -1 dBTP as well. A length that is not the
    row's own, by more than 5 ms, stops the run: the stations count on it.
@@ -52,6 +52,24 @@ const rows = JSON.parse(fs.readFileSync(SOURCES, "utf8")).music;
 export const keyOf = (r) => `audio/${r.id}-${r.version}.m4a`;
 const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
+/* A row may name its file by the Internet Archive item and the file's
+   SHA-1, as https://archive.org/download/<item>/#sha1=<hash>, where the
+   file's own name holds a performer's name, which this repository does
+   not keep. The item's record gives the file. */
+const records = new Map();
+async function addressOf(file) {
+  const m = /^https:\/\/archive\.org\/download\/([^/]+)\/#sha1=([0-9a-f]{40})$/.exec(file);
+  if (!m) return file;
+  if (!records.has(m[1])) {
+    const res = await fetch(`https://archive.org/metadata/${m[1]}`);
+    if (!res.ok) throw new Error(`the record of ${m[1]} answered ${res.status}`);
+    records.set(m[1], (await res.json()).files || []);
+  }
+  const f = records.get(m[1]).find((x) => x.sha1 === m[2]);
+  if (!f) throw new Error(`${m[1]} has no such file now`);
+  return `https://archive.org/download/${m[1]}/${f.name.split("/").map(encodeURIComponent).join("/")}`;
+}
+
 async function make() {
   const only = new Set(opt("only", "").split(",").filter(Boolean)), pause = Number(opt("pause", 1500));
   fs.mkdirSync(path.join(DIR, "src"), { recursive: true });
@@ -62,11 +80,12 @@ async function make() {
     const out = path.join(DIR, keyOf(r));
     if ((only.size && !only.has(r.id)) || fs.existsSync(out)) continue;
     try {
-      const src = path.join(DIR, "src", `${r.id}${path.extname(new URL(r.file).pathname)}`);
+      const src = path.join(DIR, "src", `${r.id}${path.extname(new URL(r.file).pathname) || ".mp3"}`);
       if (!fs.existsSync(src)) {
+        const from = await addressOf(r.file);
         let res;
         for (let i = 0; i < 4; i++) {
-          res = await fetch(r.file, { headers: { "User-Agent": "GuerillaType/1.0 (+https://guerillatype.com/contact/)" } });
+          res = await fetch(from, { headers: { "User-Agent": "GuerillaType/1.0 (+https://guerillatype.com/contact/)" } });
           if (res.ok || (res.status !== 429 && res.status < 500)) break;
           await sleep(((Number(res.headers.get("retry-after")) || 30) + 5) * 1000);
         }
@@ -76,7 +95,12 @@ async function make() {
         await sleep(pause);
       }
       const { rate, l, r: right } = await decode({ id: r.id, source: {} }, src);
-      const cut = trimMusic({ rate, l, r: right }), pcm = interleave(cut.l, cut.r);
+      const cut = trimMusic({ rate, l, r: right });
+      /* The last quarter second fades, so a note still faintly ringing
+         where the silence was trimmed does not stop short. */
+      const n = Math.min(cut.l.length, Math.round(rate / 4)), from = cut.l.length - n;
+      for (let i = 0; i < n; i++) { const g = Math.cos((i / n) * Math.PI / 2); cut.l[from + i] *= g; cut.r[from + i] *= g; }
+      const pcm = interleave(cut.l, cut.r);
       if (r.seconds && Math.abs(cut.seconds - r.seconds) > 0.005) throw new Error(`${cut.seconds.toFixed(3)} seconds, and its row says ${r.seconds}`);
       const m = loudness(pcm, rate);
       let gain = Math.min(TARGET_LUFS - m.I, PEAK_CEILING - m.TP);
@@ -102,22 +126,23 @@ async function make() {
 }
 
 /* The site's list, short, as every page that plays music reads it: each
-   maker once, and a line for each piece. A piece whose length is not
+   maker and work once, and a line for each piece. A piece whose length is not
    known yet is left out. */
 export function listModule(all = rows) {
   const sets = new Map();
   for (const r of all) {
     if (!r.seconds) continue;
     const base = r.page.replace(/[^/]+\/[^/]+\/?$/, "");
-    const k = JSON.stringify([r.artist, r.composer || "", r.license, base]);
+    const k = JSON.stringify([r.artist, r.composer || "", r.work || "", r.license, base]);
     if (!sets.has(k)) sets.set(k, []);
     sets.get(k).push(JSON.stringify([r.id, r.version, r.title, r.seconds, r.page.slice(base.length).replace(/\/$/, "")]));
   }
-  const out = [...sets].map(([k, list]) => { const [artist, composer, license, base] = JSON.parse(k); return `  { artist: ${JSON.stringify(artist)}, composer: ${JSON.stringify(composer)}, license: ${JSON.stringify(license)}, base: ${JSON.stringify(base)}, pieces: [\n${list.map((l) => `    ${l},`).join("\n")}\n  ] },`; });
+  const out = [...sets].map(([k, list]) => { const [artist, composer, work, license, base] = JSON.parse(k); return `  { artist: ${JSON.stringify(artist)}, composer: ${JSON.stringify(composer)}, ${work ? `work: ${JSON.stringify(work)}, ` : ""}license: ${JSON.stringify(license)}, base: ${JSON.stringify(base)}, pieces: [\n${list.map((l) => `    ${l},`).join("\n")}\n  ] },`; });
   return `/* The music on the data host, which the stations play. Written by
    "node scripts/music-sync.mjs list" from scripts/music-sources.json;
    do not edit it. A piece: its id, version, title, seconds, and the end
-   of its page's address after the set's \`base\`. */
+   of its page's address after the set's \`base\`. A set's \`work\` goes
+   before each title. */
 export const HOSTED = [
 ${out.join("\n")}
 ];

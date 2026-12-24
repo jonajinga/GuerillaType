@@ -169,6 +169,9 @@ export function gamePlayer(own = {}, prefs = {}) {
       if (level) level.gain.value = on ? volume : 0;
     },
     get on() { return on && volume > 0; },
+    /* For a game that makes sounds as its picture goes (Fireworks): where
+       they go, under the same switch and volume; null while none may play. */
+    bus() { const c = on && volume > 0 && typed ? liveContext() : null; return c ? { c, out: output(c) } : null; },
     stats,
   };
 }
