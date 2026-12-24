@@ -92,6 +92,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A night brings its next story while the present one is typed. A story that does not come is said, and another is ready.
 - Fewer words: how to play is said once, and the end says how many stars are clear once.
 - The star-by-star gate reads what a visit downloads (3).
+- The index that Ask the guide reads said each page's address and title again for every passage, and was 57 bytes from its limit of 350 KB. It says them once now: 132 KB for the same 3,326 passages in the same order (`foldPages` and `openPages` in help/terms.js), with a new limit of 200 KB. The account service reads both forms.
 
 ## Release 873: shorter notes in windows and sheets (2026-12-24)
 
