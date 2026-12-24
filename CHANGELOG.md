@@ -2,6 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-shells: Fireworks on a new stage (2026-12-24)
+
+- The owner: "world class/best in class/sky is the limit fireworks effects too with tons of available variations", "world class/best in class backgrounds/houses etc.", and, of the pictures, "fireworks all pass".
+- games/fireworks-show.js is what the game now talks to: throw, fizz, release, finale, each with a seed, so Watch it again gives the same show at another size. It plays on games/fireworks-stage.js: the shared shell engine (fx/shell-sky.js) before a place drawn in planes and lit by what is open (games/scenery/). fireworks-sky.js and fireworks-places.js are gone.
+- games/fireworks-shells.js holds the 77 shells and ground pieces, and which word sends which. The twelve shells of the end card are sent by no word until they are earned. A clean line burns a piece on the ground, and every third one the line's longest word.
+- After the typed finale comes a great one made from the show's own words, about 20 seconds. The score is already made, so Enter or See the score ends it at once.
+- Only the place being played is fetched; Endless fetches the next one in its rest.
+- The sound is the shells' own (fx/shell-sound.js), played into the games' own bus, so the Game sounds switch and volume rule it. A sound is handed over a quarter of a second ahead at most, so a pause stops both.
+- Nothing flashes more than twice in a second, where three is the most that is safe. New gates: fireworks-pieces counts each shell alone, and fireworks-flash plays the game itself with a scripted typist, counts with scripts/lib/flash.mjs, and fails if the stage left anything out while it counted, since a slow machine draws a calmer show than a fast one. What holds it: no part of the sky opens more than twice in a second, the ground takes one piece at a time in a place, and a shell among others has half its sparks.
+- On a slow machine the stage drops its wide glows and smoke first, then sharpness, and draws the ground a piece at a time out of sight while the shells keep every frame. The scene's work is under 4 ms a frame at the 95th percentile with no graphics chip.
+- Gates: fireworks and fireworks-endless know the new stage; fireworks also holds that every shell can be sent and none of the twelve before its time.
+
 ## Release 853: a private note on a run (2026-12-23)
 
 - The owner asked for it on December 23, 2026 (plans/results-sections.md, section 8). `engine/run-note.js` holds its limit and its cleaning, `run-note-ui.js` its field, on the card and in Stats, and `setSessionNote` in personal.js writes it: `note` and `noteAt` on the run's own record.

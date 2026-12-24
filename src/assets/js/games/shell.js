@@ -363,6 +363,7 @@ export function runGame(game) {
     /* A life, a heart or a word lost: the strip marks it, the tip counts it. */
     lost(text) { if (tally) tally.lost.push({ t: gameMs, text: text || "" }); },
     sound: (id, how) => sounds.play(id, how),
+    soundBus: () => sounds.bus(),
     say,
     setBuffer(s) { buffer = s; bad = false; paintLine(); },
     /* The round is over. It ends after the key or frame that ended it

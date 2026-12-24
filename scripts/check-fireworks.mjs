@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Fireworks (plans/games.md, section 6; games/fireworks.js and its
-   rules, sky, places, shapes and lines): gate the game as it is played.
+   rules, show, stage, shells, shapes and lines): gate the game as it is played.
 
    In Node, with no page:
      1. The rules: a clean word joins the volley and its points are held;
@@ -16,15 +16,17 @@
         counts what it should and nothing for a day.
      4. The sentences: letters, spaces and a period, nothing the word
         filter blocks, none twice, enough for the fastest pace.
-     5. Every shell has a drawing of its own; the stage colors are five
-        and each is 3 to 1 or better on its ground.
+     5. Every one of the twelve shells has a drawing of its own on the
+        card and a shell on the stage, no word sends one before it is
+        earned, and between them words and lines can send every shell
+        there is.
    In a browser:
      6. A whole show in each place, at 1440 and at 390: words launch,
         Enter and the Set off button bank a volley, the finale and the
         end come by themselves, the shells are kept, and no error.
      7. The frame: under 4 ms of the round's own work at the 95th
-        percentile, with never more than the pool's sparks.
-     8. Reduced motion: no spark and no rocket, a still burst for a word.
+        percentile.
+     8. Reduced motion: nothing flies, a still shell for a word.
      9. A phone: the line at 20 px or more and inside the screen, Set off
         44 px tall, and pressing it leaves the round running.
     10. Screen readers hear each line, a volley set off and one lost.
@@ -44,6 +46,7 @@ const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 const R = await mod("src/assets/js/games/fireworks-rules.js");
 const L = await mod("src/assets/js/games/fireworks-lines.js");
 const S = await mod("src/assets/js/games/fireworks-shapes.js");
+const T = await mod("src/assets/js/games/fireworks-shells.js");
 const { blockedIn } = await mod("src/assets/js/engine/wordfilter.js");
 const { mulberry32 } = await mod("src/assets/js/util/rng.js");
 const avg = (a) => a.reduce((n, x) => n + x, 0) / a.length;
@@ -165,6 +168,17 @@ console.log("\n## 4. The sentences");
 console.log("\n## 5. The drawings and the colors");
 {
   chk(R.SHELLS.every((k) => S.SHAPE_IDS.includes(k.id)) && new Set(R.SHELLS.map((k) => JSON.stringify(S.shapeOf(k.id).dots))).size === 12, "each shell has a drawing of its own");
+  const twelve = R.SHELLS.map((k) => ({ ring: "two-hoops", cross: "crossette" })[k.id] || k.id), locked = new Set(twelve), rand = mulberry32(77), sent = new Set(), early = new Set();
+  chk(twelve.every((id) => T.SHELL[id]), "each of the twelve is a shell of the stage", twelve.filter((id) => !T.SHELL[id]).join());
+  const words = L.PLACES.flatMap((q) => q.acts.flatMap((c) => c.lines)).flatMap((v) => v.replace(".", "").split(" ")).concat("jazz", "quiet", "extraordinary");
+  for (const place of ["square", "harbor", "fair", "endless"]) for (let i = 0; i < 4000; i++) {
+    const o = { chain: i % 7, fast: i % 5 === 0, place, rand }, w = words[Math.floor(rand() * words.length)];
+    early.add(T.shellFor(w, { ...o, seen: early, locked }).id); sent.add(T.shellFor(w, { ...o, seen: sent }).id);
+  }
+  chk(twelve.every((id) => !early.has(id)), "no word sends one of the twelve before it is earned", twelve.filter((id) => early.has(id)).join());
+  for (const id of [...T.LINE_PIECES, ...T.OUR_FIGURES, "set-piece", ...[0, 0.3, 0.5, 0.7, 0.9].map((v) => T.lineFor(v)), ...Object.values(T.OWN).flat()]) sent.add(id);
+  const never = T.SHELLS.map((k) => k.id).filter((id) => !sent.has(id));
+  chk(!never.length, "words and lines between them can send every shell there is", never.join());
   chk(S.SHAPE_IDS.every((id) => S.shapeOf(id).dots.length <= 60 && S.shapeOf(id).dots.every((d) => d.length === 3 && Math.hypot(d[0], d[1]) <= 1.45)), "every drawing is sixty dots or fewer, near its circle", S.SHAPE_IDS.map((id) => `${id} ${S.shapeOf(id).dots.length}`).join(", "));
   const css = readFileSync(join(ROOT, "src/assets/css/partials/pages/game.css"), "utf8");
   const v = Object.fromEntries([...css.matchAll(/--fw-([a-z0-9]+):(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
@@ -233,12 +247,12 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   /* The rest of the show in less time. The checks above run at true
      speed, so that a slow machine does not let the fuse run out. */
   await p.evaluate(() => { window.__ttGameRate = 3; });
-  let most = 0, finale = false;
+  let sent = 0, finale = false;
   const t0 = Date.now();
   while (Date.now() - t0 < 70000) {
     const s = await typeWord(p);
     if (!s || s.state !== "play") break;
-    most = Math.max(most, s.sparks);
+    sent = Math.max(sent, s.sent);
     if (s.phase === "finale") finale = true;
     if (!s.word) await p.waitForTimeout(60);
     else if (s.volley >= 6) await p.keyboard.press("Enter");
@@ -253,11 +267,11 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   const mode = (e.kept.byMode || {})[`fireworks-${place}`] || {};
   chk(mode.highScore > 0 && e.kept.fireworks && e.kept.fireworks.places.join() === place && e.kept.fireworks.shells.length === e.mine, `${place}: its best and the shells are kept in the profile`, JSON.stringify(e.kept.fireworks));
   chk(e.shells === 12 && /earns the|All twelve/.test(e.tip) && !e.wide, `${place}: the card shows the twelve shells and names the nearest one left`);
-  chk(most <= 1200, `${place}: the sky never holds more than its pool`, `${most} sparks at most`);
+  chk(sent >= 24, `${place}: a show sends many kinds of shell`, `${sent} kinds`);
   chk(e.said.some((t) => t === a.line || /^[A-Z][a-z A-Z]+\.$/.test(t)) && e.said.some((t) => /^Set off\. [\d,]+ points?\.$/.test(t)) && e.said.includes("Volley lost.") && e.said.some((t) => /finale/i.test(t)), `${place}: a screen reader hears the lines, a volley set off, one lost, and the finale`, JSON.stringify(e.said.slice(0, 5)));
   await p.click("[data-fw-replay]");
   await p.waitForTimeout(1500);
-  const again = await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; });
+  const again = await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas:nth-child(2)"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; });
   chk(again > 50, `${place}: Watch it again plays the sky back`, `${again} bright pixels`);
   chk(!errors.length, `${place}: no console errors`, errors.join(" | "));
   await ctx.close();
@@ -285,10 +299,10 @@ console.log("\n## 7. The frame, one show alone");
 console.log("\n## 8. Reduced motion");
 {
   const { ctx, p, errors } = await open("harbor", { reduced: true });
-  let sparks = 0, stills = 0, rockets = 0;
-  for (let i = 0; i < 6; i++) { await typeWord(p); await p.waitForTimeout(150); const s = await snap(p); sparks += s.sparks; rockets += s.rockets; stills = Math.max(stills, s.stills); }
+  let flying = 0, stills = 0;
+  for (let i = 0; i < 6; i++) { await typeWord(p); await p.waitForTimeout(150); const s = await snap(p); flying += s.flying; stills = Math.max(stills, s.stills); }
   await p.keyboard.press("Enter");
-  chk(sparks === 0 && rockets === 0 && stills >= 3, "nothing flies, and each word lights a still burst", JSON.stringify({ sparks, rockets, stills }));
+  chk(flying === 0 && stills >= 3, "nothing flies, and each word lights a still shell", JSON.stringify({ flying, stills }));
   chk(!errors.length, "no console errors", errors.join(" | "));
   await ctx.close();
 }

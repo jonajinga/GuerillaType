@@ -1,7 +1,7 @@
 /* What a Fireworks show is typed from (games/fireworks.js): three
    places, each a skyline and three acts of plain sentences written for
    the game, and the finale's short words. A place is one entry here and
-   one drawing in games/fireworks-sky.js.
+   one drawing in games/scenery/places/.
 
    A sentence has letters, spaces and one period, five to nine words,
    and nothing the word filter blocks (scripts/check-fireworks.mjs holds
