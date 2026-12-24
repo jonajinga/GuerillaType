@@ -67,7 +67,7 @@ Choose a mode and press **Start**. The last wave of a night brings the Elder, an
 {% if site.accounts.enabled %}
 Signed in, each has a board: Tonight's for the day, the watch's for the week, for watches on the common English words.
 {% endif %}
-Two pictures on the start screen, **Fire** and **Place**, show what is chosen. Press one to see the others: wood, copper, driftwood, or charcoal, and the clearing, an island in the river, or the snow. They are looks and change no rule, so a personal best means the same with any of them.
+Two pictures on the start screen, **Fire** and **Place**, show what is chosen. Press one to see the others: wood, copper, driftwood, or charcoal, and the clearing, an island in the river, the snow, or the summit. On the summit a night begins at day's end, cloud drifts below the rock, and what comes wears a paler coat. They are looks and change no rule, so a personal best means the same with any of them.
 
 ### The pace of a night
 
@@ -92,7 +92,7 @@ Type on your keyboard. A wrong key is counted and not typed. <kbd>Enter</kbd> or
 {% endguideTab %}
 {% endguideTabs %}
 
-When your device asks for less motion, the fire does not sway, the light does not flicker, no sparks fly, no snow falls, and the gorilla who tends the fire stands still. The creatures still come.
+When your device asks for less motion, the fire does not sway, the light does not flicker, no sparks fly, no snow falls, no cloud drifts, and the gorilla who tends the fire stands still. The creatures still come.
 
 ### What Keep the Fire saves and counts
 

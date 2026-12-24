@@ -161,7 +161,7 @@ export default {
     const typedEl = document.getElementById("gx-typed");
     const sound = (name, how) => api.sound(name, how);
 
-    let titleLeft = 0, crackle = 3, hurt = 0, choosing = "";
+    let titleLeft = 0, crackle = 3, gust = 6 + Math.random() * 6, hurt = 0, choosing = "";
     const title = (text, ms = 2200) => { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = ms; };
 
     /* ---- the plates ---- */
@@ -331,6 +331,8 @@ export default {
         if (last) { layPlates(owed); owed = 0; }
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (!calm && (crackle -= d) <= 0) { crackle = 2.5 + Math.random() * 4; if (s.logs) sound(own("crackle"), { soft: 0.5 }); }
+        /* On the summit, the wind: a gust now and then, and never two close together. */
+        if (place === "summit" && !calm && (gust -= d) <= 0) { gust = 11 + Math.random() * 12; sound(Math.random() < 0.5 ? "gust-summit" : "gust-summit-2", { soft: 0.35, pan: Math.random() - 0.5 }); }
         if (phase !== s.phase || logs !== s.logs) paint();
       },
       key(ch) {

@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the summit, a fourth place in Keep the Fire (2026-12-24)
+
+- The owner, shown still pictures of it (December 24, 2026): "yes, make the summit the fourth place". `PLACES.summit` in `games/fire-stage.js`: rock with cracks that wander and branch, a near edge that drops into pale cloud and reads at night by the moon on the lip and the fire's light where it is near, and the far side of the valley beyond.
+- Its hours: a second kept picture, of day's end, lies over the night's and is let go as the night deepens; while a round loads only day's end is painted, and the night is painted behind it, a piece at a time. Its cloud: two layers beyond the rock's edge, moved by the page's own compositor, still with motion reduced. Its dress: a paler coat on every creature (`coat`). Its sounds: two gusts of wind, low and seldom (`games/fire-sounds.js`).
+- A fourth picture in the Place row, drawn from the stage at day's end. Tonight stays in the clearing.
+- The game's gate: four places in parts 12 and 15, and the summit's hours, cloud and coat.
+
 ## Release tba: three places in Keep the Fire (2026-12-24)
 
 - `PLACES` in `games/fire-stage.js`: the clearing, the river and the snow, read by the one painter (`createWood(canvas, { place })`). No place changes a rule. The clearing is painted as before: compared with the stage before the places at three sizes and with two fires, no pixel differs.
