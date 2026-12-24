@@ -7,12 +7,11 @@
      keyboardCaps(layout, look) every cap to draw, in key widths;
      viewBoxFor(layout, look)   the drawing's box, which the first paint
                                 needs before the drawing exists;
-     boxKey(layout, look)       what that box depends on (tt:first-test kl);
-     drawnLook(look)            the look as this screen has room for it.
+     boxKey(layout, look)       what that box depends on (tt:first-test kl).
 
    A WHOLE KEYBOARD (look.board, one of board-forms.js BOARD_FORMS) is drawn
-   in its own form, inside its case. On a screen too narrow to read one, the
-   typing page draws its typing keys alone (drawnLook), as it always did.
+   in its own form, inside its case, on every screen: a phone draws all of it
+   too, smaller (the owner, December 23, 2026).
 
    The caps come from layoutRows() in engine/layouts.js, the same table
    layout emulation types from, so a drawing cannot show a character
@@ -53,7 +52,7 @@
 
 import { layoutRows, getLayout, ROW_CODES } from "../engine/layouts.js";
 import { REGISTRY } from "../engine/layout-registry.js";
-import { boardCaps, casesOf, shapeOfForm, isForm, shellsOf } from "./board-forms.js";
+import { boardCaps, casesOf, isForm, shellsOf } from "./board-forms.js";
 import { isFreeId, lineOf } from "./free-board.js";
 
 export const KB_SHAPES = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
@@ -92,25 +91,17 @@ export function drawnLayout(prefs, typingLayout) {
    (kv), so a box kept for one board is never used for another. */
 export function boxKey(layout, look) {
   const id = layout || "qwerty";
-  const l = drawnLook(look || KB_LOOK_DEFAULTS);
-  if (id !== "numpad" && l.board) return `${id}~board-${l.board}${isFreeId(l.board) ? `-${lineOf(l.board).length}-${sum(lineOf(l.board))}` : ""}`;
-  if (id === "numpad" || (l.shape === "staggered" && l.keys === "numbers")) return id;
-  return `${id}~${l.shape}~${l.keys}`;
+  const l = knownLook(look || KB_LOOK_DEFAULTS);
+  if (id === "numpad") return id;
+  const st = l.stage, round = st ? `~case${st.mat ? "-mat" : ""}${st.rest ? "-rest" : ""}${st.cable ? "-cable" : ""}` : "";
+  if (l.board) return `${id}~board-${l.board}${isFreeId(l.board) ? `-${lineOf(l.board).length}-${sum(lineOf(l.board))}` : ""}${round}`;
+  if (!round && l.shape === "staggered" && l.keys === "numbers") return id;
+  return `${id}~${l.shape}~${l.keys}${round}`;
 }
-
-/* The look as this screen has room for it. A whole keyboard under the typing
-   text needs NARROW px to be read; on less, its typing keys are drawn, in its
-   own shape, with the keys the person chose. `stage` (the workbench, a public
-   page) always shows the whole of it: there it is a picture. */
 /* A short number for a line, so a free board that was changed has another box. */
 const sum = (t) => { let v = 7; for (let i = 0; i < t.length; i++) v = (v * 31 + t.charCodeAt(i)) % 1000003; return v; };
-export const NARROW = 640;
-export const narrowScreen = () => typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < NARROW;
-export function drawnLook(look, narrow = narrowScreen()) {
-  if (!look || !isForm(look.board)) return look && look.board ? { ...look, board: "" } : look;
-  if (look.stage || !narrow) return look;
-  return { ...look, board: "", shape: shapeOfForm(look.board), round: look.board === "typewriter" };
-}
+/* The look with a board this page can draw, or none. */
+export const knownLook = (look) => (look && look.board && !isForm(look.board) ? { ...look, board: "" } : look);
 
 /* Drawing units: a cap 64 wide and 56 tall, 6 apart. */
 export const CELL_W = 64, CELL_H = 56, GAP = 6;
@@ -335,7 +326,7 @@ export function viewBoxFor(layoutId, look) {
     const pad = 12, cols = 4, rowCount = 5, w = 60, h = 52, g = 6;
     return `0 0 ${cols * (w + g) - g + pad * 2} ${rowCount * (h + g) - g + pad * 2}`;
   }
-  const l = drawnLook(look);
+  const l = knownLook(look);
   if (l && (l.board || l.stage)) return stageOf(layoutId, l).box.join(" ");
   const { width, height, box } = keyboardCaps(layoutId, l);
   if (box) return box.join(" ");
@@ -349,9 +340,10 @@ export const capsOf = (layoutId, look) => (look && look.board ? boardCaps(look.b
 
 /* THE STAGE: a keyboard drawn with its case, and with what lies round it, in
    drawing units: { box, cases, mat, rest, cable }. A whole keyboard has its
-   case wherever it is drawn. `look.stage`, on the workbench and on a public
-   page, adds the extras a build wears: { mat, rest, cable }, each true or
-   not. The box holds all of it, so a saved picture has it too. */
+   case wherever it is drawn. `look.stage`, on the workbench, on a public page
+   and under the typing text (keyboards/shown.js), adds the case of a plain
+   shape and the extras a build wears: { mat, rest, cable }, each true or not.
+   The box holds all of it, so a saved picture has it too. */
 export const CASE_PAD = 16;
 /* How far each piece of a free board's case reaches past its key: enough that the pieces join. */
 export const SHELL_PAD = 27;

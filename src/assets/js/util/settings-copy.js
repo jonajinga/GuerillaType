@@ -901,7 +901,7 @@ const LOOK = {
         "pref-background": {
           label: "Picture behind the page",
           shortLabel: "Picture",
-          hint: "A painting, a print, a textile or a decorated paper from the public domain, behind every page: {pictures} to choose from. Then {space} pictures of space from NASA and the Webb and Hubble space telescopes, and after them the {covers} covers and pictures of the books, short stories and parables. No picture is downloaded until you pick one, and then only that one, from this site, unless you give the address of a picture on another site, below. Or Your picture, first in the grid: a picture of your own, below.",
+          hint: "A picture behind every page: {pictures} paintings, prints, photographs, and papers, sorted by kind, then {space} pictures of space from NASA and the Webb and Hubble space telescopes, and the {covers} covers and pictures of the books, short stories, and parables. Until you choose, a new one comes each day, on every page but those you type a test, a game, or a race on. Only the picture behind the page is downloaded, from this site, unless you give the address of a picture on another site. Or use a picture of your own.",
           guide: "look-settings",
           oldNames: [],
           choices: [
@@ -910,6 +910,12 @@ const LOOK = {
             { value: "url", label: "A picture from an address" },
           ],
           choicesFrom: "after these, src/_data/backgrounds.js and src/_data/spaceBackgrounds.js",
+        },
+        "pref-dailyPicture": {
+          label: "A new picture each day",
+          hint: "The picture behind the page changes each day, at the first page you open. It stands on every page but those you type a test, a game, or a race on, which stay plain until you choose a picture yourself. It is on until you choose a picture, None, or a random picture after each run. To have no picture, turn this off or press None. While it is on, the kind and the tone shown in the chooser are the ones it picks from. It never changes while a page is open.",
+          guide: "look-settings",
+          oldNames: [],
         },
         "pref-randomBackground": {
           label: "Random picture after each run",
@@ -971,6 +977,21 @@ const LOOK = {
           oldNames: [],
         },
       },
+    },
+    /* The switch at the head of the chooser of a picture. */
+    {
+      id: "background-daily",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {},
+    },
+    {
+      id: "background-look",
+      title: null,
+      sub: null,
+      footnote: null,
+      controls: {},
     },
     {
       id: "background-address",
@@ -1619,7 +1640,7 @@ const KEYBOARD = {
         "pref-keyboardKeys": {
           label: "Keys to draw",
           shortLabel: "Keys",
-          hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace. A whole keyboard on your build keeps its own keys.",
+          hint: "Letters only is the smallest drawing and the easiest to read on a phone. The full keyboard adds Tab, Caps Lock, Shift, Enter, and Backspace. Once you have built a keyboard, its number row is always drawn, and a whole keyboard keeps its own keys.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
@@ -1651,7 +1672,7 @@ const KEYBOARD = {
         "pref-keyboardEffects": {
           label: "Lights while you type",
           shortLabel: "Lights while typing",
-          hint: "Calm keeps your keyboard to its quiet lights during a test: the next key, a glow where you press, a fading trail, finger zones and Heat. Any other light rests on Steady until the test ends. Effects lets every light play. The workbench always plays the light you chose, and none moves when motion is reduced.",
+          hint: "Effects plays the light you chose during a test, as the workbench does. Calm keeps your keyboard to its quiet lights: the next key, a glow where you press, a fading trail, finger zones, and Heat. Any other light rests on Steady until the test ends. No light moves when motion is reduced.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [

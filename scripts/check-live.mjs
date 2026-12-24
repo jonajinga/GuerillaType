@@ -884,7 +884,8 @@ async function browserHalf() {
         more: !!document.getElementById("tt-lr-more") && !document.querySelector("#tt-lr-list button"),
         primaries: document.querySelectorAll("#tt-lr-result .btn--primary").length,
         buttons: [...document.querySelectorAll("#tt-lr-actions > *")].filter(shown).map((b) => b.textContent.trim() || b.getAttribute("aria-label")),
-        tops: new Set([...document.querySelectorAll("#tt-lr-actions > *")].filter(shown).map((b) => Math.round(b.getBoundingClientRect().top))).size,
+        /* Where each is laid out: Race again starts typing, so it is a key and stands 2 px up (plans/keys.md), which is no second row. */
+        tops: new Set([...document.querySelectorAll("#tt-lr-actions > *")].filter(shown).map((b) => b.offsetTop)).size,
         sizes: [...document.querySelectorAll("#tt-lr-actions > *")].filter(shown).map((b) => { const r = b.getBoundingClientRect(); return Math.round(Math.min(r.width, r.height)); }),
         list: parseFloat((document.querySelector("#tt-lr-list [data-you] .place-list__wpm") || {}).textContent),
       };

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GuerillaType: the footer</title>
+<meta name="claude:search" content="A live design board for the footer of a typing site. It shows three directions, a keyboard in the shape of the site's gorilla, a camp in ink, and a line to type, at four widths, in light and dark, with switches for each state, and then the costs and the open decisions.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#e9e9e6,#1c1c1c);--tx:light-dark(#111,#ededed);--mt:light-dark(#3a3a3f,#c8c8cc);--cd:light-dark(#fff,#111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--tx);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1480px;margin:0 auto;padding:0 16px}
+.doc{max-width:46rem}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:28px 0 8px;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.2;margin:44px 0 8px}h3{font-size:17px;margin:22px 0 2px}
+.doc p,.doc li{max-width:68ch}.mt{color:var(--mt)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin:18px 0 12px}
+.ctl label{display:grid;gap:3px;font-size:13px;color:var(--mt)}
+.ctl select{min-height:44px;font:500 16px Inter,sans-serif;padding:0 10px;border:1px solid var(--mt);border-radius:8px;background:var(--cd);color:var(--tx);max-width:100%}
+.ctl .ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--tx)}
+.ctl input{width:20px;height:20px;accent-color:var(--tx)}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.stage{border:1px solid var(--mt);border-radius:10px;overflow:hidden;margin:0 auto;background:var(--cd)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--mt);vertical-align:top}
+.scroll{overflow-x:auto}
+/* The site, inside its stage. */
+.site{container:site/inline-size;position:relative;overflow-y:auto;overflow-x:hidden;background:var(--bg-0);color:var(--fg-0);
+  --font-sans:Inter,system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1);--t-key:80ms;
+  --space-4:1rem;--space-6:2rem;--space-8:3rem;--space-10:4.5rem;font-size:16px;line-height:1.55}
+.site[data-t=light]{color-scheme:light;--bg-0:#fff;--bg-1:#f4f4f3;--bg-2:#ebebe9;--fg-0:#111;--fg-1:#333;--fg-2:#3a3a3f;--rule-soft:#6b6b70;
+  --key-cap-c:#fff;--key-side:color-mix(in srgb,#111 30%,#fff);--key-plate:color-mix(in srgb,#111 14%,#fff);--key-on-side:color-mix(in srgb,#111 60%,#fff)}
+.site[data-t=dark]{color-scheme:dark;--bg-0:#111;--bg-1:#1b1b1b;--bg-2:#242424;--fg-0:#ededed;--fg-1:#c8c8c8;--fg-2:#c8c8cc;--rule-soft:#6e6e73;
+  --key-cap-c:color-mix(in srgb,#ededed 20%,#111);--key-side:color-mix(in srgb,#000 70%,#111);--key-plate:color-mix(in srgb,#ededed 9%,#111);--key-on-side:color-mix(in srgb,#ededed 60%,#111)}
+.site .i{fill:var(--fg-0)}.site .p{fill:var(--bg-0)}.site .b{fill:var(--key-plate)}
+.hd{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:22px;padding:0 24px;min-height:56px;background:var(--bg-0);border-bottom:1px solid var(--rule-soft);font-weight:600}
+.hd i{font-style:normal;font-weight:500;color:var(--fg-1)}.hd svg{height:34px;width:auto}
+.mn{max-width:1072px;margin:0 auto;padding:28px 20px 0}
+.mn h4{font-size:34px;line-height:1.15;margin:0 0 10px}.mn p{margin:0 0 14px;max-width:62ch;color:var(--fg-1)}
+.mn .li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--bg-2)}
+.big{display:flex;gap:40px;flex-wrap:wrap;margin:26px 0}.big b{display:block;font-size:46px;line-height:1.1}
+.tb{display:none}
+@container site (max-width:767.98px){
+  .hd i{display:none}
+  .pad{height:84px}
+  .tb{position:sticky;bottom:10px;z-index:4;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0 12px;padding:5px 5px 8px;border:1px solid var(--key-side);border-radius:18px;background:var(--key-plate);box-shadow:0 10px 30px rgba(0,0,0,.16)}
+  .tb span{display:flex;align-items:center;justify-content:center;min-height:51px;border-radius:10px;background:var(--key-cap-c);box-shadow:0 4px 0 var(--key-side)}
+  .tb svg{width:28px;height:28px;fill:currentColor}
+}
+/*CSS*/
+</style></head><body>
+<div class="w"><div class="doc"><h1>The foot of the page</h1><p class="mt">Three directions for the footer, alive. Point, press, and type in the frame below.</p></div>
+<div class="ctl" id="ctl">
+<label>Direction<select id="f-dir"><option value="1">1. His keyboard (my pick)</option><option value="2">2. The camp</option><option value="3">3. The last line</option></select></label>
+<label>Width<select id="f-width"><option>1440</option><option>1920</option><option>768</option><option>390</option></select></label>
+<label>Theme<select id="f-theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Page<select id="f-page"><option value="short">Short: About</option><option value="long">Long: Books</option><option value="home">Home, after a test</option></select></label>
+<label>Motion<select id="f-motion"><option value="still">Still</option><option value="move">He may move</option></select></label>
+<label class="ck"><input type="checkbox" id="f-acc" checked>Accounts</label>
+<label class="ck"><input type="checkbox" id="f-gift">Campaign</label>
+<label class="ck"><input type="checkbox" id="f-child">A child's place</label>
+<label class="ck keysonly"><input type="checkbox" id="f-news">What's new beside the plate</label>
+<label class="camponly">Hour<select id="f-hour"><option value="12">Noon</option><option value="7">Morning</option><option value="19">Evening</option><option value="23">Night</option></select></label>
+<label class="camponly">Season<select id="f-month"><option value="1">Winter</option><option value="4">Spring</option><option value="7">Summer</option><option value="10">Fall</option></select></label>
+<label class="camponly">Today<select id="f-fire"><option value="1">One run</option><option value="0">Nothing yet</option><option value="2">Goal met</option></select></label>
+</div>
+<div class="stage" id="stage"></div>
+<div class="doc">
+<h2>I recommend his keyboard</h2>
+<p>The mark is a gorilla whose body is a keyboard in the shape of a G. This footer is that same keyboard, grown to the width of the page. The rows are the five groups, and the space bar is a space bar. It is made of the site's own mark, so it belongs nowhere else.</p>
+<p>It also answers a person who has reached the end of a page. The key they are on is held down, one key says where to go next, and the space bar holds a line to type each day. When it is done, and if he may move, he winks.</p>
+<h3>1. His keyboard</h3><p>Its reason: the directory, the thing the site is for, and the mark become one object. The phone's bar is keys already, and the header is being drawn as keys, so a page would begin and end as one keyboard.</p>
+<h3>2. The camp</h3><p>Its reason: it tells you how your day stands. The fire is laid until you type, lit after a run, and high once you meet your goal. The directory stays as it is today. It is the prettiest picture and the least useful footer.</p>
+<h3>3. The last line</h3><p>Its reason: the page ends by doing what the site is for. It is the calmest, and direction 1 already holds its idea.</p>
+<h2>What it costs</h2>
+<div class="scroll"><table><tr><th></th><th>Today</th><th>1. His keyboard</th></tr>
+<tr><td>HTML on every page</td><td>5,392 bytes</td><td>3,353 bytes, and about the same once compressed</td></tr>
+<tr><td>Style</td><td>In the site's one sheet</td><td>A small sheet of its own, 2.1 KB compressed</td></tr>
+<tr><td>Script and drawing, only when the footer comes near</td><td>None</td><td>5,734 bytes compressed, or 6,512 if he moves</td></tr>
+<tr><td>The day's line</td><td>None</td><td>About 1,160 bytes compressed for a month of lines</td></tr>
+<tr><td>Pictures</td><td>None</td><td>None</td></tr>
+<tr><td>Height at 1440 px</td><td>476 px</td><td>684 px</td></tr>
+<tr><td>Height at 390 px</td><td>398 px</td><td>710 px</td></tr></table></div>
+<p>The height is the real price. The drawing takes half a millisecond on this machine, and it moves nothing, because its room is kept from the first paint. I checked 360 states of these boards: no word is cut, no key covers another, and every key is at least 44 px tall. I have not tried it on a real phone.</p>
+<h2>What I need from you</h2>
+<ol>
+<li><b>Which direction?</b> I recommend 1.</li>
+<li><b>May the mark's body grow long?</b> This is a new use of the mark. His head, face, and bandana keep their shapes, and only his body and board lengthen. I recommend yes, in the footer alone.</li>
+<li><b>Should he be still, or may he move?</b> Choose "He may move" above, then type the line: he nods at each word and winks at the end. At present he acts only in one game and on the bridge of a class's lesson. I recommend still first, and the wink as a release of its own.</li>
+<li><b>Should a typed line count in Stats?</b> I recommend no. It is a treat at the end of a page, not a test.</li>
+<li><b>Should there be a key for where to go next?</b> It repeats a link that the directory may also hold. I recommend yes, one only.</li>
+<li><b>Should the newest release's title stand beside the plate?</b> There is a switch above. I recommend no. The plate is better alone.</li>
+<li><b>Does the closing line stay?</b> I recommend that it does. If you want another to weigh against it: "GuerillaType is free, and it has more to type than anyone will ever finish. Power to the typists!"</li>
+<li><b>Is the phone's height right?</b> The footer is 312 px taller there with every group closed. If that is too much, I would drop the "Next" key on a phone first, which saves 64 px.</li>
+<li><b>May the limits on each page's words and height rise once for this?</b> They only go down today, and this footer adds to both. I recommend yes, once, by the measured amount.</li>
+</ol></div></div>
+<script>
+/*JS*/
+{
+const $=(i)=>document.getElementById(i), val=(i)=>{const e=$(i);return e.type==="checkbox"?e.checked:e.value}, stage=$("stage");
+const AWAY=["/ranked/","/leaderboards/","/leagues/","/board/","/contact/","/support/"];
+const NEXT={practice:["Lessons","/lessons/"],library:["Today's quote","/practice/?mode=quote&quote=daily"],site:["Start typing","/"]};
+let art=null;
+function groups(s){return D.dirs[s.acc?"on":"off"].map(g=>({...g,items:(s.gift&&g.id==="site"?[...g.items.slice(0,-1),["Support","/support/"],g.items.at(-1)]:g.items).filter(i=>!(s.child&&AWAY.includes(i[1])))}))}
+const here=(s)=>({short:"/about/",long:"/library/",home:"/"})[s.page];
+const plate=()=>`<a class="plate" href="/changelog/#release-${D.rel}"><span>Release</span> <b>${D.rel}</b></a>`;
+const words=(s)=>`<p>GuerillaType is a free maximalist typing website that offers the tyranny of choice to all Comrades. Power to the typists!</p>${s.gift&&!s.child&&s.page==="home"?`<p>GuerillaType is free, with no ads. <a href="/support/">Help it grow.</a></p>`:""}`;
+const link=(s)=>([l,h])=>`<li><a href="${h}"${h===here(s)?' aria-current="page"':""}>${l}</a></li>`;
+const line=()=>D.lines[new Date().getDate()%D.lines.length];
+const bar=`<div class="gf__bar" role="button" tabindex="0" data-line><span class="gf__cue"></span><span class="gf__line"></span></div>`;
+function first(s){const sec={short:"site",long:"library",home:"practice"}[s.page],n=NEXT[sec];
+  return `<footer class="gf" data-rows><div class="gf__body"><div class="gf__art" aria-hidden="true"></div><div class="gf__board"><nav aria-label="Site directory">${groups(s).map(g=>`<section class="gf__row"><h5 class="gf__title"><button type="button" class="gf__group" aria-expanded="false"><span>${g.label}</span></button><span class="gf__name">${g.label}</span></h5><ul class="gf__links">${g.items.map(link(s)).join("")}</ul></section>`).join("")}</nav><div class="gf__last">${bar}<a class="gf__next" href="${n[1]}"><span><small>Next</small>${n[0]}</span>${D.ret}</a></div></div><p class="gf__feet">${plate()}${s.news?`<span class="gf__new">${D.tip}</span>`:""}</p></div><div class="gf__end">${words(s)}</div></footer>`}
+const old=(s)=>`<nav class="cf__groups" aria-label="Site directory">${groups(s).map(g=>`<section class="cf__row"><h5 class="cf__title"><button type="button" aria-expanded="false">${g.label}${D.chev}</button><span>${g.label}</span></h5><ul>${g.items.map(link(s)).join("")}</ul></section>`).join("")}</nav><div class="cf__end">${words(s)}<p>${plate()}</p></div>`;
+const FIRE=["The fire is laid. One test lights it.","The fire is lit. You have typed today.","The fire is high. You met your goal for today."];
+const second=(s)=>`<footer class="cf"><div class="camp">${campArt(D.m,{hour:+s.hour,month:+s.month,fire:+s.fire,dark:s.theme==="dark"})}</div><div class="cf__in"><p class="camp__say"><span>${FIRE[s.fire]}</span><a href="/">Start typing</a></p>${old(s)}</div></footer>`;
+const third=(s)=>`<footer class="cf"><div class="cf__in"><div class="ll">${bar}</div>${old(s)}</div></footer>`;
+const MAIN={short:`<h4>About</h4><p>GuerillaType is a free place to practice typing. This stands in for a short page, so that the footer comes soon after its words.</p>`,
+ long:`<h4>Books</h4>${Array.from({length:26},(_,i)=>`<div class="li"><span>${["Moby-Dick","Walden","Persuasion","The Time Machine","Middlemarch","Flatland"][i%6]}</span><span>Read or type</span></div>`).join("")}`,
+ home:`<h4>Your run</h4><div class="big"><span><b>72</b>wpm</span><span><b>97%</b>accuracy</span><span><b>30</b>seconds</span></div><p>The home page shows its footer only when a test is over, as it does now.</p>`};
+function render(keep){
+  const s=Object.fromEntries(["dir","width","theme","page","motion","acc","gift","child","news","hour","month","fire"].map(k=>[k,val("f-"+k)]));
+  document.querySelectorAll(".keysonly").forEach(e=>e.style.display=s.dir==="1"?"":"none");
+  document.querySelectorAll(".camponly").forEach(e=>e.style.display=s.dir==="2"?"":"none");
+  art&&art.stop();art=null;
+  const room=stage.parentElement.clientWidth-32,W=+s.width,z=Math.min(1,room/W);
+  stage.style.width=Math.min(room,W)+"px";
+  stage.innerHTML=`<div class="site ${s.motion==="still"?"still":""}" data-t="${s.theme}" style="width:${W}px;zoom:${z};height:${W<700?844:Math.min(900/z,W===1920?1080:900)}px"><div class="hd">${markWide(D.m,D.m.faces.original,{w:311,h:388,b0:371,notch:[249,289]})}GuerillaType<i>Practice</i><i>Play</i><i>Library</i><i>Learn</i></div><div class="mn">${MAIN[s.page]}</div>${{1:first,2:second,3:third}[s.dir](s)}<div class="pad"></div><div class="tb" aria-hidden="true">${D.tabs.filter(t=>s.acc&&!s.child||t[0]!=="compete").map(t=>`<span><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${t[1]}"/></svg></span>`).join("")}</div></div>`;
+  const box=stage.firstChild,foot=box.querySelector(".gf"),b=box.querySelector("[data-line]");
+  if(foot)art=footArt(foot,D.m,{moves:s.motion==="move"});
+  if(b){const [text,by]=line();footLine(b,{text,by,art})}
+  box.scrollTop=box.scrollHeight;
+}
+stage.addEventListener("click",e=>{const g=e.target.closest("[aria-expanded]");if(g)g.setAttribute("aria-expanded",g.getAttribute("aria-expanded")==="true"?"false":"true");if(e.target.closest("a"))e.preventDefault()});
+$("ctl").addEventListener("change",render);
+if(innerWidth<700)$("f-width").value="390";
+let last=0;new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==last){last=w;render()}}).observe(document.body);
+}
+</script></body></html>

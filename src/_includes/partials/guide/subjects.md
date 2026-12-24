@@ -1,10 +1,10 @@
 ## Subjects
 
-A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. Biology is the first. Its units are *The cell*, for age 11 and up, and *Making proteins*, *DNA and genes*, *How cells get energy*, and *Heredity*, for age 14 and up. Each has its own small picture on the page, which tells how you did once you have taken its check.
+A subject is learned here by typing it. Each sentence draws a part of the picture, and a short check at the end asks what you learned. There are two subjects, Biology and Chemistry. Each is made of units, and the first page of a unit gives the age it is for.
 
 ### How a unit goes
 
-Press **Learn**, then **Subjects**, choose a unit, and press **Start**.
+Press **Learn**, then **Subjects**, choose a unit, and press **Start**. A subject is one card, with the count of its units done. Press it to fold its units away, or to open them. A done unit has a check, and the next one a dot.
 
 1. **Type the sentences.** Each word that names a part adds it to the picture. A wrong key waits for the right one, and nothing counts down.
 2. **Type the words.** Each new word stands above its meaning. Type it once, and the next one comes. **Go to the check** passes over them.
@@ -25,7 +25,7 @@ At the end you see how many you had right, with the speed and the accuracy of th
 
 ### The check comes back
 
-The check comes back two days later, and again a week after that, with four questions. The words you missed are asked first. Remembering a thing after a few days teaches more than reading it twice. The unit's row on [Subjects](/courses/) then says **Check due**.
+The check comes back two days later, and again a week after that, with four questions. The words you missed are asked first. Remembering a thing after a few days teaches more than reading it twice. The unit's card on [Subjects](/courses/) then says **Check due**, and so does the subject's.
 
 To stop this, turn off **Checks come back** at the foot of the [Subjects](/courses/) page.
 

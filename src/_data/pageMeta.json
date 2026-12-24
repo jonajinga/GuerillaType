@@ -94,6 +94,10 @@
   "title": "A unit",
   "description": "Type a unit of a subject one sentence at a time. The picture gains each part as you name it, and a short check follows."
  },
+ "/first-keys/": {
+  "title": "First keys",
+  "description": "For a child who is new to a keyboard. A voice names a key, a hand points to it, and the letters of their own name come first."
+ },
  "/picture-stories/": {
   "title": "Picture stories",
   "description": "Type a short story and watch its picture answer each word: a crow flies in, a pebble falls, and the water rises. Nothing counts down."
@@ -252,6 +256,10 @@
  "/library/": {
   "title": "Book library",
   "description": "Browse public-domain books, filter by genre, era, or length, and type them a page at a time with your place kept."
+ },
+ "/library/a-sentimental-journey/": {
+  "title": "A Sentimental Journey by Laurence Sterne",
+  "description": "Type A Sentimental Journey Through France and Italy by Laurence Sterne, a public-domain book, a paragraph at a time, with your place kept."
  },
  "/library/a-strange-manuscript-found-in-a-copper-cylinder/": {
   "title": "A Strange Manuscript by De Mille",
