@@ -11,6 +11,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release 882: two bags of sand (2026-12-24)
 
 - Writing well's sixth unit, Omit needless words, for age 11 and up (art/stories/needless.mjs, art/subjects/writing-needless.mjs). Thirteen lines, five terms, and six questions, from rules 11, 12, 13, and 18 of the 1918 book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-omit-needless-words.md). Writing well is whole.
+- No sun or moon shares the sky with a rainbow, which stands opposite the sun. In all six units a word spoken of as a word is in quotation marks, and the courses gate holds it.
 
 ## Release 881: a train that packs lunch (2026-12-24)
 
@@ -27,6 +28,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Writing well's third unit, The apostrophe, for age 11 and up (art/stories/apostrophe.mjs, art/subjects/writing-apostrophe.mjs). Twelve lines, six terms, and six questions, from the 1918 book and a federal manual of 1928, each rule of which a later printing bears out, read at them all by somebody who had not written them, and signed (notes/boards/stories/unit-the-apostrophe.md).
 - In a whole sentence, a missing or misplaced apostrophe is a fault and no slip of spelling (src/assets/js/story/check.js), and a screen reader hears the apostrophe named (story/mend.js).
+- Its eighth line names two words and not four, now that they are quoted: Such words as "its" and "yours" show an owner with no apostrophe.
 
 ## Release 878: two moons in a window (2026-12-24)
 

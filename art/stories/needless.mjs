@@ -15,7 +15,8 @@
      data-names   off         the check takes the names away
 
    The balloon stays out of the rain and the cloud and is never over water. The bags drop a short way, onto
-   empty grass. Nobody leans out. There is no thunder. */
+   empty grass. Nobody leans out. There is no thunder. A rainbow stands opposite the
+   sun, so where there is one, no sun or moon is in the sky. */
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const v = (n) => `var(--x-${n})`;
@@ -93,7 +94,7 @@ const RAINING = k("x-raining", `${p("grayd", "M572 204C566 160 622 142 652 168C6
 const RAINBOW = k("x-bow", BOW(690, 392, 250, 19));
 
 export const svg = `<svg class="x-pic" viewBox="0 0 1260 630" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-${SKY}${o("sun", 868, 110, 56, ' opacity=".35"')}${o("sun", 868, 110, 36)}${DUSK}${DULL}${k("x-fair", `${CL(150, 130, 0.9)}${CL(1110, 200, 0.8)}${CL(390, 90, 0.55)}`)}${SMALLBOW}${RAINING}${RAINBOW}${HILLS}${MEADOW}${ROPES}${BALLOON}${DOWN2}${DOWN4}${DOWNB}${k("x-hareg", HARE)}${k("x-hogg", HOG())}${k("x-duckg", DUCK)}${BIGCLOUD}${HAMP}${SOCKS}${k("x-names", "")}</svg>`;
+${SKY}${k("x-sun", `${o("sun", 868, 110, 56, ' opacity=".35"')}${o("sun", 868, 110, 36)}`)}${DUSK}${DULL}${k("x-fair", `${CL(150, 130, 0.9)}${CL(1110, 200, 0.8)}${CL(390, 90, 0.55)}`)}${SMALLBOW}${RAINING}${RAINBOW}${HILLS}${MEADOW}${ROPES}${BALLOON}${DOWN2}${DOWN4}${DOWNB}${k("x-hareg", HARE)}${k("x-hogg", HOG())}${k("x-duckg", DUCK)}${BIGCLOUD}${HAMP}${SOCKS}${k("x-names", "")}</svg>`;
 
 /* ---------- The style sheet ---------- */
 const S = ".x-pic", at = (n, ...xs) => (xs.length > 1 ? `:is(${xs.map((x) => `[data-${n}="${x}"]`).join()})` : `[data-${n}="${xs[0]}"]`);
@@ -113,7 +114,7 @@ ${on("view", ["hamper"], ".x-hamp", SHOW)}${on("pack", [1], ".x-front", SHOW)}${
 ${on("view", ["socks"], ".x-sockv", SHOW)}${on("sock", [1], ".x-sk1", SHOW)}${on("sock", [1], ".x-sk0", HIDE)}
 ${place("leave", ".x-balloon", 630, 530, 0.96)}${on("view", ["leave", "below", "rain", "home"], ".x-riders", SHOW)}${on("view", ["leave"], ".x-two", SHOW)}${inv("leave", "sand", [0], ".x-four", SHOW)}${inv("leave", "sand", [1], ".x-balloon", to(630, 470, 0.94))}${inv("leave", "sand", [1], ".x-down4", `${SHOW};transform:none`)}
 ${place("below", ".x-balloon", 480, 380, 0.68)}${place("below", ".x-duckg", 770, 592, 1.7)}${on("view", ["below"], ".x-wing", "transform:rotate(-62deg) scale(1.3)")}${inv("below", "sand", [0], ".x-two", SHOW)}${inv("below", "sand", [1], ".x-balloon", to(480, 346, 0.68))}${inv("below", "sand", [1], ".x-downb", `${SHOW};transform:none`)}
-${on("view", ["cloud"], ":is(.x-small,.x-cloudv)", SHOW)}${on("view", ["cloud", "rain"], ".x-dull", "opacity:.7")}${on("view", ["cloud", "rain"], ".x-fair", HIDE)}
+${on("view", ["cloud"], ":is(.x-small,.x-cloudv)", SHOW)}${on("view", ["cloud", "rain"], ".x-dull", "opacity:.7")}${on("view", ["cloud", "rain"], ":is(.x-fair,.x-sun)", HIDE)}
 ${place("rain", ".x-balloon", 420, 540, 0.62)}${inv("rain", "bow", [0], ".x-raining", SHOW)}${inv("rain", "bow", [1], ".x-raining", HIDE)}${inv("rain", "bow", [2, 3], ".x-dull", HIDE)}${inv("rain", "bow", [3], ".x-bow", SHOW)}
 ${on("view", ["home"], ".x-dusk", SHOW)}${on("view", ["home"], ".x-fair", "opacity:.4")}${place("home", ".x-balloon", 590, 566, 0.98)}${place("home", ".x-duckg", 846, 584, 1.15)}${inv("home", "end", [1], ".x-wing", "transform:rotate(-62deg) scale(1.3)")}
 ${S}:is(${at("box", "narrow", "cover")},${at("names", "off")}) .x-names{opacity:0}`;
