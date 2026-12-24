@@ -7,10 +7,35 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Chemistry's third unit, Bonds, for age 11 and up (art/stories/bonds.mjs, art/subjects/chemistry-bonds.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-bonds.md, which lists what is left out and why). Approved by the coordinating session in the owner's place.
 - The guide no longer lists each unit with its age: it names the two subjects, and a unit's first page gives the age.
 
-## Release tba-subject-table: the first eighteen elements (2026-12-24)
+## Release 856: Tonight and The watch in Keep the Fire (2026-12-24)
+
+- Step 4 of plans/keep-the-fire.md, section 33. `night()` in `games/fire-rules.js` takes an optional `plan`; without one it is the short or the long night as before. Proof: the three older ways played on the old file and the new from the same seeds with the same keys, 360 nights and 704,014 events, none different; and parts 3 to 5 of the game's gate print the same figures.
+- Tonight (`tonightPlan(day)`): six waves, levels and Elders and two of four new creatures drawn from the UTC date, with a seed for the night's own draws and the common English words, so the same keys give the same night. At the pace a scripted typist sees dawn in 46 to 73 of 100 nights.
+- The watch (`WATCH`): no dawn; past the eighth wave each is 0.75 of a level harder, the light draws in by 4 in 100 a wave down to three tenths, kindle can be taken three times and flare whenever offered. At the pace half of watches end in waves 8 to 10; a typist at 1.6 of the pace ends inside half an hour.
+- Fox, toad, hedgehog and wolf (`MORE`, `games/fire-figures-more.js`, loaded only by these two ways).
+- The start screen: five picture keys for the ways (icons by the icon family, `fire-short` and the rest), the date under Tonight (`nowOf`), and the way last played kept as `preferences.gameMode` (`keepsMode` in `src/_data/games.js`; `games/shell.js`).
+- A choice of words for the watch alone (`wordLists` in `src/_data/games.js`, `listWords` in `games/words.js`, `preferences.fireWords`): the common words, the site's 5,000 and 10,000, and the one-word names of mammals and of birds. A list with too few words of each creature's own length is drawn by its own lengths, a short, a middling or a long word. Each list keeps a best of its own (`keyOf` in `games/shell.js`), and so does a watch in a language other than English; neither goes on the board, which is for the common English words, and the end card says so.
+- The game's gate has parts 13 and 14.
+- Boards, with accounts: `fire-tonight` (the day's, one ticket a day for each account, and on the device only the first night of the date played to its end counts) and `fire-watch` (the week's), both held to bounds as the other action games are: 90 points a right key before the pace's weight, where a scripted night never passed 61, and 1,000 for each Elder, two in Tonight and one for each 160 seconds of a watch (`bonusEvery` in `games/game-check.js`). No migration: the boards' tables are the ones there are. A round played again from its keys is not built; it is the larger work of plans/keep-the-fire.md.
+## Release 855: 59 more books (2026-12-24)
+
+- The next 59 books from Project Gutenberg, by `scripts/import-gutenberg.mjs` as it stands. They fill gaps by author: Cooper, Scott, Hardy, Gaskell, Eliot, Zola, Balzac, Turgenev, Melville, Kipling, Muir, Alcott, Montgomery, and Baum, with first books by Manzoni, Galdós, Proust, Murasaki, Malthus, M. R. James, and Futrelle.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of 58, and what they found was mended in each book's row: publishers' lists at the ends, and about a dozen plain misprints. The books were not read whole.
+- Chosen by hand from the books of Project Gutenberg most asked for that the library did not have. Left out: _Cousin Betty_, whose page marks no chapters; Boswell's _Johnson_ in one piece; _Fifty Famous Stories Retold_, whose words are printed in syllables; and _The Oregon Trail_, for its contempt of the people it describes.
+- The lines of verse changed last in release 851, 118 of them, were compared with their books by a second reader. None was wrongly joined; four turned ends and about ten misprints it found are mended.
+- `scripts/check-mode-pages.mjs` still took the poetry page for a list with every row in its HTML, and expected 267 poems; since release 803 the page holds only its front and asks for the rest. It now checks there what holds of the front, and `scripts/check-poems.mjs` (part E) checks the list against the data: the count without scripts, every filter's choices, every sort, the address, and how many of how many.
+
+## Release 854: the first eighteen elements (2026-12-24)
 
 - Chemistry's second unit, The periodic table, for age 11 and up (art/stories/table.mjs, art/subjects/chemistry-table.mjs). Twelve sentences, five terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-the-periodic-table.md, which lists what is left out until its pages can be opened). Approved by the coordinating session in the owner's place.
 - With Atoms it makes the group "What things are made of", whose name now shows.
+
+## Release 853: a private note on a run (2026-12-23)
+
+- The owner asked for it on December 23, 2026 (plans/results-sections.md, section 8). `engine/run-note.js` holds its limit and its cleaning, `run-note-ui.js` its field, on the card and in Stats, and `setSessionNote` in personal.js writes it: `note` and `noteAt` on the run's own record.
+- It syncs as a run's tags do, the later `noteAt` winning, and an emptied note keeps its time so that an older one does not come back. It is in the exported data and comes back on import. It goes with its run.
+- Nothing that leaves the browser reads it but the person's own sync copy. In a child's place the field is not drawn (decision 15).
+- New gate: run-note. The privacy page says what is kept, in both builds.
 
 ## Release 852: a kelp forest and its otters (2026-12-24)
 
@@ -155,15 +180,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A mode with `times: true` has two bests: `bestSeconds` beside `highScore` in `gameStats.byMode`, each merged across devices by the higher. The shell names which one fell. The time is typing time, without the rests.
 - The four modes are icons, for a game whose modes each have one (`icon` in _data/games.js). The names stay in the keys for a screen reader and in a tooltip.
 - New gate: `fireworks-endless`. It plays a show with a page typist, and holds that the frame time, memory, and page size are the same after 20 minutes as at the start.
-
-## Release 833: Bach, Chopin, and string quartets on the stations (2026-12-23)
-
-- 224 recordings, 13.0 hours, join from the data host, all CC0 or public domain. Three new stations: Bach at the keyboard (123 pieces), Lively piano (52), and Strings (23). Quiet piano goes from 5 pieces to 31 on December 29, by a new entry in its list. No person has listened to them: each passed the measures for a voice, for sudden loudness, and for its range.
-- Quiet piano and Lively piano were parted by what the pieces are (a nocturne, an andante, a slow waltz; a polonaise, a scherzo), not by a measure.
-- The stations' lists (`engine/bg-running.js`, `bg-hosted.js`, `bg-stations.js`) load only once a sound is chosen; every typing page fetched them before.
-- The site's own Goldberg pieces and the Nocturne Op. 9 No. 2 are credited to their collections too. Their files and ids stay.
-- `scripts/music-sync.mjs` fades the last quarter second, since some last notes still rang faintly where the silence was trimmed. The 104 pieces already on the host stay as they are.
-- A row in `scripts/music-sources.json` may name its `work`, which goes before its title. /license/ credits the pieces maker by maker, from the data.
 
 ## Release 832: look closer at a stretch of a run, by seconds or by words (2026-12-23)
 

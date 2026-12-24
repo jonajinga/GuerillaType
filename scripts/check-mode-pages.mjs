@@ -67,7 +67,8 @@ const DATA = {
   lessons: (await imp("src/_data/lessons.js")).length,
   wordlists: (await imp("src/_data/wordlistPages.js")).length,
   quotes: (await imp("src/_data/quotes.js")).length,
-  poetry: (await imp("src/_data/poems.js")).length,
+  /* The first poems and the shared ones (lib/poems-shared.js). */
+  poetry: (await import(pathToFileURL(join(ROOT, "lib/poems-shared.js")).href)).sharedPoems().rows.length,
   idioms: (await imp("src/_data/idioms.js")).length,
   parables: (await imp("src/_data/parables.js")).length,
   stories: (await imp("src/_data/stories.js")).length,
@@ -117,7 +118,12 @@ const PAGES = [
   { key: "lessons", path: "/lessons/", many: "lessons", shows: Infinity },
   { key: "wordlists", path: "/wordlists/", many: "word lists", shows: Infinity },
   { key: "quotes", path: "/quotes/", many: "quotes", paged: 150, pager: "quotes" },
-  { key: "poem", path: "/poetry/", many: "poems", data: "poetry" },
+  /* The poems are in files the page asks for (`files`), and its HTML
+     holds only its front, the well-known ones. What needs every row in
+     the page, each filter's choices, each sort and the count of a
+     filter in the address, scripts/check-poems.mjs asks against the
+     data (part E); the rest is asked here, as of any list. */
+  { key: "poem", path: "/poetry/", many: "poems", data: "poetry", files: true },
   { key: "idiom", path: "/idioms/", many: "idioms", data: "idioms" },
   { key: "parable", path: "/parables/", many: "parables", data: "parables" },
   { key: "stories", path: "/stories/", many: "stories" },
@@ -213,6 +219,11 @@ for (const pg of PAGES) {
       chk(new Set(pager.filter((h) => new RegExp(`^/${pg.pager}/page/\\d+/$`).test(h))).size === pages - 1 && pager.includes("here"), `B5 no JavaScript: the pager reaches every one of the ${pages} pages`, pager.slice(0, 6).join(" "));
       chk(got.count.trim() === `${fmt(total)} ${pg.many}, 1 to ${pg.paged} on this page`, "B3 no JavaScript: the count is the data's", got.count);
       chk(got.starts >= pg.paged, "B4 every row links to its start", `${got.starts} links`);
+    } else if (pg.files) {
+      pg.front = got.rows;
+      chk(got.rows >= 20 && got.rows < 50 && got.shown === got.rows, "B1 no JavaScript: the rows of its front are there and shown", `${got.shown} shown, ${got.rows} rows`);
+      chk(got.count.trim() === `${fmt(total)} ${pg.many}`, "B3 no JavaScript: the count is the data's", got.count);
+      chk(got.starts >= got.rows, "B4 every row links to its start", `${got.starts} links`);
     } else {
       chk(got.rows === total && got.shown === total, `B1 no JavaScript: every row is there and shown`, `${got.shown} shown, ${got.rows} rows, ${total} in the data`);
       chk(got.count.trim() === `${fmt(total)} ${pg.many}` || got.count.trim().startsWith(`${fmt(total)} ${pg.many} · `), "B3 no JavaScript: the count is the data's", got.count);
@@ -229,7 +240,9 @@ for (const pg of PAGES) {
   await p.goto(B + pg.path, { waitUntil: "load" });
   await waitDrawn(p);
   let s = await p.evaluate(READ, pg.key);
-  chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === Math.min(total, pg.shows || 200), `C0 with JavaScript: the whole count, and up to ${pg.shows === Infinity ? "every" : pg.shows || 200} rows shown`, `${s.count}; ${s.shown.length} shown`);
+  /* How many rows stand there with nothing chosen. */
+  const atRest = pg.files ? pg.front : Math.min(total, pg.shows || 200);
+  chk(s.count.startsWith(`${fmt(total)} ${pg.many}`) && s.shown.length === atRest, `C0 with JavaScript: the whole count, and ${pg.files ? "its front" : `up to ${pg.shows === Infinity ? "every" : pg.shows || 200} rows`} shown`, `${s.count}; ${s.shown.length} shown`);
   const cls0 = await p.evaluate(() => window.__cls);
   /* ── N. a jump to the end ───────────────────────────────────────── */
   {
@@ -282,7 +295,7 @@ for (const pg of PAGES) {
     await p.click("[data-lc-empty] [data-lc-clear]");
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    chk(s.shown.length === Math.min(total, pg.shows || 200) && (await p.inputValue("[data-lc-q]")) === "" && s.search === "", "C5 Clear filters in the empty list brings the whole list back", s.search);
+    chk(s.shown.length === atRest && (await p.inputValue("[data-lc-q]")) === "" && s.search === "", "C5 Clear filters in the empty list brings the whole list back", s.search);
     chk(await p.evaluate(() => document.activeElement && document.activeElement.matches("[data-lc-q]")), "C6 and focus goes to the search");
   }
 
@@ -293,7 +306,7 @@ for (const pg of PAGES) {
   const suits = pg.key === "drills" ? suitsOn("qwerty") : pg.key.startsWith("drills-") ? new Set(all.map((r) => r.id)) : null;
   let dBad = [];
   let dn = 0;
-  for (const f of filters) {
+  for (const f of pg.files ? [] : filters) {
     /* A filter with many choices (the library's 688 authors) is tried
        on 30 of them, spread from first to last. */
     const values = f.values.length > 40 ? Array.from({ length: 30 }, (_, i) => f.values[Math.round((i * (f.values.length - 1)) / 29)]) : f.values;
@@ -313,12 +326,12 @@ for (const pg of PAGES) {
     }
     await choose(p, `[data-lc-filter="${f.key}"]`, "");
   }
-  chk(dBad.length === 0 && dn > 0, `D1 every filter choice (${dn}) shows exactly its rows, counts them, and is in the address`, dBad.slice(0, 3).join("; "));
+  if (!pg.files) chk(dBad.length === 0 && dn > 0, `D1 every filter choice (${dn}) shows exactly its rows, counts them, and is in the address`, dBad.slice(0, 3).join("; "));
 
   /* ── E. every sort ───────────────────────────────────────────────── */
   const sorts = await p.$$eval("[data-lc-sort] option", (els) => els.map((o) => ({ v: o.value, dir: Number(o.dataset.dir) || 1 })));
   const eBad = [];
-  for (const so of sorts) {
+  for (const so of pg.files ? [] : sorts) {
     await choose(p, "[data-lc-sort]", so.v);
     s = await p.evaluate(READ, pg.key);
     let want;
@@ -335,7 +348,7 @@ for (const pg of PAGES) {
     if (!same(s.shown, visibleOrder(want))) eBad.push(`${so.v || "default"}: ${s.shown.slice(0, 3).join(",")} for ${want.slice(0, 3).join(",")}`);
     if (so.v && new URLSearchParams(s.search).get("sort") !== so.v) eBad.push(`${so.v} not in the address`);
   }
-  chk(eBad.length === 0, `E1 every sort (${sorts.length}) puts the rows in its order, and is in the address`, eBad.slice(0, 3).join("; "));
+  if (!pg.files) chk(eBad.length === 0, `E1 every sort (${sorts.length}) puts the rows in its order, and is in the address`, eBad.slice(0, 3).join("; "));
   await choose(p, "[data-lc-sort]", "");
 
   /* ── F. the address, Back, memory ───────────────────────────────── */
@@ -357,11 +370,11 @@ for (const pg of PAGES) {
     await p.click(".lc-summary [data-lc-clear]");
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    chk(s.search === "" && s.shown.length === Math.min(total, pg.shows || 200), "F3 Clear filters beside the count clears them", s.search);
+    chk(s.search === "" && s.shown.length === atRest, "F3 Clear filters beside the count clears them", s.search);
     await p.goto(B + pg.path, { waitUntil: "load" });
     await waitDrawn(p);
     s = await p.evaluate(READ, pg.key);
-    chk(s.search === "" && s.shown.length === Math.min(total, pg.shows || 200), "F4 and the browser forgets them", s.search);
+    chk(s.search === "" && s.shown.length === atRest, "F4 and the browser forgets them", s.search);
     const ctx2 = await desk();
     const p2 = await ctx2.newPage();
     const url = `${B}${pg.path}?${f1.key}=${encodeURIComponent(f1.values[0])}${sortTo ? `&sort=${sortTo}` : ""}`;
@@ -370,7 +383,7 @@ for (const pg of PAGES) {
     const s2 = await p2.evaluate(READ, pg.key);
     const want = all.filter((r) => (r.f[f1.key] || []).includes(f1.values[0])).length;
     chk((await p2.inputValue(`[data-lc-filter="${f1.key}"]`)) === f1.values[0] && (await p2.inputValue("[data-lc-sort]")) === sortTo
-      && s2.count.startsWith(`${fmt(want)} of ${fmt(total)}`) || (want === total && s2.count.startsWith(fmt(total))), "F5 an address with a filter and a sort opens with them", s2.count);
+      && (pg.files ? new RegExp(`^[\\d,]+ of ${fmt(total)} `).test(s2.count) : s2.count.startsWith(`${fmt(want)} of ${fmt(total)}`)) || (want === total && s2.count.startsWith(fmt(total))), "F5 an address with a filter and a sort opens with them", s2.count);
     const cls = await p2.evaluate(() => window.__cls);
     chk(cls < 0.01, "I1 opened with a filter in the address, nothing moves", cls.toFixed(4));
     await ctx2.close();

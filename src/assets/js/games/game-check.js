@@ -217,7 +217,10 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
         if (n < 0 || n > rights) flags.push("mismatch");
         most = Math.ceil(11 * rights * (1 + 0.1 * Math.max(0, n - 1)) * weight + n);
       } else {
-        most = Math.ceil((spec.perKey * rights + (spec.bonus || 0)) * weight);
+        /* A bonus that can be had again as the round goes on (Keep the
+           Fire's watch): once, and once more for each `bonusEvery` of its time. */
+        const times = spec.bonusEvery ? 1 + Math.floor(Math.max(0, ms) / spec.bonusEvery) : 1;
+        most = Math.ceil((spec.perKey * rights + (spec.bonus || 0) * times) * weight);
         if (spec.max != null) most = Math.min(most, Math.ceil(spec.max * weight));
       }
       if (c.score > most) flags.push("score_bound");

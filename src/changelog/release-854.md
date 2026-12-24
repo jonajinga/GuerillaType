@@ -1,7 +1,7 @@
 ---
-release: tba-subject-table
+release: 854
 date: 2026-12-24
-order: 9837
+order: 886
 title: "Eighteen elements, each in its place"
 labels: [lessons]
 ---
