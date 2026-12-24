@@ -151,7 +151,7 @@ async function paintBoard(lb) {
   try {
     d = await lb.getRatingBoard(season || undefined);
   } catch {
-    set(status, "The season did not load. Try again later.");
+    set(status, "This did not load. Try again later.");
     return;
   }
   if (!season && d.previous) previous = d.previous;

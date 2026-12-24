@@ -30,7 +30,7 @@ export async function localService(root, base, vars = []) {
   /* Cut short, it still takes the service with it. */
   for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(sig, () => { stop(); process.exit(1); });
   for (let i = 0; i < 120; i++) {
-    try { if ((await fetch(`${api}/health`)).ok) return { api, stop, log: () => log }; } catch { /* not yet */ }
+    try { if ((await fetch(`${api}/health`)).ok) return { api, stop, state, log: () => log }; } catch { /* not yet */ }
     await new Promise((r) => setTimeout(r, 500));
   }
   stop();

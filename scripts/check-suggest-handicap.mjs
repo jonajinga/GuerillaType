@@ -402,14 +402,14 @@ try {
   chk(over.status === 429, "a sixth is refused", JSON.stringify(over));
   await openBookSheet(pA);
   st = await sheetState(pA, b.handle);
-  chk(st.status === "You have sent all 5 suggestions for today. You can send more tomorrow." && !st.send, "the sheet says all five are sent, and Send cannot be pressed", JSON.stringify(st));
+  chk(st.status === "0 of 5 left today." && !st.send, "the sheet says all five are sent, and Send cannot be pressed", JSON.stringify(st));
   await pA.keyboard.press("Escape");
 
   console.log("\n## W. An account service from before release 57");
   await pA.route(`${API}/suggest`, (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found", message: "No such endpoint." }) }));
   await openBookSheet(pA);
   st = await sheetState(pA, b.handle);
-  chk(st.status === "Suggestions are not ready yet. Try again later." && !st.row && !st.send, "the sheet says suggestions are not ready, and offers nothing", JSON.stringify(st));
+  chk(st.status === "This is not ready yet. Try again later." && !st.row && !st.send, "the sheet says suggestions are not ready, and offers nothing", JSON.stringify(st));
   await pA.unroute(`${API}/suggest`);
   await pB.route(`${API}/inbox`, async (route) => {
     const res = await route.fetch();

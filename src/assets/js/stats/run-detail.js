@@ -108,7 +108,7 @@ export function mountRunDetail(host, input) {
   return run;
 }
 
-const WORD_HINT = "Point at a word, or tab to the words and use the arrow keys, to see how fast it was typed.";
+const WORD_HINT = "Each word, tinted by how fast it was typed. Use the arrow keys to move between words.";
 
 function chartLabel(run, unit) {
   const s = run.series;
@@ -226,7 +226,7 @@ export async function drawChart(figure, config, others = null, tied = null) {
   } catch (e) {
     tries++;
     console.warn("[run detail] chart", e);
-    figure.innerHTML = `<p class="run-chart__gone" role="status">The chart could not be loaded. Check your connection, then try again. <button type="button" class="btn run-chart__btn">Try again</button></p>`;
+    figure.innerHTML = `<p class="run-chart__gone" role="status">This did not load. Check your connection and try again. <button type="button" class="btn run-chart__btn">Try again</button></p>`;
     figure.querySelector("button").addEventListener("click", () => drawChart(figure, config, others, tied));
   }
 }

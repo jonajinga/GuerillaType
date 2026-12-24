@@ -21,16 +21,23 @@ import { createScenery } from "./scenery/engine.js";
 
 /* `place` is a place's own drawing (scenery/places/), which the caller
    fetches, so that only the chosen one is ever loaded. */
-export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false } = {}) {
+/* How light the last stage had to be, so that the next round on the same
+   machine begins there and is not slow while it finds out. */
+let lightest = 0;
+
+export function createStage(box, { place, hour = "night", season = "summer", weather = "clear", reduced = false, people = null } = {}) {
   const make = (inPage = true) => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); if (inPage) { c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"; box.append(c); } return c; };
-  const back = make(), air = make(), front = make(), low = make(false);
-  let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
+  const back = make(), air = make(), low = make(false); let front = make(), spareFront = null, piece = null;
+  let w = 0, h = 0, u = 400, dpr = 1, t = 0, sky = null, ground = null, land = null, glows = [], boards = [], swell = null, dim = 0, slow = 0, turn = 0, since = 0, wait = 0, share = 1, busyLow = false, look = { place, hour, season, weather };
   const seed = Math.floor(Math.random() * 2 ** 31), day = () => look.hour === "day" || look.hour === "dawn";
-  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1 }); s.resize(w, h); return s; };
+  const engine = (canvas) => { const s = createShellSky(canvas, { ground: day() ? [214, 226, 236] : [12, 18, 32], palette: day() ? DAY_COLORS : NIGHT_COLORS, u, keep: false, seed, shared: true, pull: look.place.pull ?? 1 }); s.resize(w, h); if (lightest) s.ease(lightest); return s; };
 
   function resize(nw, nh) {
     if (!nw || !nh) return;
-    const was = u, had = !!sky; w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = Math.min(sky && sky.spare > 1 ? 1 : 2, window.devicePixelRatio || 1);
+    /* The same size again, as a round begins: nothing to make anew. */
+    const sharp = Math.min(sky && sky.spare > 1 ? 1 : 2, window.devicePixelRatio || 1); if (sky && nw === w && nh === h && sharp === dpr) return;
+    const was = u, had = !!sky; w = nw; h = nh; u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))); dpr = sharp;
+    piece = null; if (spareFront) { spareFront.remove(); spareFront = null; }
     for (const c of [back, front]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     /* A line of text that goes away makes the stage a little taller: what is
        in the air stays there. */
@@ -39,12 +46,26 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     build();
   }
   function build() {
-    land = createScenery(look.place, { w, h, dpr, hour: look.hour, season: look.season, weather: look.weather, reduced });
+    land = createScenery(look.place, { w, h, dpr, hour: look.hour, season: look.season, weather: look.weather, reduced, people });
     land.crowd(share);
     const b = back.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); land.sky(b);
     paint(0);
   }
-  const paint = (dt) => land.draw(front.getContext("2d"), t, dt, { glows, u, under: sky.spare > 1 ? [back] : busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null, boards, dim });
+  const look3 = () => ({ glows, u, under: sky.spare > 1 ? [back] : busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null, boards, dim });
+  const paint = (dt) => { piece = null; land.draw(front.getContext("2d"), t, dt, look3()); };
+  /* On a machine that is slow the ground is drawn out of sight, a piece in
+     each frame, and shown whole when it is done: its lamps and people can
+     wait a little, a rocket and a key cannot. */
+  function paintSome(dt, ms) {
+    if (!piece) {
+      if (!spareFront) { spareFront = make(); front.before(spareFront); spareFront.width = front.width; spareFront.height = front.height; spareFront.style.visibility = "hidden"; }
+      piece = land.parts(spareFront.getContext("2d"), t, dt, look3());
+    }
+    const from = performance.now(); let over = false;
+    while (!over && performance.now() - from < ms) over = piece.next().done;
+    if (!over) return false;
+    piece = null; [front, spareFront] = [spareFront, front]; front.style.visibility = ""; spareFront.style.visibility = "hidden"; return true;
+  }
 
   /* Another place, hour, season, or weather. */
   function move(next) {
@@ -60,11 +81,16 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
      the glow, then sharpness, then spare shells and half the sparks. A gap
      of a quarter second or more is a pause and says nothing. */
   let before = 0;
-  function step(dt) {
-    t += dt; if (!sky) return 0;
+  /* `draw` false: time passes and nothing is drawn, for a frame that holds
+     more than one step. */
+  function step(dt, draw = true) {
+    t += dt; since += dt; if (!sky || !draw) return 0;
     /* Before anything is painted, never after: easing empties the canvas, and
        an empty frame in the middle of a show is a flash of the whole sky. */
-    if (slow > 24 && sky.spare < 3) { slow = 0; sky.ease(sky.spare + 1); ground.ease(ground.spare + 1); if (sky.spare === 2 && dpr > 1) resize(w, h); }
+    /* A gate that counts flashes wants the whole show, however slowly it is
+       drawn (scripts/check-fireworks-flash.mjs). */
+    if (window.__ttFullShow) slow = 0;
+    if (slow > 24 && sky.spare < 3) { slow = 0; lightest = sky.spare + 1; sky.ease(lightest); ground.ease(lightest); if (sky.spare === 2 && dpr > 1) resize(w, h); }
     const t0 = performance.now(), n = sky.draw(t), m = ground.draw(t);
     busyLow = m > 0;
     /* The town turns its lamps down as the sky fills: by the finale's own
@@ -72,11 +98,10 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     let want = Math.min(0.3, n * 0.018); if (swell) { const q = t - swell.t0; want = 0; for (let i = 1; i < swell.at.length; i++) { const [a, x] = swell.at[i - 1], [b, y] = swell.at[i]; if (q >= a && q <= b) want = x + ((y - x) * (q - a)) / (b - a || 1); } if (q > swell.at[swell.at.length - 1][0]) swell = null; }
     dim += (want - dim) * Math.min(1, dt * 1.6);
     glows = glows.filter((b) => t - b.at < (b.lasts || 1.9)); boards = boards.filter((b) => t - b.t < b.lasts);
-    /* On a machine that is slow the ground is drawn less often than the
-       shells: its lamps and people can wait a frame or two, a rocket cannot. */
-    since += dt; if (turn++ % [1, 2, 4, 8][sky.spare] === 0) { paint(since); since = 0; }
+    if (!sky.spare) { paint(since); since = 0; }
+    else if (piece || turn++ % [1, 2, 4, 10][sky.spare] === 0) { if (!piece) { wait = since; since = 0; } paintSome(wait, sky.spare > 1 ? 1 : 2); }
     const end = performance.now(), gap = before ? t0 - before : 0; before = t0;
-    if (gap < 250) slow = end - t0 > 14 || gap > 26 ? slow + 1 : Math.max(0, slow - 1);
+    if (gap < 250) slow = end - t0 > 14 || gap > 26 ? slow + (gap > 40 ? 3 : 1) : Math.max(0, slow - 1);
     return n + m;
   }
   const colorOf = (c) => (day() ? DAY_COLORS : NIGHT_COLORS)[c] || NIGHT_COLORS[0];
@@ -108,9 +133,11 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   }
   function clear() { clearTimeout(hush); air.style.opacity = "1"; glows = []; boards = []; swell = null; busyLow = false; sky = engine(air); ground = engine(low); }
   resize(box.clientWidth, box.clientHeight);
+  /* One hiccup is not a slow machine: the round after next tries a step more. */
+  lightest = Math.max(0, lightest - 1);
   return {
     resize, step, send, swell(at) { swell = { t0: t, at }; }, still, clear, move, forget: (e, age) => sky.forget(e, age), release(outward) { if (sky) sky.release(t, outward); }, crowd(n) { share = n / 100; if (land) land.crowd(share); }, cheer(s) { if (land) land.cheer(s); },
-    remove() { clearTimeout(hush); for (const c of [back, air, front]) c.remove(); },
+    remove() { clearTimeout(hush); for (const c of [back, air, front, spareFront]) if (c) c.remove(); },
     get now() { return t; }, get size() { return { w, h, u, foot: land ? land.foot : h, at: land ? land.at : null }; }, get look() { return look; }, get people() { return land ? land.people : 0; }, reduced, get spare() { return sky.spare; },
   };
 }

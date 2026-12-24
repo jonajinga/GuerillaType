@@ -530,7 +530,7 @@ try {
     chk(!l0.on && l0.shown.length === groups.length, "it is off at first, and every group shows", JSON.stringify(l0));
     await flip();
     const l1 = await list();
-    chk(l1.on && l1.shown.length === 0 && /^Every setting is at its default\. Turn off Show only changed to see every group\.$/.test(l1.none), "with nothing changed, on, it says so in a sentence, and what to do", JSON.stringify(l1));
+    chk(l1.on && l1.shown.length === 0 && /^Every setting is at its default\. Turn off Show only changed to see all\.$/.test(l1.none), "with nothing changed, on, it says so in a sentence, and what to do", JSON.stringify(l1));
     await flip();
     const l2 = await list();
     chk(!l2.on && l2.shown.length === groups.length && !l2.none, "turned off, every group is back", JSON.stringify(l2));

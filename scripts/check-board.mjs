@@ -284,11 +284,11 @@ if (!API) {
     await p.goto(BASE + "/board/", { waitUntil: "load" });
     await loaded(p);
     const s = await p.evaluate(() => ({ state: document.getElementById("board-state").textContent, rows: document.querySelectorAll("#board-list > li").length, ready: document.querySelector("[data-lc='board']").hasAttribute("data-lc-ready") }));
-    chk(s.ready && (s.rows ? /^This is the list as of [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest could not be loaded\.$/.test(s.state) : s.state === "The board could not be loaded. Try again later."),
+    chk(s.ready && (s.rows ? /^This is the list as of [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest could not be loaded\.$/.test(s.state) : s.state === "This did not load. Try again later."),
       "/board/ keeps the build's copy with the day it was made, or says the board could not be loaded, and its controls still work", JSON.stringify(s));
     await p.goto(BASE + "/board/404.html?n=5", { waitUntil: "load" });
     await loaded(p);
-    chk((await p.textContent("#board-post-state")) === "This post could not be loaded. Try again later." && await p.isHidden("#board-post-body"),
+    chk((await p.textContent("#board-post-state")) === "This did not load. Try again later." && await p.isHidden("#board-post-body"),
       "a post newer than the build says it could not be loaded", await p.textContent("#board-post-state"));
     await ctx.close();
   }

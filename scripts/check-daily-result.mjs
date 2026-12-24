@@ -220,7 +220,7 @@ if (B) {
     await p.goto(`${B}/practice/?ranked=daily`, { waitUntil: "load" });
     await p.waitForTimeout(1200);
     const off = await p.evaluate(() => ({ panel: (document.getElementById("tt-ranked-title") || {}).textContent || "", pic: !!document.getElementById("tt-daily-picture") || !!document.getElementById("tt-daily-share") }));
-    chk(/not available here/.test(off.panel) && !off.pic, "the Daily is not in this build, and no picture or its Share shows", JSON.stringify(off));
+    chk(/not available here/i.test(off.panel) && !off.pic, "the Daily is not in this build, and no picture or its Share shows", JSON.stringify(off));
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

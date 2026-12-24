@@ -82,8 +82,8 @@ function numbersHtml(it, inf, chapters, t) {
     : none("Speed", "The average speed of your runs in this text.");
   const accuracy = t
     ? workCard("Accuracy", `${wholeAccuracy(t.acc)}%`, plural(t.errors, "mistake"), "",
-        runs === 1 ? "The share of keys you typed correctly in your 1 run in this text." : `The share of keys you typed correctly, averaged over your ${nf.format(runs)} runs in this text.`)
-    : none("Accuracy", "The share of keys you typed correctly, averaged over your runs in this text.");
+        "The share of keys you typed correctly in this text.")
+    : none("Accuracy", "The share of keys you typed correctly in this text.");
   const typed = t
     ? workCard("Typed", timeWords(t.ms), nruns, "", "The time you have spent typing this text.")
     : none("Typed", "The time you have spent typing this text.");

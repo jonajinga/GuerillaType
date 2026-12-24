@@ -671,7 +671,7 @@ const backdropState = (page) => page.evaluate(() => {
   await openSettings(page, "#background-settings");
   await page.waitForTimeout(500);
   const other = await page.evaluate(() => ({ attr: document.documentElement.getAttribute("data-backdrop"), layer: !!document.querySelector(".backdrop"), status: document.getElementById("own-picture-status").textContent }));
-  chk(other.attr === null && !other.layer && /keeps no picture for this profile/.test(other.status), "D. a profile with Your picture chosen but none kept here (another device's) shows no picture, and Settings says so", JSON.stringify(other));
+  chk(other.attr === null && !other.layer && /^Your picture is not in this browser\.$/.test(other.status), "D. a profile with Your picture chosen but none kept here (another device's) shows no picture, and Settings says so", JSON.stringify(other));
   await page.evaluate(async (id) => { const m = await import("/assets/js/profiles.js"); m.setActiveId(id); }, firstId);
 
   /* Delete your picture. */

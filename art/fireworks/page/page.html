@@ -18,11 +18,11 @@ button[aria-pressed=true],.go{background:var(--ink);color:var(--bg);border-color
 table{border-collapse:collapse;width:100%;max-width:720px}td,th{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}
 ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 @media(max-width:560px){figure{grid-template-columns:1fr}.shells{grid-template-columns:1fr 1fr}#sky{height:44vh}#line{font-size:19px}}
-</style></head><body><main>
+[hidden]{display:none!important}</style></head><body><main>
 <h1>The shells of Fireworks</h1>
-<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. Nothing here is in the game yet.</p>
+<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. The shells and the finale come to the game first, in the four shows it has. The ten places follow in a chooser of their own.</p>
 <div id="box"><div id="sky" role="img" aria-label="The night sky over the town"></div><p id="said" role="status">Press a shell.</p></div>
-<p id="warn"><b>The finale may flash quickly.</b> It starts only when you press it, and Stop ends it at once. Less motion shows a still picture instead.</p>
+<p id="warn"><b>The finale is back.</b> It was away because, on a fast computer, it could flash four times in a second on a wide screen, and three is the most that is safe. It now flashes twice at most, counted over 32 finales at four widths with nothing left out.</p>
 <div class="row"><button id="finale" class="go">Play a finale</button><button id="stop">Stop</button><button id="tour">Show me all of them</button><button id="any">One I have not seen</button><button id="again">Again</button></div>
 <div class="row"><label for="word">A word for the set piece</label><input id="word" value="bravo" maxlength="12"><button id="setpiece">Light it</button></div>
 <div class="row" id="places"></div>
@@ -30,7 +30,7 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <div class="row"><span role="group" aria-label="Hour"><button data-hour="night" aria-pressed="true">Night</button><button data-hour="dusk" aria-pressed="false">Dusk</button><button data-hour="dawn" aria-pressed="false">Dawn</button><button data-hour="day" aria-pressed="false">Day</button></span><span role="group" aria-label="Season"><button data-season="spring" aria-pressed="false">Spring</button><button data-season="summer" aria-pressed="true">Summer</button><button data-season="fall" aria-pressed="false">Fall</button><button data-season="winter" aria-pressed="false">Winter</button></span><span role="group" aria-label="Weather"><button data-weather="clear" aria-pressed="true">Clear</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="snow" aria-pressed="false">Snow</button><button data-weather="fog" aria-pressed="false">Fog</button></span></div>
 <div class="row"><button id="sound" aria-pressed="true">Sound</button><button id="less" aria-pressed="false">Less motion</button><button id="named" aria-pressed="true">Names of the stars</button><button id="full">Full screen</button></div>
 <h2>Type, and they go up</h2>
-<p>Click the line and type it. The word chooses the shell. After a line or two, play a finale: it is made from what you typed.</p>
+<p>Click the line and type it. The word chooses the shell. After a line or two, play a finale: it is made from what you typed. </p>
 <div id="typing"><div id="line" aria-hidden="true"></div><input id="type" aria-label="Type the line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
 <h2>What sends what</h2>
 <table><tbody>
@@ -53,5 +53,6 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <h2>Questions, with what I recommend</h2>
 <ol>
 <li><b>Which should go?</b> Name any shell or ground piece that looks or sounds wrong to you, and I will draw it again or leave it out.</li>
-<li><b>What comes next?</b> Six more places: a snow village, city rooftops, a river of lanterns, a castle, the Moon, and Mars. They come to this page when two tests pass, on flashing and on speed.</li>
+<li><b>The six new places.</b> Are the village, the rooftops, the river of lanterns, the castle, the Moon, and Mars right as they are? I recommend all six.</li>
+<li><b>What comes after?</b> On Earth: a desert of arches, a fjord, a reef from below the water, a volcano island, a canyon, and a lighthouse in a storm. Beyond it: the clouds of Jupiter, the rings of Saturn, Neptune, a comet, and a nebula. I recommend three of each next.</li>
 </ol></main><script>/*JS*/</script></body></html>

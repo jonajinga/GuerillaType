@@ -187,7 +187,7 @@ console.log("\n## C. The site's source");
   chk(/A preview of the link, where you post it, shows your codename and your speed, and nothing else/.test(priv), "and what a preview of the link shows");
   chk(/press Rematch/.test(priv) && /A best of three is up to three such duels/.test(priv) && /Block deletes it with the duels/.test(priv) && /A duel and a best of three are kept\./.test(priv),
     "and what a rematch and a best of three keep, and for how long");
-  chk(/Best of three plays up to three rounds, and Rematch asks for another/.test(people), "People's help says so");
+  chk(/A best of three is up to three duels in a row between two friends/.test(read("src/_includes/partials/guide/best-of-three.md")), "the guide says what a best of three is");
 }
 
 console.log("\n## G. Duel on the results card (the source)");
@@ -205,7 +205,7 @@ console.log("\n## G. Duel on the results card (the source)");
   chk(/const plainRun = !r\.failed && !r\._notSaved/.test(boot) && /const duelBase = plainRun && !!document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /!rankedParam && !ranked && !duelParam && !openParam/.test(boot) && /plain && plainTest\(\)/.test(boot), "only after a saved plain test, in a build with accounts");
   chk(!/tt-send-friend|send-run\.js|openSendRun/.test(boot) && !existsSync(join(ROOT, "src/assets/js/social/send-run.js")), "Send to a friend is gone from More");
   const sheet = read("src/assets/js/social/duel-sheet.js");
-  chk(/className = "dialog duel-sheet"/.test(sheet) && /glist__row/.test(sheet) && /Anyone with the link/.test(sheet) && /All friends/.test(sheet) && /A duel needs an account, so the site knows who is who\./.test(sheet), "the sheet is the site's dialog and grouped list, and says what a duel needs");
+  chk(/className = "dialog duel-sheet"/.test(sheet) && /glist__row/.test(sheet) && /Anyone with the link/.test(sheet) && /All friends/.test(sheet) && /This needs an account\./.test(sheet), "the sheet is the site's dialog and grouped list, and says what a duel needs");
   chk(/makeOpenDuel\(withRun \? sent : board\)/.test(sheet) && /startDuel\(f\.handle, withRun \? sent : board\)/.test(sheet) && /MAX_FRIENDS = 5/.test(sheet), "a row makes the duel of the test's length; at most five friends");
   const dr = read("src/assets/js/pages/duel-run.js") + read("src/assets/js/social/duel-share.js");
   chk(/id="tt-open-copy"/.test(dr) && /id="tt-open-copy-code"/.test(dr) && /id="tt-open-share-btn"/.test(dr) && /Link copied\./.test(dr) && !/share its link from the duel's page/.test(dr), "the maker's card shows the link, Share, Copy link and Copy code, and no longer sends them to the duel's page");

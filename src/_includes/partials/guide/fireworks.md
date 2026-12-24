@@ -89,7 +89,7 @@ The last screen shows which are yours, which are new, and the nearest one left. 
 
 ### Fireworks with less motion, or by ear
 
-When your device asks for less motion, nothing flies: each word lights one still shell that fades. No show flashes more than three times in a second, with or without less motion. A screen reader reads each line as it comes up, each volley you set off, and each one you lose.
+When your device asks for less motion, nothing flies: each word lights one still shell that fades. No show flashes more than twice in a second, with or without less motion. A screen reader reads each line as it comes up, each volley you set off, and each one you lose.
 
 ### What Fireworks saves and counts
 

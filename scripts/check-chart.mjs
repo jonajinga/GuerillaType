@@ -527,7 +527,7 @@ tasks.push(async () => {
   cut = false;
   if (gone) await p.click("#chart-gate .run-chart__gone button");
   const drawn = await p.waitForSelector("#chart-gate .run-detail__chart .run-chart__wpm", { timeout: 8000, state: "attached" }).then(() => true, () => false);
-  chk(/^The chart could not be loaded\. Check your connection, then try again\./.test(gone) && drawn, "L. a chart whose code did not come says so, and Try again draws it", gone);
+  chk(/^This did not load\. Check your connection and try again\./.test(gone) && drawn, "L. a chart whose code did not come says so, and Try again draws it", gone);
   await p.context().close();
 });
 

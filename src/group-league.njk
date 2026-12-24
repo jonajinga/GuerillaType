@@ -34,7 +34,7 @@
 <div class="you-page" data-account-root data-you-page="group-league">
   {{ you.title("Camp league", "Camps", "/camps/", "league-help", "How the camp league works", "camp-league") }}
 
-  {{ you.signedOut("The camp league is between camps of accounts, so the site knows whose runs count for which camp.") }}
+  {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden aria-busy="true">
     <p class="glist__footnote" id="league-status" role="status" hidden></p>
@@ -49,10 +49,6 @@
   </div>
 
   {{ you.help("league-help", "How the camp league works", [
-    ["Entering", "Every camp of 5 or more is in the camp league, unless the person who made it turns off Enter the camp league, here."],
-    ["The score", "Each week, a camp scores the characters its members typed correctly in ranked runs, divided by all its members. So a bigger camp has no edge."],
-    ["What is shown", "Each camp's name, place, and score. Nobody sees who is in a camp."],
-    ["The name", "Until a camp first enters, the person who made it can ask for a new name. After that, the name stays."],
-    ["The week", "The league starts again each Monday at midnight UTC."]
+    ["What is shown", "Each camp's name, place, and score. Nobody sees who is in a camp."]
   ], "", "camp-league") }}
 </div>

@@ -28,4 +28,4 @@ Deleting here cannot reach what is stored elsewhere. The window names each case 
 | --- | --- | --- |
 | [Reset settings](/settings/profile-and-data/#reset-settings) | Puts every setting back to its default, the theme included. | Your runs, personal bests, saved themes and result tags, with your keyboard layout. |
 | [Forget weak keys](/settings/profile-and-data/#reset-model) | Clears what the site has learned about the keys and letter pairs that give you trouble. It asks you to type "forget". | Your runs, achievements and personal bests. |
-| [Delete this profile](/settings/profile-and-data/#profile-delete) | Deletes the profile that is open. See [Profiles](/guide/profiles/). | Every other profile. |
+| [Delete profile](/settings/profile-and-data/#profile-delete) | Deletes the profile that is open. See [Profiles](/guide/profiles/). | Every other profile. |

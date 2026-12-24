@@ -395,6 +395,9 @@ try {
 
   /* ================================================================ D */
   console.log("\n## D. Settings follow the last change, field by field");
+  /* A fresh minute of the account's sync allowance: the steps above ask for
+     about 60 in a minute, which is the whole of it (see E). */
+  await new Promise((r) => setTimeout(r, 61000));
   await change(phone, { settings: { caret: "block", layout: "dvorak" } });
   await change(laptop, { preferences: { soundTheme: "mechanical" } });
   await openSettings(phone); await syncNow(phone);
@@ -894,10 +897,39 @@ try {
   await openSettings(phone);
   P = await profiles(phone);
   const phoneCount = P.length;
+  /* The worst order, forced (December 24, 2026): the page's opening
+     check of who is signed in is answered only once the account is gone,
+     and before the page hears that its deletion went through. The
+     profiles once kept the dead account's name when this happened. */
+  let sayGone, sayTold;
+  const isGone = new Promise((r) => { sayGone = r; });
+  const wasTold = new Promise((r) => { sayTold = r; });
+  let refused = 0;
+  await phone.page.route("**/auth/me", async (route) => {
+    await isGone;
+    const res = await route.fetch();
+    refused = res.status();
+    await route.fulfill({ response: res });
+    sayTold();
+  });
+  await phone.page.route("**/auth/account", async (route) => {
+    if (route.request().method() !== "DELETE") return route.continue();
+    const res = await route.fetch();
+    sayGone();
+    await Promise.race([wasTold, settle(10000)]);
+    await settle(300);
+    await route.fulfill({ response: res });
+  });
+  await phone.page.goto(B + "/you/account/", { waitUntil: "load" });
+  await phone.page.waitForSelector("#account-delete:visible");
   await phone.page.click("#account-delete");
   await phone.page.waitForSelector("[data-ok]:visible");
   await confirmOk(phone.page, "[data-ok]:visible");
-  await settle(1200);
+  await wasTold;
+  await settle(2500);
+  await phone.page.unroute("**/auth/me");
+  await phone.page.unroute("**/auth/account");
+  chk(refused === 401, "the page's opening check was answered after the account was gone", String(refused));
   st = await cardState(phone);
   chk(!st.signedIn, "the phone is signed out");
   P = await profiles(phone);

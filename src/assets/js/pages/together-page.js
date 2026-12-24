@@ -16,8 +16,9 @@
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { discNode } from "../social/person.js";
-import { rememberBooks, sendProgress, withSent, togetherText, libraryTitles as loadLib, fillBookPick, LIST_FAILED } from "../social/together.js";
+import { rememberBooks, sendProgress, withSent, togetherText, libraryTitles as loadLib, chapterCount, fillBookPick, LIST_FAILED } from "../social/together.js";
 import { $ } from "../util/dom.js";
+import { barsHtml } from "../util/figures.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/groups-api.js"));
@@ -53,11 +54,14 @@ export function mountTogether() {
     li.dataset.id = b.id;
     /* The friend's picture, always (release 41b). */
     li.append(discNode(b.with, "", b.pic, b.withRankNo));
-    const what = document.createElement("a");
+    /* The title alone is the link, then the words, then a bar for each of
+       you, by chapters of the whole. */
+    const what = document.createElement("span");
     what.className = "glist__label";
-    what.href = `/library/${encodeURIComponent(b.book)}/`;
-    const t = document.createElement("i");
-    t.textContent = title;
+    const t = document.createElement("a");
+    t.className = "together__title";
+    t.href = `/library/${encodeURIComponent(b.book)}/`;
+    t.append(Object.assign(document.createElement("i"), { textContent: title }));
     what.append(t);
     const sub = document.createElement("span");
     sub.className = "glist__sub";
@@ -66,6 +70,12 @@ export function mountTogether() {
       : `${b.with} asks you to type it together.`;
     what.append(sub);
     li.append(what);
+    if (b.joined) chapterCount(b.book).then((n) => {
+      if (!n) return;
+      const at = (ch) => (ch == null ? 0 : ch + 1), rows = [[b.with, at(b.them)], ["You", at(b.me)]];
+      li.insertAdjacentHTML("beforeend", barsHtml(rows.map(([name, v]) => ({ name, v, text: `${v}/${n}` })), { top: n }).replace('class="fig ', 'aria-hidden="true" class="fig together__bars '));
+      sub.replaceChildren(`With ${b.with}.`, Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: ` ${togetherText(b)}` }));
+    });
     if (!b.joined && !b.asked) {
       li.append(btn("Join", "join", async () => {
         try { await (await loadApi()).joinTogether(b.id); say(`You and ${b.with} are typing it together.`); load(getAccount()); } catch (e) { fail(e); }
@@ -136,7 +146,7 @@ export function mountTogether() {
         } catch (e) { fail(e); }
       }, f.handle, f.pic);
     }
-    if (!friends.length) sheetEmpty(friendList, "No friends yet. A friend is someone you follow who follows you back.");
+    if (!friends.length) sheetEmpty(friendList, "You have no friends yet.");
     friendSheet.showModal();
   }
 
@@ -154,7 +164,7 @@ export function mountTogether() {
       list.removeAttribute("aria-busy");
       start.hidden = true;
       const m = await loadApi();
-      say(m.notReady(e) ? "Books together is not ready yet. Try again later." : m.groupErrorText(e));
+      say(m.notReady(e) ? "This is not ready yet. Try again later." : m.groupErrorText(e));
       return;
     }
     const titles = await loadLib();

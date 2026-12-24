@@ -57,7 +57,7 @@ function mountTags() {
       });
       box.append(b);
     }
-    status.innerHTML = `${countHtml(on.size, TAGS_MAX_ENABLED, "")} offered on the results card and in the test's Tags.`;
+    status.innerHTML = `${countHtml(on.size, TAGS_MAX_ENABLED, "")} offered`;
   }
   paint();
 }

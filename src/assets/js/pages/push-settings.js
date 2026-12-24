@@ -21,7 +21,7 @@ import { cleanGroups, cleanQuiet, defaultGroups, QUIET_DEFAULT } from "../social
 import { canPush, currentSubscription, needsHomeScreen, permission, saveChoices, turnOff, turnOn } from "../social/push-device.js";
 
 export const SAY = {
-  notReady: "Notifications are not ready yet. Try again later.",
+  notReady: "This is not ready yet. Try again later.",
   signedOut: "Sign in to get notifications on this device.",
   homeScreen: "On an iPhone or iPad: Share, then Add to Home Screen. Open GuerillaType from there to turn these on.",
   unsupported: "This browser cannot show notifications from a site.",
