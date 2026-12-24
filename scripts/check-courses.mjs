@@ -41,6 +41,14 @@ const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|
    text of the scans that their office had made. */
 const BOOKS = { writing: ["https://en.wikisource.org/wiki/The_Elements_of_Style", "https://archive.org/details/123457_1928", "https://archive.org/details/123457_1973"] };
 const MOST_WORDS = 16, MOST_KB = 25;
+/* A word spoken of as a word stands in quotation marks, so that "They" comes right after a sentence is no
+   mistake to the eye. In the subject about writing, two shapes show one that is bare: a small word that opens
+   a sentence and is followed as a name would be, and a small word after "say", "word", or their like. */
+const SMALL = "they|they'll|because|it's|its|hers|theirs|yours|we|but|and|or|if|when|who|that|not|said|don't|men|women|womens|children|childrens|after|[a-z]+'s";
+const BARE = [new RegExp(`(?:^|[.!?] )(?:${SMALL}) (?:is (?:already )?(?:a word|short)|means|says it|comes|goes|ends|joins|shows|and [a-z]+ are run)\\b`, "i"),
+  /\bafter said that\b/i,
+  new RegExp(`\\b(?:says?|(?:the|no) word|short for|such as|as in|the s of|between|begin with) (?:${SMALL}|it is)(?=[ ,.;?])(?! (?:is|was|are|were|the|a) )`, "i")];
+const bareWord = (t) => { const x = t.replace(/"[^"]*"/g, "\"\""); return BARE.some((r) => r.test(x)); };
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail ? `\n        ${detail}` : ""}`); if (ok) pass++; else fail++; };
 
@@ -65,6 +73,11 @@ for (const { s, u } of UNITS) {
   const bad = `${all} ${said}`.split(/[^A-Za-z']+/).filter((w) => w && isBlocked(w));
   chk(!bad.length, "the word filter lets every word by", bad.join());
 
+  if (s.id === "writing") {
+    const told = [...lines, story.start.look, ...beatsOf(story).flatMap((b) => [b.say, b.look]), ...u.terms.map((t) => t.means), ...u.check.flatMap((q) => [q.ask, q.why])].filter(Boolean), names = told.filter(bareWord);
+    chk(!names.length, "a word spoken of as a word stands in quotation marks", names.join(" | "));
+  }
+
   console.log("B. the drawing");
   const unknown = beatsOf(story).flatMap((b) => Object.entries(b.set).filter(([k, v]) => !(k in story.start.set) || (String(v) !== String(story.start.set[k]) && !scene.css.includes(`[data-${k}="${v}"]`))).map((x) => x.join("=")));
   chk(!unknown.length, "its style sheet knows every state", unknown.join());
@@ -87,6 +100,8 @@ for (const { s, u } of UNITS) {
 }
 {
   console.log("\n## The rules of an answer, and of coming back");
+  const plain = ["They comes right after trains.", "Because says it all.", "It says it is.", "With no apostrophe, its shows an owner. It's means it is.", "Children is already a word for many.", "Such words as this, such as its or hers."];
+  chk(plain.every(bareWord) && !["\"They\" comes right after a sentence about trains.", "A child says it well.", "The goat wags its tail.", "After it's done, they come home.", "If they come, we go."].some(bareWord), "a bare word spoken of is seen, and the same word at work is not", plain.filter((x) => !bareWord(x)).join(" | "));
   const Q = { keys: [[["nucleus"], ["no", "lack"]]], not: ["wall"] };
   chk(mark("Bacteria LACK a nucleus.", Q).right && mark("no nucleus", Q).right && !mark("nucleus", Q).right && !mark("no nucleus, a wall", Q).right, "key words decide, in any wording");
   chk(mark("no nucleous", Q).spelled === "nucleus" && !mark("no nukleuss", Q).right, "a slip is right and shown, and two in a short word are not");
