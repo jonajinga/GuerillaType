@@ -17,6 +17,7 @@
    run that the server would refuse is never sent, so a ticket is never
    spent on it, and a ranked run's card says why. */
 
+import { WHY } from "./not-posted.js";
 import { BOARDS, boardSpec, boardPlainLetters, boardFor, RANKED_PREFS, utcDay, RANKED_LANGS, CODE_LISTS, CODE_LIST_NAMES, windowOf, periodOf, periodStart, boardTest, boardLang, rankedText } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { FACT_BATCHES, FACT_BOARDS } from "../engine/ranked-facts/batches.js";
@@ -230,20 +231,20 @@ export { resetText } from "./reset-text.js";
    checks share one sentence on purpose: the server does not say which
    threshold a script crossed, and neither does the page. */
 const REASONS = {
-  settings: "it was typed with a setting that changes what a key means. Ranked runs use the default settings.",
-  bad_log: "its keystroke record could not be read.",
+  settings: "a setting changed what a key means. Ranked runs use the default settings.",
+  bad_log: WHY.bad_log,
   rule: "it was typed on a page from another version of the site. Reload the page and type it again.",
-  bot: "the timing between keys did not look like a person typing.",
-  bot_median: "the timing between keys did not look like a person typing.",
-  bot_burst: "the timing between keys did not look like a person typing.",
-  bot_even: "the timing between keys did not look like a person typing.",
-  bot_shape: "the timing between keys did not look like a person typing.",
+  bot: WHY.bot,
+  bot_median: WHY.bot,
+  bot_burst: WHY.bot,
+  bot_even: WHY.bot,
+  bot_shape: WHY.bot,
   /* Release 246 (workers/api/src/lb/fairness.ts). */
-  cursor: "the text did not move on: what stood at the bell was far less than what was typed.",
-  copied: "the same keystrokes were posted before. A board takes each run once, and only from the person who typed it.",
-  short: "it did not reach the end. A words board needs every word, a time board the whole time.",
-  mismatch: "the numbers on this card and the server's replay of the keystrokes did not agree.",
-  too_quick: "it took longer than the time since the run was started, which cannot happen.",
+  cursor: "far less stood at the bell than was typed.",
+  copied: "the same keystrokes were posted before. A board takes a run once, from the person who typed it.",
+  short: "it did not reach the end.",
+  mismatch: WHY.mismatch,
+  too_quick: WHY.too_quick,
   paused: "it was paused. Ranked runs cannot pause.",
   stopped: "it was stopped before the end.",
   skip: "part of its text was skipped. Ranked runs type every word.",
@@ -252,7 +253,7 @@ const REASONS = {
   accuracy: "accuracy was under 95%. A ranked run needs 95% or better.",
   speed: `it was faster than ${FLAG_WPM} wpm, which the boards do not accept.`,
   empty: "nothing was typed.",
-  too_long: "its keystroke record is longer than any real run of this board.",
+  too_long: "its record is longer than any real run of this board.",
   board: "the board it was typed for does not exist.",
   /* Post my runs to the boards is off (lb/posting.js). */
   posting_off: "posting to the boards is off.",
@@ -262,7 +263,7 @@ const REASONS = {
 export const PENDING_TEXT = "Waiting for review: a run this fast goes on the board once it is checked.";
 
 export function reasonText(code) {
-  return REASONS[code] || "the server would not accept it.";
+  return REASONS[code] || WHY.refused;
 }
 
 /* An ApiError from net/api.js, as a sentence. Covers what every
@@ -273,7 +274,7 @@ export function errorText(err) {
   if (err && err.offline) return "The service could not be reached. Check your connection and try again.";
   switch (code) {
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "ticket_expired": return "This run was started more than ten minutes ago, which is as long as a ranked run's ticket lasts. Start a new ranked run.";
+    case "ticket_expired": return "This run was started more than ten minutes ago. Start a new ranked run.";
     case "ticket_used": return "This run is already posted.";
     case "bad_ticket": case "wrong_ticket": case "wrong_board": return "This run's ticket was not accepted. Start a new ranked run.";
     case "unauthenticated": return "You are signed out. Sign in again.";
@@ -281,10 +282,10 @@ export function errorText(err) {
     case "self": return "That is your own entry.";
     case "no_board": case "bad_board": return "That board is not open yet.";
     /* The weekly hour (release 63; workers/api/src/lb/hour.ts). */
-    case "hour_closed": return "The weekly hour is not open now. A run may start until two minutes before it closes, and counts only if it ends before the close.";
-    case "hour_typed": return "You have already started this hour's ranked run, and each person has one. The results appear when the hour closes.";
+    case "hour_closed": return "The weekly hour is not open now. A run must start two minutes before it closes, and end before it does.";
+    case "hour_typed": return "You have already used your one run this hour. The results appear when the hour closes.";
     /* Post my runs to the boards is off (lb/posting.js). */
-    case "posting_off": return "Posting to the boards is off, so the weekly hour cannot take your run. Turn it on under Account.";
+    case "posting_off": return "Posting to the boards is off. Turn it on under Account.";
     default: return (err && err.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.";
   }
 }
