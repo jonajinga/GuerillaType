@@ -2,12 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: All Hands, alone (2026-12-23)
+## Release tba: All Hands, alone (2026-12-24)
 
 - `plans/crew-game.md`, C1. The trial's game in the site's shell at `/practice/all-hands/` (`games/crew*.js`, id `crew`, mode `crew-mail`): one person and three seats the game plays, five legs, pace, its own sounds, four achievements, the guide's article and the gate `npm run crew`.
 - The scenery kit (`games/scenery/`) and `lib/og/figure.js` are taken unchanged from the branches that own them.
 - `RULES.SOLO_EASE` went from 0.93 to 0.952: with the game's own three, whose speeds follow their tempers, a typist at 80 wpm brought the mail in 28 runs in 100, under the band.
-- Not built: One at a time, Today's run, the logbook, choosing the crew, and playing together. The end card's table has no seat marks, since the shell's table holds text only.
+- The owner, December 24, 2026, after playing it: "yes, all hands is good to go". Before that: nothing of the scenery is drawn over a crew window (the gate draws each moment with and without it), a tilted ship is always laid from its cached picture, which was most of the flash near the limit at 1440, and `window.__ttCrew` gives a copy to read and the writing half only to a driven browser. The end card marks each seat.
+- One monthly mission from February 2027, six runs, since the missions gate asks one of every game.
+- Not built: One at a time, Today's run, the logbook, choosing the crew, and playing together.
+
 ## Release 903: a cat on a roof, and light that left its star years ago (2026-12-24)
 
 - Astronomy's sixth and last unit, Stars and galaxies, for age 11 and up (art/stories/stars.mjs, art/subjects/astronomy-stars.mjs). Twelve lines, six terms, and six questions, from ten pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-stars.md). The sky over the roof is the true one for the middle of August at 43 degrees north; the four stars, the nearest star's distance, the line of the Sun's life, and the galaxy's width with the Sun in it are drawn to scale; and nothing in it can frighten a child.

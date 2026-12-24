@@ -4314,18 +4314,17 @@
   "game-crew-computer-dark": {
     "file": "game-crew-computer-dark.webp",
     "width": 1568,
-    "height": 732,
-    "bytes": 14556,
-    "sha": "7c11bea9d3b7c7e45033e4f31804a881c51f128f21a096d888f408bd074ed52e",
+    "height": 596,
+    "bytes": 13106,
+    "sha": "72f7b2db5904741648c032b7f8fbebe5d6d07c10c679ded6126419245f02b3e6",
     "fp": {
       "off": {
-        "hash": "49cdedab9d93e1366b2c593039fdadfd4738e5c3b68e0c219bfdefbd7af1cdcc",
-        "n": 38,
+        "hash": "5e09db870d9aad1fc31b53193bcf9069ea3763c7850718d7eba2f54fdc48b3de",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"
@@ -4333,13 +4332,12 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "49cdedab9d93e1366b2c593039fdadfd4738e5c3b68e0c219bfdefbd7af1cdcc",
-        "n": 38,
+        "hash": "5e09db870d9aad1fc31b53193bcf9069ea3763c7850718d7eba2f54fdc48b3de",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"
@@ -4351,18 +4349,17 @@
   "game-crew-computer-light": {
     "file": "game-crew-computer-light.webp",
     "width": 1568,
-    "height": 732,
-    "bytes": 15076,
-    "sha": "e65288e10d7e5ae2cf82d431de1774b06a16fe5aa6bd100547462898eb3e2cac",
+    "height": 596,
+    "bytes": 13586,
+    "sha": "4a058055714b6649fed498a93972dd2af0fc098b7c51d902c818cdf72aa17ea5",
     "fp": {
       "off": {
-        "hash": "df1f337841fddf301a79eab0d875a6488297cb5d060c36d63eb0ffc8c9099b49",
-        "n": 38,
+        "hash": "74888a3731f041f711468adc8c13ce10319b0d49fb0957a06ba53929aa83035e",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"
@@ -4370,13 +4367,12 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "df1f337841fddf301a79eab0d875a6488297cb5d060c36d63eb0ffc8c9099b49",
-        "n": 38,
+        "hash": "74888a3731f041f711468adc8c13ce10319b0d49fb0957a06ba53929aa83035e",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"
@@ -4388,18 +4384,17 @@
   "game-crew-phone-dark": {
     "file": "game-crew-phone-dark.webp",
     "width": 748,
-    "height": 786,
-    "bytes": 13178,
-    "sha": "e5ea497f29909ff970aea72be7b83e3f3e1241c80ea98ba23dfb2038f1bad5b0",
+    "height": 650,
+    "bytes": 12012,
+    "sha": "c9a442ce8861de4538fd5070b952c059b8cc6136f5753ac1164a8d20f9b4ca7d",
     "fp": {
       "off": {
-        "hash": "59c04232535287c0954402f25987c76795f390df9d8620151ef8eb23fb77a3f5",
-        "n": 38,
+        "hash": "0f6fe91a5841e470fca78253c3be80cf513a16866dff76b0acbdb042aade7eab",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"
@@ -4407,13 +4402,12 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "59c04232535287c0954402f25987c76795f390df9d8620151ef8eb23fb77a3f5",
-        "n": 38,
+        "hash": "0f6fe91a5841e470fca78253c3be80cf513a16866dff76b0acbdb042aade7eab",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"
@@ -4425,18 +4419,17 @@
   "game-crew-phone-light": {
     "file": "game-crew-phone-light.webp",
     "width": 748,
-    "height": 786,
-    "bytes": 13640,
-    "sha": "53961c96641d28a0ceb7d1b0325e02d0f8f90e92d79191a4225ba7f497793314",
+    "height": 650,
+    "bytes": 12532,
+    "sha": "d8647917f22a82adfc2c5b89c6511e8c2221d12b4740a38cc25e1c70f4fa9768",
     "fp": {
       "off": {
-        "hash": "8589e3729199fc25fc95c23010c2a5708395450a9070e82f5fabbb7b60fc13d6",
-        "n": 38,
+        "hash": "33cb2cf42d964fa16c6e72d7d0d586222bc6bac0da6390bbe9ec50f13dee793e",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"
@@ -4444,13 +4437,12 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 minus:a6974478 pin:a3e97354 play:6c8c4e83 plus:2b0e59af volume-2:06e769e9"
       },
       "on": {
-        "hash": "8589e3729199fc25fc95c23010c2a5708395450a9070e82f5fabbb7b60fc13d6",
-        "n": 38,
+        "hash": "33cb2cf42d964fa16c6e72d7d0d586222bc6bac0da6390bbe9ec50f13dee793e",
+        "n": 35,
         "texts": [
           "40 wpm",
           "All Hands",
           "Games",
-          "Mail run",
           "Pace",
           "Start",
           "Type your order to call it. Type a contr"

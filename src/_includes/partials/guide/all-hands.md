@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-crew", "phone", "The All Hands start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, a tab named Mail run, a control for the pace, and a wide Start button.", "The All Hands start screen on a phone." %}
+{% guideShot "game-crew", "phone", "The All Hands start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, two lines that say what to do, a control for the pace, and a wide Start button.", "The All Hands start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-crew", "computer", "The All Hands start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, a tab named Mail run, a control for the pace, and a wide Start button.", "The All Hands start screen on a computer." %}
+{% guideShot "game-crew", "computer", "The All Hands start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, two lines that say what to do, a control for the pace, and a wide Start button.", "The All Hands start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
