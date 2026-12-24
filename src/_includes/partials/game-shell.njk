@@ -38,8 +38,9 @@
     {% infoSheet "page-about", "How to play " + g.title, g.title | slugify %}<p class="info-sheet__lede">{{ g.goal }}</p>{% endinfoSheet %}
     {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
     <div class="gx-start__panel">
-      <div class="tabs gx-modes" role="group" aria-label="Mode">
-        {%- set tabs = [] %}{% for m in g.modes %}{% if not m.endlessOf %}{% set tabs = (tabs.push(m), tabs) %}{% endif %}{% endfor %}
+      {%- set tabs = [] %}{% for m in g.modes %}{% if not m.endlessOf %}{% set tabs = (tabs.push(m), tabs) %}{% endif %}{% endfor %}
+      {#- A game of one mode has nothing to choose, so its tab is not shown. #}
+      <div class="tabs gx-modes" role="group" aria-label="Mode"{% if tabs.length == 1 %} hidden{% endif %}>
         {%- for m in tabs %}
         <button type="button" class="tabs__btn gx-mode" data-gx-mode="{{ m.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="gx-mode__label">{% if m.ghost %}<span data-speed-wpm="{{ m.ghost }}">{{ m.label }}</span>{% else %}{{ m.label }}{% endif %}</span><span class="gx-mode__best" data-gx-best></span></button>
         {%- endfor %}
@@ -116,7 +117,7 @@
     <div class="gx-end__actions">
       <button type="button" class="btn btn--primary btn--big" id="gx-again" data-start-key>{% inlineSvg "rotate-ccw" %}Play again</button>
       <button type="button" class="btn btn--big" id="gx-next" hidden></button>
-      <button type="button" class="btn btn--big" id="gx-change">Change mode</button>
+      <button type="button" class="btn btn--big" id="gx-change">{{ g.changeLabel or "Change mode" }}</button>
       <a class="btn btn--big btn--ghost" href="/games/">All games</a>
     </div>
     {#- What to try next, and the round drawn (games/end-lines.js). -#}

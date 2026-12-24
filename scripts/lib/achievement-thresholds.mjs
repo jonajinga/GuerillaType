@@ -465,6 +465,10 @@ gall("fireworks-all-modes", "a show in each place of Fireworks", GAME_KEYS.firew
 gtot("fire-dawn", "a night of Keep the Fire kept until dawn (wins)", GAME_KEYS.fire, "wins", 1);
 gtot("fire-dawn-10", "ten nights of Keep the Fire kept until dawn", GAME_KEYS.fire, "wins", 10);
 gall("fire-all-modes", "a night in each mode of Keep the Fire", GAME_KEYS.fire);
+const FOUND = ["Ori", "UMa", "Leo", "Cru", "Sco", "Lyr", "Cyg", "Del"];
+const foundP = (n) => P({ gameStats: { rounds: 1, byMode: {}, starbystar: { figures: Object.fromEntries(FOUND.slice(0, n).map((c) => [c, { w: 40, c: 5, n: 1 }])) } } });
+row("starbystar-first", "one constellation of Star by Star found", ...pp(() => foundP(1), () => foundP(0)));
+row("starbystar-8", "eight constellations of Star by Star found", ...pp(() => foundP(8), () => foundP(7)));
 /* Retired with their games (release 127): the test still says what it
    says; evaluate() never grants them anew. */
 gmax("game-stack-10", "10 rows in one round of Word Stack (retired)", RETIRED_GAME_KEYS.stack, "bestCount", 10, ["stars-classic"]);

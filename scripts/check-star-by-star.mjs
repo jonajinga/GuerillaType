@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/* Star by Star (plans/constellations.md; games/constellations.js and its
+   parts): gate the game as it is played.
+
+   In Node, with no page:
+     1. The sky: 88 constellations, each star with its record's number, its
+        place and its brightness; every line between two stars that exist;
+        and the chart the way round a person sees the sky, never a mirror.
+     2. The stories: a line for each star of the figure, each star once;
+        only keys a plain keyboard has; no long dash; nothing the word
+        filter stops; a picture for each; and every line and closing text
+        as art/constellations/sources.json has it, with a work it was read
+        in, so that a line cannot change without its source.
+     3. The rules: haze by the number of slips, two wrong keys at one letter
+        being one; a space before a line costs nothing; the best speed, the
+        most stars clear and the count are kept, and never go down; the
+        next figure is the first not found; two devices join.
+   In a browser:
+     4. A figure to its end at 1440 dark and at 390 light: the picture, the
+        words, Enter and only the end card; what the profile keeps; the
+        chart's count; the next figure from its button; no error.
+     5. A wrong key: haze, and the end card says how many are clear.
+     6. By ear: each line is said as it comes, and the name at the end.
+     7. Every line of every story whole and in view at 320, 390 and 1440,
+        with a phone's keyboard up too.
+     8. Less motion: nothing flies, and the figure is still made.
+     9. Flashing (WCAG 2.3.1, lib/flash.mjs), at 200 words a minute: no part
+        of the view flashes more than three times in any second.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-star-by-star.mjs */
+import { chromium } from "./lib/gate-browser.mjs";
+import { counter } from "./lib/flash.mjs";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
+globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const mod = (p) => import(pathToFileURL(resolve(ROOT, "src/assets/js", p)).href);
+const { FIGURES: SHARED } = await mod("games/constellation-stars.js");
+const { FIGURES } = await mod("games/constellation-field.js");
+const { lay, unlens } = await mod("games/constellations-place.js");
+const { onChart } = await mod("games/constellations-chart.js");
+const { PICTURES } = await mod("games/constellations-pictures.js");
+const { STORIES } = await mod("games/constellations-lines.js");
+const R = await mod("games/constellations-rules.js");
+const { blockedIn } = await mod("engine/wordfilter.js");
+const READ = JSON.parse(readFileSync(resolve(ROOT, "art/constellations/sources.json"), "utf8"));
+
+console.log("1. The sky");
+chk(SHARED.length === 88 && new Set(SHARED.map((f) => f.con)).size === 88, "88 constellations, each once", SHARED.length);
+const odd = SHARED.flatMap((f) => f.stars.filter(([, , m, , ra, dec, , rec]) => !(m > -2 && m < 7 && ra >= 0 && ra < 360 && Math.abs(dec) <= 90 && /^Q\d+$/.test(String(rec)))).map((s) => `${f.con} ${s[6]}`));
+chk(!odd.length, "every star has a place, a brightness and its record's number", odd.slice(0, 6).join(", "));
+chk(SHARED.every((f) => f.links.length && f.links.every(([a, b]) => a !== b && f.stars[a] && f.stars[b])), "every line joins two stars of its figure");
+const mirrored = FIGURES.filter((f) => { const at = onChart(f.dec >= 0 ? 1 : -1, 300), l = lay(f), back = unlens(f.ra, f.dec), m = (x, y) => at(...back(x * l.far + l.cx, y * l.far + l.cy)), o = m(0, 0), x = m(0.1, 0), y = m(0, 0.1); return (x[0] - o[0]) * (y[1] - o[1]) - (x[1] - o[1]) * (y[0] - o[0]) <= 0; });
+chk(!mirrored.length, "the chart shows the sky as it is seen from below", mirrored.map((f) => f.con).join(" "));
+
+console.log("\n2. The stories");
+for (const s of STORIES) {
+  const f = SHARED.find((x) => x.con === s.con), all = s.lines.map((l) => l[1]).join(" "), src = READ.figures[s.con] || { lines: [], after: {} };
+  const own = f.stars.map((v) => v[6]).sort().join(), used = s.lines.map((l) => l[0]).sort().join();
+  const typed = /^[A-Za-z .,'?]+$/.test(s.lines.map((l) => R.fold(l[1])).join(" "));
+  const same = src.lines.length === s.lines.length && s.lines.every((l, i) => src.lines[i].text === l[1]) && src.after.text === s.after;
+  const read = [...src.lines, src.after].every((l) => l.from && l.from.split(" ").every((k) => READ.works[k]));
+  const stopped = blockedIn(all.toLowerCase().split(/[^a-z']+/).filter(Boolean));
+  chk(own === used && typed && !/[\u2013\u2014]/.test(all + s.after) && !(stopped && stopped.length) && !!PICTURES[s.con] && same && read, `${f.name}: ${s.lines.length} stars, each with its line, its source and a picture`, own !== used ? `${own} | ${used}` : JSON.stringify({ typed, stopped, picture: !!PICTURES[s.con], same, read }));
+}
+chk(/reader who had not written it/.test(READ.second), "the stories had a second reading, and the date is written down");
+
+console.log("\n3. The rules");
+{
+  const g = R.telling({ lines: [["a", "Two bé."], ["b", "Go on."], ["c", "End."]] }), put = (t) => [...t].map((c) => g.key(c));
+  chk(put("Two be.").at(-1) === "star" && g.state.clears[0] === 1, "a plain letter types an accented one, and a clean line leaves a clear star");
+  chk(g.key(" ") === "ignore" && g.state.at === 0 && g.state.slips === 0, "a space before a line's first letter costs nothing");
+  put("Gxxo"); chk(g.state.slips === 1 && g.state.at === 2, "a wrong key moves nothing, and two at one letter are one slip"); put(" zon."); chk(g.state.clears[1] === 0.35, "two slips in a line leave the star in deeper haze", g.state.clears.join());
+  chk(put("End.").at(-1) === "whole" && g.state.done && g.key("x") === "ignore", "the last line ends the story");
+  const a = R.withRound({}, "Ori", { wpm: 50.4, clear: 6 }), b = R.withRound(a, "Ori", { wpm: 40, clear: 8 });
+  chk(JSON.stringify(b.Ori) === '{"w":50,"c":8,"n":2}', "the best speed and the most stars clear are kept, and never go down", JSON.stringify(b));
+  chk(JSON.stringify(R.cleanFound({ figures: { Ori: { w: 9e9, c: 99, n: 1 }, Bad: { n: 3 }, Leo: { n: 0 } } }, { Ori: 8, Leo: 9 })) === '{"Ori":{"w":400,"c":8,"n":1}}', "what a profile holds is cleaned before it is read");
+  chk(R.nextFigure(["a", "b", "c"], { a: 1 }, null) === "b" && R.nextFigure(["a", "b", "c"], { b: 1, c: 1 }, "b") === "a" && R.nextFigure(["a", "b"], { a: 1, b: 1 }, "b") === "a", "the next figure is the first not found, and round again when all are");
+  const merge = readFileSync(resolve(ROOT, "src/assets/js/sync/merge.js"), "utf8"); chk(/starbystar: mergeStarByStar/.test(merge), "what was found joins across devices");
+}
+
+if (B) {
+  const browser = await chromium.launch();
+  const open = async (view, figure, extra = {}) => {
+    const ctx = await browser.newContext({ viewport: view, serviceWorkers: "block", ...extra }), p = await ctx.newPage(); p.errors = [];
+    p.on("pageerror", (e) => p.errors.push(e.message));
+    await p.goto(`${B}/practice/star-by-star/?figure=${figure}`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 }); return p;
+  };
+  const begin = async (p) => { await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 }); };
+  const snap = (p) => p.evaluate(() => window.__ttGame.snapshot());
+  const line = async (p, slip = 0) => { const s = await snap(p); if (s.done) return false; const t = R.fold(s.text.slice(s.at)); if (slip) await p.keyboard.type(t[0] === "#" ? "~" : "#"); await p.keyboard.type(t, { delay: 2 }); return true; };
+
+  const ends = async (view, scheme, figure, slips, n) => {
+    const w = view.width, of = STORIES.find((s) => s.con === figure).lines.length, p = await open(view, figure, { colorScheme: scheme }), heard = [];
+    await p.exposeFunction("__heard", (t) => { if (t && heard.at(-1) !== t) heard.push(t); });
+    await p.evaluate(() => { const l = document.getElementById("gx-live"); new MutationObserver(() => window.__heard(l.textContent.trim())).observe(l, { childList: true, subtree: true, characterData: true }); });
+    const label = await p.textContent("#game-start"); await begin(p);
+    for (let i = 0; i < of; i++) { await line(p, i < slips); await p.waitForTimeout(i < 2 ? 1300 : 60); }
+    await p.waitForTimeout(2600);
+    const tale = await p.evaluate(() => { const t = document.querySelector(".gx-sbs__tale"), b = document.querySelector(".gx-sbs__on").getBoundingClientRect(); return { shown: !t.hidden, name: t.querySelector(".gx-sbs__name").textContent, bottom: b.bottom <= innerHeight, wide: document.documentElement.scrollWidth <= innerWidth }; });
+    const s = await snap(p);
+    chk(/Start with/.test(label) && s.done && tale.shown && tale.bottom && tale.wide, `4. ${w}: ${tale.name} is made, with its words under it`, JSON.stringify(tale));
+    if (slips) chk(s.clears.filter((c) => c < 1).length === slips, `5. ${w}: a line with a wrong key leaves its star in haze`, s.clears.join());
+    const first = STORIES.find((x) => x.con === figure);
+    chk(heard.some((t) => t.includes(first.lines[1][1])) && heard.some((t) => t.includes("is whole")), `6. ${w}: the lines are said as they come, and the name at the end`, heard.slice(0, 3).join(" | "));
+    await p.keyboard.press("Enter"); await p.waitForTimeout(1500);
+    const e = await p.evaluate(() => {
+      const box = document.getElementById("gx-end"), out = [...box.querySelectorAll(".btn, dt, dd")].filter((x) => x.offsetParent && (x.scrollWidth > x.clientWidth + 1)).map((x) => x.textContent.trim());
+      const g = (JSON.parse(localStorage.getItem("tt:profiles") || "null"));
+      return { state: window.__ttGame.state, title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, out, next: document.getElementById("gx-next").textContent, found: document.getElementById("sbs-found").textContent, cut: document.documentElement.scrollWidth > innerWidth, raw: !!g };
+    });
+    const kept = await p.evaluate(async () => ((await import("/assets/js/profiles.js")).getActive().gameStats || {}).starbystar);
+    chk(e.state === "end" && /is whole/.test(e.title) && !e.out.length && !e.cut, `4. ${w}: Enter opens the end card and presses nothing on it; its words fit`, JSON.stringify({ state: e.state, out: e.out }));
+    chk(e.stats.includes(`${of - slips} of ${of}`), `5. ${w}: the end card says how many stars are clear`, e.stats);
+    chk(kept && kept.figures[figure] && kept.figures[figure].n === 1 && kept.figures[figure].c === of - slips && /^1\/88/.test(e.found), `4. ${w}: the profile keeps it, and the chart counts it`, JSON.stringify([kept, e.found]));
+    await p.waitForTimeout(1200); await p.click("#gx-next"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 }).catch(() => {});
+    const then = await snap(p); chk(then.state === "play" && then.con === n, `4. ${w}: Next begins the next figure`, `${e.next}: ${then.con}`);
+    chk(!p.errors.length, `4. ${w}: no error`, p.errors.join(" | ")); await p.context().close();
+  };
+
+  const fits = async (view) => {
+    const bad = [];
+    for (const st of STORIES) {
+      const p = await open(view, st.con, { reducedMotion: "reduce" }); await p.evaluate(() => { window.__ttGameRate = 4; }); await begin(p);
+      for (let i = 0; i < st.lines.length; i++) {
+        const r = await p.evaluate(() => { const out = []; for (const s of [".gx-sbs__now", ".gx-sbs__next"]) { const e = document.querySelector(s); if (!e.offsetParent) continue; const b = e.getBoundingClientRect(); if (e.scrollWidth > e.clientWidth + 1 || b.bottom > innerHeight + 0.5 || b.left < 0) out.push(s); } const st = document.getElementById("gx-stage").clientHeight; if (st < 90) out.push(`sky ${st}`); return out; });
+        if (r.length) bad.push(`${st.con} ${i + 1} ${r.join(" ")}`); await line(p);
+      }
+      await p.context().close();
+    }
+    chk(!bad.length, `7. ${view.width} by ${view.height}: every line of every story is whole and in view`, bad.slice(0, 5).join(", "));
+  };
+
+  const still = async () => {
+    const p = await open({ width: 390, height: 844 }, "Del", { reducedMotion: "reduce" }); await begin(p); await line(p); await p.waitForTimeout(300);
+    const look = () => p.evaluate(() => [...document.querySelectorAll("#gx-stage canvas")].map((c) => { const k = document.createElement("canvas"); k.width = 60; k.height = 100; k.getContext("2d").drawImage(c, 0, 0, 60, 100); return k.toDataURL(); }).join());
+    const a = await look(); await p.waitForTimeout(700); chk(a === await look(), "8. With less motion the sky stands still after a line"); for (let i = 0; i < 4; i++) await line(p); chk((await snap(p)).done && !p.errors.length, "8. and the figure is still made", p.errors.join()); await p.context().close();
+  };
+
+  /* The sky by itself, typed to at 200 words a minute, sixty frames to a
+     second of its own time, so that the measure is the same on a slow
+     machine; counted by the one counter of flashes (lib/flash.mjs). */
+  const flash = async (w, h, con) => {
+    const p = await open({ width: w, height: h + 100 }, con), base = `${B}/assets/js/games/`, z = 8;
+    const r = await p.evaluate(async ([con, w, h, z, base, src]) => {
+      const counter = (0, eval)(`(${src})`), { createHeavens } = await import(`${base}constellations-sky.js`), { STORIES } = await import(`${base}constellations-lines.js`), { FIGURE } = await import(`${base}constellation-field.js`), { telling, fold } = await import(`${base}constellations-rules.js`);
+      const box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;z-index:9999`; document.body.append(box);
+      const st = STORIES.find((s) => s.con === con), f = FIGURE[con], sky = createHeavens(box, {}), g = telling(st), cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = counter(cw, ch, z);
+      sky.open(f, st.lines.map(([l]) => f.stars.findIndex((v) => v[4] === l))); let t = 0, due = 0, tail = 0;
+      while (tail < 6) {
+        if (g.state.done) tail += 1 / 60; else for (due += 1 / 60; due >= 0.06 && !g.state.done; due -= 0.06) { const s = g.state, l = s.line, res = g.key(fold(g.want())); if (res === "star" || res === "whole") { sky.place(1); if (res === "whole") sky.finish(); } else { sky.lift(s.at / s.lines[l].length); if (res === "word") sky.word(); } }
+        sky.step(1 / 60); t += 1 / 60; for (const v of sky.canvases) x.drawImage(v, 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
+      }
+      return n.sum(t);
+    }, [con, w, h, z, base, counter.toString()]);
+    chk(r.light.most <= 3 && r.red.most <= 3, `9. ${w}: ${con} at 200 wpm: no part of the view flashes more than three times in a second`, JSON.stringify(r)); await p.context().close();
+  };
+
+  console.log("\nIn a browser");
+  const jobs = [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, () => flash(390, 610, "Lyr"), () => flash(1440, 640, "Cru"), () => flash(1440, 640, "Del")];
+  const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
+  await browser.close();
+}
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

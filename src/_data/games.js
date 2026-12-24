@@ -268,9 +268,6 @@ export default withPlaceIcons([
   {
     id: "fire",
     title: "Keep the Fire",
-    /* The newest game. One game only carries the mark; check-games
-       holds that. Keep the Fire took it from Fireworks (plans/games.md). */
-    newest: true,
     url: "/practice/keep-the-fire/",
     icon: "flame",
     words: true,
@@ -294,6 +291,32 @@ export default withPlaceIcons([
       "The Elder ends the last wave. It carries three words, and each one you finish pushes it back.",
       "Each creature scores 10 points a letter, times your combo: 1.5 from 5 words in a row, 2 from 10, 3 from 20. The Elder is worth 500 more, and a harder pace pays more.",
       "A night never gets harder or easier because of how you are doing. The pace and the wave set it, and you choose the pace before it starts.",
+    ],
+  },
+  {
+    id: "starbystar",
+    title: "Star by Star",
+    /* The newest game. One game only carries the mark; check-games
+       holds that. */
+    newest: true,
+    url: "/practice/star-by-star/",
+    icon: "star",
+    /* One mode, so the end card's button leads back to the chart. */
+    changeLabel: "Chart of the sky",
+    rule: "Type a line, and a firework leaves a star where it belongs.",
+    goal: "Type the story of a constellation. Each line puts one of its stars in the sky.",
+    hook: "Each line of a story sends up a firework that leaves a star. Type them all, and the constellation shows itself.",
+    why: "It trains you to type whole sentences steadily, because a clean line leaves a clear star.",
+    modes: [
+      { id: "figure", key: "starbystar-figure", label: "One constellation", line: "One story, a line for each star, with no clock. Nothing is lost." },
+    ],
+    aliases: {},
+    howto: [
+      "A story has a line for each star of its constellation. The last key of a line bursts the firework and leaves the star.",
+      "A wrong key is counted and not typed. A line with no wrong key leaves a clear star, and one with a wrong key leaves its star in haze.",
+      "When the last star is up, the lines join and the figure shows itself. Press <kbd>Enter</kbd> to go on.",
+      "The score is your speed from the first key to the last star.",
+      "Under the start screen is a chart of the whole sky, where every constellation you have found stands out with its picture.",
     ],
   },
 ]);

@@ -773,6 +773,7 @@ export function runGame(game) {
   }
   let pausedFromCount = false;
   let instead = null;
+  let nextGo = null;
   function backToStart() {
     unmountKeyboard();
     clock = null; log = null; boardStart = null;
@@ -822,7 +823,7 @@ export function runGame(game) {
     const tip = sum.tip != null ? String(sum.tip) : tipFor({ ...tally, won: !!sum.won });
     el.endTip.textContent = tip;
     el.endTip.hidden = !tip;
-    const s = strip({ rights: tally.rights, lost: tally.lost, ms: gameMs });
+    const s = strip({ rights: tally.rights, lost: tally.lost, ms: sum.ms > 0 ? sum.ms : gameMs });
     el.endStrip.hidden = !s;
     if (!s) return;
     const n = s.marks.length;
@@ -854,7 +855,10 @@ export function runGame(game) {
     const even = clock ? clock.even : false;
     clock = null;
     /* The round's speed, the one speed a person is shown. */
-    const wpm = gameMs > 0 ? (tally.right / 5) / (gameMs / 60000) : 0;
+    /* A game whose typing ends before its round does (Star by Star, whose
+       picture may be looked at) says how long it took. */
+    const roundMs = sum.ms > 0 ? sum.ms : gameMs;
+    const wpm = roundMs > 0 ? (tally.right / 5) / (roundMs / 60000) : 0;
     /* The fastest the keys themselves came, for the flag limit only. */
     const typingMin = tally.typingMs / 60000;
     const burst = Math.max(wpm, sum.burstWpm != null ? sum.burstWpm : (typingMin > 0 ? (tally.typedChars / 5) / typingMin : 0));
@@ -968,7 +972,11 @@ export function runGame(game) {
     el.endStats.innerHTML = rows.map(([k, v]) => `<div class="gx-end__stat${k === "Result" && v === "Won" ? " gx-end__stat--won" : ""}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     /* A win at a pace offers the next, beside Play again. */
     const next = sum.won && api.pace ? nextPace(api.pace) : null;
-    el.nextBtn.hidden = !next;
+    el.nextBtn.hidden = !next && !sum.next;
+    delete el.nextBtn.dataset.pace;
+    /* A game may offer its own next round: { label, go } (Star by Star). */
+    nextGo = sum.next ? sum.next.go : null;
+    if (sum.next) el.nextBtn.textContent = sum.next.label;
     if (next) { el.nextBtn.dataset.pace = String(next); el.nextBtn.textContent = `Try ${ruleText(next, UNIT)}`; }
     if (api.pace) el.endStats.insertAdjacentHTML("beforeend", `<div class="gx-end__stat"><dt>Pace</dt><dd>${esc(ruleText(api.pace, UNIT))}</dd></div>`);
     paintLook(sum);
@@ -1114,7 +1122,7 @@ export function runGame(game) {
   el.restartBtn.addEventListener("click", restart);
   el.quitBtn.addEventListener("click", quit);
   el.againBtn.addEventListener("click", () => begin());
-  el.nextBtn.addEventListener("click", () => { setPace(el.nextBtn.dataset.pace); begin(); });
+  el.nextBtn.addEventListener("click", () => { if (nextGo) nextGo(); else setPace(el.nextBtn.dataset.pace); begin(); });
   el.changeBtn.addEventListener("click", () => {
     el.end.hidden = true;
     el.start.hidden = false;

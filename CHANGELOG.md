@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA: Star by Star (2026-12-23)
+
+- The owner: "perhaps a constellation game as a separate game where the users type something related and they send fireworks up that make the points of constellations", and then "star by star is good to go, keep building it". Phase 1 of plans/constellations.md.
+- games/constellations.js joins the parts: the rules, the stories, the sky, the pictures, the sounds, and the chart. The shells and the scenery are the ones Fireworks will use.
+- The stars are read from Wikidata's records, one at a time, and each keeps its record's number (art/constellations/). Every line of a story has its source and a second reading.
+- The shell learned two things: a round may say how long its typing took (`ms`), so that looking at the picture costs no speed, and a game may offer its own next round (`next`). A game of one mode shows no tab for it.
+- Each figure found is kept in gameStats.starbystar and joins across devices.
+- New gate: star-by-star.
+
 ## Release 827: choices side by side are keys when touched (2026-12-23)
 
 - The second release of plans/keys.md. Every segmented choice (Stats, Settings, the games, the Shop, the lists), the mode bar with the sheet it becomes on a phone, and a run's tools come up as keys under the pointer or the focus and go flat with the press. The chosen one is a key held down.

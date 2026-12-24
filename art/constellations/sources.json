@@ -1,0 +1,440 @@
+{
+ "about": "Where each line of Star by Star was read. `from` names the works. `second` says when a reader who had not written the line opened the source again and what came of it.",
+ "second": "December 23, 2026: every line and closing text was read again against its source by a reader who had not written it, and 29 of them were corrected in two readings.",
+ "works": {
+  "H": {
+   "title": "Hesiod, The Astronomy, fragments 3 and 4, in Hesiod, the Homeric Hymns, and Homerica (1914)",
+   "url": "https://www.gutenberg.org/ebooks/348"
+  },
+  "M": {
+   "title": "The Homeric Hymn to Hermes, lines 17 to 61 and 235 to 512, in the same book",
+   "url": "https://www.gutenberg.org/ebooks/348"
+  },
+  "O": {
+   "title": "Homer, The Odyssey, book 11, in English prose (1900)",
+   "url": "https://www.gutenberg.org/ebooks/1727"
+  },
+  "V": {
+   "title": "Ovid, The Metamorphoses, book 2, fables 2 and 4, in English prose (1893)",
+   "url": "https://www.gutenberg.org/ebooks/21765"
+  },
+  "T": {
+   "title": "Theocritus, Idyl 25, in English prose (1889)",
+   "url": "https://www.gutenberg.org/ebooks/4775"
+  },
+  "D": {
+   "title": "Herodotus, The History, book 1, chapters 23 and 24 (1890)",
+   "url": "https://www.gutenberg.org/ebooks/2707"
+  },
+  "A": {
+   "title": "Star-Names and Their Meanings (1899)",
+   "url": "https://archive.org/details/StarNamesAndTheirMeanings"
+  },
+  "N1": {
+   "title": "NASA, First direct image of a star",
+   "url": "https://science.nasa.gov/asset/hubble/hubble-space-telescope-captures-first-direct-image-of-a-star/"
+  },
+  "N2": {
+   "title": "NASA, Messier 42",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-42/"
+  },
+  "N3": {
+   "title": "NASA, What is the North Star",
+   "url": "https://science.nasa.gov/solar-system/what-is-the-north-star-and-how-do-you-find-it/"
+  },
+  "N4": {
+   "title": "NASA, Celestial wonders in Leo",
+   "url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/celestial-wonders-in-leo/"
+  },
+  "N5": {
+   "title": "NASA, 25 brightest stars",
+   "url": "https://science.nasa.gov/image-article/apod-2025-june-11-25-brightest-stars-in-the-night-sky/"
+  },
+  "N6": {
+   "title": "NASA, Messier 4",
+   "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-4/"
+  },
+  "N7": {
+   "title": "NASA, Summer Triangle corner: Deneb",
+   "url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-deneb/"
+  },
+  "N8": {
+   "title": "NASA, Summer Triangle corner: Vega",
+   "url": "https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-vega/"
+  },
+  "N9": {
+   "title": "NASA, Southern Cross over Chilean volcano",
+   "url": "https://science.nasa.gov/image-article/apod-2021-january-25-southern-cross-over-chilean-volcano/"
+  },
+  "N0": {
+   "title": "NASA, The Southern Cross in a southern sky",
+   "url": "https://science.nasa.gov/image-article/apod-2015-october-19-the-southern-cross-in-a-southern-sky/"
+  },
+  "O5": {
+   "title": "Homer, The Odyssey, book 5, in English prose (1900)",
+   "url": "https://www.gutenberg.org/ebooks/1727"
+  },
+  "NB": {
+   "title": "NASA, Big Dipper over Pyramid Mountain",
+   "url": "https://science.nasa.gov/image-article/apod-2023-december-10-big-dipper-over-pyramid-mountain/"
+  }
+ },
+ "figures": {
+  "Ori": {
+   "lines": [
+    {
+     "text": "Betelgeuse is the red star at Orion's shoulder.",
+     "from": "N1"
+    },
+    {
+     "text": "At the other is Bellatrix, the woman warrior.",
+     "from": "A"
+    },
+    {
+     "text": "The Greeks said that this hunter could walk on the sea.",
+     "from": "H"
+    },
+    {
+     "text": "He said that he would kill every beast on earth,",
+     "from": "H"
+    },
+    {
+     "text": "so the Earth sent a great scorpion to sting him.",
+     "from": "H"
+    },
+    {
+     "text": "Zeus set the hunter among the stars,",
+     "from": "H"
+    },
+    {
+     "text": "and the scorpion too, in memory of what happened.",
+     "from": "H"
+    },
+    {
+     "text": "Below his belt, a bright cloud is making new stars.",
+     "from": "N2"
+    }
+   ],
+   "after": {
+    "text": "In Homer's <i>Odyssey</i>, Orion drives the ghosts of the beasts he killed through the land of the dead, with a club of bronze that can never be broken.",
+    "from": "O"
+   }
+  },
+  "UMa": {
+   "lines": [
+    {
+     "text": "Callisto lived in the mountains of Arcadia,",
+     "from": "H"
+    },
+    {
+     "text": "and hunted there with the goddess Artemis.",
+     "from": "H"
+    },
+    {
+     "text": "When she was to have a child by Zeus, the goddess was angry,",
+     "from": "H"
+    },
+    {
+     "text": "and turned the huntress into a bear.",
+     "from": "H"
+    },
+    {
+     "text": "The bear had a son, and his name was Arcas.",
+     "from": "H"
+    },
+    {
+     "text": "Goatherds caught them both, and gave them to her father.",
+     "from": "H"
+    },
+    {
+     "text": "Some time later she walked into a holy place of Zeus.",
+     "from": "H"
+    },
+    {
+     "text": "No one was allowed in, but how could a bear know the law?",
+     "from": "H"
+    },
+    {
+     "text": "The people came to kill her, and her own son was with them.",
+     "from": "H"
+    },
+    {
+     "text": "Zeus saved her, and set her among the stars.",
+     "from": "H"
+    },
+    {
+     "text": "Homer says that she turns in one place,",
+     "from": "O5"
+    },
+    {
+     "text": "and never goes down into the sea.",
+     "from": "O5"
+    },
+    {
+     "text": "A goddess told Odysseus to keep her on his left",
+     "from": "O5"
+    },
+    {
+     "text": "as he sailed for home.",
+     "from": "O5"
+    },
+    {
+     "text": "The first two stars you lit point to the North Star.",
+     "from": "N3"
+    },
+    {
+     "text": "Follow them on any clear night,",
+     "from": "N3"
+    },
+    {
+     "text": "and you will know which way is north.",
+     "from": "N3"
+    }
+   ],
+   "after": {
+    "text": "Seven of her stars are the Big Dipper. Homer says that people called the Bear the Wagon too.",
+    "from": "O5 NB"
+   }
+  },
+  "Leo": {
+   "lines": [
+    {
+     "text": "Regulus has long been called the lion's heart.",
+     "from": "A"
+    },
+    {
+     "text": "The curve of stars above it is his head and mane.",
+     "from": "N4"
+    },
+    {
+     "text": "He lived in a den near Nemea, and arrows fell from his hide.",
+     "from": "T"
+    },
+    {
+     "text": "Heracles broke a club on the lion's head,",
+     "from": "T"
+    },
+    {
+     "text": "then caught him by the neck and held on.",
+     "from": "T"
+    },
+    {
+     "text": "No steel could cut the skin afterward,",
+     "from": "T"
+    },
+    {
+     "text": "so he cut it with the lion's own claws",
+     "from": "T"
+    },
+    {
+     "text": "and wore it to keep himself from harm.",
+     "from": "T"
+    },
+    {
+     "text": "Denebola, the last star, means the lion's tail.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "In April, look for a question mark turned backward. Regulus is the point at the foot of it.",
+    "from": "N4"
+   }
+  },
+  "Cru": {
+   "lines": [
+    {
+     "text": "Four bright stars and a faint one make the Cross.",
+     "from": "N0 A"
+    },
+    {
+     "text": "Its long arm points toward the south pole of the sky.",
+     "from": "N9"
+    },
+    {
+     "text": "It stands almost upright when it is highest, and then it leans,",
+     "from": "A"
+    },
+    {
+     "text": "so people who knew it could tell the hour by it.",
+     "from": "A"
+    },
+    {
+     "text": "In South America, guides saw it lean and said that midnight was past.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "It is best seen from the south of the world, and it is on the flags of Australia and New Zealand.",
+    "from": "N0"
+   }
+  },
+  "Sco": {
+   "lines": [
+    {
+     "text": "Antares, at the heart, means the rival of Mars.",
+     "from": "N5 A"
+    },
+    {
+     "text": "Beside it is a ball of many thousand stars.",
+     "from": "N6"
+    },
+    {
+     "text": "The scorpion's claws once took in the stars of the Scales.",
+     "from": "A"
+    },
+    {
+     "text": "The Earth sent this scorpion against Orion,",
+     "from": "H"
+    },
+    {
+     "text": "the hunter who meant to kill every animal.",
+     "from": "H"
+    },
+    {
+     "text": "It was very large, and he died of its sting.",
+     "from": "H"
+    },
+    {
+     "text": "Artemis and Leto asked Zeus to set him in the sky,",
+     "from": "H"
+    },
+    {
+     "text": "and Zeus set the scorpion there as well.",
+     "from": "H"
+    },
+    {
+     "text": "In old China it was part of a great dragon,",
+     "from": "A"
+    },
+    {
+     "text": "the Azure Dragon, who stood for spring and the east,",
+     "from": "A"
+    },
+    {
+     "text": "and Antares was called the Great Fire.",
+     "from": "A"
+    },
+    {
+     "text": "Arab astronomers saw a sting in the tail,",
+     "from": "A"
+    },
+    {
+     "text": "and their word for it most likely lives on",
+     "from": "A"
+    },
+    {
+     "text": "in Shaula, the bright star that marks it.",
+     "from": "A"
+    }
+   ],
+   "after": {
+    "text": "With a small telescope, the ball of stars beside Antares is a soft spot of light. July is the best month to look for it.",
+    "from": "N6"
+   }
+  },
+  "Lyr": {
+   "lines": [
+    {
+     "text": "Vega is the brightest star of a small harp.",
+     "from": "N8"
+    },
+    {
+     "text": "Hermes made the first one from the shell of a tortoise,",
+     "from": "M"
+    },
+    {
+     "text": "with seven strings, and he sang as he tried them.",
+     "from": "M"
+    },
+    {
+     "text": "That evening he stole the cattle of Apollo.",
+     "from": "M"
+    },
+    {
+     "text": "Apollo was angry until he heard Hermes play,",
+     "from": "M"
+    },
+    {
+     "text": "and Hermes gave him the harp, and they became friends.",
+     "from": "M"
+    }
+   ],
+   "after": {
+    "text": "Vega was the pole star about 14,000 years ago, and in 12,000 years it will be the pole star again.",
+    "from": "N8"
+   }
+  },
+  "Cyg": {
+   "lines": [
+    {
+     "text": "Deneb is an Arabic word that means the tail.",
+     "from": "N7"
+    },
+    {
+     "text": "It is the tail of a swan with its wings spread.",
+     "from": "N7"
+    },
+    {
+     "text": "Ovid tells how a king named Cycnus became a swan.",
+     "from": "V"
+    },
+    {
+     "text": "His friend fell burning from the chariot of the sun,",
+     "from": "V"
+    },
+    {
+     "text": "and Cycnus wept for him beside the river",
+     "from": "V"
+    },
+    {
+     "text": "until his hair turned to gray feathers.",
+     "from": "V"
+    },
+    {
+     "text": "His neck grew long, and his feet grew webs.",
+     "from": "V"
+    },
+    {
+     "text": "Now he keeps to wide lakes, far from fire.",
+     "from": "V"
+    },
+    {
+     "text": "Albireo, his beak, is two stars, one gold and one blue.",
+     "from": "N7"
+    }
+   ],
+   "after": {
+    "text": "Far from city lights, you can see that the swan's neck lies along the Milky Way. A telescope parts the gold star from the blue.",
+    "from": "N7"
+   }
+  },
+  "Del": {
+   "lines": [
+    {
+     "text": "Arion, a harper, was sailing back to Corinth",
+     "from": "D"
+    },
+    {
+     "text": "when the crew planned to throw him over for his money.",
+     "from": "D"
+    },
+    {
+     "text": "He asked to sing one last time, and then he jumped.",
+     "from": "D"
+    },
+    {
+     "text": "A dolphin took him on its back and carried him to land.",
+     "from": "D"
+    },
+    {
+     "text": "He appeared before the crew as they were lying about him.",
+     "from": "D"
+    }
+   ],
+   "after": {
+    "text": "Herodotus wrote the story down. He says that a small bronze of a man on a dolphin stood at Tainaron, where Arion came ashore.",
+    "from": "D"
+   }
+  }
+ }
+}
