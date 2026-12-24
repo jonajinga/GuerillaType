@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Coming to Light (2026-12-24)
+
+- plans/coming-to-light.md. A game in which a picture comes up as its true story is typed: games/light.js, light-sheet.js, light-stories.js, light-day.js, light-sounds.js, and pages/coming-to-light-boot.js. Three ways to take shape (`preferences.lightWay`), and mistakes kept blurred if asked (`preferences.lightBlur`, off). The last frame is the picture's own file, which `npm run coming-to-light` compares point for point in each way.
+- Twenty stories, each line with its source in art/coming-to-light/sources.json and a second reader. The pictures are the library's, 960 px, in src/assets/img/coming-to-light/ (scripts/light-pictures.mjs).
+- The shell has `resting`: a round that is only being looked at is not paused. constellations-day.js gives its dealing to both games (`dealOfDay`). Today names the day's picture, and a credit in Settings links to its story.
+- The picture library: five of NASA's dates were the day a file was posted, and now are the day the picture was taken or released; four works are "Attributed to" their painter, as the museum has them.
+
 ## Release 894: one letter from the site's owner (2026-12-24)
 
 - The owner's few lines at the end of the welcome, and the letter that tells an older account it has the owner as a friend, said the same thing in two ways. They now share one wording (`ownerNote` in `src/assets/js/social/welcome.js`), without the "P.S." The owner, December 24, 2026: "yes join the version and drop ps". The inbox gate and the two service tests hold the new words.

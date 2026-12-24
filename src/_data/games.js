@@ -360,7 +360,7 @@ export default withPlaceIcons([
        holds that. */
     newest: true,
     url: "/practice/coming-to-light/",
-    icon: "picture",
+    icon: "comingtolight",
     rule: "Type a line about a picture, and the part it speaks of appears.",
     goal: "Type a picture's true story. Each line brings up a part of it, until the whole picture stands clear.",
     hook: "Type the true story of a picture, and it comes up out of blank paper, line by line.",
@@ -383,6 +383,7 @@ export default withPlaceIcons([
       "A wrong key is counted and not typed. A line with no wrong key leaves its part sharp, and one with a wrong key leaves it soft.",
       "After the last line the whole picture stands clear, for as long as you like. Press <kbd>Enter</kbd> to go on.",
       "The picture can take shape in three ways: both together, the darkroom, and part by part. The choice changes no rule.",
+      "Turn on Keep mistakes blurred, and the parts with a wrong key stay soft at the end, until you type their words again.",
       "The score is your speed from the first key to the last.",
       "Daily is one picture for everyone, and changes at midnight UTC.",
     ],

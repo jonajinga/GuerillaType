@@ -17,6 +17,11 @@
         compared, point by point, with the picture's own file drawn at the
         same size and nothing else. Nothing stands over it, nothing pauses
         over it, and it is still there twenty seconds later.
+    3b. Mistakes kept blurred: off at first. On, the parts of mistyped words
+        stay soft at the end, the end says in words how many, and to a screen
+        reader which; each typed again in its sentence clears its share; with
+        the last the picture is itself, point for point; one press shows it
+        clear without; and no key of it changes the score or what is kept.
      4. The three ways differ on the way there: a pale print or none, a part
         or the dark tones; the choice is kept, and both together comes first.
      5. Full screen shows the picture whole with its credit, and Close comes
@@ -60,7 +65,7 @@ for (const s of STORIES) {
   const stopped = blockedIn(text.join(" ").toLowerCase().split(/[^a-z']+/).filter(Boolean)); says(!(stopped && stopped.length), `the word filter: ${stopped}`);
   says(src.lines.length === text.length && src.lines.every((l, i) => l.text === text[i] && l.from && l.from.split(" ").every((k) => READ.works[k] && /^https:\/\//.test(READ.works[k].url) && READ.works[k].opened)), "each line as its source has it");
   says(/^\w+ \d+, \d{4}/.test(src.second || ""), "a second reader, and the day"); says(!!lib && lib.page === s.page, "the picture in the library, and its page");
-  for (const [f, most] of [[`${s.id}.avif`, 160000], [`${s.id}-320.avif`, 24000]]) { const p = resolve(ROOT, "src/assets/img/coming-to-light", f); says(existsSync(p) && statSync(p).size < most, f); }
+  for (const [f, most] of [[`${s.id}.avif`, 160000], ["list.avif", 400000]]) { const p = resolve(ROOT, "src/assets/img/coming-to-light", f); says(existsSync(p) && statSync(p).size < most, f); }
   chk(!bad.length, `${s.id}: ${s.lines.length} lines, each with its part, its source and a second reader`, bad.join("; "));
 }
 
@@ -88,7 +93,10 @@ if (B) {
 
   /* The sheet as it is seen, against the picture alone at the same place. */
   const last = async (view, scheme, id, way) => {
-    const at = `3. ${way}, ${view.width} px, ${scheme}`, p = await open(view, id, { colorScheme: scheme, way }); await begin(p); await tell(p, [1, 3]); await p.waitForTimeout(1600);
+    const p = await open(view, id, { colorScheme: scheme, way }); await begin(p); await tell(p, [1, 3]); await itself(p, `3. ${way}, ${view.width} px, ${scheme}`); return p;
+  };
+  const itself = async (p, at) => {
+    await p.waitForTimeout(1600);
     const box = await p.evaluate(() => { const i = document.querySelector(".gx-ctl__whole"), r = i.getBoundingClientRect(), s = document.getElementById("gx-stage").getBoundingClientRect(), over = [];
       for (let a = 1; a < 12; a++) for (let b = 1; b < 12; b++) { const e = document.elementFromPoint(r.left + r.width * a / 12, r.top + r.height * b / 12); if (e !== i && !(e && e.id === "gx-stage")) over.push(e ? e.className || e.tagName : "none"); }
       const c = getComputedStyle(i); return { x: r.left, y: r.top, width: r.width, height: r.height, src: i.src, over: [...new Set(over)], whole: r.left >= s.left - 1 && r.right <= s.right + 1 && r.top >= s.top - 1 && r.bottom <= s.bottom + 1, plain: c.opacity === "1" && c.filter === "none" && c.mixBlendMode === "normal", left: document.querySelectorAll(".gx-ctl__sheet canvas").length }; });
@@ -98,7 +106,24 @@ if (B) {
     const off = await p.evaluate(async ([a, b]) => { const px = async (s) => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data; }, [m, n] = [await px(a), await px(b)]; let most = 0, some = 0; for (let k = 0; k < m.length; k++) { const d = Math.abs(m[k] - n[k]); if (d > most) most = d; if (d > 2) some++; } return { most, some, of: m.length }; }, [seen.toString("base64"), alone.toString("base64")]);
     chk(off.of > 1e5 && off.some === 0, `${at}: the last frame is the picture itself, point for point`, JSON.stringify(off));
     chk(box.whole && box.plain && !box.over.length && box.left === 0, `${at}: it is whole, with nothing over it and nothing of the way left`, JSON.stringify(box));
-    return p;
+  };
+  const blurs = async (view, way) => {
+    const id = STORIES[0].id, p = await open(view, id, { way }), heard = [], at = `3b. ${way}, ${view.width} px`; await p.exposeFunction("__heard", (t) => { if (t && heard.at(-1) !== t) heard.push(t); });
+    await p.evaluate(() => { const l = document.getElementById("gx-live"); new MutationObserver(() => window.__heard(l.textContent.trim())).observe(l, { childList: true, subtree: true, characterData: true }); });
+    chk(await p.getAttribute("#gx-blur", "aria-checked") === "false", `${at}: the option starts off`); await p.click("#gx-blur"); chk(await p.getAttribute("#gx-blur", "aria-checked") === "true", `${at}: and turns on`);
+    await begin(p); const L = STORIES[0].lines.map((l) => l[1]), w = (i) => L[i].split(" ");
+    for (let i = 0; i < L.length; i++) { const s = w(i); if (i === 1) { await p.keyboard.type(`#${s[0]} `, { delay: 2 }); await p.keyboard.type(`#${s.slice(1).join(" ")}`, { delay: 2 }); } else if (i === 2) { await p.keyboard.type(`${s.slice(0, -1).join(" ")} #${s.at(-1)}`, { delay: 2 }); } else await p.keyboard.type(L[i], { delay: 2 }); }
+    await p.waitForTimeout(1500); const seen = () => p.evaluate(() => ({ said: document.querySelector(".gx-ctl__left").textContent, shown: !document.querySelector(".gx-ctl__left").hidden && document.querySelector(".gx-ctl__left").offsetParent !== null, left: window.__ttGame.snapshot().left, soft: [...document.querySelectorAll(".gx-ctl__sheet canvas")].filter((c) => c.style.visibility === "visible" && c.nextElementSibling && c.nextElementSibling.tagName === "CANVAS" && c.width < c.nextElementSibling.width && Number(c.nextElementSibling.style.opacity) < 1).map((c) => Number(c.nextElementSibling.style.opacity)), whole: !!document.querySelector(".gx-ctl__whole[data-on]"), fix: document.querySelector('[data-ctl="fix"]').textContent }));
+    const a = await seen(), want = [w(1)[0], w(1)[1], w(2).at(-1)];
+    chk(a.said === "3 words still blurred" && a.shown && a.fix === "Correct 3 words" && a.left.join() === want.join() && a.soft.length === 2 && !a.whole, `${at}: two parts are left soft, and the end says how many words`, JSON.stringify(a));
+    chk(heard.some((t) => /^The story is told\. 3 words still blurred: /.test(t) && want.every((x) => t.includes(x))), `${at}: a screen reader hears which`, heard.at(-1));
+    const tally = () => p.evaluate(() => { const s = window.__ttGame.snapshot(); return [s.typedMs, s.clears.join(), document.getElementById("gx-end").hidden].join("|"); }), t0 = await tally();
+    await p.keyboard.press("Enter"); await p.waitForTimeout(200); const now = await p.evaluate(() => document.querySelector(".gx-sbs__now").textContent.trim()); chk(now === L[1], `${at}: a word comes back in its sentence`, now);
+    await p.keyboard.type(`x${w(1)[0]}`, { delay: 3 }); await p.waitForTimeout(400); const b = await seen(); chk(b.left.length === 2 && b.soft.includes(0.5), `${at}: one of a line's two words brings its part half clear`, JSON.stringify(b.soft));
+    await p.keyboard.type(w(1)[1], { delay: 3 }); await p.waitForTimeout(200); await p.keyboard.type(w(2).at(-1), { delay: 3 }); chk(t0 === await tally(), `${at}: the going back changes neither the time nor the clear lines`); await itself(p, `${at}, put right`);
+    await p.keyboard.press("Enter"); await p.waitForFunction(() => !document.getElementById("gx-end").hidden, null, { timeout: 5000 }); const e = await p.evaluate(async () => { const { getActive } = await import("/assets/js/profiles.js"); return [getActive().gameStats.comingtolight, document.getElementById("gx-end-stats").textContent]; }); chk(e[0].figures[id].c === L.length - 2 && e[1].includes(`${L.length - 2} of ${L.length}`), `${at}: what is kept is what was typed the first time`, JSON.stringify(e));
+    await p.waitForTimeout(1500); await p.click("#gx-again"); await p.waitForFunction(() => window.__ttGame.state === "play" && window.__ttGame.snapshot().ready, null, { timeout: 30000 }); await tell(p, [0]); await p.waitForTimeout(500); await p.click('[data-ctl="see"]'); await itself(p, `${at}, See it clear`);
+    chk(!p.errors.length, `${at}: no error`, p.errors.join()); await p.context().close();
   };
   const stays = async () => {
     const p = await last({ width: 1440, height: 900 }, "light", STORIES[0].id, "both"); await p.evaluate(() => { window.dispatchEvent(new Event("blur")); document.getElementById("game-input").blur(); }); await p.waitForTimeout(19000);
@@ -154,7 +179,7 @@ if (B) {
   console.log("\nIn a browser");
   const id = STORIES.map((s) => s.id), one = (v, c, i, w) => async () => { const p = await last(v, c, i, w); chk(!p.errors.length, `   no error in ${w}`, p.errors.join()); await p.context().close(); };
   const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
-  const jobs = [stays, enters, ways, daily, one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2])];
+  const jobs = [stays, enters, ways, daily, () => blurs(D, "both"), () => blurs(M, "darkroom"), one(D, "dark", id[1], "darkroom"), one(D, "light", id[2], "parts"), one(M, "light", id[1], "both"), one(M, "dark", id[2], "darkroom"), one(M, "light", id[0], "parts"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 640 }), () => fits(D), () => flash(D, "both", id[0]), () => flash(M, "darkroom", id[1]), () => flash(M, "parts", id[2])];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }
