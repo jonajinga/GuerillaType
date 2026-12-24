@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The race chart's scale says no more than four speeds (2026-12-24)
+
+- Every line of the scale is still drawn; past four, every other one has its figure. The replay page's words changed with the speeds of the race before. No entry in What's new. `race-chart` holds it over every pair of speeds from 10 to 160.
+
 ## Release 886d: Lo-fi and Quiet piano keep to the clock (2026-12-24)
 
 - Cloudflare Pages answers a request for part of a file with the whole of it, and a browser cannot start such a file in the middle. So on the live site, from release 797 on, the two stations made of the site's own pieces began each piece at 0:00, and music did not go on from its place over a link. Pieces on the data host were never touched by it.
