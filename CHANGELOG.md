@@ -2,9 +2,21 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: the picture library's second batch (2026-12-24)
+## Release 894: one letter from the site's owner (2026-12-24)
+
+- The owner's few lines at the end of the welcome, and the letter that tells an older account it has the owner as a friend, said the same thing in two ways. They now share one wording (`ownerNote` in `src/assets/js/social/welcome.js`), without the "P.S." The owner, December 24, 2026: "yes join the version and drop ps". The inbox gate and the two service tests hold the new words.
+
+## Release 893: a fox, an owl, and a flashlight (2026-12-24)
+
+- Physics' fifth unit, Light, for age 11 and up (art/stories/light.mjs, art/subjects/physics-light.mjs). Twelve lines, six terms, and six questions, from eleven pages of two public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-light.md). The angles at the mirror, the water, and the prism are drawn to measure.
+
+## Release 892: the picture library's second batch (2026-12-24)
 
 - plans/background-pictures.md, phase 3: 254 pictures, 137 from the Met and 117 from the Getty, so the library holds 717. A new kind, Early photographs, takes the brown and gray ones of both batches; each keeps words for what it shows (`words`), for the search. dayPlan takes a set of rare names, and names one at most one day in any five. An entry about the library alone says `library: true` and is left out of a build with no data host. The files go up with `npm run r2-sync` before the site ships.
+
+## Release 891: a frog who makes waves (2026-12-24)
+
+- Physics' fourth unit, Waves, for age 11 and up (art/stories/waves.mjs, art/subjects/physics-waves.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-waves.md). The water, the ropes, and the dots of the air are drawn to measure.
 
 ## Release 890: 47 more books, 1,900 in all (2026-12-24)
 
