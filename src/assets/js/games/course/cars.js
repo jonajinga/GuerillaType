@@ -7,6 +7,7 @@
    A car faces right; its ground is y 0 and its middle x 0. What does not
    move is kept as two pictures, one behind the driver and one before. */
 import { figure } from "../fire-figures.js";
+import "../fire-figures-more.js"; // the creatures no night of the fire uses yet
 import { shade, poly } from "../scenery/kit.js";
 import { kept, headOf, headOn, furOf, css, mix, TAU } from "./paint.js";
 

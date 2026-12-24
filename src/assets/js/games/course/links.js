@@ -15,6 +15,7 @@ import { pine, tree, person, suited, poly, shade } from "../scenery/kit.js";
 import { lighthouse, BOATS, faraway } from "../scenery/parts.js";
 import { rock, tuft, flower, fern } from "../scenery/woods.js";
 import { drawFigure } from "../fire-figures.js";
+import "../fire-figures-more.js"; // the creatures no night of the fire uses yet
 import { light, plane, sheet, sprite, skyOn, canvas, css, mix, mulberry32, TAU } from "./paint.js";
 import { peaks, mesa, stoneArch, saguaro, chalet, ground } from "./lands.js";
 import { makeGolfer } from "./golfer.js";
@@ -156,16 +157,22 @@ export function createLinks(host, { own, reduced = false }) {
   function flag(o) { const [x, y] = o.cup, t = reduced ? 0.4 : st.t, wd = 0.5 + 0.5 * o.wind, k = (q) => css(o.L.paint(q)); g.strokeStyle = k("#fff8e8"); g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + 0.5); g.lineTo(x, y - 58); g.stroke(); g.fillStyle = css(mix(o.L.paint("#d8382c"), "#ff5a44", 0.35)); g.beginPath(); g.moveTo(x, y - 58); const n = 8; for (let i = 1; i <= n; i++) { const e = i / n; g.lineTo(x + e * 31 * wd, y - 58 + e * 7 + Math.sin(t * (3 + wd * 5) - e * 5) * 3.4 * e + (1 - wd) * e * 16); } for (let i = n; i >= 0; i--) { const e = i / n; g.lineTo(x + e * 31 * wd, y - 38 - e * 6 + Math.sin(t * (3 + wd * 5) - e * 5) * 3.4 * e + (1 - wd) * e * 18); } g.fill(); }
   function ballAt(x, y, r) { g.fillStyle = "#c9b9b0"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x - r * 0.12, y - r * 0.14, r * 0.86, 0, TAU); g.fill(); }
 
+  /* Many points of one color, filled as one shape: a key repaints them all. */
+  const spots = (all, color, r) => { if (!all.length) return; g.fillStyle = color; g.beginPath(); for (const q of all) { const m = r(q); g.moveTo(q[0] + m, q[1]); g.arc(q[0], q[1], m, 0, TAU); } g.fill(); };
+
   function line(o) {
     const n = st.n || 1, to = st.land || o.cup, off = (i) => { const a = st.dots[i]; return a ? a.off : 0; };
     if (st.hit < 0) {
       /* what is still to be typed: a faint path to where it now would fall */
-      for (let i = Math.max(1, st.dots.length + 1); i <= n; i++) { const [x, y] = pointAt(o, i / n, to); g.fillStyle = "rgba(24,22,40,.34)"; g.beginPath(); g.arc(x, y, 2.7, 0, TAU); g.fill(); g.fillStyle = "rgba(255,255,255,.92)"; g.beginPath(); g.arc(x, y, 1.5, 0, TAU); g.fill(); }
+      const rest = []; for (let i = Math.max(1, st.dots.length + 1); i <= n; i++) rest.push(pointAt(o, i / n, to));
+      spots(rest, "rgba(24,22,40,.34)", () => 2.7); spots(rest, "rgba(255,255,255,.92)", () => 1.5);
       const pulse = 0.5; g.lineWidth = 2; g.strokeStyle = "rgba(20,18,28,.55)"; g.beginPath(); g.ellipse(to[0], to[1], 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.strokeStyle = st.over ? "#ffd28a" : "#ffffff"; if (st.over) g.setLineDash([6, 4]); g.beginPath(); g.ellipse(to[0], to[1] - 1, 14 + pulse * 3, 4.6 + pulse, 0, 0, TAU); g.stroke(); g.setLineDash([]);
     }
     /* what is typed: a thread, and a point for each key */
     if (st.dots.length > 1) { for (const [lw, c] of [[5.4, "rgba(20,18,28,.4)"], [2.4, "#fff6de"]]) { g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); g.moveTo(...o.ball0); for (let i = 0; i < st.dots.length; i++) g.lineTo(...pointAt(o, (i + 1) / n, to, off(i))); g.stroke(); } }
-    st.dots.forEach((d, i) => { if (!d) return; const [x, y] = pointAt(o, (i + 1) / n, to, d.off), e = (i + 1) / n, pop = reduced || i < st.dots.length - 1 ? 0 : Math.max(0, 1 - (st.t - d.born) / 0.12), r = (d.space ? 4.2 : 2.9) * (1 - e * 0.35) + pop * 2.6; g.fillStyle = "rgba(20,18,28,.5)"; g.beginPath(); g.arc(x, y, r + 1.3, 0, TAU); g.fill(); g.fillStyle = st.flown * n > i ? "#ffd86b" : "#ffffff"; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (d.kink) { g.strokeStyle = "#141218"; g.lineWidth = 4.6; cross(x, y, 6); g.strokeStyle = "#ff8a62"; g.lineWidth = 2.4; cross(x, y, 6); } });
+    const typed = []; st.dots.forEach((d, i) => { if (!d) return; const e = (i + 1) / n, pop = reduced || i < st.dots.length - 1 ? 0 : Math.max(0, 1 - (st.t - d.born) / 0.12); typed.push([...pointAt(o, e, to, d.off), (d.space ? 4.2 : 2.9) * (1 - e * 0.35) + pop * 2.6, st.flown * n > i, d.kink]); });
+    spots(typed, "rgba(20,18,28,.5)", (q) => q[2] + 1.3); spots(typed.filter((q) => q[3]), "#ffd86b", (q) => q[2]); spots(typed.filter((q) => !q[3]), "#ffffff", (q) => q[2]);
+    for (const [x, y] of typed.filter((q) => q[4])) { g.strokeStyle = "#141218"; g.lineWidth = 4.6; cross(x, y, 6); g.strokeStyle = "#ff8a62"; g.lineWidth = 2.4; cross(x, y, 6); }
     if (st.bad != null && st.hit < 0) { const [x, y] = pointAt(o, (st.bad + 1) / n, to), j = reduced ? 0 : Math.sin(st.t * 50) * 3 * st.shake; g.strokeStyle = "#141218"; g.lineWidth = 7; cross(x + j, y, 9); g.strokeStyle = "#ff8a62"; g.lineWidth = 3.6; cross(x + j, y, 9); }
   }
   const cross = (x, y, r) => { g.lineCap = "round"; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); };

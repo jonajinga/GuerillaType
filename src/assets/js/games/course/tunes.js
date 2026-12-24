@@ -10,11 +10,21 @@ const N = (s) => 220 * 2 ** (s / 12);
 const CHORDS = [[5, 9, 12, 17, 21, 24], [2, 5, 9, 14, 17, 21], [-2, 2, 5, 10, 14, 17], [0, 4, 7, 12, 16, 19]];
 const RUN = [0, 2, 3, 1, 4, 3, 2, 5, 3, 4, 2, 1];
 
+/* The noise and the echo, reckoned once while a round loads: made at the first
+   key, they held it up. */
+let made = null;
+function raw() {
+  if (made) return made; const RATE = 48000, hush = new Float32Array(RATE * 2); for (let i = 0; i < hush.length; i++) hush[i] = Math.random() * 2 - 1;
+  const echo = [0, 1].map(() => { const d = new Float32Array(Math.floor(RATE * 1.3)); let low = 0; for (let i = 0; i < d.length; i++) { const t = i / RATE; low += (Math.random() * 2 - 1 - low) * (0.08 + 0.5 * Math.exp(-t * 4)); d[i] = low * Math.exp(-t * 4.4) * Math.min(1, t * 90); } return d; });
+  return (made = { hush, echo });
+}
+
 /* `bus`: the shell's (games/sounds.js), which gives the context and where
    sounds go, under the site's switch and volume, or null while none may play.
    Left out, the sound has a context of its own, for a page by itself. */
 export function createTunes({ level = 0.32, bus = null } = {}) {
   let c = null, out, dry, wet, noise, ground = null, live = 0, on = true, n = 0, chord = 0, words = 0;
+  raw();
   function make() {
     if (bus) { const to = bus(); if (!to) return false; if (c === to.c) return true; c = to.c; lay(to.out, 1); return true; }
     if (c) return true; const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
@@ -24,9 +34,10 @@ export function createTunes({ level = 0.32, bus = null } = {}) {
   function lay(to, loud) {
     out = c.createGain(); out.gain.value = loud; const lim = c.createDynamicsCompressor(); lim.threshold.value = -16; lim.ratio.value = 8; lim.attack.value = 0.003; lim.release.value = 0.16; lim.connect(out); out.connect(to);
     dry = c.createGain(); dry.connect(lim); wet = c.createGain(); wet.gain.value = 0.32;
-    noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    const len = Math.floor(c.sampleRate * 1.3), air = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = air.getChannelData(ch); let low = 0; for (let i = 0; i < len; i++) { const t = i / c.sampleRate; low += (Math.random() * 2 - 1 - low) * (0.08 + 0.5 * Math.exp(-t * 4)); d[i] = low * Math.exp(-t * 4.4) * Math.min(1, t * 90); } }
-    const con = c.createConvolver(); con.buffer = air; dry.connect(con); con.connect(wet); wet.connect(lim);
+    const { hush, echo } = raw(), len = Math.min(echo[0].length, Math.floor(c.sampleRate * 1.3)), air = c.createBuffer(2, len, c.sampleRate);
+    noise = c.createBuffer(1, hush.length, c.sampleRate); noise.copyToChannel(hush, 0); for (const ch of [0, 1]) air.copyToChannel(echo[ch].subarray(0, len), ch);
+    /* The echo joins a moment after the first note, so that note is not late. */
+    const con = c.createConvolver(); con.connect(wet); wet.connect(lim); setTimeout(() => { con.buffer = air; dry.connect(con); }, 250);
   }
   const pan = (x) => { if (!x || !c.createStereoPanner) return dry; const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, x)); p.connect(dry); return p; };
   const env = (at, a, d, peak, x) => { const g = c.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + d); g.connect(pan(x)); return g; };

@@ -129,15 +129,18 @@ export default {
       api.hud("par", String(text.length));
       api.hud("over", overText(overSoFar()));
     }
-    let cells = [], bad = null;
+    let cells = [], bad = null, seen = 0;
     function layText() {
       textEl.innerHTML = text.map((ch) => `<span class="gx-golf__c${ch === " " ? " is-space" : ""}">${esc(ch)}</span>`).join("");
       cells = [...textEl.children];
+      seen = 0;
       bad = document.createElement("span");
       bad.className = "gx-golf__c is-bad";
     }
     function paintText() {
-      cells.forEach((c, i) => { c.classList.toggle("is-done", i < pos); c.classList.toggle("is-cur", i === pos && err === null); });
+      /* Only the cells between the last place and this one can have changed. */
+      for (let i = Math.min(pos, seen); i <= Math.max(pos, seen); i++) if (cells[i]) { cells[i].classList.toggle("is-done", i < pos); cells[i].classList.toggle("is-cur", i === pos && err === null); }
+      seen = pos;
       if (err === null || !cells[pos]) { bad.remove(); return; }
       bad.textContent = err === " " ? "\u00a0" : err;
       if (bad.nextSibling !== cells[pos]) cells[pos].before(bad);
