@@ -140,8 +140,8 @@ const pageJs = read("src/assets/js/pages/dialogue-page.js");
 const css = read("src/assets/css/partials/pages/quotes.css");
 const dlgCss = css.slice(css.indexOf("/* The dialogue page"));
 const tpl = read("src/dialogue.njk");
-chk(!/…|\.\.\.|\\u2026/.test(pageJs.replace(/\/\*[\s\S]*?\*\//g, "")) && !/text-overflow|line-clamp|white-space:\s*nowrap/.test(dlgCss) && dlgCss.length > 100,
-  "the page adds no ellipsis, and its styles cut no text (text-overflow, line clamp, nowrap)");
+chk(!/…|\.\.\.|\\u2026/.test(pageJs.replace(/\/\*[\s\S]*?\*\//g, "").replaceAll('"Loading…"', "")) && !/text-overflow|line-clamp|white-space:\s*nowrap/.test(dlgCss) && dlgCss.length > 100,
+  "the page adds no ellipsis but in Loading, and its styles cut no text (text-overflow, line clamp, nowrap)");
 
 console.log("\nB2. A piece of a long paragraph (release 266)");
 /* A paragraph too long for one test is typed in pieces ("c.p.1B:k"):
