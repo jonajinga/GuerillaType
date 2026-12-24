@@ -55,11 +55,17 @@ export function pickOfDay(names, day, skip) {
 }
 /* The pictures of `count` days from `from`, none shown twice within
    `apart` days (or half the list, when it is short). Always counted from
-   the first day, so every build agrees about a day. */
+   the first day, so every build agrees about a day. A picture in `rare`
+   (the early photographs) comes at most one day in any five. */
+export const RARE_KIND = "photographs", RARE_DAYS = 5;
 export const FIRST_DAY = Math.round(Date.UTC(2026, 11, 1) / 864e5);
-export function dayPlan(names, from, count, apart = 120) {
+export function dayPlan(names, from, count, apart = 120, rare = new Set()) {
   const gap = Math.min(apart, Math.floor(names.length / 2)), all = [];
-  for (let d = FIRST_DAY; d < from + count; d++) all.push(pickOfDay(names, d, new Set(gap ? all.slice(-gap) : [])));
+  for (let d = FIRST_DAY; d < from + count; d++) {
+    const skip = new Set(gap ? all.slice(-gap) : []);
+    if (all.slice(1 - RARE_DAYS).some((n) => rare.has(n))) for (const n of rare) skip.add(n);
+    all.push(pickOfDay(names, d, skip));
+  }
   return all.slice(Math.max(0, from - FIRST_DAY));
 }
 /* The picture a plan names for a day. A day the plan does not reach (a

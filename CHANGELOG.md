@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 892: the picture library's second batch (2026-12-24)
+
+- plans/background-pictures.md, phase 3: 254 pictures, 137 from the Met and 117 from the Getty, so the library holds 717. A new kind, Early photographs, takes the brown and gray ones of both batches; each keeps words for what it shows (`words`), for the search. dayPlan takes a set of rare names, and names one at most one day in any five. An entry about the library alone says `library: true` and is left out of a build with no data host. The files go up with `npm run r2-sync` before the site ships.
+
 ## Release 891: a frog who makes waves (2026-12-24)
 
 - Physics' fourth unit, Waves, for age 11 and up (art/stories/waves.mjs, art/subjects/physics-waves.mjs). Twelve lines, six terms, and six questions, from six pages of three public bodies, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-waves.md). The water, the ropes, and the dots of the air are drawn to measure.
