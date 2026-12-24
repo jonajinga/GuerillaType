@@ -238,10 +238,10 @@ const jobs = {
   async still() {
     console.log("\n## 8. Reduced motion");
     const { ctx, p, errors } = await open({ reduced: true });
-    await go(p); await typist(p, { wpm: 60, rate: 6 }); let sparks = 0, rockets = 0;
-    for (let i = 0; i < 12; i++) { await p.waitForTimeout(250); const s = await snap(p); sparks += s.sparks; rockets += s.rockets; }
+    await go(p); await typist(p, { wpm: 60, rate: 6 }); let flying = 0;
+    for (let i = 0; i < 12; i++) { await p.waitForTimeout(250); const s = await snap(p); flying += s.flying; }
     const s = await snap(p); await p.evaluate(() => { window.__gtTyping = false; window.__ttGameRate = 12; }); await p.waitForTimeout(1500); const t = await snap(p);
-    chk(sparks === 0 && rockets === 0 && s.people === Math.ceil(Math.ceil(s.crowd) / 2) && t.people < s.people, "nothing flies, and the crowd changes at once with the number", JSON.stringify([s.people, s.crowd, t.people, t.crowd]));
+    chk(flying === 0 && s.people === Math.ceil(Math.ceil(s.crowd) / 2) && t.people < s.people, "nothing flies, and the crowd changes at once with the number", JSON.stringify([s.people, s.crowd, t.people, t.crowd]));
     chk(!errors.length, "no console errors", errors.join(" | "));
     await ctx.close();
   },

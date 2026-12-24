@@ -49,7 +49,10 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   const planes = def.planes.map((pl, i) => ({ ...pl, base: paint(pl, false, i), bare: L.night && !pl.dark ? paint(pl, true, i) : null }));
 
   /* ---- the light of the bursts ---- */
-  const lw = Math.max(40, Math.round(w / 8)), lh = Math.max(30, Math.round(h / 8)), pool = canvas(lw, lh), pc = pool.getContext("2d"), now = canvas(lw, lh), nc = now.getContext("2d"), tmp = canvas(w * 0.75, h * 0.75), tc = tmp.getContext("2d");
+  const lw = Math.max(40, Math.round(w / 8)), lh = Math.max(30, Math.round(h / 8)), pool = canvas(lw, lh), pc = pool.getContext("2d"), now = canvas(lw, lh), nc = now.getContext("2d");
+  /* The lit picture is worked out at half size, and only from the top of the
+     tallest thing down: the sky over it has nothing to light. */
+  const HALF = 0.5, over = Math.max(0, Math.floor(h - Math.max(1, ...planes.filter((pl) => pl.bare).map((pl) => (pl.up || 0) + pl.base.top)) * S)), tmp = canvas(w * HALF, (h - over) * HALF), tc = tmp.getContext("2d");
   let lit = 0, lights = [];
   /* The place takes the light slowly and gives it up more slowly still. A
      quick show would otherwise make every wall blink, which is a danger to
@@ -91,15 +94,14 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
      The bare planes of a pass are kept as one picture, made again twice a
      second, since they drift by less than a pixel in that time. */
   const wets = planes.findIndex((pl) => pl.water), runs = (wets > 0 ? [[0, wets - 1], [wets, planes.length - 1]] : [[0, planes.length - 1]]).map(([from, to]) => ({ from, to, at: -9, cv: null }));
-  const k1 = tmp.width / w;
   function shine(g, i, t) {
     const run = runs.find((v) => v.to === i); if (!run || !planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) return;
     if (!run.cv) run.cv = canvas(tmp.width, tmp.height);
-    if (t - run.at > 0.5 || t < run.at) { run.at = t; const c = run.cv.getContext("2d"); c.clearRect(0, 0, tmp.width, tmp.height); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, k1); }
+    if (t - run.at > 0.5 || t < run.at) { run.at = t; const c = run.cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tmp.width, tmp.height); c.translate(0, -over * HALF); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, HALF); }
     tc.globalCompositeOperation = "copy"; tc.drawImage(run.cv, 0, 0);
-    tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, 0, tmp.width, tmp.height);
+    tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, (over / h) * lh, lw, lh * (1 - over / h), 0, 0, tmp.width, tmp.height);
     tc.globalCompositeOperation = "destination-in"; tc.drawImage(run.cv, 0, 0);
-    g.globalCompositeOperation = "lighter"; g.drawImage(tmp, 0, 0, w, h); g.globalCompositeOperation = "source-over";
+    g.globalCompositeOperation = "lighter"; g.drawImage(tmp, 0, over, w, h - over); g.globalCompositeOperation = "source-over";
   }
 
   /* One frame of the ground. `under` are the canvases behind it (the sky,
@@ -148,21 +150,32 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   }
   /* The water: what stands over its line, upside down, in bands that sway
      more the nearer they are. */
-  /* A canvas drawn into itself is copied whole each time, so water and wet
-     stones cut their bands from one copy of it (Star by Star's finding). */
-  let still = null;
-  function copyOf(self) {
-    still ||= document.createElement("canvas"); if (still.width !== self.width || still.height !== self.height) { still.width = self.width; still.height = self.height; }
-    const c = still.getContext("2d"); c.globalCompositeOperation = "copy"; c.drawImage(self, 0, 0); return still;
+  /* What stands over the water, or behind wet stones, for the bands to be cut
+     from. Never read off the canvas being drawn: that waits for all of it to
+     be painted, which was most of a frame's cost on a machine with no
+     graphics chip. It is the planes as painted, kept at half size, and the
+     light that is on them. */
+  const mirrors = new Map();
+  function mirrorOf(i, air = []) {
+    let m = mirrors.get(i);
+    if (!m) {
+      m = { still: canvas(w * 0.5, h * 0.5), now: canvas(w * 0.5, h * 0.5) }; mirrors.set(i, m);
+      const c = m.still.getContext("2d"); for (let q = 0; q <= i; q++) if (!planes[q].water || q < i) put(c, planes[q], planes[q].base.cv, 0, 0.5);
+    }
+    if (!lit && !air.length) return m.still;
+    const c = m.now.getContext("2d"), W2 = m.now.width, H2 = m.now.height;
+    c.globalCompositeOperation = "copy"; c.globalAlpha = air.length ? 0.76 : 1; c.drawImage(m.still, 0, 0); c.globalCompositeOperation = "lighter"; if (lit) c.drawImage(tmp, 0, over * 0.5, W2, H2 - over * 0.5);
+    /* The shells, brighter in the water than the houses are. */
+    c.globalAlpha = L.night ? 1 : 0.5; if (!L.night) c.globalCompositeOperation = "destination-over"; for (const img of air) c.drawImage(img, 0, 0, W2, H2); c.globalAlpha = 1; return m.now;
   }
   function reflect(g, plane, t, under, dx) {
     const top = h - plane.water * S, deep = h - top; if (deep < 4) return;
     const sky = g.createLinearGradient(0, top, 0, h); sky.addColorStop(0, css(mix(L.sky[2], L.haze, 0.35))); sky.addColorStop(1, css(mix(L.sky[0], "#0d2030", L.night ? 0.3 : 0.12))); g.fillStyle = sky; g.fillRect(0, top, w, deep);
-    const self = copyOf(g.canvas), kx = self.width / w, ky = self.height / h, n = Math.max(10, Math.min(26, Math.round(deep / 5)));
-    for (const img of [...under.slice(1), self]) for (let i = 0; i < n; i++) {
-      const p = i / n, y = top + p * deep, tallest = Math.min(top, deep * (1.5 + 1.2 * (img === self ? 0.4 : 1))), from = top - ((i + 1) / n) * tallest, sway = reduced ? 0 : (Math.sin(t * 1.6 + i * 0.8) * (0.8 + p * 5) + Math.sin(t * 0.7 + i * 1.9) * p * 5) * S, sx = img.width / w, sy = img.height / h;
-      g.globalAlpha = (img === self ? 0.66 : L.night ? 0.9 : 0.42) * (1 - p * 0.42); if (img !== self && L.night) g.globalCompositeOperation = "lighter";
-      g.drawImage(img, 0, Math.max(0, from) * sy, img.width, (tallest / n) * sy, sway, y, w, deep / n + 0.7); g.globalCompositeOperation = "source-over";
+    const self = mirrorOf(planes.indexOf(plane), under.slice(1)), sy = self.height / h, n = Math.max(10, Math.min(26, Math.round(deep / 5))), tallest = Math.min(top, deep * 2.3);
+    for (let i = 0; i < n; i++) {
+      const p = i / n, sway = reduced ? 0 : (Math.sin(t * 1.6 + i * 0.8) * (0.8 + p * 5) + Math.sin(t * 0.7 + i * 1.9) * p * 5) * S;
+      g.globalAlpha = 0.88 * (1 - p * 0.42);
+      g.drawImage(self, 0, Math.max(0, top - ((i + 1) / n) * tallest) * sy, self.width, (tallest / n) * sy, sway, top + p * deep, w, deep / n + 0.7);
     }
     g.globalAlpha = 1;
     if (L.stars > 0.3 || L.hour === "day") { const mx = w * (def.moon ? def.moon[0] : 0.8); g.strokeStyle = "rgba(244,239,220,.5)"; g.lineCap = "round"; for (let i = 0; i < 22; i++) { const p = i / 22, l = (3 + p * 15) * S * (0.4 + Math.abs(Math.sin((reduced ? 0 : t) * 1.4 + i * 2.3))); g.globalAlpha = 0.75 * (1 - p * 0.75); g.lineWidth = (0.8 + p * 1.4) * S; g.beginPath(); g.moveTo(mx - l + Math.sin(i * 5) * 5 * S, top + 3 + p * deep); g.lineTo(mx + l + Math.sin(i * 5) * 5 * S, top + 3 + p * deep); g.stroke(); } g.globalAlpha = 1; }
@@ -171,7 +184,7 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   }
   /* Wet stones: a faint, broken image of what stands behind them. */
   function wet(g, plane, under, dx) {
-    const top = h - plane.wet.from * S, deep = plane.wet.from * S, self = copyOf(g.canvas), n = Math.max(6, Math.min(12, Math.round(deep / 5))), much = plane.wet.much * (weather === "rain" ? 2 : 1);
+    const top = h - plane.wet.from * S, deep = plane.wet.from * S, self = mirrorOf(planes.indexOf(plane)), n = Math.max(6, Math.min(12, Math.round(deep / 5))), much = plane.wet.much * (weather === "rain" ? 2 : 1);
     g.globalCompositeOperation = "lighter";
     for (let i = 0; i < n; i++) { const p = i / n; g.globalAlpha = much * (1 - p * 0.7) * (i % 3 ? 1 : 0.55); g.drawImage(self, 0, (top - ((i + 1) / n) * deep * 1.9) * (self.height / h), self.width, ((deep * 1.9) / n) * (self.height / h), ((i * 37) % 5) - 2, top + p * deep, w, deep / n); }
     g.globalAlpha = 1; g.globalCompositeOperation = "source-over";

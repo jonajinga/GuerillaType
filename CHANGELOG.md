@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-shells: Fireworks on a new stage (2026-12-24)
+
+- The owner: "world class/best in class/sky is the limit fireworks effects too with tons of available variations", "world class/best in class backgrounds/houses etc.", and, of the pictures, "fireworks all pass".
+- games/fireworks-show.js is what the game now talks to: throw, fizz, release, finale, each with a seed, so Watch it again gives the same show at another size. It plays on games/fireworks-stage.js: the shared shell engine (fx/shell-sky.js) before a place drawn in planes and lit by what is open (games/scenery/). fireworks-sky.js and fireworks-places.js are gone.
+- games/fireworks-shells.js holds the 77 shells and ground pieces, and which word sends which. The twelve shells of the end card are sent by no word until they are earned. A clean line burns a piece on the ground, and every third one the line's longest word.
+- After the typed finale comes a great one made from the show's own words, about 20 seconds. The score is already made, so Enter or See the score ends it at once.
+- Only the place being played is fetched; Endless fetches the next one in its rest.
+- The sound is the shells' own (fx/shell-sound.js), played into the games' own bus, so the Game sounds switch and volume rule it. A sound is handed over a quarter of a second ahead at most, so a pause stops both.
+- Nothing flashes more than three times in a second. New gate: fireworks-flash plays the game itself with a scripted typist and counts with scripts/lib/flash.mjs.
+- Gates: fireworks and fireworks-endless know the new stage; fireworks also holds that every shell can be sent and none of the twelve before its time.
+
 ## Release 835: how traits pass from parent to child (2026-12-23)
 
 - Biology's fifth unit, Heredity, for age 14 and up (art/stories/heredity.mjs, art/subjects/biology-heredity.mjs). Nine sentences, six terms, and six questions, read five times by somebody who had not written them, and signed (notes/boards/stories/unit-heredity.md). Approved by the coordinating session in the owner's place.
