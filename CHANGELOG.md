@@ -6,6 +6,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - plans/background-pictures.md, phase 3: 254 pictures, 137 from the Met and 117 from the Getty, so the library holds 717. A new kind, Early photographs, takes the brown and gray ones of both batches; each keeps words for what it shows (`words`), for the search. dayPlan takes a set of rare names, and names one at most one day in any five. An entry about the library alone says `library: true` and is left out of a build with no data host. The files go up with `npm run r2-sync` before the site ships.
 
+## Release 872: a farmer with a goat's tail (2026-12-24)
+
+- A third subject, Writing well, and its first unit, The sentence, for age 11 and up (art/stories/sentence.mjs, art/subjects/writing-sentence.mjs). Twelve lines, five terms, and six questions, from the 1918 text of one book, read against it by somebody who had not written them, and signed (notes/boards/stories/unit-the-sentence.md). Approved by the coordinating session in the owner's place.
+- A line may be a sentence mended (src/assets/js/story/mend.js): the one at fault stands over it, its fault underlined, and is said to a screen reader with its marks by name.
+- A question may be answered with a whole sentence, whose marks and capitals count (`mend` in src/assets/js/story/check.js). One that is not known is shown a right one, is not called wrong, and is not counted.
+- The courses gate allows the book's one address, for this subject alone, and has a part G for all of this.
+
 ## Release 871: fewer words in Settings, duels, and groups (2026-12-24)
 
 - The second release of `plans/fewer-words.md`. A line that repeats its title, its button, or the page above it is gone; the choices of a setting have short names, with what they do in the guide; and one line stands for the thirteen that told of a live race that could not open.
@@ -209,6 +216,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Everything that loops is a layer moved or faded, and it stops out of view and on a hidden page. A device where more than a quarter of 60 frames come late has the scene still for that visit.
 - The count of people online stands under the closing line at every width. A background picture's halo no longer reaches the footer, which has a ground of its own.
 - New gate `footer`. `online` and `bottom-bar` follow the new places. The calm ceilings rose once (plans/quiet.md).
+- It rests, and is not painted, while a run is on or a game covers the page: behind a phone's keyboard the foot can count as in view (gate footer, part F).
 
 ## Release 839: the keyboard you build is the one you type on (2026-12-23)
 

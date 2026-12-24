@@ -7,6 +7,7 @@ import { unit as bonds } from "./chemistry-bonds.mjs";
 import { unit as reactions } from "./chemistry-reactions.mjs";
 import { unit as acids } from "./chemistry-acids.mjs";
 import { unit as states } from "./chemistry-states.mjs";
+import { unit as sentence } from "./writing-sentence.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
@@ -27,5 +28,8 @@ export const SUBJECTS = [
   ] }),
   subject({ id: "chemistry", title: "Chemistry", about: "What things are made of, and how they change.", groups: [
     { title: "What things are made of", units: [atoms, table, bonds, reactions, acids, states] },
+  ] }),
+  subject({ id: "writing", title: "Writing well", about: "How to mend a sentence, one rule at a time.", groups: [
+    { title: "Sentences and their marks", units: [sentence] },
   ] }),
 ];

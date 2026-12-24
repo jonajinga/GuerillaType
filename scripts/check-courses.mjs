@@ -15,6 +15,9 @@
         is not, and that the names and Describe are put away in the check.
      E. The check comes back, on the page of subjects and on the unit; the
         switch stops it; Save results off keeps nothing.
+     G. A sentence to be mended stands over its line, is said to a screen
+        reader before it, and is never typed; and a whole sentence that the
+        unit does not know is not called wrong.
      F. On a phone with its keyboard up nothing is cut off, and a screen
         reader is told each part, each question and each answer.
 
@@ -25,12 +28,16 @@ import { gzipSync } from "node:zlib";
 import { SUBJECTS } from "../art/subjects/index.mjs";
 import { beatsOf, countWords, linesOf, stateAt } from "../src/assets/js/story/shape.js";
 import { momentOf } from "../src/assets/js/story/last-run.js";
+import { heard, lineAt, mendsOf, named } from "../src/assets/js/story/mend.js";
 import { afterAnswers, afterCheck, dueUnits, mark, questionsFor, tidy, SHORT, TERM_DAYS, UNIT_DAYS } from "../src/assets/js/story/check.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 
 const B = process.env.BASE_URL || "", DAY = 864e5, J = JSON.stringify;
 /* Whose pages may stand behind a sentence: public bodies, free to use. */
 const PUBLIC = /^https:\/\/([\w-]+\.)*(gov|nih\.gov|nasa\.gov|nps\.gov|who\.int|europa\.eu|gov\.uk)\//;
+/* One more, for Writing well alone (approved in the owner's place, December 24, 2026): its rules are those of
+   one book, which is in the public domain, and no public body has its text. Nothing from a later edition. */
+const BOOK = { writing: "https://en.wikisource.org/wiki/The_Elements_of_Style" };
 const MOST_WORDS = 16, MOST_KB = 25;
 let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${!ok && detail ? `\n        ${detail}` : ""}`); if (ok) pass++; else fail++; };
@@ -43,7 +50,7 @@ for (const { s, u } of UNITS) {
   const uses = [...lines.map((l, i) => [l, u.lines[i]]), ...u.terms.map((t) => [t.term, t.from]), ...u.check.map((q) => [q.ask, q.from])];
   const bare = uses.filter(([, from]) => !from || !from.length || from.some((id) => !u.sources[id]));
   chk(!bare.length && u.lines.length === lines.length, "every sentence, term, and question names a source in the list", bare.map((x) => x[0]).join(" | "));
-  const poor = Object.entries(u.sources).filter(([, x]) => !x.title || !x.publisher || !PUBLIC.test(x.url) || !/^\d{4}-\d\d-\d\d$/.test(x.read));
+  const poor = Object.entries(u.sources).filter(([, x]) => !x.title || !x.publisher || !(PUBLIC.test(x.url) || x.url === BOOK[s.id]) || !/^\d{4}-\d\d-\d\d$/.test(x.read));
   chk(!poor.length, "each source has a title, a publisher, a public body's address, and its day", poor.map((x) => x[0]).join());
   const idle = Object.keys(u.sources).filter((id) => !uses.some(([, from]) => (from || []).includes(id)));
   chk(!idle.length, "and stands behind something", idle.join());
@@ -66,8 +73,13 @@ for (const { s, u } of UNITS) {
   chk(kb <= MOST_KB, `it weighs ${kb.toFixed(1)} KB compressed, at most ${MOST_KB}`);
 
   console.log("C. the check");
-  const wrong = u.check.filter((q) => !mark(q.answer, q).right || mark("", q).right || mark("I do not know", q).right || mark(q.ask.replace(/.*"(.+)".*/, "$1"), q).right);
+  const wrong = u.check.filter((q) => !mark(q.answer, q).right || mark("", q).right || mark("I do not know", q).right || mark(q.ask.replace(/.*"(.+)".*/, "$1"), q).right || mark(q.seen || "", q).right);
   chk(!wrong.length, "each answer is right by its own keys, and the question's own words are not", wrong.map((q) => q.ask).join(" | "));
+  const mends = mendsOf(story).map((m, i) => [m, lines[i]]).filter(([m]) => m);
+  chk(mends.every(([m, l]) => m.fault && m.text.includes(m.fault) && m.text !== l && /^[\x20-\x7e]+$/.test(m.text)), "a sentence to be mended differs from the one typed, and its fault is in it", J(mends));
+  const asks = u.check.filter((q) => q.mend);
+  const badMend = asks.filter((q) => { const no = mark(q.seen, q), odd = mark(`${q.answer} Truly`, q); return !q.mend.includes(q.answer) || !q.mend.every((m) => mark(m, q).right && mark(m[0].toLowerCase() + m.slice(1).replace(/\.$/, ""), q).right) || no.right || no.unknown || odd.right || !odd.unknown || mark("the moon", q).unknown; });
+  chk(!badMend.length, "a sentence at fault is never right, each answer listed is, and one that is not known is not called wrong", badMend.map((q) => q.seen).join(" | "));
   chk(u.check.every((q) => !q.part || (q.seen || "").length > 20), "a numbered part is told in words as well");
   chk(u.check.every((q) => !lines.some((l) => tidy(l) === tidy(q.ask)) && q.why && q.term), "no question repeats a sentence, and each says why");
 }
@@ -76,6 +88,11 @@ for (const { s, u } of UNITS) {
   const Q = { keys: [[["nucleus"], ["no", "lack"]]], not: ["wall"] };
   chk(mark("Bacteria LACK a nucleus.", Q).right && mark("no nucleus", Q).right && !mark("nucleus", Q).right && !mark("no nucleus, a wall", Q).right, "key words decide, in any wording");
   chk(mark("no nucleous", Q).spelled === "nucleus" && !mark("no nukleuss", Q).right, "a slip is right and shown, and two in a short word are not");
+  const M = { seen: "It rained, we went in.", mend: ["It rained; we went in.", "It rained. We went in."] };
+  chk(mark("it rained; we went in", M).right && mark("It rained. We went in", M).right && !mark("It rained. we went in.", M).right && !mark("It rained, we went in.", M).right && !mark("It rained we went in", M).right, "in a whole sentence the marks and the capitals inside it count, and its first letter and last period do not");
+  chk(mark("It rained, so we went in.", M).unknown && !mark("It rained, we went in", M).unknown && !mark("fish", M).unknown, "an answer made of its words may be right, and the fault itself is not");
+  chk(mark(";", { keys: [[["semicolon"]]], alone: ";" }).right && !mark("a; b", { keys: [[["semicolon"]]], alone: ";" }).right, "a mark alone is an answer only by itself");
+  chk(named("It rained, we ran.") === "It rained comma we ran period", "the marks of a sentence at fault are said by name");
   let u = null, now = Date.parse("2026-12-23T12:00:00Z");
   u = afterCheck(u, { right: 5, of: 6, now });
   const first = (Date.parse(u.due) - now) / DAY; now = Date.parse(u.due); u = afterCheck(u, { right: 4, of: 4, now });
@@ -213,6 +230,38 @@ else {
         [parts.every(Boolean), `D. ${u2.story.title}: each part asked for is numbered in view, without its name`, J(parts)],
         [told.every((t) => /^Right\./.test(t)) && end.figs[0] === `Right: ${u2.check.length} of ${u2.check.length}` && !end.look.length && end.wide && !errors.length, `D. ${u2.story.title}: it is typed and answered to its end on a small phone`, `${J(end)} ${errors.join()}`],
       ];
+    })()),
+    ...UNITS.filter((x) => mendsOf(x.u.story).some(Boolean)).map(({ s: s3, u: u3, n: n3 }) => (async () => {
+      /* A sentence to be mended: seen, said, and never typed. */
+      const c = await browser.newContext({ viewport: { width: 390, height: 664 }, serviceWorkers: "block" }), p = await c.newPage(), out = [], name = u3.story.title;
+      await p.goto(`${B}/courses/unit/?c=${s3.id}&u=${n3}`, { waitUntil: "load" });
+      await p.waitForSelector("#story[data-ready]");
+      await p.click("#story-go");
+      const lines = linesOf(u3.story), all = mendsOf(u3.story), tall = [];
+      const look = () => p.evaluate(() => { const on = [...document.querySelectorAll("#story-mend .is-now")], b = on[0] && on[0].getBoundingClientRect(), t = document.querySelector("#story-text").getBoundingClientRect(), pic = document.getElementById("story-picture").getBoundingClientRect(); return { n: on.length, text: on.map((e) => e.textContent).join(), fault: on.map((e) => e.querySelector("u").textContent).join(), whole: !b || (b.left >= 0 && b.right <= innerWidth && b.bottom <= t.top + 1 && b.top >= pic.bottom - 1 && b.bottom <= innerHeight), said: document.querySelector(".tt-sr-live").textContent, by: document.getElementById("story-mend-heard").textContent, tied: document.getElementById("story-input").getAttribute("aria-describedby").includes("story-mend-heard"), pic: Math.round(pic.height), typed: document.getElementById("story-text").textContent }; });
+      let seen = true, told = true, detail = [];
+      for (const [i, l] of lines.entries()) {
+        const m = all[i], r = await readUntil(look, (v) => (m ? v.text === `Mend this: ${m.text}` : !v.n));
+        tall.push(r.pic);
+        if (m ? !(r.text === `Mend this: ${m.text}` && r.fault === m.fault && r.whole && !r.typed.includes(m.text)) : r.n) { seen = false; detail.push(J(r)); }
+        if (m ? !(r.by === heard(m) && r.tied && r.said.includes(heard(m)) && !r.said.slice(r.said.lastIndexOf(heard(m)) + heard(m).length).trim().includes(" ")) : r.by) { told = false; detail.push(J([r.by, r.said.slice(-200)])); }
+        await p.keyboard.type(i < lines.length - 1 ? `${l} ` : l, { delay: 4 });
+      }
+      out.push([seen, `G. ${name}: each sentence to be mended stands whole over its line on a phone, its fault underlined, and is not the text typed`, detail.join(" ")]);
+      out.push([told, `G. ${name}: a screen reader hears it once, its marks by name, before the line`, detail.join(" ")]);
+      out.push([new Set(tall).size === 1, `G. ${name}: the picture keeps its size as the lines change`, J(tall)]);
+      await readUntil(() => read(p), (r) => r.state === "study" && r.ask);
+      await p.click("#unit-mark");
+      const asks = u3.check, told2 = [];
+      for (const q of asks) {
+        const field = await p.evaluate(() => ({ hint: !document.getElementById("unit-hint").hidden, means: document.getElementById("unit-means").textContent }));
+        if (q.mend) out.push([!field.hint && field.means.includes(named(q.seen)), `G. ${name}: a sentence to mend has no first letter to ask for, and is said with its marks`, J(field)]);
+        told2.push([q, (await answer(p, q.mend ? q.answer.replace(/ (\S+)$/, " truly $1") : q.answer)).told]);
+      }
+      const of = asks.filter((q) => !q.mend).length, end = await readUntil(() => read(p), (r) => r.state === "end");
+      out.push([told2.every(([q, t]) => (q.mend ? t.startsWith("One right answer:") && t.includes(q.answer) && t.includes(q.why) && t.includes("You typed: ") && t.includes(" truly ") : /^Right\./.test(t))) && end.figs[0] === `Right: ${of} of ${of}` && !end.look.length, `G. ${name}: a sentence that is not known is shown a right one, is not called wrong, and is not counted`, J([told2.map((x) => x[1]), end.figs])]);
+      await c.close();
+      return out;
     })()),
     (async () => {
       const c = await browser.newContext({ serviceWorkers: "block" }), p = await c.newPage();

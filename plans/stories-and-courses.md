@@ -367,6 +367,15 @@ Decided by the coordinating session on December 23, 2026, in the place of the ow
 - **The ages stand on a unit's first page,** and not on its card.
 - **The count is of the units on the page.** No unit that is not yet drawn is shown, counted, or named.
 
+## What Writing well settled
+
+Decided by the coordinating session on December 24, 2026, in the place of the owner, who was away.
+
+- **A sentence to be mended stands over the line that mends it,** with its fault underlined. The picture draws what it says, and changes at the word that mends it. It is said to a screen reader before the line, its marks by name, and it is never the thing typed.
+- **A check may ask for a whole sentence,** and there the marks count. An answer the unit does not know may still be right: the page shows one that is, and why, and does not count the person's.
+- **One source, the 1918 text of *The Elements of Style*,** at the one address that the courses gate allows by name for this subject alone. The unit on the apostrophe may also use the Style Manual of the Government Printing Office of 1928, cited by page, once its scan is opened.
+- **The six units** and the rules behind each are in `notes/boards/stories/unit-the-sentence.md`.
+
 ## Not verified
 
 
