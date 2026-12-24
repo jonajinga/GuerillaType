@@ -1,0 +1,25 @@
+---
+layout: layouts/base.njk
+permalink: /practice/star-by-star/
+title: "Star by Star: type a story and light a constellation"
+description: "Each line of a story sends up a firework that leaves a star where it belongs. Finish the story and the constellation shows itself, then takes its place on your chart of the sky."
+hideBreadcrumbs: true
+hidePageHeader: true
+pageSlug: practice-star-by-star
+gameId: starbystar
+---
+{% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
+{#- The chart (assets/js/games/constellations-chart.js), drawn by the page's
+    script. The maps are pictures; the list under them has every
+    constellation found and the next three, and All opens the rest. -#}
+<section class="sbs" id="sbs" aria-labelledby="sbs-title">
+  <header class="sbs__head"><h2 id="sbs-title">The sky</h2><p class="sbs__found" id="sbs-found"></p></header>
+  <div class="sbs__maps" id="sbs-maps">
+    <figure><canvas id="sbs-north" role="img" aria-label="Map of the northern sky"></canvas><figcaption>North</figcaption></figure>
+    <figure><canvas id="sbs-south" role="img" aria-label="Map of the southern sky"></canvas><figcaption>South</figcaption></figure>
+  </div>
+  <p class="sbs__said" id="sbs-said" role="status"></p>
+  <ul class="sbs__list" id="sbs-list"></ul>
+  <button type="button" class="btn sbs__all" id="sbs-all" aria-label="All constellations with a story" hidden>All</button>
+</section>
+<script type="module" src="/assets/js/pages/star-by-star-boot.js?v={{ cssVersion }}"></script>

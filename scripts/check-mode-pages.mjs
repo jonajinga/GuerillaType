@@ -278,8 +278,11 @@ for (const pg of PAGES) {
   {
     const word = (all.find((r) => /\w{5,}/.test(r.title)) || all[0]).title.match(/[A-Za-zÀ-ÿ]{4,}/)[0];
     const q = word.toUpperCase();
+    /* A list in files answers when the file with its rows has come. */
+    const answered = () => pg.files ? p.waitForFunction(() => /^[\d,]+ of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {}) : null;
     await p.fill("[data-lc-q]", q);
     await waitDrawn(p);
+    await answered();
     s = await p.evaluate(READ, pg.key);
     /* Read the rows' words again: a list may add words to search once
        the search is used (the speeches' words, /data/speeches-words.json). */
@@ -290,6 +293,7 @@ for (const pg of PAGES) {
     const two = `${fold(word)} zzqxj`;
     await p.fill("[data-lc-q]", two);
     await waitDrawn(p);
+    if (pg.files) await p.waitForFunction(() => /^0 of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
     s = await p.evaluate(READ, pg.key);
     chk(s.shown.length === 0 && s.empty && /^0 of /.test(s.count), "C4 every word must match; none, and the list says so", s.count);
     await p.click("[data-lc-empty] [data-lc-clear]");
@@ -463,6 +467,7 @@ for (const pg of PAGES) {
     if (f.v) {
       await q.selectOption("[data-lc-sheet] select", f.v);
       await waitDrawn(q);
+      if (pg.files) await q.waitForFunction(() => /^[\d,]+ of /.test((document.querySelector("[data-lc-count]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
       const after = await q.evaluate((key) => ({ show: document.querySelector("[data-lc-show]").textContent, count: document.querySelector(`[data-lc="${key}"] [data-lc-count]`).textContent, badge: (document.querySelector("[data-lc-badge]") || {}).textContent || "" }), pg.key);
       const n = (after.count.match(/^([\d,]+)/) || [])[1];
       chk(n && after.show.startsWith(`Show ${n} `) && (!f.filter || /^1/.test(after.badge)), "H3 a choice in the sheet updates the count on its button, and the badge", JSON.stringify(after));
