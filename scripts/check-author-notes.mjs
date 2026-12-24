@@ -57,7 +57,7 @@ const slugs = new Set(books.map((b) => b.slug));
 console.log("\nA. a note for every author");
 const missing = [...authors].filter((a) => !(typeof notes[a] === "string" && notes[a].trim()));
 const extra = Object.keys(notes).filter((a) => !authors.has(a));
-chk(missing.length === 0, `every one of the ${authors.size} authors of the library has a note`, missing.slice(0, 8).join(" | "));
+chk(missing.length === 0, `every one of the ${authors.size} authors of the library has a note`, missing.length ? `${missing.length} without: ${missing.slice(0, 8).join(" | ")}` : "");
 chk(extra.length === 0, "and every note is for an author of the library", extra.slice(0, 8).join(" | "));
 
 /* Sentences: a stop followed by a space and a capital, or the end, but

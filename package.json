@@ -128,6 +128,7 @@
     "today": "node scripts/check-today.mjs",
     "author-dates": "node scripts/check-author-dates.mjs",
     "author-notes": "node scripts/check-author-notes.mjs",
+    "verse-source": "node scripts/check-verse-source.mjs",
     "book-page": "node scripts/check-book-page.mjs",
     "speed-units": "node scripts/check-speed-units.mjs",
     "metrics": "node scripts/check-metrics.mjs",

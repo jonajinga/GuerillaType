@@ -766,7 +766,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         main.append(st);
         if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
       } else if (group() && S.makerN >= 0) {
-        const line = el("p", "ranked-panel__status", m && m.ready ? "Waiting for the maker to start." : "Press Ready. The maker starts the race.");
+        const line = el("p", "ranked-panel__status", "Waiting for the maker to start.");
         line.id = `${P}-wait-line`;
         line.setAttribute("role", "status");
         panel.append(line);

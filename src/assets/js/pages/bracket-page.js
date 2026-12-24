@@ -149,7 +149,7 @@ export function mountBracket() {
       li.append(a);
       return li;
     });
-    list.replaceChildren(rows.length ? section("Your camps", "bracket-groups", rows) : section("Your camps", "bracket-groups", [row("You are in no camp. Make one on Camps.")]));
+    list.replaceChildren(rows.length ? section("Your camps", "bracket-groups", rows) : section("Your camps", "bracket-groups", [row("You are in no camp.")]));
     list.setAttribute("aria-busy", "false");
   }
 
