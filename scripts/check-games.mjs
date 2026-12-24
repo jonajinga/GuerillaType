@@ -709,7 +709,7 @@ if (gameOf("race")) {
     await waitState(p, "end", 8000);
     await p.waitForTimeout(300);
     const e = await p.evaluate(() => { const f = document.querySelector(".gx-chase"), svg = f && f.querySelector("svg"); return { one: document.querySelectorAll(".gx-chase").length, strip: document.getElementById("gx-end-strip").hidden, cap: f && f.textContent.replace(/\s+/g, " ").trim(), label: svg && svg.getAttribute("aria-label"), tall: svg && svg.getBoundingClientRect().height, side: document.documentElement.scrollWidth <= innerWidth, speeds: (document.getElementById("gx-end").textContent.match(/wpm/g) || []).length }; });
-    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /You finished/.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
+    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /and the toad's, .*You finished [\d.]+ seconds ahead of the toad\./.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
     await ctx.close();
   }
   const { ctx, p } = await newPage(VIEWS[1]);
