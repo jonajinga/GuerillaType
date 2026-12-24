@@ -20,10 +20,10 @@ const some = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : m
 
 /* race: { places: [[ms, characters]], ms, N, ghostPerMs, ghost, rival, won, quit }
    `ghost` is a recorded run's own places, in the form `places` has, and
-   then `ghostPerMs` is not read; `rival` is what the ghost is called.
+   then `ghostPerMs` is not read; `rival` is what the ghost is called in a sentence, "the toad".
    -> { you, ghost: [[x, y]], each 0 to 1 of the time and the text,
         line, say } or null when there is nothing to draw. */
-export function chase({ places = [], ms = 0, N = 0, ghostPerMs = 0, ghost: run = null, rival = "ghost", won = false, quit = false }) {
+export function chase({ places = [], ms = 0, N = 0, ghostPerMs = 0, ghost: run = null, rival = "the ghost", won = false, quit = false }) {
   if (!(ms >= 3000) || !(N > 0) || places.length < 10) return null;
   const at = (n) => Math.min(1, n / N);
   /* A point for each sixtieth of the race is as fine as the drawing shows. */
@@ -46,6 +46,6 @@ export function chase({ places = [], ms = 0, N = 0, ghostPerMs = 0, ghost: run =
     const gap = Math.round(last - ghostEnd);
     line = gap === 0 ? "Level at the end" : `${some(Math.abs(gap), "character", "characters")} ${gap > 0 ? "ahead" : "behind"}`;
   }
-  const say = `Your place in the race and the ${rival}'s, start to end. ${won ? `You finished ${line} of the ${rival}.` : line === "Level at the end" ? "You were level at the end." : `You were ${line}${line.endsWith("ahead") ? ` of the ${rival}` : ` the ${rival}`} ${quit ? "when it ended" : "at the end"}.`}`;
+  const say = `Your place in the race and ${rival}'s, start to end. ${won ? `You finished ${line} of ${rival}.` : line === "Level at the end" ? "You were level at the end." : `You were ${line}${line.endsWith("ahead") ? ` of ${rival}` : ` ${rival}`} ${quit ? "when it ended" : "at the end"}.`}`;
   return { you, ghost, line, say };
 }

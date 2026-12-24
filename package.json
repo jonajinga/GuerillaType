@@ -270,6 +270,8 @@
     "star-shooter": "node scripts/check-star-shooter.mjs",
     "skyline-guard": "node scripts/check-skyline-guard.mjs",
     "race-record": "node scripts/check-race-record.mjs",
+    "race-road": "node scripts/check-race-road.mjs",
+    "golf-links": "node scripts/check-golf-links.mjs",
     "typing-golf": "node scripts/check-typing-golf.mjs",
     "ciphers": "node scripts/check-ciphers.mjs",
     "fireworks": "node scripts/check-fireworks.mjs",

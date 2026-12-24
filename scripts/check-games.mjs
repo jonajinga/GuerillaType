@@ -186,7 +186,7 @@ async function press(p, sel, touch) { if (touch) await p.tap(sel); else await p.
 /* What a person would type next, read from the round. */
 function nextText(s) {
   if (!s) return "";
-  if (s.game === "race") return s.text.slice(s.cursor, s.cursor + 24);
+  if (s.game === "race") return (s.text || "").slice(s.cursor, s.cursor + 24);
   /* The guard word once it is begun, else the word in hand; none as the
      round ends. */
   if (s.game === "boss") return s.between || s.word == null ? "" : s.target === "guard" ? s.guard.slice(s.guarded) : s.word.slice(s.typed);
@@ -406,7 +406,7 @@ for (const view of VIEWS) {
       }));
       chk(ended && c.end && c.arena && c.stats.includes("Accuracy") && (g.id === "race" ? !c.stats.includes("Speed") : c.stats.includes("Speed")) && c.focus === "gx-again" && !c.lock && !c.running, `C. ${tag}: the round ends on the end screen; Play again has focus`, JSON.stringify(c));
       if (g.id === "race" && longPlay) chk(/You won|New personal best/.test(c.title), `C. ${tag}: typing the whole text beats the ghost`, c.title);
-      if (g.id === "race" && mode === "pro") chk(/ghost won/i.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
+      if (g.id === "race" && mode === "pro") chk(/The fox won/.test(c.title), `C. ${tag}: the 100 wpm ghost wins a race typed for 3 seconds`, c.title);
       if (g.id === "boss") chk(/You won|New personal best/.test(c.title), `C. ${tag}: five bosses defeated wins the round`, c.title);
 
       const card = await readCard(p);
@@ -710,14 +710,15 @@ if (gameOf("race")) {
     await waitState(p, "end", 8000);
     await p.waitForTimeout(300);
     const e = await p.evaluate(() => { const f = document.querySelector(".gx-chase"), svg = f && f.querySelector("svg"); return { one: document.querySelectorAll(".gx-chase").length, strip: document.getElementById("gx-end-strip").hidden, cap: f && f.textContent.replace(/\s+/g, " ").trim(), label: svg && svg.getAttribute("aria-label"), tall: svg && svg.getBoundingClientRect().height, side: document.documentElement.scrollWidth <= innerWidth, speeds: (document.getElementById("gx-end").textContent.match(/wpm/g) || []).length }; });
-    chk(e.one === 1 && e.strip && /You ?Ghost ?[\d.]+ seconds ahead/.test(e.cap) && /You finished/.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
+    chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /and the toad's, .*You finished [\d.]+ seconds ahead of the toad\./.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
     await ctx.close();
   }
   const { ctx, p } = await newPage(VIEWS[1]);
   await openGame(p, gameOf("race"), "easy");
   await press(p, "#game-start", false);
   await waitState(p, "play");
-  chk((await snap(p)).lines === null && await p.evaluate(() => !document.querySelector(".gx-tape__line")), "N. a computer keeps the one moving line");
+  const two = await p.evaluate(() => { const win = document.querySelector(".gx-tape__win").getBoundingClientRect(), all = [...document.querySelectorAll(".gx-tape__line")], at = all.indexOf(document.querySelector(".gx-tape__c.is-cur").closest(".gx-tape__line")), inside = (e) => { const r = e.getBoundingClientRect(); return r.top >= win.top - 1 && r.bottom <= win.bottom + 1 && r.right <= win.right + 1; }; return { at, seen: all.filter(inside).length, next: all.length < 2 || inside(all[1]) }; });
+  chk(two.at === 0 && two.seen === 2 && two.next, "N. a computer shows two whole lines, the one being typed and the next", JSON.stringify(two));
   await ctx.close();
 }
 

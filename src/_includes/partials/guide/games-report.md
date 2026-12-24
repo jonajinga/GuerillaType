@@ -12,7 +12,7 @@ Each game has its own table, with the game's name as a link to the game. A row i
 
 | Column | What it holds |
 | --- | --- |
-| **Mode** | The mode's name. A race against a ghost reads "Ghost at" and its speed. |
+| **Mode** | The mode's name. A race is named by the speed of the other car. |
 | **Best score** | Your highest score in that mode. In Typing Race it is a speed, in your speed unit. A mode with no score says "None yet". |
 | **Rounds** | The rounds of that mode that were kept. |
 | **Wins** | Wins, for Typing Race and Boss Battle only. |

@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+/* Typing Race's road (games/course/road.js; plans/games-art.md): what it must
+   hold in every place, in both themes, on a phone and a wide screen.
+
+     A. Nothing flashes more than twice in a second, by the one counter
+        (scripts/lib/flash.mjs), the race run whole at three speeds: slow,
+        with the land sharp; as its blur comes in; and fast. The wide screen
+        is won by a little and the phone's is lost by a little, since the
+        line with both cars at it is where the most happens. One speed was
+        not enough: at 130 wpm it kept to three, and at 55 it made six.
+     B. A key reaches its paint in 40 ms at the median, and in under 100 at the
+        slowest twentieth, on a phone's page slowed four times; the median
+        frame is a 60 fps frame. A case over its limit is run twice more and judged by the middle one.
+     C. The start screen shows one car and one place, each a picture that opens
+        the others; a choice closes its row, and the race is run by it.
+     D. The road loads when a race starts, and not before.
+     E. With less motion the land stands still between two views.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 npm run race-road   (PLACES=city)
+   A sweep of the flashing alone, after a change to the scene:
+     SWEEP=768x1024,1440x900 WPM=20,75,100,180 npm run race-road   (DARK=1 for the dark theme)
+   `room` is how much of a part goes through one flash more; a quarter is
+   over the line. */
+import { chromium } from "./lib/gate-browser.mjs";
+import { counter } from "./lib/flash.mjs";
+import GAMES from "../src/_data/games.js";
+
+const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, ""), RACE = GAMES.find((g) => g.id === "race"), ALL = RACE.picks.list.map((p) => p.id), PLACES = process.env.PLACES ? process.env.PLACES.split(",") : ALL;
+let pass = 0, fail = 0;
+const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 300) : ""}`); ok ? pass++ : fail++; };
+const browser = await chromium.launch();
+async function open({ width = 390, height = 844, dark = false, calm = false, phone = width < 700 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: dark ? "dark" : "light", reducedMotion: calm ? "reduce" : "no-preference", serviceWorkers: "block" }), p = await ctx.newPage(), errors = [], asked = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200))); p.on("request", (r) => asked.push(r.url()));
+  await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
+  await p.goto(`${B}/practice/race/?mode=pro`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+  return { ctx, p, errors, asked };
+}
+const go = async (p, place) => { await p.click('[data-gx-fold="gx-picks"]'); await p.click(`[data-gx-pick="${place}"]`); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 }); };
+const snap = (p) => p.evaluate(() => window.__ttGame.snapshot());
+
+console.log("\nC, D. the pictures, and when the road loads");
+{
+  const { ctx, p, errors, asked } = await open();
+  await p.waitForTimeout(500);
+  const s = await p.evaluate(() => ({ all: document.querySelectorAll("[data-gx-pick] img").length, on: document.querySelectorAll('[data-gx-pick][aria-pressed="true"]').length, whole: [...document.querySelectorAll("[data-gx-pick] img")].every((i) => i.naturalWidth > 0), side: document.documentElement.scrollWidth <= innerWidth }));
+  chk(s.all === 5 && s.on === 1 && s.whole && s.side, "five places, one chosen", JSON.stringify(s));
+  const fold = (id) => p.evaluate((id) => { const b = document.querySelector(`[data-gx-fold="${id}"]`), row = document.getElementById(id), on = row.querySelector('[aria-pressed="true"]'); return { open: b.getAttribute("aria-expanded") === "true" && !row.hidden, name: b.querySelector(".gx-fold__name").textContent, same: b.querySelector("img").getAttribute("src") === on.querySelector("img").getAttribute("src"), drawn: b.querySelector("img").naturalWidth > 0, tall: b.getBoundingClientRect().height, here: document.activeElement === b }; }, id);
+  const was = [await fold("gx-modes"), await fold("gx-picks")];
+  chk(was.every((x) => !x.open && x.same && x.drawn && x.tall >= 44) && was[0].name === "100 wpm", "one car and one place show, and their rows are closed", JSON.stringify(was));
+  await p.click('[data-gx-fold="gx-picks"]'); await p.click('[data-gx-fold="gx-modes"]');
+  const both = [await fold("gx-modes"), await fold("gx-picks")]; await p.click('[data-gx-mode="hard"]'); await p.waitForTimeout(80); const then = await fold("gx-modes");
+  chk(both[0].open && !both[1].open && !then.open && then.here && then.name === "80 wpm" && then.same, "one row opens at a time, and a choice closes it and shows", JSON.stringify([both.map((x) => x.open), then]));
+  chk(!asked.some((u) => /\/games\/course\//.test(u)), "no part of the road is asked for before Start");
+  await go(p, "desert");
+  chk((await snap(p)).place === "desert" && asked.some((u) => /\/games\/course\/road\.js/.test(u)), "the race is run in the place that was pressed");
+  chk(!errors.length, "no page error", errors.join(" | ")); await ctx.close();
+}
+
+console.log("\nA. flashing");
+const flash = async (place, view, wpm) => {
+  const { ctx, p, errors } = await open(view); await p.evaluate(() => { window.requestAnimationFrame = ((real) => (f) => (window.__hold ? 0 : real(f)))(window.requestAnimationFrame.bind(window)); });
+  await go(p, place);
+  const out = await p.evaluate(async ({ src, place, dark, wpm, near }) => {
+    window.__hold = true; const make = new Function(`return (${src})`)();
+    const { createRoad } = await import("/assets/js/games/course/road.js"), { ownFigure } = await import("/assets/js/games/own-figure.js"), at = document.getElementById("gx-stage"), w = at.clientWidth, h = at.clientHeight, box = document.createElement("div"); box.style.cssText = `position:fixed;left:0;top:0;width:${w}px;height:${h}px;visibility:hidden`; document.body.append(box);
+    const N = 110, road = createRoad(box, { place, dark, chars: N, rival: { id: "fox" }, own: { id: "gate", who: "gorilla", figureOf: await ownFigure() } }); road.resize(w, h, 1); await new Promise((r) => setTimeout(r, 500));
+    const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), c = document.createElement("canvas"); c.width = cw; c.height = ch; const x = c.getContext("2d", { willReadFrequently: true }), n = make(cw, ch, z); let at0 = 0, f = 0, won = 0;
+    for (; f < 60 * 75 && won < 80; f++) {
+      const t = f / 60, theirs = Math.min(N, (t * wpm * near * 5) / 60), you = won ? at0 : Math.min(N, Math.floor((t * wpm * 5) / 60));
+      if (you > at0) { at0 = you; if (you % 23 === 0) road.wrong(); road.key(you); if (you % 6 === 0) road.word(true); }
+      if (won || you >= N || theirs >= N) { if (!won) (you >= N ? road.win() : road.lose()); won++; }
+      road.step(1 / 60, { you, rival: theirs }); x.drawImage(road.whole(undefined, 1), 0, 0, cw, ch); n.see(x.getImageData(0, 0, cw, ch).data, t);
+    }
+    return n.sum(f / 60);
+  }, { src: counter.toString(), place, dark: !!view.dark, wpm, near: view.dark ? 1.06 : 0.94 });
+  /* A case at two must also have room to spare: a fifth, where a quarter is the line. */
+  chk((out.light.most < 2 || (out.light.most === 2 && out.light.next <= 0.2)) && out.red.most <= 2 && !errors.length, `${place}, ${view.width} px, ${view.dark ? "dark, lost" : "light, won"}, ${wpm} wpm: at most two flashes in a second`, `light ${out.light.most}, red ${out.red.most}; room ${out.light.most < 2 ? "ample" : out.light.next} at ${out.light.at} s ${errors.join(" ")}`); await ctx.close();
+};
+/* Three at a time, on any machine: the count is by the race's own clock. */
+const SWEEP = (process.env.SWEEP || "").split(",").filter(Boolean).map((q) => q.split("x").map(Number)), views = SWEEP.length ? SWEEP.map(([width, height]) => ({ width, height, dark: !!process.env.DARK })) : [{ width: 1280, height: 800 }, { width: 390, height: 844, dark: true }], speeds = (process.env.WPM || "42,60,130").split(",").map(Number);
+{ const jobs = PLACES.flatMap((place) => speeds.flatMap((wpm) => views.map((view) => [place, view, wpm])));
+  /* Four that went over once, each with a tall screen: open country at speed,
+     and lit windows and dark pines at an ordinary one. */
+  if (!SWEEP.length) for (const [place, wpm] of [["coast", 180], ["pass", 180], ["city", 55], ["snow", 55]]) if (PLACES.includes(place)) jobs.push([place, { width: 768, height: 1024 }, wpm]);
+  await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await flash(...j); })); }
+if (SWEEP.length) { await browser.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
+
+console.log("\nB. a key and its paint");
+const speed = async (place) => {
+  const { ctx, p } = await open(); await go(p, place); const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await p.evaluate(() => { window.__late = []; window.__gap = []; addEventListener("keydown", (e) => { const at = e.timeStamp; requestAnimationFrame(() => { const m = new MessageChannel(); m.port1.onmessage = () => window.__late.push(performance.now() - at); m.port2.postMessage(0); }); }, true); let l = 0; const f = (t) => { if (l) window.__gap.push(t - l); l = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  let due = Date.now(); for (let i = 0; i < 60; i++) { const s = await p.evaluate(() => window.__ttGame.snapshot().next); if (!s) break; await p.keyboard.press(s === " " ? "Space" : s); due += 133; await p.waitForTimeout(Math.max(1, due - Date.now())); }
+  const r = await p.evaluate(() => { const q = (a, k) => a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) * k)]; return { median: q(window.__late, 0.5), slow: q(window.__late, 0.95), frame: q(window.__gap, 0.5) }; }); await ctx.close(); return r;
+};
+for (const place of PLACES) {
+  const runs = [await speed(place)]; const good = (r) => r.median <= 40 && r.slow < 100 && r.frame <= 17.5; if (!good(runs[0])) runs.push(await speed(place), await speed(place));
+  const mid = (k) => runs.map((r) => r[k]).sort((a, b) => a - b)[runs.length >> 1], r = { median: mid("median"), slow: mid("slow"), frame: mid("frame") };
+  chk(good(r), `${place}: a key reaches its paint in time`, `median ${r.median.toFixed(1)}, slowest twentieth ${r.slow.toFixed(1)}, frame ${r.frame.toFixed(1)} ms; ${runs.length} run${runs.length > 1 ? "s" : ""}`);
+}
+
+console.log("\nE. less motion");
+{
+  const { ctx, p, errors } = await open({ calm: true }); await go(p, "coast");
+  const at = () => p.evaluate(() => { const e = document.querySelectorAll(".gx-race__road > div"); return [...e].map((x) => x.style.transform).filter((t) => /translate3d\(-?\d/.test(t)).slice(0, 3).join(); });
+  const seen = []; for (let i = 0; i < 6; i++) { const s = await snap(p); await p.keyboard.type(s.text.slice(s.cursor, s.cursor + 2), { delay: 20 }); await p.waitForTimeout(120); seen.push(await at()); }
+  chk(new Set(seen).size <= 2 && !errors.length, "the land does not slide under a car that moves", `${new Set(seen).size} views; ${errors.join(" ")}`); await ctx.close();
+}
+await browser.close();
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

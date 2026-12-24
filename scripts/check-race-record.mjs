@@ -49,9 +49,9 @@ function stood(text, gap, ms) {
 {
   const N = 100, run = Array.from({ length: 101 }, (_, i) => [i * 100, i > 49 && i < 55 ? 44 : i]);
   const mine = (ms) => Array.from({ length: 100 }, (_, i) => [((i + 1) * ms) / 100, i + 1]);
-  const won = chase({ places: mine(8000), ms: 8000, N, ghost: run, rival: "record", won: true });
+  const won = chase({ places: mine(8000), ms: 8000, N, ghost: run, rival: "the record", won: true });
   chk(won.line === "2.0 seconds ahead" && won.say === "Your place in the race and the record's, start to end. You finished 2.0 seconds ahead of the record.", "A. a win over a recorded ghost", won.say);
-  const lost = chase({ places: mine(20000).slice(0, 50), ms: 10000, N, ghost: run, rival: "record" });
+  const lost = chase({ places: mine(20000).slice(0, 50), ms: 10000, N, ghost: run, rival: "the record" });
   chk(lost.line === "50 characters behind" && lost.say.endsWith("You were 50 characters behind the record at the end."), "A. a loss to one", lost.say);
   chk(won.ghost.some(([, y], i) => i && y < won.ghost[i - 1][1]) && won.ghost.every(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1) && won.ghost.at(-1)[1] === 0.8, "A. the ghost's line is its own, with its going back, inside the drawing", JSON.stringify(won.ghost.slice(-3)));
 }
@@ -116,9 +116,9 @@ if (!API) {
     for (let i = 0; i < 14; i++) { const s = await snap(p); seen.push([s.gameMs, s.ghostAt]); if (i < 9) await p.keyboard.type(TEXT[i]); await p.waitForTimeout(450); }
     const off = seen.filter(([t, at]) => at !== stood(TEXT, 260, t));
     chk(off.length === 0 && seen.at(-1)[1] > 12, `C. ${tag}: the ghost stands where the recording's cursor stood`, JSON.stringify(off.slice(0, 4)));
-    const note = await p.evaluate(() => ({ text: document.querySelector(".gx-race__note").textContent, icon: !!document.querySelector(".gx-race__note svg"), lanes: [...document.querySelectorAll(".gx-race__who")].map((e) => e.textContent).join() }));
-    chk(note.text === "Recording: BrassKestrel482, 96.41 wpm" && note.icon && note.lanes === "You,Record", `D. ${tag}: the recording is named, with its speed`, JSON.stringify(note));
-    const cuts = await cut(p, ".gx-race__note, .gx-race__who, .gx-stat__value, .gx-stat__label");
+    const note = await p.evaluate(() => ({ text: document.querySelector(".gx-race__note").textContent, icon: !!document.querySelector(".gx-race__note svg"), other: window.__ttGame.snapshot().rival }));
+    chk(note.text === "Recording: BrassKestrel482, 96.41 wpm" && note.icon && note.other === "the record", `D. ${tag}: the recording is named, with its speed`, JSON.stringify(note));
+    const cuts = await cut(p, ".gx-race__note, .gx-stat__value, .gx-stat__label");
     chk(cuts.length === 0, `D. ${tag}: nothing is cut off while racing`, cuts.join(" | "));
     await shot(p, `race-${view.name}-${scheme}`);
     for (const c of TEXT.slice(9)) await p.keyboard.type(c);
@@ -130,7 +130,7 @@ if (!API) {
     });
     chk(/New personal best|You beat the record/.test(e.title) && e.kept && e.kept.wins === 1 && e.kept.highScore > 0, `E. ${tag}: the win is kept under a key of its own`, JSON.stringify(e.kept));
     chk(e.best === 45, `E. ${tag}: and leaves the speed of Your best alone`, String(e.best));
-    chk(/Record96\.41 wpm/.test(e.stats) && e.whose === "Recording: BrassKestrel482" && e.who === "Record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, e.stats);
+    chk(/The record96\.41 wpm/.test(e.stats) && e.whose === "Recording: BrassKestrel482" && e.who === "The record" && /ahead of the record/.test(e.say), `D. ${tag}: the end card names the recording`, `${e.stats} ${e.whose} ${e.who} ${e.say}`);
     chk((await cut(p, ".gx-end__stat dd, .gx-end__title, .gx-strip__cap span, .gx-race__whose")).length === 0, `D. ${tag}: nothing is cut off on the end card`);
     chk(e.board === "" && !p.sent.some((x) => /\/lb\//.test(x)), `E. ${tag}: nothing is posted`, p.sent.join(" "));
     await p.waitForTimeout(1200);
@@ -147,8 +147,9 @@ if (!API) {
   /* Six ghosts on the narrowest phone. */
   {
     const { ctx, p } = await open({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }, { answer: slow });
+    await p.click('[data-gx-fold="gx-modes"]');
     const bad = await cut(p, ".gx-mode, .gx-mode__label");
-    chk(bad.length === 0 && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 320, "D. at 320 px every ghost's tab holds its words", bad.join(" | "));
+    chk(bad.length === 0 && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 320, "D. at 320 px every speed's picture holds its words", bad.join(" | "));
     await shot(p, "start-320");
     await ctx.close();
   }
@@ -168,7 +169,7 @@ if (!API) {
   const none = { body: { key: null, text: null, rec: null } }, won = { gameStats: { byMode: { "race-easy": { highScore: 45, rounds: 1, wins: 1 } } } };
   for (const [what, answer, extra, mode, line] of [
     ["no record", none, won, "best", "No text has a record to race just now. Your best is chosen instead."],
-    ["no record and no win yet", none, {}, "easy", "No text has a record to race just now. The 40 wpm ghost is chosen instead."],
+    ["no record and no win yet", none, {}, "easy", "No text has a record to race just now. The toad is chosen instead."],
     ["a network at its limit", { status: 429, body: { error: "guest_limit", message: "x" } }, won, "best", "This network has raced the record as often as it may today without an account. Your best is chosen instead."],
     ["no answer", "gone", won, "best", "The record could not be reached. Your best is chosen instead."],
     ["a log that cannot be played", record(200, { log: "AAAA" }), won, "best", "The record could not be reached. Your best is chosen instead."],
