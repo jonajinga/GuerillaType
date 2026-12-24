@@ -101,7 +101,7 @@ import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
 import { Analytics } from "../analytics.js";
-import { prefsMask, prefsFromMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
+import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
 import { leftIn } from "../stats/accuracy-view.js";
 import { slowScore } from "../engine/slow-words.js";
@@ -142,7 +142,7 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, whenWide, drawChart, xpEarnedFigure, xpTallyTip, levelPercent, speedChange, mountRunTags, mountQuoteMarks, mountCardFavorite,
   achievementById, achievementsCount, wireResultShare, setRunCard, setRunAlso, isOwnTextOf, textHash, warmReplays, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
@@ -166,7 +166,7 @@ function loadLate() {
       // Not awaited: the run is long enough, as a rule, for it to land.
       for (const l of skillLangs()) skillRef.loadReference(l);
       ({ recordSession, recheckAchievements } = rec);
-      ({ mountRunDetail } = detail);
+      ({ mountRunDetail, whenWide, drawChart } = detail);
       ({ xpEarnedFigure, xpTallyTip, levelPercent, speedChange } = xp);
       ({ mountRunTags, mountQuoteMarks, mountCardFavorite } = marks);
       achievementById = ach.byId;
@@ -492,13 +492,12 @@ import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
-import { trendHtml } from "../viz/trend-line.js";
 import { quietLines } from "../util/quiet-lines.js";
 import { middleOf, shownGap, gainOver, againstUsual } from "../util/results-verdict.js";
 import { readSession } from "../auth/session.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { hiddenParts, hiddenSections, cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
-import { keepRunChoices } from "../util/chart-choices.js";
+import { keepRunChoices, recordChoices, keepRecordChoices } from "../util/chart-choices.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
@@ -7772,6 +7771,11 @@ function renderResults(r) {
      the card is the one place its numbers are ever seen. */
   let detail = null;
   const runInput = { keylog: r.keylog, target: r.target, ms: r.ms, prefs: runPrefs, locale: runLocale(), unit: unitNow, fromZero: graphsFromZero(prefs), mode: state.mode, plainLetters: engine ? engine.plainLetters : undefined };
+  if (!r.failed && !r._notSaved) {
+    const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s));
+    if (speeds.length >= USUAL_MIN) runInput.usual = middleOf(speeds);
+    runInput.others = () => otherRuns(r, meta, runInput.locale);
+  }
   const chartNow = () => chartInput((getActive() || profile).preferences);
   /* A choice made on the chart is kept; the chart has drawn it already, so
      the card is told not to draw it again (layoutCard). */
@@ -7786,6 +7790,7 @@ function renderResults(r) {
       },
     });
   } catch (e) { console.warn("[results] run detail failed", e); }
+  drawRecord(r, meta);
   /* The chart again, alone, when Settings asks for other smoothing or other
      lines while the card shows (layoutCard). It follows its box's width and
      height by itself (viz/chart.js). */
@@ -8488,7 +8493,7 @@ function raceMeOk(r, meta) {
   return exactWpm(r) >= RACE_ME_GAIN * (recent.reduce((a, b) => a + b, 0) / recent.length);
 }
 /* The last USUAL_RUNS counted runs of the same test before this one. */
-function recentRunsOfTest(r, meta) {
+function recentRunsOfTest(r, meta, most = USUAL_RUNS) {
   const p = getActive() || profile;
   const runs = [];
   if (!meta.bestKey) return runs;
@@ -8498,7 +8503,7 @@ function recentRunsOfTest(r, meta) {
     try { key = testKey(setupOfRun(s)); } catch {}
     if (key !== meta.bestKey) continue;
     runs.push(s);
-    if (runs.length >= USUAL_RUNS) break;
+    if (runs.length >= most) break;
   }
   return runs;
 }
@@ -8522,32 +8527,63 @@ function comparedRows(r, meta, detailRow, moreBtn) {
   /* A first run or a second has nothing to stand against. */
   const recent = recentRunsOfTest(r, meta);
   if (recent.length < USUAL_MIN) return [];
-  const rows = [];
-  const prev = Number(meta.prevBest);
-  /* A new best is the line under the speed, gain and all: not said twice. */
-  if (meta.bestKey && !meta.newBest && !meta.noBest && prev > exactWpm(r)) {
-    const line = `${unitValueText(shownGap(prev, exactWpm(r), unitNow), unitNow)} ${unitNow} under your best of ${spv(prev)}`;
-    rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
-  }
-  {
-    /* The last runs of this test, oldest first, with this one at the end. */
-    const speeds = recent.map((s) => runWpm(s, unitNow));
-    rows.push(detailRow("Speed", trendHtml({ before: speeds.slice().reverse(), now: exactWpm(r), usual: middleOf(speeds), say: spv, unit: unitNow }), `id="results-recent-row"`));
-    const accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
-    if (accs.length >= USUAL_MIN) {
-      const decimals = showDecimals(resultPrefs());
-      /* From the two figures as shown, so the reader's subtraction agrees. */
-      const usual = shownAccuracy(middleOf(accs), decimals);
-      const d = Number(shownAccuracy(r.accuracy, decimals)) - Number(usual);
-      const gap = decimals ? Math.abs(d).toFixed(1) : String(Math.round(Math.abs(d)));
-      const text = Number(gap) === 0 ? `Level with your usual ${usual}%` : `${gap} ${Number(gap) === 1 ? "point" : "points"} ${d > 0 ? "over" : "under"} your usual ${usual}%`;
-      rows.push(detailRow("Accuracy", `<p class="results__note" id="tt-compare-accuracy">${htmlEscape(text)}</p>`, `id="results-accuracy-row"`));
-    }
-  }
+  /* The chart of the test's runs is drawn when the section opens (drawRecord),
+     and under it stand the figures, one quiet line. */
+  const speeds = recent.map((s) => runWpm(s)), accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v)), decimals = showDecimals(resultPrefs());
+  const usual = middleOf(speeds), usualAcc = accs.length >= USUAL_MIN ? middleOf(accs) : 0, best = bestOfTest(r, meta);
+  const fig = (name, value, id) => `<span${id ? ` id="${id}"` : ""}>${name} <b class="results__fig">${htmlEscape(value)}</b></span>`;
   const today = typedTodayText();
-  if (today) rows.push(detailRow("Today", `<p class="results__note" id="results-today">${htmlEscape(todayWords(today))}</p>`, `id="results-today-row"`));
-  rows.push(`<div class="results__row results__row--wide" data-row-last><div class="results__row-body results__more">${moreBtn("All your runs", { attrs: `href="/stats/#history"` })}</div></div>`);
-  return rows;
+  return [
+    `<div class="results__row results__row--wide" id="results-record-row"><div class="results__row-body"><div class="results__chart" id="results-record"></div></div></div>`,
+    `<div class="results__row results__row--wide" id="results-against-row"><p class="results__row-body results__facts">${[
+      fig("This run", spv(exactWpm(r)), "results-against-now"), fig("Usual", spv(usual), "results-against-usual"), fig("Best", spv(best), "results-against-best"),
+      `<span id="results-against-acc">Accuracy <b class="results__fig">${shownAccuracy(r.accuracy, decimals)}%</b>${usualAcc ? `, usual <b class="results__fig">${shownAccuracy(usualAcc, decimals)}%</b>` : ""}</span>`,
+      today ? `<span>Typed today <b class="results__fig" id="results-today">${htmlEscape(todayWords(today))}</b></span>` : "",
+    ].filter(Boolean).join(" ")}</p></div>`,
+    `<div class="results__row results__row--wide" data-row-last><div class="results__row-body results__more">${moreBtn("All your runs", { attrs: `href="/stats/#history"` })}</div></div>`,
+  ];
+}
+/* The best speed of the test, this run's when it is the best. */
+function bestOfTest(r, meta) {
+  const b = ((getActive() || profile).testBests || {})[meta.bestKey];
+  return Math.max(meta.newBest ? exactWpm(r) : 0, b ? runWpm(b) : 0, Number(meta.prevBest) || 0);
+}
+/* The chart in Against your record: every kept run of this test, this one
+   last. Its code is asked for when the section opens. */
+function drawRecord(r, meta) {
+  const slot = document.getElementById("results-record");
+  if (!slot || !whenWide) return;
+  slot.innerHTML = `<figure class="run-detail__figure" data-record-chart><div class="run-chart__bar"></div><div class="run-detail__chart"></div><figcaption class="run-detail__legend"></figcaption></figure>`;
+  const figure = slot.firstElementChild;
+  whenWide(figure, async () => {
+    const runs = recentRunsOfTest(r, meta, Infinity), recent = runs.slice(0, USUAL_RUNS), accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
+    try {
+      const { recordChart } = await import("../stats/record-chart.js");
+      if (!figure.isConnected) return;
+      drawChart(figure, recordChart({
+        runs: [...runs.reverse().map((s) => ({ at: s.at, wpm: runWpm(s), acc: Number(s.acc) || 0 })), { at: Date.now(), wpm: exactWpm(r), acc: r.accuracy }],
+        usual: middleOf(recent.map((s) => runWpm(s))), usualAcc: accs.length >= USUAL_MIN ? middleOf(accs) : 0, best: bestOfTest(r, meta),
+        unit: unitNow, decimals: showDecimals(resultPrefs()), choices: recordChoices(), onChoice: keepRecordChoices,
+      }));
+    } catch (e) { console.warn("[results] record", e); const row = document.getElementById("results-record-row"); if (row) row.hidden = true; }
+  });
+}
+/* The runs the chart can stand beside this one (stats/run-detail.js, `others`):
+   the best of the same test, unless this is it, and the one typed before.
+   Each needs its keystrokes, which this browser keeps for its newest runs and
+   for every best, and its text; one without them is not offered. */
+async function otherRuns(r, meta, locale) {
+  if (!meta.bestKey) return [];
+  const p = getActive() || profile, best = meta.newBest ? null : (p.testBests || {})[meta.bestKey], last = recentRunsOfTest(r, meta)[0];
+  const { get } = await import("../engine/replay-store.js"), out = [];
+  for (const [id, name, run] of [["best", "Your best run", best && best.id], ["last", "Your last run", last && last.id]]) {
+    if (!run || run === r._sessionId || out.some((o) => o.from === run)) continue;
+    const kept = await get(run).catch(() => null), s = (p.sessions || []).find((x) => x && x.id === run) || {};
+    const th = s.link && s.link.th;
+    if (!kept || !Array.isArray(kept.keylog) || !kept.keylog.length || typeof kept.text !== "string" || !kept.text || (th && kept.textHash && th !== kept.textHash)) continue;
+    out.push({ id, name, short: id, from: run, run: { keylog: kept.keylog, target: kept.text, ms: Number(s.ms) || undefined, prefs: s.link && s.link.prefs != null ? prefsFromMask(storedMask(s.link.prefs)) : {}, locale, mode: state.mode } });
+  }
+  return out;
 }
 /* The usual speed of this test's runs that carry a tag, for the line under
    the tag in Run log, or "" with too few of them to have a usual. */

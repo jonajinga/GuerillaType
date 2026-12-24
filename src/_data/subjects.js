@@ -4,6 +4,9 @@
 import { SUBJECTS } from "../../art/subjects/index.mjs";
 import { countWords, draw, linesOf } from "../../art/stories/shape.mjs";
 
+/* A cover is small, so it carries no words: the names and their numbers would be under 12 px. */
+const cover = (u, uid) => draw(u.scene, u.story.cover, { box: "cover", uid }).replace(/<text[^>]*>.*?<\/text>/gs, "");
+
 /* The sources a unit names, each once, in the order they are first used. */
 const usedBy = (u) => [...new Set([...u.lines.flat(), ...u.terms.flatMap((t) => t.from), ...u.check.flatMap((q) => q.from)])];
 
@@ -11,6 +14,8 @@ export default SUBJECTS.map((s) => ({
   id: s.id,
   title: s.title,
   about: s.about,
+  /* The subject's own picture, its first unit's, which never changes. */
+  cover: cover(s.units[0], s.id),
   css: [...new Set(s.units.map((u) => u.scene.css))].join(""),
   /* The groups as the page shows them: each unit by its number, and a name where there are two or more. */
   groups: s.groups.map((g) => ({ title: g.units.length > 1 ? g.title : "", at: g.units.map((u) => s.units.indexOf(u)) })),
@@ -20,9 +25,7 @@ export default SUBJECTS.map((s) => ({
       id: u.id,
       n: i + 1,
       title: u.story.title,
-      /* The cover is small, so it carries no words: the names and their numbers would be under 12 px. */
-      cover: draw(u.scene, u.story.cover, { box: "cover", uid: u.id }).replace(/<text[^>]*>.*?<\/text>/gs, ""),
-      ages: u.story.ages,
+      cover: cover(u, u.id),
       about: u.story.about,
       words: countWords(u.story) + u.terms.reduce((n, t) => n + t.term.split(" ").length, 0),
       chars: linesOf(u.story).join(" ").length + u.terms.reduce((n, t) => n + t.term.length + 1, 0),

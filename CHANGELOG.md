@@ -8,6 +8,43 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `foot/mates.js` keeps up to two friends' pictures in the tab when a page reads `/friends`, so the camp asks the service for nothing. They are the pictures the service already sends, of people who follow back and have a public page. They show for that account alone, and never in a child's place.
 - The gate `footer`, part I, holds it.
 
+## Release 846: four fires to choose in Keep the Fire (2026-12-24)
+
+- Step 3 of plans/keep-the-fire.md, section 33. Wood, copper, driftwood and charcoal: a fire is the colors of its flame, the light it throws on the clearing, its ember and sparks, and a crackle and a spark of its own (`games/fire-stage.js` FIRES, `games/fire-sounds.js`). No fire changes a rule, and `games/fire-rules.js` is untouched, so a best means what it meant. What each fire does to the rules waits for Tonight and the watch.
+- The start screen has four picture keys under the ways to play, with only the chosen fire's name written beneath; each key keeps its name for a screen reader. The choice is kept with the profile as `preferences.fire`.
+- Flashing, counted for each fire over a busy twenty seconds: one flash a second at most over a quarter of any part of the picture. The limit is three.
+- The game's gate has a twelfth part for the fires. The page's calm ceilings rise by four controls and one word, by a decision recorded in plans/quiet.md.
+- `lib/og/figure.js`: a head and shoulders holds all of what is worn, and `body: false` gives the head alone, for games that draw a body of their own. Its gate holds both.
+
+## Release 845: Against your record is a chart of the runs (2026-12-23)
+
+- `stats/record-chart.js`, new, hands the shared chart every kept run of the test, this one last. `viz/chart.js` learned dots, a level line of a second kind, a view with a fixed top and foot, and a further choice in the Show list (`sets`). Its code is asked for when the section opens.
+- The three rows of sentences are one line of figures: This run, Usual, Best, Accuracy and its usual, Typed today. `viz/trend-line.js` is gone.
+- What is chosen is kept as `preferences.charts.record`: the lines turned off, Speed or Accuracy, 10, 30, or all, the table and its sort.
+- results-details (D), results-card (M and Q), results-faults (E), and stats-additions read the new figures, and hold the chart's dots, its spoken summary, and its table.
+
+## Release 844: a run beside the best, the last, and the usual (2026-12-23)
+
+- `chart.offer()` adds Compare with to the Show list: the best run of the same test, and the one typed before. Each is worked out from the keystrokes this browser keeps (`otherRuns` in practice-boot.js, engine/replay-store.js), when it is chosen, and drawn for as many seconds as this run has. One whose keystrokes are gone is not in the list.
+- The usual speed is a level line, a fourth switch, from three earlier runs of the test, by the card's own figure.
+- The choice is kept as `preferences.charts.run.compare`, and the usual turned off as `off: ["usual"]`. check-chart gains O.
+
+## Release 843: Chemistry begins, with atoms (2026-12-24)
+
+- A second subject, Chemistry, and its first unit, Atoms, for age 11 and up (art/stories/atoms.mjs, art/subjects/chemistry-atoms.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-atoms.md). Approved by the coordinating session in the owner's place.
+- With two subjects on the page, each begins folded, unless a check in it is due.
+
+## Release 842: a subject folded to one card (2026-12-24)
+
+- Subjects shows each subject as one card, with its picture and its count of units done, which opens its units in place. Biology stands open while it is alone. Approved by the coordinating session in the owner's place, after the owner's word that the fewer words on a page, the better.
+- A unit's mark stands at the right of its card: a check, a dot for the next one, or Check due. Its ages moved to its first page.
+- What is folded is the preference `subjectsOpen`.
+
+## Release 841: how a population changes (2026-12-24)
+
+- Biology's sixth unit, Evolution, for age 14 and up (art/stories/evolution.mjs, art/subjects/biology-evolution.mjs). Nine sentences, six terms, and six questions, read at their sources by somebody who had not written them, and signed (notes/boards/stories/unit-evolution.md). Approved by the coordinating session in the owner's place.
+- With Heredity it makes the group "From parent to child", whose name now shows.
+
 ## Release 840: a camp at the foot of every page (2026-12-23)
 
 - The owner's choice of December 23, 2026, and their approval of plans/footer.md. The footer keeps its class names, its five groups, and every link, so the gates that read it hold it as before.

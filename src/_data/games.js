@@ -272,6 +272,15 @@ export default withPlaceIcons([
   {
     id: "fire",
     title: "Keep the Fire",
+    /* The fires to choose from on the start screen, each with the colors its
+       small picture is drawn in. A fire is a look and changes no rule
+       (games/fire-stage.js FIRES; plans/keep-the-fire.md, section 33). */
+    fires: [
+      { id: "wood", label: "Wood", colors: ["#c9321c", "#ffa826", "#fff6d6"] },
+      { id: "copper", label: "Copper", colors: ["#0f6b4a", "#4fd07a", "#f1ffe0"] },
+      { id: "driftwood", label: "Driftwood", colors: ["#1c4a9a", "#58b8f0", "#f0fbff"] },
+      { id: "charcoal", label: "Charcoal", colors: ["#a8482a", "#f4dcc0", "#ffffff"] },
+    ],
     /* The newest game. One game only carries the mark; check-games
        holds that. Keep the Fire took it from Fireworks (plans/games.md). */
     newest: true,

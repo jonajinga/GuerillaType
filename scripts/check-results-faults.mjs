@@ -236,7 +236,7 @@ const parts = {
       if (delay !== 80) await p.keyboard.press("Enter");
     }
     await section(p, "compared");
-    const at = await p.evaluate(() => ({ head: document.querySelector("#tt-results .results__head").textContent.replace(/\s+/g, " "), row: (document.querySelector("#tt-compare-speed .results__trend-item--usual") || {}).textContent || "", acc: (document.querySelector("#tt-compare-accuracy") || {}).textContent || "", all: document.getElementById("results-sec-compared").textContent }));
+    const at = await p.evaluate(() => ({ head: document.querySelector("#tt-results .results__head").textContent.replace(/\s+/g, " "), row: (document.querySelector("#results-against-usual") || {}).textContent || "", acc: (document.querySelector("#results-against-acc") || {}).textContent || "", all: document.getElementById("results-sec-compared").textContent }));
     const usual = num((/your usual, ([\d.,]+)/.exec(at.head) || [])[1]);
     const row = num((/Usual ([\d.,]+)/.exec(at.row) || [])[1]);
     chk(Number.isFinite(usual) && usual === row, "E. the card and Against your record name the same usual speed", JSON.stringify(at));
