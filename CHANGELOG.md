@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 927: The whole photograph of a race's finish (2026-12-24)
+
+- The race's end card was one line too tall on a phone when its service points line wrapped ("No service points: accuracy 80% is under 85%.", or a week in five figures), which put two buttons 13 px under the tab bar. `games-words` caught it now and then, when its robot typed too fast to earn points.
+- The photograph keeps its own shape at every size, where it was cropped to a strip that cut off the driver's head, and is 7rem tall on a phone.
+- `games-words` puts the longest lines in the card itself and measures the buttons again, so it no longer waits on chance.
+
 ## Release 926: Star Shooter over a ringed planet (2026-12-24)
 
 - The second game of the sky set (plans/games-art.md), on the parts made for Skyline Guard. games/stars-stage.js draws and knows no rule; games/stars-place.js is the planet; stars-rules.js, the ids, and the bests are untouched. anime.js is no longer asked for by any game.

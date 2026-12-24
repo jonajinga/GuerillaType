@@ -429,6 +429,19 @@ for (const view of VIEWS) {
       /* The last frame may run past the end by a frame: 50 ms, at the gate's rate. */
       if (SPRINTS[key]) chk(card.ms >= SPRINTS[key] && card.ms <= SPRINTS[key] + 50 * (g.rate || 4) + 1, `C. ${tag}: the Sprint lasts ${SPRINTS[key] / 1000} seconds of the round's time`, Math.round(card.ms));
       if (touch) chk(card.buttons.every((b) => b.top >= 0 && b.bottom <= card.floor && b.left >= 0 && b.right <= 390), `C. ${tag}: Play again, Change mode and All games are on the first screen, clear of the tab bar`, JSON.stringify({ floor: card.floor, buttons: card.buttons }));
+      /* The lines over the buttons vary with the round (the service points
+         a fast robot is refused, a week's total), so the longest a race can
+         have are put in, and the row is measured again. */
+      if (touch && g.id === "race") {
+        const lines = await p.evaluate((said) => {
+          const chips = [...document.querySelectorAll("#gx-end-best .results__chip")], was = chips.map((c) => c.innerHTML);
+          chips.forEach((c, i) => { c.textContent = said[i]; });
+          const bottom = Math.max(...["#gx-again", "#gx-change", ".gx-end__actions a"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().bottom)));
+          chips.forEach((c, i) => { c.innerHTML = was[i]; });
+          return { chips: chips.length, bottom };
+        }, ["Level with your personal best, to the whole wpm.", "No service points: the timing was not a person's typing."]);
+        chk((mode === "pro" || lines.chips === 2) && lines.bottom <= card.floor, `C. ${tag}: with the longest lines over them, the buttons are still clear of the tab bar`, JSON.stringify({ ...lines, floor: card.floor }));
+      }
 
       /* E */
       const prof = await profile(p);
