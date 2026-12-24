@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-places: ten places for a show (2026-12-24)
+
+- The owner: "i'd like many many more backgrounds and let us be really creative", and of the six that followed, "good to go for the fireworks, build the six more places".
+- The mode is Show or Endless; the place is a choice of its own, one list in groups under the modes (`places` in src/_data/games.js), kept in the preference gamePlace and in the address as `place=`. The old addresses of a place open the show there.
+- games/fireworks-far.js holds the sentences of the seven places that had none, three acts of fourteen each, fetched when one of them is chosen. What they say of the Moon and Mars is true of them.
+- Bests are by length and not by place. The three old records stay where they are saved and are never written again: a mode names those it took the place of (`was`), and games/kept.js reads them as one, for the start screen, Stats, the Games page, and the pace.
+- Every sky now asks for a show in three places, and so does the Flower. Whoever had either keeps it, and shows given before this count.
+- Gates: fireworks holds that every old best is found and none is hidden by a lower score since.
+
 ## Release 886: fewer words in Account and Settings (2026-12-24)
 
 - Account says "The service could not be reached" and "This did not load" as the rest of the site does, where it had seven lines of its own. Sync, passkeys, tags, the search in Settings, and the export of texts lose what the page already says. The windows that ask before something is deleted or reset are as they were.

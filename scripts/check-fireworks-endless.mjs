@@ -4,7 +4,7 @@
 
    In Node:
      1. The rules: a part is a minute, a rest of eight seconds follows, the
-        three places take turns, and each part is a little faster. Clean
+        ten places take turns, and each part is a little faster. Clean
         words bring people, waiting and duds send them home, an empty hill
         ends the show, and a show that is stopped keeps what was held.
      2. The balance, with a scripted typist: a show lasts about as long at
@@ -34,7 +34,7 @@ let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
 const R = await mod("src/assets/js/games/fireworks-rules.js");
-const { ENDLESS_PLACES, MORE_LINES } = await mod("src/assets/js/games/fireworks-more.js");
+const M = await mod("src/assets/js/games/fireworks-more.js"), { ENDLESS_PLACES, MORE_LINES } = M;
 const { FINALE_WORDS } = await mod("src/assets/js/games/fireworks-lines.js");
 const { lastedText, lastedSpoken } = await mod("src/assets/js/games/lasted.js");
 const { blockedIn } = await mod("src/assets/js/engine/wordfilter.js");
@@ -68,7 +68,7 @@ console.log("\n## 1. The rules");
 {
   const { s, log } = play({ pace: 50, err: 0, most: 420 });
   const rests = log.filter(([k]) => k === "rest").map(([, o]) => o), parts = log.filter(([k]) => k === "part").map(([, o]) => o);
-  chk(parts.slice(0, 6).map((p) => p.place).join() === "square,harbor,fair,square,harbor,fair" && rests.every((r) => r.s === 8), "the three places take turns, with eight seconds between", parts.map((p) => p.place).join());
+  chk(parts.every((p, i) => p.place === ENDLESS_PLACES[i % ENDLESS_PLACES.length].id) && ENDLESS_PLACES.length === 10 && Array.from({ length: 20 }, (_, i) => M.routeFrom("moon", mulberry32(i + 1)).map((q) => q.id)).every((r, i, all) => r[0] === "moon" && new Set(r).size === 10 && (!i || r.join() !== all[i - 1].join())) && rests.every((r) => r.s === 8), "the ten places take turns, the chosen one first and the rest in an order of its own, with eight seconds between", parts.map((p) => p.place).join());
   chk(parts.slice(0, 4).map((p) => p.pace).join() === "50,52,54,56", "each part is 4% of the first pace faster", parts.map((p) => p.pace).join());
   chk(s.part >= 6 && s.typed / (s.part - 1) > 55 && s.typed / (s.part - 1) < 75, "a part is a minute of typing, to the end of its line", (s.typed / (s.part - 1)).toFixed(1));
   chk(!s.shells.length && s.bestVolley >= 8, "no shell is earned, whatever the volley");
@@ -103,7 +103,7 @@ console.log("\n## 2. The balance");
 console.log("\n## 3. The sentences");
 {
   const all = ENDLESS_PLACES.flatMap((p) => p.lines);
-  chk(Object.values(MORE_LINES).every((l) => l.length === 80) && new Set(all).size === all.length, "eighty more for each place, and none twice", all.length);
+  chk(Object.values(MORE_LINES).every((l) => l.length === 80) && ENDLESS_PLACES.every((p) => p.lines.length >= 42) && new Set(all).size === all.length, "eighty more for each of the first three, forty-two at least for each place, and none twice", all.length);
   chk(!all.some((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52), "each is five to nine words of letters and one period, 52 characters at the most");
   chk(!all.some((t) => blockedIn(t).length), "the word filter passes them all");
   const { log, s } = play({ pace: 100, wpm: 118, err: 0, most: 20 * 60 }), seen = log.filter(([k]) => k === "line").map(([, o]) => o.text);
@@ -158,20 +158,22 @@ const card = (p) => p.evaluate(() => ({ title: document.getElementById("gx-end-t
 const kept = (p) => p.evaluate((k) => ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0].gameStats || {}).byMode || {})[k] || {}, KEY);
 async function stopShow(p) { await p.evaluate(() => { window.__gtTyping = false; }); await p.keyboard.press("Escape"); await p.locator("button:visible", { hasText: "End round" }).click(); await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 8000 }); await p.waitForTimeout(900); }
 
+/* As the game says a place in a sentence. */
+const called = (n) => (n === "Mars" ? n : n.startsWith("The ") ? `the ${n.slice(4)}` : `the ${n.toLowerCase()}`);
 const jobs = {
   async start() {
     console.log("\n## 4, 6. The start screen, and the two bests");
     for (const [view, mobile] of [[{ width: 390, height: 844 }, true], [{ width: 1440, height: 900 }, false]]) {
       const { ctx, p, errors } = await open({ view, mobile, stats: { highScore: 48210, bestSeconds: 532, rounds: 3, lastPlayedAt: "2026-12-20T10:00:00.000Z" } });
       const s = await p.evaluate(() => { const b = document.querySelector('[data-gx-mode="endless"]'), r = b.getBoundingClientRect(); return { n: document.querySelectorAll("[data-gx-mode]").length, on: b.getAttribute("aria-pressed"), text: b.textContent.replace(/\s+/g, " ").trim(), seen: [...b.querySelectorAll(".gx-mode__best *")].length, cut: [...document.querySelectorAll("[data-gx-mode]")].filter((x) => x.scrollWidth > x.clientWidth + 1).length, h: r.height, pace: !document.getElementById("gx-pace").hidden, wide: document.documentElement.scrollWidth > innerWidth }; });
-      chk(s.n === 4 && s.on === "true" && /^Endless/.test(s.text) && /longest show 8:52/.test(s.text) && /personal best 48,210/.test(s.text) && s.pace && !s.cut && s.h >= 44 && !s.wide, `${view.width} px: Endless is the fourth choice, by its name, with its longest show and its highest score`, JSON.stringify(s));
+      chk(s.n === 2 && s.on === "true" && /^Endless/.test(s.text) && /longest show 8:52/.test(s.text) && /personal best 48,210/.test(s.text) && s.pace && !s.cut && s.h >= 44 && !s.wide, `${view.width} px: Endless is the second choice, by its name, with its longest show and its highest score`, JSON.stringify(s));
       const row = () => p.evaluate(() => { const now = document.getElementById("gx-now"); return { keys: [...document.querySelectorAll("[data-gx-mode]")].map((b) => { const l = b.querySelector(".gx-mode__label").getBoundingClientRect(), v = b.querySelector("svg"); return { name: b.querySelector(".gx-mode__label").textContent, tip: b.dataset.tip, icon: v ? Math.round(v.getBoundingClientRect().width) : 0, seen: l.width > 2, h: b.getBoundingClientRect().height }; }), now: now.innerText.replace(/\s+/g, " ").trim(), quiet: now.getAttribute("aria-hidden"), cut: now.scrollWidth > now.clientWidth + 1 }; });
       const r1 = await row();
-      chk(r1.keys.map((k) => k.name).join() === "Town square,Harbor,Hill fair,Endless" && r1.keys.every((k) => k.icon >= 24 && !k.seen && k.tip === k.name && k.h >= 56), `${view.width} px: each show is an icon, named to a screen reader and in a tooltip`, JSON.stringify(r1.keys));
+      chk(r1.keys.map((k) => k.name).join() === "Show,Endless" && r1.keys.every((k) => k.icon >= 24 && !k.seen && k.tip === k.name && k.h >= 56), `${view.width} px: each show is an icon, named to a screen reader and in a tooltip`, JSON.stringify(r1.keys));
       chk(r1.now === "Endless Best 48,210 Longest 8:52" && r1.quiet === "true" && !r1.cut, `${view.width} px: the chosen one's name and both bests stand under the row`, JSON.stringify(r1));
-      await p[mobile ? "tap" : "click"]('[data-gx-mode="harbor"]');
+      await p[mobile ? "tap" : "click"]('[data-gx-mode="show"]');
       const r2 = await row();
-      chk(r2.now === "Harbor", `${view.width} px: another choice changes the line, and says no best before there is one`, r2.now);
+      chk(r2.now === "Show", `${view.width} px: another choice changes the line, and says no best before there is one`, r2.now);
       if (!mobile) {
         await p.goto(`${B}/games/`, { waitUntil: "load" });
         const tile = await p.evaluate(() => document.querySelector('[data-game-top="fireworks"]').textContent);
@@ -197,12 +199,12 @@ const jobs = {
     chk(await until(p, () => window.__ttGame.snapshot().phase === "rest"), "a rest comes after a minute");
     await p.evaluate(() => { window.__ttGameRate = 1; });
     const r = await p.evaluate(() => ({ s: window.__ttGame.snapshot(), title: document.querySelector('[data-fw="title"]').textContent, on: document.querySelector('[data-fw="title"]').classList.contains("is-on"), line: document.querySelector('[data-fw="now"]').textContent, held: document.querySelector(".gx-fw__held").textContent.replace(/\s+/g, " ") }));
-    chk(r.on && /^Next, the harbor/.test(r.title) && /The pace rises to \d+ wpm/.test(r.title) && r.line.length > 15 && /Rest your hands/.test(r.held) && /\d s/.test(r.held), "it names the next place and the pace, and shows the first line to come", JSON.stringify([r.title, r.line, r.held]));
+    chk(r.on && new RegExp(`^Next, ${called(r.s.name)}`).test(r.title) && r.s.place !== "square" && /The pace rises to \d+ wpm/.test(r.title) && r.line.length > 15 && /Rest your hands/.test(r.held) && /\d s/.test(r.held), "it names the next place and the pace, and shows the first line to come", JSON.stringify([r.title, r.line, r.held]));
     await p.keyboard.type(r.line.slice(0, 3)); const r2 = await snap(p);
     chk(r2.right === r.s.right && r2.at === 0, "keys pressed in the rest do nothing");
     await p.evaluate(() => { window.__ttGameRate = 6; });
     await until(p, () => window.__ttGame.snapshot().phase === "acts"); const s2 = await snap(p);
-    chk(s2.place === "harbor" && s2.seen === "harbor" && s2.part === 2 && s2.partPace > s1.partPace, "then the sky is the harbor's, and the pace has risen", JSON.stringify([s2.place, s2.partPace]));
+    chk(s2.place === r.s.place && s2.seen === s2.place && s2.part === 2 && s2.partPace > s1.partPace, "then the sky is that place's, and the pace has risen", JSON.stringify([s2.place, s2.partPace]));
     /* Nobody types: the bank empties and the show is over. */
     await p.evaluate(() => { window.__gtTyping = false; window.__ttGameRate = 12; });
     chk(await until(p, () => window.__ttGame.state === "end", 30000), "with nobody typing the crowd goes home, and the show ends by itself");
@@ -211,7 +213,7 @@ const jobs = {
     chk(/^\d+:\d\d$/.test(c.big) && c.stats.Score && c.stats.Parts === "2" && / to /.test(c.stats.Pace) && c.shells === 0 && !c.wide, "the card says how long it lasted, the score, the parts, and the pace at the start and end", JSON.stringify(c));
     chk(k.bestSeconds > 60 && k.highScore > 0 && k.rounds === 1, "both bests are kept", JSON.stringify(k));
     const said = await p.evaluate(() => window.__gtLive.join(" / "));
-    chk(/Rest\. Part 2 is the harbor, at \d+ wpm\. \d+ are watching\./.test(said) && /People are leaving\. \d+ left\./.test(said) && /It lasted \d+ minute/.test(said), "a screen reader hears the rest, the crowd leaving, and how long it lasted", said.slice(-300));
+    chk(new RegExp(`Rest\\. Part 2 is ${called(r.s.name)}, at \\d+ wpm\\. \\d+ are watching\\.`).test(said) && /People are leaving\. \d+ left\./.test(said) && /It lasted \d+ minute/.test(said), "a screen reader hears the rest, the crowd leaving, and how long it lasted", said.slice(-300));
     chk(!errors.length, "no console errors", errors.join(" | "));
     await ctx.close();
   },
@@ -263,9 +265,9 @@ if (ONLY !== "short") {
     await p.evaluate(() => window.__ttGame.resetCosts()); await p.waitForTimeout(2500);
     return p.evaluate((ok) => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); if (window.gc) { window.gc(); window.gc(); } const s = window.__ttGame.snapshot(); return { ok, state: window.__ttGame.state, typed: Math.round(s.typed), part: s.part, half: +c[c.length >> 1].toFixed(2), most: +c[Math.floor(c.length * 0.95)].toFixed(2), frames: c.length, mb: +(performance.memory.usedJSHeapSize / 1048576).toFixed(2), nodes: document.querySelectorAll("*").length }; }, ok);
   };
-  /* The third part and the twenty-first, both at the hill fair: one place
+  /* The first part and the twenty-first, both at the place chosen: one place
      costs more to draw than another, and this is about time, not places. */
-  const a = await look(2.1), b = await look(20.1);
+  const a = await look(0.2), b = await look(20.1);
   chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part >= 18, "the show is still going after twenty minutes", JSON.stringify([a, b]));
   chk(b.most <= Math.max(4, a.most * 1.5) && b.half <= Math.max(2, a.half * 1.5), "a frame's work at the end is what it was near the start", `median ${a.half} and ${b.half} ms, 95th ${a.most} and ${b.most} ms`);
   chk(b.mb - a.mb < 4 && b.nodes - a.nodes < 60, "the memory held grows by less than 4 MB, and the page by no more than a line", `${a.mb} and ${b.mb} MB, ${a.nodes} and ${b.nodes} elements`);

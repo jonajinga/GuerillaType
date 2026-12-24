@@ -30,14 +30,17 @@ import sounds from "./fireworks-sounds.js";
 import { createShow } from "./fireworks-show.js";
 import { SETS, OWN, LOW, LINE_PIECES, OUR_FIGURES, shellFor, lineFor } from "./fireworks-shells.js";
 import { shellSvg } from "./fireworks-shapes.js";
-import { placeOf, PLACES, FINALE_WORDS } from "./fireworks-lines.js";
+import { PLACES, FINALE_WORDS } from "./fireworks-lines.js";
 import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow } from "./fireworks-rules.js";
 import { PACE } from "./pace.js";
+import { keptOf } from "./kept.js";
 import { lastedText } from "./lasted.js";
 import { ruleText } from "../util/speed-unit.js";
 import { getActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
 
+/* A place in a sentence: "the harbor", "the Moon", "Mars". */
+const called = (name) => (name === "Mars" ? name : name.startsWith("The ") ? `the ${name.slice(4)}` : `the ${name.toLowerCase()}`);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const times = (m) => `x${Math.round(m * 10) / 10}`;
@@ -45,7 +48,11 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const careerNow = () => cleanCareer(((getActive() || {}).gameStats || {}).fireworks);
 
 /* The drawing of a place, fetched when a show there begins and not before. */
-const ART = { square: () => import("./scenery/places/square.js"), harbor: () => import("./scenery/places/harbor.js"), fair: () => import("./scenery/places/fair.js") };
+const ART = {
+  square: () => import("./scenery/places/square.js"), rooftops: () => import("./scenery/places/rooftops.js"), castle: () => import("./scenery/places/castle.js"),
+  harbor: () => import("./scenery/places/harbor.js"), lanterns: () => import("./scenery/places/lanterns.js"), bend: () => import("./scenery/places/endless.js"),
+  fair: () => import("./scenery/places/fair.js"), village: () => import("./scenery/places/village.js"), moon: () => import("./scenery/places/moon.js"), mars: () => import("./scenery/places/mars.js"),
+};
 const drawing = async (id) => (await (ART[id] || ART.square)()).default;
 /* The end card's twelve, by their names on the stage. */
 const ON_STAGE = { ring: "two-hoops", cross: "crossette" };
@@ -56,6 +63,8 @@ const PASSES = [{ hour: "dusk", season: "summer" }, { hour: "night", season: "su
 const passOf = (part) => ({ weather: "clear", ...PASSES[(part - 1) % PASSES.length] });
 const REPLAY_ACTS_S = 13, REPLAY_FINALE_S = 5;
 
+/* A show with an end, and the modes it took the place of (src/_data/games.js). */
+const MODE = { key: "fireworks-show", was: ["fireworks-square", "fireworks-harbor", "fireworks-fair"] };
 let last = null;                 // the show just ended, for its end card
 
 export default {
@@ -64,13 +73,17 @@ export default {
   ownsLine: true,
   needed: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .",
   hud: (mode) => [...(mode === "endless" ? [{ id: "time", label: "Time" }, { id: "crowd", label: "Crowd" }] : [{ id: "act", label: "Act" }]), { id: "score", label: "Score" }],
-  startSay: (mode) => mode === "endless" ? "Type each line. Clean words bring people to watch, and slow typing sends them home. Enter sets off what you hold." : `${placeOf(mode).name}. Type each line. A word with no wrong key launches a rocket. Enter sets off what you hold.`,
+  startSay: (mode) => mode === "endless" ? "Type each line. Clean words bring people to watch, and slow typing sends them home. Enter sets off what you hold." : `Type each line. A word with no wrong key launches a rocket. Enter sets off what you hold.`,
 
   async create(api, mode) {
     const endless = mode === "endless";
-    const places = endless ? (await import("./fireworks-more.js")).ENDLESS_PLACES : null;
-    const art = await drawing(endless ? places[0].id : mode);
-    const place = placeOf(mode), pace = api.pace || PACE.start;
+    const want = api.place || PLACES[0].id;
+    /* An endless show begins where the person chose and then goes round the
+       other places as chance has it. */
+    const places = endless ? (await import("./fireworks-more.js")).routeFrom(want, api.rand || Math.random) : null;
+    const place = endless ? places[0] : PLACES.find((p) => p.id === want) || (await import("./fireworks-far.js")).MORE_PLACES.find((p) => p.id === want) || PLACES[0];
+    const nameOf = (id) => places.find((p) => p.id === id).name;
+    const art = await drawing(place.id), pace = api.pace || PACE.start;
     const rand = api.rand || Math.random;
     const sound = (name, how) => api.sound(name, how);
     const between = (a, b) => a + rand() * (b - a);
@@ -101,7 +114,7 @@ export default {
     const el = (k) => (k === "title" ? stage : typed).querySelector(`[data-fw="${k}"]`);
     const ui = { title: el("title"), volley: el("volley"), points: el("points"), fuse: el("fuse"), now: el("now"), next: el("next"), pips: [...typed.querySelectorAll(".gx-fw__fuses i")] };
 
-    const sky = createShow(stage.querySelector(".gx-fw__sky"), { place: art, id: endless ? places[0].id : place.id, ...(endless ? { ...passOf(1), people: 50 } : {}), reduced: api.reduced, bus: api.soundBus });
+    const sky = createShow(stage.querySelector(".gx-fw__sky"), { place: art, id: place.id, ...(endless ? { ...passOf(1), people: 50 } : {}), reduced: api.reduced, bus: api.soundBus });
     const record = [], seen = new Set(), typedWords = [];
     const tell = (kind, o = {}) => { o = { seed: Math.floor(rand() * 2 ** 31), ...o }; if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); return sky.tell(kind, o); };
     const locked = () => new Set(SHELLS.map((k) => k.id).filter((id) => !owned.includes(id)).map(staged));
@@ -119,7 +132,7 @@ export default {
       act({ n }) {
         api.hud("act", `${n + 1} of 3`);
         title(place.acts[n].name);
-        api.say(`Act ${n + 1}. ${place.acts[n].name}.`);
+        api.say(`${n ? "" : `${place.name}. `}Act ${n + 1}. ${place.acts[n].name}.`);
         if (n) sound("wave");
       },
       line({ text }) {
@@ -128,16 +141,16 @@ export default {
       },
       /* Endless: a part, the rest before it, the crowd, and the end. */
       part({ n, place: id }) {
-        const name = placeOf(id).name;
+        const name = nameOf(id);
         if (n === 1) { title(name); api.say(`Part 1. ${name}.`); sky.crowd(s.crowd); } else { titleLeft = 1; api.say("Go."); }
         paint(); nextKey();
       },
       rest({ n, place: id, pace: now }) {
-        const name = placeOf(id).name;
+        const name = nameOf(id);
         tell("off", {}); drawing(id).then((d) => sky.go({ place: d, ...passOf(n) }, id)).catch(() => {}); sky.cheer(2.4); sound("wave");
-        ui.title.innerHTML = `${esc(`Next, the ${name.toLowerCase()}`)}<span class="gx-fw__sub">The pace rises to ${esc(ruleText(now, api.unit))}</span>`;
+        ui.title.innerHTML = `${esc(`Next, ${called(name)}`)}<span class="gx-fw__sub">The pace rises to ${esc(ruleText(now, api.unit))}</span>`;
         ui.title.classList.add("is-on"); titleLeft = Infinity;
-        api.say(`Rest. Part ${n} is the ${name.toLowerCase()}, at ${ruleText(now, api.unit)}. ${s.crowd >= 1 ? `${Math.ceil(s.crowd)} are watching.` : ""}`);
+        api.say(`Rest. Part ${n} is ${called(name)}, at ${ruleText(now, api.unit)}. ${s.crowd >= 1 ? `${Math.ceil(s.crowd)} are watching.` : ""}`);
       },
       crowd({ n }) {
         api.hud("crowd", String(n)); sky.crowd(n);
@@ -219,7 +232,7 @@ export default {
       end() { api.end({ ...(endless ? { title: "Everyone has gone home" } : {}) }); },
     };
     let crowdSaid = 3;
-    const game = show({ pace, rand, places, acts: place.acts.map((a) => a.lines), finale: FINALE_WORDS, on: (kind, o) => on[kind](o) });
+    const game = show({ pace, rand, places, acts: endless ? null : place.acts.map((a) => a.lines), finale: FINALE_WORDS, on: (kind, o) => on[kind](o) });
     const s = game.state;
 
     /* Where along the stage a word's rocket stands: the line's own order. */
@@ -316,11 +329,11 @@ export default {
           };
         }
         const whole = !out.quit && s.phase === "end";
-        const best = Number(((((getActive() || {}).gameStats || {}).byMode || {})[`fireworks-${place.id}`] || {}).highScore) || 0;
+        const best = Number(keptOf(getActive(), MODE).highScore) || 0;
         const earned = s.shells.filter((id) => !before.shells.includes(id));
         let career = { ...before, shells: [...before.shells, ...earned] };
         const got = earned.slice();
-        if (whole) { const r = afterShow(career, { place: place.id, pace, noDuds: s.total > 0 && !s.duds, score: s.score, best }, PLACES.length); career = r.career; got.push(...r.got); }
+        if (whole) { const r = afterShow(career, { place: place.id, pace, noDuds: s.total > 0 && !s.duds, score: s.score, best }, 3); career = r.career; got.push(...r.got); }
         last = { record, place: place.id, pace, career, got };
         return {
           score: s.score, count: s.clean, ...(whole && game.speed() >= pace ? { won: true } : {}),
@@ -341,7 +354,7 @@ export default {
       snapshot() {
         const w = s.words[s.wi];
         return {
-          place: endless ? s.place : place.id, pace, phase: s.phase,
+          place: endless ? s.place : place.id, name: endless ? nameOf(s.place) : place.name, pace, phase: s.phase,
           ...(endless ? { part: s.part, partPace: s.P.pace, crowd: s.crowd, people: sky.people, typed: s.typed, seen: sky.place } : {}), act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap, err: s.err,
           volley: s.volley, held: s.held, chain: s.chain, points: Math.round(s.score), fuse: game.fuse(), clean: s.clean, total: s.total, duds: s.duds, lost: s.lost, offs: s.offs,
           shells: s.shells.slice(), hanging: sky.held, stills: sky.stills, flying: sky.flying, spare: sky.spare, sent: seen.size, t: s.t,
