@@ -7,7 +7,7 @@
 
    It plays the game itself (games/fireworks.js) in a page of its own, with
    a scripted typist, one frame for each sixtieth of a second, however long
-   the drawing takes, and counts with scripts/lib/flash.mjs. Each show is
+   the drawing takes and with nothing left out, and counts with scripts/lib/flash.mjs. Each show is
    an act or more of typing, volleys set off, and the finale; Endless goes
    through a rest and into its next place. Nobody types as fast as the
    quickest of these for long, so what a person sees is calmer.
@@ -39,6 +39,7 @@ async function play(what) {
   await p.goto("http://show.test/");
   await p.addScriptTag({ content: outputFiles[0].text });
   const out = await p.evaluate(async ({ mode, w, h, wpm, seed, secs }) => {
+    window.__ttFullShow = true;
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
     const api = { stage: $("stage"), line: $("line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
     const g = await Fw.game.create(api, mode); g.resize(w, h); g.start();
@@ -66,7 +67,7 @@ async function play(what) {
   }, { mode, w, h, wpm, seed, secs: TYPED_S });
   await ctx.close();
   const { light, red } = out, bad = light.most > MOST || (light.most === MOST && light.next >= ROOM) || red.most > MOST;
-  chk(!bad && !errors.length && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
+  chk(!bad && !errors.length && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
   return light.most;
 }
 

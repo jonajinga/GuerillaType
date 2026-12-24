@@ -105,7 +105,7 @@ export default {
     const tell = (kind, o = {}) => { o = { seed: Math.floor(rand() * 2 ** 31), ...o }; if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); return sky.tell(kind, o); };
     const locked = () => new Set(SHELLS.map((k) => k.id).filter((id) => !owned.includes(id)).map(staged));
 
-    let lines = 0, colors = SETS[0], titleLeft = 0, wordAt = 0, fast = false, cleanLines = 0, figures = Math.floor(rand() * 4);
+    let lines = 0, colors = SETS[0], titleLeft = 0, wordAt = 0, fast = false, cleanLines = 0, figures = Math.floor(rand() * 4), inARow = 0;
     function title(text) { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = 1900; }
     /* What a clean word sends: one time in five a shell the person has
        earned, in turn, or else what the word itself asks for. */
@@ -145,10 +145,12 @@ export default {
         if (step !== crowdSaid && n) { api.say(step < crowdSaid ? `People are leaving. ${n} left.` : `${n} are watching.`); crowdSaid = step; }
       },
       home() { tell("lapse", {}); sky.crowd(0); title("Everyone has gone home"); },
-      launch({ word, letters, at, of, clean, volley, chain, lead }) {
+      launch({ word, letters, at, of, clean, volley, lead }) {
         const from = padX(at, of), x = clamp(from + between(-0.04, 0.04), 0.08, 0.92);
+        /* The fuses stop at six; the words in a row go on being counted. */
+        inARow = clean ? inARow + 1 : 0;
         if (!clean) { tell("fizz", { x, y: 0.62, from, lead }); sky.after(lead, () => sound("dud")); return; }
-        const plain = word.replace(/[^\p{L}]/gu, ""), pick = shellOf(word, chain), tall = 0.36 - 0.018 * Math.min(9, letters);
+        const plain = word.replace(/[^\p{L}]/gu, ""), pick = shellOf(word, inARow), tall = 0.36 - 0.018 * Math.min(9, letters);
         seen.add(pick.id);
         typedWords.push({ id: pick.id, word: plain, colors, letter: pick.letter || plain.slice(-1) || "g" }); if (typedWords.length > 60) typedWords.shift();
         tell("throw", { id: pick.id, x, y: tall + between(-0.03, 0.05), from, size: Math.min(1.25, 0.72 + 0.045 * letters), colors, letter: pick.letter || plain.slice(-1) || "g", word: plain, held: true, lead });
@@ -264,11 +266,11 @@ export default {
 
     return {
       start() { game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
-      frame(dt) {
+      frame(dt, _ms, last = true) {
         const d = dt / 1000, held = s.volley, phase = s.phase;
         game.advance(d);
         if (phase !== "acts" && s.phase === "end") return;
-        sky.step(d);
+        sky.step(d, last);
         ui.fuse.style.transform = `scaleX(${game.fuse().toFixed(3)})`;
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (noteLeft > 0 && (noteLeft -= dt) <= 0) paintHeld();

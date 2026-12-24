@@ -247,7 +247,10 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
   function strokes(b, a, alpha, color, second, back, width) {
     ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = width;
     ctx.beginPath();
-    const S = b.sparks, step = spare > 1 ? N * 2 : N, late = a / b.life;
+    /* In a shared sky a shell of long threads, or one that opens among others,
+       has half its sparks, for good: many thin lines at once are what flashes,
+       and nobody can count them there. */
+    const S = b.sparks, step = spare > 1 || (b.half ??= shared && (b.tail > 0.3 || part < 0.97)) ? N * 2 : N, late = a / b.life;
     /* A tail is the spark's own path, looked up at a few earlier moments. */
     const bends = back < 0.05 ? 1 : back > 0.3 || (b.swirl && back > 0.1) ? 5 : 3, P = [], F = [], C = [], Z = [], W = [];
     for (let q = 0; q <= bends; q++) {
@@ -280,8 +283,8 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     if (night) {
       if (shared) { if (b.glow && a < 1.1) spot(b.c1, b.x, b.y, b.r * (0.75 + a * 0.5), part * 0.15 * Math.min(1, a / 0.3) * (1 - a / 1.1) ** 1.2); }
       else if (b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), part * 0.34 * (1 - a / 0.5) ** 1.5);
-      if (spare < 2) spot(b.c1, b.x, b.y + drop(a) * b.fall * g.u * 0.5, b.r * (shared ? 1.7 : 1.15), shared ? part * 0.3 * fade * Math.min(1, a * 1.1) : 0.13 * fade * Math.min(1, a * 8));
-      if (b.heart) { const y = b.y + drop(a) * b.fall * g.u * 0.4, k = b.heart * Math.min(1, a * 3.5) * (1 - p) ** 1.5; spot(b.c1, b.x, y, b.r * (0.5 + 0.25 * p), 0.42 * k * part); spot(4, b.x, y, Math.min(b.r * 0.17, g.u * 0.06) * (1 + p), 0.5 * k * (1 - p) * part); }
+      if (spare < 2) spot(b.c1, b.x, b.y + drop(a) * b.fall * g.u * 0.5, b.r * (shared ? 1.7 : 1.15), shared ? part * 0.18 * fade * Math.min(1, a * 1.1) : 0.13 * fade * Math.min(1, a * 8));
+      if (b.heart && spare < 3) { const y = b.y + drop(a) * b.fall * g.u * 0.4, k = b.heart * Math.min(1, a * 3.5) * (1 - p) ** 1.5; spot(b.c1, b.x, y, b.r * (0.5 + 0.25 * p), 0.42 * k * part); spot(4, b.x, y, Math.min(b.r * 0.17, g.u * 0.06) * (1 + p), 0.5 * k * (1 - p) * part); }
     } else {
       for (const [x, y, r, s] of b.puffs) spot(s ? b.c2 : b.c1, b.x + x * b.r * going(a), b.y + y * b.r * going(a) + a * 7, b.r * r * (0.5 + 0.75 * going(a)), 0.3 * Math.min(1, a * 9) * (1 - Math.min(1, p)) ** 1.1);
     }
@@ -295,12 +298,12 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     if (!spare && night) { const wide = shared ? 0.06 * Math.max(0.4, part) : 0.15; strokes(b, a, wide * fade, css(c1), 0, back, thick * 4.2); strokes(b, a, wide * fade, css(c2), 1, back, thick * 4.2); }
     /* Where every tail starts from one point they would add up to white, so
        a shared sky lets a thick one begin faint. */
-    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.44) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.34;
+    const thin = shared ? (w < g.u * 1.25 ? 0.3 : 0.38) * Math.min(1, 0.3 + a * 0.62) * Math.max(0.62, Math.sqrt(part)) : 0.34;
     strokes(b, a, thin * fade, css(c1), 0, back, thick);
     strokes(b, a, thin * fade, css(c2), 1, back, thick);
     /* The head of each spark, brighter and thicker. */
-    strokes(b, a, fade, white ? css(hot) : css(c1), 0, 0.022, thick * 1.75);
-    strokes(b, a, fade, white ? css(hot) : css(c2), 1, 0.022, thick * 1.75);
+    strokes(b, a, fade, white ? css(hot) : css(c1), 0, 0.022, thick * (shared ? 1.35 : 1.75));
+    strokes(b, a, fade, white ? css(hot) : css(c2), 1, 0.022, thick * (shared ? 1.35 : 1.75));
     if (b.crackle && p > 0.4) crackle(b, a, p);
   }
   /* Sparks with a start of their own, drawn in one stroke for each color and
@@ -465,7 +468,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       if (a <= 0 || (spare && b.extra)) continue;
       if (b.kind === "rocket") { if (a < b.lift * 1.5) { rocket(b, a); lit++; } }
       else if (b.kind === "figure") { if (a < 1.4) { figure(b, a); lit++; } }
-      else if (a < b.life) { if (b.kind === "sign") sign(b, a); else if (b.kind === "spray") spray(b, a); else if (b.kind === "smoke") smoke(b, a, t); else if (b.kind === "stars") stars(b, a); else burst(b, a); lit++; }
+      else if (a < b.life) { if (b.kind === "sign") sign(b, a); else if (b.kind === "spray") spray(b, a); else if (b.kind === "smoke") { if (spare < 2) smoke(b, a, t); } else if (b.kind === "stars") stars(b, a); else burst(b, a); lit++; }
     }
     ctx.globalAlpha = 1;
     /* The words' own clearing in the sky. */

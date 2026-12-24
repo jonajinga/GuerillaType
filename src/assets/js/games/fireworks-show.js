@@ -83,11 +83,11 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
     /* One thing the show was told, live or played again. Gives back how long
        the finale lasts. */
     tell(kind, o) { return kind === "off" ? show.release(true) : kind === "lapse" ? show.release(false) : show[kind](o); },
-    step(dt) {
+    step(dt, draw = true) {
       const now = stage.now + dt;
       for (const l of later.filter((v) => v.t <= now)) l.run();
       later = later.filter((v) => v.t > now);
-      stage.step(dt); hear();
+      stage.step(dt, draw); hear();
     },
     after(s, run) { later.push({ t: stage.now + s, run }); },
     /* The place changes under the show, and the people stay. */
