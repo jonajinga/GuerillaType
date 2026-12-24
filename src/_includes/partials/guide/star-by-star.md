@@ -4,10 +4,10 @@
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "game-starbystar", "phone", "The Star by Star start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named One constellation, Northern night, and Southern night with One constellation chosen, and a wide button that starts Orion.", "The Star by Star start screen on a phone." %}
+{% guideShot "game-starbystar", "phone", "The Star by Star start screen on a phone: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, four mode tabs named One figure, Daily, North sky, and South sky with One figure chosen, and a wide button that starts Orion.", "The Star by Star start screen on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "game-starbystar", "computer", "The Star by Star start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, three mode tabs named One constellation, Northern night, and Southern night with One constellation chosen, and a wide button that starts Orion.", "The Star by Star start screen on a computer." %}
+{% guideShot "game-starbystar", "computer", "The Star by Star start screen on a computer: a Games link, the title with a pin button, a speaker button, and an information button, a line that says what to do, four mode tabs named One figure, Daily, North sky, and South sky with One figure chosen, and a wide button that starts Orion.", "The Star by Star start screen on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
@@ -20,9 +20,13 @@
 
 There is no clock, and nothing can be lost.
 
+### The day's constellation
+
+**Daily** is one constellation a day, the same for everyone. It changes at midnight UTC, and it is typed just as in One figure.{% if site.accounts.enabled %} Signed in, your first whole telling of the day goes on [its board](/leaderboards/games/?board=starbystar-daily), if [Post my runs to the boards](/you/account/#post-runs) is on. The most clear stars come first, and then the shorter time. Any telling after the first is practice.{% endif %}
+
 ### A night's sky
 
-**Northern night** and **Southern night** run from nightfall to dawn, in five minutes of typing. You type the constellations that are up tonight, one after another, and the ones that set first come first. Each stands as it truly does at that hour, so in the south Orion is on his head. The bar above the sky shows the time of night, by the sun. The night waits while you look at a finished figure.
+**North sky** and **South sky** run from nightfall to dawn, in five minutes of typing. You type the constellations that are up tonight, one after another, and the ones that set first come first. Each stands as it truly does at that hour, so in the south Orion is on his head. The bar above the sky shows the time of night, by the sun. The night waits while you look at a finished figure.
 
 The northern sky is seen from halfway between the equator and the pole, about as far north as Madrid or New York, and the southern from about as far south as Cape Town or Sydney. The date is your device's.
 
@@ -42,7 +46,7 @@ The places and the brightness of the stars come from the records of Wikidata, wh
 
 ### How Star by Star is scored
 
-In **One constellation** the score is your speed, from the first key to the last star. The time you spend looking at the figure is not counted. Your best over every constellation is the mode's personal best, and the list under the chart keeps your best in each.
+In **One figure** and **Daily** the score is your speed, from the first key to the last star. The time you spend looking at the figure is not counted. Your best over every constellation is the mode's personal best, and the list under the chart keeps your best in each.
 
 In a night the score is the number of stars you place, and the north and the south each keep a best.
 

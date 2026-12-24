@@ -42,6 +42,18 @@ export function telling(story) {
   };
 }
 
+/* A telling played again from its keys, for the account service: what the
+   story's own rules make of them. `ms` is the time of the last star. */
+export function replayTelling(story, events) {
+  const g = telling(story), out = { rights: 0, wrongs: 0, clear: 0, done: false, ms: 0 };
+  for (const [t, k] of events) {
+    if (g.state.done || k.length !== 1 || k < " " || k === "\u007f") continue;
+    const r = g.key(k); if (r === "bad") out.wrongs++; else if (r !== "ignore") { out.rights++; out.ms = t; }
+  }
+  out.clear = g.state.clears.filter((c) => c === 1).length; out.done = g.state.done;
+  return out;
+}
+
 const whole = (v, most) => Math.max(0, Math.min(most, Math.round(Number(v) || 0)));
 /* What a profile holds, cleaned: only figures there are, only numbers. */
 export function cleanFound(raw, stars) {

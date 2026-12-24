@@ -96,7 +96,7 @@ function row(label, value) {
 
 /* A place on the board; yours is marked. */
 function place(e) {
-  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], scoreText(board, e.score));
+  const li = row([`${ordinal(e.rank)} `, codenameBits(e.handle, e.rankNo, PROVEN)], scoreText(board, e.score, e.ms));
   li.dataset.handle = e.handle;
   if (myHandle() && e.handle === myHandle()) li.classList.add("is-me");
   return li;
@@ -114,7 +114,7 @@ function render(data) {
     el.mine.hidden = false;
     if (data.me) {
       el.big.textContent = ordinal(data.me.rank);
-      el.line.textContent = `${scoreText(board, data.me.score)}, ${wholeAccuracy(Number(data.me.acc) || 0)}% accuracy`;
+      el.line.textContent = `${scoreText(board, data.me.score, data.me.ms)}, ${wholeAccuracy(Number(data.me.acc) || 0)}% accuracy`;
     } else {
       el.big.textContent = "None yet";
       el.line.textContent = (find(board) || { b: {} }).b.closed ? "You have no score on this board." : "A round you play while signed in posts itself here when it ends.";

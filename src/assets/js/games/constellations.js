@@ -21,6 +21,8 @@ import sounds, { noteOf } from "./constellations-sounds.js";
 import { telling, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { STORIES } from "./constellations-lines.js";
 import { FIGURE } from "./constellation-field.js";
+import { figureOfDay } from "./constellations-day.js";
+import { utcDay } from "./ciphers-rules.js";
 import { nightOf } from "./constellations-night.js";
 import { createHeavens } from "./constellations-sky.js";
 import { getActive } from "../profiles.js";
@@ -39,6 +41,12 @@ let chosen = null, heard = () => {};
 export function figure() { return chosen && STORY[chosen] ? chosen : nextFigure(ORDER, foundNow()); }
 export function choose(con) { chosen = STORY[con] ? con : null; heard(); }
 export const onFigure = (f) => { heard = f; };
+/* The day's figure, and the last day it was finished on this device, whose
+   later rounds are practice (Ciphers and Typing Golf keep theirs the same way). */
+const DAY_KEY = "gt:star-daily";
+const readDay = () => { try { return localStorage.getItem(DAY_KEY) || ""; } catch { return ""; } };
+const writeDay = (d) => { try { localStorage.setItem(DAY_KEY, d); } catch {} };
+export const dayFigure = () => figureOfDay(utcDay());
 /* How long the picture is looked at before the end card comes by itself. */
 const LOOK_S = 14, QUIET_S = 1.6;
 /* A night: how long it takes, how long a finished figure stands in it, and
@@ -55,9 +63,15 @@ export default {
   hud: (mode) => [{ id: "stars", label: "Stars" }, ...(PLACE[mode] ? [{ id: "hour", label: "Time" }] : [])],
   formatScore: (n, unit) => speedText(n, unit),
   speedMode: (mode) => !PLACE[mode],
-  startSay: (mode) => PLACE[mode] ? "The night lasts five minutes of typing. Type each line to place a star. Dawn ends it." : `${nameOf(figure())}, ${COUNTS[figure()]} stars. Type each line. A line with no wrong key leaves a clear star.`,
+  startSay: (mode) => PLACE[mode] ? "The night lasts five minutes of typing. Type each line to place a star. Dawn ends it." : `${mode === "daily" ? "Today's constellation. " : ""}${nameOf(mode === "daily" ? dayFigure() : figure())}, ${COUNTS[mode === "daily" ? dayFigure() : figure()]} stars. Type each line. A line with no wrong key leaves a clear star.`,
+
+  /* The game board (lb/game-post.js): the day's figure told again on this
+     device asks for no ticket, and its card says why it is not posted. */
+  skipBoard: (mode) => mode === "daily" && readDay() === utcDay(),
+  notCounted: (mode) => (mode === "daily" ? "Not posted: only your first whole telling of today's constellation goes on the board." : ""),
 
   create(api, mode) {
+    const daily = mode === "daily", day = api.ticketDay || utcDay();
     const { stage, line } = api, typed = document.getElementById("gx-typed"), night = PLACE[mode] ? nightOf({ place: PLACE[mode], figures: ORDER.map((c) => FIGURE[c]) }) : null;
     /* The figure being told, and its telling. A night has one after another:
        `told` are the ones made whole, with what each came to. */
@@ -70,8 +84,8 @@ export default {
       con = which; story = STORY[con]; fig = FIGURE[con]; game = telling(story); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
       sky.open(fig, story.lines.map(([l]) => fig.stars.findIndex((v) => v[4] === l)), night ? night.at(fig, hour()).lean : 0);
     }
-    tell(night ? night.pick(0).con : figure());
-    if (!night) chosen = con;
+    tell(night ? night.pick(0).con : daily ? figureOfDay(day) : figure());
+    if (!night && !daily) chosen = con;
     line.classList.add("gx-sbs-line");
     typed.innerHTML = `<div class="gx-sbs__now" data-sky="now"></div><div class="gx-sbs__next" data-sky="next"></div>`;
     const now = typed.querySelector("[data-sky=now]"), next = typed.querySelector("[data-sky=next]");
@@ -133,6 +147,7 @@ export default {
           api.streak(s.clears.length - 1 - s.clears.map((c) => c === 1).lastIndexOf(false));
           all.stars++; if (clear === 1) all.clear++; stars();
           if (res === "whole") {
+            if (daily) writeDay(day);
             told.push({ con, clear: s.clears.filter((c) => c === 1).length, ms: typedMs - from, chars: s.lines.reduce((a, l) => a + l.length, 0) });
             tale.firstElementChild.textContent = nameOf(con); tale.children[1].innerHTML = story.after;
             sky.finish(); api.sound("join"); typed.hidden = true; tale.hidden = false; api.nextKey(null);
@@ -164,9 +179,9 @@ export default {
         }
         const done = s.done, clear = s.clears.filter((c) => c === 1).length, wpm = typedMs > 0 ? ((s.lines.slice(0, s.line).reduce((a, l) => a + l.length, 0) + s.at) / 5) / (typedMs / 60000) : 0;
         last = { con, done, clear, of, found, first: done && !before[con] };
-        const then = done ? nextFigure(ORDER, found, con) : null;
+        const then = done && !daily ? nextFigure(ORDER, found, con) : null;
         return {
-          score: wpm, count: s.clears.length, counts: done, ms: typedMs,
+          score: wpm, ...(daily ? { posts: clear } : {}), count: s.clears.length, counts: done, ms: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
           rows: [["Stars clear", `${clear} of ${of}`], kept],
           tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "Every star is clear.",

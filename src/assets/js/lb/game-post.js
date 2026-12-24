@@ -19,6 +19,7 @@ import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
 import { gameBoard } from "../games/game-boards.js";
 import { overText, stepsOver } from "../puzzles/ladder.js";
 import { dailyOver, overText as parText } from "../games/golf-rules.js";
+import { exactTime } from "../util/exact-time.js";
 import { htmlEscape } from "../util/dom.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 
@@ -32,14 +33,14 @@ export function ordinal(n) {
 /* A score as the board shows it: points, a race's speed, Word chain's
    words, Word ladder's steps over the shortest, or the daily golf
    course's strokes over par. */
-export function scoreText(board, n) {
+export function scoreText(board, n, ms) {
   const spec = gameBoard(board) || {};
   if (spec.speed) return speedText(n, speedUnit());
   if (spec.over) return overText(stepsOver(n));
   if (spec.par) return parText(dailyOver(n));
   const v = Math.round(Number(n) || 0);
   const unit = spec.unit || "point";
-  return `${v.toLocaleString("en-US")} ${v === 1 ? unit : `${unit}s`}`;
+  return `${v.toLocaleString("en-US")} ${v === 1 ? unit : `${unit}s`}${spec.ties && ms > 0 ? `, ${exactTime(ms)}` : ""}`;
 }
 
 /* Why a round was refused, as the end of "Not posted: ...". */
@@ -57,6 +58,7 @@ const REASONS = {
   bad_holes: "the round's holes are not the course's.",
   no_round: "the round could not be drawn again.",
   not_finished: "only a course played to its ninth hole goes on the board.",
+  not_whole: "only a whole constellation goes on the board.",
   not_solved: "only a ladder climbed to its end goes on the board.",
 };
 export const reasonLine = (code) => `Not posted: ${REASONS[code] || "the server would not take it."} Your next round can post.`;
@@ -73,7 +75,7 @@ export function outcomeOf(res, board, name) {
   const place = w.rank ? ordinal(w.rank) : "";
   if (w.improved) return { state: "posted", rank: w.rank, top: w.rank === 1, text: `Posted to ${name}: ${place} ${when}.` };
   const best = w.best || {};
-  return { state: "posted", rank: w.rank, text: `Posted to ${name}. Your best ${when} is still higher: ${scoreText(board, best.score)}, ${place}.` };
+  return { state: "posted", rank: w.rank, text: `Posted to ${name}. Your best ${when} is still higher: ${scoreText(board, best.score, best.ms)}, ${place}.` };
 }
 
 /* The signed-in person's id, or null when signed out. */
@@ -143,8 +145,9 @@ export async function postRound(box, start, round) {
     }
   };
   if (s.off || (s.me && !(await postingNow(s.me.id)))) { show({ state: "off", reason: "posting_off" }); return; }
-  if (!round.counts) { show({ state: "refused", reason: "not_counted", text: round.notCounted || "Not posted: this round does not count toward a best." }); return; }
-  if (s.error === "played_today") { show({ state: "refused", reason: s.error, text: `Not posted: this account has had today's ${gameBoard(round.board)?.par ? "course" : "dispatch"}, and it counts once a day.` }); return; }
+  /* A round that asked for no ticket because it cannot count says why. */
+  if (!round.counts || (s.error === "no_ticket" && round.notCounted)) { show({ state: "refused", reason: "not_counted", text: round.notCounted || "Not posted: this round does not count toward a best." }); return; }
+  if (s.error === "played_today") { show({ state: "refused", reason: s.error, text: `Not posted: this account has had today's ${gameBoard(round.board)?.thing || (gameBoard(round.board)?.par ? "course" : "dispatch")}, and it counts once a day.` }); return; }
   if (s.error || !s.ticket) { show({ state: "refused", reason: s.error || "no_ticket", text: "Not posted: the round began without a ticket from the server. Your next round can post." }); return; }
   show({ state: "posting", text: `Posting to ${round.name}…` });
   let res = null;

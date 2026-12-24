@@ -777,6 +777,7 @@ export function runGame(game) {
   let pausedFromCount = false;
   let instead = null;
   let nextGo = null;
+  let speedMs = 0;               // the time the last card's speed was taken over
   function backToStart() {
     unmountKeyboard();
     clock = null; log = null; boardStart = null;
@@ -861,6 +862,7 @@ export function runGame(game) {
     /* A game whose typing ends before its round does (Star by Star, whose
        picture may be looked at) says how long it took. */
     const roundMs = sum.ms > 0 ? sum.ms : gameMs;
+    speedMs = roundMs;
     const wpm = roundMs > 0 ? (tally.right / 5) / (roundMs / 60000) : 0;
     /* The fastest the keys themselves came, for the flag limit only. */
     const typingMin = tally.typingMs / 60000;
@@ -1058,7 +1060,7 @@ export function runGame(game) {
     const boardId = boardOfMode(game.id, mode);
     if (boardBox && boardStart && boardId && kept && save) {
       const roundLog = { t: log.t, k: log.k, r: log.r };
-      const claimed = { score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(api.pace ? { pace: api.pace } : {}) };
+      const claimed = { score: sum.posts ?? score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(api.pace ? { pace: api.pace } : {}) };
       /* A race's mode is its ghost's speed, in the reader's unit. */
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
       const notCounted = game.notCounted ? game.notCounted(mode) : "";
@@ -1146,7 +1148,7 @@ export function runGame(game) {
     get mode() { return mode; },
     snapshot() {
       return {
-        game: game.id, mode, state, gameMs, buffer, bad, pace: api.pace, weight: api.weight, lostAt: tally ? tally.lost.length : 0,
+        game: game.id, mode, state, gameMs, speedMs, buffer, bad, pace: api.pace, weight: api.weight, lostAt: tally ? tally.lost.length : 0,
         right: tally ? tally.right : 0, wrong: tally ? tally.wrong : 0,
         ...(round && round.snapshot ? round.snapshot() : {}),
       };

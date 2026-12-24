@@ -276,7 +276,7 @@ export const GAME_KEYS = {
   ciphers: ["ciphers-classic", "ciphers-sprint", "ciphers-daily"],
   fireworks: ["fireworks-square", "fireworks-harbor", "fireworks-fair"],
   fire: ["fire-short", "fire-long", "fire-calm"],
-  starbystar: ["starbystar-figure", "starbystar-north", "starbystar-south"],
+  starbystar: ["starbystar-figure", "starbystar-daily", "starbystar-north", "starbystar-south"],
 };
 /* Catch the Word's three modes, Classic and Defuse in either length. */
 export const CATCH_MODES = [["catch-classic-90", "catch-classic"], ["catch-sprint"], ["catch-defuse-90", "catch-defuse"]];

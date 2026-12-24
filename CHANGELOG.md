@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA: the day's constellation in Star by Star (2026-12-24)
+
+- Phase 4 of plans/constellations.md. A fourth mode, Daily: one constellation a day for everyone, from midnight UTC, dealt from a shuffled deck (games/constellations-day.js) that a new figure joins only at its next shuffle.
+- A board, starbystar-daily, for the day alone. The account service tells the story again from the keys by the game's own rules (replayTelling), and ranks by clear stars, then by the time to the last star. Equal rounds share a place, which no other game board does (`ties`). No table changed.
+- A telling after the day's first asks for no ticket, and the end card says why it is not posted. A child's place has the mode and no board, as in every game.
+- The privacy page names it beside the other daily rounds.
+- With four modes the names must be short enough for a tab on the narrowest phone: One figure, Daily, North sky, and South sky. The gate now measures them.
+
 ## Release TBA: a night's sky in Star by Star (2026-12-23)
 
 - Phase 3 of plans/constellations.md. Two more modes, a night in the north and one in the south: five minutes of typing from nightfall to dawn, with the figures that are up on the day it is played.

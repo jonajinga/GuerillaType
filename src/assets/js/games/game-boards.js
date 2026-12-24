@@ -11,8 +11,8 @@
    their own.
 
    How each is checked (game-check.js):
-     replay  Ciphers and Typing Golf. The round is drawn from the
-             ticket's seed and its keys are played again on the game's
+     replay  Ciphers, Typing Golf, and Star by Star. The round is drawn
+             from the ticket's seed, or its day, and its keys are played again on the game's
              own rules: the board shows the service's score.
      race    Typing Race. The speed is worked out again from the keys'
              times, and only a win over the mode's ghost counts.
@@ -41,6 +41,10 @@
    `over` marks a board whose score is LADDER_TOP less the steps over
    the shortest, shown as steps over (lb/game-post.js scoreText).
 
+   `ties` marks a board whose equal rounds share a place, and whose
+   scores are shown with their time. `thing` is what a daily round is of,
+   when it is no dispatch and no course.
+
    `closed` marks the board of a mode that is no longer played: the
    service gives no ticket for it, the hub leaves it out, and its own
    page still shows it.
@@ -62,6 +66,11 @@ export const GAME_BOARDS = Object.freeze({
   /* The daily course: one round a day an account, all nine holes, by
      strokes over par (golf-rules.js, dailyScore). */
   "golf-daily": { game: "golf", mode: "daily", check: "replay", windows: DAY, daily: true, par: true },
+  /* Star by Star's day: one round a day an account, the whole
+     constellation, by the stars clear and then by the time to the last star.
+     Rounds equal in both share a place (`ties`). Kept for the day alone:
+     one day's figure has five stars and another's seventeen. */
+  "starbystar-daily": { game: "starbystar", mode: "daily", check: "replay", windows: ["day"], daily: true, unit: "star", ties: true, thing: "constellation" },
   "race-easy": { game: "race", mode: "easy", check: "race", windows: WEEK, ghost: 40, speed: true },
   "race-medium": { game: "race", mode: "medium", check: "race", windows: WEEK, ghost: 60, speed: true },
   "race-hard": { game: "race", mode: "hard", check: "race", windows: WEEK, ghost: 80, speed: true },

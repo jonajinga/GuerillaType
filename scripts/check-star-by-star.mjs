@@ -21,6 +21,8 @@
         south; no figure is told that is not up while one is; one not yet
         told comes first; and the night has figures all year in both
         places.
+     The day: every figure with a story is dealt once a deck; no figure
+        comes two days running; and what was dealt never changes.
    In a browser:
      4. A figure to its end at 1440 dark and at 390 light: the picture, the
         words, Enter and only the end card; what the profile keeps; the
@@ -35,6 +37,10 @@
         of the view flashes more than three times in any second.
     10. A night in the north and one in the south, from figure to figure to
         dawn: the score is its stars, and what was made whole is kept.
+    11. Daily: the day's figure, its best, and the chart. Its board is the
+        account service's to test (workers/api/test/game-boards.test.ts).
+    12. With accounts: the day's round posts itself, and what it sends
+        passes the very check the service makes; told again, it is practice.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-star-by-star.mjs */
 import { chromium } from "./lib/gate-browser.mjs";
@@ -106,6 +112,16 @@ console.log("\n3b. A night");
   chk(!few.length, "a night in any month, in either place, has five figures or more to tell", few.join(", "));
 }
 
+console.log("\n3c. The day's constellation");
+{
+  const { figureOfDay, DECK } = await mod("games/constellations-day.js"), day = (n) => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10), n = DECK.length, dealt = Array.from({ length: n * 6 }, (_, i) => figureOfDay(day(i)));
+  chk(DECK.every((f) => STORIES.some((s) => s.con === f.con)) && STORIES.every((s) => DECK.some((f) => f.con === s.con)), "every figure with a story is in the day's deck, and no other");
+  chk(dealt.every((c, i) => c !== dealt[i - 1]) && Array.from({ length: 6 }, (_, i) => new Set(dealt.slice(i * n, (i + 1) * n)).size === n).every(Boolean), "each deck deals every figure once, and never one two days running", dealt.slice(0, n).join(" "));
+  /* What has been dealt never changes: the first days, written down. */
+  chk(dealt.slice(0, 10).join(" ") === "Leo CMa Sco Cru Cyg Tau Del Lyr UMa Ori", "the first ten days are the ones they were");
+  const more = [...DECK, { con: "New", from: day(14) }], then = Array.from({ length: 40 }, (_, i) => figureOfDay(day(i), more)); chk(then.slice(0, 20).join() === dealt.slice(0, 20).join() && then.indexOf("New") >= 20, "a new figure changes no day of a deck already begun, and comes in with the next", then.indexOf("New"));
+}
+
 if (B) {
   const browser = await chromium.launch();
   const open = async (view, figure, extra = {}) => {
@@ -158,6 +174,43 @@ if (B) {
     chk(e.found >= 1 && /Tonight/.test(e.tip) && !p.errors.length, `${w}: the figures made whole are on the chart`, `${e.found}, ${e.tip} ${p.errors.join()}`); await p.context().close();
   };
 
+  /* The day's figure: the same on every page, and told again it is practice. */
+  const today = async () => {
+    const p = await open({ width: 390, height: 844 }, ""), { figureOfDay } = await mod("games/constellations-day.js"), con = figureOfDay(new Date().toISOString().slice(0, 10)), name = FIGURES.find((f) => f.con === con).name.replace(/^The /, "the ");
+    await p.click('[data-gx-mode="daily"]'); await p.waitForTimeout(100); const label = await p.textContent("#game-start"); await begin(p); const s = await snap(p); while (await line(p)); await p.waitForTimeout(2200); await p.keyboard.press("Enter"); await p.waitForTimeout(1500);
+    const e = await p.evaluate(async () => ({ state: window.__ttGame.state, next: document.getElementById("gx-next").hidden, best: ((await import("/assets/js/profiles.js")).getActive().gameStats.byMode || {})["starbystar-daily"], kept: localStorage.getItem("gt:star-daily"), found: document.getElementById("sbs-found").textContent }));
+    chk(label.includes(name) && s.con === con && e.state === "end" && e.next && e.best && e.best.highScore > 0 && e.kept === new Date().toISOString().slice(0, 10) && /^1\/88/.test(e.found) && !p.errors.length, "11. Daily tells the day's constellation, keeps its best, and puts it on the chart", JSON.stringify([label.trim(), con, e])); await p.context().close();
+  };
+
+  /* The day's round on its board, in the build with accounts: what the page
+     sends is judged by the check the account service makes. */
+  const posts = async () => {
+    const p = await open({ width: 390, height: 844 }, ""), api = await p.evaluate(() => (document.querySelector('meta[name="gt-api"]') || {}).content || "");
+    if (!api) { console.log("  (12 skipped: this build has no accounts)"); await p.context().close(); return; }
+    const { checkRound } = await mod("games/game-check.js"), cors = { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" }, day = new Date().toISOString().slice(0, 10), later = new Date(Date.now() + 864e5).toISOString(), asked = []; let sent = null;
+    await p.route("https://cloud.umami.is/**", (rt) => rt.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    await p.route(`${api.replace(/\/$/, "")}/**`, async (rt) => {
+      const req = rt.request(), u = new URL(req.url()), j = (b) => rt.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(b) });
+      if (req.method() === "OPTIONS") return rt.fulfill({ status: 204, headers: cors });
+      if (u.pathname === "/auth/me") return j({ user: { id: "u-1", handle: "BraveOtter42" }, expiresAt: later });
+      if (u.pathname === "/lb/posting") return j({ on: true });
+      if (u.pathname === "/lb/games/ticket") { asked.push(JSON.parse(req.postData() || "{}").board); return j({ ticket: "T", seed: 7, board: "starbystar-daily", day, posting: true }); }
+      if (u.pathname === "/lb/games/submit") { sent = JSON.parse(req.postData()); return j({ accepted: true, board: "starbystar-daily", rank: 2, windows: [{ window: "day", improved: true, rank: 2, total: 5 }] }); }
+      return j({});
+    });
+    await p.evaluate((later) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: "BraveOtter42" }, expiresAt: later, lastVerifiedAt: new Date().toISOString() })), later);
+    await p.goto(`${B}/practice/star-by-star/?mode=daily`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 }); await begin(p);
+    const s0 = await snap(p), story = STORIES.find((s) => s.con === s0.con); await p.keyboard.type("#");
+    for (const ch of R.fold(story.lines.map((l) => l[1]).join(""))) { await p.keyboard.type(ch); await p.waitForTimeout(45 + Math.random() * 90); }
+    await p.waitForTimeout(3000); await p.keyboard.press("Enter"); await p.waitForFunction(() => document.getElementById("gx-end-board").dataset.state === "posted", null, { timeout: 15000 }).catch(() => {});
+    const said = await p.textContent("#gx-end-board"), v = sent && checkRound({ board: "starbystar-daily", day, log: sent.log, claimed: sent.claimed, pools: { stories: STORIES }, wallMs: 1e7 });
+    chk(said === "Posted to Star by Star, Daily: 2nd today." && asked.join() === "starbystar-daily", "12. the day's round posts itself, and one line says where", said);
+    chk(!!v && v.ok && v.score === story.lines.length - 1 && v.wrongs === 1 && sent.claimed.ms - v.ms > 2500, "12. the account service's own check takes it: the clear stars, and the time to the last star and not to Enter", JSON.stringify(v));
+    await p.waitForTimeout(1200); await p.click("#gx-again"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 }); while (await line(p)); await p.waitForTimeout(2200); await p.keyboard.press("Enter"); await p.waitForTimeout(2500);
+    const again = await p.textContent("#gx-end-board"); chk(asked.length === 1 && /only your first whole telling/.test(again), "12. told again, it asks for no ticket and says why it is not posted", again);
+    await p.context().close();
+  };
+
   const fits = async (view) => {
     const bad = [];
     for (const st of STORIES) {
@@ -169,6 +222,12 @@ if (B) {
       await p.context().close();
     }
     chk(!bad.length, `7. ${view.width} by ${view.height}: every line of every story is whole and in view`, bad.slice(0, 5).join(", "));
+  };
+
+  const tabs = async () => {
+    const p = await open({ width: 320, height: 640 }, ""), out = [];
+    for (const w of [320, 390, 1440]) { await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(150); out.push(...await p.evaluate((w) => [...document.querySelectorAll(".gx-mode, #game-start, #sbs-all, #sbs-list button")].filter((b) => b.scrollWidth > b.clientWidth + 1 || [...b.querySelectorAll("span")].some((s) => { const r = s.getBoundingClientRect(), q = b.getBoundingClientRect(); return !s.classList.contains("visually-hidden") && r.width && (r.left < q.left - 0.5 || r.right > q.right + 0.5 || s.scrollWidth > s.clientWidth + 1 && s.clientWidth > 0); })).map((b) => `${w} ${b.textContent.trim()}`), w)); }
+    chk(!out.length, "7. every name on a tab, on Start, and in the list fits its place at 320, 390 and 1440", out.join(", ")); await p.context().close();
   };
 
   const still = async () => {
@@ -197,7 +256,7 @@ if (B) {
   };
 
   console.log("\nIn a browser");
-  const jobs = [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south"), () => flash(390, 610, "Lyr"), () => flash(1440, 640, "Cru"), () => flash(1440, 640, "Del")];
+  const jobs = [() => ends({ width: 1440, height: 900 }, "dark", "Cru", 0, "Sco"), () => ends({ width: 390, height: 844 }, "light", "Leo", 2, "Cru"), () => fits({ width: 390, height: 460 }), () => fits({ width: 320, height: 568 }), () => fits({ width: 1440, height: 900 }), still, tabs, today, posts, () => nights({ width: 1440, height: 900 }, "north"), () => nights({ width: 390, height: 844 }, "south"), () => flash(390, 610, "Lyr"), () => flash(1440, 640, "Cru"), () => flash(1440, 640, "Del")];
   const wide = Number(process.env.JOBS) || 3; await Promise.all(Array.from({ length: wide }, async () => { for (let j; (j = jobs.shift());) try { await j(); } catch (e) { chk(false, "a part of the gate ran to its end", e.message.split("\n")[0]); } }));
   await browser.close();
 }

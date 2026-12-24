@@ -94,7 +94,7 @@ import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The games whose score is a speed, so the card has no second one. */
-const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && mode === "figure");
+const bySpeed = (g, mode) => g.id === "race" || (g.id === "starbystar" && ["figure", "daily"].includes(mode));
 /* The guide's ids, for the information button on each start screen. */
 /* A game's article. One written since the guide was split into pages is
    in no table of old addresses: its address is its own page. */
@@ -133,7 +133,7 @@ const ALL_GAMES = [
   { id: "fire", url: "/practice/keep-the-fire/", modes: [["short", "fire-short"], ["long", "fire-long"], ["calm", "fire-calm"]], quit: true, rate: 8 },
   /* Star by Star (plans/constellations.md); its own gate is
      check-star-by-star.mjs. */
-  { id: "starbystar", url: "/practice/star-by-star/", modes: [["figure", "starbystar-figure"], ["north", "starbystar-north"], ["south", "starbystar-south"]], quit: true },
+  { id: "starbystar", url: "/practice/star-by-star/", modes: [["figure", "starbystar-figure"], ["daily", "starbystar-daily"], ["north", "starbystar-north"], ["south", "starbystar-south"]], quit: true },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the
@@ -252,7 +252,7 @@ async function readCard(p) {
       title: document.getElementById("gx-end-title").textContent, score: document.getElementById("gx-end-score").textContent.trim(),
       stats: Object.fromEntries([...document.querySelectorAll("#gx-end-stats .gx-end__stat")].map((x) => [x.querySelector("dt").textContent, x.querySelector("dd").textContent])),
       best: document.getElementById("gx-end-best").textContent, gold: !!document.querySelector("#gx-end-best .is-new"),
-      right: s.right, ms: s.gameMs, floor: br && br.height ? Math.round(br.top) : innerHeight,
+      right: s.right, ms: s.speedMs || s.gameMs, floor: br && br.height ? Math.round(br.top) : innerHeight,
       buttons: [box("#gx-again"), box("#gx-change"), box(".gx-end__actions a")],
     };
   });

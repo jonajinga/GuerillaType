@@ -4,7 +4,7 @@
    typed. Pressing one of the list starts it. ?figure=Leo in the address
    chooses one. */
 import { runGame } from "../games/shell.js";
-import game, { ORDER, nameOf, inLine, foundNow, figure, choose, onFigure } from "../games/constellations.js";
+import game, { ORDER, nameOf, inLine, foundNow, figure, dayFigure, choose, onFigure } from "../games/constellations.js";
 import { FIGURES } from "../games/constellation-field.js";
 import { STORIES } from "../games/constellations-lines.js";
 import { drawChart } from "../games/constellations-chart.js";
@@ -21,6 +21,7 @@ const word = start.lastChild;
 /* A constellation of its own is the first tab's; a night chooses its own. */
 const modes = [...document.querySelectorAll("[data-gx-mode]")], single = modes[0];
 const alone = () => single.getAttribute("aria-pressed") === "true";
+const today = () => !!document.querySelector('[data-gx-mode="daily"][aria-pressed="true"]');
 const play = (con) => { if (!alone()) single.click(); choose(con); start.click(); };
 
 /* The page may be any theme, a person's own too, so the chart asks the
@@ -38,7 +39,7 @@ const short = (figures, said) => `<span aria-hidden="true">${figures}</span><spa
 let whole = false;
 function words() {
   const found = foundNow(), n = Object.keys(found).length;
-  word.textContent = alone() ? `Start with ${inLine(figure())}` : "Start";
+  word.textContent = alone() ? `Start with ${inLine(figure())}` : today() ? `Start with ${inLine(dayFigure())}` : "Start";
   $("sbs-found").innerHTML = short(`${n}/${FIGURES.length}`, `${n} of ${FIGURES.length} constellations found`);
   /* The list holds what has been found and the next three, so that the page
      does not grow with the sky. The rest are on the chart, and All opens them
@@ -65,5 +66,5 @@ new ResizeObserver(() => draw()).observe(maps);
 new MutationObserver(() => requestAnimationFrame(draw)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
 /* Back from a round, and another profile: the chart is what that profile found. */
 new MutationObserver(() => { if (/^(start|end)$/.test(root.dataset.state)) fresh(); }).observe(root, { attributes: true, attributeFilter: ["data-state"] });
-new MutationObserver(words).observe(single, { attributes: true, attributeFilter: ["aria-pressed"] });
+{ const o = new MutationObserver(words); for (const b of modes) o.observe(b, { attributes: true, attributeFilter: ["aria-pressed"] }); }
 for (const e of ["gt:profiles-saved", "gt:synced"]) addEventListener(e, () => { if (!box.offsetParent) return; fresh(); });
