@@ -828,7 +828,7 @@ export function decide(profileId, choice) {
   /* The browser refused the write. Nothing changed, and nothing is
      marked for upload: the switch can be tried again once there is room. */
   if (!saved) {
-    setState({ status: "error", message: "This browser has no room left to save that, so nothing changed. Free some space and try again." });
+    setState({ status: "error", message: "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need." });
     return Promise.resolve(null);
   }
   const rest = readDeletes().filter((d) => !(d.id === profileId && d.account === user.id && d.kept));
@@ -866,7 +866,7 @@ export function joinOffer(id, into) {
   selfSaving = true;
   let saved = false;
   try { saved = saveProfiles(list.filter((p) => p.id !== id).map((p) => (p.id === into ? merged : p))); } finally { selfSaving = false; }
-  if (!saved) return Promise.resolve({ ok: false, message: "This browser has no room left to save that, so nothing changed. Free some space and try again." });
+  if (!saved) return Promise.resolve({ ok: false, message: "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need." });
   /* For what counts a profile as it was before it was folded
      (social/late-addition.js). */
   try { window.dispatchEvent(new CustomEvent("gt:profile-joined", { detail: { id, into, profile: from } })); } catch {}
@@ -889,7 +889,7 @@ export function keepBoth(id) {
   selfSaving = true;
   let saved = false;
   try { saved = saveProfiles(list); } finally { selfSaving = false; }
-  if (!saved) return Promise.resolve({ ok: false, message: "This browser has no room left to save that, so nothing changed. Free some space and try again." });
+  if (!saved) return Promise.resolve({ ok: false, message: "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need." });
   setState({ offers: (state.offers || []).filter((o) => o.id !== id) });
   return syncNow().then(() => ({ ok: true }), () => ({ ok: true }));
 }

@@ -150,7 +150,7 @@ export function paintCoach(root = document, profile = getActive(), change = null
     c = null;
   }
   const line = empty.querySelector(".ap-empty__line");
-  /* The way to the ten runs, as marks, once there is a run to mark. */
+  /* The way to the ten runs, as marks. */
   const marks = empty.querySelector(".fig-marks");
   if (marks) marks.remove();
   const hideCoach = () => {
@@ -162,8 +162,8 @@ export function paintCoach(root = document, profile = getActive(), change = null
     const have = r ? Math.max(0, NEEDED - (Number(r.runsToGo) || 0)) : 0;
     if (r && r.enough) line.textContent = `${PAGE.nothing}.`;
     else {
-      line.textContent = have > 0 ? toGoWords(NEEDED - have) : `The coach needs ${NEEDED} runs before it can tell you what to practice.`;
-      if (have > 0) line.insertAdjacentHTML("afterend", marksHtml(have, NEEDED, { wide: true }));
+      line.textContent = toGoWords(NEEDED - have);
+      line.insertAdjacentHTML("afterend", marksHtml(have, NEEDED, { wide: true }));
     }
     empty.hidden = false;
     wrap.hidden = true;

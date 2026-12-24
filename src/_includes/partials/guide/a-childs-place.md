@@ -37,4 +37,4 @@ On Who is typing?, in your own place, **Delete** takes out a child's place, with
 
 ### If yours was not put back
 
-Where things of yours are still put away and no child's place is left, a line at the foot of the page says so, and [Who is typing?](/who/) keeps saying it. Sign in to the account you had open, and press **Put them back**. They join what you have made since, and nothing is lost.
+Where things of yours are still put away, [Who is typing?](/who/) says so. Sign in to the account you had open, and press **Put them back**. They join what you have made since.

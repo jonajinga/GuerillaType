@@ -1,7 +1,7 @@
 ---
 release: 905
 date: 2026-12-24
-order: 942
+order: 943
 title: "A raccoon, a toad, and eight lamps"
 labels: [lessons]
 ---
