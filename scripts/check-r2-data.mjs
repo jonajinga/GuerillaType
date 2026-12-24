@@ -85,6 +85,9 @@ console.log("\nA. every address of the moved files goes through the base");
          through the base (readFiles(dataUrl)), and the build from the
          data's folder (scripts/lib/search-titles.mjs). */
       if (/^export const TEXT_URLS = /.test(l) && ["search.js", "search-worker.js"].every((n) => /readFiles\(dataUrl\)/.test(fs.readFileSync(path.join(ROOT, "src/assets/js", n), "utf8")))) return;
+      /* The museum pictures' folder, which the picture of the day hands to
+         backdrop.js, where the base is put before it. */
+      if (/^export const MUSEUM_DIR = /.test(l) && /dataUrl\(\(day \? day\.dir : LIBRARY_DIR\) \+ key\)/.test(fs.readFileSync(path.join(ROOT, "src/assets/js/backdrop.js"), "utf8"))) return;
       const m = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*["'`]\/data\/books\/["'`]?/.exec(l);
       if (m) { holders.set(m[1], i); return; }
       bad.push(`${rel(f)}:${i + 1}: ${l.trim().slice(0, 160)}`);
@@ -225,6 +228,8 @@ console.log("\nD. scripts/r2-sync.mjs against a stand-in for the bucket");
   put("data/dictionary/0.json", "[]");
   put(`${COVER_DIR}/a-cover-1.avif`, Buffer.from([0, 0, 0, 28, 102, 116, 121, 112]));
 
+  /* The picture library stands apart, since no build holds it; empty at first. */
+  const library = fs.mkdtempSync(path.join(os.tmpdir(), "r2-library-"));
   const bucket = new Map(); // key -> { body, type, cache }
   const log = [];
   let failOnce = "data/books/a-book/0.json";
@@ -254,7 +259,7 @@ console.log("\nD. scripts/r2-sync.mjs against a stand-in for the bucket");
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const run = (...extra) => new Promise((resolve) => {
-    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--live=${base}/manifest.json`, "--jobs=2", ...extra], {
+    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--library=${library}`, `--live=${base}/manifest.json`, "--jobs=2", ...extra], {
       env: { ...process.env, R2_API: `${base}/client/v4`, CLOUDFLARE_API_TOKEN: "t0ken", CLOUDFLARE_ACCOUNT_ID: "acct" },
     });
     let out = "";
@@ -295,14 +300,31 @@ console.log("\nD. scripts/r2-sync.mjs against a stand-in for the bucket");
   chk(r.code === 0 && log.includes("DELETE data/dictionary/0.json") && !bucket.has("data/dictionary/0.json") && log.filter((l) => l.startsWith("PUT ")).join() === "PUT manifest.json",
     "--prune deletes it, after the manifest", log.join(", "));
 
+  const picture = `${LIBRARY_DIR}/a-hill-1-wide.avif`, inLib = path.join(library, picture);
+  fs.mkdirSync(path.dirname(inLib), { recursive: true });
+  fs.writeFileSync(inLib, "a hill");
+  log.length = 0;
+  r = await run();
+  const listed = () => JSON.parse(String(bucket.get("manifest.json").body)).files.some((f) => f.key === picture);
+  chk(r.code === 0 && log.join() === `PUT ${picture},PUT manifest.json` && listed(), "a picture of the library goes up from its own folder, and into the one manifest", log.join(", "));
+  fs.writeFileSync(inLib, "another hill");
+  log.length = 0;
+  r = await run();
+  chk(r.code === 1 && !log.length && /needs a new version/.test(r.out), "a picture's name never gets another file", r.out);
+  fs.rmSync(inLib);
+  log.length = 0;
+  r = await run("--prune");
+  chk(r.code === 0 && bucket.has(picture) && listed() && !log.some((l) => l.startsWith("DELETE")), "where the library is not, --prune leaves its pictures and the manifest keeps them", log.join(", "));
+
   r = await new Promise((resolve) => {
-    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--live=${base}/manifest.json`], { env: { ...process.env, R2_API: `${base}/client/v4`, CLOUDFLARE_API_TOKEN: "", CLOUDFLARE_ACCOUNT_ID: "" } });
+    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--library=${library}`, `--live=${base}/manifest.json`], { env: { ...process.env, R2_API: `${base}/client/v4`, CLOUDFLARE_API_TOKEN: "", CLOUDFLARE_ACCOUNT_ID: "" } });
     let out = ""; p.stderr.on("data", (d) => { out += d; }); p.on("close", (code) => resolve({ code, out }));
   });
   chk(r.code === 1 && /CLOUDFLARE_API_TOKEN/.test(r.out), "without the token it stops and says why", r.out);
 
   server.close();
   fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(library, { recursive: true, force: true });
 }
 
 console.log(`\ncheck-r2-data: ${passes} passed, ${failures} failed`);

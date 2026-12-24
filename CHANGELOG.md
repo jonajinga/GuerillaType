@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: a picture each day, and the picture library (2026-12-23)
+## Release tba: a picture each day, and the picture library (2026-12-24)
 
 - plans/background-pictures.md, the owner's yes to the boards and "On, unless one is chosen" for the daily picture. preferences.dailyPicture is the switch; unset, it is on for a profile with no background and no random picture. dailyKind and dailyTone narrow it.
 - The build names ninety days in /data/picture-days.json (src/_data/pictureDays.js), so no page reads a list to show one. daily.js waits for the load, an idle browser, two seconds without a key, and no run under way. util/paint-mirror.js keeps the picture for the next page of the same day only, and nothing for a browser with no profile.

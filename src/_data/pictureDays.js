@@ -8,12 +8,12 @@
    one, and so are the pictures that are nearly black (`q`). */
 import library from "./pictureLibrary.js";
 import { BACKGROUNDS } from "../assets/js/engine/backgrounds.js";
-import { dayPlan, dayOf, LIBRARY_DIR } from "../assets/js/engine/daily-picture.js";
+import { dayPlan, dayOf, LIBRARY_DIR, MUSEUM_DIR } from "../assets/js/engine/daily-picture.js";
 const DAYS = 90;
 export default () => {
   const lib = library();
   const names = lib.on ? lib.file.pictures.filter((p) => p.g !== "maps" && !p.q).map((p) => `${p.id}-${p.v}`) : BACKGROUNDS.map((b) => `${b.id}-${b.v}`);
   /* From yesterday, for a person west of the machine that builds. */
   const from = dayOf() - 1;
-  return { from, dir: lib.on ? LIBRARY_DIR : "/assets/img/backgrounds/", days: dayPlan(names, from, DAYS) };
+  return { from, dir: lib.on ? LIBRARY_DIR : MUSEUM_DIR, days: dayPlan(names, from, DAYS) };
 };

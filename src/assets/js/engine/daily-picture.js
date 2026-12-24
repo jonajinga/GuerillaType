@@ -24,6 +24,8 @@ export const LIBRARY_PREFIX = "pic:";
 export const isLibraryBackground = (id) => typeof id === "string" && /^pic:[a-z][a-z0-9-]{0,70}-[0-9]+$/.test(id);
 export const libraryKey = (id) => (isLibraryBackground(id) ? id.slice(LIBRARY_PREFIX.length) : "");
 export const LIBRARY_DIR = "/assets/img/pictures/";
+/* The museum pictures' folder. backdrop.js puts the data host before either. */
+export const MUSEUM_DIR = "/assets/img/backgrounds/";
 
 export function dailyOn(prefs) {
   const p = prefs || {};

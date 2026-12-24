@@ -10,7 +10,7 @@
  *
  * It never changes while a page is open: the day is read once. Nothing is
  * saved. A browser asked to save data gets no picture. */
-import { dayOf, fromPlan, pickOfDay, LIBRARY_DIR } from "./engine/daily-picture.js";
+import { dayOf, fromPlan, pickOfDay, LIBRARY_DIR, MUSEUM_DIR } from "./engine/daily-picture.js";
 import { dataBase } from "./engine/data-url.js";
 
 const QUIET = 2000;
@@ -44,7 +44,7 @@ async function fromCatalog(kind, tone) {
   const wanted = (g, t) => (!kind || g === kind) && (!tone || t === tone);
   const dirs = new Map();
   for (const p of (cat && cat.pictures) || []) if (wanted(p.g, p.tone) && (kind || (p.g !== "maps" && !p.q))) dirs.set(`${p.id}-${p.v}`, LIBRARY_DIR);
-  for (const b of BACKGROUNDS) if (wanted(MUSEUM_KINDS[b.group], b.tone)) dirs.set(`${b.id}-${b.v}`, "/assets/img/backgrounds/");
+  for (const b of BACKGROUNDS) if (wanted(MUSEUM_KINDS[b.group], b.tone)) dirs.set(`${b.id}-${b.v}`, MUSEUM_DIR);
   const key = pickOfDay([...dirs.keys()], day);
   return key ? { key, dir: dirs.get(key), day } : null;
 }

@@ -163,7 +163,10 @@ async function main() {
   files = [...files, ...library, ...there].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
   const here = new Set(files.map((f) => f.key));
   const changed = files.filter((f) => !live[f.key] || live[f.key].sha256 !== f.sha256 || live[f.key].size !== f.size);
-  const gone = [...new Set([...Object.keys(live), ...kept])].filter((k) => !here.has(k)).sort();
+  const gone = [...new Set([...Object.keys(live), ...kept])].filter((k) => !here.has(k) && !inLibrary(k)).sort();
+  /* Pictures an older copy of this script, which did not know the library,
+     listed as left over: still not to be deleted. */
+  const keptPictures = kept.filter((k) => inLibrary(k) && !here.has(k));
   const bytes = changed.reduce((n, f) => n + f.size, 0);
   console.log(`r2-sync: ${files.length} files, version ${version}; the bucket's manifest names ${Object.keys(live).length}.`);
   console.log(`r2-sync: the picture library: ${library.length} files here (${(library.reduce((n, f) => n + f.size, 0) / 1e6).toFixed(1)} MB), ${there.length} more in the bucket alone.`);
@@ -179,7 +182,7 @@ async function main() {
   await pool(changed, JOBS, (f) => send("PUT", f.key, fs.readFileSync(path.join(inLibrary(f.key) ? LIBRARY : DIR, f.key))));
   /* What stays in the bucket though the folder no longer has it, so a
      later --prune still finds it. */
-  const manifest = JSON.stringify({ version, origin: DATA_HOST, files, kept: PRUNE ? [] : gone });
+  const manifest = JSON.stringify({ version, origin: DATA_HOST, files, kept: [...keptPictures, ...(PRUNE ? [] : gone)] });
   await send("PUT", "manifest.json", manifest);
   console.log(`r2-sync: uploaded ${changed.length} files and the manifest (version ${version}).`);
   if (PRUNE && gone.length) {
