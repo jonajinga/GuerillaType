@@ -2,7 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 900: a letter a child has become surer of (tba)
+## Release 901: 156 more poems (2026-12-24)
+
+- The importer no longer leaves out a poem for a word in it (the owner, December 24, 2026: "yes poems should come back"). 161 poems came out of the books again. Three wait for the owner in `poems-left-out.json`, three were on the site already in another copy, and "The Drunkard's Funeral" came off the held list because the poem after it is there again.
+- Each that came back was compared with its book by `verse-source`, and 148 were read whole (`notes/poem-readings.md`). About 30 misprints are mended, "Venus and Adonis", "The Rape of Lucrece", and "The Sleepers" have their names, and a Roman numeral at the end of a title keeps its capitals. No address changed.
+- Four poems out of children's books stay off the children's shelf for what they are about (`poems-grown.json`).
+
+## Release 900: a letter a child has become surer of (2026-12-24)
 
 - The owner allowed it on December 24, 2026 (plans/families.md, F6): in a family, how often each letter was hit and missed in a child's place is kept in that browser for four weeks, and the family's page may name one gain. Nothing is sent.
 - `key-weeks.js` holds all of it, in one line outside every profile, `gt:key-weeks`. A finished run in a child's place adds what the key model counted (engine/session-recorder.js). Nothing is counted before an adult opens the family's page on that computer, where the switch is.
