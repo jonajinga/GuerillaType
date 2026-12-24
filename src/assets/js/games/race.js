@@ -32,6 +32,7 @@ import { speedText, ruleText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { linesOf, chase } from "./race-look.js";
 import { gamePicks } from "./picks.js";
+import { gameFolds } from "./folds.js";
 
 const WORDS = 30;
 const DATA = JSON.parse((document.getElementById("gx-data") || {}).textContent || "{\"modes\":[]}");
@@ -44,6 +45,7 @@ async function plainFigure() { const [{ figureSvgWith }, { outfitSvgLoaded }] = 
 const recording = (name) => `${icon("history")}<span>Recording: ${esc(name)}</span>`;
 
 const picks = gamePicks();
+gameFolds();
 /* Who drives the other car. Your best is yourself, in a silver car, and the
    record somebody else, in a gold one. */
 const RIVALS = { easy: ["toad", "The toad"], medium: ["boar", "The boar"], hard: ["wolf", "The wolf"], pro: ["fox", "The fox"], best: ["", "Your best"], record: ["", "The record"] };

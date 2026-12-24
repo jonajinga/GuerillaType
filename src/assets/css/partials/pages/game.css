@@ -442,6 +442,19 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-pick{display:flex;flex-direction:column;gap:2px;padding:3px;border:0;border-radius:var(--radius);background:none;color:var(--fg-1);font:inherit;font-size:var(--fs-200);cursor:pointer}
 .gx-pick img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
 .gx-pick[aria-pressed="true"]{box-shadow:0 0 0 2px var(--fg-0);color:var(--fg-0);font-weight:var(--fw-semibold)}
+/* Typing Race's two choices, each a picture that opens the others. */
+.gx-folds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.gx-fold{display:flex;flex-direction:column;padding:0;border:1px solid var(--rule);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);font:inherit;font-weight:var(--fw-semibold);cursor:pointer;overflow:hidden}
+.gx-fold img{display:block;width:100%;height:auto;aspect-ratio:8 / 5;object-fit:cover}
+.gx-fold__say{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);width:100%;box-sizing:border-box;min-height:44px;padding:var(--space-1) var(--space-3);text-align:left}
+.gx-fold .icon{flex:none;width:1.125rem;height:1.125rem}
+.gx-fold[aria-expanded="true"]{border-color:var(--fg-0);box-shadow:0 0 0 1px var(--fg-0)}
+.gx-fold[aria-expanded="true"] .icon{rotate:180deg}
+.gx-modes[hidden],.gx-picks[hidden]{display:none}
+.gx-modes--drawn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-1)}
+@media (min-width:600px){.gx-modes--drawn{display:flex}}
+.gx-modes--drawn .gx-mode{padding:3px 3px var(--space-1)}
+.gx-modes--drawn .gx-mode img{display:block;width:100%;height:auto;border-radius:calc(var(--radius) - 2px)}
 /* Five of them: only the chosen one shows its name. */
 #gx[data-game="race"] .gx-pick:not([aria-pressed="true"]) span{opacity:0}
 

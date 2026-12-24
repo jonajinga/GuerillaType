@@ -147,8 +147,9 @@ if (!API) {
   /* Six ghosts on the narrowest phone. */
   {
     const { ctx, p } = await open({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }, { answer: slow });
+    await p.click('[data-gx-fold="gx-modes"]');
     const bad = await cut(p, ".gx-mode, .gx-mode__label");
-    chk(bad.length === 0 && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 320, "D. at 320 px every ghost's tab holds its words", bad.join(" | "));
+    chk(bad.length === 0 && (await p.evaluate(() => document.documentElement.scrollWidth)) <= 320, "D. at 320 px every speed's picture holds its words", bad.join(" | "));
     await shot(p, "start-320");
     await ctx.close();
   }

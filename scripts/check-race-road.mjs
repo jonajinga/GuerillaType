@@ -7,8 +7,8 @@
      B. A key reaches its paint in 40 ms at the median, and in under 100 at the
         slowest twentieth, on a phone's page slowed four times; the median
         frame is a 60 fps frame. A case over its limit is run twice more and judged by the middle one.
-     C. The five pictures on the start screen are there, one is chosen, and
-        the race is run in the place whose picture is pressed.
+     C. The start screen shows one car and one place, each a picture that opens
+        the others; a choice closes its row, and the race is run by it.
      D. The road loads when a race starts, and not before.
      E. With less motion the land stands still between two views.
 
@@ -28,7 +28,7 @@ async function open({ width = 390, height = 844, dark = false, calm = false, pho
   await p.goto(`${B}/practice/race/?mode=pro`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
   return { ctx, p, errors, asked };
 }
-const go = async (p, place) => { await p.click(`[data-gx-pick="${place}"]`); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 }); };
+const go = async (p, place) => { await p.click('[data-gx-fold="gx-picks"]'); await p.click(`[data-gx-pick="${place}"]`); await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 15000 }); };
 const snap = (p) => p.evaluate(() => window.__ttGame.snapshot());
 
 console.log("\nC, D. the pictures, and when the road loads");
@@ -36,7 +36,13 @@ console.log("\nC, D. the pictures, and when the road loads");
   const { ctx, p, errors, asked } = await open();
   await p.waitForTimeout(500);
   const s = await p.evaluate(() => ({ all: document.querySelectorAll("[data-gx-pick] img").length, on: document.querySelectorAll('[data-gx-pick][aria-pressed="true"]').length, whole: [...document.querySelectorAll("[data-gx-pick] img")].every((i) => i.naturalWidth > 0), side: document.documentElement.scrollWidth <= innerWidth }));
-  chk(s.all === 5 && s.on === 1 && s.whole && s.side, "five pictures, one chosen", JSON.stringify(s));
+  chk(s.all === 5 && s.on === 1 && s.whole && s.side, "five places, one chosen", JSON.stringify(s));
+  const fold = (id) => p.evaluate((id) => { const b = document.querySelector(`[data-gx-fold="${id}"]`), row = document.getElementById(id), on = row.querySelector('[aria-pressed="true"]'); return { open: b.getAttribute("aria-expanded") === "true" && !row.hidden, name: b.querySelector(".gx-fold__name").textContent, same: b.querySelector("img").getAttribute("src") === on.querySelector("img").getAttribute("src"), drawn: b.querySelector("img").naturalWidth > 0, tall: b.getBoundingClientRect().height, here: document.activeElement === b }; }, id);
+  const was = [await fold("gx-modes"), await fold("gx-picks")];
+  chk(was.every((x) => !x.open && x.same && x.drawn && x.tall >= 44) && was[0].name === "100 wpm", "one car and one place show, and their rows are closed", JSON.stringify(was));
+  await p.click('[data-gx-fold="gx-picks"]'); await p.click('[data-gx-fold="gx-modes"]');
+  const both = [await fold("gx-modes"), await fold("gx-picks")]; await p.click('[data-gx-mode="hard"]'); await p.waitForTimeout(80); const then = await fold("gx-modes");
+  chk(both[0].open && !both[1].open && !then.open && then.here && then.name === "80 wpm" && then.same, "one row opens at a time, and a choice closes it and shows", JSON.stringify([both.map((x) => x.open), then]));
   chk(!asked.some((u) => /\/games\/course\//.test(u)), "no part of the road is asked for before Start");
   await go(p, "desert");
   chk((await snap(p)).place === "desert" && asked.some((u) => /\/games\/course\/road\.js/.test(u)), "the race is run in the place that was pressed");
