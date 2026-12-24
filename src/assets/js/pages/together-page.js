@@ -146,7 +146,7 @@ export function mountTogether() {
         } catch (e) { fail(e); }
       }, f.handle, f.pic);
     }
-    if (!friends.length) sheetEmpty(friendList, "No friends yet. A friend is someone you follow who follows you back.");
+    if (!friends.length) sheetEmpty(friendList, "You have no friends yet.");
     friendSheet.showModal();
   }
 

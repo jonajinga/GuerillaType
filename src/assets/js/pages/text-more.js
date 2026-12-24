@@ -219,7 +219,7 @@ export function moveToNew(id, onDone) {
   if (!cleanFolderName(field.value)) { say("A folder needs a name."); return; }
   const made = addFolder(field.value);
   if (made === false) { say(notKept("The folder")); return; }
-  if (made === "full") { say(`You can have up to ${FOLDERS_MAX} folders. Delete one you no longer need, then try again.`); return; }
+  if (made === "full") { say(`You have ${FOLDERS_MAX}, the most there can be. Delete one to make room.`); return; }
   const name = made.name;
   const out = setFolder(id, name);
   if (out === false) { say(notKept("The move")); return; }

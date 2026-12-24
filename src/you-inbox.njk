@@ -37,7 +37,7 @@
   {{ you.signedOut("This needs an account.") }}
 
   <div id="account-signed-in" class="glist" hidden>
-    <p class="glist__footnote inbox__intro">What friends send you, news of your duels and posts, and your weekly report. Only you see it.</p>
+    <p class="glist__footnote inbox__intro">Only you see it.</p>
     {#- The offer (release 78, P.2 A, as drawn): one row at the top,
         shown while this device has notifications off (since 23 November
         2026 whether or not anything has arrived, so the one ask is easy
@@ -49,7 +49,7 @@
     <section class="glist__group" id="inbox-push" aria-labelledby="inbox-push-q" hidden>
       <div class="glist__rows">
         <div class="glist__row inbox-push__row">
-          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-sub">I will tell you when a notice arrives. Settings chooses which.</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
+          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
           <span class="inbox-push__acts"><button type="button" class="btn btn--small" id="inbox-push-on">Turn on</button><button type="button" class="btn btn--small btn--quiet" id="inbox-push-later">Not now</button></span>
         </div>
       </div>

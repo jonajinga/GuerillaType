@@ -254,7 +254,7 @@ console.log("\nC. Enter applies it, as Settings saves it; D. undo");
     /* Highlight is a list since the input extras: off, the current word,
        and up to three words after it. */
     ["highlight current", "Highlight: The current word", (x) => x.preferences.highlightWord === "current"],
-    ["keyboard shape split", "Keyboard shape: Split in two halves", (x) => x.preferences.keyboardShape === "split"],
+    ["keyboard shape split", "Keyboard shape: Split", (x) => x.preferences.keyboardShape === "split"],
     /* The results card's layout (util/results-layout.js): a preset, and
        then a part shown, which makes the layout Custom. */
     ["results card minimal", "Layout of the results card: Minimal", (x) => x.preferences.resultsCard === "minimal"],

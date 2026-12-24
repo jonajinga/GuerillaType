@@ -380,7 +380,6 @@ const offerOf = (p) => p.evaluate(() => {
   return {
     shown: !!box && !box.hidden && box.getClientRects().length > 0,
     q: (document.getElementById("inbox-push-q") || {}).textContent,
-    sub: vis("inbox-push-sub") ? document.getElementById("inbox-push-sub").textContent : null,
     steps: vis("inbox-push-steps") ? document.getElementById("inbox-push-steps").textContent : null,
     on: vis("inbox-push-on") ? document.getElementById("inbox-push-on").textContent : null,
     later: vis("inbox-push-later") ? document.getElementById("inbox-push-later").textContent : null,
@@ -394,7 +393,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
 {
   const { ctx, p } = await open("/you/inbox/");
   const o = await offerOf(p);
-  chk(o.shown && o.first && o.q === "Get these on this device?" && o.sub === "I will tell you when a notice arrives. Settings chooses which." && o.on === "Turn on" && o.later === "Not now",
+  chk(o.shown && o.first && o.q === "Get these on this device?" && o.on === "Turn on" && o.later === "Not now",
     "the offer at the top of the inbox, as drawn (P.2 A)", JSON.stringify(o));
   chk(o.asked === 0, "the browser has not been asked for its permission");
   await p.click("#inbox-push-on");
@@ -441,7 +440,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
   const IOS = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
   const { ctx, p } = await open("/you/inbox/", { ua: IOS });
   const o = await offerOf(p);
-  chk(o.shown && o.steps === "Share, then Add to Home Screen. Open GuerillaType from there to turn these on." && o.on === null && o.later === "Not now" && o.sub === null,
+  chk(o.shown && o.steps === "Share, then Add to Home Screen. Open GuerillaType from there to turn these on." && o.on === null && o.later === "Not now",
     "on an iPhone in Safari, the two steps in place of Turn on (P.5 A)", JSON.stringify(o));
   await ctx.close();
   const s = await open("/settings/#notifications", { ua: IOS });

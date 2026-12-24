@@ -1,6 +1,6 @@
 ---
 release: tba-bracket
-date: 2026-12-23
+date: 2026-12-24
 order: 9855
 title: "A bracket you can see"
 labels: [compete]

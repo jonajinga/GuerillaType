@@ -1,6 +1,6 @@
 ---
 release: tba-totals
-date: 2026-12-23
+date: 2026-12-24
 order: 9856
 title: "Site stats on a phone"
 labels: [stats]

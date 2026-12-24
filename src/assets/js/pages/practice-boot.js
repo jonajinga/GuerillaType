@@ -2492,7 +2492,7 @@ async function buildText() {
       q = await quoteById(params.get("qid"));
       /* A link to a quote taken off the site: say so plainly, and type
          another (the fallback below picks one). */
-      if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("The quote that link opened is no longer on the site, so here is another one.");
+      if (!q && (await goneQuoteIds()).has(params.get("qid"))) toast("What that link opened is no longer on the site, so here is another one.");
     } else if (params.get("collection")) {
       /* The older address, a collection's quotes in turn (before release
          44, Type collection opened it; an address kept from then still
@@ -2599,7 +2599,7 @@ async function buildText() {
     if (early && (did ? early.sel === "id" : early.sel === state.dialogue)) d = await dialogueById(early.did);
     if (!d && did) {
       d = await dialogueById(did);
-      if (!d) toast("The passage that link opened is no longer on the site, so here is another one.");
+      if (!d) toast("What that link opened is no longer on the site, so here is another one.");
     }
     if (!d) d = await randomDialogue(state.dialogue, lastId);
     if (!d) {
@@ -2651,7 +2651,7 @@ async function buildText() {
     if (early && (wid ? early.wid === wid : early.sel === sel)) { d = await dictionaryById(early.wid); review = !!(d && early.review); }
     if (!d && wid) {
       d = await dictionaryById(wid);
-      if (!d) toast("The word that link opened is no longer in the dictionary here, so here is another one.");
+      if (!d) toast("What that link opened is no longer on the site, so here is another one.");
     }
     if (!d && !wid && sel === "today") d = await wordOfTheDay();
     if (!d && !wid && sel !== "today") {
@@ -3539,7 +3539,7 @@ async function loadModSource(ids) {
   } catch (err) {
     console.warn("[modifiers] text", kind, err);
     modSource = null;
-    toast(kind === "wiki" ? "The Wikipedia article did not load, so this test uses the word list. Check your connection, then start a new test." : "The poems did not load, so this test uses the word list. Check your connection, then start a new test.");
+    toast(kind === "wiki" ? "This did not load, so this test uses the word list. Check your connection, then start a new test." : "This did not load, so this test uses the word list. Check your connection, then start a new test.");
   }
 }
 /* The word filter, in the language of the list a word came from. */
@@ -4674,7 +4674,7 @@ function handleFinish(result) {
   if (!lateLoaded) {
     loadLate().then(() => finishRun(result), (err) => {
       console.error(err);
-      toast("This result could not be saved, because part of the page did not load. Reload the page to try again.");
+      toast("This result could not be saved. Reload the page to try again.");
     });
     return;
   }
@@ -7596,7 +7596,7 @@ function renderResults(r) {
     </header>
     <div class="results__head"></div>
     ${teasingOn ? `<p class="results__note results__tease" id="tt-tease" hidden></p>` : ""}
-    ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">The results are hidden: Results in the console is on. Open your browser's console to read them, or turn it off in Settings, under After a run.</p>` : ""}
+    ${glarsesOn ? `<p class="results__note results__glarses" id="tt-glarses">Results in the console is on. To see them here, turn it off in Settings, under After a run.</p>` : ""}
     ${quiet.shown}
     ${lettersCard.block}
     ${r._endurance ? endurance.cardHtml(r._endurance, r._sessionId) : ""}
@@ -8851,7 +8851,7 @@ function layoutInputOptions() {
       getLayoutId: () => layoutId,
       onMismatch: () => {
         try { sessionStorage.setItem("tt:layoutHint", "1"); } catch {}
-        toast("These keys do not match the keyboard layout chosen in Settings, so the heatmap and finger stats will land on the wrong keys. Change the layout in Settings.");
+        toast("These keys do not match your layout, so the heatmap and finger stats will be wrong. Change it in Settings.");
       },
     });
   }
@@ -11758,7 +11758,7 @@ function flashPrompt(line) {
 }
 function toldLongText(name, out) {
   if (name === "restart-paragraph") {
-    if (out === "refused") toast("Backspace is limited, so there is no going back to the start of the paragraph. Set Backspace to Allowed in Settings to use Restart paragraph.");
+    if (out === "refused") toast("Backspace is limited. Set it to Allowed in Settings to use Restart paragraph.");
     else if (out === "restarted") flashPrompt("Back to the start of the paragraph.");
     else if (out === "start") flashPrompt("The cursor is at the start of the paragraph already.");
     return;
@@ -11778,7 +11778,7 @@ function skippedText(sk) {
   if (sk.paragraphs) parts.push(n(sk.paragraphs, "paragraph"));
   if (sk.parts) parts.push(n(sk.parts, "part"));
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "part of the text";
-  return `You skipped ${what}, ${n(sk.chars, "character")} in all. They count toward nothing: not your speed, your accuracy or your keys, and a paragraph with a skipped part is not marked typed.`;
+  return `You skipped ${what}, ${n(sk.chars, "character")} in all. They count toward nothing, and a paragraph with a skipped part is not marked typed.`;
 }
 /* Does a run's skipped part fall in [a, b)? */
 function skippedWithin(result, a, b) {

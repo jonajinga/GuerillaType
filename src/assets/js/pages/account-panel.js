@@ -952,7 +952,6 @@ mounted.add(card);
     note.hidden = true;
     $("#duel-new-best").checked = false;
     $("#duel-new-best-row").hidden = true;
-    $("#duel-new-best-note").hidden = true;
     duelNew.showModal();
     try {
       const m = await import("../net/inbox-api.js");
@@ -974,11 +973,10 @@ mounted.add(card);
     listen($("#duel-new-handicap"), "change", () => {
       const on = $("#duel-new-handicap").checked;
       $("#duel-new-note").hidden = !on;
-      if (on) { $("#duel-new-best").checked = false; $("#duel-new-best-note").hidden = true; }
+      if (on) { $("#duel-new-best").checked = false; }
     });
     listen($("#duel-new-best"), "change", () => {
       const on = $("#duel-new-best").checked;
-      $("#duel-new-best-note").hidden = !on;
       if (on) { $("#duel-new-handicap").checked = false; $("#duel-new-note").hidden = true; }
     });
     listen($("#duel-new-send"), "click", async () => {

@@ -44,7 +44,7 @@ export function saveMix(words, ids, was = "") {
   if (!name) return { error: "Give the mix a name first." };
   const cur = mixesOf(getActive());
   if (cur.some((m) => m.id !== id && m.id !== was && m.name.toLowerCase() === name.toLowerCase())) return { error: `You have a mix named ${name}. Choose another name.` };
-  if (cur.length >= MIXES_MAX && !cur.some((m) => m.id === id || m.id === was)) return { error: `You have ${MIXES_MAX} mixes, the most that are kept. Delete one to make room.` };
+  if (cur.length >= MIXES_MAX && !cur.some((m) => m.id === id || m.id === was)) return { error: `You have ${MIXES_MAX}, the most there can be. Delete one to make room.` };
   const mix = { name, id, at: new Date().toISOString() };
   const saved = keep((list) => {
     const at = list.findIndex((m) => m.id === (was || id));

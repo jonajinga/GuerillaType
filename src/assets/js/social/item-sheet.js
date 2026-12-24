@@ -338,7 +338,7 @@ export function mountItemSheet(o) {
     if (w) buttons.push(w);
     if (g) over.aside = [g];
     if (!buttons.length) buttons.push({ label: "Close", act: "close" });
-    if (trying) about.push(stage && !kept ? "Only a preview. Keep it on to try more things with it." : "Only a preview: your picture is as it was until you choose to wear it.");
+    if (trying) about.push("Only a preview.");
     const opening = !core.open;
     core.show(base(it, {
       ...over, about, buttons,
@@ -470,13 +470,13 @@ export function mountItemSheet(o) {
         const off = tryOn(myWorn(), it.id, ownedIds(getActive())).replaced.map((x) => yourItem(itemById(x)));
         core.show(base(it, {
           state: "Bought", lead: "You have", price: o.balanceNow(), priceText: "", pic: () => afterPic(it),
-          line: off.length ? `In place of ${list(off)}.` : "", about: ["It is in Your items. Wear or use it now, or leave it for later."],
+          line: off.length ? `In place of ${list(off)}.` : "", about: ["It is in Your items."],
           buttons: [{ label: isUsed(it) ? "Use it" : "Wear it", act: "wearnow" }, { label: "Done", act: "done" }], focus: "[data-act=wearnow]",
         }));
         if (o.onChange) o.onChange();
         return;
       }
-      if (o.say) o.say(`Bought ${theItem(it)}. It is in your items.`);
+      if (o.say) o.say(`Bought ${theItem(it)}. It is in Your items.`);
       ownIt(it.id, "Bought.");
       if (o.onChange) o.onChange();
       return;

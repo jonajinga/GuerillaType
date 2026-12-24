@@ -105,7 +105,7 @@ export function mountLettersSettings() {
     const forList = w.fellBack ? "English (letter practice needs a language's word list)" : languageName(w.lang);
     const order = T && T.letters;
     if (!order) {
-      status.textContent = `${forList} on ${w.layoutName}: the letters could not be loaded. Check your connection, then reload this page.`;
+      status.textContent = `${forList} on ${w.layoutName}: This did not load. Check your connection and try again.`;
       if (unlock) unlock.disabled = true;
       return;
     }

@@ -766,7 +766,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         main.append(st);
         if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
       } else if (group() && S.makerN >= 0) {
-        const line = el("p", "ranked-panel__status", m && m.ready ? "You are ready. The maker starts the race." : "Press Ready. The maker starts the race.");
+        const line = el("p", "ranked-panel__status", m && m.ready ? "Waiting for the maker to start." : "Press Ready. The maker starts the race.");
         line.id = `${P}-wait-line`;
         line.setAttribute("role", "status");
         panel.append(line);
@@ -825,21 +825,22 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     S.view = "closed";
     S.closedWhy = why;
     settle(null);
-    const copy = {
-      fallback: ["The live race could not open", "Nothing has gone wrong. This duel is recorded: type it, and whoever you sent it to can type it when they like."],
-      lobby: ["This race closed", "Nobody joined in 15 minutes, so the race closed. The duel is still there, recorded."],
-      over: ["This race is over", "It has ended. The duel is still there, recorded."],
-      full: ["This race is full", group() ? "Every seat is taken. You can still take the duel as a recording." : "Two people are racing. You can still take the duel as a recording."],
-      started: ["This race has started", "It is under way without you. You can still take the duel as a recording."],
-      nowatch: ["This race is not open to watch", "Its maker turned off Open to watch. You can still take the duel as a recording."],
-      crowded: ["This race has all the watchers it can hold", "Nobody else can watch it now. You can still take the duel as a recording."],
-      watchlost: ["The connection was lost", "You are not watching any more. The duel is still there, recorded."],
-      taken: ["You joined this race from another tab", "That tab has the seat. You can take the duel as a recording here."],
-      left: ["You left the race", "The duel is still there, recorded."],
-      lost: ["The connection was lost", "Nothing has gone wrong with your test. This duel is recorded: type it, and your friend can type it when they like."],
-    }[why] || ["This race is not open", "The duel is still there, recorded."];
+    /* The title says why; the way on is the same for all. */
+    const title = {
+      fallback: "The live race could not open",
+      lobby: "This race closed",
+      over: "This race is over",
+      full: "This race is full",
+      started: "This race has started",
+      nowatch: "This race is not open to watch",
+      crowded: "This race has all the watchers it can hold",
+      watchlost: "The connection was lost",
+      taken: "You joined this race from another tab",
+      left: "You left the race",
+      lost: "The connection was lost",
+    }[why] || "This race is not open";
     const acts = [link(`${P}-recorded`, recordedHref(), S.mine ? "Type it now" : "Open the duel", "btn btn--primary")];
-    show(copy[0], copy[1], acts);
+    show(title, "You can still take the duel as a recording.", acts);
     /* A race that has run is kept (since December 16, 2026, for good): the replay is offered beside the
        recorded duel, and neither door is lost (release 483). */
     if (why !== "taken" && why !== "left") probeReplay(why);
@@ -1411,7 +1412,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const t = panel.querySelector(`#${P}-title`);
       const body = panel.querySelector(`#${P}-note-line`);
       if (t) t.textContent = "This race is over";
-      if (body) body.textContent = "You can watch it again. The duel is still there, recorded.";
+      if (body) body.textContent = "You can still take the duel as a recording.";
     }
   }
   function probeReplay(why) {
@@ -1437,7 +1438,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     try { data = await raceData(round); } catch (e) {
       const gone = e && e.status === 404;
       show(gone ? "There is no replay" : "The race could not open",
-        gone ? "A replay is kept for a race that was open to watch or that you were in. The duel is still there, recorded." : S.api.liveErrorText(e),
+        gone ? "There is no replay of this race." : S.api.liveErrorText(e),
         [link(`${P}-recorded`, `/d/${encodeURIComponent(S.code)}`, "Open the duel", "btn btn--primary")]);
       return;
     }
@@ -1693,7 +1694,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (racerView) panel.append(line("sat-line", "The race has started. You can join the next one."));
     else if (state === "lobby") panel.append(line("watch-line", "You are watching. The race has not started."));
     else if (state === "finished") panel.append(line("watch-line", "The race is over."));
-    else panel.append(line("watch-line", "You are watching. You have no cursor, and nothing you type counts."));
+    else panel.append(line("watch-line", "You are watching."));
     if ((state === "countdown" || state === "racing") && S.wr) {
       panel.append(S.wr.el);
       S.wr.attached();
@@ -1895,7 +1896,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (m.code === "full") { closedView("crowded"); return; }
     if (m.code === "no_watch") { stopWatchRound(); closedView("nowatch"); return; }
     if (m.code === "no_seat") { S.sitting = false; S.watchNote = "No seat is free right now."; paintWatch(); return; }
-    if (m.code === "busy" && watcher()) { S.sitting = false; S.watchNote = "The race has started. You can take a seat for the next one."; paintWatch(); return; }
+    if (m.code === "busy" && watcher()) { S.sitting = false; S.watchNote = "The race has started. You can join the next one."; paintWatch(); return; }
     if (m.code === "locked") { S.watchOpen = false; S.watchNote = "Let others watch my races is off in Settings, under Privacy, so this race stays closed to watching."; paintLobby(); }
   }
   function onClosed() {

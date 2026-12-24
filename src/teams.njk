@@ -49,7 +49,7 @@ hidePageHeader: true
         <label class="glist__row"><span class="team-mark">{{ t.pick | safe }}</span><span class="glist__label">{{ t.name }}</span><input type="radio" name="team" value="{{ t.id }}"></label>
         {%- endfor %}
       </div>
-      <p class="glist__footnote" id="teams-choose-note">Teams are bandana colors. Pick one, or let the site pick. You can change once a season. No one sees who is on a team, only each team's score.</p>
+      <p class="glist__footnote" id="teams-choose-note">You can change once a season. No one sees who is on a team, only each team's score.</p>
     </fieldset>
     <div class="teams-actions" id="teams-actions" hidden>
       <button type="button" class="btn btn--primary" id="teams-join">Join a team</button>
@@ -72,7 +72,7 @@ hidePageHeader: true
         <button type="button" class="glist__row" id="teams-change"><span class="glist__label">Change team</span><span class="glist__value" id="teams-change-value"></span></button>
         <button type="button" class="glist__row glist__row--danger" id="teams-leave"><span class="glist__label">Leave the team</span></button>
       </div>
-      <p class="glist__footnote">You can change team once a season. Leaving takes your typing this week out of your team's score, and joining again counts as your change.</p>
+      <p class="glist__footnote">You can change team once a season. Leaving takes your typing this week out of your team's score.</p>
     </div>
   </div>
 

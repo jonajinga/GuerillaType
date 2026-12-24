@@ -61,7 +61,6 @@ export function mountRival() {
     const spar = !!(box && box.on && !r);
     now.hidden = !r && !spar;
     endGroup.hidden = !r;
-    $("#rival-note-person").hidden = !r || !!r.standIn;
     $("#rival-note-owner").hidden = !r || !r.standIn;
     $("#rival-note-spar").hidden = !spar;
     $("#rival-week-label").textContent = spar ? "Its speed this week" : "Their speed this week";

@@ -106,7 +106,7 @@ export function saveWordList({ id, name, raw, split, order }) {
   if (!items.length) return { error: "The list has no words yet. Type or paste some, or add a file." };
   const lists = readAll();
   const i = id ? lists.findIndex((x) => x.id === id) : -1;
-  if (i < 0 && lists.length >= LIMITS.lists) return { error: `You have ${LIMITS.lists} word lists, the most this browser keeps. Delete one to make room.` };
+  if (i < 0 && lists.length >= LIMITS.lists) return { error: `You have ${LIMITS.lists}, the most there can be. Delete one to make room.` };
   const rec = { id: i >= 0 ? lists[i].id : newId(), name: String(name || "").replace(/\s+/g, " ").trim().slice(0, LIMITS.name) || "My words", raw: text, split: sp, order: ORDERS.includes(order) ? order : "shuffle", at: new Date().toISOString() };
   if (i >= 0) lists[i] = rec; else lists.push(rec);
   if (!writeAll(lists)) return { error: "This browser would not save it. It may be out of room, or set to keep nothing." };

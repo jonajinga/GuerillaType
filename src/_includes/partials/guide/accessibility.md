@@ -14,9 +14,9 @@ You can use the site with the keyboard alone. The test takes the keyboard when y
 
 | Choice | What you hear |
 |---|---|
-| Each word as you reach it | The word to type now and the next one. This is what the site starts with. |
-| Each word, and every mistake | The same, and each mistake as it happens. |
-| Nothing while you type | The start, then the result at the end. |
+| Each word | The word to type now and the next one. This is what the site starts with. |
+| Words and mistakes | The same, and each mistake as it happens. |
+| Nothing | The start, then the result at the end. |
 
 In a lesson, the screen reader is also told the lesson's keys and the fingers that type them. The typing test is built so a screen reader can follow it, and the site's own checks of it pass. Testing with real screen readers is still to come; if you use one and something gets in your way, say so through the [contact page](/contact/).
 

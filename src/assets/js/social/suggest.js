@@ -134,7 +134,7 @@ export async function openSuggest(btn) {
     return;
   }
   const friends = Array.isArray(r && r.friends) ? r.friends : [];
-  if (!friends.length) { say("No friends yet. A friend is someone you follow who follows you back."); return; }
+  if (!friends.length) { say("You have no friends yet."); return; }
   const cap = Number(r.cap) || 5;
   let left = Math.max(0, Number(r.left) || 0);
   let chosen = null;

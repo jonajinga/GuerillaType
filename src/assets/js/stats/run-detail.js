@@ -108,7 +108,7 @@ export function mountRunDetail(host, input) {
   return run;
 }
 
-const WORD_HINT = "Point at a word, or tab to the words and use the arrow keys, to see how fast it was typed.";
+const WORD_HINT = "Each word, tinted by how fast it was typed. Use the arrow keys to move between words.";
 
 function chartLabel(run, unit) {
   const s = run.series;

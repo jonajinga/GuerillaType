@@ -1,6 +1,6 @@
 ---
 release: tba-teams
-date: 2026-12-23
+date: 2026-12-24
 order: 9853
 title: "Teams, rivals, and books, drawn"
 labels: [compete, friends]

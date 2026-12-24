@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: fewer words in Settings, duels, and groups (2026-12-24)
+
+- The second release of `plans/fewer-words.md`. A line that repeats its title, its button, or the page above it is gone; the choices of a setting have short names, with what they do in the guide; and one line stands for the thirteen that told of a live race that could not open.
+- In Practice and Your texts, a run that sets no best says why in one line, and a list that is full, a text that did not load, or a link to something gone each have one wording.
+- The counter passes over drawings' paths and lists of words to skip, about 1,300 words it had taken for the interface's own.
+- Kept as they were: what others can see, what is deleted, coins, a child's place, and the founder's welcome letter.
+
 ## Release tba: the same thing in the same words (2026-12-24)
 
 - The first release of `plans/fewer-words.md`. A message that said one thing in up to thirty wordings has one: did not load, could not be reached, not ready yet, signed out, needs an account, no matches, needs two people, no longer there.

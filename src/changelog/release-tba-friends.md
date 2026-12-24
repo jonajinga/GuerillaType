@@ -1,6 +1,6 @@
 ---
 release: tba-friends
-date: 2026-12-23
+date: 2026-12-24
 order: 9851
 title: "Friends at a glance"
 labels: [friends, compete]
