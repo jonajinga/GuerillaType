@@ -37,7 +37,7 @@ export function createTugStage(host, { place, players, reduced = false, colors =
   /* A slow machine gets the moving picture at fewer pixels, as in
      boss-stage.js. */
   function fine() { res = tier ? Math.min(dpr, [2, 1.25, 0.85][tier]) : dpr; main.width = Math.round(w * res); main.height = Math.round(h * res); wait = 0; odd = true; fx.thin([1, 0.7, 0.45][tier]); }
-  function pace(dt) { if (tier > 1 || reduced) return; seen++; if (seen < 20) return; slow = Math.max(0, slow + (dt > 0.026 ? 1 : -0.2)); if (slow > 16) { tier++; slow = 0; seen = 0; fine(); } }
+  function pace(dt) { if (tier > 1 || reduced || window.__ttFullShow) return; seen++; if (seen < 20) return; slow = Math.max(0, slow + (dt > 0.026 ? 1 : -0.2)); if (slow > 16) { tier++; slow = 0; seen = 0; fine(); } }
   /* Where a puller's front foot is, in units; its side's sign is s. */
   const sign = (q) => (q.side ? 1 : -1), footOf = (q) => sign(q) * (L.first + q.place * L.gap) - rope * L.u;
   const px = (x, y) => [w / 2 + x * L.S, L.y0 + y * L.S];

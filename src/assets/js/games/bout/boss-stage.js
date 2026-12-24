@@ -61,7 +61,8 @@ export function createBossStage(host, { lair, beast: makeBeast, players, reduced
   /* The moving picture's own pixels, by how quick the machine has shown itself. */
   function fine() { res = tier ? Math.min(dpr, [2, 1.25, 0.85][tier]) : dpr; main.width = Math.round(w * res); main.height = Math.round(h * res); refl = null; wait = 0; odd = true; fx.thin([1, 0.7, 0.45][tier]); }
   function paintMood(m) { if (m === moodNow) return; moodNow = m; const c = ground.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(base, 0, 0); if (m <= 0) return; const x = ground.width * 0.6, y = ground.height * 0.4, q = c.createRadialGradient(x, y, 0, x, y, ground.width * 0.7); q.addColorStop(0, lair.mood[0]); q.addColorStop(1, lair.mood[1]); c.globalAlpha = m; c.fillStyle = q; c.fillRect(0, 0, ground.width, ground.height); c.globalAlpha = 1; }
-  function pace(dt) { if (tier > 1 || reduced) return; seen++; if (seen < 20) return; slow += dt > 0.026 ? 1 : -0.2; slow = Math.max(0, slow); if (slow > 16) { tier++; slow = 0; seen = 0; fine(); } }
+  /* A count of flashes must see the fullest picture (window.__ttFullShow). */
+  function pace(dt) { if (tier > 1 || reduced || window.__ttFullShow) return; seen++; if (seen < 20) return; slow += dt > 0.026 ? 1 : -0.2; slow = Math.max(0, slow); if (slow > 16) { tier++; slow = 0; seen = 0; fine(); } }
   /* A heavy blow moves the whole picture once and lets it settle. It never
      trembles: a shaking coat of fur is a flicker over half the view. */
   function jolt(k) { if (reduced || t - pushAt < 0.9) return; pushAt = t; pushV += k * 130; }

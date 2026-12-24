@@ -20,8 +20,8 @@ const speed = async (g, bare) => {
   const r = await p.evaluate(() => ({ ev: window.__ev, all: window.__all, costs: __trial.costs, keys: __trial.keys, fr: window.__fr.slice(3), tier: __trial.stage.tier })); const ev = [...r.ev, ...Array(Math.max(0, r.all - r.ev.length)).fill(16)];
   console.log(`${g}${bare ? ", with no stage at all" : ""}: ${r.all} keys; key to paint ${q(ev, 0.5)} ms at the middle, ${q(ev, 0.95)} at the slowest twentieth; a key's own work ${q(r.keys, 0.5)} and ${q(r.keys, 0.95)}; a frame's work ${q(r.costs, 0.5)} and ${q(r.costs, 0.95)}; between frames ${q(r.fr, 0.5)} and ${q(r.fr, 0.95)}; pixels, step ${r.tier}`); await c.close();
 };
-const flash = async (g, near) => {
-  const [w, h] = near === "phone" ? [390, 844] : [1100, 900], c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(); await open(p, g);
+const flash = async (g, near) => { /* always the fullest picture */
+  const [w, h] = near === "phone" ? [390, 844] : [1100, 900], c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(); await p.addInitScript(() => { window.__ttFullShow = true; }); await open(p, g);
   const r = await p.evaluate(async ([src, near]) => {
     const T = window.__trial, make = new Function(`return (${src})`)(); T.pace = 100; const S = document.getElementById("stage"), W = S.clientWidth, H = S.clientHeight, z = 4, cw = Math.round(W / z), ch = Math.round(H / z), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const x = cv.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; const f = make(cw, ch, z); let t = 0, n = 0;
     /* What is seen between two frames that came late is put down as often as

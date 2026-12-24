@@ -36,6 +36,7 @@ async function play(what) {
   const out = await p.evaluate(async ({ who, w, h, wpm, seed, only }) => {
     const $ = (id) => document.getElementById(id), rand = Bb.mulberry32(seed * 7717), rest = () => new Promise((r) => setTimeout(r)); let over = false;
     /* The same seed gives the same round, spray and all. */
+    window.__ttFullShow = true;
     Math.random = Bb.mulberry32(seed + 99);
     const api = { stage: $("gx-stage"), line: $("gx-line"), width: w, height: h, reduced: false, unit: "wpm", pace: Math.min(130, wpm), weight: 1, rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
     const g = await Bb.game.create(api, "battle"), s = g.battle.s; g.start();
@@ -67,11 +68,11 @@ async function play(what) {
       k.see(x.getImageData(0, 0, cw, ch).data, t);
       if (n % 60 === 0) await rest();
     }
-    const sum = k.sum(t); return { ...sum, then: log.filter(([a]) => a > sum.light.at - 0.5 && a < sum.light.at + 1).map(([a, b]) => `${a.toFixed(2)} ${b}`), t, over, met: met.size, lairs: lairs.size };
+    const sum = k.sum(t); return { ...sum, then: log.filter(([a]) => a > sum.light.at - 0.5 && a < sum.light.at + 1).map(([a, b]) => `${a.toFixed(2)} ${b}`), t, over, met: met.size, lairs: lairs.size, tier: g.snapshot().art ? g.snapshot().art.tier : -1 };
   }, { who, w, h, wpm, seed, only });
   await ctx.close();
   const { light, red } = out, five = only || (out.over && out.met === 5 && out.lairs === 5);
-  chk(light.most <= MOST && red.most <= MOST && !errors.length && five, `${who}, ${w} by ${h}, ${wpm} wpm: ${light.most} at most in a second, before all five`, `at ${light.at} s, ${light.from}, ${light.next} of a part goes through one more; red ${red.most}; ${out.met} met in ${out.lairs} lairs, ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
+  chk(out.tier === 0 && light.most <= MOST && red.most <= MOST && !errors.length && five, `${who}, ${w} by ${h}, ${wpm} wpm: ${light.most} at most in a second, before all five`, `at ${light.at} s, ${light.from}, ${light.next} of a part goes through one more; red ${red.most}; picture step ${out.tier}; ${out.met} met in ${out.lairs} lairs, ${out.t.toFixed(0)} s${errors.length ? "; " + errors[0] : ""}`);
   if (light.most > MOST) for (const l of out.then) console.log(`        ${l}`);
 }
 console.log("## Boss Battle, played");
