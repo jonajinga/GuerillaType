@@ -1265,6 +1265,8 @@ mounted.add(card);
      the field is opened, so nobody who signs in another way loads it. */
   const check = personCheck($("#signin-check"), (form && form.dataset.turnstile) || "");
   listen(input, "focus", () => { check.load(); });
+  /* The field can be pressed before this code has come. */
+  if (input && document.activeElement === input) check.load();
   listen(form, "submit", async (ev) => {
     ev.preventDefault();
     const email = input.value.trim();
