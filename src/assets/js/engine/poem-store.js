@@ -11,7 +11,7 @@
 
    No page and no DOM here: the build and the gates import it in node. */
 import { dataUrl } from "./data-url.js";
-import { isShared, shardOf, bookYears } from "./poem-id.js";
+import { isShared, shardOf, bookYears, poemNow, gonePoem } from "./poem-id.js";
 
 export * from "./poem-id.js";
 
@@ -26,9 +26,11 @@ export const poemFile = (name) => get(dataUrl(`/data/poems/${name}.json`));
 export const childsPlace = () => typeof document !== "undefined" && !!document.documentElement?.hasAttribute?.("data-child");
 export const firstPoems = () => get("/data/poetry.json");
 
-/* The poem, or null. An old id a poem once had (`was`) finds it too. */
-export async function poemById(id) {
-  if (!id) return null;
+/* The poem, or null. An old id a poem once had (`was`, or MOVED_POEMS)
+   finds it too. */
+export async function poemById(asked) {
+  if (!asked) return null;
+  const id = poemNow(asked);
   if (isShared(id)) {
     const p = (await poemFile(`t/${shardOf(id)}`).catch((e) => { if (/^Error: 404/.test(String(e))) return {}; throw e; }))[id];
     return p && (p.child || !childsPlace()) ? { ...p, year: bookYears(p) } : null;
@@ -37,10 +39,11 @@ export async function poemById(id) {
   return all.find((x) => x && x.id === id) || all.find((x) => x && Array.isArray(x.was) && x.was.includes(id)) || null;
 }
 
-/* Several at once: Map id -> poem. One that cannot be had is left out. */
+/* Several at once: Map id -> poem. One that cannot be had is left out;
+   one taken off the site has its name, and no words. */
 export async function poemsByIds(ids) {
   const out = new Map();
-  await Promise.all([...new Set(ids)].map(async (id) => { const p = await poemById(id).catch(() => null); if (p) out.set(id, p); }));
+  await Promise.all([...new Set(ids)].map(async (id) => { const p = await poemById(id).catch(() => null) || (childsPlace() ? null : gonePoem(id)); if (p) out.set(id, p); }));
   return out;
 }
 

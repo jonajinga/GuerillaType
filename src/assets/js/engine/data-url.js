@@ -1,8 +1,10 @@
 /* The address of the reading data (lib/data-origin.js has the rules).
 
    The books' outlines and parts (/data/books/), the 1911 encyclopedia
-   (/data/eb1911/), the dictionary (/data/dictionary/), the shared poems (/data/poems/) and the covers
-   (/assets/img/covers/) come from one base (and the stations' music, /audio/, which no build holds): this site in a local build
+   (/data/eb1911/), the dictionary (/data/dictionary/), the shared poems (/data/poems/), the covers
+   (/assets/img/covers/), and the large pictures of the backgrounds, of
+   space, and of the myths come from one base (and the stations' music, /audio/,
+   and the picture library, /assets/img/pictures/, which no build holds): this site in a local build
    and in the gates, the data host in production. The page names it in
    <meta name="gt-data" content="<origin>" data-v="<version>">
    (layouts/base.njk, from src/_data/site.js); a worker, which has no
@@ -12,7 +14,10 @@
    scripts of the practice page and the book reader write the same
    address by hand (partials/practice/early-data.njk, typing-shell.njk,
    book-reader.njk), so a file fetched early is the one asked for later. */
-const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary|poems)|assets\/img\/covers|audio)\//;
+const MOVED = /^\/(?:data\/(?:books|eb1911|dictionary|poems)|assets\/img\/(?:covers|backgrounds|space|myths|pictures)|audio)\//;
+/* The small pictures a page shows at once stay on this site
+   (lib/data-origin.js, STAYS). */
+const STAYS = /^\/assets\/img\/(?:backgrounds|space|myths)\/(?:sheets\/|[a-z0-9-]+-160\.webp$)/;
 const ORIGIN = /^(?:https:\/\/[a-z0-9.-]+(?::\d+)?|http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?)$/i;
 let origin = "", v = "";
 
@@ -26,11 +31,23 @@ try {
   if (m) setDataBase({ origin: m.getAttribute("content") || "", v: m.getAttribute("data-v") || "" });
 } catch {}
 
+/* Reaches for the data host before a picture is asked of it, so the first
+   one waits for no greeting: once for a picture, and once as the service
+   worker asks. Nothing where this site serves the files itself. */
+export function reachData() {
+  if (!origin || document.querySelector(`link[rel="preconnect"][href="${origin}"]`)) return;
+  for (const cors of [false, true]) {
+    const l = document.createElement("link");
+    l.rel = "preconnect"; l.href = origin; if (cors) l.crossOrigin = "";
+    document.head.appendChild(l);
+  }
+}
+
 /* The base as it stands, to hand to a worker. */
 export const dataBase = () => ({ origin, v });
 
 export function dataUrl(p) {
   const s = String(p);
-  if (!MOVED.test(s)) return s;
+  if (!MOVED.test(s) || STAYS.test(s)) return s;
   return origin + s + (v && s.startsWith("/data/") ? (s.includes("?") ? "&" : "?") + "v=" + v : "");
 }

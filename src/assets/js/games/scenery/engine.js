@@ -13,6 +13,40 @@
    A plane that is `dark` takes no light from a burst, which saves its bare
    painting and most of its cost: for one too far off to show it.
 
+   WHAT IT OFFERS (the other games draw with it too, plans/games-art.md)
+     const land = createScenery(place, { w, h, dpr, hour, season, weather,
+                                         reduced, people })
+       place      a drawing from places/, or one of the same form:
+                  { seed, planes: [{ up, far, drift, tall, paint(p), live(g, env),
+                    behind(g, env), water, wet, dark }], crowd, foot, hours,
+                    always, moon, heaven, over, falls }
+       hour       night, dusk, dawn, day; season spring to winter; weather
+                  clear, rain, snow, fog
+     land.sky(g)              the sky, once for each size, on a canvas behind
+     land.draw(g, t, dt, o)   a frame of the ground, on a canvas in front, at
+                  t seconds. o: glows [{ at, x, y, r, rgb, k, lasts }], what
+                  is alight and lights the place; u, the size of a shell;
+                  under [sky, what flies], for the water to show; low, a
+                  canvas of what burns on the ground; boards; dim, 0 to 1
+     land.parts(g, t, dt, o)  the same frame as an iterator, a piece a step
+     land.crowd(share), land.cheer(seconds), land.people
+     land.foot, land.at(x, up)   where the ground is, in px of the stage
+     scaleOf(h)               px to a unit, for a stage h px tall
+   It is made again when the size, hour, season, or weather changes.
+
+   KEEPING TO THE FRAME (measured at 390 px, a processor slowed four times)
+     1. Never read a canvas in the frame that draws it (drawImage of a canvas
+        still being drawn, getImageData): the browser must finish it first.
+     2. What does not move is painted once and laid down whole. The planes
+        are; a game's own still things should be too.
+     3. Draw once for each frame of the screen, however many steps it holds.
+     4. Watch the time a frame takes and the gap between two. When either is
+        long, drop the wide soft glows and smoke first, then sharpness.
+     5. Then let the ground wait: land.parts() draws it a piece at a time on
+        a canvas out of sight, 2 ms in each frame, and it is shown whole.
+     6. What answers a key is drawn in every frame, whatever waits.
+   games/fireworks-stage.js (step, paintSome) does all six.
+
    Units: a plane is in its own units, y 0 at its foot and up less than 0,
    scale() of them to a pixel. x 0 is the middle of the stage, so a phone
    sees the middle of a picture whose sides are for a wide screen. */
@@ -94,37 +128,43 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
      The bare planes of a pass are kept as one picture, made again twice a
      second, since they drift by less than a pixel in that time. */
   const wets = planes.findIndex((pl) => pl.water), runs = (wets > 0 ? [[0, wets - 1], [wets, planes.length - 1]] : [[0, planes.length - 1]]).map(([from, to]) => ({ from, to, at: -9, cv: null }));
-  function shine(g, i, t) {
+  function lay(run, t) { run.at = t; run.cv ||= canvas(tmp.width, tmp.height); const c = run.cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tmp.width, tmp.height); c.translate(0, -over * HALF); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, HALF); }
+  function* shine(g, i, t) {
     const run = runs.find((v) => v.to === i); if (!run || !planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) return;
-    if (!run.cv) run.cv = canvas(tmp.width, tmp.height);
-    if (t - run.at > 0.5 || t < run.at) { run.at = t; const c = run.cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, tmp.width, tmp.height); c.translate(0, -over * HALF); for (let q = run.from; q <= run.to; q++) if (planes[q].bare) put(c, planes[q], planes[q].bare.cv, reduced ? 0 : Math.sin(t * 0.05) * (planes[q].drift || 0) * S, HALF); }
+    if (t - run.at > 0.5 || t < run.at) lay(run, t);
+    yield;
     tc.globalCompositeOperation = "copy"; tc.drawImage(run.cv, 0, 0);
     tc.globalCompositeOperation = "multiply"; tc.drawImage(pool, 0, (over / h) * lh, lw, lh * (1 - over / h), 0, 0, tmp.width, tmp.height);
     tc.globalCompositeOperation = "destination-in"; tc.drawImage(run.cv, 0, 0);
+    yield;
     g.globalCompositeOperation = "lighter"; g.drawImage(tmp, 0, over, w, h - over); g.globalCompositeOperation = "source-over";
   }
 
   /* One frame of the ground. `under` are the canvases behind it (the sky,
      the shells), which the water shows upside down. */
-  function draw(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [], dim = 0 } = {}) {
-    pour(glows, t, u); follow3(dt); cheer = Math.max(0, cheer - dt);
+  function draw(g, t, dt, o) { for (const _ of parts(g, t, dt, o)) { /* all of it at once */ } }
+  /* The same frame a piece at a time, for a machine that is slow: each step
+     of the iterator is one piece. Draw it on a canvas out of sight, a few
+     milliseconds in each frame of the screen, and show it when it is done. */
+  function* parts(g, t, dt, { glows = [], u = 500, under = [], low = null, boards = [], dim = 0 } = {}) {
+    pour(glows, t, u); follow3(dt); cheer = Math.max(0, cheer - dt); yield;
     g.setTransform(res, 0, 0, res, 0, 0); g.clearRect(0, 0, w, h);
     const env = { t, dt, S, W, L, w, h, half: halfW, reduced, tone, lights, lit, season, hour, weather };
-    planes.forEach((plane, i) => {
+    for (const [i, plane] of planes.entries()) {
       const dx = reduced ? 0 : Math.sin(t * 0.05) * (plane.drift || 0) * S;
-      if (plane.water) reflect(g, plane, t, under, dx);
+      if (plane.water) { reflect(g, plane, t, under, dx); yield; }
       if (plane.behind) live(g, plane, plane.behind, env, dx);
-      put(g, plane, plane.base.cv, dx);
+      put(g, plane, plane.base.cv, dx); yield;
       for (const s of smokes) if (s.plane === i) smoke(g, plane, s, t, dx);
-      if (plane.live) live(g, plane, plane.live, env, dx);
+      if (plane.live) { live(g, plane, plane.live, env, dx); yield; }
       if (dim > 0.01 && L.night && i === planes.length - 1) { g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(7,10,26,${dim * 0.46})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "source-over"; }
-      if (lit) shine(g, i, t);
-      if (plane.wet && !plane.water) wet(g, plane, under, dx);
+      if (lit) { yield* shine(g, i, t); }
+      if (plane.wet && !plane.water) { wet(g, plane, under, dx); yield; }
       /* What burns on the ground: before the houses, behind the crowd. */
       if (i === planes.length - 1) for (const b of boards) board(g, b, t);
       if (low && i === planes.length - 1) { if (L.night) g.globalCompositeOperation = "lighter"; g.drawImage(low, 0, 0, w, h); g.globalCompositeOperation = "source-over"; }
-      if (def.crowd && def.crowd.on === i) people(g, plane, t, dt, dx);
-    });
+      if (def.crowd && def.crowd.on === i) yield* people(g, plane, t, dt, dx);
+    }
     if (def.over) { g.save(); def.over(g, env); g.restore(); }
     fallOf(g, t);
   }
@@ -134,9 +174,10 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
     const c = mix(L.haze, L.night ? "#8a93b4" : "#ffffff", 0.45);
     for (let i = 0; i < 6; i++) { const p = ((t * 0.12 + s.seed + i / 6) % 1), a = Math.sin(p * Math.PI) * 0.2 * (1 + q * 1.6), r = (3 + p * 15) * S; g.fillStyle = css(c, a); g.beginPath(); g.arc(x0 + (Math.sin(p * 4 + s.seed) * 7 + p * 26) * S, y0 - p * 62 * S, r, 0, TAU); g.fill(); }
   }
-  function people(g, plane, t, dt, dx) {
-    const seen = Math.round(share * crowd.length);
+  function* people(g, plane, t, dt, dx) {
+    const seen = Math.round(share * crowd.length); let n = 0;
     for (const f of crowd) {
+      if (++n % 12 === 0) yield;
       if (f.rank >= seen) continue;
       const x = w / 2 + dx + f.x * S, y = h + f.y * S; let k = 0, side = 0;
       for (const v of lights) { const q = v.k * Math.max(0, 1 - Math.abs(v.x - x) / v.r); if (q > k) { k = q; side = Math.sign(v.x - x) || 1; } }
@@ -221,5 +262,9 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
       for (const [k, dy, al] of [[1, 0, 0.55], [0.8, q * 0.1, 0.35]]) { g.fillStyle = css(k === 1 ? c : mix(c, L.sky[1], 0.5), al); g.beginPath(); const rr = mulberry32(i * 17 + 3); for (let j = 0; j < heads; j++) { const p2 = (j + 0.5) / heads, a = q * k * (0.2 + 0.3 * Math.sin(p2 * Math.PI) * (0.7 + rr() * 0.6)), cx = x + (p2 - 0.5) * q * 2.4, cy = y - a * 0.35 + dy; g.moveTo(cx + a, cy); g.arc(cx, cy, a, 0, TAU); } g.moveTo(x - q * 1.25, y); g.roundRect(x - q * 1.3, y - q * 0.1 + dy, q * 2.6, q * 0.24, q * 0.12); g.fill(); }
     }
   }
-  return { draw, sky, S, L, W, planes, foot: h - (def.foot || 44) * S, at: Object.assign((x, up) => [w / 2 + x * S, h - up * S], { scale: S }), crowd: (n) => { share = Math.max(0, Math.min(1, n)); }, cheer: (s = 0.9) => { cheer = reduced ? 0 : s; }, get people() { return Math.round(share * crowd.length); } };
+  /* The kept pictures are made now and not in the first frame that wants
+     them, which would be a hitch as a round begins. */
+  for (const run of runs) if (planes.slice(run.from, run.to + 1).some((pl) => pl.bare)) lay(run, 0);
+  planes.forEach((pl, i) => { if (pl.water || pl.wet) mirrorOf(i); });
+  return { draw, parts, sky, S, L, W, planes, foot: h - (def.foot || 44) * S, at: Object.assign((x, up) => [w / 2 + x * S, h - up * S], { scale: S }), crowd: (n) => { share = Math.max(0, Math.min(1, n)); }, cheer: (s = 0.9) => { cheer = reduced ? 0 : s; }, get people() { return Math.round(share * crowd.length); } };
 }

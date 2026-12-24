@@ -36,7 +36,7 @@ import http from "node:http";
 import os from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { DATA_HOST, DATA_DIRS, COVER_DIR, MOVED_DIRS, R2_DIR, manifestOf, versionOf } from "../lib/data-origin.js";
+import { DATA_HOST, DATA_DIRS, COVER_DIR, MOVED_DIRS, PICTURE_DIRS, LIBRARY_DIR, STAYS, isMoved, R2_DIR, manifestOf, versionOf } from "../lib/data-origin.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(ROOT, "_site");
@@ -60,7 +60,7 @@ const rel = (p) => path.relative(ROOT, p);
 /* ── A. the sources ───────────────────────────────────────────────── */
 console.log("\nA. every address of the moved files goes through the base");
 {
-  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/covers)\//;
+  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|backgrounds|space|myths))\/(?!sheets\/)/;
   const WRAP = /\b(?:dataUrl|DU|dataHref)\(/;
   const isComment = (l) => /^\s*(\/\/|\/\*|\*|\{#|#|<!--)/.test(l);
   const files = [
@@ -85,6 +85,9 @@ console.log("\nA. every address of the moved files goes through the base");
          through the base (readFiles(dataUrl)), and the build from the
          data's folder (scripts/lib/search-titles.mjs). */
       if (/^export const TEXT_URLS = /.test(l) && ["search.js", "search-worker.js"].every((n) => /readFiles\(dataUrl\)/.test(fs.readFileSync(path.join(ROOT, "src/assets/js", n), "utf8")))) return;
+      /* The museum pictures' folder, which the picture of the day hands to
+         backdrop.js, where the base is put before it. */
+      if (/^export const MUSEUM_DIR = /.test(l) && /dataUrl\(\(day \? day\.dir : LIBRARY_DIR\) \+ key\)/.test(fs.readFileSync(path.join(ROOT, "src/assets/js/backdrop.js"), "utf8"))) return;
       const m = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*["'`]\/data\/books\/["'`]?/.exec(l);
       if (m) { holders.set(m[1], i); return; }
       bad.push(`${rel(f)}:${i + 1}: ${l.trim().slice(0, 160)}`);
@@ -149,10 +152,10 @@ if (!NO_BUILD) {
 
     /* Every concrete address of a moved file. Unprefixed: a path at the
        start of a value. Prefixed: the base and the path. */
-    const PATHS = "(?:assets\\/img\\/covers\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
+    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
     const BARE = new RegExp(`(?<![A-Za-z0-9.:_/-])\\/${PATHS}`, "g");
     const FULL = new RegExp(`${origin ? origin.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") : "(?!)"}\\/${PATHS}`, "g");
-    const moved = MOVED_DIRS.map((d) => path.join(SITE, d) + path.sep);
+    const moved = [...DATA_DIRS, COVER_DIR].map((d) => path.join(SITE, d) + path.sep);
     const scan = all.filter((f) => /\.(html|json|js|css|md|txt|xml|webmanifest)$/.test(f) && !moved.some((d) => f.startsWith(d)));
     const bare = [], missing = [];
     let named = 0;
@@ -168,7 +171,8 @@ if (!NO_BUILD) {
         named++;
         /* A script's own paths are held to the base in A: it writes
            them through dataUrl, which adds the base in the browser. */
-        if (prod) { if (!f.endsWith(".js")) bare.push(`${rel(f)}: ${m[0]}`); }
+        /* The myths' list is read through dataUrl as well (reader/myth-picture.js, util/picture-viewer.js). */
+        if (prod) { if (!f.endsWith(".js") && rel(f) !== "_site/data/myth-pictures.json") bare.push(`${rel(f)}: ${m[0]}`); }
         else if (!has(m[0].slice(1))) missing.push(`${rel(f)}: ${m[0]}`);
       }
       if (prod) for (const m of t.matchAll(FULL)) {
@@ -182,8 +186,12 @@ if (!NO_BUILD) {
 
     if (prod) {
       console.log("\nC. the production build");
-      const inSite = MOVED_DIRS.filter((d) => fs.existsSync(path.join(SITE, d)));
-      chk(!inSite.length, "no moved folder is in _site", inSite.join(", "));
+      const inSite = all.map((f) => path.relative(SITE, f).split(path.sep).join("/")).filter((k) => isMoved(`/${k}`));
+      chk(!inSite.length, "no moved file is in _site", inSite.slice(0, 5).join(", "));
+      /* The small pictures a page shows at once are the site's own. */
+      const small = PICTURE_DIRS.flatMap((d) => walk(path.join(ROOT, "src", d)).map((f) => path.relative(path.join(ROOT, "src"), f).split(path.sep).join("/"))).filter((k) => STAYS.test(k));
+      const lost = small.filter((k) => !fs.existsSync(path.join(SITE, k)));
+      chk(small.length > 100 && !lost.length, `the backgrounds' sheets and the myths' thumbnails stay on the site (${small.length})`, lost.slice(0, 5).join(", "));
       const mf = path.join(ROOT, R2_DIR, "manifest.json");
       let man = null;
       try { man = JSON.parse(fs.readFileSync(mf, "utf8")); } catch {}
@@ -197,7 +205,8 @@ if (!NO_BUILD) {
         chk(!notListed.length && !notThere.length, `the manifest lists every file, with its size and hash, and nothing else (${real.length})`,
           [...notListed.slice(0, 10).map((k) => `not listed: ${k}`), ...notThere.slice(0, 10).map((k) => `not there: ${k}`)].join("\n       "));
         chk(man.version === v, "the manifest's version is the pages'", `${man.version} against ${v}`);
-        const dirs = MOVED_DIRS.filter((d) => !real.some((f) => f.key.startsWith(`${d}/`)));
+        /* The picture library is in no build: r2-sync sends it from where it was made. */
+        const dirs = MOVED_DIRS.filter((d) => d !== LIBRARY_DIR && !real.some((f) => f.key.startsWith(`${d}/`)));
         chk(!dirs.length, "every moved folder is in it", dirs.join(", "));
         const extra = fs.readdirSync(path.join(ROOT, R2_DIR)).filter((n) => n !== "manifest.json" && !MOVED_DIRS.some((d) => d.split("/")[0] === n));
         chk(!extra.length, "the folder holds nothing else", extra.join(", "));
@@ -219,6 +228,8 @@ console.log("\nD. scripts/r2-sync.mjs against a stand-in for the bucket");
   put("data/dictionary/0.json", "[]");
   put(`${COVER_DIR}/a-cover-1.avif`, Buffer.from([0, 0, 0, 28, 102, 116, 121, 112]));
 
+  /* The picture library stands apart, since no build holds it; empty at first. */
+  const library = fs.mkdtempSync(path.join(os.tmpdir(), "r2-library-"));
   const bucket = new Map(); // key -> { body, type, cache }
   const log = [];
   let failOnce = "data/books/a-book/0.json";
@@ -248,7 +259,7 @@ console.log("\nD. scripts/r2-sync.mjs against a stand-in for the bucket");
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const run = (...extra) => new Promise((resolve) => {
-    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--live=${base}/manifest.json`, "--jobs=2", ...extra], {
+    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--library=${library}`, `--live=${base}/manifest.json`, "--jobs=2", ...extra], {
       env: { ...process.env, R2_API: `${base}/client/v4`, CLOUDFLARE_API_TOKEN: "t0ken", CLOUDFLARE_ACCOUNT_ID: "acct" },
     });
     let out = "";
@@ -289,14 +300,31 @@ console.log("\nD. scripts/r2-sync.mjs against a stand-in for the bucket");
   chk(r.code === 0 && log.includes("DELETE data/dictionary/0.json") && !bucket.has("data/dictionary/0.json") && log.filter((l) => l.startsWith("PUT ")).join() === "PUT manifest.json",
     "--prune deletes it, after the manifest", log.join(", "));
 
+  const picture = `${LIBRARY_DIR}/a-hill-1-wide.avif`, inLib = path.join(library, picture);
+  fs.mkdirSync(path.dirname(inLib), { recursive: true });
+  fs.writeFileSync(inLib, "a hill");
+  log.length = 0;
+  r = await run();
+  const listed = () => JSON.parse(String(bucket.get("manifest.json").body)).files.some((f) => f.key === picture);
+  chk(r.code === 0 && log.join() === `PUT ${picture},PUT manifest.json` && listed(), "a picture of the library goes up from its own folder, and into the one manifest", log.join(", "));
+  fs.writeFileSync(inLib, "another hill");
+  log.length = 0;
+  r = await run();
+  chk(r.code === 1 && !log.length && /needs a new version/.test(r.out), "a picture's name never gets another file", r.out);
+  fs.rmSync(inLib);
+  log.length = 0;
+  r = await run("--prune");
+  chk(r.code === 0 && bucket.has(picture) && listed() && !log.some((l) => l.startsWith("DELETE")), "where the library is not, --prune leaves its pictures and the manifest keeps them", log.join(", "));
+
   r = await new Promise((resolve) => {
-    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--live=${base}/manifest.json`], { env: { ...process.env, R2_API: `${base}/client/v4`, CLOUDFLARE_API_TOKEN: "", CLOUDFLARE_ACCOUNT_ID: "" } });
+    const p = spawn(process.execPath, [path.join(ROOT, "scripts/r2-sync.mjs"), `--dir=${tmp}`, `--library=${library}`, `--live=${base}/manifest.json`], { env: { ...process.env, R2_API: `${base}/client/v4`, CLOUDFLARE_API_TOKEN: "", CLOUDFLARE_ACCOUNT_ID: "" } });
     let out = ""; p.stderr.on("data", (d) => { out += d; }); p.on("close", (code) => resolve({ code, out }));
   });
   chk(r.code === 1 && /CLOUDFLARE_API_TOKEN/.test(r.out), "without the token it stops and says why", r.out);
 
   server.close();
   fs.rmSync(tmp, { recursive: true, force: true });
+  fs.rmSync(library, { recursive: true, force: true });
 }
 
 console.log(`\ncheck-r2-data: ${passes} passed, ${failures} failed`);

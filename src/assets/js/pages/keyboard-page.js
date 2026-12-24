@@ -21,10 +21,9 @@ import { getActive } from "../profiles.js";
 import { writePreference, writeSetting } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive, dressKeyboard, keyboardChange, seekKeyboard, setKeyboardWear } from "../viz/live-keyboard.js";
+import { highlightChar, markMistake, dressKeyboard, keyboardChange, seekKeyboard } from "../viz/live-keyboard.js";
 import { cleanLife, canPlay } from "../keyboards/life.js";
 import { LAYOUT_LIST, LAYOUT_FAMILIES, layoutTitle, getLayout } from "../engine/layouts.js";
-import { heatLetters } from "../viz/key-fade.js";
 import { mountFnLayer, mountKnob } from "../keyboards/fn-layer.js";
 import { JOBS, JOB_GROUPS, KNOBS, MAX_JOBS, keyJobsOf, withKeyJobs, actsAlone, canHold, isKey, keyTitle, jobsText, cleanKeyJobs } from "../keyboards/jobs.js";
 import { ownJobs, readKeyJobs, showLayer } from "../keyboards/jobs-keys.js";
@@ -39,7 +38,7 @@ import { buildsNow, saveKeyboard, keyboardMark, restoreKeyboard, buyForKeyboard,
 import { isFreeId, readPlaces, writePlaces, lineOf, FREE_MAX } from "../viz/free-board.js";
 import { placesOf } from "../viz/board-forms.js";
 import { freeNow, saveFree, newFreeId } from "../social/my-keyboard.js";
-import { wearNow, cleanWear } from "../keyboards/wear.js";
+import { cleanWear } from "../keyboards/wear.js";
 import { motionAllowed } from "../util/motion.js";
 import { mountFree } from "./keyboard-free.js";
 import { borrow, notYours, kept } from "../keyboards/try-on.js";
@@ -48,8 +47,8 @@ import { stripPic, boardPic, lightPic, wearVars } from "../keyboards/swatches.js
 import { soundMuted } from "../util/sound-switch.js";
 import { partnerItems } from "../engine/partner-keyboards.js";
 import { boardName } from "../keyboards/draw.js";
-import { stageFor, colorExtras } from "../keyboards/extras.js";
-import { skinOf, skinOfValues, aliveOf } from "../keyboards/skin.js";
+import { showBuild } from "../keyboards/shown.js";
+import { skinOfValues } from "../keyboards/skin.js";
 import { lentWords } from "../keyboards/desk-build.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import {
@@ -481,7 +480,7 @@ const PARTS = {
   extras: {
     value: () => { const on = ["cable", "rest", "mat"].filter((k) => worn().ids[k]).map((k) => `${lowFirst(valueOf(k))} ${k}`); return on.length ? on.join(", ").replace(/^./, (c) => c.toUpperCase()) : "None"; },
     body: (r) => [...["cable", "rest", "mat"].map((k) => grid(PART_NAMES[k], partChoices(k, r, (p) => (p ? portrait(p.id) : nothing())))),
-      h("p", { class: "wb-note", text: "Extras show here, on your public page, and in a saved picture. Under your typing text there is the keyboard alone." })],
+      h("p", { class: "wb-note", text: "Extras show wherever your keyboard does: here, under your typing text, on your public page, and in a saved picture." })],
   },
   feel: {
     value: (r) => `${FEEL_NAMES[r.feel]}, ${DEPTH_NAMES[r.depth].toLowerCase()}`,
@@ -643,27 +642,10 @@ for (const d of root.querySelectorAll("details[data-part]")) {
 /* ---- the keyboard ---- */
 function drawKeyboard() {
   const who = viewer(), p = who.preferences || {}, r = seenBuild(), b = shownBuild(), w = seen();
-  const base = keyboardLook(p);
-  /* Every legend shows here: the fading keyboard needs a run's learning.
-     The number row always shows, since the settings keys live on it. */
-  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, w), stage: stageFor(w.values), labels: base.labels === "fading" ? "lower" : base.labels };
   const layout = lifeDay && getLayout(lifeDay.layout) ? lifeDay.layout : drawnLayout(p, layoutNow());
-  mountLiveKeyboard(layout, look);
-  /* Heat reads the profile's key numbers once, as a run does. */
-  try { setKeyboardHeat(heatLetters(getActive(), layout)); } catch { setKeyboardHeat({}); }
-  setKeyboardBuild(r);
-  setKeyboardSize(1);
-  setKeyboardStill(p.keyboardStill === true);
-  /* What the build wears as colors and as an artisan key: the build's parts
-     over its board over the plain one (keyboards/skin.js). */
-  const run = ++skinRun;
-  skinOf(who, b).then((rec) => { if (run !== skinRun) return; dress(look.board, rec); setKeyboardSkin(rec); wearVars($("wb-rows"), rec); }).catch(() => {});
-  /* What is alive in the board (release K8): it plays here between runs. */
-  setKeyboardAlive(aliveOf(who, b));
-  colorExtras($("tt-live-keyboard"), w.values);
-  /* Caps that are only being tried are new. */
-  setKeyboardWear(trial && ["board", "keycaps", "profile", "guest"].includes(trial.kind) ? null : wearNow(p, w));
-  showLiveKeyboard(true);
+  /* The same drawing the typing page has (keyboards/shown.js). Caps that are
+     only being tried are new. */
+  showBuild(who, { bench: true, build: b, layout, fresh: !!trial && ["board", "keycaps", "profile", "guest"].includes(trial.kind), onSkin: (look, rec) => { dress(look.board, rec); wearVars($("wb-rows"), rec); } });
   highlightChar(LINE[pos] || null);
   drawFn();
   const names = PART_KINDS.filter((k) => w.ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partOf(w.ids[k])).toLowerCase()}`);

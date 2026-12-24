@@ -1,19 +1,30 @@
 /* The subjects, in the order of their page, each with its units in order (src/_data/subjects.js;
    npm run courses). A unit is added here when its sentences, terms, and questions have all been read
    against their sources by somebody who did not write them. */
+import { unit as atoms } from "./chemistry-atoms.mjs";
+import { unit as table } from "./chemistry-table.mjs";
+import { unit as bonds } from "./chemistry-bonds.mjs";
+import { unit as reactions } from "./chemistry-reactions.mjs";
+import { unit as acids } from "./chemistry-acids.mjs";
 import { unit as cell } from "./biology-cell.mjs";
 import { unit as proteins } from "./biology-proteins.mjs";
 import { unit as dna } from "./biology-dna.mjs";
 import { unit as energy } from "./biology-energy.mjs";
 import { unit as heredity } from "./biology-heredity.mjs";
+import { unit as ecosystems } from "./biology-ecosystems.mjs";
+import { unit as evolution } from "./biology-evolution.mjs";
 
 /* A subject's units stand on the page in groups, each named for what it is about. A group shows its
-   name once it has two units. */
+   name once it has two units, or its subject two groups. */
 const subject = (s) => ({ ...s, units: s.groups.flatMap((g) => g.units) });
 
 export const SUBJECTS = [
   subject({ id: "biology", title: "Biology", about: "What living things are made of, and how they work.", groups: [
     { title: "Inside the cell", units: [cell, proteins, dna, energy] },
-    { title: "From parent to child", units: [heredity] },
+    { title: "From parent to child", units: [heredity, evolution] },
+    { title: "Living together", units: [ecosystems] },
+  ] }),
+  subject({ id: "chemistry", title: "Chemistry", about: "What things are made of, and how they change.", groups: [
+    { title: "What things are made of", units: [atoms, table, bonds, reactions, acids] },
   ] }),
 ];

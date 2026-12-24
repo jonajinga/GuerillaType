@@ -7,10 +7,11 @@
    arrives. (The practice page writes the whole record itself.) */
 
 import { getActive, liveSpeedOn } from "../profiles.js";
+import { fingerColorsOf } from "../keyboards/aids.js";
 import { firstPaintLook } from "./text-look.js";
 import { firstPaintCursor } from "./cursor-look.js";
 
-const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "nf", "r", "h", "b", "c", "x", "xc", "tm", "lc", "lo", "g", "hg"];
+const FIRST_PAINT_KEYS = ["v", "a", "z", "f", "nf", "fm", "r", "h", "b", "c", "x", "xc", "tm", "lc", "lo", "g", "hg"];
 
 export function patchFirstTest() {
   try {
@@ -18,7 +19,7 @@ export function patchFirstTest() {
     const had = localStorage.getItem(KEY);
     const rec = JSON.parse(had || "{}") || {};
     for (const k of FIRST_PAINT_KEYS) delete rec[k];
-    Object.assign(rec, firstPaintLook(getActive().preferences || {}, { speed: liveSpeedOn(getActive()) }));
+    Object.assign(rec, firstPaintLook(getActive().preferences || {}, { speed: liveSpeedOn(getActive()), fingers: fingerColorsOf(getActive()) }));
     /* The cursor: its shape, look and own color (util/cursor-look.js).
        A line, the shape the first paint draws when told nothing, is
        left out, so choosing nothing still stores nothing. */

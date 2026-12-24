@@ -46,10 +46,10 @@ html[data-backdrop] body{background:transparent}
 html[data-backdrop-dim="0"]{
   --backdrop-halo:0 0 1px var(--bg-0),0 0 1px var(--bg-0),0 0 1px var(--bg-0),0 0 2px var(--bg-0),0 0 2px var(--bg-0),0 0 4px color-mix(in srgb,var(--bg-0) 70%,transparent);
 }
-html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs){text-shadow:var(--backdrop-halo)}
-html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs) :is(input,select,textarea,.btn,.tag-chip,kbd,code,pre,mark,dialog,[role="dialog"],[role="menu"],[role="listbox"],[role="tooltip"],.tippy-box,.toast,.settings-group,.settings-card,.results-card,.bg-card__name){text-shadow:none}
+html[data-backdrop-dim="0"] :is(.site-main,.breadcrumbs){text-shadow:var(--backdrop-halo)}
+html[data-backdrop-dim="0"] :is(.site-main,.breadcrumbs) :is(input,select,textarea,.btn,.tag-chip,kbd,code,pre,mark,dialog,[role="dialog"],[role="menu"],[role="listbox"],[role="tooltip"],.tippy-box,.toast,.settings-group,.settings-card,.results-card,.bg-card__name){text-shadow:none}
 @media (forced-colors:active){
-  html[data-backdrop-dim="0"] :is(.site-main,.site-footer,.breadcrumbs){text-shadow:none}
+  html[data-backdrop-dim="0"] :is(.site-main,.breadcrumbs){text-shadow:none}
 }
 /* A short fade as the picture arrives, unless motion is to be kept
    down, when it simply appears. */

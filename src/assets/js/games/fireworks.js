@@ -49,6 +49,7 @@ const ART = { square: () => import("./scenery/places/square.js"), harbor: () => 
 const drawing = async (id) => (await (ART[id] || ART.square)()).default;
 /* The end card's twelve, by their names on the stage. */
 const ON_STAGE = { ring: "two-hoops", cross: "crossette" };
+const SMALL = ["hoop", "peony", "dahlia", "spider"];
 const staged = (id) => ON_STAGE[id] || id;
 /* Endless goes on through the evening, the night, and the year. */
 const PASSES = [{ hour: "dusk", season: "summer" }, { hour: "night", season: "summer" }, { hour: "night", season: "fall" }, { hour: "dawn", season: "fall" }, { hour: "dusk", season: "winter" }, { hour: "night", season: "winter", weather: "snow" }, { hour: "dawn", season: "spring" }, { hour: "night", season: "spring" }];
@@ -100,12 +101,12 @@ export default {
     const el = (k) => (k === "title" ? stage : typed).querySelector(`[data-fw="${k}"]`);
     const ui = { title: el("title"), volley: el("volley"), points: el("points"), fuse: el("fuse"), now: el("now"), next: el("next"), pips: [...typed.querySelectorAll(".gx-fw__fuses i")] };
 
-    const sky = createShow(stage.querySelector(".gx-fw__sky"), { place: art, id: endless ? places[0].id : place.id, ...(endless ? passOf(1) : {}), reduced: api.reduced, bus: api.soundBus });
+    const sky = createShow(stage.querySelector(".gx-fw__sky"), { place: art, id: endless ? places[0].id : place.id, ...(endless ? { ...passOf(1), people: 50 } : {}), reduced: api.reduced, bus: api.soundBus });
     const record = [], seen = new Set(), typedWords = [];
     const tell = (kind, o = {}) => { o = { seed: Math.floor(rand() * 2 ** 31), ...o }; if (!endless) record.push({ t: s.t, finale: s.phase !== "acts", kind, o }); return sky.tell(kind, o); };
     const locked = () => new Set(SHELLS.map((k) => k.id).filter((id) => !owned.includes(id)).map(staged));
 
-    let lines = 0, colors = SETS[0], titleLeft = 0, wordAt = 0, fast = false, cleanLines = 0, figures = Math.floor(rand() * 4);
+    let lines = 0, colors = SETS[0], titleLeft = 0, wordAt = 0, fast = false, cleanLines = 0, figures = Math.floor(rand() * 4), inARow = 0;
     function title(text) { ui.title.textContent = text; ui.title.classList.add("is-on"); titleLeft = 1900; }
     /* What a clean word sends: one time in five a shell the person has
        earned, in turn, or else what the word itself asks for. */
@@ -145,10 +146,14 @@ export default {
         if (step !== crowdSaid && n) { api.say(step < crowdSaid ? `People are leaving. ${n} left.` : `${n} are watching.`); crowdSaid = step; }
       },
       home() { tell("lapse", {}); sky.crowd(0); title("Everyone has gone home"); },
-      launch({ word, letters, at, of, clean, volley, chain, lead }) {
+      launch({ word, letters, at, of, clean, volley, lead }) {
         const from = padX(at, of), x = clamp(from + between(-0.04, 0.04), 0.08, 0.92);
+        /* The fuses stop at six; the words in a row go on being counted. */
+        inARow = clean ? inARow + 1 : 0;
         if (!clean) { tell("fizz", { x, y: 0.62, from, lead }); sky.after(lead, () => sound("dud")); return; }
-        const plain = word.replace(/[^\p{L}]/gu, ""), pick = shellOf(word, chain), tall = 0.36 - 0.018 * Math.min(9, letters);
+        const plain = word.replace(/[^\p{L}]/gu, ""), asked = shellOf(word, inARow),
+          /* The ground is still burning there: a small shell answers from the sky. */
+          pick = LOW.has(asked.id) && sky.groundIn(asked.id, x) > 0 ? { id: SMALL[lines + at & 3] } : asked, tall = 0.36 - 0.018 * Math.min(9, letters);
         seen.add(pick.id);
         typedWords.push({ id: pick.id, word: plain, colors, letter: pick.letter || plain.slice(-1) || "g" }); if (typedWords.length > 60) typedWords.shift();
         tell("throw", { id: pick.id, x, y: tall + between(-0.03, 0.05), from, size: Math.min(1.25, 0.72 + 0.045 * letters), colors, letter: pick.letter || plain.slice(-1) || "g", word: plain, held: true, lead });
@@ -162,7 +167,7 @@ export default {
         const pieces = [...(OWN[here] || []).filter((k) => LOW.has(k)), ...LINE_PIECES], fresh = pieces.filter((k) => !seen.has(k)), from = fresh.length ? fresh : pieces;
         const id = share < 1 ? lineFor(share) : cleanLines++ % 3 === 0 ? "set-piece" : from[Math.floor(rand() * from.length)];
         seen.add(id); sky.cheer(1.6);
-        tell("throw", { id, x: between(0.32, 0.68), y: 0.36, word: best, size: id === "set-piece" ? 0.62 : 1, wait: 0.3, colors: SETS[(lines * 5 + 7) % SETS.length] });
+        tell("throw", { id, x: between(0.32, 0.68), y: 0.36, word: best, size: id === "set-piece" ? 0.62 : 1, wait: 0.3 + sky.groundIn(id, 0.5), colors: SETS[(lines * 5 + 7) % SETS.length] });
       },
       off({ volley, mult, points }) {
         tell("off");
@@ -170,8 +175,9 @@ export default {
         sky.cheer(2);
         const grand = owned.filter((id) => id !== "comet"), great = volley >= 10 ? OUR_FIGURES[figures++ % OUR_FIGURES.length] : volley >= 6 && grand.length ? staged(grand[Math.floor(rand() * grand.length)]) : ["brocade", "silver-willow", "chrysanthemum"][Math.floor(rand() * 3)];
         tell("throw", { id: great, x: clamp(padX(s.wi, s.words.length), 0.28, 0.72), y: 0.3, size: Math.min(1.7, 1.1 + 0.05 * volley), colors, lead: 0.4 });
-        const sides = Math.min(6, volley >> 1);
-        for (let i = 0; i < sides; i++) tell("throw", { id: ["peony", "chrysanthemum", "dahlia", "eye"][i % 4], x: 0.08 + (0.84 * (i + 0.5)) / sides, y: between(0.18, 0.4), size: 0.62, colors: SETS[(lines * 5 + i * 7) % SETS.length], lead: 0.6 + i * 0.12 });
+        /* As many beside it as the stage has room for, one after another. */
+        const sides = Math.min(volley >> 1, Math.max(2, Math.floor(api.width / 300)));
+        for (let i = 0; i < sides; i++) tell("throw", { id: ["peony", "chrysanthemum", "dahlia", "eye"][i % 4], x: 0.08 + (0.84 * (i + 0.5)) / sides, y: between(0.18, 0.4), size: 0.62, colors: SETS[(lines * 5 + i * 7) % SETS.length], lead: 0.6 + i * 0.26 });
         note(`${times(mult)}, ${fmt(points)} points`);
         api.say(`Set off. ${fmt(points)} points.`);
       },
@@ -198,8 +204,8 @@ export default {
       },
       burst({ end, u, n }) {
         const x = 0.06 + 0.88 * (((n * 7) % 11 + 0.5) / 11);
-        if (end) tell("throw", { id: ["peony", "hoop", "dahlia", "spider", "harlequin", "eye"][n % 6], x, y: between(0.14, 0.42), size: 0.55 + 0.25 * u, colors: SETS[(n * 5) % SETS.length], lead: 0.34 });
-        else tell("throw", { id: "comet", x, y: between(0.4, 0.55), size: 0.5, colors: SETS[(n * 7) % SETS.length], lead: 0.26 });
+        if (end) tell("throw", { id: ["peony", "hoop", "dahlia", "spider", "harlequin", "eye"][n % 6], x, y: between(0.14, 0.42), size: 0.5 + 0.2 * u, colors: SETS[(n * 5) % SETS.length], lead: 0.34 });
+        else tell("spark", { x, y: between(0.3, 0.55), colors: SETS[(n * 7) % SETS.length], lead: 0.3 });
         if (n === 1) sound("finale");
       },
       close() {
@@ -264,11 +270,11 @@ export default {
 
     return {
       start() { game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
-      frame(dt) {
+      frame(dt, _ms, last = true) {
         const d = dt / 1000, held = s.volley, phase = s.phase;
         game.advance(d);
         if (phase !== "acts" && s.phase === "end") return;
-        sky.step(d);
+        sky.step(d, last);
         ui.fuse.style.transform = `scaleX(${game.fuse().toFixed(3)})`;
         if (titleLeft > 0 && (titleLeft -= dt) <= 0) ui.title.classList.remove("is-on");
         if (noteLeft > 0 && (noteLeft -= dt) <= 0) paintHeld();

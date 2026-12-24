@@ -63,6 +63,8 @@ export const WORD_NEEDS = {
   skyline: [[3, 5], [3, 6], [4, 7], [4, 8], [5, 9]],
   /* Keep the Fire: fire-rules.js KINDS. */
   fire: [[2, 4], [5, 7], [8, 10]],
+  /* Its watch, with four more creatures: fire-rules.js MORE. */
+  "fire-watch": [[2, 4], [5, 7], [8, 10], [4, 6], [3, 5], [6, 8], [7, 9]],
 };
 export const NEED_PER_RANGE = 40;
 
@@ -147,6 +149,26 @@ export async function loadWords(game) {
   }
   const en = await wordsOf("en");
   return { words: en && en.length >= 200 ? en : cleanWords(FALLBACK), lang: "en", wanted, why };
+}
+
+/* The common English words, whatever the person's list: for a round that
+   must be the same for everyone (Keep the Fire's Tonight). */
+export async function commonWords() {
+  const en = await wordsOf("en");
+  return en && en.length >= 200 ? en : cleanWords(FALLBACK);
+}
+
+/* One of the site's English lists by its id ("en-5k", "en-birds"), as a
+   game can draw it: clean words of one lowercase word each, 2 to 12
+   letters. Null when it cannot be read. */
+export async function listWords(id) {
+  if (!/^en-[a-z0-9-]+$/.test(String(id))) return null;
+  try {
+    const r = await fetch(`/data/words/${id}.json`, { cache: "default" });
+    const j = r.ok ? await r.json() : null, raw = Array.isArray(j) ? j : j && Array.isArray(j.words) ? j.words : null;
+    if (!raw) return null;
+    return [...new Set(cleanWords(raw.filter((w) => typeof w === "string" && /^[a-z]{2,12}$/.test(w))))];
+  } catch { return null; }
 }
 
 /* Does the key `typed` type the letter `want`? Its own key, or the

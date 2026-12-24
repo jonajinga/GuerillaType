@@ -263,7 +263,9 @@ if (ONLY !== "short") {
     await p.evaluate(() => window.__ttGame.resetCosts()); await p.waitForTimeout(2500);
     return p.evaluate((ok) => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); if (window.gc) { window.gc(); window.gc(); } const s = window.__ttGame.snapshot(); return { ok, state: window.__ttGame.state, typed: Math.round(s.typed), part: s.part, half: +c[c.length >> 1].toFixed(2), most: +c[Math.floor(c.length * 0.95)].toFixed(2), frames: c.length, mb: +(performance.memory.usedJSHeapSize / 1048576).toFixed(2), nodes: document.querySelectorAll("*").length }; }, ok);
   };
-  const a = await look(3), b = await look(20);
+  /* The third part and the twenty-first, both at the hill fair: one place
+     costs more to draw than another, and this is about time, not places. */
+  const a = await look(2.1), b = await look(20.1);
   chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part >= 18, "the show is still going after twenty minutes", JSON.stringify([a, b]));
   chk(b.most <= Math.max(4, a.most * 1.5) && b.half <= Math.max(2, a.half * 1.5), "a frame's work at the end is what it was near the start", `median ${a.half} and ${b.half} ms, 95th ${a.most} and ${b.most} ms`);
   chk(b.mb - a.mb < 4 && b.nodes - a.nodes < 60, "the memory held grows by less than 4 MB, and the page by no more than a line", `${a.mb} and ${b.mb} MB, ${a.nodes} and ${b.nodes} elements`);

@@ -1,0 +1,13 @@
+{#- In a child's place Compete is Play (plans/families.md, F3): a child has
+    no boards and no duels, and what is left of that section is the games.
+    The button, the tab, and the menu's row take Play's name and drawing
+    here, before they are painted, so that no other page carries both. -#}
+{%- if site.accounts.enabled %}<script>
+(function(d){if(!d.documentElement.hasAttribute("data-child"))return;
+var b=d.querySelector("#section-button-compete .section-nav__label");if(b)b.textContent=b.dataset.text="Play";
+d.querySelectorAll('.tab-bar__tab[data-tab="compete"],.picture-menu a[data-menu-section="compete"]').forEach(function(a){
+a.href="/games/";
+var w=d.createTreeWalker(a,4),n;while(n=w.nextNode())if(n.data.trim()==="Compete")n.data="Play";
+a.querySelectorAll("svg.icon").forEach(function(s){var tab=a.dataset.tab,on=s.classList.contains("icon--on");s.setAttribute("viewBox","0 0 "+(tab?"24 24":"20 20"));s.innerHTML='<use href="{% menuIconsAddress %}#games'+(tab?"-tab":"")+(on?"-on":"")+'"/>'});
+});})(document);
+</script>{% endif -%}
