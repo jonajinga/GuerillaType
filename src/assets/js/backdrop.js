@@ -227,10 +227,14 @@ function drawDay(el, img) {
   /* At every load, since a turned screen brings the other cut. */
   img.addEventListener("load", async () => {
     try {
-      await img.decode();
-      c.width = img.naturalWidth;
-      c.height = img.naturalHeight;
-      c.getContext("2d").drawImage(img, 0, 0);
+      /* By way of a bitmap, closed once drawn. Drawn from the image
+         itself, the browser kept the image's decoded copy beside the
+         canvas's, and taking the image away did not let it go. */
+      const bitmap = await createImageBitmap(img);
+      c.width = bitmap.width;
+      c.height = bitmap.height;
+      c.getContext("2d").drawImage(bitmap, 0, 0);
+      bitmap.close();
       c.classList.add("is-loaded");
     } catch { delete el.dataset.drawn; }
   });
