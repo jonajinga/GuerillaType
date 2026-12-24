@@ -8,7 +8,7 @@ hideBreadcrumbs: true
 hidePageHeader: true
 pageSlug: practice-storm
 gameId: storm
-gameNotice: "You have <a href=\"/settings/\">Skip punctuation</a> turned on. Punctuation Storm ignores it here: every fragment has to be typed exactly, punctuation included. The setting still applies everywhere else."
+gameNotice: "You have <a href=\"/settings/\">Skip punctuation</a> is off in this game."
 ---
 {% for g in games %}{% if g.id == gameId %}{% include "partials/game-shell.njk" %}{% endif %}{% endfor %}
 <script type="module" src="/assets/js/pages/storm-boot.js?v={{ cssVersion }}"></script>

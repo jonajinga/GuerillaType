@@ -300,7 +300,7 @@ console.log("\n## 8. Skip punctuation, overridden out loud");
   await off.ctx.close();
   const on = await game("mixed", { start: false, prefs: { skipPunctuation: true } });
   const t = await on.p.locator("#gx-notice").textContent();
-  chk(await on.p.locator("#gx-notice").isVisible() && /Skip punctuation/.test(t) && /ignores it/.test(t), "with it on, the start screen says the storm ignores it", t);
+  chk(await on.p.locator("#gx-notice").isVisible() && /Skip punctuation/.test(t) && /is off in this game/.test(t), "with it on, the start screen says it is off in this game", t);
   await on.p.click("#game-start");
   await on.p.waitForFunction(() => window.__ttGame.state === "play");
   const s = await until(on.p, (s) => s.fragments.length >= 1, 8000);
