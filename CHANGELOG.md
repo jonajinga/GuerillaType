@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-village-sled: the sled behind the houses (2026-12-25)
+
+- In the snow village the sled slid over the fronts of two chalets, since it was drawn with the houses. It is drawn with the hill behind them now and comes down it, so the houses and the near pines pass in front.
+- The cable of the cable car ended in open sky. It goes on up its own slope and out of the picture at any width, and the cabins ride all of it. The welcome's village is the same drawing.
+
 ## Release tba-fireworks-five: five more places for Fireworks (2026-12-25)
 
 - Volcano island, rice terraces, jungle temple, Neptune from its great moon, and a star cloud (`scenery/places/`), 210 sentences (`games/fireworks-wider.js`), and shells of their own. The owner saw them drawn and said yes, December 25, 2026. A comet waits, its tail drawn again (`art/fireworks/next/`).
