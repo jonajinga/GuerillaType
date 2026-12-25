@@ -32,8 +32,8 @@ async function figure(profile, flown) {
     const svg = box.firstElementChild, all = (q) => [...svg.querySelectorAll(q)];
     /* The gorilla's head is the body's own, and would lie over a corner of the board. */
     if (!pic.who || pic.who === "gorilla") all('[data-part="body"]').slice(1).forEach((e) => e.remove());
-    /* The orangutans have orange hair all over. */
-    if (String(pic.who || "").startsWith("orangutan")) all('[data-part="body"]')[0].setAttribute("fill", WARM);
+    /* The orangutans have orange hair all over, and it shows in the gap of the board's G. */
+    if (String(pic.who || "").startsWith("orangutan")) for (const e of [all('[data-part="body"]')[0], ...all('[data-part="keys"]')]) e.setAttribute("fill", WARM);
     for (const at of all('[data-part="eyes"]')) g([...at.childNodes], "eye");
     for (const far of [false, true]) { const eye = all("[data-part]").filter((e) => EYE_PART_IDS.has(e.dataset.part) && e.dataset.part.endsWith("-far") === far); if (eye.length) g(eye, "eye"); }
     /* A cloth with a pattern lies over the band and its ends in one piece. */
