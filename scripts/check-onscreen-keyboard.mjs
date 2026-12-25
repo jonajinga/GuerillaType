@@ -707,6 +707,13 @@ console.log("E. The typing keyboard");
     await p.keyboard.type(nextCh);
     const c1 = await p.evaluate(() => window.__tt.cursor);
     chk(fieldFocus.active === "tt-input" && fieldFocus.im === "none" && fieldFocus.ro && c1 === c0 + 1, "E. focus stays on the typing input, which never asks for the phone's keyboard, and a physical key still types", JSON.stringify({ fieldFocus, c0, c1 }));
+    /* That key put the site's keys away, on this page and the next ones, until a
+       finger touches the page. */
+    const put = await p.evaluate(() => document.getElementById("tt-vkbd").hidden);
+    const words = await p.evaluate(() => { const r = document.getElementById("tt-text").getBoundingClientRect(); return [r.left + 40, r.top + 20]; });
+    await touch(words);
+    await p.waitForTimeout(150);
+    chk(put && !(await p.evaluate(() => document.getElementById("tt-vkbd").hidden)), "E. the physical key puts the typing keyboard away, and a touch on the text brings it back");
     /* Tape, a lesson, today's quote, every line shown. */
     const places = [];
     for (const [label, url, prefs] of [["tape", "/practice/?mode=time&duration=30", { tapeDisplay: true }], ["a lesson", "/practice/?lesson=1", { tapeDisplay: false }], ["today's quote", "/practice/?mode=quote&quote=daily", {}], ["every line", "/practice/?mode=words&words=50", { showAllLines: true }]]) {

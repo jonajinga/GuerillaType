@@ -105,6 +105,12 @@ console.log("\n## 1. The rules");
     chk(!moved.length, "every shell opens at once in an empty sky", moved.join(" "));
     const two = [...thrown("swarm", 1), ...thrown("swarm", 2)]; T.space(two, { w, u, most: 1.5, signs: true }); const [p, q] = [1, 2].map((g) => two.find((e) => e.group === g && e.kind === "shell"));
     chk(p.x !== q.x || q.t - p.t > 1 || q.faint, "two that turn never open in full over each other"); }
+  /* The word at the end of a line stands on a board in the middle. What a place
+     is known by (a lighthouse, a clock, a castle) is over it, never behind it:
+     no higher than 125 of the scene's units from the crowd's ground, and above
+     their heads. */
+  { const high = []; for (const [w, h] of [[320, 368], [390, 560], [1024, 640], [1440, 640], [1440, 900]]) for (const word of ["bravo", "extraordinary"]) { const u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))), z = Math.max(0.5, Math.min(1.5, h / 720)), foot = h - 46 * z, b = T.throwShell("set-piece", { x: w / 2, y: h * 0.36, w, h, u, foot, at: Object.assign((x, y) => [w / 2 + x * z, h - y * z], { scale: z }), rand: mulberry32(9), colors: [1, 4, 3], word, size: 0.62 }).find((e) => e.kind === "board"), top = (foot - b.y) / z, under = (foot - b.y - b.h) / z; if (top > 125 || under < 25 || b.x < 0 || b.x + b.w > w) high.push(`${w}x${h} ${word}: ${top.toFixed(0)} to ${under.toFixed(0)}`); }
+    chk(!high.length, "the word on its board stands under what a place is known by, and over the crowd", high.join("; ")); }
   const d = plain();
   for (const ch of d.s.words[0].text) d.g.key(ch.toUpperCase());
   const next = d.s.words[1].text[0];

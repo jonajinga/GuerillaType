@@ -155,13 +155,19 @@ console.log("\n## 4. The balance");
   chk(at.every((c) => c.idle <= 0.12), "no leg strands the person: at the pace, at most 12 parts in 100 with nothing to do", at.map((c) => `${c.pace}: ${pct(c.idle)}`).join(", "));
 }
 
+/* PARTS=9,9c runs only those of the browser's parts (5 to 12), for work on
+   one of them; a run for a release names none. */
+const PARTS = (process.env.PARTS || "").split(",").map((x) => x.trim()).filter(Boolean), want = (n) => !PARTS.length || PARTS.includes(n);
 if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 const browser = await chromium.launch();
 const WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 }, KEYS = { width: 390, height: 480 };
 const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
 async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, start = true, prefs = null } = {}) {
+  /* A short window stands for a phone whose own keyboard has taken its room, so
+     the site's is closed there; the site's comes up in the whole of the screen. */
   const mobile = view.width < 640;
+  if (mobile && view.height < 560) prefs = { mobileKeyboard: "off", ...prefs };
   const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
   const p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
@@ -240,6 +246,7 @@ const dotsUnder = (p) => p.evaluate(() => {
   return { dots: (s.dots || []).length, hit };
 });
 
+if (want("5")) {
 console.log("\n## 5. The start screen");
 for (const view of [WIDE, PHONE]) {
   const { ctx, p, errors } = await open({ view, start: false });
@@ -249,6 +256,8 @@ for (const view of [WIDE, PHONE]) {
   await ctx.close();
 }
 
+}
+if (want("6")) {
 console.log("\n## 6. A round");
 for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 2, prefs: { outfit: ["head-cap"] } });
@@ -301,6 +310,8 @@ for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
   await ctx.close();
 }
 
+}
+if (want("7")) {
 console.log("\n## 7. All hands, the live region, and the end of a run");
 for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
@@ -339,6 +350,8 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   await ctx.close();
 }
 
+}
+if (want("8")) {
 console.log("\n## 8. Reduced motion");
 {
   const still = async (reduced) => {
@@ -354,13 +367,12 @@ console.log("\n## 8. Reduced motion");
   chk(!m.same, "with motion on it drifts");
 }
 
+}
+if (want("9")) {
 console.log("\n## 9. A phone with its keyboard up");
-/* The device's own keyboard takes its room from the window, so there the site's
-   is closed; the site's comes up in the whole of the screen. */
-const OWN = { mobileKeyboard: "off" };
-for (const [view, scheme, prefs] of [[KEYS, "light", OWN], [{ width: 360, height: 460 }, "dark", OWN], [{ width: 390, height: 664 }, "light", null]]) {
-  const tag = `${view.width} by ${view.height}, ${prefs ? "the phone's keyboard" : "the site's"}`, { ctx, p, errors } = await open({ view, scheme, prefs, rate: 4 });
-  p.taps = !prefs;
+for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"], [{ width: 390, height: 664 }, "light"]]) {
+  const own = view.height < 560, tag = `${view.width} by ${view.height}, ${own ? "the phone's keyboard" : "the site's"}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
+  p.taps = !own;
   const seen = [], most = { calls: 0, more: 0 }, under = [];
   let looks = 0, dotted = 0;
   const t0 = Date.now();
@@ -376,7 +388,7 @@ for (const [view, scheme, prefs] of [[KEYS, "light", OWN], [{ width: 360, height
     under.push(...d.hit);
     if (most.more > 2 && s.leg >= 2) break;
   }
-  chk(await p.evaluate(() => { const k = document.getElementById("tt-vkbd"); return !!k && !k.hidden; }) === !prefs, `${tag}: it is the one that is up, to the end`);
+  chk(await p.evaluate(() => { const k = document.getElementById("tt-vkbd"); return !!k && !k.hidden; }) === !own, `${tag}: it is the one that is up, to the end`);
   chk(most.calls <= 2 && most.more > 0, `${tag}: at most two calls, and the rest as a count`, JSON.stringify(most));
   chk(looks > 30 && !seen.length, `${tag}: no text or machine is cut off`, [...new Set(seen)].slice(0, 5).join(" | "));
   /* A plate holds its words away from its edges. */
@@ -396,13 +408,53 @@ for (const view of [PHONE, { width: 360, height: 740 }]) {
   await ctx.close();
 }
 
+}
+if (want("9c")) {
+console.log("\n## 9c. Small phones with a keyboard up: every machine in sight");
+/* A machine that cannot be seen cannot be worked. 360 by 389 and 320 by
+   340 are what a keyboard, the site's own or the phone's, leaves of 360 by
+   640 and 320 by 568. A whole run is played, so that every count of
+   machines a leg has is looked at, with a waiting call and with a note
+   over the machines, and once on the site's own keys in the whole of 320 by
+   568. Nothing scrolls there. */
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [320, 568, "light"]]) {
+  const tag = `${width} by ${tall}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4 });
+  p.taps = tall >= 560;
+  const seen = [], counts = new Set(), withWait = new Set(), withNote = new Set();
+  let looks = 0, scrolls = 0, stageMin = 1e9, stageMax = 0;
+  const worst = {};
+  const t0 = Date.now();
+  while (Date.now() - t0 < 240000) {
+    const s = await turn(p, 10);
+    if (!s || s.state !== "play" || s.over) break;
+    if (++looks % 2) continue;
+    const m = await p.evaluate(() => {
+      const box = document.querySelector(".gx-crew__console"), shown = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length && e.textContent.trim() && getComputedStyle(e).visibility !== "hidden");
+      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__mine .gx-crew__hint, .gx-crew__panel .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
+    });
+    counts.add(m.n); if (m.wait) withWait.add(m.n); if (m.note) withNote.add(m.n);
+    if (m.scroll) scrolls++;
+    worst[m.n] = Math.max(worst[m.n] || 0, m.over);
+    stageMin = Math.min(stageMin, m.stage); stageMax = Math.max(stageMax, m.stage);
+    seen.push(...(await cut(p)).map((x) => `${m.n} machines${m.wait ? ", a call waiting" : ""}${m.note ? ", a note" : ""}: ${x}`));
+  }
+  const list = (x) => [...x].sort().join(", ");
+  chk([4, 5, 6].every((n) => counts.has(n)) && withWait.size >= 2 && withNote.size >= 1, `${tag}: panels of four, five, and six machines were looked at, with a call waiting and with a note`, `machines ${list(counts)}; waiting with ${list(withWait)}; a note with ${list(withNote)}; ${looks} turns`);
+  chk(!seen.length, `${tag}: no machine and no word is cut off`, [...new Set(seen)].slice(0, 6).join(" | "));
+  chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks; most over, by machines: ${JSON.stringify(worst)}`);
+  chk(stageMin >= 44, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+}
+if (want("9b")) {
 console.log("\n## 9b. A phone with its keyboard up: the whole ship in sight");
 /* The owner, December 25, 2026: "Can't see the air ship in full on
    mobile". Her whole box, balloon, pennants, keel and sack, stands inside
    the stage and clear of every plate over it, at three widths, high, in
    the middle and low, listing as she does there, in both themes. */
 /* 400 px tall is a phone's own keyboard; 510 is the site's, which is shorter. */
-for (const [width, tall, scheme] of [[360, 400, "dark"], [390, 400, "light"], [430, 400, "dark"], [390, 510, "dark"], [360, 510, "light"]]) {
+for (const [width, tall, scheme] of [[320, 340, "light"], [360, 389, "dark"], [360, 400, "dark"], [390, 400, "light"], [430, 400, "dark"], [390, 510, "dark"], [360, 510, "light"]]) {
   const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
   if (width === 360 && tall === 400) {
     const wide = await p.evaluate(async () => { const { windowBox } = await import("/assets/js/games/crew-ship.js"); return [4, 8].map((n) => Math.max(...[0, n - 1].map((i) => { const b = windowBox(i, n); return Math.max(Math.abs(b.x), Math.abs(b.x + b.w)); }))); });
@@ -426,6 +478,8 @@ for (const [width, tall, scheme] of [[360, 400, "dark"], [390, 400, "light"], [4
   await ctx.close();
 }
 
+}
+if (want("10")) {
 console.log("\n## 10. Nothing of the scenery over a window");
 /* The stage draws each moment twice, with and without what stands in front
    of the ship, and counts the points that differ in each window. */
@@ -469,6 +523,8 @@ for (const [view, scheme] of [[KEYS, "dark"], [{ width: 360, height: 460 }, "lig
   await ctx.close();
 }
 
+}
+if (want("11")) {
 console.log("\n## 11. The gates' hook");
 {
   const hook = (driven) => async () => {
@@ -497,6 +553,8 @@ console.log("\n## 11. The gates' hook");
   chk(d.driven === true && d.keys === "hand,look,run,state,tell", "a driven browser is handed the run, its hand, its events and the probe", d.keys);
 }
 
+}
+if (want("12")) {
 console.log("\n## 12. The frame");
 {
   const { ctx, p } = await open({});
@@ -509,6 +567,7 @@ console.log("\n## 12. The frame");
   await ctx.close();
 }
 
+}
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
