@@ -32,6 +32,11 @@ import { pictureName } from "../social/picture-names.js";
 import { readSessionCache as readSession } from "../util/session-cache.js";
 import { wireOpens } from "../util/opens.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
+/* The whole body (plans/gorilla-body.md): a build chosen for your own character. */
+import { bodyFigureSvgWith } from "../og/body-figure.js";
+import { bodyId } from "../og/body-record.js";
+import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
+import { myBody, setMyBody, BODY_EVENT } from "../social/my-body.js";
 
 wireOpens();
 
@@ -51,10 +56,40 @@ function parts(id) {
 
 const cutSet = document.querySelector("[data-picture-cuts]");
 let lastTiles = "";
+
+/* The whole body beside the picture, in what the picture wears, and each
+   build on the character chosen. What is worn loads first; a piece that
+   will not load is left off. With no mark for a picture there is no body
+   to show, and the builds stand on the gorilla. */
+const bodyEl = document.querySelector("[data-picture-body]");
+let bodyTurn = 0, lastBuilds = "";
+async function paintBody(id) {
+  const p = parts(id), mine = myBody(), turn = ++bodyTurn, { who, face, band } = p || DEFAULT_MARK;
+  for (const r of radios("build")) r.checked = r.value === mine.build;
+  const key = `${who}:${face}:${band}:${bodyId({ ...mine, build: "oak" })}`;
+  const draw = (build, px) => bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn: [], body: { ...mine, build }, size: px });
+  if (key !== lastBuilds) {
+    lastBuilds = key;
+    /* The six at one scale, feet on one line: each as tall as its own box says, against the tallest. */
+    const tiles = [...document.querySelectorAll(".picture-build__pic[data-build]")], made = tiles.map((t) => { try { return draw(t.dataset.build, 100); } catch { return null; } }), most = Math.max(1, ...made.map((m) => (m ? m.box[3] : 0)));
+    tiles.forEach((tile, i) => { const m = made[i]; if (!m) { tile.textContent = ""; return; } tile.innerHTML = m.svg.replace(/ width="\d+" height="\d+"/, ` style="height:${((100 * m.box[3]) / most).toFixed(1)}%"`); });
+  }
+  const nowPic = document.querySelector("[data-build-now]"), nowName = document.querySelector("[data-build-name]"), large = document.querySelector("[data-build-large]");
+  try { if (nowPic) nowPic.innerHTML = draw(mine.build, 40).svg; if (large) large.innerHTML = draw(mine.build, 360).svg; } catch { /* the name alone */ }
+  const chosen = radios("build").find((r) => r.checked), label = chosen && chosen.closest("label").querySelector(".picture-build__name");
+  if (nowName && label) nowName.textContent = label.textContent;
+  if (!bodyEl) return;
+  /* With no mark for a picture, the plain character stands there, wearing nothing. */
+  const worn = p ? myWorn() : [];
+  try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
+  if (turn !== bodyTurn) return;
+  try { bodyEl.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn, body: mine, size: 176 }).svg; } catch { bodyEl.textContent = ""; }
+}
 function paint(id) {
   /* The owner's account too: the same picture as anyone's (the owner,
      November 29, 2026). */
   fillDisc(preview, handle(), id, 0, myWorn());
+  paintBody(id);
   pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
   noneBtn.hidden = !id;
   const p = parts(id);
@@ -87,6 +122,8 @@ function choose(part, value) {
 for (const k of ["who", "cut", "face", "band"]) {
   for (const r of radios(k)) r.addEventListener("change", () => { if (r.checked) choose(k, r.value); });
 }
+for (const r of radios("build")) r.addEventListener("change", () => { if (r.checked) setMyBody({ build: r.value }); });
+window.addEventListener(BODY_EVENT, () => paintBody(myPicture()));
 noneBtn.addEventListener("click", () => {
   setMyPicture("");
   /* The button goes; the focus goes to the preview's name. */

@@ -1,0 +1,120 @@
+/* A person's own body (lib/og/body.js, body-record.js, body-figure.js;
+   plans/gorilla-body.md).
+
+   1. The value: it reads and writes back the same, a value that does not
+      read gives nothing, a part not on its list falls back to the plain
+      choice, and a kind's own choice is dropped where it does not belong.
+   2. The call: every build, for every character, gives a drawing, a box,
+      and the named points, and the points lie inside the box.
+   3. Every thing a picture can wear is in the drawing, on every build of
+      the gorilla and on every character in Oak.
+   4. In a browser: no worn piece reaches outside the figure's box, on any
+      character in any build. Things on the head are left out here: they
+      lie in the head's own square, which part 2 holds inside the box.
+   5. The mark and the mascot are not touched: the picture's own drawing
+      is the same with a body and without one, and a picture's id is not
+      read or written by this code.
+   6. Each body is pinned: scripts/lib/body-pins.json holds a short hash
+      of every build's shapes for every character, so that no body changes
+      unless a commit says so. BODY_PINS_WRITE=1 writes it afresh.
+
+     npm run body        (it draws in a browser; no served build)
+*/
+import fs from "node:fs";
+import { createHash } from "node:crypto";
+import { chromium } from "./lib/gate-browser.mjs";
+import { body, paint, BUILD_IDS, KINDS, HEAD } from "../lib/og/body.js";
+import { parseBody, bodyId, bodyOptions, BODY_RE, DEFAULT_BODY } from "../lib/og/body-record.js";
+import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
+import { outfitSvg } from "../lib/og/outfit.js";
+import { markSvg, parsePicture, CHARACTERS } from "../lib/og/picture.js";
+import { DEPOT_ART } from "../lib/og/depot-art.js";
+
+let pass = 0, fail = 0;
+const chk = (ok, what, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${what}${detail ? "  " + String(detail).slice(0, 300) : ""}`); };
+const WHO = CHARACTERS.map((c) => c.id), ITEMS = Object.keys(DEPOT_ART).filter((i) => /^(head|face|neck|back|flag)-/.test(i));
+
+console.log("1. The value");
+{
+  const all = []; for (const b of BUILD_IDS) for (const st of ["ready", "typing", "proud", "relaxed"]) all.push(bodyId({ build: b, stance: st, shape: { height: 1, legs: -1, belly: 0.3 }, coat: "moss", second: "sand", own: "broad" }));
+  chk(all.every((id) => BODY_RE.test(id) && bodyId(parseBody(id)) === id && id.length <= 64), "a value reads and writes back the same, and is 64 characters at most", all[0]);
+  chk(bodyId() === "b1:oak:kkkkk:ink:-:-:ready" && bodyId(DEFAULT_BODY) === bodyId(), "the plain body is Oak, in ink, ready", bodyId());
+  chk(["", "b1:oak", "b2:oak:kkkkk:ink:-:-:ready", "b1:oak:kkkkz:ink:-:-:ready", "b1:oak:kkkkk:ink:-:-:ready:x", "b1:OAK:kkkkk:ink:-:-:ready", 7, null].every((v) => parseBody(v) === null), "a value that does not read gives nothing");
+  const odd = parseBody("b1:birch:kkkkk:teal:rust:wings:flying");
+  chk(odd && odd.build === "oak" && odd.coat === "ink" && odd.second === "" && odd.own === "" && odd.stance === "ready", "a part that is on no list falls back to the plain choice", JSON.stringify(odd));
+  const o = (who, own) => bodyOptions(parseBody(bodyId({ own })), who).own;
+  chk(o("gorilla", "broad").saddle === "broad" && !o("female", "broad").saddle && !o("orangutan", "broad").saddle && o("orangutan", "longest").hair === "longest" && !o("gorilla", "longest").hair && !o("chimpanzee", "saddle").saddle, "a silver back is the gorilla's alone and hair the orangutans', whatever the value says");
+  chk(parsePicture("m:head:grin:teal:orangutan").who === "orangutan" && parsePicture("b1:oak:kkkkk:ink:-:-:ready") === null, "a picture's id is still a picture's id, and a body's value is none");
+}
+
+console.log("\n2. The call");
+{
+  const bad = [];
+  for (const who of WHO) for (const b of BUILD_IDS) {
+    const f = bodyFigureSvgWith(outfitSvg, { who, body: bodyId({ build: b }), size: 200 }), [x, y, w, h] = f.box;
+    const inBox = (p) => p && p[0] >= x - 1 && p[0] <= x + w + 1 && p[1] >= y - 1 && p[1] <= y + h + 1;
+    if (!/^<svg[^>]* data-figure="body" data-build="/.test(f.svg) || /NaN|undefined/.test(f.svg) || !inBox(f.points.head) || !inBox(f.points.hand) || !inBox(f.points.feet) || f.points.hands.length !== 2 || !f.svg.includes('data-part="head"') || !f.svg.includes('data-part="trunk"')) bad.push(`${who} ${b}`);
+  }
+  chk(!bad.length, `every build for every character gives a drawing, a box, and the head, the hand, and the feet inside it (${WHO.length * BUILD_IDS.length})`, bad.join(", "));
+  chk(Object.keys(KINDS).sort().join() === [...WHO].sort().join(), "there is a kind of body for each character, and no other", Object.keys(KINDS).join(" "));
+  const small = bodyFigureSvgWith(outfitSvg, { who: "gorilla", worn: ["head-boonie", "neck-tags"], size: 32 }).svg;
+  chk(!/data-gear=/.test(small), "smaller than 40 px it wears nothing");
+  const none = bodyFigureSvgWith(outfitSvg, { who: "orangutan", size: 200 }), oak = bodyFigureSvgWith(outfitSvg, { who: "orangutan", body: "b1:oak:kkkkk:ink:-:-:ready", size: 200 });
+  const noIds = (s) => s.replace(/bf\d+/g, "bf").replace(/id="[^"]*"/g, "").replace(/url\(#[^)]*\)/g, "").replace(/href="#[^"]*"/g, "");
+  chk(noIds(none.svg) === noIds(oak.svg) && none.svg.includes("#B0521F"), "with no body chosen, a character is its own kind in Oak: the orangutan in its own hair");
+}
+
+console.log("\n3. Every thing worn, on every build and every character");
+{
+  const missing = [];
+  const has = (who, b, id) => bodyFigureSvgWith(outfitSvg, { who, body: bodyId({ build: b }), worn: [id], size: 200 }).svg;
+  for (const id of ITEMS) {
+    const band = id.startsWith("band-");
+    for (const b of BUILD_IDS) if (!band && !has("gorilla", b, id).includes(`data-gear="${id}"`)) missing.push(`${id} gorilla ${b}`);
+    for (const who of WHO) if (!band && !has(who, "oak", id).includes(`data-gear="${id}"`)) missing.push(`${id} ${who} oak`);
+  }
+  chk(ITEMS.length >= 60 && !missing.length, `each of ${ITEMS.length} things is in the drawing`, missing.slice(0, 6).join(", "));
+}
+
+console.log("\n4. Nothing outside its box (in a browser)");
+{
+  const browser = await chromium.launch(), out = [], empty = []; let figures = 0;
+  const kinds = ITEMS.filter((i) => /^(face|neck|back|flag)-/.test(i));
+  for (const who of WHO) {
+    const page = await browser.newPage();
+    let html = "";
+    for (const b of BUILD_IDS) for (const id of kinds) { html += bodyFigureSvgWith(outfitSvg, { who, body: bodyId({ build: b }), worn: [id], size: 60, ink: "#111", paper: "#fff" }).svg.replace("<svg ", `<svg data-k="${who} ${b} ${id}" `); figures++; }
+    await page.setContent(`<body>${html}</body>`);
+    const r = await page.evaluate(() => { const out = [], empty = []; for (const s of document.querySelectorAll("svg[data-k]")) { const o = s.getBoundingClientRect(); for (const g of s.querySelectorAll("g[data-gear]")) { const m = g.getBoundingClientRect(); if (!m.width) { empty.push(s.dataset.k); continue; } const over = Math.max(o.left - m.left, m.right - o.right, o.top - m.top, m.bottom - o.bottom); if (over > 0.6) out.push(`${s.dataset.k} by ${over.toFixed(1)}`); } } return { out, empty }; });
+    out.push(...r.out); empty.push(...r.empty); await page.close();
+  }
+  await browser.close();
+  chk(!out.length, `no face, neck, back, or flag piece reaches outside its figure's box, on any character in any build (${figures} figures)`, out.slice(0, 5).join(", "));
+  chk(!empty.length, "and each piece has a size", empty.slice(0, 5).join(", "));
+}
+
+console.log("\n5. The mark and the mascot");
+{
+  /* A drawing's ids are made afresh on each call, so they are set aside. */
+  const plain = (svg) => svg.replace(/id="[^"]*"/g, "").replace(/url\(#[^)]*\)/g, "").replace(/href="#[^"]*"/g, "");
+  const mark = () => plain(markSvg({ who: "gorilla", cut: "whole", face: "grin", band: "teal", size: 96 }));
+  const before = mark();
+  bodyFigureSvgWith(outfitSvg, { who: "gorilla", body: "b1:ridge:kkkkk:ink:-:broad:ready", size: 200 });
+  chk(mark() === before && before.length > 1000, "the mark draws the same before a body is drawn and after");
+  const src = ["body.js", "body-record.js", "body-figure.js"].map((f) => fs.readFileSync(new URL(`../lib/og/${f}`, import.meta.url), "utf8")).join("\n");
+  chk(!/from "\.\/(picture|mark|characters)\.js"/.test(src) && !/markSvg|mascotSvg|MARK_/.test(src), "and the body's code reads nothing of the mark's own drawing");
+  chk(HEAD.cx === 338 && HEAD.cy === 158, "the head is laid on by its own middle, unchanged");
+}
+
+console.log("\n6. Each body is pinned");
+{
+  const file = new URL("./lib/body-pins.json", import.meta.url), now = {};
+  for (const who of WHO) for (const b of BUILD_IDS) { const f = body(b, "ready", bodyOptions(parseBody(bodyId({ build: b })), who)); now[`${who} ${b}`] = createHash("sha256").update(paint(f.ops, { colors: { fur: "#111", paper: "#fff", far: "#333" }, size: 200 }) + JSON.stringify([f.box, f.head, f.slots])).digest("hex").slice(0, 12); }
+  if (process.env.BODY_PINS_WRITE === "1") { fs.writeFileSync(file, JSON.stringify(now, null, 1) + "\n"); console.log("  wrote scripts/lib/body-pins.json"); }
+  const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  const moved = Object.keys(now).filter((k) => kept[k] !== now[k]);
+  chk(Object.keys(kept).length === Object.keys(now).length && !moved.length, `every build of every character draws as it was pinned (${Object.keys(now).length})`, moved.length ? `changed: ${moved.join(", ")}. If the change is meant, run BODY_PINS_WRITE=1 npm run body and commit the file.` : "");
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

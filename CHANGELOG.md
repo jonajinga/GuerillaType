@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 968: a body of your own (2026-12-25)
+
+- The owner, December 25, 2026: "I think perhaps we allow folks to customize the body of their gorilla too?", then "make sure it plans on using their full bodies in games and elsewhere on the site too as we can", and, of the boards and the plan, "I APPROVE ALL GORILLA BODY WORK AND PLANS". The plan is `plans/gorilla-body.md`; this is its first release, the smallest: choose a build.
+- `lib/og/body.js` draws a body from one skeleton: six builds as rows of numbers (Oak, Cedar, Reed, Boulder, Sapling, Ridge) and six kinds of ape as second rows laid over them, so every build is open to every character. `lib/og/body-record.js` reads and writes the body as one short value, `b1:oak:kkkkk:ink:-:-:ready`. `lib/og/body-figure.js` lays the picture's own head, unchanged, on the body, with what it wears, and returns what `lib/og/figure.js` returns. No line of `figure.js` changes, and no game is touched.
+- The value is `preferences.body`, beside the picture (`social/my-body.js`). It is kept on Reset and left out of the settings file, as the picture is. A profile that never chose is drawn as its own kind in Oak. A picture's own id never changes.
+- Your picture: the whole body stands beside the picture, and one row, Build, opens a sheet of six large bodies at one scale. Six tiles on the page put it over its calm ceilings (24 and 26 controls in the first screen against 20), so the build opens from one row and Cut moves from Character to More. The page now stands at 19, and its words went down from 52 and 88 to 37 and 73. Nothing was raised.
+- You: where a person's picture is their character's head, the body stands in the head alone, since a head beside it would say the same thing twice, and leads to Your picture as the picture did. Where the picture is a background or a book's cover, both stand, for then they differ. Room is kept for the body before it is drawn, so the page does not move when it arrives.
+- Measured before it shipped: things that lie on fur (at the neck, the hip, and the chest) did not stand 3 to 1 from the orangutan's hair, 69 in 100 of their edge at best. Each now has a rim of the theme's paper. The gate `body-worn` holds it on the theme's ink and on that hair, in both themes.
+- A person's own character may carry a second tone of its coat (the owner, December 25, 2026: "yes to the second tone and the six builds"): the far arm and leg are a step toward the paper. `art/STANDARD.md`, section 3, says so. The mark and the mascot keep two values.
+- The gate `pictures` changes with the page: the cut is under More, `#build` opens Character, and a build is kept at once beside a picture whose id does not change.
+
 ## Release 967: a race goes on to the end of the text (2026-12-25)
 
 - The owner: "when i race a leaderboard entry and that entry beats me it stops the test in the middle of my typing". A timed run's text is the words its typist had time for, so their cursor reaches its end at the bell, and the race ran under the same clock. `share/ghost.js` now makes a race of a timed run a race over the text, with no clock; the run saved is one of so many words.
