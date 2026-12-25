@@ -16,12 +16,35 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The twenty-second place, with 42 sentences and shells of its own. Its tail was drawn again before it came in: one soft curved band of dust and a thin straight line of gas, so that most of the sky is dark behind the shells.
 - What is said of it was looked up: two tails, both away from the Sun, the dust bent and the gas straight and blue; ice that turns to gas and blows out in jets; two halves that met slowly; and a pull so small that everyone is on a line.
 
-## Release tba-fireworks-five: five more places for Fireworks (2026-12-25)
+## Release 966: five more places for Fireworks (2026-12-25)
 
 - Volcano island, rice terraces, jungle temple, Neptune from its great moon, and a star cloud (`scenery/places/`), 210 sentences (`games/fireworks-wider.js`), and shells of their own. The owner saw them drawn and said yes, December 25, 2026. A comet waits, its tail drawn again (`art/fireworks/next/`).
 - What is said of them was looked up: Neptune's paler blue (the 2024 study of its true color), its winds, arcs, and finding; its moon's backward path, dimpled ground, and dark plumes; black sand from lava in the sea; strangler figs and leafcutter ants; the red of hydrogen and the green and blue of oxygen, which the bare eye sees as gray.
 - An endless show said "Next, the over Jupiter" and "the under the reef". `called` (`fireworks-rules.js`) says each place as a person would, and the gate `fireworks-endless` holds it.
 - The start screen is no longer than before: the place is one control that opens a list, now of 21.
+
+## Release 965: the machines hold their place whatever the words (2026-12-25)
+
+- Release 963 kept room under the stage for calls that wait, and still failed two gate runs in four at 320 by 340: with some names and orders, four machines needed up to 23 px more. With the worst words at once (two calls of two lines, the order's state, two calls waiting) the machines ran over by 12 to 72 px at 393 by 400 and smaller.
+- What stands under the stage on a phone with a keyboard up now has a room that never changes: a band for two calls, the order with its state line, and two rows of machines. The calls and the calls that wait are one list (`games/crew.js` moves the waiting list there) that stands on the band's foot and grows upward over the stage's foot when it must. No machine moves, and nothing scrolls. The rooms kept empty, and the rule for the very smallest screen, are gone.
+- The stage gains what was kept empty: 138 px at 393 by 400 (107 in release 963, 132 in release 957), 127 at 360 by 389, 78 at 320 by 340.
+- Cost: while a call takes two lines, or one waits, the list covers the foot of the stage, and the keel with it on the smallest screens.
+- The crew gate fills a paused round with the widest words there are, measured in the page's own type, on the real machines: the widest names, the widest setting, three settings, the longest order with its state, two finished calls, two waiting, and the note (9d), at 320 by 340, 360 by 389, and 393 by 400, with four machines and with six.
+
+## Release 964: a capital is a capital in every game (2026-12-25)
+
+- Fireworks and All Hands showed capitals and took small letters; every other game asked for the capital, and none followed Ignore capitalization. One rule now, `games/letters.js`: a capital shown is typed as a capital, unless the person has Ignore capitalization on, and then either will do.
+- A round in which the setting let a small letter pass goes on no board, and says so. Boss raid and Tug of War ask for capitals whatever the setting says, and the account service judges a round by its capitals, as it did. Ciphers takes either: its capitals are the cipher's own.
+- All Hands: a small letter for the capital that begins an order is a wrong key, where it would have done nothing and said nothing.
+- The gate `game-typing` types the other case in every game, with the setting off and on.
+
+## The welcome's first three rooms, where nothing links to it (2026-12-25)
+
+- The third small release of `/welcome/` (`plans/home-page.md`, W3), which nothing links to yet, so a visitor notices nothing. Learn the keys, Get faster, and Read a book open in place: a keyboard whose next key stands up, the speed of the line so far with its climb, and *Peter and Wendy*, typed from its first sentence. The cover, the title, the author, and the sentences are the library's own.
+- A room fills the scene's box, so nothing on the page moves, and the village rests behind it. Each has one link to the real place and Back; Escape goes back too, and the focus returns to the door. With scripts off, and until the rooms' script is in, all six doors are plain links.
+- The typing is the page's own small script, which now tells a room of each key in one message and takes a straight quotation mark, apostrophe, or hyphen for the printed one, as the test does. No word was added to the interface.
+- Three faults of the first two releases are mended: Enter after a line is Next test wherever the focus is; "Tap to type" stands in the middle on a tablet; and the cable car's line, which stopped in open sky, runs out of the picture. The four still pictures are the live scene's own again.
+- The gate `welcome` holds the rooms in seven new parts, S to Y, and Enter and the tablet in F and J.
 
 ## Release 963: every machine in sight on a small phone (2026-12-25)
 

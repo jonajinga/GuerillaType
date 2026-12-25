@@ -1,7 +1,7 @@
 ---
 release: tba-fireworks-word
 date: 2026-12-25
-order: 1007
+order: 1009
 title: "The last word holds"
 labels: [games]
 ---

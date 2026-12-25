@@ -12,10 +12,10 @@ import { motionAllowed, onMotionChange } from "../util/motion.js";
 export function wake(box, button) {
   if (!window.Worker || !window.OffscreenCanvas || !HTMLCanvasElement.prototype.transferControlToOffscreen || !window.IntersectionObserver || !window.ResizeObserver) return null;
   const root = document.documentElement, waiting = [];
-  let worker = null, ready = false, over = false, paused = false, near = false, resting = 0, canvases = [];
+  let worker = null, ready = false, over = false, paused = false, near = false, covered = false, resting = 0, canvases = [];
   const post = (m) => { if (worker) worker.postMessage(m); else if (!over) waiting.push(m); };
-  const shown = () => { button.hidden = !ready || !motionAllowed(); };
-  const seen = () => near && !document.hidden;
+  const shown = () => { button.hidden = !ready || covered || !motionAllowed(); };
+  const seen = () => near && !covered && !document.hidden;
   const size = () => post(["size", box.clientWidth, box.clientHeight, window.devicePixelRatio || 1]);
 
   /* The still picture is under the canvases all the while. */
@@ -50,7 +50,8 @@ export function wake(box, button) {
   }
 
   /* Nothing is asked of the worker until the scene is in view, and it rests
-     whenever the scene is out of view or the tab is hidden. */
+     whenever the scene is out of view, a room is over it, or the tab is
+     hidden. */
   function look() {
     if (over) return;
     if (!worker) { if (seen()) start(); return; }
@@ -71,5 +72,5 @@ export function wake(box, button) {
     button.toggleAttribute("data-paused", paused);
     button.setAttribute("aria-label", paused ? "Play" : "Pause");
   });
-  return post;
+  return (m) => { if (m[0] === "cover") { covered = m[1]; look(); shown(); } else post(m); };
 }

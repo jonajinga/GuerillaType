@@ -615,6 +615,11 @@ export default {
       if (was !== short) { most = 0; for (const s of slots) { s.id = null; s.key = "x"; } sentenceWas = ""; }
       /* A stage too low for the plates one under another: they stand side
          by side (game.css). */
+      /* On the short stage the calls that wait stand under the calls, in
+         their list, which grows over the stage's foot and moves nothing
+         (game.css). Elsewhere they stand under the order. */
+      const home = short ? q("calls") : q("mine");
+      if (ui.waiting.parentNode !== home) home.append(ui.waiting);
       flight.toggleAttribute("data-low", short && ui.canvas.clientHeight < 104);
       sky.resize();
       paintPage();
