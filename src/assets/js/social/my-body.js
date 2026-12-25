@@ -13,7 +13,8 @@ import { getActive, updateActive } from "../profiles.js";
 import { parseBody, bodyId, DEFAULT_BODY } from "../og/body-record.js";
 import { modeNow } from "../util/theme-pair.js";
 
-export const BODY_EVENT = "gt:body";
+import { BODY_EVENT } from "./my-coat.js";
+export { BODY_EVENT };
 
 /* The open profile's body as its value, or "" when none was chosen. */
 export function myBodyId(profile) {

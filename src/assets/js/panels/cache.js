@@ -22,6 +22,8 @@
    (social/my-outfit.js): there is nothing to save. */
 
 import { getActive } from "../profiles.js";
+import { myCoat } from "../social/my-coat.js";
+import { coatSvg } from "../og/coats.js";
 import { ITEMS, itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, purchasesOf, depotOf, cleanTrade, setText } from "../engine/depot.js";
 import { myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
 import { showWornOn } from "../social/worn.js";
@@ -203,7 +205,7 @@ function paintKits(p, worn, any) {
     const same = k.worn.length === worn.length && k.worn.every((id) => worn.includes(id));
     const n = k.worn.length;
     const name = htmlEscape(k.name);
-    return `<li class="cache-kit"><span class="cache-kit__pic" aria-hidden="true">${outfitSvg({ ...who, worn: k.worn, size: 72, seed: `kit${i}` })}</span>`
+    return `<li class="cache-kit"><span class="cache-kit__pic" aria-hidden="true">${coatSvg(outfitSvg({ ...who, worn: k.worn, size: 72, seed: `kit${i}` }), myCoat(who.who))}</span>`
       + `<span class="cache-kit__name">${name}</span><span class="cache-kit__what">${n === 1 ? "1 thing" : `${n} things`}</span>`
       + `<button type="button" class="btn cache-kit__wear" data-kit="${name}" aria-pressed="${same}" aria-label="${same ? "Wearing" : "Wear"} the kit ${name}">${same ? `${icon("check")}<span>Wearing it</span>` : "<span>Wear it</span>"}</button>`
       + `<button type="button" class="cache-kit__delete" data-kit-delete="${name}" aria-label="Delete the kit ${name}">${icon("trash-2")}</button></li>`;
@@ -343,7 +345,7 @@ function start(el, opts, scope) {
   const onClose = () => setTimeout(() => { if (scope.alive && (document.activeElement === document.body || !document.activeElement)) focusOn(q("[data-cache-count]")); }, 0);
   const sheet = mountItemSheet({
     art: async (id, o) => (hasPortrait(id) ? portraitSvg(id, (o && o.size) || 112) : itemArtSvg(id, { ...sheetWho(), tight: true, ...o })),
-    picture: async (worn, o) => outfitSvg({ ...sheetWho(), worn, ...o }),
+    picture: async (worn, o) => coatSvg(outfitSvg({ ...sheetWho(), worn, ...o }), myCoat(sheetWho().who)),
     balanceNow,
     buyVia: async () => ({ ok: false, reason: "not-sold" }),
     sellVia,

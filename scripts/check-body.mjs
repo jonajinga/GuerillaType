@@ -23,8 +23,10 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { chromium } from "./lib/gate-browser.mjs";
+import { readFileSync } from "node:fs";
 import { body, paint, BUILD_IDS, KINDS, HEAD, COATS, GROUNDS, STANCE3, SLIDERS, contrast, coatTones } from "../lib/og/body.js";
 import { parseBody, bodyId, bodyOptions, BODY_RE, DEFAULT_BODY } from "../lib/og/body-record.js";
+import { OWN_FUR, coatIn, coatSvg } from "../lib/og/coats.js";
 import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
 import { outfitSvg } from "../lib/og/outfit.js";
 import { markSvg, parsePicture, CHARACTERS } from "../lib/og/picture.js";
@@ -56,6 +58,15 @@ console.log("1. The value");
       try { const f = bodyFigureSvgWith(outfitSvg, { who, body: bodyId({ build: b, stance: st, shape: k ? { [k]: v } : {}, coat: "slate", second: "sand", hair: v > 0 ? "shaggy" : "short" }), size: 120, dark: v < 0 }); if (!f.box.every(Number.isFinite) || /NaN|undefined/.test(f.svg)) bad.push(`${who} ${b} ${st} ${k}${v}`); drawn++; } catch (e) { bad.push(`${who} ${b} ${st} ${k}${v}: ${e.message}`); }
     }
     chk(bad.length === 0 && drawn === Object.keys(KINDS).length * BUILD_IDS.length * 4 * 11, `every character in every build and stance draws at each slider's two ends, in a coat (${drawn})`, bad.slice(0, 4).join("; ")); }
+  /* The head wears the coat (release 3 of the plan): a small file every page
+     reads, held equal to the body's lists and to the site's styles. */
+  { const css = readFileSync(new URL("../src/assets/css/partials/components/social.css", import.meta.url), "utf8");
+    const want = Object.entries(COATS).map(([k, v]) => `[data-coat="${k}"]{--pic-ink:light-dark(${v.light},${v.dark})}`);
+    chk(want.every((r) => css.includes(r)) && (css.match(/\[data-coat="/g) || []).length === want.length && /@supports \(color:light-dark\(#000,#fff\)\)\{\[data-coat=/.test(css), "the styles give each coat its two furs, the very pairs of the body, and only where a browser can choose between them");
+    chk(OWN_FUR.join() === Object.keys(KINDS).filter((k) => KINDS[k].fur).join(), "the kinds that take no coat are the kinds with hair of their own", OWN_FUR.join());
+    chk(coatIn("b1:oak:kkkkk:moss:-:-:ready", "gorilla") === "moss" && coatIn("b2:oak:kkkkk:plum:-:shaggy:-:ready", "chimpanzee") === "plum" && coatIn("b1:oak:kkkkk:moss:-:-:ready", "orangutan") === "" && coatIn("b1:oak:kkkkk:ink:-:-:ready", "gorilla") === "" && coatIn("b1:oak:kkkkk:teal:-:-:ready") === "" && coatIn("", "gorilla") === "" && coatIn(null) === "" && coatIn("m:head:grin:teal") === "" && coatIn("b1:oak:kkkkk:constructor:-:-:ready") === "", "a head's coat is read from the body's value: none for ink, for an orangutan, or for a value that does not read");
+    const plain = markSvg({ cut: "head", face: "grin", band: "teal", size: 64 });
+    chk(coatSvg(plain, "") === plain && coatSvg(plain, "teal") === plain && coatSvg(plain, "moss") === plain.replace("<svg ", '<svg data-coat="moss" ') && coatSvg(plain, "moss").split("data-coat").length === 2, "a head with no coat is drawn exactly as today, and a coat adds one mark to the drawing and changes nothing else"); }
   chk(parsePicture("m:head:grin:teal:orangutan").who === "orangutan" && parsePicture("b1:oak:kkkkk:ink:-:-:ready") === null, "a picture's id is still a picture's id, and a body's value is none");
 }
 

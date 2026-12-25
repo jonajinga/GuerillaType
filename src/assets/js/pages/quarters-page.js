@@ -20,6 +20,8 @@
    another tab, a sync). */
 
 import { reducedMotion } from "../util/motion.js";
+import { myCoat } from "../social/my-coat.js";
+import { coatSvg } from "../og/coats.js";
 import { getActive } from "../profiles.js";
 import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle, FRAMES, ART_PLACE, ART_EVERY, ART_MAX, frameById, ownsFrame, artIndex, artChangesIn,
   PET_PLACE, PET_ANIMALS, PET_SOLIDS, PET_PRINTS, PET_COLLARS, PET_NAMES, FIRST_PETS, petById, petOfThing, petLook, petLookOf, petsOwned, petAsleep, homesOf, homeById, firstPetDue } from "../engine/quarters.js";
@@ -109,7 +111,7 @@ const FIELD_LINES = {
 function pictureSvg(p, px) {
   const pic = parsePicture(p && p.preferences && p.preferences.picture);
   const w = pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
-  const svg = outfitSvgLoaded({ ...w, cut: "head", worn: myWorn(p), size: Math.max(16, Math.round(px)), seed: "qroom", tight: true });
+  const svg = coatSvg(outfitSvgLoaded({ ...w, cut: "head", worn: myWorn(p), size: Math.max(16, Math.round(px)), seed: "qroom", tight: true }), myCoat(w.who, p));
   return svg.replace(/ width="[\d.]+" height="[\d.]+"/, "").replace("<svg ", '<svg x="133" y="66" width="32" height="32" ');
 }
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };

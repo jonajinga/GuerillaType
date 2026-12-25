@@ -30,6 +30,8 @@
    drawing modules are loaded only when a picture has to be drawn. */
 
 import { getActive } from "../profiles.js";
+import { myBodyValue, BODY_EVENT } from "./my-coat.js";
+import { coatIn, coatSvg } from "../og/coats.js";
 import { KEY_YOU_PICTURE, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { defaultPicture } from "../util/default-picture.js";
@@ -108,24 +110,25 @@ function wanted() {
      flag flies in the picture here: the disc is too small for a pole of
      its own beside it. */
   const worn = ownWorn(p);
-  return { profile: (isStored && p && p.id) || "", pic, handle, worn };
+  /* The coat of the body, which the head wears (plans/gorilla-body.md). */
+  return { profile: (isStored && p && p.id) || "", pic, handle, worn, body: myBodyValue(p) };
 }
 
 /* A picture id -> { t, v }: the mark as an SVG, or a background or a
    cover as the CSS that cuts it to the disc; null when it is not one
    this build can draw. */
-async function draw(id, worn = []) {
+async function draw(id, worn = [], body = "") {
   const { parseServedPicture, markSvg, ownerSvg } = await import("../og/picture.js");
   const p = parseServedPicture(id);
   if (!p) return null;
   if (p.kind === "mark" && worn.length) {
     /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
     const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
-    return { t: "svg", v: await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
+    return { t: "svg", v: coatSvg(await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }), coatIn(body, p.who)) };
   }
   /* The beret, from a drawing kept before release 205. */
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
-  if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };
+  if (p.kind === "mark") return { t: "svg", v: coatSvg(markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }), coatIn(body, p.who)) };
   const { backgroundPictureCss } = await import("./person.js");
   const css = await backgroundPictureCss(p.id);
   return css ? { t: "css", v: css } : null;
@@ -139,10 +142,10 @@ export async function paintYouButton() {
   let drawing = null;
   if (w.pic) {
     const c = readCache(w.profile);
-    const cid = w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic;
+    const cid = `${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatIn(w.body) ? `|c:${coatIn(w.body)}` : ""}`;
     if (c && c.id === cid && (c.t === "svg" || c.t === "css")) drawing = c;
     else {
-      try { drawing = await draw(w.pic, w.worn); } catch { drawing = null; }
+      try { drawing = await draw(w.pic, w.worn, w.body); } catch { drawing = null; }
       if (mine !== run) return;
       writeCache(w.profile, drawing ? { id: cid, t: drawing.t, v: drawing.v } : NONE);
     }
@@ -150,7 +153,7 @@ export async function paintYouButton() {
     writeCache(w.profile, NONE);
   }
   const letter = letterOf(w.handle);
-  const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}` : letter ? `l:${w.handle}` : "";
+  const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatIn(w.body) ? `|c:${coatIn(w.body)}` : ""}` : letter ? `l:${w.handle}` : "";
   /* Drawn already, by the early script or a paint before: nothing moves. */
   if ((root.getAttribute("data-you-key") || "") === key) return;
   const discs = document.querySelectorAll("[data-you-nav]");
@@ -185,7 +188,7 @@ export function bootYouButton() {
   booted = true;
   const again = () => { paintYouButton().catch(() => {}); };
   again();
-  for (const ev of [PICTURE_EVENT, "gt:outfit", "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
+  for (const ev of [PICTURE_EVENT, "gt:outfit", BODY_EVENT, "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
   window.addEventListener("storage", (e) => {
     if (e.key === null || e.key === KEY_PROFILES || e.key === KEY_ACTIVE || e.key === "tt:session.v1") again();
   });

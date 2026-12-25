@@ -22,6 +22,8 @@
    (engine/depot.js), so Your items and the Shop follow at once. */
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
+import { myCoat } from "../social/my-coat.js";
+import { coatSvg } from "../og/coats.js";
 import { $, $$, htmlEscape } from "../util/dom.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, itemById, ownedIds, tryOn } from "../engine/depot.js";
@@ -397,7 +399,7 @@ function start(root, opts, scope) {
     const m = await import("../og/outfit-lazy.js");
     const worn = tryOn(myWorn(), id, ownedIds(getActive())).worn;
     await m.loadDepotItems(worn);
-    return m.outfitSvgLoaded({ ...wearer(), cut: "head", worn, size: 200, seed: "tt" });
+    return coatSvg(m.outfitSvgLoaded({ ...wearer(), cut: "head", worn, size: 200, seed: "tt" }), myCoat(wearer().who));
   };
   const tries = (id) => (isQ(id) ? [] : [tryButton(id)].filter(Boolean));
   function trying(what, id, again) {

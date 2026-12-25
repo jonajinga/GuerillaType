@@ -2,6 +2,8 @@
    Shop, Your items and Trades (the Wishlist, a public page): alone, and
    on you when you try it on. Each drawing comes when it is asked for. */
 import { getActive } from "../profiles.js";
+import { myCoat } from "../social/my-coat.js";
+import { coatSvg } from "../og/coats.js";
 import { ownedIds, tryOn } from "../engine/depot.js";
 import { isKeyboardId, sheetPic, fillKeyboards } from "../keyboards/draw.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
@@ -21,5 +23,5 @@ export const tryPic = (id) => async () => {
   const who = pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
   const worn = tryOn(myWorn(), id, ownedIds(p)).worn;
   await m.loadDepotItems(worn);
-  return m.outfitSvgLoaded({ ...who, cut: "head", worn, size: 200, seed: "tt" });
+  return coatSvg(m.outfitSvgLoaded({ ...who, cut: "head", worn, size: 200, seed: "tt" }), myCoat(who.who));
 };

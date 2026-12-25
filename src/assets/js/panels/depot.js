@@ -30,6 +30,8 @@
    panels/depot-quarters.js's. */
 
 import { getActive } from "../profiles.js";
+import { myCoat } from "../social/my-coat.js";
+import { coatSvg } from "../og/coats.js";
 import { ITEMS, PRICES, GRADE_NAMES, SEASON_NAMES, SEASON_WHEN, FEATS, catalogNow, inSeason, priceOf, owns, ownedIds, itemById, tryOn } from "../engine/depot.js";
 import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
@@ -107,7 +109,7 @@ function wearer() {
   const pic = parsePicture(p && p.preferences && p.preferences.picture);
   return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
 }
-const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }); };
+const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return coatSvg(outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }), myCoat(wearer().who)); };
 
 /* Coins for testing (plans/test-coins.md): one line in your own ledger,
    only on an account the owner granted some. Made here, so an account
