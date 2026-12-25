@@ -287,7 +287,7 @@ const TURNING = ["pinwheel", "whirlpool", "swarm", "whistlers"], PICTURES = ["st
 export const OWN = Object.freeze({ square: ["clock", "bandstand", "lantern", "bell"], harbor: ["skaters", "sailboat", "pier-fall", "anchor", "fish"], fair: ["wheel-rim", "big-wheel", "balloon", "candy"], endless: ["viaduct-fall", "comet-moon", "milky-way"], bend: ["viaduct-fall", "comet-moon", "milky-way"],
   rooftops: ["chase", "saturn", "whirlpool"], castle: ["crossing", "bell", "shells"], lanterns: ["row", "lantern", "fish"], village: ["fountain", "bell", "stardust"], moon: ["whirls", "comet-moon", "milky-way", "saturn"], mars: ["mine", "saturn", "comet-moon", "ripple"],
   arches: ["willow", "fountain", "horsetail"], reef: ["fish", "anemone", "swarm", "whirls"], polar: ["silver-willow", "stardust", "chase"], storm: ["lighthouse", "sailboat", "anchor", "crossing"], jupiter: ["whirlpool", "comet-moon", "candles"], rings: ["saturn", "crossette", "whirls"],
-  volcano: ["golden-rain", "candles", "brocade"], terraces: ["row", "lantern", "willow"], jungle: ["candles", "palm", "fern", "butterfly"], neptune: ["mine", "saturn", "ripple"], nebula: ["whirls", "milky-way", "stardust"] });
+  volcano: ["golden-rain", "candles", "brocade"], terraces: ["row", "lantern", "willow"], jungle: ["candles", "palm", "fern", "butterfly"], neptune: ["mine", "saturn", "ripple"], comet: ["fans", "comet-moon", "silver-willow"], nebula: ["whirls", "milky-way", "stardust"] });
 const LINE = ["mine", "fans", "chase", "row", "wall"];
 /* `locked`: shells still to be earned, which no word sends. */
 export function shellFor(word, { fast = false, chain = 0, place = "square", seen = new Set(), locked = new Set(), rand }) {
@@ -349,7 +349,7 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   at += 1.3;
   if (word) {
     const n = word.length, span = Math.min(0.88, (n * u * 0.18) / w), each = (span * w) / n;
-    [...word].forEach((ch, i) => { const x = w * (0.5 - span / 2) + each * (i + 0.5); out.push({ kind: "shell", t: at + i * 0.13, lift: 0.5, from: x, x, y: h * 0.26, r: each * 0.5, dots: letterDots(ch, 1.05, 0.13), loose: 0, holds: true, fall: 0.012, tail: 0.08, hang: 1.35, life: 2.6 - i * 0.1, glitter: 0.88, c1: C.GOLD, c2: C.WHITE, loud: 0.3, glow: i === 0, pitch: 1.1 + i * 0.06, voices: ["bell"], shell: "letter" }); });
+    [...word].forEach((ch, i) => { const x = w * (0.5 - span / 2) + each * (i + 0.5); out.push({ kind: "shell", t: at + i * 0.13, lift: 0.5, from: x, x, y: h * 0.26, r: each * 0.5, dots: letterDots(ch, 1.05, 0.13), loose: 0, holds: true, fall: 0.012, tail: 0.08, hang: 1.35, life: (thin ? 2.6 : 3.7) - i * 0.1, glitter: 0.88, c1: C.GOLD, c2: C.WHITE, loud: 0.3, glow: i === 0, pitch: 1.1 + i * 0.06, voices: ["bell"], shell: "letter" }); });
     at += 1.5 + n * 0.13;
   }
   const full = at;

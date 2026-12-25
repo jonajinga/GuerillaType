@@ -5,9 +5,9 @@
    one of dust that curves; both stream away from the Sun, whichever way it is
    going; and it pulls so little that a jump might never come down, so that
    everyone here is on a line. */
-import { module, dish, lampOn } from "../../../src/assets/js/games/scenery/parts.js";
-import { poly, shade, strung, TAU } from "../../../src/assets/js/games/scenery/kit.js";
-import { steadyStars } from "../../../src/assets/js/games/scenery/places/moon.js";
+import { module, dish, lampOn } from "../parts.js";
+import { glowing, poly, shade, strung, TAU } from "../kit.js";
+import { steadyStars } from "./moon.js";
 
 const COAL = "#75707a", ICE = "#dcecf4";
 /* Broken ground: shelves and boulders, with ice where a face has come away. */
@@ -25,16 +25,16 @@ export default {
   /* The two tails, seen from inside the head: they start behind the ground,
      where the Sun is, and go up over it and away. */
   heaven(g, e) {
-    const { w, h, S, r } = e; steadyStars(g, e, 0.9); const x0 = w * 0.14, y0 = h * 0.86; g.save(); g.globalCompositeOperation = "lighter";
-    const glow = g.createRadialGradient(x0, y0, 0, x0, y0, h * 0.7); glow.addColorStop(0, "rgba(180,206,220,.2)"); glow.addColorStop(0.4, "rgba(120,166,196,.06)"); glow.addColorStop(1, "rgba(100,150,190,0)"); g.fillStyle = glow; g.fillRect(0, 0, w, h);
-    /* The dust: soft light laid along a curve, narrow where it leaves the
-       ground and wider and fainter as it bends away. No edge and no line. */
-    const thin = w < 600, soft = (x, y, q, c, m) => { const d = g.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, `rgba(${c},${m})`); d.addColorStop(0.5, `rgba(${c},${m * 0.42})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.fillRect(x - q, y - q, q * 2, q * 2); };
+    const { w, h, S, r } = e; steadyStars(g, e, 0.9); const x0 = w * 0.14, y0 = h * 0.86; glowing(g, w, h, (c) => {
+    const glow = c.createRadialGradient(x0, y0, 0, x0, y0, h * 0.7); glow.addColorStop(0, "rgba(180,206,220,.2)"); glow.addColorStop(0.4, "rgba(120,166,196,.06)"); glow.addColorStop(1, "rgba(100,150,190,0)"); c.fillStyle = glow; c.fillRect(0, 0, w, h);
+    /* The dust: soft light laid along a curve, broad and faint where it
+       leaves the ground, and wider and fainter still as it bends away. No edge and no line. */
+    const thin = w < 600, soft = (x, y, q, k, m) => { const d = c.createRadialGradient(x, y, 0, x, y, q); d.addColorStop(0, `rgba(${k},${m})`); d.addColorStop(0.5, `rgba(${k},${m * 0.42})`); d.addColorStop(1, `rgba(${k},0)`); c.fillStyle = d; c.fillRect(x - q, y - q, q * 2, q * 2); };
     const P = thin ? [[0.16, 0.86], [0.2, 0.42], [0.62, 0.08]] : [[0.14, 0.86], [0.2, 0.36], [0.56, 0.05]], at = (q) => [0, 1].map((i) => ((1 - q) ** 2 * P[0][i] + 2 * (1 - q) * q * P[1][i] + q * q * P[2][i]) * [w, h][i]);
-    for (let i = 0; i < 190; i++) { const q = i / 189, [x, y] = at(q), wide = (24 + q * 92) * S * (thin ? 0.74 : 1); soft(x + (r() - 0.5) * wide * 0.5, y + (r() - 0.5) * wide * 0.4, wide * (0.8 + r() * 0.5), "238,214,170", 0.052 * (1 - q) ** 1.15 + 0.002); }
+    for (let i = 0; i < 72; i++) { const q = i / 71, [x, y] = at(q), wide = (62 + q * 62) * S * (thin ? 0.74 : 1); soft(x + (r() - 0.5) * wide * 0.5, y + (r() - 0.5) * wide * 0.4, wide * (0.8 + r() * 0.5), "238,214,170", 0.12 * (1 - q) ** 1.15 * Math.min(1, 0.3 + q * 4) + 0.004); }
     /* The gas: thin, blue, and straight, with a finer thread at its heart. */
     const [bx, by] = [P[0][0] * w, P[0][1] * h], a0 = thin ? -1.5 : -1.26, l = h * 0.95; for (let i = 0; i < 130; i++) { const q = i / 129, wide = (9 + q * 17) * S; soft(bx + Math.cos(a0) * l * q, by + Math.sin(a0) * l * q, wide * (0.8 + r() * 0.5), "104,170,255", 0.085 * (1 - q) ** 1.2 + 0.002); }
-    soft(bx, by, 90 * S, "226,232,240", 0.4); g.restore();
+    soft(bx, by, 150 * S, "210,222,236", 0.2); });
     /* The Earth and the Moon, two points close together. */
     const z = Math.max(0.8, S); g.fillStyle = "#a9d0ff"; g.beginPath(); g.arc(w * 0.86, h * 0.44, 2.3 * z, 0, TAU); g.fill(); g.fillStyle = "#e6e2d8"; g.beginPath(); g.arc(w * 0.86 + 7 * z, h * 0.44 - 3 * z, 1.1 * z, 0, TAU); g.fill();
   },

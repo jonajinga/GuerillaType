@@ -1,6 +1,6 @@
-/* Five more places, in the form of fireworks-far.js and under its limits. What
-   is said of lava, rice, the forest, Neptune, and a cloud of stars is true of
-   them. */
+/* Six more places, in the form of fireworks-far.js and under its limits. What
+   is said of lava, rice, the forest, Neptune, a comet, and a cloud of stars is
+   true of them. */
 export const T = {
   volcano: ["Volcano island", [
 ["The beach", `
@@ -189,6 +189,53 @@ It took twelve years and did not stop.
 Letters from home are hours old when they land.
 We read them out loud and then again.
 Tonight we send back a picture of the sparks.`],
+  ]],
+  comet: ["On a comet", [
+["The ground", `
+The ground here is as dark as coal.
+Under the dust it is mostly old ice.
+It pulls so little that we wear a line.
+One good jump might be your last here.
+Our houses are tied down at each corner.
+The cook has to hold on to the soup.
+We walk as if the floor were asleep.
+A dropped spoon takes its time coming down.
+The other half stands over us like a cliff.
+It was once a comet of its own.
+The two met slowly and have stuck together.
+Bright ice shows where the rock has cracked.
+The flag stays out without any wind at all.
+Everyone checks a knot and then a second one.`],
+["The jets", `
+The Sun warms the ice as we come near.
+Ice here turns straight into gas.
+The gas blows out and takes the dust along.
+It leaves in jets without a sound.
+We feel them hum through our boots.
+Nobody pitches a tent on a warm crack.
+Each trip round makes the comet a bit smaller.
+Far from the Sun it goes back to sleep.
+Then it has no tail and nobody notices it.
+We picked a lively year for our visit.
+Grains drift past the lamps like slow snow.
+Some of them are older than the Earth.
+A child has caught one in a jar.
+The label just says old and very far.`],
+["The tails", `
+We have two tails and they never quite agree.
+The blue one is gas and runs straight.
+The pale one is dust and bends away.
+Both of them point away from the Sun.
+So on the way home the tails go first.
+They can be millions of miles long.
+They are so thin that stars shine through.
+The Earth sails through old comet dust each year.
+People there call the sparks shooting stars.
+The blue dot over the ridge is home.
+The small one beside it is the Moon.
+Somebody there may be looking up at us.
+They will see one soft star with a smudge.
+We send up a gold one and wave.`],
   ]],
   nebula: ["Star cloud", [
 ["The station", `
