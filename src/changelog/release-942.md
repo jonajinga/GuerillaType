@@ -1,7 +1,7 @@
 ---
-release: tba-lesson-words
+release: 942
 date: 2026-12-25
-order: 9871
+order: 982
 title: "Lessons start sooner"
 labels: [lessons]
 ---

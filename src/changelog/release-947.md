@@ -1,7 +1,7 @@
 ---
-release: tba-catch-music
-date: 2026-12-24
-order: 979
+release: 947
+date: 2026-12-25
+order: 987
 title: "Music for Catch the Word"
 labels: [games]
 ---

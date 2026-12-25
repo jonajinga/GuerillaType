@@ -1,7 +1,7 @@
 ---
-release: tba-raid-music
-date: 2026-12-24
-order: 974
+release: 943
+date: 2026-12-25
+order: 983
 title: "Music for a Boss raid"
 labels: [games, friends]
 accounts: true

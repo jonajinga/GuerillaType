@@ -1,7 +1,7 @@
 ---
-release: tba-lines-light
-date: 2026-12-24
-order: 9870
+release: 941
+date: 2026-12-25
+order: 981
 title: "First and last lines open fast"
 labels: [library]
 ---

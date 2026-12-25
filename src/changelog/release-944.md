@@ -1,7 +1,7 @@
 ---
-release: tba-tug-music
-date: 2026-12-24
-order: 975
+release: 944
+date: 2026-12-25
+order: 984
 title: "Music for Tug of War"
 labels: [games, friends]
 accounts: true
