@@ -115,7 +115,7 @@ async function slips(p, name, { now, back, letters, marks }) {
 /* The other case of the next letter there is one of, typed. */
 const other = (c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase());
 async function cases(p, name, { now, right }) {
-  let s = await now(8);
+  let s = await now(1, true);
   while (s && /^[^a-z]$/i.test(plain(s.rest)[0])) { await p.keyboard.press(s.rest[0] === " " ? "Space" : plain(s.rest)[0]); s = await now(); }
   if (!s) { chk(false, `${name}: there is a letter to type`); return; }
   const c = plain(s.rest)[0];
@@ -128,11 +128,11 @@ async function cases(p, name, { now, right }) {
 const reader = (p, g) => {
   const read = async () => { const s = await p.evaluate(() => window.__ttGame.snapshot()); return s.state === "play" ? g.read(s) : null; };
   /* A text with `n` letters to go, and then the round's clock all but stopped. */
-  return async (n = 1) => {
-    if (n > 1) await p.evaluate(() => { window.__ttGameRate = 4; });
+  return async (n = 1, run = n > 1) => {
+    if (run) await p.evaluate(() => { window.__ttGameRate = 4; });
     for (const t0 = Date.now(); Date.now() - t0 < 25000;) {
       const s = await read();
-      if (s && s.rest.length >= Math.min(n, 4)) { if (n > 1) await p.evaluate(() => { window.__ttGameRate = 0.001; }); return s; }
+      if (s && s.rest.length >= Math.min(n, 4)) { if (run) await p.evaluate(() => { window.__ttGameRate = 0.001; }); return s; }
       if (s && g.onward) for (const c of plain(s.rest)) await p.keyboard.press(c === " " ? "Space" : c);
       await p.waitForTimeout(30);
     }
