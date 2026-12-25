@@ -947,9 +947,11 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.8125rem;padding:0 2px}
   /* The smallest phones with five or six machines: three stand in a row,
      so their names are a little smaller to keep to one line, and one row
-     has the room for a name of two. */
+     has the room for a name of two. A waiting call may take two lines on
+     a narrow phone, and has that room too. */
   @container (max-height:399.98px){
-    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:293px}
+    .gx-arena[data-short] .gx-crew__flight{--under:293px}
+    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:310px}
     .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.75rem;letter-spacing:-.02em;padding:0}
   }
   /* The very smallest (a 320 by 568 phone with a keyboard up): there is no
