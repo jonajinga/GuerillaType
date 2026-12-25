@@ -254,7 +254,7 @@ export function paint(ops, o = {}) {
   /* The board is the paper inside the fur, as in the mark: paper case, fur keys. */
   C.board = th.paper; C.key = C.fur; C.edge = C.fur;
   C.lit = lum(C.fur) < 0.55 ? blend(C.fur, "#ffffff", o.planes === false ? 0 : 0.17) : null; C.shade = lum(C.fur) > 0.1 ? blend(C.fur, "#000000", o.planes === false ? 0 : 0.2) : null; C.far = C.shade && o.planes !== false ? blend(C.fur, "#000000", 0.1) : C.fur;
-  if (o.vars) { C.fur = C.key = C.edge = "var(--f)"; C.paper = C.board = "var(--p)"; C.lit = o.planes === false ? null : "var(--f-lit)"; C.shade = o.planes === false ? null : "var(--f-shade)"; C.far = o.planes === false ? C.fur : "var(--f-far)"; }
+  if (o.vars) { C.fur = C.key = C.edge = "var(--f)"; C.paper = C.board = "var(--p)"; C.lit = o.planes === false ? null : "var(--f-lit, var(--f))"; C.shade = o.planes === false ? null : "var(--f-shade, var(--f))"; C.far = o.planes === false ? C.fur : "var(--f-far, var(--f))"; }
   const col = (r) => (r && r[0] === "#" ? r : C[r] || r);
   const trunk = ops.find((p) => p.part === "trunk");
   let s = trunk ? `<clipPath id="${id}-t"><path d="${trunk.d}"/></clipPath>` : "";
@@ -263,7 +263,8 @@ export function paint(ops, o = {}) {
     if (p.min && size < p.min) continue;
     if (p.fill === "second") p = { ...p, fill: o.vars ? "var(--f2, var(--f))" : o.second || C.fur };
     if (p.fill === "silver") p = { ...p, fill: o.vars ? "var(--silver, #a9aeb4)" : lum(C.fur) < 0.3 ? "#b4b9be" : "#9aa1a8" };
-    if (p.stroke === "nlit" || p.stroke === "nshade") { const c = o.vars ? (p.stroke === "nlit" ? "var(--f-nl, none)" : "var(--f-ns, none)") : p.stroke === "nlit" ? (lum(C.fur) < 0.3 ? blend(C.fur, "#ffffff", 0.09) : null) : lum(C.fur) > 0.1 ? blend(C.fur, "#000000", 0.08) : null; if (!c || o.planes === false) continue; p = { ...p, stroke: c, cap: "round" }; }
+    for (const k of ["stroke", "fill"]) if (p[k] === "nlit" || p[k] === "nshade") { const c = o.vars ? (p[k] === "nlit" ? "var(--f-nl, none)" : "var(--f-ns, none)") : p[k] === "nlit" ? (lum(C.fur) < 0.3 ? blend(C.fur, "#ffffff", 0.09) : null) : lum(C.fur) > 0.1 ? blend(C.fur, "#000000", 0.08) : null; p = c && o.planes !== false ? { ...p, [k]: c, cap: "round" } : null; break; }
+    if (!p) continue;
     if ((p.fill === "lit" || p.stroke === "lit") && !C.lit) continue;
     if (p.fill === "shade" && !C.shade) continue;
     if (p.tone === "far") p = { ...p, fill: C.far };
@@ -287,11 +288,11 @@ export function paint(ops, o = {}) {
    are planes a coat may carry; paint() leaves them out where they would
    not show.
    ------------------------------------------------------------------------ */
-export function tufts(ops, a, ra, b, rb, side, list, len = 18) {
+export function tufts(ops, a, ra, b, rb, side, list, len = 18, fill = "fur", extra = {}) {
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, nx = -uy * side, ny = ux * side; let s = "";
   for (const t of list) { const c = mix(a, b, t), r = ra + (rb - ra) * t - 4, p = [c[0] + nx * r, c[1] + ny * r], b1 = [p[0] - ux * 9, p[1] - uy * 9], b2 = [p[0] + ux * 10, p[1] + uy * 10], tip = [p[0] + nx * (len * 0.5 + 4) + ux * len, p[1] + ny * (len * 0.5 + 4) + uy * len];
     s += `M${pt(b1)}Q${pt([p[0] + nx * (len * 0.5 + 4), p[1] + ny * (len * 0.5 + 4)])} ${pt(tip)}Q${pt([p[0] + ux * 12 + nx * 2, p[1] + uy * 12 + ny * 2])} ${pt(b2)}Z`; }
-  ops.push({ d: s, fill: "fur", part: "tuft", min: 40 });
+  ops.push({ d: s, fill, part: "tuft", min: 40, ...extra });
 }
 /* The G board, larger, seen a little from above: case, keys, and the bar. */
 export function gboard(ops, c, deg, k) {
@@ -342,11 +343,11 @@ export function ofKind(B, K) {
    of the build's numbers by a bounded share, so no setting can break a
    drawing. They change the look only: a game's box never follows them. */
 export const SLIDERS = Object.freeze({
-  height:    { torso: 0.11, hipY: 0.16, up: 0.09, fore: 0.09, hip: 0.16 },
-  shoulders: { sw: 0.17, cw: 0.1, trap: 0.32, ur: 0.14 },
-  belly:     { ww: 0.24, hw: 0.12, bd: 0.36 },
-  arms:      { up: 0.14, fore: 0.14, ur: 0.15, er: 0.17, wr: 0.14, hand: 0.1 },
-  legs:      { hip: 0.24, hipY: 0.24, thigh: 0.16, shin: 0.16 },
+  height:    { torso: 0.2, hipY: 0.28, up: 0.14, fore: 0.14, hip: 0.28 },
+  shoulders: { sw: 0.26, cw: 0.14, trap: 0.42, ur: 0.2 },
+  belly:     { ww: 0.42, hw: 0.2, bd: 0.7 },
+  arms:      { up: 0.22, fore: 0.22, ur: 0.28, er: 0.3, wr: 0.26, hand: 0.16 },
+  legs:      { hip: 0.38, hipY: 0.38, thigh: 0.22, shin: 0.22 },
 });
 export function shaped(B, sh) {
   if (!sh) return B; const o = { ...B, g: { ...(B.g || {}) } };
@@ -367,9 +368,13 @@ export function body(build = "oak", stance = "ready", o = {}) {
   const K0 = KINDS[o.kind] || KINDS.gorilla, own = o.own || {}, K = K0.hair ? { ...K0, hair: K0.hair * ({ short: 0.55, long: 1, longest: 1.45 }[own.hair] || 1) } : K0;
   const B = shaped(ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), o.shape), G = B.g || {}, ops = [], wear = o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1);
   /* A band of the coat's second tone along one side of a limb: toward the light on a dark coat, away from it on a light one. */
-  const band = (a, ra, b, rb, side, s0, e0, tone) => ops.push({ d: sideLine(a, ra, b, rb, side, s0, e0, Math.min(ra, rb) * 0.5), stroke: tone, w: Math.min(ra, rb) * 0.8, min: 96, part: "plane" });
+  const band = (a, ra, b, rb, side, s0, e0, tone, extra = {}) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = (-dy / d) * side, ny = (dx / d) * side, at = (t, k) => { const c = mix(a, b, t), r = (ra + (rb - ra) * t) * k; return [c[0] + nx * r, c[1] + ny * r]; };
+    /* A lock of the coat's second tone: it follows the limb's edge, tapers to a point at each end, and is broken along its inner edge as fur is. */
+    let p = `M${pt(at(s0, 0.86))}Q${pt(at((s0 + e0) / 2, 0.98))} ${pt(at(e0, 0.86))}`; const n = 6;
+    for (let i = 1; i < n; i++) { const t = e0 + ((s0 - e0) * i) / n, deep = 0.86 - 0.5 * Math.sin((Math.PI * i) / n); p += `L${pt(at(t + (e0 - s0) * 0.06, deep + 0.16))}L${pt(at(t, deep))}`; }
+    ops.push({ d: p + "Z", fill: tone, min: 96, part: "plane", ...extra }); };
   const hipY = G.hip || B.hipY * 0.74, tor = B.torso, hc = [-10, -hipY], sc = [hc[0] + 16 + (G.fwd || 0), hc[1] - tor], sw = B.sw, sf = sw * 0.8;
-  const yc = sc[1] + tor * 0.34, yw = sc[1] + tor * 0.72, belly = Math.max(0, B.bd - 84) * 0.5;
+  const yc = sc[1] + tor * 0.34, yw = sc[1] + tor * 0.72, belly = Math.max(-26, Math.min(90, (B.bd - 84) * 0.5));
   /* Joints. n is the near side (the viewer's left), f the far. */
   const Sn = [sc[0] - sw + 8, sc[1] + 14], Sf = [sc[0] + sf - 6, sc[1] + 8];
   const bk = G.board || 1.22, bc = [hc[0] + 30 + belly * 0.5, hc[1] - tor * 0.3 + (G.boardY || 0)], bdeg = -7;
@@ -422,11 +427,16 @@ export function body(build = "oak", stance = "ready", o = {}) {
   ops.push({ d: curve([[sc[0] - sw * 0.2, sc[1] - B.trap + 9], [sc[0] - sw * 0.66, sc[1] - B.trap * 0.5 + 9], [Sn[0] - B.ur * 0.5, Sn[1] + 10]]), stroke: "nlit", w: 9, clip: "trunk", min: 96, part: "plane" });
   ops.push({ d: blob([[sc[0] + B.cw * 0.92 + belly * 0.3, yc + 4], [hc[0] + B.ww * 0.96 + belly, yw + 2], [hc[0] + B.hw + belly * 0.4, hc[1] - 4], [hc[0] + 6, hc[1] + B.thigh * 0.5], [hc[0] - B.ww * 0.34, hc[1] - 4], [hc[0] + B.ww * 0.36 + belly * 0.5, yw + 14], [sc[0] + B.cw * 0.5 + belly * 0.3, yc + 40]], 0.9), fill: "shade", clip: "trunk", part: "plane", min: 64 });
   /* A silver back, for a grown male gorilla: seen from the front it shows along the back's edge, the flank, and the hip. */
-  if (own.saddle && K0.saddle) { const wide = own.saddle === "broad" ? 1 : 0.62;
-    ops.push({ d: blob([[sc[0] - sw * 0.9, sc[1] + 30], [sc[0] - B.cw + 26 * wide, yc + 10], [hc[0] - B.ww + 34 * wide, yw], [hc[0] - B.hw + 30 * wide, hc[1] + 14], [hc[0] - B.hw - 30, hc[1] + 20], [hc[0] - B.ww - 30, yw], [sc[0] - B.cw - 30, yc]], 0.9), fill: "silver", clip: "trunk", min: 40, part: "saddle" }); }
+  const silver = own.saddle && K0.saddle ? (own.saddle === "broad" ? 1 : 0.6) : 0;
+  if (silver) { const w = 34 + 30 * silver, low = silver === 1 ? [hc[0] - B.hw + w * 0.7, hc[1] + 16] : [hc[0] - B.ww + w * 0.6, yw + 6];
+    const inner = [[sc[0] + sw * 0.02, sc[1] - B.trap * 0.5], [Sn[0] + B.ur * 0.9, Sn[1] + 6], [sc[0] - B.cw + w, yc + 16], [hc[0] - B.ww + w * 0.9, yw - 4], low];
+    ops.push({ d: blob([[sc[0] - sw * 0.1, sc[1] - B.trap - 40], ...inner, [low[0] - 120, low[1] + 10], [sc[0] - B.cw - 120, yc], [sc[0] - sw - 80, sc[1] - B.trap - 40]], 0.8), fill: "silver", clip: "trunk", min: 28, part: "saddle" });
+    for (let i = 0; i < inner.length - 1; i++) tufts(ops, inner[i], 4, inner[i + 1], 4, -1, [0.3, 0.7], 16, "silver", { clip: "trunk" }); }
   /* The chest: one line under each side of it, as the mark draws a brow. */
   if (held !== "back") ops.push({ d: curve([[sc[0] + sf * 0.56, yc + 2], [sc[0] + sf * 0.34, yc + 8], [sc[0] + 16, yc + 5]]) + curve([[sc[0] - 8, yc + 6], [sc[0] - sw * 0.32, yc + 12], [Sn[0] + B.ur * 1.0, yc + 2]]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
-  if (own.second) ops.push({ d: blob([[sc[0] - sw * 0.42, sc[1] + 4], [sc[0] + sf * 0.5, sc[1] + 2], [sc[0] + B.cw * 0.7 + belly * 0.3, yc + 20], [hc[0] + B.ww * 0.6 + belly * 0.6, yw + 10], [hc[0] + 4, hc[1] - 8], [hc[0] - B.ww * 0.5, yw], [sc[0] - B.cw * 0.6, yc + 10]], 0.9), fill: "second", clip: "trunk", part: "second" });
+  if (own.second) { const cL = [[sc[0] - sw * 0.2, sc[1] + 8], [sc[0] - B.cw * 0.5, yc + 6], [hc[0] - B.ww * 0.3, yw + 6], [hc[0] + 10 + belly * 0.4, hc[1] - 12]], cR = [[hc[0] + 10 + belly * 0.4, hc[1] - 12], [hc[0] + B.ww * 0.56 + belly * 0.7, yw + 4], [sc[0] + B.cw * 0.6 + belly * 0.3, yc + 6], [sc[0] + sf * 0.36, sc[1] + 6]];
+    ops.push({ d: blob([...cL, ...cR.slice(1)], 0.9), fill: "second", clip: "trunk", part: "second" });
+    for (let i = 0; i < 3; i++) { tufts(ops, cL[i], 3, cL[i + 1], 3, 1, [0.3, 0.72], 15, "second", { clip: "trunk" }); tufts(ops, cR[i + 1], 3, cR[i], 3, 1, [0.3, 0.72], 15, "second", { clip: "trunk" }); } }
   if (own.second && held !== "back") ops.push({ d: curve([[sc[0] + sf * 0.56, yc + 2], [sc[0] + sf * 0.34, yc + 8], [sc[0] + 16, yc + 5]]) + curve([[sc[0] - 8, yc + 6], [sc[0] - sw * 0.32, yc + 12], [Sn[0] + B.ur * 1.0, yc + 2]]), stroke: "paper", w: 4, clip: "trunk", min: 44 });
   ops.push({ slot: "trunk" });
   if (held === "back") ops.push({ d: curve([[Sn[0] + 10, sc[1] - B.trap * 0.2], [sc[0] + 6, yc + 10], [hc[0] + B.ww * 0.8 + belly, yw + 10]]), stroke: "#7a5a2e", w: 10, clip: "trunk", cap: "butt", part: "strap" });
@@ -436,7 +446,7 @@ export function body(build = "oak", stance = "ready", o = {}) {
   tufts(ops, Ef, B.er * 0.92, Wf, B.wr * 0.95, -1, [0.25, 0.55], 15 * tk);
   if (K.hair) drape(ops, Ef, mix(Ef, Wf, 0.86), B.er, B.wr, 6, K.hair * 1.0, "far");
   ops.push({ d: sideLine(Ef, B.er * 0.92, Wf, B.wr * 0.95, 1, 0.15, 0.8, 1), stroke: "paper", w: 3.6, clip: "trunk", min: 44 });
-  if (own.second) ops.push({ d: capsule(mix(Ef, Wf, 0.3), B.er * 0.9, Wf, B.wr * 0.95), fill: "second", part: "second" });
+  if (own.second) { ops.push({ d: capsule(mix(Ef, Wf, 0.34), 3, Wf, B.wr * 0.95), fill: "second", part: "second" }); tufts(ops, Wf, B.wr * 0.8, mix(Ef, Wf, 0.3), 6, 1, [0.2, 0.5], 13, "second"); }
   cloth("farfore", { B, Sf, Ef, Wf });
   if (held !== "back") gboard(ops, bC, bD, bK);
   /* The near arm, over all. */
@@ -444,9 +454,10 @@ export function body(build = "oak", stance = "ready", o = {}) {
   tufts(ops, Sn, B.ur * 1.08, En, B.er, 1, [0.35, 0.62, 0.86], 15 * tk);
   tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.12, 0.38, 0.62], 19 * tk);
   if (K.hair) { drape(ops, mix(Sn, En, 0.1), En, B.ur, B.er, hang ? 5 : 5, K.hair * (hang ? 0.8 : 1)); if (hang) { tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.05, 0.22, 0.4, 0.58, 0.74], K.hair * 0.62); tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, -1, [0.12, 0.34, 0.56], K.hair * 0.5); drape(ops, [En[0] - B.er, En[1] - 10], [En[0] + B.er, En[1] - 4], 4, 4, 3, K.hair * 0.9); } else drape(ops, En, mix(En, Wn, 0.78), B.er, B.wr, 5, K.hair * 0.9); }
+  if (silver) band(Sn, B.ur * 1.08, En, B.er * 1.04, 1, 0.0, 0.5 + 0.3 * silver, "silver", { min: 28 });
   band(Sn, B.ur * 1.08, En, B.er * 1.04, 1, 0.02, 0.5, "nlit"); band(Sn, B.ur * 1.08, En, B.er * 1.04, -1, 0.35, 0.95, "nshade"); band(En, B.er * 1.04, Wn, B.wr * 1.04, hang ? -1 : 1, 0.15, 0.8, hang ? "nshade" : "nlit");
   ops.push({ d: sideLine(Sn, B.ur * 1.08, En, B.er * 1.04, -1, 0.3, held === "back" ? 0.72 : 1.0, 1.5), stroke: "paper", w: 4, clip: "trunk", min: 28, part: "armline" });
-  if (own.second) ops.push({ d: capsule(mix(En, Wn, 0.3), B.er * 1.0, Wn, B.wr * 1.04), fill: "second", part: "second" });
+  if (own.second) { ops.push({ d: capsule(mix(En, Wn, 0.3), 3, Wn, B.wr * 1.04), fill: "second", part: "second" }); tufts(ops, Wn, B.wr * 0.9, mix(En, Wn, 0.26), 6, -1, [0.2, 0.5], 14, "second"); tufts(ops, Wn, B.wr * 0.9, mix(En, Wn, 0.26), 6, 1, [0.25, 0.55], 14, "second"); }
   if (held === "back") ops.push({ d: sideLine(En, B.er * 1.04, Wn, B.wr * 1.04, 1, 0.34, 0.96, 1) + sideLine(En, B.er * 1.04, Wn, B.wr * 1.04, -1, 0.2, 0.96, 1), stroke: "paper", w: 4, clip: "trunk", min: 28 });
   cloth("arm", { B, Sn, En, Wn });
   const gl = (wear.map((w) => (typeof w === "string" ? { id: w } : w)).find((w) => w.id === "gloves") || null), glove = gl ? gl.c0 || WEAR3.gloves.colors.c0 : "fur";
@@ -471,13 +482,13 @@ function fistAt(ops, c, r, deg, fill = "fur") {
   ops.push({ d: [-0.42, 0, 0.42].map((u) => `M${pt(rot([c[0] + u * r, c[1] + r * 0.15], c, deg))}L${pt(rot([c[0] + u * r * 1.1, c[1] + r * 0.86], c, deg))}`).join(""), stroke: "paper", w: 2.6, min: 56 });
 }
 /* The stances. board: "hands" (held at the belly), "high" (raised to type),
-   "side" (stood on end at the hip), "back" (slung, the arms folded). */
+   "side" (stood on end at the hip). A fifth, arms folded with the board
+   slung on the back ("back"), was drawn and left out: it did not read. */
 export const STANCE3 = Object.freeze({
   ready:   { board: "hands" },
   typing:  { board: "high", tilt: 7, headX: 4, headUp: -8 },
   proud:   { board: "side", near: "hip", headUp: 10, tilt: -4 },
   relaxed: { board: "side", near: "hang", tilt: 3 },
-  folded:  { board: "back", headUp: 4 },
 });
 /* Clothing, as parts of the skeleton: one definition fits every build and
    kind. A piece on the trunk is a band cut by the trunk's own outline, so

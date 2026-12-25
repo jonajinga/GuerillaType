@@ -19,11 +19,13 @@ export const BACK = {
 const layerOf = (id) => (id.startsWith("flag-") ? "pole" : id.startsWith("back-") ? (BACK[id] ? BACK[id][0] : "behind") : "head");
 export const key = (o) => `h-${o.who || "gorilla"}-${o.face || "original"}-${o.band || "red"}`;
 
+/* Ids made on a page must not meet those the builder wrote into it. */
+const PRE = typeof document === "undefined" ? "gb" : "gl" + Math.random().toString(36).slice(2, 6);
 let n = 0;
 /* o: build, stance, wear (garments), cloth, worn (item ids), who, face, band,
    size (height in px), slant, label, inline (write the head out in full). */
 export function whole(o = {}) {
-  const fig = o.view === "side" ? side(o.build, o.pose || "stand", { kind: o.who, t: o.t || 0, lean: o.lean, wear: o.wear, shape: o.shape, own: o.own }) : (o.first ? front : body3)(o.build, o.stance, { wear: o.wear, slant: o.slant, kind: o.who, shape: o.shape, own: o.own }), th = o.theme === "dark" ? "dark" : "light", ct = o.coat && COATS[o.coat] && !fig.fur ? coatTones(COATS[o.coat][th]) : fig.fur, c2 = o.own && o.own.second && COATS[o.own.second] ? COATS[o.own.second][th] : "", id = "gb" + n++, [bx, by, bw, bh] = fig.box, size = o.size || 400;
+  const fig = o.view === "side" ? side(o.build, o.pose || "stand", { kind: o.who, t: o.t || 0, lean: o.lean, wear: o.wear, shape: o.shape, own: o.own }) : (o.first ? front : body3)(o.build, o.stance, { wear: o.wear, slant: o.slant, kind: o.who, shape: o.shape, own: o.own }), th = o.theme === "dark" ? "dark" : "light", ct = o.coat && COATS[o.coat] && !fig.fur ? coatTones(COATS[o.coat][th]) : fig.fur, c2 = o.own && o.own.second && COATS[o.own.second] ? COATS[o.own.second][th] : "", id = PRE + n++, [bx, by, bw, bh] = fig.box, size = o.size || 400;
   const H = fig.head, hp = [H.x, H.y], hs = H.s, tf = (q, cx = HEAD.cx, cy = HEAD.cy) => `transform="translate(${(q[0] - cx * hs).toFixed(1)} ${(q[1] - cy * hs).toFixed(1)}) scale(${hs})"`;
   const worn = size < 40 ? [] : o.worn || [];
   let behind = "", onTrunk = "", onHead = "";
