@@ -36,7 +36,10 @@
   {#- A background and a nameplate from the Supply Depot (release 195),
       drawn by pages/you-head.js while one is worn. -#}
   <span class="you-head__bg" data-you-bg aria-hidden="true" hidden></span>
-  <a class="you-head__pic" href="/you/picture/" aria-label="Change your picture"><span class="disc disc--you" data-you-disc aria-hidden="true"></span></a>
+  {#- The whole body stands with the picture and leads to the same page
+      (plans/gorilla-body.md; the owner, December 25, 2026). It is drawn
+      by pages/you-head.js on the section's page, where there is room. -#}
+  <a class="you-head__pic" href="/you/picture/" aria-label="Change your picture"><span class="you-head__body" data-you-body aria-hidden="true"></span><span class="disc disc--you" data-you-disc aria-hidden="true"></span></a>
   <div class="you-head__text">
     <p class="you-head__handle" data-you-handle></p>
     <span class="you-head__plate" data-you-plate aria-hidden="true" hidden></span>

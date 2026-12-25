@@ -1192,7 +1192,7 @@ const KEEP_ON_RESET = {
      leaves it as it is, and the settings file leaves it out. So with
      what it wears from the Supply Depot and the kits saved (social/
      my-outfit.js), which name items the profile owns. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "showWorn", "speaks", "speaksTold", "quarters", "keyboard", "keyJobs", "bridge", "freeBoards", "ownLayout", "capWear", "keyboardLife", "pad", "keyMonths", "hands",
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "body", "outfit", "kits", "showWorn", "speaks", "speaksTold", "quarters", "keyboard", "keyJobs", "bridge", "freeBoards", "ownLayout", "capWear", "keyboardLife", "pad", "keyMonths", "hands",
     /* Your own tags (release 517) are words you wrote, not a setting:
        Reset keeps them. The tags on now and Save results go back to none
        and on, as settings do. */
@@ -1232,7 +1232,7 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "outfit", "kits", "showWorn", "speaks", "speaksTold", "keyboard", "settingPresets"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "resultSections", "picture", "body", "outfit", "kits", "showWorn", "speaks", "speaksTold", "keyboard", "settingPresets"];
 /* A preset (setting-presets.js, release 518) holds what the file holds,
    less three things that are not how the site looks, sounds or tests:
    your own tags, the tags on now, and whether results are saved. A

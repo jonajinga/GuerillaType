@@ -11792,7 +11792,7 @@ function flashPrompt(line) {
 function toldLongText(name, out) {
   if (name === "restart-paragraph") {
     if (out === "refused") toast("Backspace is limited. Set it to Allowed in Settings to use Restart paragraph.");
-    else if (out === "restarted") flashPrompt("Back to the start of the paragraph.");
+    else if (out === "restarted") flashPrompt("Back to the start of the paragraph");
     else if (out === "start") flashPrompt("The cursor is at the start of the paragraph already.");
     return;
   }
