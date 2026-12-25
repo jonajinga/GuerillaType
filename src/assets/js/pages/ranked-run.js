@@ -53,7 +53,7 @@
 import { NEXT_RUN, WHY, notPosted } from "../lb/not-posted.js";
 import { exactTime } from "../util/exact-time.js";
 import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
-import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
+import { watchUrl, boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
 import { uncounted } from "../engine/paid.js";
@@ -67,6 +67,7 @@ import { celebrateBest } from "../fx/best-fireworks.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
 import { OFF_TEXT, SWITCH_HREF, offHtml, postingNow, rememberPosting } from "../lb/posting.js";
 import { ratingRunLine } from "../engine/rating.js";
+import { aboveLine } from "../lb/standing.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
@@ -409,7 +410,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
        rated board's points, and the exact time of a run its clock did not
        end. */
     let note = null, line = null;
-    if (posting && !spec.hour && (known ? known.rating || known.took : kindOf(board) || !spec.duration)) {
+    if (posting && !spec.hour && (known ? known.rating || known.took || known.above : kindOf(board) || !spec.duration)) {
       note = document.createElement("div");
       note.className = "ranked-place ranked-place--note";
       line = document.createElement("p");
@@ -418,7 +419,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       const room = document.createElement("p");
       room.className = "ranked-place__note ranked-place__room";
       room.setAttribute("aria-hidden", "true");
-      room.innerHTML = noteHtml(kindOf(board) ? "+80 to your rating, your 28th best run." : "", spec.duration ? "" : `Your time: ${exactTime(Number(r.ms) || 0)}.`);
+      room.innerHTML = noteHtml(kindOf(board) ? "+80 to your rating, your 28th best run." : "", spec.duration ? "" : `Your time: ${exactTime(Number(r.ms) || 0)}.`, aboveLine({ handle: "CrimsonCurrent729", wpm: 9.99 }, 0, speedUnit()));
       note.append(line, ...(known ? [] : [room]));
     }
     /* A test on the main page that the board reads by its own rule: its
@@ -446,6 +447,35 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       a.href = boardLink;
       a.innerHTML = `${icon("trophy")}<span class="results__btn-label">${spec.hour ? "Weekly hour" : "See the board"}</span>`;
       actions.append(a);
+    }
+
+    /* Race, beside See the board (release 2): the recording of the run
+       just above, on the same text, as a board's Race does it
+       (pages/leaderboards-boot.js, openProof): practice, sent to no
+       board. Only when the answer came before the card, so that no
+       button arrives late and moves the others. R presses it
+       (shortcuts.js). */
+    if (actions && known && known.above && !quiet) {
+      const who = known.above;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn results__btn";
+      b.id = "tt-ranked-race";
+      b.setAttribute("aria-keyshortcuts", "R");
+      b.innerHTML = `${icon("flag")}<span class="results__btn-label">Race ${htmlEscape(who.handle)}</span>`;
+      b.addEventListener("click", async () => {
+        if (b.disabled) return;
+        b.disabled = true;
+        try {
+          const lb = await loadApi();
+          const proof = await lb.getProof(board, who.handle, who.period);
+          location.assign((await watchUrl(proof, location.origin)).replace("/r/?", "/r/?race=1&"));
+        } catch (err) {
+          b.disabled = false;
+          if (line) line.innerHTML = noteHtml(known.rating, known.took, errorText(err));
+        }
+      });
+      actions.append(b);
     }
 
     /* A daily result to share (release 56; share/daily-share.js): a
@@ -513,7 +543,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       if (o.rank) verdict.dataset.rank = String(o.rank);
       /* What it did to the rating, "+14 to your rating, your 12th best
          run" (plans/race-and-replay-polish.md, S1), and its exact time. */
-      if (line) line.innerHTML = noteHtml(o.rating, o.took);
+      if (line) line.innerHTML = noteHtml(o.rating, o.took, o.above && o.above.line);
       if (!verdict.isConnected) return;
       /* First on the board with this run: fireworks over the card (the
          owner, 23 November 2026: "if a user gets first on the
@@ -612,8 +642,12 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     const ms = Number((res.computed || {}).ms);
     const took = !spec.duration && ms > 0 ? `Your time: ${exactTime(ms)}.` : "";
     const where = `${verified ? "Verified" : "Posted"} ${verified ? "on" : "to"} ${boardPhrase(board)}.`;
-    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, took, text: `${place} ${when}. ${where}` };
-    return { state: "posted", verified, rank: w.rank, took, text: `Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}. ${where}` };
+    /* The run just above on that board (release 2): who, by how much,
+       and the period its recording is kept under, for Race. */
+    const line = aboveLine(w.above, best.wpm, unit);
+    const above = line ? { handle: w.above.handle, period: w.period, line } : null;
+    if (w.improved) return { state: "posted", verified, rank: w.rank, top: w.rank === 1, took, above, text: `${place} ${when}. ${where}` };
+    return { state: "posted", verified, rank: w.rank, took, above, text: `Your best ${when} is still faster: ${wpm(best.wpm)}, ${place}. ${where}` };
   }
 
   /* Whether a finished run counts, for what it earns (engine/paid.js):

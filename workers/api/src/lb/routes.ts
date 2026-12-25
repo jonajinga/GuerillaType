@@ -403,6 +403,20 @@ export async function applyRun(env: Env, userId: string, r: AcceptedRun, proof: 
     windows.push({ window: windowOf(p), period: p, improved: moved[i]!, rank, best });
   }
   const primary = windows.find((w) => w.period === periodFor(board, r.startMs)) ?? windows[0]!;
+  /* The run just above (plans/competing.md, release 2), on the one window
+     the card shows: this week's for a test, else the board's first. Its
+     codename and speed, as the board itself shows them to this person, so
+     never someone they blocked; nothing for first place. One query. */
+  const shown: (typeof windows)[number] & { above?: { handle: string; wpm: number } } = windows.find((w) => w.window === "week") ?? windows[0]!;
+  if (shown.best && shown.rank && shown.rank > 1) {
+    const above = await env.DB.prepare(
+      `SELECT u.handle AS handle, e.wpm AS wpm FROM lb_entries e JOIN users u ON u.id = e.user_id
+       WHERE e.board = ? AND e.period = ? AND (e.wpm > ? OR (e.wpm = ? AND e.at < ?))
+         AND e.user_id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = ?)
+       ORDER BY e.wpm ASC, e.at DESC LIMIT 1`,
+    ).bind(board, shown.period, shown.best.wpm, shown.best.wpm, shown.best.at, userId).first<{ handle: string; wpm: number }>();
+    if (above) shown.above = { handle: above.handle, wpm: above.wpm };
+  }
   /* Everything below counts a run once: the caller has recorded its
      log's fingerprint first (lb/fairness.ts, claimLog), and a log seen
      before never reaches here. */
