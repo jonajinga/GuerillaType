@@ -205,6 +205,11 @@ export class GhostTest {
        longer kept). The test is still the same test; there is just no
        cursor to race, and the side-by-side uses the shared numbers. */
     this.hasGhost = Array.isArray(this.run.entries) && this.run.entries.length > 0;
+    /* A race is over the text, never against the clock. A timed run's text
+       is the words its typist had time for, so their cursor comes to the
+       end of it at the bell; the same bell would stop whoever is behind
+       in the middle of a word (the owner, December 25, 2026). */
+    if (this.hasGhost && this.test && TIMED.has(this.test.mode)) this.test = { ...this.test, mode: "words", seconds: 0 };
     /* The sharer's whole run, once, for the side-by-side at the end. */
     if (this.hasGhost) {
       const full = new HeadlessRun({ entries: this.run.entries, text: this.test ? this.test.target : "", prefs: this.sharerPrefs, model: this.run.model });

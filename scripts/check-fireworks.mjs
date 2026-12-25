@@ -112,12 +112,15 @@ console.log("\n## 1. The rules");
   { const high = []; for (const [w, h] of [[320, 368], [390, 560], [1024, 640], [1440, 640], [1440, 900]]) for (const word of ["bravo", "extraordinary"]) { const u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))), z = Math.max(0.5, Math.min(1.5, h / 720)), foot = h - 46 * z, b = T.throwShell("set-piece", { x: w / 2, y: h * 0.36, w, h, u, foot, at: Object.assign((x, y) => [w / 2 + x * z, h - y * z], { scale: z }), rand: mulberry32(9), colors: [1, 4, 3], word, size: 0.62 }).find((e) => e.kind === "board"), top = (foot - b.y) / z, under = (foot - b.y - b.h) / z; if (top > 125 || under < 25 || b.x < 0 || b.x + b.w > w) high.push(`${w}x${h} ${word}: ${top.toFixed(0)} to ${under.toFixed(0)}`); }
     chk(!high.length, "the word on its board stands under what a place is known by, and over the crowd", high.join("; ")); }
   const d = plain();
-  for (const ch of d.s.words[0].text) d.g.key(ch.toUpperCase());
+  const first1 = d.s.words[0].text[0];
+  chk(first1 !== first1.toLowerCase() && d.g.key(first1.toLowerCase()) === "bad" && d.s.ci === 0, "a small letter is a wrong key for a capital", first1);
+  d.s.wrong = 0; d.s.words[0].bad = false;
+  for (const ch of d.s.words[0].text) d.g.key(ch);
   const next = d.s.words[1].text[0];
   chk(d.s.gap && d.g.key(next) === "bad" && d.s.ci === 0 && d.s.gap && !d.s.words[1].bad && d.s.volley === 1, "the next word waits for its space: a letter there is a wrong key, and spoils no word", JSON.stringify({ gap: d.s.gap, ci: d.s.ci, volley: d.s.volley }));
   chk(d.g.key(next) === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.s.err === null, "a wrong key stands, other wrong keys cost nothing, and Backspace takes it out");
   chk(d.g.key(next) === "bad" && d.g.key(" ") === "ok" && d.s.err === null && !d.s.gap, "the right key after a wrong one goes on");
-  chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a capital counts as its letter, and a second space costs nothing");
+  chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a second space costs nothing");
   const l = plain(), first = l.s.line;
   while (l.s.line === first) word(l);
   chk(!l.s.gap && l.s.wi === 0 && l.g.key(" ") === "ignore" && l.g.key(l.s.words[0].text[0]) === "ok", "a new line begins with its first word, and a space before it costs nothing");
@@ -171,7 +174,7 @@ console.log("\n## 3. The shells");
 console.log("\n## 4. The sentences");
 {
   const all = L.PLACES.flatMap((p) => p.acts.flatMap((a) => a.lines));
-  chk(L.PLACES.length === 16 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "sixteen places of three acts, 14 sentences or more in each", all.length);
+  chk(L.PLACES.length === 21 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "twenty-one places of three acts, 14 sentences or more in each", all.length);
   const odd = all.filter((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52);
   chk(!odd.length, "each is five to nine words of letters and one period", odd.join(" | "));
   chk(new Set(all).size === all.length, "none comes twice");
@@ -208,7 +211,7 @@ console.log("\n## 5. The drawings and the colors");
 console.log("\n## 5b. The places, and the bests from before them");
 {
   const list = typeof GAME === "function" ? await GAME() : GAME, g = list.find((v) => v.id === "fireworks"), ids = g.places.flatMap((v) => v.list.map((p) => p.id));
-  chk(ids.length === 16 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
+  chk(ids.length === 21 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
   chk(ids.every((id) => T.OWN[id] && T.OWN[id].some((k) => T.LOW.has(k)) && T.OWN[id].every((k) => T.SHELL[k])), "each place has shells of its own, one of them on the ground");
   const m = g.modes.find((v) => v.id === "show"), old = { "fireworks-square": { highScore: 900, rounds: 4, wins: 1, bestCount: 40, topPace: 55, lastPlayedAt: "2026-12-22T10:00:00.000Z" }, "fireworks-harbor": { highScore: 2400, rounds: 2, wins: 2, bestCount: 31, topPace: 40, lastPlayedAt: "2026-12-23T10:00:00.000Z" }, "fireworks-fair": { highScore: 100, rounds: 1, lastPlayedAt: "2026-12-20T10:00:00.000Z" } };
   const was = JSON.stringify(old), a = keptOf({ gameStats: { byMode: old } }, m), b = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 1200, rounds: 3 } } } }, m), c = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 5000, rounds: 3 } } } }, m);
@@ -325,23 +328,46 @@ console.log("\n## 7. The frame, one show alone");
 }
 
 console.log("\n## 7a. The first word on a slow phone");
-{
-  /* What the first rocket needs, the lit houses, the lights of the shells and
-     their sound desk, is made while the count goes down. Each round is in a
-     browser of its own, at 390 by 500 slowed four times; the slowest key of
-     the first word, from the press to the screen, by the middle of seven. */
-  const worst = [];
+/* What the first rocket needs, the lit houses, the lights of the shells and
+   their sound desk, is made while the count goes down. Each round is in a
+   browser of its own, slowed four times; the slowest key of the first word,
+   from the press to the screen, by the middle of seven. At 390 by 500 the
+   phone's own keyboard has taken its room, so the site's is closed there; at
+   390 by 844 the site's is up, and a finger taps it. This browser, slowed, is
+   some 40 ms late in telling a page of any touch, one on the bare stage as much
+   as one on a key, so a finger is timed from when the page hears of it, and the
+   whole wait is printed beside one for a touch that does nothing. */
+for (const taps of [false, true]) {
+  const worst = [], whole = [], bare = [];
   for (let i = 0; i < 7; i++) {
-    const own = await chromium.launch(), ctx = await own.newContext({ viewport: { width: 390, height: 500 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await ctx.newPage();
+    const own = await chromium.launch(), ctx = await own.newContext({ viewport: { width: 390, height: taps ? 844 : 500 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await ctx.newPage();
     await p.goto(`${B}/practice/fireworks/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+    if (!taps) {
+      await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = { ...pr.preferences, mobileKeyboard: "off" }; return pr; }); });
+      await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+    }
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.tap("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 });
-    await p.evaluate(() => { window.__waits = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "keydown") window.__waits.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); });
-    for (const ch of (await snap(p)).word) { await p.keyboard.press(ch.toLowerCase()); await p.waitForTimeout(220); }
-    await p.waitForTimeout(300); worst.push(Math.max(...await p.evaluate(() => window.__waits))); await own.close();
+    await p.evaluate((name) => { window.__waits = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === name) window.__waits.push([e.duration, name === "keydown" ? e.duration : e.duration - (e.processingStart - e.startTime)]); }).observe({ type: "event", durationThreshold: 16 }); }, taps ? "pointerdown" : "keydown");
+    if (taps) { await p.touchscreen.tap(195, 250); await p.waitForTimeout(300); bare.push(await p.evaluate(() => { const [w] = window.__waits; window.__waits = []; return w ? w[0] : 16; })); }
+    const first = await snap(p);
+    for (const ch of first.word) {
+      if (taps) {
+        const tap = async (q) => { const at = await p.evaluate((x) => { const k = document.querySelector(x), r = k && k.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, `#tt-vkbd ${q}`); if (at) await p.touchscreen.tap(...at); };
+        if (ch !== ch.toLowerCase()) await tap('[data-action="shift"]');
+        await tap(`[data-k="${ch}"]`);
+      } else await p.keyboard.press(ch);
+      await p.waitForTimeout(220);
+    }
+    await p.waitForTimeout(300);
+    const typed = await snap(p);
+    const waits = await p.evaluate(() => window.__waits), done = typed.word !== first.word || typed.gap;
+    worst.push(done ? Math.round(Math.max(0, ...waits.map((w) => w[1]))) : Infinity);
+    whole.push(Math.max(0, ...waits.map((w) => w[0])));
+    await own.close();
   }
-  const mid = worst.slice().sort((x, y) => x - y)[3];
-  chk(mid <= 60, "each key of the first word, its rocket's too, shows within 60 ms", `middle ${mid} ms of ${worst.join(", ")}`);
+  const middle = (x) => x.slice().sort((a, b) => a - b)[3], mid = middle(worst);
+  chk(mid <= 60, `${taps ? "on the site's keyboard" : "on the phone's keyboard"}, each key of the first word, its rocket's too, shows within 60 ms`, `middle ${mid} ms of ${worst.join(", ")}${taps ? `; with the browser's own delay ${middle(whole)}, where a touch on the bare stage has ${middle(bare)}` : ""}`);
 }
 
 console.log("\n## 7b. The place, and an old best, on the start screen");

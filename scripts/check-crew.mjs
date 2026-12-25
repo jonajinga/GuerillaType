@@ -193,11 +193,14 @@ async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, 
 const rate = (p, r) => p.evaluate((x) => { window.__ttGameRate = x; }, r);
 /* One step of play from what the page tells: all hands, a control on the
    panel that is wanted, or else the order. */
-/* On the site's keyboard a finger types: keys from a real one put it away. */
+/* On the site's keyboard a finger types, with Shift before a capital: keys from a
+   real one put it away. */
 const tapped = async (p, t) => {
-  for (const ch of t.toLowerCase()) {
-    const at = await p.evaluate((c) => { const k = document.querySelector(c === "\n" ? "#tt-vkbd .vkbd__key--return" : `#tt-vkbd [data-k="${c}"]`), r = k && k.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, ch);
-    if (at) await p.touchscreen.tap(...at);
+  const tap = async (q) => { const at = await p.evaluate((x) => { const k = document.querySelector(x), r = k && k.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, `#tt-vkbd ${q}`); if (at) await p.touchscreen.tap(...at); };
+  for (const ch of t) {
+    if (ch === "\n") { await tap(".vkbd__key--return"); continue; }
+    if (ch !== ch.toLowerCase()) await tap('[data-action="shift"]');
+    await tap(`[data-k="${ch}"]`);
   }
 };
 async function turn(p, n = 60) {
@@ -317,7 +320,7 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
   /* The calls the crew finished, by their own numbers: two orders in a row can
      have the same words (4 runs in 400), and each is spoken. */
-  await p.evaluate(() => { const ids = window.__gtCalls = new Set(), look = () => { for (const o of window.__ttCrew.run.orders) if (o.called && o.caller !== 0) ids.add(o.id); requestAnimationFrame(look); }; look(); });
+  await p.evaluate(() => { const ids = window.__gtCalls = new Set(), look = () => { for (const o of window.__ttCrew?.run?.orders || []) if (o.called && o.caller !== 0) ids.add(o.id); requestAnimationFrame(look); }; look(); });
   const h = await until(p, (x) => x.hands && !x.hands.landed, 120000, 12);
   const band = h && await p.evaluate(() => ({ shown: !document.querySelector(".gx-crew__hands").hidden, cry: document.querySelector(".gx-crew__cry").textContent, seats: document.querySelectorAll(".gx-crew__seats li").length }));
   chk(band && band.shown && band.seats === 4 && /All hands/.test(band.cry), `${tag}: all hands is called, with a place for each seat`, JSON.stringify(band));
@@ -368,8 +371,9 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
     watch.disconnect();
     return seen;
   });
-  const lines = (said || []).filter((x) => x.includes("A call on the line"));
-  chk(lines.length === 2 && lines[0] === lines[1] && said.slice(said.indexOf(lines[0]) + 1, said.lastIndexOf(lines[1])).includes("empty"), "a second call with the same words is a new line in an emptied region", JSON.stringify(said));
+  /* Another call may finish between the two, and is spoken too. */
+  const lines = (said || []).filter((x) => x.includes("A call on the line")), twin = lines.find((x, i) => lines.indexOf(x) !== i), at = (said || []).flatMap((x, i) => (x === twin ? [i] : []));
+  chk(at.length === 2 && said.slice(at[0] + 1, at[1]).includes("empty"), "a second call with the same words is a new line in an emptied region", JSON.stringify(said));
   await ctx.close();
 }
 
@@ -467,6 +471,57 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [3
   chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks; most over, by machines: ${JSON.stringify(worst)}`);
   chk(stageMin >= 44, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+}
+if (want("9d")) {
+console.log("\n## 9d. Small phones: the worst words the game can put together");
+/* 9c plays with the words chance deals, and so sees the worst only now and
+   then. Here the round is paused and the page is filled with the widest
+   words there are, measured in the page's own type: the widest names on
+   four machines and on six, the widest settings, the longest order with
+   its state, two calls of the longest order, each finished, two calls
+   waiting, and the note. Every machine must still stand whole. */
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"]]) {
+  const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
+  await p.waitForTimeout(1500);
+  await p.tap("#game-pause");
+  await p.waitForFunction(() => window.__ttGame.state === "pause", null, { timeout: 5000 });
+  for (const n of [4, 6]) {
+    const m = await p.evaluate(async (count) => {
+      const { CONTROLS } = await import("/assets/js/games/crew-typed.js"), { LINES, MATES } = await import("/assets/js/games/crew-words.js");
+      const $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
+      const el = (tag, cls, text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+      const { controlTile } = await import("/assets/js/games/crew-controls.js");
+      const meter = document.createElement("canvas").getContext("2d");
+      const widest = (list, like, k) => { const c = getComputedStyle(like); meter.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return [...new Set(list)].sort((a, b) => meter.measureText(b).width - meter.measureText(a).width).slice(0, k); };
+      /* The machines themselves, drawn as the game draws them: those of
+         the widest names, the one of the widest setting, and one of three
+         settings, each rung and new on the panel. */
+      const panel = $(".gx-crew__panel"), byName = (x) => CONTROLS.find((c) => c.name === x);
+      const wideSet = widest(CONTROLS.flatMap((c) => c.settings), $(".gx-crew .ctl-set"), 1)[0];
+      const picked = [...new Set([CONTROLS.find((c) => c.settings.includes(wideSet)), CONTROLS.filter((c) => c.settings.length === 3).sort((x, y) => y.name.length - x.name.length)[0], ...widest(CONTROLS.map((c) => c.name), $(".gx-crew .ctl-name"), count).map(byName)])].slice(0, count);
+      const names = picked.map((c) => c.name);
+      panel.replaceChildren(...picked.map((c) => { const li = document.createElement("li"), t = controlTile(c); t.update({ at: 0, wanted: c.settings.length - 1 }); li.className = "is-new"; li.append(t.el); return li; }));
+      panel.dataset.n = String(count);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const order = widest(CONTROLS.flatMap((c) => c.orders), $(".gx-crew__sentence"), 1)[0];
+      const sentence = $(".gx-crew__sentence"); sentence.className = "gx-crew__sentence"; sentence.textContent = order;
+      $(".gx-crew__order").classList.add("has-state"); $(".gx-crew__orderstate").textContent = widest(Object.values(LINES.labels), $(".gx-crew__orderstate"), 1)[0];
+      const who = MATES.map((x) => x.name).sort((a, b) => b.length - a.length)[0];
+      all(".gx-crew__call").slice(0, 2).forEach((li) => { li.hidden = false; li.className = "gx-crew__call gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__who", who), el("span", "gx-crew__said", order), el("span", "gx-crew__clock"), el("span", "gx-crew__done", LINES.labels.called)); });
+      const more = $(".gx-crew__more"); more.hidden = false; more.textContent = "8 more";
+      all(".gx-crew__wait").forEach((li) => { li.className = "gx-crew__wait gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__said", order), el("span", "gx-crew__waitstate", LINES.labels.rang), el("span", "gx-crew__clock")); });
+      const hint = $(".gx-crew__order > .gx-crew__hint"); hint.hidden = false; hint.textContent = Object.values(LINES.order).sort((a, b) => b.length - a.length)[0];
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const arena = document.getElementById("gx-arena").getBoundingClientRect(), box = $(".gx-crew__console");
+      const low = Math.max(...all(".gx-crew .ctl").map((e) => e.getBoundingClientRect().bottom));
+      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__order > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
+      return { names, order, over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
+    }, n);
+    chk(m.tiles === n && m.over <= 0 && !m.clip.length, `${width} by ${tall}, ${n} machines with the widest words: every machine stands whole and no word is cut`, `over by ${m.over} px; stage ${m.stage} px; ${m.clip.slice(0, 4).join(" | ")}; names: ${m.names.join(", ")}; order: ${m.order}`);
+  }
+  chk(!errors.length, `${width} by ${tall}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
 }

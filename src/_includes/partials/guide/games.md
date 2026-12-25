@@ -49,7 +49,7 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
+In every game, a wrong key is counted, and the right key after it goes on. <kbd>Backspace</kbd> after a wrong key takes out that key, never a right letter. A capital you see is typed as a capital, unless [Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization) is on.{% if site.accounts.enabled %} A round it helped goes on no board, and in a round with other people capitals always count.{% endif %} Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
 
 ### What a kept game round counts toward
 
