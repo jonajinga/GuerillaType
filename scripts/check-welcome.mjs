@@ -1115,7 +1115,7 @@ if (ONLY.has("AC") && ACCOUNTS) {
     await paced(p, line, gap);
     await p.waitForTimeout(3200);
     const a = await cars(p); await p.waitForTimeout(600); const b = await cars(p), ahead = a.you - a.rival;
-    chk((name === "fast" ? ahead > 1 : ahead < 0) && a.land === b.land, `${name}: at the end the person's car is ${name === "fast" ? "ahead" : "behind"}, and all is at rest`, `${a.you} and ${a.rival}`);
+    chk((name === "fast" ? ahead > 1 && a.end === 1 && !a.home : ahead < 0 && a.end === 3 && a.home) && a.land === b.land, `${name}: at the end the person's car is ${name === "fast" ? "ahead, and has won" : "behind the other, which drove on, and has crossed the line"}, and all is at rest`, `${a.you} and ${a.rival}, the road's end ${a.end}`);
     await ctx.close();
   }
   for (const [name, context, opts] of [["the device's setting", STILL, {}], ["the site's switch", DESK, { off: true }]]) {
