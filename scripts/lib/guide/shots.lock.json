@@ -13735,26 +13735,24 @@
     "file": "sign-in-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 47174,
-    "sha": "f6f8d25bd961ce352cdb35835ed9f2c236b6c4fd98a2d01508ceb7c5d0efe6c9",
+    "bytes": 18152,
+    "sha": "d196aeaa42ba6a8a7a710d65ac11dcad6d02517db4f5af9fa91dda47f62e11e5",
     "fp": {
       "on": {
-        "hash": "c87dc2d96289281bcfe949791f28b8a18e6221937c7a760b061c24c235356406",
-        "n": 48,
+        "hash": "f5010ad87ac50534fb55076a0cd287d97d3e376661de75195ac92305774a4487",
+        "n": 41,
         "texts": [
           "Account",
-          "Before you make an account: are you 13 o",
-          "Create an account, or sign in",
-          "Free, with no password and a codename ma",
-          "I keep only your answer, never your birt",
-          "No",
-          "The leaderboards, friends and duels.",
-          "Yes, I am 13 or older",
-          "You",
-          "Your public page, with your codename and",
-          "Your runs, bests and settings on every d"
+          "Continue with GitHub",
+          "Continue with Google",
+          "Create an account",
+          "Email",
+          "Email me a link",
+          "Sign in",
+          "Sign in with a passkey",
+          "You"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -13762,26 +13760,24 @@
     "file": "sign-in-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 48474,
-    "sha": "a69849f83ac1d38641c50a7eede7a1fc455d1c0c67795fcc4d1d73ba7bf00ef7",
+    "bytes": 18748,
+    "sha": "48b14ea2d744e2d6e6a50414f3ffdf379c77a6a6fc6f0728dfeb02858b69c11a",
     "fp": {
       "on": {
-        "hash": "813077dac03bd22ab7e9ea0fa76809ae83ed2aaa377992144a046c79bdf245a6",
-        "n": 48,
+        "hash": "80362683e45742ff0a209272154ca051e4cb6d097399e120f8c28323a689136e",
+        "n": 41,
         "texts": [
           "Account",
-          "Before you make an account: are you 13 o",
-          "Create an account, or sign in",
-          "Free, with no password and a codename ma",
-          "I keep only your answer, never your birt",
-          "No",
-          "The leaderboards, friends and duels.",
-          "Yes, I am 13 or older",
-          "You",
-          "Your public page, with your codename and",
-          "Your runs, bests and settings on every d"
+          "Continue with GitHub",
+          "Continue with Google",
+          "Create an account",
+          "Email",
+          "Email me a link",
+          "Sign in",
+          "Sign in with a passkey",
+          "You"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -13789,26 +13785,24 @@
     "file": "sign-in-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 44376,
-    "sha": "c2c39431b41fdae44ab5858664d86c31ec428c62ca76c45dca02e03f8d5d40e7",
+    "bytes": 15640,
+    "sha": "56fc38f3224c3537cdfe772665b664153a1f09b166948fca6a40d34992685be9",
     "fp": {
       "on": {
-        "hash": "786dd01c049e8d6b2bda1344633ae7fdf9dc5a5afd270846ce2204bddbafe7c9",
-        "n": 38,
+        "hash": "3db4dce740fd2f93f2919ac7ce7ff413cd720183365a614457958ef72c25fea7",
+        "n": 31,
         "texts": [
           "Account",
-          "Before you make an account: are you 13 o",
-          "Create an account, or sign in",
-          "Free, with no password and a codename ma",
-          "I keep only your answer, never your birt",
-          "No",
-          "The leaderboards, friends and duels.",
-          "Yes, I am 13 or older",
-          "You",
-          "Your public page, with your codename and",
-          "Your runs, bests and settings on every d"
+          "Continue with GitHub",
+          "Continue with Google",
+          "Create an account",
+          "Email",
+          "Email me a link",
+          "Sign in",
+          "Sign in with a passkey",
+          "You"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -13816,26 +13810,24 @@
     "file": "sign-in-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 46354,
-    "sha": "25db873b0e9a652d412c017358f033b1f0de68cb300fe031756256e5ccefa0a3",
+    "bytes": 16316,
+    "sha": "910da858984093d07aa198cd35b2849f378910826182d93599eb8e75c9ceb1e9",
     "fp": {
       "on": {
-        "hash": "7854290deb26af8551d91244a161fe2a02f7c3c30e417d686a236322eb658fec",
-        "n": 38,
+        "hash": "2ef32dac866c0d376ea5ea6e4173b1b1c57dd8186907d2221004564b0e62d734",
+        "n": 31,
         "texts": [
           "Account",
-          "Before you make an account: are you 13 o",
-          "Create an account, or sign in",
-          "Free, with no password and a codename ma",
-          "I keep only your answer, never your birt",
-          "No",
-          "The leaderboards, friends and duels.",
-          "Yes, I am 13 or older",
-          "You",
-          "Your public page, with your codename and",
-          "Your runs, bests and settings on every d"
+          "Continue with GitHub",
+          "Continue with Google",
+          "Create an account",
+          "Email",
+          "Email me a link",
+          "Sign in",
+          "Sign in with a passkey",
+          "You"
         ],
-        "icons": "chevron-left:bdd5d53b info:fd2707f1 key-round:20c7d275 leaderboards:d632268c refresh-cw:3c0f6bdc"
+        "icons": "chevron-left:bdd5d53b info:fd2707f1"
       }
     }
   },
@@ -16459,11 +16451,11 @@
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 36020,
-    "sha": "610a0fac3dfe193798c7c5a1a09feeb36ba7649ebceeab1417533a45acbc2fd5",
+    "bytes": 31110,
+    "sha": "0e3ef06b85b8ac9d18bc68c995c47beea10696e984816d75da7808d1bd2d8c6d",
     "fp": {
       "off": {
-        "hash": "8533a82598e0a34707bb9b842065f1c6069a5422091705459c1c739118c1073d",
+        "hash": "64e394805024455ef1e34faf63db662c2384e30a52157046cbd38af69acb9e95",
         "n": 624,
         "texts": [
           "1/7",
@@ -16477,7 +16469,7 @@
           "Play",
           "Practice",
           "Step 1 of 7",
-          "Tap the words and type. The buttons at t",
+          "Tap the words and type.",
           "Tap to type",
           "The typing test",
           "Time · 30 s",
@@ -16511,7 +16503,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       },
       "on": {
-        "hash": "cc056c926c87ae908bfb308ed9f677a3daa80ba5e6d9d11827fed446f8f7a246",
+        "hash": "9bc847b7d1cc1d29d2f0701b5ebb95a96945b43b0ba78ac6a95dc70cd3c33722",
         "n": 624,
         "texts": [
           "1/8",
@@ -16525,7 +16517,7 @@
           "Next",
           "Practice",
           "Step 1 of 8",
-          "Tap the words and type. The buttons at t",
+          "Tap the words and type.",
           "Tap to type",
           "The typing test",
           "Time · 30 s",
@@ -16562,18 +16554,18 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 36214,
-    "onSha": "9b0b34496555df0e48a1a5e37a8e8e061053afda1a8296ae11d5a48749e945fd"
+    "onBytes": 31268,
+    "onSha": "2fd3b40a067aae415781574da59e369e2105824f2b04c581692382e9e3ec1963"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 37650,
-    "sha": "1d99ba48926ccf911521f47ee33bc60a1bc208b5e0481305137536658e02ed34",
+    "bytes": 32574,
+    "sha": "f72bde77821ff84544f5130c52d410d00917bcf9f9d4709443c7f880dde4d28a",
     "fp": {
       "off": {
-        "hash": "3831b4bd199b4b5f7ded1d1deaeb8ccc8deaf3b0fff88b3d14462671c83b3d2f",
+        "hash": "c339d9c408e60502493dcee746f14e83a39091caacb0d05b751a9eaf1e0ede27",
         "n": 624,
         "texts": [
           "1/7",
@@ -16587,7 +16579,7 @@
           "Play",
           "Practice",
           "Step 1 of 7",
-          "Tap the words and type. The buttons at t",
+          "Tap the words and type.",
           "Tap to type",
           "The typing test",
           "Time · 30 s",
@@ -16621,7 +16613,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       },
       "on": {
-        "hash": "ba8e8ec4f887b3ededc184adc976d6a558efadb0725e4c7f4ec59c43e1dd8423",
+        "hash": "dfd496e087417d0e11155bad6a56dc25f7625652cc2c4bdefe7811ceb5abf15e",
         "n": 624,
         "texts": [
           "1/8",
@@ -16635,7 +16627,7 @@
           "Next",
           "Practice",
           "Step 1 of 8",
-          "Tap the words and type. The buttons at t",
+          "Tap the words and type.",
           "Tap to type",
           "The typing test",
           "Time · 30 s",
@@ -16672,8 +16664,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 37902,
-    "onSha": "f2d8359bcc790283f8a6f155d502f375d94423cd72fccb17bff80ba95b003a03"
+    "onBytes": 33130,
+    "onSha": "ed6eb8bf78664a9ef1919e0845879e6575778ed5f73504d2550cddda3a643a0b"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",

@@ -3,6 +3,9 @@
     the visitor's own time. Close puts it away on this device
     (tt:announce-seen, the ids closed). Drawn before the first paint, from
     the lines carried in the page, so nothing moves after it appears.
+    Nobody sees one before their first finished run in this browser (the
+    owner, December 25, 2026): the first thing a newcomer meets is the
+    test. A finished run is a profile whose count of runs is not 0.
 
     A browser driven by a gate (navigator.webdriver) sees none unless the
     gate asks for it (window.__ttAnnounce), so every other gate measures
@@ -25,7 +28,7 @@
     try { seen = JSON.parse(localStorage.getItem("tt:announce-seen") || "[]") || []; } catch (e) {}
     var a = null;
     for (var i = 0; i < L.length; i++) if (L[i].start <= today && today <= L[i].end && seen.indexOf(L[i].id) < 0) { a = L[i]; break; }
-    if (!a) return;
+    if (!a || !/"sessions":[1-9]/.test(localStorage.getItem("tt:profiles") || "")) return;
     var box = document.getElementById("announce");
     box.querySelector("[data-announce-text]").textContent = a.text;
     if (a.href) { var k = box.querySelector("[data-announce-link]"); k.href = a.href; k.textContent = a.label || "More"; k.hidden = false; }

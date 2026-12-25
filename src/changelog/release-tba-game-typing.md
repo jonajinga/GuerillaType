@@ -1,7 +1,7 @@
 ---
 release: tba-game-typing
 date: 2026-12-25
-order: 996
+order: 997
 title: "Backspace takes out only the mistake"
 labels: [games]
 ---
