@@ -22,20 +22,26 @@
 }
 
 
-.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
-.game-tile,a.game-tile:visited{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-4) var(--space-3);border-radius:18px;background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);text-decoration:none}
-.game-tile__icon .icon,.game-tile__icon svg{display:block;width:28px;height:28px;margin-bottom:var(--space-2)}
+/* A phone has one tile to a row, so that the words in a picture can be read. */
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+.game-tile,a.game-tile:visited{display:flex;flex-direction:column;gap:var(--space-1);padding:0 var(--space-4) var(--space-4);border-radius:18px;overflow:hidden;background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);text-decoration:none}
+/* The picture, to the tile's edges. Its room is kept before it comes, and
+   its loop lies over it (pages/games-loops.js). */
+.game-tile__pic{position:relative;display:block;aspect-ratio:8/5;margin:0 calc(-1 * var(--space-4)) var(--space-2);overflow:hidden;background:var(--bg-2)}
+.game-tile__pic :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;border-radius:0;object-fit:cover}
+.game-tile__pic video{opacity:0;transition:opacity .25s}
+.game-tile__pic video.is-on{opacity:1}
+@media (prefers-reduced-motion:reduce){.game-tile__pic video{display:none}}
+:root[data-motion="off"] .game-tile__pic video{display:none}
 .game-tile__title{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.25}
 .game-tile:hover .game-tile__title{text-decoration:underline;text-underline-offset:3px}
 .game-tile__best,.game-item__place{font-size:var(--fs-200);color:var(--fg-1)}
 .game-tile [hidden]{display:none}
 @media (min-width:600px){
-  .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
-  .game-tile{padding:var(--space-4)}
+  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .game-tile__title{font-size:var(--fs-400)}
 }
 @media (min-width:1024px){
-  .game-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .game-tile{padding:var(--space-5)}
+  .game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .games-page__more{margin-bottom:var(--space-4)}

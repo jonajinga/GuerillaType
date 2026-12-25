@@ -1,0 +1,66 @@
+{
+ "fire": {
+  "still": "fire-f8e1cd92.webp",
+  "loop": "fire-09b49caf.mp4"
+ },
+ "fireworks": {
+  "still": "fireworks-ada051b2.webp",
+  "loop": "fireworks-48ce87f5.mp4"
+ },
+ "race": {
+  "still": "race-c94d34c2.webp",
+  "loop": "race-f9ae68ee.mp4"
+ },
+ "crew": {
+  "still": "crew-3225b306.webp",
+  "loop": "crew-1c2b6953.mp4"
+ },
+ "catch": {
+  "still": "catch-0a145c62.webp",
+  "loop": "catch-0b857869.mp4"
+ },
+ "boss": {
+  "still": "boss-e1379ba6.webp",
+  "loop": "boss-78b1c366.mp4"
+ },
+ "storm": {
+  "still": "storm-6a7d8317.webp",
+  "loop": "storm-79eafcec.mp4"
+ },
+ "stars": {
+  "still": "stars-6959e8f6.webp",
+  "loop": "stars-ae52b51d.mp4"
+ },
+ "golf": {
+  "still": "golf-43a80edb.webp",
+  "loop": "golf-0ef6944e.mp4"
+ },
+ "skyline": {
+  "still": "skyline-4778bc98.webp",
+  "loop": "skyline-7395c054.mp4"
+ },
+ "ciphers": {
+  "still": "ciphers-f60a539c.webp",
+  "loop": "ciphers-a4097ff6.mp4"
+ },
+ "starbystar": {
+  "still": "starbystar-f2ccabcd.webp",
+  "loop": "starbystar-10c16e81.mp4"
+ },
+ "worldbyworld": {
+  "still": "worldbyworld-510d4b00.webp",
+  "loop": "worldbyworld-4549d346.mp4"
+ },
+ "comingtolight": {
+  "still": "comingtolight-13dcf0b8.webp",
+  "loop": "comingtolight-5894d89a.mp4"
+ },
+ "two": {
+  "still": "two-545558df.webp",
+  "loop": "two-285af80e.mp4"
+ },
+ "together": {
+  "still": "together-3997f8d5.webp",
+  "loop": "together-c43e0a67.mp4"
+ }
+}

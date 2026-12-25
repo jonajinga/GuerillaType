@@ -21,6 +21,15 @@ pageSlug: games
     each game's page and the site map. With accounts, a signed-in
     person's place on the game's boards this week shows on its tile, when there is one
     (pages/games-places.js; plans/boards.md, "Game boards"). -#}
+{#- Each tile is a picture of the game, taken from the game itself, with a
+    few seconds of its play (the owner, December 25, 2026: "it would be cool
+    to have GIFs play/playable for each game", and, of the trial, "Yes all
+    16 same size and moving"). `npm run game-loops` makes them;
+    pages/games-loops.js plays them. The picture stands in the icon's place,
+    and both it and its loop are decoration: the tile's name is its words. -#}
+{%- macro pic(id, first) -%}
+<span class="game-tile__pic" aria-hidden="true"><img src="{{ gameLoops[id].still }}" alt="" width="800" height="500" decoding="async"{% if first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}></span>
+{%- endmacro %}
 <div class="games-page">
   <header class="page-title ap-title">
     {#- With accounts the games are Compete's last group (the owner,
@@ -38,23 +47,23 @@ pageSlug: games
   </header>
   <div class="game-grid">
     {%- for g in games %}
-    <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{% if not m.counts %}{% if not loop.first %} {% endif %}{{ m.key }}{% for k in m.was %} {{ k }}{% endfor %}{% endif %}{% endfor %}"{% if g.id == "race" or g.id == "starbystar" %} data-game-speed{% endif %}{% for m in g.modes %}{% if m.times %} data-game-times="{{ m.key }}"{% endif %}{% endfor %}>
-      <span class="game-tile__icon" aria-hidden="true">{% inlineSvg g.icon %}</span>
+    <a class="game-item game-tile" href="{{ g.url }}" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" data-game-keys="{% for m in g.modes %}{% if not m.counts %}{% if not loop.first %} {% endif %}{{ m.key }}{% for k in m.was %} {{ k }}{% endfor %}{% endif %}{% endfor %}"{% if g.id == "race" or g.id == "starbystar" %} data-game-speed{% endif %}{% for m in g.modes %}{% if m.times %} data-game-times="{{ m.key }}"{% endif %}{% endfor %} data-loop="{{ gameLoops[g.id].loop }}">
+      {{ pic(g.id, loop.first) }}
       <span class="game-tile__title">{{ g.title }}</span>
       <span class="game-tile__best" data-game-top="{{ g.id }}" hidden></span>
       {%- if site.accounts.enabled %}<span class="game-item__place" data-game-place="{{ g.id }}" hidden></span>{% endif %}
     </a>
     {%- endfor %}
     {#- Two at one keyboard (plans/families.md, F7). It keeps no best. -#}
-    <a class="game-tile" href="/games/race-of-two/">
-      <span class="game-tile__icon" aria-hidden="true">{% inlineSvg "races" %}</span>
+    <a class="game-tile" href="/games/race-of-two/" data-loop="{{ gameLoops.two.loop }}">
+      {{ pic("two") }}
       <span class="game-tile__title">A race of two</span>
     </a>
     {#- Boss raid and Tug of War, on one page of their own. Listed once
         friends can play there. -#}
     {%- if site.accounts.enabled and site.playRooms %}
-    <a class="game-tile" href="/games/together/">
-      <span class="game-tile__icon" aria-hidden="true">{% inlineSvg "gamestogether" %}</span>
+    <a class="game-tile" href="/games/together/" data-loop="{{ gameLoops.together.loop }}">
+      {{ pic("together") }}
       <span class="game-tile__title">Play together</span>
     </a>
     {%- endif %}
@@ -83,6 +92,7 @@ const cards = Array.from(document.querySelectorAll(".game-item"));
 const btn = document.getElementById("games-random");
 if (btn && cards.length) btn.addEventListener("click", () => { location.href = cards[Math.floor(Math.random() * cards.length)].dataset.gameUrl; });
 </script>
+<script type="module" src="/assets/js/pages/games-loops.js?v={{ cssVersion }}"></script>
 {%- if site.accounts.enabled %}
 <script type="application/json" id="games-boards">{{ gameBoards | dump | safe }}</script>
 <script type="module" src="/assets/js/pages/games-places.js?v={{ cssVersion }}"></script>

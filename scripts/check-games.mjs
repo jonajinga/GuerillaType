@@ -92,6 +92,7 @@ import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
+import { nextText } from "./lib/play-games.mjs";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -203,52 +204,6 @@ async function press(p, sel, touch) {
   if (touch) await p.tap(sel); else await p.click(sel);
 }
 
-/* What a person would type next, read from the round. */
-function nextText(s) {
-  if (!s) return "";
-  if (s.game === "race") return (s.text || "").slice(s.cursor, s.cursor + 24);
-  /* The guard word once it is begun, else the word in hand; none as the
-     round ends. */
-  if (s.game === "boss") return s.between || s.word == null ? "" : s.target === "guard" ? s.guard.slice(s.guarded) : s.word.slice(s.typed);
-  if (s.game === "catch") {
-    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
-    const w = s.words.filter((x) => !x.power).sort((a, b) => b.p - a.p)[0] || s.words[0];
-    return w ? w.text : "";
-  }
-  if (s.game === "stars") {
-    if (s.target) { const r = s.rocks.find((x) => x.text === s.target); return r ? r.text.slice(s.buffer.length) : ""; }
-    const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
-    return r ? r.text : "";
-  }
-  if (s.game === "skyline") {
-    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
-    const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
-    return w ? w.text : "";
-  }
-  /* Ciphers: the keys left in the dispatch, hidden letters too. */
-  if (s.game === "ciphers") return s.between ? "" : (s.rest || "").slice(0, 12);   // no rest once the round is over
-  if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
-  if (s.game === "fireworks") return s.word ? (s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at) : "";
-  if (s.game === "fire") {
-    if (s.phase === "rest") return s.card ? s.card.slice(s.cardAt) : s.cards[0];
-    const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
-    return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
-  }
-  /* A little at a time: a day's story can be short, and once it is whole there is no round left to quit. */
-  if (s.game === "comingtolight") return s.done ? "" : s.text.slice(s.at, s.at + 30).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (s.game === "starbystar" || s.game === "worldbyworld") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  /* All Hands: the word for all hands, or the order in hand, called. */
-  if (s.game === "crew") {
-    if (s.hands && !s.hands.landed) return s.hands.word.slice(s.hands.typed);
-    if (s.target && s.target.kind === "control") return "";
-    return s.order ? s.order.text.slice(s.order.typed, s.order.typed + 12) : "";
-  }
-  if (s.game === "storm") {
-    const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
-    return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
-  }
-  return "";
-}
 async function typeFor(p, ms, { stopWhen } = {}) {
   const t0 = Date.now();
   let typed = 0;
@@ -900,6 +855,10 @@ if (has("pages")) {
        and 122, and were retired in release 127. */
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
+    /* A picture of its play on each, all of one size, and no icon (the
+       owner, December 25, 2026); check-games-tiles holds the rest. */
+    pics: [...document.querySelectorAll(".game-grid > .game-tile > .game-tile__pic")].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)} by ${Math.round(r.height)}`; }),
+    icons: document.querySelectorAll(".game-grid .icon").length,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
   chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar,worldbyworld,crew,comingtolight" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
@@ -910,6 +869,7 @@ if (has("pages")) {
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
   chk(j.feature === 0 && j.tiles === GAMES.length + j.two + j.together && j.two === 1 && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
+  chk(j.pics.length === j.tiles && new Set(j.pics).size === 1 && j.icons === 0, "J. every tile has a picture of its game, all of one size, and no icon", JSON.stringify([j.pics, j.icons]));
   /* The best of each mode, which the tile no longer lists, is on the
      game's own start screen, and nothing beside a mode with none. */
   await p.tap('.game-tile[data-game-id="catch"]');

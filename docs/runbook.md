@@ -32,6 +32,13 @@ Start with what changed last, and whether it is the site or the service.
 3. Check the latest migration applied: a missing table or column shows in the log as a database error.
 4. For a Pages function, test its address: the answer says what went wrong.
 
+**A game looks different from its tile on the games page.** The tile is a recording. Make it again when the game's look changes.
+
+1. Build the site and serve it on port 8765. For Play together, run `node art/bout/page/build.mjs .cache/bout/index.html` and serve this folder on port 8766.
+2. `npm run game-loops` makes all sixteen in a few minutes, or, for one game, `node scripts/record-games.mjs --only=race && node scripts/encode-games.mjs --only=race --keep`. It needs ffmpeg on the machine, built with libx264 (GPL). That is a tool for making the files: no part of it is in the repository or the site. What each tile shows, and from which second, is in `scripts/lib/game-loops.mjs`.
+3. Look at each one. The words are drawn by chance, and the script turns away only the grim ones it knows.
+4. `npm run games-tiles`, then build for production and `npm run r2-sync` before the push, as for the reading data. A file that changed has a new name, so an old page keeps its old loop.
+
 **The caps and switches.** Each is a variable in `workers/api/wrangler.jsonc` under `vars`. Change it and push.
 
 - `MAIL_DAILY_LIMIT`, `ALERT_DAILY_LIMIT`: sign-in mails and the owner's alerts a day.
