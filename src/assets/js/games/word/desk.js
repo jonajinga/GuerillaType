@@ -15,7 +15,7 @@ export const BEACON = (r, i) => { const w = r.x1 - r.x0, q = [[0.36, 30, 1], [0.
 const brass = (c, x, y, w, h) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, "#8a6420"); g.addColorStop(0.32, "#f0cf7e"); g.addColorStop(0.6, "#b88a34"); g.addColorStop(1, "#6e4c16"); c.fillStyle = g; c.fillRect(x, y, w, h); };
 function books(p, x, y, list) { const c = p.c; let a = x; for (const [w, h, k] of list) { p.f(k); c.fillRect(a, y - h, w, h); p.f(shade(k, 1.35)); c.fillRect(a, y - h, 1.8, h); p.f("#d9b65c"); c.fillRect(a + 2.4, y - h + 6, w - 4.4, 1.6); c.fillRect(a + 2.4, y - 9, w - 4.4, 1.6); a += w + 0.8; } }
 export const deskPlace = (dark) => ({ H, half }) => { const r = room(half, H), D = r.edge; return {
-  seed: 23, flat: true, still: true, moon: [0.5 + (r.x1 - 74) / (half * 2), 0.075],
+  seed: 23, flat: true, still: true, slow: 75, moon: [0.5 + (r.x1 - 74) / (half * 2), 0.075],
   lights: { first: dark ? NIGHT : EVEN, dawn: DAWN },
   behind: [
     { up: 0, far: 0.62, tall: Math.ceil(H), paint(p) { const c = p.c, k = ["#dfe8f4", "#cfdcec", "#b9c9de"]; for (const [i, y, bow] of [[0, 92, 12], [1, 74, 10], [2, 50, 14]]) { p.f(k[2 - i]); c.beginPath(); c.moveTo(-p.half, D); for (let x = -p.half; x <= p.half + 8; x += 8) c.lineTo(x, r.sill - y - bow * Math.sin(x / (120 - i * 20) + i * 2.1)); c.lineTo(p.half, D); c.fill(); } } },

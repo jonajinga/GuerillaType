@@ -54,7 +54,7 @@
 
    Usage: node scripts/check-ciphers.mjs                (Node only)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-ciphers.mjs */
-import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
+import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
@@ -474,12 +474,15 @@ for (const scheme of ["light", "dark"]) {
 {
   const r = await fastest(browser, B + "/practice/ciphers/");
   chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
+  const s = await fastest(browser, B + "/practice/ciphers/", { wide: 390, tall: 844 });
+  chk(s.typed > 30 && s.frames >= 20 && s.light <= 2 && s.red <= 2, "nor on a phone, where small pictures move", JSON.stringify(s));
 }
 /* A phone with its keyboard up, slowed four times: the median key is seen in
    40 ms, and the slowest twentieth in under 100. */
 {
   const r = await lateness(browser, B + "/practice/ciphers/");
   chk(r.keys > 15 && inTime(r), "at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/ciphers/")) chk(ok, what, JSON.stringify(r2));
 }
 
 await browser.close();

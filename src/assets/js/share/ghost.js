@@ -107,7 +107,7 @@ const CSS = `
 .ghost-vs__side--ahead .ghost-vs__who::after{content:" · faster";color:var(--fg-0)}
 .ghost-where{margin-top:var(--space-4)}
 .ghost-where__title{margin:0;font-size:var(--fs-300)}
-.ghost-where__sum{margin:var(--space-1) 0 var(--space-2);color:var(--fg-1);font-size:var(--fs-200)}
+.ghost-where__sum{max-width:none;margin:var(--space-1) 0 var(--space-2);color:var(--fg-1);font-size:var(--fs-200)}
 .ghost-where__words{display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0;list-style:none;font-family:var(--font-mono);font-size:var(--fs-200)}
 .ghost-where__word{padding:.15rem .4rem;border-radius:var(--radius-sm);background:var(--bg-1);color:var(--fg-2)}
 .ghost-where__word--you{background:var(--fg-0);color:var(--bg-0)}
