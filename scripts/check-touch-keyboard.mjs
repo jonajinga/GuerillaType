@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+/* The site's keyboard, typed by touch (plans/touch-keyboard.md):
+   engine/touch-keys.js, engine/virtual-keyboard.js, and
+   keyboards/touch-choice.js.
+
+   A. Without a page: any order of fingers. Letters come in the order the
+      fingers came, none is lost, and none is typed twice.
+   B. In a page, with touches the browser itself makes: a game starts with it,
+      Close is remembered, and a real keyboard makes it step aside.
+   C. Speed, on a processor slowed four times.
+   What each layout's keys are is onscreen-keyboard's to check.
+
+   BASE_URL=http://127.0.0.1:8765 node scripts/check-touch-keyboard.mjs */
+import { createTouchKeys, nearestKey, HOLD_MS } from "../src/assets/js/engine/touch-keys.js";
+import { typingLayers, layoutFits, layoutFor } from "../src/assets/js/engine/keyboard-layers.js";
+import { LAYOUT_LIST } from "../src/assets/js/engine/layouts.js";
+
+let pass = 0, fail = 0;
+const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok ? "  " + (typeof detail === "string" ? detail : JSON.stringify(detail)).slice(0, 600) : ""}`); ok ? pass++ : fail++; };
+const done = () => { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); };
+
+console.log("A. What the fingers mean");
+/* Keys on a line, one every twenty steps, and a clock that is turned by hand. */
+const letter = (c, alts = []) => ({ action: "", base: c, shift: c.toUpperCase(), alts });
+const rig = ({ next = () => null, free = false } = {}) => {
+  const keys = [..."abcdefgh"].map((c) => letter(c, c === "e" ? ["é", "è"] : []));
+  keys.push({ action: "shift" }, { action: "Backspace" }, { action: "layer", to: 0 }, { ...letter("1"), shift: "1" });
+  const at = Object.fromEntries(keys.map((k, i) => [k.action || k.base, i * 20]));
+  let now = 0, n = 0; const due = new Map(), out = [], held = [], row = { list: null, at: null };
+  const T = createTouchKeys({
+    at: (x) => keys[Math.round(x / 20)] || null, altAt: () => row.at, over() {},
+    press: (k) => out.push(k), release: (k) => held.push(k), changed() {}, lit() {}, peek() {},
+    open: (k, list) => { row.list = list; }, close: () => { row.list = null; }, next: () => next(out), free: () => free,
+  }, { after: (ms, f) => { due.set(++n, [now + ms, f]); return n; }, stop: (i) => due.delete(i) });
+  const wait = (ms) => { const end = now + ms; for (;;) { const [i, d] = [...due].filter(([, d]) => d[0] <= end).sort((a, b) => a[1][0] - b[1][0])[0] || []; if (!d) break; due.delete(i); now = d[0]; d[1](); } now = end; };
+  const down = (k, id = 1) => T.down(id, at[k], 0, now), up = (k, id = 1) => T.up(id, at[k], 0), tap = (k, id) => { down(k, id); up(k, id); };
+  return { T, out, held, row, wait, down, up, tap, move: (k, id = 1) => T.move(id, at[k], 0), text: () => out.join("") };
+};
+{
+  const r = rig(); r.down("a", 1); r.down("b", 2); r.up("a", 1); r.down("c", 3); r.up("c", 3); r.up("b", 2);
+  chk(r.text() === "abc" && r.held.join("") === "acb", "thumbs that overlap type in the order they landed, and each key comes up as its own finger lifts", [r.out, r.held]);
+  /* A thousand random hands: as many letters as landings, in their order. */
+  let bad = 0, seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let run = 0; run < 1000; run++) {
+    const q = rig({ next: () => (rnd() < .2 ? "é" : "a") }), want = [], on = [];
+    for (let i = 0; i < 30; i++) {
+      if (on.length && rnd() < .5) { const [k, id] = on.splice(Math.floor(rnd() * on.length), 1)[0]; q.up(k, id); }
+      if (on.length < 5) { const k = "abcdefgh"[Math.floor(rnd() * 8)], id = 100 + i; q.down(k, id); want.push(k); on.push([k, id]); }
+      if (rnd() < .3) q.wait(rnd() * 60);
+    }
+    for (const [k, id] of on) q.up(k, id);
+    if (q.text() !== want.join("") || q.held.length !== want.length || q.T.touching) bad++;
+  }
+  chk(bad === 0, "a thousand runs of one to five fingers lose no letter, add none, and leave no key down", `${bad} went wrong`);
+  const s = rig(); s.down("a"); s.move("c"); s.up("d");
+  chk(s.text() === "a", "a finger that slides after it has landed types its letter once, and no other", s.out);
+  const l = rig(); l.down("a"); l.T.cancel(1); chk(l.text() === "a" && l.held.length === 1, "a touch the browser takes away has still typed, and its key comes up");
+}
+{
+  const r = rig(); r.tap("shift"); r.tap("a"); r.tap("b"); chk(r.text() === "Ab", "Shift tapped holds for one letter", r.text());
+  const c = rig(); c.tap("shift"); c.wait(100); c.tap("shift"); c.tap("a"); c.tap("b"); c.tap("shift"); c.tap("c"); chk(c.text() === "ABc", "tapped twice quickly it stays until it is tapped again", c.text());
+  const o = rig(); o.tap("shift"); o.wait(900); o.tap("shift"); o.tap("a"); chk(o.text() === "a", "and tapped twice slowly it is off again", o.text());
+  const h = rig(); h.down("shift", 1); h.tap("a", 2); h.tap("b", 2); h.up("shift", 1); h.tap("c", 2); chk(h.text() === "ABc", "held, it lasts as long as the finger", h.text());
+  const s = rig(); s.down("shift"); s.move("c"); s.up("c"); s.tap("d"); chk(s.text() === "Cd", "a finger may land on Shift, slide to a letter, and lift", s.text());
+  const p = rig(); p.down("layer"); const was = p.T.state.layer; p.move("1"); p.up("1"); chk(was === 0 && p.text() === "1" && p.T.state.layer === "letters", "and the same from 123, which goes back to the letters", [p.out, p.T.state.layer]);
+  const q = rig(); q.tap("layer"); chk(q.T.state.layer === 0, "123 tapped stays on the numbers");
+}
+{
+  const e = rig({ next: () => "x" }); e.down("e"); const at = e.text(); e.wait(HOLD_MS + 50); e.up("e");
+  chk(at === "e" && e.text() === "e" && !e.row.list, "a letter with accents under it types at once, however long it is held, where the text wants none of them", e.out);
+  const w = rig({ next: () => "é" }); w.down("e"); const early = w.text(); w.wait(HOLD_MS + 20); const list = (w.row.list || []).join(""); w.row.at = "é"; w.up("e");
+  chk(early === "" && list === "eéè" && w.text() === "é" && w.held.length === 1, "where the text wants one, a long press shows them, and the one under the finger is typed", [early, list, w.out]);
+  const t = rig({ next: () => "é" }); t.tap("e"); chk(t.text() === "e", "and a tap types the plain letter, as it would anywhere", t.out);
+  const o = rig({ next: () => "é" }); o.down("e", 1); o.tap("b", 2); o.up("e", 1); chk(o.text() === "eb", "a second finger does not overtake one that waits", o.out);
+  const z = rig({ free: true }); z.down("e"); z.wait(HOLD_MS + 20); z.row.at = "è"; z.up("e"); chk(z.out.join() === "e,Backspace,è", "with no text to keep to, the accent takes the letter's place", z.out);
+  const b = rig(); b.down("Backspace"); b.wait(1000); b.up("Backspace"); const n = b.out.length; b.wait(1000); chk(n > 6 && b.out.length === n, "Backspace held goes on until it is let go", n);
+}
+{
+  const T = typingLayers("qwerty", ""), boxes = T.rows.flatMap((r, y) => r.map((k, x) => ({ k, l: x * 39 + (y ? 20 : 0), r: x * 39 + 39 + (y ? 20 : 0), t: y * 48, b: y * 48 + 48 })));
+  let none = 0; for (let x = -5; x < 400; x += 3) for (let y = -5; y < 200; y += 3) if (!nearestKey(boxes, x, y)) none++;
+  chk(none === 0 && nearestKey(boxes, 2, 70).k.base === "a" && nearestKey(boxes, 388, 70).k.base === "l", "every place on the keys belongs to the nearest one, the ends of a short row too", none);
+  chk(!layoutFits("qwerty", "привет") && layoutFor("привет") === "russian" && layoutFits("qwerty", "café señor"), "a layout with no letters for a text is not offered, and one of its script is found");
+  chk(layoutFor("aàáảãạăằắẳẵặâầấẩẫậ") === "" && layoutFor("한국어") === "" && layoutFor("नमस्ते") === "", "a text whose letters are too many or are put together keeps the device's keyboard");
+  const alone = LAYOUT_LIST.filter((l) => l.id !== "numpad" && typingLayers(l.id, "").rows.some((r) => r.length < 3)).map((l) => l.id);
+  chk(alone.length === 0, "no layout has a row of one or two keys", alone);
+}
+
+const B = process.env.BASE_URL;
+if (!B) { console.log("\nNo BASE_URL: the parts that open the site were left out."); done(); }
+const { chromium } = await import("./lib/gate-browser.mjs");
+const { pageModules } = await import("./lib/page-module.mjs");
+const browser = await chromium.launch(), errors = [];
+const open = async ({ w = 390, h = 844, touch = true, prefs = null, settings = null } = {}) => {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, serviceWorkers: "block" });
+  await pageModules(ctx);
+  const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
+  if (prefs || settings) { await p.goto(B + "/privacy/"); await p.evaluate(async ([a, b]) => { const m = await import(__mod("/assets/js/profiles.js")); m.updateActive((q) => { q.preferences = { ...q.preferences, ...a }; q.settings = { ...q.settings, ...b }; return q; }); }, [prefs, settings]); }
+  const cdp = await ctx.newCDPSession(p);
+  const touchAt = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y, id = 0]) => ({ x, y, id })) });
+  const box = (sel) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }; }, sel);
+  const key = (ch) => box(`#tt-vkbd .vkbd__row [data-k="${ch}"]`);
+  return { p, ctx, cdp, touchAt, box, key, end: () => ctx.close() };
+};
+const kept = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0]);
+const up = (p) => p.evaluate(() => { const k = document.getElementById("tt-vkbd"); return !!k && !k.hidden && k.getBoundingClientRect().height > 100; });
+const play = async (o) => { await o.p.goto(B + "/practice/game/", { waitUntil: "load" }); await o.p.waitForFunction(() => window.__ttGame); if (o.touch !== false) await o.p.tap("#game-start"); else await o.p.click("#game-start"); await o.p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 }); };
+const testReady = async (p, url) => { await p.goto(B + url, { waitUntil: "load" }); await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length && document.querySelector("#tt-vkbd [data-code]"), null, { timeout: 20000 }); };
+
+console.log("\nB. Where it comes up, and how it goes");
+{
+  const o = await open(); await play(o);
+  const first = await o.p.evaluate(() => ({ im: document.getElementById("game-input").getAttribute("inputmode"), ro: document.getElementById("game-input").readOnly, arena: document.getElementById("gx-arena").getBoundingClientRect().bottom, top: document.getElementById("tt-vkbd").getBoundingClientRect().top, locked: document.querySelector(".vkbd__list").disabled }));
+  chk((await up(o.p)) && first.im === "none" && first.ro && Math.abs(first.arena - first.top) <= 1, "a game on a phone starts with it, the phone's own kept closed, and the round ends where it begins", first);
+  chk(first.locked, "during a round its layout cannot be changed");
+  await o.p.tap("#game-pause"); await o.p.waitForFunction(() => !document.querySelector(".vkbd__list").disabled);
+  await o.p.selectOption(".vkbd__list", "dvorak");
+  const d = await o.p.evaluate(() => ({ layout: document.getElementById("tt-vkbd").dataset.layout, n: document.querySelectorAll(".vkbd__list option").length, families: document.querySelectorAll(".vkbd__list optgroup").length, ru: !!document.querySelector('.vkbd__list option[value="russian"]') }));
+  chk(d.layout === "dvorak" && (await kept(o.p)).settings.layout === "dvorak" && d.n > 40 && d.families > 4 && !d.ru, "paused, its name opens the layouts by family, those that can type this round, and the one chosen is drawn and kept", d);
+  await o.p.tap('[data-action="look"]'); const h0 = await o.p.evaluate(() => document.querySelector("#tt-vkbd .vkbd__keys").getBoundingClientRect().height);
+  await o.p.evaluate(() => { const r = document.querySelector(".vkbd__size input"); r.value = "130"; r.dispatchEvent(new Event("input", { bubbles: true })); r.dispatchEvent(new Event("change", { bubbles: true })); });
+  await o.p.tap('.vkbd__form[data-form="left"]');
+  const big = await o.p.evaluate(() => { const k = document.querySelector("#tt-vkbd .vkbd__keys").getBoundingClientRect(), last = document.querySelector('#tt-vkbd [data-action="backspace"]').getBoundingClientRect(); return { h: k.height, right: innerWidth - last.right, arena: Math.round(document.getElementById("gx-arena").getBoundingClientRect().bottom - document.getElementById("tt-vkbd").getBoundingClientRect().top) }; });
+  const look = (await kept(o.p)).preferences;
+  chk(big.h > h0 * 1.2 && big.right > 40 && Math.abs(big.arena) <= 1 && look.touchKeysSize === 130 && look.touchKeysForm === "left", "its size and its side are set there and kept, and the round makes room", { h0, ...big });
+  await o.p.tap("#tt-vkbd .vkbd__close"); const shut = await o.p.evaluate(() => ({ im: document.getElementById("game-input").getAttribute("inputmode"), ro: document.getElementById("game-input").readOnly, way: !document.querySelector("#gx-pause-menu [data-gx-keys]").hidden }));
+  chk(!(await up(o.p)) && shut.im === "text" && !shut.ro && shut.way && (await kept(o.p)).preferences.mobileKeyboard === "off", "Close gives the phone's own back, and the way to return is in sight", shut);
+  await play(o); chk(!(await up(o.p)), "and the next round remembers it");
+  await o.p.tap("#game-pause"); await o.p.tap("#gx-pause-menu [data-gx-keys]"); chk(await up(o.p), "one press brings the site's back");
+  await play(o); chk((await up(o.p)) && (await o.p.evaluate(() => document.querySelector("#gx-start [data-gx-keys]").hidden)), "and it is there for the round after, with nothing left to press");
+  await o.end();
+}
+{
+  const old = await open({ prefs: { mobileKeyboard: false } }); await play(old); chk(await up(old.p), "a profile from before, with a false nobody chose, starts with it too"); await old.end();
+  const real = await open({ prefs: { physicalKeyboard: true } }); await play(real); chk(!(await up(real.p)), "a device said to have a real keyboard does not"); await real.end();
+  const pc = await open({ w: 1280, h: 900, touch: false }); pc.touch = false; await play(pc); chk(!(await up(pc.p)) && !(await pc.p.evaluate(() => performance.getEntriesByType("resource").some((r) => /tapped\.js/.test(r.name)))), "nor does a computer, which loads nothing more for it"); await pc.end();
+}
+{
+  const o = await open(); await testReady(o.p, "/practice/?mode=words&words=50&vkbd=1");
+  const size = await o.box("#tt-vkbd");
+  /* Each thumb lands before the last has lifted. */
+  const text = await o.p.evaluate(() => window.__tt.targetArr.slice(0, 60).join("")), at = {}; for (const c of new Set(text)) at[c] = await o.key(c);
+  const on = []; let i = 0;
+  for (const c of text) { const b = at[c], pt = [b.cx, b.cy, i++ % 4]; on.push(pt); await o.touchAt("touchStart", on); if (on.length > 2) await o.touchAt("touchEnd", [on.shift()]); }
+  while (on.length) await o.touchAt("touchEnd", [on.shift()]);
+  const got = await o.p.evaluate(() => ({ c: window.__tt.cursor, wrong: window.__tt.errors ?? 0, down: document.querySelectorAll("#tt-vkbd .is-down").length, peeks: [...document.querySelectorAll(".vkbd__peek")].filter((x) => !x.hidden).length }));
+  chk(got.c === 60 && got.down === 0 && got.peeks === 0, "60 letters under three overlapping fingers are typed whole, and no key stays down", got);
+  const after = await o.box("#tt-vkbd"); chk(size.h === after.h && size.y === after.y, "typing moves nothing of it");
+  /* Between two keys, off the end of the short row, and under the space bar. */
+  const n0 = await o.p.evaluate(() => { window.__sent = []; document.getElementById("tt-input").addEventListener("keydown", (e) => window.__sent.push(e.key), true); return 0; });
+  const a = await o.key("a"), sp = await o.box("#tt-vkbd .vkbd__key--space"), hit = async (x, y) => { await o.touchAt("touchStart", [[x, y]]); await o.touchAt("touchEnd", [[x, y]]); };
+  await hit(2, a.cy); await hit(sp.cx, sp.y + sp.h + 2); const near = await o.p.evaluate(() => window.__sent.splice(0)); chk(n0 === 0 && near.join() === "a, ", "a touch beside the A is an A, and one under the space bar is a space", near);
+  await o.touchAt("touchStart", [[a.cx, a.cy]]); const peek = await o.p.evaluate(() => { const x = [...document.querySelectorAll(".vkbd__peek")].find((e) => !e.hidden), r = x && x.getBoundingClientRect(), k = document.getElementById("tt-vkbd").getBoundingClientRect(); return x && { t: x.textContent, top: r.top - k.top, left: r.left, right: innerWidth - r.right }; });
+  await o.touchAt("touchEnd", [[a.cx, a.cy]]); const q = await o.key("q"); await o.touchAt("touchStart", [[q.cx, q.cy]]); const top = await o.p.evaluate(() => { const x = [...document.querySelectorAll(".vkbd__peek")].find((e) => !e.hidden).getBoundingClientRect(); return x.top - document.getElementById("tt-vkbd").getBoundingClientRect().top; }); await o.touchAt("touchEnd", [[q.cx, q.cy]]);
+  chk(peek && peek.t === "a" && peek.left >= 0 && peek.right >= 0 && top >= -1, "the letter shows over the thumb, on the screen, and never over the text", { peek, top });
+  await o.p.keyboard.press("k"); await o.p.waitForFunction(() => document.getElementById("tt-vkbd").hidden);
+  const gone = await o.p.evaluate(() => ({ inset: window.__ttBottomInset, last: window.__sent.at(-1), ro: document.getElementById("tt-input").readOnly }));
+  chk(gone.inset === 0 && gone.last === "k" && gone.ro, "a joined keyboard's first key is typed, and the site's steps aside", gone);
+  await o.p.touchscreen.tap(195, 400); chk(await up(o.p), "a tap on the page brings it back"); await o.end();
+}
+{
+  const o = await open({ settings: { language: "es-1k" }, prefs: { mobileKeyboard: "on" } }); await testReady(o.p, "/practice/?mode=words&words=25");
+  chk((await o.p.evaluate(() => window.__ttBottomInset)) > 100 && (await o.p.evaluate(() => document.getElementById("tt-input").readOnly)), "chosen in Settings for everywhere, the test has it"); await o.end();
+  const s = await open({ w: 1024, h: 768, prefs: { mobileKeyboard: "on", touchKeysForm: "split" } }); await testReady(s.p, "/practice/?mode=words&words=25");
+  const halves = await s.p.evaluate(() => ({ t: document.querySelector('#tt-vkbd [data-k="t"]').getBoundingClientRect().right, y: document.querySelector('#tt-vkbd [data-k="y"]').getBoundingClientRect().left, spaces: document.querySelectorAll("#tt-vkbd .vkbd__key--space").length, over: document.documentElement.scrollWidth - innerWidth }));
+  chk(halves.y - halves.t > 200 && halves.spaces === 2 && halves.over <= 0, "on a tablet it splits for two thumbs, a space bar for each", halves); await s.end();
+  for (const [w, h] of [[320, 568], [844, 390], [820, 1180]]) {
+    const v = await open({ w, h, prefs: { mobileKeyboard: "on" } }); await testReady(v.p, "/practice/?mode=words&words=25");
+    const m = await v.p.evaluate(() => { const k = [...document.querySelectorAll("#tt-vkbd .vkbd__row [data-code]")].map((e) => e.getBoundingClientRect()), b = document.getElementById("tt-vkbd").getBoundingClientRect(); return { w: Math.min(...k.map((r) => r.width)), h: Math.min(...k.map((r) => r.height)), share: b.height / innerHeight, over: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll("#tt-vkbd .vkbd__cap")].filter((e) => e.scrollWidth > e.clientWidth + 1).length }; });
+    chk(m.w >= 28 && m.h >= 28 && m.share <= .45 && m.over <= 0 && m.cut === 0, `${w} by ${h}: keys a thumb can hit, under half the screen, and no name cut`, m); await v.end();
+  }
+}
+
+console.log("\nC. How soon a key is on the screen");
+{
+  const o = await open(); await testReady(o.p, "/practice/?mode=words&words=50&vkbd=1"); await o.cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  /* What the page does with a touch, first listener to last, and the first frame after it. The browser's own
+     delivery of the touch comes before that and is the machine's, so it is told and not judged. */
+  await o.p.evaluate(() => {
+    window.__took = []; let x = null;
+    addEventListener("pointerdown", (e) => { x = { came: performance.now() - e.timeStamp, at: performance.now(), c: window.__tt.cursor }; }, true);
+    addEventListener("pointerdown", (e) => { const y = x; y.work = performance.now() - y.at; requestAnimationFrame(() => { y.typed = window.__tt.cursor - y.c; y.all = performance.now() - e.timeStamp; window.__took.push(y); }); });
+  });
+  const text = await o.p.evaluate(() => window.__tt.targetArr.slice(0, 40).join(""));
+  for (const c of text) { const b = await o.key(c); await o.touchAt("touchStart", [[b.cx, b.cy]]); await o.p.waitForTimeout(40); await o.touchAt("touchEnd", [[b.cx, b.cy]]); await o.p.waitForTimeout(60); }
+  const t = (await o.p.evaluate(() => window.__took)), mid = (k) => { const a = t.slice(4).map((x) => x[k]).sort((a, b) => a - b); return a[Math.floor(a.length / 2)]; };
+  chk(t.length === 40 && t.every((x) => x.typed === 1) && mid("work") < 8, `on a phone slowed four times every letter is in the very next frame, and the page takes half a frame for it at most (${mid("work").toFixed(1)} ms; ${mid("all").toFixed(0)} ms from the touch, the browser's part included)`, t.map((x) => [x.typed, Math.round(x.work), Math.round(x.all)]));
+  /* Nothing on the keys but their place moves over time: what fades is painted at the next letter's expense. */
+  const fades = await o.p.evaluate(() => [...document.querySelectorAll("#tt-vkbd .vkbd__cap")].map((e) => getComputedStyle(e).transitionProperty).filter((x) => !/^(transform|all)$/.test(x) || x === "all"));
+  chk(fades.length === 0, "only a key's place moves over time", fades.slice(0, 3)); await o.end();
+}
+chk(errors.length === 0, "no page threw an error", errors.slice(0, 4));
+await browser.close();
+done();

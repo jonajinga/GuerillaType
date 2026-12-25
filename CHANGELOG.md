@@ -9,6 +9,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The typing is a small script in the page, so the site's engine is not loaded, and a run here is not kept yet. With scripts off, the words, the picture, and the links are all there. For one second after a line ends no key does anything.
 - The gate `welcome` holds it: the first key with every script held back, the first paint, the words, the shift, the bytes, and the scripts beside those of `/` and `/about/` on a slowed phone, the time from a key to the screen, the words on the first screen, and motion off.
 
+## Release tba (touch-keyboard): The site's keyboard comes up first in the games (2026-12-25)
+
+- `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.
+- The keys are no longer drawn again at each Shift. A browser loses a finger whose key is taken out of the page, and a second thumb's letter went with it.
+- `mobileKeyboard` is "auto", "on", or "off" (`util/tap-choice.js`). The false every profile was made with reads as "auto", which `keyboards/touch-choice.js` turns into the site's keyboard in the games on a touch screen. Settings shows a list in place of the switch, with the same id.
+- The caps' colors change at once. Their fades were painted at every frame on the thread the next letter waits for, and doubled the wait on a phone slowed four times.
+- Arabic, Persian, Urdu, and Hebrew had an empty letter layer, since a letter was told by its capital. A layout's one or two letters from the number row have keys where a row has room.
+- Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
+
 ## Release 956: the test comes first (2026-12-25)
 
 - The owner's yes to the quality review's question: no announcement is shown until a run has been finished in this browser, so the first thing a newcomer meets is the test. It is read from the kept text before the first paint, so nothing moves.

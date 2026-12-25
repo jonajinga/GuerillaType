@@ -986,9 +986,9 @@ await category("Keyboard", async () => {
   } });
   {
     await openSettings(); await settle();
-    chk(await controlValue("pref-mobileKeyboard") === false && !(await rowChanged("pref-mobileKeyboard")), "Typing keyboard shows off by default, as the practice page has it");
+    chk(await controlValue("pref-mobileKeyboard") === "auto" && !(await rowChanged("pref-mobileKeyboard")), "Typing keyboard starts at the site's in games, as the games and the practice page have it");
   }
-  await setting("Typing keyboard", "pref-mobileKeyboard", { click: true }, { path: "p.mobileKeyboard", value: true, effect: async () => {
+  await setting("Typing keyboard", "pref-mobileKeyboard", { pick: "on" }, { path: "p.mobileKeyboard", value: "on", effect: async () => {
     const store = await page.evaluate(() => localStorage.getItem("tt:profiles"));
     const phone = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, userAgent: PHONE_UA, serviceWorkers: "block" });
     const p = await phone.newPage();
@@ -1201,7 +1201,7 @@ await category("Profiles", async () => {
     ["set-caret", { pick: "block" }], ["set-smooth-caret", { click: true }], ["pref-caretSmoothSpeed", { pick: "medium" }], ["pref-soundTheme", { pick: "pop" }],
     ["pref-errorSound", { pick: "tick" }], ["pref-soundVolume", { slide: 80 }], ["pref-timeWarning", { pick: "10" }], ["pref-haptics", { click: true }],
     ["pref-showVirtualKeyboard", { click: true }], ["pref-keyboardMode", { pick: "react" }], ["pref-keyboardSize", { slide: 70 }], ["pref-keyboardFingerColors", { click: true }],
-    ["pref-mobileKeyboard", { click: true }], ["pref-autoAdvance-quote", { click: true }], ["pref-readAloud", { pick: "results" }], ["pref-singleKeyShortcutsOff", { click: true }],
+    ["pref-mobileKeyboard", { pick: "on" }], ["pref-autoAdvance-quote", { click: true }], ["pref-readAloud", { pick: "results" }], ["pref-singleKeyShortcutsOff", { click: true }],
     ["pref-background", { pick: "twilight" }],
   ];
   for (const [id, how] of all) await change(id, how);

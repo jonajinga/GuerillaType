@@ -130,7 +130,7 @@ export const DEFAULTS = {
   "pref-keyboardLayout": "",
   "pref-keyboardLabels": "fading",   // since release 312 (profiles.js, ON_BY_DEFAULT)
   "pref-keyboardKeys": "numbers",
-  "pref-mobileKeyboard": false,
+  "pref-mobileKeyboard": "auto",
   "pref-keyboardFingerColors": true,
   "pref-keyboardStill": false,
   "pref-motion": true,
@@ -445,7 +445,7 @@ export const KEYWORDS = {
   "pref-keyboardLabels": "keymap legend labels blank uppercase capitals lowercase shift fading fade learned mastery",
   "pref-motion": "motion animation animations transitions reduce reduced fade slide still effects moving accessibility",
   "pref-keyboardStill": "reduce motion reduced still shake animation mistakes keymap virtual keyboard",
-  "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard typing keyboard tap dvorak colemak layout custom keyboard",
+  "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard typing keyboard tap split one hand dvorak colemak layout custom keyboard",
   "pref-physicalKeyboard": "tablet ipad bluetooth keyboard",
   "pref-soundMuted": "mute unmute silence silent quiet sound off on audio",
   "pref-soundTheme": "sound click audio noise",

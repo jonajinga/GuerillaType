@@ -1728,10 +1728,15 @@ const KEYBOARD = {
         },
         "pref-mobileKeyboard": {
           label: "Typing keyboard",
-          shortLabel: "Type on it by touch",
-          hint: "Tap the keys of the site's own keyboard, in the layout chosen above, instead of your phone's or tablet's keyboard: practice Dvorak, Colemak or a language yours lacks. Hold a key for its accented letters. Close, above its keys, brings your own keyboard back. It starts off, on a computer too.",
+          shortLabel: "Keys you tap",
+          hint: "The keys you tap on a phone or tablet: the site's own keyboard, in the layout chosen above, or your device's. The site's comes up first in the games. Above its keys are the layout, the size and shape, and Close, which brings your own back.",
           guide: "keyboard-settings",
           oldNames: [],
+          choices: [
+            { value: "auto", label: "The site's, in games", short: "In games" },
+            { value: "on", label: "The site's, everywhere", short: "Everywhere" },
+            { value: "off", label: "Your device's own", short: "Your own" },
+          ],
         },
       },
     },

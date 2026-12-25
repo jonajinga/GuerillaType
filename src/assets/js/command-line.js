@@ -29,6 +29,7 @@
    a test, restarting and repeating are the person's own call and act at
    once. */
 
+import { tapChoice } from "./util/tap-choice.js";
 import { getActive, liveSpeedOn, testConfig, NO_ROOM_MESSAGE, readingOnce } from "./profiles.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, cursorChoice, isDepotCursor, writeStopOnError, writeAutoAdvance } from "./util/pref-write.js";
 import { chooseTheme } from "./util/theme-choose.js";
@@ -325,6 +326,7 @@ function writerFor(row) {
     /* Highlight was a switch; an old profile's true reads as the
        current word (util/text-look.js). */
     if (pref === "highlightWord") return plain(pref, () => highlightOf(prefs().highlightWord));
+    if (pref === "mobileKeyboard") return plain(pref, () => tapChoice(prefs().mobileKeyboard));
     if (/^keyboard(Shape|Labels|Keys)$/.test(pref)) {
       return plain(pref, () => {
         const v = prefs()[pref];

@@ -349,7 +349,9 @@ function label() {
   highlightNextKey(nextCh);
 }
 function measure() {
+  const of = host.getBoundingClientRect();
   boxes = keys.map((k) => { const r = k.el.getBoundingClientRect(); return { k, l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+  boxes.of = of; boxes.wide = innerWidth >= 700;
   return boxes;
 }
 
@@ -357,18 +359,19 @@ function measure() {
    thumb covers the key. One for each finger, moved and never made anew. */
 function peek(k, id) {
   let p = peeks.get(id);
-  if (!k || k.base === " " || !touchNow || innerWidth >= 700) { if (p) p.hidden = true; return; }
+  if (!k || k.base === " " || !touchNow || (boxes || measure()).wide) { if (p) p.hidden = true; return; }
   if (!p) {
     p = [...peeks.values()].find((x) => x.hidden);
     if (p) for (const [n, v] of peeks) if (v === p) peeks.delete(n);
     if (!p) { p = document.createElement("span"); p.className = "vkbd__peek"; p.setAttribute("aria-hidden", "true"); host.append(p); }
     peeks.set(id, p);
   }
-  const b = (boxes || measure()).find((x) => x.k === k), h = host.getBoundingClientRect();
+  const b = boxes.find((x) => x.k === k), h = boxes.of;
   if (!b) return;
-  const w = Math.max(44, b.r - b.l + 10), x = Math.min(h.width - w - 2, Math.max(2, (b.l + b.r) / 2 - h.left - w / 2));
-  p.textContent = charOf(k, T.state.shift);
-  p.style.cssText = `width:${w}px;left:${x}px;top:${b.t - h.top}px`;
+  const w = Math.max(44, b.r - b.l + 10), x = Math.min(h.width - w - 2, Math.max(2, (b.l + b.r) / 2 - h.left - w / 2)), ch = charOf(k, T.state.shift);
+  /* No size is asked for here: the page would be laid out for it in the middle of a tap. */
+  if (p.textContent !== ch) p.textContent = ch;
+  p.style.width = `${w}px`; p.style.transform = `translate(${x}px,${b.t - h.top}px)`;
   p.hidden = false;
 }
 

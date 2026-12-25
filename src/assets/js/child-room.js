@@ -34,7 +34,7 @@ export async function addChild({ name, from = null }) {
     child = newProfile(name);
     /* The keyboard is the computer's, whoever sits at it. */
     child.settings.layout = me.settings.layout;
-    for (const k of ["layoutEmulate", "physicalKeyboard", "keyboardLayout"]) child.preferences[k] = me.preferences[k];
+    for (const k of ["layoutEmulate", "physicalKeyboard", "keyboardLayout", "mobileKeyboard", "touchKeysSize", "touchKeysForm"]) child.preferences[k] = me.preferences[k];
   }
   child = { ...child, name: name || child.name, nameAt: new Date().toISOString(), sync: { mode: "local" } };
   const aside = (await readAside("child")) || { keys: {} };

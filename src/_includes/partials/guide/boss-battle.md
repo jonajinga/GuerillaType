@@ -60,7 +60,7 @@ Every third word or so the boss winds up, and waits. Finish your word without a 
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). A wrong key is counted and not typed, and it breaks your combo. The keyboard's Return key clears what you typed of a word, your own or the guard word, and the bar keeps filling. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. A wrong key is counted and not typed, and it breaks your combo. The keyboard's Return key clears what you typed of a word, your own or the guard word, and the bar keeps filling. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. A wrong key is counted and not typed, and it breaks your combo. <kbd>Backspace</kbd> takes back your last letter, and <kbd>Enter</kbd> clears what you typed of a word, your own or the guard word, and the bar keeps filling. <kbd>Escape</kbd> pauses, and so does leaving the window.

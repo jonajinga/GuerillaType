@@ -7,6 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
+import { tapChoice } from "../util/tap-choice.js";
 import { storyOfPicture, addressOf } from "../games/light-day.js";
 import { childsPlace, dbName, NOT_HERE, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";
@@ -388,7 +389,6 @@ export async function mountSettings({ signal } = {}) {
     "oppositeShift", "britishSpelling",
     "layoutEmulate",   // M7b: type through the selected layout's key map
     "showVirtualKeyboard", "keyboardFingerColors", "keyboardStill", "keyboardHidden", "plainKeyboard",
-    "mobileKeyboard",
     "showTicker", "hideUI", "hideToolbar", "autoScroll",
     /* Auto-advance group. Not part of the per-mode autoAdvance map
        below: it is one answer about this device, and the practice page
@@ -448,6 +448,8 @@ export async function mountSettings({ signal } = {}) {
     "readAloud",
     /* Spoken words (a11y/speech.js) and the hand guide (viz/hand-guide.js). */
     "speech", "handGuide",
+    /* The keyboard tapped on this device (keyboards/touch-choice.js). */
+    "mobileKeyboard",
     /* Random theme after each run (theme-auto.js): "off" until chosen. */
     "randomTheme",
     /* The background picture, its dimming and its blur (look.js), and a
@@ -558,9 +560,7 @@ export async function mountSettings({ signal } = {}) {
     const p = getActive();
     const prefs = p.preferences || {};
     // Preferences that default to ON instead of OFF when undefined.
-    // Each is true unless explicitly set to false in the profile. The
-    // tap-to-type keyboard is not one: the practice page draws it only
-    // when it is set true, so the switch showed on while it was off.
+    // Each is true unless explicitly set to false in the profile.
     const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "bestSound", "saveResults", "resultsJump", "recentSearches", "crowdGhosts", "helpButton", "askCoach", "focusBlur", "soundRelease", "gameSounds", "gameMusic", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
@@ -577,7 +577,7 @@ export async function mountSettings({ signal } = {}) {
       /* A cover chosen as the background: its option first (the list of
          covers comes later, background-picker.js). */
       if (k === "background" && el && prefs[k]) ensureBackgroundOption(el, prefs[k]);
-      if (el && prefs[k]) el.value = prefs[k];
+      if (el && prefs[k]) el.value = k === "mobileKeyboard" ? tapChoice(prefs[k]) : prefs[k];
     });
     PREF_NUMBERS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);

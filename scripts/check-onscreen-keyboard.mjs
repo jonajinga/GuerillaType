@@ -575,7 +575,7 @@ console.log("E. The typing keyboard");
   chk(qw.rows[0].find((k) => k.base === "e").alts.includes("é") && ["“", "”", "—", "£"].every((c) => qw.reach(c) && typeof qw.reach(c).layer === "number")
       && qw.reach("é").alt && qw.reach("É") && qw.reach("É").shift, "E. an accented letter goes under its base letter's long press; a symbol the layout lacks goes on a page", JSON.stringify(qw.reach("“")));
 
-  /* Off by default. */
+  /* Not in the test until it is chosen (keyboards/touch-choice.js); the games start with it (touch-keyboard). */
   {
     const ctx = await touchCtx(390, 844);
     const p = await newPage(ctx);
@@ -584,13 +584,13 @@ console.log("E. The typing keyboard");
     const off = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), im: document.getElementById("tt-input").getAttribute("inputmode") }));
     await p.goto(BASE + "/settings/");
     await settingsReady(p);
-    const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").checked, name: document.getElementById("pref-mobileKeyboard-name").textContent, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
-    chk(!off.kb && off.im !== "none" && !row.on && !row.changed, "E. off by default: no typing keyboard, the phone's own keyboard, and Settings shows it off", JSON.stringify({ off, row }));
+    const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").value, name: document.getElementById("pref-mobileKeyboard-name").textContent, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
+    chk(!off.kb && off.im !== "none" && row.on === "auto" && !row.changed, "E. the test starts with the phone's own keyboard, and Settings says the site's is for games", JSON.stringify({ off, row }));
     /* Turned on in Settings. */
-    await p.click("label:has(#pref-mobileKeyboard)");
+    await p.selectOption("#pref-mobileKeyboard", "on");
     await p.waitForTimeout(250);
     const on = await p.evaluate(() => ({ pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}") }));
-    chk(on.pref === true && on.ft.tk === 1, "E. Settings turns it on, and tells the first paint", JSON.stringify(on));
+    chk(on.pref === "on" && on.ft.tk === 1, "E. Settings turns it on, and tells the first paint", JSON.stringify(on));
 
     /* A text of your own, a parable with its moral: capitals, digits,
        symbols, accents and a second paragraph. */
@@ -725,7 +725,7 @@ console.log("E. The typing keyboard");
     await p.tap("#tt-vkbd .vkbd__close");
     await p.waitForTimeout(300);
     const closed = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard, im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").readOnly, active: document.activeElement && document.activeElement.id, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}").tk }));
-    chk(!closed.kb && closed.pref === false && closed.im === "text" && !closed.ro && closed.active === "tt-input" && !closed.ft, "E. Close switches back in one tap: the keyboard goes, the choice is saved, and the input, focused inside the tap, asks for the phone's keyboard", JSON.stringify(closed));
+    chk(!closed.kb && closed.pref === "off" && closed.im === "text" && !closed.ro && closed.active === "tt-input" && !closed.ft, "E. Close switches back in one tap: the keyboard goes, the choice is saved, and the input, focused inside the tap, asks for the phone's keyboard", JSON.stringify(closed));
     /* Turned back on (in Settings; Quick settings did it from the test
        until 13 November 2026), the next test is drawn with it. */
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.mobileKeyboard = true; return pr; }); });
