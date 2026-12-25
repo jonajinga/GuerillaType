@@ -13,13 +13,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## A picture at an address of its own (2026-12-25)
 
-- Release 3 of `plans/avatar-engine.md`, its first half: `GET /u/:handle/picture.svg` on the account service answers with the picture a public profile shows, with what it wears, as one SVG. It is the first thing drawn by the one call (`lib/og/look.js`), and the tests hold it to the byte against what the site draws.
-- Who is shown is exactly who `GET /u/:handle` shows: an account whose public profile is on. A profile that is off, a handle that is nobody's, a choice of No picture, and a picture that is a background or a cover all answer 404, and cannot be told apart. What is worn shows only while Show what I wear is on and the account holds the thing. A child's place has no account, so nothing of one is here.
-- A picture in an `<img>` cannot follow the site's theme, so it is drawn on its own paper disc in the light theme's ink, or the dark one's with `?theme=dark`; `?size=` from 16 to 512. A country flag is left out, since its cloth is a file an `<img>` may not load.
-- The answer carries a tag made from the look. An address that names it (`?v=`) may be kept for a year; any other for five minutes. Cloudflare keeps no copy at its edge, so a profile turned off stops being answered at once.
-- Three queries at most and no migration. The service's bundle grew from 2,437 to 2,553 KiB compressed, since it now carries the drawings of worn things; the ceiling is 2,800.
-- No page links to it yet, so there is no public entry, and the privacy page is as it was: the picture is the one the public profile already shows, under the same switch. Whether the privacy page should name the address is put to the owner.
-- Not in this release: a PNG, which a link preview needs. Drawing one for each request is beyond the free plan. What can be had: the 630 heads drawn once at build time, without what is worn. That is put to the coordinating session before it is built.
+- Release 3 of `plans/avatar-engine.md`, its first half: `/u/<handle>/picture.svg` answers with the picture a public profile shows, with what it wears, as one SVG, drawn by the site's own code and held to the byte against what the pages draw.
+- Where it lives. It was first built as a route of the account service, which then had to carry the drawings of every worn thing: 116 KiB compressed of a bundle with 363 left under its ceiling. The coordinating session asked for 40 or less. It now lives in the site's own Function beside the profile page (`functions/u/[[handle]].js`, `lib/og/u-picture.js`) and costs the account service nothing: the public profile's answer already names the picture and what is worn and held, so no route was needed at all. The account service is as it is on the train.
+- The figures, each bundled and compressed: the whole catalog of worn drawings, 93 KiB; the drawing code with the one call and the body's modules, 34; the drawing code alone, 20. The Function takes the last, and reads each thing worn from its own file among the site's assets (`/assets/js/og/depot-items/<id>.js`), a few at most. A thing whose file cannot be read is left off.
+- Who is shown is exactly who the public profile shows, because this reads that very answer. A profile that is off, a handle that is nobody's, No picture, and a background or a cover all give the same 404. What is worn shows only while Show what I wear is on and the account holds the thing. A child's place has no account, so nothing of one is here.
+- A picture in an `<img>` cannot follow the site's theme, so it is drawn on its own paper in the light theme's ink, or the dark one's with `?theme=dark`; `?size=` from 16 to 512. A country flag is left out, since its cloth is a file an `<img>` may not load.
+- The answer carries a tag made from what is drawn. An address that names it (`?v=`) may be kept for a year; any other for five minutes.
+- `picture-address` holds all of it, and runs the Function with stand-ins for the assets and the account service. `share-page` lets the Function import the five plain modules it needs, none of which holds a drawing of a worn thing.
+- The privacy page says nothing new: the picture is the one the public profile already shows, under the same switch.
+- Not in this release: Your picture offering the address to copy and the picture as a file; and the heads as PNG for link previews, on the data host.
 
 ## One record of a look, one order of layers, one call (2026-12-25)
 

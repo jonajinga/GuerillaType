@@ -8,7 +8,6 @@ import * as place from "./auth/place.js";
 import * as sync from "./sync/routes.js";
 import * as keep from "./sync/keep.js";
 import * as profile from "./profile/routes.js";
-import { getPicture } from "./profile/picture.js";
 import * as lb from "./lb/routes.js";
 import * as lbHub from "./lb/hub.js";
 import * as lbReview from "./lb/review.js";
@@ -180,9 +179,6 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/me/worn") return worn.putWorn(request, env, ctx);
   // The rank this browser has kept, folded into the account's (phase 2 of plans/ranks-and-honors.md). See src/social/ranks.ts.
   if (m === "PUT" && pathname === "/me/rank") return putMyRank(request, env, ctx);
-  // A person's picture at an address of its own. See src/profile/picture.ts.
-  const uPic = match(pathname, "/u/:handle/picture.svg");
-  if (uPic && m === "GET") return getPicture(request, env, uPic.handle!);
   const u = match(pathname, "/u/:handle");
   if (u && m === "GET") return profile.getPublicProfile(request, env, u.handle!);
 

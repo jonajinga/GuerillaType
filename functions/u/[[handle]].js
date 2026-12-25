@@ -34,11 +34,18 @@
  * by others"; the privacy page says so). Every other answer, a missing
  * profile or one this could not fetch, is noindex.
  *
- * Imports: lib/og/u-meta.js only. scripts/check-share-page.mjs walks
+ * /u/<handle>/picture.svg is the picture of that person at an address of
+ * its own (lib/og/u-picture.js, which says who is shown and why): the
+ * same answer from the account API, drawn here as one SVG. Each thing
+ * worn is read from its own file among the assets of the site, so
+ * neither this bundle nor the account service carries the drawings.
+ *
+ * Imports: lib/og/u-meta.js and lib/og/u-picture.js. scripts/check-share-page.mjs walks
  * everything under functions/ and refuses any import outside its
  * allowlist; see the note at the top of functions/og/[[path]].js.
  */
 import { uMeta, pageData, handleFromPath } from "../../lib/og/u-meta.js";
+import { PICTURE_PATH_RE, pictureHandle, pictureParts, pictureAnswer, pictureNotFound, itemFile, itemFromFile } from "../../lib/og/u-picture.js";
 
 const esc = (s) => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/"/g, "&quot;")
@@ -79,9 +86,45 @@ async function siteNotFound(env, url) {
   return new Response(body, { status: 404, headers: headersFor(404, "public, max-age=300") });
 }
 
+/* The picture at its address. The shell is fetched only for the address
+   of the API, as the page does. */
+const LATER = () => new Response("The picture can't be drawn now. Try again later.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+async function picture(request, env, url) {
+  const answer = (a) => new Response(a.body, { status: a.status, headers: a.headers });
+  const handle = pictureHandle(url.pathname);
+  if (!handle) return answer(pictureNotFound());
+  let api = null;
+  try {
+    const shell = await env.ASSETS.fetch(new Request(new URL("/u/", url.origin).toString()));
+    if (shell && shell.ok) api = apiOf(await shell.text());
+  } catch { api = null; }
+  if (!api) return answer(pictureNotFound());
+  let data = null;
+  try {
+    const r = await fetch(`${api}/u/${encodeURIComponent(handle)}`, { headers: { Accept: "application/json" } });
+    if (r.ok) data = await r.json();
+    else if (r.status !== 404) return LATER();
+  } catch {
+    return LATER();
+  }
+  const parts = pictureParts(data);
+  const art = new Map();
+  if (parts) {
+    await Promise.all(parts.worn.map(async (id) => {
+      try {
+        const r = await env.ASSETS.fetch(new Request(new URL(itemFile(id), url.origin).toString()));
+        const a = r && r.ok ? itemFromFile(await r.text()) : null;
+        if (a) art.set(id, a);
+      } catch { /* the thing is left off */ }
+    }));
+  }
+  return answer(pictureAnswer(parts, { search: url.searchParams, artOf: (id) => art.get(id) || null, ifNone: request.headers.get("If-None-Match") || "" }));
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
+  if (PICTURE_PATH_RE.test(url.pathname)) return picture(request, env, url);
 
   let res;
   try {
