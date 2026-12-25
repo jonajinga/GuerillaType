@@ -268,7 +268,9 @@ if (ONLY !== "short") {
   /* The first part and the twenty-first, both at the place chosen: one place
      costs more to draw than another, and this is about time, not places. */
   /* The memory is held to the same 18 minutes once every place has been seen:
-     in the first round each new place adds its own drawing and sentences. */
+     in the first round each new place adds its own drawing and sentences,
+     and a reading in the first seconds came before fifteen of the sixteen had
+     loaded, so it told of the places and not of what a long show keeps. */
   const a = await look(0.2), round = await look(17), b = await look(20.1), late = await look(35);
   chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part >= 18, "the show is still going after twenty minutes", JSON.stringify([a, b]));
   chk(b.most <= Math.max(4, a.most * 1.5) && b.half <= Math.max(2, a.half * 1.5), "a frame's work at the end is what it was near the start", `median ${a.half} and ${b.half} ms, 95th ${a.most} and ${b.most} ms`);

@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 939: six more places for a show (2026-12-24)
+## Release 940: six more places for a show (2026-12-25)
 
 - Desert arches, under the reef, northern lights, lighthouse in a storm, over Jupiter, and Saturn's rings, so Fireworks has sixteen places. The owner asked for "many many more backgrounds", with "things like the moon, mars, other planets".
 - Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
@@ -11,16 +11,25 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - For hands near 300 words a minute, in every place: the more there is in the sky, the fainter, smaller and shorter each shell (`up` in games/fireworks-show.js), and the finale's rockets count toward it. Three shows on a 768 px stage had three flashes in a second; the aim is two.
 - `fireworks-endless` holds the memory over 18 minutes once all sixteen places have been seen.
 
+## Release 939: signing in starts at once (2026-12-25)
+
+- The check that a person is signing in began when the email field was chosen. A person who chose it before the page's code had come never started it, and the button stayed shut. It now begins at once when the field already has the focus (`src/assets/js/pages/account-panel.js`).
+
+## One way to say a thing (2026-12-24)
+
+- The words of the interface had passed their ceiling with the new games. About twenty sentences that were said in two or more ways are said in one: a file that could not be read, a full browser, a link to something gone, the eight achievements for every mode of a game, the way on to the next part, and the notes of the readers and the Ciphers.
+- The languages at the foot of the drills are one list on every page, with the page's own language marked and not a link.
+
 ## Release 886f: the Fireworks show played again (2026-12-24)
 
 - Watch it again played three acts back in 13 seconds with every shell in them, which for a quick show is twenty and more in a second. Now it picks one for every 0.36 s: the greatest, of another kind than the two before it, and a word in lights as soon as the last has gone, so that each word can be read. The finale is whole (`digest` in games/fireworks.js).
 - In the show itself, for hands past about 200 words a minute: a line's piece on the ground is left out when it would wait more than two seconds for the one before it, where a queue of them had burned on into the finale; a shell in a great rush is fainter; and rockets past nine in a second are smaller.
 - Gate: `fireworks-flash` counts the show played again (a last word, `again`), the three seconds of the count down, and a show at 220 words a minute. `SHOWS=all` goes up to 300.
 
-## One way to say a thing (2026-12-24)
+## Release 886e: Fireworks with less motion is calmer (2026-12-24)
 
-- The words of the interface had passed their ceiling with the new games. About twenty sentences that were said in two or more ways are said in one: a file that could not be read, a full browser, a link to something gone, the eight achievements for every mode of a game, the way on to the next part, and the notes of the readers and the Ciphers.
-- The languages at the foot of the drills are one list on every page, with the page's own language marked and not a link.
+- With less motion each word, and each right key of the finale, puts up a still picture in the place of the last. Now a picture stands for 0.7 s, and what is typed sooner is in the next one, so quick hands no longer change the sky many times in a second (`still` in games/fireworks-stage.js).
+- Gate: `fireworks-flash` counts that view too (a sixth word, `calm`), at 220 wpm in its own run. It also holds that the first picture comes at once, that none waits longer than 0.75 s, and that the finale's is shown.
 
 ## Release 938: Coming to Light (2026-12-24)
 
@@ -369,11 +378,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
-## Release 886e: Fireworks with less motion is calmer (2026-12-24)
-
-- With less motion each word, and each right key of the finale, puts up a still picture in the place of the last. Now a picture stands for 0.7 s, and what is typed sooner is in the next one, so quick hands no longer change the sky many times in a second (`still` in games/fireworks-stage.js).
-- Gate: `fireworks-flash` counts that view too (a sixth word, `calm`), at 220 wpm in its own run. It also holds that the first picture comes at once, that none waits longer than 0.75 s, and that the finale's is shown.
-
 ## The sentence at the foot of every page is shorter (2026-12-24)
 
 - The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.

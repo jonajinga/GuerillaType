@@ -1,8 +1,9 @@
 ---
 release: 939
-date: 2026-12-24
+date: 2026-12-25
 order: 979
-title: "Fireworks under the sea and over Jupiter"
-labels: [games]
+accounts: true
+title: "Signing in starts at once"
+labels: [profiles]
 ---
-- New: Six more places for a Fireworks show: desert arches, under the reef, the northern lights, a lighthouse in a storm, over Jupiter, and Saturn's rings. Each has sentences of its own to type.
+- Fixed: The check that you are a person now starts even if you choose the email field while the page is still loading.
