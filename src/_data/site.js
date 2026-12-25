@@ -1,4 +1,4 @@
-import { dataOrigin, dataVersion } from "../../lib/data-origin.js";
+import { dataOrigin, dataVersion, HEAD_PICTURES_ON } from "../../lib/data-origin.js";
 import { GAME_SOUNDS } from "../assets/js/games/sounds-on.js";
 import { FLAG_WPM, WORKS_LONG_CAP, WORKS_SHORT_CAP, SESSIONS_CAP, MISSED_WORDS_CAP } from "../assets/js/engine/limits.js";
 import { ROOMS_ON } from "../../scripts/lib/rooms-switch.mjs";
@@ -157,9 +157,10 @@ const site = {
     get v() { return dataVersion(); },
     /* Whether the heads' pictures for link previews are on the data host
        (lib/og/head-picture.js; scripts/head-pictures.mjs draws them and
-       r2-sync sends them). Said by the build that knows: GT_HEAD_PICTURES=1.
-       Unset, a public profile's preview shows the site's card. */
-    heads: process.env.GT_HEAD_PICTURES === "1",
+       r2-sync sends them): a constant in lib/data-origin.js, and only in a
+       build that names a data host. Otherwise a public profile's preview
+       shows the site's card. */
+    heads: HEAD_PICTURES_ON && !!dataOrigin(),
   },
 };
 

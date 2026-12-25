@@ -9,8 +9,9 @@
      3. A public profile's preview names the person's head only where the
         build says the heads are on the data host and the picture is a
         drawing; in every other case it is the site's card, as before.
-     4. The build says so only when it is told (GT_HEAD_PICTURES=1), and
-        the page's Function reads it from the page.
+     4. The build says so by one constant in the repository
+        (lib/data-origin.js, HEAD_PICTURES_ON), and only where it names a
+        data host; the page's Function reads it from the page.
      5. The files are no part of the repository or of the built site; where
         they have been drawn here, there is one for every name.
 
@@ -21,7 +22,7 @@ import { join, resolve } from "node:path";
 import { HEADS_DIR, HEAD_CARD, headCardSvg, headPictureName, headPictureUrl } from "../lib/og/head-picture.js";
 import { headPictureIds, drawHeadPicture } from "./head-pictures.mjs";
 import { uMeta, DEFAULT_IMAGE } from "../lib/og/u-meta.js";
-import { LIBRARY_ROOT, LIBRARY_DIR } from "../lib/data-origin.js";
+import { LIBRARY_ROOT, LIBRARY_DIR, HEAD_PICTURES_ON, DATA_HOST } from "../lib/data-origin.js";
 
 const ROOT = resolve(".");
 let pass = 0, fail = 0;
@@ -70,7 +71,8 @@ console.log("\n3. A public profile's preview");
 
 console.log("\n4. The build says so only when it is told");
 {
-  chk(/heads: process\.env\.GT_HEAD_PICTURES === "1"/.test(read("src/_data/site.js")), "the site's data says the heads are there only with GT_HEAD_PICTURES=1");
+  chk(/heads: HEAD_PICTURES_ON && !!dataOrigin\(\)/.test(read("src/_data/site.js")) && /^export const HEAD_PICTURES_ON = (true|false);$/m.test(read("lib/data-origin.js")), "the site's data says the heads are there by one constant beside the data host's own, and only in a build that names a data host");
+  chk(typeof HEAD_PICTURES_ON === "boolean" && !!DATA_HOST, `the constant is ${HEAD_PICTURES_ON ? "on: the heads must be on the data host" : "off: every preview is the site's card"}`);
   chk(/<meta name="gt-data" content="\{\{ site\.data\.origin \}\}" data-v="\{\{ site\.data\.v \}\}"\{% if site\.data\.heads %\} data-heads="1"\{% endif %\}>/.test(read("src/_includes/layouts/base.njk")), "and a page carries it beside the data host's address");
   const fn = read("functions/u/[[handle]].js");
   chk(/function headsOf\(html\)/.test(fn) && /data-heads=\["'\]\?1\["'\]\?/.test(fn) && /heads: headsOf\(html\)/.test(fn), "the page's Function reads it from the page it was built with, and hands it to the preview");

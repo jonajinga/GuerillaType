@@ -68,7 +68,7 @@ function apiOf(html) {
 
 /* Where the heads' pictures are, when the build says they are on the
    data host: <meta name="gt-data" content="<origin>" data-heads="1">
-   (src/_data/site.js, GT_HEAD_PICTURES). Otherwise null, and a preview
+   (src/_data/site.js; lib/data-origin.js, HEAD_PICTURES_ON). Otherwise null, and a preview
    shows the site's card. */
 function headsOf(html) {
   const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-data["']?[^>]*>/i) || [])[0];

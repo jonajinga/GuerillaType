@@ -11,8 +11,8 @@
    one is left where it is, here and in the bucket, since a preview that
    somebody kept still asks for it.
 
-   A build names these files only when it is told they are on the data
-   host: GT_HEAD_PICTURES=1, beside GT_DATA_ORIGIN (src/_data/site.js).
+   A build names these files only once they are on the data host:
+   HEAD_PICTURES_ON in lib/data-origin.js, false until then.
 
      node scripts/head-pictures.mjs            draw what is missing
      node scripts/head-pictures.mjs --list     say what would be drawn */
@@ -49,6 +49,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     fs.mkdirSync(dir, { recursive: true });
     let bytes = 0;
     for (const [id, name] of missing) { const png = await drawHeadPicture(id); fs.writeFileSync(path.join(dir, name), png); bytes += png.length; }
-    console.log(`head-pictures: drew ${missing.length} (${(bytes / 1048576).toFixed(1)} MB). Send them with npm run r2-sync before a build is told they are there.`);
+    console.log(`head-pictures: drew ${missing.length} (${(bytes / 1048576).toFixed(1)} MB). Send them with npm run r2-sync before HEAD_PICTURES_ON is turned on (lib/data-origin.js).`);
   }
 }
