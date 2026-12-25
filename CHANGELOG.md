@@ -11,7 +11,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `lookLabel` gives a look its spoken name as a list: the picture's name, then each thing worn.
 - No page calls the one call yet. The pages that draw a person (`social/person.js`, `social/you-button.js`) are being changed by the session that builds the body; they move to the one call after its release joins, and the picture at an address (release 3) is the first to use it.
 
-## Release tba: Surprise me (2026-12-25)
+## Release 981: Surprise me (2026-12-25)
 
 - Release 1b of `plans/avatar-engine.md`: the seed made into a pleasure. Your picture has an icon button at the corner of the preview. One press gives another character, another face, and another bandana than the picture has now, from the free choices on the page, and saves it as any choice is. The preview answers with a short spring, still with motion off.
 - It has no words to see: the family's shuffle icon, as the lists' random button has, and the name "Surprise me" for a screen reader, a string the interface already had. So the page's calm ceilings and the count of words stand where they were.
@@ -25,7 +25,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Bodies were pinned already (`body`). Shop portraits, room things, and keyboards are not pinned yet; they join when one engine draws them.
 - Nothing a visitor sees.
 
-## Release tba: the same person everywhere, and no change in a drawn page (2026-12-25)
+## Release 981: the same person everywhere, and no change in a drawn page (2026-12-25)
 
 - Release 977 met the coordinating session's decisions on the seed in all but three places, which this mends. No drawing changes, and no pinned seed moves.
 - No swap after a page is drawn. A first visit shows the mark's own gorilla, since a browser with nothing stored has no seed that holds still. When the profile was first stored, in that same page, the header became the seeded person. Now the early script marks such a page (`html[data-you-new]`), and `social/my-picture.js` and `social/you-button.js` keep the picture the page began with until the next page; the seeded picture is drawn and kept meanwhile, so the next page shows it from its first paint. A picture chosen on that page still shows at once.
@@ -34,6 +34,29 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - One list of pins for both. The account service's test reads `scripts/lib/seed-pins.json`, the list `pictures` holds, and draws every seed on it.
 - The weights stand as shipped (gorilla 2, the two females 1 each, the two orangutans 1 each, chimpanzee 2), which the coordinating session may yet change to equal lots; that would move people a second time, so it is asked before it is done.
 - `you-picture` holds that a drawn page keeps its picture when the profile is stored; `pictures` holds the early script's rule.
+
+## Release 980: the site's keyboard comes up first in the games (2026-12-25)
+
+- `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.
+- The keys are no longer drawn again at each Shift. A browser loses a finger whose key is taken out of the page, and a second thumb's letter went with it.
+- `mobileKeyboard` is "auto", "on", or "off" (`util/pref-write.js`). The false every profile was made with reads as "auto", which `keyboards/touch-choice.js` turns into the site's keyboard in the games on a touch screen. Settings shows a list in place of the switch, with the same id.
+- The caps' colors change at once. Their fades were painted at every frame on the thread the next letter waits for, and doubled the wait on a phone slowed four times.
+- Arabic, Persian, Urdu, and Hebrew had an empty letter layer, since a letter was told by its capital. A layout's one or two letters from the number row have keys where a row has room.
+- The owner, December 25, 2026, after trying it: "typing on landing feels right, keep it"; on its size, "Have the default size of the keyboard and keys be close me to this", with a picture of their own phone's; and "yes, put the artisan key on enter". A row is 54 px, a cap 43, on a phone held upright. Every choice of the workbench shows on the keys or stands in `CANNOT` (`scripts/check-touch-keyboard.mjs`) with its reason.
+- Each letter carries the time of its touch. Touches a stalled page held back were timed as if typed at once.
+- The typing page asks for the keyboard only when a run is tapped on it (`putKeys` in `keyboards/touch-choice.js`), so a computer's test never loads it.
+- A real keyboard's first key puts the site's keys away, which in a round had the whole stage drawn again: a race stood still for 1.6 s on a phone slowed four times. In a game they now go at the next pause or round (`still` in `engine/virtual-keyboard.js`). The gate `race-road` found it.
+- A game goes by its phone layout for a raised keyboard up to 700 px of stage with the site's keys up (560 without), so All Hands shows five and six machines whole on the tallest phones too.
+- In Keep the Fire the three cards of a rest are set tighter at 360 px and under, where the third was cut off with a keyboard up. In Typing Golf the picture of the last hole stays inside its card when the stage is wide and short.
+- Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
+
+## Release 979: bodies stand whole in their frames (2026-12-25)
+
+- Two faults in the bodies of release 973, found on the live site by the session that looks at what is new.
+- A body with short legs was cut off at the foot: the frame ended 8 units under the soles whatever was drawn, and a keyboard stood on end, an orangutan's hanging hair, and a thick lower leg all reached lower. Now nothing hangs below the ground: the board on end is lifted to rest on it with the hand on its top, hair and locks of fur stop at it, and a lower leg is no rounder at the ankle than the ankle is high. The frame is then fitted to what is drawn (`extent` in `lib/og/body.js` walks every path along its curves) on the left, the right, and above, and its foot is the same for every body (`UNDER`), so the feet stand on one line whatever the sliders say.
+- A hole in a leg: where one piece of a limb lies wholly inside the next, the piece was drawn as a circle turned the other way from the rest, and the two cancelled where they crossed. It showed in Boulder with every slider at its lowest, on the gorilla as on the female, in 24 cases. The circle now turns as the rest does.
+- `npm run body` now looks at what is drawn: every kind, build, and stance, with each slider alone at its two ends and all five together at each end, 1,872 bodies, each drawn in a browser. Nothing may touch its frame's edge, and a limb drawn whole must cover all that its pieces cover. Run against the code as it was live, the first check fails 670 times and the second 24.
+- The pinned drawings were written again, since every frame's foot moved.
 
 ## Release 978: Race now starts at once (2026-12-25)
 
@@ -97,6 +120,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Words: the release adds 10 new words to the interface. Three coats and one stance are named in words the site already had (Cocoa, Walnut, Copper, Easy; their ids stay umber, chestnut, russet, relaxed), which was my choice, to stay under the ceiling.
 - CLAUDE.md and `docs/rules.md` now say a coat is a measured pair (the coordinating session in the owner's place, December 25, 2026).
 
+## The welcome's last three rooms, where nothing links to it (2026-12-25)
+
+- The fourth small release of `/welcome/` (`plans/home-page.md`, W4), which nothing links to yet, so a visitor notices nothing. All six doors now open a room in place. Play a game is the village itself by night, with a rocket for each word; words typed fast wait their turn, so that no more than two burst in a second.
+- Race a friend is Typing Race's own road, cars, and drivers (`games/course/road.js`) in the room's box, painted in a worker as the village is, so that no key waits on it. The person's car goes by each right letter and the toad's at its own 40 wpm, and with motion off both step at each word's end. Without accounts the door is Type a story. That room and For a child are the picture story *The Crow and the Pitcher*, whose picture answers each word.
+- The race and the story are fetched when their door is first pressed, and not before. A frame loop on the page's own thread, even one that drew nothing, took a key over its 26 ms on the slowed phone, and so did the story's easing: the story is eased only where there is a mouse. No word was added to the interface, and nothing here makes a sound.
+- The gate `welcome` holds them in six new parts, Z to AE, and X and Y hold all six rooms.
+- The welcome now uses the village's own cable. In Learn the keys a touch screen no longer marks the key typed, only the one wanted, since the mark cost a key a frame on the slowed phone; and the gate paces its keys unevenly, 130 to 170 ms apart, so that a key's time is the page's and not the frame's.
 ## Release 972: the last word holds (2026-12-25)
 
 - In a finale on a wide stage the word in the sky began to fade a second and a half after each letter opened, before the last one was up. It holds for about a second more there (`fireworks-shells.js`, `finale`). On a narrow stage, where everything stands over everything else, nothing changes.

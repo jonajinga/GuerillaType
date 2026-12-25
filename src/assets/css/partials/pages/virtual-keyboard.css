@@ -13,52 +13,88 @@
   box-sizing:border-box;
   max-width:900px;margin:0 auto;
   display:flex;flex-direction:column;gap:0;
-  padding:0 max(2px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(2px, env(safe-area-inset-left));
   background:var(--bg-1);
   border-top:1px solid var(--rule);
   box-shadow:var(--shadow-2);
   font-family:var(--font-mono);
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-  touch-action:manipulation;
-  --key-h:clamp(28px, 7.4svh, 48px);
+  touch-action:none;
+  /* A row is 54 px on a phone held upright, with a cap 43 px tall and 6 px between
+     two of them, which is what a phone's own keys measure (the owner, December
+     25, 2026); on a short screen it gives the text its room. --size is the
+     person's (Size, above the keys); a tablet has room for more. */
+  --key-h:calc(clamp(30px, 8.2svh, 54px) * var(--size, 1));
 }
+@media (min-width:700px) and (min-height:501px){.vkbd{max-width:none;--key-h:calc(clamp(44px, 6.4svh, 64px) * var(--size, 1))}}
 .vkbd[hidden]{display:none}
 /* Not while the results card is up: it is the card's turn. */
 html[data-results-up] body .vkbd{display:none}
 
 /* The bar above the keys: the layout's name, and Close. */
-.vkbd__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:32px;padding:0 4px}
+.vkbd{--bar-h:36px}
+.vkbd__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--bar-h);padding:0 4px}
 .vkbd__name{font-family:var(--font-sans);font-size:.75rem;letter-spacing:.04em;color:var(--fg-2);overflow-wrap:anywhere}
+/* The name is the list of layouts, before a run and while it is paused: the
+   list itself lies over the name, clear, so that a phone opens its own. */
+.vkbd__layout{position:relative;display:inline-flex;align-items:center;gap:.25rem;min-height:var(--bar-h);padding:0 .5rem;border-radius:var(--radius-sm)}
+.vkbd__layout .vkbd__name{font-size:.8125rem;letter-spacing:0;color:var(--fg-1)}
+.vkbd__layout .icon{width:.875rem;height:.875rem;flex:none}
+.vkbd__list{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:pointer;appearance:none;-webkit-appearance:none}
+.vkbd__layout:focus-within{outline:2px solid var(--ring,var(--fg-0));outline-offset:-2px}
+.vkbd[data-locked] .vkbd__layout .icon,.vkbd[data-locked] .vkbd__tool{visibility:hidden}
+.vkbd[data-locked] .vkbd__list{cursor:default}
+.vkbd__tools{display:inline-flex;align-items:center;gap:var(--space-1)}
+.vkbd__tool{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:var(--bar-h);padding:0;color:var(--fg-1);background:transparent;border:0;border-radius:var(--radius-sm);cursor:pointer}
+.vkbd__tool .icon{width:1.125rem;height:1.125rem}
+.vkbd__look{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);padding:var(--space-1) var(--space-2) var(--space-2);font-family:var(--font-sans);font-size:.875rem;color:var(--fg-1)}
+.vkbd__look[hidden]{display:none}
+.vkbd__size{display:flex;flex:1 1 9rem;align-items:center;gap:var(--space-2);min-height:44px}
+.vkbd__size input{flex:1;min-width:0;min-height:44px;margin:0;accent-color:var(--fg-0);touch-action:pan-x}
+.vkbd__forms{display:flex;gap:2px}
+.vkbd__form{min-width:48px;min-height:44px;padding:0 .6rem;font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius-sm);cursor:pointer}
+.vkbd__form[aria-pressed="true"]{color:var(--bg-0);background:var(--fg-0);border-color:var(--fg-0)}
+@media (max-width:699px){.vkbd__form[data-form="split"]{display:none}}
 .vkbd__close{
-  display:inline-flex;align-items:center;gap:.35rem;min-height:32px;padding:0 .6rem;
+  display:inline-flex;align-items:center;gap:.35rem;min-height:var(--bar-h);padding:0 .6rem;
   font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-1);
   background:transparent;border:0;border-radius:var(--radius-sm);cursor:pointer;touch-action:manipulation;
 }
 .vkbd__close .icon{width:1.25rem;height:1.25rem}
 .vkbd__close:hover{color:var(--fg-0);background:var(--bg-2)}
 
+/* The strip under the space bar and the edges of the screen are the keys' too
+   (engine/touch-keys.js), so the room is theirs and not the keyboard's. */
+.vkbd__keys{padding:0 max(3px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(3px, env(safe-area-inset-left))}
+.vkbd :is(.vkbd__bar,.vkbd__look){margin-inline:max(3px, env(safe-area-inset-left)) max(3px, env(safe-area-inset-right))}
+.vkbd__set[hidden]{display:none}
+.vkbd[data-form="left"] .vkbd__keys{padding-right:15%}
+.vkbd[data-form="right"] .vkbd__keys{padding-left:15%}
 .vkbd__row{display:flex;justify-content:center}
+.vkbd__gap{flex:0 0 auto;width:calc(var(--u) * 100% / var(--w, 10))}
 .vkbd__key{
   flex:0 0 auto;
   width:calc(var(--u, 1) * 100% / var(--w, 10));
   height:var(--key-h);
-  min-width:0;min-height:0;margin:0;padding:3px 2px;
+  min-width:0;min-height:0;margin:0;padding:calc(var(--key-h) * .075) 3px calc(var(--key-h) * .13);
   background:transparent;border:0;cursor:pointer;
   color:var(--fg-0);
   font:inherit;
-  touch-action:manipulation;
+  touch-action:none;
   -webkit-tap-highlight-color:transparent;
 }
 .vkbd__cap{
   position:relative;
   display:flex;align-items:center;justify-content:center;
   width:100%;height:100%;box-sizing:border-box;
-  font-size:clamp(.95rem, 2.6svh, 1.2rem);font-weight:500;line-height:1;
-  background:var(--bg-0);border:1px solid var(--rule);border-radius:var(--radius-sm);
-  transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  font-size:calc(var(--key-h) * .445);font-weight:400;line-height:1;
+  background:var(--bg-0);border:1px solid var(--rule);border-radius:8px;
 }
-.vkbd__key .icon{width:1.25rem;height:1.25rem}
-.vkbd__key--mod .vkbd__cap{background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans);font-size:.8125rem}
+.vkbd__key .icon{width:1.375rem;height:1.375rem}
+.vkbd__key--mod .vkbd__cap{background:var(--bg-2);color:var(--fg-1);font-family:var(--font-sans);font-size:clamp(.8125rem, calc(var(--key-h) * .3), 1.125rem)}
+/* Shift and Backspace stand a little apart from the letters beside them. The
+   room between is still theirs to touch. */
+.vkbd__key--apart.vkbd__key--shift{padding-right:11px}
+.vkbd__key--apart.vkbd__key--backspace{padding-left:11px}
 .vkbd__key--space .vkbd__cap{font-family:var(--font-sans);font-size:.75rem;letter-spacing:.08em;color:var(--fg-2)}
 /* A key with accented letters under it: a small mark in its corner. */
 .vkbd__key--alts .vkbd__cap::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:var(--fg-2)}
@@ -66,8 +102,7 @@ html[data-results-up] body .vkbd{display:none}
 .vkbd__key--shift[data-state="once"] .vkbd__cap{background:var(--bg-3);color:var(--fg-0);border-color:var(--fg-0)}
 .vkbd__key--shift[data-state="caps"] .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
 /* Pressed, under the finger. */
-.vkbd:not([data-skin]) .vkbd__key.is-down .vkbd__cap,
-.vkbd:not([data-skin]) .vkbd__key:active .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.vkbd:not([data-skin]) .vkbd__key.is-down .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
 /* The next key to press, as the on-screen keyboard marks it; a key to
    hold, for an accented letter, gets a dashed edge. */
 .vkbd__key.is-next .vkbd__cap{border-color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--fg-0)}
@@ -77,22 +112,29 @@ html[data-results-up] body .vkbd{display:none}
 
 /* THE BUILD (keyboards/tapped.js). The colors are the live keyboard's own
    (--kbs-*, keyboards/skin.js): the case is the ground, and each kind of key has
-   its cap and its legend. A cap stands on a base 3 px deep, drawn in the room
+   its cap and its legend. A cap stands on a base a few px deep, drawn in the room
    the key always had, so no key changes its size, and goes down onto it in the
    build's own time (tapped-keys.css). The glow is a picture behind the keys. */
 .vkbd__glow{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 .vkbd .live-kb__glow{fill:transparent;fill-opacity:0}
 .vkbd .live-kb__under{position:absolute;inset:-6px 4% auto;height:14px;z-index:-1;border-radius:7px;filter:blur(8px);opacity:0;pointer-events:none}
-.vkbd__cap{--vk-wall:color-mix(in oklab, var(--fg-0) 24%, var(--bg-2));box-shadow:0 2px 0 var(--vk-wall)}
-.vkbd[data-profile="sculpted"] .vkbd__cap{border-radius:6px 6px 4px 4px;background-image:linear-gradient(rgb(0 0 0 / .14), transparent 32%)}
-.vkbd[data-profile="round"] .vkbd__cap{border-radius:14px;background-image:linear-gradient(rgb(255 255 255 / .34), transparent 30%)}
+.vkbd__cap{--vk-wall:color-mix(in oklab, var(--fg-0) 24%, var(--bg-2));box-shadow:0 var(--vk-deep, 4px) 0 var(--vk-wall)}
+.vkbd[data-profile="sculpted"] .vkbd__cap{border-radius:8px 8px 5px 5px;background-image:linear-gradient(rgb(0 0 0 / .14), transparent 32%)}
+/* Sculpted keys lean toward the hands: the far rows show more of their front. */
+.vkbd[data-profile="sculpted"] .vkbd__row:nth-child(1) .vkbd__cap{--vk-deep:6px}
+.vkbd[data-profile="sculpted"] .vkbd__row:nth-child(2) .vkbd__cap{--vk-deep:5px}
+.vkbd[data-profile="sculpted"] .vkbd__row:nth-child(3) .vkbd__cap{--vk-deep:3px}
+.vkbd[data-profile="round"] .vkbd__cap{border-radius:16px;background-image:linear-gradient(rgb(255 255 255 / .34), transparent 30%)}
 .vkbd__key[data-code] .vkbd__cap::before{content:"";position:absolute;top:2px;left:16%;right:16%;height:3px;border-radius:2px;background:#fff;opacity:var(--shine, 0)}
-.vkbd[data-legend-size="small"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{font-size:clamp(.8125rem, 2.2svh, 1rem)}
-.vkbd[data-legend-size="large"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{font-size:clamp(1.1rem, 3.1svh, 1.45rem)}
+.vkbd[data-legend-size="small"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{font-size:calc(var(--key-h) * .35)}
+.vkbd[data-legend-size="large"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{font-size:calc(var(--key-h) * .54)}
 .vkbd[data-legend-at="top-left"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{align-items:flex-start;justify-content:flex-start;padding:4px 0 0 5px}
 .vkbd[data-legend-at="front"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{align-items:flex-end;padding-bottom:4px}
-.vkbd[data-skin]{background:var(--kbs-case);border-top-color:var(--kbs-edge)}
-.vkbd[data-skin] :is(.vkbd__name,.vkbd__close){color:var(--kbs-case-ink)}
+/* The case comes up round the keys with its own edge, as it stands in the workbench. */
+.vkbd[data-skin]{background:var(--kbs-case);border-top:2px solid var(--kbs-edge);border-radius:14px 14px 0 0}
+.vkbd[data-skin] :is(.vkbd__name,.vkbd__close,.vkbd__layout,.vkbd__tool,.vkbd__look){color:var(--kbs-case-ink)}
+.vkbd[data-skin] .vkbd__form[aria-pressed="true"]{color:var(--kbs-case);background:var(--kbs-case-ink);border-color:var(--kbs-case-ink)}
+.vkbd[data-skin] .vkbd__size input{accent-color:var(--kbs-case-ink)}
 .vkbd[data-skin] .vkbd__close:hover{background:color-mix(in oklab, var(--kbs-case-ink) 14%, transparent)}
 .vkbd[data-skin] .vkbd__key{--vk-cap:var(--kbs-a);--vk-ink:var(--kbs-a-ink)}
 .vkbd[data-skin] .vkbd__key--mod{--vk-cap:var(--kbs-m);--vk-ink:var(--kbs-m-ink)}
@@ -101,7 +143,13 @@ html[data-results-up] body .vkbd{display:none}
 .vkbd[data-skin] .vkbd__cap{--vk-wall:color-mix(in oklab, var(--vk-cap) 64%, #24140a);background-color:var(--vk-cap);color:var(--vk-ink);border-color:var(--kbs-edge)}
 .vkbd[data-skin] .vkbd__key--alts .vkbd__cap::after{background:var(--vk-ink)}
 .vkbd[data-skin] .vkbd__key--shift:is([data-state="once"],[data-state="caps"]) .vkbd__cap{background-color:var(--vk-ink);color:var(--vk-cap)}
-.vkbd[data-skin] .vkbd__key.is-next .vkbd__cap{background-color:var(--kbs-next,var(--vk-cap));color:var(--kbs-next-ink,var(--vk-ink));border-color:var(--kbs-case-ink);box-shadow:inset 0 0 0 1px var(--kbs-case-ink),0 2px 0 var(--vk-wall);font-weight:700}
+.vkbd[data-skin] .vkbd__key.is-next .vkbd__cap{background-color:var(--kbs-next,var(--vk-cap));color:var(--kbs-next-ink,var(--vk-ink));border-color:var(--kbs-case-ink);box-shadow:inset 0 0 0 1px var(--kbs-case-ink),0 var(--vk-deep, 4px) 0 var(--vk-wall);font-weight:700}
+/* The artisan key, on Enter (the owner, December 25, 2026): its drawing whole and
+   in its own proportions, and a small Return mark beside it to say what it does. */
+.vkbd__artisan{position:absolute;top:50%;left:50%;width:calc(var(--key-h) * .57);height:calc(var(--key-h) * .57);transform:translate(calc(-50% - 7px), -50%);overflow:visible}
+.vkbd__key--return[data-artisan] .vkbd__cap>.icon{position:absolute;right:3px;bottom:3px;width:12px;height:12px}
+/* The home keys' bumps, where the build's own keyboard has them. */
+.vkbd__bump{position:absolute;left:32%;right:32%;bottom:calc(var(--key-h) * .08);height:2px;border-radius:1px;background:currentColor;opacity:.6}
 /* The accented letters of a held key, in a row above it. */
 .vkbd__pop{
   position:absolute;z-index:1;display:flex;
@@ -109,15 +157,24 @@ html[data-results-up] body .vkbd{display:none}
   border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow-2);
 }
 .vkbd__pop[hidden]{display:none}
+.vkbd__alt.is-down .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+/* The letter over the finger. It stands on its key's top edge and is as tall as
+   the bar above the keys, so the top row's never covers the text. */
+.vkbd__peek{
+  position:absolute;top:0;left:0;z-index:1;box-sizing:border-box;height:calc(var(--bar-h) + 2px);margin-top:calc(-1 * var(--bar-h));
+  display:flex;align-items:center;justify-content:center;pointer-events:none;contain:strict;will-change:transform;
+  font-size:1.875rem;font-weight:500;line-height:1;color:var(--fg-0);background:var(--bg-0);
+  border:1px solid var(--fg-1);border-radius:8px;box-shadow:var(--shadow-2);
+}
+.vkbd[data-skin] .vkbd__peek{color:var(--kbs-a-ink);background:var(--kbs-a);border-color:var(--kbs-edge)}
+.vkbd__peek[hidden]{display:flex;visibility:hidden}
 .vkbd__alt{width:auto;min-width:40px;height:calc(var(--key-h) + 4px)}
 
 /* A phone held sideways is short: smaller keys, so the line being
    typed keeps most of the screen. */
 @media (max-height:500px){
-  .vkbd{--key-h:30px}
-  .vkbd__bar{min-height:26px}
-  .vkbd__close{min-height:26px}
-  .vkbd__cap{font-size:.95rem}
+  .vkbd{--key-h:calc(clamp(28px, 8.2svh, 32px) * var(--size, 1));--bar-h:30px;max-width:720px}
+  .vkbd__cap{font-size:1.0625rem}
 }
 
 /* The page keeps the keyboard's height clear under the text. */

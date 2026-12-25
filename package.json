@@ -307,6 +307,7 @@
     "word-lists": "node scripts/check-word-lists.mjs",
     "layouts": "node scripts/check-layouts.mjs",
     "onscreen-keyboard": "node scripts/check-onscreen-keyboard.mjs",
+    "touch-keyboard": "node scripts/check-touch-keyboard.mjs",
     "hand-guide": "node scripts/check-hand-guide.mjs",
     "flash": "node scripts/check-flash.mjs",
     "speech": "node scripts/check-speech.mjs",

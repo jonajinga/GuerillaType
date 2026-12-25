@@ -40,7 +40,7 @@ After its opening the storm builds with time alone: fragments come more often an
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). A curly quote or a dash from your phone's keyboard types its plain key, and two hyphens stand for a dash. A phone held upright has 2 lanes, so no more than 4 fragments fall at once. The keyboard's Return key empties the line, and the Pause button at the start of the bar above the round pauses.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. A curly quote or a dash from your phone's keyboard types its plain key, and two hyphens stand for a dash. A phone held upright has 2 lanes, so no more than 4 fragments fall at once. The keyboard's Return key empties the line, and the Pause button at the start of the bar above the round pauses.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. <kbd>Backspace</kbd> takes back your last character, and <kbd>Enter</kbd> empties the line. <kbd>Escape</kbd> pauses, and so does leaving the window. A wide window has up to 4 lanes and holds up to 8 fragments at once.
