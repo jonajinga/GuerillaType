@@ -42,6 +42,7 @@ const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
+import { openingLines } from "./lib/opening-lines.js";
 import { genericTitles, titleAlone } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
 import { markPageHas } from "./lib/page-has.js";
@@ -1753,6 +1754,15 @@ export default async function (eleventyConfig) {
     const y = String((book && book.year) || "").trim();
     return /^(c\. )?\d{1,4}( B?CE)?$/.test(y) ? y : "";
   });
+
+  /* The welcome's book room: one book by its slug, which must be there, and
+     a paragraph as lines to type. */
+  eleventyConfig.addFilter("bookOf", (books, slug) => {
+    const b = books.find((x) => x.slug === slug);
+    if (!b) throw new Error(`No book "${slug}" in the library`);
+    return b;
+  });
+  eleventyConfig.addFilter("openingLines", openingLines);
 
   /* The cover picture of a book, story or parable (lib/covers.js), or
      null when it has none; partials/cover.njk draws it. */
