@@ -52,16 +52,16 @@ export function welcomeDispatch(handle, owner = "") {
     title: who ? `Welcome to the Revolution, Comrade ${who}` : "Welcome to the Revolution, Comrade",
     body: [
       "You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free.",
-      "GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels and boards.",
+      "GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels, and boards.",
     ],
     lead: "A few places to start:",
     list: [
       "Your public page is on, so others can see how you type. You can turn it off on Your public page, under You.",
       "Friends can be added with a link you send them. No one can find you by searching.",
       "Duels and boards are under Compete, when you want a fight.",
-      "Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them. Open your inbox and look under What can reach you.",
+      "Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them under What can reach you.",
     ],
-    close: "Type well, Comrade. The keyboard is the people's instrument.",
+    close: "Type well, Comrade. The keyboard is the people’s instrument.",
     sign: "GuerillaType",
     /* The owner's picture beside those lines (22 November 2026): the one
        the owner chose, as anyone's (release 205), which the account

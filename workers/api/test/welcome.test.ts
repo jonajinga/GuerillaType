@@ -34,10 +34,10 @@ describe("the welcome dispatch", () => {
     expect(w[0]).toMatchObject({ kind: "welcome", from: null, seen: false });
     expect(w[0].welcome.title).toBe(`Welcome to the Revolution, Comrade ${a.u.handle}`);
     expect(w[0].welcome.body[0]).toBe("You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free.");
-    expect(w[0].welcome.close).toBe("Type well, Comrade. The keyboard is the people's instrument.");
+    expect(w[0].welcome.close).toBe("Type well, Comrade. The keyboard is the people’s instrument.");
     /* The switches are in the inbox, under What can reach you, not
        in Settings (the owner's plain words of 22 November 2026). */
-    expect(w[0].welcome.list[3]).toBe("Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them. Open your inbox and look under What can reach you.");
+    expect(w[0].welcome.list[3]).toBe("Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them under What can reach you.");
     expect(JSON.stringify(w[0].welcome)).not.toContain("in Settings");
     expect(w[0].welcome.sign).toBe("GuerillaType");
   });
