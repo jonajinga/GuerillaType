@@ -31,12 +31,12 @@ export const HEAD = Object.freeze({ cx: 338, cy: 158, r: 88 });
    cd bd hump: chest and belly depth and the rise of the back (side).
    trap: how high the shoulders climb to the neck. */
 export const BUILDS = Object.freeze({
-  oak:     { name: "Oak",     hipY: 150, torso: 196, sw: 116, cw: 106, ww: 88,  hw: 78,  trap: 36, up: 112, fore: 104, ur: 35, er: 31, wr: 28, hand: 25, thigh: 37, shin: 29, foot: 30, stance: 64, cd: 92, bd: 84, hump: 30, headUp: 50, hs: 0.86, stoop: 0 },
-  cedar:   { name: "Cedar",   hipY: 192, torso: 222, sw: 104, cw: 94,  ww: 78,  hw: 70,  trap: 32, up: 128, fore: 120, ur: 31, er: 28, wr: 25, hand: 24, thigh: 33, shin: 26, foot: 29, stance: 58, cd: 82, bd: 72, hump: 24, headUp: 50, hs: 0.84, stoop: 0 },
-  reed:    { name: "Reed",    hipY: 166, torso: 200, sw: 94,  cw: 82,  ww: 62,  hw: 60,  trap: 26, up: 114, fore: 108, ur: 26, er: 23, wr: 21, hand: 22, thigh: 28, shin: 22, foot: 27, stance: 54, cd: 70, bd: 58, hump: 18, headUp: 50, hs: 0.84, stoop: 0 },
-  boulder: { name: "Boulder", hipY: 138, torso: 200, sw: 110, cw: 114, ww: 126, hw: 106, trap: 34, up: 106, fore: 98,  ur: 38, er: 34, wr: 30, hand: 26, thigh: 43, shin: 33, foot: 32, stance: 74, cd: 98, bd: 122, hump: 28, armOut: 6, headUp: 50, hs: 0.86, stoop: 0 },
-  sapling: { name: "Sapling", hipY: 110,  torso: 146, sw: 86,  cw: 80,  ww: 76,  hw: 66,  trap: 22, up: 84,  fore: 80,  ur: 27, er: 24, wr: 22, hand: 22, thigh: 30, shin: 24, foot: 26, stance: 52, cd: 70, bd: 70, hump: 14, headUp: 50, hs: 0.9, stoop: 0 },
-  ridge:   { name: "Ridge",   hipY: 144, torso: 204, sw: 136, cw: 120, ww: 90,  hw: 76,  trap: 54, up: 116, fore: 106, ur: 43, er: 38, wr: 33, hand: 28, thigh: 36, shin: 28, foot: 30, stance: 66, cd: 104, bd: 86, hump: 46, headUp: 40, hs: 0.86, stoop: 6 },
+  oak:     { name: "Oak",     hipY: 150, torso: 196, sw: 116, cw: 106, ww: 88,  hw: 78,  trap: 36, up: 112, fore: 104, ur: 35, er: 31, wr: 28, hand: 25, thigh: 37, shin: 29, foot: 30, stance: 64, cd: 92, bd: 84, hump: 30, headUp: 50, hs: 0.86, stoop: 0, g: { hip: 112, headUp: 30, board: 1.12 } },
+  cedar:   { name: "Cedar",   hipY: 192, torso: 236, sw: 100, cw: 94,  ww: 78,  hw: 70,  trap: 30, up: 138, fore: 126, ur: 31, er: 28, wr: 25, hand: 24, thigh: 33, shin: 26, foot: 29, stance: 54, cd: 82, bd: 72, hump: 24, headUp: 50, hs: 0.84, stoop: 0, g: { hip: 158, headUp: 46, fwd: -8, headX: -6, board: 1.08, elbow: -6 } },
+  reed:    { name: "Reed",    hipY: 166, torso: 206, sw: 88,  cw: 76,  ww: 58,  hw: 56,  trap: 34, up: 114, fore: 108, ur: 24, er: 21, wr: 19, hand: 22, thigh: 26, shin: 21, foot: 27, stance: 50, cd: 70, bd: 60, hump: 18, headUp: 50, hs: 0.84, stoop: 0, g: { hip: 132, headUp: 34, fwd: 10, headX: 8, board: 1.04, elbow: 4, tilt: 4 } },
+  boulder: { name: "Boulder", hipY: 138, torso: 190, sw: 104, cw: 114, ww: 128, hw: 112, trap: 26, up: 106, fore: 98,  ur: 38, er: 34, wr: 30, hand: 26, thigh: 46, shin: 33, foot: 32, stance: 80, cd: 98, bd: 132, hump: 28, armOut: 6, headUp: 50, hs: 0.86, stoop: 0, g: { hip: 98, headUp: 34, fwd: -4, board: 1.12, boardY: -10, elbow: 10 } },
+  sapling: { name: "Sapling", hipY: 110,  torso: 128, sw: 78,  cw: 76,  ww: 80,  hw: 70,  trap: 12, up: 76,  fore: 72,  ur: 27, er: 24, wr: 22, hand: 24, thigh: 30, shin: 24, foot: 30, stance: 56, cd: 70, bd: 96, hump: 14, headUp: 50, hs: 1.0, stoop: 0, g: { hip: 78, headUp: 44, fwd: -6, headX: -8, board: 1.0, boardY: 4, elbow: -4 } },
+  ridge:   { name: "Ridge",   hipY: 144, torso: 200, sw: 142, cw: 124, ww: 84,  hw: 70,  trap: 74, up: 116, fore: 106, ur: 47, er: 42, wr: 36, hand: 30, thigh: 36, shin: 28, foot: 30, stance: 60, cd: 104, bd: 86, hump: 46, headUp: 40, hs: 0.86, stoop: 6, g: { hip: 108, headUp: 10, fwd: 14, headX: 12, board: 1.16, elbow: 8, tilt: 3 } },
 });
 export const BUILD_IDS = Object.freeze(Object.keys(BUILDS));
 
@@ -253,13 +253,17 @@ export function paint(ops, o = {}) {
   const C = palette(o), size = o.size || 400, id = o.id || "b", th = C.th;
   /* The board is the paper inside the fur, as in the mark: paper case, fur keys. */
   C.board = th.paper; C.key = C.fur; C.edge = C.fur;
-  if (o.vars) { C.fur = C.key = C.edge = "var(--f)"; C.paper = C.board = "var(--p)"; }
+  C.lit = lum(C.fur) < 0.55 ? blend(C.fur, "#ffffff", o.planes === false ? 0 : 0.17) : null; C.shade = lum(C.fur) > 0.1 ? blend(C.fur, "#000000", o.planes === false ? 0 : 0.2) : null; C.far = C.shade && o.planes !== false ? blend(C.fur, "#000000", 0.1) : C.fur;
+  if (o.vars) { C.fur = C.key = C.edge = "var(--f)"; C.paper = C.board = "var(--p)"; C.lit = o.planes === false ? null : "var(--f-lit)"; C.shade = o.planes === false ? null : "var(--f-shade)"; C.far = o.planes === false ? C.fur : "var(--f-far)"; }
   const col = (r) => (r && r[0] === "#" ? r : C[r] || r);
   const trunk = ops.find((p) => p.part === "trunk");
   let s = trunk ? `<clipPath id="${id}-t"><path d="${trunk.d}"/></clipPath>` : "";
-  for (const p of ops) {
+  for (let p of ops) {
     if (p.slot) { s += (o.slots && o.slots[p.slot]) || ""; continue; }
     if (p.min && size < p.min) continue;
+    if ((p.fill === "lit" || p.stroke === "lit") && !C.lit) continue;
+    if (p.fill === "shade" && !C.shade) continue;
+    if (p.tone === "far") p = { ...p, fill: C.far };
     const a = [`d="${p.d}"`];
     if (p.fill) a.push(`fill="${col(p.fill)}"`); else a.push('fill="none"');
     if (p.stroke) a.push(`stroke="${col(p.stroke)}" stroke-width="${Math.max(p.w, (p.stroke === "paper" ? 1.1 : 0.9) * (o.unit || 1))}" stroke-linecap="${p.cap || "round"}" stroke-linejoin="round"`);
@@ -269,3 +273,106 @@ export function paint(ops, o = {}) {
   }
   return s;
 }
+
+/* ------------------------------------------------------------------------
+   The body at three quarters (second drawing, after the first board read
+   as blocks). The trunk is turned a little the way the head looks, the
+   weight is on the near leg, the legs are short and bent, the arms long,
+   and the head sits low between the shoulders. Form is given the way the
+   mark gives it: paper lines where one form passes over another, and fur
+   that breaks the edge. Two further tones of the coat ("lit" and "shade")
+   are planes a coat may carry; paint() leaves them out where they would
+   not show.
+   ------------------------------------------------------------------------ */
+function tufts(ops, a, ra, b, rb, side, list, len = 18) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, nx = -uy * side, ny = ux * side; let s = "";
+  for (const t of list) { const c = mix(a, b, t), r = ra + (rb - ra) * t - 4, p = [c[0] + nx * r, c[1] + ny * r], b1 = [p[0] - ux * 9, p[1] - uy * 9], b2 = [p[0] + ux * 10, p[1] + uy * 10], tip = [p[0] + nx * (len * 0.5 + 4) + ux * len, p[1] + ny * (len * 0.5 + 4) + uy * len];
+    s += `M${pt(b1)}Q${pt([p[0] + nx * (len * 0.5 + 4), p[1] + ny * (len * 0.5 + 4)])} ${pt(tip)}Q${pt([p[0] + ux * 12 + nx * 2, p[1] + uy * 12 + ny * 2])} ${pt(b2)}Z`; }
+  ops.push({ d: s, fill: "fur", part: "tuft", min: 40 });
+}
+/* The G board, larger, seen a little from above: case, keys, and the bar. */
+function gboard(ops, c, deg, k) {
+  const t = `translate(${f(c[0])} ${f(c[1])}) rotate(${f(deg)}) scale(${f(k)})`;
+  ops.push({ d: "M-68,-33H68A11,11 0 0,1 79,-22V22A11,11 0 0,1 68,33H-68A11,11 0 0,1 -79,22V-22A11,11 0 0,1 -68,-33Z", fill: "board", stroke: "edge", w: 3.4, t, part: "board" });
+  let keys = "";
+  for (let i = 0; i < 6; i++) keys += `M${-67 + i * 22.6},-23h17a2,2 0 0,1 2,2v12a2,2 0 0,1 -2,2h-17a2,2 0 0,1 -2,-2v-12a2,2 0 0,1 2,-2Z`;
+  keys += "M-67,3h21a2,2 0 0,1 2,2v14a2,2 0 0,1 -2,2h-21a2,2 0 0,1 -2,-2v-14a2,2 0 0,1 2,-2ZM-37,3h74a2,2 0 0,1 2,2v14a2,2 0 0,1 -2,2h-74a2,2 0 0,1 -2,-2v-14a2,2 0 0,1 2,-2ZM48,3h19a2,2 0 0,1 2,2v14a2,2 0 0,1 -2,2h-19a2,2 0 0,1 -2,-2v-14a2,2 0 0,1 2,-2Z";
+  ops.push({ d: keys, fill: "key", t, part: "keys", min: 40 });
+}
+/* A hand on an end of the board: the palm past the edge, the thumb on the face. */
+function grip(ops, c, r, s, deg) {
+  const q = (x, y) => rot([c[0] + x * s, c[1] + y], c, deg * s);
+  ops.push({ d: blob([q(-r * 1.05, -r * 0.5), q(-r * 0.2, -r * 0.92), q(r * 0.7, -r * 0.55), q(r * 0.8, r * 0.5), q(r * 0.1, r * 1.0), q(-r * 0.9, r * 0.7)]), fill: "fur", part: "hand" });
+  ops.push({ d: capsule(q(r * 0.2, -r * 0.45), r * 0.36, q(r * 1.5, -r * 0.2), r * 0.3), fill: "fur", part: "thumb" });
+  ops.push({ d: [0.1, 0.42, 0.74].map((u) => `M${pt(q(-r * 0.75 + u * r * 1.5, r * 0.28))}L${pt(q(-r * 0.7 + u * r * 1.45, r * 0.88))}`).join(""), stroke: "paper", w: 2.8, min: 56 });
+}
+/* A foot: the sole, and the great toe set apart, as an ape's is. */
+function apeFoot(ops, c, rx, dir, min = 56) {
+  ops.push({ d: blob([[c[0] - rx * dir * 0.9, -4], [c[0] - rx * dir, -15], [c[0] - rx * dir * 0.3, -25], [c[0] + rx * dir * 0.7, -21], [c[0] + rx * dir * 1.15, -9], [c[0] + rx * dir * 0.8, 0], [c[0] - rx * dir * 0.5, 0]]), fill: "fur", part: "foot" });
+  ops.push({ d: capsule([c[0] - rx * dir * 0.5, -12], 9, [c[0] - rx * dir * 1.25, -5], 7), fill: "fur", part: "toe" });
+  ops.push({ d: [0.35, 0.62, 0.88].map((u) => `M${f(c[0] + rx * dir * u)},${f(-17 + u * 6)}L${f(c[0] + rx * dir * (u + 0.1))},-4`).join(""), stroke: "paper", w: 2.4, min });
+}
+
+export function body(build = "oak", stance = "ready", o = {}) {
+  const B = typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, G = B.g || {}, ops = [], wear = o.wear || [];
+  const hipY = G.hip || B.hipY * 0.74, tor = B.torso, hc = [-10, -hipY], sc = [hc[0] + 16 + (G.fwd || 0), hc[1] - tor], sw = B.sw, sf = sw * 0.8;
+  const yc = sc[1] + tor * 0.34, yw = sc[1] + tor * 0.72, belly = Math.max(0, B.bd - 84) * 0.5;
+  /* Joints. n is the near side (the viewer's left), f the far. */
+  const Sn = [sc[0] - sw + 8, sc[1] + 14], Sf = [sc[0] + sf - 6, sc[1] + 8];
+  const bk = G.board || 1.22, bc = [hc[0] + 30 + belly * 0.5, hc[1] - tor * 0.3 + (G.boardY || 0)], bdeg = -7;
+  const end = (s) => rot([bc[0] + s * 80 * bk, bc[1] + 4], bc, bdeg);
+  const Wn = end(-1), Wf = end(1);
+  const En = [Sn[0] - 16 - (G.elbow || 0), Sn[1] + B.up * 0.8], Ef = [Sf[0] + 22 + (G.elbow || 0) * 0.6, Sf[1] + B.up * 0.74];
+  const Hn = [hc[0] - B.hw * 0.52, hc[1] + 4], Hf = [hc[0] + B.hw * 0.46, hc[1] + 6];
+  const Fn = [-B.stance - 4, -22], Ff = [B.stance + 12, -22];
+  const Kn = [(Hn[0] + Fn[0]) / 2 - 20, (Hn[1] + Fn[1]) / 2 + 6], Kf = [(Hf[0] + Ff[0]) / 2 + 22, (Hf[1] + Ff[1]) / 2 + 4];
+  const headC = [sc[0] + 26 + (G.headX || 0), sc[1] - (G.headUp ?? 30)], hs = B.hs || 1;
+  /* The far arm's upper part lies behind the trunk. */
+  ops.push({ d: capsule(Sf, B.ur * 0.92, Ef, B.er * 0.92), fill: "fur", tone: "far", part: "arm-far" });
+  tufts(ops, Sf, B.ur * 0.92, Ef, B.er * 0.92, -1, [0.45, 0.75], 14);
+  /* The legs, short and bent, the knees turned out. */
+  ops.push({ d: capsule(Hf, B.thigh, Kf, B.thigh * 0.84) + capsule(Kf, B.thigh * 0.84, Ff, B.shin * 0.86), fill: "fur", tone: "far", part: "leg-far" });
+  apeFoot(ops, [Ff[0] + 4, 0], B.foot + 6, 1);
+  ops.push({ d: capsule(Hn, B.thigh * 1.06, Kn, B.thigh * 0.9) + capsule(Kn, B.thigh * 0.9, Fn, B.shin * 0.9), fill: "fur", part: "leg-near" });
+  tufts(ops, Hn, B.thigh * 1.06, Kn, B.thigh * 0.9, 1, [0.5], 12);
+  apeFoot(ops, [Fn[0] - 2, 0], B.foot + 4, -1);
+  /* The trunk: the back's rise behind the head, the near shoulder forward
+     and large, the far one turned away, the belly toward the far side. */
+  const trunk = [
+    [sc[0] - sw * 0.34, sc[1] - B.trap - 6], [sc[0] - sw * 0.74, sc[1] - B.trap * 0.5], [Sn[0] - B.ur * 0.72, Sn[1] + 4], [Sn[0] - B.ur * 0.5, Sn[1] + 44],
+    [sc[0] - B.cw + 4, yc + 14], [hc[0] - B.ww + 2, yw], [hc[0] - B.hw - 6, hc[1] - 6], [hc[0] - B.hw * 0.6, hc[1] + B.thigh * 0.62], [hc[0] + 2, hc[1] + B.thigh * 0.46],
+    [hc[0] + B.hw * 0.62, hc[1] + B.thigh * 0.56], [hc[0] + B.hw * 0.96 + belly * 0.4, hc[1] - 8], [hc[0] + B.ww * 0.94 + belly, yw + 4], [sc[0] + B.cw * 0.9 + belly * 0.3, yc + 8],
+    [Sf[0] + B.ur * 0.5, Sf[1] + 30], [Sf[0] + B.ur * 0.4, Sf[1] - 6], [sc[0] + sf * 0.5, sc[1] - B.trap * 0.36], [sc[0] + sw * 0.1, sc[1] - B.trap],
+  ];
+  ops.push({ d: blob(trunk, 0.92), fill: "fur", part: "trunk" });
+  /* Fur breaks the edge at the shoulder and the flank. */
+  tufts(ops, [sc[0] - sw * 0.2, sc[1] - B.trap], 10, [Sn[0] - 4, Sn[1] - 6], B.ur * 0.8, 1, [0.3, 0.62, 0.9], 13);
+  tufts(ops, [sc[0] - B.cw + 6, yc + 20], 8, [hc[0] - B.hw - 2, hc[1] - 10], 8, 1, [0.25, 0.6], 12);
+  /* Planes of the coat. */
+  ops.push({ d: blob([[sc[0] + B.cw * 0.92 + belly * 0.3, yc + 4], [hc[0] + B.ww * 0.96 + belly, yw + 2], [hc[0] + B.hw + belly * 0.4, hc[1] - 4], [hc[0] + 6, hc[1] + B.thigh * 0.5], [hc[0] - B.ww * 0.34, hc[1] - 4], [hc[0] + B.ww * 0.36 + belly * 0.5, yw + 14], [sc[0] + B.cw * 0.5 + belly * 0.3, yc + 40]], 0.9), fill: "shade", clip: "trunk", part: "plane", min: 64 });
+  /* The chest: one line under each side of it, as the mark draws a brow. */
+  ops.push({ d: curve([[sc[0] + sf * 0.6, yc - 4], [sc[0] + sf * 0.32, yc + 9], [sc[0] + 6, yc + 2]]) + curve([[sc[0] + 6, yc + 2], [sc[0] - sw * 0.34, yc + 14], [Sn[0] + B.ur * 0.95, yc - 4]]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
+  ops.push({ slot: "trunk" });
+  for (const w of wear) if (WEAR3[w] && WEAR3[w].trunk) WEAR3[w].trunk(ops, { B, sc, hc, yc, yw, Sn, Sf, sw, sf, belly, trunk }, o);
+  /* The far forearm comes round to the board's far end. */
+  ops.push({ d: capsule(Ef, B.er * 0.92, Wf, B.wr * 0.95), fill: "fur", tone: "far", part: "forearm-far" });
+  tufts(ops, Ef, B.er * 0.92, Wf, B.wr * 0.95, -1, [0.25, 0.55], 15);
+  ops.push({ d: sideLine(Ef, B.er * 0.92, Wf, B.wr * 0.95, 1, 0.15, 0.8, 1), stroke: "paper", w: 3.6, clip: "trunk", min: 44 });
+  gboard(ops, bc, bdeg, bk);
+  /* The near arm, over all. */
+  ops.push({ d: capsule(Sn, B.ur * 1.08, En, B.er * 1.04) + capsule(En, B.er * 1.04, Wn, B.wr * 1.04), fill: "fur", part: "arm-near" });
+  tufts(ops, Sn, B.ur * 1.08, En, B.er, 1, [0.35, 0.62, 0.86], 15);
+  tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.12, 0.38, 0.62], 19);
+  ops.push({ d: sideLine(Sn, B.ur * 1.08, En, B.er * 1.04, -1, 0.3, 1.0, 1.5), stroke: "paper", w: 4, clip: "trunk", min: 28, part: "armline" });
+  for (const w of wear) if (WEAR3[w] && WEAR3[w].arm) WEAR3[w].arm(ops, { B, Sn, En, Wn, Sf, Ef, Wf }, o);
+  grip(ops, [Wn[0] - 2, Wn[1] + 2], B.hand * 1.12, 1, bdeg + 6);
+  grip(ops, [Wf[0] + 2, Wf[1] + 2], B.hand * 1.02, -1, -bdeg + 4);
+  for (const w of wear) if (WEAR3[w] && WEAR3[w].over) WEAR3[w].over(ops, { B, Sn, En, Wn, Sf, Ef, Wf, Kn, Fn, Kf, Ff }, o);
+  const top = headC[1] - 140 * hs - 4, left = Math.min(En[0] - B.er - 26, Fn[0] - B.foot - 22, headC[0] - 150 * hs), right = Math.max(Ef[0] + B.er + 22, Ff[0] + B.foot + 26, headC[0] + 140 * hs);
+  return {
+    ops, head: { x: headC[0], y: headC[1], s: hs, rot: G.tilt || 0 },
+    slots: { head: headC, shoulder: [Sn[0] + 6, sc[1] - (16 + B.trap * 0.5)], hip: [hc[0] - B.ww * 0.5, yw + 2], strap: [sc[0] - B.cw * 0.34, sc[1] + 62] },
+    box: [left, top, right - left, -top + 8], points: { head: headC, hands: [Wn, Wf], feet: [0, 0], chest: [sc[0] - B.cw * 0.3, yc - 14] },
+  };
+}
+export const WEAR3 = {};

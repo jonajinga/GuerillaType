@@ -3,18 +3,18 @@
 import fs from "node:fs";
 import { DEPOT_ART } from "../../lib/og/depot-art.js";
 import { whole, defs, bodyDefs } from "./draw.mjs";
-import { BUILDS, BUILD_IDS, front } from "./rig.mjs";
+import { BUILDS, BUILD_IDS, body } from "./rig.mjs";
 
 const ITEMS = Object.keys(DEPOT_ART).filter((i) => /^(band|head|face|neck|back|flag)-/.test(i));
 const KIND = { band: "Bandanas", head: "On the head", face: "On the face", neck: "At the neck", back: "On the back", flag: "Flags" };
-const tall = (b) => front(b).box[3];
+const tall = (b) => body(b).box[3];
 const fig = (o, scale) => whole({ ...o, size: Math.round(tall(o.build) * scale) }).svg;
 const row = (cls, inner, extra = "") => `<div class="panel ${cls}" ${extra}>${inner}</div>`;
 const six = (o, scale, named) => BUILD_IDS.map((b) => `<figure>${fig({ ...o, build: b }, scale)}${named ? `<figcaption>${BUILDS[b].name}</figcaption>` : ""}</figure>`).join("");
 
 /* A. The six builds, and the ladder of sizes. */
-let A = "";
-for (const th of ["light", "dark"]) A += row(th + " line", six({}, 0.56, true));
+let A = `<div class="pair">${["light", "dark"].map((th) => row(th + " line", `<figure>${fig({ build: "oak" }, 1.0)}<figcaption>Oak</figcaption></figure>`)).join("")}</div>`;
+for (const th of ["light", "dark"]) A += row(th + " line", six({}, 0.5, true));
 const SIZES = [160, 96, 64, 48, 32, 24];
 let ladder = "";
 for (const th of ["light", "dark"]) ladder += row(th + " ladder", SIZES.map((px) => `<div class="rung"><div class="line">${BUILD_IDS.map((b) => whole({ build: b, size: Math.round((px * tall(b)) / tall("cedar")), worn: px >= 64 ? ["head-boonie"] : [] }).svg).join("")}</div><span>${px} px</span></div>`).join(""));
@@ -27,7 +27,7 @@ const OUTFITS = [
   ["head-goggles", "face-round", "neck-binoculars", "back-maptube"], ["head-party", "face-hearts", "neck-ribbon-scarf", "back-papel", "band-sprinkles"],
 ];
 let Bsets = "";
-OUTFITS.forEach((w, i) => { Bsets += row((i % 2 ? "dark" : "light") + " line", six({ worn: w }, 0.44)); });
+OUTFITS.forEach((w, i) => { Bsets += row((i % 2 ? "dark" : "light") + " line", six({ worn: w }, 0.42)); });
 const G = 92; let grid = "";
 for (const k of Object.keys(KIND)) {
   const ids = ITEMS.filter((i) => i.startsWith(k + "-"));
