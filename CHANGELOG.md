@@ -22,6 +22,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The tour's first step on a phone named buttons that are not on its screen.
 - From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. The ferrets of Coming to Light are ferrets alone, since their hyphen is no plain key, and the crew's table names its first column Name.
 - From the same look: the hearts by each name in Boss raid were outlines though all were kept; "attributed to" had a capital in mid-line in Coming to Light, and the mark after its source could stand alone on a line; a check in Programs lay against the 4 of REPEAT 4; three lines on Together had no period. The welcome in the inbox told a person there to open the inbox, and lacked a comma; release 923 claimed for every screen what is true of a phone.
+- Camps, classes, and families at /together/ were each read twice when the account's answer came late, since the answer arrives both as a change and as the end of the start. Each person's groups are now read once. `your-groups` caught it one run in four.
 
 ## Release 954: the camp's oak on a phone (2026-12-25)
 
