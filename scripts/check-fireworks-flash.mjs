@@ -2,7 +2,8 @@
 /* The Fireworks game does not flash (the owner's safety rule, December 23,
    2026). WCAG 2.3.1 allows three flashes in a second over a quarter of any
    part of the view 10 degrees across; this allows two, so that a machine that
-   draws unevenly stays within three.
+   draws unevenly stays within three. A third may not come near either: no
+   more than NEAR of any part goes through three, where a quarter would be one.
 
    It plays the game itself (games/fireworks.js) in a page of its own, with
    a scripted typist, one frame for each sixtieth of a second, however long
@@ -29,7 +30,7 @@ const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.
 const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "square 768 760 220 22", "endless 768 760 130 12", "moon 768 760 130 7", "village 768 760 300 33", "arches 768 760 300 33", "jupiter 1024 640 130 33", "square 1024 640 220 11 calm", "square 1024 640 300 33 again"];
 const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3, 4, 5].map((s) => `${p} ${w} ${h} ${[50, 90, 130, 220, 300][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
-const MOST = 2, TYPED_S = Number(process.env.TYPED) || 26;
+const MOST = 2, NEAR = 0.2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); ok ? pass++ : fail++; };
 
@@ -120,8 +121,8 @@ async function play(what) {
   }, { mode, w, h, wpm, seed, secs: TYPED_S, calm, again });
   await ctx.close();
   if (process.env.TOLD) console.log(`  ${what}: worst from ${light0(out)}\n${out.told.filter(([v]) => v > out.light.at - 2 && v < out.light.at + 1).map((v) => "    " + v.join(" ")).join("\n")}`);
-  const { light, red } = out, bad = light.most > MOST || red.most > MOST;
-  chk(!bad && !errors.length && out.stands && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}${calm ? ", less motion" : ""}${again ? ", played again" : ""}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more; red ${red.most}; ${out.t.toFixed(0)} s${calm ? `; the longest wait for a picture ${out.latest.toFixed(2)} s${out.stands ? ", and the first and the finale's came" : ", or one never came"}` : ""}${errors.length ? "; " + errors[0] : ""}`);
+  const { light, red } = out, bad = light.most > MOST || red.most > MOST || Math.max(light.third, red.third) > NEAR;
+  chk(!bad && !errors.length && out.stands && out.spare === 0 && (mode === "endless" || out.closed), `${mode}, ${w} by ${h}, ${wpm} wpm, seed ${seed}${calm ? ", less motion" : ""}${again ? ", played again" : ""}: ${light.most} at most in a second`, `at ${light.at} s, ${light.next} of a part goes through one more, ${light.third} through three; red ${red.most}; ${out.t.toFixed(0)} s${calm ? `; the longest wait for a picture ${out.latest.toFixed(2)} s${out.stands ? ", and the first and the finale's came" : ", or one never came"}` : ""}${errors.length ? "; " + errors[0] : ""}`);
 }
 
 /* Every shell and ground piece by itself: one flash at most, as it opens
