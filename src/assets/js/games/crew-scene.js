@@ -7,7 +7,7 @@
    (scenery/). The height of the ship is told by the treetops under it, by
    its patches, its list, and its pennants.
 
-   `close` frames the stage on the crew's windows, for a phone with its
+   `close` frames the stage on the whole ship, for a phone with its
    keyboard up.
 
    NOTHING OF THE SCENERY IS DRAWN OVER A WINDOW. What comes in front of the
@@ -51,9 +51,15 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
   /* ---------------- the frame's measures ---------------- */
   function frame() {
     if (close) {
-      /* The windows fill the width; the camp and the trees keep to the foot. */
-      const s = clamp(Math.min(W / 470, H / 168), 0.4, 1.1), hang = 148;
-      const cx = W * 0.5, gyHi = H * 0.57 - 44 * s, drop = H * 0.06, gapMax = H * 0.12;
+      /* The whole ship stands in the stage, balloon, pennants and keel,
+         with a little sky round her at any height and list (the owner,
+         December 25, 2026: "Can't see the air ship in full on mobile").
+         Her box is SHIP's with her sack; 20 units more above and below are
+         for her list, which is half as steep here.
+         The camp and the trees keep to the foot. */
+      const hang = 148, drop = H * 0.06, wide = SHIP.right - SHIP.left, tall = hang - SHIP.top + 40;
+      const s = clamp(Math.min((W - 12) / (wide + 12), (H - 9 - drop) / tall), 0.2, 1.1);
+      const cx = W * 0.5 - ((SHIP.left + SHIP.right) / 2) * s, gyHi = 4 + (20 - SHIP.top) * s, gapMax = H * 0.12;
       const treeLo = gyHi + drop + (hang - 78) * s;
       return { phone: true, wide: false, s, hang, cx, gyHi, drop, gapMax, treeLo, crownTall: Math.max(30, H - treeLo), campSize: 84, campX: W * 0.86, campY: H * 0.84 };
     }
@@ -70,6 +76,8 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     const campX = W * (wide ? 0.835 : 0.85), campY = H * (wide ? 0.69 : phone ? 0.8 : 0.71);
     return { phone, wide, s, hang, cx, gyHi, drop, gapMax, treeLo, crownTall, campSize, campX, campY };
   }
+  /* The typing dots keep a size a person can see when the ship is small. */
+  const zoomOf = () => (F && F.close ? clamp(0.42 / F.s, 1, 1.8) : 1);
   const gyAt = (h) => F.gyHi + F.drop * (1 - clamp(h, 0, 100) / 100);
   /* Where the highest treetops stand: clear of the ship while it is high,
      at the foot of the sack at 15, and over it below that. */
@@ -209,7 +217,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     camp = toward(camp, reduced ? Math.round(near) : near, 2.2);
     flag = toward(flag, over === "made" || madeLeg ? 1 : 0, 1.6);
     /* A few degrees to one side as she sinks; a good run rights her. */
-    list = toward(list, (clamp((60 - shown) / 55, 0, 1) * 0.062 + strain * 0.012) * (1 - taut), 2);
+    list = toward(list, (clamp((60 - shown) / 55, 0, 1) * 0.062 + strain * 0.012) * (1 - taut) * (F.close ? 0.5 : 1), 2);
     if (reduced) { lurch = bang = fade = 0; puffs = []; scraps = []; leaves = []; tiles = []; return; }
     t += dt;
     causeAge += dt;
@@ -336,7 +344,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
   let over_ = null;
   function shipNow(height) {
     return {
-      t, reduced, seats, close: F.close, over: over_, hang: F.hang, scale: F.s * dpr, px: F.s * dpr,
+      t, reduced, seats, close: F.close, zoom: zoomOf(), over: over_, hang: F.hang, scale: F.s * dpr, px: F.s * dpr,
       people, marks: reduced, damage: damageOf(height), torn, taut, strain, streak: taut, bang, duck: ease(clamp(duck, 0, 1)),
     };
   }
@@ -390,7 +398,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     /* No shake when the crew is near losing: the ship's hard edges flashed
        with it (check-crew-flash). The steam and the list say it. */
     const bob = reduced || over === "lost" ? 0 : Math.sin(t * 1.3) * 4 * s;
-    const x = F.cx - (F.phone ? ease(camp) * W * 0.07 : 0) + (over === "made" ? ease(clamp(flag, 0, 1)) * (F.wide ? 46 : 0) : 0) - (lurch > 0 ? 4 * s * Math.sin((1 - lurch) * Math.PI) : 0);
+    const x = F.cx - (F.phone && !F.close ? ease(camp) * W * 0.07 : 0) + (over === "made" ? ease(clamp(flag, 0, 1)) * (F.wide ? 46 : 0) : 0) - (lurch > 0 ? 4 * s * Math.sin((1 - lurch) * Math.PI) : 0);
     const y = gyAt(shown) + bob + (over === "lost" ? (1 - clamp(shown / 30, 0, 1)) * 14 * s : 0);
     /* The tilt is held until it has truly changed: stepping to and fro
        between two angles, the hull's edges flashed. */
@@ -550,7 +558,7 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
     }
     return {
       windows: seats.map((_, i) => { const b = windowBox(i, seats.length); return bounds(b.x, b.y, b.w, b.h); }),
-      dots: seats.map((_, i) => { const b = dotsBox(i, seats.length, F.close); return bounds(b.x, b.y, b.w, b.h); }),
+      dots: seats.map((_, i) => { const b = dotsBox(i, seats.length, F.close, zoomOf()); return bounds(b.x, b.y, b.w, b.h); }),
       ship: bounds(SHIP.left, SHIP.top, SHIP.right - SHIP.left, F.hang - SHIP.top),
     };
   }

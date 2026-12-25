@@ -895,9 +895,23 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* A phone with its keyboard up: the windows, two calls, the order and
    the panel. */
 @media (max-width:899.98px){
-  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(92px,calc(100cqh - 306px),170px)}
+  /* The head bar lies over the sky as plates in its corners, and the
+     stage has its height: the whole ship is in sight (games/crew-scene.js,
+     frame). The place's name is told when a leg begins and is put away
+     here; the mail and the height stand in the corners, clear of her. */
+  .gx-arena[data-short]:has(.gx-crew) .gx-hud{position:absolute;z-index:3;inset:3px 4px auto;width:auto;max-width:none;margin:0;padding:0;min-height:0;border:0;align-items:flex-start;justify-content:space-between;gap:0;pointer-events:none}
+  .gx-arena[data-short]:has(.gx-crew) .gx-hud__pause{pointer-events:auto;margin:0;width:44px;height:44px;background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .gx-arena[data-short]:has(.gx-crew) .gx-stats{flex-direction:column;align-items:flex-end;gap:2px;margin:0}
+  .gx-arena[data-short]:has(.gx-crew) .gx-stat{min-width:0;padding:1px 6px;border-radius:var(--radius);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .gx-arena[data-short]:has(.gx-crew) .gx-stat__value{font-size:.8125rem;line-height:1.25}
+  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(132px,calc(100cqh - 263px),200px)}
+  .gx-arena[data-short] .gx-crew__legname{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .gx-arena[data-short] .gx-crew__top{left:auto;right:4px;top:auto;bottom:4px;flex-direction:column;align-items:flex-end}
+  .gx-arena[data-short] .gx-crew__orders{flex-direction:column;gap:2px;padding:3px 8px}
+  .gx-arena[data-short] .gx-crew__pips{max-width:24px}
+  .gx-arena[data-short] .gx-crew__more{position:absolute;z-index:2;left:36px;top:calc(var(--scene-h) - 22px);align-self:auto}
   .gx-arena[data-short] .gx-crew__calls{position:static;transform:none;margin:2px 4px 0}
-  .gx-arena[data-short] .gx-crew__gauge{top:30px;bottom:4px}
+  .gx-arena[data-short] .gx-crew__gauge{top:52px;bottom:4px}
   .gx-arena[data-short] .gx-crew__line{gap:1px}
   .gx-arena[data-short] .gx-crew__call{min-height:20px}
   .gx-arena[data-short] .gx-crew__call.is-empty{display:none}

@@ -381,6 +381,36 @@ for (const view of [PHONE, { width: 360, height: 740 }]) {
   await ctx.close();
 }
 
+console.log("\n## 9b. A phone with its keyboard up: the whole ship in sight");
+/* The owner, December 25, 2026: "Can't see the air ship in full on
+   mobile". Her whole box, balloon, pennants, keel and sack, stands inside
+   the stage and clear of every plate over it, at three widths, high, in
+   the middle and low, listing as she does there, in both themes. */
+{
+  const { windowBox, SHIP } = await import("../src/assets/js/games/crew-ship.js");
+  const wide = [4, 8].map((n) => Math.max(...[0, n - 1].map((i) => { const b = windowBox(i, n); return Math.max(Math.abs(b.x), Math.abs(b.x + b.w)); })));
+  chk(wide.every((x) => x < 296) && SHIP.right - SHIP.left > 900, "the windows of 4 and of 8 seats lie inside the gondola, so the ship's box is the same for any crew", wide.join(" and "));
+}
+for (const [width, scheme] of [[360, "dark"], [390, "light"], [430, "dark"]]) {
+  const { ctx, p, errors } = await open({ view: { width, height: 400 }, scheme });
+  for (const height of [100, 50, 15]) {
+    await p.evaluate((h) => { window.__ttCrew.run.height = h; }, height);
+    await p.waitForTimeout(2600);
+    const m = await p.evaluate(() => {
+      const box = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom, name: e.className.split(" ").pop() }; };
+      const sky = box(document.querySelector(".gx-crew__sky")), s = window.__ttGame.snapshot().ship;
+      const ship = { x: sky.x + s.x, y: sky.y + s.y, r: sky.x + s.x + s.w, b: sky.y + s.y + s.h };
+      const plates = [...document.querySelectorAll(".gx-hud__pause, .gx-stat, .gx-crew__chip, .gx-crew__gauge, .gx-crew__fog, .gx-crew__more")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 2).map(box);
+      return { sky, ship, hit: plates.filter((q) => q.x < ship.r && q.r > ship.x && q.y < ship.b && q.b > ship.y).map((q) => q.name), plates: plates.length, short: document.querySelector("#gx-arena").hasAttribute("data-short") };
+    });
+    const r = (n) => Math.round(n), inside = m.ship.x >= m.sky.x + 2 && m.ship.r <= m.sky.r - 2 && m.ship.y >= m.sky.y + 2 && m.ship.b <= m.sky.b - 2;
+    chk(m.short && inside, `${width} px wide, height ${height}: the whole ship stands inside the stage`, `ship ${r(m.ship.x)},${r(m.ship.y)} to ${r(m.ship.r)},${r(m.ship.b)}; stage ${r(m.sky.x)},${r(m.sky.y)} to ${r(m.sky.r)},${r(m.sky.b)}`);
+    chk(m.plates >= 4 && !m.hit.length, `${width} px wide, height ${height}: no plate stands over the ship`, m.hit.join(" | "));
+  }
+  chk(!errors.length, `${width} px wide: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+
 console.log("\n## 10. Nothing of the scenery over a window");
 /* The stage draws each moment twice, with and without what stands in front
    of the ship, and counts the points that differ in each window. */

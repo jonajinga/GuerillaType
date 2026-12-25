@@ -29,9 +29,9 @@ const stroke = (g, color, width, pts) => { g.strokeStyle = color; g.lineWidth = 
 const DOT = { gap: 14, r: 6.4, hop: 7 };
 const dotsY = (close) => (close ? WIN.y + WIN.h - 9 : -18);
 /* The room a window's dots take, hop and all, in the ship's units. */
-export const dotsBox = (i, n, close) => {
-  const b = windowBox(i, n);
-  return { x: b.x + b.w / 2 - DOT.gap - DOT.r, y: dotsY(close) - DOT.hop - DOT.r, w: (DOT.gap + DOT.r) * 2, h: DOT.hop + DOT.r * 2 };
+export const dotsBox = (i, n, close, zoom = 1) => {
+  const b = windowBox(i, n), gap = DOT.gap * zoom, r = DOT.r * zoom, hop = DOT.hop * zoom;
+  return { x: b.x + b.w / 2 - gap - r, y: dotsY(close) - hop - r, w: (gap + r) * 2, h: hop + r * 2 };
 };
 
 /* The eight seats' shapes, in order. */
@@ -530,9 +530,10 @@ export function createShip(L, from, key, ready = null) {
       if (!st.over) st.seats.forEach((s, i) => {
         if (!(s.typing || s.mood === "typing")) return;
         const b = windowBox(i, st.seats.length), mid = b.x + b.w / 2, y = dotsY(st.close);
+        const z = st.zoom || 1;
         for (let k = 0; k < 3; k++) {
-          const hop = reduced ? 0 : Math.max(0, Math.sin(t * 8 - k * 0.9)) * DOT.hop, x = mid + (k - 1) * DOT.gap;
-          ctx.fillStyle = "#2a1c22"; circle(ctx, x, y - hop, DOT.r); ctx.fillStyle = "#fff3d8"; circle(ctx, x, y - hop, DOT.r - 2.2);
+          const hop = reduced ? 0 : Math.max(0, Math.sin(t * 8 - k * 0.9)) * DOT.hop * z, x = mid + (k - 1) * DOT.gap * z;
+          ctx.fillStyle = "#2a1c22"; circle(ctx, x, y - hop, DOT.r * z); ctx.fillStyle = "#fff3d8"; circle(ctx, x, y - hop, (DOT.r - 2.2) * z);
         }
       });
     },
