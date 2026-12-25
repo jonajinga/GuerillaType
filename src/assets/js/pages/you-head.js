@@ -37,7 +37,7 @@ import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { parsePicture, DEFAULT_MARK } from "../og/picture.js";
 import { bodyFigureSvgWith } from "../og/body-figure.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
-import { myBody, BODY_EVENT } from "../social/my-body.js";
+import { myBody, BODY_EVENT, darkNow, onMode } from "../social/my-body.js";
 import { paceLine } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { setCodename, rankTag } from "../social/rank-tag.js";
@@ -176,7 +176,7 @@ async function paintBody(head, pic, worn, profile) {
   const link = el.closest(".you-head__pic"); if (link) link.toggleAttribute("data-body-alone", mark);
   try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
   if (turn !== bodyTurn) return;
-  try { el.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who: m.who, face: m.face, band: m.band, worn: mark ? worn : [], body: myBody(profile), size: 208 }).svg; } catch { el.textContent = ""; }
+  try { el.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who: m.who, face: m.face, band: m.band, worn: mark ? worn : [], body: myBody(profile), size: 208, dark: darkNow() }).svg; } catch { el.textContent = ""; }
   keepSoon(head);
 }
 
@@ -318,6 +318,8 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
      plate) is kept too, once the head has been still a moment. */
   new MutationObserver(() => keepSoon(head)).observe(head, { subtree: true, childList: true, attributes: true, characterData: true });
   for (const ev of [PICTURE_EVENT, OUTFIT_EVENT, BODY_EVENT, "gt:profiles-saved", "gt:synced", "gt:account", "gt:purse"]) window.addEventListener(ev, paint);
+  /* A coat is a fur for a light ground and one for a dark. */
+  onMode(paint);
   window.addEventListener("storage", paint);
 }
 

@@ -2,6 +2,31 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 975: the end of a race on a phone (2026-12-25)
+
+- Three faults of layout from the look at what is new. The two cards at the end of a shared race (`share/ghost.js`) were `1fr 1fr`, so a speed such as 152.00 widened its column past the page at 390; they are `minmax(0, 1fr)`, and the figure is 7 in 100 of the width at most. The lines around them were held to 68 characters and stood left of the middle at 1440.
+- Your picture: the page is a flex column and `.page-title` has side margins of auto, so the title and the way back shrank to their words and stood in from the edge.
+- `share-page` holds both cards at 320, 375, and 390 with a speed of three figures.
+
+## Release 974: the games, in play (2026-12-25)
+
+- The owner, of the games page: "it would be cool to have GIFs play/playable for each game", and, of the trial, "Yes all 16 same size and moving". Each of the sixteen tiles is now a picture of its game with five seconds of real play, all of one size, in the order they had. The icons go from this page and stay on every other. Four to a row on a computer and two on a tablet or a phone. A phone's are square and taken in a square window, where each game wraps its own words, so they can be read.
+- `npm run game-loops` plays each game in a small window with the page's clock held, a frame at a time, and makes a still (WebP) and a silent loop (H.264, which every browser the site serves can play). A name holds a hash of its bytes. Its words come from a seed (`scripts/lib/game-loops.mjs`), the same each time, and are read against the site's word filter and a short list beside it.
+- One loop at a time, asked for only as it is about to play (`pages/games-loops.js`): under the pointer or the keyboard's focus on a computer, and in the row nearest the middle on a phone, where each of the two plays once, one and then the other, and rests, since what moves by itself for more than five seconds must have a way to stop it (WCAG 2.2.2). None with motion off, with reduced motion, or with the data saver on.
+- The loops are on the data host with the backgrounds (`lib/data-origin.js`); the stills stay on the site. They go up with `npm run r2-sync` before the push. The service worker lets a loop through, since a video comes in parts.
+- Tug of War stands for Play together, played by its drawing board. The trial is in `notes/boards/games-moving/`.
+- The gate `games-tiles` holds the files, the flashes, and the page.
+
+## Release 973: shape, coat, and stance (2026-12-25)
+
+- The second release of `plans/gorilla-body.md`. The sheet that chose a build now makes the whole body, in three tabs: Build, Shape, and Look. Nothing was added to the page itself, so its calm ceilings stand as they were.
+- Shape: five sliders (height, shoulders, belly, arms, legs), each 21 steps, drawn as they move and kept when let go; the gorilla's silver back (none, narrow, wide); and the hair (short, plain, shaggy). An orangutan has the length of its hair instead.
+- Look: a coat, a second color, and a stance. A coat is a measured pair, a fur for a light ground and one for a dark (`COATS` in `lib/og/body.js`), drawn for the ground the page has and again when the theme changes sides. An orangutan keeps its own hair and has no coat to choose. The round picture of the head stays in the theme's ink; coloring it is a later release.
+- The record gains a second form, `b2:`, which carries the hair. A body with plain hair is still written as `b1:`, so every value made before means what it meant.
+- Every thing worn now has a rim of paper, and a line of paper parts the trunk and head from what stands behind them, so each reads on every coat. `npm run body-worn` measures all 65 things on ink, on the orangutan's hair, and on each of eight coats, in both themes.
+- Words: the release adds 10 new words to the interface. Three coats and one stance are named in words the site already had (Cocoa, Walnut, Copper, Easy; their ids stay umber, chestnut, russet, relaxed), which was my choice, to stay under the ceiling.
+- CLAUDE.md and `docs/rules.md` now say a coat is a measured pair (the coordinating session in the owner's place, December 25, 2026).
+
 ## The welcome's last three rooms, where nothing links to it (2026-12-25)
 
 - The fourth small release of `/welcome/` (`plans/home-page.md`, W4), which nothing links to yet, so a visitor notices nothing. All six doors now open a room in place. Play a game is the village itself by night, with a rocket for each word; words typed fast wait their turn, so that no more than two burst in a second.

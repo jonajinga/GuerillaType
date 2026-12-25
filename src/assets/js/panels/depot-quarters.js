@@ -299,7 +299,7 @@ export function openQuarters(e, ctx, said = "") {
       if (e.what === "kind") chooseKind(e.id);
       /* In the Depot a thing bought leaves the shelf: say where it is. */
       /* A thing's name is said in lower case; a kind or a style of quarters keeps its capital, though its card is now square too. */
-      ctx.say(`Bought: ${e.what === "thing" || e.what === "frame" || e.what === "home" ? low(e.name) : e.name}. It is in Your items.`, true);
+      ctx.say(`Bought ${e.what === "thing" || e.what === "frame" || e.what === "home" ? low(e.name) : e.name}. It is in Your items.`, true);
       if (ctx.changed) await ctx.changed();
       core.show({
         ...spec, state: "Bought", price: null, priceText: "", line: "It is in Your items.",

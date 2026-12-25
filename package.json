@@ -482,6 +482,8 @@
     "guide-coverage": "node scripts/check-guide-coverage.mjs",
     "guide-questions": "node scripts/check-guide-questions.mjs",
     "guide-shots": "node scripts/guide-shots.mjs",
+    "game-loops": "node scripts/record-games.mjs && node scripts/encode-games.mjs --keep && node scripts/record-games.mjs --square && node scripts/encode-games.mjs --square --keep",
+    "games-tiles": "node scripts/check-games-tiles.mjs",
     "settings-copy": "node scripts/check-settings-copy.mjs",
     "coach": "node scripts/check-coach.mjs",
     "live-audio": "node scripts/live-audio.mjs",
