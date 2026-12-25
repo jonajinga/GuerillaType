@@ -105,7 +105,7 @@ export function createRoad(host, { rival: who = { id: "toad" }, place = "coast",
     st.t += dt; st.moved = true; const wide = 1 - Math.exp(-dt * 7);
     let want = n * STEP; if (st.over) want = st.over === 2 ? Math.min(len - 90, n * STEP + 40) : len + 118;
     const was = st.you; /* smoothed twice, so that a key's push is no shiver */ const soon = 1 - Math.exp(-dt * 13); st.want += (want - st.want) * (st.over ? 1 : soon); st.you += (st.want - st.you) * (st.over ? 1 - Math.exp(-dt * 2.6) : soon); const v = dt > 0 ? (st.you - was) / dt : 0; st.v += (v - st.v) * Math.min(1, dt * 9);
-    if (st.home && st.out < 2600) st.out += dt * Math.min(420, 60 + (st.t - st.home) * 160);
+    if (st.home && st.out < 2600) st.out += dt * Math.max(0, Math.min(420, (st.t - st.home - 0.6) * 220));
     const gone = m * STEP + (st.over === 2 || m >= chars ? 104 : 0) + st.out, wasR = st.rival; st.rival += (gone - st.rival) * (m >= chars ? 1 - Math.exp(-dt * 3) : 1 - Math.exp(-dt * 12)); st.rv += ((dt > 0 ? (st.rival - wasR) / dt : 0) - st.rv) * Math.min(1, dt * 9);
     st.roll += st.you - was + (st.slip > 0.4 ? dt * 260 : 0); st.rroll += st.rival - wasR; st.key -= dt; st.slip = Math.max(0, st.slip - dt * 3.2);
     st.hop += st.hopV * dt; st.hopV -= 520 * dt; if (st.hop < 0) { st.hop = 0; st.hopV = 0; }

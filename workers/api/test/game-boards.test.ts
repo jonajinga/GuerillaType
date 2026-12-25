@@ -578,6 +578,11 @@ describe("the action games, held to their bounds", () => {
       expect(fixed.res.accepted).toBe(true);
       expect(fixed.rep.credit).toBe(fixed.rep.rights);
     });
+    it("counts no win for a text typed on past the other car's finish", async () => {
+      const r = await race({ board: "race-pro" });
+      expect(r.rep.done && r.speed < 100).toBe(true);
+      expect([r.res.accepted, r.res.reason]).toEqual([false, "not_won"]);
+    });
     it("reads the keys by the person's own settings", async () => {
       const r = await race({ keys: (t) => ["#", ...t], h: { stop: "letter" } });
       expect([r.res.accepted, r.res.computed.score]).toEqual([true, r.speed]);

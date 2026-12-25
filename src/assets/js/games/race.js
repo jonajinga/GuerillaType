@@ -327,7 +327,7 @@ export default {
           rows: [
             ...(row.done && !won ? [] : [["Result", won ? "Won" : `${pct(gone)} of the way`]]),
             ["Time", (ms / 1000).toFixed(1) + " s"],
-            [rec ? "The record" : title(name), `${theirs ? `${(theirs / 1000).toFixed(1)} s, ` : ""}${rec ? speedText(rec.wpm, api.unit) : ruleText(ghostWpm, api.unit)}`],
+            [rec ? "The record" : title(name), [theirs && `${(theirs / 1000).toFixed(1)} s`, rec ? speedText(rec.wpm, api.unit) : !theirs && ruleText(ghostWpm, api.unit)].filter(Boolean).join(", ")],
           ],
         };
       },

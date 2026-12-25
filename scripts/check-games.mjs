@@ -791,7 +791,7 @@ if (gameOf("race")) {
     const text = (await snap(p)).text;
     await p.keyboard.type(text.slice(0, 40), { delay: 20 });
     await p.waitForFunction(() => window.__ttGame.snapshot().theirs > 0, null, { timeout: 40000 });
-    const s0 = await snap(p), plate = await p.evaluate(() => { const e = document.querySelector(".gx-race__won"), r = e && e.getBoundingClientRect(), t = document.getElementById("gx-typed").getBoundingClientRect(); return { text: e && e.textContent, seen: !!r && r.height > 0 && r.bottom <= t.top + 1 }; });
+    const s0 = await snap(p), plate = await p.evaluate(() => { const e = document.querySelector(".gx-race__won"), r = e && e.getBoundingClientRect(), t = document.getElementById("gx-typed").getBoundingClientRect(); return { text: e && e.textContent, seen: !!r && r.height > 0 && r.bottom <= t.top + 1 && !document.querySelector(".gx-race__note:not(.gx-race__won)") }; });
     await p.keyboard.type(text.slice(40, -1), { delay: 25 });
     await p.waitForTimeout(700);
     const s1 = await snap(p);
@@ -801,7 +801,7 @@ if (gameOf("race")) {
     await p.waitForTimeout(300);
     const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, line: (document.querySelector(".gx-chase figcaption") || {}).textContent, photo: !!document.querySelector(".gx-photo"), said: window.__said.filter((t) => t.startsWith("The fox won. ") && !/Accuracy/.test(t)).length }));
     const m = (await profile(p)).gameStats.byMode["race-pro"];
-    chk(e.title === "The fox won" && /The fox[\d.]+ s, 100 wpm/.test(e.stats) && !/of the way/.test(e.stats) && /[\d.]+ seconds behind/.test(e.line || "") && e.photo && e.said === 1, `N. ${view.name}: the card says who won, both times, and how far behind`, JSON.stringify(e));
+    chk(e.title === "The fox won" && /The fox[\d.]+ s/.test(e.stats) && !/of the way/.test(e.stats) && /[\d.]+ seconds behind/.test(e.line || "") && e.photo && e.said === 1, `N. ${view.name}: the card says who won, both times, and how far behind`, JSON.stringify(e));
     chk(m && m.rounds === 1 && !m.wins && !m.highScore, `N. ${view.name}: it is kept as a round, and as no win and no best`, JSON.stringify(m));
     await ctx.close();
   }

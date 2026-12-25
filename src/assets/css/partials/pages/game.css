@@ -297,7 +297,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-race__whose{margin:var(--space-3) 0;font-size:var(--fs-200);color:var(--fg-2)}
 .gx-race__note .icon,.gx-race__whose .icon{flex:none;width:1rem;height:1rem;margin-inline-end:var(--space-2)}
 .gx-arena[data-compact] .gx-race__note:not(.gx-race__won){display:none}
-.gx-race__won{top:var(--space-2);bottom:auto}
+.gx-race__note:has(~ .gx-race__won){display:none}
 .gx-typed--tape{padding:0;position:relative}
 .gx-tape__win{flex:0 0 auto;width:calc(var(--gx-cell, 14px) * var(--gx-cols, 20));margin:0 auto;overflow:hidden}
 .gx-tape{display:flex;white-space:pre;font-size:var(--gx-tape,22px);will-change:transform}
