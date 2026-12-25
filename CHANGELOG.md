@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: your standing, first on Compete (2026-12-25)
+
+- `plans/competing.md`, release 3, its first part. The rating read at a glance on its own page and nowhere on Compete, and no page showed how it moved.
+- Signed in, Compete's page opens with one quiet card, a link to Rating (`src/menu.njk`, `pages/compete-stand.js`): "Your rating this season", the number, its place, the season's line, what today added, and the week's league with the person's place on its board. Play is under it. With no rating yet it says "None yet". Signed out the card is not there and the service is not asked; a child's place has none. Its room is kept from the first paint, so the menu does not move, and when the service cannot be reached the card gives the room back.
+- The season's line is worked out, not stored: `engine/rating.js`, `ratingByDay`, the rating at the end of each day a counted run was typed, each run under the day of its text's best run. `GET /rating/me` answers with it as `line`, from the rows it already reads. No migration, and nothing new for the privacy page.
+- The second part, the links of Compete brought down to a handful with On now, is a release of its own.
+- Gates: `play`, section F; `rating`, the line's numbers; Worker `rating.test.ts`.
+
 ## Release 992: the run just above (2026-12-25)
 
 - `plans/competing.md`, release 2. A ranked run's card said the place and what the rating gained, and left the person to open the board to learn who was next.

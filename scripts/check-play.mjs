@@ -17,6 +17,11 @@
         test, in a field, over a dialog, with the one-key shortcuts
         turned off, or in a child's place.
      E. The list of shortcuts holds the row, and says when it is off.
+     F. Your standing (release 3), first on Compete's page for someone
+        signed in: the rating, its place, the season's line, what today
+        added, and the league's place, a link to Rating; its room kept so
+        nothing moves; None yet with no rating; nothing signed out, and
+        nothing asked of the service then; gone when it cannot be reached.
 
    No account service is needed: being signed in is a session in the
    browser's storage, and the ranked page is only asked for, not typed.
@@ -65,8 +70,8 @@ if (!ACCOUNTS) {
   /* B. The first link, on the page and in the panel. */
   {
     const p = await open("/menu/compete/", { width: 390, height: 844 });
-    const first = await p.evaluate(() => { const a = document.querySelector("main a[href]:not(.page-title__back)"); const r = a.getBoundingClientRect(); return { play: a.hasAttribute("data-play"), words: a.querySelector(".mc-lead__label").textContent.trim(), h: Math.round(r.height), top: Math.round(r.top), cut: a.scrollWidth > a.clientWidth + 1 }; });
-    chk(first.play && first.words === "Play", "B. Play is the first link of Compete's page", first);
+    const first = await p.evaluate(() => { const a = document.querySelector("main [data-menu-contents] a[href]"); const r = a.getBoundingClientRect(); return { play: a.hasAttribute("data-play"), words: a.querySelector(".mc-lead__label").textContent.trim(), h: Math.round(r.height), top: Math.round(r.top), cut: a.scrollWidth > a.clientWidth + 1 }; });
+    chk(first.play && first.words === "Play", "B. Play is the first link of Compete's menu on its page", first);
     chk((await p.locator('main a[href="/ranked/"]').count()) === 0 && (await p.locator("main .mc-start").getAttribute("aria-label")) === "Ranked runs", "B. it stands where the link to Ranked runs stood, and the choices keep that name for a screen reader");
     chk(first.h >= 44 && first.top < 400 && !first.cut, "B. on a phone it is 44 px tall or more, in the first screen, and not cut", first);
     chk((await p.locator("main a[data-play]").getAttribute("href")) === PLAIN, "C. signed out, Play is a medium quote, unranked");
@@ -141,6 +146,67 @@ if (!ACCOUNTS) {
     await p.evaluate(() => document.documentElement.setAttribute("data-child", ""));
     chk((await key(p, "p")) === "/menu/compete/", "D. in a child's place P does nothing");
     await p.context().close();
+  }
+}
+/* F. Your standing, first on Compete's page (release 3). The service is a
+   stand-in, answered here. */
+if (ACCOUNTS) {
+  const API = ((/<meta[^>]*gt-api[^>]*>/.exec(readFileSync(join(ROOT, "_site", "menu", "compete", "index.html"), "utf8")) || [""])[0].match(/https?:\/\/[^\s"'>]+/) || [""])[0];
+  const cors = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS" };
+  const today = new Date().toISOString().slice(0, 10);
+  const RATING = { season: "2026-Q4", current: true, points: 1161, runs: 26, full: 250, place: 7, of: 13, placeText: "7th of 13", kinds: [], best: [], line: [["2026-12-01", 400], ["2026-12-09", 870], ["2026-12-20", 1110], [today, 1161]], public: true };
+  const LEAGUES = { signedIn: true, on: true, level: "foothill", moved: null, board: { members: 13, listed: true, entries: [{ rank: 3, handle: "SwiftHeron", points: 80 }, { rank: 4, handle: "QuietOtter", points: 71, me: true }] } };
+  async function stand({ signedIn = true, rating = RATING, wait = 0, down = false, width = 390 } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+    const asked = [];
+    await ctx.route(`${API}/**`, async (r) => {
+      const req = r.request(), u = new URL(req.url());
+      asked.push(u.pathname);
+      if (req.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+      if (down) return r.abort();
+      const json = (body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) }).catch(() => {});
+      if (u.pathname === "/rating/me") { await new Promise((ok) => setTimeout(ok, wait)); return json(rating); }
+      if (u.pathname === "/leagues") return json(LEAGUES);
+      return json({ error: "not_found", message: "No such endpoint." }, 404);
+    });
+    if (signedIn) await ctx.addInitScript((v) => { try { localStorage.setItem("tt:session.v1", v); } catch { /* none */ } }, session());
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(`stand: ${e}`));
+    await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
+    const read = () => p.evaluate(() => { const c = document.querySelector("[data-compete-stand]"), m = document.querySelector("main a[data-play]"), r = c.getBoundingClientRect(); return { shown: c.checkVisibility({ visibilityProperty: true }), room: Math.round(r.height), text: c.innerText.replace(/\s+/g, " ").trim(), line: c.querySelector("polyline").getAttribute("points").split(" ").filter(Boolean).length, lineShown: !c.querySelector("[data-stand-line]").hasAttribute("hidden"), play: Math.round(m.getBoundingClientRect().top + scrollY), href: c.getAttribute("href"), wide: document.documentElement.scrollWidth > innerWidth, cut: [...c.querySelectorAll("*")].some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible") }; });
+    return { p, ctx, asked, read };
+  }
+  for (const width of [320, 390, 1440]) {
+    const { p, ctx, read } = await stand({ wait: 900, width });
+    await p.waitForTimeout(300);
+    const a = await read();
+    await p.waitForFunction(() => !document.querySelector("[data-compete-stand]").hidden, null, { timeout: 8000 }).catch(() => {});
+    const b = await read();
+    chk(b.shown && b.text === "Your rating this season 1,161 7th of 13 Today +51 Foothill league 4th" && b.href === "/rating/", `F. at ${width} px, signed in, the card says the rating, its place, what today added, and the league's place, and leads to Rating`, b);
+    chk(b.line === 4 && b.lineShown, `F. at ${width} px, the season's line is drawn, a point for each day`, b);
+    chk(!a.shown && a.room === b.room && a.play === b.play && !b.wide && !b.cut, `F. at ${width} px, its room is kept before the answer, so Play does not move, and nothing is cut`, [a, b]);
+    await ctx.close();
+  }
+  {
+    const { p, ctx, read } = await stand({ rating: { ...RATING, points: 0, place: null, placeText: "", line: [] } });
+    await p.waitForFunction(() => !document.querySelector("[data-compete-stand]").hidden, null, { timeout: 8000 }).catch(() => {});
+    const b = await read();
+    chk(b.text === "Your rating this season None yet Foothill league 4th" && !b.lineShown, "F. with no rating yet it says None yet, and draws no line", b);
+    await ctx.close();
+  }
+  {
+    const { p, ctx, asked, read } = await stand({ signedIn: false });
+    await p.waitForTimeout(1200);
+    const b = await read();
+    chk(!b.shown && b.room === 0 && asked.length === 0, "F. signed out there is no card, no room for one, and nothing is asked of the service", { b, asked });
+    await ctx.close();
+  }
+  {
+    const { p, ctx, read } = await stand({ down: true });
+    await p.waitForTimeout(2500);
+    const b = await read();
+    chk(!b.shown && b.room === 0, "F. when the service cannot be reached the card gives its room back", b);
+    await ctx.close();
   }
 }
 chk(!errors.length, "no page error", errors.slice(0, 3).join(" | "));
