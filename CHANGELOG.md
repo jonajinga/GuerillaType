@@ -2,14 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba: the welcome's village wakes (2026-12-25)
+## The welcome's village wakes, where nothing links to it (2026-12-25)
 
 - The second small release of `/welcome/` (`plans/home-page.md`, W2), which nothing links to yet, so a visitor notices nothing. Once the words are painted and the page is idle, a live village is laid over the still one. It is painted in a worker, so no key waits on it. As a line is typed the afternoon turns to sunset, dusk, and night, the windows light, and one rocket goes up at the end.
 - A dark page shows the village at dusk, in two pictures of its own (`scripts/make-welcome-stills.mjs`), and its evening begins there. Dark is read from the page's ground, so every theme and a built one are right.
 - A pause button stands in the sky. With motion off the village is a still picture for each hour, with no rocket and no button. Where a browser has no worker the still picture stays. Out of view nothing is painted.
 - The page comes back a tenth of a second after a line's end, not with it, since both at once took the last key over 50 ms on a slow phone. The gate `welcome` holds all of it, in seven new parts.
 
-## Release tba: the welcome's first screen (2026-12-25)
+## The welcome's first screen, where nothing links to it (2026-12-25)
 
 - `/welcome/` is the first of eight small releases of a new first page (`plans/home-page.md`, W1). It is built where nothing links to it: it is not indexed and not in the site map. The front page is unchanged, and a visitor notices nothing.
 - It holds a still picture of the village, one line for a newcomer, a line of words that answers the first key, the result, and six pictured links: Learn the keys, Get faster, Read a book, Play a game, Race a friend (Type a story in the build without accounts), and For a child.
