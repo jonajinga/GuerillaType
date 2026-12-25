@@ -408,6 +408,8 @@ export const PAGES = [
   { slug: "guide-a-z", url: "/guide/a-z/", builds: BOTH },
   /* The About page (the owner's request of December 13, 2026). */
   { slug: "about", url: "/about/", builds: BOTH },
+  /* The welcome, which nothing links to yet (plans/home-page.md). */
+  { slug: "welcome", url: "/welcome/", builds: BOTH },
   /* The comparison, and one site's page (plans/compare.md). */
   { slug: "compare", url: "/compare/", builds: BOTH },
   { slug: "compare-site", url: "/compare/monkeytype/", builds: BOTH },

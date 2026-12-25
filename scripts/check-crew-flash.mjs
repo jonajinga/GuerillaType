@@ -36,6 +36,9 @@ let pass = 0, fail = 0;
 const chk = (ok, label, detail = "") => { ok ? pass++ : fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); };
 const list = (name, all) => (process.env[name] ? process.env[name].split(",") : all);
 const HEIGHT = { 390: 844, 768: 1024, 1280: 800, 1440: 900 };
+/* KEYS=1 counts the phone with its keyboard up, 390 by 400, where the
+   stage frames the whole ship at another scale. */
+if (process.env.KEYS === "1") HEIGHT[390] = 400;
 const WIDTHS = list("WIDTHS", Object.keys(HEIGHT)).map(Number);
 const SPEEDS = list("SPEEDS", [25, 60, 130, 180]).map(Number);
 const THEMES = list("THEMES", ["light", "dark"]);

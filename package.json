@@ -486,6 +486,7 @@
     "one-button": "node scripts/check-one-button.mjs",
     "one-button-signed": "node scripts/check-one-button-signed.mjs",
     "words": "node scripts/check-words.mjs",
+    "welcome": "node scripts/check-welcome.mjs",
     "custom-lengths": "node scripts/check-custom-lengths.mjs",
     "zen-bests": "node scripts/check-zen-bests.mjs",
     "wordlist-themes": "node scripts/check-wordlist-themes.mjs",

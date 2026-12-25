@@ -217,6 +217,8 @@ const CSS_ORDER = [
   "pages/story.css",
   "pages/course.css",
   "pages/first-keys.css",
+  /* The welcome (/welcome/; plans/home-page.md). */
+  "pages/welcome.css",
   "pages/race-of-two.css",
   "pages/article.css",
   /* The guide's pictures, tabs, charts and flow charts (shortcodes in
@@ -450,6 +452,8 @@ const PAGE_BUNDLES = {
   site: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
   /* The About page: a site page with the guide's pictures and its own rows. */
   about: ["pages/apple.css", "pages/guide-media.css", "pages/site-pages.css", "pages/about.css"],
+  /* The welcome (plans/home-page.md), which has no title or list of its own. */
+  welcome: ["pages/welcome.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
      do not: it keeps the card's stylesheet out of global.css (December 9, 2026). */
   share: ["pages/apple.css", "pages/modifiers.css", "pages/article.css", "pages/site-pages.css", "pages/run-detail.css", "pages/results-card.css"],
@@ -584,6 +588,7 @@ const PAGE_CSS_RULES = [
   [/^\/r\/$/, "share"],
   [/^\/(privacy|terms|sitemap|why-contribute)\/$/, "site"],
   [/^\/about\/$/, "about"],
+  [/^\/welcome\/$/, "welcome"],
   // The comparison and a site's own page (plans/compare.md) share the About page's sheet.
   [/^\/compare\/([a-z0-9-]+\/)?$/, "about"],
   [/^\/(search|offline)\/$/, ""],
