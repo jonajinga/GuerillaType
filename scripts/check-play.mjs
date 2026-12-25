@@ -5,8 +5,9 @@
 
      A. The build without accounts holds no Play: no link, no key, no row
         in the list of shortcuts, and no word of it in the guide.
-     B. With accounts, Play is the first link of Compete's page and of its
-        panel in the header: one press from the phone's bar.
+     B. With accounts, Play is the first link of Compete's page: one press
+        from the phone's bar. The header's panels are one height, and
+        Compete's is full, so it is not there; P is.
      C. Signed out, the press starts a medium quote unranked. Signed in,
         a ranked medium quote; after a ranked run of another kind, that
         kind; a text fixed for a day and one quote's own board are not
@@ -76,8 +77,7 @@ if (!ACCOUNTS) {
   {
     const p = await open("/menu/compete/", { store: { "tt:session.v1": session() } });
     chk((await p.locator("main a[data-play]").getAttribute("href")) === RANKED, "C. signed in, Play is a ranked medium quote");
-    const panel = await p.evaluate(() => { const a = document.querySelector("#section-panel-compete .section-panel__link"); return !!a && a.hasAttribute("data-play") && a.getAttribute("href"); });
-    chk(panel === RANKED, "B. Play is the first link of Compete's panel in the header", panel);
+    chk((await p.locator("#section-panel-compete a[data-play]").count()) === 0, "B. the header's panel, which is one height with the others, holds no Play: there the key is P");
     /* E. The row in the list. */
     await p.evaluate(() => window.openShortcuts());
     const rows = await p.evaluate(() => [...document.querySelectorAll("#shortcuts-overlay dt")].map((dt) => [dt.textContent.trim(), dt.nextElementSibling.textContent.trim()]));

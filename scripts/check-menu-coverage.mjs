@@ -732,7 +732,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const menuShown = (m, scriptsOff = false) => {
     const pn = m.section.page.panel, q = pn.quick;
     return [
-      ...(pn.first ? [[pn.first.label, pn.first.href]] : []),
+      /* Play's address is its unranked one for a visitor not signed in, as a ranked chip's is. */
+      ...(pn.first ? [[pn.first.label, scriptsOff ? pn.first.href : pn.first.unranked || pn.first.href]] : []),
       ...(q && q.title ? [[q.title, q.href]] : []),
       ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map((c) => [c[0], scriptsOff ? c[1] : c[2] || c[1]])) : []),
       ...(q && q.join ? [["Sign in to get ranked", "/you/account/"]] : []),
@@ -1550,7 +1551,8 @@ const panelWant = (s) => {
   if (s.id === "you") return [...(pn.news || []), ...pn.blocks.flatMap((b) => b.items)].filter((i) => !i.signedIn).map((i) => i.href);
   const q = pn.quick;
   return [
-    ...(pn.first ? [pn.first.href] : []),
+    /* A first step of the section's page alone (Compete's Play) is not in the panel. */
+    ...(pn.first && !pn.first.pageOnly ? [pn.first.href] : []),
     ...(q && q.title ? [q.href] : []),
     ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map((c) => c[2] || c[1])) : []),
     ...(q && q.join ? ["/you/account/"] : []),
@@ -1584,7 +1586,7 @@ chk(nav.sectionPages.filter((s) => !["you", "play", "practice"].includes(s.id)).
 const KIND_ICONS = { "mc-lead": 2, "mc-start__link": 1, "mc-pick": 0, "mc-join": 1, "mc-row": 1, "mc-all": 1 };
 const kindsWant = (id) => {
   const s = nav.sectionPages.find((x) => x.id === id), pn = s.page.panel, q = pn.quick;
-  return [...(pn.first ? ["mc-lead"] : []), ...(q && q.title ? ["mc-start__link"] : []), ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map(() => "mc-pick")) : []), ...(q && q.join ? ["mc-join"] : []),
+  return [...(pn.first && !pn.first.pageOnly ? ["mc-lead"] : []), ...(q && q.title ? ["mc-start__link"] : []), ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map(() => "mc-pick")) : []), ...(q && q.join ? ["mc-join"] : []),
     ...pn.blocks.flatMap((b) => b.items).filter((i) => !i.signedIn && i.only !== "group").map(() => "mc-row"), "mc-all", ...(pn.more ? ["mc-all"] : [])];
 };
 chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstByWidth[w.name].panels || {}).filter(([id]) => id !== "you").length === nav.sectionPages.length - 1

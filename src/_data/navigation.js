@@ -304,8 +304,11 @@ const sections = [
     /* Play (plans/competing.md, release 1): one press to a rated text of
        the kind last typed rated, a medium quote at first. Signed out it
        is the same kind of text unranked (`unranked`), as the choices
-       below are. nav.js writes the remembered kind into the address. */
-    first: { id: "play", label: "Play", href: "/practice/?ranked=quote-medium", unranked: "/practice/?mode=quote&quote=medium", icon: "play" },
+       below are. nav.js writes the remembered kind into the address.
+       On Compete's page only (`pageOnly`): the header's panels are one
+       height (release 188), and Compete's is full; there the P key is
+       Play (shortcuts.js). */
+    first: { id: "play", label: "Play", href: "/practice/?ranked=quote-medium", unranked: "/practice/?mode=quote&quote=medium", icon: "play", pageOnly: true },
     /* Ranked runs next, as choices: a press starts the run. Signed out
        the same test starts unranked, and one quiet line offers to sign
        in (`join`); nothing waits on it. A choice is its words, the
@@ -372,6 +375,9 @@ const sections = [
           { label: "15 seconds", href: "/leaderboards/?board=time-15", panel: "Leaderboards", at: 2, icon: "zap", panelOnly: true, keywords: "15 seconds leaderboard board sprint ranked top speeds" },
           { label: "Daily 50 words", href: "/leaderboards/?board=daily", panel: "Leaderboards", at: 3, icon: "sun", panelOnly: true, keywords: "daily 50 words leaderboard board today ranked same words for everyone" },
           { label: "Leaderboards", href: "/leaderboards/", panel: "Leaderboards", at: 4, panelLabel: "All leaderboards", icon: "list-ordered", big: 3, keywords: "ranked runs leaderboard boards rank top speeds" },
+          /* Play, the first step of Compete's page (`first`, above), as
+             a row of Everything in Compete, which holds every link. */
+          { label: "Play", href: "/practice/?ranked=quote-medium", id: "play", icon: "play", keywords: "play rated run ranked next text quote one press quick" },
           /* One row for the ranked runs (plans/quiet.md, section 7,
              answer 3): its page lists them, and a tap starts one. */
           { label: "Ranked runs", href: "/ranked/", big: 2, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },

@@ -10,6 +10,10 @@ Each board on the leaderboards page also has **Play** under it, which begins a r
 
 The Compete menu has one row for the ranked runs, which opens this page, and rows for three boards: 60 seconds, 15 seconds, and Daily 50 words. Those three open their boards on the leaderboards page.
 
+### Play
+
+The Compete menu opens with **Play**. One press starts a ranked run of the kind you last typed ranked, a medium quote at first. The Daily, the Weekly challenge, and the Text of the year are not remembered, since each is one text. When you are not signed in, Play starts a medium quote unranked. The `P` key does the same from any page with no test on it, and from a results card.
+
 ### More ways onto a board
 
 A test on the main page can go on a board too, as [Ranked tests on the main page](/guide/ranked-tests-on-the-main-page/) says, and [Share the Daily](/guide/share-the-daily/) says how to post a picture of the Daily.
