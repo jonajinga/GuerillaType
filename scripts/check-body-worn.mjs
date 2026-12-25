@@ -22,11 +22,12 @@
      npm run body-worn            (starts no server; it draws in a browser)
 */
 import { chromium } from "./lib/gate-browser.mjs";
-import { bodyFigureSvgWith, BACK } from "../lib/og/body-figure.js";
+import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
 import { outfitSvg } from "../lib/og/outfit.js";
 import { DEPOT_ART } from "../lib/og/depot-art.js";
+import { COATS } from "../lib/og/body.js";
 
-const ITEMS = Object.keys(DEPOT_ART).filter((i) => i.startsWith("neck-") || (BACK[i] && BACK[i][0] !== "shoulder"));
+const ITEMS = Object.keys(DEPOT_ART).filter((i) => /^(head|face|neck|back|flag)-/.test(i));
 const THEMES = { light: ["#111111", "#ffffff"], dark: ["#ededed", "#111111"] };
 const WHO = { gorilla: null, orangutan: "#B0521F" };
 const SIZE = 420;
@@ -38,8 +39,29 @@ for (const [th, [ink, paper]] of Object.entries(THEMES)) for (const [who, hair] 
   const draw = (worn) => bodyFigureSvgWith(outfitSvg, { who, worn, size: SIZE, ink, paper, band: "red", seed: "w" }).svg;
   jobs.push({ th, who, id, fur: hair || ink, a: draw([id]), b: draw([]) });
 }
+/* Every coat (release 2 of the body): a coat colors the head too, so here
+   every thing a picture can wear is measured, on the head as well, on
+   the coat's own fur for each theme. */
+const ALL = Object.keys(DEPOT_ART).filter((i) => /^(head|face|neck|back|flag)-/.test(i));
+for (const [th, [ink, paper]] of Object.entries(THEMES)) for (const coat of Object.keys(COATS)) for (const id of ALL) {
+  const draw = (worn) => bodyFigureSvgWith(outfitSvg, { who: "gorilla", worn, size: SIZE, ink, paper, band: "red", seed: "w", dark: th === "dark", body: `b1:oak:kkkkk:${coat}:-:-:ready` }).svg;
+  jobs.push({ th, who: `${COATS[coat].name} coat`, id, fur: COATS[coat][th], a: draw([id]), b: draw([]) });
+}
+/* The wider measure (BODY_WORN_WIDE=1; about a quarter of an hour): the
+   two ends of the builds, Boulder and Reed, and Oak with each slider at
+   both ends, on the ink, on the orangutan's hair, and on the two coats
+   that come nearest to failing on Oak, sand and russet. Run it when a
+   build, a slider, a coat, or a thing worn changes. */
+if (process.env.BODY_WORN_WIDE === "1") {
+  const ends = ["boulder:kkkkk", "reed:kkkkk", ...[0, 1, 2, 3, 4].flatMap((i) => ["a", "u"].map((c) => `oak:${"kkkkk".slice(0, i)}${c}${"kkkkk".slice(i + 1)}`))];
+  for (const [th, [ink, paper]] of Object.entries(THEMES)) for (const bd of ends) for (const fr of ["ink", "orangutan", "sand", "russet"]) for (const id of ALL) {
+    const who = fr === "orangutan" ? "orangutan" : "gorilla", coat = COATS[fr] ? fr : "ink";
+    const draw = (worn) => bodyFigureSvgWith(outfitSvg, { who, worn, size: SIZE, ink, paper, band: "red", seed: "w", dark: th === "dark", body: `b1:${bd}:${coat}:-:-:ready` }).svg;
+    jobs.push({ th, who: `${bd} on ${fr}`, id, fur: fr === "orangutan" ? WHO.orangutan : COATS[fr] ? COATS[fr][th] : ink, a: draw([id]), b: draw([]) });
+  }
+}
 const browser = await chromium.launch(), page = await browser.newPage();
-const out = await page.evaluate(async (jobs) => {
+const measure = (jobs) => page.evaluate(async (jobs) => {
   const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const ratio = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   const pixels = (svg) => new Promise((res, rej) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0); res(g.getImageData(0, 0, c.width, c.height)); }; im.onerror = rej; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
@@ -60,15 +82,24 @@ const out = await page.evaluate(async (jobs) => {
   }
   return rows;
 }, jobs);
+const out = [];
+for (let i = 0; i < jobs.length; i += 60) out.push(...(await measure(jobs.slice(i, i + 60))));
 await browser.close();
 
-console.log(`What is worn, on a body: ${ITEMS.length} things that lie on fur, on the theme's ink and on the orangutan's hair, in both themes`);
+console.log(`What is worn, on a body: ${ITEMS.length} things that lie on fur, on the theme's ink and on the orangutan's hair, and all ${ALL.length} things on each of ${Object.keys(COATS).length} coats, in both themes`);
 const by = {};
 for (const r of out) (by[`${r.th}, ${r.who}`] ||= []).push(r);
 for (const [k, rows] of Object.entries(by)) {
   const drawn = rows.filter((r) => r.item > 0), bad = drawn.filter((r) => r.edge >= 12 && r.good / r.edge < 0.8);
-  chk(drawn.length === rows.length, `${k}: every thing is in the drawing`, rows.filter((r) => !r.item).map((r) => r.id).join(" "));
+  chk(drawn.length === rows.length, `${k}: every thing is in the drawing (${rows.length})`, rows.filter((r) => !r.item).map((r) => r.id).join(" "));
   chk(!bad.length, `${k}: each stands 3 to 1 from the fur along 80 in 100 of the edge that touches it`, bad.map((r) => `${r.id} ${Math.round((100 * r.good) / r.edge)} in 100`).join(", "));
 }
+/* The measure passes at 80 in 100 and not at 100, for a reason: where the
+   head, a hand, or a lock of fur lies over a thing, the test cannot tell
+   that crossing from the thing's own edge, and a small thing mostly under
+   the board has little edge to count. Everything under 90 is named here,
+   so that a thing that slips is seen before it fails. */
+{ const sc = (r) => Math.round((100 * r.good) / r.edge), low = {}; for (const r of out) if (r.item > 0 && r.edge >= 12 && sc(r) < 90) (low[r.id] ||= []).push(sc(r));
+  console.log(`\nUnder 90 in 100 (${out.length} drawings): ${Object.entries(low).map(([id, v]) => `${id} ${v.length} times, lowest ${Math.min(...v)}`).join("; ") || "none"}`); }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -11,6 +11,7 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { parseBody, bodyId, DEFAULT_BODY } from "../og/body-record.js";
+import { modeNow } from "../util/theme-pair.js";
 
 export const BODY_EVENT = "gt:body";
 
@@ -36,4 +37,15 @@ export function onMyBody(fn) {
   const run = () => fn(myBody());
   run();
   for (const e of [BODY_EVENT, "gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(e, run);
+}
+
+/* Whether the page's ground is a dark one now: a coat is a fur for a
+   light ground and one for a dark (og/body-figure.js). */
+export const darkNow = () => { try { return modeNow() === "dark"; } catch { return false; } };
+/* Call `fn` when the theme changes sides, so a coat is drawn again. */
+export function onMode(fn) {
+  if (typeof MutationObserver !== "function") return;
+  let last = darkNow();
+  new MutationObserver(() => { const d = darkNow(); if (d !== last) { last = d; fn(d); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-theme-mode", "class", "style"] });
 }

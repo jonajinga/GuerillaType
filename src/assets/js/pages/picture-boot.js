@@ -34,9 +34,10 @@ import { wireOpens } from "../util/opens.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 /* The whole body (plans/gorilla-body.md): a build chosen for your own character. */
 import { bodyFigureSvgWith } from "../og/body-figure.js";
-import { bodyId } from "../og/body-record.js";
+import { bodyId, ownFor, OWN } from "../og/body-record.js";
+import { KINDS } from "../og/body.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
-import { myBody, setMyBody, BODY_EVENT } from "../social/my-body.js";
+import { myBody, setMyBody, BODY_EVENT, darkNow, onMode } from "../social/my-body.js";
 
 wireOpens();
 
@@ -63,19 +64,34 @@ let lastTiles = "";
    to show, and the builds stand on the gorilla. */
 const bodyEl = document.querySelector("[data-picture-body]");
 let bodyTurn = 0, lastBuilds = "";
-async function paintBody(id) {
-  const p = parts(id), mine = myBody(), turn = ++bodyTurn, { who, face, band } = p || DEFAULT_MARK;
-  for (const r of radios("build")) r.checked = r.value === mine.build;
-  const key = `${who}:${face}:${band}:${bodyId({ ...mine, build: "oak" })}`;
-  const draw = (build, px) => bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn: [], body: { ...mine, build }, size: px });
-  if (key !== lastBuilds) {
-    lastBuilds = key;
-    /* The six at one scale, feet on one line: each as tall as its own box says, against the tallest. */
-    const tiles = [...document.querySelectorAll(".picture-build__pic[data-build]")], made = tiles.map((t) => { try { return draw(t.dataset.build, 100); } catch { return null; } }), most = Math.max(1, ...made.map((m) => (m ? m.box[3] : 0)));
-    tiles.forEach((tile, i) => { const m = made[i]; if (!m) { tile.textContent = ""; return; } tile.innerHTML = m.svg.replace(/ width="\d+" height="\d+"/, ` style="height:${((100 * m.box[3]) / most).toFixed(1)}%"`); });
-  }
+const buildSheet = document.getElementById("build-sheet");
+/* Each control of the body shows what the body has. An orangutan keeps
+   its own hair: it has the hair's length to choose and no coat. */
+function showBody(mine, who) {
+  const own = ownFor(who), set = (name, v) => { for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === v; };
+  set("picture-build", mine.build); set("body-coat", mine.coat); set("body-second", mine.second); set("body-stance", mine.stance); set("body-hair", mine.hair);
+  set("body-saddle", OWN.saddle.includes(mine.own) ? mine.own : ""); set("body-length", mine.own === "short" || mine.own === "longest" ? mine.own : "");
+  for (const r of document.querySelectorAll("[data-body-shape]")) r.value = String(Math.round((mine.shape[r.dataset.bodyShape] || 0) * 10));
+  const hide = (sel, off) => { const el = document.querySelector(sel); if (el) el.hidden = off; };
+  hide('[data-body-own="saddle"]', own !== OWN.saddle); hide('[data-body-own="hair"]', own !== OWN.hair);
+  hide("[data-body-hair]", own === OWN.hair); hide("[data-body-coats]", !!(KINDS[who] || {}).fur);
+  if (buildSheet) buildSheet.dataset.mode = darkNow() ? "dark" : "light";
+}
+/* `draft` is a body not yet saved: a slider being moved draws it. */
+async function paintBody(id, draft) {
+  const p = parts(id), mine = draft || myBody(), turn = ++bodyTurn, { who, face, band } = p || DEFAULT_MARK, dark = darkNow();
+  if (!draft) showBody(mine, who);
+  const key = `${who}:${face}:${band}:${dark}:${bodyId({ ...mine, build: "oak" })}`;
+  const draw = (build, px, worn = []) => bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn, body: { ...mine, build }, size: px, dark });
   const nowPic = document.querySelector("[data-build-now]"), nowName = document.querySelector("[data-build-name]"), large = document.querySelector("[data-build-large]");
-  try { if (nowPic) nowPic.innerHTML = draw(mine.build, 40).svg; if (large) large.innerHTML = draw(mine.build, 360).svg; } catch { /* the name alone */ }
+  try { if (large) large.innerHTML = draw(mine.build, 360).svg; if (nowPic && !draft) nowPic.innerHTML = draw(mine.build, 40).svg; } catch { /* the name alone */ }
+  /* The six at one scale, feet on one line: each as tall as its own box says, against the tallest. */
+  const tiles = () => {
+    if (key === lastBuilds) return; lastBuilds = key;
+    const all = [...document.querySelectorAll(".picture-build__pic[data-build]")], made = all.map((t) => { try { return draw(t.dataset.build, 100); } catch { return null; } }), most = Math.max(1, ...made.map((m) => (m ? m.box[3] : 0)));
+    all.forEach((tile, i) => { const m = made[i]; if (!m) { tile.textContent = ""; return; } tile.innerHTML = m.svg.replace(/ width="\d+" height="\d+"/, ` style="height:${((100 * m.box[3]) / most).toFixed(1)}%"`); });
+  };
+  if (!draft) tiles();
   const chosen = radios("build").find((r) => r.checked), label = chosen && chosen.closest("label").querySelector(".picture-build__name");
   if (nowName && label) nowName.textContent = label.textContent;
   if (!bodyEl) return;
@@ -83,7 +99,7 @@ async function paintBody(id) {
   const worn = p ? myWorn() : [];
   try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
   if (turn !== bodyTurn) return;
-  try { bodyEl.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn, body: mine, size: 176 }).svg; } catch { bodyEl.textContent = ""; }
+  try { bodyEl.innerHTML = draw(mine.build, 176, worn).svg; } catch { bodyEl.textContent = ""; }
 }
 function paint(id) {
   /* The owner's account too: the same picture as anyone's (the owner,
@@ -124,6 +140,23 @@ for (const k of ["who", "cut", "face", "band"]) {
 }
 for (const r of radios("build")) r.addEventListener("change", () => { if (r.checked) setMyBody({ build: r.value }); });
 window.addEventListener(BODY_EVENT, () => paintBody(myPicture()));
+/* The rest of the body (release 2 of plans/gorilla-body.md): each choice
+   is saved as it is made. A slider draws as it moves and saves when let go. */
+for (const [name, part] of [["body-coat", "coat"], ["body-second", "second"], ["body-stance", "stance"], ["body-hair", "hair"], ["body-saddle", "own"], ["body-length", "own"]]) {
+  for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.addEventListener("change", () => { if (r.checked) setMyBody({ [part]: r.value }); });
+}
+{ const shapeNow = () => { const sh = {}; for (const r of document.querySelectorAll("[data-body-shape]")) sh[r.dataset.bodyShape] = Number(r.value) / 10; return sh; };
+  for (const r of document.querySelectorAll("[data-body-shape]")) {
+    r.addEventListener("input", () => paintBody(myPicture(), { ...myBody(), shape: shapeNow() }));
+    r.addEventListener("change", () => { if (!setMyBody({ shape: shapeNow() })) paintBody(myPicture()); });
+  } }
+onMode(() => paintBody(myPicture()));
+/* The sheet's own tabs, as the page's are wired below. */
+{ const bt = [...document.querySelectorAll("[data-build-tab]")], show = (tab) => { for (const t of bt) { const on = t === tab; t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1; const panel = $(t.getAttribute("aria-controls")); if (panel) panel.hidden = !on; } };
+  for (const t of bt) {
+    t.addEventListener("click", () => show(t));
+    t.addEventListener("keydown", (e) => { const i = bt.indexOf(t), next = e.key === "ArrowRight" ? bt[(i + 1) % bt.length] : e.key === "ArrowLeft" ? bt[(i - 1 + bt.length) % bt.length] : e.key === "Home" ? bt[0] : e.key === "End" ? bt[bt.length - 1] : null; if (!next) return; e.preventDefault(); show(next); next.focus(); });
+  } }
 noneBtn.addEventListener("click", () => {
   setMyPicture("");
   /* The button goes; the focus goes to the preview's name. */

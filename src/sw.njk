@@ -229,6 +229,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // The games page's loops, where this site serves them itself: a video
+  // comes in parts too, and its name changes with its bytes.
+  if (url.pathname.endsWith(".mp4")) {
+    return;
+  }
+
   // Network-first for HTML so live content stays fresh online.
   if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
     event.respondWith((async () => {
