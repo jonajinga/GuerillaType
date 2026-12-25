@@ -952,6 +952,15 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
     .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:293px}
     .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.75rem;letter-spacing:-.02em;padding:0}
   }
+  /* The very smallest (a 320 by 568 phone with a keyboard up): there is no
+     room to keep for calls that wait, and one of them may take two lines.
+     They lie over the stage's foot while they wait, as the note does, and
+     the stage has their room the rest of the time. */
+  @container (max-height:359.98px){
+    .gx-arena[data-short] .gx-crew__flight{--under:240px}
+    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:257px}
+    .gx-arena[data-short] .gx-crew__waiting{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% + 47px);min-height:0;margin:0!important}
+  }
   /* A stage too low for the plates one under another (games/crew.js sets
      data-low): the height stands beside the pause, and the mail beside
      the leg and the score. The ship is small there and stands between. */
