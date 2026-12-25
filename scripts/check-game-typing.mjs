@@ -222,8 +222,9 @@ for (const g of GAMES.filter((x) => mine(x.id) && ["crew", "golf", "fireworks", 
   await p.tap("#game-start");
   await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
   const now = reader(p, g), up = /^[A-Z]$/, tap = (sel) => p.locator(`.vkbd ${sel}`).first().tap({ timeout: 5000 });
-  let s = await now(4);
-  for (let i = 0; s && i < 600 && !up.test(plain(s.rest)[0]); i++) { await p.keyboard.press(s.rest[0] === " " ? "Space" : plain(s.rest)[0]); s = await now(); }
+  /* Tapped, not pressed: a real key may put the keyboard away. */
+  let s = await now(1, true);
+  for (let i = 0; s && i < 600 && /^[a-z ]$/.test(plain(s.rest)[0]); i++) { await tap(`[data-k="${plain(s.rest)[0]}"]`); s = await now(); }
   if (!s || !up.test(plain(s.rest)[0])) chk(false, `${g.id}, 393 px: there is a capital to type`);
   else {
     /* In running text the small letter stands in red until Backspace. */
