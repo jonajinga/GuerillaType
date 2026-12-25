@@ -47,6 +47,19 @@ for (const [th, [ink, paper]] of Object.entries(THEMES)) for (const coat of Obje
   const draw = (worn) => bodyFigureSvgWith(outfitSvg, { who: "gorilla", worn, size: SIZE, ink, paper, band: "red", seed: "w", dark: th === "dark", body: `b1:oak:kkkkk:${coat}:-:-:ready` }).svg;
   jobs.push({ th, who: `${COATS[coat].name} coat`, id, fur: COATS[coat][th], a: draw([id]), b: draw([]) });
 }
+/* The wider measure (BODY_WORN_WIDE=1; about a quarter of an hour): the
+   two ends of the builds, Boulder and Reed, and Oak with each slider at
+   both ends, on the ink, on the orangutan's hair, and on the two coats
+   that come nearest to failing on Oak, sand and russet. Run it when a
+   build, a slider, a coat, or a thing worn changes. */
+if (process.env.BODY_WORN_WIDE === "1") {
+  const ends = ["boulder:kkkkk", "reed:kkkkk", ...[0, 1, 2, 3, 4].flatMap((i) => ["a", "u"].map((c) => `oak:${"kkkkk".slice(0, i)}${c}${"kkkkk".slice(i + 1)}`))];
+  for (const [th, [ink, paper]] of Object.entries(THEMES)) for (const bd of ends) for (const fr of ["ink", "orangutan", "sand", "russet"]) for (const id of ALL) {
+    const who = fr === "orangutan" ? "orangutan" : "gorilla", coat = COATS[fr] ? fr : "ink";
+    const draw = (worn) => bodyFigureSvgWith(outfitSvg, { who, worn, size: SIZE, ink, paper, band: "red", seed: "w", dark: th === "dark", body: `b1:${bd}:${coat}:-:-:ready` }).svg;
+    jobs.push({ th, who: `${bd} on ${fr}`, id, fur: fr === "orangutan" ? WHO.orangutan : COATS[fr] ? COATS[fr][th] : ink, a: draw([id]), b: draw([]) });
+  }
+}
 const browser = await chromium.launch(), page = await browser.newPage();
 const measure = (jobs) => page.evaluate(async (jobs) => {
   const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -81,5 +94,12 @@ for (const [k, rows] of Object.entries(by)) {
   chk(drawn.length === rows.length, `${k}: every thing is in the drawing (${rows.length})`, rows.filter((r) => !r.item).map((r) => r.id).join(" "));
   chk(!bad.length, `${k}: each stands 3 to 1 from the fur along 80 in 100 of the edge that touches it`, bad.map((r) => `${r.id} ${Math.round((100 * r.good) / r.edge)} in 100`).join(", "));
 }
+/* The measure passes at 80 in 100 and not at 100, for a reason: where the
+   head, a hand, or a lock of fur lies over a thing, the test cannot tell
+   that crossing from the thing's own edge, and a small thing mostly under
+   the board has little edge to count. Everything under 90 is named here,
+   so that a thing that slips is seen before it fails. */
+{ const sc = (r) => Math.round((100 * r.good) / r.edge), low = {}; for (const r of out) if (r.item > 0 && r.edge >= 12 && sc(r) < 90) (low[r.id] ||= []).push(sc(r));
+  console.log(`\nUnder 90 in 100 (${out.length} drawings): ${Object.entries(low).map(([id, v]) => `${id} ${v.length} times, lowest ${Math.min(...v)}`).join("; ") || "none"}`); }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

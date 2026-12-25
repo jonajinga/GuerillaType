@@ -27,7 +27,7 @@ export default {
      ground and one for a dark), and how it stands. */
   sliders: Object.keys(SLIDERS).map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) })),
   coats: Object.entries(COATS).map(([id, c]) => ({ id, name: c.name, light: c.light, dark: c.dark })),
-  stances: Object.keys(STANCE3).map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) })),
+  stances: Object.keys(STANCE3).map((id) => ({ id, name: id === "relaxed" ? "Easy" : id[0].toUpperCase() + id.slice(1) })),
   faces: FACES.map((f) => ({ ...f, svg: markSvg({ cut: "head", face: f.id, band: "own", size: 56, idSeed: "t" }) })),
   /* Without a season tier: release 37's tiers add theirs for whoever
      holds one (pages/picture-boot.js). */
