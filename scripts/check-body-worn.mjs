@@ -60,6 +60,16 @@ if (process.env.BODY_WORN_WIDE === "1") {
     jobs.push({ th, who: `${bd} on ${fr}`, id, fur: fr === "orangutan" ? WHO.orangutan : COATS[fr] ? COATS[fr][th] : ink, a: draw([id]), b: draw([]) });
   }
 }
+/* The other three stances (BODY_WORN_STANCES=1; about half an hour): the
+   same ends of the builds and the sliders, typing, proud, and relaxed, on
+   the ink and on sand, the coat nearest to failing. */
+if (process.env.BODY_WORN_STANCES === "1") {
+  const ends = ["boulder:kkkkk", "reed:kkkkk", ...[0, 1, 2, 3, 4].flatMap((i) => ["a", "u"].map((c) => `oak:${"kkkkk".slice(0, i)}${c}${"kkkkk".slice(i + 1)}`))];
+  for (const [th, [ink, paper]] of Object.entries(THEMES)) for (const st of ["typing", "proud", "relaxed"]) for (const bd of ends) for (const fr of ["ink", "sand"]) for (const id of ALL) {
+    const draw = (worn) => bodyFigureSvgWith(outfitSvg, { who: "gorilla", worn, size: SIZE, ink, paper, band: "red", seed: "w", dark: th === "dark", body: `b1:${bd}:${fr}:-:-:${st}` }).svg;
+    jobs.push({ th, who: `${bd} ${st} on ${fr}`, id, fur: COATS[fr] ? COATS[fr][th] : ink, a: draw([id]), b: draw([]) });
+  }
+}
 const browser = await chromium.launch(), page = await browser.newPage();
 const measure = (jobs) => page.evaluate(async (jobs) => {
   const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -69,7 +79,21 @@ const measure = (jobs) => page.evaluate(async (jobs) => {
   for (const j of jobs) {
     const A = await pixels(j.a), B = await pixels(j.b), w = A.width, h = A.height, d = A.data, e = B.data;
     const fur = [1, 3, 5].map((i) => parseInt(j.fur.slice(i, i + 2), 16)), furL = lum(...fur);
-    const isItem = (i) => Math.abs(d[i] - e[i]) + Math.abs(d[i + 1] - e[i + 1]) + Math.abs(d[i + 2] - e[i + 2]) + Math.abs(d[i + 3] - e[i + 3]) > 24;
+    const differs = (i) => Math.abs(d[i] - e[i]) + Math.abs(d[i + 1] - e[i + 1]) + Math.abs(d[i + 2] - e[i + 2]) + Math.abs(d[i + 3] - e[i + 3]) > 24;
+    /* A thing is where the two drawings differ. Where a part of the thing
+       has the very color of the fur under it (a brass badge on a sand
+       coat), the drawings do not differ there, and the speck would be
+       taken for fur showing through. So a small island that does not
+       differ, wholly inside the thing, is counted as the thing. */
+    const mask = new Uint8Array(w * h); for (let q = 0; q < w * h; q++) mask[q] = differs(q * 4) ? 1 : 0;
+    { const seen = new Uint8Array(w * h), stack = [];
+      for (let q0 = 0; q0 < w * h; q0++) { if (mask[q0] || seen[q0]) continue;
+        const isle = []; let open = false; stack.push(q0); seen[q0] = 1;
+        while (stack.length) { const q = stack.pop(); if (isle.length < 160) isle.push(q); else open = true; const x = q % w, y = (q - x) / w;
+          if (x === 0 || y === 0 || x === w - 1 || y === h - 1) open = true;
+          for (const k of [q - 1, q + 1, q - w, q + w]) { if (k < 0 || k >= w * h || mask[k] || seen[k]) continue; if ((k === q - 1 && x === 0) || (k === q + 1 && x === w - 1)) continue; seen[k] = 1; stack.push(k); } }
+        if (!open) for (const q of isle) mask[q] = 1; } }
+    const isItem = (i) => mask[i >> 2] === 1;
     const isFur = (i) => d[i + 3] > 250 && Math.abs(d[i] - fur[0]) + Math.abs(d[i + 1] - fur[1]) + Math.abs(d[i + 2] - fur[2]) < 12;
     let edge = 0, good = 0, item = 0; const R = 5;
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = (y * w + x) * 4; if (!isItem(i) || d[i + 3] < 250) continue; item++;

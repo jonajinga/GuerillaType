@@ -5,7 +5,7 @@ import { flagsByHandle } from "../social/codename-flag.js";
 import { raceNow, recordings, recordingsOf, waitLonger } from "./now.js";
 import { racePast, recentRaces } from "./past.js";
 import { raceAgain } from "./again.js";
-import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomOpen } from "./open-rooms.js";
+import { getOpenSwitch, getRoomOpen, listIfOpen, openRaces, setOpenSwitch, setRoomBoard, setRoomOpen } from "./open-rooms.js";
 import { dailyRace, getDailySwitch, setDailySwitch } from "./daily-race.js";
 import { online, onlineOne, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch, setChallengeSwitch, spendChallenge } from "./online.js";
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
@@ -564,6 +564,7 @@ export async function route(request: Request, env: Env, ctx: ExecutionContext, p
   if (m === "POST" && parts[1] === "race" && parts.length === 4 && parts[3] === "ask") return ask(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "GET") return getRoomOpen(request, env, ctx, parts[2]!);
   if (parts[1] === "race" && parts.length === 4 && parts[3] === "open" && m === "PUT") return setRoomOpen(request, env, ctx, parts[2]!);
+  if (parts[1] === "race" && parts.length === 4 && parts[3] === "board" && m === "PUT") return setRoomBoard(request, env, ctx, parts[2]!);
   if (m === "GET" && parts.length === 2 && parts[1] === "open") return openRaces(request, env, ctx);
   if (m === "GET" && parts.length === 2 && parts[1] === "mine") return mine(request, env, ctx);
   if (parts.length === 2 && parts[1] === "open-switch" && m === "GET") return getOpenSwitch(request, env, ctx);

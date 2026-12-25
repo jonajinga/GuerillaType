@@ -690,7 +690,7 @@ function persistProfiles(json, changedId) {
 }
 /* What a person is told when the browser has no room left for the
    profiles. One sentence for every place that has to say it. */
-export const NO_ROOM_MESSAGE = "This browser has no room left for GuerillaType's data, so this was not saved. Export a backup in Settings, then delete a profile you no longer need.";
+export const NO_ROOM_MESSAGE = "Not saved: this browser has no room left for it. Export a backup in Settings, then delete a profile you no longer need.";
 
 /* The active profile's id. An id that names no stored profile is
    treated like no id at all: the first profile becomes active and the

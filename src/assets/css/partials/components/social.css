@@ -21,6 +21,11 @@
    ink and paper are the theme's (only the bandana keeps its color), or a
    background or a cover, cut to the circle. */
 .disc{--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* A head in its coat (lib/og/body-record.js coatSvg): the coat's fur for a
+   light ground or a dark one, the pairs of COATS in lib/og/body.js, which
+   npm run body holds equal to these. A browser without light-dark() draws
+   the head in the theme's ink, as before. */
+@supports (color:light-dark(#000,#fff)){[data-coat="umber"]{--pic-ink:light-dark(#3b2a20,#b99c88)}[data-coat="chestnut"]{--pic-ink:light-dark(#6b3a1e,#cf9466)}[data-coat="russet"]{--pic-ink:light-dark(#8c3f17,#d9824a)}[data-coat="sand"]{--pic-ink:light-dark(#7a6238,#dcc79c)}[data-coat="ash"]{--pic-ink:light-dark(#4b4d50,#c6c9cc)}[data-coat="slate"]{--pic-ink:light-dark(#39485a,#a9b9cc)}[data-coat="moss"]{--pic-ink:light-dark(#3f4d2b,#b0c08e)}[data-coat="plum"]{--pic-ink:light-dark(#4d3152,#c9a6cf)}}
 .disc[data-pic]{background-color:var(--bg-2);overflow:hidden;background-repeat:no-repeat}
 .disc[data-pic] > svg{display:block;width:100%;height:100%}
 /* Your own picture wearing Supply Depot items (social/my-outfit.js,

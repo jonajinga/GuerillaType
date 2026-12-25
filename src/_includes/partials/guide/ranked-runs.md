@@ -8,7 +8,11 @@ A ranked run is a test on a text the site picks. When it ends, the site replays 
 
 Each board on the leaderboards page also has **Play** under it, which begins a run of that test in its language, on your own keyboard layout. When More filters shows another layout's board, the button names the layout the run will use. Your first ranked run can go on a board, however new your account is.
 
-The Compete menu has one row for the ranked runs, which opens this page, and rows for three boards: 60 seconds, 15 seconds, and Daily 50 words. Those three open their boards on the leaderboards page.
+The Compete menu in the header has one row for the ranked runs, which opens this page, as Everything in Compete has, and rows for three boards: 60 seconds, 15 seconds, and Daily 50 words. Those three open their boards on the leaderboards page.
+
+### Play
+
+The Compete menu opens with **[Play](/practice/?ranked=quote-medium)**. One press starts a ranked run of the kind you last typed ranked, a medium quote at first. The Daily, the Weekly challenge, and the Text of the year are not remembered, since each is one text. When you are not signed in, Play starts a medium quote unranked. The `P` key does the same from any page with no test on it, and from a results card.
 
 ### More ways onto a board
 
@@ -28,7 +32,7 @@ A time or word run gets fresh words on every run, drawn by the server from the l
 
 ### When a ranked run ends
 
-There is no pause. Esc or End test ends a ranked run, and a run ended early does not go on a board. Neither does a run under 95% accuracy. Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The results card shows your place under your speed, such as "12th this week." When your ranked run was not posted to a board, the card says why. On a run that counts toward your rating, a line under the figures says what it added. With no connection, the run is sent when the connection returns, while the page is open; otherwise the card says it was not posted. A run is posted once.
+There is no pause. Esc or End test ends a ranked run, and a run ended early does not go on a board. Neither does a run under 95% accuracy. Any other run is sent as soon as it ends: the server replays your keystrokes, puts its own numbers on the board, and keeps the keystroke record as a public replay. The results card shows your place under your speed, such as "12th this week." When someone stands just above you on that board this week, the line under the figures names them and the gap, such as "1.20 wpm from QuietOtter." **Race**, beside See the board, then races the recording of their run on the same text, as practice that goes on no board; the `A` key presses it. The button is there when the server's answer came with the card. When your ranked run was not posted to a board, the card says why. On a run that counts toward your rating, a line under the figures says what it added. With no connection, the run is sent when the connection returns, while the page is open; otherwise the card says it was not posted. A run is posted once.
 
 ### Ranked runs and your personal bests
 

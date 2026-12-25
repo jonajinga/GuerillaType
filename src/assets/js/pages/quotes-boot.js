@@ -231,7 +231,7 @@ document.getElementById("quotes-list").addEventListener("click", (e) => {
   if (adding) {
     const got = addToCollection(collectingFor, entry);
     if (got === "full") { toast(`A collection holds up to ${COLLECTION_CAP}. Remove one to add another.`, "bad"); return; }
-    if (!got) { toast("Not saved: this browser has no room left.", "bad"); return; }
+    if (!got) { toast("Not saved: this browser has no room left for it.", "bad"); return; }
   } else removeFromCollection(collectingFor, entry);
   btn.dataset.action = adding ? "coll-remove" : "coll-add";
   btn.textContent = adding ? "Remove" : "Add";
@@ -240,7 +240,7 @@ document.getElementById("quotes-list").addEventListener("click", (e) => {
   else {
     const coll = collectingFor;
     toast(`Removed from "${c.name}".`, null, { action: { label: "Undo", run: () => {
-      if (!addToCollection(coll, entry)) { toast("Not saved: this browser has no room left.", "bad"); return; }
+      if (!addToCollection(coll, entry)) { toast("Not saved: this browser has no room left for it.", "bad"); return; }
       if (collectingFor === coll) setActions();
       syncCollectingBar();
       toast(`Back in "${c.name}".`);

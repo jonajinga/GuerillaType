@@ -72,7 +72,7 @@ export function saveSettingPreset(words) {
     p.preferences = { ...(p.preferences || {}), settingPresets: cur };
     return p;
   });
-  return saved ? { name, replaced } : { error: "Not saved: this browser has no room left." };
+  return saved ? { name, replaced } : { error: "Not saved: this browser has no room left for it." };
 }
 
 /* Put a preset's settings over the current ones. Returns the saved

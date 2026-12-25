@@ -19,7 +19,7 @@ import { listCollections, addToCollection, removeFromCollection, createCollectio
 import { isEntry, countLabel, COLLECTION_CAP } from "./engine/collection-items.js";
 import { icon } from "./util/icons.js";
 
-const NOT_SAVED = "Not saved: this browser has no room left.";
+const NOT_SAVED = "Not saved: this browser has no room left for it.";
 let sheet = null;
 let entry = null;
 

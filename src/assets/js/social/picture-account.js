@@ -22,9 +22,13 @@
    (KEY_FLAG_SENT). Wearing gear or turning the switch saves the profile,
    which is what wakes this. So does what the picture wears (PUT
    /me/worn, workers/api/src/social/worn.ts): the ids, or none while Show
-   what I wear is off (KEY_WORN_SENT). */
+   what I wear is off (KEY_WORN_SENT). And so does the body of the
+   character (PUT /me/body, workers/api/src/social/body.ts), under the
+   same switch (KEY_BODY_SENT). */
 
-import { KEY_PICTURE_SENT, KEY_FLAG_SENT, KEY_WORN_SENT } from "../storage.js";
+import { KEY_PICTURE_SENT, KEY_FLAG_SENT, KEY_WORN_SENT, KEY_BODY_SENT } from "../storage.js";
+import { myBodyValue, BODY_EVENT } from "./my-picture.js";
+import { childsPlace } from "../room.js";
 import { myPicture, PICTURE_EVENT } from "./my-picture.js";
 import { getActive } from "../profiles.js";
 import { ownFlag } from "./name-flags.js";
@@ -33,6 +37,8 @@ import { flagCode } from "../og/flags.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { speaks, SPEAKS_EVENT } from "./speaks.js";
 
+/* The plain body, which is sent as none (og/body-record.js DEFAULT_BODY). */
+const PLAIN_BODY = "b1:oak:kkkkk:ink:-:-:ready";
 let user = null;
 let timer = 0;
 let sending = false;
@@ -70,7 +76,16 @@ async function send() {
   const worn = showWornOn() ? ownWorn().filter((id) => !flagCode(id)) : [];
   const wasWorn = lastSent(KEY_WORN_SENT);
   const wornDone = wasWorn && wasWorn.account === user.id && wasWorn.worn === worn.join(",");
-  if (picDone && flagDone && wornDone) return;
+  /* The body of the character (PUT /me/body, workers/api/src/social/
+     body.ts): its value, or none for the plain body and while Show what I
+     wear is off. A person who never chose one, on a browser that never
+     sent one, sends nothing; and a child's place sends nothing, ever. */
+  let body = "";
+  try { body = showWornOn() ? myBodyValue() : ""; } catch { body = ""; }
+  if (body === PLAIN_BODY) body = "";
+  const wasBody = lastSent(KEY_BODY_SENT);
+  const bodyDone = childsPlace() || (wasBody && wasBody.account === user.id ? wasBody.body === body : !body);
+  if (picDone && flagDone && wornDone && bodyDone) return;
   sending = true;
   try {
     const api = await import("../net/api.js");
@@ -87,6 +102,13 @@ async function send() {
     if (!wornDone) {
       try { await api.putMyWorn(worn); } catch (e) { if (!(e && e.status === 400)) throw e; }
       try { localStorage.setItem(KEY_WORN_SENT, JSON.stringify({ account: user.id, worn: worn.join(",") })); } catch { /* sent anyway */ }
+    }
+    if (!bodyDone) {
+      /* A refusal is an answer too: it is not asked again until the body
+         changes. A service from before it kept bodies has no such route;
+         the next change, or the next page, tries again. */
+      try { await api.putMyBody(body); } catch (e) { if (!(e && e.status === 400)) throw e; }
+      try { localStorage.setItem(KEY_BODY_SENT, JSON.stringify({ account: user.id, body })); } catch { /* sent anyway */ }
     }
   } catch {
     /* Offline, or a service from before release 41b (or before release
@@ -108,6 +130,7 @@ export function startPictureSync(u) {
   if (!user) return;
   if (first) {
     window.addEventListener(PICTURE_EVENT, soon);
+    window.addEventListener(BODY_EVENT, soon);
     window.addEventListener("gt:profiles-saved", soon);
     window.addEventListener("gt:synced", soon);
     window.addEventListener(SPEAKS_EVENT, soon);
@@ -119,6 +142,7 @@ export function stopPictureSync() {
   user = null;
   if (timer) { clearTimeout(timer); timer = 0; }
   window.removeEventListener(PICTURE_EVENT, soon);
+  window.removeEventListener(BODY_EVENT, soon);
   window.removeEventListener("gt:profiles-saved", soon);
   window.removeEventListener("gt:synced", soon);
   window.removeEventListener(SPEAKS_EVENT, soon);

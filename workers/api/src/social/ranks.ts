@@ -4,7 +4,7 @@ import { requireUser } from "../auth/session.js";
 import { rankOfLevel, rankByNo, cleanKept, keptStep, mergeKept, KEPT_RUNS } from "../../../../src/assets/js/engine/rank.js";
 import { flagsByHandle } from "./codename-flag.js";
 import { ensureService } from "../lb/service.js";
-import { wornByHandle } from "./worn.js";
+import { looksByHandle } from "./worn.js";
 import type { Env } from "../env.js";
 
 /* Ranks beside codenames (plans/guerrilla-theme.md, items 1 and 2; the
@@ -86,6 +86,23 @@ function stampWorn(v: unknown, worn: Map<string, string[]>, depth = 0): void {
     }
   }
   for (const k in o) if (o[k] && typeof o[k] === "object") stampWorn(o[k], worn, depth + 1);
+}
+
+/* Where a person's body goes beside each (social/body.ts): as what is
+   worn, only in an object that carries the picture of a character. */
+const BODY_KEYS: Record<string, string> = { handle: "body", from: "fromBody", with: "withBody" };
+function stampBody(v: unknown, body: Map<string, string>, depth = 0): void {
+  if (depth > 12) return;
+  if (Array.isArray(v)) { for (const x of v) stampBody(x, body, depth + 1); return; }
+  if (!v || typeof v !== "object") return;
+  const o = v as Record<string, unknown>;
+  if (typeof o.pic === "string" && o.pic.startsWith("m:head:")) {
+    for (const key in BODY_KEYS) {
+      const h = o[key], to = BODY_KEYS[key]!;
+      if (typeof h === "string" && body.has(h) && !(to in o)) o[to] = body.get(h);
+    }
+  }
+  for (const k in o) if (o[k] && typeof o[k] === "object") stampBody(o[k], body, depth + 1);
 }
 
 function stamp(v: unknown, ranks: Map<string, number | string>, keys: Record<string, string> = KEYS, depth = 0): void {
@@ -299,16 +316,17 @@ export async function withRanks(response: Response, env: Env, proven = false): P
     try { flags = await flagsByHandle(env, handles); } catch (e) {
       if (!/no such (column|table)/i.test(String((e as Error)?.message ?? e))) console.error("[guerillatype-api] adding flags to an answer failed", e);
     }
-    let worn = new Map<string, string[]>();
+    let worn = new Map<string, string[]>(), body = new Map<string, string>();
     if (/"pic":"m:head:/.test(text)) {
-      try { worn = await wornByHandle(env, handles); } catch (e) {
+      try { ({ worn, body } = await looksByHandle(env, handles)); } catch (e) {
         if (!notReady(e)) console.error("[guerillatype-api] adding what is worn to an answer failed", e);
       }
     }
-    if (!ranks.size && !flags.size && !worn.size) return response;
+    if (!ranks.size && !flags.size && !worn.size && !body.size) return response;
     stamp(data, ranks);
     stamp(data, flags, FLAG_KEYS);
     stampWorn(data, worn);
+    stampBody(data, body);
     const headers = new Headers(response.headers);
     headers.delete("Content-Length");
     return new Response(JSON.stringify(data), { status: response.status, statusText: response.statusText, headers });

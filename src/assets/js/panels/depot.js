@@ -35,7 +35,10 @@ import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-o
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { buyRows, ledgerHtml } from "../social/ledger.js";
 import { parsePicture } from "../og/picture.js";
-import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
+/* The picture a person shows: the one chosen, or the one their profile draws (social/my-picture.js). */
+import { shownPicture } from "../social/my-picture.js";
+import { myHeadSvg } from "../social/my-look.js";
+import { loadDepotItems } from "../og/outfit-lazy.js";
 import { portraitSvg } from "../util/shop-portrait.js";
 import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
@@ -104,10 +107,11 @@ const COUNTRY_NOTE = "Every country and territory in ISO 3166-1. A flag says not
 /* The character the cards are drawn on. */
 function wearer() {
   const p = getActive();
-  const pic = parsePicture(p && p.preferences && p.preferences.picture);
+  const pic = parsePicture(shownPicture(p));
   return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
 }
-const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }); };
+/* Drawn on you, as every page draws you (social/my-look.js). */
+const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return myHeadSvg(getActive(), worn, o); };
 
 /* Coins for testing (plans/test-coins.md): one line in your own ledger,
    only on an account the owner granted some. Made here, so an account

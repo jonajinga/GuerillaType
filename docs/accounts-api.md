@@ -76,6 +76,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/honors/me` | The seasonal honors the account has earned, and whether they show publicly. |
 | PUT | `/honors/public` | Turns the public display of honors on or off. |
 | GET | `/me/badges` | The badges the account holds, with the day each was granted. |
+| PUT | `/me/body` | Sets the body of the account's character, or clears it. Only a value the site's own reader accepts is kept. |
 | PUT | `/me/flag` | Sets the country flag shown beside the codename, or clears it. |
 | PUT | `/me/picture` | Sets the account's picture, or clears it. |
 | DELETE | `/me/public` | Withdraws the public profile. |
@@ -281,6 +282,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | POST | `/live/race` | Makes the room for a duel's code. Signed in, and only the duel's maker. |
 | GET | `/live/race/:id` | The room's public facts, or the room's socket when asked as a WebSocket. |
 | POST | `/live/race/:id/ask` | The maker asks a friend to race now. |
+| PUT | `/live/race/:id/board` | The maker sets the race's length, before its first start. |
 | GET | `/live/race/:id/open` | Whether the room is open to anyone. |
 | PUT | `/live/race/:id/open` | Opens or closes the room to anyone. |
 | POST | `/live/race/:id/run` | Sends a run. The service replays it, then tells the room. |

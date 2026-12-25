@@ -103,7 +103,7 @@ export default {
         slug: "ranked-runs", title: "Ranked runs", accounts: true,
         summary: "What a ranked run is, the runs to choose from, which text you get, how a run posts, and when it does not.",
         asks: ["how do I get on the leaderboard", "daily 50 words", "weekly challenge", "text of the year", "ranked run ended early", "why did my run not post", "can I pause a ranked run"],
-        covers: ["page:/ranked/"],
+        covers: ["page:/ranked/", "page:/practice/?ranked=quote-medium"],
         also: ["how-ranking-works", "leaderboards", "personal-bests", "rating", "weekly-hour"],
         open: [{ label: "Open Ranked runs", href: "/ranked/" }, LB],
       },

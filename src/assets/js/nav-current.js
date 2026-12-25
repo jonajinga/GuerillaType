@@ -80,3 +80,18 @@ export function pageKey(href, base) {
     return u.pathname + u.search;
   } catch { return String(href || ""); }
 }
+
+/* Play (plans/competing.md, release 1): the address of a rated text of
+   the kind this browser last typed rated, a medium quote before there is
+   one. Signed out it is the same kind of text, unranked. pages/
+   ranked-run.js writes the kind under PLAY_KEY when a ranked run that
+   draws a new text each time is made; a board the site does not know
+   is ignored by the practice page, so a stale kind does no harm. */
+export const PLAY_KEY = "gt:play";
+export const PLAY_UNRANKED = "/practice/?mode=quote&quote=medium";
+export function playAddress(signedIn) {
+  if (!signedIn) return PLAY_UNRANKED;
+  let b = "";
+  try { b = localStorage.getItem(PLAY_KEY) || ""; } catch { /* no storage */ }
+  return `/practice/?ranked=${/^[a-z0-9-]{1,40}$/.test(b) ? b : "quote-medium"}`;
+}

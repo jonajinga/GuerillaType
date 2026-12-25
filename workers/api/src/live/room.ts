@@ -454,6 +454,21 @@ export class RaceRoom extends RoomBase<Att> {
     if (this.race()!.hold) this.tellAuto(ws);
   }
 
+  /* The maker changes the race's length before the first start (release
+     990; open-rooms.ts, PUT /live/race/<code>/board): a words board of 10,
+     25, 50 or 100, as the sheet that made races offered. Every page is
+     sent the room again, which names its board, as a page from before
+     the release understands too. Not a Race now or the daily race, whose
+     text is chosen with its recordings, and not once a race has begun. */
+  async setBoard(board: string): Promise<{ ok: boolean }> {
+    const r = this.race();
+    if (!r || r.state !== "lobby" || r.round !== 0 || typeof r.startsAt === "number") return { ok: false };
+    if (r.board === board) return { ok: true };
+    this.setRace({ board });
+    for (const x of this.socks()) await this.sendRoom(x.ws, x.att);
+    return { ok: true };
+  }
+
   /* When a group will start by itself, or that it is held, to one page:
      after the room's own message, to a person who sits or comes back. */
   private tellAuto(ws: WebSocket) {
@@ -725,7 +740,16 @@ export class RaceRoom extends RoomBase<Att> {
     const s = this.seatByN(att.n);
     if (!s || !s.racer || s.state !== "racing") { this.err(ws, "not_racing"); return; }
     this.run(`UPDATE seat SET state = 'typed', last_at = ? WHERE n = ?`, this.now(), s.n);
-    this.fanout({ t: "fin", n: s.n, ms }, s.n, ws);
+    /* The time a racer claims as they finish is shown to the others until
+       the replayed result comes. It is never passed on as less than the
+       room itself saw pass between that racer's first position and now,
+       within the allowance a log has (TIME_ALLOWANCE_MS): a page whose
+       clock went wrong, or a false claim, cannot show a run of a
+       millisecond on anyone's screen. The result is the replay's, as ever. */
+    /* With no position ever seen from this seat, which no real page does,
+       the time since Go stands in. */
+    const seen = this.now() - (typeof s.first_at === "number" && s.first_at > 0 ? s.first_at : r.at) - TIME_ALLOWANCE_MS;
+    this.fanout({ t: "fin", n: s.n, ms: Math.max(ms, Math.round(seen), 0) }, s.n, ws);
   }
 
   private onSay(ws: WebSocket, att: Att, k: number) {

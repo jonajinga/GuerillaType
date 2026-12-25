@@ -37,7 +37,7 @@
      (util/run-state.js). */
 
 import { reducedMotion } from "./util/motion.js";
-import { sectionOf, pageKey } from "./nav-current.js";
+import { sectionOf, pageKey, playAddress } from "./nav-current.js";
 import { getActive } from "./profiles.js";
 import { Analytics } from "./analytics.js";
 import { soundIsOn, setSoundOn } from "./util/sound-switch.js";
@@ -384,6 +384,9 @@ const whenIdle = (fn) => ("requestIdleCallback" in window ? requestIdleCallback(
    (layouts/base.njk). Nothing waits on signing in. */
 if (!doc.documentElement.hasAttribute("data-signed-in")) {
   doc.querySelectorAll("a[data-unranked-href]").forEach((a) => { a.setAttribute("href", a.dataset.unrankedHref); });
+} else {
+  /* Play: the kind this browser last typed rated (nav-current.js). */
+  doc.querySelectorAll("a[data-play]").forEach((a) => { a.setAttribute("href", playAddress(true)); });
 }
 /* Custom in a menu (release 409): a press turns its row into a number
    field and a Start button, in place (menu-custom.js, fetched at the
