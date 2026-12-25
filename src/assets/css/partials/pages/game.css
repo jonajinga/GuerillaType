@@ -237,7 +237,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-arena > :is(.gx-catch,.gx-storm,.gx-ciph){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)))}
 .gx-place,.gx-place canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .gx-place__cut{position:absolute;inset:0;z-index:0;overflow:hidden;contain:strict}
-.gx-place .gx-place__bit{inset:0 auto auto 0;transform-origin:0 0;will-change:transform;overflow:visible}
+.gx-place__cut .gx-place__bit{position:absolute;display:block;inset:0 auto auto 0;pointer-events:none;transform-origin:0 0;will-change:transform;overflow:visible}
 /* The tag a word hangs on in the orchard: ink, paper, wood, and red, with
    blue for a frost and gold for a clear, each 4.5 to 1 or better. The stage
    is painted, so these keep their colors in both themes. */

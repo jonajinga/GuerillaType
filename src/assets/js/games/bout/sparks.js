@@ -7,7 +7,7 @@ export function sparks(most = 220) {
   const all = [], rings = []; let share = 1;
   const add = (o) => { if (all.length >= most) all.shift(); all.push({ t: 0, life: 0.6, vx: 0, vy: 0, g: 0, drag: 0, r: 3, a: 0, va: 0, ...o }); };
   return {
-    all, add,
+    all, rings, add,
     /* Fewer of everything, on a slow machine. */
     thin(k) { share = k; },
     burst(kind, x, y, n, o = {}) { const { force = 200, up = 0, spread = TAU, dir = 0, life = 0.55, r = 3, k = "#fff", g = 700, drag = 0 } = o; n = Math.max(1, Math.round(n * share)); for (let i = 0; i < n; i++) { const a = dir + (Math.random() - 0.5) * spread, v = force * (0.35 + Math.random() * 0.8); add({ kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, r: r * (0.6 + Math.random() * 0.8), life: life * (0.6 + Math.random() * 0.7), g, drag, k: Array.isArray(k) ? k[i % k.length] : k, a: Math.random() * TAU, va: (Math.random() - 0.5) * 14 }); } },

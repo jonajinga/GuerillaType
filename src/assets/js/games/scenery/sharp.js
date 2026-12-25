@@ -10,7 +10,8 @@
                       when something has changed, and then ask of() again
      sharp.level      0, all of it; 1, move things in fewer frames, and what is
                       far off in fewer still; above that, sheets have gone
-     sharp.begin(n)   start at a level: 2 for a device slow to paint its place
+     sharp.begin(n)   start at a level: 2 for a device slow to paint its place,
+                      or one that is not quick()
 
    WHAT GOES, IN ORDER. Movement first. Then each sheet in `gives`, one at a
    step, to 2; what matters most (the player, what is aimed at) is named last.
@@ -34,6 +35,7 @@ export const MOST = 3, LEAST = 1.5, BUDGET = 3.4e6;
 /* That sum: the best of three, in ms: 1.5 on the computer this was set on, and 6 to 7 there slowed
    four times. */
 const SUM = 4;
+export const quick = () => sum() <= SUM;
 function sum() { let best = 99; for (let q = 0; q < 3; q++) { const from = performance.now(); let v = q; for (let i = 0; i < 1.2e5; i++) v = (v * 16807 + i) % 2147483647; best = Math.min(best, performance.now() - from + (v === -1 ? 1 : 0)); } return best; }
 
 export function createSharp({ gives = ["ground", "near"] } = {}) {
