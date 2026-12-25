@@ -47,18 +47,20 @@ export function createShow(box, { place, id = place.id, hour = "night", season =
        narrow stage can take without flashing. Past one opening in a second
        for each 340 px of width, a shell still answers its word
        at once, but smaller and fainter, and in a greater rush fainter
-       still: too many sparks across one point are flashes too. */
+       still, and sooner over: too many sparks across one point are flashes
+       too. */
     if (room) {
       begun = begun.filter((at) => at > now - 1.1);
-      const seenNow = new Set();
+      /* The finale's rockets, one for each key, count once there are many. */
+      const seenNow = new Set(), rush = Math.max(0, sparks.filter((v) => v > now - 1).length - 12) / 4; let most = 2;
       for (const e of events) if (e.kind === "shell" && e.r > u * 0.08) {
-        const k = e.group ?? e, much = begun.length / (w / 340);
-        if (much >= 1) { e.faint = true; e.r *= 0.62; e.glow = false; if (much >= 1.3) e.dim = 0.27; }
+        const k = e.group ?? e, much = (begun.length + rush) / (w / 340);
+        if (much >= 1) { e.faint = true; e.r *= 0.62; e.glow = false; if (much >= 1.3) { e.dim = 0.27; most = 4; } if (much >= 1.9) { e.dim = 0.2; e.r *= 0.82; e.life *= 0.7; } }
         /* A great one is two, and so is one that turns. */
         if (!seenNow.has(k)) { seenNow.add(k); const at = now + e.t + (e.lift || 0); begun.push(at); if (e.r > u * 0.38 || e.swirl) begun.push(at); }
       }
       /* What a shell throws of its own (a swarm's stars) is thinned with it. */
-      if (events.some((e) => e.faint)) for (const e of events) if (e.kind === "spray" && !e.low) e.list = e.list.filter((_, i) => Math.floor(i / 9) % 2 === 0);
+      if (events.some((e) => e.faint)) for (const e of events) if (e.kind === "spray" && !e.low) e.list = e.list.filter((_, i) => Math.floor(i / 9) % most === 0);
       if (events.some((e) => e.low || e.shell === "waterfall")) { begun.push(now + events[0].t); if (ACROSS.has(events[0].shell)) begun.push(now + events[0].t + 0.5); }
     }
     /* A fire on the ground takes its place in the sky over it too. */
