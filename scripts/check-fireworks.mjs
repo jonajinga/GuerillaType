@@ -325,23 +325,39 @@ console.log("\n## 7. The frame, one show alone");
 }
 
 console.log("\n## 7a. The first word on a slow phone");
-{
-  /* What the first rocket needs, the lit houses, the lights of the shells and
-     their sound desk, is made while the count goes down. Each round is in a
-     browser of its own, at 390 by 500 slowed four times; the slowest key of
-     the first word, from the press to the screen, by the middle of seven. */
+/* What the first rocket needs, the lit houses, the lights of the shells and
+   their sound desk, is made while the count goes down. Each round is in a
+   browser of its own, slowed four times; the slowest key of the first word,
+   from the press to the screen, by the middle of seven. At 390 by 500 the
+   phone's own keyboard has taken its room, so the site's is closed there; at
+   390 by 844 the site's is up, and a finger taps it. */
+for (const taps of [false, true]) {
   const worst = [];
   for (let i = 0; i < 7; i++) {
-    const own = await chromium.launch(), ctx = await own.newContext({ viewport: { width: 390, height: 500 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await ctx.newPage();
+    const own = await chromium.launch(), ctx = await own.newContext({ viewport: { width: 390, height: taps ? 844 : 500 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await ctx.newPage();
     await p.goto(`${B}/practice/fireworks/`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+    if (!taps) {
+      await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = { ...pr.preferences, mobileKeyboard: "off" }; return pr; }); });
+      await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame);
+    }
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.tap("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 30000 });
-    await p.evaluate(() => { window.__waits = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "keydown") window.__waits.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); });
-    for (const ch of (await snap(p)).word) { await p.keyboard.press(ch.toLowerCase()); await p.waitForTimeout(220); }
-    await p.waitForTimeout(300); worst.push(Math.max(...await p.evaluate(() => window.__waits))); await own.close();
+    await p.evaluate((name) => { window.__waits = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === name) window.__waits.push(e.duration); }).observe({ type: "event", durationThreshold: 16 }); }, taps ? "pointerdown" : "keydown");
+    const first = await snap(p);
+    for (const ch of first.word) {
+      if (taps) {
+        const at = await p.evaluate((c) => { const k = document.querySelector(`#tt-vkbd [data-k="${c}"]`), r = k && k.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, ch.toLowerCase());
+        if (at) await p.touchscreen.tap(...at);
+      } else await p.keyboard.press(ch.toLowerCase());
+      await p.waitForTimeout(220);
+    }
+    await p.waitForTimeout(300);
+    const typed = await snap(p);
+    worst.push(typed.word === first.word && !typed.gap && typed.at < first.word.length ? Infinity : Math.max(0, ...await p.evaluate(() => window.__waits)));
+    await own.close();
   }
   const mid = worst.slice().sort((x, y) => x - y)[3];
-  chk(mid <= 60, "each key of the first word, its rocket's too, shows within 60 ms", `middle ${mid} ms of ${worst.join(", ")}`);
+  chk(mid <= 60, `${taps ? "on the site's keyboard" : "on the phone's keyboard"}, each key of the first word, its rocket's too, shows within 60 ms`, `middle ${mid} ms of ${worst.join(", ")}`);
 }
 
 console.log("\n## 7b. The place, and an old best, on the start screen");
