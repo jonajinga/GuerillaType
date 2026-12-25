@@ -5,8 +5,8 @@
      node scripts/encode-games.mjs [--in=.cache/games-moving] [--out=...] [--compare]
 
    A loop's last six tenths of a second fade over its first, so it ends as
-   it begins, and the still is its first frame: nothing jumps when it
-   starts. ffmpeg is a tool of the machine, and no part of it is shipped.
+   it begins, and the still is the moment `poster` names, over which
+   the loop fades in. ffmpeg is a tool of the machine, and no part of it is shipped.
    --compare writes every form this machine can make, with its size and
    its likeness to the frames (SSIM), and counts the flashes of each loop
    (lib/flash.mjs), as it is seen going round twice. */
@@ -15,10 +15,10 @@ import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { counter } from "./lib/flash.mjs";
-import { LOOPS, FPS } from "./lib/game-loops.mjs";
+import { LOOPS, SQUARES, FPS } from "./lib/game-loops.mjs";
 const arg = (n, d = "") => { const a = process.argv.find((x) => x === `--${n}` || x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) || true : d; };
-const IN = arg("in", ".cache/games-moving"), OUT = arg("out", ".cache/games-moving/out"), COMPARE = arg("compare", false), ONLY = String(arg("only")).split(",").filter(Boolean);
-const W = 800, H = 500, FADE = 0.6;
+const SQUARE = arg("square", false), IN = arg("in", SQUARE ? ".cache/games-square" : ".cache/games-moving"), OUT = arg("out", IN + "/out"), COMPARE = arg("compare", false), ONLY = String(arg("only")).split(",").filter(Boolean);
+const W = SQUARE ? 480 : 800, H = SQUARE ? 480 : 500, FADE = 0.6;
 mkdirSync(OUT, { recursive: true });
 const ff = (...a) => execFileSync("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", ...a], { maxBuffer: 1 << 30 });
 const kb = (f) => (statSync(f).size / 1024).toFixed(0) + " KB";
@@ -28,9 +28,9 @@ const FORMS = {
   "av1.webm": ["-loglevel", "quiet", "-c:v", "libsvtav1", "-preset", "4", "-crf", "36", "-pix_fmt", "yuv420p"],
   "anim.webp": ["-vf", "fps=15", "-c:v", "libwebp_anim", "-quality", "60", "-compression_level", "5", "-loop", "0"],
 };
-const ids = [...LOOPS.map((g) => g.id), "two", "together"].filter((id) => existsSync(join(IN, id)) && (!ONLY.length || ONLY.includes(id)));
+const SET = SQUARE ? SQUARES : LOOPS, ids = SET.map((g) => g.id).filter((id) => existsSync(join(IN, id)) && (!ONLY.length || ONLY.includes(id)));
 for (const id of ids) {
-  const dir = join(IN, id), n = readdirSync(dir).length, g = LOOPS.find((x) => x.id === id), still = join(OUT, `${id}.webp`);
+  const dir = join(IN, id), n = readdirSync(dir).length, g = SET.find((x) => x.id === id), still = join(OUT, `${id}.webp`);
   let first = join(dir, "0000.png"), said = "";
   if (n > 1) {
     /* What goes round: the frames after the fade, then the end fading into the beginning. */
@@ -43,9 +43,9 @@ for (const id of ids) {
       if (COMPARE && f !== "anim.webp") { try { like = /All:([\d.]+)/.exec(execFileSync("sh", ["-c", `ffmpeg -hide_banner -i "${o}" -i "${whole}" -lavfi "[0]format=yuv420p[a];[1]format=yuv420p[b];[a][b]ssim" -f null - 2>&1`]).toString())[1]; } catch {} }
       said += `  ${f} ${kb(o)}${like ? ` (${(+like).toFixed(3)})` : ""}`;
     }
-    ff("-i", whole, "-frames:v", "1", "-update", "1", join(IN, `${id}-first.png`)); first = join(IN, `${id}-first.png`);
+    first = join(dir, `${String(Math.min(n - 1, Math.round((g.poster - g.from) * FPS))).padStart(4, "0")}.png`);
     if (g) {
-      const z = 8, cw = 480 / z, ch = 300 / z | 0, c = counter(cw, ch, z), raw = ff("-stream_loop", "1", "-i", join(OUT, `${id}.mp4`), "-vf", `scale=${cw}:${ch}:flags=area`, "-pix_fmt", "rgba", "-f", "rawvideo", "-"), size = cw * ch * 4, all = raw.length / size;
+      const z = 8, cw = (SQUARE ? 320 : 480) / z, ch = (SQUARE ? 320 : 300) / z | 0, c = counter(cw, ch, z), raw = ff("-stream_loop", "1", "-i", join(OUT, `${id}.mp4`), "-vf", `scale=${cw}:${ch}:flags=area`, "-pix_fmt", "rgba", "-f", "rawvideo", "-"), size = cw * ch * 4, all = raw.length / size;
       for (let i = 0; i < all; i++) c.see(raw.subarray(i * size, (i + 1) * size), i / FPS);
       const r = c.sum(all / FPS); said += `  flashes in a second: light ${r.light.most}, red ${r.red.most}`;
       if (r.light.most > 2 || r.red.most > 2) { console.error(`FAIL  ${id} flashes too often`); process.exitCode = 1; }

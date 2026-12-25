@@ -10,18 +10,18 @@ import { chromium } from "../../../scripts/lib/gate-browser.mjs";
 const HERE = fileURLToPath(new URL(".", import.meta.url)), ROOT = join(HERE, "../../.."), OUT = join(ROOT, ".cache/games-moving/page"), MEDIA = join(ROOT, ".cache/games-moving/out"), B = process.env.BASE_URL || "http://127.0.0.1:8765";
 const TILES = [
   { id: "catch", title: "Catch the Word", url: "/practice/game/", best: "8,708", place: "1st this week, Classic" },
-  { id: "race", title: "Typing Race", url: "/practice/race/", best: "82 wpm", place: "2nd this week, 80\u00a0wpm", loop: true },
+  { id: "race", title: "Typing Race", url: "/practice/race/", best: "82 wpm", place: "2nd this week, 80\u00a0wpm" },
   { id: "boss", title: "Boss Battle", url: "/practice/boss/", best: "3,140" },
   { id: "storm", title: "Punctuation Storm", url: "/practice/storm/", best: "2,265" },
   { id: "stars", title: "Star Shooter", url: "/practice/star-shooter/" },
   { id: "golf", title: "Typing Golf", url: "/practice/typing-golf/" },
   { id: "skyline", title: "Skyline Guard", url: "/practice/guard/", best: "4,920" },
   { id: "ciphers", title: "Ciphers", url: "/practice/ciphers/" },
-  { id: "fireworks", title: "Fireworks", url: "/practice/fireworks/", best: "21,480", loop: true },
-  { id: "fire", title: "Keep the Fire", url: "/practice/keep-the-fire/", best: "12,360", place: "4th this week, Short\u00a0night", loop: true },
+  { id: "fireworks", title: "Fireworks", url: "/practice/fireworks/", best: "21,480" },
+  { id: "fire", title: "Keep the Fire", url: "/practice/keep-the-fire/", best: "12,360", place: "4th this week, Short\u00a0night" },
   { id: "starbystar", title: "Star by Star", url: "/practice/star-by-star/" },
   { id: "worldbyworld", title: "World by World", url: "/practice/world-by-world/" },
-  { id: "crew", title: "All Hands", url: "/practice/all-hands/", best: "1,850", loop: true },
+  { id: "crew", title: "All Hands", url: "/practice/all-hands/", best: "1,850" },
   { id: "comingtolight", title: "Coming to Light", url: "/practice/coming-to-light/" },
   { id: "two", title: "A race of two", url: "/games/race-of-two/" },
   { id: "together", title: "Play together", url: "/games/together/" },
@@ -51,7 +51,9 @@ const parts = await p.evaluate(async () => {
 });
 await b.close();
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(join(OUT, "site"), { recursive: true }); mkdirSync(join(OUT, "media"));
+mkdirSync(join(OUT, "square"));
 for (const f of readdirSync(MEDIA)) if (/^[a-z]+\.(webp|mp4)$/.test(f)) cpSync(join(MEDIA, f), join(OUT, "media", f));
+for (const f of readdirSync(join(ROOT, ".cache/games-square/out"))) if (/^[a-z]+\.(webp|mp4)$/.test(f)) cpSync(join(ROOT, ".cache/games-square/out", f), join(OUT, "square", f));
 for (const s of parts.imgs) cpSync(join(ROOT, "_site", s.split("?")[0]), join(OUT, "site", s.split("/").pop().split("?")[0]));
 const css = (f) => readFileSync(join(ROOT, "_site/assets/css", f), "utf8");
 cpSync(join(ROOT, "_site/assets/img/brand-mark-96-light.png"), join(OUT, "site/brand-mark-96-light.png"));
@@ -66,17 +68,17 @@ writeFileSync(join(OUT, "index.html"), `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Games in moving tiles</title>
-<meta name="claude:search" content="A trial of the GuerillaType games page with a picture on each of sixteen tiles. Four tiles play a short silent loop of real play when pointed at, or when scrolled to the middle of a phone. Two layouts can be compared: an even grid, and one large tile over smaller ones, in a light and a dark theme.">
+<meta name="claude:search" content="A trial of the GuerillaType games page with a picture on each of sixteen tiles. Each tile plays a short silent loop of real play when pointed at, or when scrolled to the middle of a phone. Layouts can be compared: an even grid, one large tile over smaller ones, and two columns on a phone, in a light and a dark theme.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="site/site.css">
 <link rel="stylesheet" href="trial.css">
 </head>
 <body data-page="games">
 <div class="trial">
-${pick("layout", "Layout", ["a", "All one size"], ["b", "One large"])}
+${pick("layout", "Layout", ["a", "All one size"], ["b", "One large"], ["c", "Two columns"])}
 ${pick("theme", "Theme", ["light", "Light"], ["dark", "Dark"])}
 ${pick("motion", "Motion", ["on", "Motion on"], ["off", "Off"])}
-<p>Four tiles move: Typing Race, Fireworks, Keep the Fire, and All Hands. Point at one, or scroll it to the middle of a phone. Press any tile to open its game. The bests and places are examples.</p>
+<p>Point at a tile to play it. On a phone, scroll it to the middle; where two stand side by side, they take turns. Press any tile to open its game. The bests and places are examples.</p>
 </div>
 ${parts.header}
 <main class="site-main" id="main"><div class="games-page moving" data-layout="a">

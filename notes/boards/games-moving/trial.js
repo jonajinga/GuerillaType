@@ -6,8 +6,10 @@
   const less = matchMedia("(prefers-reduced-motion: reduce)"), points = matchMedia("(hover: hover) and (pointer: fine)"), darkNow = matchMedia("(prefers-color-scheme: dark)");
   const still = () => less.matches || root.dataset.motion === "off";
 
-  const tile = (t, i, large) => `<a class="game-tile${large ? " is-large" : ""}" href="https://guerillatype.com${t.url}" target="_blank" rel="noopener"${t.loop ? ` data-loop="media/${t.id}.mp4"` : ""}>
-    <span class="pic"><img src="media/${t.id}.webp" alt="" width="800" height="500" decoding="async"${i > 3 ? ' loading="lazy"' : ""}></span>
+  /* C is for a narrow window; in a wider one it is A. */
+  const narrow = matchMedia("(max-width: 599.98px)"), from = () => (page.dataset.layout === "c" && narrow.matches ? "square" : "media");
+  const tile = (t, i, large) => `<a class="game-tile${large ? " is-large" : ""}" href="https://guerillatype.com${t.url}" target="_blank" rel="noopener" data-loop="${from()}/${t.id}.mp4">
+    <span class="pic"><img src="${from()}/${t.id}.webp" alt="" width="${from() === "square" ? 480 : 800}" height="${from() === "square" ? 480 : 500}" decoding="async"${i > 3 ? ' loading="lazy"' : ""}></span>
     <span class="said"><span class="game-tile__title">${esc(t.title)}</span>${t.best ? `<span class="game-tile__best">Best ${esc(t.best)}</span>` : ""}${t.place ? `<span class="game-item__place">Your place: ${esc(t.place)}</span>` : ""}${large ? '<span class="btn btn--primary">Play</span>' : ""}</span></a>`;
   /* B's large one is the game last played: here, Typing Race. */
   function draw(layout) {
@@ -25,13 +27,14 @@
     clearTimeout(wait); const was = now; now = null; if (!was) return;
     const v = was.querySelector("video"); if (v) { v.classList.remove("is-on"); setTimeout(() => { v.pause(); v.remove(); }, 260); }
   }
-  function play(a, after = 90) {
+  function play(a, after = 90, then = null) {
     if (a === now) return; stop(); if (!a || !a.dataset.loop || still()) return; now = a;
     wait = setTimeout(async () => {
       const src = await fetched(a.dataset.loop); if (now !== a) return;
-      const v = document.createElement("video"); Object.assign(v, { muted: true, loop: true, playsInline: true, tabIndex: -1 });
+      const v = document.createElement("video"); Object.assign(v, { muted: true, loop: !then, playsInline: true, tabIndex: -1 });
       v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
       v.addEventListener("playing", () => now === a && v.classList.add("is-on"), { once: true });
+      if (then) v.addEventListener("ended", () => now === a && then(), { once: true });
       v.src = src; a.querySelector(".pic").append(v); v.play().catch(() => {});
     }, after);
   }
@@ -45,16 +48,19 @@
      the page has come to rest there, and stops when it leaves. */
   let settle = 0;
   function nearest() {
-    if (points.matches || document.hidden) return; const mid = innerHeight / 2; let best = null, far = 1e9;
-    for (const a of grid.querySelectorAll("[data-loop]")) { const r = a.querySelector(".pic").getBoundingClientRect(), seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0), d = Math.abs((r.top + r.bottom) / 2 - mid); if (seen >= r.height * 0.75 && d < far) { far = d; best = a; } }
-    best ? play(best, 0) : stop();
+    if (points.matches || document.hidden) return;
+    const mid = innerHeight / 2, all = [...grid.querySelectorAll("[data-loop]")].map((a) => { const r = a.querySelector(".pic").getBoundingClientRect(); return { a, far: Math.abs((r.top + r.bottom) / 2 - mid), seen: Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * 0.75 }; }).filter((x) => x.seen).sort((x, y) => x.far - y.far);
+    if (!all.length) { stop(); return; }
+    /* Two side by side are as near as each other: they take turns. */
+    const row = all.filter((x) => x.far - all[0].far < 8).map((x) => x.a); if (row.includes(now)) return;
+    const turn = (i) => play(row[i % row.length], 0, row.length > 1 ? () => turn(i + 1) : null); turn(0);
   }
   function soon() { clearTimeout(settle); settle = setTimeout(nearest, 140); }
-  addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); points.addEventListener("change", soon);
+  addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); narrow.addEventListener("change", () => { if (page.dataset.layout === "c") draw("c"); }); points.addEventListener("change", soon);
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : soon()));
   less.addEventListener("change", () => (still() ? stop() : soon()));
 
-  /* The three choices of the trial, kept on this device. */
+  /* The choices of the trial, kept on this device. */
   const keep = (k, v) => { try { localStorage.setItem("trial:" + k, v); } catch {} }, kept = (k) => { try { return localStorage.getItem("trial:" + k); } catch { return null; } };
   const does = {
     layout: draw,
