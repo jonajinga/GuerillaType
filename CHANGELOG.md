@@ -2,6 +2,37 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## One format for what is drawn of a person (2026-12-25)
+
+- Release 2 of `plans/avatar-engine.md`, its second half. Nothing a visitor sees, and no pinned drawing moves: no drawing code was changed.
+- `lib/og/definition.js`: a head and a worn thing were kept in shapes of their own. A definition is one shape for both: an id, the format's version, a kind, the grid, its layer in the one order, the place on a head it moves with, the heads it fits and those with a drawing of their own, the sizes drawn apart, the colors it paints with, and its parts or its markup. It describes only what is drawn today.
+- The kits still make every drawing. Their output is read into the format: 6 heads and 114 worn things, from the catalog and from each item's own file.
+- Colors are in the data now. A definition names the roles it paints with (ink, paper, hair, skin, band), which follow the theme or the person, and the colors that are its own. `definitions` proves the two lists are exactly what a drawing paints with: 513 colors of their own across what is worn. This is the ground release 4 stands on.
+- `definitionFaults` is one set of rules for all of it, and refuses a script, a handler, or a file from elsewhere in a drawing.
+- Not done: the kits do not yet write the format's fields into their own output, and Shop portraits, room things, keyboards, ribbons, and badges are not in the format.
+
+## A picture at an address of its own (2026-12-25)
+
+- Release 3 of `plans/avatar-engine.md`, its first half: `/u/<handle>/picture.svg` answers with the picture a public profile shows, with what it wears, as one SVG, drawn by the site's own code and held to the byte against what the pages draw.
+- Where it lives. It was first built as a route of the account service, which then had to carry the drawings of every worn thing: 116 KiB compressed of a bundle with 363 left under its ceiling. The coordinating session asked for 40 or less. It now lives in the site's own Function beside the profile page (`functions/u/[[handle]].js`, `lib/og/u-picture.js`) and costs the account service nothing: the public profile's answer already names the picture and what is worn and held, so no route was needed at all. The account service is as it is on the train.
+- The figures, each bundled and compressed: the whole catalog of worn drawings, 93 KiB; the drawing code with the one call and the body's modules, 34; the drawing code alone, 20. The Function takes the last, and reads each thing worn from its own file among the site's assets (`/assets/js/og/depot-items/<id>.js`), a few at most. A thing whose file cannot be read is left off.
+- Who is shown is exactly who the public profile shows, because this reads that very answer. A profile that is off, a handle that is nobody's, No picture, and a background or a cover all give the same 404. What is worn shows only while Show what I wear is on and the account holds the thing. A child's place has no account, so nothing of one is here.
+- A picture in an `<img>` cannot follow the site's theme, so it is drawn on its own paper in the light theme's ink, or the dark one's with `?theme=dark`; `?size=` from 16 to 512. A country flag is left out, since its cloth is a file an `<img>` may not load.
+- The answer carries a tag made from what is drawn. An address that names it (`?v=`) may be kept for a year; any other for five minutes.
+- `picture-address` holds all of it, and runs the Function with stand-ins for the assets and the account service. `share-page` lets the Function import the five plain modules it needs, none of which holds a drawing of a worn thing.
+- The privacy page says nothing new: the picture is the one the public profile already shows, under the same switch.
+- Not in this release: Your picture offering the address to copy and the picture as a file; and the heads as PNG for link previews, on the data host.
+
+## One record of a look, one order of layers, one call (2026-12-25)
+
+- Release 2 of `plans/avatar-engine.md`, its first half. Nothing a visitor sees, and no pinned drawing moves.
+- `lib/og/look.js`: everything a picture of a person shows, as one short value: `l1~<picture>~<body>~<worn>~<flag>`. The body's value is carried whole and read only by its own module, so a later version of a body passes through untouched. A value this build cannot read is nothing, never half of what somebody chose. What is earned (a rank, ribbons), the plate, the keyboard, and the room stay with their own modules for now; the version says which parts a value has.
+- `drawLook(artOf, look, { surface, size })` is the one call: the round picture, the person's own body, or the figure that acts in the games. It hands each to the module that draws it today, so the result is the same to the byte; `person-look` proves that for 342 pictures, the body, and four views of the figure.
+- `lib/og/layers.js` is the one order of layers, back to front, as data. `outfit-core.js` lays the frame, the face, the hat, and the neck down by it, where the order was written out in code. `art-pins` held every drawing through the change.
+- `lookLabel` gives a look its spoken name as a list: the picture's name, then each thing worn.
+- No page calls the one call yet. The pages that draw a person (`social/person.js`, `social/you-button.js`) are being changed by the session that builds the body; they move to the one call after its release joins, and the picture at an address (release 3) is the first to use it.
+- The gate is `person-look`. It was first written under the name `look`, over the file of the gate that holds the look-and-feel preferences; that gate's file is restored as it was on the train, byte for byte, and no branch that was joined ever lacked it.
+
 ## Release 982: room for what your picture wears (2026-12-25)
 
 - A fault of release 968, which `npm run gear-room` held and I had not run. On a phone the round picture on Your picture was made 5.5rem, 88 px, when the body came to stand beside it. A picture under 96 px is given no room for what it wears (`social/person.js`, `LARGE`), so a canteen or a map tube lay over the name beneath: 180 crossings at 320 px. The round picture is 6rem there now, and is given its room.
