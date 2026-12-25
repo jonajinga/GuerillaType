@@ -64,6 +64,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Words: the release adds 10 new words to the interface. Three coats and one stance are named in words the site already had (Cocoa, Walnut, Copper, Easy; their ids stay umber, chestnut, russet, relaxed), which was my choice, to stay under the ceiling.
 - CLAUDE.md and `docs/rules.md` now say a coat is a measured pair (the coordinating session in the owner's place, December 25, 2026).
 
+## The welcome's last three rooms, where nothing links to it (2026-12-25)
+
+- The fourth small release of `/welcome/` (`plans/home-page.md`, W4), which nothing links to yet, so a visitor notices nothing. All six doors now open a room in place. Play a game is the village itself by night, with a rocket for each word; words typed fast wait their turn, so that no more than two burst in a second.
+- Race a friend is Typing Race's own road, cars, and drivers (`games/course/road.js`) in the room's box, painted in a worker as the village is, so that no key waits on it. The person's car goes by each right letter and the toad's at its own 40 wpm, and with motion off both step at each word's end. Without accounts the door is Type a story. That room and For a child are the picture story *The Crow and the Pitcher*, whose picture answers each word.
+- The race and the story are fetched when their door is first pressed, and not before. A frame loop on the page's own thread, even one that drew nothing, took a key over its 26 ms on the slowed phone, and so did the story's easing: the story is eased only where there is a mouse. No word was added to the interface, and nothing here makes a sound.
+- The gate `welcome` holds them in six new parts, Z to AE, and X and Y hold all six rooms.
+- The welcome now uses the village's own cable. In Learn the keys a touch screen no longer marks the key typed, only the one wanted, since the mark cost a key a frame on the slowed phone; and the gate paces its keys unevenly, 130 to 170 ms apart, so that a key's time is the page's and not the frame's.
 ## Release 972: the last word holds (2026-12-25)
 
 - In a finale on a wide stage the word in the sky began to fade a second and a half after each letter opened, before the last one was up. It holds for about a second more there (`fireworks-shells.js`, `finale`). On a narrow stage, where everything stands over everything else, nothing changes.

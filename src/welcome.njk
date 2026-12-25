@@ -34,15 +34,27 @@ hideBreadcrumbs: true
    The third release (W3) opens three rooms in the picture's place: Learn
    the keys, Get faster, and Read a book. Their words are here, hidden, and
    assets/js/pages/welcome-rooms.js turns their three links into buttons.
-   Until it has loaded, and with scripts off, a link is a link. #}
+   Until it has loaded, and with scripts off, a link is a link.
+
+   The fourth release (W4) does the same for the other three: Play a game,
+   which is the village itself by night; Race a friend, with accounts, and
+   Type a story without; and For a child. The race is Typing Race's own
+   road, and the story a picture story of the site's, both fetched when
+   their door is first pressed. #}
 {%- set rooms = [
   { id: "learn", href: "/lessons/", place: "Lessons" },
   { id: "faster", href: "/practice/", place: "Typing test" },
-  { id: "book", href: "/library/", place: "Library" }
+  { id: "book", href: "/library/", place: "Library" },
+  { id: "game", href: "/games/", place: "Games" },
+  { id: "race", href: "/race/", place: "Race" } if site.accounts.enabled else { id: "story", href: "/picture-stories/", place: "Picture stories" },
+  { id: "child", href: "/first-keys/", place: "First keys" }
 ] %}
 {#- The book room's book is the library's own: its title, its author, its
     cover, and the sentences it opens with (lib/opening-lines.js). -#}
 {%- set roomBook = books | bookOf("peter-pan") %}
+{#- The story of the last two rooms: its words, its title, and its picture
+    are the picture stories' own (art/stories/crow.mjs). -#}
+{%- set roomStory = pictureStories | pictureStoryOf("crow") %}
 <h1 class="sr-only">GuerillaType</h1>
 
 <div class="welcome-first">
@@ -79,12 +91,18 @@ hideBreadcrumbs: true
 <button type="button" class="btn btn--icon welcome-pause" id="welcome-pause" aria-label="Pause" hidden>{% inlineSvg "pause" %}{% inlineSvg "play" %}</button>
 {#- The rooms. Each fills the scene's box, so nothing under it moves. -#}
 {% for r in rooms %}
-<div class="welcome-room" id="welcome-room-{{ r.id }}" hidden>
+<div class="welcome-room{% if r.id == "game" %} welcome-room--village{% endif %}" id="welcome-room-{{ r.id }}" hidden>
   <div class="welcome-room__bar"><button type="button" class="btn btn--quiet" data-room-back>{% inlineSvg "chevron-left" %}<span>Back</span></button><a class="btn btn--quiet" href="{{ r.href }}">{{ r.place }}</a></div>
   {% if r.id == "learn" -%}
   <div class="welcome-room__stage" role="img" aria-label="Keyboard"></div>
   {%- elif r.id == "faster" -%}
   <div class="welcome-room__stage welcome-speed" aria-hidden="true"><p class="welcome-speed__figure"><span></span><small></small></p><div class="welcome-speed__chart"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke" points=""/></svg></div></div>
+  {%- elif r.id == "game" -%}
+  <div class="welcome-room__stage"></div>
+  {%- elif r.id == "race" -%}
+  <div class="welcome-room__stage" role="img" aria-label="Typing Race"><img class="welcome-race" src="/assets/img/games/race-coast.webp?v={{ cssVersion }}" alt="" width="640" height="400" loading="lazy" decoding="async"></div>
+  {%- elif r.id == "story" or r.id == "child" -%}
+  <div class="welcome-room__stage" role="img" aria-label="{{ roomStory.title }}" data-calm-content data-story="/data/picture-stories/{{ roomStory.id }}.json?v={{ cssVersion }}"></div>
   {%- else -%}
   {% set cv = roomBook | cover -%}
   <div class="welcome-room__stage welcome-book" data-calm-content><img src="{{ cv.avif }}" alt="" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async"><div class="welcome-book__page"><p class="welcome-book__title">{{ roomBook.title }}</p><p class="welcome-book__by">{{ roomBook.author }}</p><p class="welcome-book__line" aria-hidden="true"></p></div></div>
@@ -113,6 +131,16 @@ hideBreadcrumbs: true
     {%- endfor %}
     {%- for t in roomBook.first[0] | openingLines %}
     <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-room-line="book">{{ t }}</p>
+    {%- endfor %}
+    {%- for t in ["snow lies on the roofs and on the hills", "the lamps are lit and the stars are out", "the evening is cold and the sky is clear"] %}
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-room-line="game">{{ t }}</p>
+    {%- endfor %}
+    {#- The race's lines are of one length, so its land is painted once. -#}
+    {%- if site.accounts.enabled %}{% for t in ["the long road runs beside the far hills", "two cars race along the road by the sea", "take the next bend and keep the pace up"] %}
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-room-line="race">{{ t }}</p>
+    {%- endfor %}{% endif %}
+    {%- for t in roomStory.lines %}
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-room-line="story child">{{ t }}</p>
     {%- endfor %}
     {#- The id is the games' own for a field that types: search's "/" and the
         shortcuts know it by that (layouts/base.njk, shortcuts.js), so "/"
@@ -309,17 +337,19 @@ hideBreadcrumbs: true
     tell(["reset", lines[line]]);
   }
   /* A room's lines, and who is told of its keys; with neither, the
-     village's again, which rests while a room is over it. */
-  window.__gtWelcome = function (list, hear) {
+     village's again, which rests while a room is over it. The room that is
+     the village by night (night) covers nothing. The answer is the way to
+     tell the village something. */
+  window.__gtWelcome = function (list, hear, night) {
     rest();
-    if (hear && !room) { scene(["reset"]); scene(["cover", true]); }
-    if (!hear && room) scene(["cover", false]);
+    scene(["reset"]); scene(["cover", !!hear && !night]); scene(["night", !!night]);
     room = hear; lines = list || village; line = held = 0;
     if (hear && !touch) focus();
     box.removeAttribute("data-done");
     status.textContent = "";
     draw(lines[0]);
     if (room) room(["reset", lines[0]]);
+    return function (m) { scene(m); };
   };
   function focus() { try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); } }
 
@@ -381,14 +411,14 @@ hideBreadcrumbs: true
   <a class="welcome-door" href="/library/" data-door="book"><span class="welcome-door__pic welcome-door__pic--books">
     {%- for slug in ["white-fang", "black-beauty", "wizard-of-oz"] %}{% for b in books %}{% if b.slug == slug %}{% set cv = b | cover %}<img src="{{ cv.avif }}" alt="" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" decoding="async" fetchpriority="low">{% endif %}{% endfor %}{% endfor -%}
   </span><span>Read a book</span></a>
-  <a class="welcome-door" href="/games/"><span class="welcome-door__pic"><img src="/assets/img/games/skyline-dusk.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Play a game</span></a>
+  <a class="welcome-door" href="/games/" data-door="game"><span class="welcome-door__pic"><img src="/assets/img/games/skyline-dusk.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Play a game</span></a>
   {% if site.accounts.enabled -%}
-  <a class="welcome-door" href="/race/"><span class="welcome-door__pic welcome-door__pic--race"><img src="/assets/img/games/race-coast.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Race a friend</span></a>
+  <a class="welcome-door" href="/race/" data-door="race"><span class="welcome-door__pic welcome-door__pic--race"><img src="/assets/img/games/race-coast.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Race a friend</span></a>
   {%- else -%}
   {#- A cover from the picture stories' own shelf (/picture-stories/), with its colors. -#}
   {%- for s in pictureStories %}{% if s.id == "ship" %}<style>{{ s.css | safe }}</style>
-  <a class="welcome-door" href="/picture-stories/"><span class="welcome-door__pic">{{ s.cover | safe }}</span><span>Type a story</span></a>{% endif %}{% endfor %}
+  <a class="welcome-door" href="/picture-stories/" data-door="story"><span class="welcome-door__pic">{{ s.cover | safe }}</span><span>Type a story</span></a>{% endif %}{% endfor %}
   {%- endif %}
-  <a class="welcome-door" href="/first-keys/"><span class="welcome-door__pic welcome-door__pic--child">{% mascot "original", 96 %}</span><span>For a child</span></a>
+  <a class="welcome-door" href="/first-keys/" data-door="child"><span class="welcome-door__pic welcome-door__pic--child">{% mascot "original", 96 %}</span><span>For a child</span></a>
 </nav>
 </div>
