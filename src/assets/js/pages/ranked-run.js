@@ -52,7 +52,7 @@
 
 import { NEXT_RUN, WHY, notPosted } from "../lb/not-posted.js";
 import { exactTime } from "../util/exact-time.js";
-import { boardSpec, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
+import { boardSpec, isQuoteBoard, boardPlainLetters, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, useRankedDialogue, hasRankedDialogue, useRankedSongs, hasRankedSongs, useRankedFacts, hasRankedFacts, rankedFactOf, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
@@ -67,6 +67,7 @@ import { celebrateBest } from "../fx/best-fireworks.js";
 import { localTime, UNRANKED_URL } from "../lb/hour.js";
 import { OFF_TEXT, SWITCH_HREF, offHtml, postingNow, rememberPosting } from "../lb/posting.js";
 import { ratingRunLine } from "../engine/rating.js";
+import { PLAY_KEY } from "../nav-current.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 
@@ -121,6 +122,11 @@ function ordinaryUrl(spec) {
 export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   const spec = boardSpec(board);
   if (!spec) return null;
+  /* Play (nav-current.js, playAddress) brings this kind again: a run the
+     person chose that draws a new text each time. Not a text fixed for
+     a day, a week, or a year, the weekly hour, or one quote's own board,
+     which would bring the same text back. */
+  if (!quiet && !spec.daily && !spec.weekly && !spec.yearly && !spec.hour && !isQuoteBoard(board)) { try { localStorage.setItem(PLAY_KEY, board); } catch { /* no storage */ } }
   /* The weekly hour (release 63; lb/hour.js): its other run is the same
      text unranked, and its board is its own page. */
   const ordinaryLabel = spec.hour ? "Type it unranked" : "Ordinary test";

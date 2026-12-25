@@ -21,6 +21,7 @@
 
 import { getActive, testConfig } from "./profiles.js";
 import { icon } from "./util/icons.js";
+import { playAddress } from "./nav-current.js";
 import { jobKey, readKeyJobs } from "./keyboards/jobs-keys.js";
 import { actsAlone, keyTitle, jobsText } from "./keyboards/jobs.js";
 
@@ -43,6 +44,23 @@ function paragraphRestart() {
    the run begins. */
 const TYPING_INPUTS = new Set(["tt-input", "tt-ghost-input", "game-input"]);
 const typingInput = (el) => !!(el && TYPING_INPUTS.has(el.id));
+/* Where Play goes (nav-current.js, playAddress), or "" where there is no
+   Play: the build without accounts, which has no ranked runs, and a
+   child's place, which has no boards. The account service's address is
+   in the page only with accounts (layouts/base.njk). */
+function playHref() {
+  const d = document.documentElement;
+  if (d.hasAttribute("data-child") || !document.querySelector('meta[name="gt-api"]')) return "";
+  return playAddress(d.hasAttribute("data-signed-in"));
+}
+/* A page whose keys belong to a test or a game: any letter begins or
+   goes on with the run there, until the results card shows. */
+function keysTaken() {
+  if (document.body && document.body.hasAttribute("data-running")) return true;
+  if (![...TYPING_INPUTS].some((id) => document.getElementById(id))) return false;
+  const card = document.getElementById("tt-results");
+  return !(card && !card.hidden);
+}
 /* A run in progress and not paused (util/run-state.js). */
 function runGoing() {
   const b = document.body;
@@ -88,6 +106,9 @@ function rows() {
     { keys: [MOD_LABEL, "K"], desc: "Search" },
     { keys: ["/"], desc: off ? "Search, when no test or game is going: turned off" : "Search, when no test or game is going" },
     { keys: ["?"], desc: off ? `This list: turned off, so press ${MOD_LABEL} / instead` : `This list, as does ${MOD_LABEL} /` },
+    /* Play (plans/competing.md, release 1), where the menus hold it:
+       the build with accounts, and not in a child's place. */
+    ...(playHref() ? [{ keys: ["P"], desc: off ? "Play, a rated text: turned off" : "Play, a rated text, on a page with no test or game" }] : []),
     { keys: [ALT_LABEL, "T"], desc: "Switch between your light and dark themes" },
     { keys: [ALT_LABEL, "letter"], desc: "Go to a page: H home, P practice, L lessons, D drills, C challenges, Q quotes, B library, S stats, U guide, X your texts" },
   ];
@@ -158,8 +179,8 @@ function fill(el) {
   const { test, text, site, own, reading, off } = rows();
   el.querySelector("[data-shortcuts-body]").innerHTML = (reading.length ? listHtml("Reading", reading) : "") + listHtml("In a test", test) + (text.length ? listHtml("In this text", text) : "") + listHtml("Anywhere", site) + (own.length ? listHtml("Your keys", own) : "");
   el.querySelector("[data-shortcuts-foot]").innerHTML = (off
-    ? `<p>The one-key shortcuts, <kbd>?</kbd> and <kbd>/</kbd>, are turned off. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them on in Settings</a>.</p>`
-    : `<p><kbd>?</kbd> and <kbd>/</kbd> act only when you are not typing. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them off in Settings</a>.</p>`)
+    ? `<p>The one-key shortcuts are turned off. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them on in Settings</a>.</p>`
+    : `<p>The one-key shortcuts act only when you are not typing. <a href="/settings/#pref-singleKeyShortcutsOff">Turn them off in Settings</a>.</p>`)
     + `<p><a href="/guide/keyboard-shortcuts/">Every shortcut, in the guide</a></p>`;
 }
 function open() {
@@ -226,6 +247,19 @@ document.addEventListener("keydown", (e) => {
       && !(e.target && e.target.closest && e.target.closest('[role="menu"], [role="listbox"]'))
       && !document.querySelector("dialog[open]:not(#shortcuts-overlay)")) {
     e.preventDefault(); e.stopPropagation(); open(); return;
+  }
+
+  /* A plain "p" is Play (plans/competing.md, release 1): a rated text
+     of the kind last typed rated. Never as typing: not in a field, not
+     on a page whose keys belong to a test or a game until its results
+     show, not in a menu or over a dialog, and not with the one-key
+     shortcuts turned off. */
+  if ((e.key === "p" || e.key === "P") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat
+      && !editable && tag !== "SELECT" && !singleKeyOff() && !keysTaken()
+      && !(e.target && e.target.closest && e.target.closest('[role="menu"], [role="listbox"]'))
+      && !document.querySelector("dialog[open]")) {
+    const play = playHref();
+    if (play) { e.preventDefault(); e.stopPropagation(); window.location.href = play; return; }
   }
 
   // Esc closes any open dialog (shortcuts overlay, search palette).

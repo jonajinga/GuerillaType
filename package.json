@@ -436,6 +436,7 @@
     "typed-confirm": "node scripts/check-typed-confirm.mjs",
     "voice": "node scripts/check-voice.mjs",
     "library-extras": "node scripts/check-library-extras.mjs",
+    "play": "node scripts/check-play.mjs",
     "public-clean": "node scripts/check-public-clean.mjs",
     "licenses": "node scripts/check-licenses.mjs",
     "lockfile": "node scripts/check-lockfile.mjs",

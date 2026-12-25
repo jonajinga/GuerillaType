@@ -28,6 +28,9 @@ These are the keys the site answers: the ones you use while you type, the ones t
 | `Ctrl + K` | Open Search |
 | `/` | Open Search whenever no test or game is going, the typing test included (no text begins with `/`); on the Settings list, go to Find a setting instead |
 | `Esc` | Close the search window or the list of shortcuts |
+{% if site.accounts.enabled -%}
+| `P` | Play: a rated text of the kind you last typed rated, a medium quote at first. On a page with no test or game, and on the results card |
+{% endif -%}
 | `Alt + T` | Switch between your light and dark themes |
 
 [Reader keys](/guide/reader-keys/) lists the keys that work inside the reader.

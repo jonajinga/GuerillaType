@@ -242,7 +242,8 @@ if (!ON) {
   {
     /* The ranked choices of Compete's menu, in its panel and on its page. */
     const read = (scope) => document.querySelectorAll(scope).length && ({
-      chips: [...document.querySelectorAll(`${scope} a[data-unranked-href]`)].map((a) => ({ label: a.getAttribute("aria-label"), href: a.getAttribute("href"), un: a.dataset.unrankedHref })),
+      /* The choices alone: Play, the page's first step, has an unranked address too, and check-play holds it. */
+      chips: [...document.querySelectorAll(`${scope} a.mc-pick[data-unranked-href]`)].map((a) => ({ label: a.getAttribute("aria-label"), href: a.getAttribute("href"), un: a.dataset.unrankedHref })),
       weekly: [...document.querySelectorAll(`${scope} a[data-signed-in-only]`)].map((a) => a.getClientRects().length > 0),
       join: [...document.querySelectorAll(`${scope} a.mc-join`)].map((a) => ({ shown: a.getClientRects().length > 0, href: a.getAttribute("href"), text: a.textContent.trim() })),
     });
