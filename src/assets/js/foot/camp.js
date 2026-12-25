@@ -14,6 +14,8 @@
    (foot.css), and on a device that keeps up (watch, below). */
 import { getActive } from "../profiles.js";
 import { dayTotals, goalToday } from "../engine/daily-goal.js";
+import { KEY_ACTIVE } from "../storage.js";
+import { defaultBand } from "../util/default-picture.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { campLight, seasonOf, weatherOf, windOf, inSouth, dayNo } from "./light.js";
 import { campScene, campPaint, faceOf, guestOf, feastOf } from "./scene.js";
@@ -48,6 +50,12 @@ function fireNow(now) {
   return Math.min(2, n + (kept(FED) === today(now) ? 1 : 0));
 }
 
+/* The color of the bandana in the picture a person has until they choose one,
+   once this browser has stored them, as social/my-picture.js has it. */
+function bandNow(bands) {
+  try { const p = getActive(); return typeof (p.preferences || {}).picture === "string" || !JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null") ? "" : (bands || {})[defaultBand(p.id)] || ""; } catch { return ""; }
+}
+
 async function boot() {
   const v = window.__cssVersion ? `?v=${window.__cssVersion}` : "", art = foot.querySelector(".foot-art"), camp = foot.querySelector(".foot-camp"), log = foot.querySelector(".foot-log");
   const json = (name) => fetch(`/assets/foot/${name}.json${v}`).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
@@ -68,9 +76,9 @@ async function boot() {
     foot.toggleAttribute("data-edge", L.edge); foot.toggleAttribute("data-snow", L.snow);
     const wind = windOf(weather); for (const k in wind) foot.style.setProperty(k, wind[k]);
     const o = { fire, weather, dark, guest: guestOf(now, L.night), feast: feastOf(now), face: face || (hour < 5 || hour >= 23 ? "sleepy" : "calm") };
-    o.mine = mine;
+    o.mine = mine; o.tint = bandNow(parts.bands);
     /* What is painted, and for what room: a new face alone paints nothing. */
-    const at = room(), sight = JSON.stringify([o.fire, weather, dark, o.guest, o.feast, hour, today(now), L.vars, at, !!(mine && mine.keyboard), !!(mine && mine.mates.length)]), key = sight + o.face + JSON.stringify(mine);
+    const at = room(), sight = JSON.stringify([o.fire, weather, dark, o.guest, o.feast, hour, today(now), L.vars, at, !!(mine && mine.keyboard), !!(mine && mine.mates.length)]), key = sight + o.face + o.tint + (mine ? mine.as : "");
     if (key === was) return;
     was = key;
     const a = campScene(parts, L, o, at), fresh = sight !== seen, turnMine = ++turnNo;
@@ -85,7 +93,8 @@ async function boot() {
       had[k] = html; box.innerHTML = html; hang(box);
       if (k === "fire") light(at, L);
     }
-    const looks = camp.querySelector(".him .face"); if (looks.dataset.is !== o.face) { looks.dataset.is = o.face; looks.innerHTML = faceOf(parts, o.face); }
+    const looks = camp.querySelector(".him .face"); const him = mine && mine.him, look = him ? (o.face === "wink" ? "wink" : "rest") : o.face, is = look + (him ? mine.as : "");
+    if (looks.is !== is) { looks.is = is; looks.innerHTML = him ? him[look] : faceOf(parts, look); }
     if (!fresh) return;
     const next = await campPaint(L, o, at, rest);
     if (turnMine !== turnNo && seen) return;
@@ -141,11 +150,11 @@ async function boot() {
      who has any of it. */
   async function own() {
     let p = null; try { p = getActive(); } catch { return; }
-    const prefs = (p && p.preferences) || {}, held = [prefs.outfit, ((prefs.quarters || {}).places || {}).keyboard, prefs.codenameFlag, matesKept(), prefs.keyboard], as = JSON.stringify(held);
+    const prefs = (p && p.preferences) || {}, held = [prefs.outfit, ((prefs.quarters || {}).places || {}).keyboard, prefs.codenameFlag, matesKept(), prefs.keyboard, prefs.picture, p && p.id], as = JSON.stringify(held);
     if (as === mineOf) return;
     mineOf = as;
-    const any = (Array.isArray(held[0]) && held[0].length) || held[1] || held[3].length || held[4];
-    try { mine = any ? await (await import("./mine.js")).drawMine(p) : null; } catch { mine = null; }
+    const any = (Array.isArray(held[0]) && held[0].length) || held[1] || held[3].length || held[4] || held[5];
+    try { const next = any ? await (await import("./mine.js")).drawMine(p) : null; if (as !== mineOf) return; mine = next && { ...next, as }; } catch { mine = null; }
     paint();
   }
 

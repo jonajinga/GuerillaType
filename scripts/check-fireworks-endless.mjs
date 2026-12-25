@@ -160,7 +160,6 @@ const kept = (p) => p.evaluate((k) => ((JSON.parse(localStorage.getItem("tt:prof
 async function stopShow(p) { await p.evaluate(() => { window.__gtTyping = false; }); await p.keyboard.press("Escape"); await p.locator("button:visible", { hasText: "End round" }).click(); await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 8000 }); await p.waitForTimeout(900); }
 
 /* As the game says a place in a sentence. */
-const called = (n) => (n === "Mars" ? n : n.startsWith("The ") ? `the ${n.slice(4)}` : `the ${n.toLowerCase()}`);
 const jobs = {
   async start() {
     console.log("\n## 4, 6. The start screen, and the two bests");
@@ -200,7 +199,7 @@ const jobs = {
     chk(await until(p, () => window.__ttGame.snapshot().phase === "rest"), "a rest comes after a minute");
     await p.evaluate(() => { window.__ttGameRate = 1; });
     const r = await p.evaluate(() => ({ s: window.__ttGame.snapshot(), title: document.querySelector('[data-fw="title"]').textContent, on: document.querySelector('[data-fw="title"]').classList.contains("is-on"), line: document.querySelector('[data-fw="now"]').textContent, held: document.querySelector(".gx-fw__held").textContent.replace(/\s+/g, " ") }));
-    chk(r.on && new RegExp(`^Next, ${called(r.s.name)}`).test(r.title) && r.s.place !== "square" && /The pace rises to \d+ wpm/.test(r.title) && r.line.length > 15 && /Rest your hands/.test(r.held) && /\d s/.test(r.held), "it names the next place and the pace, and shows the first line to come", JSON.stringify([r.title, r.line, r.held]));
+    chk(r.on && new RegExp(`^Next, ${R.called(r.s.name)}`).test(r.title) && r.s.place !== "square" && /The pace rises to \d+ wpm/.test(r.title) && r.line.length > 15 && /Rest your hands/.test(r.held) && /\d s/.test(r.held), "it names the next place and the pace, and shows the first line to come", JSON.stringify([r.title, r.line, r.held]));
     await p.keyboard.type(r.line.slice(0, 3)); const r2 = await snap(p);
     chk(r2.right === r.s.right && r2.at === 0, "keys pressed in the rest do nothing");
     await p.evaluate(() => { window.__ttGameRate = 6; });
@@ -214,7 +213,7 @@ const jobs = {
     chk(/^\d+:\d\d$/.test(c.big) && c.stats.Score && c.stats.Parts === "2" && / to /.test(c.stats.Pace) && c.shells === 0 && !c.wide, "the card says how long it lasted, the score, the parts, and the pace at the start and end", JSON.stringify(c));
     chk(k.bestSeconds > 60 && k.highScore > 0 && k.rounds === 1, "both bests are kept", JSON.stringify(k));
     const said = await p.evaluate(() => window.__gtLive.join(" / "));
-    chk(new RegExp(`Rest\\. Part 2 is ${called(r.s.name)}, at \\d+ wpm\\. \\d+ are watching\\.`).test(said) && /People are leaving\. \d+ left\./.test(said) && /It lasted \d+ minute/.test(said), "a screen reader hears the rest, the crowd leaving, and how long it lasted", said.slice(-300));
+    chk(new RegExp(`Rest\\. Part 2 is ${R.called(r.s.name)}, at \\d+ wpm\\. \\d+ are watching\\.`).test(said) && /People are leaving\. \d+ left\./.test(said) && /It lasted \d+ minute/.test(said), "a screen reader hears the rest, the crowd leaving, and how long it lasted", said.slice(-300));
     chk(!errors.length, "no console errors", errors.join(" | "));
     await ctx.close();
   },
@@ -266,16 +265,15 @@ if (ONLY !== "short") {
     await p.evaluate(() => window.__ttGame.resetCosts()); await p.waitForTimeout(2500);
     return p.evaluate((ok) => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); if (window.gc) { window.gc(); window.gc(); } const s = window.__ttGame.snapshot(); return { ok, state: window.__ttGame.state, typed: Math.round(s.typed), part: s.part, half: +c[c.length >> 1].toFixed(2), most: +c[Math.floor(c.length * 0.95)].toFixed(2), frames: c.length, mb: +(performance.memory.usedJSHeapSize / 1048576).toFixed(2), nodes: document.querySelectorAll("*").length }; }, ok);
   };
-  /* The first part and the twenty-first, both at the place chosen: one place
-     costs more to draw than another, and this is about time, not places. */
-  /* The memory is held to the same 18 minutes once every place has been seen:
-     in the first round each new place adds its own drawing and sentences,
-     and a reading in the first seconds came before twenty-one of the twenty-two had
-     loaded, so it told of the places and not of what a long show keeps. */
-  const a = await look(0.2), round = await look(17), b = await look(20.1), late = await look(35);
-  chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part >= 18, "the show is still going after twenty minutes", JSON.stringify([a, b]));
+  /* The first part and the first of the second round, both at the place
+     chosen, with every place between them: one place costs more to draw than
+     another, and this is about time, not places. */
+  /* The memory is held for the 18 minutes after that, with every place seen: in
+     the first round each new place adds its own drawing and sentences. */
+  const N = ENDLESS_PLACES.length, a = await look(0.2), b = await look(Math.max(20, N) + 0.2), late = await look(Math.max(20, N) + 18.2);
+  chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part > N, "the show is still going after twenty minutes", JSON.stringify([a, b]));
   chk(b.most <= Math.max(4, a.most * 1.5) && b.half <= Math.max(2, a.half * 1.5), "a frame's work at the end is what it was near the start", `median ${a.half} and ${b.half} ms, 95th ${a.most} and ${b.most} ms`);
-  chk(round.part > ENDLESS_PLACES.length && late.state === "play" && late.mb - round.mb < 4 && late.nodes - a.nodes < 60, "with every place seen, the memory held grows by less than 4 MB in 18 minutes, and the page by no more than a line", `${round.mb} and ${late.mb} MB, ${a.nodes} and ${late.nodes} elements`);
+  chk(b.part > N && late.state === "play" && late.mb - b.mb < 4 && late.nodes - a.nodes < 60, "with every place seen, the memory held grows by less than 4 MB in 18 minutes, and the page by no more than a line", `${b.mb} and ${late.mb} MB, ${a.nodes} and ${late.nodes} elements`);
   chk(b.mb - a.mb < 6, "and the places themselves add little", `${a.mb} and ${b.mb} MB`);
   chk(!errors.length, "no console errors", errors.join(" | "));
   await ctx.close();

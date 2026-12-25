@@ -1,7 +1,7 @@
 ---
 release: tba-fireworks-comet
 date: 2026-12-25
-order: 1003
+order: 1005
 title: "Fireworks on a comet"
 labels: [games]
 ---

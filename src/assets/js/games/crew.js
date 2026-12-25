@@ -134,6 +134,7 @@ export default {
       <div class="gx-crew__console"><ul class="gx-crew__panel" aria-label="${LINES.labels.panel}"></ul></div>
       <div class="gx-crew__rest" hidden><div><p class="gx-crew__made"></p><p class="gx-crew__next"></p><p class="gx-crew__nextline"></p></div></div>`;
     const q = (c) => stage.querySelector(`.gx-crew__${c}`);
+    const flight = q("flight");
     const ui = {
       canvas: q("sky"), legName: q("legname"), orders: q("orders"), pips: q("pips"), gauge: q("gauge"),
       height: q("gauge").querySelector("b"), bar: q("track").firstElementChild,
@@ -602,12 +603,19 @@ export default {
     }
     let drawn = 0;
     const draw = (dt) => sky.draw(skyView(), dt);
+    /* On a short stage the stage's height follows the count of machines
+       (game.css), so it is framed again when its box changes. */
+    const sized = typeof ResizeObserver === "function" ? new ResizeObserver(() => { if (ui.canvas.clientHeight && (ui.canvas.clientHeight !== sizedH)) { sizedH = ui.canvas.clientHeight; reframe(); } }) : null;
+    let sizedH = 0;
 
     function reframe() {
       const was = short;
       short = shortNow();
       sky.setOptions({ close: short });
       if (was !== short) { most = 0; for (const s of slots) { s.id = null; s.key = "x"; } sentenceWas = ""; }
+      /* A stage too low for the plates one under another: they stand side
+         by side (game.css). */
+      flight.toggleAttribute("data-low", short && ui.canvas.clientHeight < 104);
       sky.resize();
       paintPage();
       draw(0);
@@ -626,7 +634,7 @@ export default {
     window.__ttCrew = Object.freeze(hook);
 
     return {
-      start() { paintPage(); },
+      start() { paintPage(); if (sized) sized.observe(ui.canvas); },
       frame(dt, _ms, last = true) {
         const d = dt / 1000;
         drawn += d;
@@ -694,6 +702,7 @@ export default {
       },
       destroy() {
         delete window.__ttCrew;
+        if (sized) sized.disconnect();
         sky.close();
         stage.classList.remove("gx-crew");
         stage.setAttribute("aria-hidden", "true");
