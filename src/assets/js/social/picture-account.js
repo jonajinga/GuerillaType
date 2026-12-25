@@ -22,7 +22,9 @@
    (KEY_FLAG_SENT). Wearing gear or turning the switch saves the profile,
    which is what wakes this. So does what the picture wears (PUT
    /me/worn, workers/api/src/social/worn.ts): the ids, or none while Show
-   what I wear is off (KEY_WORN_SENT). */
+   what I wear is off (KEY_WORN_SENT). And so does the body of the
+   character (PUT /me/body, workers/api/src/social/body.ts), under the
+   same switch (KEY_BODY_SENT). */
 
 import { KEY_PICTURE_SENT, KEY_FLAG_SENT, KEY_WORN_SENT, KEY_BODY_SENT } from "../storage.js";
 import { myBodyValue, BODY_EVENT } from "./my-coat.js";
@@ -128,6 +130,7 @@ export function startPictureSync(u) {
   if (!user) return;
   if (first) {
     window.addEventListener(PICTURE_EVENT, soon);
+    window.addEventListener(BODY_EVENT, soon);
     window.addEventListener("gt:profiles-saved", soon);
     window.addEventListener("gt:synced", soon);
     window.addEventListener(SPEAKS_EVENT, soon);
@@ -139,6 +142,7 @@ export function stopPictureSync() {
   user = null;
   if (timer) { clearTimeout(timer); timer = 0; }
   window.removeEventListener(PICTURE_EVENT, soon);
+  window.removeEventListener(BODY_EVENT, soon);
   window.removeEventListener("gt:profiles-saved", soon);
   window.removeEventListener("gt:synced", soon);
   window.removeEventListener(SPEAKS_EVENT, soon);

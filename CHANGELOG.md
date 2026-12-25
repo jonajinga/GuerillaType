@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: your picture wears your coat (2026-12-25)
+
+- Release 973 left a person's round picture in the theme's ink beside a body in its coat. The head now wears the coat. It is a mark on the drawing (`data-coat`, `lib/og/coats.js`), and the site's styles give each coat its fur for a light ground or a dark one (`components/social.css`, inside `@supports`), so one drawing serves every theme and the header may keep it. A person with no coat, and an orangutan, are drawn exactly as before; a browser without `light-dark()` draws the head in ink.
+- The coats moved from `lib/og/body.js` to a small file, `lib/og/coats.js`, so that no page loads the body's drawing to color a head.
+- The account service keeps the body (`PUT /me/body`, `users.body`, migration 0127; `workers/api/src/social/body.ts`). It reads the value with the site's own reader and writes it back with its writer, keeps the plain body as none, and sends it beside every picture in the query that already reads what the picture wears, so no answer costs a query more. A blocked person gets no picture and so no body. Deleting the account deletes the row. The browser's Export JSON holds the profile, and the body in it.
+- The browser sends the body only when it changes (`social/picture-account.js`, `KEY_BODY_SENT`), none while Show what I wear is off, and nothing for a person who never chose one. A child's place has no account and sends nothing.
+- A page newer than the service still works (the route is missing and the head of others stays in ink), and a service newer than the page too (the page ignores the field).
+- Still in ink: live race rooms, link cards and shared runs, the camp at the foot, the artisan key, and the games' figures (`plans/gorilla-body.md`, section 11).
+- The worn-things gate: the line of paper round the head now tilts with the head; a speck of a thing that has the fur's own color is no longer taken for fur; and the far ends can be measured in all four stances.
+- The privacy page says it in the sentences that already told what a picture wears. Nothing was raised, and no word was added to the interface.
+
 ## Release 973: shape, coat, and stance (2026-12-25)
 
 - The second release of `plans/gorilla-body.md`. The sheet that chose a build now makes the whole body, in three tabs: Build, Shape, and Look. Nothing was added to the page itself, so its calm ceilings stand as they were.

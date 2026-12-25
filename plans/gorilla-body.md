@@ -276,6 +276,19 @@ Release 1 alone is something a visitor would be glad of: a body they chose, on t
 
 What each must keep true: free for everyone; the mark and the mascot unchanged; every sentence true with accounts on and off; text never cut off; the fewest words, with the page's ceilings lowered where a picture replaces a word.
 
+### The order as it changed, December 25, 2026
+
+Release 2 shipped as release 973. With it a person's round picture stood in the theme's ink beside a body in its coat on the same page, so the coordinating session put a small release before the games:
+
+- **The head in the coat.** The round picture of a person's head wears the body's coat, for the person and for others. The body travels as worn things do: `PUT /me/body`, one column (`users.body`, migration 0127), read by the site's own reader, returned beside every picture in the query that already reads what the picture wears, under the Show what I wear switch. This is the column of "Seen by others", brought forward; that release now only draws.
+- A person who chose no coat, and an orangutan, are drawn exactly as before, and a picture's code is unchanged. The head's coat is a mark on the drawing (`data-coat`), and the site's styles give it its fur for the ground, so "the picture's code and the head never change" (section 4) still holds for the code, and the head's shapes are today's.
+
+**Open after it:**
+
+- **Live race rooms.** A seat's row is read exactly by a page (`live/messages.js`), so a new key would make an open tab on older code drop what people wear and their flags. The head there stays in the theme's ink until the rows can carry a body safely.
+- **Link cards and shared runs.** A shared run names its picture in its link, which carries no body, so the card and the page it opens draw the head in ink.
+- **The camp at the foot, the artisan key, and the games' figures** still draw the head in ink; the camp is its own session's to change.
+
 ## 12. The making of it
 
 Four steps, named, with pictures in place of every other word: **Character** (six figures), **Build** (six figures of that character), **Shape** (five sliders and the kind's own choice), **Look** (the coats as swatches and the stance as four small figures). On a phone they are four tabs, and the figure stays in view while a slider moves; on a computer all four stand beside the figure. Clothing is not in the maker: it is worn from the place the site already has for what is worn, so that one thing is worn from one place.
@@ -304,7 +317,7 @@ Said plainly, so that nobody takes a board for more than it is:
 
 - From the side, the gorilla and the chimpanzee now go on their knuckles and the pull is braced, and these read. Standing upright from the side is still bent, the orangutan's walk with its arms held high can read as a wave, Boulder is close to Oak in profile, and the board along the back can read as a rim more than a keyboard.
 - The female gorillas' crown is the head's own drawing and was not changed.
-- Not measured: contrast of worn things and of clothing on each coat. Whether a garment's own cloth leaves the box was not measured either; only what is worn over it was.
+- Measured since (releases 973 and after): every thing worn on every coat in both themes, and at the far ends of the builds and sliders in all four stances (`npm run body-worn`, with `BODY_WORN_WIDE=1` and `BODY_WORN_STANCES=1`). Still not measured: clothing on each coat. Whether a garment's own cloth leaves the box was not measured either; only what is worn over it was.
 - Five facts about the animals were not found at the sources that could be read (section 2).
 
 ## 15. What each release costs
