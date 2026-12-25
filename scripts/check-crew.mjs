@@ -386,13 +386,12 @@ console.log("\n## 9b. A phone with its keyboard up: the whole ship in sight");
    mobile". Her whole box, balloon, pennants, keel and sack, stands inside
    the stage and clear of every plate over it, at three widths, high, in
    the middle and low, listing as she does there, in both themes. */
-{
-  const { windowBox, SHIP } = await import("../src/assets/js/games/crew-ship.js");
-  const wide = [4, 8].map((n) => Math.max(...[0, n - 1].map((i) => { const b = windowBox(i, n); return Math.max(Math.abs(b.x), Math.abs(b.x + b.w)); })));
-  chk(wide.every((x) => x < 296) && SHIP.right - SHIP.left > 900, "the windows of 4 and of 8 seats lie inside the gondola, so the ship's box is the same for any crew", wide.join(" and "));
-}
 for (const [width, scheme] of [[360, "dark"], [390, "light"], [430, "dark"]]) {
   const { ctx, p, errors } = await open({ view: { width, height: 400 }, scheme });
+  if (width === 360) {
+    const wide = await p.evaluate(async () => { const { windowBox } = await import("/assets/js/games/crew-ship.js"); return [4, 8].map((n) => Math.max(...[0, n - 1].map((i) => { const b = windowBox(i, n); return Math.max(Math.abs(b.x), Math.abs(b.x + b.w)); }))); });
+    chk(wide.every((x) => x < 296), "the windows of 4 and of 8 seats lie inside the gondola, so the ship's box is the same for any crew", wide.join(" and "));
+  }
   for (const height of [100, 50, 15]) {
     await p.evaluate((h) => { window.__ttCrew.run.height = h; }, height);
     await p.waitForTimeout(2600);

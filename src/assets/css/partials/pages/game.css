@@ -904,8 +904,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short]:has(.gx-crew) .gx-stats{flex-direction:column;align-items:flex-end;gap:2px;margin:0}
   .gx-arena[data-short]:has(.gx-crew) .gx-stat{min-width:0;padding:1px 6px;border-radius:var(--radius);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .gx-arena[data-short]:has(.gx-crew) .gx-stat__value{font-size:.8125rem;line-height:1.25}
-  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(132px,calc(100cqh - 263px),200px)}
-  .gx-arena[data-short] .gx-crew__legname{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(132px,calc(100cqh - 306px),200px)}
+  .gx-arena[data-short] .gx-crew__legname{display:none}
   .gx-arena[data-short] .gx-crew__top{left:auto;right:4px;top:auto;bottom:4px;flex-direction:column;align-items:flex-end}
   .gx-arena[data-short] .gx-crew__orders{flex-direction:column;gap:2px;padding:3px 8px}
   .gx-arena[data-short] .gx-crew__pips{max-width:24px}
