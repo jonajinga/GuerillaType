@@ -2,6 +2,29 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 963: every machine in sight on a small phone (2026-12-25)
+
+- Found by the keyboard's session: in All Hands on 360 by 640 and 320 by 568, with a keyboard up, the lowest row of machines was cut off, and a machine that cannot be seen cannot be worked. It happened with four machines too, when a call waited or the order showed its state.
+- On the short stage the sky gives up height before the machines do (`--under` in `pages/game.css`): two calls, the order with a line for its state, two waiting calls, and two rows of machines have their room, more with five or six machines on the smallest phones, and the stage has the rest, never under 44 px. The note stands over the stage's foot and takes no line. The stage is framed again when its box changes (`games/crew.js`).
+- A stage under 104 px sets its plates side by side (`data-low`), and the ship keeps between them. On the very smallest screen (under 360 px left) a call that waits lies over the stage's foot while it waits; nothing else could be found to give.
+- Cost: with a phone's own keyboard at 393 by 400 the stage is 107 px and not 132, so the ship is a fifth smaller than in release 957.
+- The crew gate plays a whole run at 360 by 389 and 320 by 340 (9c) and looks at four, five, and six machines with a call waiting and with a note; `PARTS=9c` runs a part alone.
+
+## Release 962: your own character at the camp (2026-12-25)
+
+- The owner: "the gorilla should reflect the users profile with what it's wearing its type etc." `figure` in `foot/mine.js` takes the games' drawing of a person's character (og/figure.js) and parts it for the camp: the bandana's two ends, a group for each eye, the face at rest, and the wink. What it wears loads one item at a time, as for the header.
+- The orangutans' bodies are orange there. In the games' side view they are still black or white.
+- A frame stays on the round picture. A medal hangs in the tent's door only where nobody wears it, and a flag that flies on the pole is not worn as well.
+- At night the moon's light and the fire's lie on the edge of whatever is worn, by two shadows with no blur, since a hat changes the outline.
+- Somebody who has chosen nothing loads nothing more; the bandana takes the color their picture has by default (`bands` in parts.json).
+- A child's place shows the child's own character and what it wears, where it had no beret (the owner's yes). Nobody else sees it.
+
+## Release 961: the word stands under the landmark (2026-12-25)
+
+- The reviewer saw the board at the end of a clean line hide half the lighthouse in the storm at 1440 px. Seen in all sixteen places it hid more: the castle's gate, the town clock, the big wheel, the bridge, and the middle arch, on a phone as well, where it is most of the width.
+- `fireworks-shells.js`, set piece: its size and height go by the scene's own scale and not only by the stage, so it is no taller than a cottage and stands just over the heads of the crowd. No building was moved.
+- The gate `fireworks` holds it there at five sizes, for a short word and a long one.
+
 ## Release 960: steadier fireworks (2026-12-25)
 
 - Every Fireworks show already stayed at two flashes in a second. The nearest came within 0.01 of a third (0.24 of a part, where 0.25 counts). The cause was mostly inside single pieces, not in how many opened: a fountain's sparks crossed one narrow column, and beads that followed each other along an arm made it blink.

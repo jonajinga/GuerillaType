@@ -905,7 +905,15 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short]:has(.gx-crew) .gx-stat{min-width:0;padding:1px 6px;border-radius:var(--radius);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .gx-arena[data-short]:has(.gx-crew) .gx-stat__value{font-size:.8125rem;line-height:1.25}
   .gx-arena[data-short]:has(.gx-crew) .gx-stat__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(132px,calc(100cqh - 306px),200px)}
+  /* The sky gives up height before the machines do: what stands under
+     the stage has its room first, two calls, the order with a line for its state, two calls
+     waiting, and two rows of machines (--under), and the stage has the rest, never under
+     44 px, in which the ship is still whole. Nothing here scrolls. */
+  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(44px,calc(100cqh - var(--under)),200px);--under:293px}
+  .gx-arena[data-short] .gx-crew__line{min-height:43px}
+  .gx-arena[data-short] .gx-crew__waiting{min-height:36px}
+  /* The note stands over the stage's foot and takes no line. */
+  .gx-arena[data-short] .gx-crew__order > .gx-crew__hint{position:absolute;z-index:3;left:30px;right:auto;bottom:calc(100% + 49px);max-width:calc(100% - 76px);margin:0!important;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .gx-arena[data-short] .gx-crew__legname{display:none}
   .gx-arena[data-short] .gx-crew__top{left:auto;right:4px;top:auto;bottom:4px;flex-direction:column;align-items:flex-end}
   .gx-arena[data-short] .gx-crew__orders{flex-direction:column;gap:2px;padding:3px 8px}
@@ -936,6 +944,31 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew .ctl{--stage:42px;--col:64px;min-height:0;padding:1px 4px 2px;gap:0}
   .gx-arena[data-short] .gx-crew .ctl-sets{font-size:.75rem;line-height:1.2}
   .gx-arena[data-short] .gx-crew .ctl-name{font-size:.875rem;line-height:1.2;min-height:0;padding:0 8px;letter-spacing:-.01em}
+  .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.8125rem;padding:0 2px}
+  /* The smallest phones with five or six machines: three stand in a row,
+     so their names are a little smaller to keep to one line, and one row
+     has the room for a name of two. A waiting call may take two lines on
+     a narrow phone, and has that room too. */
+  @container (max-height:399.98px){
+    .gx-arena[data-short] .gx-crew__flight{--under:310px}
+    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:327px}
+    .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.75rem;letter-spacing:-.02em;padding:0}
+  }
+  /* The very smallest (a 320 by 568 phone with a keyboard up): there is no
+     room to keep for calls that wait, and one of them may take two lines.
+     They lie over the stage's foot while they wait, as the note does, and
+     the stage has their room the rest of the time. */
+  @container (max-height:359.98px){
+    .gx-arena[data-short] .gx-crew__flight{--under:257px}
+    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:291px}
+    .gx-arena[data-short] .gx-crew__waiting{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% + 47px);min-height:0;margin:0!important}
+  }
+  /* A stage too low for the plates one under another (games/crew.js sets
+     data-low): the height stands beside the pause, and the mail beside
+     the leg and the score. The ship is small there and stands between. */
+  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__gauge{left:52px;top:3px;bottom:3px}
+  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__top{top:3px;bottom:auto;right:58px}
+  .gx-arena[data-short] .gx-crew__flight[data-low] ~ .gx-crew__mine .gx-crew__order > .gx-crew__hint{left:80px;max-width:calc(100% - 84px)}
   .gx-arena[data-short] .gx-crew .ctl-under .ctl-art{height:calc(var(--stage) - 16px)}
   .gx-arena[data-short] .gx-crew .ctl::before,.gx-arena[data-short] .gx-crew .ctl::after{display:none}
   .gx-arena[data-short] .gx-crew .ctl-bell{width:13px;height:13px;top:1px;right:1px}
