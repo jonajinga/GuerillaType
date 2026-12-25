@@ -68,7 +68,7 @@ console.log("\n## 1. The rules");
 {
   const { s, log } = play({ pace: 50, err: 0, most: 420 });
   const rests = log.filter(([k]) => k === "rest").map(([, o]) => o), parts = log.filter(([k]) => k === "part").map(([, o]) => o);
-  chk(parts.every((p, i) => p.place === ENDLESS_PLACES[i % ENDLESS_PLACES.length].id) && ENDLESS_PLACES.length === 16 && Array.from({ length: 20 }, (_, i) => M.routeFrom("moon", mulberry32(i + 1)).map((q) => q.id)).every((r, i, all) => r[0] === "moon" && new Set(r).size === 16 && (!i || r.join() !== all[i - 1].join())) && rests.every((r) => r.s === 8), "the sixteen places take turns, the chosen one first and the rest in an order of its own, with eight seconds between", parts.map((p) => p.place).join());
+  chk(parts.every((p, i) => p.place === ENDLESS_PLACES[i % ENDLESS_PLACES.length].id) && ENDLESS_PLACES.length === 21 && Array.from({ length: 20 }, (_, i) => M.routeFrom("moon", mulberry32(i + 1)).map((q) => q.id)).every((r, i, all) => r[0] === "moon" && new Set(r).size === 21 && (!i || r.join() !== all[i - 1].join())) && rests.every((r) => r.s === 8), "the twenty-one places take turns, the chosen one first and the rest in an order of its own, with eight seconds between", parts.map((p) => p.place).join());
   chk(parts.slice(0, 4).map((p) => p.pace).join() === "50,52,54,56", "each part is 4% of the first pace faster", parts.map((p) => p.pace).join());
   chk(s.part >= 6 && s.typed / (s.part - 1) > 55 && s.typed / (s.part - 1) < 75, "a part is a minute of typing, to the end of its line", (s.typed / (s.part - 1)).toFixed(1));
   chk(!s.shells.length && s.bestVolley >= 8, "no shell is earned, whatever the volley");
@@ -102,6 +102,7 @@ console.log("\n## 2. The balance");
 
 console.log("\n## 3. The sentences");
 {
+  { const said = ENDLESS_PLACES.map((p) => R.called(p.name)); chk(["the harbor", "the Moon", "Mars", "over Jupiter", "under the reef", "Saturn's rings", "Neptune", "the star cloud"].every((v) => said.includes(v)) && !said.some((v) => /^the (over|under|the|saturn|neptune)/i.test(v)), "each place is said as a person would say it", said.join("; ")); }
   const all = ENDLESS_PLACES.flatMap((p) => p.lines);
   chk(Object.values(MORE_LINES).every((l) => l.length === 80) && ENDLESS_PLACES.every((p) => p.lines.length >= 42) && new Set(all).size === all.length, "eighty more for each of the first three, forty-two at least for each place, and none twice", all.length);
   chk(!all.some((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52), "each is five to nine words of letters and one period, 52 characters at the most");
@@ -269,13 +270,13 @@ if (ONLY !== "short") {
      costs more to draw than another, and this is about time, not places. */
   /* The memory is held to the same 18 minutes once every place has been seen:
      in the first round each new place adds its own drawing and sentences,
-     and a reading in the first seconds came before fifteen of the sixteen had
+     and a reading in the first seconds came before twenty of the twenty-one had
      loaded, so it told of the places and not of what a long show keeps. */
   const a = await look(0.2), round = await look(17), b = await look(20.1), late = await look(35);
   chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part >= 18, "the show is still going after twenty minutes", JSON.stringify([a, b]));
   chk(b.most <= Math.max(4, a.most * 1.5) && b.half <= Math.max(2, a.half * 1.5), "a frame's work at the end is what it was near the start", `median ${a.half} and ${b.half} ms, 95th ${a.most} and ${b.most} ms`);
   chk(round.part > ENDLESS_PLACES.length && late.state === "play" && late.mb - round.mb < 4 && late.nodes - a.nodes < 60, "with every place seen, the memory held grows by less than 4 MB in 18 minutes, and the page by no more than a line", `${round.mb} and ${late.mb} MB, ${a.nodes} and ${late.nodes} elements`);
-  chk(b.mb - a.mb < 6, "and the sixteen places themselves add little", `${a.mb} and ${b.mb} MB`);
+  chk(b.mb - a.mb < 6, "and the places themselves add little", `${a.mb} and ${b.mb} MB`);
   chk(!errors.length, "no console errors", errors.join(" | "));
   await ctx.close();
 }

@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-five: five more places for Fireworks (2026-12-25)
+
+- Volcano island, rice terraces, jungle temple, Neptune from its great moon, and a star cloud (`scenery/places/`), 210 sentences (`games/fireworks-wider.js`), and shells of their own. The owner saw them drawn and said yes, December 25, 2026. A comet waits, its tail drawn again (`art/fireworks/next/`).
+- What is said of them was looked up: Neptune's paler blue (the 2024 study of its true color), its winds, arcs, and finding; its moon's backward path, dimpled ground, and dark plumes; black sand from lava in the sea; strangler figs and leafcutter ants; the red of hydrogen and the green and blue of oxygen, which the bare eye sees as gray.
+- An endless show said "Next, the over Jupiter" and "the under the reef". `called` (`fireworks-rules.js`) says each place as a person would, and the gate `fireworks-endless` holds it.
+- The start screen is no longer than before: the place is one control that opens a list, now of 21.
+
 ## Release 961: the word stands under the landmark (2026-12-25)
 
 - The reviewer saw the board at the end of a clean line hide half the lighthouse in the storm at 1440 px. Seen in all sixteen places it hid more: the castle's gate, the town clock, the big wheel, the bridge, and the middle arch, on a phone as well, where it is most of the width.

@@ -171,7 +171,7 @@ console.log("\n## 3. The shells");
 console.log("\n## 4. The sentences");
 {
   const all = L.PLACES.flatMap((p) => p.acts.flatMap((a) => a.lines));
-  chk(L.PLACES.length === 16 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "sixteen places of three acts, 14 sentences or more in each", all.length);
+  chk(L.PLACES.length === 21 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "twenty-one places of three acts, 14 sentences or more in each", all.length);
   const odd = all.filter((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52);
   chk(!odd.length, "each is five to nine words of letters and one period", odd.join(" | "));
   chk(new Set(all).size === all.length, "none comes twice");
@@ -208,7 +208,7 @@ console.log("\n## 5. The drawings and the colors");
 console.log("\n## 5b. The places, and the bests from before them");
 {
   const list = typeof GAME === "function" ? await GAME() : GAME, g = list.find((v) => v.id === "fireworks"), ids = g.places.flatMap((v) => v.list.map((p) => p.id));
-  chk(ids.length === 16 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
+  chk(ids.length === 21 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
   chk(ids.every((id) => T.OWN[id] && T.OWN[id].some((k) => T.LOW.has(k)) && T.OWN[id].every((k) => T.SHELL[k])), "each place has shells of its own, one of them on the ground");
   const m = g.modes.find((v) => v.id === "show"), old = { "fireworks-square": { highScore: 900, rounds: 4, wins: 1, bestCount: 40, topPace: 55, lastPlayedAt: "2026-12-22T10:00:00.000Z" }, "fireworks-harbor": { highScore: 2400, rounds: 2, wins: 2, bestCount: 31, topPace: 40, lastPlayedAt: "2026-12-23T10:00:00.000Z" }, "fireworks-fair": { highScore: 100, rounds: 1, lastPlayedAt: "2026-12-20T10:00:00.000Z" } };
   const was = JSON.stringify(old), a = keptOf({ gameStats: { byMode: old } }, m), b = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 1200, rounds: 3 } } } }, m), c = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 5000, rounds: 3 } } } }, m);

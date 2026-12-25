@@ -286,7 +286,8 @@ const BY_LENGTH = [
 const TURNING = ["pinwheel", "whirlpool", "swarm", "whistlers"], PICTURES = ["star", "heart", "moon", "flower", "butterfly", "banana"];
 export const OWN = Object.freeze({ square: ["clock", "bandstand", "lantern", "bell"], harbor: ["skaters", "sailboat", "pier-fall", "anchor", "fish"], fair: ["wheel-rim", "big-wheel", "balloon", "candy"], endless: ["viaduct-fall", "comet-moon", "milky-way"], bend: ["viaduct-fall", "comet-moon", "milky-way"],
   rooftops: ["chase", "saturn", "whirlpool"], castle: ["crossing", "bell", "shells"], lanterns: ["row", "lantern", "fish"], village: ["fountain", "bell", "stardust"], moon: ["whirls", "comet-moon", "milky-way", "saturn"], mars: ["mine", "saturn", "comet-moon", "ripple"],
-  arches: ["willow", "fountain", "horsetail"], reef: ["fish", "anemone", "swarm", "whirls"], polar: ["silver-willow", "stardust", "chase"], storm: ["lighthouse", "sailboat", "anchor", "crossing"], jupiter: ["whirlpool", "comet-moon", "candles"], rings: ["saturn", "crossette", "whirls"] });
+  arches: ["willow", "fountain", "horsetail"], reef: ["fish", "anemone", "swarm", "whirls"], polar: ["silver-willow", "stardust", "chase"], storm: ["lighthouse", "sailboat", "anchor", "crossing"], jupiter: ["whirlpool", "comet-moon", "candles"], rings: ["saturn", "crossette", "whirls"],
+  volcano: ["golden-rain", "fountain", "wall"], terraces: ["row", "lantern", "willow"], jungle: ["candles", "palm", "fern", "butterfly"], neptune: ["mine", "saturn", "ripple"], nebula: ["whirls", "milky-way", "stardust"] });
 const LINE = ["mine", "fans", "chase", "row", "wall"];
 /* `locked`: shells still to be earned, which no word sends. */
 export function shellFor(word, { fast = false, chain = 0, place = "square", seen = new Set(), locked = new Set(), rand }) {
