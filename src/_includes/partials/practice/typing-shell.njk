@@ -882,9 +882,11 @@
      book page, a lesson's set text, a poem, parable or idiom by its id.
      With it come the title above and the caption under the text, which
      are what a phone painted last (the largest paint at four to five
-     seconds, 1 November 2026). A lesson or challenge whose words are
-     drawn at random gets its title and caption here, and its words
-     from the page's script, in a box that does not change height.
+     seconds, 1 November 2026). A lesson whose words are made from its
+     keys gets them from engine/lesson-text.js, loaded for it ahead of
+     the rest. A challenge whose words are drawn at random gets its title
+     and caption here, and its words from the page's script, in a box
+     that does not change height.
 
      Each is drawn in the renderer's markup (engine/renderer.js,
      setText) with the cursor on the first letter, and left in
@@ -981,6 +983,12 @@
             if (/~case/.test(saved.kl)) kb.setAttribute("data-cased", "");
             if (/~board-75~/.test(saved.kl)) kb.setAttribute("data-knob", /-rest/.test(saved.kl) ? "rest" : "below");
             if (saved.kl === "numpad") ksvg.classList.add("live-kb__svg--numpad");
+          } else if (ksvg && !saved.k) {
+            /* Nobody has drawn one in this browser: the box of the first
+               keyboard of all, in its case, which a lesson shows
+               (check-early-paint, part 10, compares it with the engine's). */
+            ksvg.setAttribute("viewBox", "-19 -19 1047 342");
+            kb.setAttribute("data-cased", "");
           }
         }
         /* Zen counts the seconds up, and its readout holds the room of
@@ -1583,11 +1591,23 @@
               window.__ttFirst = { variant: "lesson", id: lid, target: text };
               listen();
             } else {
-              /* A lesson whose words are made by practice-boot.js has a
-                 box of fixed height, so the keyboard and the hands under
-                 it keep their room now, in that order. */
+              /* A lesson whose words are made from its keys has a box of
+                 fixed height, so the keyboard and the hands under it keep
+                 their room now, in that order. Its words come from the
+                 module that makes them for the page too, which the script
+                 in the head has asked for (early-data.njk, __ttWords).
+                 practice-boot.js waits a moment for them and types these;
+                 when it has made its own instead (__ttLessonOwn), or the
+                 module does not come, nothing is drawn here. */
               showKb();
               showHands();
+              caption(parts);
+              return window.__ttWords.then(function (text) {
+                if (!text || window.__ttBooted || window.__ttLessonOwn) return;
+                draw(text, "", "", "lesson");
+                window.__ttFirst = { variant: "lesson", id: lid, target: text, made: true };
+                listen();
+              });
             }
             caption(parts);
           }).catch(function () {});

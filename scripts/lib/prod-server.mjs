@@ -4,15 +4,22 @@
    /x -> /x/ for folders, index.html for folders, 404.html for misses, and
    ETag/304. Python's http.server sends neither compression nor those
    headers, so every score measured against it reads low.
-   Usage: node scripts/lib/prod-server.mjs [site-dir] [port]
+   With "h2" it speaks HTTP/2 over TLS, as the live host does: a browser
+   then asks for every file at once, where over HTTP/1.1 it takes six at a
+   time. Its certificate is its own, made by openssl as it starts and kept
+   nowhere, so the browser must be told --ignore-certificate-errors.
+   Usage: node scripts/lib/prod-server.mjs [site-dir] [port] [h2]
    (check-lighthouse.mjs starts it itself.) */
 import http from "node:http";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import http2 from "node:http2";
+import { execFileSync } from "node:child_process";
+import { readFileSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, extname, normalize } from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 
-const [root, port] = [process.argv[2] || "_site", Number(process.argv[3] || 8790)];
+const [root, port, h2] = [process.argv[2] || "_site", Number(process.argv[3] || 8790), process.argv[4] === "h2"];
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json",
   ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".avif": "image/avif", ".jpg": "image/jpeg", ".ico": "image/x-icon",
@@ -47,7 +54,16 @@ const redirects = parseRedirects();
 const matches = (pattern, path) => pattern.endsWith("*") ? path.startsWith(pattern.slice(0, -1)) : pattern === path;
 const cache = new Map();
 
-http.createServer((req, res) => {
+function certificate() {
+  const dir = mkdtempSync(join(tmpdir(), "gt-h2-")), key = join(dir, "key.pem"), cert = join(dir, "cert.pem");
+  try {
+    execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1", "-keyout", key, "-out", cert], { stdio: "ignore" });
+    return { key: readFileSync(key), cert: readFileSync(cert) };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+const listen = (answer) => (h2 ? http2.createSecureServer({ ...certificate(), allowHTTP1: true }, answer) : http.createServer(answer));
+
+listen((req, res) => {
   const url = new URL(req.url, "http://x");
   let path = decodeURIComponent(url.pathname);
   if (redirects.has(path)) { const [to, code] = redirects.get(path); res.writeHead(code, { Location: to }); return res.end(); }
@@ -80,4 +96,4 @@ http.createServer((req, res) => {
   headers["Content-Length"] = out.length;
   res.writeHead(status, headers);
   res.end(req.method === "HEAD" ? undefined : out);
-}).listen(port, "127.0.0.1", () => console.log(`serving ${root} on http://127.0.0.1:${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`serving ${root} on http${h2 ? "s" : ""}://127.0.0.1:${port}`));

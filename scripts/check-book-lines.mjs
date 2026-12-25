@@ -8,10 +8,11 @@
         ends none, and a sentence that stops inside a quotation goes on
         to its close. A play, a book of verse, a preface, "The End" and a
         closing date give no line.
-     B. The built lists (_site): every row's line is the start (or the
-        end) of the paragraph its Type link opens, in the book's own
-        file; the list's count is the number of rows; no book is listed
-        twice.
+     B. The built lists (_site), over every page of each: every row's
+        line is the start (or the end) of the paragraph its Type link
+        opens, in the book's own file; the list's count is the number of
+        rows; no book is listed twice; the pager reaches every page; and
+        the file the first page goes on from holds the same rows.
      C. The built picks (the day's set; check-today holds what they
         are): a file for each month of the calendar, a day for each of
         its dates, five picks a day, and the leap day by the reader's
@@ -67,21 +68,29 @@ else {
   for (const which of ["first", "last"]) {
     const html = fs.readFileSync(path.join(SITE, `${which}-lines/index.html`), "utf8");
     const rows = [];
+    /* A hundred and fifty rows to a page, and a pager to the rest. */
+    const linked = [...new Set([...html.matchAll(new RegExp(`href="?(/${which}-lines/page/\\d+/)`, "g"))].map((m) => m[1]))];
+    const built = fs.existsSync(path.join(SITE, `${which}-lines/page`)) ? fs.readdirSync(path.join(SITE, `${which}-lines/page`)).map(Number).sort((a, b) => a - b) : [];
+    chk(built.length > 5 && built.every((n, i) => n === i + 2 && linked.includes(`/${which}-lines/page/${n}/`)) && linked.length === built.length, `${which} lines: the first page's pager reaches every page`, `${linked.length} linked, ${built.length} built`);
+    const pages = [html, ...built.map((n) => fs.readFileSync(path.join(SITE, `${which}-lines/page/${n}/index.html`), "utf8"))];
     /* Minified: attributes may have lost their quotes, and </li> may be
        left out, so the rows are cut at each <li. */
-    const listAt = html.indexOf("lines-list");
-    for (const part of html.slice(listAt).split(/<li[\s>]/).slice(1)) {
+    for (const part of pages.flatMap((x) => x.slice(x.indexOf("lines-list"), x.indexOf("data-lc-empty")).split(/<li[\s>]/).slice(1))) {
       const id = /data-id="?([a-z0-9-]+)/.exec(part);
       if (!id) continue;
       const text = /lib-item__title[^>]*>([\s\S]*?)<\/a>/.exec(part);
       const type = /href="?\/practice\/\?book=([a-z0-9-]+)&(?:amp;)?ch=(\d+)&(?:amp;)?p=([a-z0-9-]+)/.exec(part);
-      rows.push({ slug: id[1], text: text ? unescape(text[1]) : "", type });
+      const at = (k) => (new RegExp(`data-${k}="?([^"\\s>]+)`).exec(part) || [])[1];
+      rows.push({ slug: id[1], text: text ? unescape(text[1]) : "", type, genre: at("f-genre"), words: Number(at("s-length")), year: Number(at("s-year")), more: unescape((/data-more="([^"]*)"|data-more=([^\s>]+)/.exec(part) || []).slice(1).find(Boolean) || "") });
     }
     /* One page for both since 14 November 2026 (plans/quiet.md, section
        7, row D): the count is the list's own, beside its search. */
-    const said = /id="?lines-count"?[^>]*>([\d,]+) lines</.exec(html);
+    const said = /id="?lines-count"?[^>]*>([\d,]+) lines[<,]/.exec(html);
     chk(rows.length > 1000 && said && Number(said[1].replace(/,/g, "")) === rows.length, `${which} lines: the list's count is the number of rows`, `${rows.length} rows, count ${said && said[1]}`);
     chk(new Set(rows.map((r) => r.slug)).size === rows.length, `${which} lines: no book twice`);
+    const filed = JSON.parse(fs.readFileSync(path.join(SITE, `data/${which}-lines.json`), "utf8")).rows;
+    const other = rows.filter((r, i) => { const [slug, text, title, author, year, genre, words, ch, p] = filed[i] || []; return !(slug === r.slug && text === r.text && `${title} ${author}` === r.more && year === r.year && genre === r.genre && words === r.words && r.type && String(ch) === r.type[2] && p === r.type[3]); });
+    chk(filed.length === rows.length && !other.length, `${which} lines: /data/${which}-lines.json holds the same rows, in the same order`, `${filed.length} of ${rows.length}; ${other.slice(0, 4).map((r) => r.slug).join(", ")}`);
     const bad = [];
     for (const r of rows) {
       if (!r.type || r.type[1] !== r.slug) { bad.push(r.slug + " (link)"); continue; }
@@ -125,9 +134,10 @@ if (B) {
   console.log("\n## D. A list page");
   await p.goto(B + "/first-lines/", { waitUntil: "load" });
   await p.waitForSelector("#lines-search");
-  const all = await p.evaluate(() => document.querySelectorAll("#lines-list > li").length);
+  await p.waitForSelector("[data-lc-ready]", { state: "attached" });
+  const all = await p.evaluate(() => Number((/^[\d,]+/.exec(document.getElementById("lines-count").textContent.trim()) || ["0"])[0].replace(/,/g, "")));
   await p.fill("#lines-search", "Ishmael");
-  await p.waitForFunction(() => /^\d+ lines?$/.test(document.getElementById("lines-count").textContent.trim()) || /of/.test(document.getElementById("lines-count").textContent), null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => / of /.test(document.getElementById("lines-count").textContent), null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(600);
   const found = await p.evaluate(() => ({ count: document.getElementById("lines-count").textContent.trim(), shown: [...document.querySelectorAll("#lines-list > li, [data-lc-flat] > li")].filter((li) => li.offsetParent !== null).map((li) => li.querySelector(".lib-item__title").textContent) }));
   chk(all > 1000 && found.shown.length >= 1 && found.shown.length < 20 && found.shown.includes("Call me Ishmael.") && found.count.includes(String(found.shown.length)), "the search narrows the list and the count follows", JSON.stringify({ all, count: found.count, shown: found.shown.length }));

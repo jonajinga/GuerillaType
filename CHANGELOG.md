@@ -2,6 +2,19 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release TBA (lesson-words): a lesson's words come first (2026-12-25)
+
+- 24 of the 501 lessons have words made for them, 10 of the course's first 24 among them (`?lesson=1`, the fourth, is the first). Their box stood empty until practice-boot.js and all it imports had loaded: 10.9 seconds on a slowed phone, where a lesson with a text of its own showed it at 1.8.
+- The script in the head (early-data.njk) now asks for `engine/lesson-text.js` and its imports as soon as the lesson's own file says its words are made (`practiceShell.lessonModules`, all of them files the page loads anyway), and the early script (typing-shell.njk) draws what `firstWordsOfLesson` makes, leaning to the person's weak keys as ever. `wordsOfLesson` is the one maker of a lesson's words. practice-boot.js types the words drawn, with the keys typed early in them, and makes its own only when none came. On the slowed phone the words show at 1.7 seconds.
+- A first visit keeps the right room for a lesson's keyboard, which was 5 px too tall, so the hands under it no longer move.
+- `early-paint`, part 10, holds it.
+
+## Release TBA (lines-light): First and Last lines are light (2026-12-24)
+
+- Each list kept some 1,600 rows in its HTML, 1 MB, and hid all but 80. The HTML now holds 150 to a page, with a pager to the rest (`/first-lines/page/2/` and on, `src/_data/bookLinePages.js`), and the first page goes on through them all from `/data/first-lines.json` or `/data/last-lines.json`, as the quotes do. 1,400 elements at rest. The old addresses, their searches, and every row's link are as they were.
+- What the two share is now one module and one macro: `util/file-list.js` (rows from a file, asked for when needed, drawn when shown) and `partials/list-pager.njk`. `quotes-boot.js` keeps only what is about quotes.
+- `book-lines` reads every page of both lists, and holds the pager and the file to them row for row. Part Q of `mode-pages` asks the same of all three lists.
+
 ## Release 939: signing in starts at once (2026-12-25)
 
 - The check that a person is signing in began when the email field was chosen. A person who chose it before the page's code had come never started it, and the button stayed shut. It now begins at once when the field already has the focus (`src/assets/js/pages/account-panel.js`).

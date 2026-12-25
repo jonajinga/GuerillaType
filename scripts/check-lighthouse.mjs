@@ -6,7 +6,9 @@
    the headers in _headers, the redirects in _redirects; see
    scripts/lib/prod-server.mjs), because a plain static server sends no
    compression and no cache headers and every score measured against it
-   reads low. Then it runs Lighthouse on each page, one at a time (runs side
+   reads low. It speaks HTTP/2, as the live host does (since December 24,
+   2026; docs/gates.md has the same build's scores under both). Then it
+   runs Lighthouse on each page, one at a time (runs side
    by side disturb each other's timings).
 
    Lighthouse is not a dependency of the site: Cloudflare installs the
@@ -26,6 +28,7 @@
      LH_PAGES=/,/stats/     only these paths (default: every template)
      LH_FORMS=mobile        only phone, or only desktop (default: both)
      LH_MIN=95              the bar
+     LH_HTTP1=1             serve over HTTP/1.1, as before, to compare
      CHROME_PATH=...        the browser (default: Playwright's Chromium)
      PORT=8790              the local server's port */
 import { spawn, spawnSync } from "node:child_process";
@@ -40,6 +43,7 @@ const LIGHTHOUSE = "lighthouse@12.8.2";
 const MIN = Number(process.env.LH_MIN || 95);
 const FORMS = (process.env.LH_FORMS || "mobile,desktop").split(",").map((s) => s.trim()).filter(Boolean);
 const PORT = Number(process.env.PORT || 8790);
+const HTTP2 = !process.env.LH_HTTP1;
 const CATS = ["performance", "accessibility", "best-practices", "seo"];
 
 if (!existsSync(join(SITE, "index.html"))) { console.log("No _site: run `OG_SKIP=1 npm run build` first."); process.exit(1); }
@@ -75,7 +79,7 @@ async function chromePath() {
 }
 
 function runOnce(url, form, chrome) {
-  const args = ["-y", LIGHTHOUSE, url, `--chrome-path=${chrome}`, "--chrome-flags=--headless=new --no-sandbox --disable-gpu",
+  const args = ["-y", LIGHTHOUSE, url, `--chrome-path=${chrome}`, `--chrome-flags=--headless=new --no-sandbox --disable-gpu${HTTP2 ? " --ignore-certificate-errors" : ""}`,
     `--only-categories=${CATS.join(",")}`, "--output=json", "--output-path=stdout", "--quiet"];
   if (form === "desktop") args.push("--preset=desktop");
   const r = spawnSync("npx", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, timeout: 5 * 60 * 1000 });
@@ -90,13 +94,13 @@ function runOnce(url, form, chrome) {
   return { scores, lost };
 }
 
-const server = spawn(process.execPath, [join(ROOT, "scripts", "lib", "prod-server.mjs"), SITE, String(PORT)], { stdio: "ignore" });
-await new Promise((r) => setTimeout(r, 600));
-const BASE = `http://127.0.0.1:${PORT}`;
+const server = spawn(process.execPath, [join(ROOT, "scripts", "lib", "prod-server.mjs"), SITE, String(PORT), ...(HTTP2 ? ["h2"] : [])], { stdio: "ignore" });
+await new Promise((r) => setTimeout(r, 1500));
+const BASE = `http${HTTP2 ? "s" : ""}://127.0.0.1:${PORT}`;
 const chrome = await chromePath();
 let pass = 0, fail = 0;
 const failures = [];
-console.log(`Lighthouse on ${PAGES.length} pages, ${FORMS.join(" and ")}, bar ${MIN}\n`);
+console.log(`Lighthouse on ${PAGES.length} pages, ${FORMS.join(" and ")}, bar ${MIN}, over HTTP/${HTTP2 ? 2 : 1.1}\n`);
 try {
   for (const path of PAGES) {
     for (const form of FORMS) {

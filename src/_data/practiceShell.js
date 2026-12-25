@@ -28,7 +28,11 @@
                (scripts/version-js-imports.mjs) stamps every import with
                the build's ?v=, and base.njk adds the same one here, so
                a preloaded module is the very module the import asks
-               for. */
+               for.
+
+   lessonModules  engine/lesson-text.js and what it imports, all of them
+               in the list above: the early script asks for these first
+               when a lesson's words are made and not set. */
 
 import fs from "node:fs";
 import path from "node:path";
@@ -53,6 +57,7 @@ function firstWordsGb() {
 
 export default {
   modules: moduleGraph(ENTRIES),
+  lessonModules: moduleGraph(["engine/lesson-text.js"]),
   firstWords: firstWords(),
   firstWordsGb: firstWordsGb(),
 };

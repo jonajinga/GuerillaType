@@ -276,6 +276,21 @@
     /* A letter or a myth (release 262): the list of ids every run reads. */
     else if (m === "correspondence" || m === "myth") f.push("/data/" + (m === "myth" ? "myths" : "correspondence") + "/meta.json");
     for (var i = 0; i < f.length; i++) get(f[i]);
+    /* A lesson whose words are made from its keys (most set their own
+       text): the module that makes them, with its imports, as soon as the
+       lesson's file says so, ahead of the page's other scripts, which
+       hold it too (practiceShell.lessonModules; engine/
+       lesson-text.js, firstWordsOfLesson). The early script draws them. */
+    var lp = q.has("lesson") && !q.has("challenge") && !q.has("mods") && !saved.mo && pend[f[0]];
+    if (lp) {
+      window.__ttWords = lp.then(function (L) {
+        if (!L || (L.source === "literal" && L.text && !(L.adaptive && !L.keys))) return "";
+        var lm = [{% for m in practiceShell.lessonModules %}"{{ m }}?v={{ cssVersion }}"{% if not loop.last %}, {% endif %}{% endfor %}];
+        for (var li = 0; li < lm.length; li++) { var ml = document.createElement("link"); ml.rel = "modulepreload"; ml.href = lm[li]; document.head.appendChild(ml); }
+        return import(lm[0]).then(function (M) { return M.firstWordsOfLesson(L, function (u) { return pend[u] || get(u); }); });
+      });
+      window.__ttWords.catch(function () {});
+    }
   }catch(e){}
 })();
 {% endminscript %}</script>

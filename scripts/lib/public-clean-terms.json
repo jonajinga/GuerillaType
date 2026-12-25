@@ -360,7 +360,7 @@
       "data/eb1911/**",
       "data/myths/**",
       "data/spelling/**",
-      "data/{covers,custom-sample,idioms,library,pangrams,parables,poetry,quote-sources,quotes,quotes-list,quotes-passages,speeches,speeches-words}.json",
+      "data/{covers,custom-sample,first-lines,idioms,last-lines,library,pangrams,parables,poetry,quote-sources,quotes,quotes-list,quotes-passages,speeches,speeches-words}.json",
       "library/**",
       "stories/**",
       "speeches/**",

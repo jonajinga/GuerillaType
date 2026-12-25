@@ -36,11 +36,32 @@ BASE_URL=http://127.0.0.1:8765 npm run voice
 - `game-music` holds the games' music by numbers (`src/assets/js/games/score/`): peaks, its loudness under each game's own keys, no clicks, silence before the first key and after the end, what it gives way to, and each game played to its win and its loss. `game-music-keys` is its timing part.
 - `chart` holds the chart of a run (`src/assets/js/viz/chart.js`), its Show list, and its table: every figure drawn against one worked out again, every key, nothing cut at 320 px, and no charting library asked for.
 - `figure` holds the shared figure that games draw a person with (`lib/og/figure.js`): every character, view, pose, turn and crop gives a drawing, a box and its named points; every item a picture can wear is in every view; a flag keeps its hand; and no worn piece reaches outside the figure's box. It needs no served build.
+- `first-load` holds how much the typing page asks for before a person can type (`plans/front-page-speed.md`): a ceiling on its scripts, in files and KB (`scripts/lib/first-load.json`), which only goes down. On a slowed line and a slowed device it also types from the first words on, through the engine's start, and every key must count. It serves `_site` itself, over HTTP/2, and runs alone.
 - `run-note` holds the note a person writes on a run (`src/assets/js/run-note-ui.js`): its states and its keys, its place in Stats, the export and the merge, and that no link, request, or summary carries a word of it.
 - A long gate is kept in parts that run side by side: the results card in six (`scripts/lib/results-card/parts.mjs`) and the games in four, besides `games-frames` (`scripts/check-games.mjs`). The top of each file says which gate takes which part, and every one of them fails if a part is taken by none or by two. A new game is a new part: name it in one of the four.
 
 `gatesFor(files)` picks gates for `--changed`: a changed `scripts/check-x.mjs` picks `x`; a whole-site input (`eleventy.config.js`, the layouts, `site.js`) picks every gate; `package.json` picks the gates whose commands changed. Any other file goes to `scripts/lib/pick-gates.mjs`, which picks each gate that names the file by its folder and name (`engine/metrics.js`), opens the page it builds, or imports it. So a gate says what it covers by naming the modules it reads by their path, and the pages it opens. If yours is about a file or a page that many gates use, such as `profiles.js` or the typing test, name it in the comment at the top: past a number, only that counts. `npm run gate-picker` holds the rules.
 `--shard=2/3` runs the second of three shares of the gates chosen. The Changed check runs each share on its own machine.
+
+## Lighthouse over HTTP/2
+
+`check-lighthouse` has served the site over HTTP/2 since December 24, 2026, because the live host does. Over HTTP/1.1, as before, a browser asks for six files at a time, and the typing page has more than three hundred, so the check read a page as slower than a visitor's browser finds it. The change is one of measure and not a gain in speed. The bar stays at 95.
+
+The same build with accounts off, on a phone, performance only. Each figure is the better of two runs where the first was under 95. The two rounds of each protocol were run by turns on one machine:
+
+| Page | HTTP/2 | HTTP/1.1 |
+|---|---|---|
+| `/` | 80, 68 | 76, 68 |
+| `/practice/` | 76, 74 | 76, 77 |
+| `/practice/typing-golf/` | 99, 88 | 94, 97 |
+| `/library/` | 81, 73 | 78, 76 |
+| `/quotes/` | 91, 93 | 86, 85 |
+| `/stats/` | 81, 75 | 77, 79 |
+| `/about/` | 94, 89 | 87, 93 |
+
+One build moves up to 12 points from round to round, which is more than the protocols differ by on any page but Quotes. On a computer every page read 95 to 100 under both. Best practices read 96 throughout, since that machine could not reach the analytics host and the browser logged it.
+
+`LH_HTTP1=1 npm run lighthouse` measures the old way.
 
 ## Writing a gate
 

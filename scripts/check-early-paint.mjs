@@ -45,6 +45,14 @@
         the site translates (another layout, one's own, a step of the
         bridge, a dead key) count as the letters they are there, with
         the Shift that was held.
+    10. a lesson whose words are made from its keys (lesson 1, and one
+        late in the course) has them before the engine loads, from
+        engine/lesson-text.js alone; the engine types those very words,
+        with the keys typed early in them and every mark, the cursor and
+        the text's place as they were; Restart makes new ones; keys the
+        site translates count as the letters they are; the modules asked
+        for first are ones the page loads anyway; and where the words
+        cannot be had early, the page makes its own once it has loaded.
 
    Run it against each build; with accounts on (GT_ACCOUNTS=1) the
    account code loads too and must not undo any of it.
@@ -548,6 +556,93 @@ try {
     const { p } = await openHeld(ctx, `/practice/?mods=${mods}`);
     await p.waitForTimeout(500);
     chk(await p.evaluate(() => document.querySelectorAll("#tt-text .tt-char").length) === 0, `9. with ${mods === "mirrorKeys" ? "mirrored keys" : "layout cycling"} on, no words show before the engine`);
+    await ctx.close();
+  }
+}
+
+  /* 10. A lesson whose words are made. */
+{
+  console.log("\n10. a lesson's made words before the engine");
+  const look = (p) => p.evaluate(() => {
+    const c = document.querySelector("#tt-text .tt-caret").getBoundingClientRect(), t = document.getElementById("tt-text").getBoundingClientRect();
+    const all = [...document.querySelectorAll("#tt-text .tt-char")];
+    return { text: all.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""), x: Math.round(c.left - t.left), y: Math.round(c.top - t.top), box: [t.x, t.y, t.width, t.height].map(Math.round).join(","), h: document.documentElement.scrollHeight,
+      under: ["#tt-live-keyboard", "#tt-hands"].map((q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return e.hidden ? "none" : `${Math.round(r.y)}/${Math.round(r.height)}`; }).join(" "),
+      marks: all.slice(0, 20).map((e) => (e.classList.contains("tt-char--correct") ? "y" : e.classList.contains("tt-char--incorrect") ? "n" : ".")).join("") };
+  });
+  const loaded = (p) => p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "running" && !window.__ttEarlyTyped, null, { timeout: 20000 });
+  /* The page's own script held, and the files of the lesson's words let through. */
+  const openLesson = async (ctx, id, { noWords = false } = {}) => {
+    const p = await ctx.newPage(), errors = [], held = [];
+    let on = true, words = 0;
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.route(/\/assets\/js\/pages\/practice-boot\.js/, (r) => (on ? held.push(r) : r.continue()));
+    if (noWords) await p.route(/\/data\/words\/en-1k\.json/, (r) => (words++ ? r.continue() : r.abort()));
+    await p.goto(`${BASE}/practice/?lesson=${id}`, { waitUntil: "commit" });
+    return { p, errors, release: async () => { on = false; for (const r of held.splice(0)) await r.continue().catch(() => {}); } };
+  };
+  for (const id of [1, 33]) for (const phone of [false, true]) {
+    const at = `lesson ${id}, ${phone ? "390" : "1280"} px`;
+    const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, colorScheme: "light", serviceWorkers: "block", reducedMotion: "reduce" });
+    const { p, release, errors } = await openLesson(ctx, id);
+    await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 }).catch(() => {});
+    const t = await p.evaluate(() => !window.__tt && document.querySelectorAll("#tt-text .tt-word").length);
+    chk(t >= 30, `10. ${at}: its words show with the engine held back`, String(t));
+    if (!t) { await ctx.close(); continue; }
+    const file = await p.evaluate((n) => fetch(`/data/lessons/${n}.json`).then((r) => r.json()), id);
+    if (phone) await p.tap("#tt-text");
+    const { text } = await look(p), wrong = text[1] === "x" ? "q" : "x";
+    chk([...text.replace(/ /g, "")].every((c) => file.keys.includes(c)), `10. ${at}: made of the lesson's own keys`, text.slice(0, 40));
+    await p.keyboard.type(text[0] + (text[1] === " " ? text[1] : wrong) + text.slice(2, 8), { delay: 40 });
+    await p.waitForTimeout(300);
+    const early = await look(p);
+    await release();
+    await loaded(p);
+    await p.waitForTimeout(400);
+    const after = await look(p);
+    const typed = await p.evaluate(() => [window.__tt.cursor, window.__tt.totalKeystrokes]);
+    chk(after.text === early.text, `10. ${at}: the engine types the very words drawn first`, { early: early.text.slice(0, 40), after: after.text.slice(0, 40) });
+    chk(typed[0] === 8 && typed[1] === 8 && after.marks === early.marks && /y/.test(early.marks), `10. ${at}: every key typed early counts once, marked as it was`, { typed, early: early.marks, after: after.marks });
+    chk(Math.abs(after.x - early.x) <= 1 && Math.abs(after.y - early.y) <= 1 && after.box === early.box && after.under === early.under && after.h === early.h, `10. ${at}: the cursor, the text, and the keyboard and hands under it stay where they were`, { early: [early.x, early.y, early.box, early.under, early.h], after: [after.x, after.y, after.box, after.under, after.h] });
+    await p.evaluate(() => document.getElementById("tt-restart").click());
+    await p.waitForFunction((was) => { const n = [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""); return n && n !== was; }, after.text, { timeout: 8000 }).catch(() => {});
+    chk((await look(p)).text !== after.text, `10. ${at}: Restart makes new words`);
+    chk(errors.length === 0, `10. ${at}: no page errors`, errors.join(" | "));
+    await ctx.close();
+  }
+  for (const [name, layout, prefs] of [["another layout", "dvorak", { layoutEmulate: true }], ["a layout of one's own", "qwerty~own~adfj", {}], ["a step of the bridge", "qwerty~dvorak~3", {}]]) {
+    const ctx = await freshContext();
+    const live = await openLive(ctx, "/practice/");
+    await setPrefs(live, prefs);
+    await live.evaluate(async (l) => (await import("/assets/js/profiles.js")).updateActive((x) => { x.settings = { ...(x.settings || {}), layout: l }; return x; }), layout);
+    await live.reload({ waitUntil: "load" });
+    await live.waitForFunction(() => /"te":1/.test(localStorage.getItem("tt:first-test") || ""), null, { timeout: 15000 }).catch(() => {});
+    await live.close();
+    const { p, release, errors } = await openLesson(ctx, 1);
+    await p.waitForSelector("#tt-text .tt-char", { timeout: 15000 });
+    const { text } = await look(p), { codes } = getLayout(layout);
+    for (const ch of text.slice(0, 9)) await p.keyboard.press(ch === " " ? "Space" : Object.keys(codes).find((k) => codes[k].base === ch), { delay: 20 });
+    await release();
+    await loaded(p);
+    await p.waitForTimeout(300);
+    const got = await p.evaluate(() => ({ cursor: window.__tt.cursor, errors: window.__tt.errors }));
+    chk((await look(p)).text === text && got.cursor === 9 && got.errors === 0, `10. ${name}: the keys typed early into lesson 1 count as the letters they are there`, { text: text.slice(0, 9), ...got });
+    chk(errors.length === 0, `10. ${name}: no page errors`, errors.join(" | "));
+    await ctx.close();
+  }
+  {
+    const ctx = await freshContext();
+    const { p, release, errors } = await openLesson(ctx, 1, { noWords: true });
+    await p.waitForFunction(() => /Lesson/.test((document.getElementById("tt-lesson-header") || {}).textContent || ""), null, { timeout: 15000 });
+    await p.waitForTimeout(700);
+    const none = await p.evaluate(() => document.querySelectorAll("#tt-text .tt-char").length);
+    await release();
+    await p.waitForFunction(() => window.__tt && document.querySelectorAll("#tt-text .tt-char").length > 0, null, { timeout: 20000 });
+    const { text } = await look(p);
+    chk(none === 0 && /^[fj ]{40,}$/.test(text), "10. where the words cannot be had early, the page makes its own once it has loaded", { none, text: text.slice(0, 30) });
+    chk(errors.length === 0, "10. and nothing is thrown", errors.join(" | "));
+    const lists = await p.evaluate(() => fetch(location.pathname).then((r) => r.text())).then((h) => { const all = JSON.parse(h.match(/data-late-modules[^>]*>.*?var m=(\[[^\]]*\])/)[1]), lm = JSON.parse((h.match(/\["\/assets\/js\/engine\/lesson-text\.js\?v=[^\]]*\]/) || ["[]"])[0]).map((x) => x.replace(/\?.*/, "")); return { lm: lm.length, not: lm.filter((x) => !all.includes(x)) }; });
+    chk(lists.lm > 5 && lists.lm <= 20 && lists.not.length === 0, "10. the files asked for first are few, and ones the page loads anyway", lists);
     await ctx.close();
   }
 }

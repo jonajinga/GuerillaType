@@ -1,0 +1,203 @@
+#!/usr/bin/env node
+/* check-first-load: how much the typing page asks for before a person can
+   type, and that nobody loses a key while it comes
+   (plans/front-page-speed.md).
+
+     A. The scripts that the front page, main.js, and practice-boot.js
+        bring by their import lines, in files and in KB as the live host
+        sends them, stay under the ceilings in scripts/lib/first-load.json.
+        A ceiling only goes down.
+     B. On a slow line (1.6 Mbps, 150 ms) and a device slowed four times,
+        over HTTP/2, somebody types from the moment the words show and goes
+        straight on through the engine's start. Every key counts, each in
+        its place, every slip is counted, and the clock starts at the first
+        key: the timed test on a phone and on a computer, a quote, and a
+        page of a book taken up again where it was left. With accounts on,
+        also for a person signed in.
+     C. Where the engine must draw another text than the first paint did,
+        the keys typed against the first are not counted against the
+        second: its run has not begun.
+     D. With accounts on: a ranked run shows no words before Start, so
+        there is nothing to type too early.
+
+   When the engine starts is printed and not judged, since it goes by the
+   machine as much as by the page.
+
+   Usage: node scripts/check-first-load.mjs     (it serves _site itself)
+     PORT=8790       its port
+     FL_ONLY=quote   only the cases of B, C, and D whose name has this in it
+     FL_TRY=1        A prints its count and judges nothing */
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, posix, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { brotliCompressSync, constants } from "node:zlib";
+import { chromium } from "./lib/gate-browser.mjs";
+import { readApi } from "./lib/signed-page.mjs";
+import { keyFor } from "../src/assets/js/engine/plain-keys.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), ".."), SITE = join(ROOT, "_site"), PORT = Number(process.env.PORT || 8790), B = `https://127.0.0.1:${PORT}`;
+if (!existsSync(join(SITE, "index.html"))) { console.log("No _site: run `OG_SKIP=1 npm run build` first."); process.exit(1); }
+let pass = 0, fail = 0;
+const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 400) : ""}`); ok ? pass++ : fail++; };
+const api = readApi(SITE), build = api ? "accounts" : "plain";
+
+console.log(`A. what the typing page brings (${api ? "accounts on" : "accounts off"})`);
+{
+  const files = new Map(), html = readFileSync(join(SITE, "index.html"), "utf8");
+  const add = (rel) => {
+    if (files.has(rel)) return;
+    const js = readFileSync(join(SITE, "assets/js", rel), "utf8");
+    files.set(rel, brotliCompressSync(js, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }).length);
+    for (const m of js.matchAll(/(?:\bfrom|\bimport)\s*["'](\.{1,2}\/[^"'?]+\.js)(?:\?[^"']*)?["']/g)) add(posix.normalize(posix.join(posix.dirname(rel), m[1])));
+  };
+  const entries = [...html.matchAll(/<script\b[^>]*\bsrc=["']?\/assets\/js\/([^"'?\s>]+)[^>]*>/g)].filter((m) => /type=["']?module/.test(m[0])).map((m) => m[1]);
+  [...new Set([...entries, "main.js", "pages/practice-boot.js"])].forEach(add);
+  const kb = Math.round([...files.values()].reduce((a, b) => a + b, 0) / 1024), top = JSON.parse(readFileSync(join(ROOT, "scripts/lib/first-load.json"), "utf8"))[build];
+  if (process.env.FL_TRY) console.log(`  ${files.size} files, ${kb} KB`);
+  else {
+    chk(files.size <= top.files, "no more files than the ceiling", `${files.size} of ${top.files}`);
+    chk(kb <= top.kb, "no more KB than the ceiling", `${kb} of ${top.kb}`);
+  }
+}
+
+const server = spawn(process.execPath, [join(ROOT, "scripts/lib/prod-server.mjs"), SITE, String(PORT), "h2"], { stdio: "ignore" });
+process.on("exit", () => server.kill());
+await new Promise((r) => setTimeout(r, 1500));
+const browser = await chromium.launch();
+const only = process.env.FL_ONLY || "", want = (name) => name.includes(only);
+const WORDS = "#tt-text .tt-char:not(.tt-char--before)";
+
+async function open({ phone = false, signed = false } = {}) {
+  const ctx = await browser.newContext({ ignoreHTTPSErrors: true, serviceWorkers: "block", viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone });
+  const p = await ctx.newPage(), errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  if (api) await p.route(`${api}/**`, (r) => {
+    const headers = { "access-control-allow-origin": B, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" }, path = new URL(r.request().url()).pathname;
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+    const me = path === "/auth/me", ok = me && signed;
+    return r.fulfill({ status: ok ? 200 : me ? 401 : 404, headers, contentType: "application/json", body: JSON.stringify(ok ? USER() : { error: me ? "unauthenticated" : "not_found" }) });
+  });
+  await p.addInitScript(() => {
+    window.__keys = [];
+    addEventListener("keydown", (e) => window.__keys.push(e.timeStamp), true);
+    let v;
+    Object.defineProperty(window, "__ttBooted", { configurable: true, get: () => v, set: (x) => { v = x; window.__startedAt ??= performance.now(); } });
+  });
+  /* The visit before: a page of the site at full speed, for what is kept. */
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  if (signed) await p.evaluate((u) => localStorage.setItem("tt:session.v1", JSON.stringify({ ...u, lastVerifiedAt: new Date().toISOString() })), USER());
+  const cdp = await ctx.newCDPSession(p);
+  const slow = async () => {
+    await cdp.send("Network.enable");
+    await cdp.send("Network.clearBrowserCache");
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1600 * 128, uploadThroughput: 750 * 128 });
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  };
+  return { ctx, p, errors, slow };
+}
+const USER = () => ({ user: { id: "u-1", handle: "QuietOtter214" }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+
+/* Types from the first words on, through the engine's start, `on` letters
+   past it. Gives what was typed and what the engine made of it. */
+async function typeThrough(p, url, { gap = 100, slips = false, on = 20 } = {}) {
+  await p.goto(B + url, { waitUntil: "commit" });
+  await p.waitForFunction((q) => (window.__ttEarlyStop || window.__ttBooted) && document.querySelector(q), WORDS, { timeout: 60000, polling: 20 });
+  const text = await p.evaluate((q) => [...document.querySelectorAll(q)].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""), WORDS);
+  let n = 0, wrong = 0, end = Infinity, due = Date.now();
+  while (n < Math.min(text.length, end)) {
+    if (slips && n % 9 === 4 && /[a-z]/.test(text[n])) { await p.keyboard.type(text[n] === "q" ? "z" : "q"); await p.keyboard.press("Backspace"); wrong++; }
+    await p.keyboard.type(keyFor(text[n], true));
+    n++;
+    if (end === Infinity && n % 5 === 0 && await p.evaluate(() => !!(window.__ttBooted && window.__tt))) end = n + on;
+    due += gap;
+    await p.waitForTimeout(Math.max(1, due - Date.now()));
+  }
+  await p.waitForFunction(() => window.__ttBooted && window.__tt, null, { timeout: 60000 });
+  await p.waitForTimeout(600);
+  const got = await p.evaluate((q) => {
+    const e = window.__tt, cells = [...document.querySelectorAll(q)], k = window.__keys;
+    return { same: e.target, cursor: e.cursor, errors: e.errors, right: cells.filter((c) => c.classList.contains("tt-char--correct")).length, bad: cells.filter((c) => c.classList.contains("tt-char--incorrect")).length, clock: Math.round(e.startTs - k[0]), begun: e.startTs > 0, first: Math.round(k[0]), engine: Math.round(window.__startedAt), before: k.filter((t) => t < window.__startedAt).length };
+  }, WORDS);
+  return { text, n, wrong, ...got };
+}
+const plain = (s) => String(s).replace(/\s+/g, " ");
+const judge = (name, r, errors) => {
+  chk(r.before > 5 && r.cursor === r.n && r.right === r.n && r.bad === 0 && r.errors === r.wrong && plain(r.same).startsWith(plain(r.text.slice(0, r.n))), `${name}: every key counts, in its place`, `${r.n} letters, ${r.before} keys before the engine, cursor ${r.cursor}, right ${r.right}, slips ${r.errors} of ${r.wrong}`);
+  chk(r.begun && Math.abs(r.clock) <= 5, `${name}: the clock starts at the first key`, `${r.clock} ms apart`);
+  chk(!errors.length, `${name}: no page error`, errors.join(" | "));
+  console.log(`        first key at ${r.first} ms, the engine at ${r.engine} ms`);
+};
+
+console.log("\nB. typing before the engine has come");
+const cases = [
+  ["timed test, phone", "/", { phone: true }, { gap: 150, slips: true }],
+  ["timed test, computer", "/", {}, { gap: 60 }],
+  ["quote", "/practice/?mode=quote", {}, {}],
+  ...(api ? [["timed test, signed in", "/", { signed: true }, { slips: true }], ["quote, signed in", "/practice/?mode=quote", { signed: true, phone: true }, { gap: 150 }]] : []),
+];
+for (const [name, url, how, type] of cases) if (want(name)) {
+  const { ctx, p, errors, slow } = await open(how);
+  await slow();
+  judge(name, await typeThrough(p, url, type), errors);
+  await ctx.close();
+}
+if (want("book")) {
+  const dir = join(SITE, "data/books"), book = readdirSync(dir).filter((d) => existsSync(join(SITE, "library", d, "index.html")) && existsSync(join(dir, d, "index.json"))).sort()[0], url = `/practice/?book=${book}&ch=0&page=0`;
+  const { ctx, p, errors, slow } = await open();
+  await p.goto(B + url, { waitUntil: "load" });
+  await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 20000 });
+  const all = await p.evaluate(() => window.__tt.target);
+  for (const c of all.slice(0, 37)) await p.keyboard.type(keyFor(c, true), { delay: 20 });
+  await p.waitForTimeout(300);
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await slow();
+  const r = await typeThrough(p, url, {});
+  chk(plain(all).indexOf(plain(r.text.slice(0, 30))) > 20, "book taken up again: it opens where it was left", r.text.slice(0, 30));
+  judge("book taken up again", r, errors);
+  await ctx.close();
+}
+
+if (want("another text")) {
+  console.log("\nC. another text than the first paint drew");
+  const { ctx, p, errors, slow } = await open();
+  await p.goto(B + "/", { waitUntil: "load" });
+  await p.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 20000 });
+  /* Punctuation turned on, with what the first paint reads left as it was. */
+  await p.evaluate(async () => {
+    const was = localStorage.getItem("tt:first-test"), m = await import("/assets/js/profiles.js");
+    m.updateActive((x) => { x.settings = { ...(x.settings || {}), punctuation: true }; return x; });
+    addEventListener("pagehide", () => { if (was === null) localStorage.removeItem("tt:first-test"); else localStorage.setItem("tt:first-test", was); });
+  });
+  await p.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await slow();
+  await p.goto(B + "/", { waitUntil: "commit" });
+  await p.waitForFunction((q) => (window.__ttEarlyStop || window.__ttBooted) && document.querySelector(q), WORDS, { timeout: 60000, polling: 20 });
+  const drawn = await p.evaluate((q) => [...document.querySelectorAll(q)].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""), WORDS);
+  for (const c of drawn.slice(0, 12)) await p.keyboard.type(keyFor(c, true), { delay: 60 });
+  await p.waitForFunction(() => window.__ttBooted && window.__tt && window.__tt.target, null, { timeout: 60000 });
+  await p.waitForTimeout(600);
+  const r = await p.evaluate((q) => ({ target: window.__tt.target, cursor: window.__tt.cursor, start: window.__tt.startTs, errors: window.__tt.errors, marks: document.querySelectorAll(`${q}.tt-char--correct, ${q}.tt-char--incorrect`).length }), WORDS);
+  const other = !plain(r.target).startsWith(plain(drawn).slice(0, 40));
+  chk(other, "another text: the engine did draw another", JSON.stringify([drawn.slice(0, 40), r.target.slice(0, 40)]));
+  chk(!other || (r.cursor === 0 && !r.start && !r.errors && !r.marks), "another text: no key typed at the first counts against it", JSON.stringify({ ...r, target: "" }));
+  chk(!errors.length, "another text: no page error", errors.join(" | "));
+  await ctx.close();
+}
+
+if (api && want("ranked")) {
+  console.log("\nD. a ranked run");
+  const { ctx, p, errors, slow } = await open({ signed: true });
+  await slow();
+  await p.goto(`${B}/practice/?ranked=words-50`, { waitUntil: "commit" });
+  let words = 0;
+  for (let i = 0; i < 400 && !(await p.evaluate(() => !!window.__ttBooted || !!document.querySelector("[data-ranked-start], #ranked-start")).catch(() => false)); i++) { words = Math.max(words, await p.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).length, WORDS).catch(() => 0)); await p.waitForTimeout(50); }
+  chk(words === 0, "ranked: no words show before Start", `${words} letters`);
+  chk(!errors.length, "ranked: no page error", errors.join(" | "));
+  await ctx.close();
+}
+
+await browser.close();
+server.kill();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

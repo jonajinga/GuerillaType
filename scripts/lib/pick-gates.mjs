@@ -192,7 +192,7 @@ export function createPicker(root) {
   /* Typing itself: the engine, the page that runs it and the box it draws
      in. Every gate that types stands on these, so the ones whose subject
      is typing are named here. */
-  const TYPING = ["first-key", "engine-restart", "engine-math", "long-text", "input-extras", "mode-bar", "bar-layout", "early-paint", "keyboard-paths", "typing-perf"].filter((g) => own.has(g));
+  const TYPING = ["first-key", "engine-restart", "engine-math", "long-text", "input-extras", "mode-bar", "bar-layout", "early-paint", "first-load", "keyboard-paths", "typing-perf"].filter((g) => own.has(g));
   const TYPES = /^src\/(assets\/js\/(engine\/(typing-engine|input-capture|text-renderer|renderer|metrics|plain-keys)|pages\/practice-boot|a11y\/)[^/]*|_includes\/partials\/practice\/.*|practice\.njk$|index\.njk$)/;
 
   /* Gates for one file: [gate, why]. */

@@ -44,9 +44,11 @@
         until something is chosen, then every book, each cover from its
         own page's sheet.
      Q. The quotes: a page past the first keeps its own until something
-        is chosen; the first holds only the rows it shows and asks for no
-        file until one is needed; Show more goes on through them all, in
-        order; and Back returns to the row that was opened.
+        is chosen. The lists whose rows are in a file (util/file-list.js:
+        the quotes, the first and last lines): the first page holds only
+        the rows it shows and asks for no file until one is needed; Show
+        more goes on through them all, in order; and Back returns to the
+        row that was opened.
      N. A jump to the end of each list (the scroll bar, not a key) moves
         no row on screen: every row shown is laid out.
 
@@ -562,6 +564,57 @@ if (LIBRARY && (!ONLY || ONLY.has("library"))) {
   await ctx.close();
 }
 
+/* A light page: a row is drawn when it is shown, and the file of every
+   row is asked for only when it is needed. */
+async function light({ name, box, file, ids, q }, errors) {
+  if (!ids) ids = (await fetch(`${B}/data/${file}.json`).then((r) => r.json())).rows.map((r) => r[0]);
+  const c3 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  const f = await c3.newPage();
+  const asked = [];
+  f.on("request", (r) => { if (/\/data\/(quotes-list|quotes-passages|first-lines|last-lines)\.json/.test(r.url())) asked.push(r.url()); });
+  f.on("pageerror", (e) => errors.push(e.message));
+  await f.goto(`${B}${name}`, { waitUntil: "load" });
+  await waitDrawn(f);
+  const rowsIn = () => f.evaluate((s) => document.querySelectorAll(`${s} .lc-row`).length, box);
+  const atOpen = await f.evaluate(() => document.querySelectorAll("*").length);
+  chk((await rowsIn()) === 80 && atOpen < 4000 && !asked.length, `Q5 ${name} opened plainly it holds the 80 rows it shows, and asks for no file`, `${await rowsIn()} rows, ${atOpen} elements, ${asked.length} files`);
+  const more = async (n) => { await f.click("[data-lc-more]"); await f.waitForFunction(([s, k]) => document.querySelectorAll(`${s} .lc-row`).length === k, [box, n], { timeout: 15000 }).catch(() => {}); await waitDrawn(f); };
+  await more(160);
+  const focus = await f.evaluate(() => { const r = document.activeElement.closest(".lc-row"); return r && r.dataset.id; });
+  chk((await rowsIn()) === 160 && focus === ids[80], `Q6 ${name} Show more goes on past the page's own rows, and focus goes to the first new one`, `${await rowsIn()} rows, focus on ${focus}`);
+  await more(240);
+  const got = await f.evaluate((s) => [...document.querySelectorAll(`${s} .lc-row`)].map((r) => r.dataset.id), box);
+  chk(same(got, ids.slice(0, 240)), `Q7 ${name} and the rows stand in the list's order, as Tab and a screen reader meet them`);
+  /* Back returns to the row that was opened, whatever Show more had shown,
+     and in a search as in the plain list. */
+  const backTo = async (n) => {
+    const id = await f.evaluate(([s, n]) => { const r = document.querySelectorAll(`${s} .lc-row`)[n]; r.scrollIntoView({ block: "center" }); return r.dataset.id; }, [box, n]);
+    const top = () => f.evaluate(([s, id]) => { const r = document.querySelector(`${s} .lc-row[data-id="${id}"]`); return r ? Math.round(r.getBoundingClientRect().top) : null; }, [box, id]);
+    await f.waitForTimeout(300);
+    const was = await top();
+    await f.evaluate(([s, id]) => document.querySelector(`${s} .lc-row[data-id="${id}"] .lib-item__title`).click(), [box, id]);
+    await f.waitForURL(/\/practice\//);
+    await f.goBack();
+    await waitDrawn(f);
+    await f.waitForTimeout(800);
+    return [was, await top()];
+  };
+  let at = await backTo(225);
+  chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, `Q8 ${name} Back from a row past Show more returns to its row`, at.join(" then "));
+  await f.goto(`${B}${name}?q=${q}`, { waitUntil: "load" });
+  await waitDrawn(f);
+  await more(160);
+  at = await backTo(140);
+  chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, `Q9 ${name} and so it does in a search`, at.join(" then "));
+  await f.goto(`${B}${name}?fresh=1`, { waitUntil: "load" });
+  await waitDrawn(f);
+  await f.route(`**/data/${file}.json`, (r) => r.abort());
+  await f.click("[data-lc-more]");
+  await f.waitForTimeout(800);
+  chk((await rowsIn()) === 150 && await f.isVisible("[data-lc-more]"), `Q10 ${name} with no connection, Show more shows what the page holds and stays, to be tried again`, `${await rowsIn()} rows`);
+  await c3.close();
+}
+
 /* ── Q. the quotes' further pages ─────────────────────────────────── */
 if (!ONLY || ONLY.has("quotes")) {
   console.log("\nQ. the quotes' further pages");
@@ -590,53 +643,11 @@ if (!ONLY || ONLY.has("quotes")) {
   await waitDrawn(p);
   r = await look();
   chk(same(r.shown, want) && r.pager, "Q3 cleared, the page is its own hundred and fifty again");
-  /* A light page: a row is drawn when it is shown, and the file of every
-     quote is asked for only when it is needed. */
-  const c3 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
-  const f = await c3.newPage();
-  const asked = [];
-  f.on("request", (q) => { if (/\/data\/quotes-/.test(q.url())) asked.push(q.url()); });
-  f.on("pageerror", (e) => errors.push(e.message));
-  await f.goto(`${B}/quotes/`, { waitUntil: "load" });
-  await waitDrawn(f);
-  const rowsIn = () => f.evaluate(() => document.querySelectorAll("#quotes-rows .lc-row").length);
-  const atOpen = await f.evaluate(() => document.querySelectorAll("*").length);
-  chk((await rowsIn()) === 80 && atOpen < 4000 && !asked.length, "Q5 opened plainly it holds the 80 rows it shows, and asks for no file of quotes", `${await rowsIn()} rows, ${atOpen} elements, ${asked.length} files`);
-  const more = async (n) => { await f.click("[data-lc-more]"); await f.waitForFunction((k) => document.querySelectorAll("#quotes-rows .lc-row").length === k, n, { timeout: 15000 }).catch(() => {}); await waitDrawn(f); };
-  await more(160);
-  const focus = await f.evaluate(() => { const r = document.activeElement.closest(".lc-row"); return r && r.dataset.id; });
-  chk((await rowsIn()) === 160 && focus === ids[80], "Q6 Show more goes on past the page's own quotes, and focus goes to the first new one", `${await rowsIn()} rows, focus on ${focus}`);
-  await more(240);
-  const got = await f.evaluate(() => [...document.querySelectorAll("#quotes-rows .lc-row")].map((r) => r.dataset.id));
-  chk(same(got, ids.slice(0, 240)), "Q7 and the rows stand in the list's order, as Tab and a screen reader meet them");
-  /* Back returns to the row that was opened, whatever Show more had shown,
-     and in a search as in the plain list. */
-  const backTo = async (n) => {
-    const id = await f.evaluate((n) => { const r = document.querySelectorAll("#quotes-rows .lc-row")[n]; r.scrollIntoView({ block: "center" }); return r.dataset.id; }, n);
-    const top = () => f.evaluate((id) => { const r = document.querySelector(`#quotes-rows .lc-row[data-id="${id}"]`); return r ? Math.round(r.getBoundingClientRect().top) : null; }, id);
-    await f.waitForTimeout(300);
-    const was = await top();
-    await f.evaluate((id) => document.querySelector(`#quotes-rows .lc-row[data-id="${id}"] .lib-item__title`).click(), id);
-    await f.waitForURL(/\/practice\//);
-    await f.goBack();
-    await waitDrawn(f);
-    await f.waitForTimeout(800);
-    return [was, await top()];
-  };
-  let at = await backTo(225);
-  chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, "Q8 Back from a quote past Show more returns to its row", at.join(" then "));
-  await f.goto(`${B}/quotes/?q=love`, { waitUntil: "load" });
-  await waitDrawn(f);
-  await more(160);
-  at = await backTo(140);
-  chk(at[1] !== null && Math.abs(at[0] - at[1]) <= 2, "Q9 and so it does in a search", at.join(" then "));
-  await f.goto(`${B}/quotes/?fresh=1`, { waitUntil: "load" });
-  await waitDrawn(f);
-  await f.route("**/data/quotes-list.json", (r) => r.abort());
-  await f.click("[data-lc-more]");
-  await f.waitForTimeout(800);
-  chk((await rowsIn()) === 150 && await f.isVisible("[data-lc-more]"), "Q10 with no connection, Show more shows what the page holds and stays, to be tried again", `${await rowsIn()} rows`);
-  await c3.close();
+  for (const l of [
+    { name: "/quotes/", box: "#quotes-rows", file: "quotes-list", ids, q: "love" },
+    { name: "/first-lines/", box: "#lines-list", file: "first-lines", q: "the" },
+    { name: "/last-lines/", box: "#lines-list", file: "last-lines", q: "the" },
+  ]) await light(l, errors);
   chk(errors.length === 0, "Q4 no script error", errors.slice(0, 2).join(" | "));
   await ctx.close();
 }
