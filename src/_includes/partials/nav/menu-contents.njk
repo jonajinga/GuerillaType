@@ -44,8 +44,13 @@
     </a>
     {%- endif %}
     {%- if pn.quick %}
-    <section class="mc-start"{% if pn.quick.join %} data-not-for-a-child{% endif %}{% if pn.quick.title %} aria-labelledby="{{ ns }}-start"{% else %} aria-label="Quick choices"{% endif %}>
-      {%- if pn.quick.title %}
+    {#- On Compete's page Play, its first step, stands where the title's
+        link to Ranked runs stood (the owner's place, December 25, 2026):
+        Play is that run, started at once. The choices keep the title as
+        their name for a screen reader. -#}
+    {%- set titled = pn.quick.title and not (where == "page" and pn.first and pn.first.pageOnly) %}
+    <section class="mc-start"{% if pn.quick.join %} data-not-for-a-child{% endif %}{% if titled %} aria-labelledby="{{ ns }}-start"{% elif pn.quick.title %} aria-label="{{ pn.quick.title }}"{% else %} aria-label="Quick choices"{% endif %}>
+      {%- if titled %}
       <{{ h }} class="mc-start__title" id="{{ ns }}-start"><a class="mc-start__link{{ link }}" href="{{ pn.quick.href }}"{% if url == pn.quick.href %} aria-current="page"{% endif %}>{{ pn.quick.title }}{% inlineSvg "chevron-right" %}</a></{{ h }}>
       {%- endif %}
       {%- for r in pn.quick.rows %}

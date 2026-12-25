@@ -734,7 +734,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     return [
       /* Play's address is its unranked one for a visitor not signed in, as a ranked chip's is. */
       ...(pn.first ? [[pn.first.label, scriptsOff ? pn.first.href : pn.first.unranked || pn.first.href]] : []),
-      ...(q && q.title ? [[q.title, q.href]] : []),
+      /* A first step of the page alone (Compete's Play) stands where the title's link stood. */
+      ...(q && q.title && !(pn.first && pn.first.pageOnly) ? [[q.title, q.href]] : []),
       ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map((c) => [c[0], scriptsOff ? c[1] : c[2] || c[1]])) : []),
       ...(q && q.join ? [["Sign in to get ranked", "/you/account/"]] : []),
       ...pn.blocks.flatMap((b) => b.items).filter((i) => !hiddenNow(i)).map((i) => [i.panelLabel || i.label, i.href]),
@@ -751,7 +752,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const pn = m.section.page.panel, q = pn.quick;
     return [
       ...(pn.first ? [pn.first.label, ...(pn.first.id === "mission" ? ["0/N tasks done"] : []), ...(pn.first.id === "today" ? ["0/N picks typed"] : [])] : []),
-      ...(q && q.title ? [q.title] : []),
+      ...(q && q.title && !(pn.first && pn.first.pageOnly) ? [q.title] : []),
       ...(q ? q.rows.flatMap((r) => [r.label, ...r.chips.filter((c) => !c[3]).map((c) => c[0])]) : []),
       ...(q && q.join ? ["Sign in to get ranked"] : []),
       ...pn.blocks.flatMap((b) => [b.label, ...b.items.filter((i) => !hiddenNow(i)).map((i) => i.panelLabel || i.label)]),
@@ -1010,7 +1011,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const p = evPages.find((x) => x.id === s.id);
     if (!p) { if (s.id !== "play") bad.held.push(`${s.id} has no Everything page`); continue; }
     const pn = s.page.panel || {};
-    const menus = [...s.page.links.map((i) => i.href), ...(pn.blocks || []).flatMap((b) => b.items.map((i) => i.href)), ...(pn.first ? [pn.first.href] : []), ...(pn.quick ? pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])) : [])];
+    const menus = [...s.page.links.map((i) => i.href), ...(pn.blocks || []).flatMap((b) => b.items.map((i) => i.href)), ...(pn.first && !pn.first.pageOnly ? [pn.first.href] : []), ...(pn.quick ? pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])) : [])];
     /* Everything in Compete names Games once, and no game (December 22,
        2026): a game its menu names is held by Games, which that row opens. */
     const games = s.id === "compete" && p.links.includes("/games/") ? s.groups.find((g) => g.id === "games").items.map((i) => i.href) : [];

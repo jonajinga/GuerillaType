@@ -36,7 +36,7 @@
     <ul class="mc-rows" aria-labelledby="section-group-{{ g.id }}">
       {%- for r in g.rows %}
       {%- set tip = site.assemblyShort if r.note == "assembly" else r.tip %}
-      <li{% if r.signedIn %} data-signed-in-only{% endif %}{% if r.id %} data-nav-item="{{ r.id }}"{% endif %} data-find="{{ (r.label + " " + r.tip + " " + r.keywords) | lower }}"><a class="mc-row" href="{{ r.href }}"{% if tip %} data-tip="{{ tip }}"{% endif %}{% if r.id == "next-lesson" %} data-next-lesson{% endif %}{% if r.id == "play" %} data-play{% endif %}>
+      <li{% if r.signedIn %} data-signed-in-only{% endif %}{% if r.id %} data-nav-item="{{ r.id }}"{% endif %} data-find="{{ (r.label + " " + r.tip + " " + r.keywords) | lower }}"><a class="mc-row" href="{{ r.href }}"{% if tip %} data-tip="{{ tip }}"{% endif %}{% if r.id == "next-lesson" %} data-next-lesson{% endif %}>
         {%- inlineSvg r.icon -%}
         <span class="mc-row__label">{{ r.label }}</span>{{ " " }}
         {%- if r.count %}<span class="mc-row__value">{{ r.count }}</span>

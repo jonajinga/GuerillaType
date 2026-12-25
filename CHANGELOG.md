@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Play (2026-12-25)
+
+- `plans/competing.md`, release 1. The owner asked for one press from any page to a rated run. From the phone's bar it is now two, Compete and then Play; with the P key, and from a results card, it is one.
+- Compete's page opens with Play, its first step (`navigation.js`, `first`, `pageOnly`), where the link to Ranked runs stood, so the page's words and controls are no more than before; Ranked runs is still in the header's panel, on Everything in Compete, in search, and at its address. The header's panels are one height (release 188) and Compete's is full, so Play is not there.
+- Play is `/practice/?ranked=` and the kind this browser last typed ranked (`nav-current.js`, `playAddress`; `gt:play`, written by `pages/ranked-run.js`), a medium quote at first. A text fixed for a day, a week, or a year, the weekly hour, and one quote's own board are not remembered. Signed out, it is a medium quote unranked.
+- P (`shortcuts.js`) is Play on a page with no test and on a results card. On a page whose keys belong to a test it types. It follows Turn off the one-key shortcuts, is in the list of shortcuts, and is not in a child's place or the build without accounts.
+- No change to the account service.
+- Gates: `play` is new, in both builds. `menu-coverage` and `menu-subtext` know a first step of a page alone; `signin-button` counts the nine choices.
+
 ## Release 978: Race now starts at once (2026-12-25)
 
 - Found by the walk for the racing plan: a visitor's Race now reached its first key in 3.9 s and a signed-in person's in 15.2 s. A signed-in race waited 10 s for another person (`WAIT_MS`, `live/now.ts`), then counted 5 (`COUNTDOWN_MS`), though recordings filled its seats from the start.

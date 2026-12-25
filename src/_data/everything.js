@@ -268,10 +268,6 @@ if (ACCOUNTS) {
     description: "Everything to compete in, in one list: ranked runs, every leaderboard, the rating, the weekly leagues, duels, the weekly hour, your rival, and the games.",
     groups: [
       group("ranked", "Ranked runs", [
-        /* Play, the first step of Compete's page (navigation.js, `first`):
-           its row here, since this page holds every link. nav.js writes
-           the kind last typed ranked into it (data-play). */
-        row(s.first.label, s.first.href, s.first.icon, "", { id: s.first.id, keywords: "play rated run ranked next text quote one press" }),
         nav("compete", "/ranked/", { count: fig(rankedCount) }),
       ], quick("compete")),
       group("leaderboards", "Leaderboards", [

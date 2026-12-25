@@ -67,6 +67,7 @@ if (!ACCOUNTS) {
     const p = await open("/menu/compete/", { width: 390, height: 844 });
     const first = await p.evaluate(() => { const a = document.querySelector("main a[href]:not(.page-title__back)"); const r = a.getBoundingClientRect(); return { play: a.hasAttribute("data-play"), words: a.querySelector(".mc-lead__label").textContent.trim(), h: Math.round(r.height), top: Math.round(r.top), cut: a.scrollWidth > a.clientWidth + 1 }; });
     chk(first.play && first.words === "Play", "B. Play is the first link of Compete's page", first);
+    chk((await p.locator('main a[href="/ranked/"]').count()) === 0 && (await p.locator("main .mc-start").getAttribute("aria-label")) === "Ranked runs", "B. it stands where the link to Ranked runs stood, and the choices keep that name for a screen reader");
     chk(first.h >= 44 && first.top < 400 && !first.cut, "B. on a phone it is 44 px tall or more, in the first screen, and not cut", first);
     chk((await p.locator("main a[data-play]").getAttribute("href")) === PLAIN, "C. signed out, Play is a medium quote, unranked");
     await p.locator("main a[data-play]").click();

@@ -8,7 +8,7 @@ A ranked run is a test on a text the site picks. When it ends, the site replays 
 
 Each board on the leaderboards page also has **Play** under it, which begins a run of that test in its language, on your own keyboard layout. When More filters shows another layout's board, the button names the layout the run will use. Your first ranked run can go on a board, however new your account is.
 
-The Compete menu has one row for the ranked runs, which opens this page, and rows for three boards: 60 seconds, 15 seconds, and Daily 50 words. Those three open their boards on the leaderboards page.
+The Compete menu in the header has one row for the ranked runs, which opens this page, as Everything in Compete has, and rows for three boards: 60 seconds, 15 seconds, and Daily 50 words. Those three open their boards on the leaderboards page.
 
 ### Play
 
