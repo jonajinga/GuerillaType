@@ -53,6 +53,23 @@ eleventyComputed:
 <div class="section-page{% if section.id != "you" %} section-page--places{% endif %}" data-section-page="{{ section.id }}"{% if section.id == "you" %} data-everything="you"{% endif %}>
   {{ apple.title(section.label, { id: "section-page-title" }) }}
   {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
+  {%- if section.id == "compete" %}
+  {#- Your standing, first on Compete's page (plans/competing.md, release
+      3): this season's rating, its place, how it moved through the
+      season, what today added, and the week's league, for someone signed
+      in; a link to Rating. pages/compete-stand.js fills it from two
+      answers the account service already gives (GET /rating/me, GET
+      /leagues). Its room is kept from the first paint for someone signed
+      in (pages/section-page.css), so the menu under it does not move.
+      Signed out it is not there, and a child's place has no boards. -#}
+  <a class="cp-stand" href="/rating/" data-compete-stand data-signed-in-only data-not-for-a-child hidden>
+    <span class="cp-stand__label">Your rating this season</span>
+    <span class="cp-stand__row"><b class="cp-stand__big" data-stand-points></b> <span class="cp-stand__of" data-stand-place></span></span>
+    <svg class="cp-stand__line" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-stand-line hidden><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points=""/></svg>
+    <span class="cp-stand__figs"><span class="cp-stand__fig" data-stand-today hidden><span class="cp-stand__name">Today</span> <b></b></span><span class="cp-stand__fig" data-stand-league hidden><span class="cp-stand__name"></span> <b></b></span></span>
+  </a>
+  <script type="module" src="/assets/js/pages/compete-stand.js?v={{ cssVersion }}"></script>
+  {%- endif %}
   {%- if section.id == "library" %}
   {#- Continue (the section pages, third part; plans/menu-overhaul.md,
       section 10): the book this browser has open, where there is one.
