@@ -10,7 +10,7 @@
 import { figureSvgWith } from "../../og/figure.js";
 import { parsePicture } from "../../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../../og/outfit-lazy.js";
-import { shownPicture } from "../../social/my-picture.js";
+import { shownPicture, myBodyValue } from "../../social/my-picture.js";
 import { ownWorn } from "../../social/worn.js";
 import { keep } from "./stage.js";
 
@@ -18,6 +18,14 @@ let me = { band: "own" };
 export async function loadMe(plain = {}) {
   const mine = parsePicture(shownPicture()) || {}, mark = mine.kind === "mark" ? mine : {}, worn = mark.kind ? ownWorn() : [];
   try { await loadDepotItems(worn); } catch { /* the plain gorilla will do */ }
-  me = { who: mark.who, face: mark.face, band: mark.band, worn, ...plain };
+  /* The player's own body (plans/gorilla-body.md): where a stage shows the
+     whole figure from the front, it stands in the person's own build, coat,
+     and stance. These stages are painted and the figure's ink is dark on
+     all of them, so a coat is its deep fur whatever the theme. */
+  let frame = ""; try { frame = myBodyValue(); } catch { frame = ""; }
+  me = { who: mark.who, face: mark.face, band: mark.band, worn, frame, dark: false, ...plain };
 }
-export const gorilla = (tall, o = {}) => keep(figureSvgWith(outfitSvgLoaded, { ...me, ink: "#15110f", paper: "#f4ead6", size: 430, seed: "word", ...o }).svg, tall);
+/* A framed figure is mostly room round the body (og/figure.js FRAME_BOX),
+   so it is kept taller by FRAME_GROW and the body stands as tall as the
+   old figure sat. Where it stands and what it can touch do not change. */
+export const gorilla = (tall, o = {}) => { const made = figureSvgWith(outfitSvgLoaded, { ...me, ink: "#15110f", paper: "#f4ead6", size: 430, seed: "word", ...o }); return keep(made.svg, tall * (made.grow || 1)); };

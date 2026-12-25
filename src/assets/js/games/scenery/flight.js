@@ -84,9 +84,10 @@ export function createKeeper(figureOf, { view = "front", crop = "whole", came = 
     if (Math.abs(size - px) > 1) { kept.clear(); px = size; }
     let f = kept.get(face); if (f) return f.ready ? f : null;
     f = { ready: false }; kept.set(face, f);
-    const made = figureOf({ view, crop, face, pose: "sit" }); if (!made) return null; const im = new Image(), k = size / made.box[3];
+    /* The whole figure from the front is the player's own body, in a frame that holds every build and what it wears (og/figure.js). It is mostly room, so it is kept taller, and the body stands as tall as the old figure sat. */
+    const made = figureOf({ view, crop, face, pose: "sit", ...(view === "front" && crop === "whole" ? { frame: true } : {}) }); if (!made) return null; const framed = !!made.grow, im = new Image(), k = (size * (made.grow || 1)) / made.box[3];
     /* Room over the head and at the sides for a tall hat, antlers, or a flag. */
-    const [bx, by, bw, bh] = crop === "whole" ? [made.box[0] - 50, made.box[1] - 90, made.box[2] + 100, made.box[3] + 90] : made.box, svg = made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.ceil(bw * k)}" height="${Math.ceil(bh * k)}"`);
+    const [bx, by, bw, bh] = crop === "whole" && !framed ? [made.box[0] - 50, made.box[1] - 90, made.box[2] + 100, made.box[3] + 90] : made.box, svg = made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.ceil(bw * k)}" height="${Math.ceil(bh * k)}"`);
     im.onload = () => { const mk = (fill) => { const o = canvas(bw * k, bh * k), q = o.getContext("2d"); q.drawImage(im, 0, 0, o.width, o.height); if (fill) { q.globalCompositeOperation = "source-in"; q.fillStyle = fill; q.fillRect(0, 0, o.width, o.height); } return o; }; Object.assign(f, { ready: true, made: new Map(), pic: mk(), rim: mk("#ffd9a0"), cool: mk("#9fc0ff"), w: bw * k, h: bh * k, fx: (made.points.feet[0] - bx) * k, fy: (made.points.feet[1] - by) * k }); if (came) came(); };
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     return null;
