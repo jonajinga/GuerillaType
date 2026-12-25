@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (game capitals): a capital is a capital in every game (2026-12-25)
+
+- Fireworks and All Hands showed capitals and took small letters; every other game asked for the capital, and none followed Ignore capitalization. One rule now, `games/letters.js`: a capital shown is typed as a capital, unless the person has Ignore capitalization on, and then either will do.
+- A round in which the setting let a small letter pass goes on no board, and says so. Boss raid and Tug of War ask for capitals whatever the setting says, and the account service judges a round by its capitals, as it did. Ciphers takes either: its capitals are the cipher's own.
+- All Hands: a small letter for the capital that begins an order is a wrong key, where it would have done nothing and said nothing.
+- The gate `game-typing` types the other case in every game, with the setting off and on.
+
 ## Release tba (game typing): Backspace takes out the mistake (2026-12-25)
 
 - The owner's report: how a mistake is put right differed from game to game. In seven games Backspace after a wrong key took away a right letter, since the wrong key had never been typed; in Keep the Fire it let the whole word go; in Fireworks and Typing Golf the right key did nothing until Backspace.
