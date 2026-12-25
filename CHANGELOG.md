@@ -7,6 +7,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The owner: "when i race a leaderboard entry and that entry beats me it stops the test in the middle of my typing". A timed run's text is the words its typist had time for, so their cursor reaches its end at the bell, and the race ran under the same clock. `share/ghost.js` now makes a race of a timed run a race over the text, with no clock; the run saved is one of so many words.
 - A shared run without its keystrokes has no cursor to race and stays the timed test it was. Typing Race and live races are not touched.
 - check-share-page, J, types slower than a run of five seconds and goes on past its end.
+- The camp: the gap in the board's G is a piece of the mark's own (`keys`), and stayed ink on an orangutan. It takes the hair's color (`foot/mine.js`).
 
 ## Release 966: five more places for Fireworks (2026-12-25)
 
