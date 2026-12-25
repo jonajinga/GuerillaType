@@ -340,9 +340,13 @@ console.log("\nD. The default picture (23 November 2026)");
   chk(S.buildSummary({ id: ids[0], preferences: {} }).pic === D.defaultPicture(ids[0]), "a public summary carries the default for a profile that never chose");
   chk(!("pic" in S.buildSummary({ id: ids[0], preferences: { picture: "" } })), "and none for a profile that chose No picture");
   const Y = (await mod("src/_data/pictureChoices.js")).default.youDefault;
-  chk(JSON.stringify(Y.ids) === JSON.stringify(D.DEFAULT_PICTURE_BANDS) && Y.colors.every((c, i) => c === P.bandanaById(Y.ids[i]).color), "the early script's copy has the same bandanas and colors");
-  const early = Y.svg.split(Y.band).join(Y.colors[2]);
-  chk(early.includes(Y.colors[2]) && !/#BAND|data-part/.test(early) && /fill="var\(--pic-ink/.test(early), "and draws the head in the theme's ink and the bandana's color");
+  /* The early script draws only what it can draw right: the mark's own
+     gorilla for a browser with nothing stored. A stored profile's picture
+     is the kept one, and nothing changes in a page already drawn. */
+  chk(Object.keys(Y).join() === "svg" && !/data-part|#[0-9A-Fa-f]{6}/.test(Y.svg) && /fill="var\(--pic-ink/.test(Y.svg), "the early script's copy is the mark's own gorilla, in the theme's ink, with no color of its own");
+  const early = read("src/_includes/partials/nav/you-early.njk");
+  chk(/if \(!a\) d\.documentElement\.setAttribute\("data-you-new", ""\)/.test(early) && /if \(!ok && !none && !a\)/.test(early) && !/Y\.ids|Y\.colors/.test(early), "it marks a page begun with nothing stored, and draws the default for that page alone");
+  chk(/data-you-new/.test(read("src/assets/js/social/my-picture.js")) && /data-you-new|beganNew/.test(read("src/assets/js/social/you-button.js")), "and a page begun so keeps its picture until the next page");
 }
 
 console.log("\nT. The tabs (release 259)");

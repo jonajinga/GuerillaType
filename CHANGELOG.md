@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the same person everywhere, and no change in a drawn page (2026-12-25)
+
+- Release 977 met the coordinating session's decisions on the seed in all but three places, which this mends. No drawing changes, and no pinned seed moves.
+- No swap after a page is drawn. A first visit shows the mark's own gorilla, since a browser with nothing stored has no seed that holds still. When the profile was first stored, in that same page, the header became the seeded person. Now the early script marks such a page (`html[data-you-new]`), and `social/my-picture.js` and `social/you-button.js` keep the picture the page began with until the next page; the seeded picture is drawn and kept meanwhile, so the next page shows it from its first paint. A picture chosen on that page still shows at once.
+- The early script draws only what it can draw right. With a profile stored and no kept drawing, it drew the gorilla in the profile's bandana and the module then put the character and face right. It now leaves the icon, and the picture comes after load in the same box, as a chosen picture with nothing kept always did. Its data lost the eight colors it no longer needs.
+- A guest in a live race has the letter again. In 977 the seat was seeded from the given name, while at home the guest is the picture their own browser draws: two people. Sending a guest's own picture to the room is a decision about what a signed-out person sends, and is left for the owner. The public line of 977 no longer names a guest.
+- One list of pins for both. The account service's test reads `scripts/lib/seed-pins.json`, the list `pictures` holds, and draws every seed on it.
+- The weights stand as shipped (gorilla 2, the two females 1 each, the two orangutans 1 each, chimpanzee 2), which the coordinating session may yet change to equal lots; that would move people a second time, so it is asked before it is done.
+- `you-picture` holds that a drawn page keeps its picture when the profile is stored; `pictures` holds the early script's rule.
+
 ## Release 978: Race now starts at once (2026-12-25)
 
 - Found by the walk for the racing plan: a visitor's Race now reached its first key in 3.9 s and a signed-in person's in 15.2 s. A signed-in race waited 10 s for another person (`WAIT_MS`, `live/now.ts`), then counted 5 (`COUNTDOWN_MS`), though recordings filled its seats from the start.
