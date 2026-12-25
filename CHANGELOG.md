@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## One record of a look, one order of layers, one call (2026-12-25)
+
+- Release 2 of `plans/avatar-engine.md`, its first half. Nothing a visitor sees, and no pinned drawing moves.
+- `lib/og/look.js`: everything a picture of a person shows, as one short value: `l1~<picture>~<body>~<worn>~<flag>`. The body's value is carried whole and read only by its own module, so a later version of a body passes through untouched. A value this build cannot read is nothing, never half of what somebody chose. What is earned (a rank, ribbons), the plate, the keyboard, and the room stay with their own modules for now; the version says which parts a value has.
+- `drawLook(artOf, look, { surface, size })` is the one call: the round picture, the person's own body, or the figure that acts in the games. It hands each to the module that draws it today, so the result is the same to the byte; `look` proves that for 342 pictures, the body, and four views of the figure.
+- `lib/og/layers.js` is the one order of layers, back to front, as data. `outfit-core.js` lays the frame, the face, the hat, and the neck down by it, where the order was written out in code. `art-pins` held every drawing through the change.
+- `lookLabel` gives a look its spoken name as a list: the picture's name, then each thing worn.
+- No page calls the one call yet. The pages that draw a person (`social/person.js`, `social/you-button.js`) are being changed by the session that builds the body; they move to the one call after its release joins, and the picture at an address (release 3) is the first to use it.
+
 ## Release tba: Surprise me (2026-12-25)
 
 - Release 1b of `plans/avatar-engine.md`: the seed made into a pleasure. Your picture has an icon button at the corner of the preview. One press gives another character, another face, and another bandana than the picture has now, from the free choices on the page, and saves it as any choice is. The preview answers with a short spring, still with motion off.

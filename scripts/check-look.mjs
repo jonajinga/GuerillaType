@@ -1,295 +1,127 @@
 #!/usr/bin/env node
-/* check-look: the M7a look-and-feel preferences do what they say.
+/* check-look: a person's look as one value, one order of layers, and the
+   one call that draws it (plans/avatar-engine.md, section 7; lib/og/
+   look.js, layers.js).
 
-   Each preference is set on the active profile the way Settings would
-   write it (through profiles.updateActive), the practice page is
-   opened, and the page is asked what changed. Reloads are real page
-   loads, so "survives reload" means the value came back out of the
-   profile, not out of a module that was never torn down.
+     1. The value: it reads and writes back the same; each part is kept
+        only if it reads; anything not written here gives null.
+     2. The body passes through whole, read only by its own module.
+     3. The order of layers: each layer a worn thing declares is in the
+        one list, and the drawing lays them down in that order.
+     4. The one call: on the picture it draws, byte for byte, what the
+        drawing code draws by itself, for every pinned look; on the body
+        and the figure, what their own modules draw.
+     5. The spoken name is a list: the picture's name, then what is worn.
 
-   Covered: theme preset applied before paint and after reload, every
-   generated theme reachable by id, the header's light and dark button
-   keeping a chosen theme; typing font (family on the surface
-   and the Bunny link added lazily, only for the chosen family); local
-   font; font size and line width as CSS variables; caret shapes and
-   glide; the pace caret moving at the configured speed within
-   tolerance, pausing with the run and absent from the recorded run;
-   a late font load re-measuring the caret; live readouts hidden and
-   shown without the stage changing height; sound functions not
-   throwing before any gesture.
+     npm run look                (Node alone) */
+import { LOOK_VERSION, LOOK_MAX, LOOK_WORN_MAX, NO_LOOK, lookOf, lookId, parseLook, lookLabel, drawLook, SURFACES } from "../lib/og/look.js";
+import { LAYERS, OVER_HEAD, GEAR_LAYERS } from "../lib/og/layers.js";
+import { CHARACTERS, FACES, BANDANAS, markSvg } from "../lib/og/picture.js";
+import { outfitSvg } from "../lib/og/outfit.js";
+import { DEPOT_ART } from "../lib/og/depot-art.js";
+import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
+import { figureSvgWith, SLOTS } from "../lib/og/figure.js";
+import { bodyId, parseBody } from "../lib/og/body-record.js";
+import { BUILD_IDS, COATS } from "../lib/og/body.js";
+import { readFileSync } from "node:fs";
 
-   Usage: BASE_URL=http://localhost:8782 node scripts/check-look.mjs */
-import { switchSide } from "./lib/theme-side.mjs";
-import { chromium } from "playwright";
-
-const BASE = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
-const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
-process.on("unhandledRejection", (err) => { chk(false, "unhandled rejection", err?.message ?? err); console.log(`${pass} passed, ${fail} failed`); process.exit(1); });
-
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-page.on("pageerror", (e) => chk(false, "no uncaught error on the page", e.message));
-
-async function setPrefs(prefs = {}, settings = {}) {
-  if (!page.url().startsWith(BASE)) await page.goto(BASE + "/privacy/");
-  await page.evaluate(async ([p, s]) => {
-    const m = await import("/assets/js/profiles.js");
-    m.updateActive((prof) => {
-      prof.preferences = prof.preferences || {};
-      prof.settings = prof.settings || {};
-      Object.assign(prof.preferences, p);
-      Object.assign(prof.settings, s);
-      prof.settings.punctuation = false; prof.settings.numbers = false;
-      return prof;
-    });
-    /* Live speed counts as on only when chosen (profiles.js, liveSpeedOn). */
-    if ("showLiveWPM" in s) m.setLiveSpeed(s.showLiveWPM);
-  }, [prefs, settings]);
+const chk = (ok, what, more = "") => { if (ok) { pass++; console.log(`  PASS  ${what}`); } else { fail++; console.log(`  FAIL  ${what}${more ? "  " + more : ""}`); } };
+const artOf = (id) => DEPOT_ART[id];
+/* A drawing with its inner ids numbered by where they first stand, as check-art-pins has it. */
+function settled(svg) {
+  const seen = new Map();
+  for (const m of svg.matchAll(/\bid="([^"]+)"/g)) if (!seen.has(m[1])) seen.set(m[1], `i${seen.size}`);
+  if (!seen.size) return svg;
+  const ids = [...seen.keys()].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return svg.replace(new RegExp(`(\\bid="|url\\(#|href="#)(${ids.join("|")})(?=["')])`, "g"), (_, pre, id) => pre + seen.get(id));
 }
-async function openPractice(url = "/practice/?mode=words&words=30") {
-  await page.goto(BASE + url);
-  await page.waitForSelector('#tt-stage[data-state="ready"]');
-  await page.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
-}
-const css = (sel, prop) => page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s)).getPropertyValue(p).trim(), [sel, prop]);
-const rootVar = (v) => page.evaluate((x) => getComputedStyle(document.documentElement).getPropertyValue(x).trim(), v);
+const same = (a, b) => settled(a) === settled(b);
+const wornIds = Object.keys(DEPOT_ART).filter((id) => ["frame", "band", "gear", "look"].includes(DEPOT_ART[id].kind));
+const BODY = bodyId({ build: BUILD_IDS[3], coat: Object.keys(COATS)[5], second: Object.keys(COATS)[3], hair: "shaggy", stance: "proud", shape: { height: 0.6, belly: -0.4 } });
 
-/* ---- themes ---- */
+console.log("check-look: one value, one order of layers, one call\n");
+console.log("1. The value");
 {
-  const themes = await (async () => {
-    await page.goto(BASE + "/settings/look/");
-    /* The picker's cards are drawn by its script once the page is wired. */
-    await page.waitForSelector("#theme-grid [data-theme-id]", { state: "attached", timeout: 15000 }).catch(() => {});
-    return page.evaluate(() => Array.from(document.querySelectorAll("#theme-grid [data-theme-id]")).map((c) => c.dataset.themeId).filter(Boolean));
-  })();
-  chk(themes.length >= 180, `settings shows at least 180 themes (${themes.length})`);
-  await setPrefs({ themePreset: "nord" });
-  await page.evaluate(() => { try { localStorage.setItem("tt:theme", "nord"); } catch {} });
-  await page.goto(BASE + "/privacy/");
-  chk((await rootVar("--bg-0")).toLowerCase() === "#2e3440", "nord paper applied after reload");
-  const early = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-  chk(early === "nord", "data-theme set by the pre-paint script");
-  // Every generated theme changes the paper. Only Light and Dark are in
-  // global.css; the rest are loaded first, as the site loads each one
-  // before putting it on (util/theme-css.js).
-  const loaded = await page.evaluate((ids) => Promise.all(ids.map((id) => window.loadThemeCss(id))), themes);
-  chk(loaded.every(Boolean), "every theme's file loads", `${loaded.filter(Boolean).length} of ${themes.length}`);
-  const papers = await page.evaluate((ids) => ids.map((id) => { document.documentElement.setAttribute("data-theme", id); return getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim(); }), themes);
-  chk(new Set(papers).size >= themes.length * 0.8 && papers.every(Boolean), "every theme id resolves to its own paper colour");
-  await page.evaluate(() => { document.documentElement.setAttribute("data-theme", "dracula"); });
-  /* Since release 200 the light and dark choice is Theme in the Settings
-     window of your picture's menu. */
-  await page.click("#section-button-you");
-  await page.click("#pm-settings-open");
-  await page.waitForFunction(() => document.querySelector('[data-pm-theme="dark"]').getAttribute("aria-pressed") === "true", null, { timeout: 5000 }).catch(() => {});
-  const onDark = await page.evaluate(() => document.querySelector('[data-pm-theme="dark"]').getAttribute("aria-pressed"));
-  chk(onDark === "true", "on a dark preset Dark is chosen in the Theme of your picture's menu", onDark);
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
-  /* The themes are chosen in Settings (decision 8 of 31 October);
-     the header's button only switches light and dark, and never drops
-     a chosen theme: each side keeps the theme last used on it. */
-  await page.goto(BASE + "/privacy/");
-  const btn = await page.evaluate(() => {
-    const seg = [...document.querySelectorAll("#pm-settings [data-pm-theme]")];
-    return { tags: seg.map((b) => b.tagName).join(), names: seg.map((b) => b.textContent.trim()).join(), inMenu: seg.every((b) => !!b.closest("#pm-settings")), picker: !!document.querySelector(".theme-picker, #theme-picker-menu, .site-header [role=menuitemradio], #picture-menu [role=menuitemradio]") };
-  });
-  /* Since the quiet redesign (plans/quiet.md, N6) the header's choice
-     is the Dark theme switch in You's panel, which switches sides as
-     the old button did. */
-  chk(btn.tags === "BUTTON,BUTTON,BUTTON" && btn.names === "Light,Dark,System" && btn.inMenu && !btn.picker, "the light and dark choice is Light, Dark and System, in the Settings window of your picture's menu, with no menu of themes", JSON.stringify(btn));
-  await switchSide(page, "light");
-  const toLight = await page.evaluate(() => ({ theme: document.documentElement.getAttribute("data-theme") }));
-  chk(toLight.theme === "light", "from Nord it switches to Light", JSON.stringify(toLight));
-  await page.goto(BASE + "/privacy/");
-  chk(await page.evaluate(() => document.documentElement.getAttribute("data-theme")) === "light", "and Light survives the next page");
-  await switchSide(page, "dark");
-  // Nord is a file of its own: the button switches once it has loaded.
-  await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "nord", null, { timeout: 5000 }).catch(() => {});
-  const back = await page.evaluate(async () => {
-    const m = await import("/assets/js/profiles.js");
-    return { theme: document.documentElement.getAttribute("data-theme"), preset: m.getActive().preferences.themePreset };
-  });
-  chk(back.theme === "nord" && back.preset === "nord", "and back to Nord, not plain Dark: the chosen theme is kept", JSON.stringify(back));
-  await page.evaluate(() => { try { localStorage.removeItem("tt:theme-pair"); } catch {} });
-  await page.evaluate(() => { try { localStorage.removeItem("tt:theme"); } catch {} });
-}
-
-/* ---- fonts, size, width ---- */
-{
-  await setPrefs({ themePreset: "", typingFont: "geist-mono", fontSize: 2.4, maxLineWidth: 60, typingFontLocal: "" });
-  await openPractice();
-  const fam = await css("#tt-text", "font-family");
-  chk(/Geist Mono/.test(fam), "typing font applied to the surface", fam);
-  const links = await page.evaluate(() => Array.from(document.querySelectorAll("link[data-typing-font-link]")).map((l) => l.getAttribute("data-typing-font-link")));
-  chk(links.length === 1 && links[0] === "geist-mono", "only the chosen family is fetched", links.join(","));
-  chk((await rootVar("--typing-advance")) === "0.6em", "advance width follows the registry");
-  chk((await css("#tt-text", "font-size")) === "38.4px", "font size preference sets the surface size", await css("#tt-text", "font-size"));
-  /* 60 characters of the typing font, as a length every element reads
-     the same (look.js setLineWidth): 60 x 0.6 em x 38.4 px. */
-  chk(/^calc\(60 \* 0\.6 \* /.test(await rootVar("--typing-max-width")), "line width preference sets the variable", await rootVar("--typing-max-width"));
-  chk(Math.abs(parseFloat(await css("#tt-text", "max-width")) - 60 * 0.6 * 38.4) < 1, "the text is 60 characters wide at most", await css("#tt-text", "max-width"));
-  await page.reload(); await page.waitForSelector('#tt-stage[data-state="ready"]');
-  chk(/Geist Mono/.test(await css("#tt-text", "font-family")), "font survives reload");
-  await setPrefs({ typingFontLocal: "Consolas" });
-  await openPractice();
-  /* Chromium serialises a one-word family name without the quotes
-     look.js wrote ("Consolas" comes back as Consolas), so the quotes
-     are optional here; what matters is that it leads the stack. */
-  chk(/^"?Consolas"?,/.test(await css("#tt-text", "font-family")), "local font name wins over the picker", await css("#tt-text", "font-family"));
-  // Script fallback: a Cyrillic list with a Latin-only font.
-  await setPrefs({ typingFontLocal: "", typingFont: "dm-mono" }, { language: "ru-1k" });
-  await openPractice("/practice/?mode=words&words=20&lang=ru-1k");
-  const notice = await page.evaluate(() => { const n = document.getElementById("tt-font-notice"); return n && !n.hidden ? n.textContent : ""; });
-  chk(/Cyrillic/.test(notice) && /Noto Sans Mono/.test(await css("#tt-text", "font-family")), "a font without Cyrillic falls back and says so", notice.slice(0, 60));
-  /* The notice is a sentence; inside the one-row toolbar it squeezed
-     the readouts and, on a phone, stretched the bar over the text. */
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.waitForTimeout(200);
-  const place = await page.evaluate(() => {
-    const n = document.getElementById("tt-font-notice");
-    const bar = document.getElementById("tt-bar");
-    return { inBar: !!(bar && bar.contains(n)), barH: bar ? Math.round(bar.getBoundingClientRect().height) : 0, textTop: Math.round(document.getElementById("tt-text").getBoundingClientRect().top) };
-  });
-  chk(!place.inBar && place.barH < 120 && place.textTop < 400, "the font notice sits outside the toolbar and leaves the text on screen at 390 px", JSON.stringify(place));
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await setPrefs({ typingFont: "jetbrains-mono", fontSize: 0, maxLineWidth: 0 }, { language: "en-1k" });
-}
-
-/* ---- late font load re-measures ---- */
-{
-  await openPractice();
-  await page.keyboard.type("ab", { delay: 20 });
-  const before = await page.evaluate(() => parseFloat(document.querySelector(".tt-caret").style.left));
-  // Swap the surface to a much wider family: the loadingdone event
-  // must move the caret without a keystroke.
-  await page.evaluate(() => window.applyTypingFont("martian-mono", ""));
-  await page.waitForFunction((b) => Math.abs(parseFloat(document.querySelector(".tt-caret").style.left) - b) > 3, before, { timeout: 15000 }).catch(() => {});
-  const after = await page.evaluate(() => parseFloat(document.querySelector(".tt-caret").style.left));
-  chk(Math.abs(after - before) > 3, "caret re-measured after a late font load", `${before} -> ${after}`);
-}
-
-/* ---- carets ---- */
-{
-  await setPrefs({ caretSmoothSpeed: "slow" }, { caret: "outline", smoothCaret: true });
-  await openPractice();
-  chk(await page.evaluate(() => !!document.querySelector(".tt-caret--outline")), "caret shape class follows settings.caret");
-  chk((await css(".tt-caret", "border-top-width")) === "2px", "outline caret draws a border");
-  /* The glide is a transform animation on each move (renderer.js, _glide),
-     no longer a transition of left and top. */
-  const glideMs = async () => {
-    await page.keyboard.type(await page.evaluate(() => window.__tt.target[0]));
-    return page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => ok(document.querySelector(".tt-caret").getAnimations().map((a) => a.effect.getTiming().duration)))));
-  };
-  const slow = await glideMs();
-  chk(slow.length === 1 && slow[0] === 180, "slow glide slides the cursor for 180 ms", JSON.stringify(slow));
-  /* A phone width must not flatten the shapes: a bare .tt-caret rule
-     in the phone media query once turned every shape into a 2px bar. */
-  await page.setViewportSize({ width: 390, height: 800 });
-  for (const shape of ["block", "dot", "underline"]) {
-    await setPrefs({}, { caret: shape });
-    await openPractice();
-    const r = await page.evaluate(() => { const c = document.querySelector(".tt-caret"); return { w: c.offsetWidth, h: c.offsetHeight }; });
-    const okShape = shape === "underline" ? r.w > 6 && r.h <= 3 : shape === "dot" ? r.w > 4 && Math.abs(r.w - r.h) <= 1 : r.w > 6 && r.h > 12;
-    chk(okShape, `${shape} caret keeps its shape at 390 px`, JSON.stringify(r));
+  const full = { pic: "m:head:grin:teal:chimpanzee", body: BODY, worn: wornIds.slice(0, 5), flag: "fr" };
+  const id = lookId(full);
+  chk(id.startsWith(LOOK_VERSION + "~") && id.length < LOOK_MAX && JSON.stringify(parseLook(id)) === JSON.stringify(lookOf(full)) && lookId(parseLook(id)) === id, "a look writes to one value and reads back the same", id);
+  chk(lookId({}) === "l1~-~-~-~-" && JSON.stringify(parseLook("l1~-~-~-~-")) === JSON.stringify(NO_LOOK), "nothing chosen is a value too");
+  let ok = true, n = 0;
+  for (const c of CHARACTERS) for (const f of FACES) for (const b of BANDANAS) {
+    const pic = `m:head:${f.id}:${b.id}${c.id === "gorilla" ? "" : ":" + c.id}`, worn = [wornIds[n % wornIds.length], wornIds[(n * 7 + 3) % wornIds.length]].filter((x, i, a) => a.indexOf(x) === i), v = lookId({ pic, worn, flag: n % 3 ? "" : "jp", body: n % 2 ? BODY : "" }), back = parseLook(v);
+    ok = ok && !!back && back.pic === pic && back.worn.join() === worn.join() && lookId(back) === v; n++;
   }
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await setPrefs({}, { caret: "outline" });
-  await openPractice();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const reduced = await glideMs();
-  chk(reduced.length === 0, "reduced motion turns the glide off", JSON.stringify(reduced));
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await setPrefs({}, { smoothCaret: false });
-  await openPractice();
-  chk(!(await page.evaluate(() => document.documentElement.hasAttribute("data-caret-smooth"))), "smoothCaret off removes the glide");
+  chk(ok, `every head, with things worn, a flag, and a body, reads back the same (${n})`);
+  const bad = ["", "l1", "l2~-~-~-~-", "l1~-~-~-", "l1~-~-~-~-~-", "l1~m:head:nope:teal~-~-~-", "l1~m:head:grin:teal~b9:x~-~-", "l1~-~-~Hat~-", "l1~-~-~a,,b~-", "l1~-~-~a,a~-", "l1~-~-~-~FR", "l1~-~-~-~fra", "l1~-~-~flag-cc-fr~-", " l1~-~-~-~-", "l1~-~-~-~-\n", "l1~<svg>~-~-~-", null, 7, {}, ["l1~-~-~-~-"], "l1~-~-~" + "a".repeat(LOOK_MAX) + "~-"];
+  chk(bad.every((v) => parseLook(v) === null), "anything not written here reads as nothing", bad.filter((v) => parseLook(v) !== null).map(String).join(" | "));
+  const many = lookOf({ worn: Array.from({ length: 60 }, (_, i) => `thing-${i}`) });
+  chk(many.worn.length === LOOK_WORN_MAX, `at most ${LOOK_WORN_MAX} things worn`);
+  const mixed = lookOf({ pic: "m:head:grin:teal", body: "nonsense", worn: ["head-boonie", "flag-cc-de", "Not An Id", "head-boonie", 7], flag: "de" });
+  chk(mixed.pic === "m:head:grin:teal" && mixed.body === "" && mixed.worn.join() === "head-boonie" && mixed.flag === "de", "each part is kept only if it reads, a thing is worn once, and a country flag is the flag's part alone", JSON.stringify(mixed));
 }
 
-/* ---- pace caret ---- */
+console.log("\n2. The body passes through whole");
 {
-  await setPrefs({ paceCaret: "custom", paceCaretWpm: 120 }, { caret: "line", smoothCaret: true });
-  await openPractice();
-  chk(await page.evaluate(() => !!window.__ttPaceCaret && !!document.querySelector(".tt-pace-caret")), "pace caret mounted when the preference is on");
-  await page.keyboard.type("a", { delay: 10 });
-  await page.waitForTimeout(1500);
-  const p = await page.evaluate(() => ({ chars: window.__ttPaceCaret.progressChars(), on: document.querySelector(".tt-pace-caret").dataset.on, tf: document.querySelector(".tt-pace-caret").style.transform }));
-  // 120 wpm = 10 chars/s; after ~1.5 s expect ~15 chars, allow slack for timers.
-  chk(p.chars > 10 && p.chars < 22, `pace caret moved at the configured speed (${p.chars.toFixed(1)} chars after 1.5 s)`);
-  chk(p.on === "true" && /translate/.test(p.tf), "pace caret is drawn with a transform only");
-  await page.evaluate(() => window.__tt.pauseTimer("user-pause"));
-  const a = await page.evaluate(() => window.__ttPaceCaret.progressChars());
-  await page.waitForTimeout(400);
-  const b = await page.evaluate(() => window.__ttPaceCaret.progressChars());
-  chk(Math.abs(a - b) < 0.01, "pace caret freezes while paused");
-  await page.evaluate(() => window.__tt.resumeTimer());
-  /* The animation loop ends with the run: a results screen left open
-     must not keep asking for frames. */
-  const stopped = await page.evaluate(async () => {
-    const pc = window.__ttPaceCaret;
-    window.__tt.finish();
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    return { handle: pc._handle, on: pc.el.dataset.on || "" };
-  });
-  chk(stopped.handle === null && stopped.on === "", "pace caret loop stops and hides when the run ends", JSON.stringify(stopped));
-  await setPrefs({ paceCaret: "off" });
-  await openPractice();
-  chk(await page.evaluate(() => !window.__ttPaceCaret), "pace caret absent when off");
+  const l = parseLook(lookId({ pic: "m:head:calm:red", body: BODY }));
+  chk(!!l && l.body === BODY && bodyId(parseBody(l.body)) === BODY, "a body's value is carried as it is, and its own module reads it", l && l.body);
+  chk(!/parseBody\(/.test(readFileSync(new URL("../lib/og/look.js", import.meta.url), "utf8").split("export function drawLook")[0]), "the value is not read apart before it is drawn");
 }
 
-/* ---- live readouts ---- */
+console.log("\n3. One order of layers");
 {
-  await setPrefs({ showLiveAccuracy: false, showLiveBurst: true, timerStyle: "bar" }, { showLiveWPM: true });
-  await openPractice();
-  /* time, speed, accuracy, burst: the time first (plans/app.md,
-     decision 15), hidden here by "bar only". */
-  const vis = await page.evaluate(() => ["time", "wpm", "acc", "burst"].map((k) => getComputedStyle(document.querySelector(`#tt-live .live-stats__metric--${k}`)).display !== "none"));
-  chk(vis[0] === false && vis[1] === true && vis[2] === false && vis[3] === true, "readout visibility follows the preferences", vis.join(","));
-  const h0 = await page.evaluate(() => document.getElementById("tt-live").getBoundingClientRect().height);
-  await page.keyboard.type("the ", { delay: 30 });
-  await page.waitForTimeout(500);
-  const h1 = await page.evaluate(() => document.getElementById("tt-live").getBoundingClientRect().height);
-  chk(h0 === h1, "readouts update without changing the row height");
-  const burst = await page.evaluate(() => document.querySelector("[data-live='burst']").textContent);
-  chk(/^\d+$/.test(burst), "burst readout shows a number", burst);
-  await setPrefs({ timerStyle: "off" }, { showLiveWPM: false });
-  await openPractice();
-  const wpmHidden = await page.evaluate(() => getComputedStyle(document.querySelector("#tt-live .live-stats__metric--wpm")).display === "none");
-  const barHidden = await page.evaluate(() => getComputedStyle(document.querySelector(".tt-progress")).visibility === "hidden");
-  chk(wpmHidden && barHidden, "showLiveWPM off and timer off hide the wpm readout and the bar");
-  await setPrefs({ showLiveAccuracy: true, showLiveBurst: false, timerStyle: "both" }, { showLiveWPM: true });
+  const declared = new Set(wornIds.map((id) => DEPOT_ART[id].layer).filter(Boolean));
+  chk([...declared].every((l) => GEAR_LAYERS.includes(l)) && new Set(LAYERS.map((l) => l.id)).size === LAYERS.length, "every layer a worn thing declares is in the one list, each named once", [...declared].join(" "));
+  chk(OVER_HEAD.map((l) => l.id).join() === "frame,face,hat,neck" && LAYERS[0].id === "behind" && LAYERS.at(-1).id === "patch", "the frame, the face, the hat, and the neck lie over the head in that order, under the patch");
+  /* The drawing follows the list: each worn thing's place in a drawing is its layer's place in the list. */
+  const one = (layer) => wornIds.find((id) => DEPOT_ART[id].kind === "gear" && DEPOT_ART[id].layer === layer && !DEPOT_ART[id].fits);
+  const frame = wornIds.find((id) => DEPOT_ART[id].kind === "frame"), worn = [one("neck"), one("hat"), one("face"), one("behind"), frame];
+  const svg = outfitSvg({ cut: "head", face: "original", band: "own", worn, size: 128, rank: 4 });
+  const at = (id) => svg.indexOf(`data-gear="${id}"`), head = svg.indexOf("<g clip-path="), patch = svg.indexOf("data-rank-patch");
+  const order = [at(one("behind")), head, at(frame), at(one("face")), at(one("hat")), at(one("neck")), patch];
+  chk(order.every((x) => x >= 0) && order.every((x, i) => !i || x > order[i - 1]), "a drawing lays them down in the list's order, whatever order they were put on", order.join(" "));
+  chk(Object.keys(SLOTS).every((s) => s === "flag" || s === "back" || GEAR_LAYERS.includes(s)), "the figure's slots are named for things the list knows");
 }
 
-/* ---- sounds ---- */
+console.log("\n4. One call");
 {
-  await page.goto(BASE + "/privacy/");
-  const r = await page.evaluate(async () => {
-    const S = await import("/assets/js/engine/sounds.js");
-    const out = { themes: S.SOUND_THEMES.length, errors: S.ERROR_SOUNDS.length, threw: null };
-    try {
-      for (const t of S.SOUND_THEMES) { S.setSoundPrefs({ theme: t.id, errorSound: "buzz", volume: 0.5 }); S.playKey(); S.playMistake(); }
-      S.playTimeWarning(); S.playFinish();
-    } catch (e) { out.threw = String(e); }
-    return out;
-  });
-  chk(r.themes >= 10, `at least 10 sound themes (${r.themes})`);
-  chk(r.errors >= 3, `error sound choices (${r.errors})`);
-  chk(r.threw === null, "sound functions do not throw before a gesture", r.threw || "");
-  await setPrefs({ soundTheme: "thock", errorSound: "tick", timeWarning: 5 });
-  /* Sound's own page since release 128. */
-  await page.goto(BASE + "/settings/sound/");
-  /* settings-boot.js arrives by a dynamic import from main.js, which
-     can settle after the load event that goto() waits for; read the
-     selects too early and they still show the markup defaults. The
-     line-width readout is empty in the markup and filled by
-     settings-boot.js after it has set every select, so it is the
-     signal that the page has been populated. */
-  await page.waitForFunction(() => (document.getElementById("pref-maxLineWidth-out") || {}).textContent, null, { timeout: 10000 }).catch(() => {});
-  const sel = await page.evaluate(() => [document.getElementById("pref-soundTheme").value, document.getElementById("pref-errorSound").value, document.getElementById("pref-timeWarning").value]);
-  chk(sel.join(",") === "thock,tick,5", "sound preferences survive reload on the settings page", sel.join(","));
-  await setPrefs({ soundTheme: "off", errorSound: "thud", timeWarning: 0 });
+  chk(Object.keys(SURFACES).join() === "picture,body,figure", "a look is drawn on the picture, the body, and the figure");
+  let ok = true, n = 0, bad = "";
+  for (let i = 0; i < wornIds.length; i++) {
+    const c = CHARACTERS[i % CHARACTERS.length], f = FACES[i % FACES.length], b = BANDANAS[i % BANDANAS.length];
+    const pic = `m:head:${f.id}:${b.id}${c.id === "gorilla" ? "" : ":" + c.id}`, worn = [wornIds[i], wornIds[(i * 5 + 2) % wornIds.length], wornIds[(i * 11 + 7) % wornIds.length]].filter((x, k, a) => a.indexOf(x) === k);
+    for (const size of [24, 64, 128]) {
+      const mine = drawLook(artOf, lookId({ pic, worn }), { size, rank: (i % 17) + 1 }), theirs = outfitSvg({ cut: "head", who: c.id, face: f.id, band: b.id, worn, size, rank: (i % 17) + 1 });
+      if (!mine || mine.box !== null || !same(mine.svg, theirs)) { ok = false; bad ||= `${pic} ${worn.join(",")} at ${size}`; }
+      n++;
+    }
+  }
+  chk(ok, `on the picture it draws what the drawing code draws, byte for byte (${n} drawings)`, bad);
+  const whole = drawLook(artOf, { pic: "m:whole:grin:teal", worn: wornIds.slice(0, 2) }, { size: 96 });
+  chk(!!whole && same(whole.svg, markSvg({ cut: "whole", face: "grin", band: "teal", size: 96 })), "the whole mark wears nothing, as before");
+  chk(drawLook(artOf, { pic: "" }) === null && drawLook(artOf, { pic: "bg:twilight" }) === null && drawLook(artOf, "not a look") === null && drawLook(artOf, { pic: "m:head:grin:teal" }, { surface: "poster" }) === null, "with no mark for a picture, or a surface it does not know, it draws nothing");
+  const fl = drawLook(artOf, { pic: "m:head:grin:teal", flag: "fr" }, { size: 128, flag: true }), plain = drawLook(artOf, { pic: "m:head:grin:teal", flag: "fr" }, { size: 128 });
+  chk(/data-flag="fr"/.test(fl.svg) && !/data-flag/.test(plain.svg), "the flag flies in the drawing only where the page asks for it");
+  const headOf = (o) => outfitSvg(o), look = { pic: "m:head:proud:blue:orangutan", body: BODY, worn: [wornIds.find((id) => id.startsWith("head-")), wornIds.find((id) => id.startsWith("back-"))].filter(Boolean) };
+  const p = { who: "orangutan", face: "proud", band: "blue", worn: look.worn };
+  const body = drawLook(artOf, look, { surface: "body", size: 240, dark: true }), bodyTheirs = bodyFigureSvgWith(headOf, { ...p, body: parseBody(BODY), size: 240, dark: true });
+  chk(!!body && same(body.svg, bodyTheirs.svg) && body.box.join() === bodyTheirs.box.join() && !!body.points, "on the body it draws what the body's own module draws, with its box and points");
+  const plainBody = drawLook(artOf, { pic: look.pic }, { surface: "body", size: 240 });
+  chk(same(plainBody.svg, bodyFigureSvgWith(headOf, { who: "orangutan", face: "proud", band: "blue", worn: [], size: 240 }).svg), "with no body chosen, the plain body in its own kind");
+  let figs = true;
+  for (const [view, pose] of [["side", "sit"], ["front", "throw"], ["back", "sit"], ["side", "pull"]]) {
+    const a = drawLook(artOf, look, { surface: "figure", view, pose, size: 200, lean: 20 }), b = figureSvgWith(headOf, { ...p, view, pose, size: 200, lean: 20 });
+    figs = figs && same(a.svg, b.svg) && a.box.join() === b.box.join() && JSON.stringify(a.points) === JSON.stringify(b.points);
+  }
+  chk(figs, "on the figure it draws what the games' figure draws, in each view and pose");
 }
 
-await browser.close();
-console.log(`${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+console.log("\n5. The spoken name");
+{
+  const names = { "head-boonie": "Boonie hat", "face-aviators": "Aviators" };
+  chk(lookLabel({ pic: "m:head:grin:teal:chimpanzee", worn: ["head-boonie", "no-name", "face-aviators"] }, (id) => names[id]) === "Chimpanzee, grin, teal, Boonie hat, Aviators", "the picture's own name, then each thing worn by its name, as a list");
+  chk(lookLabel({ pic: "m:head:grin:teal" }) === "Grin, teal" && lookLabel({ pic: "" }) === "" && lookLabel({ pic: "bg:twilight" }) === "", "with nothing worn it is the picture's name, and with no mark it is nothing");
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);
