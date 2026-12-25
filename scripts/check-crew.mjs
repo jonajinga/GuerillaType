@@ -481,10 +481,11 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [3
       const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__flight > * > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
       /* The note lies over no call's words, waiting or not, nor over the order's. */
       const nr = hint.getBoundingClientRect(), under = all(".gx-crew__call:not(.is-empty), .gx-crew__wait:not(.is-empty), .gx-crew__sentence").filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && nr.left < r.right - 1 && nr.right > r.left + 1 && nr.top < r.bottom - 1 && nr.bottom > r.top + 1; }).map((e) => e.className.split(" ")[0]);
-      return { names, order, under, noteSeen: nr.width > 20 && nr.top >= 0,
+      const stageTop = $(".gx-crew__scene").getBoundingClientRect().top, listTop = Math.min(...all(".gx-crew__call:not(.is-empty), .gx-crew__wait:not(.is-empty)").map((e) => e.getBoundingClientRect().top));
+      return { names, order, under, noteShown: nr.width > 20, noteWhole: nr.width <= 20 || nr.top >= stageTop - 1, listOver: Math.round(stageTop - listTop),
         over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
     }, n);
-    chk(m.noteSeen && !m.under.length, `${width} by ${tall}, ${n} machines: the note stands whole over the calls and over no call's words`, m.under.join(" | "));
+    chk(m.noteWhole && !m.under.length, `${width} by ${tall}, ${n} machines: the note stands whole over the calls and over no call's words, or steps aside`, `${m.noteShown ? "shown" : "aside"}; the list passes the stage's top by ${m.listOver} px; ${m.under.join(" | ")}`);
     chk(m.tiles === n && m.over <= 0 && !m.clip.length, `${width} by ${tall}, ${n} machines with the widest words: every machine stands whole and no word is cut`, `over by ${m.over} px; stage ${m.stage} px; ${m.clip.slice(0, 4).join(" | ")}; names: ${m.names.join(", ")}; order: ${m.order}`);
   }
   chk(!errors.length, `${width} by ${tall}: no console errors`, errors.join(" | "));

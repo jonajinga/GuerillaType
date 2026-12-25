@@ -611,6 +611,18 @@ export default {
        (game.css), so it is framed again when its box changes. */
     const sized = typeof ResizeObserver === "function" ? new ResizeObserver(() => { if (ui.canvas.clientHeight && (ui.canvas.clientHeight !== sizedH)) { sizedH = ui.canvas.clientHeight; reframe(); } }) : null;
     let sizedH = 0;
+    /* On the short stage the note is the first line of the calls' list,
+       which grows over the stage. Where the list with the note would pass
+       the stage's top, the note steps aside. Looked at only when a part
+       of the list changes its size. */
+    let noteTall = 18;
+    const roomy = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+      const box = q("calls");
+      if (!short) { box.classList.remove("is-crowded"); return; }
+      if (ui.hint.offsetHeight) noteTall = ui.hint.offsetHeight + 1;
+      const list = ui.linebox.offsetHeight + ui.waiting.offsetHeight + (ui.fog.hidden ? 0 : ui.fog.offsetHeight) + 3;
+      box.classList.toggle("is-crowded", list + noteTall > ui.canvas.clientHeight + box.clientHeight - 2);
+    }) : null;
 
     function reframe() {
       const was = short;
@@ -646,7 +658,7 @@ export default {
     window.__ttCrew = Object.freeze(hook);
 
     return {
-      start() { paintPage(); if (sized) sized.observe(ui.canvas); },
+      start() { paintPage(); if (sized) sized.observe(ui.canvas); if (roomy) for (const e of [ui.linebox, ui.waiting, ui.hint, ui.canvas]) roomy.observe(e); },
       frame(dt, _ms, last = true) {
         const d = dt / 1000;
         drawn += d;
@@ -715,6 +727,7 @@ export default {
       destroy() {
         delete window.__ttCrew;
         if (sized) sized.disconnect();
+        if (roomy) roomy.disconnect();
         sky.close();
         stage.classList.remove("gx-crew");
         stage.setAttribute("aria-hidden", "true");
