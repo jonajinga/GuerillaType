@@ -679,7 +679,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-crew-line.gx-line{padding:0;height:0}
 .gx-crew-line .gx-typed,.gx-crew-line .gx-hint{display:none}
 .gx-crew-line .gx-input{top:auto;bottom:0;height:44px;pointer-events:none}
-.gx-crew p,.gx-crew ul{margin:0;padding:0}
+:where(.gx-crew) p,:where(.gx-crew) ul{margin:0;padding:0}
 .gx-crew ul{list-style:none}
 .gx-crew li{margin:0}
 .gx-crew [hidden]{display:none!important}

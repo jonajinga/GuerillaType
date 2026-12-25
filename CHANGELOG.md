@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 949: room for the names in All Hands (2026-12-25)
+
+- A rule that takes the padding from every paragraph in the game (`.gx-crew p`) weighed more than the plates' own, so the leg's name touched both edges of its plate. The rule now weighs less (`:where`), and `check-crew` asks for room at the sides of every plate.
+
 ## Release 948: Punctuation Storm has music (2026-12-25)
 
 - The theme GALE rolls in D minor, in the five notes of the game's strings, as Catch the Word's does in its own.

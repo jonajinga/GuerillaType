@@ -364,6 +364,9 @@ for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "da
   }
   chk(most.calls <= 2 && most.more > 0, `${tag}: at most two calls, and the rest as a count`, JSON.stringify(most));
   chk(looks > 30 && !seen.length, `${tag}: no text or machine is cut off`, [...new Set(seen)].slice(0, 5).join(" | "));
+  /* A plate holds its words away from its edges. */
+  const tight = await p.evaluate(() => [...document.querySelectorAll(".gx-crew__chip, .gx-crew__fog, .gx-crew__more")].filter((e) => parseFloat(getComputedStyle(e).paddingLeft) < 8).map((e) => e.className));
+  chk(!tight.length, `${tag}: every plate over the picture has room at its sides`, tight.join(" | "));
   chk(dotted > 0 && !under.length, `${tag}: the typing dots over the windows stand clear of the chips at the top`, `${under.length} overlaps: ${[...new Set(under)].slice(0, 3).join(" | ")}`);
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();
