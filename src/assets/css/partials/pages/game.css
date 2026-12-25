@@ -906,10 +906,10 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short]:has(.gx-crew) .gx-stat__value{font-size:.8125rem;line-height:1.25}
   .gx-arena[data-short]:has(.gx-crew) .gx-stat__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
   /* The sky gives up height before the machines do: what stands under
-     the stage has its room first, two calls, the order, two calls waiting,
-     and two rows of machines (--under), and the stage has the rest, never under
+     the stage has its room first, two calls, the order with a line for its state, two calls
+     waiting, and two rows of machines (--under), and the stage has the rest, never under
      44 px, in which the ship is still whole. Nothing here scrolls. */
-  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(44px,calc(100cqh - var(--under)),200px);--under:276px}
+  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(44px,calc(100cqh - var(--under)),200px);--under:293px}
   .gx-arena[data-short] .gx-crew__line{min-height:43px}
   .gx-arena[data-short] .gx-crew__waiting{min-height:36px}
   /* The note stands over the stage's foot and takes no line. */
@@ -950,8 +950,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
      has the room for a name of two. A waiting call may take two lines on
      a narrow phone, and has that room too. */
   @container (max-height:399.98px){
-    .gx-arena[data-short] .gx-crew__flight{--under:293px}
-    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:310px}
+    .gx-arena[data-short] .gx-crew__flight{--under:310px}
+    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:327px}
     .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.75rem;letter-spacing:-.02em;padding:0}
   }
   /* The very smallest (a 320 by 568 phone with a keyboard up): there is no
@@ -959,8 +959,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
      They lie over the stage's foot while they wait, as the note does, and
      the stage has their room the rest of the time. */
   @container (max-height:359.98px){
-    .gx-arena[data-short] .gx-crew__flight{--under:240px}
-    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:274px}
+    .gx-arena[data-short] .gx-crew__flight{--under:257px}
+    .gx-arena[data-short] .gx-crew:has(.gx-crew__panel:is([data-n="5"],[data-n="6"])) .gx-crew__flight{--under:291px}
     .gx-arena[data-short] .gx-crew__waiting{position:absolute;z-index:2;left:0;right:0;bottom:calc(100% + 47px);min-height:0;margin:0!important}
   }
   /* A stage too low for the plates one under another (games/crew.js sets

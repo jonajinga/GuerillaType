@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: every machine in sight on a small phone (2026-12-25)
+
+- Found by the keyboard's session: in All Hands on 360 by 640 and 320 by 568, with a keyboard up, the lowest row of machines was cut off, and a machine that cannot be seen cannot be worked. It happened with four machines too, when a call waited or the order showed its state.
+- On the short stage the sky gives up height before the machines do (`--under` in `pages/game.css`): two calls, the order with a line for its state, two waiting calls, and two rows of machines have their room, more with five or six machines on the smallest phones, and the stage has the rest, never under 44 px. The note stands over the stage's foot and takes no line. The stage is framed again when its box changes (`games/crew.js`).
+- A stage under 104 px sets its plates side by side (`data-low`), and the ship keeps between them. On the very smallest screen (under 360 px left) a call that waits lies over the stage's foot while it waits; nothing else could be found to give.
+- Cost: with a phone's own keyboard at 393 by 400 the stage is 107 px and not 132, so the ship is a fifth smaller than in release 957.
+- The crew gate plays a whole run at 360 by 389 and 320 by 340 (9c) and looks at four, five, and six machines with a call waiting and with a note; `PARTS=9c` runs a part alone.
+
 ## Release 960: steadier fireworks (2026-12-25)
 
 - Every Fireworks show already stayed at two flashes in a second. The nearest came within 0.01 of a third (0.24 of a part, where 0.25 counts). The cause was mostly inside single pieces, not in how many opened: a fountain's sparks crossed one narrow column, and beads that followed each other along an arm made it blink.
