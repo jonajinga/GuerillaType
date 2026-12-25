@@ -107,6 +107,7 @@ import { baseLetter } from "../engine/plain-keys.js";
 /* The game boards (plans/boards.md, "Game boards"): which mode has one. */
 import { boardOfMode, gameBoard } from "./game-boards.js";
 import { LOG_RULES } from "./log-rules.js";
+import { caps } from "./letters.js";
 import { seeded } from "./ciphers-rules.js";
 
 /* A round with fewer right keys than this is not kept, as the practice
@@ -400,6 +401,7 @@ export function runGame(game) {
   let buffer = "";
   let bad = false;
   let slips = 0;                  // wrong keys since the last right one
+  let eased = false;              // a small letter was taken for a capital (letters.js)
   let tally = null;
   let gameMs = 0;
   let lastTs = 0;
@@ -445,7 +447,7 @@ export function runGame(game) {
     streak(n) { if (n > tally.bestStreak) tally.bestStreak = n; },
     /* An accented Latin letter lights its plain letter, which types it
        (games/words.js): the typing keyboard may have no key for it. */
-    nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : /^[a-z]$/.test(baseLetter(ch)) ? baseLetter(ch) : ch); },
+    nextKey(ch) { if (!vkbd) return; const c = caps.ignore && ch != null ? ch.toLowerCase() : ch; highlightNextKey(c == null ? null : /^[a-z]$/i.test(baseLetter(c)) ? baseLetter(c) : c); },
     hint(text) { el.hint.textContent = text || ""; },
     /* The round's draws: seeded by the board's ticket, or Math.random. */
     rand: null,
@@ -569,7 +571,7 @@ export function runGame(game) {
     if (raw === "—") chars = ["-", "-"];
     for (const c of chars) { if (state !== "play") break; key(plainKey(c)); }
   }
-  function key(ch) {
+  function key(typed) {
     /* Every key pressed is typing (release 311), by the game's own clock,
        which stands still while the game is paused. */
     if (clock) clock.key(gameMs);
@@ -577,6 +579,9 @@ export function runGame(game) {
     music.key();
     /* The key the round wanted, where it can say, for the tip. */
     const want = round.want ? round.want(buffer) : null;
+    caps.used = 0;
+    /* A game that matches the whole line says which case it is shown in. */
+    const ch = round.shown ? round.shown(typed, buffer) : typed;
     const res = round.key(ch, buffer);
     logEvent(ch, res === "bad" ? "x" : res === "ignore" || !res ? "-" : "r");
     if (res === "ignore" || !res) return;
@@ -591,6 +596,7 @@ export function runGame(game) {
       paintLine();
       return;
     }
+    if (caps.used) eased = true;
     tally.right++;
     tally.rights.push(gameMs);
     if (!buffer) tally.burstAt = gameMs;
@@ -771,7 +777,8 @@ export function runGame(game) {
     el.arena.querySelector(".gx-hud__mode").textContent = modeOf(mode).label;
     el.hudBest.textContent = readBest(mode).score ? scoreText(readBest(mode).score) : "None yet";
     if (modeOf(mode).times && readBest(mode).seconds) el.hudBest.textContent = `${lastedText(readBest(mode).seconds)}, ${readBest(mode).score.toLocaleString()}`;
-    buffer = ""; bad = false; slips = 0;
+    buffer = ""; bad = false; slips = 0; eased = false;
+    caps.ignore = ((getActive() || {}).preferences || {}).ignoreCapitalization === true;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {}, rights: [], lost: [], missed: {} };
     api.pace = hasPace(mode) ? paceOf(getActive(), modeOf(mode)) : null;
     api.place = placeNow();
@@ -1211,9 +1218,9 @@ export function runGame(game) {
       const claimed = { score: sum.posts ?? score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(api.pace ? { pace: api.pace } : {}) };
       /* A race's mode is its ghost's speed, in the reader's unit. */
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
-      const notCounted = game.notCounted ? game.notCounted(mode) : "";
+      const notCounted = eased ? "Not posted: Ignore capitalization is on." : game.notCounted ? game.notCounted(mode) : "";
       import("../lb/game-post.js")
-        .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts: counts && !(game.offBoard && game.offBoard(mode)), notCounted }))
+        .then((m) => m.postRound(boardBox, boardStart, { board: boardId, name, log: roundLog, claimed, texts: sum.texts || null, counts: counts && !eased && !(game.offBoard && game.offBoard(mode)), notCounted }))
         .catch(() => {});
     }
     /* What a game adds under its end card (Fireworks' shells). */

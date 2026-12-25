@@ -14,14 +14,16 @@
       median and 50 at the worst, the best of three tries, since a failure
       that passes alone is load.
    F. A line typed to its end: the result, its one filled button, the
-      status line, the focus, and Tab then Enter for the next line.
+      status line, the focus, and Enter for the next line: with the focus on
+      the words, on the page, and on the button, which it presses once; and
+      another button keeps its own Enter.
    G. For one second after a line ends Space does nothing.
    H. The words of the interface on the first screen, each different
       string once, as scripts/lib/count-words.mjs counts a word. The
       ceilings only go down.
    I. With motion off, by the device or the site's switch, nothing moves.
-   J. No sideways scroll at 360 px, and nothing on the first screen over
-      anything else.
+   J. No sideways scroll at 360 px, nothing on the first screen over
+      anything else, and "Tap to type" in the middle on a tablet.
    K. The words and the links' names read in both themes, 4.5 to 1.
    The village awake (W2; assets/js/pages/welcome-scene.js):
    L. It is up within a few seconds of the load on the slowed phone, the
@@ -43,6 +45,20 @@
    R. A dark page shows the dusk picture, never the day's, and its evening
       begins at dusk; a light page begins with the day. It follows a change
       of theme, and a theme a person built.
+   The three rooms (W3; assets/js/pages/welcome-rooms.js):
+   S. With scripts off the six doors are links and no room's part shows.
+   T. Each room: its door opens it and nothing moves; its first line typed
+      at 60 wpm on the slowed phone, with no key lost; the result; the next
+      line; the link; and the way back, to the village and the door.
+   U. In the book room plain marks type curly ones, and the title, the
+      author, the cover, and the sentences are the library's own.
+   V. As E, in each room.
+   W. The keyboard at 390 px: its letters are 9 px tall and more, no key is
+      over another, and the key that stands up is the next letter's.
+   X. By keyboard: Enter and Space open a door, the status line says its name
+      once, the open door is marked, and Escape goes back.
+   Y. With motion off, by the device or the site's switch, nothing moves in
+      any room, from its opening to its result.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-welcome.mjs
           (npm run welcome; needs _site served; GT_ACCOUNTS=1 for the build
@@ -55,7 +71,7 @@ import { join, resolve } from "node:path";
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const SITE = resolve(process.env.SITE || join(process.cwd(), "_site"));
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
-const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
+const ONLY = new Set(String(process.env.WELCOME_ONLY || "A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean));
 const URL_ = "/welcome/";
 const LINKS = ["/lessons/", "/practice/", "/library/", "/games/", ACCOUNTS ? "/race/" : "/picture-stories/", "/first-keys/"];
 /* H: measured on December 25, 2026. */
@@ -63,8 +79,8 @@ const WORDS = { 390: 26, 1440: 23 };
 /* D: how many scripts more than /about/ with its camp the page may ask for.
    Nine are the village's own: the page's part, the worker, the painter, five
    of the scenery's, and util/rng.js. Measured on December 25, 2026: 130
-   beside 125. */
-const SCRIPTS = 5;
+   beside 125. The rooms add one, pages/welcome-rooms.js. */
+const SCRIPTS = 6;
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -297,12 +313,33 @@ if (ONLY.has("F")) {
   chk(Math.abs(s.top - top) < 0.5, "nothing under the words has moved", `${top} ${s.top}`);
   await p.waitForTimeout(1000);
   await p.keyboard.press("Enter");
-  chk(await p.evaluate(() => document.getElementById("welcome-box").hasAttribute("data-done")), "Enter alone does nothing");
-  await p.keyboard.press("Tab");
+  await p.waitForTimeout(100);
+  const now = async () => ({ line: await lineOf(p), ...(await p.evaluate(() => ({ done: document.getElementById("welcome-box").hasAttribute("data-done"), up: document.getElementById("welcome-words").hasAttribute("data-key-up"), focus: document.activeElement.id }))) });
+  const ready = (n) => !n.done && n.up && n.focus === "game-input", all = await p.evaluate(() => [...document.querySelectorAll("[data-line]")].map((e) => e.textContent));
+  const second = await now();
+  chk(ready(second) && second.line === all[0], "Enter, with the focus on the words, brings the next line, ready to type", second.line);
+  await type(p, second.line, 10);
+  await p.waitForTimeout(1200);
+  const onPage = await p.evaluate(() => { document.activeElement.blur(); return document.activeElement === document.body; });
   await p.keyboard.press("Enter");
   await p.waitForTimeout(100);
-  const second = await lineOf(p), n = await p.evaluate(() => ({ done: document.getElementById("welcome-box").hasAttribute("data-done"), up: document.getElementById("welcome-words").hasAttribute("data-key-up"), focus: document.activeElement.id }));
-  chk(!n.done && n.up && n.focus === "game-input" && second !== line, "Tab, then Enter, brings the next line, ready to type", second);
+  const third = await now();
+  chk(onPage && ready(third) && third.line === all[1], "Enter, with the focus on the page itself, brings the next line", third.line);
+  await type(p, third.line, 10);
+  await p.waitForTimeout(1200);
+  await p.waitForSelector("#welcome-pause", { timeout: 20000 });
+  await p.focus("#welcome-pause");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(100);
+  const kept = await now(), paused = await p.getAttribute("#welcome-pause", "aria-label");
+  chk(kept.done && paused === "Play", "Enter on the pause button is the pause button's own", `${paused}, ${kept.done ? "the result stays" : "the line went"}`);
+  await p.focus("#game-input");
+  await p.keyboard.press("Tab");
+  const on = (await now()).focus;
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(100);
+  const fourth = await now();
+  chk(on === "welcome-again" && ready(fourth) && fourth.line === line, "Tab, then Enter, presses the button once, and brings the next line", fourth.line);
   await ctx.close();
 }
 
@@ -361,6 +398,16 @@ if (ONLY.has("J")) {
     const { ctx, p } = await open({ ...PHONE, viewport: { width: 360, height: 740 } });
     const s = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
     chk(s[0] <= s[1], "no sideways scroll at 360 px", s.join(" in "));
+    await ctx.close();
+  }
+  for (const width of [768, 1024]) {
+    const { ctx, p } = await open({ ...PHONE, viewport: { width, height: 1024 } });
+    const s = await p.evaluate(() => {
+      const hint = document.getElementById("welcome-hint"), r = document.createRange(), mid = (b) => b.left + b.width / 2;
+      r.selectNodeContents(hint);
+      return { shown: getComputedStyle(hint).visibility === "visible" && r.getBoundingClientRect().width > 0, label: mid(r.getBoundingClientRect()), box: mid(document.getElementById("welcome-box").getBoundingClientRect()) };
+    });
+    chk(s.shown && Math.abs(s.label - s.box) <= 2, `by touch at ${width} px, "Tap to type" is in the middle of the typing box`, `${s.label.toFixed(1)} and ${s.box.toFixed(1)}`);
     await ctx.close();
   }
   for (const dev of [PHONE, DESK]) {
@@ -620,6 +667,231 @@ if (ONLY.has("R")) {
       const built = await becomes(() => document.documentElement.style.setProperty("--bg-0", "#faf6ee"));
       chk(near(day, skies.light) && near(dusk, skies.dark) && near(built, skies.light), "it follows a change of theme, and a built theme with a pale ground", `${day}; ${dusk}; ${built}`);
     }
+    await ctx.close();
+  }
+}
+
+/* ---- The rooms ---- */
+const ROOMS = [["learn", "Learn the keys", "/lessons/"], ["faster", "Get faster", "/practice/"], ["book", "Read a book", "/library/"]];
+const PLAIN = { "\u2018": "'", "\u2019": "'", "\u201C": "\"", "\u201D": "\"", "\u2013": "-", "\u2014": "-" };
+const doorOf = (id) => `.welcome-door[data-door="${id}"]`;
+const plainly = (text) => Array.from(text).map((c) => PLAIN[c] || c);
+const doorsUp = (p) => p.waitForSelector("button" + doorOf("learn"), { timeout: 30000 });
+const roomState = (p) => p.evaluate(() => {
+  const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === "visible";
+  const box = (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(); };
+  return { open: [...document.querySelectorAll(".welcome-room")].filter(seen).map((e) => e.id.replace("welcome-room-", "")).join(), marked: [...document.querySelectorAll('.welcome-door[aria-expanded="true"]')].map((e) => e.dataset.door).join(), focus: document.activeElement.id || document.activeElement.dataset.door || document.activeElement.tagName,
+    done: document.getElementById("welcome-box").hasAttribute("data-done"), status: document.getElementById("welcome-status").textContent, filled: [...document.querySelectorAll("main .btn--primary")].filter(seen).map((b) => b.textContent.trim()).join(), pause: seen(document.getElementById("welcome-pause")),
+    boxes: [...document.querySelectorAll(".welcome-scene, .welcome-lead, .welcome-type, #welcome-box, .welcome-doors, .welcome-door, .welcome-door__pic")].map(box).join(" "), y: scrollY };
+});
+/* Every key of a text, one each `gap` ms, counted from the start. */
+async function paced(p, text, gap) {
+  const t0 = Date.now(), list = plainly(text);
+  for (let k = 0; k < list.length; k++) { await sleep(Math.max(0, t0 + k * gap - Date.now())); await p.keyboard.press(list[k] === " " ? "Space" : list[k]); }
+}
+
+/* ---- S ---- */
+if (ONLY.has("S")) {
+  console.log("\n## S. The rooms with scripts off");
+  for (const [name, dev] of [["computer", DESK], ["phone", PHONE]]) {
+    const { ctx, p } = await open({ ...dev, javaScriptEnabled: false });
+    const s = await p.evaluate(() => ({ links: [...document.querySelectorAll(".welcome-doors > *")].filter((e) => e.matches("a[href], button")).map((a) => (a.tagName === "A" ? a.getAttribute("href") : "a button")),
+      rooms: document.querySelectorAll(".welcome-room").length, shown: [...document.querySelectorAll(".welcome-room, .welcome-room *")].filter((e) => e.getClientRects().length).length, lines: [...document.querySelectorAll("[data-room-line]")].map((e) => getComputedStyle(e).visibility) }));
+    chk(s.links.join() === LINKS.join(), `${name}: the six doors are links to their addresses`, s.links.join(" "));
+    chk(s.rooms === 3 && !s.shown && s.lines.length > 8 && s.lines.every((v) => v === "hidden"), `${name}: no room's part shows`, `${s.rooms} rooms, ${s.shown} parts shown, ${s.lines.length} lines`);
+    await ctx.close();
+  }
+}
+
+/* ---- T ---- */
+if (ONLY.has("T")) {
+  console.log("\n## T. Each room, on a slowed phone");
+  for (const [id, name, href] of ROOMS) {
+    const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" });
+    await ctx.addInitScript(SMALL);
+    await ctx.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shift += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    const p = await ctx.newPage(), errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(B + URL_, { waitUntil: "load" });
+    await doorsUp(p); await awake(p); await p.waitForTimeout(1500);
+    const cdp = await slowed(p), at = p.url(), before = await roomState(p), sky = await skyOf(p);
+    const worker = p.workers().find((w) => /welcome-scene-worker/.test(w.url()));
+    await worker.evaluate(() => { const real = self.requestAnimationFrame.bind(self); self.__asked = 0; self.requestAnimationFrame = (f) => { self.__asked++; return real(f); }; });
+    const asked = async () => { const n = await worker.evaluate(() => self.__asked); await p.waitForTimeout(1000); return (await worker.evaluate(() => self.__asked)) - n; };
+    await p.evaluate(() => { window.__shift = 0; });
+    await p.tap(doorOf(id));
+    await p.waitForTimeout(1200);
+    const opened = await roomState(p), rests = await asked();
+    chk(!before.open && opened.open === id && opened.marked === id && !opened.pause && p.url() === at, `${name}: its door opens it, the door is marked, and there is no pause button`, `${opened.open}, focus on ${opened.focus}`);
+    chk(opened.focus !== "BODY" && rests === 0, `${name}: the focus is kept, and the village rests`, `${opened.focus}, ${rests} frames asked for in a second`);
+    chk(opened.boxes === before.boxes && (await p.evaluate(() => window.__shift)) === 0, `${name}: nothing moves`, `shift ${await p.evaluate(() => window.__shift)}${opened.boxes === before.boxes ? "" : ` ${before.boxes} to ${opened.boxes}`}`);
+    await p.tap("#game-input");
+    await p.waitForTimeout(500);
+    const line = await lineOf(p), n = Array.from(line).length;
+    await paced(p, line, 200);
+    await p.waitForTimeout(500);
+    const m = await marks(p), result = await roomState(p);
+    chk(m.right === n && !m.wrong, `${name}: a line typed at 60 wpm, and no key is lost`, `${m.right} right of ${n}: ${line}`);
+    chk(result.done && result.open === id && result.filled === "Next test" && /wpm, 100/.test(result.status), `${name}: the result shows, with one filled button`, `${result.status}; ${result.filled}`);
+    if (id === "faster") { const f = await p.evaluate(() => [document.querySelector(".welcome-speed__figure").textContent, document.getElementById("welcome-speed").textContent, document.querySelector(".welcome-speed polyline").getAttribute("points").split(" ").length]); chk(f[0].replace(/\s/g, "") === f[1].replace(/\s/g, "") && f[2] === line.split(" ").length + 1, `${name}: the room's speed is the result's, and its line has a point for each word`, f.join(", ")); }
+    await p.waitForTimeout(1000);
+    await p.tap("#welcome-again");
+    await p.waitForTimeout(400);
+    const lines = await p.evaluate((q) => [...document.querySelectorAll(`[data-room-line="${q}"]`)].map((e) => e.textContent), id), second = await lineOf(p), again = await roomState(p);
+    chk(line === lines[0] && second === lines[1] && again.open === id && !again.done, `${name}: Next test brings the room's next line`, second);
+    chk(await p.getAttribute(`#welcome-room-${id} a`, "href") === href, `${name}: its link goes to ${href}`);
+    await p.tap(`#welcome-room-${id} [data-room-back]`);
+    await p.waitForTimeout(1500);
+    const left = await roomState(p), skyNow = await skyOf(p);
+    chk(!left.open && !left.marked && left.focus === id && left.pause && left.boxes === before.boxes, `${name}: Back returns the village, and the focus to the door`, left.focus);
+    chk(await asked() > 5 && Math.max(...sky.map((v, i) => Math.abs(v - skyNow[i]))) < 12 && !errors.length, `${name}: the village wakes at the hour of a fresh line`, `${sky} and ${skyNow} ${errors.join()}`);
+    await p.tap("#game-input");
+    await p.keyboard.press((await lineOf(p))[0]);
+    chk((await marks(p)).right === 1, `${name}: and its line is typed`);
+    await cdp.detach().catch(() => {});
+    await ctx.close();
+  }
+}
+
+/* ---- U ---- */
+if (ONLY.has("U")) {
+  console.log("\n## U. The book room's book");
+  const book = JSON.parse(readFileSync("src/data/books/peter-pan.json", "utf8"));
+  const { ctx, p } = await open(DESK);
+  await doorsUp(p);
+  await p.click(doorOf("book"));
+  await p.waitForFunction(() => { const i = document.querySelector(".welcome-book img"); return i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 }).catch(() => {});
+  const s = await p.evaluate(() => ({ title: document.querySelector(".welcome-book__title").textContent, by: document.querySelector(".welcome-book__by").textContent, img: document.querySelector(".welcome-book img").naturalWidth, src: document.querySelector(".welcome-book img").getAttribute("src"), lines: [...document.querySelectorAll('[data-room-line="book"]')].map((e) => e.textContent) }));
+  chk(s.title === book.title && s.by === book.author, "the title and the author are the library's", `${s.title}, ${s.by}`);
+  chk(s.lines.length > 3 && s.lines.join(" ") === book.chapters[0].paragraphs[0].text, "the lines together are the book's first paragraph, letter for letter", `${s.lines.length} lines`);
+  const page = readFileSync(join(SITE, "library", "peter-pan", "index.html"), "utf8");
+  chk(s.img > 100 && page.includes(s.src), "the cover is shown, and is the one on the book's own page", s.src);
+  let curly = 0, right = 0, wrong = 0, n = 0, page_ = 0;
+  for (const line of s.lines) {
+    if (await lineOf(p) === line && await p.evaluate(() => document.querySelector(".welcome-book__line").textContent) === line) page_++;
+    curly += Array.from(line).filter((c) => PLAIN[c]).length; n += Array.from(line).length;
+    await paced(p, line, 12);
+    await p.waitForTimeout(150);
+    const m = await marks(p); right += m.right; wrong += m.wrong;
+    await p.waitForTimeout(1000);
+    await p.click("#welcome-again");
+  }
+  chk(curly >= 3 && right === n && !wrong, "a straight apostrophe and straight quotation marks type the curly ones", `${curly} curly marks; ${right} right of ${n}`);
+  chk(page_ === s.lines.length, "the page is open at the line being typed", `${page_} of ${s.lines.length}`);
+  await ctx.close();
+}
+
+/* ---- V ---- */
+if (ONLY.has("V")) {
+  console.log("\n## V. A key in each room, on a slowed phone");
+  for (const [id, name] of ROOMS) {
+    const tries = [];
+    for (let i = 0; i < 3; i++) {
+      const ctx = await browser.newContext({ ...PHONE, serviceWorkers: "block" });
+      const p = await ctx.newPage();
+      await p.goto(B + URL_, { waitUntil: "load" });
+      await doorsUp(p); await awake(p);
+      await p.waitForLoadState("networkidle").catch(() => {});
+      const cdp = await slowed(p);
+      await p.waitForTimeout(1500);
+      await p.tap(doorOf(id));
+      await p.waitForTimeout(1500);
+      await p.tap("#game-input");
+      await p.waitForTimeout(800);
+      await p.evaluate(() => {
+        window.__k = [];
+        addEventListener("keydown", (e) => { if (e.key === "Shift") return; const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
+      });
+      const line = await lineOf(p), n = Array.from(line).length;
+      await paced(p, line, 150);
+      await p.waitForTimeout(300);
+      const list = await p.evaluate(() => window.__k), typed = (await marks(p)).right;
+      tries.push({ all: list.length === n && typed === n, n, median: median(list), worst: Math.max(...list) });
+      await cdp.detach().catch(() => {});
+      await ctx.close();
+      if (tries.at(-1).median <= 26 && tries.at(-1).worst <= 50) break;
+    }
+    chk(tries.every((t) => t.all) && tries.some((t) => t.median <= 26 && t.worst <= 50), `${name}: every key typed, 26 ms at the median, 50 at the worst`, tries.map((t) => `${t.n} keys, ${t.median.toFixed(1)} ms at the median, ${t.worst.toFixed(1)} at the worst`).join("; "));
+  }
+}
+
+/* ---- W ---- */
+if (ONLY.has("W")) {
+  console.log("\n## W. The keyboard at 390 px");
+  const { ctx, p } = await open(PHONE);
+  await doorsUp(p);
+  await p.tap(doorOf("learn"));
+  await p.waitForTimeout(600);
+  const s = await p.evaluate(() => {
+    const svg = document.querySelector(".welcome-keys"), scale = svg.getScreenCTM().a, g = document.createElement("canvas").getContext("2d");
+    /* A label's height is a capital's own, not its line's. */
+    const tall = [...svg.querySelectorAll("text")].map((t) => { const c = getComputedStyle(t); g.font = `${c.fontWeight} 100px ${c.fontFamily}`; return g.measureText("H").actualBoundingBoxAscent / 100 * parseFloat(c.fontSize) * scale; });
+    const keys = [...svg.children].map((e) => e.getBoundingClientRect()), box = document.getElementById("welcome-scene").getBoundingClientRect(), over = [];
+    keys.forEach((a, i) => keys.forEach((b, j) => { if (i < j && a.left < b.right - 0.1 && b.left < a.right - 0.1 && a.top < b.bottom - 0.1 && b.top < a.bottom - 0.1) over.push(`${i} and ${j}`); }));
+    return { n: tall.length, least: Math.min(...tall), over, inside: keys.every((k) => k.left >= box.left && k.right <= box.right && k.bottom <= box.bottom) };
+  });
+  chk(s.n === 47 && s.least >= 9, "every key's label is 9 px tall and more", `${s.n} labels, the least ${s.least.toFixed(1)} px`);
+  chk(!s.over.length && s.inside, "no key is over another, with one standing up, and all are in the scene's box", s.over.join("; "));
+  await p.tap("#game-input");
+  const line = await lineOf(p), bad = [];
+  let down = 0;
+  const wanted = () => p.evaluate(() => [...document.querySelectorAll(".welcome-keys .is-wanted")].map((e) => e.dataset.k).join("|"));
+  for (const c of line) {
+    if (await wanted() !== c) bad.push(`${await wanted()} for ${c}`);
+    await p.keyboard.press(c === " " ? "Space" : c);
+    await p.waitForTimeout(50);
+    if (await p.evaluate((k) => [...document.querySelectorAll(".welcome-keys .is-down")].some((e) => e.dataset.k === k), c)) down++;
+  }
+  await p.waitForTimeout(300);
+  chk(!bad.length && !(await wanted()) && down > line.length * 0.8, "the key that stands up is the next letter's, and a key typed goes down", `${bad.slice(0, 3).join("; ")} ${down} of ${line.length} seen down`);
+  await ctx.close();
+}
+
+/* ---- X ---- */
+if (ONLY.has("X")) {
+  console.log("\n## X. The rooms by keyboard");
+  const { ctx, p } = await open(DESK);
+  await doorsUp(p);
+  await p.evaluate(() => { window.__said = []; new MutationObserver(() => { const t = document.getElementById("welcome-status").textContent; if (t) window.__said.push(t); }).observe(document.getElementById("welcome-status"), { childList: true, characterData: true, subtree: true }); });
+  for (const [id, name] of ROOMS) for (const key of ["Enter", "Space"]) {
+    await p.focus(doorOf(id));
+    await p.evaluate(() => { window.__said = []; });
+    await p.keyboard.press(key);
+    await p.waitForTimeout(400);
+    const a = await roomState(p), said = await p.evaluate(() => window.__said.join("|"));
+    chk(a.open === id && a.marked === id && a.focus === "game-input" && said === name && !(await marks(p)).right, `${name}: ${key} opens it, the focus goes to the words, and its name is said once`, `${a.open}, ${a.focus}, "${said}"`);
+    const first = plainly(await lineOf(p))[0];
+    await p.keyboard.press(first);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(100);
+    const b = await roomState(p);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(200);
+    const c = await roomState(p);
+    chk(b.open === id && !c.open && !c.marked && c.focus === id, `${name}: Escape stops the line, and again goes back, to the door`, `${b.open}, then ${c.focus}`);
+  }
+  await p.keyboard.press((await lineOf(p))[0]);
+  await p.waitForTimeout(100);
+  chk((await marks(p)).right === 1 && (await roomState(p)).focus === "game-input", "with the focus on the door, a letter types the village's line");
+  await ctx.close();
+}
+
+/* ---- Y ---- */
+if (ONLY.has("Y")) {
+  console.log("\n## Y. The rooms with motion off");
+  for (const [name, context, off] of [["the device's setting", { ...DESK, reducedMotion: "reduce" }, false], ["the site's switch", DESK, true]]) {
+    const { ctx, p } = await open(context);
+    if (off) await p.evaluate(() => { document.documentElement.setAttribute("data-motion", "off"); });
+    await doorsUp(p);
+    await p.waitForTimeout(800);
+    await p.evaluate(() => {
+      window.__moves = new Set(); window.__looks = 0;
+      const f = () => { window.__looks++; for (const x of document.getAnimations()) { const e = x.effect && x.effect.target; if (e && e.closest(".welcome-room")) window.__moves.add(`${x.animationName || x.transitionProperty} on ${e.className.baseVal ?? e.className}`); } requestAnimationFrame(f); };
+      f();
+    });
+    for (const [id] of ROOMS) { await p.click(doorOf(id)); await paced(p, await lineOf(p), 40); await p.waitForTimeout(1200); }
+    const r = await p.evaluate(() => ({ looks: window.__looks, moves: [...window.__moves] }));
+    chk(r.looks > 100 && !r.moves.length, `${name}: nothing moves in any room`, `${r.looks} looks ${r.moves.slice(0, 4).join("; ")}`);
     await ctx.close();
   }
 }

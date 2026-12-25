@@ -193,11 +193,14 @@ async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, 
 const rate = (p, r) => p.evaluate((x) => { window.__ttGameRate = x; }, r);
 /* One step of play from what the page tells: all hands, a control on the
    panel that is wanted, or else the order. */
-/* On the site's keyboard a finger types: keys from a real one put it away. */
+/* On the site's keyboard a finger types, with Shift before a capital: keys from a
+   real one put it away. */
 const tapped = async (p, t) => {
-  for (const ch of t.toLowerCase()) {
-    const at = await p.evaluate((c) => { const k = document.querySelector(c === "\n" ? "#tt-vkbd .vkbd__key--return" : `#tt-vkbd [data-k="${c}"]`), r = k && k.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, ch);
-    if (at) await p.touchscreen.tap(...at);
+  const tap = async (q) => { const at = await p.evaluate((x) => { const k = document.querySelector(x), r = k && k.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, `#tt-vkbd ${q}`); if (at) await p.touchscreen.tap(...at); };
+  for (const ch of t) {
+    if (ch === "\n") { await tap(".vkbd__key--return"); continue; }
+    if (ch !== ch.toLowerCase()) await tap('[data-action="shift"]');
+    await tap(`[data-k="${ch}"]`);
   }
 };
 async function turn(p, n = 60) {
@@ -317,7 +320,7 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
   /* The calls the crew finished, by their own numbers: two orders in a row can
      have the same words (4 runs in 400), and each is spoken. */
-  await p.evaluate(() => { const ids = window.__gtCalls = new Set(), look = () => { for (const o of window.__ttCrew.run.orders) if (o.called && o.caller !== 0) ids.add(o.id); requestAnimationFrame(look); }; look(); });
+  await p.evaluate(() => { const ids = window.__gtCalls = new Set(), look = () => { for (const o of window.__ttCrew?.run?.orders || []) if (o.called && o.caller !== 0) ids.add(o.id); requestAnimationFrame(look); }; look(); });
   const h = await until(p, (x) => x.hands && !x.hands.landed, 120000, 12);
   const band = h && await p.evaluate(() => ({ shown: !document.querySelector(".gx-crew__hands").hidden, cry: document.querySelector(".gx-crew__cry").textContent, seats: document.querySelectorAll(".gx-crew__seats li").length }));
   chk(band && band.shown && band.seats === 4 && /All hands/.test(band.cry), `${tag}: all hands is called, with a place for each seat`, JSON.stringify(band));

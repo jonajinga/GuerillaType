@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release 964: the site's keyboard comes up first in the games (2026-12-25)
+## Release tba (touch-keyboard): the site's keyboard comes up first in the games (2026-12-25)
 
 - `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.
 - The keys are no longer drawn again at each Shift. A browser loses a finger whose key is taken out of the page, and a second thumb's letter went with it.
@@ -13,6 +13,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each letter carries the time of its touch. Touches a stalled page held back were timed as if typed at once.
 - The typing page asks for the keyboard only when a run is tapped on it (`putKeys` in `keyboards/touch-choice.js`), so a computer's test never loads it.
 - Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
+## Release 964: a capital is a capital in every game (2026-12-25)
+
+- Fireworks and All Hands showed capitals and took small letters; every other game asked for the capital, and none followed Ignore capitalization. One rule now, `games/letters.js`: a capital shown is typed as a capital, unless the person has Ignore capitalization on, and then either will do.
+- A round in which the setting let a small letter pass goes on no board, and says so. Boss raid and Tug of War ask for capitals whatever the setting says, and the account service judges a round by its capitals, as it did. Ciphers takes either: its capitals are the cipher's own.
+- All Hands: a small letter for the capital that begins an order is a wrong key, where it would have done nothing and said nothing.
+- The gate `game-typing` types the other case in every game, with the setting off and on.
+
+## The welcome's first three rooms, where nothing links to it (2026-12-25)
+
+- The third small release of `/welcome/` (`plans/home-page.md`, W3), which nothing links to yet, so a visitor notices nothing. Learn the keys, Get faster, and Read a book open in place: a keyboard whose next key stands up, the speed of the line so far with its climb, and *Peter and Wendy*, typed from its first sentence. The cover, the title, the author, and the sentences are the library's own.
+- A room fills the scene's box, so nothing on the page moves, and the village rests behind it. Each has one link to the real place and Back; Escape goes back too, and the focus returns to the door. With scripts off, and until the rooms' script is in, all six doors are plain links.
+- The typing is the page's own small script, which now tells a room of each key in one message and takes a straight quotation mark, apostrophe, or hyphen for the printed one, as the test does. No word was added to the interface.
+- Three faults of the first two releases are mended: Enter after a line is Next test wherever the focus is; "Tap to type" stands in the middle on a tablet; and the cable car's line, which stopped in open sky, runs out of the picture. The four still pictures are the live scene's own again.
+- The gate `welcome` holds the rooms in seven new parts, S to Y, and Enter and the tablet in F and J.
 
 ## Release 963: every machine in sight on a small phone (2026-12-25)
 
