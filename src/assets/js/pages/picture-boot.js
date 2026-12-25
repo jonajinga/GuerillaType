@@ -67,12 +67,17 @@ async function paintBody(id) {
   const p = parts(id), mine = myBody(), turn = ++bodyTurn, { who, face, band } = p || DEFAULT_MARK;
   for (const r of radios("build")) r.checked = r.value === mine.build;
   const key = `${who}:${face}:${band}:${bodyId({ ...mine, build: "oak" })}`;
+  const draw = (build, px) => bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn: [], body: { ...mine, build }, size: px });
   if (key !== lastBuilds) {
     lastBuilds = key;
-    for (const tile of document.querySelectorAll(".picture-build__pic[data-build]")) {
-      try { tile.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn: [], body: { ...mine, build: tile.dataset.build }, size: 72 }).svg; } catch { tile.textContent = ""; }
-    }
+    /* The six at one scale, feet on one line: each as tall as its own box says, against the tallest. */
+    const tiles = [...document.querySelectorAll(".picture-build__pic[data-build]")], made = tiles.map((t) => { try { return draw(t.dataset.build, 100); } catch { return null; } }), most = Math.max(1, ...made.map((m) => (m ? m.box[3] : 0)));
+    tiles.forEach((tile, i) => { const m = made[i]; if (!m) { tile.textContent = ""; return; } tile.innerHTML = m.svg.replace(/ width="\d+" height="\d+"/, ` style="height:${((100 * m.box[3]) / most).toFixed(1)}%"`); });
   }
+  const nowPic = document.querySelector("[data-build-now]"), nowName = document.querySelector("[data-build-name]"), large = document.querySelector("[data-build-large]");
+  try { if (nowPic) nowPic.innerHTML = draw(mine.build, 40).svg; if (large) large.innerHTML = draw(mine.build, 160).svg; } catch { /* the name alone */ }
+  const chosen = radios("build").find((r) => r.checked), label = chosen && chosen.closest("label").querySelector(".picture-build__name");
+  if (nowName && label) nowName.textContent = label.textContent;
   if (!bodyEl) return;
   if (!p) { bodyEl.textContent = ""; return; }
   const worn = myWorn();

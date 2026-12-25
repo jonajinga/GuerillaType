@@ -63,5 +63,5 @@ details > summary:focus-visible, a:focus-visible { outline: 2px solid var(--acce
 #games:has([data-scene]:empty), #making:has([data-maker]:empty) { display: none; }
 .shots { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
 .shots img { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; }
-.shots img:first-child { max-width: min(100%, 300px); }
+.shots img:not(:last-child) { max-width: min(100%, 300px); }
 .shots img:last-child { flex: 1 1 520px; min-width: 0; }

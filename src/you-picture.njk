@@ -46,10 +46,10 @@
       changed later. -#}
   <div class="seg picture-tabs" role="tablist" aria-label="Parts of your picture" data-picture-choices>
     {%- for t in [
-      { id: "who", name: "Character", also: "character cut build body" },
+      { id: "who", name: "Character", also: "character build body" },
       { id: "face", name: "Face", also: "" },
       { id: "bandana", name: "Bandana", also: "band" },
-      { id: "more", name: "More", also: "background picture cover gear" }
+      { id: "more", name: "More", also: "cut background picture cover gear" }
     ] %}
     <button type="button" class="seg__opt picture-tabs__tab" role="tab" id="picture-tab-{{ t.id }}" aria-controls="picture-panel-{{ t.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-picture-tab="{{ t.id }}"{% if t.also %} data-also="{{ t.also }}"{% endif %}>{{ t.name }}</button>
     {%- endfor %}
@@ -69,32 +69,18 @@
     </fieldset>
 
     {#- The build of the body (plans/gorilla-body.md; the owner, December
-        25, 2026): six, each drawn on the character chosen by
-        pages/picture-boot.js. It stands with the character, since it is
-        the same question: who you are. -#}
-    <fieldset class="picture-page__set" data-picture-choices>
-      <legend class="glist__title">Build</legend>
-      <div class="picture-page__tiles picture-page__tiles--builds">
-        {%- for b in pictureChoices.builds %}
-        <label class="picture-build">
-          <input type="radio" name="picture-build" value="{{ b.id }}" id="picture-build-{{ b.id }}">
-          <span class="picture-build__pic" data-build="{{ b.id }}" aria-hidden="true"></span>
-          <span class="picture-build__name">{{ b.name }}</span>
-        </label>
-        {%- endfor %}
+        25, 2026): one row, with the body chosen drawn beside its name,
+        that opens the sheet where a body is made. More than three choices
+        open from one control (notes/working-method.md). -#}
+    <div class="glist picture-page__build">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="picture-build" data-opens="build-sheet" aria-haspopup="dialog">
+          <span class="glist__label">Build</span>
+          <span class="glist__value picture-page__built"><span class="picture-page__built-pic" data-build-now aria-hidden="true"></span><span data-build-name>{{ pictureChoices.builds[0].name }}</span></span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </button>
       </div>
-    </fieldset>
-
-    {#- Only the gorilla has the whole mark: for another character,
-        pages/picture-boot.js hides the cut. -#}
-    <fieldset class="picture-page__set" data-picture-choices data-picture-cuts>
-      <legend class="glist__title">Cut</legend>
-      <div class="seg seg--full picture-page__cuts">
-        {%- for c in pictureChoices.cuts %}
-        <label class="seg__opt"><input type="radio" name="picture-cut" value="{{ c.id }}" id="picture-cut-{{ c.id }}"><span>{{ c.name }}</span></label>
-        {%- endfor %}
-      </div>
-    </fieldset>
+    </div>
   </div>
 
   <div class="picture-page__panel" role="tabpanel" id="picture-panel-face" aria-labelledby="picture-tab-face" data-picture-choices hidden>
@@ -126,6 +112,17 @@
   </div>
 
   <div class="picture-page__panel glist" role="tabpanel" id="picture-panel-more" aria-labelledby="picture-tab-more" data-picture-choices hidden>
+    {#- Only the gorilla has the whole mark: for another character,
+        pages/picture-boot.js hides the cut. It moved here from Character
+        when the build took its place there (release tba). -#}
+    <fieldset class="picture-page__set" data-picture-choices data-picture-cuts>
+      <legend class="glist__title">Cut</legend>
+      <div class="seg seg--full picture-page__cuts">
+        {%- for c in pictureChoices.cuts %}
+        <label class="seg__opt"><input type="radio" name="picture-cut" value="{{ c.id }}" id="picture-cut-{{ c.id }}"><span>{{ c.name }}</span></label>
+        {%- endfor %}
+      </div>
+    </fieldset>
     <div class="glist__rows">
       <button type="button" class="glist__row" id="picture-other" data-opens="picture-sheet" aria-haspopup="dialog">
         <span class="glist__label">A picture or a book cover</span>
@@ -149,6 +146,34 @@
   <p class="glist__footnote picture-page__note">
     {%- if site.accounts.enabled %}Friends always see it, and runs you share carry it.{% else %}Runs you share carry it.{% endif -%}
   </p>
+
+  {#- The sheet where a body is made (plans/gorilla-body.md): six builds
+      now, each a large body in your own character, face, and bandana,
+      at one scale with the feet on one line. A press shows on the body
+      at its head and in the preview at once, and the sheet stays open,
+      so that several can be tried. -#}
+  <dialog class="sheet dialog build-sheet" id="build-sheet" aria-labelledby="build-sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="build-sheet-title" tabindex="-1">Build</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body build-sheet__body">
+      <div class="build-sheet__now" data-build-large aria-hidden="true"></div>
+      <fieldset class="picture-page__set build-sheet__set">
+        <legend class="visually-hidden">Build</legend>
+        <div class="build-sheet__tiles">
+          {%- for b in pictureChoices.builds %}
+          <label class="picture-build">
+            <input type="radio" name="picture-build" value="{{ b.id }}" id="picture-build-{{ b.id }}">
+            <span class="picture-build__pic" data-build="{{ b.id }}" aria-hidden="true"></span>
+            <span class="picture-build__name">{{ b.name }}</span>
+          </label>
+          {%- endfor %}
+        </div>
+      </fieldset>
+    </div>
+  </dialog>
 
   {#- One level down: every background picture and book cover, as the
       background picker in Settings draws them (background-picker.js). -#}
