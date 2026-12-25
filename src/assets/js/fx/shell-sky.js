@@ -354,6 +354,8 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       ctx.globalAlpha = fade; ctx.lineWidth = thick * 1.75; ctx.beginPath();
       for (const v of segs) if (!v.led) { ctx.moveTo(v[6], v[7]); ctx.lineTo(v[6] + 0.02, v[7]); }
       ctx.stroke();
+      /* Those behind are as bright in all, but evenly. */
+      if (b.arms) { ctx.globalAlpha = 0.6 * fade; ctx.lineWidth = thick * 1.3; ctx.beginPath(); for (const v of segs) if (v.led) { ctx.moveTo(v[0], v[1]); ctx.lineTo(v[2], v[3]); ctx.lineTo(v[4], v[5]); ctx.lineTo(v[6], v[7]); } ctx.stroke(); }
     }
   }
   /* Stars that hang, and the lines that make a figure of them. They come out
