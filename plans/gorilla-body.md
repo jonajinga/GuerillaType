@@ -1,0 +1,301 @@
+# A body of one's own
+
+Written December 25, 2026, from design boards and from the code on `task/train-17`. Nothing here is built into the site. The boards are a private page kept by the session that drew them; their source is `art/gorilla-body/`, outside the built site. Every number below was measured on that day in the work container and will move.
+
+Where this page says "mine", the choice is the drawing session's and waits for the owner. Where it gives the owner's words, they are word for word.
+
+## The owner's words
+
+December 25, 2026:
+
+- "I think perhaps we allow folks to customize the body of their gorilla too? perhaps this is for another fable agent and their team of agents?"
+- "yes, start the fable session but do it now, make sure it plans on using their full bodies in games and elsewhere on the site too as we can"
+- Asked whether a person's own gorilla may have a second tone, and whether six builds are the right direction: "yes to the second tone and the six builds also what about the orangatan?"
+- "can we do custom bodies for each character?"
+- "dont wait for my allowance to reset, just go now its ok"
+
+So these are decided: a person may choose the body of their own character; the whole body is to be used in games and across the site wherever it can be; there are six builds; a person's own character may carry a second tone of its coat; every character has a body of its own. The logo and the mascot stay as they are, in two values.
+
+## 1. What stands from December 13, and what has been overtaken
+
+The owner chose one engine with drawings as data on December 13, 2026 (`plans/avatar-engine.md` on `task/avatar-engine-plan`), and then put it on hold.
+
+Still standing:
+
+- **Drawings as data.** A build, a kind, a stance, a coat, and a garment are rows of data here, and one small module draws them.
+- **One record of what a person shows**, checked by the account service against what the person holds. The body joins it as one more part (section 4).
+- **One order of layers**, and a piece that may hide another.
+- **What is worn is seen by others.** The body is seen wherever the picture is.
+- **A spoken name for the whole look** (section 8).
+- **A gate that pins drawings**, so no body changes unless a commit says so.
+
+Overtaken:
+
+- **"The body" was a character, a face, and a cut.** It is now a kind, a build, a shape, a coat, and a stance as well.
+- **A picture never moved.** Since December 23 and 24 the player's own gorilla acts in the redrawn games and lives in the camp at the foot of the page.
+- **One body for all.** `lib/og/figure.js` draws one gorilla body in three views; the other characters borrow it in their own color. Each kind now has its own.
+- **Two values for every character.** A person's own character may carry a second tone (the owner, December 25, 2026).
+
+Colors: the decision of December 13 (measured palettes) and CLAUDE.md's present rule (any color a person chooses) differ. This plan follows December 13 for coats, because a coat lies under the face's features and beside worn things, and a free color can make either unreadable. A coat is a measured pair, one fur for each theme. It is put to the owner again as question 2, since CLAUDE.md has not been reworded.
+
+## 2. The drawing
+
+### One skeleton
+
+A body is filled shapes in the coat's color with paper lines where one form passes over another, as the figures of the games are drawn today, and fur that breaks the edge. It is drawn from joints: hips, knees, feet, the shoulder line, shoulders, elbows, hands, and the head's place. Limbs are tapered pieces between joints; the trunk is one smooth outline through points placed from the same numbers.
+
+The head is today's drawing, unchanged, laid on the neck. So every hat, bandana, face piece, and thing at the neck fits every body by construction.
+
+Three views share the numbers:
+
+| View | Source | Used for |
+|---|---|---|
+| Three quarters, from the front | `art/gorilla-body/rig.mjs`, `body()` | Standing figures: the profile, the results card, the Shop, games seen from the front |
+| From the side | `art/gorilla-body/side.mjs`, `side()` | Races, the rope, the seat at a wheel, a walk, a throw |
+| From high up at a slant | The front view, drawn shorter | Keep the Fire |
+
+### Six builds
+
+A build is one row of numbers: lengths of leg, trunk, and arm; widths at the shoulder, chest, waist, and hip; and how the head and the back are carried. The names are mine, taken from trees and stone so that none is a word for a body: **Oak, Cedar, Reed, Boulder, Sapling, Ridge**. None is tied to being male or female, and none is the lesser one. Sapling is young in its proportions, not only shorter. Ridge is old and heavy in the shoulder.
+
+### Six kinds
+
+A kind is a second row laid over a build's row, with drawn parts of its own where the animal differs. Every build is open to every kind.
+
+| Kind | Its own |
+|---|---|
+| Gorilla | The base. A grown male may carry a silver back |
+| Female gorilla, and the one with a tuft | A little smaller at the same build, shoulders lighter against the hips, a lower back, a longer line of neck |
+| Orangutan | Very long arms, short bowed legs, narrow hips, sloping shoulders, a round belly, long hair in locks from arm, back, and flank; one arm hangs to the ground; hair keeps #B0521F in both themes, with its own second tones |
+| Orangutan with cheek pads | Heavier, the throat's line, the longest hair |
+| Chimpanzee | Lighter, narrower in the shoulder, longer hands, thinner legs |
+
+### Choices that belong to a kind
+
+Only what the animal truly varies in is offered:
+
+- **Gorilla:** a silver back, narrow or reaching the hip. Never on a female or on Sapling.
+- **Orangutans:** hair short, long, or longest.
+- **Later, because they live in the head's drawing:** a chimpanzee's ears and its pale, freckled, or dark face; the size of an orangutan's cheek pads and its beard; a gorilla's crown. Changing the head means fitting every hat and face piece again, so it is a release of its own (section 11).
+
+Never offered, because the animal has none: a silver back on an orangutan or a chimpanzee, cheek pads on a female or a young orangutan, a tail.
+
+The facts behind these were read from search summaries of zoo, museum, and university pages. The work could not open the pages themselves. Each fact is read again at its source before a release says it.
+
+### Five sliders
+
+Under a build: **height, shoulders, belly, arms, legs**, each from least to most. Each moves a few of the build's numbers by a bounded share, so no setting can break a drawing or a garment. Five is my count of those worth their words; a sixth, for how the head is carried, changed too little to be read.
+
+A slider changes the look only. Section 6 says why it can never change a game.
+
+### Coats, hair, and the second tone
+
+- **A coat** is two furs of one hue, a deep one for the light theme and a pale one for the dark. Eight are drawn (Umber, Chestnut, Russet, Sand, Ash, Slate, Moss, Plum), beside Ink, which is the theme's own. The least any of them stands from the page or from a card in its own theme is 4.8 to 1; the art standard asks 3 to 1. The face stays the theme's paper.
+- **A second color** may lie on the chest and forearms.
+- **Hair** may be short or shaggy.
+- **The second tone:** the far arm and leg are a step darker or lighter than the coat, a shade lies under the belly on a pale coat, and at 96 px and up a sparing band models the near arm and thigh. Below 64 px these fall away.
+
+Every build, kind, coat, hair, slider, and stance is free from the start and for everyone.
+
+### Clothing
+
+Seven kinds are drawn: a vest, a sweater, a jacket, a sash, a belt, gloves, and boots. A garment is made of the skeleton's own parts, and what lies on the trunk is cut by the trunk's own outline. So one definition fits every build, every kind, and every setting of the sliders, and nothing can stand off a body. A jacket, a vest, and a sash carry a place for ribbons and medals on the chest.
+
+Clothing is an item like any other: bought with GuerillaCoin or earned, never anything else, open to everyone, and traded like any item. It gives no advantage in any game. A purchase, a gift, or a trade already made keeps its worth: nothing owned today is replaced or made less by a garment.
+
+### Stances
+
+Five: ready (the board in both hands at the belly), leaning in to type, proud (a fist on the hip, the board stood on end), relaxed, and arms folded (the board slung on the back). He always holds the G board. A keyboard a person owns is never worn in the body.
+
+## 3. What is worn today, on every body
+
+86 things can be worn on a picture today: bandanas, things on the head, on the face, at the neck, on the back, and flags.
+
+- Bandanas and what is on the head, the face, and at the neck ride on the head's drawing.
+- **Seven things worn on the back did not fit.** Beside a head they hang where a body now stands. Each has a place on a body by one row of data: a pack, a radio, and a map tube behind a shoulder; a canteen and gloves at the hip; a strap on the chest. An antenna, a string of flags, and wings stay beside the head.
+
+Measured: a script (`art/gorilla-body/check-ends.mjs`) drew every face, neck, back, and flag item on every kind, in every build, at four far ends of the sliders (all least, all most, and two mixed): 6,912 figures. Every piece lay inside its figure's box. Things on the head lie in the head's own square, which the box always holds. All 86 were also looked at, one by one, on the six builds of the gorilla.
+
+Not measured: the contrast of each worn thing against each coat, and clothing at the far ends of the sliders.
+
+## 4. The record
+
+One short value, as the picture's id is:
+
+```
+b1:<build>:<shape>:<coat>:<second>:<own>:<stance>
+b1:oak:kkkkk:ink:-:-:ready
+b1:ridge:mhkkf:ash:-:broad:proud
+```
+
+- `b1` is the version. A later form gets a new number, and every value made before means what it always meant.
+- `<build>` is one of six words. `<shape>` is five letters, one a slider, `a` to `u` for 21 steps, `k` the middle. `<coat>` and `<second>` are words from the list of coats, or `ink` and `-`. `<own>` is the kind's own choice or `-`. `<stance>` is one of five words.
+- The kind is not in it. It is the character of the picture's own id (`m:head:grin:teal:orangutan`), so the two can never disagree.
+- Clothing is not in it. A garment is an item, and what is worn stays where it is today, in the list of what is worn.
+
+**Without an account** it is `preferences.body` in the browser, beside `preferences.picture` and `preferences.outfit`. Nothing checks it, since nobody else sees it. With nothing stored, a person is the gorilla in Oak, in ink, ready: today's figure.
+
+**With an account** it is one column beside the picture, carried in the public summary, so that a race, a profile, and a camp can draw another person whole.
+
+## 5. Where the gorilla and a person's picture are drawn, and what each place should show
+
+From a reading of the code. Sizes are CSS pixels as the code or the stylesheet gives them.
+
+| Place | Today | With a body | Why |
+|---|---|---|---|
+| Lists: boards, friends, people, places in a race, the inbox, the header, chat (24 to 40 px) | Head | **Head** | A whole body stops reading near 32 px by eye. A row is a name and a number |
+| Results card, the line of who ran (28 to 32 px) | Head | Head there; a **whole body, still, at about 96 px** on the card itself | The moment a person looks at themselves |
+| Your own head on You (36 px; 120 px on a section page) | Head | **Whole body, still**, at 120 px and up; head below | Room exists only on the large one |
+| Public profile (160 px, 200 px on a wide screen) | Head | **Whole body, still**, in the stance chosen | The place to be seen |
+| Picture chooser (144 px) and the Shop's trying-on (176 to 240 px) | Head | **Whole body, still**; it is where a body is made and where a garment is tried | Section 12 |
+| Your items, Trades, an item's sheet (96 to 200 px) | Head | Whole body for a garment; head for what is worn on a head | A hat is judged on a head |
+| Camp's picture (heads over a drawing) | Heads | **Half figures, still**, seated | The camp's picture has people sitting, and a rule that they are still |
+| The camp at the foot of the page | The person's own character, in parts that breathe and blink | **Whole body, breathing**, as today | Already whole; it takes the build |
+| Classes: roster and the lesson's heads | Heads | Head | A class is quiet and rows are small |
+| A child's place | No boards, no profile | Section 10 | |
+| Live races, race lists (24 to 28 px) | Head | Head in lists; **whole body from the side, acting**, in the lanes of a race where lanes are 56 px or taller | A lane is the one list with room |
+| Typing Race, race of two | Head on a body painted by the game, seated | **Whole body, seated, acting** | The game's own body gives way to the person's |
+| Typing Golf | Head on a painted body | **Whole body from the side, acting** (the swing) | |
+| Tug of War | Whole body from the side, pulling; others bare | The same, each in their own build | Others gain their bodies |
+| Boss Battle, Boss raid | Whole body from front and behind; the party bare | The same, in their builds | |
+| Skyline Guard (35 to 105 px), Catch the Word, Punctuation Storm, Ciphers | Whole body from the front | The same, in the build | |
+| Star Shooter (27 to 46 px, under glass) | Bust | **Bust** | Under 48 px in a round window |
+| Keep the Fire (50 to 115 px) | Whole body, by view | The same, with a true side body for sitting and throwing | Fills a gap its session named |
+| All Hands | Bust in a window | **Bust** | A window is a window |
+| Link-preview cards and shared run cards (40 to 60 px) | Head | Head now; a whole body on the profile's card later | A card is drawn at build time or on one request; a body adds work there |
+| Picture stories, first and last page | The mascot | **The mascot, unchanged** | He is the site's, not a person's |
+| 404, offline, first keys, empty boards | The mascot | **Unchanged** | The same |
+
+What each costs is in section 7.
+
+## 6. How bodies move, and why a body gives no advantage
+
+**One skeleton for every build and kind.** An action is a row of angles through time: a walk, a run, a pull, a throw, a seat at the wheel, a swing, a cheer. It is written once. A build changes lengths and widths; a kind changes proportions; neither changes the action. A planted foot is solved from the hip, so feet stay on the ground on every build.
+
+**A game never reads the body.** Each view has one box for play that is the same for every build, kind, and slider: what can be hit, where a word stands, and where a car sits on the road come from that box and from the points the figure hands back (head, hands, feet), never from the drawing's own size. A tall build is drawn tall inside the same place. `scripts/check-figure.mjs` is to prove it: for every build and far end, the points a game uses must be the same to the unit, except the hands and the head in a pull, which move with the lean as today.
+
+**`lib/og/figure.js` stays the one call.** Its owner agreed on December 25, 2026: the call and its `{ svg, box, points }` stay; one option is added, a body record; with none given it draws exactly today's figure, so no game has to move at once. What games lean on, and the plan keeps:
+
+1. The result's shape, with `points.head`, `points.hand`, and `points.feet` in every view and `points.hands` for a pull. A build may change the box; the true one is returned, and the feet's point stays where the figure stands.
+2. In a pull, `lean` is degrees from 0 to 40; the feet do not move with it and the hands and head do.
+3. What is worn rides on the head's drawing and is placed by `SLOTS`. Clothing must not hide or double it, and a flag keeps its hand when the figure turns left.
+4. `crop: "bust"`, `body: false`, and `plainBelow` keep their meaning with a record given.
+5. `npm run figure` draws every item in every view and pose and finds nothing outside the box; with a record it does so for each build.
+
+**The camp at the foot of the page** parts the figure's drawing so that the bandana's ends turn, the body breathes, the eyes blink, and he winks. The new body names its shapes as the figure does today (`data-part`: body, keyboard, and the head's own parts), and keeps the head as one group, so the camp takes a body without being written again. Its session is asked before any change there.
+
+**Motion keeps its rules.** A figure never acts over the text or with reduced motion; with motion off it is one still frame that reads alone.
+
+## 7. Weight and speed
+
+Measured in Node on December 25, 2026, with warm code. A browser will differ; the order of size will not.
+
+| Thing | Measure |
+|---|---|
+| The rig for the front view, as source | 52.7 KB, 16.1 KB compressed |
+| The side view, as source | 22.6 KB, 8.1 KB compressed |
+| Writing one body from the front | 0.27 ms |
+| Writing one body from the side | 0.57 ms |
+| A body's markup at 200 px, without its head | 10.2 KB on average, 13.1 KB at most |
+| The same, clothed in four garments | 13.3 KB |
+| A body's markup at 32 px | 4.0 KB |
+| The record | 26 to about 40 characters |
+
+A head with what is worn is 15 to 40 KB of markup today, so a body adds a quarter to a half to one figure.
+
+What the plan holds to:
+
+- **Nothing on a first page.** The body's module is loaded by a page that shows a body, when that part of the page is near, as the camp is loaded today. The typing page loads none of it.
+- **Nothing on a key.** A body is never written in answer to a key. A game writes each pose once before play, keeps it as a picture in memory, and lays that down each frame, as `lib/og/figure.js` asks today.
+- **Lists stay heads.** No list writes a body.
+- **Budgets in the gate:** a body under 14 KB at 200 px and under 5 KB at 32 px; a game's frame check and `npm run typing-perf` pass as they do today.
+
+Not measured: the time a browser takes to turn a body's markup into a picture, and a moving scene's frame time on a slowed phone. Both are measured in the first release that moves a body.
+
+## 8. What a screen reader says
+
+A picture's name today is its character, face, and bandana. A body adds short whole sentences, each from one list, never a sentence built from pieces:
+
+> Orangutan, grinning, teal bandana. Oak build. Chestnut coat. Arms folded.
+
+- A build is said by its name, "Oak build". No sentence describes a body's size.
+- Sliders are not said. They are fine tuning, and a spoken list of five numbers tells nobody anything.
+- What is worn follows, from the items' own names, as December 13 planned.
+- In the maker, each control has a name of its own, and one polite live region says the body when it changes.
+
+Each sentence is one string, so each is translated once.
+
+## 9. What the account service must check
+
+A body is shown to other people, so the service takes nothing on trust:
+
+1. **The shape of the value:** one pattern, as `PICTURE_RE` is for a picture (`workers/api/src/social/common.ts`): the version, a build from the list, five letters `a` to `u`, coats from the list, a stance from the list. Anything else is refused, and the person keeps what they had.
+2. **The kind's own choice against the picture's character:** a silver back only on the gorilla, hair only on the orangutans. A choice that does not belong is dropped, not refused, so changing character never fails.
+3. **No free text and no free color.** Every part is a word from a list or a letter in a range, so a body cannot carry a message, and no color can be unreadable.
+4. **Clothing against holdings,** as every worn thing is.
+5. **Size:** at most 64 characters.
+6. **A child's place sends nothing** (section 10).
+
+The site draws only the values it knows, so a value of the right shape that it does not know shows as the plain body.
+
+It is on from the start, and it follows the switch that already governs whether what a person wears is shown. The privacy page says so in the release that first shows a body to others.
+
+## 10. A child's place
+
+A child's place has no boards, strangers, friends, chat, sharing, or giving, and the account service is told nothing of the child.
+
+- A child may choose a build, a kind, a coat, a stance, and the sliders. They are free, and they are kept in that place in the browser only.
+- Nothing of it is sent anywhere.
+- Clothing follows whatever the Shop is in a child's place on the day; this plan adds no way to buy.
+- The camp at the foot of the page and the games draw the child's own body, as they draw the picture today.
+
+## 11. The releases, in order
+
+Each is small, whole, and safe to stop after. The coordinating session gives the numbers.
+
+| | What ships | A visitor sees | Gates |
+|---|---|---|---|
+| 1 | **Choose a build.** The rig in `lib/og/`, the record, the six builds for all six kinds, the maker's first two steps on the picture page, the whole body on your own You page and in the Shop's trying-on. `art/STANDARD.md`, section 3, takes the second tone, with the owner's words | A body of their own, at once | `figure` for each build, `pictures`, `you-picture`, `calm`, `words`, `voice`, `screen-reader`, a new gate that pins each body |
+| 2 | **Seen by others.** The column, the public summary, the service's checks, the whole body on the public profile and the results card; the privacy page's line | Their body where others see it | `public-profile`, `sync-e2e`, the privacy page's gate, both builds |
+| 3 | **Games from the front.** The record through `figure.js` in Boss Battle, Skyline Guard, Catch the Word, Punctuation Storm, Ciphers, and Keep the Fire | Their body in six games | `games`, each game's frame check, `typing-perf` |
+| 4 | **The side body.** Tug of War, Typing Golf, Typing Race, the lanes of a live race, a true side body in Keep the Fire; the party in Boss raid in their own builds | Their body pulling, driving, swinging | The same, and `figure` for the side poses |
+| 5 | **The camp at the foot of the page** takes the body, with its session | Their own body by the fire | `footer` |
+| 6 | **Coats, a second color, hair, and the kinds' own choices** | Color of their own | The art gate's contrast on four grounds, `theme-grid` |
+| 7 | **The sliders and the stances** | The fine shaping | `figure` at the far ends |
+| 8 | **Clothing** in the Shop, Your items, and Trades, after its own board of portraits | Garments to earn and wear | `shop-art`, `depot-fit`, `one-button` |
+| Later | The head's own choices for each kind; a whole body on a profile's link preview | | |
+
+Release 1 alone is something a visitor would be glad of: a body they chose, on their own page.
+
+What each must keep true: free for everyone; the mark and the mascot unchanged; every sentence true with accounts on and off; text never cut off; the fewest words, with the page's ceilings lowered where a picture replaces a word.
+
+## 12. The making of it
+
+Three steps, with pictures in place of words: **who** (six figures), **build** (six figures of that character), **shape** (five sliders, the coats as swatches, the kind's own choice, the stance as five small figures). On a phone they are three tabs; on a computer all three stand beside the figure.
+
+Each choice shows at once on a large figure and in two places where it will appear: a results card and a lane of a race. One filled button, to save.
+
+## 13. Questions for the owner
+
+Each with a reason and the answer recommended.
+
+1. **The names of the builds.** Oak, Cedar, Reed, Boulder, Sapling, Ridge. *Recommended: keep them.* They are no words for a body, they translate, and the coordinating session found them good.
+2. **Coats: measured pairs, or any color.** CLAUDE.md says an avatar may take any color; December 13 chose measured palettes. *Recommended: measured pairs for coats, all free,* since a coat lies under the face and beside everything worn. CLAUDE.md is reworded in the release that ships coats.
+3. **Colors of clothing.** *Recommended: each garment in a few colors of its own, as items are today,* and December 13's colors sold in the Shop left as it was decided, to be planned with that shelf.
+4. **The second tone on the other pictures.** The owner allowed it for a person's own character. *Recommended: the head stays in two values for now,* so that a body with form sits under a flat head only until the heads are drawn again in release "later".
+5. **Five sliders, or none.** They add five words and a third step. *Recommended: ship the six builds first and the sliders in release 7,* and drop them if the builds prove enough.
+6. **The head's own choices** (a chimpanzee's face and ears, cheek pads, a gorilla's crown). *Recommended: yes, later,* as its own release with its own board, because every hat and face piece must be fitted again.
+7. **A silver back on the female gorillas.** The animal has none. *Recommended: do not offer it,* and say nothing of it on the page.
+8. **Which stance others see.** *Recommended: the one chosen, on the profile and the results card; in a game the game's own action.*
+9. **A whole body on the profile's link preview.** *Recommended: wait,* as December 13 did for a picture there.
+
+## 14. What is weak, and what is not measured
+
+Said plainly, so that nobody takes a board for more than it is:
+
+- Arms folded is the weakest stance and wants another drawing. The board stood on end at the hip can read as a ladder.
+- From the side, standing and walking are hunched, and Oak, Boulder, and Ridge are closer to each other than from the front.
+- A silver back barely shows from the front.
+- The female gorillas' crown is the head's own drawing and was not changed.
+- Not measured: contrast of worn things and of clothing on each coat; clothing at the far ends of the sliders; a browser's cost for a body; a moving scene on a slowed phone.
+- The facts about the animals were not read at their sources.

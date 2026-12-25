@@ -59,3 +59,5 @@ details > summary:focus-visible, a:focus-visible { outline: 2px solid var(--acce
 .lrow span { flex: 1; }
 .makers { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; justify-content: center; }
 .makers > [data-layout="wide"] { flex: 1 1 520px; min-width: 0; }
+/* A board whose moving part has not loaded stays out of sight. */
+#games:has([data-scene]:empty), #making:has([data-maker]:empty) { display: none; }

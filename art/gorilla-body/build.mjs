@@ -96,5 +96,6 @@ const page = words.replace("/*CSS*/", css).replace("<!--DEFS-->", defs(WHO.map((
 fs.writeFileSync(process.argv[2], page);
 /* The page moves its figures with the rig itself, so the modules go beside it. */
 const dir = process.argv[2].replace(/[^/]*$/, "");
-for (const m of ["rig.mjs", "side.mjs", "live.mjs", "motion.mjs", "maker.mjs"]) { const src = new URL("./" + m, import.meta.url); if (fs.existsSync(src)) fs.copyFileSync(src, dir + m); }
+/* They are served as .js, so each copy's own imports are renamed with it. */
+for (const m of ["rig", "side", "live", "motion", "maker"]) { const src = new URL(`./${m}.mjs`, import.meta.url); if (fs.existsSync(src)) fs.writeFileSync(`${dir}${m}.js`, fs.readFileSync(src, "utf8").replace(/(from\s+"\.\/[a-z]+)\.mjs"/g, '$1.js"')); }
 console.log(ITEMS.length, "items", Math.round(page.length / 1024), "KB");
