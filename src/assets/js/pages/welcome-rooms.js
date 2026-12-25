@@ -14,10 +14,15 @@ import { motionAllowed } from "../util/motion.js";
 const root = document.documentElement, scene = document.getElementById("welcome-scene"), status = document.getElementById("welcome-status");
 const SVG = "http://www.w3.org/2000/svg";
 
-/* ---- Learn the keys: the letter wanted stands up, and a key typed goes down ---- */
+/* ---- Learn the keys: the letter wanted stands up, and a key typed goes down.
+   On a touch screen a key does as little as it can: the one typed is not
+   marked, and the one wanted is a second drawing of that key, standing, in a
+   picture of its own laid over the board, so that one node changes for each
+   key and nothing on the board does. ---- */
+const TOUCH = matchMedia("(pointer:coarse)").matches;
 const QWERTY = ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"];
 function keyboard(stage) {
-  let keys, line = "", wanted = null;
+  let keys, line = "", wanted = null, over = null;
   function build(rows) {
     const lead = [0, 1.5, 1.75, 2.25], svg = document.createElementNS(SVG, "svg");
     keys = new Map(); wanted = null;
@@ -42,7 +47,8 @@ function keyboard(stage) {
     });
     for (const x of [0, 1.25, 2.5, 10, 11.25, 12.5, 13.75]) key(x, 4, 1.25, "");
     key(3.75, 4, 6.25, " ");
-    stage.replaceChildren(svg);
+    over = TOUCH ? svg.cloneNode() : null;
+    stage.replaceChildren(...[svg, over].filter(Boolean));
   }
   build(QWERTY);
   /* The person's own layout, when it has every letter; else QWERTY. */
@@ -54,11 +60,18 @@ function keyboard(stage) {
   function want(at) {
     const g = keys.get(line[at]) || null;
     if (g === wanted) return;
+    if (over) {
+      if (g && !g.stands) { g.stands = g.cloneNode(true); g.stands.classList.add("is-wanted"); }
+      over.replaceChildren(...(g ? [g.stands] : []));
+      wanted = g;
+      return;
+    }
     if (wanted) wanted.classList.remove("is-wanted");
     if (g) g.classList.add("is-wanted");
     wanted = g;
   }
   function down(k) {
+    if (TOUCH) return;
     const g = keys.get(k.toLowerCase());
     if (!g) return;
     g.classList.add("is-down");

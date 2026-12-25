@@ -31,14 +31,6 @@ const NIGHT = 3, LIT_AT_DUSK = 2;
 const CHALETS = [[-250, -34, 104, 78], [-420, -44, 92, 70], [-590, -42, 108, 82], [84, -14, 98, 78], [204, -10, 84, 66], [342, -14, 110, 84], [500, -16, 92, 74], [760, -22, 108, 80], [-830, -44, 96, 76], [920, -24, 92, 72], [-1160, -42, 104, 80]];
 const ground = (x) => -58 - 8 * Math.sin(x / 170 + 1);
 const TAU = Math.PI * 2;
-/* The village's cable (places/village.js, cableCar) stops at a place in the
-   sky, 330 across and 262 up. Here it goes on from there at the slope it
-   has, 244 up for every 760 across, and out of the picture. */
-const CABLE = 1;
-function cable(g, e) {
-  g.strokeStyle = e.k(0, -160)("#39404f"); g.lineWidth = 1;
-  g.beginPath(); g.moveTo(330, -262); g.lineTo(3370, -1238); g.stroke();
-}
 
 export function createPlace({ out, fx, canvas, ready }) {
   let w = 0, h = 0, ratio = 1, z = 1, vw = 0, vh = 0, sig = "", lands = [], groups = [];
@@ -95,7 +87,7 @@ export function createPlace({ out, fx, canvas, ready }) {
       ...village, moon: H.moon, hours: { [H.name]: { ...H, lamps: on ? (i ? 1 : 0.85) : 0 } },
       /* The planes do not drift, so that a light stays on its window. Only
          the last picture takes the rocket's light. */
-      planes: village.planes.map((p, n) => ({ ...p, ...(n === CABLE && { live(g, e) { p.live(g, e); cable(g, e); } }), drift: 0, dark: i === NIGHT && on ? p.dark : true })),
+      planes: village.planes.map((p) => ({ ...p, drift: 0, dark: i === NIGHT && on ? p.dark : true })),
       crowd: { ...village.crowd, deep: 26 },
     }, { w: vw, h: vh, dpr: Math.min(2, out.width / vw), hour: H.name, season: "winter", reduced: still, people: w < 700 ? 6 : 16 });
     land.applied = 0;

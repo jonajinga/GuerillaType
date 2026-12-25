@@ -54,7 +54,8 @@
       author, the cover, and the sentences are the library's own.
    V. As E, in each room.
    W. The keyboard at 390 px: its letters are 9 px tall and more, no key is
-      over another, and the key that stands up is the next letter's.
+      over another, and the key that stands up is the next letter's. A key
+      typed is marked only on a computer.
    X. By keyboard: Enter and Space open a door, the status line says its name
       once, the open door is marked, and Escape goes back.
    Y. With motion off, by the device or the site's switch, nothing moves in
@@ -88,6 +89,7 @@ import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { story as CROW } from "../art/stories/crow.mjs";
 import { linesOf, stateAt, wordsOf } from "../art/stories/shape.mjs";
+import { mulberry32 } from "../src/assets/js/util/rng.js";
 
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
 const SITE = resolve(process.env.SITE || join(process.cwd(), "_site"));
@@ -130,6 +132,25 @@ async function slowed(p) {
   return cdp;
 }
 const lineOf = (p) => p.evaluate(() => document.querySelector("#welcome-words .sr-only").textContent);
+const PLAIN = { "\u2018": "'", "\u2019": "'", "\u201C": "\"", "\u201D": "\"", "\u2013": "-", "\u2014": "-" };
+const plainly = (text) => Array.from(text).map((c) => PLAIN[c] || c);
+/* A person's 80 wpm, a key every 150 ms, for the parts that time a key (E,
+   M, V, AA). The gaps are uneven, 130 to 170 ms, and the same ones on every
+   run of the gate. An even 150 is nine frames of a screen to the
+   millisecond, so every key of a run fell at one point of the frame, and the
+   run's median said which point that was and not what the page costs: one
+   room, unchanged, read from 10 to 26 ms. Uneven, the keys fall all over
+   the frame, as a person's do. The times are counted from the start, so that
+   a slow key delays none. */
+async function timedKeys(p, text, seed = 1) {
+  const gap = mulberry32(seed), t0 = Date.now();
+  let at = 0;
+  for (const c of plainly(text)) {
+    await sleep(Math.max(0, t0 + at - Date.now()));
+    await p.keyboard.press(c === " " ? "Space" : c);
+    at += 130 + gap() * 40;
+  }
+}
 async function type(p, text, delay = 25) {
   for (const c of text) { await p.keyboard.press(c === " " ? "Space" : c); if (delay) await p.waitForTimeout(delay); }
 }
@@ -304,9 +325,7 @@ if (ONLY.has("E")) {
       addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
     });
     const line = (await lineOf(p)).slice(0, 40);
-    /* 80 wpm is a key every 150 ms, counted from the start so that a slow key delays none. */
-    const t0 = Date.now();
-    for (let k = 0; k < line.length; k++) { await sleep(Math.max(0, t0 + k * 150 - Date.now())); await p.keyboard.press(line[k] === " " ? "Space" : line[k]); }
+    await timedKeys(p, line);
     await p.waitForTimeout(300);
     const list = await p.evaluate(() => window.__k), typed = (await marks(p)).right;
     tries.push({ n: list.length, typed, median: median(list), worst: Math.max(...list) });
@@ -511,17 +530,16 @@ if (ONLY.has("M")) {
        quarter second after the end and has burned out 1.6 seconds later, so
        it is in the air for the first of them. */
     const line = await lineOf(p), head = line.length - 20;
-    const run = async (text) => { const t0 = Date.now(); for (let k = 0; k < text.length; k++) { await sleep(Math.max(0, t0 + k * 150 - Date.now())); await p.keyboard.press(text[k] === " " ? "Space" : text[k]); } };
-    await run(line.slice(0, head));
+    await timedKeys(p, line.slice(0, head));
     await p.evaluate(() => {
       window.__k = [];
       addEventListener("keydown", () => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
       new MutationObserver((l, o) => { if (document.querySelector("#welcome-box[data-done]")) { o.disconnect(); setTimeout(() => document.getElementById("welcome-again").click(), 1010); } }).observe(document.getElementById("welcome-box"), { attributes: true });
     });
-    await run(line.slice(head));
+    await timedKeys(p, line.slice(head), 2);
     await p.waitForFunction(() => !document.querySelector("#welcome-box[data-done]"), null, { polling: 20 });
     const next = await lineOf(p);
-    await run(next.slice(0, 20));
+    await timedKeys(p, next.slice(0, 20), 3);
     await p.waitForTimeout(300);
     const list = await p.evaluate(() => window.__k), typed = (await marks(p)).right;
     tries.push({ n: list.length, typed, next: next !== line, median: median(list), worst: Math.max(...list) });
@@ -702,9 +720,7 @@ const MORE = [["game", "Play a game", "/games/"], ACCOUNTS ? ["race", "Race a fr
 /* The race and the story are up: fetched, and drawn. */
 const PART = { race: ".welcome-road[data-up]", story: "#welcome-room-story .c-pic", child: "#welcome-room-child .c-pic" };
 const partUp = async (p, id) => { if (PART[id]) { await p.waitForSelector(PART[id], { state: "attached", timeout: 60000 }); await p.waitForTimeout(2500); } };
-const PLAIN = { "\u2018": "'", "\u2019": "'", "\u201C": "\"", "\u201D": "\"", "\u2013": "-", "\u2014": "-" };
 const doorOf = (id) => `.welcome-door[data-door="${id}"]`;
-const plainly = (text) => Array.from(text).map((c) => PLAIN[c] || c);
 const doorsUp = (p) => p.waitForSelector("button" + doorOf("learn"), { timeout: 30000 });
 const roomState = (p) => p.evaluate(() => {
   const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility === "visible";
@@ -842,7 +858,7 @@ async function keysIn([id, name]) {
         addEventListener("keydown", (e) => { if (e.key === "Shift") return; const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => window.__k.push(performance.now() - t))); }, true);
       });
       const line = await lineOf(p), n = Array.from(line).length;
-      await paced(p, line, 150);
+      await timedKeys(p, line);
       await p.waitForTimeout(300);
       const list = await p.evaluate(() => window.__k), typed = (await marks(p)).right;
       tries.push({ all: list.length === n && typed === n, n, median: median(list), worst: Math.max(...list) });
@@ -855,6 +871,7 @@ async function keysIn([id, name]) {
 }
 
 /* ---- W ---- */
+const isDown = (p, c) => p.evaluate((k) => [...document.querySelectorAll(".welcome-keys .is-down")].some((e) => e.dataset.k === k), c);
 if (ONLY.has("W")) {
   console.log("\n## W. The keyboard at 390 px");
   const { ctx, p } = await open(PHONE);
@@ -865,7 +882,8 @@ if (ONLY.has("W")) {
     const svg = document.querySelector(".welcome-keys"), scale = svg.getScreenCTM().a, g = document.createElement("canvas").getContext("2d");
     /* A label's height is a capital's own, not its line's. */
     const tall = [...svg.querySelectorAll("text")].map((t) => { const c = getComputedStyle(t); g.font = `${c.fontWeight} 100px ${c.fontFamily}`; return g.measureText("H").actualBoundingBoxAscent / 100 * parseFloat(c.fontSize) * scale; });
-    const keys = [...svg.children].map((e) => e.getBoundingClientRect()), box = document.getElementById("welcome-scene").getBoundingClientRect(), over = [];
+    /* The key that stands is drawn over its own on a touch screen, and is read in its place. */
+    const up = document.querySelector(".welcome-keys .is-wanted"), keys = [...svg.children].map((e) => (up && e.dataset.k === up.dataset.k ? up : e).getBoundingClientRect()), box = document.getElementById("welcome-scene").getBoundingClientRect(), over = [];
     keys.forEach((a, i) => keys.forEach((b, j) => { if (i < j && a.left < b.right - 0.1 && b.left < a.right - 0.1 && a.top < b.bottom - 0.1 && b.top < a.bottom - 0.1) over.push(`${i} and ${j}`); }));
     return { n: tall.length, least: Math.min(...tall), over, inside: keys.every((k) => k.left >= box.left && k.right <= box.right && k.bottom <= box.bottom) };
   });
@@ -879,11 +897,27 @@ if (ONLY.has("W")) {
     if (await wanted() !== c) bad.push(`${await wanted()} for ${c}`);
     await p.keyboard.press(c === " " ? "Space" : c);
     await p.waitForTimeout(50);
-    if (await p.evaluate((k) => [...document.querySelectorAll(".welcome-keys .is-down")].some((e) => e.dataset.k === k), c)) down++;
+    if (await isDown(p, c)) down++;
   }
   await p.waitForTimeout(300);
-  chk(!bad.length && !(await wanted()) && down > line.length * 0.8, "the key that stands up is the next letter's, and a key typed goes down", `${bad.slice(0, 3).join("; ")} ${down} of ${line.length} seen down`);
+  chk(!bad.length && !(await wanted()) && !down, "the key that stands up is the next letter's, and on a touch screen the key typed is not marked", `${bad.slice(0, 3).join("; ")} ${down} of ${line.length} seen down`);
   await ctx.close();
+  /* With a mouse a key typed goes down as well. */
+  const desk = await open(DESK), q = desk.p;
+  await doorsUp(q);
+  await q.click(doorOf("learn"));
+  await q.waitForTimeout(600);
+  const long = await lineOf(q), wrong = [];
+  let went = 0;
+  for (const c of long) {
+    const up = await q.evaluate(() => [...document.querySelectorAll(".welcome-keys .is-wanted")].map((e) => e.dataset.k).join("|"));
+    if (up !== c) wrong.push(`${up} for ${c}`);
+    await q.keyboard.press(c === " " ? "Space" : c);
+    await q.waitForTimeout(50);
+    if (await isDown(q, c)) went++;
+  }
+  chk(!wrong.length && went > long.length * 0.8, "on a computer the key that stands up is the next letter's, and a key typed goes down", `${wrong.slice(0, 3).join("; ")} ${went} of ${long.length} seen down`);
+  await desk.ctx.close();
 }
 
 /* ---- X ---- */

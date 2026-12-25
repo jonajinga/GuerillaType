@@ -8,7 +8,7 @@ body[data-page="welcome"] .site-main{max-width:none;padding:0}
    its own sky, the day's or, on a dark page, the dusk's (data-dusk, set in
    src/welcome.njk), so nothing moves or flashes when it arrives. */
 .welcome-scene{position:relative;width:100%;height:34vh;height:34svh;min-height:12rem;max-height:20rem;overflow:hidden;background:#84A7CB}
-:root[data-dusk] .welcome-scene{background:#3A3D73}
+:root[data-dusk] .welcome-scene{background:#3A3E73}
 .welcome-still{display:block;height:100%}
 .welcome-still img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%}
 .welcome-still--dusk,:root[data-dusk] .welcome-still:not(.welcome-still--dusk){display:none}
