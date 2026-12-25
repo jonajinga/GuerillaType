@@ -170,7 +170,8 @@ export default {
     }
     function paintLine() {
       line.toggleAttribute("data-bad", err !== null);
-      typedEl.innerHTML = between || h < 0
+      if (h < 0) typedEl.innerHTML = holes.length ? `<span class="gx-golf__strokes">Strokes 0</span><span class="gx-typed__hint">Par ${[...holes[0].text].length}</span>` : "";
+      else typedEl.innerHTML = between
         ? `<span class="gx-typed__hint">${esc(h >= holes.length - 1 && between ? "Round over" : "Next hole")}</span>`
         : `<span class="gx-golf__strokes">Strokes ${strokes}</span><span class="gx-typed__hint">${err !== null ? "Press Backspace" : `Par ${text.length}`}</span>`;
     }
@@ -238,7 +239,7 @@ export default {
     }
 
     return {
-      ready() { if (!holes.length) return; api.hud("hole", `1 of ${holes.length}`); api.hud("par", String([...holes[0].text].length)); api.hud("over", overText(0)); },
+      ready() { if (!holes.length) return; api.hud("hole", `1 of ${holes.length}`); api.hud("par", String([...holes[0].text].length)); api.hud("over", overText(0)); paintCard(); },
       start() {
         tunes.lay();
         if (!holes.length) { api.end({ title: "No holes to play" }); return; }

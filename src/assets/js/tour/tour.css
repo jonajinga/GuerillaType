@@ -39,3 +39,5 @@
 body:has(#tour-card[data-keys-through]) .tt-stage > .tt-text{filter:none !important}
 /* The control the card describes. */
 .tour-target{outline:3px solid var(--focus) !important;outline-offset:4px !important;border-radius:var(--radius-sm, 4px)}
+/* The words' box is clipped to its lines: room for the ring under them. */
+.tt-text.tour-target{clip-path:inset(-9px -100vw) !important}

@@ -172,7 +172,7 @@ export default {
 
     /* ---- the plates ---- */
     const plates = new Map();       // creature id -> { el, w, h, x, y }
-    let flareBox = null, flareText = "";   // the flare's place, read once for each change of it
+    let waiting = true, flareBox = null, flareText = "";   // the flare's place, read once for each change of it
     function plateFor(c) {
       let p = plates.get(c.id);
       if (!p) {
@@ -325,8 +325,13 @@ export default {
     function paint() { paintLine(); paintHud(); paintRest(); nextKey(); }
 
     return {
-      ready: paintHud,
-      start() { paint(); },
+      /* The fire burns and its keeper sits by it while the count goes down. */
+      ready() {
+        paintHud(); paintRest(); paintLine();
+        let was = 0; const wait = (now) => { if (!waiting) return; wood.step(was ? Math.min(0.05, (now - was) / 1000) : 0, s.logs); wood.draw(s, { lightAt: game.light(), done: 0 }); was = now; requestAnimationFrame(wait); };
+        wait(0);
+      },
+      start() { waiting = false; paint(); },
       frame(dt, _ms, last = true) {
         const d = dt / 1000, phase = s.phase, logs = s.logs;
         game.step(d);
@@ -377,6 +382,7 @@ export default {
         return { danger: on ? Math.min(1, near * 1.15 + (s.logs <= 2 ? 0.2 : 0)) : 0, progress: 0, last: on && (s.logs <= 1 || (s.wave === s.waves && s.creatures.some((c) => c.kind === "elder"))), over: s.phase === "dawn" ? true : s.phase === "out" ? false : undefined, score: mode === "tonight" && again ? 0 : s.score };
       },
       destroy() {
+        waiting = false;
         stage.classList.remove("gx-fire");
         line.removeAttribute("data-bad");
         typedEl.innerHTML = "";
