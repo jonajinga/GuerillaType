@@ -141,6 +141,7 @@
     "pinned": "node scripts/check-pinned.mjs",
     "shared-test": "node scripts/check-shared-test.mjs",
     "figure": "node scripts/check-figure.mjs",
+    "body-worn": "node scripts/check-body-worn.mjs",
     "pictures": "node scripts/check-pictures.mjs",
     "ranks": "node scripts/check-ranks.mjs",
     "one-insignia": "node scripts/check-one-insignia.mjs",
