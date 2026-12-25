@@ -8,7 +8,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
 - What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
-- The mend of the day before for hands near 300 words a minute (under release 911) holds for these places too: before it the arches and the storm had three flashes in a second.
+- The mend for hands near 300 words a minute (under release 911) holds for these places too: before it the arches and the storm had three flashes in a second.
 - `fireworks-endless` holds the memory over 18 minutes once all sixteen places have been seen.
 
 ## Release 939: signing in starts at once (2026-12-25)
