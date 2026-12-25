@@ -66,6 +66,35 @@ body[data-page="welcome"] .site-main{max-width:none;padding:0}
 .welcome-book__page .welcome-book__by{margin-bottom:clamp(var(--space-2), 6cqh, 1.5rem);color:var(--fg-2);font-size:clamp(.9375rem, 5cqh, 1.125rem)}
 /* Room for three lines, so that the title stays as the line changes. */
 .welcome-book__line{min-height:3.9em;font-size:clamp(1.0625rem, 8.5cqh, 1.875rem);line-height:1.3}
+
+/* Play a game: the village itself, with the bar in its sky and the pause
+   button beside the link. Where nothing moves it is the dusk's picture. */
+.welcome-room--village{inset:0 0 auto;background:none}
+.welcome-room--village .welcome-room__bar{align-items:center;gap:var(--space-2);min-height:44px;margin:var(--space-3) calc(44px + 2 * var(--space-3)) 0 var(--space-3);padding:0}
+.welcome-room--village .btn{background:var(--bg-0);color:var(--fg-0)}
+.welcome-room--village .welcome-room__stage{display:none}
+.welcome-scene[data-night] .welcome-pause{z-index:3}
+.welcome-scene[data-night]:not([data-live]) .welcome-still:not(.welcome-still--dusk){display:none}
+.welcome-scene[data-night]:not([data-live]) .welcome-still--dusk{display:block}
+@media (prefers-reduced-motion:reduce){
+  .welcome-scene[data-night] .welcome-live{opacity:0}
+  .welcome-scene[data-night] .welcome-still:not(.welcome-still--dusk){display:none}
+  .welcome-scene[data-night] .welcome-still--dusk{display:block}
+}
+:root[data-motion="off"] .welcome-scene[data-night] .welcome-live{opacity:0}
+:root[data-motion="off"] .welcome-scene[data-night] .welcome-still:not(.welcome-still--dusk){display:none}
+:root[data-motion="off"] .welcome-scene[data-night] .welcome-still--dusk{display:block}
+
+/* Race a friend, Type a story, and For a child: a painted stage. */
+.welcome-road,.welcome-race,.welcome-story{position:absolute;inset:0;border-radius:var(--radius-lg);overflow:hidden;contain:strict}
+/* The door's own picture, until the road is painted over it. */
+.welcome-race{width:100%;height:100%;max-width:none;object-fit:cover}
+.welcome-road{width:100%;height:100%;max-width:none;opacity:0;transition:opacity var(--t-enter) var(--ease)}
+.welcome-road[data-up]{opacity:1}
+@media (prefers-reduced-motion:reduce){.welcome-road{transition:none}}
+:root[data-motion="off"] .welcome-road{transition:none}
+/* No wider than the story's land goes on past its picture. */
+.welcome-story{max-width:320cqh;margin:0 auto}
 @media (prefers-reduced-motion:reduce){.welcome-room{animation:none}.welcome-keys g g,.welcome-speed__chart svg{transition:none}}
 :root[data-motion="off"] .welcome-room{animation:none}
 :root[data-motion="off"] :is(.welcome-keys g g,.welcome-speed__chart svg){transition:none}

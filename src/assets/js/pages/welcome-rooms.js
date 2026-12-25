@@ -1,10 +1,12 @@
-/* The welcome's rooms (src/welcome.njk; plans/home-page.md, W3). The page
-   asks for this file once the words are painted and nothing else is
-   waiting. It turns three of the six links into buttons, each of which
-   opens a room in the scene's box: a keyboard, a speed that climbs, and a
-   book. The words of a room are in the page. The typing is the page's own:
-   a room gives it lines (window.__gtWelcome) and is told of each key, and
-   what it draws waits for the next frame, so that no key waits on it. */
+/* The welcome's rooms (src/welcome.njk; plans/home-page.md, W3 and W4). The
+   page asks for this file once the words are painted and nothing else is
+   waiting. It turns the six links into buttons, each of which opens a room
+   in the scene's box: a keyboard, a speed that climbs, a book, the village
+   at night, a race, and a picture story. The words of a room are in the
+   page. The typing is the page's own: a room gives it lines
+   (window.__gtWelcome) and is told of each key, and what it draws waits for
+   the next frame, so that no key waits on it. The race and the story are
+   files of their own, asked for when their door is first pressed. */
 import { getActive } from "../profiles.js";
 import { speedUnit, speedValue } from "../util/speed-unit.js";
 import { motionAllowed } from "../util/motion.js";
@@ -102,7 +104,37 @@ function book(stage) {
   return { reset(text) { line.textContent = text; }, progress() {}, finish() {} };
 }
 
-const DRAW = { learn: keyboard, faster: speed, book };
+/* ---- Play a game: the village itself, by night, with a rocket for each word ---- */
+let say = () => {};
+function night() {
+  let sent = 0;
+  return {
+    reset() { sent = 0; },
+    /* One for a word, however often it is typed again. */
+    progress(past) { while (sent < past) { sent++; say(["rocket"]); } },
+    finish() { say(["rocket"]); },
+  };
+}
+
+/* ---- Race a friend, Type a story, and For a child: a part that is fetched ---- */
+function later(load) {
+  return (stage) => {
+    let part = null, asked = false, told = [];
+    const hear = (what) => (...rest) => {
+      if (part) return part[what](...rest);
+      if (what === "reset") told = [];
+      told.push([what, rest]);
+      /* A part that did not come is asked for again with the next line. */
+      if (asked || what !== "reset") return;
+      asked = true;
+      load().then((m) => m.default(stage)).then((made) => { part = made; for (const [w, r] of told) part[w](...r); }).catch(() => { asked = false; });
+    };
+    return { reset: hear("reset"), progress: hear("progress"), finish: hear("finish"), leave: () => part && part.leave() };
+  };
+}
+const story = later(() => import("./welcome-story.js"));
+
+const DRAW = { learn: keyboard, faster: speed, book, game: night, race: later(() => import("./welcome-race.js")), story, child: story };
 let open = null, telling = 0;
 
 function draws(room) {
@@ -113,22 +145,24 @@ function draws(room) {
     if (m[0] === "back") return leave();
     if (m[0] === "reset") { said.length = 0; stage.reset(m[1]); return; }
     said.push(m);
-    if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; for (const [what, ...rest] of said.splice(0)) stage[what](...rest); }); }
+    if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; for (const [what, ...rest] of said.splice(0)) if (open === room) stage[what](...rest); }); }
   };
 }
 function show(room) {
-  if (open) { open.node.hidden = true; open.door.setAttribute("aria-expanded", "false"); }
+  if (open) { open.node.hidden = true; open.door.setAttribute("aria-expanded", "false"); if (open.stage.leave) open.stage.leave(); }
   open = room;
   if (room) { room.node.hidden = false; room.door.setAttribute("aria-expanded", "true"); }
-  /* The village is behind the room, and is not read there. */
-  for (const p of scene.querySelectorAll(".welcome-still")) p.toggleAttribute("inert", !!room);
+  /* The village is behind the room, and is not read there; but one room is
+     the village. */
+  for (const p of scene.querySelectorAll(".welcome-still")) p.toggleAttribute("inert", !!room && !room.village);
+  scene.toggleAttribute("data-night", !!room && room.village);
   clearTimeout(telling);
 }
 function enter(room) {
   show(room);
   /* On a short screen the doors may have been scrolled to. */
   scrollTo(0, 0);
-  window.__gtWelcome(room.lines, draws(room));
+  say = window.__gtWelcome(room.lines, draws(room), room.village);
   /* The typing takes the focus, but not on a phone, whose keyboard would
      come up over the room unasked. */
   if (root.hasAttribute("data-touch")) room.door.focus({ preventScroll: true });
@@ -143,7 +177,7 @@ function leave() {
 
 for (const link of document.querySelectorAll("a[data-door]")) {
   const id = link.dataset.door, node = document.getElementById(`welcome-room-${id}`), door = document.createElement("button");
-  const room = { door, node, name: link.textContent.trim(), stage: DRAW[id](node.querySelector(".welcome-room__stage")), lines: [...document.querySelectorAll(`[data-room-line="${id}"]`)].map((p) => p.textContent) };
+  const room = { door, node, village: id === "game", name: link.textContent.trim(), stage: DRAW[id](node.querySelector(".welcome-room__stage")), lines: [...document.querySelectorAll(`[data-room-line~="${id}"]`)].map((p) => p.textContent) };
   const held = document.activeElement === link;
   door.type = "button";
   door.className = link.className;

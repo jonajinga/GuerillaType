@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The welcome's last three rooms, where nothing links to it (2026-12-25)
+
+- The fourth small release of `/welcome/` (`plans/home-page.md`, W4), which nothing links to yet, so a visitor notices nothing. All six doors now open a room in place. Play a game is the village itself by night, with a rocket for each word; words typed fast wait their turn, so that no more than two burst in a second.
+- Race a friend is Typing Race's own road, cars, and drivers (`games/course/road.js`) in the room's box, painted in a worker as the village is, so that no key waits on it. The person's car goes by each right letter and the toad's at its own 40 wpm, and with motion off both step at each word's end. Without accounts the door is Type a story. That room and For a child are the picture story *The Crow and the Pitcher*, whose picture answers each word.
+- The race and the story are fetched when their door is first pressed, and not before. A frame loop on the page's own thread, even one that drew nothing, took a key over its 26 ms on the slowed phone, and so did the story's easing: the story is eased only where there is a mouse. No word was added to the interface, and nothing here makes a sound.
+- The gate `welcome` holds them in six new parts, Z to AE, and X and Y hold all six rooms.
+
 ## The welcome's first three rooms, where nothing links to it (2026-12-25)
 
 - The third small release of `/welcome/` (`plans/home-page.md`, W3), which nothing links to yet, so a visitor notices nothing. Learn the keys, Get faster, and Read a book open in place: a keyboard whose next key stands up, the speed of the line so far with its climb, and *Peter and Wendy*, typed from its first sentence. The cover, the title, the author, and the sentences are the library's own.

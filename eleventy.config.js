@@ -1763,6 +1763,12 @@ export default async function (eleventyConfig) {
     return b;
   });
   eleventyConfig.addFilter("openingLines", openingLines);
+  /* And the picture story of its last two rooms. */
+  eleventyConfig.addFilter("pictureStoryOf", (stories, id) => {
+    const s = stories.find((x) => x.id === id);
+    if (!s) throw new Error(`No picture story "${id}"`);
+    return s;
+  });
 
   /* The cover picture of a book, story or parable (lib/covers.js), or
      null when it has none; partials/cover.njk draws it. */
