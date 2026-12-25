@@ -99,6 +99,23 @@ export const SOLIDS = [
   { id: "jade", name: "Jade", color: "#23906A", line: "#93D5BC" },
   { id: "plum", name: "Plum", color: "#7D4A9A", line: "#C9AEDA" },
 ];
+/* Colors (plans/avatar-engine.md, section 8; the owner, December 13,
+   2026: further colors are items, sold for GuerillaCoin; the twelve,
+   their names, and what follows, the coordinating session in the owner's
+   place, December 25, 2026). A color is a holding, not a thing worn: it
+   is bought once, and each part that takes color, the bandana, the cloth
+   of a hat, a scarf, names one. A solid bandana above gives its color in
+   the same way. The shelf opens when all three parts take color.
+   Each keeps the rules of color (lib/og/palette.js; npm run palette):
+   2.5 to 1 or more from the ink of both themes, 10 or more from a color
+   kept for one use, and 12 or more from every other color offered, the
+   eight free bandanas and the solids above among them. */
+const tint = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.45 + 255 * 0.55).toString(16).padStart(2, "0")).join("").toUpperCase();
+export const COLORS = [
+  ["brick", "Brick", "#BB6158"], ["olive", "Olive", "#61611A"], ["fern", "Fern", "#708F14"], ["clover", "Clover", "#17A117"],
+  ["denim", "Denim", "#38618A"], ["cobalt", "Cobalt", "#2050DF"], ["violet", "Violet", "#7529E0"], ["lilac", "Lilac", "#A77CB6"],
+  ["magenta", "Magenta", "#DF20DF"], ["mulberry", "Mulberry", "#913B8A"], ["wine", "Wine", "#894D66"], ["cherry", "Cherry", "#E02957"],
+].map(([id, name, color]) => ({ id, name, color, line: tint(color) }));
 function starD(cx, cy, r, inner = 0.42) {
   const pts = [];
   for (let k = 0; k < 10; k++) pts.push(pol(cx, cy, k % 2 ? r * inner : r, -90 + k * 36));

@@ -71,5 +71,24 @@ console.log("\n4. A bandana beside a coat");
   chk(Object.keys(COATS).length === 8 && Object.values(COATS).every((c) => /^#[0-9a-f]{6}$/i.test(c.light) && /^#[0-9a-f]{6}$/i.test(c.dark)), "each coat is a fur for a light ground and one for a dark");
 }
 
+console.log("\n5. The colors sold as items");
+{
+  /* The twelve colors of the Shop (art/depot/draw.mjs, COLORS; the
+     coordinating session in the owner's place, December 25, 2026): each
+     keeps every rule, against the free bandanas, the solid bandanas sold
+     beside them, and one another. */
+  const { COLORS, SOLIDS } = await import("../art/depot/draw.mjs");
+  const others = [...free.map((b) => b.color), ...SOLIDS.map((x) => x.color), ...COLORS.map((c) => c.color)];
+  const judged = COLORS.map((c) => [c.name, judgeColor(c.color, band, { others })]);
+  chk(COLORS.length === 12 && judged.every(([, j]) => j.ok), "each of the twelve keeps every rule: clear of the ink in both themes, of the colors kept for one use, and of every other color offered", judged.filter(([, j]) => !j.ok).map(([n, j]) => `${n}: ${j.faults[0]}`).join(" | "));
+  let near = 999, pair = "";
+  for (const c of COLORS) for (const o of [...free.map((b) => [b.id, b.color]), ...SOLIDS.map((x) => [x.name, x.color]), ...COLORS.map((x) => [x.name, x.color])]) { if (o[1] === c.color) continue; const d = unlike(c.color, o[1]); if (d < near) { near = d; pair = `${c.name} and ${o[0]}`; } }
+  chk(near >= band.notNear.others, `the nearest two colors a person can wear, ${pair}, are ${near.toFixed(1)} apart`);
+  chk(new Set(COLORS.map((c) => c.id)).size === 12 && COLORS.every((c) => /^[a-z]+$/.test(c.id) && contrast(c.line, c.color) > 1.5), "each has an id of its own and a band line that is a light tint of it");
+  const lost = Object.fromEntries(Object.entries(COATS).map(([id, fur]) => [id, COLORS.filter((c) => !judgeColor(c.color, band, { fur, free: true }).ok).map((c) => c.id)]).filter(([, l]) => l.length));
+  console.log(`        beside a coat, these run together and are shown after the others: ${JSON.stringify(lost)}`);
+  chk(Object.values(COATS).every((fur) => COLORS.filter((c) => judgeColor(c.color, band, { fur, free: true }).ok).length >= 4), "every coat has four or more of the twelve that stand clear of it");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
