@@ -10,6 +10,89 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - In a child's place the shelf keeps the children's books, the directory the places a child may go, and no figure counts what a child has not.
 - The village's sled stood behind a pine in the still pictures. It now stands a third of the way down its slope there, in the open. The welcome says where (`e.sled` in `places/village.js`), and Fireworks, which does not, draws what it drew. The four stills are drawn again.
 - Four words are new to the interface, the names of the two links. The gate `welcome` holds the lower page in seven new parts, AF to AL, and `footer` holds the camp on this page as on Privacy.
+## Release 981: Surprise me (2026-12-25)
+
+- Release 1b of `plans/avatar-engine.md`: the seed made into a pleasure. Your picture has an icon button at the corner of the preview. One press gives another character, another face, and another bandana than the picture has now, from the free choices on the page, and saves it as any choice is. The preview answers with a short spring, still with motion off.
+- It has no words to see: the family's shuffle icon, as the lists' random button has, and the name "Surprise me" for a screen reader, a string the interface already had. So the page's calm ceilings and the count of words stand where they were.
+- The body is left as the person made it. A coat or a stance could join the press later; a build and the sliders should not, since a shaped body would be lost at a touch.
+- `pictures` holds the button: its size and name, that each press changes all three parts and saves a head from free parts, that presses do not repeat, and that the keyboard works it.
+
+## A gate that pins every drawing of a person (2026-12-25)
+
+- Phase 0 of `plans/avatar-engine.md`, set before any drawing code is touched. Gates held that generated files were fresh and that a piece fit, read, and kept its line; none said that an id drew today what it drew yesterday. `npm run art-pins` does: 630 heads at six sizes, 114 worn things alone on each of the six heads at four sizes, 23 looks of several things together with a rank's patch, the 17 patches, four country flags on their poles, the mascot's ten faces, eight banners, and the beret kept from before release 205.
+- `scripts/lib/art-pins.json` holds a short hash of each. The ids inside a drawing carry a counter, so they are numbered again by where they first stand before hashing. `ART_PINS_WRITE=1 npm run art-pins` writes the list, and the commit that carries a new list says why. An id added to the site or taken from it fails until the list names it.
+- Bodies were pinned already (`body`). Shop portraits, room things, and keyboards are not pinned yet; they join when one engine draws them.
+- Nothing a visitor sees.
+
+## Release 981: the same person everywhere, and no change in a drawn page (2026-12-25)
+
+- Release 977 met the coordinating session's decisions on the seed in all but three places, which this mends. No drawing changes, and no pinned seed moves.
+- No swap after a page is drawn. A first visit shows the mark's own gorilla, since a browser with nothing stored has no seed that holds still. When the profile was first stored, in that same page, the header became the seeded person. Now the early script marks such a page (`html[data-you-new]`), and `social/my-picture.js` and `social/you-button.js` keep the picture the page began with until the next page; the seeded picture is drawn and kept meanwhile, so the next page shows it from its first paint. A picture chosen on that page still shows at once.
+- The early script draws only what it can draw right. With a profile stored and no kept drawing, it drew the gorilla in the profile's bandana and the module then put the character and face right. It now leaves the icon, and the picture comes after load in the same box, as a chosen picture with nothing kept always did. Its data lost the eight colors it no longer needs.
+- A guest in a live race has the letter again. In 977 the seat was seeded from the given name, while at home the guest is the picture their own browser draws: two people. Sending a guest's own picture to the room is a decision about what a signed-out person sends, and is left for the owner. The public line of 977 no longer names a guest.
+- One list of pins for both. The account service's test reads `scripts/lib/seed-pins.json`, the list `pictures` holds, and draws every seed on it.
+- The weights stand as shipped (gorilla 2, the two females 1 each, the two orangutans 1 each, chimpanzee 2), which the coordinating session may yet change to equal lots; that would move people a second time, so it is asked before it is done.
+- `you-picture` holds that a drawn page keeps its picture when the profile is stored; `pictures` holds the early script's rule.
+
+## Release 980: the site's keyboard comes up first in the games (2026-12-25)
+
+- `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.
+- The keys are no longer drawn again at each Shift. A browser loses a finger whose key is taken out of the page, and a second thumb's letter went with it.
+- `mobileKeyboard` is "auto", "on", or "off" (`util/pref-write.js`). The false every profile was made with reads as "auto", which `keyboards/touch-choice.js` turns into the site's keyboard in the games on a touch screen. Settings shows a list in place of the switch, with the same id.
+- The caps' colors change at once. Their fades were painted at every frame on the thread the next letter waits for, and doubled the wait on a phone slowed four times.
+- Arabic, Persian, Urdu, and Hebrew had an empty letter layer, since a letter was told by its capital. A layout's one or two letters from the number row have keys where a row has room.
+- The owner, December 25, 2026, after trying it: "typing on landing feels right, keep it"; on its size, "Have the default size of the keyboard and keys be close me to this", with a picture of their own phone's; and "yes, put the artisan key on enter". A row is 54 px, a cap 43, on a phone held upright. Every choice of the workbench shows on the keys or stands in `CANNOT` (`scripts/check-touch-keyboard.mjs`) with its reason.
+- Each letter carries the time of its touch. Touches a stalled page held back were timed as if typed at once.
+- The typing page asks for the keyboard only when a run is tapped on it (`putKeys` in `keyboards/touch-choice.js`), so a computer's test never loads it.
+- A real keyboard's first key puts the site's keys away, which in a round had the whole stage drawn again: a race stood still for 1.6 s on a phone slowed four times. In a game they now go at the next pause or round (`still` in `engine/virtual-keyboard.js`). The gate `race-road` found it.
+- A game goes by its phone layout for a raised keyboard up to 700 px of stage with the site's keys up (560 without), so All Hands shows five and six machines whole on the tallest phones too.
+- In Keep the Fire the three cards of a rest are set tighter at 360 px and under, where the third was cut off with a keyboard up. In Typing Golf the picture of the last hole stays inside its card when the stage is wide and short.
+- Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
+
+## Release 979: bodies stand whole in their frames (2026-12-25)
+
+- Two faults in the bodies of release 973, found on the live site by the session that looks at what is new.
+- A body with short legs was cut off at the foot: the frame ended 8 units under the soles whatever was drawn, and a keyboard stood on end, an orangutan's hanging hair, and a thick lower leg all reached lower. Now nothing hangs below the ground: the board on end is lifted to rest on it with the hand on its top, hair and locks of fur stop at it, and a lower leg is no rounder at the ankle than the ankle is high. The frame is then fitted to what is drawn (`extent` in `lib/og/body.js` walks every path along its curves) on the left, the right, and above, and its foot is the same for every body (`UNDER`), so the feet stand on one line whatever the sliders say.
+- A hole in a leg: where one piece of a limb lies wholly inside the next, the piece was drawn as a circle turned the other way from the rest, and the two cancelled where they crossed. It showed in Boulder with every slider at its lowest, on the gorilla as on the female, in 24 cases. The circle now turns as the rest does.
+- `npm run body` now looks at what is drawn: every kind, build, and stance, with each slider alone at its two ends and all five together at each end, 1,872 bodies, each drawn in a browser. Nothing may touch its frame's edge, and a limb drawn whole must cover all that its pieces cover. Run against the code as it was live, the first check fails 670 times and the second 24.
+- The pinned drawings were written again, since every frame's foot moved.
+
+## Release 978: Race now starts at once (2026-12-25)
+
+- Found by the walk for the racing plan: a visitor's Race now reached its first key in 3.9 s and a signed-in person's in 15.2 s. A signed-in race waited 10 s for another person (`WAIT_MS`, `live/now.ts`), then counted 5 (`COUNTDOWN_MS`), though recordings filled its seats from the start.
+- A Race now waits for nobody. Its start is due as it is made (`WAIT_MS` is 0). Its room calls the countdown half a second after its first person arrives (`NOW_ARRIVE_MS`; `takeSeat` and the lobby alarm in `live/room.ts`), and that countdown is three and a half seconds (`NOW_COUNTDOWN_MS`), with the text on the page from its first moment. The half second lets the page fetch its recordings; the race also waits for them itself, two and a half seconds at most.
+- A room is started by an arrival and not by a clock, so a slow phone never reaches a closed room. A room nobody reaches closes after half a minute (`NOW_EMPTY_MS`).
+- Somebody who presses Race now while another's race is starting is given the next room, at once: a room is joined only while its start is more than a second and a half away. Two people who pressed within a few seconds of each other were once seated together; that is given up, and the racing plan's open track is to bring it back properly.
+- Wait longer left the page, since there is no wait to lengthen. Its route and the room's `wait` stay: a page loaded before the release may still ask, and a room that waits is joined as before.
+- The page draws no list of seats for the half second before the text, which would come and go as a lurch; the title and one line stand.
+- Old and new together: a page from before the release, with the new service, shows its lobby for a moment and follows the room's start as it always did. The new page, with the service from before, finds a start 10 s away, draws the lobby in full, and waits, without Wait longer.
+- A race of a past race keeps its own wait of 8 s and takes the shorter countdown. The daily race, a race made for friends, and a rematch are as they were.
+- The Race page's line, the guide's article and two sentences of the privacy page say recordings and no longer say 10 seconds or Wait longer. `live` and the Worker's `live.test.ts` hold the new rule.
+
+## Release 977: somebody at first sight (2026-12-25)
+
+- The first release of `plans/avatar-engine.md`, whose hold the owner lifted on December 25, 2026: a picture for everyone from a seed. A profile that never chose a picture was the gorilla with the original face in one of eight bandanas, so a list of new people was one face in eight colors. It is now a character and a face as well, drawn from the profile's id: 480 pictures from free parts alone. A picture a person chose, None included, is exactly as it was.
+- `util/default-picture.js`, `seededPicture`: each choice is drawn from the seed and the choice's own name, so a new kind of choice changes nobody's character or face; each option draws as many lots as its weight and the lowest wins, so an option added to a list moves only the people who draw it. The lists are kept in the module (`SEED_POOLS`), apart from the site's own, and a part joins one only by a commit. Whole numbers only, so every browser and the account service agree. Half the crowd are gorillas, a quarter orangutans, a quarter chimpanzees; the plain and the glad faces come more often than the tired ones.
+- The bandana is still the one the profile's id picked before, so nobody's color changes, and the camp at the foot of the page and a camp's banner keep theirs.
+- The account service reads the same module (`servedPicture`, `social/common.ts`). An account whose browser has sent no picture, with no public page's either, was a letter to everyone; it is now the picture its codename draws, wherever the service names a person. A choice of none stays none, and a person blocked either way still shows nothing. A guest in a live race has the picture their given name draws. No query was added.
+- The early script in the header still draws the kept picture before the first paint. With none kept, which happens once, it draws the gorilla in the profile's bandana, and `social/you-button.js` puts the character and the face right after load and keeps it.
+- A browser that already sent the old default to its account sends the new one the next time it is open; until then others see the old one, which is a picture the person could have chosen.
+- `pictures` holds the lists to the site's parts, the share of each character and face, that one choice knows nothing of another, and 104 seeds pinned to their pictures (`scripts/lib/seed-pins.json`; `SEED_PINS_WRITE=1` writes it, and a commit must say why). `xp`, `public-profile`, and `share-page` hold the default a summary and a link carry. Nine tests of the account service that expected no picture for a new account expect the seeded one, and one new test holds the seed, the choice, None, and a block.
+- Not in this release: a build or a coat from the seed. The body of a person who never chose one is still Oak in Ink, in its own kind.
+
+## Release 976: the word games as sharp as the screen (2026-12-25)
+
+- The owner's report: Catch the Word looks blurry on their phone. On a screen with three pixels to the point its still ground was painted at 2, and the gorilla, the cart, and the fruit on one sheet at 1.6, which fell to 1.2 in every round measured on a slowed machine: about a dozen slow frames were enough, the first of a round among them, and nothing brought it back. Punctuation Storm and Ciphers stand on the same stage.
+- On a phone all that is near and moves is now a small picture of its own, painted once at the screen's ratio, up to 3, and moved by the browser (`games/word/cutouts.js`). What fills the storm's stage, and its showers of spray, stay together on one sheet at 1.5, and its far sky and water are at 2. Wide screens draw as they did.
+- The still ground is painted at 1.5 before the count and again at the full ratio in idle moments, a plane at a time (`at` and `most` in `scenery/engine.js`).
+- A device that falls behind is judged by two seconds at a time. It moves things in fewer frames first, then holds its large sheets at 2, then the small pictures, and never goes under 1.5; it gets each back when its frames are quick again. One that is slow to paint begins with its large sheets at 2.
+- The gates `games-frames`, `punctuation-storm`, and `ciphers` read the ratios at 2 and at 3, in a slow spell, after it, and after a slow countdown, and count flashes on a phone too.
+- Found by the look at 975: the line "You were faster on ..." at the end of a race against a run stood 103 px left of the middle at 1440; the page's line width no longer holds it (`share/ghost.js`).
+- What's new stands closer: its newest entries are short, so the page had grown taller than its calm ceiling for its words. An entry has 20 px above and below on a wide screen (24 before) and 14 on a phone (16 before).
+
+## Fireworks: the water waits for nothing (2026-12-25)
+
+- The gate's reading of a frame's own work failed about once in eight runs. A run lives in one of the governor's steps by chance, and in the first of them the water read the shells' canvas in the frame that drew it, so the page stood still for 12 to 40 ms while the browser finished it. The water now shows the picture already on the screen, a frame older and taken at half its size (`fireworks-stage.js`, `reflect`). Held at that step for a whole round, the 95th percentile is 3 ms where it was 15. The pace of the frames themselves did not change, and the water looks the same.
 
 ## Release 975: the end of a race on a phone (2026-12-25)
 

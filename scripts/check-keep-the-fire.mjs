@@ -262,6 +262,10 @@ async function open(mode, { view = WIDE, mobile = false, reduced = false, scheme
   p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
   await p.goto(`${B}/practice/keep-the-fire/${mode === "short" ? "" : `?mode=${mode}`}`, { waitUntil: "load" });
   await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  if (mobile && view.height < 560) {
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = { ...pr.preferences, mobileKeyboard: "off" }; return pr; }); });
+    await p.reload({ waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 8000 });
+  }
   await p.evaluate((r) => {
     window.__ttGameRate = r; window.__gtLive = [];
     new MutationObserver((recs) => { for (const x of recs) for (const n of x.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(document.getElementById("gx-live"), { childList: true, subtree: true });
@@ -373,8 +377,10 @@ console.log("\n## 10. Reduced motion");
 }
 
 console.log("\n## 11. A phone with its keyboard up");
-{
-  const { ctx, p } = await open("short", { view: { width: 390, height: 460 }, mobile: true, rate: 3 });
+/* A short window stands for a phone whose own keyboard has taken its room, so the
+   site's is closed there (open); the site's comes up in the whole of the screen. */
+for (const sizes of [[[390, 460], [360, 400]], [[390, 664], [360, 640], [320, 568]]]) {
+  const { ctx, p } = await open("short", { view: { width: 390, height: sizes[0][1] }, mobile: true, rate: 3 });
   let cut = [], looks = 0, onFire = 0, rest = null;
   const t0 = Date.now();
   while (Date.now() - t0 < 60000 && !rest) {
@@ -387,7 +393,7 @@ console.log("\n## 11. A phone with its keyboard up");
   /* The longest two descriptions there are, whichever cards were dealt: two
      of two lines pushed the top of the panel out of reach. */
   const LONG = Object.values(R.CARDS).map((c) => c.does(0)).sort((x, y) => y.length - x.length).slice(0, 2);
-  for (const [w, h] of [[390, 460], [360, 400]]) {
+  for (const [w, h] of sizes) {
     await p.setViewportSize({ width: w, height: h });
     await p.waitForTimeout(250);
     const tall = await p.evaluate((all) => {

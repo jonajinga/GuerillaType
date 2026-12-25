@@ -189,7 +189,7 @@ export const MODEL_FAMILIES = ["perKey", "perBigram", "perTrigram"];
    whether a keyboard is attached. They stay on the device and are never
    uploaded or overwritten. */
 export const DEVICE_SETTINGS = ["layout"];
-export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layoutEmulate",
+export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "touchKeysSize", "touchKeysForm", "layoutEmulate",
   /* A frame-rate limit suits one screen and one machine. */
   "fpsLimit",
   /* M7a: the name of a font installed on this machine means nothing

@@ -1,4 +1,5 @@
 import { HttpError, readBodyCapped } from "../http.js";
+import { seededPicture } from "../../../../src/assets/js/util/default-picture.js";
 import { clientKey } from "../auth/routes.js";
 import type { Env } from "../env.js";
 
@@ -103,3 +104,11 @@ export const isDay = (s: unknown): s is string => {
    does not know shows as the letter disc. */
 export const PICTURE_RE = /^(?:m:[a-z]{2,12}:[a-z]{2,16}:[a-z0-9-]{2,24}(?::[a-z0-9-]{2,24})?|bg:[A-Za-z0-9_-]{1,80}(?::[A-Za-z0-9_-]{1,80})?)$/;
 export const cleanPicture = (v: unknown): string | null => (typeof v === "string" && PICTURE_RE.test(v) ? v : null);
+/* The picture to send for an account that others may see. One whose
+   browser has sent none yet (NULL, and no public page's either) is
+   somebody all the same: the character, face, and bandana its codename
+   draws (util/default-picture.js, the site's own module), from free
+   parts alone and the same every time. "" is a choice of none and
+   stays none. */
+export const servedPicture = (v: unknown, handle: string | null | undefined): string | null =>
+  v === null || v === undefined ? (handle ? cleanPicture(seededPicture(handle)) : null) : cleanPicture(v);

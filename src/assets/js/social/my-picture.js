@@ -4,7 +4,7 @@
    lib/og/picture.js ("m:head:grin:teal", "bg:twilight"), or "" for none,
    which keeps the letter disc (A7). A profile that never chose has no
    key at all, and shows the default picture (23 November 2026,
-   util/default-picture.js): the gorilla's head in a bandana picked
+   util/default-picture.js): a character, a face, and a bandana picked
    for it. Nothing is written for that, so None, once chosen, stays
    none. A preference syncs on its own, with
    a time per key (profiles.js stampChanges; sync/merge.js), so the
@@ -31,7 +31,16 @@ export const PICTURE_EVENT = "gt:picture";
    only once it has (profiles.js, persistProfiles). Before that, the
    Default's id is new on every page, so it picks no bandana. */
 function stored() {
+  if (beganNew()) return false;
   try { return !!JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch { return false; }
+}
+/* A page that began with nothing stored (html[data-you-new], set by the
+   early script, partials/nav/you-early.njk) keeps the picture it began
+   with, the mark's own gorilla, until the next page, whatever is stored
+   meanwhile: nobody becomes somebody else in a page already drawn. A
+   picture chosen on that page still shows at once. */
+export function beganNew() {
+  try { return document.documentElement.hasAttribute("data-you-new"); } catch { return false; }
 }
 
 /* Whether the profile ever chose a picture, None included. */

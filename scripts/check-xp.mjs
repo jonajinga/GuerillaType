@@ -245,7 +245,7 @@ console.log("\n## E. The public summary");
   /* A profile that never chose a picture carries the default one, like
      a chosen picture (release 151, util/default-picture.js). */
   chk(same(Object.keys(s).sort(), ["activity", "bests", "pic", "show", "skill", "streakDays"]), "exactly the listed keys (with the parts shown, release 23, and the default picture, release 151): no old xp or level", Object.keys(s).join(","));
-  chk(/^m:head:original:[a-z]+$/.test(s.pic), "the picture is the default one: the gorilla's head in a bandana from the profile's id", s.pic);
+  chk(s.pic === (await mod("src/assets/js/util/default-picture.js")).defaultPicture(profile.id) && /^m:head:[a-z]+:[a-z]+(?::[a-z-]+)?$/.test(s.pic), "the picture is the default one: the character, face, and bandana the profile's id draws", s.pic);
   chk(same(s.skill, { level: 13, xp: 7400, layout: "qwerty", input: "keyboard", wpm: 61.2 }), "the level, its measured speed (and the sum the server still holds with it), layout and kind of input, from the track used most lately", JSON.stringify(s.skill));
   const json = JSON.stringify(s);
   chk(!/secret|list name|1234/.test(json), "never the profile's name, a list name, or the old XP");

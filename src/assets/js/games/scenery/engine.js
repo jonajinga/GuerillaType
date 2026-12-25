@@ -56,7 +56,7 @@
    scale() of them to a pixel. x 0 is the middle of the stage, so a phone
    sees the middle of a picture whose sides are for a wide screen. */
 import { mulberry32 } from "../../util/rng.js";
-import { lightOf, css, rgb, mix } from "./light.js";
+import { MOST, lightOf, css, rgb, mix } from "./light.js";
 import { person, suited } from "./kit.js";
 
 const TAU = Math.PI * 2, DEEP = 60;
@@ -67,12 +67,12 @@ export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "su
   ({ hour, season, weather } = { hour, season, weather, ...def.always });
   const L = lightOf({ hour, season, weather, own: def.hours }), S = scaleOf(h), W = w / S, halfW = W / 2, smokes = [];
   const canvas = (cw, ch) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch)); return c; };
-  const res = Math.min(dpr, 2);
+  const res = Math.min(dpr, MOST);
 
   function paint(plane, bare, i) {
     const pad = 40, cw = (W + pad * 2) * S * res, top = plane.tall || 420, ch = (top + (plane.deep || DEEP)) * S * res, cv = canvas(cw, ch), c = cv.getContext("2d");
     c.scale(S * res, S * res); c.translate(halfW + pad, top);
-    const rand = mulberry32((def.seed || 1) * 97 + i * 13), far = plane.far || 0;
+    const rand = mulberry32((def.seed || 1) * 97 + (plane.at ?? i) * 13), far = plane.far || 0;
     const p = {
       c, L, rand, W, half: halfW + pad, bare, hour, far, u: S,
       f: (k) => { c.fillStyle = css(L.paint(k, far, bare)); }, s: (k, t) => { c.strokeStyle = css(L.paint(k, far, bare)); c.lineWidth = t; },

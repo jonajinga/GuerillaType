@@ -534,10 +534,11 @@ const [longQ, longF] = [new URL(runE.full).search.slice(1), new URL(runE.full).h
 /* What a short link keeps of the query: its canonical form, which drops
    a picture with no handle beside it (share/share-handle.js). Every
    profile has a picture since release 151, the default one if it never
-   chose, so the long link signed out carries one and the short link
-   does not. */
+   chose (a character, a face, and a free bandana with a color since the
+   seed chose them, release 977), so the long link signed out carries one
+   and the short link does not. */
 const keptQ = rMetaMod.canonicalQuery(longQ);
-chk(!/(^|&)pic=/.test(keptQ) && /(^|&)pic=m%3Ahead%3Aoriginal%3A[a-z]+(&|$)/.test(longQ), "E. the long link carries the default picture, and the short link's query is the long one without it (release 151)", longQ.slice(-60));
+chk(!/(^|&)pic=/.test(keptQ) && /(^|&)pic=m%3Ahead%3A[a-z]{2,16}%3A(?:red|orange|gold|green|teal|blue|purple|pink)(?:%3A[a-z-]{2,24})?(&|$)/.test(longQ), "E. the long link carries the default picture, and the short link's query is the long one without it (release 151)", longQ.slice(-60));
 await pageE.evaluate(() => navigator.clipboard.writeText("__nothing__"));
 posts.length = 0;
 const markE = reqE.length;

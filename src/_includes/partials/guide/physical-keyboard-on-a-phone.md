@@ -20,9 +20,17 @@ On a computer, leave it off. It changes nothing there.
 
 ### Typing keyboard
 
-[**Typing keyboard**](/settings/keyboard/#pref-mobileKeyboard) taps the keys of the site's own keyboard, in the layout you chose, instead of your phone's or tablet's keyboard. You can practice Dvorak, Colemak or a language your device has no keyboard for. It wears your build from [the workbench](/guide/the-workbench/): the colors of its keycaps and case, the shape of its caps, its legends, how a key goes down, its lights, and its sound. Its keys keep the size a thumb needs, so its form stays its own: it has no function row, mat, wrist rest, cable, or Escape key, whatever your board has. Hold a key to see its accented letters. **Close**, above the keys, brings your own keyboard back.
+[**Typing keyboard**](/settings/keyboard/#pref-mobileKeyboard) taps the keys of the site's own keyboard, in the layout you chose, instead of your phone's or tablet's keyboard. You can practice Dvorak, Colemak, or a language your device has no keyboard for. It wears your build from [the workbench](/guide/the-workbench/): the colors of its keycaps and case, the shape of its caps, its legends, how a key goes down, its lights, and its sound. Its keys keep the size a thumb needs, so its form stays its own: it has no function row, mat, wrist rest, cable, or Escape key, whatever your board has. An artisan key stands on Enter instead. It comes up first in the games. Choose **Everywhere** to have it for every test too, or **Never**.
 
-It starts off, on a computer too. While it is up, it takes the place of the drawing from [The on-screen keyboard](/guide/on-screen-keyboard/). [Mobile](/guide/mobile/) tells how its keys work: Shift, the digits and symbols, and Backspace.
+- A key types as your finger lands, and each touch goes to the nearest key, so two thumbs may overlap. It goes by where your finger lands and never by what the text wants next, so your speed and your mistakes are your own.
+- Shift works for one letter. Tap it twice for capitals until you tap it again, or hold it while you type.
+- Hold a key for its accented letters, and the period for other marks. Slide from 123 to a mark to type it and come back to the letters.
+- Above the keys, the layout's name opens the list of layouts, and the gear sets the size and moves the keys toward one hand. On a tablet they can also be split for two thumbs. Both wait while you type.
+- **Close** brings your own keyboard back, and the device remembers it. In a game, **Use the site's keyboard** undoes that.
+- A key pressed on a joined keyboard puts the site's out of sight, in a game at the next pause or round. Tap the page to bring it back.
+- For a language whose letters it cannot type, such as Vietnamese, your device's keyboard is used.
+
+On a computer it starts off. While it is up, it takes the place of the drawing from [The on-screen keyboard](/guide/on-screen-keyboard/). [Mobile](/guide/mobile/) tells how its keys work: Shift, the digits and symbols, and Backspace.
 
 ### Auto-advance on a touch screen
 

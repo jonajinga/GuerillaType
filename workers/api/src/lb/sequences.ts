@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { b64urlText, hmacSha256, randomToken, textFromB64url, timingSafeEqual } from "../crypto.js";
 import { secretOf } from "../auth/state.js";
-import { boardHeaders, cleanPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
+import { boardHeaders, servedPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import { postingOff } from "./posting.js";
 import { periodEnd, periodOf, utcDay } from "../../../../src/assets/js/engine/ranked.js";
 import { SEQ_BOARDS, SEQ_BOARD_IDS, SEQ_TICKET_MS, SEQUENCES, isPiDay, seqBoard } from "../../../../src/assets/js/sequences/sequences.js";
@@ -208,7 +208,7 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.score, e.ms, e.errors, e.at, 
     LEFT JOIN public_profiles p ON p.user_id = e.user_id`;
 const entryOf = (r: Row, rank: number) => ({
   rank, handle: r.handle, score: r.score, ms: r.ms, errors: r.errors, at: r.at, public: !!r.pub,
-  pic: r.pub ? cleanPicture(r.pic) : null,
+  pic: r.pub ? servedPicture(r.pic, r.handle) : null,
 });
 
 /* The Pi Day a request names: ?year=, or the latest that has begun. */
