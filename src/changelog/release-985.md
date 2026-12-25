@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 985
 date: 2026-12-25
-order: tba
+order: 1025
 title: "Your picture as a file"
 labels: [profiles, sharing]
 ---

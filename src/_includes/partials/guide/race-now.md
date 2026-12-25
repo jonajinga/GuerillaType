@@ -1,10 +1,10 @@
 ## Race now
 
-Race now races you at once against recordings of runs near your speed. It is the first button on [Race](/race/), under Compete. Signed in, the race is kept and counted. Without an account it is not; [Racing signed out](/guide/racing-signed-out/) says how.
+Race now finds you a race in one press. It is the first button on [Race](/race/), under Compete. Signed in, it seats you in an open race if a person has one waiting; if not, it races you at once against recordings of runs near your speed, and the race is kept and counted. Without an account it is not; [Racing signed out](/guide/racing-signed-out/) says how.
 
 ### How it finds a race
 
-Race now matches you by your [rating](/guide/rating/): your rating divided by the weights of the runs it counts, which is what an average run of yours is worth. A typist with a few good runs is matched by those runs, not low. With no rating yet, it uses the average of your last ten ranked runs. Race now makes a race of four seats near that figure and starts it by itself: the text is on the page at once, and the keys are held for about three seconds. It waits for nobody. To race people who are here, make a race on the [Race page](/race/), where it is listed under Open races, or join the [daily race](/guide/the-daily-race/).
+Race now matches you by your [rating](/guide/rating/): your rating divided by the weights of the runs it counts, which is what an average run of yours is worth. A typist with a few good runs is matched by those runs, not low. With no rating yet, it uses the average of your last ten ranked runs. With no open race waiting, Race now makes a race of four seats near that figure and starts it by itself: the text is on the page at once, and the keys are held for about three seconds. It waits for nobody. To wait for people, press **Make a race** on the [Race page](/race/) and leave it open: it is listed under Open races, and Race now seats the next person in it. The [daily race](/guide/the-daily-race/) is the other place to meet.
 
 ### Recordings
 

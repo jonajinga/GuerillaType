@@ -76,7 +76,7 @@ function typeShow({ pace, wpm = pace, err = 1 / 30, aim = 0, low = 0, seed = 1, 
   return s;
 }
 const plain = () => { const log = []; const g = R.show({ pace: 50, rand: mulberry32(3), acts: L.PLACES[0].acts.map((a) => a.lines), finale: L.FINALE_WORDS, on: (k, o) => log.push([k, o]) }); g.start(); return { g, s: g.state, log }; };
-const word = ({ g, s }) => { g.backspace(); if (s.gap) g.key(" "); for (const c of s.words[s.wi].text.slice(s.ci)) g.key(c); };
+const word = ({ g, s }) => { while (s.err !== null && g.backspace()); if (s.gap) g.key(" "); for (const c of s.words[s.wi].text.slice(s.ci)) g.key(c); };
 
 console.log("\n## 1. The rules");
 {
@@ -113,17 +113,22 @@ console.log("\n## 1. The rules");
     chk(!high.length, "the word on its board stands under what a place is known by, and over the crowd", high.join("; ")); }
   const d = plain();
   const first1 = d.s.words[0].text[0];
-  chk(first1 !== first1.toLowerCase() && d.g.key(first1.toLowerCase()) === "bad" && d.s.ci === 0, "a small letter is a wrong key for a capital", first1);
+  chk(first1 !== first1.toLowerCase() && d.g.key(first1.toLowerCase()) === "bad" && d.s.ci === 1 && d.g.backspace() && d.s.ci === 0, "a small letter is a wrong key for a capital, and Backspace takes it out", first1);
   d.s.wrong = 0; d.s.words[0].bad = false;
   for (const ch of d.s.words[0].text) d.g.key(ch);
   const next = d.s.words[1].text[0];
   chk(d.s.gap && d.g.key(next) === "bad" && d.s.ci === 0 && d.s.gap && !d.s.words[1].bad && d.s.volley === 1, "the next word waits for its space: a letter there is a wrong key, and spoils no word", JSON.stringify({ gap: d.s.gap, ci: d.s.ci, volley: d.s.volley }));
-  chk(d.g.key(next) === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.s.err === null, "a wrong key stands, other wrong keys cost nothing, and Backspace takes it out");
+  chk(d.g.key(next) === "bad" && d.s.wrong === 2 && d.g.backspace() && d.g.backspace() && d.s.err === null && d.s.gap && d.s.ci === 0 && d.s.volley === 1, "two wrong keys after a word stand there, and two Backspaces take them out");
   chk(d.g.key(next) === "bad" && d.g.key(" ") === "ok" && d.s.err === null && !d.s.gap, "the right key after a wrong one goes on");
   chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a second space costs nothing");
   const l = plain(), first = l.s.line;
   while (l.s.line === first) word(l);
   chk(!l.s.gap && l.s.wi === 0 && l.g.key(" ") === "ignore" && l.g.key(l.s.words[0].text[0]) === "ok", "a new line begins with its first word, and a space before it costs nothing");
+  { /* The space before a line's last word missed: the line is read as a test reads
+       it, and the word's own last letter is no mistake in the next. */
+    const m = plain(), was = m.s.line, i = was.lastIndexOf(" ");
+    for (const c of was.slice(0, i) + was.slice(i + 1)) m.g.key(c);
+    chk(m.s.line !== was && m.s.wi === 0 && m.s.ci === 0 && m.s.err === null, "a missed space before a line's last word puts no mistake in the next line", JSON.stringify([was, m.s.line, m.s.ci, m.s.err])); }
   chk(R.multOf(5) === 2 && R.multOf(10) === 3 && R.multOf(30) === 3, "the number is 2 at five rockets and 3 at ten, and goes no higher");
 }
 
@@ -261,17 +266,21 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   const d = await snap(p);
   if (place === "square") {
     /* As a hand does it: a letter where the space belongs, then the right keys. */
-    while (!(await snap(p)).gap) await typeWord(p);
+    /* Not before a line's last word, which ends the line when its space is missed. */
+    const last = () => p.evaluate(() => { const g = [...document.querySelectorAll(".gx-fw__now .gx-fw__sp")]; return g.at(-1).classList.contains("is-cur"); });
+    while (!(await snap(p)).gap || await last()) await typeWord(p);
     const mark = () => p.evaluate(() => { const c = document.querySelector(".gx-fw__now .is-cur"); return { sp: c.className.includes("gx-fw__sp"), text: c.textContent, red: document.getElementById("gx-line").hasAttribute("data-bad"), all: document.querySelectorAll(".gx-fw__now .is-cur").length }; });
     const w = await snap(p), m0 = await mark();
     await p.keyboard.type(w.word); const x = await snap(p), m1 = await mark();
     await p.keyboard.press("Backspace"); await p.keyboard.type(" "); const y = await snap(p), m2 = await mark();
     chk(m0.sp && !m0.red && m0.all === 1 && x.gap && x.at === 0 && x.word === w.word && m1.sp && m1.red && !y.gap && y.err === null && !m2.sp && !m2.red, "the mark stands on the space, and the word cannot be typed until the space is", JSON.stringify([m0, m1, m2]));
-    /* A word of one letter, "a", is done with its one key. */
+    /* As in a test, the wrong letter is typed and the mark goes on, or to the
+       space after a word of one letter; Backspace brings it back. */
     const bad = y.word[0].toLowerCase() === "x" ? "v" : "x";
-    await p.keyboard.type(bad + bad); const z = await snap(p), m3 = await mark();
+    const wrongs = () => p.evaluate(() => document.querySelectorAll(".gx-fw__now .is-wrong").length), w0 = await wrongs();
+    await p.keyboard.type(bad); const z = await snap(p), m3 = await mark(), stands = (await wrongs()) - w0;
     await p.keyboard.press("Backspace"); const m4 = await mark(); await p.keyboard.type(y.word[0]); const v = await snap(p);
-    chk(z.at === 0 && z.err === bad && m3.text === bad && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4]));
+    chk((y.word.length > 1 ? z.at === 1 : z.gap) && z.err === bad && stands === 1 && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4, stands, z.at]));
     await p.keyboard.type(y.word.slice(1));
   }
   chk(d.duds === 1 && d.volley === 0, `${place}: a wrong key makes a dud and loses the volley`, JSON.stringify({ duds: d.duds, lost: d.lost }));

@@ -429,13 +429,17 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     /* The seat's state in words at the row's end (the lobby of December
        16, 2026): Ready with its check, Not ready, or Reconnecting. */
     const state = el("span", "live-seat__state");
+    /* Only Reconnecting is said (release 983): nobody presses Ready, so a
+       seat that is here needs no word. */
     if (!s.here) {
       state.dataset.here = "0";
       state.innerHTML = `${icon("wifi-off")}<span>Reconnecting</span>`;
-    } else if (s.ready) {
-      state.dataset.ready = "";
-      state.innerHTML = `${icon("check")}<span>Ready</span>`;
-    } else state.innerHTML = "<span>Not ready</span>";
+    } else if (s.away && n !== S.me) {
+      /* The person's page is out of view: said, since the race waits for
+         them. */
+      state.dataset.away = "";
+      state.innerHTML = "<span>Away</span>";
+    }
     li.append(who, state);
     if (n !== S.me && S.me >= 0) li.append(muteButton(n, s));
     return li;
@@ -457,10 +461,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   /* Start (a group's maker): at least two seats are ready, this one among
      them. Race again is a seat's Ready after a race, so the same count. */
   const readyCount = () => [...S.seats.values()].filter((x) => x.ready && x.here !== false).length;
-  const canStart = () => { const m = meSeat(); return !!m && m.ready && readyCount() >= 2; };
+  const canStart = () => { const m = meSeat(); return !!m && [...S.seats.values()].filter((x) => x.n !== S.me && x.ready && x.here !== false).length >= 1; };
   function pressStart() {
     const m = meSeat();
     if (!m || !S.client || !canStart()) return;
+    /* Start is the maker's own Ready too, and the room does not echo it
+       back: a maker who held the race counts as racing from here. */
+    S.holding = false;
+    if (!m.ready) S.seats.set(S.me, { ...m, ready: true });
     S.client.start();
     S.readyFocus = true;
   }
@@ -545,6 +553,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const s = rnStartsIn();
     return s > 0 ? `The race starts in ${s} ${s === 1 ? "second" : "seconds"}.` : "The race is starting.";
   };
+  /* The same line for a group that starts by itself, from the time the
+     room gave on its own clock. */
+  const startsLine = (roomAt) => {
+    const at = S.client && S.client.localTime ? S.client.localTime(roomAt) : roomAt;
+    const s = Math.max(0, Math.ceil((at - Date.now()) / 1000));
+    return s > 0 ? `The race starts in ${s} ${s === 1 ? "second" : "seconds"}.` : "The race is starting.";
+  };
   /* Race this (release 546): "The race of December 14", in UTC as the
      service keeps the day. */
   const pastTitle = (day) => {
@@ -555,6 +570,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
      (release 978): a Race now waits for nobody. A page older than that may
      still ask the room to wait, and this one follows what the room says. */
   function onWait(m) {
+    /* A group of friends (release 983): when the room will start by
+       itself, or 0 when its maker holds it. */
+    if (!S.rn && typeof m.startsAt === "number") {
+      S.autoAt = m.startsAt > 0 ? m.startsAt : 0;
+      S.heldRoom = !(m.startsAt > 0);
+      if (S.view === "lobby" && S.roomState === "lobby") lobby();
+      return;
+    }
     if (!S.rn || typeof m.startsAt !== "number") return;
     S.rn.startsAt = m.startsAt;
     if (S.view === "lobby" && S.roomState === "lobby") {
@@ -700,7 +723,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       l.id = `${P}-link`;
       what.append(l);
       const canShare = typeof navigator.share === "function";
-      const share = btn(canShare ? `${P}-share-btn` : `${P}-copy`, canShare ? "Share" : "Copy link", "btn live-invite__btn");
+      /* Alone in the room, sending the link is the one thing the page
+         asks for, so it is the black button; with a racer here, it is quiet. */
+      const lone = ![...S.seats.values()].some((x) => x.n !== S.me && x.here !== false);
+      const share = btn(canShare ? `${P}-share-btn` : `${P}-copy`, canShare ? "Share" : "Copy link", lone ? "btn btn--primary live-invite__btn" : "btn live-invite__btn");
       const note = el("p", "live-invite__status");
       note.id = `${P}-share-status`;
       note.setAttribute("role", "status");
@@ -745,27 +771,59 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       line.setAttribute("role", "status");
       panel.append(main, line);
     } else {
-      const m = meSeat();
-      /* One main button: Ready; once pressed it is the plain Not ready,
-         and a group's maker who can start has Start as the main one. */
-      const ready = btn(`${P}-ready`, m && m.ready ? "Not ready" : "Ready", m && m.ready ? "btn" : "btn btn--primary");
-      ready.setAttribute("aria-pressed", m && m.ready ? "true" : "false");
-      ready.disabled = S.me < 0;
-      ready.addEventListener("click", () => { const mm = meSeat(); if (mm && S.client) { S.client.ready(!mm.ready); /* the room does not echo it back to the sender */ S.seats.set(S.me, { ...mm, ready: !mm.ready }); lobby(); } });
-      main.append(ready);
-      panel.append(main);
-      if (group() && isMaker()) {
-        const st = startKey(btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn"));
+      /* Nobody presses Ready (release 983): a seat is ready as it is
+         taken (onRoom), and the room starts by itself. A race of two
+         starts when the second racer sits. A group's countdown is called
+         ten seconds after the latest person sat; its maker may start it
+         sooner, or hold it, and then only Start begins it. One line says
+         which of these it is. With a service from before the release a
+         group still waits for its maker's Start, and the line says so. */
+      const others = [...S.seats.values()].filter((x) => x.n !== S.me && x.here !== false).length;
+      /* Somebody whose page is out of view is not a racer who is ready:
+         the room starts nothing on them, and the line says who is away.
+         In a group they are not waited for once two are in view. */
+      const awayOnes = [...S.seats.values()].filter((x) => x.n !== S.me && x.here !== false && x.away);
+      const waitsOn = awayOnes.length && others - awayOnes.length < 1 ? awayOnes[0] : null;
+      const text = !others ? "The race starts when a second racer sits."
+        : waitsOn ? `${waitsOn.handle} is away. The race starts when they are back.`
+        : !group() ? "The race is starting."
+        : S.autoAt > 0 && !S.heldRoom ? startsLine(S.autoAt)
+        : isMaker() ? "" : "Waiting for the maker to start.";
+      if (group() && isMaker() && others) {
+        const st = startKey(btn(`${P}-start`, "Start", "btn btn--primary"));
         st.disabled = !canStart();
         st.addEventListener("click", () => pressStart());
         main.append(st);
-        if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
-      } else if (group() && S.makerN >= 0) {
-        const line = el("p", "ranked-panel__status", "Waiting for the maker to start.");
-        line.id = `${P}-wait-line`;
-        line.setAttribute("role", "status");
-        panel.append(line);
+        if (S.autoAt > 0 && !S.heldRoom) {
+          const hold = btn(`${P}-hold`, "Hold");
+          hold.addEventListener("click", () => {
+            const mm = meSeat();
+            if (!mm || !S.client) return;
+            /* The maker's Not ready, which the room takes as a hold. */
+            S.holding = true; S.heldRoom = true; S.autoAt = 0;
+            S.client.ready(false);
+            S.seats.set(S.me, { ...mm, ready: false });
+            lobby();
+          });
+          main.append(hold);
+        }
+        panel.append(main);
       }
+      if (text) panel.append(startLine(text));
+      /* Beside that line, a way not to wait: Race now, against recordings. */
+      if (waitsOn) {
+        const rn = btn(`${P}-race-now`, "Race now");
+        rn.addEventListener("click", () => location.assign("/race/#now"));
+        main.append(rn);
+        if (!main.isConnected) panel.append(main);
+      }
+      clearInterval(S.autoTick);
+      if (S.autoAt > 0 && !S.heldRoom) S.autoTick = setInterval(() => {
+        const l = document.getElementById(`${P}-start-line`);
+        if (!l || S.view !== "lobby" || !(S.autoAt > 0)) { clearInterval(S.autoTick); return; }
+        const t = startsLine(S.autoAt);
+        if (l.textContent !== t) l.textContent = t;
+      }, 500);
     }
     if (invite) panel.append(invite);
     /* The maker's settings for this race, as switch rows (December 16,
@@ -795,7 +853,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const line = el("p", "live-later");
       const now = btn(`${P}-type-now`, "Type it now", "btn btn--quiet");
       now.addEventListener("click", () => typeItNow());
-      line.append(el("span", "", "Rather not wait? "), now, el("span", "", " as a recorded duel."));
+      /* A maker alone may race recordings at once instead (release 983):
+         the Race page's own Race now, pressed for them. */
+      const alone = ![...S.seats.values()].some((x) => x.n !== S.me && x.here !== false);
+      if (alone && !S.guest) {
+        const rn = btn(`${P}-race-now`, "Race now", "btn btn--quiet");
+        rn.addEventListener("click", () => location.assign("/race/#now"));
+        line.append(el("span", "", "Rather not wait? "), rn, el("span", "", ", or "), now, el("span", "", " as a recorded duel."));
+      } else line.append(el("span", "", "Rather not wait? "), now, el("span", "", " as a recorded duel."));
       panel.append(line);
     }
     if (S.note) { const n = el("p", "ranked-panel__status", S.note); n.id = `${P}-note`; panel.append(n); }
@@ -809,7 +874,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const target = keep ? panel.querySelector(`#${keep}`) : null;
     if (target && !target.disabled) target.focus({ preventScroll: true });
     else if (!S.readyFocus) {
-      const first = panel.querySelector(`#${P}-again:not(:disabled), #${P}-ready:not(:disabled)`);
+      /* With Ready gone (release 983), the lobby's focus goes to what the
+         page asks for: Start for a group's maker, else the invite. */
+      const first = panel.querySelector(`#${P}-again:not(:disabled), #${P}-start:not(:disabled), #${P}-share-btn, #${P}-copy`);
       if (first) { first.focus({ preventScroll: true }); S.readyFocus = true; }
     }
   }
@@ -1218,7 +1285,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
          under way can be drawn. */
       if (S.view === "closed") return;
       S.view = "watch";
-      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || (x.ready && (S.rn || !x.away))).map((x) => x.n));
       const under = (m.state === "countdown" || m.state === "racing") && Number.isInteger(m.seed) && typeof m.at === "number";
       if (under && (!S.wrOn || S.wseed !== m.seed)) startWatchRound(m.board, m.seed, m.at);
       else if (!under && m.state !== "countdown" && m.state !== "racing" && S.wrOn) stopWatchRound();
@@ -1227,6 +1294,20 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       return;
     }
     if (S.view === "watch") S.view = "lobby";
+    /* Nobody presses Ready (release 983): a seat in a first lobby is ready
+       as it is taken, so a race of two starts when the second racer sits,
+       with this service and with one from before the release, whose rule
+       that is. Not a maker who holds a group, and not after a race, where
+       Race again is each person's own press. */
+    if (m.state === "lobby" && !S.rn && !S.holding && S.client && S.client.ready) {
+      const mm = seatOf(S.me);
+      if (mm && !mm.ready) { S.client.ready(true); S.seats.set(S.me, { ...mm, ready: true }); }
+      /* Ready must mean somebody is there: a page that sits while it is
+         out of view says so at once, as it says it at each change after
+         (the visibilitychange listener), and the room starts no race on
+         a seat that is away. */
+      if (mm && document.hidden && S.client.away) { S.client.away(true); S.seats.set(S.me, { ...S.seats.get(S.me), away: true }); }
+    }
     if (S.wrOn && !S.sat && m.state !== "countdown" && m.state !== "racing") stopWatchRound();
     if (m.state === "lobby" && S.view !== "race") { S.view = "lobby"; if (S.phase === "idle") paintLobby(); }
     else if (m.state === "finished" && S.view !== "race") { S.view = "lobby"; paintLobby(); }
@@ -1753,6 +1834,26 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     lobby();
   }
 
+  /* A racer sat while this page was out of view (release 983): the person
+     is called back. The tab's title says so until the page is looked at
+     again; the site's bell rings, if key sounds are on; and a notice is
+     shown where this person has already allowed notices, and never asked
+     for here. The race waits for them: the room starts nothing on a seat
+     that is away. */
+  let titleWas = "", titleCall = "";
+  function callBack(handle) {
+    try { if (!titleCall) titleWas = document.title; titleCall = `${handle} is here to race | GuerillaType`; document.title = titleCall; } catch { /* the title stays */ }
+    import("../engine/sounds.js").then((m) => m.playBell()).catch(() => {});
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted" && navigator.serviceWorker) {
+        navigator.serviceWorker.ready.then((reg) => reg.showNotification("GuerillaType", { body: `${handle} is here to race.`, tag: "gt-race", data: { url: location.pathname + location.search }, icon: "/assets/img/gt-icon-192.png", badge: "/assets/img/gt-icon-48.png" })).catch(() => {});
+      }
+    } catch { /* no notice */ }
+  }
+  /* Looked at again: the title it had, unless the page has since given
+     itself another. */
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden && titleCall) { if (document.title === titleCall) document.title = titleWas; titleCall = ""; } });
+
   function onSeat(m) {
     const was = S.seats.get(m.n);
     if (m.maker) {
@@ -1764,6 +1865,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     else if (m.join) {
       S.seats.set(m.n, m.join);
       if (m.n !== S.me) say(`${m.join.handle} joined.`);
+      if (m.n !== S.me && S.me >= 0 && S.roomState === "lobby" && document.hidden) callBack(m.join.handle);
       reconcileMutes();
     }
     else if (was) {
@@ -1784,7 +1886,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     S.roomState = "countdown";
     /* Who races this round: a duel's two, or the group's ready seats that
        are here; the room made the same list. */
-    S.racers = new Set([...S.seats.values()].filter((x) => !group() || ((x.ready || (S.rn && S.roomState !== "finished")) && x.here !== false)).map((x) => x.n));
+    /* A group's racers are its ready seats that are here and, in a race
+       friends made, in view: the room leaves out a seat whose page was
+       hidden when the countdown was called (release 983), and each page
+       must count as the room does, this page's own seat included. */
+    S.racers = new Set([...S.seats.values()].filter((x) => !group() || ((x.ready || (S.rn && S.roomState !== "finished")) && x.here !== false && (S.rn || !x.away))).map((x) => x.n));
     S.start = { board: m.board, seed: m.seed, at: m.at };
     S.startSeq += 1;
     S.start.n = S.startSeq;
@@ -1793,7 +1899,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     /* A watcher draws the race and never waits for a text to type. */
     if (watcher()) {
       S.consumed = S.start.n;
-      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || (x.ready && (S.rn || !x.away))).map((x) => x.n));
       S.view = "watch";
       startWatchRound(m.board, m.seed, m.at);
       paintWatch();
@@ -1909,7 +2015,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       .on("status", (s) => {
         if (s === "reconnecting" && (S.phase === "racing" || S.phase === "countdown")) drawRaceList(true);
       });
-    document.addEventListener("visibilitychange", () => { if (S.me >= 0) c.away(document.hidden); });
+    /* The room does not echo a seat's own `away` back to it, so this page
+       keeps its own. */
+    document.addEventListener("visibilitychange", () => { if (S.me >= 0) { c.away(document.hidden); const mm = S.seats.get(S.me); if (mm) S.seats.set(S.me, { ...mm, away: document.hidden }); } });
     c.connect();
     return c;
   }
@@ -2095,7 +2203,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     keys(true);
     S.phase = "countdown";
     const secs = Math.max(1, Math.round((goAt() - Date.now()) / 1000));
-    say(group() ? `The race starts in ${secs} seconds.` : `Both ready. The race starts in ${secs} seconds.`);
+    say(`The race starts in ${secs} seconds.`);
     if (group() && engine.renderer) {
       /* The first other cursor is the page's pace cursor (ghost); the rest
          are made here, each on its own racer's positions. */

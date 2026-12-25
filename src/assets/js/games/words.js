@@ -23,7 +23,7 @@
    itself is right too. */
 
 import { oneOfMix } from "../engine/list-mix.js";
-import { isBlocked } from "../engine/wordfilter.js";
+import { letters, cleanWords } from "./word-pool.js";
 import { getActive } from "../profiles.js";
 import { baseLetter } from "../engine/plain-keys.js";
 import { RTL_LANGS } from "../engine/text-direction.js";
@@ -77,24 +77,7 @@ export function listLang(id) {
   return m ? m[1] : "en";
 }
 
-/* The letters of a word, as a person counts them. */
-export const letters = (w) => [...w].length;
-
-/* A list's words that a game may ask for: one word of lowercase letters
-   (no apostrophe, hyphen or space), not blocked in its language.
-   `other` is the language's set from wordfilter-langs.js; English
-   needs none. */
-export function cleanWords(list, { lang = "en", other = null } = {}) {
-  const out = [];
-  for (const raw of Array.isArray(list) ? list : []) {
-    if (typeof raw !== "string") continue;
-    const w = raw.normalize("NFC");
-    if (!(lang === "en" ? /^[a-z]+$/.test(w) : /^\p{Ll}+$/u.test(w))) continue;
-    if (lang === "en" ? isBlocked(w) : isBlocked(w, other || new Set())) continue;
-    out.push(w);
-  }
-  return out;
-}
+export { letters, cleanWords };
 
 /* Does a pool hold enough words of every length a game asks for? */
 export function fits(words, game) {

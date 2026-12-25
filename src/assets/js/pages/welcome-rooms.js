@@ -52,7 +52,7 @@ function keyboard(stage) {
   }
   build(QWERTY);
   /* The person's own layout, when it has every letter; else QWERTY. */
-  const layout = getActive()?.preferences?.layout;
+  const layout = getActive()?.settings?.layout;
   if (layout && layout !== "qwerty") import("../engine/layout-registry.js").then(({ REGISTRY }) => {
     const own = REGISTRY.find((l) => l.id === layout);
     if (own && [..."abcdefghijklmnopqrstuvwxyz;"].every((c) => own.base.join("").includes(c))) { build(own.base); if (line) want(0); }
