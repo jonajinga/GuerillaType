@@ -1,0 +1,100 @@
+/* The welcome (src/welcome.njk; plans/home-page.md): the village edge to
+   edge, a line to type under it, and six pictured links. One composed
+   first screen: the room left over goes round the links. */
+body[data-page="welcome"] .site-main{max-width:none;padding:0}
+.welcome-first{display:flex;flex-direction:column;align-items:center;padding-bottom:var(--space-6)}
+
+/* The picture's size is set here, from the first paint, and its ground is
+   its own sky, the day's or, on a dark page, the dusk's (data-dusk, set in
+   src/welcome.njk), so nothing moves or flashes when it arrives. */
+.welcome-scene{position:relative;width:100%;height:34vh;height:34svh;min-height:12rem;max-height:20rem;overflow:hidden;background:#84A7CB}
+:root[data-dusk] .welcome-scene{background:#3A3D73}
+.welcome-still{display:block;height:100%}
+.welcome-still img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%}
+.welcome-still--dusk,:root[data-dusk] .welcome-still:not(.welcome-still--dusk){display:none}
+:root[data-dusk] .welcome-still--dusk{display:block}
+/* The live village over it, in the same box (pages/welcome-scene.js). */
+.welcome-live{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;transition:opacity var(--t-enter) var(--ease)}
+.welcome-scene[data-live] .welcome-live{opacity:1}
+@media (prefers-reduced-motion:reduce){.welcome-live{transition:none}}
+:root[data-motion="off"] .welcome-live{transition:none}
+.welcome-pause{position:absolute;top:var(--space-3);right:var(--space-3);background:var(--bg-0);color:var(--fg-0)}
+.welcome-pause[hidden]{display:none}
+.welcome-pause:not([data-paused]) .icon:last-child,.welcome-pause[data-paused] .icon:first-child{display:none}
+/* Its room stays when it goes, with the line done and nothing to type. */
+.welcome-first:has(.welcome-box[data-done]) .welcome-lead{visibility:hidden}
+.welcome-lead{margin:var(--space-3) 0 0;padding:0 var(--gutter);color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.4;text-align:center}
+
+/* ---- The words, and the result in the same box ---- */
+.welcome-type{position:relative;width:100%;max-width:calc(46rem + 2 * var(--gutter));margin-top:var(--space-2);padding:0 var(--gutter)}
+.welcome-box{display:grid;align-items:center}
+.welcome-box > :not(.welcome-field){grid-area:1/1;min-width:0}
+.welcome-words{margin:0;align-self:start;color:var(--fg-2);font-family:var(--font-typing);font-size:var(--fs-typing);line-height:1.6;text-align:center;overflow-wrap:break-word}
+.welcome-words--next,.welcome-result,.welcome-box[data-done] .welcome-words{visibility:hidden}
+.welcome-word{white-space:nowrap}
+.welcome-ch.is-right{color:var(--fg-0)}
+.welcome-ch.is-wrong{color:var(--bad);text-decoration:underline;text-decoration-thickness:2px}
+.welcome-ch.is-space.is-wrong{background:color-mix(in oklab, var(--bad) 15%, transparent)}
+.welcome-ch.is-next{position:relative}
+.welcome-words:not([data-key-up]) .is-next::after{content:"";position:absolute;left:-1px;top:.05em;width:2px;height:1.2em;background:var(--fg-0)}
+
+/* The first letter is a key until it is pressed. The room at its sides is
+   there before, during, and after, so no other letter moves. */
+.welcome-word:first-child .welcome-ch:first-child{display:inline-block;margin:0 .1em;isolation:isolate}
+.welcome-word:first-child .welcome-ch:first-child::before{content:"";position:absolute;z-index:-1;left:50%;top:.13em;width:.84em;height:1.3em;margin-left:-.42em;border:1px solid var(--key-side);border-radius:6px;background:var(--key-cap);box-shadow:0 3px 0 var(--key-side);opacity:0;transform:translateY(3px);transition:opacity var(--t-fast) var(--ease-exit),transform var(--t-key) var(--ease-exit)}
+.welcome-word:first-child .welcome-ch:first-child{position:relative}
+.welcome-words[data-key-up] .welcome-ch.is-next{--blink:2s;color:var(--fg-0);animation:welcome-key var(--blink) ease-in-out infinite}
+.welcome-words[data-key-up] .welcome-ch.is-next::before{opacity:1;transform:none;transition:none}
+@keyframes welcome-key{0%,55%,100%{transform:none}75%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.welcome-words[data-key-up] .welcome-ch.is-next{animation:none}}
+:root[data-motion="off"] .welcome-words[data-key-up] .welcome-ch.is-next{animation:none}
+
+/* The field a phone types into, over the words and the hint under them. */
+.welcome-field{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:1rem;opacity:0;cursor:text}
+.welcome-box[data-done] .welcome-field{pointer-events:none}
+
+.welcome-result{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);font-family:var(--font-sans)}
+.welcome-box[data-done] .welcome-result{visibility:visible}
+.welcome-figures{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-5);min-height:1.3em;margin:0;color:var(--fg-0);font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.3;font-variant-numeric:tabular-nums;text-align:center}
+@media (min-width:768px){.welcome-figures{font-size:var(--fs-700)}}
+
+/* A phone's one line of help, until the first tap; its room stays. */
+.welcome-hint{display:none;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.6;text-align:center;visibility:hidden}
+html[data-touch="true"] .welcome-hint{display:block}
+html[data-tap-hint] .welcome-hint{visibility:visible}
+
+/* ---- The six links ---- */
+.welcome-doors{display:grid;grid-template-columns:repeat(3, minmax(0, 7rem));justify-content:center;gap:var(--space-3);width:100%;margin-top:var(--space-2);padding:0 var(--gutter);transition:opacity var(--t-fast) var(--ease)}
+@media (min-width:768px){
+  .welcome-scene{height:44vh;height:44svh;min-height:15rem;max-height:32rem}
+  .welcome-lead{margin-top:var(--space-5)}
+  .welcome-type{margin-top:var(--space-4)}
+  .welcome-doors{grid-template-columns:repeat(6, minmax(0, 8.25rem));gap:clamp(var(--space-3), 2vw, 1.75rem);margin-top:clamp(var(--space-4), 6vh, var(--space-10))}
+}
+body[data-running] .welcome-doors:not(:focus-within){opacity:.25}
+.welcome-door{display:flex;flex-direction:column;gap:6px;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.3;text-align:center;text-decoration:none;border-radius:8px}
+.welcome-door:hover{color:var(--fg-0)}
+.welcome-door__pic{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--sep);border-radius:8px;background:var(--bg-1);box-shadow:0 3px 0 var(--sep);transition:transform var(--t-key) var(--ease-exit),box-shadow var(--t-key) var(--ease-exit)}
+.welcome-door:hover .welcome-door__pic{border-color:var(--rule)}
+.welcome-door:active .welcome-door__pic{transform:translateY(3px);box-shadow:none;transition:none}
+@media (prefers-reduced-motion:reduce){.welcome-door:active .welcome-door__pic{transform:none}}
+:root[data-motion="off"] .welcome-door:active .welcome-door__pic{transform:none}
+.welcome-door__pic > svg,.welcome-door__pic > img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+/* The two cars, near enough to read at this size. */
+.welcome-door__pic--race > img{transform:scale(1.9);transform-origin:27% 78%}
+.welcome-door__pic--books > img{inset:auto;top:14%;width:34%;height:auto;aspect-ratio:2/3;border-radius:2px;box-shadow:0 0 0 1px var(--sep)}
+.welcome-door__pic--books > img:nth-child(1){left:10%;transform:rotate(-9deg);transform-origin:50% 100%}
+.welcome-door__pic--books > img:nth-child(2){left:33%;top:10%;z-index:1}
+.welcome-door__pic--books > img:nth-child(3){right:10%;transform:rotate(9deg);transform-origin:50% 100%}
+.welcome-door__pic--child .mascot{position:absolute;inset:7% 0 0;width:auto;margin:0;--pic-paper:var(--bg-1)}
+.welcome-door__pic--child .mascot svg{width:100%;height:100%}
+.wk-cap{fill:var(--bg-0);stroke:var(--rule);stroke-width:1}
+.wk-side{fill:var(--rule)}
+.wk-ink,.wk-dot{fill:var(--fg-0)}
+.wk-bump{fill:none;stroke:var(--bg-0);stroke-width:1.5;stroke-linecap:round}
+.wk-grid{fill:none;stroke:var(--sep);stroke-width:1}
+.wk-line{fill:none;stroke:var(--fg-0);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.wk-last{fill:var(--bg-1);stroke:var(--fg-0);stroke-width:3}
+@media (forced-colors:active){
+  .welcome-words:not([data-key-up]) .is-next::after{forced-color-adjust:none;background:Highlight}
+}

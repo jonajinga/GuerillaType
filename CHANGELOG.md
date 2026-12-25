@@ -16,12 +16,33 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - All Hands: a small letter for the capital that begins an order is a wrong key, where it would have done nothing and said nothing.
 - The gate `game-typing` types the other case in every game, with the setting off and on.
 
-## Release tba (game typing): Backspace takes out the mistake (2026-12-25)
+## Release 958: Backspace takes out the mistake (2026-12-25)
 
 - The owner's report: how a mistake is put right differed from game to game. In seven games Backspace after a wrong key took away a right letter, since the wrong key had never been typed; in Keep the Fire it let the whole word go; in Fireworks and Typing Golf the right key did nothing until Backspace.
 - `games/shell.js` counts the wrong keys since the last right one. Backspace takes those out first, and no right letter; the right key goes on, everywhere. `pages/play-together-page.js` does the same for Boss raid and Tug of War. Keep the Fire and All Hands take back a letter with Backspace and let go with Enter.
 - Typing Golf: a slip is still one stroke over par. The log a round sends has `v: 2` (`games/log-rules.js`); a log without it is judged by the old rule, for pages opened before this release. That rule goes after January 25, 2027. The account service must be deployed with or before the pages. Scores compare: the fewest strokes a slip can cost are what they were.
 - The gate `game-typing` makes the same slip in every game, in both builds.
+
+## The welcome's village wakes, where nothing links to it (2026-12-25)
+
+- The second small release of `/welcome/` (`plans/home-page.md`, W2), which nothing links to yet, so a visitor notices nothing. Once the words are painted and the page is idle, a live village is laid over the still one. It is painted in a worker, so no key waits on it. As a line is typed the afternoon turns to sunset, dusk, and night, the windows light, and one rocket goes up at the end.
+- A dark page shows the village at dusk, in two pictures of its own (`scripts/make-welcome-stills.mjs`), and its evening begins there. Dark is read from the page's ground, so every theme and a built one are right.
+- A pause button stands in the sky. With motion off the village is a still picture for each hour, with no rocket and no button. Where a browser has no worker the still picture stays. Out of view nothing is painted.
+- The page comes back a tenth of a second after a line's end, not with it, since both at once took the last key over 50 ms on a slow phone. The gate `welcome` holds all of it, in seven new parts.
+
+## Release 957: the whole airship on a phone (2026-12-25)
+
+- The owner, from a phone, December 25, 2026: "Can't see the air ship in full on mobile". With the keyboard up the stage was 92 px tall and framed the windows, so only the gondola showed.
+- The head bar lies over the sky as plates in the corners (pause at the left, the leg and the score at the right), which gives the stage its 45 px; the mail stands at the right foot and the height at the left, and the place's name is put away there, since a leg's start tells it. "1 more" stands at the stage's foot and takes no row.
+- `frame()` in `games/crew-scene.js` sizes the ship by her whole box with her sack and 20 units for her list, which is half as steep on this stage. The typing dots keep a size that can be seen (`zoom`).
+- The crew gate holds the ship's box inside the stage and clear of every plate at 360, 390, and 430 px, at heights 100, 50, and 15 (9b).
+
+## The welcome's first screen, where nothing links to it (2026-12-25)
+
+- `/welcome/` is the first of eight small releases of a new first page (`plans/home-page.md`, W1). It is built where nothing links to it: it is not indexed and not in the site map. The front page is unchanged, and a visitor notices nothing.
+- It holds a still picture of the village, one line for a newcomer, a line of words that answers the first key, the result, and six pictured links: Learn the keys, Get faster, Read a book, Play a game, Race a friend (Type a story in the build without accounts), and For a child.
+- The typing is a small script in the page, so the site's engine is not loaded, and a run here is not kept yet. With scripts off, the words, the picture, and the links are all there. For one second after a line ends no key does anything.
+- The gate `welcome` holds it: the first key with every script held back, the first paint, the words, the shift, the bytes, and the scripts beside those of `/` and `/about/` on a slowed phone, the time from a key to the screen, the words on the first screen, and motion off.
 
 ## Release 956: the test comes first (2026-12-25)
 
@@ -36,6 +57,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The tour's first step on a phone named buttons that are not on its screen.
 - From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. The ferrets of Coming to Light are ferrets alone, since their hyphen is no plain key, and the crew's table names its first column Name.
 - From the same look: the hearts by each name in Boss raid were outlines though all were kept; "attributed to" had a capital in mid-line in Coming to Light, and the mark after its source could stand alone on a line; a check in Programs lay against the 4 of REPEAT 4; three lines on Together had no period. The welcome in the inbox told a person there to open the inbox, and lacked a comma; release 923 claimed for every screen what is true of a phone.
+- Camps, classes, and families at /together/ were each read twice when the account's answer came late, since the answer arrives both as a change and as the end of the start. Each person's groups are now read once. `your-groups` caught it one run in four.
 
 ## Release 954: the camp's oak on a phone (2026-12-25)
 

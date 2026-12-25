@@ -60,7 +60,8 @@ if (B) {
       await p.route(`${API}/**`, (r) => {
         const q = r.request(), path = new URL(q.url()).pathname, send = (status, body) => r.fulfill({ status, headers: cors, contentType: "application/json", body: J(body) });
         if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
-        if (path === "/auth/me") return signedIn ? send(200, { user: ME, expiresAt: new Date(Date.now() + 864e5).toISOString() }) : send(401, { error: "unauthenticated" });
+        /* Late, as a slow line gives it: each group must still be read once. */
+        if (path === "/auth/me") return signedIn ? new Promise((r) => setTimeout(r, 400)).then(() => send(200, { user: ME, expiresAt: new Date(Date.now() + 864e5).toISOString() })) : send(401, { error: "unauthenticated" });
         asked.push(`${q.method()} ${path}`);
         const a = typeof answers[path] === "function" ? answers[path](q.postDataJSON()) : answers[path];
         return a ? send(a.status || 200, a.body) : send(404, { error: "not_found", message: "No such endpoint." });

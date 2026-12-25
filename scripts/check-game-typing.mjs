@@ -24,6 +24,10 @@
    (accounts), are held to 2, 3, and 4, and to
    capitals whatever the setting says.
 
+   On a phone 393 px wide, with the site's own keyboard up, a capital
+   asks for its Shift: Shift is marked, the small letter is a wrong key,
+   and Shift and then the letter goes on.
+
    A new game in scripts/check-games.mjs that is not here fails.
 
    Usage: BASE_URL=http://127.0.0.1:8765 npm run game-typing
@@ -106,8 +110,8 @@ const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(
 
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean), mine = (id) => !ONLY.length || ONLY.includes(id);
 const browser = await chromium.launch();
-async function page(url, ready, prefs = null) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
+async function page(url, ready, prefs = null, view = { viewport: { width: 1280, height: 800 } }) {
+  const ctx = await browser.newContext({ ...view, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
   /* Before the page's own scripts, a profile with the setting on. */
@@ -155,35 +159,40 @@ async function slips(p, name, { now, back, letters, marks, runs }) {
 
 /* The other case of the next letter there is one of, typed. */
 const other = (c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase());
-async function cases(p, name, { now, right }) {
-  let s = await now(8);
+async function cases(p, name, { now, right, runs }) {
+  let s = await now(1, true);
   while (s && /^[^a-z]$/i.test(plain(s.rest)[0])) { await p.keyboard.press(s.rest[0] === " " ? "Space" : plain(s.rest)[0]); s = await now(); }
   if (!s) { chk(false, `${name}: there is a letter to type`); return; }
   const c = plain(s.rest)[0];
   await p.keyboard.press(other(c));
   const a = await now();
-  const moved = a.at !== s.at || a.rest !== s.rest;
+  /* Running text goes on after a wrong key, which stands in red. */
+  const moved = runs ? !(await p.evaluate(() => !!document.querySelector("#gx-line .is-wrong"))) : a.at !== s.at || a.rest !== s.rest;
   chk(moved === right, `${name}: ${other(c)} for ${c} is a ${right ? "right" : "wrong"} key${right ? " with Ignore capitalization on" : ""}`, JSON.stringify({ was: [s.at, s.rest.slice(0, 8)], now: [a.at, a.rest.slice(0, 8)] }));
 }
 
-for (const [g, ease] of GAMES.filter((x) => mine(x.id)).flatMap((g) => [[g, false], [g, true]])) {
-  const { ctx, p, errors } = await page(g.url, () => !!window.__ttGame, ease ? { ignoreCapitalization: true } : null);
-  await p.click("#game-start");
-  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
+const reader = (p, g) => {
   const read = async () => { const s = await p.evaluate(() => window.__ttGame.snapshot()); return s.state === "play" ? g.read(s) : null; };
   /* A text with `n` letters to go, and then the round's clock all but stopped. */
-  const now = async (n = 1) => {
-    if (n > 1) await p.evaluate(() => { window.__ttGameRate = 4; });
+  return async (n = 1, run = n > 1) => {
+    if (run) await p.evaluate(() => { window.__ttGameRate = 4; });
     for (const t0 = Date.now(); Date.now() - t0 < 25000;) {
       const s = await read();
-      if (s && s.rest.length >= Math.min(n, 4)) { if (n > 1) await p.evaluate(() => { window.__ttGameRate = 0.001; }); return s; }
+      if (s && s.rest.length >= Math.min(n, 4)) { if (run) await p.evaluate(() => { window.__ttGameRate = 0.001; }); return s; }
       if (s && g.onward) for (const c of plain(s.rest)) await p.keyboard.press(c === " " ? "Space" : c);
       await p.waitForTimeout(30);
     }
     return null;
   };
+};
+
+for (const [g, ease] of GAMES.filter((x) => mine(x.id)).flatMap((g) => [[g, false], [g, true]])) {
+  const { ctx, p, errors } = await page(g.url, () => !!window.__ttGame, ease ? { ignoreCapitalization: true } : null);
+  await p.click("#game-start");
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
+  const now = reader(p, g);
   if (!ease) await slips(p, g.id, { ...g, now });
-  await cases(p, g.id, { now, right: ease || !!g.letters });
+  await cases(p, g.id, { now, right: ease || !!g.letters, runs: g.runs });
   chk(!errors.length, `${g.id}: no page error`, errors.join(" | "));
   await ctx.close();
 }
@@ -202,6 +211,34 @@ for (const g of GAMES.filter((x) => x.runs && mine(x.id))) {
     chk(s && a.at === s.at + moves && b.at === s.at + moves && (c.at !== b.at || c.rest !== b.rest), `${g.id}: ${what}: ${moves ? "the wrong key stands, and Backspace takes nothing" : "the cursor waits, Backspace takes nothing right, and the right key goes on"}`, JSON.stringify([s.at, a.at, b.at, c.at]));
     await ctx.close();
   }
+}
+
+/* The site's own keyboard, on a phone. The games here have a capital in
+   nearly every text. */
+for (const g of GAMES.filter((x) => mine(x.id) && ["crew", "golf", "fireworks", "starbystar", "comingtolight"].includes(x.id))) {
+  const { ctx, p, errors } = await page(g.url + "?vkbd=1", () => !!window.__ttGame, null, { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
+  await p.tap("#game-start");
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
+  const now = reader(p, g), up = /^[A-Z]$/, tap = (sel) => p.locator(`.vkbd ${sel}`).first().tap({ timeout: 5000 });
+  let s = await now(4);
+  for (let i = 0; s && i < 600 && !up.test(plain(s.rest)[0]); i++) { await p.keyboard.press(s.rest[0] === " " ? "Space" : plain(s.rest)[0]); s = await now(); }
+  if (!s || !up.test(plain(s.rest)[0])) chk(false, `${g.id}, 393 px: there is a capital to type`);
+  else {
+    /* In running text the small letter stands in red until Backspace. */
+    const c = plain(s.rest)[0], same = (a) => a && a.at === s.at && a.rest === s.rest, red = () => p.evaluate(() => !!document.querySelector("#gx-line .is-wrong"));
+    const marked = await p.waitForFunction(() => { const k = document.querySelector('.vkbd [data-action="shift"]'); return k && k.classList.contains("is-next"); }, null, { timeout: 3000 }).then(() => true, () => false);
+    chk(marked, `${g.id}, 393 px: Shift is marked for ${c}`);
+    await tap(`[data-k="${c.toLowerCase()}"]`);
+    const a = await now();
+    chk(g.runs ? await red() : same(a), `${g.id}, 393 px: ${c.toLowerCase()} tapped for ${c} is a wrong key`, JSON.stringify({ was: s.at, now: a && a.at }));
+    if (g.runs) await tap('[data-action="backspace"]');
+    await tap('[data-action="shift"]');
+    await tap(`[data-k="${c}"]`);
+    const b = await now();
+    chk(!same(b) && !(g.runs && await red()), `${g.id}, 393 px: Shift and then the letter goes on`, JSON.stringify({ was: s.at, now: b && b.at }));
+  }
+  chk(!errors.length, `${g.id}, 393 px: no page error`, errors.join(" | "));
+  await ctx.close();
 }
 
 /* Boss raid and Tug of War, alone with seats the game plays. */

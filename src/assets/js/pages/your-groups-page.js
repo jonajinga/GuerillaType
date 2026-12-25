@@ -82,7 +82,7 @@ export function mountYourGroups() {
   if (!list) return;
   wireCodeBox();
   followProfile();
-  let read = {}, asked = 0;
+  let read = {}, asked = 0, readFor = null;
   const draw = () => {
     const v = together({ profile: getActive(), inClass: classPlace(), inFamily: familyPlace(), ...read });
     list.replaceChildren(...v.cards.map(cardNode));
@@ -97,8 +97,13 @@ export function mountYourGroups() {
     }
   };
   async function load() {
+    /* The account's answer comes both as a change and as the end of the
+       start, so each person's groups are read once. */
+    const who = getAccount()?.user.id || "";
+    if (who && who === readFor) return;
+    readFor = who;
     const n = ++asked;
-    if (!getAccount()) { read = {}; draw(); return; }
+    if (!who) { read = {}; draw(); return; }
     const [g, c, f] = await Promise.allSettled([
       import("../net/groups-api.js").then((m) => m.getGroups()), import("../net/classes-api.js").then((m) => m.getClasses()), import("../net/families-api.js").then((m) => m.getFamilies()),
     ]);
