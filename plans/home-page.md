@@ -409,3 +409,17 @@ The sketch's place is the snow village of Fireworks, which keeps winter whatever
 11. **On the welcome, may the yearly campaign's banner sit below the typing text?** Everywhere else it is at the top. On this page a band above the scene would push the text down and stand between a newcomer and the first key. It would be the same for everyone and show on the same days. *Recommended: yes, on the welcome alone.*
 12. **A line for a newcomer, seen.** Three readers of five said the first screen does not say what the site is for, though each could say what it was. The board is on the page. *Recommended: still none; the title, the doors, and the village's own sentence say it.*
 13. **Does the place on the first screen change with the season?** The snow village is the one proved. *Recommended: yes, a place for each season by the date, each added as a release of its own once it passes the proofs, with the snow village standing in until then.*
+
+## 12. The owner's word to build (December 25, 2026)
+
+The coordinating session showed the owner the page and asked three things. The owner: "yes to all, build the home page and fix game typing". So:
+
+1. **W1 to W8 are built** at `/welcome/`, which nothing links to, as in section 11.6. The front page stays as it is until the owner says otherwise. The change itself is not approved yet.
+2. **Question 11: yes.** The yearly campaign's banner sits below the typing text, on the welcome alone.
+3. **Question 12: the line goes in.** "Type this. Everything here is free." stands above the text. The coordinating session recommended it over this plan's "none", and said so to the owner. Three readers of five had asked for one.
+4. **Question 13:** the snow village first. Each other season's place is shown to the owner before it is built.
+
+The work is on `task/welcome`, from `task/train-17`. Each release's commit goes to the coordinating session with its measured figures, and a build of each that can be played goes on the owner's page. Where a rule must bend, this plan says which and why.
+
+### Rules bent, as they are met
+
