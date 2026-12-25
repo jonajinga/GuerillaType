@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
 import { deletePrefix } from "../sweep.js";
-import { HANDLE_RE, NO_STORE, boardHeaders, cacheHeaders, cleanPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
+import { HANDLE_RE, NO_STORE, boardHeaders, cacheHeaders, servedPicture, isDay, limitClient, limitUser, readJsonObject, round2, userIdByHandle } from "../social/common.js";
 import { issueTicket, readTicket, ticketTtlMs } from "./ticket.js";
 import { deleteRatingRows, recordRated } from "./rating.js";
 import { deletePlaceDays, openPeriod } from "./history.js";
@@ -505,7 +505,7 @@ const entryOf = (env: Env, r: Row, rank: number, board: string, period: string, 
   layout: r.layout || null, public: !!r.pub,
   /* Release 38: the picture, only while the profile is public (A10),
      the owner's as anyone's (release 205). */
-  pic: r.pub ? cleanPicture(r.pic) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
+  pic: r.pub ? servedPicture(r.pic, r.handle) : null, proof: r.proof_key ? proofPath(board, period, r.handle, view) : null,
 });
 
 /* One person's place on a board and the rows around it, for GET /lb/find

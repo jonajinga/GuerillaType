@@ -9,6 +9,7 @@
    the words; and the hand-over to the inbox, whose reply reaches a
    signed-in sender's notices. */
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index.js";
 import { runSweep } from "../src/sweep.js";
@@ -108,7 +109,7 @@ describe("presence", () => {
     expect((await call("POST", "/desk/chat/seen", { h: ownerH, body: { online: true } })).status).toBe(409);
     await founderHere();
     const p = await call("GET", "/help/presence");
-    expect(p.body.founder).toEqual({ name: "Trail Boss", picture: null });
+    expect(p.body.founder).toEqual({ name: "Trail Boss", picture: seededPicture("Trail Boss") });
     /* Only the handle and the picture: nothing else about the founder. */
     expect(Object.keys(p.body).sort()).toEqual(["founder", "guide"]);
     await env.DB.prepare("UPDATE users SET pic = ? WHERE id = ?").bind("m:whole:calm:olive", owner).run();
@@ -139,7 +140,7 @@ describe("presence", () => {
     expect(await watch.next("presence")).toEqual({ t: "presence", founder: null });
     const desk = await socket("/desk/chat/socket", { Authorization: ownerH.Authorization! });
     expect(desk.status).toBe(101);
-    expect((await watch.next("presence")).founder).toEqual({ name: "Trail Boss", picture: null });
+    expect((await watch.next("presence")).founder).toEqual({ name: "Trail Boss", picture: seededPicture("Trail Boss") });
     /* A phone pauses a tab it is not showing, and its socket closes: that
        is silence, not leaving (December 10, 2026). */
     desk.ws.close(1000, "bye");

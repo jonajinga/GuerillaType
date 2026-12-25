@@ -13,6 +13,7 @@
    The room reads Date.now() for its clock (it runs no timer), so these
    tests move it by hand and a race that takes half a minute takes none. */
 import { createExecutionContext, env, runDurableObjectAlarm, runInDurableObject, waitOnExecutionContext } from "cloudflare:test";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RaceRoom } from "../src/live/room.js";
 import worker from "../src/index.js";
@@ -1174,7 +1175,7 @@ describe("a signed-out guest", () => {
     send(G, { t: "hello", v: 1 });
     const room = await G.next("room");
     expect(room.you.n).toBe(1);
-    expect(room.seats[1]).toMatchObject({ handle: minted.handle, guest: true, pic: null, rank: null });
+    expect(room.seats[1]).toMatchObject({ handle: minted.handle, guest: true, pic: seededPicture(minted.handle), rank: null });
     expect((await A.next("seat")).join.guest).toBe(true);
     send(A, { t: "ready", on: true });
     send(G, { t: "ready", on: true });

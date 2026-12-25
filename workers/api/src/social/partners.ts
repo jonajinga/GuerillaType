@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso } from "../crypto.js";
-import { cleanPicture, limitUser, readJsonObject, userIdByHandle } from "./common.js";
+import { limitUser, readJsonObject, servedPicture, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, putAsk, spendSend } from "./inbox.js";
 import type { Env } from "../env.js";
 
@@ -41,9 +41,9 @@ async function handleOf(env: Env, id: string): Promise<string | null> {
    only for a partner already checked to be an unblocked friend. */
 async function picOf(env: Env, id: string): Promise<string | null> {
   const r = await env.DB.prepare(
-    `SELECT COALESCE(pic, (SELECT p.pic FROM public_profiles p WHERE p.user_id = users.id)) AS pic FROM users WHERE id = ?`,
-  ).bind(id).first<{ pic: string | null }>();
-  return cleanPicture(r?.pic);
+    `SELECT handle, COALESCE(pic, (SELECT p.pic FROM public_profiles p WHERE p.user_id = users.id)) AS pic FROM users WHERE id = ?`,
+  ).bind(id).first<{ handle: string; pic: string | null }>();
+  return r ? servedPicture(r.pic, r.handle) : null;
 }
 
 /* GET /partner -> { partner: { handle, pic, day, since } | null, asks: [handle], asking: handle | null }
