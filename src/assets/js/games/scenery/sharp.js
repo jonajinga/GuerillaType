@@ -21,13 +21,20 @@
    when it takes half as long again as this screen's own quick ones, or over
    40 ms; a screen that shows 30 a second is not slow. It comes back a step at
    a time when two seconds are quick again, and waits longer where it came back
-   too soon before. window.__ttFullShow, for counting flashes, holds it full.
+   too soon before. A stage that stands still in most of its frames looks quick
+   on any device, so the large sheets come back only when a short sum, the same
+   each time, is done as fast as a quick device does it. window.__ttFullShow, for counting flashes, holds it full.
 
    WHAT A SHEET COSTS. As much as it has pixels, in every frame that changes
    any of it, even one small box. So put what is near on canvases of its own
    size, painted once and moved by the browser (word/cutouts.js), and let only
    what fills the stage share one large sheet, at LEAST. */
 export const MOST = 3, LEAST = 1.5, BUDGET = 3.4e6;
+
+/* That sum: the best of three, in ms: 1.5 on the computer this was set on, and 6 to 7 there slowed
+   four times. */
+const SUM = 4;
+function sum() { let best = 99; for (let q = 0; q < 3; q++) { const from = performance.now(); let v = q; for (let i = 0; i < 1.2e5; i++) v = (v * 16807 + i) % 2147483647; best = Math.min(best, performance.now() - from + (v === -1 ? 1 : 0)); } return best; }
 
 export function createSharp({ gives = ["ground", "near"] } = {}) {
   const last = gives.length + 2; let level = 0, spans = [], since = 0, t = 0, wait = 0, good = 0, rose = -99;
@@ -45,7 +52,7 @@ export function createSharp({ gives = ["ground", "near"] } = {}) {
       if (late > 0.4) { good = 0; if (level === last) return false; wait = t - rose < 12 ? Math.min(8, wait * 2 || 1) : 0; return to(level + 1); }
       /* The large sheets come back only to a device that is quick indeed. */
       if (!level || late >= (level === 2 ? 0.06 : 0.15)) { good = 0; return false; }
-      if (++good <= wait) return false; good = 0; rose = t; return to(level - 1);
+      if (++good <= wait) return false; good = 0; if (level === 2 && sum() > SUM) { wait = 8; return false; } rose = t; return to(level - 1);
     },
   };
 }

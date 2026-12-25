@@ -13,9 +13,6 @@ export function openDesk(box, { dark = false, reduced = false } = {}) {
   function reset() { fires = 0; read = -9; nod = 0; done = null; piled = 0;  st.forget(); }
   reset();
   function snow(g) { if (reduced) return; g.save(); g.beginPath(); g.rect(r.x0, r.top, r.x1 - r.x0, r.sill - r.top); g.clip(); g.fillStyle = k("#f2f7ff"); const w = r.x1 - r.x0, h = r.sill + st.H; for (let i = 0; i < 46; i++) { const a = (i * 0.618) % 1, b = (i * 0.377) % 1, y = -st.H + ((a + t * (0.05 + b * 0.05)) % 1) * h, x = r.x0 + ((b * 1.7 + t * 0.008 + Math.sin(t * 0.5 + i) * 0.012) % 1) * w; g.globalAlpha = 0.5 + b * 0.5; g.beginPath(); g.arc(x, y, 0.9 + b * 1.5, 0, TAU); g.fill(); } g.restore(); }
-  /* On a small screen the snow is two still pictures, each falling at its own
-     pace behind the window's bars. */
-  function snowOn(g) { if (reduced) return; const w = r.x1 - r.x0 + 16, h = r.sill - r.top; for (const j of [0, 1]) st.stamp(g, "snow" + j, 0, 0, w, h * 2, (q) => { q.fillStyle = k("#f2f7ff"); for (let i = j; i < 46; i += 2) { const a = (i * 0.618) % 1, b = (i * 0.377) % 1; q.globalAlpha = 0.5 + b * 0.5; for (const y of [a, a + 1]) { q.beginPath(); q.arc(((b * 1.7) % 1) * w, y * h, 0.9 + b * 1.5, 0, TAU); q.fill(); } } }, r.x0 - 8 + Math.sin(t * 0.5 + j * 2) * 5, r.top - h + ((t * (0.062 + j * 0.026)) % 1) * h, 6, Math.min(1, 1.5 / st.res)); }
   /* The five beacons on the hill, unlit, as one picture. */
   function hill(g) { st.stamp(g, "beacons", r.x0, r.sill - 130, r.x1 - r.x0, 110, (q) => { q.strokeStyle = k("#5b4636", 0.25); for (let i = 0; i < 5; i++) { const [x, y, s] = BEACON(r, i); q.lineWidth = 2.6 * s; q.beginPath(); for (const o of [-6, 6]) { q.moveTo(x + o * s, y + 2); q.lineTo(x + o * 0.3 * s, y - 20 * s); } q.moveTo(x - 7 * s, y - 20 * s); q.lineTo(x + 7 * s, y - 20 * s); q.stroke(); } }); }
   function beacon(g, i) {
@@ -41,7 +38,7 @@ export function openDesk(box, { dark = false, reduced = false } = {}) {
     const half = st.half, H = st.H;
     const glad = done && done.won, why = glad ? "glad" : t - read < 1.7 && !reduced ? "up" : "sit", rider = (g) => { glow(g, r.me[0] + 40, r.me[1] - 130, 150, 0.2); me[why].draw(g, r.me[0], r.me[1] + nod * 5, { squash: 1 + (reduced ? 0 : Math.sin(t * 1.4) * 0.008) }); };
     if (st.cut) {
-      const high = r.sill - r.top; win.clip(r.x0, r.top, r.x1 - r.x0, high); win.begin(); snowOn(win.g); hill(win.g); for (let i = 4; i >= 0; i--) beacon(win.g, i); win.end();
+      const high = r.sill - r.top; win.clip(r.x0, r.top, r.x1 - r.x0, high); win.begin(); st.fresh(win.g, "window", r.x0, r.top, r.x1 - r.x0, high, (g) => { snow(g); hill(g); for (let i = 4; i >= 0; i--) beacon(g, i); }, true); win.end();
       const bars = [st.front, st.amount("dawn") > 0.5].join(); if (bars !== barsWere) { barsWere = bars; const y = Math.max(-H, r.top); pane.draw(r.x0, y, r.x1 - r.x0, r.sill - y, (g) => { st.frontPiece(g, r.x0, y, r.x1 - r.x0, r.sill - y); if (r.lamp[0] - 66 < r.x1) paintLamp(g, r); }); }
       sit.clip(-half, -H, half * 2, H + r.edge + 1); sit.begin(); rider(sit.g); sit.end();
       fore.begin(); sheets(fore.g); glow(fore.g, r.lamp[0], r.lamp[1] - 92, 150, 0.32); cup(fore.g); fore.end(); return;

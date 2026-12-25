@@ -152,8 +152,9 @@ export function createStage(box, { place, reduced = false }) {
     else { const big = g2.cut ? near(g2, soft, m) : v.big; if ((v.step !== step || v.old || big > v.big * 1.02) && !v.job) { v.job = true; jobs.push(() => { v.job = false; v.step = shade(steps); repaint(v, x, y, pw, ph, paint, v.old ? big : Math.max(big, v.big)); }); } }
     v.at = t; put(g2, v, ax, ay, m);
   }
-  /* A small thing that is never the same twice, painted anew each time. */
-  function fresh(g2, id, x, y, pw, ph, paint) { if (!g2.cut) { paint(g2); return; } let v = stamps.get(id); if (!v) stamps.set(id, (v = { c: canvas(""), name: id })); repaint(v, x, y, pw, ph, paint, near(g2), true); v.at = t; put(g2, v, x, y); }
+  /* A small thing that is never the same twice, painted anew each time; far
+     is for one that is far off, painted at 1.5. */
+  function fresh(g2, id, x, y, pw, ph, paint, far = false) { if (!g2.cut) { paint(g2); return; } let v = stamps.get(id); if (!v) stamps.set(id, (v = { c: canvas(""), name: id, mark: far ? "wide" : "near" })); repaint(v, x, y, pw, ph, paint, far ? Math.min(res, LEAST) / liveRes : near(g2), true); v.at = t; put(g2, v, x, y); }
   const put = (g2, v, x, y, m) => (g2.cut ? g2.cut.lay(v, x, y, m) : g2.drawImage(v.c, x, y, v.w, v.h));
   /* How large a thing is laid beside its own units: its picture is painted for
      that, in steps of a tenth, so that one that is shown large is not dull. */
