@@ -423,6 +423,10 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-ciph__gears{position:absolute;right:26px;top:-27px;z-index:-1;display:flex;align-items:center}
 .gx-ciph__gear{will-change:transform;transition:transform .13s ease-out}
 .gx-ciph__gear+.gx-ciph__gear{margin-left:-5px}
+/* The score and the question under it where one line has no room for both. */
+#gx[data-game="ciphers"] .gx-typed{flex-wrap:wrap;align-content:center;white-space:normal;line-height:1.25}
+.gx-ciph__pts{margin-right:var(--space-2)}
+#gx[data-game="ciphers"] .gx-typed__hint{margin-left:0}
 .gx-ciph__pts{font-family:var(--font-sans);font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 @media(max-height:760px){.gx-ciph__box{gap:12px}.gx-ciph__gears{display:none}}
 .gx-arena[data-compact] .gx-ciph__keybox,.gx-arena[data-compact] .gx-ciph__foot{display:none}

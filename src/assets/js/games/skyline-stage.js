@@ -25,9 +25,9 @@ export const KINDS = {
 };
 export const kindOf = (text) => { const n = [...text].length; return n <= 4 ? "ember" : n === 5 ? "ice" : n === 6 ? "copper" : "stone"; };
 
-export function createGuardStage(box, { hour = "dusk", reduced = false, slots, launcherX, figureOf = null, look = {} } = {}) {
+export function createGuardStage(box, { hour = "dusk", reduced = false, slots, launcherX, figureOf = null, came = null, look = {} } = {}) {
   const cv = document.createElement("canvas"); cv.className = "gx-sky__canvas"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
-  const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), glow = createLight(), bits = createPieces({ gravity: 250 }), who = createKeeper(figureOf);
+  const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), glow = createLight(), bits = createPieces({ gravity: 250 }), who = createKeeper(figureOf, { came });
   let w = 0, h = 0, S = 1, T = 1, dpr = 1, res = 1, first = 1, L = light(hour), back = null, near = null, towers = [], drop = null, t = 0, folk = [], bareTmp = null, W = 0;
   const n = slots.length, state = Array.from({ length: n }, () => ({ up: 1, down: 0, rise: 0, wave: 9, lit: 0, seen: true })), falls = new Map();
   let shots = [], beams = [], ribbons = [], lanterns = [], kick = 0, tap = 0, tapSide = 1, aim = 0, aimTo = 0, charge = 0, level = 0, mood = "calm", moodFor = 0, cough = 0, gloom = 0, cheer = 0, shake = 0, dawn = 0, ended = null, flares = 0, rings = [], late = 0, mean = 0.016, spare = 0;

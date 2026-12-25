@@ -75,7 +75,9 @@ export function createLight({ slow = 1.8 } = {}) {
 /* The player's own gorilla, kept as pictures: one for each face. figureOf(o)
    gives a figure (og/figure.js) or null, and the game passes it in, so nothing
    here loads what is worn. `rim` and `cool` are the edges the light catches. */
-export function createKeeper(figureOf, { view = "front", crop = "whole" } = {}) {
+/* `came` is told as each picture is ready, for a stage that stands still
+   while the round counts down. */
+export function createKeeper(figureOf, { view = "front", crop = "whole", came = null } = {}) {
   const kept = new Map(); let px = 0;
   function get(face, size) {
     if (!figureOf) return null;
@@ -85,7 +87,7 @@ export function createKeeper(figureOf, { view = "front", crop = "whole" } = {}) 
     const made = figureOf({ view, crop, face, pose: "sit" }); if (!made) return null; const im = new Image(), k = size / made.box[3];
     /* Room over the head and at the sides for a tall hat, antlers, or a flag. */
     const [bx, by, bw, bh] = crop === "whole" ? [made.box[0] - 50, made.box[1] - 90, made.box[2] + 100, made.box[3] + 90] : made.box, svg = made.svg.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.ceil(bw * k)}" height="${Math.ceil(bh * k)}"`);
-    im.onload = () => { const mk = (fill) => { const o = canvas(bw * k, bh * k), q = o.getContext("2d"); q.drawImage(im, 0, 0, o.width, o.height); if (fill) { q.globalCompositeOperation = "source-in"; q.fillStyle = fill; q.fillRect(0, 0, o.width, o.height); } return o; }; Object.assign(f, { ready: true, made: new Map(), pic: mk(), rim: mk("#ffd9a0"), cool: mk("#9fc0ff"), w: bw * k, h: bh * k, fx: (made.points.feet[0] - bx) * k, fy: (made.points.feet[1] - by) * k }); };
+    im.onload = () => { const mk = (fill) => { const o = canvas(bw * k, bh * k), q = o.getContext("2d"); q.drawImage(im, 0, 0, o.width, o.height); if (fill) { q.globalCompositeOperation = "source-in"; q.fillStyle = fill; q.fillRect(0, 0, o.width, o.height); } return o; }; Object.assign(f, { ready: true, made: new Map(), pic: mk(), rim: mk("#ffd9a0"), cool: mk("#9fc0ff"), w: bw * k, h: bh * k, fx: (made.points.feet[0] - bx) * k, fy: (made.points.feet[1] - by) * k }); if (came) came(); };
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     return null;
   }

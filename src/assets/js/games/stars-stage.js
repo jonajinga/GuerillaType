@@ -23,9 +23,9 @@ export const SHIPS = {
   skiff: { spring: 90, damp: 17, hull: "#6fc3b0", trim: "#f3e8d2", dark: "#2f6a66", bolt: "#ffc0f0", flame: "#ff8ac8" },
 };
 
-export function createStarsStage(box, { ship: shipId = "dart", reduced = false, lives: most = 0, figureOf = null, look = {} } = {}) {
+export function createStarsStage(box, { ship: shipId = "dart", reduced = false, lives: most = 0, figureOf = null, came = null, look = {} } = {}) {
   const cv = document.createElement("canvas"); cv.className = "gx-stars__sky"; cv.setAttribute("aria-hidden", "true"); box.append(cv);
-  const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), bits = createPieces({ gravity: 0, most: 340 }), who = createKeeper(figureOf, { crop: "bust" }), rocks = new Map(), PAD = 14;
+  const g = cv.getContext("2d", { alpha: false }), rand = mulberry32(Math.floor(Math.random() * 2 ** 31)), bits = createPieces({ gravity: 0, most: 340 }), who = createKeeper(figureOf, { crop: "bust", came }), rocks = new Map(), PAD = 14;
   let w = 0, h = 0, res = 1, first = 1, spare = 0, late = 0, mean = 0.016, back = null, L = null, moons = [], hauler = null, t = 0, S = 1, R = 30, spec = SHIPS[shipId];
   let turn = 0, spin = 0, want = 0, ox = 0, oy = 0, vx = 0, vy = 0, bolts = [], rings = [], waves = [], shield = most, shards = 0, charge = 0, kick = 0, mood = "calm", moodFor = 0, cough = 0, level = 0, hurt = 0, joy = 0, ended = null, glints = [], muzzle = 0, side = 1, leanX = 0, leanY = 0, fired = -9, shots = 0;
   const cx = () => w / 2 + ox, cy = () => h / 2 + oy, glintsKept = Array.from({ length: 90 }, () => ({ a: rand() * TAU, k: rand(), v: 0.012 + rand() * 0.02, s: 0.5 + rand() * 1.1 }));

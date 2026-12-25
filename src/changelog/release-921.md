@@ -2,7 +2,7 @@
 release: 921
 date: 2026-12-24
 order: 959
-title: "The library passes two thousand books"
+title: "Forty-nine more books"
 labels: [library]
 ---
 - New: The library has 49 more books. _A Tale of a Tub_, _Carmen_, _Atala_, _Zanoni_, _The Romance of the Forest_, and _Edgar Huntly_ are among the older ones.

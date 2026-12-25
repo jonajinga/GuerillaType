@@ -43,6 +43,8 @@ export function openDesk(box, { dark = false, reduced = false } = {}) {
       g.save(); g.beginPath(); g.rect(-half, -H, half * 2, H + r.edge + 1); g.clip(); glow(g, r.me[0] + 40, r.me[1] - 130, 150, 0.2); me[why].draw(g, r.me[0], r.me[1] + nod * 5, { squash: 1 + (reduced ? 0 : Math.sin(t * 1.4) * 0.008) }); g.restore(); glow(g, r.lamp[0], r.lamp[1] - 92, 150, 0.32); cup(g); cat(g);
     });
   }
+  /* The desk stands still while the round counts down: painted again when he comes. */
+  me.sit.came(() => { if (r) frame(0); });
   return {
     st, frame: st.paced(frame, 3), reset, get room() { return r; }, resize(w, h) { st.build(w, h); r = room(st.half, st.H); st.ready(Object.values(me).map((m) => (g) => m.draw(g, 0, 0)).concat(() => frame(0))); },
     /* The gorilla nods at a letter found; a message read lights a beacon. */

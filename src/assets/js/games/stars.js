@@ -77,7 +77,7 @@ export default {
     box.dataset.mode = mode;
     box.innerHTML = "";
     const look = lookOf(box, () => stage.colors(look.now));
-    const stage = createStarsStage(box, { ship, reduced, lives: sprint ? 0 : LIVES, figureOf, look: look.now });
+    const stage = createStarsStage(box, { ship, reduced, lives: sprint ? 0 : LIVES, figureOf, came: () => still(), look: look.now });
     const sound = createSkySound("space", api.soundBus, api.score && api.score.chord);
     const pen = document.createElement("canvas").getContext("2d");
 
@@ -147,6 +147,9 @@ export default {
     const view = () => { if (rocks.some((r) => !r.plate)) layPlates(); return { fs, rocks: rocks.map((r) => ({ ...face(r), typed: r === target ? r.typed : 0, on: r === target, box: r.plate })) }; };
 
     /* ---- the round's events ---- */
+    /* The stage is drawn once before the count: again when the gorilla's picture comes. */
+    let waiting = true;
+    function still() { if (waiting && W) stage.draw(0, view()); }
     function paintHud() {
       api.hud("score", score.toLocaleString());
       if (sprint) api.hud("time", Math.max(0, Math.ceil((SPRINT_MS - api.gameMs) / 1000)) + "s");
@@ -201,7 +204,7 @@ export default {
 
     return {
       ready: paintHud,
-      start() { last = null; paintHud(); spawnNext(); spawnIn = gapMs(0); stage.draw(0, view()); },
+      start() { waiting = false; last = null; paintHud(); spawnNext(); spawnIn = gapMs(0); stage.draw(0, view()); },
       resize(w, h) {
         W = w; H = h;
         fs = Math.round(Math.max(18, Math.min(22, W / 38)));

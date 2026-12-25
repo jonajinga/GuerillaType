@@ -358,7 +358,7 @@ for (const view of VIEWS) {
       /* What stands over the stage as the count begins, and as play does. */
       await p.evaluate(() => {
         const root = document.getElementById("gx"), at = (window.__hudAt = {});
-        new MutationObserver(() => { const s = root.dataset.state; if (!at[s]) at[s] = [...document.querySelectorAll("[data-hud]")].map((e) => `${e.dataset.hud} ${e.querySelector("[data-hud-value]").textContent.trim()}`).join(", "); }).observe(root, { attributeFilter: ["data-state"] });
+        new MutationObserver(() => { const s = root.dataset.state; if (s === "count" ? !at.count : s === "play" && at.count && !at.play) at[s] = [...document.querySelectorAll("[data-hud]")].map((e) => `${e.dataset.hud} ${e.querySelector("[data-hud-value]").textContent.trim()}`).join(", "); }).observe(root, { attributeFilter: ["data-state"] });
       });
       await press(p, "#game-start", touch);
       const counting = await stateOf(p);
@@ -377,6 +377,10 @@ for (const view of VIEWS) {
       chk(["loading", "count", "play"].includes(counting) && playing, `B. ${tag}: a countdown, then play`, counting);
       const hudAt = await p.evaluate(() => window.__hudAt);
       chk(hudAt.count && hudAt.count === hudAt.play, `B. ${tag}: the numbers over the stage are filled in before the count`, JSON.stringify(hudAt));
+      if (g.id === "ciphers" && mode !== "daily") {
+        const cut = await p.evaluate(() => { const t = document.getElementById("gx-typed"), n = t.querySelector(".gx-ciph__pts"), was = n.textContent; n.textContent = "12,015 points"; const o = t.scrollWidth - t.clientWidth, h = t.scrollHeight - t.clientHeight; n.textContent = was; return [o, h]; });
+        chk(cut[0] <= 0 && cut[1] <= 0, `B. ${tag}: a long score and the question both stand in the line whole`, cut.join());
+      }
       const count = await p.evaluate(() => { const c = getComputedStyle(document.getElementById("gx-count")); return [c.color, c.webkitTextStrokeColor, parseFloat(c.webkitTextStrokeWidth) > 4]; });
       chk(count.join() === "rgb(255, 246, 226),rgb(28, 23, 18),true", `B. ${tag}: the count is light with a dark edge`, count.join());
       chk(b.fixed && b.inside && b.lock && b.font >= 16 && b.focus === "game-input" && b.running, `B. ${tag}: the arena is fixed and on screen, the page locked, the input focused at 16 px or more`, JSON.stringify(b));

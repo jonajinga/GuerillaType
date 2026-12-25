@@ -7,6 +7,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The count took the theme's ink, which was dark on dark stages in the light theme: World by World's could not be seen at all. All games now have the paper numeral edged in ink that three of them had.
 - The numbers over the stage were filled in when play began, so the count showed "Lives" over nothing and a time of 0. A round may give `ready()`, which the shell calls before the count, and every game does.
 - `games` checks both in every mode. Found by the look at what is new.
+- Skyline Guard and Star Shooter drew their stage once before the count, before the gorilla's picture had loaded, and not again until play. The keeper now says when a picture comes (`came`), and Ciphers' desk does the same.
+- Ciphers' line under the machine wraps: from 1,000 points on it ran 12 px past its box at 390, where the text was cut.
+- Release 921's title counted the plays with the books, and Books said 1,988. The title now gives only the number added.
 
 ## Release 950: a race's true speed on its card (2026-12-25)
 

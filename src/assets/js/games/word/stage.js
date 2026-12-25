@@ -193,6 +193,7 @@ export function keep(svg, tall) {
   const im = new Image(); let cv = null, at = 0; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   return {
     get ready() { return im.complete && im.naturalWidth > 0; },
+    came(f) { im.addEventListener("load", f, { once: true }); },
     draw(g, x, y, { flip = 1, turn = 0, squash = 1, scale = 0 } = {}) {
       if (!im.complete || !im.naturalWidth) return;
       const m = scale ? null : g.getTransform(), px = Math.ceil((tall * (scale || Math.hypot(m.b, m.d))) / 6) * 6, wide = (tall * im.naturalWidth) / im.naturalHeight;
