@@ -18,14 +18,14 @@
    here stands in, so a game still starts.
 
    A plain letter types its accented form in every game (typesLetter,
-   below, as library texts do): the games keep no rules and no assists,
-   and the site's typing keyboard has plain letters. The accented key
+   below, as library texts do): the games keep no rules and one assist,
+   Ignore capitalization, and the site's typing keyboard has plain letters. The accented key
    itself is right too. */
 
 import { oneOfMix } from "../engine/list-mix.js";
 import { isBlocked } from "../engine/wordfilter.js";
 import { getActive } from "../profiles.js";
-import { typesAs, baseLetter } from "../engine/plain-keys.js";
+import { baseLetter } from "../engine/plain-keys.js";
 import { RTL_LANGS } from "../engine/text-direction.js";
 
 const FALLBACK = [
@@ -173,9 +173,8 @@ export async function listWords(id) {
   } catch { return null; }
 }
 
-/* Does the key `typed` type the letter `want`? Its own key, or the
-   plain letter for an accented one (e for é). */
-export const typesLetter = (typed, want) => typesAs(typed, want, true);
+/* Does the key `typed` type the letter `want`? (letters.js) */
+export { typesLetter } from "./letters.js";
 
 /* The key a word starts with, for Catch the Word's rule that no two
    words on screen start with the same key: é and e are one key. */

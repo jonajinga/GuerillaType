@@ -1,7 +1,7 @@
 ---
 release: tba-village-sled
 date: 2026-12-25
-order: 1006
+order: 1008
 title: "The sled takes the hill"
 labels: [games]
 ---
