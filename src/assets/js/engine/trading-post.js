@@ -115,7 +115,7 @@ export const quartersNameOf = (key) => {
 /* "Rope frame", or "120 GuerillaCoin". */
 export function termsText(t) {
   if (!t) return "";
-  if (t.item) { const it = itemById(t.item); return it ? it.name : quartersNameOf(t.item) || "an item this site no longer has"; }
+  if (t.item) { const it = itemById(t.item); return it ? it.name : quartersNameOf(t.item) || "an old item"; }
   return coinsText(t.coins);
 }
 

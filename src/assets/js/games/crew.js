@@ -134,6 +134,7 @@ export default {
       <div class="gx-crew__console"><ul class="gx-crew__panel" aria-label="${LINES.labels.panel}"></ul></div>
       <div class="gx-crew__rest" hidden><div><p class="gx-crew__made"></p><p class="gx-crew__next"></p><p class="gx-crew__nextline"></p></div></div>`;
     const q = (c) => stage.querySelector(`.gx-crew__${c}`);
+    const flight = q("flight");
     const ui = {
       canvas: q("sky"), legName: q("legname"), orders: q("orders"), pips: q("pips"), gauge: q("gauge"),
       height: q("gauge").querySelector("b"), bar: q("track").firstElementChild,
@@ -149,7 +150,7 @@ export default {
     /* ---------------- the run ---------------- */
     const run = {
       t: 0, dirty: true, painted: 0, over: 0, typedAt: crew.map(() => -9), mood: crew.map(() => null), ranOut: null, gone: [],
-      ordersSeen: 0, hintFirst: 0, taught: null, badRun: 0, combo: 0, rungAt: new Map(), rungWaits: [], wrongControl: 0, missedKeys: {},
+      ordersSeen: 0, callsDone: 0, hintFirst: 0, taught: null, badRun: 0, combo: 0, rungAt: new Map(), rungWaits: [], wrongControl: 0, missedKeys: {},
       hands: null, handsEnd: null, handsMissed: 0, legsMade: 0, live: [],
     };
     const announce = (text) => run.live.push(text);
@@ -175,9 +176,13 @@ export default {
         const caller = d.order.caller;
         if (caller === 0 || d.order.holder === 0) sound(d.clean ? "call" : "rough", caller === 0 ? {} : { pan: 0.3 });
         if (caller !== 0) {
-          /* Spoken once, when the call is finished, and whole. */
-          const call = game.view(0).line.find((c) => c.id === d.order.id);
-          if (call) announce(fill(LINES.live.onLine, call.said.replaceAll(GONE, LINES.labels.blank)));
+          /* Spoken once, when the call is finished, and whole: every
+             call, from the order itself. Read from the line, a call that
+             the line had no place for was never spoken, one to five in
+             a run, and a call nobody hears cannot be worked by somebody
+             who listens. */
+          run.callsDone++;
+          announce(fill(LINES.live.onLine, game.said(d.order).replaceAll(GONE, LINES.labels.blank)));
         }
       } else if (name === "gap") {
         if (d.seat === 0) sound("gap");
@@ -602,12 +607,39 @@ export default {
     }
     let drawn = 0;
     const draw = (dt) => sky.draw(skyView(), dt);
+    /* On a short stage the stage's height follows the count of machines
+       (game.css), so it is framed again when its box changes. */
+    const sized = typeof ResizeObserver === "function" ? new ResizeObserver(() => { if (ui.canvas.clientHeight && (ui.canvas.clientHeight !== sizedH)) { sizedH = ui.canvas.clientHeight; reframe(); } }) : null;
+    let sizedH = 0;
+    /* On the short stage the note is the first line of the calls' list,
+       which grows over the stage. Where the list with the note would pass
+       the stage's top, the note steps aside. Looked at only when a part
+       of the list changes its size. */
+    let noteTall = 18;
+    const roomy = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+      const box = q("calls");
+      if (!short) { box.classList.remove("is-crowded"); return; }
+      if (ui.hint.offsetHeight) noteTall = ui.hint.offsetHeight + 1;
+      const list = ui.linebox.offsetHeight + ui.waiting.offsetHeight + (ui.fog.hidden ? 0 : ui.fog.offsetHeight) + 3;
+      box.classList.toggle("is-crowded", list + noteTall > ui.canvas.clientHeight + box.clientHeight - 2);
+    }) : null;
 
     function reframe() {
       const was = short;
       short = shortNow();
       sky.setOptions({ close: short });
       if (was !== short) { most = 0; for (const s of slots) { s.id = null; s.key = "x"; } sentenceWas = ""; }
+      /* A stage too low for the plates one under another: they stand side
+         by side (game.css). */
+      /* On the short stage the calls that wait stand under the calls, in
+         their list, which grows over the stage's foot and moves nothing
+         (game.css). Elsewhere they stand under the order. */
+      const home = short ? q("calls") : q("mine");
+      if (ui.waiting.parentNode !== home) home.append(ui.waiting);
+      /* The note is the list's first line there, over the calls however
+         tall they are, and never over a call's words. */
+      if (short) { if (ui.hint.parentNode !== home) home.prepend(ui.hint); } else if (ui.hint.parentNode !== ui.order) ui.order.append(ui.hint);
+      flight.toggleAttribute("data-low", short && ui.canvas.clientHeight < 104);
       sky.resize();
       paintPage();
       draw(0);
@@ -626,7 +658,7 @@ export default {
     window.__ttCrew = Object.freeze(hook);
 
     return {
-      start() { paintPage(); },
+      start() { paintPage(); if (sized) sized.observe(ui.canvas); if (roomy) for (const e of [ui.linebox, ui.waiting, ui.hint, ui.canvas]) roomy.observe(e); },
       frame(dt, _ms, last = true) {
         const d = dt / 1000;
         drawn += d;
@@ -694,13 +726,15 @@ export default {
       },
       destroy() {
         delete window.__ttCrew;
+        if (sized) sized.disconnect();
+        if (roomy) roomy.disconnect();
         sky.close();
         stage.classList.remove("gx-crew");
         stage.setAttribute("aria-hidden", "true");
         line.classList.remove("gx-crew-line");
       },
       snapshot() {
-        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots, ship: sky.layout().ship };
+        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots, ship: sky.layout().ship, callsDone: run.callsDone };
       },
     };
   },

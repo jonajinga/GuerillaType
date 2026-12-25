@@ -8,6 +8,53 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Race a friend is Typing Race's own road, cars, and drivers (`games/course/road.js`) in the room's box, painted in a worker as the village is, so that no key waits on it. The person's car goes by each right letter and the toad's at its own 40 wpm, and with motion off both step at each word's end. Without accounts the door is Type a story. That room and For a child are the picture story *The Crow and the Pitcher*, whose picture answers each word.
 - The race and the story are fetched when their door is first pressed, and not before. A frame loop on the page's own thread, even one that drew nothing, took a key over its 26 ms on the slowed phone, and so did the story's easing: the story is eased only where there is a mouse. No word was added to the interface, and nothing here makes a sound.
 - The gate `welcome` holds them in six new parts, Z to AE, and X and Y hold all six rooms.
+## Release 969: the note over the calls, never over their words (2026-12-25)
+
+- Seen on what is live at 320 by 400 and near it: the note "Type the name, a space, then the setting." took two lines and lay over the words of the first call that waited, for much of a round.
+- On a phone with a keyboard up the note is now the first line of the calls' list (`games/crew.js` moves it there), so it stands over the calls however tall they are and never over a call's words. The crew gate holds it in 9d, at 320 by 400 and 340 by 400 as well.
+- Where the list with the note would pass the stage's top, the note steps aside (`is-crowded`, set when a part of the list changes size). At 320 by 340, two calls and two waiting calls of two lines each still pass the stage's top by 48 px, with no note; marking a waiting call on its machine, which the picking trial tries, ends that.
+- Narrow phones: in a row of three machines the names are smaller by the screen's width, not its height, and where three settings stand under a machine the wanted one's arrow stands over its word. Both were cut or ran over at 320 and 340 wide by 400.
+- Found by the keyboard's session: one to five finished calls in a run were never said to a screen reader. A finished call was read from the line, which has few places. Each is now said from the order itself (`said` in `games/crew-rules.js`), and the gate compares the calls spoken with the calls finished.
+
+## Release 968: a body of your own (2026-12-25)
+
+- The owner, December 25, 2026: "I think perhaps we allow folks to customize the body of their gorilla too?", then "make sure it plans on using their full bodies in games and elsewhere on the site too as we can", and, of the boards and the plan, "I APPROVE ALL GORILLA BODY WORK AND PLANS". The plan is `plans/gorilla-body.md`; this is its first release, the smallest: choose a build.
+- `lib/og/body.js` draws a body from one skeleton: six builds as rows of numbers (Oak, Cedar, Reed, Boulder, Sapling, Ridge) and six kinds of ape as second rows laid over them, so every build is open to every character. `lib/og/body-record.js` reads and writes the body as one short value, `b1:oak:kkkkk:ink:-:-:ready`. `lib/og/body-figure.js` lays the picture's own head, unchanged, on the body, with what it wears, and returns what `lib/og/figure.js` returns. No line of `figure.js` changes, and no game is touched.
+- The value is `preferences.body`, beside the picture (`social/my-body.js`). It is kept on Reset and left out of the settings file, as the picture is. A profile that never chose is drawn as its own kind in Oak. A picture's own id never changes.
+- Your picture: the whole body stands beside the picture, and one row, Build, opens a sheet of six large bodies at one scale. Six tiles on the page put it over its calm ceilings (24 and 26 controls in the first screen against 20), so the build opens from one row and Cut moves from Character to More. The page now stands at 19, and its words went down from 52 and 88 to 37 and 73. Nothing was raised.
+- You: where a person's picture is their character's head, the body stands in the head alone, since a head beside it would say the same thing twice, and leads to Your picture as the picture did. Where the picture is a background or a book's cover, both stand, for then they differ. Room is kept for the body before it is drawn, so the page does not move when it arrives.
+- Measured before it shipped: things that lie on fur (at the neck, the hip, and the chest) did not stand 3 to 1 from the orangutan's hair, 69 in 100 of their edge at best. Each now has a rim of the theme's paper. The gate `body-worn` holds it on the theme's ink and on that hair, in both themes.
+- A person's own character may carry a second tone of its coat (the owner, December 25, 2026: "yes to the second tone and the six builds"): the far arm and leg are a step toward the paper. `art/STANDARD.md`, section 3, says so. The mark and the mascot keep two values.
+- The gate `pictures` changes with the page: the cut is under More, `#build` opens Character, and a build is kept at once beside a picture whose id does not change.
+
+## Release 967: a race goes on to the end of the text (2026-12-25)
+
+- The owner: "when i race a leaderboard entry and that entry beats me it stops the test in the middle of my typing". A timed run's text is the words its typist had time for, so their cursor reaches its end at the bell, and the race ran under the same clock. `share/ghost.js` now makes a race of a timed run a race over the text, with no clock; the run saved is one of so many words.
+- A shared run without its keystrokes has no cursor to race and stays the timed test it was. Typing Race and live races are not touched.
+- check-share-page, J, types slower than a run of five seconds and goes on past its end.
+- The camp: the gap in the board's G is a piece of the mark's own (`keys`), and stayed ink on an orangutan. It takes the hair's color (`foot/mine.js`).
+
+## Release 966: five more places for Fireworks (2026-12-25)
+
+- Volcano island, rice terraces, jungle temple, Neptune from its great moon, and a star cloud (`scenery/places/`), 210 sentences (`games/fireworks-wider.js`), and shells of their own. The owner saw them drawn and said yes, December 25, 2026. A comet waits, its tail drawn again (`art/fireworks/next/`).
+- What is said of them was looked up: Neptune's paler blue (the 2024 study of its true color), its winds, arcs, and finding; its moon's backward path, dimpled ground, and dark plumes; black sand from lava in the sea; strangler figs and leafcutter ants; the red of hydrogen and the green and blue of oxygen, which the bare eye sees as gray.
+- An endless show said "Next, the over Jupiter" and "the under the reef". `called` (`fireworks-rules.js`) says each place as a person would, and the gate `fireworks-endless` holds it.
+- The start screen is no longer than before: the place is one control that opens a list, now of 21.
+
+## Release 965: the machines hold their place whatever the words (2026-12-25)
+
+- Release 963 kept room under the stage for calls that wait, and still failed two gate runs in four at 320 by 340: with some names and orders, four machines needed up to 23 px more. With the worst words at once (two calls of two lines, the order's state, two calls waiting) the machines ran over by 12 to 72 px at 393 by 400 and smaller.
+- What stands under the stage on a phone with a keyboard up now has a room that never changes: a band for two calls, the order with its state line, and two rows of machines. The calls and the calls that wait are one list (`games/crew.js` moves the waiting list there) that stands on the band's foot and grows upward over the stage's foot when it must. No machine moves, and nothing scrolls. The rooms kept empty, and the rule for the very smallest screen, are gone.
+- The stage gains what was kept empty: 138 px at 393 by 400 (107 in release 963, 132 in release 957), 127 at 360 by 389, 78 at 320 by 340.
+- Cost: while a call takes two lines, or one waits, the list covers the foot of the stage, and the keel with it on the smallest screens.
+- The crew gate fills a paused round with the widest words there are, measured in the page's own type, on the real machines: the widest names, the widest setting, three settings, the longest order with its state, two finished calls, two waiting, and the note (9d), at 320 by 340, 360 by 389, and 393 by 400, with four machines and with six.
+
+## Release 964: a capital is a capital in every game (2026-12-25)
+
+- Fireworks and All Hands showed capitals and took small letters; every other game asked for the capital, and none followed Ignore capitalization. One rule now, `games/letters.js`: a capital shown is typed as a capital, unless the person has Ignore capitalization on, and then either will do.
+- A round in which the setting let a small letter pass goes on no board, and says so. Boss raid and Tug of War ask for capitals whatever the setting says, and the account service judges a round by its capitals, as it did. Ciphers takes either: its capitals are the cipher's own.
+- All Hands: a small letter for the capital that begins an order is a wrong key, where it would have done nothing and said nothing.
+- The gate `game-typing` types the other case in every game, with the setting off and on.
 
 ## The welcome's first three rooms, where nothing links to it (2026-12-25)
 
@@ -16,6 +63,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The typing is the page's own small script, which now tells a room of each key in one message and takes a straight quotation mark, apostrophe, or hyphen for the printed one, as the test does. No word was added to the interface.
 - Three faults of the first two releases are mended: Enter after a line is Next test wherever the focus is; "Tap to type" stands in the middle on a tablet; and the cable car's line, which stopped in open sky, runs out of the picture. The four still pictures are the live scene's own again.
 - The gate `welcome` holds the rooms in seven new parts, S to Y, and Enter and the tablet in F and J.
+
+## Release 963: every machine in sight on a small phone (2026-12-25)
+
+- Found by the keyboard's session: in All Hands on 360 by 640 and 320 by 568, with a keyboard up, the lowest row of machines was cut off, and a machine that cannot be seen cannot be worked. It happened with four machines too, when a call waited or the order showed its state.
+- On the short stage the sky gives up height before the machines do (`--under` in `pages/game.css`): two calls, the order with a line for its state, two waiting calls, and two rows of machines have their room, more with five or six machines on the smallest phones, and the stage has the rest, never under 44 px. The note stands over the stage's foot and takes no line. The stage is framed again when its box changes (`games/crew.js`).
+- A stage under 104 px sets its plates side by side (`data-low`), and the ship keeps between them. On the very smallest screen (under 360 px left) a call that waits lies over the stage's foot while it waits; nothing else could be found to give.
+- Cost: with a phone's own keyboard at 393 by 400 the stage is 107 px and not 132, so the ship is a fifth smaller than in release 957.
+- The crew gate plays a whole run at 360 by 389 and 320 by 340 (9c) and looks at four, five, and six machines with a call waiting and with a note; `PARTS=9c` runs a part alone.
+
 ## Release 962: your own character at the camp (2026-12-25)
 
 - The owner: "the gorilla should reflect the users profile with what it's wearing its type etc." `figure` in `foot/mine.js` takes the games' drawing of a person's character (og/figure.js) and parts it for the camp: the bandana's two ends, a group for each eye, the face at rest, and the wink. What it wears loads one item at a time, as for the header.
@@ -555,6 +611,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
 ## The sentence at the foot of every page is shorter (2026-12-24)
 
 - The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
@@ -1343,11 +1400,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - So that noise cannot hide a slow drift, a line at the end counts the cases that needed it and names them. More than five fail the gate, whatever the middles say. What is not a time must be right in every run.
 - scripts/lib/second-look.mjs holds the rule, and the gate tries it on made-up readings first.
 - No What's new entry: a visitor sees nothing new.
+
 ## A word is learned after its key, not inside it (2026-12-23)
 
 - Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.
 - Gate: word-line types 600 random runs both ways and asks that the model is told the same, and nothing inside the key that closes a word.
 - No What's new entry: a visitor sees nothing new.
+
 ## Pages from before are asked to reload (2026-12-22)
 
 - 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
@@ -1358,6 +1417,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+
 ## What the games' rooms cost in a day (2026-12-22)
 
 - A raid of four writes 47 rows, from 104 as the database counts them, and a Tug of War of eight 51, from 89. The alarm is set once for a strike or a beat, at its own moment, and moved only when that has passed with someone still to be heard; it used to move as each person was. The copy of the round is kept every fifteen seconds and not every five. A person who drops needs only the seats, which are kept as they change.

@@ -131,4 +131,11 @@ export function suited(c, k, x, y, s, { coat = "#8a3b34", does = "stands", up = 
   c.fillStyle = k(coat); c.fillRect(x - w * 0.72, sh + s * 0.2, w * 1.44, s * 0.035);
   c.fillStyle = k(white); c.beginPath(); c.arc(x, hy, s * 0.145, 0, TAU); c.fill(); const d = turn * up * s * 0.03; c.fillStyle = k("#c08a34"); c.beginPath(); c.ellipse(x + d, hy - up * s * 0.02, s * 0.1, s * 0.085, 0, 0, TAU); c.fill(); c.fillStyle = "rgba(255,246,220,.75)"; c.beginPath(); c.ellipse(x + d - s * 0.035, hy - s * 0.035 - up * s * 0.02, s * 0.028, s * 0.018, -0.5, 0, TAU); c.fill();
 }
+/* Many faint washes of light, one over another, as for a cloud of stars. A
+   browser roughens each wash a little to hide its steps, and a hundred of them
+   add up to a grain like a screen's. So they are laid on a sheet apart, half the size,
+   which is shrunk to an eighth by halves and laid on again whole, and the grain is gone.
+   `draw(c)` has the sheet, black, to add light to. Once for each size of the
+   stage, never in a frame. */
+export function glowing(g, w, h, draw) { const sheet = (cw, ch) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(cw)); c.height = Math.max(1, Math.ceil(ch)); return c; }; let a = sheet(w / 2, h / 2), c = a.getContext("2d"); c.scale(0.5, 0.5); c.fillStyle = "#000"; c.fillRect(0, 0, w + 2, h + 2); c.globalCompositeOperation = "lighter"; draw(c); for (let i = 2; i < 4; i++) { const b = sheet(w / 2 ** i, h / 2 ** i); b.getContext("2d").drawImage(a, 0, 0, b.width, b.height); a = b; } g.save(); g.globalCompositeOperation = "lighter"; g.imageSmoothingQuality = "high"; g.drawImage(a, 0, 0, w, h); g.restore(); }
 export { shade, arch, snowline, TAU };

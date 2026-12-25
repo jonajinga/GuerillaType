@@ -30,7 +30,7 @@ const ALL = [
   { id: "while-you-type", icon: "gauge", value: "pref-typingFont", parts: ["while-you-type", "text-and-cursor"], description: "Live numbers, text and cursor." },
   { id: "after-a-run", icon: "flag", parts: ["after-a-run"], description: "Results card and daily goal." },
   { id: "look", icon: "palette", value: "theme", parts: ["look"], description: "Theme and background picture." },
-  { id: "reading", icon: "book-open", parts: ["reading"], description: "The reader, highlights and notes." },
+  { id: "reading", icon: "book-open", parts: ["reading"], description: "The reader, highlights, and notes." },
   { id: "sound", icon: "volume-2", value: "pref-soundTheme", parts: ["sound"], description: "Key sounds and background sound." },
   { id: "keyboard", icon: "keyboard", value: "set-layout", parts: ["keyboard"], description: "Layout and on-screen keyboard." },
   { id: "accessibility", icon: "a-large-small", parts: ["accessibility"], description: "Screen readers and shortcuts." },
