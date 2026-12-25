@@ -112,7 +112,7 @@ export const SOLIDS = [
    eight free bandanas and the solids above among them. */
 const tint = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.45 + 255 * 0.55).toString(16).padStart(2, "0")).join("").toUpperCase();
 export const COLORS = [
-  ["brick", "Brick", "#BB6158"], ["olive", "Olive", "#61611A"], ["fern", "Fern", "#708F14"], ["clover", "Clover", "#17A117"],
+  ["brick", "Brick", "#BB6158"], ["moss", "Moss", "#61611A"], ["fern", "Fern", "#708F14"], ["clover", "Clover", "#17A117"],
   ["denim", "Denim", "#38618A"], ["cobalt", "Cobalt", "#2050DF"], ["violet", "Violet", "#7529E0"], ["lilac", "Lilac", "#A77CB6"],
   ["magenta", "Magenta", "#DF20DF"], ["mulberry", "Mulberry", "#913B8A"], ["wine", "Wine", "#894D66"], ["cherry", "Cherry", "#E02957"],
 ].map(([id, name, color]) => ({ id, name, color, line: tint(color) }));

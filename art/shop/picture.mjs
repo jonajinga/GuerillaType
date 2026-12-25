@@ -4,7 +4,7 @@
    fabrics as data. */
 import { path } from "../parts/geom.mjs";
 import { LAYERS } from "../parts/mark-points.mjs";
-import { EDGE, f, hi, lo, rimOf, rimLine, inside, isDark, ol, p, line, circ, rect, tilt, box, form, cord, star, declare, mix, BRASS, STEEL, WOOD, LEATHER, SAND, CREAM } from "./kit.mjs";
+import { EDGE, INNER, f, hi, lo, rimOf, rimLine, inside, isDark, ol, p, line, circ, rect, tilt, box, form, cord, star, declare, mix, BRASS, STEEL, WOOD, LEATHER, SAND, CREAM } from "./kit.mjs";
 
 const DARK = "#1A0E06", WHITE = "#FFFFFF", INK = "#111111";
 const move = (s, x, y) => `<g transform="translate(${x} ${y})">${s}</g>`;
@@ -177,9 +177,37 @@ const FRAMES = {
   "frame-flare": () => { const c = "#D8402F"; const [hx, hy] = at(-40); return { s: cord(arc(-30, 250), c, 4.4, 2.4) + line(arc(20, 240, R), "#F4C542", 1.4) + circ(hx, hy, 5, `fill="#F4C542" ${ol()}`) + circ(hx, hy, 2.2, `fill="#FFF6DC"`) + cord(`M${f(hx + 4.6)} ${f(hy - 4.6)}l1.4 -1.4M${f(hx - 0.6)} ${f(hy - 6.4)}v-1.8`, "#F4C542", 1.2), s24: cord("M17.6 5.6A8.6 8.6 0 1 1 5 7", c, 2.6, 1.3) + circ(18, 5.4, 3, `fill="#F4C542" ${ol(1.2)}`), c }; },
 };
 
-/* The portrait of a flag, a look, a bandana or a frame, by its id. */
+/* =============================== Colors =============================== */
+
+/* A color (art/depot/draw.mjs, COLORS; scripts/check-dye.mjs holds the
+   two lists together): a bottle of dye, corked. It is wide and squat, so
+   that most of it is the color; the dye stands up into its shoulder; and
+   a rim of light runs inside the outline in every color, so that the
+   bottle holds on a dark ground at the row's size. */
+export const DYE = {
+  "color-brick": "#BB6158", "color-moss": "#61611A", "color-fern": "#708F14", "color-clover": "#17A117",
+  "color-denim": "#38618A", "color-cobalt": "#2050DF", "color-violet": "#7529E0", "color-lilac": "#A77CB6",
+  "color-magenta": "#DF20DF", "color-mulberry": "#913B8A", "color-wine": "#894D66", "color-cherry": "#E02957",
+};
+function bottle(c) {
+  const glass = mix(c, WHITE, 0.72), rim = rimOf(c);
+  const body = "M7 24q0 -7 8 -7h4v-5h10v5h4q8 0 8 7v14q0 4 -4 4h-26q-4 0 -4 -4Z";
+  const dye = "M7 24q0 -4.6 5.6 -5.2h22.8q5.6 .6 5.6 5.2v14q0 4 -4 4h-26q-4 0 -4 -4Z";
+  const cork = "M19.4 5h9.2l-1 7h-7.2Z";
+  const s = tilt(5,
+    p(body, glass) + inside(body, p(dye, c) + p("M29 17h14v27h-14Z", lo(c)) + p("M29 9h10v9h-10Z", mix(glass, DARK, 0.12)) + line(body, rim, 3.8))
+    + line("M12.6 18.8h22.8", EDGE, INNER) + p(body, "none", ol(2)) + p(cork, WOOD, ol(2))
+    + line("M12 25v11", hi(hi(c)), 1.8) + line("M21.6 13.4v2.6", WHITE, 1.2));
+  const s24 = `<g transform="rotate(5 12 12)">` + p("M3.5 12q0 -3.5 4 -3.5h2v-2.5h5v2.5h2q4 0 4 3.5v7q0 2 -2 2h-13q-2 0 -2 -2Z", c, ol(1.5))
+    + line("M4.9 12.2q0 -2.3 2.7 -2.3h8.8q2.7 0 2.7 2.3v6.4q0 .9 -.9 .9h-12.4q-.9 0 -.9 -.9Z", rim, 2)
+    + p("M9.7 2.6h4.6l-.5 3.4h-3.6Z", WOOD, ol(1.5)) + `</g>`;
+  return { s, s24, body: c, rim };
+}
+
+/* The portrait of a flag, a look, a bandana, a frame or a color, by its id. */
 const DRAW = {
   ...CAMP, ...LOOKS,
+  ...Object.fromEntries(Object.entries(DYE).map(([id, c]) => [id, () => bottle(c)])),
   ...Object.fromEntries(Object.keys(FABRIC).map((id) => [id, () => bandana(id)])),
   ...Object.fromEntries(Object.entries(FRAMES).map(([id, draw]) => [id, () => { const r = draw(); return { s: r.dy ? move(r.s, 0, r.dy) : r.s, s24: r.s24, ...declare(r.c) }; }])),
 };

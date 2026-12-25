@@ -50,9 +50,14 @@ describe("what a picture wears", () => {
      while the part is there, and shown while the color is free or the
      account holds what gives it. */
   it("keeps a color on a part that is there, and shows it only while the color is free or held", async () => {
-    expect(cleanWornIds(["head-cap", "dye-head-cobalt", "dye-head-nothing", "dye-tail-cobalt", "dye-neck-wine"])).toEqual(["head-cap", "dye-head-cobalt"]);
+    expect(cleanWornIds(["head-cap", "dye-head-cobalt", "dye-head-nothing", "dye-tail-cobalt", "dye-neck-wine"])).toEqual(["head-cap", "dye-head-cobalt", "dye-neck-wine"]);
+    /* A color is no thing worn: it takes no place among the pieces counted. */
+    const gear = ["head-cap", "face-aviators", "neck-scarf", "back-rucksack", "frame-rope"];
+    expect(cleanWornIds([...gear, "dye-head-cobalt", "dye-neck-wine", "dye-band-red"]).filter((id) => !id.startsWith("dye-"))).toEqual(cleanWornIds(gear));
+    expect(cleanWornIds([...Array(40).fill("dye-head-red"), "head-cap"])).toEqual(["dye-head-red"]);
     expect(cleanWornIds(["dye-band-brick", "dye-band-cherry"])).toEqual(["dye-band-cherry"]);
-    expect(cleanWornIds(["band-rust", "dye-band-cherry", "head-straw", "dye-head-red"])).toEqual(["head-straw", "band-rust"]);
+    expect(cleanWornIds(["band-rust", "dye-band-cherry", "head-straw", "dye-head-red"])).toEqual(["head-straw", "band-rust", "dye-band-cherry", "dye-head-red"]);
+    expect(wornShown(["head-straw", "band-rust", "dye-band-cherry", "dye-head-red"], new Set(["head-straw", "band-rust", "color-cherry"]))).toEqual(["head-straw", "band-rust"]);
     expect(wornShown(["head-cap", "dye-head-cobalt"], new Set(["head-cap"]))).toEqual(["head-cap"]);
     expect(wornShown(["head-cap", "dye-head-cobalt"], new Set(["color-cobalt"]))).toEqual([]);
     expect(wornShown(["head-cap", "dye-head-red", "dye-band-plum"], new Set(["head-cap", "band-plum"]))).toEqual(["head-cap", "dye-band-plum", "dye-head-red"]);
@@ -72,6 +77,12 @@ describe("what a picture wears", () => {
     /* A color given away leaves the part in its own color, with no error. */
     await env.DB.prepare("DELETE FROM trade_holdings WHERE user_id = ? AND item = 'color-cobalt'").bind(a.u.id).run();
     expect((await following(b))[0].worn).toEqual(["head-cap", "neck-scarf", "dye-band-red", "dye-neck-plum"]);
+    /* The hat taken off: its color is kept, and named to nobody; put back on, it has its color. */
+    await hold(a, "color-cobalt");
+    expect((await (await setWorn(a, ["neck-scarf", "dye-head-cobalt", "dye-neck-plum"])).json<any>()).worn).toEqual(["neck-scarf", "dye-head-cobalt", "dye-neck-plum"]);
+    expect((await following(b))[0].worn).toEqual(["neck-scarf", "dye-neck-plum"]);
+    await setWorn(a, ["head-cap", "neck-scarf", "dye-head-cobalt", "dye-neck-plum"]);
+    expect((await following(b))[0].worn).toEqual(["head-cap", "neck-scarf", "dye-head-cobalt", "dye-neck-plum"]);
   });
 
   /* The order a new account goes through (release 657): the picture's list

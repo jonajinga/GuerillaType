@@ -21,6 +21,7 @@
      browser (social/purse-kept.js), so the Depot can show it and buy through
      the service once the ledger has started. */
 
+import { dyeOf, DYES } from "../og/dye.js";
 import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase, FIRST_RUN } from "../engine/depot.js";
 import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
@@ -78,6 +79,8 @@ export function earnable(here, view) {
 function goneInTrades(p, dep) {
   const prefs = (p && p.preferences) || {};
   const stored = new Set([...(Array.isArray(prefs.outfit) ? prefs.outfit : []), ...(Array.isArray(prefs.kits) ? prefs.kits : []).flatMap((k) => (k && Array.isArray(k.worn) ? k.worn : []))]);
+  /* A color on a part is stored as its entry; what gave it is what a trade takes (og/dye.js). */
+  for (const x of [...stored]) { const d = dyeOf(x); if (d && DYES[d.color] && DYES[d.color].from) stored.add(DYES[d.color].from); }
   if (!stored.size) return [];
   const out = new Set(Object.entries(dep.trades).map(([id, t]) => cleanTrade(id, t)).filter(Boolean).flatMap((c) => c.out));
   const held = new Set(ownedIds({ ...p, depot: dep }));

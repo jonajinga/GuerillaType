@@ -3,7 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { HANDLE_RE, limitUser, readJsonObject } from "./common.js";
 import { itemById, cleanWorn } from "../../../../src/assets/js/engine/depot.js";
 import { cleanBody } from "./body.js";
-import { dyeOf, wornWithDyes, DYE_SOURCES } from "../../../../lib/og/dye.js";
+import { dyeOf, wornWithDyes, DYE_SOURCES, DYE_PARTS } from "../../../../lib/og/dye.js";
 import type { Env } from "../env.js";
 
 /* What a person's picture wears, beside their picture.
@@ -30,8 +30,9 @@ import type { Env } from "../env.js";
 
    A color on a part (lib/og/dye.js) is one more entry of the list,
    dye-<part>-<color>: the bandana's, the cloth of a hat's, a scarf's. It
-   is kept while its part is there to take it, and shown while the color
-   is free or the account holds what gives it: the color's own item, or
+   is kept on a bare part too, so that a hat put back on has its color,
+   and shown while its part is there and the color is free or the account
+   holds what gives it: the color's own item, or
    the solid bandana of that color. The same query reads those holdings.
 
    It never fails an answer: if the lookup fails (the column missing
@@ -46,8 +47,11 @@ const pictureItem = (id: unknown): id is string => { const it = item(id); return
 /* The ids of a list a picture may wear, by the wearing rules (one of each
    group, four pieces of gear). */
 export function cleanWornIds(v: unknown): string[] {
-  const list = Array.isArray(v) ? v.slice(0, MAX_WORN) : [];
-  const ids = list.filter(pictureItem);
+  /* A color is no thing worn: it has no place among the pieces counted,
+     and there is at most one for each part. */
+  const all = Array.isArray(v) ? v.slice(0, MAX_WORN + 4 * DYE_PARTS.length) : [];
+  const ids = all.filter(pictureItem).slice(0, MAX_WORN);
+  const list = all.filter((id) => !!dyeOf(id));
   /* Every color passes here; wornShown keeps those the account may use. */
   return wornWithDyes(list, cleanWorn(ids, ids) as string[], DYE_SOURCES) as string[];
 }
@@ -74,7 +78,7 @@ export async function putWorn(request: Request, env: Env, ctx: ExecutionContext)
 /* What of `worn` others see: what the account is known to hold. */
 export const wornShown = (worn: string[], held: ReadonlySet<string>): string[] => {
   const items = worn.filter((id) => !dyeOf(id) && held.has(id));
-  return wornWithDyes(worn, items, held as Set<string>) as string[];
+  return wornWithDyes(worn, items, held as Set<string>, true) as string[];
 };
 const GIVES_COLOR = (DYE_SOURCES as readonly string[]).map((id) => `'${id}'`).join(", ");
 

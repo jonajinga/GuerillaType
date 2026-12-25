@@ -99,7 +99,7 @@ const n = (v) => COUNT.format(Number(v));
 /* The shelves of each part, in order: a slot and its name. The country
    flags are a shelf of their own, after the camp flags. */
 const SHELVES = {
-  you: [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["country", "Country flags"], ["look", "Looks"], ["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]],
+  you: [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["country", "Country flags"], ["look", "Looks"], ["frame", "Frame"], ["bandana", "Bandana"], ["color", "Colors"], ["background", "Background"], ["nameplate", "Nameplate"]],
   typing: [["cursor", "Cursor"], ["effect", "Effects"]],
 };
 const COUNTRY_NOTE = "Every country and territory in ISO 3166-1. A flag says nothing about where you live.";

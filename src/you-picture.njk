@@ -54,9 +54,13 @@
       { id: "who", name: "Character", also: "character build body" },
       { id: "face", name: "Face", also: "" },
       { id: "bandana", name: "Bandana", also: "band" },
+      { id: "hat", name: "Hat", also: "", worn: true },
+      { id: "scarf", name: "Scarf", also: "", worn: true },
       { id: "more", name: "More", also: "cut background picture cover gear" }
     ] %}
-    <button type="button" class="seg__opt picture-tabs__tab" role="tab" id="picture-tab-{{ t.id }}" aria-controls="picture-panel-{{ t.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-picture-tab="{{ t.id }}"{% if t.also %} data-also="{{ t.also }}"{% endif %}>{{ t.name }}</button>
+    {#- Hat and Scarf show while you wear one whose cloth takes color
+        (og/dye.js); pages/picture-boot.js shows and hides them. -#}
+    <button type="button" class="seg__opt picture-tabs__tab" role="tab" id="picture-tab-{{ t.id }}"{% if t.worn %} hidden{% endif %} aria-controls="picture-panel-{{ t.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-picture-tab="{{ t.id }}"{% if t.also %} data-also="{{ t.also }}"{% endif %}>{{ t.name }}</button>
     {%- endfor %}
   </div>
 
@@ -113,8 +117,28 @@
         </label>
         {%- endfor %}
       </div>
+      {#- The colors you hold (og/dye.js): a color of the Shop's shelf, or
+          a solid bandana's. pages/picture-boot.js fills them, the ones
+          that stand clear of your coat first. -#}
+      <div class="picture-page__tiles picture-page__tiles--bands" data-dye-swatches="band" hidden></div>
+    </fieldset>
+    <div class="glist picture-page__colors"><div class="glist__body">
+      <a class="glist__row" href="/you/shop/#depot-sec-color">
+        <span class="glist__label">Colors</span>
+        <span class="glist__value">Shop</span>
+        <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+      </a>
+    </div></div>
+  </div>
+  {%- for part in [{ id: "hat", name: "Hat", part: "head" }, { id: "scarf", name: "Scarf", part: "neck" }] %}
+
+  <div class="picture-page__panel" role="tabpanel" id="picture-panel-{{ part.id }}" aria-labelledby="picture-tab-{{ part.id }}" data-picture-choices hidden>
+    <fieldset class="picture-page__set">
+      <legend class="visually-hidden">{{ part.name }}</legend>
+      <div class="picture-page__tiles picture-page__tiles--bands" data-dye-swatches="{{ part.part }}"></div>
     </fieldset>
   </div>
+  {%- endfor %}
 
   <div class="picture-page__panel glist" role="tabpanel" id="picture-panel-more" aria-labelledby="picture-tab-more" data-picture-choices hidden>
     {#- Only the gorilla has the whole mark: for another character,

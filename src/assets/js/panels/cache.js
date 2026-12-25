@@ -25,7 +25,7 @@ import { getActive } from "../profiles.js";
 import { myCoat } from "../social/my-picture.js";
 import { coatSvg } from "../og/picture.js";
 import { ITEMS, itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, purchasesOf, depotOf, cleanTrade, setText } from "../engine/depot.js";
-import { myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
+import { myDyes, myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
 import { showWornOn } from "../social/worn.js";
 import { coinsNow } from "../social/my-coins.js";
 import { listedHere } from "../social/purse-kept.js";
@@ -66,7 +66,7 @@ const slotName = (it) => (SLOTS.find((s) => s.id === it.slot) || {}).name || "";
 /* The groups of the collection, from the head down, then what is around
    the picture, then what is used, then the keyboards by their shelves. */
 const GROUPS = [
-  ...[["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flags"], ["look", "Face and body"], ["frame", "Frames"], ["bandana", "Bandanas"], ["background", "Backgrounds"], ["nameplate", "Nameplates"], ["cursor", "Cursors"], ["effect", "Personal best effects"]]
+  ...[["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flags"], ["look", "Face and body"], ["frame", "Frames"], ["bandana", "Bandanas"], ["color", "Colors"], ["background", "Backgrounds"], ["nameplate", "Nameplates"], ["cursor", "Cursors"], ["effect", "Personal best effects"]]
     .map(([slot, title]) => ({ key: slot, title, total: ITEMS.filter((it) => it.slot === slot).length })),
   ...KEYBOARD_SECTIONS.map((s) => ({ key: s.slot, title: s.head, keyboard: true, total: s.group === "partners" ? 0 : ITEMS.filter((it) => it.slot === "keyboard" && it.group === s.group).length })),
 ];
@@ -232,6 +232,8 @@ function tile(x) {
   const mark = `<span class="cache-tile__state" data-state></span>`;
   /* A keyboard, or a part of one, opens its sheet: it is fitted on the workbench. */
   if (x.e) return `<li class="cache-tile" id="${id}"><button type="button" class="cache-tile__btn" data-keyboard="${id}" aria-haspopup="dialog"><span class="cache-tile__art kb-art" data-kb="${id}" data-kb-view="portrait" data-kb-width="64" aria-hidden="true"></span><span class="cache-tile__name">${name}</span>${mark}</button></li>`;
+  /* A color is held, never worn: its tile opens its sheet, and a part of your picture names it (og/dye.js). */
+  if (x.it && x.it.slot === "color") return `<li class="cache-tile" id="${id}"><button type="button" class="cache-tile__btn" data-more="${id}" data-color="${id}" aria-haspopup="dialog"><span class="cache-tile__art" aria-hidden="true">${artOf(x.it, 64)}</span><span class="cache-tile__name">${name}</span>${mark}</button></li>`;
   return `<li class="cache-tile" id="${id}"><button type="button" class="cache-tile__btn" data-wear="${id}" aria-pressed="false"><span class="cache-tile__art" aria-hidden="true">${artOf(x.it, 64)}</span><span class="cache-tile__name">${name}</span>${mark}</button>`
     + `<button type="button" class="cache-tile__info" data-more="${id}" aria-haspopup="dialog" aria-label="About ${name}">${icon("info")}</button></li>`;
 }
@@ -256,10 +258,11 @@ function paintCollection(p, owned, boards, worn, fitted) {
     fillKeyboards(el);
   }
   /* What each tile says of itself: written only where it changed. */
+  const inUse = new Set(Object.values(myDyes(p)).filter(Boolean).map((c) => `color-${c}`));
   for (const li of el.querySelectorAll(".cache-tile")) {
     const b = li.querySelector(".cache-tile__btn"), id = li.id;
     const it = b.dataset.wear ? itemById(id) : null;
-    const isOn = it ? worn.includes(id) : fitted.has(id);
+    const isOn = it ? worn.includes(id) : b.dataset.color ? inUse.has(id) : fitted.has(id);
     const text = isOn ? (it && !isUsed(it) ? "Worn" : "In use") : listedHere(id) ? "Listed" : "";
     if (li.dataset.said === text) continue;
     li.dataset.said = text;

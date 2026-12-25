@@ -261,6 +261,12 @@ for (const it of P2.items) {
 }
 for (const it of items) if (!it.grade) throw new Error(`depot-art: no grade for ${it.id}`);
 
+/* Colors (art/depot/draw.mjs, COLORS): each an item that is held and
+   never worn, as a keyboard is. A part that takes color names it
+   (lib/og/dye.js), so it has no drawing on the picture; its portrait in
+   the Shop is a bottle of dye (src/assets/js/shop-art/). */
+for (const c of D.COLORS) items.push({ id: `color-${c.id}`, name: c.name, slot: "color", group: "color", grade: "standard", season: null, color: c.color });
+
 /* Cloth that takes color (lib/og/dye.js; the coordinating session in the
    owner's place, December 25, 2026): a part whose cloth is one plain
    field, and which still reads as itself in every color. Each names the
@@ -282,6 +288,15 @@ for (const [id, cloth] of Object.entries(CLOTH)) {
     a.cloth = cloth;
   }
   if (!art[id]) throw new Error(`depot-art: no drawing for ${id}, which takes color`);
+}
+/* A hat's band, which takes the deep tone of the color its cloth takes
+   (the coordinating session in the owner's place, December 25, 2026): a
+   green band on a blue hat looks like a mistake. In its own color the
+   hat keeps the band it has. */
+export const TRIM = { "head-boonie": ["#5F6B3A"], "head-jungle": ["#8A6A3E", "#715632"] };
+for (const [id, trim] of Object.entries(TRIM)) {
+  for (const h of trim) if (!JSON.stringify(art[id]).includes(h)) throw new Error(`depot-art: ${id} has no trim of ${h}`);
+  art[id].trim = trim;
 }
 
 /* The coin and the grade marks, for the Depot's cards. */
