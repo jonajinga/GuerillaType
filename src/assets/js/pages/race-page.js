@@ -272,6 +272,10 @@ function setUpMake() {
       let wpm;
       try { const m = await import("../social/my-average.js"); wpm = m.browserAverage ? m.browserAverage() : undefined; } catch { wpm = undefined; }
       const r = await lv.raceNow(wpm);
+      /* A person's open race, if one is waiting (release tba): said here,
+         and its lobby shows who is in it. Otherwise recordings, each
+         marked Recording in the race. */
+      if (r && typeof r.open === "string" && r.open) status.textContent = `You are joining a race ${r.open} made.`;
       location.assign(`/practice/?live=${encodeURIComponent(r.code)}`);
     } catch (e) {
       b.disabled = false;
