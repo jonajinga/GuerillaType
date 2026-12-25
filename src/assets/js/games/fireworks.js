@@ -179,8 +179,13 @@ export default {
            person has not seen yet, the place's own among them. */
         const pieces = [...(OWN[here] || []).filter((k) => LOW.has(k)), ...LINE_PIECES], fresh = pieces.filter((k) => !seen.has(k)), from = fresh.length ? fresh : pieces;
         const id = share < 1 ? lineFor(share) : cleanLines++ % 3 === 0 ? "set-piece" : from[Math.floor(rand() * from.length)];
-        seen.add(id); sky.cheer(1.6);
-        tell("throw", { id, x: between(0.32, 0.68), y: 0.36, word: best, size: id === "set-piece" ? 0.62 : 1, wait: 0.3 + sky.groundIn(id, 0.5), colors: SETS[(lines * 5 + 7) % SETS.length] });
+        sky.cheer(1.6);
+        /* Quick hands finish lines faster than the ground burns. A piece that
+           would wait more than two seconds is left out, for a small shell. */
+        const wait = sky.groundIn(id, 0.5);
+        if (wait > 2) { tell("throw", { id: SMALL[lines & 3], x: between(0.2, 0.8), y: 0.3, size: 0.62, colors: SETS[(lines * 5 + 7) % SETS.length], lead: 0.4 }); return; }
+        seen.add(id);
+        tell("throw", { id, x: between(0.32, 0.68), y: 0.36, word: best, size: id === "set-piece" ? 0.62 : 1, wait: 0.3 + wait, colors: SETS[(lines * 5 + 7) % SETS.length] });
       },
       off({ volley, mult, points }) {
         tell("off");
@@ -365,7 +370,7 @@ export default {
           place: endless ? s.place : place.id, name: endless ? nameOf(s.place) : place.name, pace, phase: s.phase,
           ...(endless ? { part: s.part, partPace: s.P.pace, crowd: s.crowd, people: sky.people, typed: s.typed, seen: sky.place } : {}), act: s.act, line: s.line, next: s.next ? s.next.text : "", word: w ? w.text : "", at: s.ci, gap: s.gap, err: s.err,
           volley: s.volley, held: s.held, chain: s.chain, points: Math.round(s.score), fuse: game.fuse(), clean: s.clean, total: s.total, duds: s.duds, lost: s.lost, offs: s.offs,
-          shells: s.shells.slice(), hanging: sky.held, stills: sky.stills, flying: sky.flying, spare: sky.spare, sent: seen.size, t: s.t,
+          shells: s.shells.slice(), hanging: sky.held, stills: sky.stills, pictures: sky.pictures, flying: sky.flying, spare: sky.spare, sent: seen.size, t: s.t,
         };
       },
     };
@@ -419,6 +424,23 @@ export function nextShell(career, pace, s) {
 
 /* The show again, in the card: the acts in 13 seconds and the typed finale
    in 5, whatever they took, and then the great one whole. */
+/* A quick show in 13 seconds is twenty shells and more in a second, which a
+   small sky cannot hold without flashing. So the acts show one in every BEAT_S:
+   the greatest of them, of another kind than the two before it if there is one,
+   and a word in lights as soon as the last has gone. */
+const BEAT_S = 0.36, WORD_S = 3;
+function digest(all) {
+  const beats = new Map(), keep = []; let sent = -1, word = -9, ids = [];
+  for (const v of all) if (v.e.finale || (v.e.kind !== "throw" && v.e.kind !== "fizz")) keep.push(v); else { const b = Math.floor(v.t / BEAT_S); beats.set(b, [...(beats.get(b) || []), v]); }
+  for (const some of beats.values()) {
+    const worth = ({ e, t }) => (e.kind === "fizz" ? 0 : e.o.id === "set-piece" ? (t > word + WORD_S ? 9 : -1) : (e.o.size || 1) - (ids.includes(e.o.id) ? 0.8 : 0));
+    const v = some.reduce((a, b) => (worth(b) > worth(a) ? b : a)); if (worth(v) < 0) continue;
+    if (v.e.o.id === "set-piece") word = v.t;
+    ids = [v.e.o.id, ids[0]]; sent = Math.max(v.t, sent + BEAT_S * 0.75); keep.push({ e: v.e, t: sent });
+  }
+  return keep.sort((a, b) => a.t - b.t);
+}
+
 let again = null, turn = 0;
 async function replay(box, done, btn) {
   const mine = ++turn, frame = box.querySelector("[data-fw-sky]"), art = await drawing(done.place);
@@ -428,7 +450,7 @@ async function replay(box, done, btn) {
   const sky = (again = createShow(frame, { place: art, id: done.place, reduced: reducedMotion() }));
   const list = done.record, t0 = list[0].t, end = list[list.length - 1].t, first = list.find((e) => e.finale), cut = first ? first.t : end;
   const at = (e) => (e.finale ? REPLAY_ACTS_S + 0.4 + ((e.t - cut) / Math.max(0.01, end - cut)) * REPLAY_FINALE_S : ((e.t - t0) / Math.max(0.01, cut - t0)) * REPLAY_ACTS_S);
-  const due = list.map((e) => ({ e, t: 0.4 + at(e) }));
+  const due = digest(list.map((e) => ({ e, t: 0.4 + at(e) })));
   let i = 0, t = 0, before = performance.now(), over = 0.4 + REPLAY_ACTS_S + REPLAY_FINALE_S + 2.5;
   btn.textContent = "Watch from the start";
   frame.scrollIntoView({ block: "nearest", behavior: "instant" });

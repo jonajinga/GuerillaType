@@ -133,10 +133,14 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     }
   }
   /* With less motion: the events as they stand half a second after the last
-     of them opens, held, then faded. */
-  let hush = 0;
+     of them opens, held, then faded. One picture takes the place of another
+     at once, and quick hands would have several in a second, which flashes:
+     so a picture stands for 0.7 s, and what comes sooner is in the next one. */
+  let hush = 0, next = 0, waiting = [], put = -9, pictures = 0;
   function still(events, hold = 2200) {
-    clearTimeout(hush);
+    const early = put + 0.7 - t;
+    if (early > 0) { waiting.push(...events); if (!next) next = setTimeout(() => { put = -9; next = 0; still(waiting.splice(0), hold); }, early * 1000); return; }
+    clearTimeout(hush); put = t; pictures++;
     air.style.transition = "none"; air.style.opacity = "1";
     const a = engine(air), b = engine(low); let at = 0;
     boards = events.filter((e) => e.kind === "board").map((e) => ({ ...e, t: t - 1 }));
@@ -145,7 +149,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     paint(0);
     hush = setTimeout(() => { air.style.transition = "opacity .8s linear"; air.style.opacity = "0"; glows = []; boards = []; busyLow = false; paint(0); }, hold);
   }
-  function clear() { clearTimeout(hush); air.style.opacity = "1"; glows = []; boards = []; swell = null; busyLow = false; sky = engine(air); ground = engine(low); }
+  function clear() { clearTimeout(hush); clearTimeout(next); next = 0; waiting = []; air.style.opacity = "1"; glows = []; boards = []; swell = null; busyLow = false; sky = engine(air); ground = engine(low); }
   /* THE FIRST ROCKET IS NOT THE FIRST TIME. A browser puts off painting what
      it has not been asked to show: the houses as a burst lights them, the
      soft round lights of the shells. All of it would fall on the key that
@@ -161,7 +165,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   lightest = Math.max(0, lightest - 1);
   return {
     resize, step, send, warm, swell(at) { swell = { t0: t, at }; }, still, clear, move, forget: (e, age) => sky.forget(e, age), release(outward) { if (sky) sky.release(t, outward); }, crowd(n) { share = n / 100; if (land) land.crowd(share); }, cheer(s) { if (land) land.cheer(s); },
-    remove() { clearTimeout(hush); for (const c of [back, air, front, spareFront]) if (c) c.remove(); },
-    get now() { return t; }, get size() { return { w, h, u, foot: land ? land.foot : h, at: land ? land.at : null }; }, get look() { return look; }, get people() { return land ? land.people : 0; }, reduced, get spare() { return sky.spare; },
+    remove() { clearTimeout(hush); clearTimeout(next); for (const c of [back, air, front, spareFront]) if (c) c.remove(); },
+    get now() { return t; }, get pictures() { return { put: pictures, waiting: waiting.length }; }, get size() { return { w, h, u, foot: land ? land.foot : h, at: land ? land.at : null }; }, get look() { return look; }, get people() { return land ? land.people : 0; }, reduced, get spare() { return sky.spare; },
   };
 }
