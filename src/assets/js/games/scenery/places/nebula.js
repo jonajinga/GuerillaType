@@ -5,7 +5,7 @@
    air, and so wide that light takes years to cross it. To the eye alone it
    would be faint and gray: the windows here gather its light. */
 import { dome, module, dish } from "../parts.js";
-import { poly, shade, strung, TAU } from "../kit.js";
+import { glowing, poly, shade, strung, TAU } from "../kit.js";
 import { steadyStars } from "./moon.js";
 
 const puff = (g, x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(0.5, `rgba(${c},${a * 0.45})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -33,14 +33,14 @@ export default {
   hours: { night: { sky: ["#07060f", "#120d1e", "#22162c"], haze: "#2a1c34", on: [0.46, 0.44, 0.54], lamps: 1, stars: 1 } },
   pull: 0.02, long: 1.5,
   heaven(g, { w, h, S, r }) {
-    steadyStars(g, { w, h, S, r }, 0.9, 420); const M = Math.min(w, h * 1.5), cx = w * (w < 600 ? 0.56 : 0.6), cy = h * 0.36; g.save(); g.globalCompositeOperation = "lighter";
+    steadyStars(g, { w, h, S, r }, 0.9, 420); const M = Math.min(w, h * 1.5), cx = w * (w < 600 ? 0.56 : 0.6), cy = h * 0.36; glowing(g, w, h, (c) => {
     /* Red without, blue green within, and gold where the two are mixed. */
-    for (let i = 0; i < 96; i++) { const a = r() * TAU, q = 0.32 + r() * 0.5; puff(g, cx + Math.cos(a) * M * q * 0.82, cy + Math.sin(a) * M * q * 0.46, M * (0.08 + r() * 0.15), i % 3 ? "196,58,84" : "150,48,112", 0.05 + r() * 0.05); }
-    for (let i = 0; i < 46; i++) { const a = r() * TAU, q = r() * 0.34; puff(g, cx + Math.cos(a) * M * q * 0.86, cy + Math.sin(a) * M * q * 0.5, M * (0.05 + r() * 0.12), i % 3 ? "52,132,150" : "70,110,176", 0.06 + r() * 0.05); }
-    for (let i = 0; i < 26; i++) { const a = r() * TAU, q = 0.3 + r() * 0.1; puff(g, cx + Math.cos(a) * M * q * 0.86, cy + Math.sin(a) * M * q * 0.5, M * (0.03 + r() * 0.06), "224,146,84", 0.07); }
+    for (let i = 0; i < 96; i++) { const a = r() * TAU, q = 0.32 + r() * 0.5; puff(c, cx + Math.cos(a) * M * q * 0.82, cy + Math.sin(a) * M * q * 0.46, M * (0.08 + r() * 0.15), i % 3 ? "196,58,84" : "150,48,112", 0.05 + r() * 0.05); }
+    for (let i = 0; i < 46; i++) { const a = r() * TAU, q = r() * 0.34; puff(c, cx + Math.cos(a) * M * q * 0.86, cy + Math.sin(a) * M * q * 0.5, M * (0.05 + r() * 0.12), i % 3 ? "52,132,150" : "70,110,176", 0.06 + r() * 0.05); }
+    for (let i = 0; i < 26; i++) { const a = r() * TAU, q = 0.3 + r() * 0.1; puff(c, cx + Math.cos(a) * M * q * 0.86, cy + Math.sin(a) * M * q * 0.5, M * (0.03 + r() * 0.06), "224,146,84", 0.07); }
     /* Folds of brighter gas: long torn wisps, thick here and gone there. */
-    for (let i = 0; i < 9; i++) { let x = cx + (r() - 0.5) * M * 1.1, y = cy + (r() - 0.5) * M * 0.62, a = r() * TAU; const k = ["240,124,116", "124,196,200", "246,190,132"][i % 3], n = 16 + Math.floor(r() * 18); for (let j = 0; j < n; j++) { const q = Math.sin((j / n) * Math.PI); puff(g, x, y, M * (0.01 + r() * 0.03) * (0.5 + q), k, 0.075 * q); a += (r() - 0.5) * 0.9; x += Math.cos(a) * M * 0.014; y += Math.sin(a) * M * 0.009; } }
-    g.restore();
+    for (let i = 0; i < 9; i++) { let x = cx + (r() - 0.5) * M * 1.1, y = cy + (r() - 0.5) * M * 0.62, a = r() * TAU; const k = ["240,124,116", "124,196,200", "246,190,132"][i % 3], n = 16 + Math.floor(r() * 18); for (let j = 0; j < n; j++) { const q = Math.sin((j / n) * Math.PI); puff(c, x, y, M * (0.01 + r() * 0.03) * (0.5 + q), k, 0.075 * q); a += (r() - 0.5) * 0.9; x += Math.cos(a) * M * 0.014; y += Math.sin(a) * M * 0.009; } }
+    });
     /* Lanes of dust across it. */
     for (let i = 0; i < 40; i++) { const q = i / 40; puff(g, w * (q * 1.1 - 0.05) + (r() - 0.5) * 40 * S, h * (0.66 - 0.1 * Math.sin(q * 5)) + (r() - 0.5) * 34 * S, (26 + r() * 50) * S, "16,9,22", 0.34); }
     const z = Math.max(0.74, S), base = h * 0.86; pillar(g, r, cx - 100 * z, base, h * 0.17, 52 * z, 40 * z, z); pillar(g, r, cx + 78 * z, base, h * 0.42, 34 * z, 18 * z, z); pillar(g, r, cx - 6 * z, base, h * 0.31, 42 * z, 26 * z, z);
