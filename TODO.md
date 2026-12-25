@@ -30,6 +30,10 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## Next: games for several people (the owner, December 25, 2026)
+
+In this order: the shared base, All Hands, Keep the Fire, Fireworks, Skyline Guard, and a golf match. [plans/games-together.md](plans/games-together.md) holds the order, the releases, and what follows. It begins after December 26, 2026, 3:00 UTC.
+
 ## Next: what is left (checked December 10, 2026)
 
 Every "Next" section written since November 29 was checked against the release notes and the code on December 10, 2026. What shipped is in the list under "Done since November 29". What follows is what remains, each with one line on the work left.
