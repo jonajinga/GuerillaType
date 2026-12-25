@@ -405,12 +405,18 @@ export function highlightNextKey(ch) {
 /* ---- typing ---- */
 
 /* One key press into the typing input, as a keyboard would make it. */
+let landed = 0, last = 0;       // the touch now being told of, and the letter before it
 function press(key) {
   const input = inputEl();
   if (!input) return;
   if (key === "Return") key = returnKey();
   if (document.activeElement !== input) { try { input.focus({ preventScroll: true }); } catch {} }
-  input.dispatchEvent(new KeyboardEvent("keydown", { key, code: "", bubbles: true, cancelable: true }));
+  const e = new KeyboardEvent("keydown", { key, code: "", bubbles: true, cancelable: true }), now = performance.now();
+  /* The letter carries the time of the touch. Where a phone stalls, the touches
+     it held back arrive together, and would be timed as if typed at once. */
+  if (landed && landed > last && now - landed < 2000) Object.defineProperty(e, "timeStamp", { value: landed });
+  last = e.timeStamp;
+  input.dispatchEvent(e);
 }
 /* Return: at a paragraph break of the text it ends the paragraph (the
    break is typed as a space, as on a keyboard); anywhere else it is the
@@ -443,7 +449,8 @@ function bind() {
     /* A first finger says that none was down: any still on record were lost. */
     if (e.isPrimary && T.touching) T.clear();
     try { host.setPointerCapture(e.pointerId); } catch { /* it is told of the finger all the same */ }
-    T.down(e.pointerId, e.clientX, e.clientY, e.timeStamp || lastPointerAt);
+    landed = e.timeStamp;
+    try { T.down(e.pointerId, e.clientX, e.clientY, e.timeStamp || lastPointerAt); } finally { landed = 0; }
   });
   on(host, "pointermove", (e) => T.move(e.pointerId, e.clientX, e.clientY));
   const gone = () => { if (!T.touching && old.length) { for (const o of old) o.remove(); old = []; } };

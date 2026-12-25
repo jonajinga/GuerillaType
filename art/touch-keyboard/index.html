@@ -1,24 +1,30 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The site's keyboard, to try</title>
-<meta name="claude:search" content="A private trial of an on-screen typing keyboard for phones and tablets. Three tabs open a typing test, a falling-word game, and a book page, each typed on the same drawn keys. The layout, the size, and the shape of the keys can be changed above them.">
+<meta name="claude:search" content="A private trial of an on-screen typing keyboard for phones and tablets. Tabs open a typing test, a falling-word game, and a book page, each typed on the same drawn keys. The layout, the size, and the shape of the keys can be changed above them, and a list offers six keyboards of different colors and lights. A fourth tab shows each of them beside its picture in the workbench.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f0);--rule:light-dark(#d9d9d6,#3a3a38)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overscroll-behavior:none}
 body{display:flex;flex-direction:column;height:100dvh}
-nav{display:flex;gap:4px;padding:4px 8px;border-bottom:1px solid var(--rule)}
+nav{display:flex;gap:4px;padding:4px 8px}
+label{display:flex;align-items:center;gap:8px;padding:0 8px 4px;border-bottom:1px solid var(--rule);font-size:15px}
+select{flex:1;min-width:0;min-height:40px;padding:0 8px;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--rule);border-radius:8px}
 button{flex:1;min-height:44px;font:inherit;font-weight:600;color:inherit;background:none;border:1px solid transparent;border-radius:8px}
 button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 iframe{flex:1;width:100%;border:0;display:block;min-height:0}
 </style></head><body>
-<nav aria-label="What to type"><button data-p="test" aria-pressed="true">Test</button><button data-p="game" aria-pressed="false">Game</button><button data-p="book" aria-pressed="false">Book</button></nav>
-<iframe id="f" src="test.html" title="The page to type on"></iframe>
+<nav aria-label="What to type"><button data-p="test" aria-pressed="true">Test</button><button data-p="game" aria-pressed="false">Game</button><button data-p="book" aria-pressed="false">Book</button><button data-p="beside" aria-pressed="false">Compare</button></nav>
+<label>Keyboard<select id="k"><option value="plain">Plain</option><option value="orchard">Olive and walnut, with a banana</option><option value="harbor">Navy and silver, with a coin</option><option value="arcade">Retro, with a ripple of light</option><option value="night">Carbon, with a wave of light</option><option value="meadow">Lavender, the letters low</option></select></label>
+<iframe id="f" name="plain" src="test.html" title="The page to type on"></iframe>
 <script>{
-const f=document.getElementById("f"),all=[...document.querySelectorAll("nav button")];
-const show=(b)=>{for(const x of all)x.setAttribute("aria-pressed",String(x===b));f.src=b.dataset.p+".html"};
+const all=[...document.querySelectorAll("nav button")];
+const k=document.getElementById("k");let on="test";
+const show=(b)=>{for(const x of all)x.setAttribute("aria-pressed",String(x===b));on=b.dataset.p;document.getElementById("f").src=on+".html"};
+/* A frame keeps the name it was made with, so another build is another frame. */
+k.addEventListener("change",()=>{const n=document.getElementById("f"),g=n.cloneNode();g.name=k.value;g.src=on+".html";n.replaceWith(g)});
 for(const b of all)b.addEventListener("click",()=>show(b));
 const at=all.find((b)=>"#"+b.dataset.p===location.hash);if(at&&at!==all[0])show(at);
 }</script></body></html>

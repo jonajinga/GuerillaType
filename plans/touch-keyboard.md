@@ -18,7 +18,7 @@ The keyboard has been in the site since November 2, 2026, off by default. This p
 ## 2. Where it comes up
 
 - `mobileKeyboard` is "auto", "on", or "off", kept on the device. The false in older profiles was a default and reads as "auto".
-- Under "auto", a touch screen starts with it in the places in `FIRST`. The first release has the games. The test, lessons, books, stories, and races follow when the owner has felt it and says so.
+- Under "auto", a touch screen starts with it in the places in `FIRST`. The first release has the games. The test, lessons, books, stories, and races follow in the second (the owner, December 25, 2026: "yes, bring it up first in the other modes too").
 - Close writes "off". In a game the way back is on the start screen and in the pause menu. The test needs one in sight before it joins `FIRST`.
 - A device set as having a real keyboard starts without it, and one whose joined keyboard types a key puts it away for the visit, until the page is tapped.
 - A text that no layout here can type, or that puts more than eight letters under one key, keeps the device's own. Chinese, Japanese, Korean, Thai, Hindi, and Vietnamese are among them.
@@ -28,6 +28,10 @@ The keyboard has been in the site since November 2, 2026, off by default. This p
 
 Nothing changes for bests and boards. A run already knows whether it was typed by touch, and speed is tracked apart for touch and for a keyboard. A note of which touch keyboard typed a run would let Stats compare the two. It is not built, and the owner is to be asked first.
 
+## 3a. The size, and the person's own keyboard
+
+The owner asked on the same day for keys close to those of their own phone, and that the keyboard a person builds on the workbench be the one they tap, with the artisan key on Enter. A row is 54 px on a phone held upright, a cap 43 px tall and 6 px from the next, and a letter 24 px at a light weight. `CANNOT` in `keyboards/tapped.js` names what the workbench offers that has no place here: the form, the shift marks, the cable, the wrist rest, the mat, and the typewriter's carriage. The gate goes through every other choice.
+
 ## 4. What a browser does not allow
 
 - An iPhone's Safari gives a page no vibration. Android has it, through the switch in Settings.
@@ -35,6 +39,5 @@ Nothing changes for bests and boards. A run already knows whether it was typed b
 
 ## 5. To come
 
-- The test and everything else (the owner's word).
 - First paint for the test: the keys drawn, and taps kept, before the page's script has loaded.
 - Learning how far a person's thumbs land from the middle of the keys, on the device only, and moving the borders by it. It would learn from where touches land, never from the text.

@@ -9,7 +9,8 @@
       Close is remembered, and a real keyboard makes it step aside.
    C. It is the person's own keyboard: each choice of the workbench is seen or
       heard on it, or stands in tapped.js's list of what cannot be.
-   D. Speed, on a processor slowed four times.
+   D. Its letters are timed and judged as a person's.
+   E. Speed, on a processor slowed four times.
    What each layout's keys are is onscreen-keyboard's to check.
 
    BASE_URL=http://127.0.0.1:8765 node scripts/check-touch-keyboard.mjs */
@@ -220,7 +221,29 @@ console.log("\nC. It is the keyboard of the workbench");
   chk(/olive/.test(base) && lost.length === 0, "none of it is lost with Shift, 123, another layout, or another form", [base, lost]); await o.end();
 }
 
-console.log("\nD. How soon a key is on the screen");
+console.log("\nD. The numbers are a person's");
+{
+  /* The service judges a run by the gaps between its letters (engine/verify.js), and by nothing that tells a drawn key from a real one. */
+  const { timingFlags } = await import("../src/assets/js/engine/verify.js");
+  const o = await open(); await testReady(o.p, "/practice/?mode=words&words=50&vkbd=1");
+  await o.p.evaluate(() => { window.__at = []; const e = window.__tt, was = e.onChar.bind(e); e.onChar = (c, t, k) => { window.__at.push(t); return was(c, t, k); }; });
+  const text = await o.p.evaluate(() => window.__tt.targetArr.slice(0, 90).join("")), at = {}; for (const c of new Set(text)) at[c] = await o.key(c);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, on = [];
+  for (const [i, c] of [...text].entries()) { on.push([at[c].cx, at[c].cy, i % 4]); await o.touchAt("touchStart", on); if (on.length > 1) await o.touchAt("touchEnd", [on.shift()]); await o.p.waitForTimeout(30 + 90 * rnd() ** 2 + (c === " " ? 60 : 0)); }
+  while (on.length) await o.touchAt("touchEnd", [on.shift()]);
+  const ts = await o.p.evaluate(() => window.__at), flags = timingFlags(ts.map((t, i) => ["a", i ? t - ts[i - 1] : 0]));
+  chk(ts.length === 90 && flags.length === 0, "a run under overlapping thumbs is judged as a person's", { n: ts.length, flags });
+  /* A page that stalls for 400 ms, with four touches held back in it. */
+  await o.p.evaluate(() => { window.__at = []; });
+  const rest = await o.p.evaluate(() => window.__tt.targetArr.slice(90, 94).join("")), pts = []; for (const c of rest) { const b = await o.key(c); pts.push([b.cx, b.cy]); }
+  const stall = o.p.evaluate(() => { const t = performance.now(); while (performance.now() - t < 500); }); await new Promise((f) => setTimeout(f, 60));
+  const sent = []; for (const [x, y] of pts) { sent.push(o.touchAt("touchStart", [[x, y]]), o.touchAt("touchEnd", [[x, y]])); await new Promise((f) => setTimeout(f, 80)); }
+  await Promise.all([stall, ...sent]); await o.p.waitForFunction(() => window.__at.length >= 4, null, { timeout: 5000 }).catch(() => {});
+  const late = await o.p.evaluate(() => window.__at), gaps = late.slice(1).map((t, i) => Math.round(t - late[i]));
+  chk(late.length === 4 && gaps.every((g) => g > 40), "touches that a stalled page held back keep the times they landed at", gaps); await o.end();
+}
+
+console.log("\nE. How soon a key is on the screen");
 {
   /* Plain, and a build with every light it can have. */
   for (const [name, parts, settings] of [["plain", [], {}], ["lit", ["keyboard-caps-carbon", "keyboard-case-graphite", "keyboard-lights-ripple", "keyboard-artisan-gorilla"], { light: { mode: "ripple", color: "green", brightness: "bright", speed: "fast" }, underglow: "violet" }]]) {
