@@ -10,7 +10,7 @@ Branch `task/home-page-plan`, from `task/train-16` at 8dfb7e03. The plan is `pla
 
 ## Recommended, and waiting on the owner
 
-This session recommended A's first screen, with C's rooms and directory inside it, and B's art at the foot. The owner has since chosen B's first screen (below). Questions 3, 4, 8, 9, and 10 in section 10 of the plan still wait.
+This session recommended A's first screen, with C's rooms and directory inside it, and B's art at the foot. The owner has since chosen B's first screen (below).
 
 ## The owner's word, December 25, 2026
 
@@ -19,6 +19,10 @@ This session recommended A's first screen, with C's rooms and directory inside i
 ## The owner's choice, December 25, 2026
 
 Asked by the coordinating session whether to build on B's village with the best of the other two, on A, or on C, the owner said: "As you recommend". So the second pass builds B's village as the first screen, A's pictured doors, C's rooms and directory, and the quiet test for a returning person (plan, section 10b, with the four things the village must prove).
+
+## The open questions, December 25, 2026
+
+The owner: "Go with the recommended answers on the open questions". All ten are now answered (plan, sections 10a to 10c). The one thing that still needs a person is the research: this container cannot open the first pages.
 
 ## Learned
 

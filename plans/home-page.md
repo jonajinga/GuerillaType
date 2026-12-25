@@ -280,6 +280,16 @@ What the village must prove in the second pass, each by measure:
 
 It is still a plan and a page to try. The front page changes only when the owner says so.
 
+## 10c. The owner's word on the open questions (December 25, 2026)
+
+The owner, to this session: "Go with the recommended answers on the open questions". So every question in section 10 is answered:
+
+- **3. The address:** `/welcome/`, while it is built and after.
+- **4. The first run:** a small typing surface of its own, with the engine fetched behind it, if the second pass shows the result is the same to the figure and the run is kept. If not, the welcome uses the engine as the test does.
+- **8. The doors:** the six shown, with Classes named first under "Play" in the directory with accounts on. The second pass tries "For a class" in place of "Get faster" before one more reader.
+- **9. A line for a newcomer:** none. The second pass shows one board with a line of at most six words, for the owner to judge seen.
+- **10. The research:** the second pass looks at the first pages from a machine that can reach them. This container still cannot, so its hosts need allowing for that session, or a person looks.
+
 ## 11. The second pass
 
 After December 26, 2026, 3:00 UTC:
