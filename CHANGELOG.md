@@ -8,6 +8,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Race a friend is Typing Race's own road, cars, and drivers (`games/course/road.js`) in the room's box, painted in a worker as the village is, so that no key waits on it. The person's car goes by each right letter and the toad's at its own 40 wpm, and with motion off both step at each word's end. Without accounts the door is Type a story. That room and For a child are the picture story *The Crow and the Pitcher*, whose picture answers each word.
 - The race and the story are fetched when their door is first pressed, and not before. A frame loop on the page's own thread, even one that drew nothing, took a key over its 26 ms on the slowed phone, and so did the story's easing: the story is eased only where there is a mouse. No word was added to the interface, and nothing here makes a sound.
 - The gate `welcome` holds them in six new parts, Z to AE, and X and Y hold all six rooms.
+## Release 972: the last word holds (2026-12-25)
+
+- In a finale on a wide stage the word in the sky began to fade a second and a half after each letter opened, before the last one was up. It holds for about a second more there (`fireworks-shells.js`, `finale`). On a narrow stage, where everything stands over everything else, nothing changes.
+
+## Release 971: the sled behind the houses (2026-12-25)
+
+- In the snow village the sled slid over the fronts of two chalets, since it was drawn with the houses. It is drawn with the hill behind them now and comes down it, so the houses and the near pines pass in front.
+- The cable of the cable car ended in open sky. It goes on up its own slope and out of the picture at any width, and the cabins ride all of it. The welcome's village is the same drawing.
+
+## Release 970: Fireworks on a comet (2026-12-25)
+
+- The twenty-second place, with 42 sentences and shells of its own. Its tail was drawn again before it came in: one soft curved band of dust and a thin straight line of gas, so that most of the sky is dark behind the shells.
+- What is said of it was looked up: two tails, both away from the Sun, the dust bent and the gas straight and blue; ice that turns to gas and blows out in jets; two halves that met slowly; and a pull so small that everyone is on a line.
+
 ## Release 969: the note over the calls, never over their words (2026-12-25)
 
 - Seen on what is live at 320 by 400 and near it: the note "Type the name, a space, then the setting." took two lines and lay over the words of the first call that waited, for much of a round.
