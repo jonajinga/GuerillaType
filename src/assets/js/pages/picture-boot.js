@@ -75,7 +75,7 @@ async function paintBody(id) {
     tiles.forEach((tile, i) => { const m = made[i]; if (!m) { tile.textContent = ""; return; } tile.innerHTML = m.svg.replace(/ width="\d+" height="\d+"/, ` style="height:${((100 * m.box[3]) / most).toFixed(1)}%"`); });
   }
   const nowPic = document.querySelector("[data-build-now]"), nowName = document.querySelector("[data-build-name]"), large = document.querySelector("[data-build-large]");
-  try { if (nowPic) nowPic.innerHTML = draw(mine.build, 40).svg; if (large) large.innerHTML = draw(mine.build, 160).svg; } catch { /* the name alone */ }
+  try { if (nowPic) nowPic.innerHTML = draw(mine.build, 40).svg; if (large) large.innerHTML = draw(mine.build, 360).svg; } catch { /* the name alone */ }
   const chosen = radios("build").find((r) => r.checked), label = chosen && chosen.closest("label").querySelector(".picture-build__name");
   if (nowName && label) nowName.textContent = label.textContent;
   if (!bodyEl) return;
