@@ -157,7 +157,7 @@ export function createStage(box, { place, reduced = false }) {
   const put = (g2, v, x, y, m) => (g2.cut ? g2.cut.lay(v, x, y, m) : g2.drawImage(v.c, x, y, v.w, v.h));
   /* How large a thing is laid beside its own units: its picture is painted for
      that, in steps of a tenth, so that one that is shown large is not dull. */
-  const near = (g2, soft, m = g2.getTransform()) => { if (soft) return cut ? Math.max(soft, Math.min(res, LEAST) / liveRes) : soft; if (!cut) return 1; const own = g2.cut ? S : S * liveRes; return Math.min(2.4, Math.max(0.4, 1.1 ** Math.ceil(Math.log(Math.hypot(m.a, m.b) / own) / Math.log(1.1) - 0.05))); };
+  const near = (g2, soft, m = g2.getTransform()) => { if (soft) return cut ? Math.max(soft, Math.min(res, LEAST) / liveRes) : soft; if (!cut) return 1; const own = g2.cut ? S : S * liveRes; return Math.min(2.4, Math.max(0.4, 1.1 ** Math.ceil(Math.log(Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) / own) / Math.log(1.1) - 0.01))); };
   /* A round thing: dust, spray, a puff. c is a color as it stands, or with
      `lit` one that takes the light of the moment. */
   function dot(g2, c, x, y, r, lit = false) { if (r < 0.1) return; if (!g2.cut) { g2.fillStyle = lit ? k(c) : c; g2.beginPath(); g2.arc(x, y, r, 0, Math.PI * 2); g2.fill(); return; } g2.save(); g2.translate(x, y); g2.scale(r / 8, r / 8); stamp(g2, "dot" + c, -9, -9, 18, 18, (q) => { q.fillStyle = lit ? k(c) : c; q.beginPath(); q.arc(0, 0, 8, 0, Math.PI * 2); q.fill(); }, -9, -9, 6, 1); g2.restore(); }
