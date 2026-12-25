@@ -160,7 +160,7 @@ export async function paintYouButton() {
     el.removeAttribute("data-tone");
     el.textContent = "";
     if (drawing && drawing.t === "svg") {
-      el.innerHTML = drawing.v.replace(/pic-clip-you-\d+/g, `pic-clip-you-m${i}`).replace(/youo\d+/g, `youom${i}`);
+      el.innerHTML = drawing.v.replace(/pic-(clip|eye)-you-\d+/g, `pic-$1-you-m${i}`).replace(/youo\d+/g, `youom${i}`);
       el.setAttribute("data-pic", "mark");
     } else if (drawing) {
       el.setAttribute("style", drawing.v);
