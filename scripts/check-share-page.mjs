@@ -1328,6 +1328,15 @@ console.log("\nJ. a timed race against a past run ends at the end of its text");
     await pj.waitForFunction(() => window.__ttGhost.state().finished, null, { timeout: 4000 }).catch(() => {});
     const end = await pj.evaluate(() => ({ st: window.__ttGhost.state(), head: (document.querySelector("#tt-ghost-heading") || {}).textContent }));
     chk(end.st.finished && end.head === "They were faster", "J. and the race ends when your text is typed, with who was faster", JSON.stringify({ finished: end.st.finished, head: end.head }));
+    /* On a phone the two cards keep to the page, whatever the figures. */
+    for (const width of [320, 375, 390]) {
+      await pj.setViewportSize({ width, height: 844 });
+      const over = await pj.evaluate(() => {
+        for (const e of document.querySelectorAll("[data-ghost-wpm]")) e.textContent = "188.88";
+        return [...document.querySelectorAll(".ghost-vs__side")].map((e) => ({ over: e.scrollWidth - e.clientWidth, right: Math.round(e.getBoundingClientRect().right), page: innerWidth }));
+      });
+      chk(over.length === 2 && over.every((e) => e.over <= 0 && e.right <= e.page), `J. both cards of the end hold a speed of three figures at ${width}`, JSON.stringify(over));
+    }
   } else chk(false, "J. Type this test is offered for a timed run");
   await pj.close();
 }

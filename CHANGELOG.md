@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 975: the end of a race on a phone (2026-12-25)
+
+- Three faults of layout from the look at what is new. The two cards at the end of a shared race (`share/ghost.js`) were `1fr 1fr`, so a speed such as 152.00 widened its column past the page at 390; they are `minmax(0, 1fr)`, and the figure is 7 in 100 of the width at most. The lines around them were held to 68 characters and stood left of the middle at 1440.
+- Your picture: the page is a flex column and `.page-title` has side margins of auto, so the title and the way back shrank to their words and stood in from the edge.
+- `share-page` holds both cards at 320, 375, and 390 with a speed of three figures.
+
 ## Release 974: the games, in play (2026-12-25)
 
 - The owner, of the games page: "it would be cool to have GIFs play/playable for each game", and, of the trial, "Yes all 16 same size and moving". Each of the sixteen tiles is now a picture of its game with five seconds of real play, all of one size, in the order they had. The icons go from this page and stay on every other. Four to a row on a computer and two on a tablet or a phone. A phone's are square and taken in a square window, where each game wraps its own words, so they can be read.
