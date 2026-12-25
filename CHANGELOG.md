@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
+
+- Seen once in the live gate, on three pages at once: each page's own row read 900,000.00 wpm at the end of a race, and no result came. The coordinating session took it for a clock read wrongly. It was two things, neither a clock.
+- The figure. Between a racer's last key and the page's finish, the row's time was the result's, which did not exist yet, taken as 0 and held up to one millisecond (`myWpm` in `pages/live-run.js`). Fifteen words in a millisecond are 900,000 a minute. It is now the run's own span, first key to last, until the result comes, so it is never less than the keystrokes' span. Usually the gap is a few milliseconds and nobody sees it.
+- Why no result came. Each of the three runs was refused by the site's own check against typing that does not look like a person's, which ends the race for that person with "Not sent" and no row of buttons, by design. The gate's scripted keys can bunch together when the machine is busy, and then they look like a machine's. Made to happen again by hand with one page; with three it was seen once in four whole runs. The gate's check now prints each page's verdict, so the next such failure names itself.
+- No speed is shown for a run's first half second, in any row: a speed so far is noise there.
+- The room passes on no finishing time shorter than it saw pass itself between a racer's first position and their finish, within a log's allowance of two seconds, or since Go for a seat that never sent a position (`onDone` in `live/room.ts`). A page with a wrong clock, or a false claim, cannot show the others a run of a millisecond. The result was always the replay's, and a log shorter than the room saw was already refused (B8); neither changes.
+- `live` holds, in a three-racer race, that no speed a race's list ever shows is past 400 wpm and that a finished run's time is never less than its keystrokes' span; the Worker test holds the room's bound. Honest note: while looking, a first measure of "5,961,500 wpm" in a run's first instant was this session's own misreading (a codename's last digits ran into the speed), and is not a fault of the site.
+
 ## Release 993: one way of drawing a person, and the coat with the picture (2026-12-25)
 
 - The pages' own round pictures are drawn by the one call (`lib/og/look.js`, `drawLook`), as the coordinating session asked once the body's release 3 had joined: there is no second way of drawing a person. `social/person.js` (every disc of a person, plain and dressed), `social/you-button.js` (the header's picture), and a new `social/my-look.js` (you wearing something: the try-on, the Shop's cards, a trade, your room) all hand a look to it: the picture, what is worn, the flag where it flies in the picture, and the body, whose coat the head takes.
