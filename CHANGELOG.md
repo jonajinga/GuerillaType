@@ -12,6 +12,32 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The twenty-second place, with 42 sentences and shells of its own. Its tail was drawn again before it came in: one soft curved band of dust and a thin straight line of gas, so that most of the sky is dark behind the shells.
 - What is said of it was looked up: two tails, both away from the Sun, the dust bent and the gas straight and blue; ice that turns to gas and blows out in jets; two halves that met slowly; and a pull so small that everyone is on a line.
 
+## Release 969: the note over the calls, never over their words (2026-12-25)
+
+- Seen on what is live at 320 by 400 and near it: the note "Type the name, a space, then the setting." took two lines and lay over the words of the first call that waited, for much of a round.
+- On a phone with a keyboard up the note is now the first line of the calls' list (`games/crew.js` moves it there), so it stands over the calls however tall they are and never over a call's words. The crew gate holds it in 9d, at 320 by 400 and 340 by 400 as well.
+- Where the list with the note would pass the stage's top, the note steps aside (`is-crowded`, set when a part of the list changes size). At 320 by 340, two calls and two waiting calls of two lines each still pass the stage's top by 48 px, with no note; marking a waiting call on its machine, which the picking trial tries, ends that.
+- Narrow phones: in a row of three machines the names are smaller by the screen's width, not its height, and where three settings stand under a machine the wanted one's arrow stands over its word. Both were cut or ran over at 320 and 340 wide by 400.
+- Found by the keyboard's session: one to five finished calls in a run were never said to a screen reader. A finished call was read from the line, which has few places. Each is now said from the order itself (`said` in `games/crew-rules.js`), and the gate compares the calls spoken with the calls finished.
+
+## Release 968: a body of your own (2026-12-25)
+
+- The owner, December 25, 2026: "I think perhaps we allow folks to customize the body of their gorilla too?", then "make sure it plans on using their full bodies in games and elsewhere on the site too as we can", and, of the boards and the plan, "I APPROVE ALL GORILLA BODY WORK AND PLANS". The plan is `plans/gorilla-body.md`; this is its first release, the smallest: choose a build.
+- `lib/og/body.js` draws a body from one skeleton: six builds as rows of numbers (Oak, Cedar, Reed, Boulder, Sapling, Ridge) and six kinds of ape as second rows laid over them, so every build is open to every character. `lib/og/body-record.js` reads and writes the body as one short value, `b1:oak:kkkkk:ink:-:-:ready`. `lib/og/body-figure.js` lays the picture's own head, unchanged, on the body, with what it wears, and returns what `lib/og/figure.js` returns. No line of `figure.js` changes, and no game is touched.
+- The value is `preferences.body`, beside the picture (`social/my-body.js`). It is kept on Reset and left out of the settings file, as the picture is. A profile that never chose is drawn as its own kind in Oak. A picture's own id never changes.
+- Your picture: the whole body stands beside the picture, and one row, Build, opens a sheet of six large bodies at one scale. Six tiles on the page put it over its calm ceilings (24 and 26 controls in the first screen against 20), so the build opens from one row and Cut moves from Character to More. The page now stands at 19, and its words went down from 52 and 88 to 37 and 73. Nothing was raised.
+- You: where a person's picture is their character's head, the body stands in the head alone, since a head beside it would say the same thing twice, and leads to Your picture as the picture did. Where the picture is a background or a book's cover, both stand, for then they differ. Room is kept for the body before it is drawn, so the page does not move when it arrives.
+- Measured before it shipped: things that lie on fur (at the neck, the hip, and the chest) did not stand 3 to 1 from the orangutan's hair, 69 in 100 of their edge at best. Each now has a rim of the theme's paper. The gate `body-worn` holds it on the theme's ink and on that hair, in both themes.
+- A person's own character may carry a second tone of its coat (the owner, December 25, 2026: "yes to the second tone and the six builds"): the far arm and leg are a step toward the paper. `art/STANDARD.md`, section 3, says so. The mark and the mascot keep two values.
+- The gate `pictures` changes with the page: the cut is under More, `#build` opens Character, and a build is kept at once beside a picture whose id does not change.
+
+## Release 967: a race goes on to the end of the text (2026-12-25)
+
+- The owner: "when i race a leaderboard entry and that entry beats me it stops the test in the middle of my typing". A timed run's text is the words its typist had time for, so their cursor reaches its end at the bell, and the race ran under the same clock. `share/ghost.js` now makes a race of a timed run a race over the text, with no clock; the run saved is one of so many words.
+- A shared run without its keystrokes has no cursor to race and stays the timed test it was. Typing Race and live races are not touched.
+- check-share-page, J, types slower than a run of five seconds and goes on past its end.
+- The camp: the gap in the board's G is a piece of the mark's own (`keys`), and stayed ink on an orangutan. It takes the hair's color (`foot/mine.js`).
+
 ## Release 966: five more places for Fireworks (2026-12-25)
 
 - Volcano island, rice terraces, jungle temple, Neptune from its great moon, and a star cloud (`scenery/places/`), 210 sentences (`games/fireworks-wider.js`), and shells of their own. The owner saw them drawn and said yes, December 25, 2026. A comet waits, its tail drawn again (`art/fireworks/next/`).

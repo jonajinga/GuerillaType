@@ -1,0 +1,4 @@
+const { chromium } = require("playwright");
+(async()=>{ const b = await chromium.launch(); const p = await b.newPage(); await p.goto("file://"+process.argv[2]);
+const r = await p.evaluate(()=>{ const bad=[]; let pieces=0; for (const s of document.querySelectorAll("svg[data-k]")) { const o=s.getBoundingClientRect(); for (const u of s.querySelectorAll('use[href^="#w-"]')) { pieces++; const m=u.getBoundingClientRect(); if (m.width===0) { bad.push(s.dataset.k+" EMPTY"); continue; } const out=Math.max(o.left-m.left, m.right-o.right, o.top-m.top, m.bottom-o.bottom); if (out>0.6) bad.push(s.dataset.k+" out by "+out.toFixed(1)+"px of 60"); } } return {pieces,bad}; });
+console.log("pieces", r.pieces, "outside", r.bad.length); const by={}; for (const x of r.bad) { const k=x.split(" ")[3]; by[k]=(by[k]||0)+1; } console.log(JSON.stringify(by)); console.log(r.bad.slice(0,8).join("\n")); await b.close(); })();
