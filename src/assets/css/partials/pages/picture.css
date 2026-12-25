@@ -13,9 +13,8 @@
    toward the paper. The row for the build shows the body chosen beside
    its name. */
 .picture-page__both{display:flex;align-items:flex-end;justify-content:center;gap:var(--space-4);flex-wrap:wrap}
-.picture-page__body{display:block;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0);min-height:15rem}
+.picture-page__body{display:block;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0);min-height:15rem;min-width:9rem}
 .picture-page__body svg{display:block;height:15rem;width:auto;max-width:100%}
-.picture-page__body:empty{display:none}
 .picture-page__built{display:inline-flex;align-items:center;gap:var(--space-2)}
 .picture-page__built-pic{display:block;height:2.5rem;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
 .picture-page__built-pic svg{display:block;height:100%;width:auto}

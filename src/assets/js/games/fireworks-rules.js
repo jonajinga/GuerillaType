@@ -33,6 +33,7 @@
    here touches a page, and every draw comes from `rand`. */
 
 import { shuffle } from "../util/rng.js";
+import { typesLetter as same } from "./letters.js";
 import { PACE, clampPace, keyMs, paceWeight } from "./pace.js";
 
 export const ACTS = 3;
@@ -359,7 +360,6 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
   function key(ch) {
     if (s.phase === "close" || s.phase === "end" || s.phase === "rest" || !word()) return "ignore";
     const inFinale = s.phase !== "acts";
-    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
     /* While one stands, the right key goes on, and any other costs nothing. */
     if (s.err !== null) { if (s.gap ? ch !== " " : !same(ch, word().text[s.ci])) return "ignore"; s.err = null; }
     const wrong = () => { s.wrong++; s.err = ch; if (inFinale) s.finaleWrong++; return "bad"; };
@@ -438,3 +438,5 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     },
   };
 }
+/* A place in a sentence: "the harbor", "the Moon", "Mars", "over Jupiter". */
+export const called = (name) => (/^(Mars|Neptune|Saturn)/.test(name) ? name : /^(Over|Under|The) /.test(name) ? name[0].toLowerCase() + name.slice(1) : `the ${name.toLowerCase()}`);

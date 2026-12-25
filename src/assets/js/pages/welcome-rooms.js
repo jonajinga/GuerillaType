@@ -1,0 +1,158 @@
+/* The welcome's rooms (src/welcome.njk; plans/home-page.md, W3). The page
+   asks for this file once the words are painted and nothing else is
+   waiting. It turns three of the six links into buttons, each of which
+   opens a room in the scene's box: a keyboard, a speed that climbs, and a
+   book. The words of a room are in the page. The typing is the page's own:
+   a room gives it lines (window.__gtWelcome) and is told of each key, and
+   what it draws waits for the next frame, so that no key waits on it. */
+import { getActive } from "../profiles.js";
+import { speedUnit, speedValue } from "../util/speed-unit.js";
+import { motionAllowed } from "../util/motion.js";
+
+const root = document.documentElement, scene = document.getElementById("welcome-scene"), status = document.getElementById("welcome-status");
+const SVG = "http://www.w3.org/2000/svg";
+
+/* ---- Learn the keys: the letter wanted stands up, and a key typed goes down ---- */
+const QWERTY = ["`1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"];
+function keyboard(stage) {
+  let keys, line = "", wanted = null;
+  function build(rows) {
+    const lead = [0, 1.5, 1.75, 2.25], svg = document.createElementNS(SVG, "svg");
+    keys = new Map(); wanted = null;
+    const make = (into, tag, set) => { const e = document.createElementNS(SVG, tag); for (const k in set) e.setAttribute(k, set[k]); into.append(e); return e; };
+    const key = (x, y, w, c) => {
+      const g = make(svg, "g", c ? { "data-k": c } : {});
+      make(g, "rect", { x: x + 0.04, y: y + 0.14, width: w - 0.08, height: 0.84, rx: 0.14 });
+      const top = make(g, "g", {});
+      make(top, "rect", { class: "is-cap", x: x + 0.04, y: y + 0.11, width: w - 0.08, height: 0.76, rx: 0.14 });
+      if (c && c.length === 1 && c !== " ") make(top, "text", { x: x + w / 2, y: y + 0.68 }).textContent = c.toUpperCase();
+      /* The two keys a hand finds by touch. */
+      if (y === 2 && (x === lead[2] + 3 || x === lead[2] + 6)) make(top, "path", { d: `M${x + 0.38} ${y + 0.79}h.24` });
+      if (c) keys.set(c, g);
+    };
+    svg.setAttribute("class", "welcome-keys");
+    svg.setAttribute("viewBox", "0 0 15 5");
+    rows.forEach((row, y) => {
+      let x = lead[y];
+      if (x) key(0, y, x, "");
+      Array.from(row).forEach((c, i) => { const w = y === 1 && i === 12 ? 1.5 : 1; key(x, y, w, c); x += w; });
+      if (15 - x > 0.1) key(x, y, 15 - x, y ? "" : "Backspace");
+    });
+    for (const x of [0, 1.25, 2.5, 10, 11.25, 12.5, 13.75]) key(x, 4, 1.25, "");
+    key(3.75, 4, 6.25, " ");
+    stage.replaceChildren(svg);
+  }
+  build(QWERTY);
+  /* The person's own layout, when it has every letter; else QWERTY. */
+  const layout = getActive()?.preferences?.layout;
+  if (layout && layout !== "qwerty") import("../engine/layout-registry.js").then(({ REGISTRY }) => {
+    const own = REGISTRY.find((l) => l.id === layout);
+    if (own && [..."abcdefghijklmnopqrstuvwxyz;"].every((c) => own.base.join("").includes(c))) { build(own.base); if (line) want(0); }
+  }).catch(() => {});
+  function want(at) {
+    const g = keys.get(line[at]) || null;
+    if (g === wanted) return;
+    if (wanted) wanted.classList.remove("is-wanted");
+    if (g) g.classList.add("is-wanted");
+    wanted = g;
+  }
+  function down(k) {
+    const g = keys.get(k.toLowerCase());
+    if (!g) return;
+    g.classList.add("is-down");
+    clearTimeout(g.up);
+    g.up = setTimeout(() => g.classList.remove("is-down"), 110);
+  }
+  return {
+    reset(text) { line = text; want(0); },
+    progress(past, count, part, k, at) { down(k); want(at); },
+    finish(k) { down(k); want(-1); },
+  };
+}
+
+/* ---- Get faster: this line's own speed so far, and its climb by the word ---- */
+function speed(stage) {
+  const figure = stage.querySelector("span"), unit = stage.querySelector("small"), svg = stage.querySelector("svg"), run = stage.querySelector("polyline");
+  let length = 1, points = [], told = 0;
+  const wpm = (at, ms) => at / 5 / (ms / 60000);
+  const say = (w) => { told = performance.now(); figure.textContent = speedValue(w, speedUnit()); };
+  function plot(x, w) {
+    points.push([x, w]);
+    const top = Math.max(60, ...points.map((p) => p[1])) * 1.05;
+    run.setAttribute("points", points.map(([a, b]) => `${(a * 100).toFixed(1)},${(20 - b / top * 20).toFixed(2)}`).join(" "));
+    svg.style.setProperty("--to", `${(x * 100 + (x ? 1 : 0)).toFixed(1)}%`);
+  }
+  return {
+    reset(text) { length = text.length; points = []; unit.textContent = speedUnit(); plot(0, 0); say(0); },
+    /* The first word's end is the first moment there is a speed to tell.
+       After it the figure changes four times a second at most, and only at
+       a word's end with motion off. */
+    progress(past, count, part, k, at, ms) {
+      const word = past >= points.length;
+      if (word) plot(part, wpm(at, ms));
+      if (word || (past && motionAllowed() && performance.now() - told > 250)) say(wpm(at, ms));
+    },
+    finish(k, ms) { plot(1, wpm(length, ms)); say(wpm(length, ms)); },
+  };
+}
+
+/* ---- Read a book: its page, open at the line being typed ---- */
+function book(stage) {
+  const line = stage.querySelector(".welcome-book__line");
+  return { reset(text) { line.textContent = text; }, progress() {}, finish() {} };
+}
+
+const DRAW = { learn: keyboard, faster: speed, book };
+let open = null, telling = 0;
+
+function draws(room) {
+  const { stage } = room, said = [];
+  let asked = false;
+  /* Told of a key, this only keeps it; a line's start is drawn at once. */
+  return (m) => {
+    if (m[0] === "back") return leave();
+    if (m[0] === "reset") { said.length = 0; stage.reset(m[1]); return; }
+    said.push(m);
+    if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; for (const [what, ...rest] of said.splice(0)) stage[what](...rest); }); }
+  };
+}
+function show(room) {
+  if (open) { open.node.hidden = true; open.door.setAttribute("aria-expanded", "false"); }
+  open = room;
+  if (room) { room.node.hidden = false; room.door.setAttribute("aria-expanded", "true"); }
+  /* The village is behind the room, and is not read there. */
+  for (const p of scene.querySelectorAll(".welcome-still")) p.toggleAttribute("inert", !!room);
+  clearTimeout(telling);
+}
+function enter(room) {
+  show(room);
+  /* On a short screen the doors may have been scrolled to. */
+  scrollTo(0, 0);
+  window.__gtWelcome(room.lines, draws(room));
+  /* The typing takes the focus, but not on a phone, whose keyboard would
+     come up over the room unasked. */
+  if (root.hasAttribute("data-touch")) room.door.focus({ preventScroll: true });
+  telling = setTimeout(() => { status.textContent = room.name; }, 100);
+}
+function leave() {
+  const { door } = open;
+  show(null);
+  window.__gtWelcome();
+  door.focus({ preventScroll: true });
+}
+
+for (const link of document.querySelectorAll("a[data-door]")) {
+  const id = link.dataset.door, node = document.getElementById(`welcome-room-${id}`), door = document.createElement("button");
+  const room = { door, node, name: link.textContent.trim(), stage: DRAW[id](node.querySelector(".welcome-room__stage")), lines: [...document.querySelectorAll(`[data-room-line="${id}"]`)].map((p) => p.textContent) };
+  const held = document.activeElement === link;
+  door.type = "button";
+  door.className = link.className;
+  door.dataset.door = id;
+  door.setAttribute("aria-expanded", "false");
+  door.setAttribute("aria-controls", node.id);
+  door.append(...link.childNodes);
+  link.replaceWith(door);
+  if (held) door.focus({ preventScroll: true });
+  door.addEventListener("click", () => (open === room ? leave() : enter(room)));
+  node.querySelector("[data-room-back]").addEventListener("click", leave);
+}

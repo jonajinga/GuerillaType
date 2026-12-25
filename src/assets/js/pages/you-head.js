@@ -34,7 +34,7 @@ import { shownPicture, pictureChosen, PICTURE_EVENT } from "../social/my-picture
 import { readSessionCache } from "../util/session-cache.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 /* Your whole body beside your picture (plans/gorilla-body.md). */
-import { parsePicture } from "../og/picture.js";
+import { parsePicture, DEFAULT_MARK } from "../og/picture.js";
 import { bodyFigureSvgWith } from "../og/body-figure.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { myBody, BODY_EVENT } from "../social/my-body.js";
@@ -168,11 +168,15 @@ let bodyTurn = 0;
 async function paintBody(head, pic, worn, profile) {
   const el = head.querySelector("[data-you-body]"), turn = ++bodyTurn;
   if (!el || !head.closest(".section-page")) return;
-  const m = parsePicture(pic);
-  if (!m || m.kind !== "mark") { el.textContent = ""; return; }
+  /* A picture that is the character's head: the body stands alone, since
+     the head beside it would say the same thing twice. A picture that is
+     something else (a background, a book's cover) keeps its place, and
+     the plain character stands beside it. */
+  const p = parsePicture(pic), mark = !!p && p.kind === "mark", m = mark ? p : DEFAULT_MARK;
+  const link = el.closest(".you-head__pic"); if (link) link.toggleAttribute("data-body-alone", mark);
   try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
   if (turn !== bodyTurn) return;
-  try { el.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who: m.who, face: m.face, band: m.band, worn, body: myBody(profile), size: 176 }).svg; } catch { el.textContent = ""; }
+  try { el.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who: m.who, face: m.face, band: m.band, worn: mark ? worn : [], body: myBody(profile), size: 208 }).svg; } catch { el.textContent = ""; }
   keepSoon(head);
 }
 

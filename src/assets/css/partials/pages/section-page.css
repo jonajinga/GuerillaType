@@ -216,9 +216,12 @@ html[data-page-has~="section"] .site-main{min-height:0}
    ink and paper, as the picture is. Nowhere else is the head this large,
    so nowhere else does the body stand in it. */
 .you-head__body{display:none}
-.section-page .you-head__body{display:block;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
-.section-page .you-head__body:empty{display:none}
-.section-page .you-head__body svg{display:block;height:11rem;width:auto;max-width:100%}
+.section-page .you-head__body{display:block;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0);height:13rem;min-width:8rem}
+.section-page .you-head__body svg{display:block;height:13rem;width:auto;max-width:100%;margin-inline:auto}
+/* Where the picture is the character's own head, the body stands alone:
+   the head beside it would say the same thing twice. Its room is kept
+   before it is drawn, so the page does not move when it arrives. */
+.section-page .you-head__pic[data-body-alone] .disc--you{display:none}
 .section-page .disc--you{width:120px;height:120px;font-size:3rem}
 .section-page .you-head__text{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
 /* The rank and codename on one line, never cut: the type scales with

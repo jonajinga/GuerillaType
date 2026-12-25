@@ -155,6 +155,9 @@ console.log("\n## 4. The balance");
   chk(at.every((c) => c.idle <= 0.12), "no leg strands the person: at the pace, at most 12 parts in 100 with nothing to do", at.map((c) => `${c.pace}: ${pct(c.idle)}`).join(", "));
 }
 
+/* PARTS=9,9c runs only those of the browser's parts (5 to 12), for work on
+   one of them; a run for a release names none. */
+const PARTS = (process.env.PARTS || "").split(",").map((x) => x.trim()).filter(Boolean), want = (n) => !PARTS.length || PARTS.includes(n);
 if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 const browser = await chromium.launch();
@@ -233,6 +236,7 @@ const dotsUnder = (p) => p.evaluate(() => {
   return { dots: (s.dots || []).length, hit };
 });
 
+if (want("5")) {
 console.log("\n## 5. The start screen");
 for (const view of [WIDE, PHONE]) {
   const { ctx, p, errors } = await open({ view, start: false });
@@ -242,6 +246,8 @@ for (const view of [WIDE, PHONE]) {
   await ctx.close();
 }
 
+}
+if (want("6")) {
 console.log("\n## 6. A round");
 for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 2, prefs: { outfit: ["head-cap"] } });
@@ -294,6 +300,8 @@ for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
   await ctx.close();
 }
 
+}
+if (want("7")) {
 console.log("\n## 7. All hands, the live region, and the end of a run");
 for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
@@ -332,6 +340,8 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   await ctx.close();
 }
 
+}
+if (want("8")) {
 console.log("\n## 8. Reduced motion");
 {
   const still = async (reduced) => {
@@ -347,6 +357,8 @@ console.log("\n## 8. Reduced motion");
   chk(!m.same, "with motion on it drifts");
 }
 
+}
+if (want("9")) {
 console.log("\n## 9. A phone with its keyboard up");
 for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"]]) {
   const tag = `${view.width} by ${view.height}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
@@ -384,13 +396,102 @@ for (const view of [PHONE, { width: 360, height: 740 }]) {
   await ctx.close();
 }
 
+}
+if (want("9c")) {
+console.log("\n## 9c. Small phones with a keyboard up: every machine in sight");
+/* A machine that cannot be seen cannot be worked. 360 by 389 and 320 by
+   340 are what a keyboard, the site's own or the phone's, leaves of 360 by
+   640 and 320 by 568. A whole run is played, so that every count of
+   machines a leg has is looked at, with a waiting call and with a note
+   over the machines. Nothing scrolls there. */
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"]]) {
+  const tag = `${width} by ${tall}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4 });
+  const seen = [], counts = new Set(), withWait = new Set(), withNote = new Set();
+  let looks = 0, scrolls = 0, stageMin = 1e9, stageMax = 0;
+  const worst = {};
+  const t0 = Date.now();
+  while (Date.now() - t0 < 240000) {
+    const s = await turn(p, 10);
+    if (!s || s.state !== "play" || s.over) break;
+    if (++looks % 2) continue;
+    const m = await p.evaluate(() => {
+      const box = document.querySelector(".gx-crew__console"), shown = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length && e.textContent.trim() && getComputedStyle(e).visibility !== "hidden");
+      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__mine .gx-crew__hint, .gx-crew__panel .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
+    });
+    counts.add(m.n); if (m.wait) withWait.add(m.n); if (m.note) withNote.add(m.n);
+    if (m.scroll) scrolls++;
+    worst[m.n] = Math.max(worst[m.n] || 0, m.over);
+    stageMin = Math.min(stageMin, m.stage); stageMax = Math.max(stageMax, m.stage);
+    seen.push(...(await cut(p)).map((x) => `${m.n} machines${m.wait ? ", a call waiting" : ""}${m.note ? ", a note" : ""}: ${x}`));
+  }
+  const list = (x) => [...x].sort().join(", ");
+  chk([4, 5, 6].every((n) => counts.has(n)) && withWait.size >= 2 && withNote.size >= 1, `${tag}: panels of four, five, and six machines were looked at, with a call waiting and with a note`, `machines ${list(counts)}; waiting with ${list(withWait)}; a note with ${list(withNote)}; ${looks} turns`);
+  chk(!seen.length, `${tag}: no machine and no word is cut off`, [...new Set(seen)].slice(0, 6).join(" | "));
+  chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks; most over, by machines: ${JSON.stringify(worst)}`);
+  chk(stageMin >= 44, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+}
+if (want("9d")) {
+console.log("\n## 9d. Small phones: the worst words the game can put together");
+/* 9c plays with the words chance deals, and so sees the worst only now and
+   then. Here the round is paused and the page is filled with the widest
+   words there are, measured in the page's own type: the widest names on
+   four machines and on six, the widest settings, the longest order with
+   its state, two calls of the longest order, each finished, two calls
+   waiting, and the note. Every machine must still stand whole. */
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"]]) {
+  const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
+  await p.waitForTimeout(1500);
+  await p.tap("#game-pause");
+  await p.waitForFunction(() => window.__ttGame.state === "pause", null, { timeout: 5000 });
+  for (const n of [4, 6]) {
+    const m = await p.evaluate(async (count) => {
+      const { CONTROLS } = await import("/assets/js/games/crew-typed.js"), { LINES, MATES } = await import("/assets/js/games/crew-words.js");
+      const $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
+      const el = (tag, cls, text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+      const { controlTile } = await import("/assets/js/games/crew-controls.js");
+      const meter = document.createElement("canvas").getContext("2d");
+      const widest = (list, like, k) => { const c = getComputedStyle(like); meter.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return [...new Set(list)].sort((a, b) => meter.measureText(b).width - meter.measureText(a).width).slice(0, k); };
+      /* The machines themselves, drawn as the game draws them: those of
+         the widest names, the one of the widest setting, and one of three
+         settings, each rung and new on the panel. */
+      const panel = $(".gx-crew__panel"), byName = (x) => CONTROLS.find((c) => c.name === x);
+      const wideSet = widest(CONTROLS.flatMap((c) => c.settings), $(".gx-crew .ctl-set"), 1)[0];
+      const picked = [...new Set([CONTROLS.find((c) => c.settings.includes(wideSet)), CONTROLS.filter((c) => c.settings.length === 3).sort((x, y) => y.name.length - x.name.length)[0], ...widest(CONTROLS.map((c) => c.name), $(".gx-crew .ctl-name"), count).map(byName)])].slice(0, count);
+      const names = picked.map((c) => c.name);
+      panel.replaceChildren(...picked.map((c) => { const li = document.createElement("li"), t = controlTile(c); t.update({ at: 0, wanted: c.settings.length - 1 }); li.className = "is-new"; li.append(t.el); return li; }));
+      panel.dataset.n = String(count);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const order = widest(CONTROLS.flatMap((c) => c.orders), $(".gx-crew__sentence"), 1)[0];
+      const sentence = $(".gx-crew__sentence"); sentence.className = "gx-crew__sentence"; sentence.textContent = order;
+      $(".gx-crew__order").classList.add("has-state"); $(".gx-crew__orderstate").textContent = widest(Object.values(LINES.labels), $(".gx-crew__orderstate"), 1)[0];
+      const who = MATES.map((x) => x.name).sort((a, b) => b.length - a.length)[0];
+      all(".gx-crew__call").slice(0, 2).forEach((li) => { li.hidden = false; li.className = "gx-crew__call gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__who", who), el("span", "gx-crew__said", order), el("span", "gx-crew__clock"), el("span", "gx-crew__done", LINES.labels.called)); });
+      const more = $(".gx-crew__more"); more.hidden = false; more.textContent = "8 more";
+      all(".gx-crew__wait").forEach((li) => { li.className = "gx-crew__wait gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__said", order), el("span", "gx-crew__waitstate", LINES.labels.rang), el("span", "gx-crew__clock")); });
+      const hint = $(".gx-crew__order > .gx-crew__hint"); hint.hidden = false; hint.textContent = Object.values(LINES.order).sort((a, b) => b.length - a.length)[0];
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const arena = document.getElementById("gx-arena").getBoundingClientRect(), box = $(".gx-crew__console");
+      const low = Math.max(...all(".gx-crew .ctl").map((e) => e.getBoundingClientRect().bottom));
+      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__order > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
+      return { names, order, over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
+    }, n);
+    chk(m.tiles === n && m.over <= 0 && !m.clip.length, `${width} by ${tall}, ${n} machines with the widest words: every machine stands whole and no word is cut`, `over by ${m.over} px; stage ${m.stage} px; ${m.clip.slice(0, 4).join(" | ")}; names: ${m.names.join(", ")}; order: ${m.order}`);
+  }
+  chk(!errors.length, `${width} by ${tall}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+}
+if (want("9b")) {
 console.log("\n## 9b. A phone with its keyboard up: the whole ship in sight");
 /* The owner, December 25, 2026: "Can't see the air ship in full on
    mobile". Her whole box, balloon, pennants, keel and sack, stands inside
    the stage and clear of every plate over it, at three widths, high, in
    the middle and low, listing as she does there, in both themes. */
 /* 400 px tall is a phone's own keyboard; 510 is the site's, which is shorter. */
-for (const [width, tall, scheme] of [[360, 400, "dark"], [390, 400, "light"], [430, 400, "dark"], [390, 510, "dark"], [360, 510, "light"]]) {
+for (const [width, tall, scheme] of [[320, 340, "light"], [360, 389, "dark"], [360, 400, "dark"], [390, 400, "light"], [430, 400, "dark"], [390, 510, "dark"], [360, 510, "light"]]) {
   const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
   if (width === 360 && tall === 400) {
     const wide = await p.evaluate(async () => { const { windowBox } = await import("/assets/js/games/crew-ship.js"); return [4, 8].map((n) => Math.max(...[0, n - 1].map((i) => { const b = windowBox(i, n); return Math.max(Math.abs(b.x), Math.abs(b.x + b.w)); }))); });
@@ -414,6 +515,8 @@ for (const [width, tall, scheme] of [[360, 400, "dark"], [390, 400, "light"], [4
   await ctx.close();
 }
 
+}
+if (want("10")) {
 console.log("\n## 10. Nothing of the scenery over a window");
 /* The stage draws each moment twice, with and without what stands in front
    of the ship, and counts the points that differ in each window. */
@@ -457,6 +560,8 @@ for (const [view, scheme] of [[KEYS, "dark"], [{ width: 360, height: 460 }, "lig
   await ctx.close();
 }
 
+}
+if (want("11")) {
 console.log("\n## 11. The gates' hook");
 {
   const hook = (driven) => async () => {
@@ -485,6 +590,8 @@ console.log("\n## 11. The gates' hook");
   chk(d.driven === true && d.keys === "hand,look,run,state,tell", "a driven browser is handed the run, its hand, its events and the probe", d.keys);
 }
 
+}
+if (want("12")) {
 console.log("\n## 12. The frame");
 {
   const { ctx, p } = await open({});
@@ -497,6 +604,7 @@ console.log("\n## 12. The frame");
   await ctx.close();
 }
 
+}
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

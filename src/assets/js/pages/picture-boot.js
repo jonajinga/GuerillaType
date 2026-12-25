@@ -79,8 +79,8 @@ async function paintBody(id) {
   const chosen = radios("build").find((r) => r.checked), label = chosen && chosen.closest("label").querySelector(".picture-build__name");
   if (nowName && label) nowName.textContent = label.textContent;
   if (!bodyEl) return;
-  if (!p) { bodyEl.textContent = ""; return; }
-  const worn = myWorn();
+  /* With no mark for a picture, the plain character stands there, wearing nothing. */
+  const worn = p ? myWorn() : [];
   try { await loadDepotItems(worn); } catch { /* the body without what it wears */ }
   if (turn !== bodyTurn) return;
   try { bodyEl.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who, face, band, worn, body: mine, size: 176 }).svg; } catch { bodyEl.textContent = ""; }

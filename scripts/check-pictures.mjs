@@ -378,7 +378,7 @@ if (BASE) {
   chk(await page.locator('[data-picture-preview][data-pic="mark"] svg').count() === 1, "the preview draws it");
   await openTab("bandana");
   await page.locator("#picture-band-teal").check();
-  /* The cut is under More since the build took its place in Character (release tba). */
+  /* The cut is under More since the build took its place in Character (release 967). */
   await openTab("more");
   await page.locator("label:has(#picture-cut-whole)").click();
   await page.waitForTimeout(200);

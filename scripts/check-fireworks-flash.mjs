@@ -28,7 +28,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = process.env.SRC || at("../src/assets/js");
 /* The hardest of the many that were played: quick hands on a middling stage. */
 const FEW = ["square 390 560 60 1", "harbor 1440 640 120 2", "fair 768 760 130 33", "square 768 760 220 22", "endless 768 760 130 12", "moon 768 760 130 7", "village 768 760 300 33", "arches 768 760 300 33", "jupiter 1024 640 130 33", "square 1024 640 220 11 calm", "square 1024 640 300 33 again"];
-const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3, 4, 5].map((s) => `${p} ${w} ${h} ${[50, 90, 130, 220, 300][s - 1]} ${s * 11}`)));
+const ALL = ["square", "rooftops", "castle", "harbor", "lanterns", "bend", "fair", "village", "moon", "mars", "arches", "reef", "polar", "storm", "jupiter", "rings", "volcano", "terraces", "jungle", "neptune", "nebula", "endless"].flatMap((p) => [[390, 560], [768, 760], [1024, 640], [1440, 640]].flatMap(([w, h]) => [1, 2, 3, 4, 5].map((s) => `${p} ${w} ${h} ${[50, 90, 130, 220, 300][s - 1]} ${s * 11}`)));
 const shows = process.env.SHOW ? [process.env.SHOW] : process.env.SHOWS === "all" ? ALL : FEW;
 const MOST = 2, NEAR = 0.2, TYPED_S = Number(process.env.TYPED) || 26;
 let pass = 0, fail = 0;
