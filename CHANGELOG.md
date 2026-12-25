@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## One format for what is drawn of a person (2026-12-25)
+
+- Release 2 of `plans/avatar-engine.md`, its second half. Nothing a visitor sees, and no pinned drawing moves: no drawing code was changed.
+- `lib/og/definition.js`: a head and a worn thing were kept in shapes of their own. A definition is one shape for both: an id, the format's version, a kind, the grid, its layer in the one order, the place on a head it moves with, the heads it fits and those with a drawing of their own, the sizes drawn apart, the colors it paints with, and its parts or its markup. It describes only what is drawn today.
+- The kits still make every drawing. Their output is read into the format: 6 heads and 114 worn things, from the catalog and from each item's own file.
+- Colors are in the data now. A definition names the roles it paints with (ink, paper, hair, skin, band), which follow the theme or the person, and the colors that are its own. `definitions` proves the two lists are exactly what a drawing paints with: 513 colors of their own across what is worn. This is the ground release 4 stands on.
+- `definitionFaults` is one set of rules for all of it, and refuses a script, a handler, or a file from elsewhere in a drawing.
+- Not done: the kits do not yet write the format's fields into their own output, and Shop portraits, room things, keyboards, ribbons, and badges are not in the format.
+
 ## A picture at an address of its own (2026-12-25)
 
 - Release 3 of `plans/avatar-engine.md`, its first half: `GET /u/:handle/picture.svg` on the account service answers with the picture a public profile shows, with what it wears, as one SVG. It is the first thing drawn by the one call (`lib/og/look.js`), and the tests hold it to the byte against what the site draws.
