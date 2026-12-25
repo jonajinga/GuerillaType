@@ -290,7 +290,10 @@ const settingsReady = (p) => p.waitForFunction(() => !!document.querySelector("#
    true before the page's script has made the engine; on a busy machine
    the script can take longer than the pauses below, and window.__tt
    was then still missing (section E, "today's quote"). */
+/* A run typed on the site's own keys is ready once they are up: the page asks for
+   them only where they are tapped, and holds the box read-only meanwhile. */
 const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0
+  && (!document.getElementById("tt-input")?.readOnly || !!document.querySelector("#tt-vkbd [data-code]"))
   && /^(ready|idle)$/.test((document.getElementById("tt-stage") || {}).dataset?.state || ""), null, { timeout: 15000 }).catch(() => {});
 
 /* ---- A, in a browser: the SVG says what the geometry says ---- */
