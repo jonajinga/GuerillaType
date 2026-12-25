@@ -75,7 +75,7 @@ export const WORDS = {
   own: "You made this family with this account. To add someone else who types here, press Join without my account.",
   gone: "This family was closed, or you were taken out of it.",
   told: "The person who made this family will see your minutes typed this week, your speed and accuracy, and whether you met the family's goal. Nothing you type. You can leave at any time.",
-  toldMaker: "Everyone here was told that you see their minutes, speed and accuracy, and whether they met the goal.",
+  toldMaker: "Everyone here was told that you see their minutes, speed, accuracy, and whether they met the goal.",
 };
 
 /* A member's summary, as the service keeps it. */

@@ -37,7 +37,7 @@ export const STORIES = Object.freeze([
     ],
   },
   {
-    id: "venice", pic: "piazza-san-marco-venice-1", title: "Piazza San Marco, Venice", by: "Attributed to Bernardo Bellotto", date: "c. 1740",
+    id: "venice", pic: "piazza-san-marco-venice-1", title: "Piazza San Marco, Venice", by: "attributed to Bernardo Bellotto", date: "c. 1740",
     holder: "Cleveland Museum of Art", page: "https://clevelandart.org/art/1962.169", soft: 2,
     lines: [
       ["sky", "This is Venice, painted in oil about 1740."],
@@ -169,7 +169,7 @@ export const STORIES = Object.freeze([
     ],
   },
   {
-    id: "peacock", pic: "peacocks-and-bamboo-1", title: "Peacocks and Bamboo", by: "Attributed to Tosa Mitsuyoshi", date: "late 1500s",
+    id: "peacock", pic: "peacocks-and-bamboo-1", title: "Peacocks and Bamboo", by: "attributed to Tosa Mitsuyoshi", date: "late 1500s",
     holder: "Cleveland Museum of Art", page: "https://clevelandart.org/art/1986.2.2", soft: 3,
     lines: [
       ["bird", "This peacock was painted in Japan in the late 1500s."],

@@ -98,7 +98,7 @@ if (B) {
       const all = { "/groups": { body: { groups: [camp({ relay: "turn" })], invites: [], week: "2026-12-21", counting: true } }, "/classes": { body: { classes: [{ id: "c9", name: "Bright Lantern", code: "QTR-4827", pupils: 12, work: WORK, done: 5 }], max: 10 } }, "/families": { body: { made: [{ id: "f9", name: "Warm Ember", members: 3, goal: 60, work: null }], joined: [], max: 3 } } };
       const { ctx, p, asked } = await open("/together/", all, { signedIn: true, width });
       const v = await look(p);
-      chk(J(v.next) === J(["The relay is on", "A part is waiting for you in Copper Ember", "Take it"]) && v.href === "/relay/?g=g1", `${width} px, in all three: the turn that someone waits for`, J(v.next));
+      chk(J(v.next) === J(["The relay is on", "A part is waiting for you in Copper Ember.", "Take it"]) && v.href === "/relay/?g=g1", `${width} px, in all three: the turn that someone waits for`, J(v.next));
       chk(J(v.cards.map((c) => c.slice(0, 3))) === J([["Camp", "Copper Ember", "68 of 100 minutes this week"], ["Class", "Bright Lantern", "12 pupils. Done by 5/12"], ["Family", "Warm Ember", "3 members"]]) && v.wide <= 0, `${width} px: a card for each, and nothing cut`, J([v.cards, v.wide]));
       /* Beside what every signed-in page asks (the inbox's count, the picture). */
       const own = asked.filter((a) => /\/(groups|classes|families|pupils|family-members|join)\b/.test(a)).sort();

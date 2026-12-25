@@ -51,7 +51,7 @@ const LISTS = {
 };
 const pips = (i, n) => list(n, (j) => o("tick", CX + CW / 2 + (j - (n - 1) / 2) * 16, CY(i) + 75, 4.6));
 const RACK = `${rect("rackd", 322, 40, 190, 316, 10)}${rect("rack", 318, 36, 190, 316, 10)}${[0, 1, 2].map((i) => `${rect("rackd", CX - 5, CY(i) - 5, CW + 10, CH + 10, 8, ' opacity=".6"')}`).join("")}${Object.entries(LISTS).map(([n, cs]) => k(`pr-c${n}`, cs.map((c, i) => CARD(CX, CY(i), CW, CH, c, 21)).join(""))).join("")}${[1, 2, 3].map((i) => k(`pr-lit${i}`, `<rect x="${CX - 4}" y="${CY(i - 1) - 4}" width="${CW + 8}" height="${CH + 8}" rx="10" fill="none" stroke="${v("lit")}" stroke-width="7"/>`)).join("")}
-${k("pr-four", pips(0, 4))}${k("pr-two", pips(2, 2))}${k("pr-three", pips(2, 3))}${k("pr-ticks", [0, 1].map((i) => l("tick", 7, `M${CX + CW - 32} ${CY(i) + 18}l7 9l14-17`)).join(""))}${k("pr-ring", `<ellipse cx="${CX + 131}" cy="${CY(2) + 29}" rx="20" ry="18" fill="none" stroke="${v("bug")}" stroke-width="5"/>`)}`;
+${k("pr-four", pips(0, 4))}${k("pr-two", pips(2, 2))}${k("pr-three", pips(2, 3))}${k("pr-ticks", [60, 18].map((y, i) => l("tick", 7, `M${CX + CW - 32} ${CY(i) + y}l7 9l14-17`)).join(""))}${k("pr-ring", `<ellipse cx="${CX + 131}" cy="${CY(2) + 29}" rx="20" ry="18" fill="none" stroke="${v("bug")}" stroke-width="5"/>`)}`;
 
 /* ---------- The garden: 5 columns and 5 rows of stones 78 wide ---------- */
 const Q = 78, GX = 534, GB = 548, cx = (c) => GX + Q * (c + 0.5), cy = (r) => GB - Q * (r + 0.5);

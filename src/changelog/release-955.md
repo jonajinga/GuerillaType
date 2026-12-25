@@ -12,3 +12,6 @@ labels: [typing-test, lessons, games, help]
 - Fixed: In World by World, a world in haze is round, not square.
 - Fixed: A best speed in a game is shown as the whole number it is kept as.
 - Fixed: The tour on a phone names only what is on the screen.
+{% if site.accounts.enabled -%}
+- Fixed: In Boss raid, the hearts beside each name are full while they are kept.
+{% endif -%}

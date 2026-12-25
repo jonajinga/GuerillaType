@@ -33,10 +33,10 @@ export function together({ profile, inClass = null, inFamily = null, camps = [],
   work(inClass, "From your class");
   work(inFamily, "From your family");
   for (const c of camps) if (c.relay === "turn" || c.bracket === "turn") next.push(c.relay === "turn"
-    ? { title: "The relay is on", text: `A part is waiting for you in ${c.name}`, go: "Take it", href: `/relay/?g=${enc(c.id)}` }
-    : { title: "Your match is open", text: `The bracket in ${c.name} waits for your run`, go: "Type it", href: `/bracket/?g=${enc(c.id)}` });
-  if (invites.length) next.push({ title: `${invites[0].from} asks you to a camp`, text: `${invites[0].name} waits for your answer`, go: "Open Camps", href: "/camps/" });
-  for (const c of camps) if (c.fire && !fireOf(c.fire.mins, c.fire.goal).logs) next.push({ title: "Light the fire", text: `${c.name} has no log lit this week`, go: "Start typing", href: "/practice/" });
+    ? { title: "The relay is on", text: `A part is waiting for you in ${c.name}.`, go: "Take it", href: `/relay/?g=${enc(c.id)}` }
+    : { title: "Your match is open", text: `The bracket in ${c.name} waits for your run.`, go: "Type it", href: `/bracket/?g=${enc(c.id)}` });
+  if (invites.length) next.push({ title: `${invites[0].from} asks you to a camp`, text: `${invites[0].name} waits for your answer.`, go: "Open Camps", href: "/camps/" });
+  for (const c of camps) if (c.fire && !fireOf(c.fire.mins, c.fire.goal).logs) next.push({ title: "Light the fire", text: `${c.name} has no log lit this week.`, go: "Start typing", href: "/practice/" });
 
   for (const c of camps) cards.push({ kind: "camp", name: c.name, href: "/camps/", color: campColor(c.id, c.color), ...(c.fire ? { part: Math.min(1, c.fire.mins / c.fire.goal), line: minsText(c.fire.mins, c.fire.goal) } : {}) });
   if (inClass) cards.push({ kind: "class", name: inClass.name || "Your class", href: "/classes/join/", line: inClass.work ? (undone(inClass) ? workText(inClass.work.work) : "Your work is done") : "No work set" });

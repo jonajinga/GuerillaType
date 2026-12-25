@@ -353,7 +353,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
         rows: [...document.querySelectorAll("#family-members > li > *")].map((b) => [b.querySelector(".glist__label").firstChild.textContent, (b.querySelector(".glist__sub") || {}).textContent || "", (b.querySelector(".glist__value") || {}).textContent || ""]),
       }));
       chk(v.title === "Bright Lantern" && v.code === "FAM-2493" && v.note === "Ends November 23. It works once." && v.goal === "60 minutes a week each", "the family, its code, when the code ends, and the goal", J(v));
-      chk(v.told === "Everyone here was told that you see their minutes, speed and accuracy, and whether they met the goal.", "the maker's page says everyone was told (70.3 A)");
+      chk(v.told === "Everyone here was told that you see their minutes, speed, accuracy, and whether they met the goal.", "the maker's page says everyone was told (70.3 A)");
       chk(v.week === "This week, goal 60 minutes each" && v.rows[0][0] === "You" && J(v.rows.slice(1)) === J([["Amber Otter", "75 min, goal met", "31.30 wpm, 94%"], ["Calm Finch", "10 min, 50 to go", "22.00 wpm, 90%"]]),
         "this week: you, then each member's minutes, the goal, speed and accuracy (70.2 A)", J(v.rows));
       for (const width of [390, 320]) {

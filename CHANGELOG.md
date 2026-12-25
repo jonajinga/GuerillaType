@@ -10,6 +10,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Search: "teacher", "school", "pupils", and the like bring Classes, with accounts, and "kids" and "child" bring First keys.
 - The tour's first step on a phone named buttons that are not on its screen.
 - From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. "Black-footed ferrets" has its hyphen, and the crew's table names its first column Name.
+- From the same look: the hearts by each name in Boss raid were outlines though all were kept; "attributed to" had a capital in mid-line in Coming to Light, and the mark after its source could stand alone on a line; a check in Programs lay against the 4 of REPEAT 4; three lines on Together had no period.
 
 ## Release 954: the camp's oak on a phone (2026-12-25)
 

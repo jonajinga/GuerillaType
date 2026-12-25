@@ -10,7 +10,8 @@
 .tg-who{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:var(--space-1);font-size:var(--fs-200);line-height:1.35}
 .tg-who .tg-mark{width:13px;height:13px}
 .tg-who__state{flex:1 1 100%;display:flex;justify-content:center;gap:1px;min-height:1.35em;color:var(--fg-0)}
-.tg-who__state .icon{width:14px;height:14px;fill:currentColor}
+.tg-who__state .gx-heart{color:inherit}
+.tg-who__state .icon{width:14px;height:14px}
 .tg-who.is-down{color:var(--bad)}
 .tg-who.is-down .tg-who__state{color:var(--bad);font-weight:var(--fw-semibold)}
 .tg-played{display:block;font-weight:var(--fw-regular);font-size:.8125rem;color:var(--fg-2)}

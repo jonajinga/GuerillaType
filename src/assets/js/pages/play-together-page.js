@@ -375,7 +375,7 @@ function paintParty(st) {
   const key = JSON.stringify(list);
   if (!list || key === partyWas) return;
   partyWas = key;
-  $("tg-party").innerHTML = list.map((x) => `<li class="tg-who${x.out ? " is-down" : ""}">${mark(x.n)}<span class="tg-who__name">${parts(x.name)}</span><span class="tg-who__state">${x.text || Array.from({ length: x.hearts }, () => icon("heart")).join("") + `<span class="visually-hidden">${x.hearts} hearts</span>`}</span></li>`).join("");
+  $("tg-party").innerHTML = list.map((x) => `<li class="tg-who${x.out ? " is-down" : ""}">${mark(x.n)}<span class="tg-who__name">${parts(x.name)}</span><span class="tg-who__state">${x.text || Array.from({ length: x.hearts }, () => `<span class="gx-heart is-full">${icon("heart")}</span>`).join("") + `<span class="visually-hidden">${x.hearts} hearts</span>`}</span></li>`).join("");
 }
 function hear(st) {
   final = st;
