@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 969: the note over the calls, never over their words (2026-12-25)
+
+- Seen on what is live at 320 by 400 and near it: the note "Type the name, a space, then the setting." took two lines and lay over the words of the first call that waited, for much of a round.
+- On a phone with a keyboard up the note is now the first line of the calls' list (`games/crew.js` moves it there), so it stands over the calls however tall they are and never over a call's words. The crew gate holds it in 9d, at 320 by 400 and 340 by 400 as well.
+- Where the list with the note would pass the stage's top, the note steps aside (`is-crowded`, set when a part of the list changes size). At 320 by 340, two calls and two waiting calls of two lines each still pass the stage's top by 48 px, with no note; marking a waiting call on its machine, which the picking trial tries, ends that.
+- Narrow phones: in a row of three machines the names are smaller by the screen's width, not its height, and where three settings stand under a machine the wanted one's arrow stands over its word. Both were cut or ran over at 320 and 340 wide by 400.
+- Found by the keyboard's session: one to five finished calls in a run were never said to a screen reader. A finished call was read from the line, which has few places. Each is now said from the order itself (`said` in `games/crew-rules.js`), and the gate compares the calls spoken with the calls finished.
+
 ## Release 968: a body of your own (2026-12-25)
 
 - The owner, December 25, 2026: "I think perhaps we allow folks to customize the body of their gorilla too?", then "make sure it plans on using their full bodies in games and elsewhere on the site too as we can", and, of the boards and the plan, "I APPROVE ALL GORILLA BODY WORK AND PLANS". The plan is `plans/gorilla-body.md`; this is its first release, the smallest: choose a build.
