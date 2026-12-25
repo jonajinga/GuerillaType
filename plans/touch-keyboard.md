@@ -30,7 +30,7 @@ Nothing changes for bests and boards. A run already knows whether it was typed b
 
 ## 3a. The size, and the person's own keyboard
 
-The owner asked on the same day for keys close to those of their own phone, and that the keyboard a person builds on the workbench be the one they tap, with the artisan key on Enter. A row is 54 px on a phone held upright, a cap 43 px tall and 6 px from the next, and a letter 24 px at a light weight. `CANNOT` in `keyboards/tapped.js` names what the workbench offers that has no place here: the form, the shift marks, the cable, the wrist rest, the mat, and the typewriter's carriage. The gate goes through every other choice.
+The owner asked on the same day for keys close to those of their own phone, and that the keyboard a person builds on the workbench be the one they tap, with the artisan key on Enter. A row is 54 px on a phone held upright, a cap 43 px tall and 6 px from the next, and a letter 24 px at a light weight. `CANNOT` in `scripts/check-touch-keyboard.mjs` names what the workbench offers that has no place here: the form, the shift marks, the cable, the wrist rest, the mat, and the typewriter's carriage. The gate goes through every other choice.
 
 ## 4. What a browser does not allow
 

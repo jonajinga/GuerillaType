@@ -2,8 +2,8 @@
    phone's own (engine/virtual-keyboard.js; the owner, December 23, 2026, and
    again on December 25: a person's keyboard in the workbench and the one they
    tap are the same keyboard). Its keys keep the size a thumb needs, so its form
-   stays its own; CANNOT, below, names every choice of the workbench that has no
-   place here, and why. The rest is the build's: the colors of its keycaps and
+   stays its own; scripts/check-touch-keyboard.mjs (CANNOT) names every choice of
+   the workbench that has no place here, and why, and holds the rest. The rest is the build's: the colors of its keycaps and
    its case, the shape of a cap, the legends, the way a key goes down, its
    lights, its wear, and its artisan key, which stands on Enter, since there is
    no Escape. Its sound is the typing page's own, since every tap arrives there
@@ -30,16 +30,6 @@ import { wearNow } from "./wear.js";
 const NS = "http://www.w3.org/2000/svg";
 let host = null, layout = "qwerty", svg = null, r = null, wear = null, calm = false, still = false, alive = null, aliveKind = "";
 let lights = null, loading = null, cfg = null, frame = 0, heard = false;
-/* What the workbench offers that these keys do not show. check-touch-keyboard
-   holds every other choice to a change that can be seen. */
-export const CANNOT = {
-  form: "the keys are placed for thumbs, and have a left, right, and split form of their own",
-  "legend.shifted": "each of those marks has a key of its own, under 123",
-  cable: "a cable runs behind the case, and there is nothing behind a phone's keys",
-  rest: "a wrist rest lies under the keys, where the screen ends",
-  mat: "a mat lies round the case, and the case is as wide as the screen",
-  carriage: "a carriage needs a rail under the keys, where the screen ends",
-};
 const guard = createFlashGuard();
 const isStill = () => still || reducedMotion();
 

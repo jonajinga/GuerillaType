@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 957: the whole airship on a phone (2026-12-25)
+
+- The owner, from a phone, December 25, 2026: "Can't see the air ship in full on mobile". With the keyboard up the stage was 92 px tall and framed the windows, so only the gondola showed.
+- The head bar lies over the sky as plates in the corners (pause at the left, the leg and the score at the right), which gives the stage its 45 px; the mail stands at the right foot and the height at the left, and the place's name is put away there, since a leg's start tells it. "1 more" stands at the stage's foot and takes no row.
+- `frame()` in `games/crew-scene.js` sizes the ship by her whole box with her sack and 20 units for her list, which is half as steep on this stage. The typing dots keep a size that can be seen (`zoom`).
+- The crew gate holds the ship's box inside the stage and clear of every plate at 360, 390, and 430 px, at heights 100, 50, and 15 (9b).
+
 ## The welcome's first screen, where nothing links to it (2026-12-25)
 
 - `/welcome/` is the first of eight small releases of a new first page (`plans/home-page.md`, W1). It is built where nothing links to it: it is not indexed and not in the site map. The front page is unchanged, and a visitor notices nothing.
@@ -24,7 +31,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `mobileKeyboard` is "auto", "on", or "off" (`util/tap-choice.js`). The false every profile was made with reads as "auto", which `keyboards/touch-choice.js` turns into the site's keyboard in the games on a touch screen. Settings shows a list in place of the switch, with the same id.
 - The caps' colors change at once. Their fades were painted at every frame on the thread the next letter waits for, and doubled the wait on a phone slowed four times.
 - Arabic, Persian, Urdu, and Hebrew had an empty letter layer, since a letter was told by its capital. A layout's one or two letters from the number row have keys where a row has room.
-- The owner, December 25, 2026, after trying it: "typing on landing feels right, keep it"; on its size, "Have the default size of the keyboard and keys be close me to this", with a picture of their own phone's; and "yes, put the artisan key on enter". A row is 54 px, a cap 43, on a phone held upright. Every choice of the workbench shows on the keys or stands in `CANNOT` (`keyboards/tapped.js`) with its reason.
+- The owner, December 25, 2026, after trying it: "typing on landing feels right, keep it"; on its size, "Have the default size of the keyboard and keys be close me to this", with a picture of their own phone's; and "yes, put the artisan key on enter". A row is 54 px, a cap 43, on a phone held upright. Every choice of the workbench shows on the keys or stands in `CANNOT` (`scripts/check-touch-keyboard.mjs`) with its reason.
 - Each letter carries the time of its touch. Touches a stalled page held back were timed as if typed at once.
 - Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
 

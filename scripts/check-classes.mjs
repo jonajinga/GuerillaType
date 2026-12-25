@@ -452,7 +452,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.click("#class-large-open");
       await p.waitForSelector("#class-large[open]", { timeout: 5000 });
       const big = await p.evaluate(() => ({ code: document.getElementById("class-large-code").textContent, w: document.getElementById("class-large").getBoundingClientRect().width, h: document.getElementById("class-large").getBoundingClientRect().height }));
-      chk(big.code === "QTR-4827" && big.w === 390 && big.h === 844, "Show large fills the screen with the code", J(big));
+      chk(big.code === "QTR-4827" && Math.round(big.w) === 390 && Math.round(big.h) === 844, "Show large fills the screen with the code", J(big));
       await p.keyboard.press("Escape");
       chk(!(await p.$("#class-large[open]")), "and Escape closes it");
       await p.click("#class-work-open");
