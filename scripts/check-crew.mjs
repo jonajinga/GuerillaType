@@ -22,7 +22,7 @@
         end card after a run made and a run lost, and what the profile
         keeps.
      8. Reduced motion: nothing drifts.
-     9. A phone with its keyboard up: two calls and a count, nothing cut,
+     9. A phone with its keyboard up, its own and the site's: two calls and a count, nothing cut,
         and the typing dots clear of the chips at the top.
     10. The frame: under 4 ms of the game's own work at the 95th percentile.
 
@@ -187,15 +187,22 @@ async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, 
 const rate = (p, r) => p.evaluate((x) => { window.__ttGameRate = x; }, r);
 /* One step of play from what the page tells: all hands, a control on the
    panel that is wanted, or else the order. */
+/* On the site's keyboard a finger types: keys from a real one put it away. */
+const tapped = async (p, t) => {
+  for (const ch of t.toLowerCase()) {
+    const at = await p.evaluate((c) => { const k = document.querySelector(c === "\n" ? "#tt-vkbd .vkbd__key--return" : `#tt-vkbd [data-k="${c}"]`), r = k && k.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, ch);
+    if (at) await p.touchscreen.tap(...at);
+  }
+};
 async function turn(p, n = 60) {
   const s = await snap(p);
   if (!s || s.state !== "play" || s.over || s.rest > 0) { await p.waitForTimeout(30); return s; }
-  const type = (t) => p.keyboard.type(t.slice(0, n));
+  const type = (t) => (p.taps ? tapped(p, t.slice(0, n)) : p.keyboard.type(t.slice(0, n)));
   if (s.hands && !s.hands.landed) { await type(s.hands.word.slice(s.hands.typed)); return s; }
   const found = [...s.panel.filter((c) => c.rung >= 0 && c.rung !== c.at).map((c) => ({ name: c.name, setting: c.rung })), ...own(s), ...read(s, true)];
   if (s.target?.kind === "control") {
     const c = s.panel.find((x) => x.name === s.target.name), g = found.find((x) => x.name === c.name);
-    if (!g) await p.keyboard.press("Enter"); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
+    if (!g) await (p.taps ? tapped(p, "\n") : p.keyboard.press("Enter")); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
     return s;
   }
   if (s.target?.kind === "order") { if (s.order) await type(s.order.text.slice(s.order.typed)); return s; }
@@ -348,8 +355,12 @@ console.log("\n## 8. Reduced motion");
 }
 
 console.log("\n## 9. A phone with its keyboard up");
-for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"]]) {
-  const tag = `${view.width} by ${view.height}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
+/* The device's own keyboard takes its room from the window, so there the site's
+   is closed; the site's comes up in the whole of the screen. */
+const OWN = { mobileKeyboard: "off" };
+for (const [view, scheme, prefs] of [[KEYS, "light", OWN], [{ width: 360, height: 460 }, "dark", OWN], [{ width: 390, height: 664 }, "light", null]]) {
+  const tag = `${view.width} by ${view.height}, ${prefs ? "the phone's keyboard" : "the site's"}`, { ctx, p, errors } = await open({ view, scheme, prefs, rate: 4 });
+  p.taps = !prefs;
   const seen = [], most = { calls: 0, more: 0 }, under = [];
   let looks = 0, dotted = 0;
   const t0 = Date.now();
@@ -365,6 +376,7 @@ for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "da
     under.push(...d.hit);
     if (most.more > 2 && s.leg >= 2) break;
   }
+  chk(await p.evaluate(() => { const k = document.getElementById("tt-vkbd"); return !!k && !k.hidden; }) === !prefs, `${tag}: it is the one that is up, to the end`);
   chk(most.calls <= 2 && most.more > 0, `${tag}: at most two calls, and the rest as a count`, JSON.stringify(most));
   chk(looks > 30 && !seen.length, `${tag}: no text or machine is cut off`, [...new Set(seen)].slice(0, 5).join(" | "));
   /* A plate holds its words away from its edges. */
