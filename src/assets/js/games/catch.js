@@ -246,6 +246,7 @@ export default {
     const held = () => (target && live().includes(target) ? target : null);
 
     return {
+      ready: paintHud,
       start() {
         lay();
         paintHud();

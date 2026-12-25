@@ -133,6 +133,7 @@ export default {
     requestAnimationFrame(() => setTimeout(() => { if (!up && !ended) build(); }, 0));
 
     return {
+      ready: stars,
       start() { if (!up) build(); begun = true; cancelAnimationFrame(warm); stars(); paint(); api.nextKey(game.want()); api.say(game.text); },
       frame(dt, ms, lastPiece = true) {
         if (!s.done) typedMs = night ? typedMs + dt : ms; else { looked += dt / 1000; if (looked > (night ? STAND_S : LOOK_S)) leave(); }

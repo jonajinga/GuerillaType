@@ -200,6 +200,7 @@ export default {
     }
 
     return {
+      ready: paintHud,
       start() { last = null; paintHud(); spawnNext(); spawnIn = gapMs(0); stage.draw(0, view()); },
       resize(w, h) {
         W = w; H = h;

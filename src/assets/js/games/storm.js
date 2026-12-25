@@ -240,6 +240,7 @@ export default {
     }
 
     return {
+      ready: paintHud,
       start() { lay(); paintHud(); },
       resize(w, h) {
         W = w; H = h;

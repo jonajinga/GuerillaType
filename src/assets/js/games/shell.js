@@ -798,6 +798,8 @@ export function runGame(game) {
     if (data.keepsMode) { const kept = ((getActive() || {}).preferences || {}).gameMode; writePreference("gameMode", { ...(kept && typeof kept === "object" ? kept : {}), [game.id]: mode }, { quiet: true }); }
     say(`${data.title}, ${modeOf(mode).label}. ${game.startSay ? game.startSay(mode) : ""}`);
     Analytics.gameStart({ mode: keyOf(mode), speed: 1 });
+    /* The numbers over the stage stand as the round will begin them. */
+    if (round.ready) round.ready();
     countdown(() => { if (round.start) round.start(); });
   }
   function countdown(then) {

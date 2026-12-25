@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 951: a clear count before every game (2026-12-25)
+
+- The count took the theme's ink, which was dark on dark stages in the light theme: World by World's could not be seen at all. All games now have the paper numeral edged in ink that three of them had.
+- The numbers over the stage were filled in when play began, so the count showed "Lives" over nothing and a time of 0. A round may give `ready()`, which the shell calls before the count, and every game does.
+- `games` checks both in every mode. Found by the look at what is new.
+
 ## Release 950: a race's true speed on its card (2026-12-25)
 
 - Since the cars roll on past the line for 650 ms, the shell reckoned the card's speed over that time too (`gameMs`), while the best and the board used the time of the last key. The race now gives its own time (`typedMs`), as the games with a rest after the typing do. Nothing kept was wrong.

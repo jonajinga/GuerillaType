@@ -324,6 +324,7 @@ export default {
       battle,
       room(st) { if (art) art.room(st); },
       tell(name, d) { if (HAPPENS[name]) HAPPENS[name](d || {}); },
+      ready: paintHud,
       start() {
         const boss = battle.boss();
         if (art) art.on("arrive", { boss }, battle);

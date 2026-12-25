@@ -77,6 +77,7 @@ export default {
     const wait = () => { if (begun) return; if (up) sky.step(1 / 60); warm = requestAnimationFrame(wait); }; wait();
 
     return {
+      ready: lines,
       start() { if (!up) build(); begun = true; cancelAnimationFrame(warm); lines(); paint(); api.nextKey(game.want()); api.say(game.text); },
       frame(dt, ms, lastPiece = true) { if (!s.done) typedMs = ms; else { looked += dt / 1000; if (looked > LOOK_S) leave(); } if (lastPiece) sky.step(Math.min(0.05, dt / 1000)); },
       want: () => game.want(),

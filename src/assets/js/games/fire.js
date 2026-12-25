@@ -325,6 +325,7 @@ export default {
     function paint() { paintLine(); paintHud(); paintRest(); nextKey(); }
 
     return {
+      ready: paintHud,
       start() { paint(); },
       frame(dt, _ms, last = true) {
         const d = dt / 1000, phase = s.phase, logs = s.logs;

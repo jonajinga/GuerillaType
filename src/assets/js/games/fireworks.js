@@ -297,6 +297,7 @@ export default {
     if (waiting) { sky.warm(); requestAnimationFrame(idle); }
 
     return {
+      ready() { if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } else api.hud("act", "1 of 3"); },
       start() { waiting = false; game.start(); paint(); nextKey(); if (endless) { api.hud("time", "0:00"); api.hud("crowd", String(s.seen)); } },
       frame(dt, _ms, last = true) {
         const d = dt / 1000, held = s.volley, phase = s.phase, from = performance.now();

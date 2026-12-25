@@ -192,7 +192,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-hint{margin:var(--space-1) 0 0;font-size:var(--fs-200);color:var(--fg-2);min-height:0}
 .gx-hint:empty{display:none}
 
-.gx-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:clamp(4rem,18vmin,8rem);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+/* The count: paper edged in ink, which reads on every stage in both themes. */
+.gx-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:clamp(4rem,18vmin,8rem);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:#fff6e2;-webkit-text-stroke:.12em #1c1712;paint-order:stroke fill}
 .gx-count[hidden]{display:none}
 .gx-count.is-tick{animation:gx-count .7s var(--ease)}
 @keyframes gx-count{from{transform:scale(1.25);opacity:.4}to{transform:scale(1);opacity:1}}
@@ -235,8 +236,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* The word games' painted places (games/word/stage.js), from edge to edge. */
 .gx-arena > :is(.gx-catch,.gx-storm,.gx-ciph){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)))}
 .gx-place,.gx-place canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-/* The count over them: paper edged in ink, which reads on a dark sky and a light one. */
-#gx:is([data-game="catch"],[data-game="storm"],[data-game="ciphers"]) .gx-count{color:#fff6e2;-webkit-text-stroke:.12em #1c1712;paint-order:stroke fill}
 /* The tag a word hangs on in the orchard: ink, paper, wood, and red, with
    blue for a frost and gold for a clear, each 4.5 to 1 or better. The stage
    is painted, so these keep their colors in both themes. */

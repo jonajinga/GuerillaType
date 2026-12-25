@@ -201,6 +201,7 @@ export default {
     }
 
     return {
+      ready: paintHud,
       start() { last = null; paintHud(); spawnNext(); spawnIn = gapMs(wave); stage.draw(0, view()); },
       resize(w, h) {
         W = w; H = h;

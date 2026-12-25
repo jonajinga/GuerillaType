@@ -162,6 +162,7 @@ export default {
     function leave() { if (!s.done || over || fix || looked < QUIET_S) return; over = true; setTimeout(() => { over = false; api.end({}); }, 0); }
 
     return {
+      ready: count,
       start() { count(); paint(); api.nextKey(game.want()); api.say(game.text); },
       frame(dt, ms) { if (!s.done) typedMs = ms; else looked += dt / 1000; },
       /* While the picture stands whole nothing pauses over it. */

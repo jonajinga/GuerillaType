@@ -238,6 +238,7 @@ export default {
     }
 
     return {
+      ready() { if (!holes.length) return; api.hud("hole", `1 of ${holes.length}`); api.hud("par", String([...holes[0].text].length)); api.hud("over", overText(0)); },
       start() {
         tunes.lay();
         if (!holes.length) { api.end({ title: "No holes to play" }); return; }

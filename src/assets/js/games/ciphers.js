@@ -312,6 +312,12 @@ export default {
 
     return {
       resize(w, h) { scene.resize(w, h); tall = box.scrollHeight > box.clientHeight + 2; },
+      ready() {
+        if (!pool.length) return;
+        if (mode === "daily") { d = dailyDispatch(pool, day); api.hud("found", `0 of ${toFind()}`); }
+        else if (mode === "sprint") paintHud();
+        else api.hud("dispatch", `1 of ${total}`);
+      },
       start() {
         lay();
         if (!pool.length) { api.end({ title: "No dispatches to decode" }); return; }
