@@ -164,11 +164,20 @@ console.log("\n## B. The messages (B12)");
   const mod = await import(pathToFileURL(join(ROOT, MESSAGES)).href);
   chk(fromBrowser.length === 14 && JSON.stringify(mod.CLIENT_TYPES) === JSON.stringify(fromBrowser), "the browser's fourteen types are B12's (eleven, L4's start, and L5's watch and sit), in its order", `${fromBrowser} vs ${mod.CLIENT_TYPES}`);
   chk(fromRoom.length === 13 && JSON.stringify(mod.SERVER_TYPES) === JSON.stringify(fromRoom), "the room's thirteen types are B12's (ten, L5's watching, release 552's wait, and look), in its order", `${fromRoom} vs ${mod.SERVER_TYPES}`);
-  /* The daily race starts at its hour for everyone, so its lobby has no
-     Wait longer, and its room refuses one. The hour is ten minutes a day,
-     so the browser part cannot count on it: the Worker's test holds the
-     clock there, and this holds the page to what the room says. */
-  chk(/if \(!S\.rn\.past && !S\.rn\.onHour && S\.rn\.more !== false && !S\.guest\) \{/.test(read("src/assets/js/pages/live-run.js")) && /S\.rn\.onHour = facts\.onHour === true;/.test(read("src/assets/js/pages/live-run.js")) && /if \(r\.onHour\) return \{ ok: false, onHour: true \};/.test(read("workers/api/src/live/room.ts")), "the daily race's lobby offers no Wait longer, and its room refuses one");
+  /* The quick start (release tba): a Race now waits for nobody, so its
+     page has no Wait longer, draws no seats for the half second before
+     the text, and has its recordings in hand before it draws the race.
+     The room starts it a moment after its person arrives, with its own
+     shorter countdown, and never closes on a person still on the way.
+     The daily race starts at its hour for everyone: its room refuses a
+     wait and keeps the countdown every other race has. */
+  {
+    const page = read("src/assets/js/pages/live-run.js"), roomSrc = read("workers/api/src/live/room.ts"), lim = read("workers/api/src/live/limits.ts"), nowSrc = read("workers/api/src/live/now.ts");
+    chk(!/Wait longer"|waitLongerNow|-wait`/.test(page) && !/waitLonger/.test(read("src/assets/js/net/live-api.js")) && /S\.rn\.onHour = facts\.onHour === true;/.test(page) && /if \(r\.onHour\) return \{ ok: false, onHour: true \};/.test(roomSrc), "no lobby offers Wait longer, and the daily race's room refuses one");
+    chk(/if \(!S\.rn\.onHour && rnStartsIn\(\) === 0\) \{/.test(page) && /S\.rn\.loading = S\.api\.getRaceNow\(S\.code\)/.test(page) && /await Promise\.race\(\[S\.rn\.loading, new Promise\(\(r\) => setTimeout\(r, 2500\)\)\]\);/.test(page), "a Race now whose start is due draws no seats, and its race waits for its recordings, two and a half seconds at most");
+    chk(/export const WAIT_MS = 0;/.test(nowSrc) && /export const NOW_COUNTDOWN_MS = 3_500;/.test(lim) && /export const NOW_ARRIVE_MS = 500;/.test(lim) && /export const NOW_EMPTY_MS = 30_000;/.test(lim) && /export const COUNTDOWN_MS = 5_000;/.test(lim), "Race now waits 0 seconds, starts half a second after its person arrives, counts three and a half, and every other race still counts five");
+    chk(/if \(this\.dueNow\(r\)\) await this\.ctx\.storage\.setAlarm\(this\.now\(\) \+ NOW_ARRIVE_MS\);/.test(roomSrc) && /if \(!here\.length && !r\.onHour && this\.now\(\) < r\.startsAt \+ NOW_EMPTY_MS - 50\)/.test(roomSrc) && /typeof r\.startsAt === "number" && !r\.onHour && r\.round === 0 \? NOW_COUNTDOWN_MS : COUNTDOWN_MS/.test(roomSrc), "the room starts a due Race now on its first arrival, waits half a minute for a person on the way, and keeps five seconds for the daily race");
+  }
   /* A visitor's race speaks as a room does, so its recordings are drawn
      dressed too: `look` comes before the seats (RR7 with release 657). */
   {
@@ -1729,9 +1738,10 @@ async function browserHalf() {
           const code = new URL(pN.url()).searchParams.get("live");
           const recs = await apiCall(pN, "GET", `/live/now/${code}`);
           chk(recs.status === 200 && Array.isArray(recs.body.recs) && recs.body.recs.length === 1 && recs.body.board === row.board && recs.body.seed === Number(row.seed), "Race now chose the kept run's text and serves it as the one recording", JSON.stringify({ status: recs.status, board: recs.body && recs.body.board, seed: recs.body && recs.body.seed, recs: recs.body && Array.isArray(recs.body.recs) ? recs.body.recs.length : null, want: [row.board, row.seed] }));
-          await pN.waitForSelector("#tt-lr-seats [data-rec] .live-rec", { timeout: 40000 });
-          const lob = await pN.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, rec: document.querySelector("#tt-lr-seats [data-rec] .live-rec").textContent, line: (document.getElementById("tt-lr-now-line") || {}).textContent, ready: !!document.getElementById("tt-lr-ready") }));
-          chk(lob.title === "Race now" && lob.rec === "Recording" && /^(The race starts in \d+ seconds?\.|The race is starting\.)$/.test(lob.line) && !lob.ready, "Race now opens a lobby with the recording marked, a line counting down, and no Ready", JSON.stringify(lob));
+          /* The quick start (release tba): no list of seats comes and goes
+             before the text. */
+          const sawSeats = await pN.evaluate(() => new Promise((res) => { let saw = false; const t = setInterval(() => { if (document.querySelector("#tt-lr-seats")) saw = true; const st = document.getElementById("tt-stage"); if (st && !st.hidden && document.querySelectorAll("#tt-text .tt-char").length > 0) { clearInterval(t); res(saw); } }, 30); setTimeout(() => { clearInterval(t); res("no text"); }, 40000); }));
+          chk(sawSeats === false && !(await pN.$("#tt-lr-wait")), "Race now goes from the press to the text with no list of seats between, and no Wait longer", String(sawSeats));
           await pN.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && !document.getElementById("tt-stage").hidden, null, { timeout: 40000 });
           await pN.waitForFunction(() => !!document.querySelector("#tt-lr-places .live-rec"), null, { timeout: 20000 });
           chk(true, "it starts by itself, and the place list marks the recording in the race");
