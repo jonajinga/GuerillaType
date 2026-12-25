@@ -10,6 +10,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The gate `fireworks` holds that every shell opens at once in an empty sky.
 - The gate `fireworks-flash` now also holds how near a third may come: at most 0.2 of any part.
 
+## Release 957: the whole airship on a phone (2026-12-25)
+
+- The owner, from a phone, December 25, 2026: "Can't see the air ship in full on mobile". With the keyboard up the stage was 92 px tall and framed the windows, so only the gondola showed.
+- The head bar lies over the sky as plates in the corners (pause at the left, the leg and the score at the right), which gives the stage its 45 px; the mail stands at the right foot and the height at the left, and the place's name is put away there, since a leg's start tells it. "1 more" stands at the stage's foot and takes no row.
+- `frame()` in `games/crew-scene.js` sizes the ship by her whole box with her sack and 20 units for her list, which is half as steep on this stage. The typing dots keep a size that can be seen (`zoom`).
+- The crew gate holds the ship's box inside the stage and clear of every plate at 360, 390, and 430 px, at heights 100, 50, and 15 (9b).
+
+## The welcome's first screen, where nothing links to it (2026-12-25)
+
+- `/welcome/` is the first of eight small releases of a new first page (`plans/home-page.md`, W1). It is built where nothing links to it: it is not indexed and not in the site map. The front page is unchanged, and a visitor notices nothing.
+- It holds a still picture of the village, one line for a newcomer, a line of words that answers the first key, the result, and six pictured links: Learn the keys, Get faster, Read a book, Play a game, Race a friend (Type a story in the build without accounts), and For a child.
+- The typing is a small script in the page, so the site's engine is not loaded, and a run here is not kept yet. With scripts off, the words, the picture, and the links are all there. For one second after a line ends no key does anything.
+- The gate `welcome` holds it: the first key with every script held back, the first paint, the words, the shift, the bytes, and the scripts beside those of `/` and `/about/` on a slowed phone, the time from a key to the screen, the words on the first screen, and motion off.
+
 ## Release 956: the test comes first (2026-12-25)
 
 - The owner's yes to the quality review's question: no announcement is shown until a run has been finished in this browser, so the first thing a newcomer meets is the test. It is read from the kept text before the first paint, so nothing moves.
@@ -21,8 +35,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - First keys: with no name, Letters asks for A, B, and C, which stand on the keys that were blank.
 - Search: "teacher", "school", "pupils", and the like bring Classes, with accounts, and "kids" and "child" bring First keys.
 - The tour's first step on a phone named buttons that are not on its screen.
-- From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. "Black-footed ferrets" has its hyphen, and the crew's table names its first column Name.
+- From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. The ferrets of Coming to Light are ferrets alone, since their hyphen is no plain key, and the crew's table names its first column Name.
 - From the same look: the hearts by each name in Boss raid were outlines though all were kept; "attributed to" had a capital in mid-line in Coming to Light, and the mark after its source could stand alone on a line; a check in Programs lay against the 4 of REPEAT 4; three lines on Together had no period. The welcome in the inbox told a person there to open the inbox, and lacked a comma; release 923 claimed for every screen what is true of a phone.
+- Camps, classes, and families at /together/ were each read twice when the account's answer came late, since the answer arrives both as a change and as the end of the start. Each person's groups are now read once. `your-groups` caught it one run in four.
 
 ## Release 954: the camp's oak on a phone (2026-12-25)
 

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GuerillaType: typing tests, lessons, books, and games</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.className="js";(function(){var h=location.hash.slice(1);if(/^(returning|child|accounts-off|motion-off|line|class)$/.test(h))document.documentElement.setAttribute("data-state",h)})();</script>
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+:root{--fs-typing:clamp(1.4rem,1.1rem + 1.4vw,2.25rem)}
+body{overflow-x:clip}
+[hidden]{display:none!important}
+.ink,.pupil,.band{fill:var(--fg-0)}
+.paper,.glint,.band-line{fill:var(--mark-paper,var(--bg-0))}
+
+/* Header: the mark and the name; a phone shows the mark alone, as the site does. */
+.gt-head__name svg{width:1.75rem;height:1.75rem}
+.gt-head__name{min-height:var(--tap);min-width:var(--tap)}
+.headlink{margin-left:auto;width:var(--tap);height:var(--tap);display:grid;place-items:center;border-radius:var(--radius);color:var(--fg-1)}
+.headlink:hover{background:var(--bg-1);color:var(--fg-0)}
+.headlink svg{width:20px;height:20px;fill:currentColor}
+@media (max-width:767.98px){.gt-head__name span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* The first screen is one composed thing and fills the window: the spare
+   room goes mostly to the doors and under them. */
+.first{display:flex;flex-direction:column;min-height:calc(100vh - 3.25rem);min-height:calc(100svh - 3.25rem)}
+.first>*{width:100%;flex:none}
+.first>.air{flex:1 1 0;max-height:3rem}
+.first>.floor{flex:2 1 0;min-height:1rem}
+
+/* The scene: its size is set from the first paint, with a still picture of
+   the village in it until the painting is ready, and with scripts off. */
+.stage{--sh:44vh;--sh:44svh;--sm:15rem;position:relative;height:var(--sh);min-height:var(--sm);overflow:hidden;isolation:isolate}
+.art{position:absolute;inset:0;background:#8ea2c8 url(w/img/still-wide.webp) 50% 100%/cover}
+.art canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+@media (max-width:767.98px){.stage{--sh:34vh;--sh:34svh;--sm:13.5rem}.art{background-image:url(w/img/still-narrow.webp)}}
+.pause{position:absolute;top:.75rem;right:.75rem;z-index:4;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(17,17,17,.46);color:#fff;cursor:pointer}
+.pause:hover{background:rgba(17,17,17,.8)}
+.pause svg{width:20px;height:20px}
+
+/* The words to type. */
+.newcomer{margin:1.125rem auto -.375rem;padding:0 var(--gutter);text-align:center;color:var(--fg-2);font:1.0625rem/1.4 var(--font-sans)}
+.say{--lines:2;position:relative;max-width:calc(46rem + 2 * var(--gutter));height:calc(var(--lines) * 1.6em);margin:clamp(1rem,3.2vh,2rem) auto 0;padding:0 var(--gutter);font-size:var(--fs-typing)}
+@media (max-width:767.98px){.say{--lines:3;margin-top:.875rem}}
+.say .gt-typer{font-size:calc(1em * var(--fit,1));margin:0;text-align:center}
+.say .gt-line{justify-content:center}
+.say .gt-ch{opacity:.8}
+.say .gt-ch.is-right,.say .gt-ch.is-wrong{opacity:1}
+.say.is-result .gt-line{visibility:hidden}
+/* The result shares the words' room and, with larger text, makes it taller. */
+.say.is-result{display:grid;height:auto;min-height:calc(var(--lines) * 1.6em)}
+.say.is-result>.gt-typer,.say.is-result>.result{grid-area:1/1;min-width:0}
+.say.is-result>.result{position:relative;inset:auto;z-index:1}
+/* The ring round the words, when the keyboard has put the focus there. */
+.say .gt-typer.kb-ring{outline:2px solid var(--focus);outline-offset:6px;border-radius:var(--radius)}
+
+/* The first letter, drawn as a key: "press this", with no word. Its room is
+   kept from the first paint, so no letter moves when it goes down. */
+.say .is-cap .gt-word:first-child .gt-ch:first-child{display:inline-block;margin:0 .1em;isolation:isolate}
+.say .is-cap .gt-word:first-child .gt-ch:first-child::before{content:"";position:absolute;z-index:-1;left:50%;top:.09em;width:.84em;height:1.34em;margin-left:-.42em;border:1px solid var(--rule);border-radius:.18em;background:var(--bg-2);box-shadow:0 3px 0 var(--rule);animation:none}
+.say .is-cap:not(.is-going) .gt-word:first-child .gt-ch:first-child{color:var(--fg-0);opacity:1;animation:bob 2s ease-in-out infinite}
+.say .is-cap.is-going .gt-word:first-child .gt-ch:first-child::before{opacity:0;transform:translateY(3px);box-shadow:none;transition:opacity 220ms 60ms,transform 80ms,box-shadow 80ms}
+@keyframes bob{0%,55%,100%{transform:translateY(0)}75%{transform:translateY(-2px)}}
+
+.result{position:absolute;inset:0 var(--gutter);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;font-size:1rem}
+.result p{margin:0;display:flex;flex-wrap:wrap;justify-content:center;text-align:center;gap:0 1.5rem;font-size:clamp(1.375rem,1rem + 1.4vw,1.875rem);font-weight:700;letter-spacing:-.01em;line-height:1.25;font-variant-numeric:tabular-nums}
+
+/* The quiet line under the text: the touch hint, or a room's two ways. */
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 1rem;max-width:calc(46rem + 2 * var(--gutter));min-height:2.75rem;margin:.125rem auto 0;padding:0 var(--gutter)}
+.foot.in-room{justify-content:space-between}
+.foot a{display:inline-flex;align-items:center;min-height:var(--tap);font-size:.9375rem;color:var(--fg-1);text-underline-offset:3px}
+.foot .btn{font-size:.9375rem;margin-right:-.75rem;padding:0 .75rem}
+@media (hover:none){.foot .btn--quiet:hover,.shelflink .btn:hover,.close .btn:hover{background:transparent}}
+.hint{display:none;align-items:center;gap:.375rem;margin:0;color:var(--fg-2);font-size:.9375rem}
+.hint svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){.js .hint{display:flex}}
+.js body.touched .hint,.js .foot.in-room .hint,.js .say.is-result + .foot .hint{display:none}
+
+/* The doors: quieter than the text, and clear to read. */
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,112px));justify-content:center;gap:.75rem .625rem;margin:.25rem auto 0;padding:0 var(--gutter) .5rem;transition:opacity .2s}
+@media (min-width:768px){.doors{grid-template-columns:repeat(6,minmax(0,132px));gap:1.75rem;max-width:calc(62rem + 2 * var(--gutter));margin-top:clamp(.25rem,2vh,1.25rem)}}
+body.going .doors,body.going .whom{opacity:.25}
+body.going .doors:focus-within,body.going .whom:focus-within{opacity:1}
+/* A quiet way in for a parent and a teacher. */
+.whom{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;margin:0 auto;padding:0 var(--gutter);font-size:.8125rem;transition:opacity .2s}
+.whom a{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);color:var(--fg-2);text-underline-offset:3px}
+.door{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.4rem;width:100%;margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:500 .9375rem/1.3 var(--font-sans);text-align:center;text-decoration:none;cursor:pointer;border-radius:8px}
+.door__pic{position:relative;display:block;width:100%;aspect-ratio:104/70;overflow:hidden;border:1px solid var(--sep);border-radius:8px;background:var(--bg-1);box-shadow:0 3px 0 var(--sep);--mark-paper:var(--bg-1);transition:transform 80ms,box-shadow 80ms}
+.door:hover{color:var(--fg-0)}
+.door:hover .door__pic{border-color:var(--rule)}
+.door[aria-pressed="true"]{color:var(--fg-0);font-weight:700}
+.door[aria-pressed="true"] .door__pic,.door:active .door__pic{transform:translateY(3px);box-shadow:none}
+.door[aria-pressed="true"] .door__pic{border:2px solid var(--fg-0)}
+.door__pic>svg,.door__pic>img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.door__pic img.still{object-fit:cover}
+.door__pic img.race{transform:scale(1.9);transform-origin:27% 78%}
+.door__pic .child-mark{inset:7% 0 0;height:93%}
+.fan{position:absolute;inset:0}
+.fan img{position:absolute;width:34%;height:auto;top:14%;border-radius:2px;box-shadow:0 0 0 1px var(--sep)}
+.fan img:nth-child(1){left:10%;transform:rotate(-9deg);transform-origin:50% 100%}
+.fan img:nth-child(3){right:10%;transform:rotate(9deg);transform-origin:50% 100%}
+.fan img:nth-child(2){left:33%;top:10%;z-index:1}
+.door__tag{position:absolute;left:50%;top:5px;transform:translateX(-50%);z-index:2;padding:.25rem .5rem;border-radius:999px;background:var(--fg-0);color:var(--bg-0);box-shadow:0 0 0 2px var(--bg-0);font:700 .8125rem/1 var(--font-sans);white-space:nowrap}
+.k-cap{fill:var(--bg-0);stroke:var(--rule);stroke-width:1}
+.k-side{fill:var(--rule)}.k-ink{fill:var(--fg-0)}
+.k-bump{stroke:var(--bg-0);stroke-width:1.5;stroke-linecap:round;fill:none}
+.c-grid{stroke:var(--sep);stroke-width:1;fill:none}
+.c-line{stroke:var(--fg-0);stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.c-dot{fill:var(--fg-0)}
+.c-last{fill:var(--bg-1);stroke:var(--fg-0);stroke-width:3}
+.th-dark,.only-dark{display:none!important}
+:root[data-theme="dark"] .th-dark,:root[data-theme="dark"] .only-dark{display:block!important}
+:root[data-theme="dark"] .th-light,:root[data-theme="dark"] .only-light{display:none!important}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .th-dark,:root:not([data-theme="light"]) .only-dark{display:block!important}
+  :root:not([data-theme="light"]) .th-light,:root:not([data-theme="light"]) .only-light{display:none!important}
+}
+/* Which doors stand, before any script has set them. */
+[data-door="story"],[data-door="class"]{display:none}
+[data-state~="accounts-off"] [data-door="story"],[data-state~="child"] [data-door="story"]{display:flex}
+[data-state~="class"]:not([data-state~="accounts-off"]) [data-door="class"]{display:flex}
+[data-state~="class"]:not([data-state~="accounts-off"]) [data-door="faster"]{display:none}
+[data-state~="accounts-off"] [data-accounts],[data-state~="child"] [data-door="race"],[data-state~="child"] [data-accounts],[data-state~="child"] [data-child-away]{display:none!important}
+
+/* A room fills the scene's own box. */
+.room{position:absolute;inset:0;z-index:2;overflow:hidden;container-type:size;background:var(--bg-1);animation:in .25s ease-out}
+@keyframes in{from{opacity:0}}
+.speed{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem}
+.speed__n{font-family:var(--font-typing);font-size:clamp(3rem,26cqh,6.5rem);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed__n small{font-size:.3em;margin-left:.1em;color:var(--fg-2)}
+.speed svg{width:min(70cqw,40rem);height:22cqh;overflow:visible}
+.speed .base{stroke:var(--sep);stroke-width:1}
+.speed .run{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.kbd{position:absolute;inset:0;width:100%;height:100%;max-width:none;padding:4cqh 2cqw}
+.kbd .side{fill:var(--rule);opacity:.45}
+.kbd .cap{fill:var(--bg-0)}
+.kbd .k text{fill:var(--fg-1);font:500 .4px var(--font-typing);text-anchor:middle}
+.kbd .k.home .cap{fill:var(--bg-3)}
+.kbd .k.home text{fill:var(--fg-0)}
+.kbd .bump{stroke:var(--fg-0);stroke-width:.07;stroke-linecap:round}
+.kbd .top{transition:transform 60ms}
+.kbd .k.next .top{transform:translateY(-.13px)}
+.kbd .k.next .cap{fill:var(--fg-0)}
+.kbd .k.next .side{opacity:1}
+.kbd .k.next text{fill:var(--bg-0)}
+.kbd .k.next .bump{stroke:var(--bg-0)}
+.kbd .k.down .top{transform:translateY(.11px)}
+/* The book room is in the flow, so that larger text makes it taller. */
+.stage.has-book{height:auto;min-height:max(var(--sh),var(--sm))}
+.room.book-room{--h:max(var(--sh),var(--sm));position:relative;display:flex;flex-direction:column;justify-content:center;min-height:var(--h);container-type:inline-size}
+.page{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.75rem clamp(1rem,5cqw,3.5rem);padding:.5rem 1rem}
+.page img{height:min(var(--h) * .8,22rem,60vw);width:auto;aspect-ratio:2/3;flex:none;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.page__body{flex:1 1 9rem;min-width:0;max-width:30rem;font-family:var(--font-serif)}
+@media (min-width:768px){.page__body{flex:0 1 auto}}
+.page__title{margin:0;font-style:italic;font-size:clamp(1.125rem,var(--h) * .07,1.75rem);line-height:1.2}
+.page__by{margin:.15rem 0 clamp(.5rem,var(--h) * .06,1.5rem);color:var(--fg-2);font-size:clamp(.9375rem,var(--h) * .05,1.125rem)}
+.page__text{margin:0;color:var(--fg-0);font-size:clamp(1.125rem,var(--h) * .085,2rem);line-height:1.3}
+.page__text.is-long{font-size:clamp(1rem,var(--h) * .06,1.5rem)}
+.race-room img.fill{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:28% 100%}
+.track{position:absolute;left:0;right:0;bottom:0;height:28px;background:rgba(17,17,17,.55)}
+.track__line{position:absolute;left:16px;right:16px;top:13px;height:2px;background:#F4EFE2}
+.track__line::before,.track__line::after{content:"";position:absolute;top:-6px;width:2px;height:14px;background:#F4EFE2}
+.track__line::before{left:0}.track__line::after{right:0}
+.marker{position:absolute;left:0;top:3px;width:22px;height:22px;margin-left:5px;border-radius:50%;border:2px solid #F4EFE2;transition:transform 120ms linear}
+.marker--you{z-index:2;background:#fff;--fg-0:#111;--mark-paper:#fff}
+.marker--you svg{width:100%;height:100%}
+.marker--rival{background:#6B6B70}
+.story-room,.story{position:absolute;inset:0}
+.story-room{background:linear-gradient(#BFE0DA 0 63%,#E0BF78 63%)}
+.story svg{width:100%;height:100%;max-width:none}
+
+/* Below the first screen. */
+.below{padding-top:clamp(3rem,10vh,6rem)}
+h2{margin:0 0 .25rem;font-size:1.75rem;line-height:1.2;letter-spacing:-.015em}
+.shelfhead{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+.shelfhead p{margin:0;color:var(--fg-1);font-size:1.0625rem}
+.arrows{display:none;gap:.5rem}
+@media (min-width:768px){.js .arrows{display:flex}}
+.arrow{width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:var(--radius);background:var(--bg-2);color:var(--fg-0);cursor:pointer}
+.arrow:hover{background:var(--bg-3)}
+.arrow:disabled{opacity:.35;cursor:default}
+.arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shelf{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 3px 6px;margin:0 -3px;scroll-padding:0 3px}
+.shelf::-webkit-scrollbar{display:none}
+.book{flex:0 0 clamp((100% - 2rem) / 3,(1rem - 16px) * 999,(100% - 1rem) / 2);min-width:0;display:block;padding:0;border:0;background:none;border-radius:4px;scroll-snap-align:start;cursor:pointer}
+@media (min-width:768px){.book{flex-basis:clamp((100% - 5rem) / 6,(1rem - 16px) * 999,(100% - 2rem) / 3)}}
+.book img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px var(--sep),0 3px 0 var(--sep);transition:transform .15s}
+.book{text-align:left;color:inherit;text-decoration:none;align-self:flex-start}
+.book span{display:block;margin-top:.625rem;font:italic .9375rem/1.3 var(--font-serif)}
+.book:hover img{transform:translateY(-2px)}
+.shelflink{margin:.75rem 0 0 -1rem}
+.shelflink .btn,.close .btn{text-decoration:underline;text-underline-offset:.2em;font-size:.9375rem}
+.dir{margin-top:5rem}
+.dir h2{margin-bottom:1.5rem}
+.dir__cols{columns:1;column-gap:3rem}
+@media (min-width:900px){.dir__cols{columns:3}}
+.dir section{break-inside:avoid;margin:0 0 2rem}
+.dir h3{margin:0;padding-bottom:.4rem;border-bottom:2px solid var(--fg-0);color:var(--fg-2);font-size:.875rem;font-weight:600}
+.dir ul{margin:0;padding:0;list-style:none}
+.dir li a{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;min-height:3rem;padding:.6rem 0 .5rem;border-bottom:1px solid var(--sep);font-size:1.25rem;line-height:1.3;text-decoration:none}
+.dir li a:hover{border-bottom-color:var(--fg-0);background:var(--bg-1)}
+.dir li a span+span{color:var(--fg-1);font:1rem var(--font-typing);font-variant-numeric:tabular-nums;white-space:nowrap}
+.close{display:flex;flex-direction:column;align-items:center;gap:1rem;margin:3rem 0 3.5rem;text-align:center}
+.close svg{width:96px;height:96px}
+.close p{margin:0;font-size:1.125rem;text-wrap:balance}
+.camp img{display:block;width:100%;max-width:none;height:clamp(230px,34vw,520px);object-fit:cover;object-position:56% 78%}
+
+/* The returning person: the quiet test, as the site has it. */
+.modebar{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;max-width:var(--max);margin:2.25rem auto 0;padding:0 var(--gutter)}
+.modebar .time{margin-right:.75rem;padding-right:.75rem;border-right:1px solid var(--sep);font-weight:600;font-size:.9375rem;color:var(--fg-1)}
+.modebar button{min-width:var(--tap);height:var(--tap);border:1px solid transparent;border-radius:var(--radius);background:none;color:var(--fg-2);font:600 .9375rem var(--font-sans);cursor:pointer}
+.modebar button[aria-pressed="true"]{border-color:var(--sep);box-shadow:0 1px 0 var(--sep);color:var(--fg-0)}
+[data-state~="returning"] [data-welcome]{display:none!important}
+html:not([data-state~="returning"]) [data-return]{display:none!important}
+[data-state~="returning"] .say{--lines:3;max-width:var(--max);height:auto;min-height:calc(3 * 1.6em);margin-top:2.5rem;font-size:clamp(1.4rem,1.1rem + 1vw,2rem)}
+[data-state~="returning"] .say .gt-line{justify-content:flex-start}
+[data-state~="returning"] .say .gt-typer{text-align:left}
+[data-state~="returning"] .foot{max-width:var(--max);margin-top:.5rem;justify-content:flex-start}
+@media (pointer:fine){[data-state~="returning"] .foot{display:none}}
+.resume{max-width:var(--max);margin:1.25rem auto 0;padding:0 var(--gutter)}
+.resume a{display:inline-flex;align-items:center;gap:.25rem;min-height:var(--tap);color:var(--fg-1);font-size:.9375rem;text-underline-offset:3px}
+.resume svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-state~="returning"] .say.is-result ~ .resume{visibility:hidden}
+[data-state~="returning"] body{min-height:100svh}
+
+[data-state~="motion-off"] *,[data-state~="motion-off"] *::before,[data-state~="motion-off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+[data-board]{margin-top:0}
+[data-board] button[aria-pressed="true"]{background:var(--fg-2);color:var(--bg-0)}
+</style>
+<noscript><style>.arrows,.pause,.totext,[data-board]{display:none!important}.gt-typer{margin:0;text-align:center}</style></noscript>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 512 512"><g >
+    <path class="ink" fill-rule="evenodd" d="M191.25,162.31 C204.75,160.02 218.25,157.68 231.75,155.38 C239.63,154.03 248.58,155.56 255.38,151.38 C262.26,147.14 266.99,139.5 270,131.98 C272.66,125.32 275.36,118.66 278.01,112 C284,97.06 291.02,81.58 302.76,70.6 C310.01,63.81 321.39,62.41 331.29,62.14 C338.04,61.96 344.56,65.69 350.33,69.21 C356.58,73.03 361.76,78.43 366.75,83.79 C375.03,92.74 385.74,100.57 390.02,112 C392,117.36 396,128.02 396,128.02 C396,128.02 400.1,131.22 401.67,133.24 C403.29,135.27 405.23,137.43 405.5,139.99 C405.81,143.32 406.17,146.65 406.49,149.98 C406.98,155.33 407.52,160.64 408.02,166 C408.87,175.09 415.31,183.37 415.04,192.51 C414.72,202.72 411.84,213.34 406.31,221.94 C401.18,229.86 393.12,236.29 384.39,239.89 C375.3,243.63 355.01,243 355.01,243 L354.02,247.99 C354.02,247.99 382.95,259.33 392.67,270.67 C402.3,281.92 409.01,297.18 409.01,311.98 C409.01,348.66 409.01,385.33 409.01,422.01 C409.01,429.12 406.98,436.86 402.35,442.26 C398.25,447.07 391.37,450 385.02,450 C375.35,450 365.67,450 356,450 C351.86,450 347.31,448.42 344.39,445.5 C341.51,442.62 340.02,438.12 340.02,434.02 C340.02,431.68 340.02,429.34 340.02,427 C340.02,424.93 341.42,422.81 343.13,421.69 C345.38,420.25 351,419.98 351,419.98 L323.01,386.01 L251.01,386.01 L251.01,423.99 C251.01,423.99 259.34,425.25 263.07,427.05 C266.49,428.71 270.04,430.87 272.07,434.11 C274.09,437.35 275.94,441.76 274.59,445.31 C273.42,448.38 269.24,450 266,450 C248.67,450 231.34,450 214.02,450 C211.01,450 207.81,448.69 205.61,446.62 C203.22,444.42 202.14,441.04 201.02,437.98 C200.03,435.33 199.26,432.58 198,430.02 C191.34,416.34 178.02,389.02 178.02,389.02 L153,423.99 C153,423.99 160.88,426.24 163.62,428.98 C166.5,431.86 169.02,435.91 169.02,440.01 C169.02,443.34 169.02,450 169.02,450 C169.02,450 139.01,450 124.02,450 C117.36,450 110.12,447.34 105.39,442.62 C100.67,437.89 98.01,430.65 98.01,423.99 C98.01,357.97 98.01,292 98.01,225.99 C98.01,218.88 98.82,211.41 101.79,204.93 C104.35,199.3 108.81,194.4 113.98,191.02 C124.65,184 135.32,177.03 145.98,170.01 C158.76,161.59 176.18,164.88 191.25,162.31 Z M142.02,373.99 C142.02,373.99 138.02,381.33 135.99,385.02 C129.11,397.62 120.02,425.02 120.02,425.02 C120.02,425.02 122.36,429.07 124.38,429.25 C126.54,429.48 128.83,427.86 130.01,426.01 C138.69,412.33 156.02,385.02 156.02,385.02 C156.02,385.02 151.16,381.6 148.82,379.75 C146.48,377.91 142.02,373.99 142.02,373.99 Z M365,373.99 C365,373.99 361.35,378.13 359.24,379.89 C356.99,381.82 351.99,385.02 351.99,385.02 C351.99,385.02 370.67,413.01 379.98,427 C381.11,428.71 383.49,430.24 385.52,429.79 C387.45,429.39 388.98,425.02 388.98,425.02 C388.98,425.02 374.36,392.35 367.02,376.02 C366.84,375.56 366.35,375.34 365.99,374.98 C365.67,374.67 365,373.99 365,373.99 Z" />
+    <path class="paper" d="M315,140.98 C315,140.98 312.16,138.55 310.46,137.92 C309.33,137.52 307.84,137.43 306.81,138.01 C305.37,138.82 303.8,140.17 303.66,141.83 C303.16,147.23 305.01,157.99 305.01,157.99 C305.01,157.99 299.07,152.86 298.17,149.26 C297,144.63 296.19,138.69 299.16,134.91 C301.77,131.62 307.58,130.95 311.49,132.43 C314.37,133.56 315,140.98 315,140.98 Z" />
+  </g>
+
+  <g id="bandana">
+    <path id="tail-upper" class="band" d="M280.98,110.02 C280.98,110.02 259.88,111.55 251.46,106.29 C243.32,101.2 235.98,81.99 235.98,81.99 C235.98,81.99 254.16,86.49 262.66,90.35 C266.85,92.25 270.27,95.62 273.42,99 C276.44,102.24 280.98,110.02 280.98,110.02 Z" />
+    <path id="tail-lower" class="band" d="M280.98,112.99 C280.98,112.99 268.16,127.75 259.7,132.12 C254.88,134.64 248.76,133.29 243.36,132.48 C239.63,131.89 233.01,128.02 233.01,128.02 C233.01,128.02 243.68,120.01 248.99,116.01 C252.72,113.22 258.12,113.85 262.76,113.4 C268.78,112.81 280.98,112.99 280.98,112.99 Z" />
+    <path id="band" class="band" d="M277.88,108.13 C282.06,105.39 287.01,103.5 292.01,103 C318.69,100.35 345.33,97.65 372.02,94.99 C374.54,94.72 376.97,96.34 378.99,97.87 C381.11,99.45 382.86,101.6 383.99,103.99 C387.31,111.01 394.02,125.01 394.02,125.01 C394.02,125.01 369.36,120.96 356.94,120.01 C338,118.62 318.96,119.02 300.02,117.98 C294.03,117.67 288,117.31 282.02,117 C279.72,116.86 276.98,115.69 275.99,113.58 C275.17,111.82 276.26,109.21 277.88,108.13 Z" />
+    <path id="band-line" class="band-line" d="M300.02,106.02 L373.01,98.01 L383,121 C383,121 361.08,117.67 350.01,117 C336.69,116.14 310.01,114.52 310.01,114.52 L345.02,111.51 C345.02,111.51 335.07,108.9 329.99,108.49 C320,107.68 300.02,106.02 300.02,106.02 Z" />
+  </g>
+
+  <g id="face">
+    <path id="brow" class="paper" d="M337.01,155.02 C337.01,155.02 336.74,146.11 338.54,142.2 C340.92,136.98 344.12,131.39 349.11,128.65 C353.3,126.36 358.83,127.17 363.42,128.47 C368.82,130.05 378,137.02 378,137.02 C378,137.02 384.3,135.54 387.54,135.54 C390.42,135.54 396,137.02 396,137.02 C396,137.02 397.4,140.94 397.76,143.01 C398.07,144.98 397.98,148.99 397.98,148.99 L392,144.98 C392,144.98 389.25,146.2 387.99,147.01 C387,147.69 385.02,148.99 385.02,148.99 L382.01,147.01 L378,148.99 C378,148.99 375.35,147.69 374,147.01 C367.61,143.82 360.36,141.43 353.21,141.66 C348.89,141.79 345.24,145.3 341.91,148.05 C339.71,149.85 337.01,155.02 337.01,155.02 Z" />
+    <path id="cheek" class="paper" d="M333,164.02 C333,164.02 342.45,160.78 347.4,160.38 C353.7,159.83 366.3,161.27 366.3,161.27 C366.3,161.27 362.75,162.45 360.9,162.85 C359.28,163.21 356,163.52 356,163.52 C356,163.52 349.11,163.66 345.65,163.75 C341.42,163.84 333,164.02 333,164.02 Z" />
+    <path id="muzzle" class="paper" d="M339.35,173.29 C344.07,168.52 356,162 356,162 C356,162 361.31,161.19 364.01,161.01 C368.69,160.69 378,160.02 378,160.02 L383.99,163.48 C383.99,163.48 387.95,162 390.02,162 C392.36,162 396.99,162 396.99,162 C396.99,162 399.51,165.69 400.14,167.76 C400.86,170.1 401,175 401,175 C401,175 405.68,183.46 405.72,188.09 C405.81,195.21 405.18,202.95 401.45,208.98 C396.72,216.67 389.79,223.78 381.51,227.38 C375.21,230.13 367.47,228.73 360.95,226.62 C354.96,224.64 349.83,220.23 345.51,215.64 C341.55,211.41 338.81,206.09 336.65,200.74 C335.25,197.32 335.25,193.5 335.03,189.85 C334.89,187.51 334.89,185.08 335.48,182.79 C336.33,179.5 336.96,175.72 339.35,173.29 Z" />
+    <path id="eye" class="paper" d="M382.73,158.35 C382.73,158.35 385.61,154.12 387.68,152.73 C389.43,151.51 391.64,150.97 393.75,150.79 C395.06,150.66 397.58,151.87 397.58,151.87 C397.58,151.87 395.96,155.47 394.43,156.64 C392.72,157.95 390.47,158.57 388.35,158.89 C386.51,159.16 382.73,158.35 382.73,158.35 Z" />
+    <path id="iris" class="ink" d="M389.84,154.75 A2.79,2.79 0 1 0 395.42,154.75 A2.79,2.79 0 1 0 389.84,154.75 Z" />
+    <path id="pupil" class="pupil" d="M391.51,154.88 A1.34,1.34 0 1 0 394.18,154.88 A1.34,1.34 0 1 0 391.51,154.88 Z" />
+    <path id="glint" class="glint" d="M390.38,153.67 A1.17,1.17 0 1 0 392.72,153.67 A1.17,1.17 0 1 0 390.38,153.67 Z" />
+    <path id="nose" class="ink" d="M365.99,157.99 L370.98,160.02 C370.98,160.02 369.05,166.09 369.41,169.2 C369.77,172.35 373.01,178.02 373.01,178.02 L368.01,178.02 C368.01,178.02 363.6,171.67 363.24,167.98 C362.88,164.56 365.99,157.99 365.99,157.99 Z" />
+    <path id="nostril-left" class="ink" d="M374,166.99 C374.18,165.64 376.38,165.28 377.73,165.37 C379.62,165.46 381.6,166.18 383,167.49 C384.35,168.75 385.61,170.68 385.38,172.53 C385.25,173.74 383.45,174.42 382.23,174.28 C380.25,174.06 378.41,172.93 376.92,171.63 C375.57,170.41 373.77,168.79 374,166.99 Z" />
+    <path id="nostril-right" class="ink" d="M390.02,169.02 C389.93,167.76 391.23,166.41 392.45,166.09 C394.02,165.69 395.87,166.32 397.22,167.22 C398.56,168.12 399.47,169.6 400.01,171.13 C400.46,172.35 400.01,175 400.01,175 C400.01,175 398.97,174.69 398.43,174.51 C396.59,173.92 394.47,173.83 392.85,172.75 C391.55,171.9 390.11,170.59 390.02,169.02 Z" />
+    <path id="crease" class="ink" d="M388.98,180 L391.5,180 L395.01,189.99 L392.99,189.99 L388.98,180 Z" />
+    <path id="smile" class="ink" d="M342,187.02 C342,187.02 344.03,182.16 345.69,180.13 C347.36,178.11 351.81,175.09 351.81,175.09 L355.14,177.07 C355.14,177.07 351.09,181.57 352.08,183.82 C353.52,187.11 357.71,188.46 360.9,190.12 C364.59,192.01 368.51,193.72 372.6,194.35 C377.64,195.16 382.86,195.16 387.9,194.35 C394.16,193.36 406.13,189.04 406.13,189.04 L407.97,194.08 C407.97,194.08 395.96,198.36 389.7,199.39 C383.76,200.38 377.64,201.01 371.7,200.2 C366.48,199.48 361.44,197.46 356.85,194.89 C353.93,193.27 352.62,189.45 349.65,187.87 C347.4,186.66 342,187.02 342,187.02 Z" />
+    <path id="lip" class="ink" d="M372.02,207.49 C372.02,207.49 382.91,205.65 388.31,204.48 C392.9,203.49 401.99,201.01 401.99,201.01 C401.99,201.01 393.66,207.04 388.8,208.08 C383.31,209.25 372.02,207.49 372.02,207.49 Z" />
+    <path id="eye-far" class="paper" d="M356.18,158.03 C356.18,158.03 358.8,154.19 360.68,152.92 C362.28,151.81 364.28,151.32 366.2,151.16 C367.39,151.04 369.68,152.14 369.68,152.14 C369.68,152.14 368.21,155.41 366.82,156.48 C365.27,157.67 363.22,158.23 361.29,158.52 C359.62,158.77 356.18,158.03 356.18,158.03 Z" />
+    <path id="iris-far" class="ink" d="M362.65,154.76 A2.54,2.54 0 1 0 367.72,154.76 A2.54,2.54 0 1 0 362.65,154.76 Z" />
+    <path id="pupil-far" class="pupil" d="M364.17,154.88 A1.22,1.22 0 1 0 366.59,154.88 A1.22,1.22 0 1 0 364.17,154.88 Z" />
+    <path id="glint-far" class="glint" d="M363.14,153.78 A1.06,1.06 0 1 0 365.27,153.78 A1.06,1.06 0 1 0 363.14,153.78 Z" />
+  </g>
+
+  <g id="keyboard">
+    <path class="paper" d="M149,202 C149,192.6,156.6,185,166,185 H250 C289,186,323.5,215,323.5,242 Q323.5,249,316.5,249 H269 A5,5 0 0 0 264,254 V284 A5,5 0 0 0 269,289 H349 A10,10 0 0 1 359,299 V354 C359,363.4,351.4,371,342,371 H166 C156.6,371,149,363.4,149,354 Z" />
+    <path class="ink" d="M323.5,242 Q323.5,249 316.5,249 H269 A5,5 0 0 0 264,254 V284 A5,5 0 0 0 269,289 H349 A10,10 0 0 1 359,299 V250 H323.5 Z" />
+    <g class="ink">
+      <rect x="160" y="214" width="24" height="24" rx="3" />
+      <rect x="195" y="214" width="24" height="24" rx="3" />
+      <rect x="230" y="214" width="24" height="24" rx="3" />
+      <rect x="266" y="214" width="24" height="24" rx="3" />
+      <rect x="160" y="249" width="38" height="24" rx="3" />
+      <rect x="210" y="249" width="24" height="24" rx="3" />
+      <rect x="160" y="284" width="57" height="24" rx="3" />
+      <rect x="228" y="284" width="32" height="24" rx="3" />
+      <rect x="160" y="319" width="24" height="24" rx="3" />
+      <rect x="195" y="318" width="119" height="25" rx="3" />
+    </g>
+  </g>
+</symbol></svg>
+
+<header class="gt-head">
+  <a class="gt-head__name" href="/"><svg aria-hidden="true" viewBox="0 0 512 512"><use href="#mark"/></svg><span>GuerillaType</span></a>
+  <a class="headlink" href="#all" aria-label="Everything here" data-welcome><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></a>
+</header>
+
+<main>
+<div class="first">
+  <h1 class="sr-only">GuerillaType: typing tests, lessons, books, and games</h1>
+
+  <div class="stage" id="stage" data-welcome>
+    <div class="art" id="art" role="img" aria-label="A snow village in the late afternoon"><canvas id="cv-scene" aria-hidden="true"></canvas><canvas id="cv-fx" aria-hidden="true"></canvas></div>
+    <button class="pause" id="pause" type="button" aria-label="Pause the scene" hidden><svg id="i-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="4.5" y="3" width="3.8" height="14" rx="1.2"/><rect x="11.7" y="3" width="3.8" height="14" rx="1.2"/></svg><svg id="i-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" hidden><path d="M5.5 3.9c0-.9 1-1.4 1.7-1l9 6.1c.7.5.7 1.5 0 2l-9 6.1c-.7.500-1.700 0-1.700-.9z"/></svg></button>
+  </div>
+
+  <div class="modebar" data-return hidden aria-label="Test settings" role="group"><span class="time">Time</span><button type="button">15</button><button type="button" aria-pressed="true">30</button><button type="button">60</button><button type="button">120</button></div>
+
+  <p class="newcomer" id="newcomer" hidden>Type this. Everything here is free.</p>
+
+  <div class="say" id="say">
+    <div id="typer" class="gt-typer" data-lit>each word you type lights the village as the day turns to night</div>
+    <script>
+    (function(){
+      var el=document.getElementById("typer"),back=/returning/.test(document.documentElement.getAttribute("data-state")||""),W=window.W={};
+      W.FIRST=el.textContent;
+      W.RET=matchMedia("(max-width:767.98px)").matches?"helping given won garden species modern certain put helps first president felt":"helping given won garden species modern certain put helps first president felt exactly course without alone dead large reached used university little";
+      el.textContent="";
+      W.typer=GTSketch.typer(el,{text:back?W.RET:W.FIRST,onStart:function(){W.start&&W.start()},onKey:function(k){W.key&&W.key(k)},onWord:function(i,w){W.word&&W.word(i,w)},onDone:function(r){W.done&&W.done(r)}});
+      el.querySelector(".gt-field").setAttribute("aria-describedby","sayit");
+      if(!back)el.classList.add("is-cap");
+    })();
+    </script>
+    <div class="result" id="result" hidden>
+      <p><span><span id="wpm">0</span> wpm</span><span><span id="acc">0%</span> accuracy</span></p>
+      <button class="btn btn--primary btn--key" id="again" type="button">Type another line</button>
+    </div>
+  </div>
+  <p class="sr-only" id="sayit" aria-live="polite" data-lit></p>
+  <p class="sr-only" id="status" role="status"></p>
+  <p class="sr-only" id="nudge" role="status"></p>
+  <span id="suggested" hidden>Suggested next</span>
+
+  <div class="foot" id="foot">
+    <p class="hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 11V3.800a1.400 1.400 0 0 1 2.800 0V9l4.400.9c1.100.2 1.800 1.200 1.600 2.300l-.8 4.3c-.2 1-1 1.700-2 1.700H9.2c-.7 0-1.300-.3-1.7-.9l-3.200-4.500c-.5-.700-.3-1.500.3-1.9s1.400-.3 1.9.3z"/></svg><span>Tap to type</span></p>
+    <a id="room-link" href="/lessons/" hidden></a>
+    <button type="button" class="btn btn--quiet" id="back-village" hidden>Back to the village</button>
+  </div>
+
+  <p class="resume" data-return hidden><a href="/lessons/" data-example>Lesson 12: the top row<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a></p>
+
+  <div class="air" data-welcome></div>
+  <nav class="doors" aria-label="Ways in" data-welcome>
+<a class="door" data-door="learn" href="/lessons/"><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><svg viewBox="0 0 160 120" aria-hidden="true"><rect class="k-cap" x="11.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="25.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="39.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="53.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="67.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="81.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="95.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="109.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="123.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="137.5" y="36.5" width="11" height="14" rx="2"/><rect class="k-cap" x="16.5" y="53.5" width="11" height="14" rx="2"/><rect class="k-cap" x="30.5" y="53.5" width="11" height="14" rx="2"/><rect class="k-cap" x="44.5" y="53.5" width="11" height="14" rx="2"/><rect class="k-side" x="58" y="51" width="12" height="17" rx="2.5"/><rect class="k-ink" x="58" y="50" width="12" height="15" rx="2.5"/><path class="k-bump" d="M61.5 61h5"/><rect class="k-cap" x="72.5" y="53.5" width="11" height="14" rx="2"/><rect class="k-cap" x="86.5" y="53.5" width="11" height="14" rx="2"/><rect class="k-side" x="100" y="51" width="12" height="17" rx="2.5"/><rect class="k-ink" x="100" y="50" width="12" height="15" rx="2.5"/><path class="k-bump" d="M103.5 61h5"/><rect class="k-cap" x="114.5" y="53.5" width="11" height="14" rx="2"/><rect class="k-cap" x="128.5" y="53.5" width="11" height="14" rx="2"/><rect class="k-cap" x="24.5" y="70.5" width="11" height="14" rx="2"/><rect class="k-cap" x="38.5" y="70.5" width="11" height="14" rx="2"/><rect class="k-cap" x="52.5" y="70.5" width="11" height="14" rx="2"/><rect class="k-cap" x="66.5" y="70.5" width="11" height="14" rx="2"/><rect class="k-cap" x="80.5" y="70.5" width="11" height="14" rx="2"/><rect class="k-cap" x="94.5" y="70.5" width="11" height="14" rx="2"/><rect class="k-cap" x="108.5" y="70.5" width="11" height="14" rx="2"/><rect class="k-cap" x="46.5" y="87.5" width="66" height="10" rx="2"/></svg></span><span class="door__label">Learn the keys</span></a>
+<a class="door" data-door="faster" href="/practice/"><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><svg viewBox="0 0 160 120" aria-hidden="true"><path class="c-grid" d="M16 28H144"/><path class="c-grid" d="M16 44H144"/><path class="c-grid" d="M16 60H144"/><path class="c-grid" d="M16 76H144"/><path class="c-grid" d="M16 92H144"/><path class="c-line" d="M20.0 82L33.3 76L46.6 79L59.9 67L73.2 69L86.5 58L99.8 60L113.1 48L126.4 42L139.7 32"/><circle class="c-dot" cx="20.0" cy="82" r="1.8"/><circle class="c-dot" cx="33.3" cy="76" r="1.8"/><circle class="c-dot" cx="46.6" cy="79" r="1.8"/><circle class="c-dot" cx="59.9" cy="67" r="1.8"/><circle class="c-dot" cx="73.2" cy="69" r="1.8"/><circle class="c-dot" cx="86.5" cy="58" r="1.8"/><circle class="c-dot" cx="99.8" cy="60" r="1.8"/><circle class="c-dot" cx="113.1" cy="48" r="1.8"/><circle class="c-dot" cx="126.4" cy="42" r="1.8"/><circle class="c-last" cx="139.7" cy="32" r="5"/></svg></span><span class="door__label">Get faster</span></a>
+<a class="door" data-door="class" href="/classes/" data-accounts><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><svg viewBox="0 0 160 120" aria-hidden="true"><rect class="k-cap" x="30" y="16" width="100" height="52" rx="6"/><path class="c-line" d="M44 34h26M78 34h38M44 50h48M100 50h16"/><circle class="c-dot" cx="46" cy="88" r="10"/><path class="c-dot" d="M30 112q2-13 16-13t16 13z"/><circle class="c-dot" cx="80" cy="88" r="10"/><path class="c-dot" d="M64 112q2-13 16-13t16 13z"/><circle class="c-dot" cx="114" cy="88" r="10"/><path class="c-dot" d="M98 112q2-13 16-13t16 13z"/></svg></span><span class="door__label">For a class</span></a>
+<a class="door" data-door="book" href="/library/"><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><span class="fan"><img src="w/img/cover-pride.webp" alt="" width="240" height="360"><img src="w/img/cover-treasure.webp" alt="" width="240" height="360"><img src="w/img/cover-alice.webp" alt="" width="240" height="360"></span></span><span class="door__label">Read a book</span></a>
+<a class="door" data-door="game" href="/games/"><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><img class="still" src="w/img/game-skyline.webp" alt="" width="640" height="400"></span><span class="door__label">Play a game</span></a>
+<a class="door" data-door="race" href="/race/" data-accounts><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><img class="still race" src="w/img/game-race.webp" alt="" width="640" height="400"></span><span class="door__label">Race a friend</span></a>
+<a class="door" data-door="story" href="/picture-stories/"><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><img class="th-light" src="w/img/owl-light.webp" alt="" width="360" height="270" loading="lazy" decoding="async"><img class="th-dark" src="w/img/owl-dark.webp" alt="" width="360" height="270" loading="lazy" decoding="async"></span><span class="door__label">Type a story</span></a>
+<a class="door" data-door="child" href="/first-keys/"><span class="door__pic"><span class="door__tag" aria-hidden="true" hidden>Next</span><svg class="child-mark" viewBox="0 0 512 512" aria-hidden="true"><use href="#mark"/></svg></span><span class="door__label">For a child</span></a>
+  </nav>
+  <script>
+  /* With scripts the doors are buttons that open their rooms in place. */
+  Array.prototype.slice.call(document.querySelectorAll("a.door")).forEach(function(a){
+    var b=document.createElement("button");b.type="button";b.className="door";
+    b.setAttribute("data-door",a.getAttribute("data-door"));b.setAttribute("aria-pressed","false");
+    if(a.hasAttribute("data-accounts"))b.setAttribute("data-accounts","");
+    while(a.firstChild)b.appendChild(a.firstChild);
+    a.replaceWith(b);
+  });
+  </script>
+  <p class="whom" data-welcome><a href="/guide/a-childs-place/" data-accounts>For parents</a><a href="/guide/classes/" data-accounts>For teachers</a></p>
+
+  <div class="floor"></div>
+  </div>
+
+  <div class="below col" data-welcome>
+    <section aria-labelledby="lib">
+      <h2 id="lib">Library</h2>
+      <div class="shelfhead">
+        <p><span data-count="books">1,988</span> books to type, a page at a time.</p>
+        <div class="arrows">
+          <button type="button" class="arrow" id="prev" aria-label="Previous books"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4-6 6 6 6"/></svg></button>
+          <button type="button" class="arrow" id="next" aria-label="Next books"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="shelf" id="shelf">
+<a class="book" data-lit href="/library/pride-and-prejudice/" data-text="It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife." data-title="Pride and Prejudice" data-author="Jane Austen" aria-label="Pride and Prejudice, Jane Austen"><img src="w/img/cover-pride.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Pride and Prejudice</span></a>
+<a class="book" data-lit href="/library/anna-karenina/" data-text="Happy families are all alike; every unhappy family is unhappy in its own way." data-title="Anna Karenina" data-author="Leo Tolstoy" aria-label="Anna Karenina, Leo Tolstoy"><img src="w/img/cover-karenina.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Anna Karenina</span></a>
+<a class="book" data-lit href="/library/a-christmas-carol/" data-text="Marley was dead, to begin with." data-title="A Christmas Carol" data-author="Charles Dickens" aria-label="A Christmas Carol, Charles Dickens"><img src="w/img/cover-carol.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>A Christmas Carol</span></a>
+<a class="book" data-lit href="/library/jane-eyre/" data-text="There was no possibility of taking a walk that day." data-title="Jane Eyre" data-author="Charlotte Brontë" aria-label="Jane Eyre, Charlotte Brontë"><img src="w/img/cover-eyre.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Jane Eyre</span></a>
+<a class="book" data-lit href="/library/mrs-dalloway/" data-text="Mrs. Dalloway said she would buy the flowers herself." data-title="Mrs. Dalloway" data-author="Virginia Woolf" aria-label="Mrs. Dalloway, Virginia Woolf"><img src="w/img/cover-dalloway.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Mrs. Dalloway</span></a>
+<a class="book" data-lit href="/library/black-beauty/" data-text="The first place that I can well remember was a large pleasant meadow with a pond of clear water in it." data-title="Black Beauty" data-author="Anna Sewell" aria-label="Black Beauty, Anna Sewell"><img src="w/img/cover-beauty.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Black Beauty</span></a>
+<a class="book" data-lit href="/library/white-fang/" data-text="Dark spruce forest frowned on either side the frozen waterway." data-title="White Fang" data-author="Jack London" aria-label="White Fang, Jack London"><img src="w/img/cover-fang.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>White Fang</span></a>
+<a class="book" data-lit href="/library/dubliners/" data-text="There was no hope for him this time: it was the third stroke." data-title="Dubliners" data-author="James Joyce" aria-label="Dubliners, James Joyce"><img src="w/img/cover-dubliners.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Dubliners</span></a>
+<a class="book" data-lit href="/library/sense-and-sensibility/" data-text="The family of Dashwood had long been settled in Sussex." data-title="Sense and Sensibility" data-author="Jane Austen" aria-label="Sense and Sensibility, Jane Austen"><img src="w/img/cover-sense.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Sense and Sensibility</span></a>
+<a class="book" data-lit href="/library/heidi/" data-text="The little old town of Mayenfeld is charmingly situated." data-title="Heidi" data-author="Johanna Spyri" aria-label="Heidi, Johanna Spyri"><img src="w/img/cover-heidi.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Heidi</span></a>
+<a class="book" data-lit href="/library/winnie-the-pooh/" data-text="Here is Edward Bear, coming downstairs now, bump, bump, bump, on the back of his head, behind Christopher Robin." data-title="Winnie-the-Pooh" data-author="A. A. Milne" aria-label="Winnie-the-Pooh, A. A. Milne"><img src="w/img/cover-pooh.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>Winnie-the-Pooh</span></a>
+<a class="book" data-lit href="/library/the-time-machine/" data-text="The Time Traveller (for so it will be convenient to speak of him) was expounding a recondite matter to us." data-title="The Time Machine" data-author="H. G. Wells" aria-label="The Time Machine, H. G. Wells"><img src="w/img/cover-machine.webp" alt="" width="240" height="360" loading="lazy" decoding="async"><span>The Time Machine</span></a>
+      </div>
+      <p class="shelflink"><a class="btn btn--quiet" href="/library/">Browse the library</a></p>
+    </section>
+
+    <section class="dir" aria-labelledby="all"><h2 id="all">Everything here</h2><div class="dir__cols"><section><h3>Practice</h3><ul><li><a href="/practice/"><span>Typing test</span></a></li><li><a href="/today/"><span>Today</span></a></li><li><a href="/drills/"><span>Drills</span><span><span data-count="drills">250</span></span></a></li><li><a href="/challenges/"><span>Challenges</span><span><span data-count="challenges">599</span></span></a></li></ul></section><section><h3>Learn</h3><ul><li><a href="/lessons/"><span>Lessons</span><span><span data-count="lessons">501</span></span></a></li><li><a href="/first-keys/"><span>First keys</span></a></li><li><a href="/courses/"><span>Subjects</span><span><span data-count="subjects">6</span></span></a></li></ul></section><section><h3>Library</h3><ul><li><a href="/library/"><span>Books</span><span><span data-count="books">1,988</span></span></a></li><li><a href="/stories/"><span>Short stories</span><span><span data-count="stories">665</span></span></a></li><li data-child-away><a href="/speeches/"><span>Speeches</span><span><span data-count="speeches">452</span></span></a></li><li><a href="/poetry/"><span>Poems</span><span><span data-count="poems">25,259</span></span></a></li><li><a href="/quotes/"><span>Quotes</span><span><span data-count="quotes">8,020</span></span></a></li><li><a href="/songs/"><span>Songs</span><span><span data-count="songs">1,054</span></span></a></li><li><a href="/picture-stories/"><span>Picture stories</span><span><span data-count="pictureStories">5</span></span></a></li></ul></section><section><h3>Play</h3><ul><li data-accounts><a href="/classes/"><span>Classes</span></a></li><li><a href="/games/"><span>Games</span><span><span data-count="games">13</span></span></a></li><li data-accounts><a href="/race/"><span>Races</span></a></li><li data-accounts><a href="/d/"><span>Duels</span></a></li><li data-accounts><a href="/camps/"><span>Camps</span></a></li><li data-accounts><a href="/families/"><span>Families</span></a></li><li data-accounts><a href="/leaderboards/"><span>Leaderboards</span></a></li></ul></section><section><h3>Yours</h3><ul><li><a href="/you/shop/#keyboards"><span>Keyboards</span><span><span data-count="keyboards">49</span></span></a></li><li><a href="/settings/look/"><span>Themes</span><span><span data-count="themes">190</span></span></a></li><li><a href="/settings/typing-test/"><span>Languages</span><span><span data-count="languages">44</span></span></a></li><li><a href="/stats/"><span>Stats</span></a></li></ul></section></div></section>
+
+    <div class="close">
+      <svg aria-hidden="true" viewBox="0 0 512 512"><use href="#mark"/></svg>
+      <p>Free for everyone, with no account needed.</p>
+      <button type="button" class="btn btn--quiet totext" id="totext">Back to the text</button>
+    </div>
+  </div>
+
+  <div class="camp" role="img" aria-label="A camp by a lake" data-welcome>
+    <img class="only-light" src="w/img/camp-eve.webp" alt="" width="1280" height="720" loading="lazy">
+    <img class="only-dark" src="w/img/camp-night.webp" alt="" width="1280" height="720" loading="lazy">
+  </div>
+</main>
+
+<div data-board>
+  <strong>W: The welcome</strong>
+  <button type="button" id="b-theme">Light or dark</button>
+  <button type="button" data-state-btn="returning" aria-pressed="false">Returning person</button>
+  <button type="button" data-state-btn="child" aria-pressed="false">A child's place</button>
+  <button type="button" data-state-btn="accounts-off" aria-pressed="false">Accounts off</button>
+  <button type="button" data-state-btn="motion-off" aria-pressed="false">Motion off</button>
+  <button type="button" data-state-btn="line" aria-pressed="false">A line for a newcomer</button>
+  <button type="button" data-state-btn="class" aria-pressed="false">For a class</button>
+  <button type="button" id="b-night">Show the night</button>
+  <button type="button" id="b-over">Start over</button>
+  <button type="button" id="b-stats">Frame cost</button>
+  <span>Words in the interface: <span data-word-count></span></span>
+  <span>Link: <output id="b-went">none pressed</output></span>
+</div>
+<script src="w/page.js" defer></script>
+</body>
+</html>

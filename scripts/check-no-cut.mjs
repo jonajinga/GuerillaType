@@ -51,7 +51,7 @@ const PAGES = [
   "/tongue-twisters/", "/speeches/", "/plays/", "/stories/", "/authors/", "/challenges/",
   "/drills/", "/wikipedia/", "/wordlists/", "/wordlists/mk-5k/", "/wordlists/el-5k/",
   "/settings/", "/u/", "/", "/practice/", "/practice/?mode=phonetic", "/practice/?mode=sqrt2",
-  "/about/",
+  "/about/", "/welcome/",
 ];
 const SHELVES = "/shelves/";
 
