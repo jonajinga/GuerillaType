@@ -21,11 +21,10 @@ import volcano from "../../../src/assets/js/games/scenery/places/volcano.js";
 import terraces from "../../../src/assets/js/games/scenery/places/terraces.js";
 import jungle from "../../../src/assets/js/games/scenery/places/jungle.js";
 import neptune from "../../../src/assets/js/games/scenery/places/neptune.js";
-import comet from "../next/comet.js";
+import comet from "../../../src/assets/js/games/scenery/places/comet.js";
 import nebula from "../../../src/assets/js/games/scenery/places/nebula.js";
 const PLACES = { square, rooftops, castle, harbor, lanterns, fair, village, endless, moon, mars, arches, reef, polar, storm, jupiter, rings, volcano, terraces, jungle, neptune, comet, nebula };
 let SHELVES = [["Towns", ["square", "rooftops", "castle"]], ["Water", ["harbor", "lanterns", "endless", "reef", "storm", "volcano"]], ["Hills and mountains", ["fair", "village", "arches", "polar", "terraces", "jungle"]], ["Other worlds", ["moon", "mars", "jupiter", "rings", "neptune", "comet", "nebula"]]];
-/* The comet is not in the game. */
 const NEW = true; if (!NEW) for (const v of SHELVES) v[1] = v[1].filter((i) => ["square", "harbor", "fair", "endless"].includes(i));
 const OPENING = { square: "clock", harbor: "sailboat", fair: "big-wheel", endless: "milky-way" };
 import { mulberry32 } from "../../../src/assets/js/util/rng.js";

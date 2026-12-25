@@ -1,5 +1,5 @@
-/* Eighteen more places a Fireworks show can be typed in, seven of them here,
-   six in fireworks-beyond.js, and five in fireworks-wider.js, in the form of
+/* Nineteen more places a Fireworks show can be typed in, seven of them here,
+   six in fireworks-beyond.js, and six in fireworks-wider.js, in the form of
    fireworks-lines.js and under its limits: three acts each, fourteen
    sentences to an act, written for the game. Loaded only when one of them is
    chosen, or for an endless show. What is said of the Moon and of Mars is true
