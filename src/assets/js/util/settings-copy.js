@@ -1722,14 +1722,14 @@ const KEYBOARD = {
       controls: {
         "pref-physicalKeyboard": {
           label: "This device has a physical keyboard",
-          hint: "A phone or tablet shows the site's own keys to tap. Turn this on if you type on a physical keyboard here: the keys stay away, and each run takes your typing at once.",
+          hint: "A phone or tablet shows keys to tap. Turn this on if you type on a physical keyboard here.",
           guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-mobileKeyboard": {
           label: "Typing keyboard",
           shortLabel: "Keys you tap",
-          hint: "The keys you tap on a phone or tablet: the site's own keyboard, in the layout chosen above, or your device's. The site's comes up first on a touch screen. Above its keys are the layout, the size and shape, and Close, which brings your own back.",
+          hint: "The keys you tap on a phone or tablet: the site's, in the layout above, or your device's.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
