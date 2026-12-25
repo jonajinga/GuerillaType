@@ -1,7 +1,7 @@
 ---
 release: tba
 date: 2026-12-25
-order: 1024
+order: 1025
 accounts: true
 title: "Make a race in one press"
 labels: [compete]

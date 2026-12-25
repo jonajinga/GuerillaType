@@ -631,7 +631,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
        stand, and the racers are on the track with the text. A service
        older than the release still waits ten seconds, and the daily race
        its ten minutes; their lobbies are drawn in full, below. */
-    if (!S.rn.onHour && rnStartsIn() === 0) {
+    /* A visitor's race (live/solo-race.js) has no room and no wait at all:
+       its start is three seconds on, the countdown itself, so its seats
+       are never drawn either. */
+    if (solo || (!S.rn.onHour && rnStartsIn() === 0)) {
       const due = el("p", "ranked-panel__status", rnLine());
       due.id = `${P}-now-line`;
       due.setAttribute("role", "status");
