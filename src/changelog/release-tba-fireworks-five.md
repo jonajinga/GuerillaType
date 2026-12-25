@@ -1,7 +1,7 @@
 ---
 release: tba-fireworks-five
 date: 2026-12-25
-order: 1004
+order: 1006
 title: "Fireworks over a volcano and among the stars"
 labels: [games]
 ---

@@ -29,7 +29,20 @@ hideBreadcrumbs: true
    The second release (W2) wakes the village. Once the words are painted
    and the page is idle, assets/js/pages/welcome-scene.js lays a live
    picture over the still one, painted in a worker: the evening goes by as
-   a line is typed. Without it the still picture is the whole of it. #}
+   a line is typed. Without it the still picture is the whole of it.
+
+   The third release (W3) opens three rooms in the picture's place: Learn
+   the keys, Get faster, and Read a book. Their words are here, hidden, and
+   assets/js/pages/welcome-rooms.js turns their three links into buttons.
+   Until it has loaded, and with scripts off, a link is a link. #}
+{%- set rooms = [
+  { id: "learn", href: "/lessons/", place: "Lessons" },
+  { id: "faster", href: "/practice/", place: "Typing test" },
+  { id: "book", href: "/library/", place: "Library" }
+] %}
+{#- The book room's book is the library's own: its title, its author, its
+    cover, and the sentences it opens with (lib/opening-lines.js). -#}
+{%- set roomBook = books | bookOf("peter-pan") %}
 <h1 class="sr-only">GuerillaType</h1>
 
 <div class="welcome-first">
@@ -64,6 +77,20 @@ hideBreadcrumbs: true
   <img src="/assets/img/welcome/still-wide-dusk.webp?v={{ cssVersion }}" width="1600" height="440" decoding="async" fetchpriority="low" loading="lazy" alt="A village in snow">
 </picture>
 <button type="button" class="btn btn--icon welcome-pause" id="welcome-pause" aria-label="Pause" hidden>{% inlineSvg "pause" %}{% inlineSvg "play" %}</button>
+{#- The rooms. Each fills the scene's box, so nothing under it moves. -#}
+{% for r in rooms %}
+<div class="welcome-room" id="welcome-room-{{ r.id }}" hidden>
+  <div class="welcome-room__bar"><button type="button" class="btn btn--quiet" data-room-back>{% inlineSvg "chevron-left" %}<span>Back</span></button><a class="btn btn--quiet" href="{{ r.href }}">{{ r.place }}</a></div>
+  {% if r.id == "learn" -%}
+  <div class="welcome-room__stage" role="img" aria-label="Keyboard"></div>
+  {%- elif r.id == "faster" -%}
+  <div class="welcome-room__stage welcome-speed" aria-hidden="true"><p class="welcome-speed__figure"><span></span><small></small></p><div class="welcome-speed__chart"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><polyline vector-effect="non-scaling-stroke" points=""/></svg></div></div>
+  {%- else -%}
+  {% set cv = roomBook | cover -%}
+  <div class="welcome-room__stage welcome-book" data-calm-content><img src="{{ cv.avif }}" alt="" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" loading="lazy" decoding="async"><div class="welcome-book__page"><p class="welcome-book__title">{{ roomBook.title }}</p><p class="welcome-book__by">{{ roomBook.author }}</p><p class="welcome-book__line" aria-hidden="true"></p></div></div>
+  {%- endif %}
+</div>
+{% endfor -%}
 </div>
 
 <p class="welcome-lead">Type this. Everything here is free.</p>
@@ -77,6 +104,16 @@ hideBreadcrumbs: true
     <p class="welcome-words" id="welcome-words" translate="no" data-calm-content>snow lies on every roof in the village while you type this line</p>
     <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-line>the first key you press starts the clock and the last one stops it</p>
     <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-line>six pictures under this line each lead to something else to type</p>
+    {#- The rooms' lines, laid out here too, unseen, so a room is no taller. -#}
+    {% for t in ["a lass had a flask; dad had a salad", "a lad has a flag; a lass has a glass", "all dads ask; a sad lad adds a dash"] %}
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-room-line="learn">{{ t }}</p>
+    {%- endfor %}
+    {%- for t in ["time and light make a day feel new", "a row of small words is fast to type", "read a line and then write it down"] %}
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-room-line="faster">{{ t }}</p>
+    {%- endfor %}
+    {%- for t in roomBook.first[0] | openingLines %}
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-room-line="book">{{ t }}</p>
+    {%- endfor %}
     {#- The id is the games' own for a field that types: search's "/" and the
         shortcuts know it by that (layouts/base.njk, shortcuts.js), so "/"
         still opens search here until a line is begun. Hidden until the
@@ -123,8 +160,8 @@ hideBreadcrumbs: true
     if (touch && !localStorage.getItem("tt:tapped")) root.setAttribute("data-tap-hint", "");
   } catch (e) {}
 
-  var lines = [words.textContent], more = d.querySelectorAll("[data-line]"), line = 0;
-  for (var n = 0; n < more.length; n++) lines.push(more[n].textContent);
+  var village = [words.textContent], lines = village, more = d.querySelectorAll("[data-line]"), line = 0;
+  for (var n = 0; n < more.length; n++) village.push(more[n].textContent);
 
   /* state: "ready", with the first letter up as a key; "going"; "done". */
   var state = "ready", going = false, chars, spans, at, keys, wrong, t0, held = 0, seen = "", quiet = 0, said = 0, past, count;
@@ -132,8 +169,12 @@ hideBreadcrumbs: true
   /* What is typed, told to the village (pages/welcome-scene.js): how many
      words are done, of how many, and how much of the line; the line's end;
      a new line. Until the village is awake what it would be told waits, and
-     if it never wakes nothing is kept. For a key this is one message. */
-  var waiting = [], scene = function (m) { if (m[0] === "progress") waiting = [m]; else if (m[0] === "reset") waiting = []; else waiting.push(m); };
+     if it never wakes nothing is kept. For a key this is one message, and
+     an open room has it in the village's place (pages/welcome-rooms.js),
+     with the key, where the line is, and the milliseconds since it began. */
+  var room = null, waiting = [], scene = function (m) { if (m[0] === "progress") waiting = [m]; else if (m[0] === "reset") waiting = []; else waiting.push(m); };
+  function tell(m) { (room || scene)(m); }
+  function sofar(k) { return ["progress", past, count, at / chars.length, k, at, performance.now() - t0]; }
   addEventListener("load", function () {
     requestAnimationFrame(function () {
       (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(function () {
@@ -141,6 +182,7 @@ hideBreadcrumbs: true
           scene = m.wake($("scene"), $("pause")) || function () {};
           waiting.forEach(scene);
         }).catch(function () { scene = function () {}; });
+        import("/assets/js/pages/welcome-rooms.js?v={{ cssVersion }}").catch(function () {});
       }, { timeout: 2000 });
     });
   });
@@ -182,6 +224,10 @@ hideBreadcrumbs: true
     if (!going) { going = true; d.body.setAttribute("data-running", ""); }
   }
 
+  /* A curly mark or a dash is typed with its plain key, as in the test
+     (engine/plain-keys.js). */
+  var plain = { "\u2018": "'", "\u2019": "'", "\u201C": '"', "\u201D": '"', "\u2013": "-", "\u2014": "-" };
+
   /* One key. Nothing here but marking letters: no size or place is read. */
   function press(k) {
     if (state === "done") return;
@@ -193,6 +239,7 @@ hideBreadcrumbs: true
       if (chars[at] === " ") past--;
       spans[at].classList.remove("is-right", "is-wrong");
       spans[at].classList.add("is-next");
+      if (room) room(sofar(k));
       return;
     }
     if (state === "ready") {
@@ -202,15 +249,15 @@ hideBreadcrumbs: true
       tapped();
     }
     awake();
-    var right = k === chars[at];
+    var want = plain[chars[at]] || chars[at], right = k === want || k === chars[at];
     keys++;
     spans[at].classList.remove("is-next");
     spans[at].classList.add(right ? "is-right" : "is-wrong");
-    if (!right) { wrong++; say(chars[at]); }
+    if (!right) { wrong++; say(want); }
     if (chars[at] === " ") past++;
     at++;
-    if (at < spans.length) { spans[at].classList.add("is-next"); scene(["progress", past, count, at / chars.length]); }
-    else finish(performance.now());
+    if (at < spans.length) { spans[at].classList.add("is-next"); tell(sofar(k)); }
+    else finish(performance.now(), k);
   }
   /* The letter wanted, for a screen reader, once a second at most. */
   function say(c) {
@@ -236,11 +283,11 @@ hideBreadcrumbs: true
     }).catch(function () {});
   });
 
-  function finish(end) {
+  function finish(end, k) {
     var w = chars.length / 5 / ((end - t0) / 60000), a = 100 * (keys - wrong) / keys;
     var f = write ? write(w, a) : [window.__gtSpeed(w), String(Math.floor(a + 1e-6))];
     state = "done"; held = end + 1000;
-    scene(["finish"]);
+    tell(["finish", k, end - t0]);
     /* The page comes back once the result is on the screen: to change both
        at once took the last key over 50 ms on a slow phone. */
     clearTimeout(quiet);
@@ -258,9 +305,22 @@ hideBreadcrumbs: true
     box.removeAttribute("data-done");
     status.textContent = "";
     held = 0;
-    scene(["reset"]);
     draw(lines[line]);
+    tell(["reset", lines[line]]);
   }
+  /* A room's lines, and who is told of its keys; with neither, the
+     village's again, which rests while a room is over it. */
+  window.__gtWelcome = function (list, hear) {
+    rest();
+    if (hear && !room) { scene(["reset"]); scene(["cover", true]); }
+    if (!hear && room) scene(["cover", false]);
+    room = hear; lines = list || village; line = held = 0;
+    if (hear && !touch) focus();
+    box.removeAttribute("data-done");
+    status.textContent = "";
+    draw(lines[0]);
+    if (room) room(["reset", lines[0]]);
+  };
   function focus() { try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); } }
 
   /* For one second after a line ends no key does anything, so somebody who
@@ -282,7 +342,10 @@ hideBreadcrumbs: true
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     var k = e.key || "", mine = e.target === field, a = d.activeElement;
     if (!mine && elsewhere(a)) return;
-    if (k === "Escape") { rest(); return; }
+    if (k === "Escape") { if (going) rest(); else if (room) room(["back"]); return; }
+    /* Enter after a line is Next test wherever the focus is, but on a link
+       or a button, which keeps its own Enter. */
+    if (k === "Enter" && state === "done" && !e.repeat && !(a && a.closest("a,button,summary,.welcome-room"))) { e.preventDefault(); next(); return; }
     if (k.length !== 1 && k !== "Backspace") return;
     /* "/" is search's, and "?" the list of shortcuts, on their own terms. */
     if (window.__gtSlashSearch && (window.__gtSlashSearch(e) || (k === "?" && !mine && !going && !window.__gtSlashSearch.off()))) return;
@@ -312,10 +375,10 @@ hideBreadcrumbs: true
 {% endminscript %}</script>
 
 <nav class="welcome-doors" aria-label="Browse">
-  <a class="welcome-door" href="/lessons/"><span class="welcome-door__pic"><svg viewBox="0 0 160 120" aria-hidden="true"><rect class="wk-cap" x="11.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="25.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="39.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="53.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="67.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="81.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="95.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="109.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="123.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="137.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="16.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="30.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="44.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-side" x="58" y="51" width="12" height="17" rx="2.5"/><rect class="wk-ink" x="58" y="50" width="12" height="15" rx="2.5"/><path class="wk-bump" d="M61.5 61h5"/><rect class="wk-cap" x="72.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="86.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-side" x="100" y="51" width="12" height="17" rx="2.5"/><rect class="wk-ink" x="100" y="50" width="12" height="15" rx="2.5"/><path class="wk-bump" d="M103.5 61h5"/><rect class="wk-cap" x="114.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="128.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="24.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="38.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="52.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="66.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="80.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="94.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="108.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="46.5" y="87.5" width="66" height="10" rx="2"/></svg></span><span>Learn the keys</span></a>
-  <a class="welcome-door" href="/practice/"><span class="welcome-door__pic"><svg viewBox="0 0 160 120" aria-hidden="true"><path class="wk-grid" d="M16 28H144"/><path class="wk-grid" d="M16 44H144"/><path class="wk-grid" d="M16 60H144"/><path class="wk-grid" d="M16 76H144"/><path class="wk-grid" d="M16 92H144"/><path class="wk-line" d="M20.0 82L33.3 76L46.6 79L59.9 67L73.2 69L86.5 58L99.8 60L113.1 48L126.4 42L139.7 32"/><circle class="wk-dot" cx="20.0" cy="82" r="1.8"/><circle class="wk-dot" cx="33.3" cy="76" r="1.8"/><circle class="wk-dot" cx="46.6" cy="79" r="1.8"/><circle class="wk-dot" cx="59.9" cy="67" r="1.8"/><circle class="wk-dot" cx="73.2" cy="69" r="1.8"/><circle class="wk-dot" cx="86.5" cy="58" r="1.8"/><circle class="wk-dot" cx="99.8" cy="60" r="1.8"/><circle class="wk-dot" cx="113.1" cy="48" r="1.8"/><circle class="wk-dot" cx="126.4" cy="42" r="1.8"/><circle class="wk-last" cx="139.7" cy="32" r="5"/></svg></span><span>Get faster</span></a>
+  <a class="welcome-door" href="/lessons/" data-door="learn"><span class="welcome-door__pic"><svg viewBox="0 0 160 120" aria-hidden="true"><rect class="wk-cap" x="11.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="25.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="39.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="53.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="67.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="81.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="95.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="109.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="123.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="137.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="16.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="30.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="44.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-side" x="58" y="51" width="12" height="17" rx="2.5"/><rect class="wk-ink" x="58" y="50" width="12" height="15" rx="2.5"/><path class="wk-bump" d="M61.5 61h5"/><rect class="wk-cap" x="72.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="86.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-side" x="100" y="51" width="12" height="17" rx="2.5"/><rect class="wk-ink" x="100" y="50" width="12" height="15" rx="2.5"/><path class="wk-bump" d="M103.5 61h5"/><rect class="wk-cap" x="114.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="128.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="24.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="38.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="52.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="66.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="80.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="94.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="108.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="46.5" y="87.5" width="66" height="10" rx="2"/></svg></span><span>Learn the keys</span></a>
+  <a class="welcome-door" href="/practice/" data-door="faster"><span class="welcome-door__pic"><svg viewBox="0 0 160 120" aria-hidden="true"><path class="wk-grid" d="M16 28H144"/><path class="wk-grid" d="M16 44H144"/><path class="wk-grid" d="M16 60H144"/><path class="wk-grid" d="M16 76H144"/><path class="wk-grid" d="M16 92H144"/><path class="wk-line" d="M20.0 82L33.3 76L46.6 79L59.9 67L73.2 69L86.5 58L99.8 60L113.1 48L126.4 42L139.7 32"/><circle class="wk-dot" cx="20.0" cy="82" r="1.8"/><circle class="wk-dot" cx="33.3" cy="76" r="1.8"/><circle class="wk-dot" cx="46.6" cy="79" r="1.8"/><circle class="wk-dot" cx="59.9" cy="67" r="1.8"/><circle class="wk-dot" cx="73.2" cy="69" r="1.8"/><circle class="wk-dot" cx="86.5" cy="58" r="1.8"/><circle class="wk-dot" cx="99.8" cy="60" r="1.8"/><circle class="wk-dot" cx="113.1" cy="48" r="1.8"/><circle class="wk-dot" cx="126.4" cy="42" r="1.8"/><circle class="wk-last" cx="139.7" cy="32" r="5"/></svg></span><span>Get faster</span></a>
   {#- Three real covers, among the lightest files the library has. -#}
-  <a class="welcome-door" href="/library/"><span class="welcome-door__pic welcome-door__pic--books">
+  <a class="welcome-door" href="/library/" data-door="book"><span class="welcome-door__pic welcome-door__pic--books">
     {%- for slug in ["white-fang", "black-beauty", "wizard-of-oz"] %}{% for b in books %}{% if b.slug == slug %}{% set cv = b | cover %}<img src="{{ cv.avif }}" alt="" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" decoding="async" fetchpriority="low">{% endif %}{% endfor %}{% endfor -%}
   </span><span>Read a book</span></a>
   <a class="welcome-door" href="/games/"><span class="welcome-door__pic"><img src="/assets/img/games/skyline-dusk.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Play a game</span></a>

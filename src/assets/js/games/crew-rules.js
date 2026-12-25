@@ -10,6 +10,7 @@
 
    Time is in seconds. Nothing here touches a page, and every draw comes
    from `rand`. A round never changes with how well it is going. */
+import { typesLetter as same } from "./letters.js";
 
 export const RULES = Object.freeze({
   START: 60,          // height at the start of a run, 0 to 100
@@ -58,7 +59,7 @@ export const RULES = Object.freeze({
 const ORDER_STARTS = "sopt";
 const keyTime = (pace) => 12 / pace;
 const letters = (text) => text.replace(/[^a-z]/gi, "").length;
-const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const near = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 /* voyage({ seats, deck, hands, solo, legs, startLeg, rand, on })
      seats    [{ pace, game }], 1 to 8; game when the game plays the seat
@@ -421,6 +422,8 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
       s.targets[seat] = { kind: "control", control: c, typed: 0, setting: -1 };
       return controlKey(seat, ch);
     }
+    /* A small letter for the capital that begins an order is a wrong key. */
+    if ((o && near(ch, o.text[0])) || s.panels[seat].some((x) => near(ch, x.name[0]))) return "bad";
     s.tally[seat].idle++;
     return "ignore";
   }
