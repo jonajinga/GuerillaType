@@ -1085,7 +1085,7 @@ const byFor = await pageH.evaluate(async ({ fx, acct, handle, pic }) => {
   for (const [k, v] of [["tt:profiles", keep.profiles], ["tt:active-profile", keep.active]]) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
   return out;
 }, { fx: FIXTURES.quote, acct: ACCT, handle: HANDLE, pic: PIC });
-chk(byFor.defaultBy === null && /^m:head:original:[a-z]+$/.test(byFor.defaultPic || ""), "H. signed out, a profile that never chose a picture: the link carries the default picture and no name (release 151)", String(byFor.defaultPic));
+chk(byFor.defaultBy === null && /^m:head:[a-z]{2,16}:(?:red|orange|gold|green|teal|blue|purple|pink)(?::[a-z-]{2,24})?$/.test(byFor.defaultPic || ""), "H. signed out, a profile that never chose a picture: the link carries the default picture and no name (release 151)", String(byFor.defaultPic));
 chk(!/(^|&)(by|pic)=/.test(byFor.plain), "H. signed out with None chosen: the link names nobody and carries no picture", byFor.plain.slice(-60));
 chk(byFor.signedOut === null && byFor.signedOutPic === PIC, "H. signed out with a picture: the link carries the picture and no name", byFor.signedOutQuery.slice(-60));
 chk(canonicalQuery(byFor.signedOutQuery) === byFor.plain, "H. and the canonical query, which a short link keeps, leaves that picture out");
@@ -1328,6 +1328,15 @@ console.log("\nJ. a timed race against a past run ends at the end of its text");
     await pj.waitForFunction(() => window.__ttGhost.state().finished, null, { timeout: 4000 }).catch(() => {});
     const end = await pj.evaluate(() => ({ st: window.__ttGhost.state(), head: (document.querySelector("#tt-ghost-heading") || {}).textContent }));
     chk(end.st.finished && end.head === "They were faster", "J. and the race ends when your text is typed, with who was faster", JSON.stringify({ finished: end.st.finished, head: end.head }));
+    /* On a phone the two cards keep to the page, whatever the figures. */
+    for (const width of [320, 375, 390]) {
+      await pj.setViewportSize({ width, height: 844 });
+      const over = await pj.evaluate(() => {
+        for (const e of document.querySelectorAll("[data-ghost-wpm]")) e.textContent = "188.88";
+        return [...document.querySelectorAll(".ghost-vs__side")].map((e) => ({ over: e.scrollWidth - e.clientWidth, right: Math.round(e.getBoundingClientRect().right), page: innerWidth }));
+      });
+      chk(over.length === 2 && over.every((e) => e.over <= 0 && e.right <= e.page), `J. both cards of the end hold a speed of three figures at ${width}`, JSON.stringify(over));
+    }
   } else chk(false, "J. Type this test is offered for a timed run");
   await pj.close();
 }

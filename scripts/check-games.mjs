@@ -88,10 +88,11 @@
    Usage: BASE_URL=http://127.0.0.1:8765 npm run games
           (and games-words, games-sky, games-more, games-frames;
           GAMES=catch,race on any of them runs those games only) */
-import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
+import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
+import { nextText } from "./lib/play-games.mjs";
 import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -203,52 +204,6 @@ async function press(p, sel, touch) {
   if (touch) await p.tap(sel); else await p.click(sel);
 }
 
-/* What a person would type next, read from the round. */
-function nextText(s) {
-  if (!s) return "";
-  if (s.game === "race") return (s.text || "").slice(s.cursor, s.cursor + 24);
-  /* The guard word once it is begun, else the word in hand; none as the
-     round ends. */
-  if (s.game === "boss") return s.between || s.word == null ? "" : s.target === "guard" ? s.guard.slice(s.guarded) : s.word.slice(s.typed);
-  if (s.game === "catch") {
-    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
-    const w = s.words.filter((x) => !x.power).sort((a, b) => b.p - a.p)[0] || s.words[0];
-    return w ? w.text : "";
-  }
-  if (s.game === "stars") {
-    if (s.target) { const r = s.rocks.find((x) => x.text === s.target); return r ? r.text.slice(s.buffer.length) : ""; }
-    const r = s.rocks.slice().sort((a, b) => b.p - a.p)[0];
-    return r ? r.text : "";
-  }
-  if (s.game === "skyline") {
-    if (s.target) { const w = s.words.find((x) => x.text === s.target); return w ? w.text.slice(s.buffer.length) : ""; }
-    const w = s.words.slice().sort((a, b) => b.p - a.p)[0];
-    return w ? w.text : "";
-  }
-  /* Ciphers: the keys left in the dispatch, hidden letters too. */
-  if (s.game === "ciphers") return s.between ? "" : (s.rest || "").slice(0, 12);   // no rest once the round is over
-  if (s.game === "golf") return s.between || s.error !== null ? "" : s.text.slice(s.pos, s.pos + 12).replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
-  if (s.game === "fireworks") return s.word ? (s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at) : "";
-  if (s.game === "fire") {
-    if (s.phase === "rest") return s.card ? s.card.slice(s.cardAt) : s.cards[0];
-    const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
-    return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
-  }
-  /* A little at a time: a day's story can be short, and once it is whole there is no round left to quit. */
-  if (s.game === "comingtolight") return s.done ? "" : s.text.slice(s.at, s.at + 30).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (s.game === "starbystar" || s.game === "worldbyworld") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  /* All Hands: the word for all hands, or the order in hand, called. */
-  if (s.game === "crew") {
-    if (s.hands && !s.hands.landed) return s.hands.word.slice(s.hands.typed);
-    if (s.target && s.target.kind === "control") return "";
-    return s.order ? s.order.text.slice(s.order.typed, s.order.typed + 12) : "";
-  }
-  if (s.game === "storm") {
-    const f = s.fragments.slice().sort((a, b) => b.p - a.p)[0];
-    return f ? f.text.slice(s.buffer && f.text.startsWith(s.buffer) ? s.buffer.length : 0) : "";
-  }
-  return "";
-}
 async function typeFor(p, ms, { stopWhen } = {}) {
   const t0 = Date.now();
   let typed = 0;
@@ -847,21 +802,29 @@ for (const gid of ["catch", "storm"]) {
   if (!has("frames")) continue;
   console.log(`\nframes, ${gid}`);
   const g = ALL_GAMES.find((x) => x.id === gid);
-  const { ctx, p } = await newPage(VIEWS[0]);
-  /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
-  await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
-  await p.evaluate(() => { window.__ttGameRate = 1; });
-  await p.tap("#game-start");
-  await waitState(p, "play");
-  await p.waitForTimeout(2500);
-  const cdp = await ctx.newCDPSession(p);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await p.evaluate(() => window.__ttGame.resetCosts());
-  const framesP = p.evaluate(() => new Promise((res) => { const ts = []; const t0 = performance.now(); const f = (t) => { ts.push(t); if (t - t0 < 4000) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b); res({ n: d.length, p50: +d[Math.floor(d.length / 2)].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d[d.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); }));
-  await typeFor(p, 3800);
-  const fr = await framesP;
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  const cost = await p.evaluate(() => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); return { n: c.length, p50: +c[Math.floor(c.length / 2)].toFixed(2), p95: +c[Math.floor(c.length * 0.95)].toFixed(2), max: +c[c.length - 1].toFixed(2) }; });
+  const once = async () => {
+    const { ctx, p } = await newPage(VIEWS[0]);
+    /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
+    await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
+    await p.evaluate(() => { window.__ttGameRate = 1; });
+    await p.tap("#game-start");
+    await waitState(p, "play");
+    await p.waitForTimeout(2500);
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.evaluate(() => window.__ttGame.resetCosts());
+    const framesP = p.evaluate(() => new Promise((res) => { const ts = []; const t0 = performance.now(); const f = (t) => { ts.push(t); if (t - t0 < 4000) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b); res({ n: d.length, p50: +d[Math.floor(d.length / 2)].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d[d.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); }));
+    await typeFor(p, 3800);
+    const fr = await framesP;
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    const cost = await p.evaluate(() => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); return { n: c.length, p50: +c[Math.floor(c.length / 2)].toFixed(2), p95: +c[Math.floor(c.length * 0.95)].toFixed(2), max: +c[c.length - 1].toFixed(2) }; });
+    await ctx.close(); return { fr, cost };
+  };
+  /* A case over its limit is run twice more and judged by the middle of each,
+     as the keys are (lib/stage-flash.mjs): one run in four of a stage that
+     is inside it may go over by the machine's chance. */
+  const all = [await once()]; if (all[0].cost.p95 > 4 || all[0].fr.p50 > 17.5) all.push(await once(), await once());
+  const middle = (of) => all.map(of).sort((a, b) => a - b)[all.length >> 1], fr = { ...all[0].fr, p50: middle((r) => r.fr.p50), runs: all.length }, cost = { ...all[0].cost, p95: middle((r) => r.cost.p95), all: all.map((r) => r.cost.p95) };
   /* Two measures. The gap between frames is the machine's as much as
      the game's (a page doing nothing shows 100 ms gaps on a busy test
      machine), so it is held to its median only. The game's own work in
@@ -869,7 +832,6 @@ for (const gid of ["catch", "storm"]) {
      free: 4 ms at the 95th percentile. */
   chk(fr.p50 <= 17.5, `I. ${gid}: the median frame at 4x CPU slowdown while typing is a 60 fps frame`, JSON.stringify(fr));
   chk(cost.n > 100 && cost.p95 <= 4, `I. ${gid}: the game's own work per frame at 4x slowdown (median, 95th, worst ms)`, JSON.stringify(cost));
-  await ctx.close();
 }
 
 /* J: the games page. */
@@ -900,6 +862,10 @@ if (has("pages")) {
        and 122, and were retired in release 127. */
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
+    /* A picture of its play on each, all of one size, and no icon (the
+       owner, December 25, 2026); check-games-tiles holds the rest. */
+    pics: [...document.querySelectorAll(".game-grid > .game-tile > .game-tile__pic")].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)} by ${Math.round(r.height)}`; }),
+    icons: document.querySelectorAll(".game-grid .icon").length,
   }));
   const GAMES = (await import("../src/_data/games.js")).default;
   chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers,fireworks,fire,starbystar,worldbyworld,crew,comingtolight" && j.links.join() === GAMES.map((g) => g.url).join() && j.inside === 0 && !j.retired && !j.overflowX, "J. every game, in the games' own order; each tile one link to its game, and nothing else to press in the grid; no retired game", JSON.stringify(j));
@@ -910,6 +876,7 @@ if (has("pages")) {
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
   chk(j.feature === 0 && j.tiles === GAMES.length + j.two + j.together && j.two === 1 && j.together <= 1 && new Set(j.heights).size === 1 && j.tops.catch === "Best 1,234" && j.tops.race === "Best 64 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
     "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
+  chk(j.pics.length === j.tiles && new Set(j.pics).size === 1 && j.icons === 0, "J. every tile has a picture of its game, all of one size, and no icon", JSON.stringify([j.pics, j.icons]));
   /* The best of each mode, which the tile no longer lists, is on the
      game's own start screen, and nothing beside a mode with none. */
   await p.tap('.game-tile[data-game-id="catch"]');
@@ -1090,6 +1057,8 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
 if (has("catch")) {
   const r = await fastest(browser, B + "/practice/game/");
   chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "V. typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
+  const s = await fastest(browser, B + "/practice/game/", { wide: 390, tall: 844 });
+  chk(s.typed > 30 && s.frames >= 20 && s.light <= 2 && s.red <= 2, "V. nor on a phone, where small pictures move", JSON.stringify(s));
 }
 /* A phone with its keyboard up, slowed four times: the median key is seen in
    40 ms, and the slowest twentieth in under 100. With the frames,
@@ -1097,6 +1066,11 @@ if (has("catch")) {
 if (has("frames")) {
   const r = await lateness(browser, B + "/practice/game/");
   chk(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  /* The same on a screen with three pixels to the point, and how sharp the
+     stage is there: the cart and its rider were once drawn at 1.2. */
+  const s3 = await lateness(browser, B + "/practice/game/", { dots: 3 });
+  chk(s3.keys > 15 && inTime(s3, 50), "I. catch: and at three pixels to the point", JSON.stringify(s3));
+  for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/game/")) chk(ok, `I. catch: ${what}`, JSON.stringify(r2));
 }
 
 await browser.close();

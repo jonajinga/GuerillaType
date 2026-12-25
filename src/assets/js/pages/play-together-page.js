@@ -24,6 +24,7 @@ import { PACE, clampPace, paceOf, paceWeight } from "../games/pace.js";
 import { attachInput } from "../engine/input-capture.js";
 import { plainKey, baseLetter } from "../engine/plain-keys.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { siteKeyboard, layoutToTap, usePhones, touchLook } from "../keyboards/touch-choice.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake } from "../engine/sounds.js";
 import { activeClock } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
@@ -405,8 +406,10 @@ async function begin() {
   $("tg-start").hidden = true; $("tg-end").hidden = true; $("tg-arena").hidden = false; $("tg-ask").hidden = true;
   document.documentElement.classList.add("gx-lock");
   try { $("tg-input").focus({ preventScroll: true }); } catch { /* no focus */ }
-  if (prefs.mobileKeyboard === true) {
-    mountVirtualKeyboard({ input: $("tg-input"), layout: ((getActive() || {}).settings || {}).layout || "qwerty", needed: game.needed, lights: "next", onClose: () => { vkbd = false; layout(); } });
+  const tapped = siteKeyboard("game") && layoutToTap(((getActive() || {}).settings || {}).layout || "qwerty", game.needed);
+  if (tapped) {
+    /* A round together has no pause, so the layout is a name here. */
+    mountVirtualKeyboard({ input: $("tg-input"), layout: tapped, needed: game.needed, lights: "next", look: touchLook(), still: () => true, onHeight: layout, onClose: () => { vkbd = false; usePhones(); layout(); } });
     vkbd = true;
   }
   Object.keys(hudWas).forEach((k) => delete hudWas[k]);

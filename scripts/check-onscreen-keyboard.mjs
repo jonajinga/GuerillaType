@@ -290,7 +290,10 @@ const settingsReady = (p) => p.waitForFunction(() => !!document.querySelector("#
    true before the page's script has made the engine; on a busy machine
    the script can take longer than the pauses below, and window.__tt
    was then still missing (section E, "today's quote"). */
+/* A run typed on the site's own keys is ready once they are up: the page asks for
+   them only where they are tapped, and holds the box read-only meanwhile. */
 const ready = (p) => p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0
+  && (!document.getElementById("tt-input")?.readOnly || !!document.querySelector("#tt-vkbd [data-code]"))
   && /^(ready|idle)$/.test((document.getElementById("tt-stage") || {}).dataset?.state || ""), null, { timeout: 15000 }).catch(() => {});
 
 /* ---- A, in a browser: the SVG says what the geometry says ---- */
@@ -575,7 +578,7 @@ console.log("E. The typing keyboard");
   chk(qw.rows[0].find((k) => k.base === "e").alts.includes("é") && ["“", "”", "—", "£"].every((c) => qw.reach(c) && typeof qw.reach(c).layer === "number")
       && qw.reach("é").alt && qw.reach("É") && qw.reach("É").shift, "E. an accented letter goes under its base letter's long press; a symbol the layout lacks goes on a page", JSON.stringify(qw.reach("“")));
 
-  /* Off by default. */
+  /* Not in the test until it is chosen (keyboards/touch-choice.js); the games start with it (touch-keyboard). */
   {
     const ctx = await touchCtx(390, 844);
     const p = await newPage(ctx);
@@ -584,13 +587,13 @@ console.log("E. The typing keyboard");
     const off = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), im: document.getElementById("tt-input").getAttribute("inputmode") }));
     await p.goto(BASE + "/settings/");
     await settingsReady(p);
-    const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").checked, name: document.getElementById("pref-mobileKeyboard-name").textContent, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
-    chk(!off.kb && off.im !== "none" && !row.on && !row.changed, "E. off by default: no typing keyboard, the phone's own keyboard, and Settings shows it off", JSON.stringify({ off, row }));
+    const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").value, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
+    chk(!off.kb && off.im !== "none" && row.on === "auto" && !row.changed, "E. the test starts with the phone's own keyboard, and Settings says the site's is for games", JSON.stringify({ off, row }));
     /* Turned on in Settings. */
-    await p.click("label:has(#pref-mobileKeyboard)");
+    await p.selectOption("#pref-mobileKeyboard", "on");
     await p.waitForTimeout(250);
     const on = await p.evaluate(() => ({ pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}") }));
-    chk(on.pref === true && on.ft.tk === 1, "E. Settings turns it on, and tells the first paint", JSON.stringify(on));
+    chk(on.pref === "on" && on.ft.tk === 1, "E. Settings turns it on, and tells the first paint", JSON.stringify(on));
 
     /* A text of your own, a parable with its moral: capitals, digits,
        symbols, accents and a second paragraph. */
@@ -704,6 +707,13 @@ console.log("E. The typing keyboard");
     await p.keyboard.type(nextCh);
     const c1 = await p.evaluate(() => window.__tt.cursor);
     chk(fieldFocus.active === "tt-input" && fieldFocus.im === "none" && fieldFocus.ro && c1 === c0 + 1, "E. focus stays on the typing input, which never asks for the phone's keyboard, and a physical key still types", JSON.stringify({ fieldFocus, c0, c1 }));
+    /* That key put the site's keys away, on this page and the next ones, until a
+       finger touches the page. */
+    const put = await p.evaluate(() => document.getElementById("tt-vkbd").hidden);
+    const words = await p.evaluate(() => { const r = document.getElementById("tt-text").getBoundingClientRect(); return [r.left + 40, r.top + 20]; });
+    await touch(words);
+    await p.waitForTimeout(150);
+    chk(put && !(await p.evaluate(() => document.getElementById("tt-vkbd").hidden)), "E. the physical key puts the typing keyboard away, and a touch on the text brings it back");
     /* Tape, a lesson, today's quote, every line shown. */
     const places = [];
     for (const [label, url, prefs] of [["tape", "/practice/?mode=time&duration=30", { tapeDisplay: true }], ["a lesson", "/practice/?lesson=1", { tapeDisplay: false }], ["today's quote", "/practice/?mode=quote&quote=daily", {}], ["every line", "/practice/?mode=words&words=50", { showAllLines: true }]]) {
@@ -725,7 +735,7 @@ console.log("E. The typing keyboard");
     await p.tap("#tt-vkbd .vkbd__close");
     await p.waitForTimeout(300);
     const closed = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), pref: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.mobileKeyboard, im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").readOnly, active: document.activeElement && document.activeElement.id, ft: JSON.parse(localStorage.getItem("tt:first-test") || "{}").tk }));
-    chk(!closed.kb && closed.pref === false && closed.im === "text" && !closed.ro && closed.active === "tt-input" && !closed.ft, "E. Close switches back in one tap: the keyboard goes, the choice is saved, and the input, focused inside the tap, asks for the phone's keyboard", JSON.stringify(closed));
+    chk(!closed.kb && closed.pref === "off" && closed.im === "text" && !closed.ro && closed.active === "tt-input" && !closed.ft, "E. Close switches back in one tap: the keyboard goes, the choice is saved, and the input, focused inside the tap, asks for the phone's keyboard", JSON.stringify(closed));
     /* Turned back on (in Settings; Quick settings did it from the test
        until 13 November 2026), the next test is drawn with it. */
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences.mobileKeyboard = true; return pr; }); });

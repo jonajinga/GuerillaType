@@ -236,6 +236,8 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* The word games' painted places (games/word/stage.js), from edge to edge. */
 .gx-arena > :is(.gx-catch,.gx-storm,.gx-ciph){max-width:none;width:auto;margin-inline:calc(-1 * max(var(--gutter), env(safe-area-inset-left)))}
 .gx-place,.gx-place canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.gx-place__cut{position:absolute;inset:0;z-index:0;overflow:hidden;contain:strict}
+.gx-place .gx-place__bit{inset:0 auto auto 0;transform-origin:0 0;will-change:transform;overflow:visible}
 /* The tag a word hangs on in the orchard: ink, paper, wood, and red, with
    blue for a frost and gold for a clear, each 4.5 to 1 or better. The stage
    is painted, so these keep their colors in both themes. */
@@ -293,7 +295,7 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
    tab bar when both lines over them wrap. */
 .gx-photo{display:block;width:auto;max-width:100%;height:clamp(7rem,18vh,14rem);object-fit:cover;object-position:50% 78%;margin:0 auto var(--space-4);border:6px solid #fffdf6;box-shadow:0 6px 18px rgba(20,14,24,.3);transform:rotate(-1.5deg)}
 @media (max-width:640px){.gx-photo{height:7rem}}
-.gx-photo--golf{width:auto;max-width:100%;height:auto;max-height:15rem;margin-block:var(--space-5)}
+.gx-photo--golf{width:auto;max-width:calc(100% - 1rem);height:auto;max-height:15rem;margin-block:var(--space-5)}
 .gx-race__whose{margin:var(--space-3) 0;font-size:var(--fs-200);color:var(--fg-2)}
 .gx-race__note .icon,.gx-race__whose .icon{flex:none;width:1rem;height:1rem;margin-inline-end:var(--space-2)}
 .gx-arena[data-compact] .gx-race__note{display:none}
@@ -610,6 +612,13 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 .gx-arena[data-short] .gx-fire__card{gap:0;padding:var(--space-1) var(--space-3)}
 .gx-arena[data-short] .gx-fire__cardname{font-size:1.25rem}
 .gx-arena[data-short] .gx-fire__does{line-height:1.3}
+/* The smallest phones, where the site's keyboard leaves 340 to 390 px. */
+@media (max-width:360px){
+  .gx-arena[data-compact] .gx-fire__card{padding-block:1px}
+  .gx-arena[data-compact] .gx-fire__cardname{font-size:1.125rem;line-height:1.15}
+  .gx-arena[data-compact] .gx-fire__does{font-size:.8125rem;line-height:1.25}
+  .gx-arena[data-compact] .gx-fire__ask{font-size:.875rem;line-height:1.3}
+}
 :root[data-motion="off"] .gx-fire__title,.gx[data-reduced] .gx-fire__title{transition:none}
 
 /* ── Star by Star (games/constellations.js; plans/constellations.md).

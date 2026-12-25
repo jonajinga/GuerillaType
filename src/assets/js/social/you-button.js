@@ -95,6 +95,13 @@ function wanted() {
   let isStored = false;
   try { isStored = !!JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch { isStored = false; }
   const chosen = p && p.preferences && typeof p.preferences.picture === "string" ? p.preferences.picture : null;
+  /* A page that began with nothing stored keeps the picture it began
+     with until the next page (html[data-you-new], social/my-picture.js).
+     What the profile, stored meanwhile, will show from then on is kept
+     for that page's first paint (`next`). */
+  const beganNew = document.documentElement.hasAttribute("data-you-new");
+  const next = beganNew && isStored && chosen === null && p ? { profile: p.id, pic: defaultPicture(p.id) } : null;
+  if (beganNew && chosen === null) isStored = false;
   const mine = chosen !== null ? chosen : p ? defaultPicture(isStored ? p.id : "") : "";
   /* The owner's account too: the picture it chose, and what it wears
      (the owner, November 29, 2026). */
@@ -109,7 +116,7 @@ function wanted() {
      its own beside it. */
   const worn = ownWorn(p);
   /* The coat of the body, which the head wears (plans/gorilla-body.md). */
-  return { profile: (isStored && p && p.id) || "", pic, handle, worn, body: (p && p.preferences && typeof p.preferences.body === "string" && p.preferences.body) || "" };
+  return { profile: (isStored && p && p.id) || "", pic, handle, worn, next, body: (p && p.preferences && typeof p.preferences.body === "string" && p.preferences.body) || "" };
 }
 
 /* A picture id -> { t, v }: the mark as an SVG, or a background or a
@@ -154,6 +161,12 @@ export async function paintYouButton() {
   } else {
     writeCache(w.profile, NONE);
   }
+  const nid = w.next ? `${w.worn.length ? `${w.next.pic}|${w.worn.join(",")}` : w.next.pic}${coatKey(w.body)}` : "";
+  if (w.next && (readCache(w.next.profile) || {}).id !== nid) {
+    const cid = nid;
+    try { const d = await draw(w.next.pic, w.worn, w.body); if (d) writeCache(w.next.profile, { id: cid, t: d.t, v: d.v }); } catch { /* the next page draws it after load, once */ }
+    if (mine !== run) return;
+  }
   const letter = letterOf(w.handle);
   const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatKey(w.body)}` : letter ? `l:${w.handle}` : "";
   /* Drawn already, by the early script or a paint before: nothing moves. */
@@ -165,7 +178,7 @@ export async function paintYouButton() {
     el.removeAttribute("data-tone");
     el.textContent = "";
     if (drawing && drawing.t === "svg") {
-      el.innerHTML = drawing.v.replace(/pic-clip-you-\d+/g, `pic-clip-you-m${i}`).replace(/youo\d+/g, `youom${i}`);
+      el.innerHTML = drawing.v.replace(/pic-(clip|eye)-you-\d+/g, `pic-$1-you-m${i}`).replace(/youo\d+/g, `youom${i}`);
       el.setAttribute("data-pic", "mark");
     } else if (drawing) {
       el.setAttribute("style", drawing.v);

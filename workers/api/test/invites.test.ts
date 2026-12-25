@@ -7,6 +7,7 @@
    everyone, shown only when both sides turned it on and share a friend,
    with the count of friends in common and never which. */
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index.js";
 import { clearAll, signIn, ORIGIN, API } from "./social-helpers.js";
@@ -53,7 +54,7 @@ describe("invites", () => {
     expect(made.code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
     expect(made.max).toBe(INVITE_USES);
     const read = await call("GET", `/friends/invite/${made.code}`);
-    expect(read.body).toEqual({ handle: a.u.handle, pic: null, mine: false });
+    expect(read.body).toEqual({ handle: a.u.handle, pic: seededPicture(a.u.handle), mine: false });
     const ok = await call("POST", `/friends/invite/${made.code.toLowerCase()}`, { h: b.h });
     expect(ok.body).toEqual({ handle: a.u.handle, friends: true });
     expect(await friendsOf(a.h)).toContain(b.u.handle);
@@ -131,7 +132,7 @@ describe("people your friends know", () => {
     await call("PUT", "/friends/known", { h: a.h, body: { on: true } });
     await call("PUT", "/friends/known", { h: c.h, body: { on: true } });
     const seen = (await call("GET", "/friends/known", { h: a.h })).body.people;
-    expect(seen).toEqual([{ handle: c.u.handle, pic: null, shared: 1 }]);
+    expect(seen).toEqual([{ handle: c.u.handle, pic: seededPicture(c.u.handle), shared: 1 }]);
     /* The count, never which friend. */
     expect(JSON.stringify(seen)).not.toContain("b.u");
   });

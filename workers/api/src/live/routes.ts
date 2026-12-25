@@ -244,6 +244,9 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
     if (pic) worn = (await wornByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? [];
     flag = (await flagsByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? "";
   }
+  /* A guest keeps the letter: at home a guest is the picture their own
+     browser draws, and a seat seeded from the given name would be another
+     (the same person everywhere, December 25, 2026). */
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));
   set("X-Live-Key", who.key); set("X-Live-User", who.user); set("X-Live-Handle", who.handle);

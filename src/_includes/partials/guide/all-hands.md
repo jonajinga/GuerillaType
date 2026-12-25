@@ -51,7 +51,7 @@ A crew's calls go by quickly, so All Hands is a game for reading against a clock
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). The keyboard's Return key lets go of what you picked. With the keyboard up the stage shows the crew's windows and two calls, and counts the rest. The Pause button pauses, and closing the keyboard pauses too.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. The keyboard's Return key lets go of what you picked. With the keyboard up the stage shows the crew's windows and two calls, and counts the rest. The Pause button pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. <kbd>Escape</kbd> pauses, and so does leaving the window.

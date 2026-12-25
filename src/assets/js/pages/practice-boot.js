@@ -99,7 +99,7 @@ import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
 import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
-import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
+import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook, putKeys, dropKeys, lightKey } from "../keyboards/touch-choice.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
@@ -488,7 +488,7 @@ import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, xpStillHtml, rollWhenShown } from "../fx/tallies.js";
 import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
-import { writePreference } from "../util/pref-write.js";
+import { writePreference, writeSetting } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
@@ -3974,7 +3974,7 @@ function startEngine(target) {
          apostrophe, e for an é in a library text (engine/plain-keys.js). */
       const nextCh = hintKey(keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters));
       highlightChar(nextCh);
-      vkbdNext(nextCh);
+      lightKey(nextCh);
       handGuideNext(nextCh);
       speakAt();
     });
@@ -4429,7 +4429,8 @@ function startEngine(target) {
   // useful for quick testing without going through Settings.
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
-  const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
+  const tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + mixLists(state.language).map(listChars).join("");
+  const typingKb = siteKeyboard("text", prefs) && !!layoutToTap(runLayout(), tapNeeds);
   // target may be a string or paragraph array — derive first char.
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The finger colors: over the caps, or resting on a build with colors of its
@@ -4483,27 +4484,29 @@ function startEngine(target) {
      cover every character the text can ask for: this text's, and for a
      word list the whole list's, since a timed test draws more words. */
   if (typingKb) {
-    const text = Array.isArray(target) ? target.join(" ") : String(target || "");
     /* A mix draws from every list in it, so the keys cover each. */
-    const lists = mixLists(state.language);
     typingKbOpts = {
-      needed: text + lists.map(listChars).join(""),
+      needed: tapNeeds,
+      free: !(Array.isArray(target) ? target.length : target),
+      look: touchLook(), onLook: (look) => { keepLook(look); if (typingKbOpts) typingKbOpts.look = look; },
+      onLayout: (id) => { writeSetting("layout", id); dispatchEvent(new CustomEvent("gt:settings-changed", { detail: { key: "layout" } })); },
+      locked: typingRun,
       /* The next key is marked where that is the build's light. */
       lights: resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
       onClose: () => {
         typingKbOpts = null;
-        writePreference("mobileKeyboard", false);
-        Object.assign(prefs, { mobileKeyboard: false });
+        usePhones();
+        Object.assign(prefs, { mobileKeyboard: "off" });
         writeFirstTest();
         toast("Typing with your own keyboard. Settings, Keyboard brings this one back.");
       },
     };
     /* In the run's layout, which layout cycling moves on (cycleStep). */
-    mountVirtualKeyboard({ ...typingKbOpts, layout: runLayout() });
-    if (firstCh) vkbdNext(firstCh);
+    putKeys({ ...typingKbOpts, layout: layoutToTap(runLayout(), tapNeeds) });
+    if (firstCh) lightKey(firstCh);
   } else {
     typingKbOpts = null;
-    unmountVirtualKeyboard();
+    dropKeys();
   }
 }
 
@@ -9000,9 +9003,9 @@ function cycleStep() {
      (startEngine); either one is drawn again in the next layout, the
      drawing in its own shape, labels and keys. */
   if (typingKbOpts) {
-    mountVirtualKeyboard({ ...typingKbOpts, layout: next });
+    putKeys({ ...typingKbOpts, layout: next });
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
-    if (ch) vkbdNext(ch);
+    if (ch) lightKey(ch);
   } else if (pr.showVirtualKeyboard || lessonKeyboardWanted(pr.handGuide, { mode: state.mode, lessonId: state.lessonId })) {
     drawTypedKeyboard(getActive() || profile, next);
   }
@@ -9155,13 +9158,13 @@ function writeFirstTest() {
   const r = remembered || { m: "time", d: 30 };
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && pr.mobileKeyboard !== true ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && !siteKeyboard("text", pr) ? 1 : 0 };
   /* ln: a themed list's name, or a mix's, which the menu does not carry until the
      page's script adds it, so the first paint can name it. */
   if (themedName(out.l) || mixName(out.l)) out.ln = themedName(out.l) || mixName(out.l);
   /* tk: the typing keyboard is on, so the first paint keeps the
      device's own keyboard closed from the first tap. */
-  if (pr.mobileKeyboard === true) out.tk = 1;
+  if (siteKeyboard("text", pr)) out.tk = 1;
   /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
      and the bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */

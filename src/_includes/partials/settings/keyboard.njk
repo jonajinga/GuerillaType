@@ -69,6 +69,6 @@
 
   {{ row.group("this-device") }}
     {{ row.toggle("pref-physicalKeyboard") }}
-    {{ row.toggle("pref-mobileKeyboard") }}
+    {{ row.select("pref-mobileKeyboard", { selected: "auto" }) }}
   {{ row.endgroup("this-device") }}
 </section>

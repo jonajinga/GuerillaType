@@ -1,5 +1,5 @@
 import { nowIso } from "../crypto.js";
-import { cleanPicture } from "../social/common.js";
+import { servedPicture } from "../social/common.js";
 import type { Env } from "../env.js";
 
 /* Whether the founder is here (plans/live-help.md, L2, "Presence").
@@ -52,7 +52,7 @@ export async function founderNow(env: Env): Promise<Founder | null> {
         WHERE s.id = 1`,
     ).bind(owner).first<{ online: number; seen: string | null; handle: string; pic: string | null }>();
     if (!r || r.online !== 1 || !fresh(r.seen)) return null;
-    return { name: r.handle, picture: cleanPicture(r.pic) };
+    return { name: r.handle, picture: servedPicture(r.pic, r.handle) };
   } catch {
     return null;
   }

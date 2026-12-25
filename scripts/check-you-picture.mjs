@@ -143,7 +143,11 @@ async function choosePicture(p) {
   await p.waitForFunction(() => { const el = document.querySelector("[data-picture-preview]"); return !!el && ("tone" in el.dataset || "pic" in el.dataset) && document.getElementById("picture-name").textContent.trim() !== "None"; }, null, { timeout: 15000 }).catch(() => {});
   /* The default picture is the page's first choice, so the face and the
      mark's own bandana make PIC whatever bandana the profile had. */
-  /* Each part is a tab since release 259. */
+  /* Each part is a tab since release 259. The default has a character of
+     its own since the seed chose one, so the gorilla is chosen too. */
+  await openTab(p, "who");
+  await p.locator("#picture-who-gorilla").check();
+  await p.waitForTimeout(200);
   await openTab(p, "face");
   await p.locator("#picture-face-grin").check();
   await p.waitForTimeout(200);
@@ -219,6 +223,10 @@ console.log("\nY. Your picture in the header, on a computer and on a phone");
     const stored = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.saveProfiles(m.getProfiles()); return m.getActive().id; });
     const want = defaultPicture(stored);
     await p.waitForTimeout(300);
+    /* Nobody becomes somebody else in a page already drawn: the page that
+       began with nothing stored keeps the mark's own gorilla. */
+    const kept = await youState(p, sel);
+    chk(kept.key === "p:m:head:original:own" && kept.log.length === 1 && kept.box === a.box, `${where}: the page already drawn keeps its picture when the profile is stored`, JSON.stringify(kept));
     await p.goto(B + "/menu/learn/", { waitUntil: "load" });
     await p.waitForTimeout(600);
     const a2 = await youState(p, sel);

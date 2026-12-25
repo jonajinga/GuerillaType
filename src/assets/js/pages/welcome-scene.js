@@ -72,5 +72,5 @@ export function wake(box, button) {
     button.toggleAttribute("data-paused", paused);
     button.setAttribute("aria-label", paused ? "Play" : "Pause");
   });
-  return (m) => { if (m[0] === "cover") { covered = m[1]; look(); shown(); } else post(m); };
+  return (m) => { if (m[0] === "cover") { covered = m[1]; look(); shown(); } else if (m[0] !== "rocket" || ready) post(m); };
 }

@@ -1,8 +1,9 @@
 /* The Race page, /race/ (release 537; plans/races-more.md, change 1;
    src/race.njk).
 
-   - Race now, signed in (release 540): POST /live/now, then the lobby of
-     the race it found or made, which starts by itself within 10 seconds.
+   - Race now, signed in (release 540): POST /live/now, then the page of
+     the race it made, which starts by itself when the page reaches it
+     (the quick start, release 978: it waited 10 seconds until then).
    - Make a race, signed in: the Duel sheet with Live on, for a 25-word
      text (social/duel-sheet.js). A service with live races off answers
      the sheet as it always does: the duel is recorded.

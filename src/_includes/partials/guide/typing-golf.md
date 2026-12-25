@@ -50,7 +50,7 @@ Signed in, the day's course has a [board](/guide/game-boards/) of its own, and a
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). Its Backspace key takes back one character for one stroke. The keyboard's Return key does nothing here. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. Its Backspace key takes back one character for one stroke. The keyboard's Return key does nothing here. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. <kbd>Backspace</kbd> takes back one character for one stroke. Held with <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, or <kbd>Cmd</kbd>, it takes back a word at a time, for the same one stroke. <kbd>Enter</kbd> does nothing here. <kbd>Escape</kbd> pauses, and so does leaving the window.

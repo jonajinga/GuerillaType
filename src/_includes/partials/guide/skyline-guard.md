@@ -38,7 +38,7 @@ The words come in waves. The first wave is 8 words, and each wave brings two mor
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). A narrow screen holds up to 3 words in the sky at once. A wrong key is counted and not typed. The keyboard's Return key lets go of the word you picked so you can pick another. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. A narrow screen holds up to 3 words in the sky at once. A wrong key is counted and not typed. The keyboard's Return key lets go of the word you picked so you can pick another. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. A wrong key is counted and not typed. <kbd>Backspace</kbd> takes back your last letter, and <kbd>Enter</kbd> lets go of the word you picked so you can pick another. <kbd>Escape</kbd> pauses, and so does leaving the window. A wide window holds up to 5 words in the sky at once.

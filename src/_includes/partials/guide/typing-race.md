@@ -46,7 +46,7 @@ You need no account to race it. A person who has blocked you, or whom you have b
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). Three lines of the text stand above the keyboard, or fewer when the screen is short. A wrong key is counted and not typed: type the right one to go on. The Pause button at the start of the bar above the race pauses, and closing the keyboard pauses too.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. Three lines of the text stand above the keyboard, or fewer when the screen is short. A wrong key is counted and not typed: type the right one to go on. The Pause button at the start of the bar above the race pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. A wrong key is counted and not typed: type the right one to go on. <kbd>Backspace</kbd> and <kbd>Enter</kbd> do nothing here, since your car never goes back. <kbd>Escape</kbd> pauses, and so does leaving the window.

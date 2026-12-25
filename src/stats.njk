@@ -164,7 +164,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
         drawing is copied in now, before the first paint, with its own
         clip. -#}
     <script>{% minscript %}
-(function () { try { var d = document.querySelector("#stats-title [data-you-nav]"), h = document.querySelector("#site-header [data-you-nav]"); if (!d || !h) return; ["style", "data-pic", "data-tone"].forEach(function (a) { if (h.hasAttribute(a)) d.setAttribute(a, h.getAttribute(a)); }); d.innerHTML = h.innerHTML.replace(/pic-clip-you-[\w-]+/g, "pic-clip-you-stats"); } catch (e) {} })();
+(function () { try { var d = document.querySelector("#stats-title [data-you-nav]"), h = document.querySelector("#site-header [data-you-nav]"); if (!d || !h) return; ["style", "data-pic", "data-tone"].forEach(function (a) { if (h.hasAttribute(a)) d.setAttribute(a, h.getAttribute(a)); }); d.innerHTML = h.innerHTML.replace(/pic-(clip|eye)-you-[em]?\d+/g, "pic-$1-you-stats"); } catch (e) {} })();
 {% endminscript %}</script>
     <div class="page-title__actions"><a class="info-btn" href="/guide/stats/" aria-label="About Stats">{% inlineSvg "info" %}</a></div>
   </header>
