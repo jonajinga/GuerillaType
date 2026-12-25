@@ -451,17 +451,19 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [3
       const { CONTROLS } = await import("/assets/js/games/crew-typed.js"), { LINES, MATES } = await import("/assets/js/games/crew-words.js");
       const $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)];
       const el = (tag, cls, text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
-      const panel = $(".gx-crew__panel");
-      while (panel.children.length < count) panel.append(panel.children[panel.children.length % 4].cloneNode(true));
-      while (panel.children.length > count) panel.lastElementChild.remove();
-      panel.dataset.n = String(count);
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const { controlTile } = await import("/assets/js/games/crew-controls.js");
       const meter = document.createElement("canvas").getContext("2d");
       const widest = (list, like, k) => { const c = getComputedStyle(like); meter.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return [...new Set(list)].sort((a, b) => meter.measureText(b).width - meter.measureText(a).width).slice(0, k); };
-      const names = widest(CONTROLS.map((c) => c.name), $(".gx-crew .ctl-name"), count);
-      all(".gx-crew .ctl-name").forEach((e, i) => { e.textContent = names[i % names.length]; });
-      const sets = widest(CONTROLS.flatMap((c) => c.settings), $(".gx-crew .ctl-set"), 3);
-      all(".gx-crew .ctl").forEach((t) => [...t.querySelectorAll(".ctl-word")].forEach((e, i) => { e.textContent = sets[i % sets.length]; }));
+      /* The machines themselves, drawn as the game draws them: those of
+         the widest names, the one of the widest setting, and one of three
+         settings, each rung and new on the panel. */
+      const panel = $(".gx-crew__panel"), byName = (x) => CONTROLS.find((c) => c.name === x);
+      const wideSet = widest(CONTROLS.flatMap((c) => c.settings), $(".gx-crew .ctl-set"), 1)[0];
+      const picked = [...new Set([CONTROLS.find((c) => c.settings.includes(wideSet)), CONTROLS.filter((c) => c.settings.length === 3).sort((x, y) => y.name.length - x.name.length)[0], ...widest(CONTROLS.map((c) => c.name), $(".gx-crew .ctl-name"), count).map(byName)])].slice(0, count);
+      const names = picked.map((c) => c.name);
+      panel.replaceChildren(...picked.map((c) => { const li = document.createElement("li"), t = controlTile(c); t.update({ at: 0, wanted: c.settings.length - 1 }); li.className = "is-new"; li.append(t.el); return li; }));
+      panel.dataset.n = String(count);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const order = widest(CONTROLS.flatMap((c) => c.orders), $(".gx-crew__sentence"), 1)[0];
       const sentence = $(".gx-crew__sentence"); sentence.className = "gx-crew__sentence"; sentence.textContent = order;
       $(".gx-crew__order").classList.add("has-state"); $(".gx-crew__orderstate").textContent = widest(Object.values(LINES.labels), $(".gx-crew__orderstate"), 1)[0];
