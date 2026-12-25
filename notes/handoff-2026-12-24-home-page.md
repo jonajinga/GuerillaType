@@ -24,6 +24,18 @@ Asked by the coordinating session whether to build on B's village with the best 
 
 The owner: "Go with the recommended answers on the open questions". All ten are now answered (plan, sections 10a to 10c). The one thing that still needs a person is the research: this container cannot open the first pages.
 
+## The second pass, December 25, 2026
+
+The owner: "Start the second pass now". Done that day (plan, section 11).
+
+- **The page:** `notes/boards/home-page/w.html` and `w/`. The village first, the first letter as a raised key, six doors that open rooms in place, the shelf, the directory, the camp, and its states (returning, a child's place, accounts off, motion off, a newcomer line, "For a class"). The village is painted in a worker (`w/scene-worker.js` or its like; see `w/page.js`).
+- **Measured on the sketch:** a key to the second frame on the slowed phone with the rocket flying, 12 ms at the median and 31 at the worst; layout shift 0.0004; the text painted before the village's scripts are asked for.
+- **Read by:** two more cold readers and one keyboard and screen-reader check by script; their findings are mended on the sketch.
+- **Research:** eight allowed hosts; four opened well enough to judge, three refused or were shut, one was blank without a host we may not reach.
+- **The releases:** W1 to W8 and the change, plan section 11.6.
+- **For the owner:** questions 11 (the campaign's banner below the text on the welcome) and 12 (a line for a newcomer, now seen on a board).
+- **Not proven:** the built page's weight, a browser with no worker, the small typing surface against the engine's figures, a real phone, and a real screen reader.
+
 ## Learned
 
 - This container's network let one of sixteen researched first pages open. The rest rests on articles. The second pass needs a machine that can reach them.

@@ -290,13 +290,109 @@ The owner, to this session: "Go with the recommended answers on the open questio
 - **9. A line for a newcomer:** none. The second pass shows one board with a line of at most six words, for the owner to judge seen.
 - **10. The research:** the second pass looks at the first pages from a machine that can reach them. This container still cannot, so its hosts need allowing for that session, or a person looks.
 
-## 11. The second pass
+## 11. The second pass (December 25, 2026)
 
-After December 26, 2026, 3:00 UTC:
+The owner, December 25, 2026: "Start the second pass now". It began that day, ahead of the hour first set.
 
-- the chosen direction whole, playable from top to bottom, on the private page;
-- the returning person's page, a child's place, accounts off, motion off, scripts off;
-- the measured weight against the budget, on the slowed phone;
-- the first pages in section 3 looked at from a machine that can open them;
-- three more people who took no part, and one with a screen reader;
-- the releases, each with its gates.
+The page is `notes/boards/home-page/w.html`, on the private page beside the three sketches. It can be typed from top to bottom at 390 and 1,440 px in both themes. It is still a sketch: a small page of its own, with the site's own scenery and pictures copied into it, and no part of the built site.
+
+### 11.1 What the page is
+
+- **The first screen.** The village, the text under it, and six pictured doors. The first letter of the text is drawn as a raised key until the first key is pressed. On a phone a small hand and "Tap to type" stand under the text until the first tap. Each word lights more windows, the day turns to night, and one rocket goes up at the end. Then the speed and accuracy, one filled button, "Type another line", and a tag on the door that suits the result.
+- **The doors open rooms in place.** Learn the keys: a keyboard that raises the key wanted. Get faster: a speed that climbs as you type. Read a book: a real cover and its true first sentence. Play a game: the village at night, with a rocket for each word. Race a friend: a road and a rival. For a child: a picture story whose picture answers each word. Each room has one link to the real place and "Back to the village".
+- **Under the doors,** two quiet links, For parents and For teachers, with accounts on.
+- **Below.** A shelf of twelve real covers, each of which opens its own book in the room; the directory of every place with its true count; the close; and the camp at the foot.
+- **Its words.** The first screen has 22 words at 1,440 px and 24 on a phone, with For parents and For teachers among them, and the whole page 95, against sketch B's 95 and A's 119. The returning person's page has 11.
+- **Its states,** each a control in the page's strip: the returning person's page, a child's place, accounts off, motion off, a line for a newcomer, and "For a class" in place of "Get faster". With scripts off the text shows as text, the village is a still picture, and every door is a link.
+
+### 11.2 The four proofs
+
+| What the village had to prove | Measured on the sketch | Kept |
+|---|---|---|
+| The key budget on the slowed phone with the rocket in the air: 26 ms at the median, 50 at the worst | 12 ms at the median and 31 at the worst, over 40 keys at 80 wpm | yes |
+| The words to type stand out, so that a newcomer types first | Both fresh readers said they would type or tap the text, and both named the first letter as a key to press. One still asked what it meant | yes, by two readers |
+| The text painted first, with nothing shifting | The text is painted before the village's scripts are asked for. Layout shift 0.0004 at 1,440 px and 0 at 390 | yes |
+| The pause button clear of the people | It sits in the sky at the upper right. With the crowd taken out, no pixel under it changes | yes |
+
+How the key budget is kept: the village is painted in a worker, off the thread that answers keys, and the rocket is one small drawing of 36 sparks at most. In a browser with no worker the page falls back to 20 frames a second and measured 24 ms at the median and 50 to 55 at the worst, one run in three over 50. The built page must hold the budget there too, or show the still village in such a browser.
+
+What the first screen weighs in the sketch: about 28 KB of scripts and styles compressed, and about 150 KB of pictures (137 on a phone), before it is whole. The painting then adds 39 KB compressed. Covers, rooms, and the camp wait until they are near or asked for. Against today's 475 KB before load and 1,178 KB by 8 seconds, there is room; the built page will carry the site's header and styles besides, and release W1 measures it.
+
+### 11.3 What fresh readers made of it
+
+Two more readers who had seen nothing, one asked to read as a parent of a child of seven and one as a fast typist on a phone. They are small models reading pictures.
+
+- **Both said at once what it was:** "A free typing practice site, with a snowy village that lights up as you type", and "A typing tutor with a snowy village scene." Sketch B's reader had not known what the site was for.
+- **Both would type first.** Neither went to a door.
+- **Both said the night surprised and pleased them.**
+- **Both said the first screen does not say what the site is for in one line.** With the first pass, that is three readers of five. The owner's choice is no line; the board with one, "Type this. Everything here is free.", is on the page to be judged seen (question 9).
+- **The parent could not tell what "For a child" does, or whether a child could meet a stranger.** The page now has For parents under the doors, which opens the guide's page on a child's place.
+- **The fast typist looked for a proper timed test and did not find one.** The "Get faster" room now links to the typing test.
+- **Both found the doors small and their labels faint on a computer,** and the book's page hard to read half grey. Both are mended.
+- **No reader found a teacher's way on the first screen** until For teachers was added. No reader has seen it since.
+
+### 11.4 Keyboard and screen reader
+
+Checked by script in one browser, with no screen reader run and no blind person asked.
+
+- **By keyboard alone the first task can be done:** type, and it types.
+- **For a blind person it could be done, but not dependably,** as first built: the words were given, but a wrong key and the result were silent, and finishing a line dropped the focus. These are mended on the sketch: the result and a wrong key are spoken, the focus is never lost, the text shows its focus, and a room says its name.
+- **With motion off nothing moves,** at rest, in the middle of a line, and in every room.
+- **Contrast passes** for the text, typed and untyped, the doors' labels, and the counts, in both themes. The doors while faded did not; they now return when the focus is on them.
+
+The built page uses the site's own engine for what it tells a screen reader, which the sketch does not have, and release W6 is where that is proved.
+
+### 11.5 The first pages, looked at
+
+The owner allowed eight hosts. Each site's `robots.txt` was read first and each first page opened once at a phone's size and once at a computer's. Two opened whole, two opened without their pictures, one opened blank because its scripts come from a host this container may not reach, two answered with a check for automated visitors and were left, and one answered its `robots.txt` with the same check and was not opened. The names are with the coordinating session.
+
+What they changed in the page:
+
+1. **A drawn hint at the text that leaves at the first key.** The raised first letter.
+2. **Nothing above the scene.** The yearly campaign's banner, on the welcome, goes below the typing text and never covers it (question 11).
+3. **Every space held before it fills.** One page shifted by 0.35 as it loaded.
+4. **Whole without pictures or scripts.** One page was blank without its scripts.
+5. **A quiet way in for parents and teachers,** as links under the first screen's main thing.
+
+None of the pages that opened has a picture that wakes as you type, or rooms that open in place. Those are this page's own, and nobody else's page tests them.
+
+### 11.6 How it is built: small whole releases
+
+Each release is whole and can stand. All are at `/welcome/`, which is linked from nowhere, left out of the site map, and marked not to be indexed, until the owner replaces the front page. Each takes the next free number; W1 to W8 are working names.
+
+| Release | What it adds | Gates |
+|---|---|---|
+| **W1. The first screen, still** | `/welcome/` with the header, the still village, the text with its key, the result, and the doors as links. Whole with scripts off. A stylesheet of its own | a new gate, `welcome` (the budget in section 2, the first key with scripts held, the words), `calm` with new ceilings, `words`, `voice`, `one-button`, `no-cut`, `css-split`, `first-second`, `cls`, `public-clean` |
+| **W2. The village wakes** | The scenery in a worker, the lights, the hour, the rocket, the pause button, and motion off | `welcome` (keys while the rocket flies, on the slowed phone), `motion`, and the flash counter in `scripts/lib/flash.mjs` |
+| **W3. Three rooms** | Learn the keys, Get faster, Read a book. The doors become buttons where scripts run | `welcome` (each room typed to its end, no key lost), `no-cut`, `targets` |
+| **W4. Three more rooms** | Play a game, Race a friend or Type a story, For a child | the same, and `picture-story` for the story's art |
+| **W5. The lower page** | The shelf, the directory with every count from the data, For parents and For teachers, and the camp at the foot | `welcome` (every count against its data), `footer`, `icons` |
+| **W6. The run counts** | The first run is handed to the site's engine and kept as any run is; the engine is fetched behind the first screen. The door marked next | `welcome` (the same speed and accuracy as the engine for the same keys), `typing-perf`, `screen-reader`, `keyboard-paths` |
+| **W7. The returning person** | The script in the head, the Front page setting (Test, Today, Welcome), and the resume line on the quiet test. `/` is still the test for everyone | `early-paint`, `practice-shift`, `upgrade`, `handover`, `anchors`, `settings-page` |
+| **W8. Every person** | A child's place, accounts off, the link-preview card, and the structured data | both builds, `support` for the banner's place, and `rooms` and `child-start` for a child's place |
+| **The change** | `/` shows the welcome to a browser that has no finished run, and the quiet test to one that has. One change, and one change puts it back | the whole release run, since it reaches the front page |
+
+What's new: `/welcome/` is linked from nowhere, so W1 to W6 change nothing a visitor would notice and take a line in `CHANGELOG.md` alone. W7's setting and the change itself each take a public entry.
+
+What the sketch does not prove, and the release that must:
+
+- that the built page, with the site's header and styles, holds the budget (W1);
+- that a browser with no worker holds the key budget, or is given the still village (W2);
+- that the small typing surface gives the engine's own figures (W6). If it does not, the welcome uses the engine as the test does, and the page weighs what the test weighs;
+- that a person, on a real phone, and a person using a screen reader, can do what the readers and the script did (before the change).
+
+### 11.7 From a walk through a newcomer's first ten minutes
+
+The coordinating session had a reviewer walk the live site as a newcomer on December 25, 2026, and sent what bears on this page. They are findings, not the owner's word.
+
+1. **A driven browser is not shown the campaign's banner, the announcement, or the fireworks for a best.** So no measure and no reader in this plan saw the page with a band standing. The `welcome` gate measures the first screen with the banner shown as well as without, from W1.
+2. **A person who types on past the end presses Space and scrolls the result away.** On the welcome, for one second after a line ends no key does anything: Space neither scrolls the page nor presses the button, and the result stays where it is. The sketch keeps the focus off the button for the same reason.
+3. **A teacher's only way in today is the search.** For teachers, under the doors, stands all the more.
+4. **A beginner's first result leaves the filled button on another test, where the lessons would serve them better.** On the welcome, the result of a first line with accuracy under 92% makes "Learn the keys" the filled button, and "Type another line" the quiet one. Every other result keeps "Type another line" filled. It is still one filled button. This is built in W6, where the result is the engine's own.
+
+The welcome nowhere says to create an account. If a release adds that, its address is `/you/account/?new=1` (release 953).
+
+### 11.8 Still for the owner
+
+11. **On the welcome, may the yearly campaign's banner sit below the typing text?** Everywhere else it is at the top. On this page a band above the scene would push the text down and stand between a newcomer and the first key. It would be the same for everyone and show on the same days. *Recommended: yes, on the welcome alone.*
+12. **A line for a newcomer, seen.** Three readers of five said the first screen does not say what the site is for, though each could say what it was. The board is on the page. *Recommended: still none; the title, the doors, and the village's own sentence say it.*
