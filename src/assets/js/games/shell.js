@@ -445,7 +445,7 @@ export function runGame(game) {
     streak(n) { if (n > tally.bestStreak) tally.bestStreak = n; },
     /* An accented Latin letter lights its plain letter, which types it
        (games/words.js): the typing keyboard may have no key for it. */
-    nextKey(ch) { if (!vkbd) return; const c = caps.ignore && ch != null ? ch.toLowerCase() : ch; highlightNextKey(c == null ? null : /^[a-z]$/.test(baseLetter(c)) ? baseLetter(c) : c); },
+    nextKey(ch) { if (!vkbd) return; const c = caps.ignore && ch != null ? ch.toLowerCase() : ch; highlightNextKey(c == null ? null : /^[a-z]$/i.test(baseLetter(c)) ? baseLetter(c) : c); },
     hint(text) { el.hint.textContent = text || ""; },
     /* The round's draws: seeded by the board's ticket, or Math.random. */
     rand: null,

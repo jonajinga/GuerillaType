@@ -9,7 +9,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - All Hands: a small letter for the capital that begins an order is a wrong key, where it would have done nothing and said nothing.
 - The gate `game-typing` types the other case in every game, with the setting off and on.
 
-## Release tba (game typing): Backspace takes out the mistake (2026-12-25)
+## Release 958: Backspace takes out the mistake (2026-12-25)
 
 - The owner's report: how a mistake is put right differed from game to game. In seven games Backspace after a wrong key took away a right letter, since the wrong key had never been typed; in Keep the Fire it let the whole word go; in Fireworks and Typing Golf the right key did nothing until Backspace.
 - `games/shell.js` counts the wrong keys since the last right one. Backspace takes those out first, and no right letter; the right key goes on, everywhere. `pages/play-together-page.js` does the same for Boss raid and Tug of War. Keep the Fire and All Hands take back a letter with Backspace and let go with Enter.

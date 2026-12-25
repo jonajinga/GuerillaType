@@ -1,7 +1,7 @@
 ---
 release: tba-game-capitals
 date: 2026-12-25
-order: 998
+order: 999
 title: "Capitals count in every game"
 labels: [games]
 ---
