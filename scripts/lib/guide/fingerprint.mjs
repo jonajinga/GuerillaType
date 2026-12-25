@@ -7,7 +7,8 @@
    inPage(frameSelector) runs in the page and returns one line for each
    visible element of the frame (or, with no frame, of the viewport):
    its tag, its own words, its box rounded to 2 px and relative to the
-   frame, its color, its background color, its font size and the first
+   frame (or, for a shot marked `long`, the part of it in view, where what
+   lies below changes with the day the site was built), its color, its background color, its font size and the first
    family of its font. fingerprint() hashes the lines. The record keeps
    the hash, the number of elements, and up to 60 of the distinct words
    (40 characters each, sorted), so a mismatch can name what is new or
@@ -21,7 +22,7 @@
 import { createHash } from "node:crypto";
 
 export function inPage(arg) {
-  const frameSel = arg && arg.frame, top = (arg && arg.top) || 0;
+  const frameSel = arg && arg.frame, top = (arg && arg.top) || 0, long = arg && arg.long;
   const frameEl = frameSel ? document.querySelector(frameSel) : null;
   if (frameSel && !frameEl) return { error: `no element matches ${frameSel}` };
   const fr = frameEl ? frameEl.getBoundingClientRect() : { left: 0, top, right: innerWidth, bottom: innerHeight };
@@ -44,7 +45,7 @@ export function inPage(arg) {
       for (const c of el.childNodes) if (c.nodeType === 3) own += c.nodeValue;
       own = own.replace(/\s+/g, " ").trim();
       if (own) texts.add(own.slice(0, 40));
-      lines.push([el.tagName.toLowerCase(), own, r2(b.left - fr.left), r2(b.top - fr.top), r2(b.width), r2(b.height), cs.color, cs.backgroundColor, cs.fontSize, cs.fontFamily.split(",")[0].trim()].join("␟"));
+      lines.push([el.tagName.toLowerCase(), own, r2(b.left - fr.left), r2(b.top - fr.top), r2(b.width), r2(long ? Math.min(b.bottom, innerHeight) - b.top : b.height), cs.color, cs.backgroundColor, cs.fontSize, cs.fontFamily.split(",")[0].trim()].join("␟"));
     }
     /* What a page has not drawn, because it is out of view (content-visibility),
        can show nothing here, and asking after each part of it draws it whole. */
@@ -98,8 +99,8 @@ export async function iconsInPage(arg) {
 
 export const hashLines = (lines) => createHash("sha256").update(lines.join("\n")).digest("hex");
 
-export async function fingerprint(page, frameSel, top = 0) {
-  const r = await page.evaluate(inPage, { frame: frameSel || null, top });
+export async function fingerprint(page, frameSel, top = 0, long = false) {
+  const r = await page.evaluate(inPage, { frame: frameSel || null, top, long });
   if (r.error) throw new Error(r.error);
   const icons = await page.evaluate(iconsInPage, { frame: frameSel || null, top });
   return { hash: hashLines(r.lines), n: r.lines.length, texts: r.texts, icons: [...new Set(icons.map(([name, drawn]) => `${name}:${hashLines([drawn]).slice(0, 8)}`))].sort().join(" ") };
