@@ -49,6 +49,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 import { seedTexts } from "./lib/texts-pages.mjs";
 import { storeDefault } from "./lib/stored-profile.mjs";
 import { openOptions } from "./lib/test-bar.mjs";
@@ -643,6 +644,7 @@ chk(lit.startsWith("abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz"), "K.
     viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, serviceWorkers: "block",
     userAgent: "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
   });
+  await ownKeyboard(kb.context(), B);
   kb.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
   const kbText = () => kb.$$eval(".tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));

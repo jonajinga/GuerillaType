@@ -107,6 +107,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-mode-bar.mjs
           (npm run mode-bar; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 import { openOptions } from "./lib/test-bar.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
@@ -618,6 +619,7 @@ for (const path of ["/", "/practice/"]) {
 for (const path of ["/", "/practice/"]) {
   console.log(`\n${path} on a phone`);
   const ctx = await browser.newContext(PHONE);
+  await ownKeyboard(ctx, B);
   const p = await ctx.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));

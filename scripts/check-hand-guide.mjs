@@ -135,6 +135,7 @@ if (!BASE) {
 }
 
 const { chromium, keyCardAsBuilt } = await import("./lib/gate-browser.mjs");
+import { ownKeyboard } from "./lib/own-keyboard.mjs";
 keyCardAsBuilt();
 const { findsSetting } = await import("./lib/settings-pages.mjs");
 const browser = await chromium.launch();
@@ -266,6 +267,7 @@ console.log("B. The hands on the practice page");
   console.log("\nThe card before a lesson with new keys");
   for (const [w, h, dark] of [[390, 844, false], [1440, 900, true]]) {
     const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 640, hasTouch: w < 640, serviceWorkers: "block" });
+    if (w < 640) await ownKeyboard(c, BASE);
     await c.addInitScript((d) => { if (d) localStorage.setItem("tt:theme", "dark"); }, dark);
     const q = await newPage(c);
     const at = `${w}px${dark ? " dark" : ""}`;

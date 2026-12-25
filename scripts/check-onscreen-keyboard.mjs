@@ -276,7 +276,10 @@ async function newPage(ctx) {
   });
   return p;
 }
+/* The drawing under the text gives way to the keys a finger taps, which a phone and
+   a tablet start with, so a check of the drawing there chooses the device's own. */
 async function setPrefs(p, prefs, settings = {}) {
+  if (prefs.showVirtualKeyboard && prefs.mobileKeyboard === undefined) prefs = { ...prefs, mobileKeyboard: "off" };
   if (!/\/practice\/|\/settings\//.test(p.url())) await p.goto(BASE + "/practice/");
   await p.evaluate(async ({ prefs, settings }) => {
     const m = await import("/assets/js/profiles.js");
@@ -588,7 +591,7 @@ console.log("E. The typing keyboard");
     await p.goto(BASE + "/settings/");
     await settingsReady(p);
     const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").value, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
-    chk(!off.kb && off.im !== "none" && row.on === "auto" && !row.changed, "E. the test starts with the phone's own keyboard, and Settings says the site's is for games", JSON.stringify({ off, row }));
+    chk(off.kb && off.im === "none" && row.on === "auto" && !row.changed, "E. the test starts with the site's keyboard, which Settings shows as no change", JSON.stringify({ off, row }));
     /* Turned on in Settings. */
     await p.selectOption("#pref-mobileKeyboard", "on");
     await p.waitForTimeout(250);
