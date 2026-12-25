@@ -261,6 +261,29 @@ for (const it of P2.items) {
 }
 for (const it of items) if (!it.grade) throw new Error(`depot-art: no grade for ${it.id}`);
 
+/* Cloth that takes color (lib/og/dye.js; the coordinating session in the
+   owner's place, December 25, 2026): a part whose cloth is one plain
+   field, and which still reads as itself in every color. Each names the
+   colors of that cloth in its drawing, the field first, then its shade
+   and its light; nothing else in the drawing moves. The berets keep
+   their colors (the owner's rule), and a hat that is what it is by its
+   color, or whose cloth is patterned, is not here. */
+export const CLOTH = {
+  "head-cap": ["#5F6B3A", "#50572F", "#7C845A"],
+  "head-boonie": ["#98A257", "#7C8145", "#ABB172"],
+  "head-jungle": ["#B8A57A", "#958460", "#C5B48F"],
+  "head-beanie": ["#C8372D", "#A22E24", "#D25A4F"],
+  "neck-scarf": ["#5F6B3A", "#4B552E", "#4A532D", "#3B4224", "#839350", "#728146"],
+};
+for (const [id, cloth] of Object.entries(CLOTH)) {
+  for (const a of [art[id], FULL[id]].filter(Boolean)) {
+    const text = JSON.stringify(a);
+    for (const h of cloth) if (!text.includes(h)) throw new Error(`depot-art: ${id} has no cloth of ${h}`);
+    a.cloth = cloth;
+  }
+  if (!art[id]) throw new Error(`depot-art: no drawing for ${id}, which takes color`);
+}
+
 /* The coin and the grade marks, for the Depot's cards. */
 const coin = inline(D.coinSvg(16).replace(/^<svg[^>]*>|<\/svg>$/g, "").replace(/coin-\d+/g, "coin"));
 const grades = Object.fromEntries(Object.keys(D.GRADES).map((g) => [g, inline(D.gradeSvg(g, 16).replace(/^<svg[^>]*>|<\/svg>$/g, ""))]));
