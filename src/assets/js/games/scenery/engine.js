@@ -56,18 +56,19 @@
    scale() of them to a pixel. x 0 is the middle of the stage, so a phone
    sees the middle of a picture whose sides are for a wide screen. */
 import { mulberry32 } from "../../util/rng.js";
+import { MOST } from "./sharp.js";
 import { lightOf, css, rgb, mix } from "./light.js";
 import { person, suited } from "./kit.js";
 
 const TAU = Math.PI * 2, DEEP = 60;
 export const scaleOf = (h) => Math.max(0.5, Math.min(1.5, h / 720));
 
-export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "summer", weather = "clear", reduced = false, people: count = null, most = 2 } = {}) {
+export function createScenery(def, { w, h, dpr = 1, hour = "night", season = "summer", weather = "clear", reduced = false, people: count = null } = {}) {
   /* A place may keep one season, and a world has no weather of ours. */
   ({ hour, season, weather } = { hour, season, weather, ...def.always });
   const L = lightOf({ hour, season, weather, own: def.hours }), S = scaleOf(h), W = w / S, halfW = W / 2, smokes = [];
   const canvas = (cw, ch) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch)); return c; };
-  const res = Math.min(dpr, most);
+  const res = Math.min(dpr, MOST);
 
   function paint(plane, bare, i) {
     const pad = 40, cw = (W + pad * 2) * S * res, top = plane.tall || 420, ch = (top + (plane.deep || DEEP)) * S * res, cv = canvas(cw, ch), c = cv.getContext("2d");

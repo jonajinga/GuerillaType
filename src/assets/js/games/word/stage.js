@@ -25,25 +25,20 @@
    context they are given is a layer's pen. So nothing may be drawn on that
    pen with a path of its own. cut says whether it is so.
 
-   FALLING BEHIND. A device that cannot keep up moves things in fewer of its
-   frames first, and what is far off in fewer still, then gives up half of what is loose in the air; then its large still sheets go
-   to 2, then the small pictures, and last of all both to 1.5, never less. It
-   is judged by two seconds at a time, never by one slow moment, and what it
-   gave up comes back when its frames are quick again, a step each two seconds,
-   and more slowly where it came back too soon before.
+   FALLING BEHIND. scenery/sharp.js says what a device that cannot keep up
+   gives up, in what order, and when it has it back.
 
    UNITS. The live canvas is in the engine's units: x 0 is the middle, y 0 is
    the foot of the stage and up is less than 0, S pixels to a unit. */
 import { createScenery, scaleOf } from "../scenery/engine.js";
 import { css, mix, rgb } from "../scenery/light.js";
 import { createCutouts } from "./cutouts.js";
-
-const MOST = 3.4e6;   // the most pixels one picture may hold
+import { createSharp, LEAST } from "../scenery/sharp.js";
 
 export function createStage(box, { place, reduced = false }) {
   const el = document.createElement("div"); el.className = "gx-place"; el.setAttribute("aria-hidden", "true"); box.prepend(el);
   const canvas = (cls) => { const c = document.createElement("canvas"); c.className = cls; return c; };
-  const pair = [0, 1].map(() => { const c = canvas("gx-place__live"); return { c, g: c.getContext("2d") }; }), [{ c: live, g: liveG }, back] = pair, cuts = createCutouts(el), farLays = [0, 1, 2].map(() => cuts.layer()), mainLay = cuts.layer(), looseLay = cuts.layer(), overs = [];
+  const pair = [0, 1].map(() => { const c = canvas("gx-place__live"); c.dataset.sharp = "wide"; return { c, g: c.getContext("2d") }; }), [{ c: live, g: liveG }, back] = pair, cuts = createCutouts(el), farLays = [0, 1, 2].map(() => cuts.layer()), mainLay = cuts.layer(), looseLay = cuts.layer(), overs = [];
   let w = 0, h = 0, S = 1, res = 1, t = 0, def = null, L = {}, names = [], pics = {}, amount = {}, H = 720, half = 200, cut = false, front = 0;
 
   /* The pictures of every light are kept off the page. One canvas behind and
@@ -52,17 +47,17 @@ export function createStage(box, { place, reduced = false }) {
      marked quick (lightning) has sheets of its own, on the page only while
      it shines; on a small screen, one for the front alone, and the sky is lit
      by what the game draws. */
-  let shown = {}, want = {}, mixed = "", mixAt = 0, boxes = [], level = 0, ease2 = 1;
+  let shown = {}, want = {}, mixed = "", mixAt = 0, boxes = []; const sharp = createSharp(), most = () => (cut ? 3 : 2);
   function build(nw, nh) {
     if (!nw || !nh || (nw === w && nh === h)) return;
     w = nw; h = nh; S = scaleOf(h); H = h / S; half = w / S / 2;
-    cut = w < 600; res = Math.min(cut ? 3 : 2, window.devicePixelRatio || 1); if (w * h * res * res > MOST) res = Math.sqrt(MOST / (w * h));
+    cut = w < 600; res = sharp.of("", w, h, { most: most() });
     def = place({ H, half, w, h, S }); names = Object.keys(def.lights); L = {}; pics = {}; shown = {}; mixed = ""; el.textContent = "";
     const cw = Math.round(w * res), ch = Math.round(h * res);
     /* One light's picture of one part, a plane at a time. */
     function* make(part, name, r) {
       const o = def.lights[name], c = canvas("gx-place__pic"); c.width = Math.round(w * r); c.height = Math.round(h * r); const cg = c.getContext("2d");
-      const land = (planes) => createScenery({ seed: def.seed, moon: def.moon, heaven: def.heaven, planes, falls: false, hours: { [o.hour]: o }, foot: 40 }, { w, h, dpr: r, most: 3, hour: o.hour, season: o.season || "summer", weather: "clear", reduced: true });
+      const land = (planes) => createScenery({ seed: def.seed, moon: def.moon, heaven: def.heaven, planes, falls: false, hours: { [o.hour]: o }, foot: 40 }, { w, h, dpr: r, hour: o.hour, season: o.season || "summer", weather: "clear", reduced: true });
       if (part === "behind") { const bare = land([]); L[name] = bare.L; if (cut && o.quick) return null; cg.setTransform(r, 0, 0, r, 0, 0); bare.sky(cg); cg.setTransform(1, 0, 0, 1, 0, 0); yield; }
       const q = canvas(""); q.width = c.width; q.height = c.height; const qg = q.getContext("2d");
       for (const [i, p] of def[part].entries()) { land([{ ...p, dark: true, at: i }]).draw(qg, 3, 0, {}); cg.drawImage(q, 0, 0); if (i < def[part].length - 1) yield; }
@@ -76,10 +71,10 @@ export function createStage(box, { place, reduced = false }) {
     const all = (steps) => { let s; do s = steps.next(); while (!s.done); return s.value; }, first = cut && !window.__ttFullShow ? Math.min(res, 1.5) : res;
     const from = performance.now(); for (const n of names) pics[n] = lay({ r: first, behind: all(make("behind", n, first)), front: def.front ? all(make("front", n, first)) : null });
     if (parted) { const m = canvas(""), q = 8; m.width = Math.ceil(w / q); m.height = Math.ceil(h / q); const mg = m.getContext("2d", { willReadFrequently: true }); mg.drawImage(pics[names[0]].front, 0, 0, w / q, h / q); boxes = pieces(mg.getImageData(0, 0, m.width, m.height), q); for (const n of names) trim(pics[n], first); }
-    const sheet = (b, r) => { const c = canvas("gx-place__pic"); if (!b) { c.width = Math.round(w * r); c.height = Math.round(h * r); c.getContext("2d", { alpha: false }); } else { c.width = Math.round(b.w * r); c.height = Math.round(b.h * r); c.style.cssText = `position:absolute;inset:auto;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; } return c; };
+    const sheet = (b, r) => { const c = canvas("gx-place__pic"); c.dataset.sharp = b ? "near" : "ground"; if (!b) { c.width = Math.round(w * r); c.height = Math.round(h * r); c.getContext("2d", { alpha: false }); } else { c.width = Math.round(b.w * r); c.height = Math.round(b.h * r); c.style.cssText = `position:absolute;inset:auto;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`; } return c; };
     /* A device that is slow to paint begins with its large sheets at 2: slow is
        twice what the place takes on a quick one, in ms, or more. */
-    if (cut && !window.__ttFullShow && level < 2 && performance.now() - from > (def.slow || 160)) level = 2;
+    if (cut && performance.now() - from > (def.slow || 160)) sharp.begin(2);
     const far = () => Math.min(ground(), cut && def.soft ? def.soft : 9); shown.behind = sheet(null, far()); boxes.forEach((b, i) => { shown["front" + i] = sheet(b, ground()); });
     const quick = {}, fast = (n) => { for (const [part, c] of Object.entries(quick[n])) { const p = pics[n][part]; if (!p) continue; c.getContext("2d").drawImage(p, 0, 0, c.width, c.height); p.width = p.height = 1; pics[n][part] = null; } };
     for (const n of names) if (def.lights[n].quick) { quick[n] = cut ? {} : { behind: sheet(null, far()) }; boxes.forEach((b, i) => { quick[n]["front" + i] = sheet(b, ground()); }); shown[n] = Object.values(quick[n]); for (const c of shown[n]) { c.style.opacity = 0; c.style.visibility = "hidden"; } fast(n); }
@@ -97,7 +92,7 @@ export function createStage(box, { place, reduced = false }) {
   /* One thing in each idle moment: the first light at its sharpest, then what
      the round will want (ready), then the other lights. A step that is long
      here waits for a rest between two keys. */
-  let regrind = null; const ground = () => (!cut || level < 2 ? res : Math.min(res, level < 4 ? 2 : 1.5));
+  let regrind = null; const ground = () => (cut ? sharp.of("ground", w, h) : res);
   let sharpen = null, drawn = false, lastKey = -1e9, todo = [], took = 0;
   const work = (mine) => { let whole = false; return function go() {
     if (mine !== batch || !el.isConnected) return; if (!sharpen && !todo.length) return void (working = false); working = true;
@@ -109,7 +104,7 @@ export function createStage(box, { place, reduced = false }) {
   const wipe = () => { for (const v of stamps.values()) for (const s of v.slots || []) s.c.remove(); stamps.clear(); jobs.length = 0; shadeAt = -1; };
   /* The one large sheet: all that moves on a wide stage; on a small one, only
      what fills it from edge to edge (a place that says wide), at 1.5. */
-  let sheetRes = 1; const sizeLive = () => { liveRes = res * ease2; sheetRes = cut ? Math.min(res, 1.5) : liveRes; const on = cut ? def.wide : !def.still; for (const { c } of pair) { const has = on && (cut || c === live); c.width = has ? Math.round(w * sheetRes) : 1; c.height = has ? Math.round(h * sheetRes) : 1; } };
+  let sheetRes = 1; const sizeLive = () => { liveRes = sharp.of("near", w, h, { most: most() }); sheetRes = cut ? Math.min(res, LEAST) : liveRes; const on = cut ? def.wide : !def.still; for (const { c } of pair) { const has = on && (cut || c === live); c.width = has ? Math.round(w * sheetRes) : 1; c.height = has ? Math.round(h * sheetRes) : 1; } };
   /* The sheets, mixed from the lights as they stand. */
   function mixNow() {
     const id = names.map((n) => (amount[n] || 0).toFixed(3)).join(); if (id === mixed) return; mixed = id; tones.clear();
@@ -153,7 +148,7 @@ export function createStage(box, { place, reduced = false }) {
      that grows as it goes: how sharp to paint it, whatever its size. */
   function stamp(g2, id, x, y, pw, ph, paint, ax = x, ay = y, steps = 6, soft = 0) {
     const step = shade(steps), m = g2.cut ? g2.getTransform() : undefined; let v = stamps.get(id);
-    if (!v) { if (stamps.size > 140) for (const [i, o] of stamps) if (o.at < t - 1 && !o.job) { for (const q of o.slots || []) q.c.remove(); stamps.delete(i); } stamps.set(id, (v = { c: canvas(""), name: id })); v.step = step; repaint(v, x, y, pw, ph, paint, near(g2, soft, m)); }
+    if (!v) { if (stamps.size > 140) for (const [i, o] of stamps) if (o.at < t - 1 && !o.job) { for (const q of o.slots || []) q.c.remove(); stamps.delete(i); } stamps.set(id, (v = { c: canvas(""), name: id, mark: soft ? "wide" : "near" })); v.step = step; repaint(v, x, y, pw, ph, paint, near(g2, soft, m)); }
     else { const big = g2.cut ? near(g2, soft, m) : v.big; if ((v.step !== step || v.old || big > v.big * 1.02) && !v.job) { v.job = true; jobs.push(() => { v.job = false; v.step = shade(steps); repaint(v, x, y, pw, ph, paint, v.old ? big : Math.max(big, v.big)); }); } }
     v.at = t; put(g2, v, ax, ay, m);
   }
@@ -162,7 +157,7 @@ export function createStage(box, { place, reduced = false }) {
   const put = (g2, v, x, y, m) => (g2.cut ? g2.cut.lay(v, x, y, m) : g2.drawImage(v.c, x, y, v.w, v.h));
   /* How large a thing is laid beside its own units: its picture is painted for
      that, in steps of a tenth, so that one that is shown large is not dull. */
-  const near = (g2, soft, m = g2.getTransform()) => { if (soft) return soft; if (!cut) return 1; const own = g2.cut ? S : S * liveRes; return Math.min(2.4, Math.max(0.4, 1.1 ** Math.ceil(Math.log(Math.hypot(m.a, m.b) / own) / Math.log(1.1) - 0.05))); };
+  const near = (g2, soft, m = g2.getTransform()) => { if (soft) return cut ? Math.max(soft, Math.min(res, LEAST) / liveRes) : soft; if (!cut) return 1; const own = g2.cut ? S : S * liveRes; return Math.min(2.4, Math.max(0.4, 1.1 ** Math.ceil(Math.log(Math.hypot(m.a, m.b) / own) / Math.log(1.1) - 0.05))); };
   /* A round thing: dust, spray, a puff. c is a color as it stands, or with
      `lit` one that takes the light of the moment. */
   function dot(g2, c, x, y, r, lit = false) { if (r < 0.1) return; if (!g2.cut) { g2.fillStyle = lit ? k(c) : c; g2.beginPath(); g2.arc(x, y, r, 0, Math.PI * 2); g2.fill(); return; } g2.save(); g2.translate(x, y); g2.scale(r / 8, r / 8); stamp(g2, "dot" + c, -9, -9, 18, 18, (q) => { q.fillStyle = lit ? k(c) : c; q.beginPath(); q.arc(0, 0, 8, 0, Math.PI * 2); q.fill(); }, -9, -9, 6, 1); g2.restore(); }
@@ -208,25 +203,17 @@ export function createStage(box, { place, reduced = false }) {
       if (!dt) { if (pieces) pieces.forEach((f, i) => on(farLays[i], f)); if (loose) on(looseLay, loose); return; }
       /* What is loose in the air in every second frame, and in the others one
          of the far things, so that no frame moves them all. */
-      skip++; if (loose && skip % 2 === 0) on(looseLay, loose); if (pieces && (skip % 2 || !loose) && (level < 1 || skip % 4 === 1)) { const i = turn++ % pieces.length; on(farLays[i], pieces[i]); } return; }
-    clear(); if (pieces && level < 2) for (const f of pieces) f(liveG, t); draw(liveG, t); if (loose) loose(liveG, t);
+      skip++; if (loose && skip % 2 === 0) on(looseLay, loose); if (pieces && (skip % 2 || !loose) && (!sharp.level || skip % 4 === 1)) { const i = turn++ % pieces.length; on(farLays[i], pieces[i]); } return; }
+    clear(); if (pieces && sharp.level < 2) for (const f of pieces) f(liveG, t); draw(liveG, t); if (loose) loose(liveG, t);
   }
   /* A layer over the front, for a small screen: { begin(), g, clip(), end() }. */
   function layer() { const l = cuts.layer({ over: true }); overs.push(l.box); return l; }
-  /* How a device keeps up. A frame is slow when it takes half as long again as
-     this screen's own quick ones, or over 40 ms. window.__ttFullShow holds
-     everything at its fullest, for counting flashes. */
-  let skip = -1, turn = 0, half2 = null, spans = [], since = 0, wait = 0, good = 0, rose = -99; const LAST = 4;
-  function pace(dt) {
-    if (window.__ttFullShow || !dt) return; spans.push(dt); since += dt; if (since < 2 || spans.length < 20) return;
-    const own = Math.max(0.012, spans.slice().sort((a, b) => a - b)[Math.floor(spans.length * 0.1)]), late = spans.filter((d) => d > Math.max(0.022, own * 1.5) || d > 0.04).length / spans.length; spans = []; since = 0;
-    if (late > 0.4) { good = 0; if (level < LAST) { wait = t - rose < 12 ? Math.min(8, wait * 2 || 1) : 0; to(level + 1); } }
-    else if (late < (level === 2 ? 0.06 : 0.15) && level) { if (++good > wait) { good = 0; rose = t; to(level - 1); } } else good = 0;
-  }
-  function to(n) { level = n; if (cut && regrind) regrind(); const was = ease2, floor = Math.min(1, 1.5 / res); ease2 = n === LAST ? floor : n === LAST - 1 ? Math.min(1, Math.max(floor, res > 2 ? 2 / res : 0.875)) : 1; if (ease2 !== was) { liveRes = res * ease2; if (cut) for (const v of stamps.values()) v.old = true; else { wipe(); sizeLive(); } } }
+  let skip = -1, turn = 0, half2 = null;
+  /* What a slow device gives up, and has back (scenery/sharp.js). */
+  function pace(dt) { if (!sharp.pace(dt)) return; if (cut && regrind) regrind(); const now = sharp.of("near", w, h, { most: most() }); if (now === liveRes) return; if (cut) { liveRes = now; for (const v of stamps.values()) v.old = true; } else { wipe(); sizeLive(); } }
   /* A small canvas over the front, for what is alive in the middle of it: its
      box in units, drawn with paint(g). */
-  function patch() { const c = canvas("gx-place__patch"), pg = c.getContext("2d"); c.style.display = "none"; overs.push(c); if (w) el.append(c); let was = ""; return { draw(x, y, pw, ph, paint) { const at = [x, y, pw, ph, S, w, h].join(); if (c.parentNode !== el) { el.append(c); was = ""; } if (at !== was) { was = at; c.width = Math.round(pw * S * res); c.height = Math.round(ph * S * res); c.style.cssText = `position:absolute;inset:auto;width:${pw * S}px;height:${ph * S}px;left:${x * S + w / 2}px;top:${y * S + h}px`; } pg.setTransform(1, 0, 0, 1, 0, 0); pg.clearRect(0, 0, c.width, c.height); pg.setTransform(S * res, 0, 0, S * res, -x * S * res, -y * S * res); paint(pg); } }; }
+  function patch() { const c = canvas("gx-place__patch"); c.dataset.sharp = "near"; const pg = c.getContext("2d"); c.style.display = "none"; overs.push(c); if (w) el.append(c); let was = ""; return { draw(x, y, pw, ph, paint) { const at = [x, y, pw, ph, S, w, h].join(); if (c.parentNode !== el) { el.append(c); was = ""; } if (at !== was) { was = at; c.width = Math.round(pw * S * res); c.height = Math.round(ph * S * res); c.style.cssText = `position:absolute;inset:auto;width:${pw * S}px;height:${ph * S}px;left:${x * S + w / 2}px;top:${y * S + h}px`; } pg.setTransform(1, 0, 0, 1, 0, 0); pg.clearRect(0, 0, c.width, c.height); pg.setTransform(S * res, 0, 0, S * res, -x * S * res, -y * S * res); paint(pg); } }; }
   /* THE KEY COMES FIRST. A letter is text and is painted in the next frame.
      In that frame the picture stands still, so nothing holds the letter up,
      and it goes on in the one after. busy() asks the same of a frame with
@@ -237,7 +224,7 @@ export function createStage(box, { place, reduced = false }) {
     held += dt; pace(dt); if (clean) { clean = false; rested++; return; }
     if (half2) { const f = half2; half2 = null; f(); rested++; return; }
     if (jobs.length && drew) { drew = false; jobs.shift()(); rested++; return; }
-    const base = cut && !window.__ttFullShow ? often - 1 + (level && often < 3 ? 1 : 0) : 0;
+    const base = cut && !window.__ttFullShow ? often - 1 + (sharp.level && often < 3 ? 1 : 0) : 0;
     if (rested < (rest ? base + 1 : base)) { rested++; return; }
     if (due && rested < base + 2) { due = false; rested++; mixAt = t; mixNow(); return; }
     rest = false; rested = 0; drew = true; const d = Math.min(0.1, held); held = 0; f(d, o);
@@ -246,7 +233,7 @@ export function createStage(box, { place, reduced = false }) {
     build, light, patch, layer, stamp, fresh, dot, ready, group, turned, upright, paced, again, frontPiece, key() { lastKey = performance.now(); quiet(); }, busy: quiet, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
     get lamps() { let v = L[names[0]] ? L[names[0]].lamps : 0; for (const n of names.slice(1)) if (amount[n] && L[n]) v += (L[n].lamps - v) * amount[n]; return v; },
     amount: (n) => amount[n] || 0, forget() { amount = {}; want = {}; tones.clear(); for (const n of names) for (const c of shown[n] || []) if (c && c.style && Array.isArray(shown[n])) { c.style.transition = "none"; c.style.opacity = 0; c.style.visibility = "hidden"; } if (w) mixNow(); },
-    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return level; }, get cut() { return cut; }, get front() { return front; },
+    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return sharp.level; }, get cut() { return cut; }, get front() { return front; },
     get scale() { return S * liveRes; }, idle, remove() { batch++; sharpen = null; el.remove(); },
   };
 }
@@ -281,7 +268,7 @@ export function keep(svg, tall) {
 /* A halo, from one kept picture for each color. */
 const halos = new Map();
 export function glow(g, x, y, r, a, c = "255,196,110") {
-  const kept = g.cut ? g.cut.halos : halos; let v = kept.get(c); if (!v) { v = document.createElement("canvas"); v.width = v.height = 128; const h = v.getContext("2d"), q = h.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, `rgba(${c},1)`); q.addColorStop(1, `rgba(${c},0)`); h.fillStyle = q; h.fillRect(0, 0, 128, 128); if (g.cut) v = { c: v, w: 128, h: 128, made: 1 }; kept.set(c, v); }
+  const kept = g.cut ? g.cut.halos : halos; let v = kept.get(c); if (!v) { v = document.createElement("canvas"); v.width = v.height = 128; const h = v.getContext("2d"), q = h.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, `rgba(${c},1)`); q.addColorStop(1, `rgba(${c},0)`); h.fillStyle = q; h.fillRect(0, 0, 128, 128); if (g.cut) v = { c: v, w: 128, h: 128, made: 1, mark: "soft" }; kept.set(c, v); }
   if (g.cut) { const a0 = g.globalAlpha; g.save(); g.globalAlpha = a0 * Math.min(1, a); g.translate(x - r, y - r); g.scale(r / 64, r / 64); g.cut.lay(v, 0, 0); g.restore(); return; }
   const how = g.globalCompositeOperation, was = g.globalAlpha; g.globalCompositeOperation = "lighter"; g.globalAlpha = was * Math.min(1, a); g.drawImage(v, x - r, y - r, r * 2, r * 2); g.globalAlpha = was; g.globalCompositeOperation = how;
 }

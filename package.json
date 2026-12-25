@@ -272,6 +272,7 @@
     "together": "node scripts/check-together.mjs",
     "rooms": "node scripts/check-rooms.mjs",
     "games-frames": "node scripts/check-games-frames.mjs",
+    "games-sharp": "node scripts/check-games-sharp.mjs",
     "css-split": "node scripts/check-css-split.mjs",
     "build-memory": "node scripts/check-build-memory.mjs",
     "minify": "node scripts/check-minify.mjs",

@@ -17,7 +17,8 @@
 
      lay(v, ax, ay, m)  m is the pen's transform, if it is at hand; v is { c, w, h, made }: its canvas, its size in units,
                       a number that changes when it is painted again,
-                      and a name, for the gates (data-is)
+                      a name (data-is), and a mark for how sharp it is
+                      (data-sharp, scripts/check-games-sharp.mjs): near if none
      clip(x, y, w, h)  show the layer only in this box, in units */
 /* Out of sight without a new layout, which hiding it would ask for. */
 const AWAY = "translate(-9999px,0)";
@@ -45,7 +46,7 @@ export function createCutouts(el) {
       lay(v, ax, ay, m = g.getTransform()) {
         if (v.tick !== tick || v.by !== me) { v.tick = tick; v.by = me; v.n = 0; known.add(v); }
         const slots = (v.slots ||= []); let s = slots[v.n];
-        if (!s) { s = slots[v.n] = { c: v.n ? document.createElement("canvas") : v.c, made: v.n ? -1 : null, w: 0, h: 0, x: NaN, z: -1, a: -1 }; s.c.className = "gx-place__bit"; if (v.name) s.c.dataset.is = v.name; }
+        if (!s) { s = slots[v.n] = { c: v.n ? document.createElement("canvas") : v.c, made: v.n ? -1 : null, w: 0, h: 0, x: NaN, z: -1, a: -1 }; s.c.className = "gx-place__bit"; if (v.name) s.c.dataset.is = v.name; s.c.dataset.sharp = v.mark || "near"; }
         v.n++; if (s.made !== null && s.made !== v.made) { s.made = v.made; s.c.width = v.c.width; s.c.height = v.c.height; s.c.getContext("2d").drawImage(v.c, 0, 0); }
         if (s.c.parentNode !== box) box.append(s.c); if (s.gone) { s.gone = false; s.c.style.display = "block"; }
         /* The style is written only where something has changed: to make text of
