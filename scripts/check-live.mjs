@@ -42,8 +42,9 @@
    reads the build's own gt-api address, and drives two signed-in
    browsers: the sheet shows Live; a friend's row makes a room and goes
    to the lobby with the link; the friend is told, and Join from the
-   inbox takes the second person to the lobby; both Ready starts the
-   countdown, the text is dimmed and the keys are held; both reach the
+   inbox takes the second person to the lobby; nobody presses Ready, and a
+   duel starts by itself when the second racer sits (release tba); the
+   countdown dims the text and holds the keys; both reach the
    start within 150 milliseconds of each other; each sees the other's
    cursor move; both results are the replay's; Race again starts a second
    race on a fresh text; Leave asks once; Type it now leaves for the
@@ -60,17 +61,17 @@
    saying why, in the build with accounts off (a gt-api tag is what says
    which build it is), and when there is no wrangler or no _site.
 
-   L4 (release 481) adds the live group race: node checks that the room
-   never starts a group by itself and that Start is the maker's message,
-   the sheet's Race several friends, the lobby's, the race's and the
-   finish's words, and a browser section with three contexts in one group
-   room (a maker on a computer and two signed-in friends at 390 px):
-   the sheet makes the room, all three are listed, Start is the maker's
-   only and disabled until two are ready, no one's Ready is announced one
-   by one, the three reach Go within 150 ms of each other, a computer draws
-   both other cursors while the slowest phone draws only the one just
-   ahead, the place list holds three rows and never scrolls, and the finish
-   lists all three from the replay.
+   L4 (release 481) adds the live group race: node checks that Start is
+   the maker's message, the sheet's Race several friends, the lobby's, the
+   race's and the finish's words, and a browser section with three
+   contexts in one group room (a maker on a computer and two signed-in
+   friends at 390 px): the sheet makes the room, all three are listed, the
+   maker has Start and Hold, Hold stops the room's own start and Start
+   then begins the race, the three reach Go within 150 ms of each other,
+   a computer draws both other cursors while the slowest phone draws only
+   the one just ahead, the place list holds three rows and never scrolls,
+   and the finish lists all three from the replay. A second group room
+   that nobody holds starts by itself (release tba), with everyone racing.
 
    L5, first half (release 482) adds watching: node checks on the room's
    `watch` and `sit` messages and the seed and start it sends a late
@@ -217,6 +218,7 @@ console.log("\n## C. The limits (B11)");
   has(/CLOCK_EXTRA_MS = 15_000;/, "plus 15 seconds");
   has(/RUN_GRACE_MS = 30_000;/, "a run counts for 30 seconds past the clock (B6)");
   has(/COUNTDOWN_MS = 5_000;/, "five seconds of countdown (B5)");
+  has(/export const AUTO_GROUP_MS = 10_000;/, "a group starts by itself 10 seconds after the latest person sat");
   has(/MESSAGES_PER_SECOND = 4;/, "4 messages a second from one socket");
   has(/MAX_FRAME_BYTES = 256;/, "a message is at most 256 bytes");
   has(/PHRASE_GAP_MS = 3_000;/, "a phrase every 3 seconds");
@@ -280,8 +282,8 @@ console.log("\n## F. The words");
   const priv = read("src/privacy.md");
   const guide = guideText();
   const has = (text, bits) => bits.every((b) => text.includes(b));
-  chk(has(run, ['"Ready"', '"Not ready"', '"Leave"', '"Type it now"', '"Waiting"', '"Race again"', '"Share"', '"Copy link"', '"Stay"', "Leave the race? Your run will not count.", '"Not counted"', '`Did not finish${howFar(r.n)}`']), "the lobby's buttons and lines: Ready, Leave, Type it now, Waiting, Share, Copy link, Race again, Leave the race?, Not counted");
-  chk(has(run, ["`${m.join.handle} joined.`", "`Both ready. The race starts in ${", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You ${(myRow || mine).tied ? \"tied for\" : \"finished\"} ${ordinal((myRow || mine).place)} of ${rows.length}.`", "`${t.handle} wants to race again.`"]), "the live region says B10's sentences: joined, both ready, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
+  chk(has(run, ['"Hold"', "The race starts when a second racer sits.", "Waiting for the maker to start.", '"Leave"', '"Type it now"', '"Waiting"', '"Race again"', '"Share"', '"Copy link"', '"Stay"', "Leave the race? Your run will not count.", '"Not counted"', '`Did not finish${howFar(r.n)}`']) && !run.includes("-ready`"), "the lobby's buttons and lines, with no Ready button: Hold, the line for a lone racer, Waiting for the maker, Leave, Type it now, Waiting, Share, Copy link, Race again, Leave the race?, Not counted");
+  chk(has(run, ["`${m.join.handle} joined.`", "`The race starts in ${secs} seconds.`", 'say("Go.")', "`You are ${ordinal(mine.place)} of ${rows.length}.`", "`You ${(myRow || mine).tied ? \"tied for\" : \"finished\"} ${ordinal((myRow || mine).place)} of ${rows.length}.`", "`${t.handle} wants to race again.`"]) && !run.includes("Both ready"), "the live region says B10's sentences: joined, the race starts in 5 seconds, Go, You are 2nd of 2, You finished 2nd of 2: 84 wpm, and wants to race again");
   chk(has(run, ["The live race could not open", "You can still take the duel as a recording."]) && /Type it now" : "Open the duel"/.test(run) && !run.includes("Live races need an account"), "a room that cannot open says so in a line and offers the recorded duel, Type it now for its maker and Open the duel for anyone else; a signed-out visitor is no longer sent away to sign in");
   chk(has(run, ["No more live races today", '"Sign in"', '"Take a test"', "S.api.liveErrorText(e)"]) && /You can join \$\{liveCaps\(env\)\.guestRooms\} live races a day without signing in\. Try again tomorrow, or sign in\./.test(read("workers/api/src/live/routes.ts")), "a signed-out browser past the day's joins is told what happened and what to do next, with Sign in and Take a test, in the service's own sentence");
   const say = read("src/assets/js/live/say.js");
@@ -303,10 +305,10 @@ console.log("\n## F. The words");
   chk(/Signed out, you can join a live duel from its link\. The site makes a codename for that visit\. Your run is kept under that codename, so the race can be watched again, and is tied to no account\./.test(priv) && /Say sends one of the site's own phrases by its number and nothing else/.test(priv) && priv.indexOf("Signed out, you can join a live duel") < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says what a signed-out visit keeps, inside the accounts condition");
   const room4 = read("workers/api/src/live/room.ts").replace(/\/\*[\s\S]*?\*\//g, "");
   const liveApi = read("src/assets/js/net/live-api.js");
-  chk(/private async maybeStart\(\) \{[\s\S]{0,200}r\.kind !== "duel"\) return;/.test(room4) && /case "start": return this\.onStart\(/.test(room4) && ["not_maker", "too_few", "busy"].every((c) => room4.includes(`"${c}"`)), "the room never starts a group by itself: only the maker's start does, refused as not_maker, too_few or busy");
-  chk(/this\.err\(ws, "not_maker"\)/.test(room4) && /r\.kind === "duel"/.test(room4) && !/r\.kind === "group"[^\n]*maybeAgain/.test(room4), "a group's Race again is a seat's Ready, and the maker's Start begins the next round");
+  chk(/private async maybeStart\(\) \{[\s\S]{0,200}r\.kind !== "duel"\) return;/.test(room4) && /case "start": return this\.onStart\(/.test(room4) && ["not_maker", "too_few", "busy"].every((c) => room4.includes(`"${c}"`)), "the room's ready rule starts a duel alone, and a group's Start is the maker's message, refused as not_maker, too_few or busy");
+  chk(/this\.err\(ws, "not_maker"\)/.test(room4) && /r\.kind === "duel"/.test(room4) && !/r\.kind === "group"[^\n]*maybeAgain/.test(room4), "after a group race each person presses Race again, and the maker's Start begins the next round");
   chk(has(sheet, ["Race several friends", "Make the race", "Choose one friend instead", "MAX_GROUP = 7", "MIN_GROUP = 2", "lv.makeLiveGroup(made.code)", "lv.askLiveRace(made.code, h)"]) && /makeLiveGroup = \(code\) => apiFetch\("\/live\/race", \{ method: "POST", body: JSON\.stringify\(\{ code, kind: "group", seats: 8 \}\) \}\)/.test(liveApi), "the Duel sheet's Race several friends chooses two to seven, makes a group room of eight seats and asks each friend");
-  chk(has(run, ['"Start"', "The race has started. You can join the next one.", "`The race starts in ${secs} seconds.`", "Start needs at least two ready seats.", "Waiting for the maker to start.", "This race is full"]) && /S\.client\.start\(\)/.test(run), "a group's lobby has Start for the maker, a line for a seat sitting a round out, and the live region says \"The race starts in 5 seconds.\"");
+  chk(has(run, ['"Start"', "The race has started. You can join the next one.", "`The race starts in ${secs} seconds.`", "Start needs at least two ready seats.", "Waiting for the maker to start.", "This race is full"]) && /S\.client\.start\(\)/.test(run), "a group's lobby has Start for the maker, the Race again view says what Start needs, and the live region says \"The race starts in 5 seconds.\"");
   chk(has(run, ["function showNearest()", "wide.matches", "new PaceCaret(engine, 40", 'car.el.style.display', "function finishList("]) && /others\(\)/.test(run), "a computer draws every other cursor, a phone the one just ahead and the one just behind; the finish lists everyone who raced");
   chk(/private passMaker\(/.test(room4) && /handed = r\.kind === "group" && this\.passMaker\(s\.n, ws\)/.test(room4) && /this\.fanout\(\{ t: "seat", n: next\.n, maker: true \}/.test(room4) && /"maker\?": \(v\) => v === true/.test(read(MESSAGES)) && has(run, ["const isMaker = ", "can start the next race.", '"You can start the next race."']), "when a group's maker goes, the lowest seat still here takes over and everyone is told; the page gives it Start and says so once; with nobody else here the room closes");
   const cl5 = exists("src/changelog/release-481.md") ? read("src/changelog/release-481.md") : "";
@@ -765,16 +767,20 @@ async function browserHalf() {
     await Promise.all([pA.waitForURL(/\/practice\/\?live=/, { timeout: 25000 }), pA.click(`#duel-sheet [data-handle="${b.handle}"]`)]);
     const code = new URL(pA.url()).searchParams.get("live");
     chk(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code || ""), "a friend's row makes an open duel and a room and lands on /practice/?live=<code>", pA.url());
-    await pA.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 20000 });
+    await pA.waitForSelector("#tt-lr-leave", { timeout: 20000 });
     await pA.waitForSelector("#tt-lr-type-now", { timeout: 15000 });
     const lobbyA = await pA.evaluate(() => ({
       title: document.getElementById("tt-lr-title").textContent, seats: [...document.querySelectorAll("#tt-lr-seats > li")].map((x) => x.textContent.replace(/\s+/g, " ").trim()),
-      link: document.getElementById("tt-lr-link").textContent, focus: document.activeElement && document.activeElement.id,
+      link: document.getElementById("tt-lr-link").textContent,
+      line: (document.getElementById("tt-lr-start-line") || {}).textContent, ready: !!document.getElementById("tt-lr-ready"),
+      primaries: [...document.querySelectorAll("main .btn--primary")].filter((x) => x.checkVisibility()).map((x) => x.id),
+      quiet: ["tt-lr-race-now", "tt-lr-type-now"].map((id) => !!document.getElementById(id) && document.getElementById(id).classList.contains("btn--quiet")),
       buttons: [...document.querySelectorAll("#tt-lr button, #tt-lr a.btn")].map((x) => x.textContent.trim()), stageHidden: document.getElementById("tt-stage").hidden,
     }));
     chk(lobbyA.title === "10 words" && lobbyA.seats.length === 2 && lobbyA.seats[0].includes(a.handle) && lobbyA.seats[1] === "Waiting", "the lobby stands where the text will be: the test, a row for A, and Waiting", JSON.stringify(lobbyA));
-    chk(lobbyA.link.endsWith(`/d/${code}`) && (lobbyA.buttons.includes("Share") !== lobbyA.buttons.includes("Copy link")) && ["Ready", "Say", "Leave", "Type it now"].every((x) => lobbyA.buttons.includes(x)), "with the link, one invite button (Share where the device can share, else Copy link), Ready, Say, Leave and (for its maker) Type it now (the lobby of December 16, 2026)", JSON.stringify(lobbyA.buttons));
-    chk(lobbyA.focus === "tt-lr-ready" && lobbyA.stageHidden, "Ready has focus", lobbyA.focus);
+    chk(lobbyA.link.endsWith(`/d/${code}`) && (lobbyA.buttons.includes("Share") !== lobbyA.buttons.includes("Copy link")) && ["Say", "Leave", "Race now", "Type it now"].every((x) => lobbyA.buttons.includes(x)) && !lobbyA.buttons.includes("Ready") && !lobbyA.ready, "with the link, one invite button (Share where the device can share, else Copy link), Say, Leave and (for its maker) Race now and Type it now, and no Ready (the lobby of December 16, 2026)", JSON.stringify(lobbyA.buttons));
+    chk(lobbyA.line === "The race starts when a second racer sits." && lobbyA.stageHidden, "alone in the lobby, one line says the race starts when a second racer sits", JSON.stringify(lobbyA));
+    chk(lobbyA.primaries.length === 1 && /^tt-lr-(copy|share-btn)$/.test(lobbyA.primaries[0]) && lobbyA.quiet.every(Boolean), "the invite button is the only filled one, and Race now and Type it now are quiet", JSON.stringify(lobbyA));
     /* LIVE_SHOTS=<dir>: pictures of the lobby at a phone's and a computer's
        width, for the owner's progress page; nothing is checked. */
     const shot = async (p, name) => {
@@ -791,36 +797,35 @@ async function browserHalf() {
     chk((await fits(pA, "#tt-lr")).length === 0, "the lobby fits at 390 px, with nothing cut off", (await fits(pA, "#tt-lr")).join(", "));
 
     console.log("  The friend is told, and joins");
+    /* The countdown begins as soon as B arrives, so B's lobby stands for a
+       moment only: each drawing of it is kept as it is made. */
+    await pB.addInitScript(() => {
+      window.__lobby = [];
+      new MutationObserver(() => {
+        const ul = document.getElementById("tt-lr-seats");
+        if (!ul) return;
+        window.__lobby.push({ seats: [...ul.children].map((x) => x.textContent.replace(/\s+/g, " ").trim()), type: !!document.getElementById("tt-lr-type-now"), share: !!document.getElementById("tt-lr-share"), ready: !!document.getElementById("tt-lr-ready") });
+      }).observe(document, { childList: true, subtree: true });
+    });
     await pB.goto(BASE + "/you/inbox/", { waitUntil: "load" });
     await pB.waitForSelector('#inbox-list [data-kind="live_duel"]', { timeout: 20000 });
     await pB.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((x) => x.click()));
     const note = await pB.$eval('#inbox-list [data-kind="live_duel"]', (li) => ({ text: li.querySelector(".inbox__line").textContent, join: (li.querySelector('[data-action="join"]') || {}).href }));
     chk(note.text === `${a.handle} asks you to race now.` && (note.join || "").endsWith(`/practice/?live=${code}`), "B's inbox says \"<codename> asks you to race now.\", with Join to the lobby", JSON.stringify(note));
     await Promise.all([pB.waitForURL(/\/practice\/\?live=/, { timeout: 15000 }), pB.click('#inbox-list [data-kind="live_duel"] [data-action="join"]')]);
-    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 20000 });
-    const lobbyB = await pB.evaluate(() => ({ seats: [...document.querySelectorAll("#tt-lr-seats > li")].map((x) => x.textContent.replace(/\s+/g, " ").trim()), type: !!document.getElementById("tt-lr-type-now"), share: !!document.getElementById("tt-lr-share") }));
-    chk(lobbyB.seats.length === 2 && lobbyB.seats.every((x) => x !== "Waiting") && !lobbyB.type && !lobbyB.share, "B sees both seats, no Type it now, and no link now that the seats are full", JSON.stringify(lobbyB));
-    await pA.waitForFunction((h) => (window.__said || []).includes(`${h} joined.`), b.handle, { timeout: 15000 }).catch(() => {});
-    chk((await pA.evaluate(() => window.__said)).includes(`${b.handle} joined.`), "A's live region says \"<codename> joined.\"", JSON.stringify(await pA.evaluate(() => window.__said)));
-    chk((await fits(pB, "#tt-lr")).length === 0, "the full lobby fits at 390 px", (await fits(pB, "#tt-lr")).join(", "));
 
-    console.log("  The countdown");
-    await pA.click("#tt-lr-ready");
-    await pA.waitForFunction(() => document.querySelector("#tt-lr-ready") && document.querySelector("#tt-lr-ready").getAttribute("aria-pressed") === "true");
-    await pB.waitForSelector('#tt-lr-seats [data-ready]', { timeout: 10000 });
-    chk(true, "A's Ready shows as a check on B's page");
-    await pB.click("#tt-lr-ready");
-    for (const p of [pA, pB]) await p.waitForSelector("#tt-stage.is-live-hold:not([hidden])", { timeout: 15000 });
+    console.log("  The countdown, with nothing pressed");
+    for (const p of [pA, pB]) await p.waitForSelector("#tt-stage.is-live-hold:not([hidden])", { timeout: 20000 });
+    chk(true, "a duel starts by itself when the second racer sits, with nobody pressing anything");
     const hold = await Promise.all([pA, pB].map((p) => p.evaluate(() => ({
       start: Number(document.getElementById("tt-stage").dataset.liveStart), now: Date.now(), dim: Number(getComputedStyle(document.getElementById("tt-text")).opacity),
       said: window.__said.slice(-3), pop: getComputedStyle(document.getElementById("tt-lr-count")).animationName,
     }))));
     chk(hold.every((h) => h.start > h.now - 100 && h.start - h.now < 6000), "the countdown is a time in the future on each page's own clock, under five seconds ahead", JSON.stringify(hold));
     chk(hold.every((h) => h.dim < 1), "the text is drawn dimmed", JSON.stringify(hold.map((h) => h.dim)));
-    for (const p of [pA, pB]) await p.waitForFunction(() => window.__said.some((x) => /^Both ready/.test(x)), null, { timeout: 5000 }).catch(() => {});
-    hold.forEach((h, i) => { h.said = []; });
+    for (const p of [pA, pB]) await p.waitForFunction(() => window.__said.some((x) => /^The race starts in/.test(x)), null, { timeout: 5000 }).catch(() => {});
     for (let i = 0; i < 2; i++) hold[i].said = await [pA, pB][i].evaluate(() => window.__said.slice());
-    chk(hold.every((h) => h.said.some((x) => /^Both ready\. The race starts in [45] seconds\.$/.test(x))), "the live region says \"Both ready. The race starts in 5 seconds.\"", JSON.stringify(hold.map((h) => h.said)));
+    chk(hold.every((h) => h.said.some((x) => /^The race starts in [45] seconds\.$/.test(x))) && hold.every((h) => !h.said.some((x) => /\bready\b/i.test(x))), "the live region says \"The race starts in 5 seconds.\" and nothing about who is ready", JSON.stringify(hold.map((h) => h.said)));
     chk(hold[1].pop === "none", "with reduced motion the countdown does not scale", hold[1].pop);
     await pA.keyboard.type("xyz", { delay: 20 });
     const held = await pA.evaluate(() => ({ cursor: window.__tt.cursor, state: document.getElementById("tt-stage").dataset.state }));
@@ -828,6 +833,10 @@ async function browserHalf() {
     chk((await fits(pA, "#tt-stage")).length === 0, "the countdown fits at 390 px", (await fits(pA, "#tt-stage")).join(", "));
     const textsA = await surface(pA), textsB = await surface(pB);
     chk(textsA === textsB && textsA.split(" ").length === 10, "both pages hold the same ten words", textsA);
+    const seen = await pB.evaluate(() => window.__lobby.filter((l) => l.seats.length === 2 && l.seats.every((x) => x !== "Waiting")));
+    chk(seen.length > 0 && seen.every((l) => !l.type && !l.share && !l.ready), "B saw both seats, no Type it now, no Ready, and no link now that the seats are full", JSON.stringify(await pB.evaluate(() => window.__lobby.slice(-2))));
+    await pA.waitForFunction((h) => (window.__said || []).includes(`${h} joined.`), b.handle, { timeout: 2000 }).catch(() => {});
+    chk((await pA.evaluate(() => window.__said)).includes(`${b.handle} joined.`), "A's live region says \"<codename> joined.\"", JSON.stringify(await pA.evaluate(() => window.__said)));
     for (const p of [pA, pB]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 15000 });
     const go = await Promise.all([pA, pB].map((p) => p.$eval("#tt-stage", (e) => Number(e.dataset.liveGo))));
     chk(Math.abs(go[0] - go[1]) <= 150, `both reach the start within 150 ms of each other (${Math.abs(go[0] - go[1])} ms)`, JSON.stringify(go));
@@ -1000,12 +1009,13 @@ async function browserHalf() {
     chk(await pB.evaluate(() => document.getElementById("tt-lr-recorded").getAttribute("href")) === `/d/${made.code}`, "and the closed room's address offers the recorded duel", await pB.evaluate(() => document.getElementById("tt-lr-title").textContent));
 
     console.log("  A signed-out guest (L3)");
-    const recBefore = JSON.stringify((await apiCall(pB, "GET", "/duels/record")).body);
+    /* A duel starts as its second racer sits, so the lobby's Say and
+       muting are tried in a group room its maker holds. */
     const made2 = (await apiCall(pB, "POST", "/duels/open", { board: "words-10" })).body;
-    chk((await apiCall(pB, "POST", "/live/race", { code: made2.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the guest's race");
+    chk((await apiCall(pB, "POST", "/live/race", { code: made2.code, kind: "group", seats: 8 })).status === 200, "a room opens for the guest's race");
     /* The maker takes the first seat, then the guest comes from the link. */
     await pB.goto(`${BASE}/practice/?live=${made2.code}`, { waitUntil: "load" });
-    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pB.waitForSelector("#tt-lr-leave", { timeout: 25000 });
     const ctxG = await newCtx();
     const pG = await ctxG.newPage();
     watchErrors("G", pG);
@@ -1015,10 +1025,13 @@ async function browserHalf() {
     await pG.waitForSelector("#od-join:not([hidden])", { timeout: 20000 });
     chk(await pG.evaluate(() => document.getElementById("od-join").textContent === "Join the race"), "signed out, /d/<code> with a room open offers Join the race");
     await Promise.all([pG.waitForURL(/\/practice\/\?live=/, { timeout: 15000 }), pG.click("#od-join")]);
-    await pG.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pB.click("#tt-lr-hold", { timeout: 9000 });
+    await pG.waitForSelector("#tt-lr-leave", { timeout: 25000 });
+    await pG.waitForFunction(() => (document.getElementById("tt-lr-start-line") || {}).textContent === "Waiting for the maker to start.", null, { timeout: 8000 }).catch(() => {});
+    chk(await pG.evaluate(() => (document.getElementById("tt-lr-start-line") || {}).textContent) === "Waiting for the maker to start.", "held, the guest reads \"Waiting for the maker to start.\"");
     const guest = await pG.evaluate((c) => JSON.parse(sessionStorage.getItem(`gt-live-guest:${c}`) || "null"), made2.code);
     chk(!!guest && /^[A-Z][a-z]+[A-Z][a-z]+\d{3}$/.test(guest.handle), "the visit has a codename the service made, kept in the tab", JSON.stringify(guest));
-    const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#tt-lr-seats > li")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
+    const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#tt-lr-seats > li:not([data-empty])")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
     await pB.waitForFunction((h) => document.getElementById("tt-lr-seats").textContent.includes(h), guest.handle, { timeout: 15000 });
     const seatsB = await rows(pB), seatsG = await rows(pG);
     chk(seatsB.length === 2 && seatsB.some((x) => x.includes(guest.handle)) && seatsG.length === 2 && seatsG.some((x) => x.includes(guest.handle) && x.includes("(you)")) && seatsG.some((x) => x.includes(b.handle)), "the guest shows in both lobbies under that codename", JSON.stringify([seatsB, seatsG]));
@@ -1073,8 +1086,7 @@ async function browserHalf() {
     chk((await fits(pG, "#tt-lr")).length === 0 && (await fits(pB, "#tt-lr")).length === 0, "with phrases showing, both lobbies still fit at 390 px", (await fits(pG, "#tt-lr")).concat(await fits(pB, "#tt-lr")).join(", "));
 
     console.log("  The race, with no Say");
-    await pB.click("#tt-lr-ready");
-    await pG.click("#tt-lr-ready");
+    await pB.click("#tt-lr-start");
     for (const p of [pB, pG]) await p.waitForSelector("#tt-stage.is-live-hold:not([hidden])", { timeout: 15000 });
     const noSay = await Promise.all([pB, pG].map((p) => p.evaluate(() => { const b = document.getElementById("tt-lr-phrase"); return !b || !b.isConnected || !b.getClientRects().length; })));
     chk(noSay.every(Boolean), "during the countdown and the race there is no Say on either page", JSON.stringify(noSay));
@@ -1095,7 +1107,6 @@ async function browserHalf() {
     await pG.keyboard.press("Escape");
     await sleep(1500);
     chk(await pB.evaluate(() => !document.querySelector("[id^=tt-lr-add-friend]")) && await pG.evaluate(() => !document.querySelector("[id^=tt-lr-add-friend]")), "there is no Add friend for a guest, or from one");
-    chk(JSON.stringify((await apiCall(pB, "GET", "/duels/record")).body) === recBefore, "a race with a guest adds nothing to a duel record");
 
     console.log("  Say and muting, at the finish");
     /* Since release 564 the mute is Show their phrases, in that racer's sheet. */
@@ -1125,17 +1136,36 @@ async function browserHalf() {
     chk(fin2.row === "Nice run." && fin2.said.includes(`${b.handle}: Nice run.`), "at the finish a phrase shows beside the sender's row and is said in the live region", JSON.stringify(fin2));
     chk((await fits(pG, "#tt-lr-result")).length === 0 && (await fits(pB, "#tt-lr-result")).length === 0, "the finish with a phrase and a mute button fits at 390 px", (await fits(pG, "#tt-lr-result")).join(", "));
 
+    console.log("  A duel with a guest");
+    {
+      const recBefore = JSON.stringify((await apiCall(pB, "GET", "/duels/record")).body);
+      const made2d = (await apiCall(pB, "POST", "/duels/open", { board: "words-10" })).body;
+      chk((await apiCall(pB, "POST", "/live/race", { code: made2d.code, kind: "duel", seats: 2 })).status === 200, "a room opens for a duel with a guest");
+      await pB.goto(`${BASE}/practice/?live=${made2d.code}`, { waitUntil: "load" });
+      await pB.waitForSelector("#tt-lr-leave", { timeout: 25000 });
+      await pG.goto(`${BASE}/practice/?live=${made2d.code}`, { waitUntil: "load" });
+      for (const p of [pB, pG]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 25000 });
+      chk(true, "a duel with a signed-out guest starts by itself too");
+      await Promise.all([typeIt(pB, 60, 220), typeIt(pG, 150, 400)]);
+      for (const p of [pB, pG]) await p.waitForSelector("#tt-lr-actions", { timeout: 40000 });
+      await sleep(1500);
+      chk(await pB.evaluate(() => !document.querySelector("[id^=tt-lr-add-friend]")) && await pG.evaluate(() => !document.querySelector("[id^=tt-lr-add-friend]")), "and offers no Add friend either");
+      chk(JSON.stringify((await apiCall(pB, "GET", "/duels/record")).body) === recBefore, "a race with a guest adds nothing to a duel record");
+    }
+
     console.log("  Watching (L5): a full lobby, and Open to watch");
     const label = (p, id) => p.evaluate((i) => { const e = document.getElementById(i); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, id);
     const w1 = (await apiCall(pA, "POST", "/duels/open", { board: "words-10" })).body;
-    chk((await apiCall(pA, "POST", "/live/race", { code: w1.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the watching section");
+    /* A full lobby that stays: a group of two seats, held by its maker. */
+    chk((await apiCall(pA, "POST", "/live/race", { code: w1.code, kind: "group", seats: 2 })).status === 200, "a room opens for the watching section");
     await pA.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
     await pA.waitForSelector("#tt-lr-open-watch", { timeout: 25000 });
     const sw1 = await pA.evaluate(() => { const e = document.getElementById("tt-lr-open-watch"); return { tag: e.tagName, role: e.getAttribute("role"), on: e.getAttribute("aria-checked"), text: e.textContent.replace(/\s+/g, " ").trim(), icon: !!e.querySelector('.switch__track[aria-hidden="true"]') }; });
     await shot(pA, "lobby-maker");
     chk(sw1.tag === "BUTTON" && sw1.role === "switch" && sw1.on === "true" && /^Open to watch/.test(sw1.text) && sw1.icon, "the maker's lobby has Open to watch, a switch row with a name, on to begin with (a switch row since December 16, 2026)", JSON.stringify(sw1));
     await pB.goto(`${BASE}/practice/?live=${w1.code}`, { waitUntil: "load" });
-    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pA.click("#tt-lr-hold", { timeout: 25000 });
+    await pB.waitForSelector("#tt-lr-leave", { timeout: 25000 });
     await pA.waitForFunction(() => document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length === 2, null, { timeout: 15000 });
     chk(await pB.evaluate(() => !document.getElementById("tt-lr-open-watch")), "only the maker has the switch");
     const ctxW = await newCtx();
@@ -1184,7 +1214,7 @@ async function browserHalf() {
     await pW3.waitForSelector("#tt-lr-take-seat", { timeout: 15000 });
     chk(await label(pW3, "tt-lr-take-seat") === "Take a seat", "when a seat is freed the watcher has Take a seat");
     await pW3.click("#tt-lr-take-seat");
-    await pW3.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pW3.waitForFunction(() => !document.getElementById("tt-lr-take-seat") && /\(you\)/.test((document.getElementById("tt-lr-seats") || {}).textContent || ""), null, { timeout: 25000 }).catch(() => {});
     const taken = await pW3.evaluate(() => [...document.querySelectorAll("#tt-lr-seats > li:not([data-empty])")].map((x) => x.textContent.replace(/\s+/g, " ").trim()));
     chk(taken.length === 2 && taken.some((x) => x.includes("(you)")) && await pW3.evaluate(() => !document.getElementById("tt-lr-take-seat")), "and takes it, under a codename made for the visit", JSON.stringify(taken));
     await ctxW3.close();
@@ -1198,13 +1228,9 @@ async function browserHalf() {
     const w2 = (await apiCall(pK, "POST", "/duels/open", { board: "words-10" })).body;
     chk((await apiCall(pK, "POST", "/live/race", { code: w2.code, kind: "duel", seats: 2 })).status === 200, "a room opens for the race to watch", JSON.stringify(w2));
     await pK.goto(`${BASE}/practice/?live=${w2.code}`, { waitUntil: "load" });
-    await pK.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pK.waitForSelector("#tt-lr-leave", { timeout: 25000 });
     await pB.goto(`${BASE}/practice/?live=${w2.code}`, { waitUntil: "load" });
-    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
-    await pK.waitForFunction(() => document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length === 2, null, { timeout: 15000 });
-    await pK.click("#tt-lr-ready");
-    await pB.click("#tt-lr-ready");
-    for (const p of [pK, pB]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 20000 });
+    for (const p of [pK, pB]) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 25000 });
     const racingA = typeIt(pK, 130, 330), racingB = typeIt(pB, 200, 450);
     await sleep(2500);
     const ctxV = await newCtx();
@@ -1610,46 +1636,49 @@ async function browserHalf() {
     chk(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(gcode || ""), "Make the race lands on the lobby of a new room", pM.url());
     const facts = await apiCall(pM, "GET", `/live/race/${gcode}`);
     chk(facts.body && facts.body.kind === "group" && facts.body.cap === 8, "the room is a group room of eight seats", JSON.stringify(facts));
-    await pM.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 20000 });
+    await pM.waitForSelector("#tt-lr-leave", { timeout: 20000 });
+    chk(await pM.evaluate(() => (document.getElementById("tt-lr-start-line") || {}).textContent === "The race starts when a second racer sits." && !document.getElementById("tt-lr-start") && !document.getElementById("tt-lr-hold")), "alone in a group, the maker reads that the race starts when a second racer sits, with no Start and no Hold yet");
     await pA.goto(BASE + "/you/inbox/", { waitUntil: "load" });
     await pA.waitForSelector('#inbox-list [data-kind="live_duel"]', { timeout: 20000 });
     chk((await pA.$eval('#inbox-list [data-kind="live_duel"] .inbox__line', (e) => e.textContent)) === `${mk.handle} asks you to race now.`, "each friend chosen is told, in the same sentence a duel's is", "");
 
-    console.log("  The lobby: three seats, Start for the maker alone");
-    await pB.goto(`${BASE}/practice/?live=${gcode}`, { waitUntil: "load" });
-    await pB.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    console.log("  The lobby: three seats, Start and Hold for the maker alone");
     const ctxH = await newCtx();
     const pH = await ctxH.newPage();
     watchErrors("H", pH);
     const runsH = [];
     pH.on("response", async (r) => { if (/\/live\/race\/[^/]+\/run$/.test(r.url()) && r.request().method() === "POST") { try { runsH.push(await r.json()); } catch {} } });
     /* The third is signed in: the day's joins for a signed-out browser on this
-       address were spent by the section above. */
+       address were spent by the section above. Signed in before anyone sits,
+       since the room starts ten seconds after the latest arrival. */
     await signIn(pH, "live-h@example.com");
+    await pB.goto(`${BASE}/practice/?live=${gcode}`, { waitUntil: "load" });
+    await pB.waitForSelector("#tt-lr-leave", { timeout: 25000 });
     await pH.goto(`${BASE}/practice/?live=${gcode}`, { waitUntil: "load" });
-    await pH.waitForSelector("#tt-lr-ready:not([disabled])", { timeout: 25000 });
+    await pH.waitForSelector("#tt-lr-leave", { timeout: 25000 });
     const trio = [pM, pB, pH];
-    for (const p of trio) await p.waitForFunction(() => document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length === 3, null, { timeout: 15000 });
-    const lobbies = await Promise.all(trio.map((p) => p.evaluate(() => ({
+    for (const p of trio) await p.waitForFunction(() => document.querySelectorAll("#tt-lr-seats > li:not([data-empty])").length === 3 && /starts in \d+ second/.test((document.getElementById("tt-lr-start-line") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => {});
+    const readLobbies = () => Promise.all(trio.map((p) => p.evaluate(() => ({
       seats: [...document.querySelectorAll("#tt-lr-seats > li:not([data-empty])")].map((x) => x.textContent.replace(/\s+/g, " ").trim()),
-      start: document.getElementById("tt-lr-start") ? { disabled: document.getElementById("tt-lr-start").disabled } : null,
-      cap: document.querySelectorAll("#tt-lr-seats > li").length,
+      start: document.getElementById("tt-lr-start") ? { disabled: document.getElementById("tt-lr-start").disabled, primary: document.getElementById("tt-lr-start").classList.contains("btn--primary") } : null,
+      hold: !!document.getElementById("tt-lr-hold"), ready: !!document.getElementById("tt-lr-ready"),
+      line: (document.getElementById("tt-lr-start-line") || {}).textContent || "",
     }))));
-    chk(lobbies.every((l) => l.seats.length === 3 && l.seats.some((x) => x.includes(mk.handle)) && l.seats.some((x) => x.includes(b.handle))), "all three are listed in every lobby", JSON.stringify(lobbies));
-    chk(lobbies[0].start && lobbies[0].start.disabled && !lobbies[1].start && !lobbies[2].start, "Start is the maker's only, and disabled while no one is ready", JSON.stringify(lobbies.map((l) => l.start)));
+    const lobbies = await readLobbies();
+    await pM.click("#tt-lr-hold");
+    chk(lobbies.every((l) => l.seats.length === 3 && !l.ready && l.seats.some((x) => x.includes(mk.handle)) && l.seats.some((x) => x.includes(b.handle))), "all three are listed in every lobby, and none has a Ready button", JSON.stringify(lobbies));
+    chk(lobbies.every((l) => /^The race starts in \d+ seconds?\.$/.test(l.line)), "every page shows \"The race starts in N seconds.\"", JSON.stringify(lobbies.map((l) => l.line)));
+    chk(lobbies[0].start && !lobbies[0].start.disabled && lobbies[0].start.primary && lobbies[0].hold && lobbies.slice(1).every((l) => !l.start && !l.hold), "Start (filled, and enabled with another racer there) and Hold are the maker's only", JSON.stringify(lobbies));
+    for (const p of [pB, pH]) await p.waitForFunction(() => (document.getElementById("tt-lr-start-line") || {}).textContent === "Waiting for the maker to start.", null, { timeout: 8000 }).catch(() => {});
+    /* Past the ten seconds, a held room has still not started. */
+    await sleep(11000);
+    const heldL = await readLobbies();
+    chk(heldL.every((l) => l.seats.length === 3) && !heldL[0].line && !heldL[0].hold && heldL[0].start && !heldL[0].start.disabled && heldL.slice(1).every((l) => l.line === "Waiting for the maker to start."), "Hold stops the start: the maker keeps Start with no line, and the others read \"Waiting for the maker to start.\"", JSON.stringify(heldL));
     chk((await Promise.all(trio.map((p) => fits(p, "#tt-lr")))).every((f) => f.length === 0), "every lobby fits, with nothing cut off", (await fits(pH, "#tt-lr")).join(", "));
-    await pM.click("#tt-lr-ready");
-    await pM.waitForFunction(() => document.getElementById("tt-lr-ready").getAttribute("aria-pressed") === "true");
-    chk(await pM.evaluate(() => document.getElementById("tt-lr-start").disabled), "with only the maker ready, Start is still disabled");
-    await pB.click("#tt-lr-ready");
-    await pM.waitForFunction(() => !document.getElementById("tt-lr-start").disabled, null, { timeout: 10000 });
-    chk(true, "with two ready, Start is enabled");
-    await pH.click("#tt-lr-ready");
-    await pM.waitForFunction(() => document.querySelectorAll("#tt-lr-seats [data-ready]").length === 3, null, { timeout: 10000 });
     await pM.click("#tt-lr-start");
     for (const p of trio) await p.waitForSelector("#tt-stage.is-live-hold:not([hidden])", { timeout: 15000 });
     const said0 = await Promise.all(trio.map((p) => p.waitForFunction(() => window.__said.some((x) => /^The race starts in [45] seconds\.$/.test(x)), null, { timeout: 5000 }).then(() => p.evaluate(() => window.__said.slice()), () => [])));
-    chk(said0.every((x) => x.some((y) => /^The race starts in [45] seconds\.$/.test(y))) && said0.every((x) => !x.some((y) => /\bready\b/i.test(y) && !/^Both ready/.test(y))), "the live region says \"The race starts in 5 seconds.\" and does not announce who is ready one by one", JSON.stringify(said0));
+    chk(said0.every((x) => x.some((y) => /^The race starts in [45] seconds\.$/.test(y))) && said0.every((x) => !x.some((y) => /\bready\b/i.test(y))), "Start after Hold begins the race, and the live region says \"The race starts in 5 seconds.\" and nothing about who is ready", JSON.stringify(said0));
     for (const p of trio) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 15000 });
     const go3 = await Promise.all(trio.map((p) => p.$eval("#tt-stage", (e) => Number(e.dataset.liveGo))));
     chk(Math.max(...go3) - Math.min(...go3) <= 150, `all three reach Go within 150 ms of each other (${Math.max(...go3) - Math.min(...go3)} ms)`, JSON.stringify(go3));
@@ -1694,6 +1723,21 @@ async function browserHalf() {
     chk(/^You finished 1st of 3\.$/.test(fin3[0].verdict) && /^You finished 3rd of 3\.$/.test(fin3[2].verdict), "the verdict is \"You finished 3rd of 3.\"", JSON.stringify(fin3.map((f) => f.verdict)));
     chk((await Promise.all([pH, pB].map((p) => fits(p, "#tt-lr-result")))).every((f) => f.length === 0), "the finish fits at 390 px, a codename wrapping rather than cut", (await fits(pH, "#tt-lr-result")).join(", "));
     chk(JSON.stringify((await apiCall(pM, "GET", "/duels/record")).body.rows.filter((r) => r.handle === b.handle)) === "[]", "a group race adds nothing to a duel record");
+
+    console.log("  A group nobody holds starts by itself");
+    {
+      const made4 = (await apiCall(pM, "POST", "/duels/open", { board: "words-10" })).body;
+      chk((await apiCall(pM, "POST", "/live/race", { code: made4.code, kind: "group", seats: 8 })).status === 200, "a room opens for a group that starts by itself");
+      for (const p of trio) {
+        await p.goto(`${BASE}/practice/?live=${made4.code}`, { waitUntil: "load" });
+        await p.waitForSelector("#tt-lr-leave", { timeout: 25000 });
+      }
+      for (const p of trio) await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 30000 });
+      const rows4 = await Promise.all(trio.map((p) => p.evaluate(() => document.querySelectorAll("#tt-lr-places .place-list__row").length)));
+      chk(rows4.every((n) => n === 3), "with nothing pressed the race starts, and everyone who was in the lobby races", JSON.stringify(rows4));
+      await Promise.all([typeIt(pM, 60, 160), typeIt(pB, 100, 200), typeIt(pH, 140, 260)]);
+      for (const p of trio) await p.waitForSelector("#tt-lr-actions", { timeout: 60000 });
+    }
     await ctxH.close();
     await ctxM.close();
 
@@ -1845,13 +1889,14 @@ async function browserHalf() {
       chk(/^The race of [A-Z][a-z]+ \d{1,2}$/.test(lob.title) && lob.recs >= 1, "Race this opens a lobby named for the race, with its racers as recordings", JSON.stringify(lob));
       /* The owner, December 20, 2026 (a phone): a recording's seat drew
          "Recording" over "Not ready". A recording never readies: its seat
-         says Recording where another says Ready or Not ready. */
+         says Recording where another seat would say Reconnecting, and
+         no seat says Ready or Not ready. */
       const seats = await pP.evaluate(() => [...document.querySelectorAll("#tt-lr-seats [data-rec]")].map((li) => {
         const m = li.querySelector(".live-rec"), w = li.querySelector(".live-seat__who");
         const mr = m.getBoundingClientRect(), wr = w.getBoundingClientRect();
         return { notReady: /Not ready|Ready/.test(li.textContent.replace("Recording", "")), clear: mr.left >= wr.right - 1 || mr.top >= wr.bottom - 1, states: li.querySelectorAll(".live-seat__state").length };
       }));
-      chk(seats.length > 0 && seats.every((x) => !x.notReady && x.clear && x.states === 1), "a recording's seat says Recording in place of Ready or Not ready, clear of the name", JSON.stringify(seats));
+      chk(seats.length > 0 && seats.every((x) => !x.notReady && x.clear && x.states === 1), "a recording's seat says Recording, its one state, clear of the name", JSON.stringify(seats));
       await pP.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && !document.getElementById("tt-stage").hidden, null, { timeout: 40000 });
       await pP.waitForFunction(() => !document.getElementById("tt-stage").classList.contains("is-live-hold"), null, { timeout: 20000 });
       await typeIt(pP, 60, 140);
