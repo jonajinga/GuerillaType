@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-board: the word stands under the landmark (2026-12-25)
+
+- The reviewer saw the board at the end of a clean line hide half the lighthouse in the storm at 1440 px. Seen in all sixteen places it hid more: the castle's gate, the town clock, the big wheel, the bridge, and the middle arch, on a phone as well, where it is most of the width.
+- `fireworks-shells.js`, set piece: its size and height go by the scene's own scale and not only by the stage, so it is no taller than a cottage and stands just over the heads of the crowd. No building was moved.
+- The gate `fireworks` holds it there at five sizes, for a short word and a long one.
+
 ## Release 960: steadier fireworks (2026-12-25)
 
 - Every Fireworks show already stayed at two flashes in a second. The nearest came within 0.01 of a third (0.24 of a part, where 0.25 counts). The cause was mostly inside single pieces, not in how many opened: a fountain's sparks crossed one narrow column, and beads that followed each other along an arm made it blink.
