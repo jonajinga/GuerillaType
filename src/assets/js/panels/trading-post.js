@@ -31,6 +31,8 @@ import { myWorn } from "../social/my-outfit.js";
 import { GRADE_NAMES, LISTING_CAP, MAX_COINS, bandText, capLine, coinCap, comingOf, comingText, cooldownText, daysUntil, ready, shopPrice, termsText, tradable } from "../engine/trading-post.js";
 import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
+/* The picture a person shows: the one chosen, or the one their profile draws (social/my-picture.js). */
+import { shownPicture } from "../social/my-picture.js";
 import { itemArtSvg } from "../og/outfit.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
@@ -86,7 +88,7 @@ function start(root, opts, scope) {
   };
   const wearer = () => {
     const p = getActive();
-    const pic = parsePicture(p && p.preferences && p.preferences.picture);
+    const pic = parsePicture(shownPicture(p));
     return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
   };
   /* A thing of your quarters is "q:<id>" (release 302, WQ5); its

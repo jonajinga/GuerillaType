@@ -8,6 +8,8 @@ import { ownedIds, tryOn } from "../engine/depot.js";
 import { isKeyboardId, sheetPic, fillKeyboards } from "../keyboards/draw.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
 import { parsePicture } from "../og/picture.js";
+/* The picture a person shows: the one chosen, or the one their profile draws (social/my-picture.js). */
+import { shownPicture } from "./my-picture.js";
 import { htmlEscape } from "../util/dom.js";
 import { myWorn } from "./my-outfit.js";
 
@@ -19,7 +21,7 @@ export const thingPic = (id, size = 160) => (isKeyboardId(id) ? () => sheetPic(i
 export const thingWide = (id) => isKeyboardId(id);
 export const tryPic = (id) => async () => {
   const m = await import("../og/outfit-lazy.js"), p = getActive();
-  const pic = parsePicture(p && p.preferences && p.preferences.picture);
+  const pic = parsePicture(shownPicture(p));
   const who = pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
   const worn = tryOn(myWorn(), id, ownedIds(p)).worn;
   await m.loadDepotItems(worn);

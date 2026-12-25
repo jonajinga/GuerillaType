@@ -37,6 +37,8 @@ import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-o
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { buyRows, ledgerHtml } from "../social/ledger.js";
 import { parsePicture } from "../og/picture.js";
+/* The picture a person shows: the one chosen, or the one their profile draws (social/my-picture.js). */
+import { shownPicture } from "../social/my-picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { portraitSvg } from "../util/shop-portrait.js";
 import { byName, flagOfText } from "../engine/countries.js";
@@ -106,7 +108,7 @@ const COUNTRY_NOTE = "Every country and territory in ISO 3166-1. A flag says not
 /* The character the cards are drawn on. */
 function wearer() {
   const p = getActive();
-  const pic = parsePicture(p && p.preferences && p.preferences.picture);
+  const pic = parsePicture(shownPicture(p));
   return pic && pic.kind === "mark" ? { who: pic.who, face: pic.face, band: pic.band } : { who: "gorilla", face: "original", band: "own" };
 }
 const drawWorn = async (worn, o = {}) => { await loadDepotItems(worn); return coatSvg(outfitSvgLoaded({ ...wearer(), cut: "head", worn, ...o }), myCoat(wearer().who)); };
