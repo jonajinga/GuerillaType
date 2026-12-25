@@ -507,6 +507,30 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   /* Open race (release 549): the maker's switch in the lobby, which lists
      the race under Open races on the Race page until it starts. Asked of
      the service once; until it answers, the switch is not drawn. */
+  function wordsRow() {
+    const row = el("label", "glist__row live-words");
+    row.setAttribute("for", `${P}-words`);
+    row.append(el("span", "glist__label", "Words"));
+    const sel = document.createElement("select");
+    sel.id = `${P}-words`;
+    sel.className = "lib-select";
+    for (const n of [10, 25, 50, 100]) { const o = document.createElement("option"); o.value = String(n); o.textContent = String(n); if (n === Number(S.words)) o.selected = true; sel.append(o); }
+    sel.addEventListener("change", async () => {
+      sel.disabled = true;
+      try {
+        if (!S.api) S.api = await import("../net/live-api.js");
+        await S.api.setRoomBoard(S.code, `words-${sel.value}`);
+        S.watchNote = "";
+      } catch (e) { S.watchNote = S.api ? S.api.liveErrorText(e) : ""; }
+      /* The room sends itself again with the new board; until then the
+         page shows what it has. */
+      paintLobby();
+      const again = document.getElementById(`${P}-words`);
+      if (again) again.focus();
+    });
+    row.append(sel);
+    return row;
+  }
   function openSwitch() {
     const on = !!S.listOpen;
     const b = btn(`${P}-open-race`, "", "glist__row live-switch");
@@ -833,6 +857,23 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       }, 500);
     }
     if (invite) panel.append(invite);
+    /* Ask friends (release tba): under the invite, for the race's maker
+       who is signed in and has a friend. It opens the friends' list the
+       sheet had, the ones on the site now first, and sends the same
+       notice (live/ask-friends.js). */
+    if (invite && iMake() && !S.guest) {
+      if (S.friendsN === undefined) {
+        S.friendsN = 0;
+        import("../live/ask-friends.js").then((m) => m.friendsToAsk()).then((f) => { S.friendsN = f.length; if (f.length && S.view === "lobby" && S.roomState === "lobby") paintLobby(); }).catch(() => {});
+      }
+      if (S.friendsN > 0) {
+        const row = el("p", "ranked-panel__actions live-ask");
+        const ask = btn(`${P}-ask`, "Ask friends");
+        ask.addEventListener("click", async () => { const m = await import("../live/ask-friends.js"); m.openAskFriends(S.code); });
+        row.append(ask);
+        panel.append(row);
+      }
+    }
     /* The maker's settings for this race, as switch rows (December 16,
        2026), where they were buttons that read On and Off. */
     if (iMake() && !again) {
@@ -841,6 +882,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const grp = el("div", "glist__group");
       const t = el("p", "glist__title", "This race");
       const rows = el("div", "glist__rows");
+      /* The race's length (release tba): 10, 25, 50 or 100 words, as the
+         sheet that made races offered, chosen here before the first
+         start. Not a Race now, whose text comes with its recordings. */
+      if (!S.rn && !S.guest) rows.append(wordsRow());
       rows.append(watchSwitch());
       if (S.listOpen !== undefined && !S.guest) rows.append(openSwitch());
       grp.append(t, rows);

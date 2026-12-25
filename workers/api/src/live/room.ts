@@ -454,6 +454,21 @@ export class RaceRoom extends RoomBase<Att> {
     if (this.race()!.hold) this.tellAuto(ws);
   }
 
+  /* The maker changes the race's length before the first start (release
+     tba; open-rooms.ts, PUT /live/race/<code>/board): a words board of 10,
+     25, 50 or 100, as the sheet that made races offered. Every page is
+     sent the room again, which names its board, as a page from before
+     the release understands too. Not a Race now or the daily race, whose
+     text is chosen with its recordings, and not once a race has begun. */
+  async setBoard(board: string): Promise<{ ok: boolean }> {
+    const r = this.race();
+    if (!r || r.state !== "lobby" || r.round !== 0 || typeof r.startsAt === "number") return { ok: false };
+    if (r.board === board) return { ok: true };
+    this.setRace({ board });
+    for (const x of this.socks()) await this.sendRoom(x.ws, x.att);
+    return { ok: true };
+  }
+
   /* When a group will start by itself, or that it is held, to one page:
      after the room's own message, to a person who sits or comes back. */
   private tellAuto(ws: WebSocket) {
