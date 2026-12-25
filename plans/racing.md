@@ -1,6 +1,6 @@
-# Racing: from good to the best there is
+# Racing: from good to the best it can be
 
-Written December 25, 2026, from a survey of main at release 975, at the owner's request of the same day: bring racing to the level of the best in the field and past it, and make a race very easy to make and to join. Nothing here is built, and nothing is built until the owner says so. The boards are a private page; the coordinating session holds its address.
+Written December 25, 2026, from a survey of main at release 975, at the owner's request of the same day: make racing the best it can be, and make a race very easy to make and to join. Nothing here is built, and nothing is built until the owner says so. The boards are a private page; the coordinating session holds its address.
 
 This plan covers live rooms, where people type at the same moment, from the first press to the rematch. Everything measured over many runs or many days (boards, the rating, seasons, organized competitions) belongs to a second plan written beside this one. The two share one design, making and joining, which is section 3 here.
 
@@ -28,9 +28,11 @@ Faults seen on the way:
 3. A live race is a words test of 10 to 100 words and nothing else. The Library's books and quotes, and the site's other languages, cannot be raced.
 4. The maker of a room chooses nothing but who is asked: not the text, not its length from the Race page (25 words is fixed there), not the seats.
 
-## 2. The field, in neutral words
+## 2. The standard a racer expects
 
-To be written from the private page, which holds the longer comparison with its names and says what was seen and what was only read about. In short, from what was seen: the leading racing site puts one press to a race at the top of its first page, with no account; one press to make a room for friends, with a choice of about ten kinds of text; a daily text; a choice of language; and a mode where one mistake ends the race. Its race itself could not be seen from the planning container and will be described from what others have written, marked so.
+Stated as what GuerillaType should do, area by area, and measured against section 1. The longer comparison is on the private page.
+
+To be written in full. In short: one press to a race from the first page, with no account; one press to make a room for friends, with a choice of text; a race at any hour; a race that looks and sounds like a race; a rematch without leaving; and texts in many kinds and languages.
 
 ## 3. Making and joining: one design for races and competitions
 
@@ -45,7 +47,7 @@ A first draft, to be settled with the second plan.
 
 Limits that keep it safe: a visitor may make 10 rooms a day from one network, with the contact form's check past a site-wide count, as visitors' races have now. A child's place makes and joins only its family's and its class's rooms. Nothing typed by one person is ever shown to another.
 
-## 4. Past parity
+## 4. Beyond the standard
 
 To be written. The heads: the open track (section 5); the painted roads of Typing Race, with each person's own character, as the stage of a live race; sound that follows the race, with a switch; passages from the Library and other languages as race texts; a recording that carries its date and can be answered; the race on the hour; a class, a family, or a camp racing on one big screen.
 
