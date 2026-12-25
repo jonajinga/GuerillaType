@@ -67,7 +67,7 @@ const J = JSON.stringify;
 /* The sentences the privacy page and the guide hold, accounts on. */
 const PRIVACY = [
   "An account is for people 13 or older.",
-  "Before you sign in for the first time on a browser, the site asks whether you are, and keeps only your answer, in that browser; it never asks your birth date.",
+  "Before you make an account, the site asks whether you are, and keeps only your answer, in that browser; it never asks your birth date.",
   "Any account can make a class after ticking that it is a teacher, or another adult in charge of the pupils.",
   "A pupil joins with the class's code and needs no account, and none is sent.",
   "The service picks a name for the pupil, which only the teacher and that pupil see, and keeps it with a hash of a key this browser keeps.",
@@ -78,7 +78,7 @@ const PRIVACY = [
   "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.",
 ];
 const GUIDE = [
-  "An account is for people 13 or older: the first time you sign in on a browser, it asks whether you are, and keeps only your answer, never your birth date.",
+  "An account is for people 13 or older: before you make one, the site asks whether you are, and keeps only your answer, never your birth date.",
   "Pupils type the code on Join a class, with no account; the site picks a name for each, which only the teacher and that pupil see.",
   "The teacher sees each pupil's lessons passed, speed and accuracy, minutes typed this week and five weakest keys, and nothing they type.",
   "Each pupil on a shared computer has a place of their own.",
@@ -234,13 +234,13 @@ console.log("\n## C. The site");
   const meta = main.indexOf("if (document.querySelector('meta[name=\"gt-api\"]')) {");
   chk(meta > 0 && main.indexOf("inClass") > meta, "and only in the build with accounts");
   const acct = read("src/you-account.njk");
-  chk(acct.indexOf('id="signin-age"') > 0 && acct.indexOf('id="signin-age"') < acct.indexOf('id="signin-google"') && acct.includes("Before you make an account: are you 13 or older?")
-    && acct.includes("Yes, I am 13 or older") && acct.includes("I keep only your answer, never your birth date."), "the age question comes before the ways to sign in (S.1 A)");
+  chk(acct.indexOf('id="signin-age"') > 0 && acct.indexOf('id="signin-age"') < acct.indexOf('id="signin-google"') && acct.includes("Are you 13 or older?")
+    && acct.includes("Yes, I am 13 or older") && acct.includes("I keep only your answer, never your birth date."), "the age question comes before an account is made (S.1 A)");
   /* Release 295: Account's notes are one clause each, and what they dropped is in the i box. */
   chk(acct.includes('id="post-runs-note">Off: runs are not sent and do not count.</p>') && acct.includes("Without an account, your progress stays in this browser, and a class code still works.") && acct.includes("Free, with no password and a codename made for you.") && acct.includes("Your public page, with your codename and results, starts on; turn it off under You, Your public page.")
     && /entries already on a board stay until you remove them/.test(acct.slice(acct.indexOf('you.help("account-help"'))), "Account's notes are one clause each, and the i box keeps that entries on a board stay");
   const css = read("src/assets/css/partials/pages/profile.css");
-  chk(/\.glist__group\.signin-under,\.glist__group\.signin-ways\{display:none\}/.test(css) && /html\[data-age13="yes"\] \.signin-ways\{display:flex\}/.test(css), "and the ways show only after Yes");
+  chk(/html\[data-signin="new"\]:not\(\[data-age13="yes"\]\) \.signin-ways\{display:none\}/.test(css), "and the ways to make one show only after Yes");
   const priv = squash(read("src/privacy.md"));
   const block = (/\{% if site\.accounts\.enabled %\}<h2 id="classes">Classes<\/h2>([^]*?)\{% endif %\}/.exec(priv) || [])[1] || "";
   const missing = PRIVACY.filter((s) => !priv.includes(s));
@@ -351,22 +351,29 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       return { ctx, p, asked };
     }
 
-    /* The age question (S.1 A). */
+    /* Sign in asks nothing and makes no account; Create an account asks
+       the age question (S.1 A; release 953). */
     {
       const { ctx, p } = await open(() => null, { signedIn: false, url: "/you/account/" });
       await p.waitForTimeout(500);
       const vis = (sel) => p.isVisible(sel);
-      chk(await vis("#signin-age-yes") && await vis("#signin-age-no") && !(await vis("#signin-google")) && !(await vis("#signin-email")), "signed out, Account asks whether you are 13 or older before any way to sign in");
+      chk(await vis("#signin-google") && await vis("#signin-email") && !(await vis("#signin-age-yes")) && !(await vis(".signin-lead")), "signed out, Account opens on Sign in, with the ways at once and no question");
+      const goes = async () => { let to = ""; await p.route("**/auth/login**", (r) => { to = r.request().url(); r.fulfill({ status: 204 }); }); await p.click("#signin-google"); for (let i = 0; i < 40 && !to; i++) await p.waitForTimeout(100); await p.unroute("**/auth/login**"); return new URL(to || "http://none/"); };
+      chk((await goes()).searchParams.get("only") === "1", "and it tells the service to make no account");
+      await p.click('#signin-which [data-signin="new"]');
+      chk(await vis("#signin-age-yes") && await vis("#signin-age-no") && await vis(".signin-lead") && !(await vis("#signin-google")) && !(await vis("#signin-email")), "Create an account asks whether you are 13 or older before any way to make one");
       await p.click("#signin-age-yes");
       chk(await vis("#signin-google") && await vis("#signin-email") && !(await vis("#signin-age-yes")), "Yes shows the ways to sign in");
       chk((await p.evaluate(() => localStorage.getItem("tt:age13"))) === "yes", "and keeps only the answer");
+      chk(!(await goes()).searchParams.has("only"), "and now an account may be made");
+      await p.goto(p.url().split("?")[0] + "?new=1", { waitUntil: "load" });
       await p.reload({ waitUntil: "load" });
       await p.waitForTimeout(300);
       chk(!(await vis("#signin-age-yes")) && await vis("#signin-google"), "asked once: the next visit goes straight to the ways");
       await ctx.close();
     }
     {
-      const { ctx, p } = await open(() => null, { signedIn: false, url: "/you/account/" });
+      const { ctx, p } = await open(() => null, { signedIn: false, url: "/you/account/?new=1" });
       /* The button answers once the page's script has loaded, which on a
          busy machine can be after the page's load: press until it has. */
       for (let i = 0; i < 20 && !(await p.evaluate(() => document.documentElement.getAttribute("data-age13"))); i++) {
@@ -377,6 +384,8 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       chk(under.startsWith("Accounts are for people 13 or older.") && under.includes("a class code still works") && !(await p.isVisible("#signin-google")) && !(await p.isVisible("#signin-email")),
         "No: accounts are for people 13 or older, and no way to sign in shows", under);
       chk((await p.getAttribute("#signin-under a", "href")) === "/classes/join/", "with Join a class, which needs no account");
+      await p.click('#signin-which [data-signin="in"]');
+      chk(await p.isVisible("#signin-google"), "and somebody else on this browser can still sign in");
       await ctx.close();
     }
 

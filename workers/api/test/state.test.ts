@@ -120,6 +120,12 @@ describe("GET /auth/login", () => {
     const req = new Request("https://api.test/auth/callback/github", { headers: { Cookie: pair(cookie) } });
     expect(await verifyState(env, req, state, "github")).toEqual({ ok: true, redirect: "/settings/" });
   });
+  it("carries only=1 in the signed state, and nothing without it", async () => {
+    const r = await SELF.fetch("https://api.test/auth/login?provider=github&redirect=/settings/&only=1", { redirect: "manual" });
+    const state = new URL(r.headers.get("Location")!).searchParams.get("state")!;
+    const req = new Request("https://api.test/auth/callback/github", { headers: { Cookie: pair(r.headers.get("Set-Cookie")!) } });
+    expect(await verifyState(env, req, state, "github")).toEqual({ ok: true, redirect: "/settings/", only: true });
+  });
 
   it("never signs an off-site return path", async () => {
     for (const evil of OFF_SITE) {

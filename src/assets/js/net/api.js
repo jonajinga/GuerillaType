@@ -187,12 +187,13 @@ export const getPublicProfile = (handle) =>
    person is asking (util/person-check.js), and is always sent, empty
    when there is none: it tells the service that this page can say every
    answer it gives. */
-export const requestEmailLink = (email, redirect, token) =>
-  apiFetch("/auth/email", { method: "POST", quiet: true, body: JSON.stringify({ email, redirect: redirect || location.pathname, token: token || "" }) });
+export const requestEmailLink = (email, redirect, token, only) =>
+  apiFetch("/auth/email", { method: "POST", quiet: true, body: JSON.stringify({ email, redirect: redirect || location.pathname, token: token || "", ...(only ? { only: true } : {}) }) });
 
 /* Provider sign-in is a full-page navigation, not a fetch -- the OAuth
-   dance needs real redirects. */
-export function beginLogin(provider, returnPath) {
-  const p = new URLSearchParams({ provider, redirect: returnPath || location.pathname });
+   dance needs real redirects. `only`, here and above: sign in, and never
+   make an account (Sign in, not Create an account; release 953). */
+export function beginLogin(provider, returnPath, only) {
+  const p = new URLSearchParams({ provider, redirect: returnPath || location.pathname, ...(only ? { only: "1" } : {}) });
   location.assign(`${base()}/auth/login?${p}`);
 }

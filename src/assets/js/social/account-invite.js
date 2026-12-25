@@ -46,7 +46,7 @@ export function offerAccount(resultsEl, r, { runs } = {}) {
   card.innerHTML = `
     <div class="account-invite__head"><h3 class="account-invite__title" id="account-invite-title">Keep your runs</h3>${tipButton("An account keeps them on every device. It is free, with no password.", "More about an account")}</div>
     <div class="account-invite__actions">
-      <a class="btn btn--primary btn--small" href="/you/account/?from=${encodeURIComponent(here)}">Create an account</a>
+      <a class="btn btn--primary btn--small" href="/you/account/?new=1&from=${encodeURIComponent(here)}">Create an account</a>
       <button type="button" class="btn btn--small" data-invite-dismiss>Not now</button>
     </div>`;
   const state = read();

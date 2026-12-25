@@ -25,11 +25,21 @@
   {{ you.title("Account", "You", "/menu/you/", "account-help", "About accounts", "accounts") }}
 
   <div id="account-signed-out" class="glist">
-    {#- What an account adds, first and in three lines (release 106).
-        Each is true of the build with accounts, the only one with this
-        page. -#}
+    {#- Two things a person may want here, one at a time (release 953):
+        Sign in, first, for whoever has an account, with nothing asked;
+        and Create an account, with what one adds and the age question.
+        A sign-in from the first never makes an account: the service is
+        told so (`only`; workers/api/src/db.ts). ?new=1 opens the second.
+        The line below picks it before the first paint. -#}
+    <div class="seg seg--full" role="group" aria-label="Account" id="signin-which">
+      <button type="button" class="seg__opt" data-signin="in" aria-pressed="true">Sign in</button>
+      <button type="button" class="seg__opt" data-signin="new" aria-pressed="false">Create an account</button>
+    </div>
+    <script>if(/[?&]new=1(&|$)/.test(location.search)){document.documentElement.setAttribute("data-signin","new");[].forEach.call(document.querySelectorAll("#signin-which button"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-signin")==="new"))})}</script>
+    {#- What an account adds, in three lines (release 106). Each is true
+        of the build with accounts, the only one with this page. -#}
     <section class="glist__group signin-lead" aria-labelledby="signin-lead-title">
-      <h2 class="signin-lead__title" id="signin-lead-title">Create an account, or sign in</h2>
+      <h2 class="visually-hidden" id="signin-lead-title">Create an account</h2>
       <ul class="signin-lead__list">
         <li>{% inlineSvg "refresh-cw" %}<span>Your runs, bests, and settings on every device.</span></li>
         <li>{% inlineSvg "leaderboards" %}<span>The leaderboards, friends, and duels.</span></li>
@@ -41,13 +51,13 @@
     </section>
     {#- The age question (release 75; plans/boards.md, "School features",
         S.1 A, and the board's first screen): an account is for people 13
-        or older. Asked once in this browser, before the ways to sign in;
+        or older. Asked once in this browser, before an account is made;
         only the answer is kept, in this browser (tt:age13), never a birth
         date. The line below sets html[data-age13] before the first paint,
         so a browser that has answered never sees the question flash. -#}
     <script>try{var a13=localStorage.getItem("tt:age13");if(a13==="yes"||a13==="no")document.documentElement.setAttribute("data-age13",a13)}catch(e){}</script>
     <section class="glist__group signin-age" id="signin-age" aria-labelledby="signin-age-q">
-      <p class="signin-age__q" id="signin-age-q">Before you make an account: are you 13 or older?</p>
+      <p class="signin-age__q" id="signin-age-q">Are you 13 or older?</p>
       <div class="you-signin">
         <button type="button" class="btn btn--primary btn--block" id="signin-age-yes">Yes, I am 13 or older</button>
         <button type="button" class="btn btn--block" id="signin-age-no">No</button>

@@ -16,16 +16,20 @@ export type IdentityProvider = ProviderName | "email";
      1. known identity  -- this provider account has signed in before
      2. known email     -- a DIFFERENT provider already established this
                            address, so link rather than fork the account
-     3. new account
+     3. new account, unless the person asked only to sign in (`make`
+        false): then null, and nothing is written, since the page has
+        not asked whether they are 13 or older
 
    Step 2 is only safe because every way in proves the address first:
    providers.ts refuses unverified addresses, and an emailed link can only
    be followed by someone who can read that inbox. Without that guarantee,
    anyone able to set an email at one provider could take over an existing
    account at another. */
+export async function resolveUser(env: Env, provider: IdentityProvider, profile: NormalizedProfile): Promise<SessionUser>;
+export async function resolveUser(env: Env, provider: IdentityProvider, profile: NormalizedProfile, make: boolean): Promise<SessionUser | null>;
 export async function resolveUser(
-  env: Env, provider: IdentityProvider, profile: NormalizedProfile,
-): Promise<SessionUser> {
+  env: Env, provider: IdentityProvider, profile: NormalizedProfile, make = true,
+): Promise<SessionUser | null> {
   const email = profile.email.toLowerCase();
 
   const known = await env.DB.prepare(
@@ -46,6 +50,8 @@ export async function resolveUser(
     ).bind(provider, profile.providerUserId, byEmail.id, email, nowIso()).run();
     return publicUser(byEmail);
   }
+
+  if (!make) return null;
 
   const id = crypto.randomUUID();
   const handle = await uniqueHandle(env);

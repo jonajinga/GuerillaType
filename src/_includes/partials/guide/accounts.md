@@ -15,11 +15,11 @@ Signing in is optional, needs no password (Google, GitHub, or a link sent to you
 
 ### The card after a good run
 
-Once a week at most, after a good run, a short card says what an account adds; Not now puts it away for good. The card is titled "Keep your runs", and it shows only to someone who is signed out, after a finished run of at least 10 wpm at 90% accuracy or better. Create an account opens the sign-in page and brings you back to the page you were on.
+Once a week at most, after a good run, a short card says what an account adds; Not now puts it away for good. The card is titled "Keep your runs", and it shows only to someone who is signed out, after a finished run of at least 10 wpm at 90% accuracy or better. Create an account opens that page and brings you back to the page you were on.
 
 ### Who can have an account
 
-An account is for people 13 or older: the first time you sign in on a browser, it asks whether you are, and keeps only your answer, never your birth date. A younger typist answers No, and the page offers **Join a class** instead. A class code still works without an account, and [Classes](/guide/classes/) says how a class works.
+An account is for people 13 or older: before you make one, the site asks whether you are, and keeps only your answer, never your birth date. A younger typist answers No, and the page offers **Join a class** instead. A class code still works without an account, and [Classes](/guide/classes/) says how a class works.
 
 ### What to read next
 

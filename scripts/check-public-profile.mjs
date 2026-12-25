@@ -456,7 +456,7 @@ try {
     await page.waitForTimeout(500);
   };
   async function signIn(email) {
-    await page.goto(B + "/you/account/", { waitUntil: "load" });
+    await page.goto(B + "/you/account/?new=1", { waitUntil: "load" });
     await page.waitForSelector("[data-account-root]");
     await page.waitForTimeout(500);
     await page.fill("#signin-email", email);

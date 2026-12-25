@@ -89,14 +89,17 @@ export function normaliseEmail(raw: unknown): string | null {
   return email;
 }
 
-/* POST /auth/email  { email, redirect, token } */
+/* POST /auth/email  { email, redirect, token, only }
+
+   `only`: the link signs in, and makes no account if there is none. The
+   answer here is the same either way; the link says so when followed. */
 export async function requestLink(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   assertTrustedOrigin(request, env);
   await limit(env, request);
 
   // Read with a byte limit: this endpoint is open to anyone, and an
   // unlimited body would be parsed whole before anything looked at it.
-  let body: { email?: unknown; redirect?: unknown; token?: unknown };
+  let body: { email?: unknown; redirect?: unknown; token?: unknown; only?: unknown };
   const raw = await readBodyCapped(request, MAX_BODY_BYTES, "That request is too large.");
   try { body = JSON.parse(new TextDecoder().decode(raw)) ?? {}; } catch { throw new HttpError(400, "bad_request", "Expected a JSON body."); }
   if (typeof body !== "object") throw new HttpError(400, "bad_request", "Expected a JSON body.");
@@ -147,7 +150,7 @@ export async function requestLink(request: Request, env: Env, ctx: ExecutionCont
 
   const send = async (): Promise<string> => {
     await spendMailBudget(env, day, cap);
-    const link = await makeLink(env, request, email, redirect);
+    const link = (await makeLink(env, request, email, redirect)) + (body.only === true ? "&only=1" : "");
 
     // Old rows are swept here, off the response path, and only when a row
     // was just added: the table cannot grow without this running, and a
@@ -295,7 +298,8 @@ export const escapeHtml = (s: string) =>
 /* GET /auth/callback/email?token=  -- the page the emailed link opens.
    It changes nothing. See point 2 in the header. */
 export function confirmPage(request: Request, env: Env): Response {
-  const token = new URL(request.url).searchParams.get("token") ?? "";
+  const asked = new URL(request.url).searchParams;
+  const token = asked.get("token") ?? "";
   if (!token) return bounce(env, "expired_link");
 
   const page = `<!doctype html>
@@ -327,7 +331,7 @@ export function confirmPage(request: Request, env: Env): Response {
   <h1>Finish signing in</h1>
   <p>Press the button to sign in to GuerillaType on this device.</p>
   <form method="post" action="/auth/email/verify">
-    <input type="hidden" name="token" value="${escapeHtml(token)}">
+    <input type="hidden" name="token" value="${escapeHtml(token)}">${asked.get("only") === "1" ? '<input type="hidden" name="only" value="1">' : ""}
     <button type="submit">Sign in to GuerillaType</button>
   </form>
   <small>This link works once. If you did not ask for it, close this page.</small>
@@ -358,7 +362,7 @@ export function confirmPage(request: Request, env: Env): Response {
   });
 }
 
-/* POST /auth/email/verify  (form-encoded: token) */
+/* POST /auth/email/verify  (form-encoded: token, only) */
 export async function verify(request: Request, env: Env): Promise<Response> {
   await limit(env, request);
 
@@ -374,8 +378,21 @@ export async function verify(request: Request, env: Env): Promise<Response> {
   // The form carries one token of 43 characters. Read with a byte limit,
   // as requestLink does: nothing has authenticated this request yet.
   const raw = await readBodyCapped(request, MAX_BODY_BYTES, "That request is too large.");
-  const token = new URLSearchParams(new TextDecoder().decode(raw)).get("token") ?? "";
+  const form = new URLSearchParams(new TextDecoder().decode(raw));
+  const token = form.get("token") ?? "";
   if (!token) return bounce(env, "expired_link");
+
+  /* Asked for only to sign in, and the address has no account: say so,
+     and make none. The link is not used up. Only somebody who can read
+     that mailbox holds the token, so nobody else learns it. */
+  if (form.get("only") === "1") {
+    const to = await env.DB.prepare(
+      `SELECT EXISTS (SELECT 1 FROM users u WHERE u.email = m.email)
+           OR EXISTS (SELECT 1 FROM identities i WHERE i.provider = 'email' AND i.provider_user_id = m.email) AS has
+         FROM magic_links m WHERE m.id = ? AND m.used_at IS NULL AND m.expires_at > ?`,
+    ).bind(await sha256Hex(token), nowIso()).first<{ has: number }>();
+    if (to && !to.has) return bounce(env, "no_account");
+  }
 
   // Claim the row in one statement. A second submit of the same token
   // matches nothing, because used_at is no longer NULL. The row is not

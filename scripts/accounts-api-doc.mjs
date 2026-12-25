@@ -44,9 +44,9 @@ export const AREAS = [
 /* One plain line for each route. */
 const DESCRIBE = {
   "GET /health": "Answers `{ ok: true }`. Liveness check.",
-  "GET /auth/login": "Starts a Google or GitHub sign-in. Signs the state, sets its nonce cookie, and redirects to the provider.",
+  "GET /auth/login": "Starts a Google or GitHub sign-in. Signs the state, sets its nonce cookie, and redirects to the provider. With only=1, makes no account.",
   "GET /auth/callback/:provider": "Where the provider sends the person back. Checks the state, exchanges the code, sets the session cookie, and redirects to the site.",
-  "POST /auth/email": "Mails a one-use sign-in link, once the check that a person is asking passes. Answers the same for every address.",
+  "POST /auth/email": "Mails a one-use sign-in link, once the check that a person is asking passes. Answers the same for every address. With only, the link makes no account.",
   "GET /auth/callback/email": "The page the emailed link opens. It shows a button and changes nothing.",
   "POST /auth/email/verify": "That page's button. Claims the link, sets the session cookie, and redirects to the site.",
   "POST /auth/passkey/options": "A signed challenge for signing in with a passkey.",

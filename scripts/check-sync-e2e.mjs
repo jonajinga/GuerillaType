@@ -198,8 +198,8 @@ const waitSettled = (d, ms = 25000) => d.page.waitForFunction(() => {
 }, null, { timeout: ms });
 /* The account's page, /you/account/: the Account card of Settings until
    the quiet redesign, with the same ids. */
-const openSettings = async (d) => {
-  await d.page.goto(B + "/you/account/", { waitUntil: "load" });
+const openSettings = async (d, at = "") => {
+  await d.page.goto(B + "/you/account/" + at, { waitUntil: "load" });
   await d.page.waitForSelector("[data-account-root]");
   await waitSettled(d);
   await settle(150);
@@ -230,7 +230,7 @@ async function syncNow(d) {
 
 /* Sign in by email: ask for the link, open it, press the button. */
 async function signIn(d, email) {
-  await openSettings(d);
+  await openSettings(d, "?new=1");
   await d.page.fill("#signin-email", email);
   const [res] = await Promise.all([
     d.page.waitForResponse((r) => r.url() === `${API}/auth/email` && r.request().method() === "POST"),

@@ -150,18 +150,19 @@
 .progress-url{overflow-wrap:anywhere}
 #progress-copy svg{width:1.25rem;height:1.25rem}
 
-/* The age question before the ways to sign in (release 75, S.1 A):
+/* Sign in, or Create an account (html[data-signin="new"], release 953),
+   and the age question before an account is made (release 75, S.1 A):
    html[data-age13] is set before the first paint by the line in
    src/you-account.njk, and by pages/account-panel.js on an answer. */
 .signin-age__q{margin:0 0 var(--space-3);font-size:var(--fs-400);color:var(--fg-0)}
-.glist__group.signin-under,.glist__group.signin-ways{display:none}
-html[data-age13="yes"] .signin-ways{display:flex}
+html:not([data-signin="new"]) :is(.signin-lead,.signin-age),.glist__group.signin-under{display:none}
+html[data-signin="new"]:not([data-age13="yes"]) .signin-ways{display:none}
 /* The check at email sign-in (util/person-check.js) fills this only for
    someone it is unsure of; its own frame is 300 px at the narrowest. */
 .signin-check{margin-top:var(--space-3)}
 .signin-check:empty{display:none}
 html[data-age13="yes"] .signin-age,html[data-age13="no"] .signin-age{display:none}
-html[data-age13="no"] .signin-under{display:flex}
+html[data-signin="new"][data-age13="no"] .signin-under{display:flex}
 
 /* Finding friends (release 96): the invite on People, and its page. The
    QR code stays dark on white in every theme, with its own quiet border,
@@ -182,8 +183,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .invite-page__actions .btn{min-height:44px}
 .invite-page__actions [hidden]{display:none}
 .invite-page #iv-status{text-align:center}
-/* What an account adds (release 106): a title and three short lines. */
-.signin-lead__title{margin:0 0 var(--space-3);font-size:var(--fs-500, 1.25rem);color:var(--fg-0)}
+/* What an account adds (release 106): three short lines. */
 .signin-lead__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
 .signin-lead__list li{display:flex;align-items:flex-start;gap:var(--space-2);color:var(--fg-1)}
 /* Under the words, not under their icons. */

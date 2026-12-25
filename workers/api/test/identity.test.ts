@@ -70,4 +70,11 @@ describe("account resolution", () => {
     const b = await resolveUser(env, "google", profile({ name: "x" }));
     expect(b.handle).toBe(a.handle);
   });
+
+  it("makes no account, and writes nothing, for somebody who only signs in", async () => {
+    expect(await resolveUser(env, "google", profile({ providerUserId: "only-1", email: "only@example.com" }), false)).toBeNull();
+    expect(await env.DB.prepare("SELECT 1 FROM identities WHERE provider_user_id = 'only-1'").first()).toBeNull();
+    const made = await resolveUser(env, "google", profile({ providerUserId: "only-1", email: "only@example.com" }));
+    expect((await resolveUser(env, "google", profile({ providerUserId: "only-1", email: "only@example.com" }), false))!.id).toBe(made.id);
+  });
 });

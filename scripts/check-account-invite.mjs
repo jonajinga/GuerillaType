@@ -89,7 +89,7 @@ if (!ON) {
   const a = await card(p);
   const place = await p.evaluate(() => { const c = document.getElementById("tt-account-invite"), r = document.getElementById("tt-results"); return !!c && !r.contains(c) && c.previousElementSibling === r && c.getBoundingClientRect().top >= r.getBoundingClientRect().bottom - 1; });
   chk(place, "it stands under the results, not in them");
-  chk(!!a && a.text === "Create an account" && a.dismiss && a.href.startsWith("/you/account/?from=%2Fpractice%2F"), "signed out, a good run ends with the card, and its link carries the page", JSON.stringify(a));
+  chk(!!a && a.text === "Create an account" && a.dismiss && a.href.startsWith("/you/account/?new=1&from=%2Fpractice%2F"), "signed out, a good run ends with the card, and its link carries the page", JSON.stringify(a));
   await p.click("#tt-account-invite [data-invite-dismiss]");
   chk((await card(p)) === null, "Not now puts it away");
   const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("tt:account-invite") || "null"));
@@ -111,13 +111,13 @@ if (!ON) {
   console.log("\nB. the sign-in page");
   const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const q = await c2.newPage();
-  await q.goto(B + "/you/account/?from=%2Fstats%2F", { waitUntil: "load" });
+  await q.goto(B + "/you/account/?new=1&from=%2Fstats%2F", { waitUntil: "load" });
   const lead = await q.evaluate(() => {
     const s = document.querySelector(".signin-lead");
     const out = document.getElementById("account-signed-out");
-    return s ? { first: out.firstElementChild === s || out.querySelector("section") === s, title: s.querySelector("h2").textContent, lines: [...s.querySelectorAll("li")].map((l) => l.textContent.trim()), svgs: s.querySelectorAll("li svg.icon").length } : null;
+    return s ? { first: out.querySelector("section") === s && s.offsetParent !== null, title: s.querySelector("h2").textContent, lines: [...s.querySelectorAll("li")].map((l) => l.textContent.trim()), svgs: s.querySelectorAll("li svg.icon").length } : null;
   });
-  chk(!!lead && lead.first && lead.title === "Create an account, or sign in" && lead.lines.length === 3 && lead.svgs === 3, "it opens with what an account adds, in three lines with icons", JSON.stringify(lead));
+  chk(!!lead && lead.first && lead.title === "Create an account" && lead.lines.length === 3 && lead.svgs === 3, "it opens with what an account adds, in three lines with icons", JSON.stringify(lead));
 
   console.log("\nC. returnPath");
   const r = await q.evaluate(async () => {

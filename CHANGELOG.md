@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 953: Sign in without the age question (2026-12-25)
+
+- The owner's report: a person who came back was asked whether they are 13 or older before they were offered a way in, on every browser that had not heard the answer. /you/account/, signed out, is now two choices: Sign in, first, with the ways at once, and Create an account (`?new=1`), with what one adds and the age question.
+- A sign-in that matched no account used to make one. From Sign in the service is now told `only`, in the signed state or on the emailed link, and makes none, so the question cannot be passed by, and a wrong button makes no second account. The link is not used up. A page from before this release sends nothing new, and is answered as it was.
+- Somebody who once answered No on a shared computer no longer shuts out an adult who has an account.
+
 ## Release 952: a whole ring in the tour (2026-12-25)
 
 - The tour's ring round the words lost its lower edge to the box's own clip, in steps 1 and 3 at every width. The box gives it 9 px while the tour points at it.

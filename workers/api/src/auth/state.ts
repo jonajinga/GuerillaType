@@ -36,6 +36,7 @@ interface StatePayload {
   r: string;   // path to return to, already validated as same-origin
   n: string;   // nonce, mirrored in the cookie
   e: number;   // expiry, epoch seconds
+  o?: 1;       // only sign in: make no account
 }
 
 export type StateFailure = "expired_state" | "state_mismatch";
@@ -64,13 +65,14 @@ function cookie(env: Env, value: string, maxAge: number): string {
 export const clearStateCookie = (env: Env) => cookie(env, "", 0);
 
 export async function mintState(
-  env: Env, provider: string, redirect: string,
+  env: Env, provider: string, redirect: string, only = false,
 ): Promise<{ state: string; cookie: string }> {
   const payload: StatePayload = {
     p: provider,
     r: redirect,
     n: randomToken(16),
     e: Math.floor(Date.now() / 1000) + STATE_TTL_SECONDS,
+    ...(only ? { o: 1 as const } : {}),
   };
   const body = b64urlText(JSON.stringify(payload));
   const sig = await hmacSha256(secretOf(env), body);
@@ -89,7 +91,7 @@ function readCookie(request: Request, name: string): string | null {
 
 export async function verifyState(
   env: Env, request: Request, state: string, provider: string,
-): Promise<{ ok: true; redirect: string } | { ok: false; reason: StateFailure }> {
+): Promise<{ ok: true; redirect: string; only?: true } | { ok: false; reason: StateFailure }> {
   const dot = state.lastIndexOf(".");
   if (dot <= 0) return { ok: false, reason: "state_mismatch" };
   const body = state.slice(0, dot);
@@ -117,5 +119,5 @@ export async function verifyState(
   if (!nonce) return { ok: false, reason: "expired_state" };
   if (typeof payload.n !== "string" || !timingSafeEqual(nonce, payload.n)) return { ok: false, reason: "state_mismatch" };
 
-  return { ok: true, redirect: typeof payload.r === "string" ? payload.r : "/" };
+  return { ok: true, redirect: typeof payload.r === "string" ? payload.r : "/", ...(payload.o === 1 ? { only: true as const } : {}) };
 }

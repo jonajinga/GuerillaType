@@ -107,7 +107,9 @@ export async function limit(env: Env, request: Request): Promise<void> {
   if (!success) throw new HttpError(429, "rate_limited", "Too many attempts. Try again shortly.");
 }
 
-/* GET /auth/login?provider=&redirect=
+/* GET /auth/login?provider=&redirect=&only=1
+
+   `only`: sign in, and make no account if there is none.
 
    Writes nothing. The state is signed and carries itself; see state.ts
    for why it is not in a store and what the cookie is for. */
@@ -117,7 +119,7 @@ export async function login(request: Request, env: Env): Promise<Response> {
   const provider = url.searchParams.get("provider") ?? "";
   if (!isProviderName(provider)) throw new HttpError(400, "bad_provider", "Unknown sign-in provider.");
 
-  const { state, cookie } = await mintState(env, provider, safeRedirectPath(url.searchParams.get("redirect")));
+  const { state, cookie } = await mintState(env, provider, safeRedirectPath(url.searchParams.get("redirect")), url.searchParams.get("only") === "1");
 
   // Response.redirect() returns immutable headers, and this response has
   // to carry a cookie.
@@ -143,7 +145,8 @@ export async function callback(request: Request, env: Env, providerParam: string
   let user;
   try {
     const token = await exchangeCode(providerParam, env, url, code);
-    user = await resolveUser(env, providerParam, await fetchProfile(providerParam, token));
+    user = await resolveUser(env, providerParam, await fetchProfile(providerParam, token), !checked.only);
+    if (!user) return fail(env, "no_account");
   } catch (e) {
     // An unverified email is the user's problem to fix, not a 500 --
     // send them back with something they can act on.

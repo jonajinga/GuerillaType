@@ -300,8 +300,9 @@ try {
   /* ---- E ---- */
   console.log("\n## E. Email sign-in");
   const EMAIL = "gate-" + Date.now() + "@example.com";
-  async function askForLink(email) {
+  async function askForLink(email, make = true) {
     await openSettings();
+    if (make) await page.click('#signin-which [data-signin="new"]');
     await page.fill("#signin-email", email);
     const [res] = await Promise.all([
       page.waitForResponse((r) => r.url() === `${API}/auth/email` && r.request().method() === "POST"),
@@ -324,6 +325,13 @@ try {
   await page.click("#signin-email-send");
   await page.waitForTimeout(300);
   chk(apiRequests.length === 0 && /email address/.test((await cardState()).error), "an empty address is refused on the page, with no request", (await cardState()).error);
+
+  /* Sign in makes no account (release 953). */
+  await page.goto((await askForLink("nobody-" + EMAIL, false)).devLink, { waitUntil: "load" });
+  await Promise.all([page.waitForURL((u) => u.origin === new URL(B).origin && u.pathname === "/you/account/", { timeout: 20000 }), page.click("button[type=submit]")]);
+  await page.waitForTimeout(900);
+  const none = await cardState();
+  chk(none.signedOut && /^No account uses that way of signing in\./.test(none.error), "Sign in with an address that has no account makes none, and the page says so", none.error);
 
   const asked = await askForLink(EMAIL);
   chk(asked.ok === true && typeof asked.devLink === "string", "the local Worker hands the link back (it only does on an http origin)", JSON.stringify(asked).slice(0, 120));

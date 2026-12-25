@@ -247,6 +247,7 @@ mounted.add(card);
     expired_state: "That sign-in took too long, or was started in a different browser. Try again.",
     state_mismatch: "That sign-in took too long, or was started in a different browser. Try again.",
     missing_code: "The provider did not complete the sign-in. Try again.",
+    no_account: "No account uses that way of signing in. Try another, or press Create an account.",
     expired_link: "That sign-in link has expired or was already used. Ask for a new one below.",
   };
   {
@@ -1215,8 +1216,15 @@ mounted.add(card);
 
   /* A sign-in comes back to the sign-in page, which says "You are
      signed in" and shows the account. */
+  /* Sign in, or Create an account (release 953): one at a time. */
+  const signingIn = () => document.documentElement.getAttribute("data-signin") !== "new";
+  for (const b of card.querySelectorAll("#signin-which button")) listen(b, "click", () => {
+    document.documentElement.setAttribute("data-signin", b.dataset.signin);
+    for (const o of card.querySelectorAll("#signin-which button")) o.setAttribute("aria-pressed", String(o === b));
+  });
+
   /* The age question (release 75, S.1 A): asked once in this browser,
-     before the ways to sign in, and only the answer is kept. Yes shows
+     before an account is made, and only the answer is kept. Yes shows
      the ways; No says accounts are for people 13 or older, and that a
      class's code needs none. The line in src/you-account.njk reads the
      answer before the first paint (html[data-age13]). */
@@ -1229,8 +1237,8 @@ mounted.add(card);
   };
   listen("#signin-age-yes", "click", () => answerAge(true));
   listen("#signin-age-no", "click", () => answerAge(false));
-  listen("#signin-google", "click", () => beginLogin("google", returnPath() || "/you/account/"));
-  listen("#signin-github", "click", () => beginLogin("github", returnPath() || "/you/account/"));
+  listen("#signin-google", "click", () => beginLogin("google", returnPath() || "/you/account/", signingIn()));
+  listen("#signin-github", "click", () => beginLogin("github", returnPath() || "/you/account/", signingIn()));
 
   /* A Worker running locally (its APP_ORIGIN on http://) sends no mail
      and hands the link back in its reply instead: that is how sign-in
@@ -1286,7 +1294,7 @@ mounted.add(card);
         showError("Answer the check under your email address, then press Email me a link again.");
         return;
       }
-      const reply = await requestEmailLink(email, returnPath() || "/you/account/", token);
+      const reply = await requestEmailLink(email, returnPath() || "/you/account/", token, signingIn());
       // Said the same way whether or not the address has an account:
       // the API does not tell us, and neither should this. When little of
       // the day's mail is left it goes only to accounts, and everyone is

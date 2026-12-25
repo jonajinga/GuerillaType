@@ -487,3 +487,40 @@ describe("on a local http origin", () => {
     await waitOnExecutionContext(ctx);
   });
 });
+
+/* Sign in, not Create an account (release 953): no account is made, so
+   nobody gets one without the age question. */
+describe("a link asked for only to sign in", () => {
+  const only = (email: string) => SELF.fetch(`${API}/auth/email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip(), Origin: APP },
+    body: JSON.stringify({ email, redirect: "/settings/", only: true }),
+  });
+  const press = async (link: string) => {
+    const html = await (await SELF.fetch(link, { headers: { "CF-Connecting-IP": ip() } })).text();
+    expect(html).toContain('name="only" value="1"');
+    return SELF.fetch(`${API}/auth/email/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "CF-Connecting-IP": ip(), Origin: API },
+      body: new URLSearchParams({ token: new URL(link).searchParams.get("token")!, only: "1" }),
+      redirect: "manual",
+    });
+  };
+  const full = () => outbox[0]!.link + "&only=1";
+  it("makes no account, says so, and leaves the link unused", async () => {
+    const a = await only("new@example.com");
+    expect(await a.json()).toEqual({ ok: true });
+    const r = await press(full());
+    expect(r.headers.get("Location")).toBe(`${APP}/settings/?auth_error=no_account`);
+    expect(r.headers.get("Set-Cookie")).toBeNull();
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first<{ n: number }>())!.n).toBe(0);
+    expect((await env.DB.prepare("SELECT used_at FROM magic_links").first<{ used_at: string | null }>())!.used_at).toBeNull();
+  });
+  it("signs in an account made with another way", async () => {
+    await resolveUser(env, "google", { providerUserId: "g9", email: "old@example.com", name: null, avatarUrl: null });
+    await only("old@example.com");
+    const r = await press(full());
+    expect(r.headers.get("Location")).toContain("auth=ok");
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first<{ n: number }>())!.n).toBe(1);
+  });
+});
