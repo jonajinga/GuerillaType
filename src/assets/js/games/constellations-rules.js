@@ -12,10 +12,13 @@
    how often it was finished. A figure there is found. Nothing is taken away.
 
    Pure: no page, no canvas. */
+import { typesLetter } from "./letters.js";
+
 export const CLEAR = Object.freeze([1, 0.6, 0.35, 0.12]);
 /* An accented letter is typed by its plain key, and a curly mark by the
    straight one, as in the library. */
 export const fold = (c) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'");
+export const tells = (typed, want) => fold(typed) === fold(want) || typesLetter(typed, want);
 
 /* A figure's story, as its file writes it (figures/): a line for each star, in
    the order the stars go up, the star's letter first. `after` is what the end
@@ -36,7 +39,7 @@ export function telling(story) {
       if (s.done) return "ignore";
       const text = lines[s.line];
       if (s.at === 0 && ch === " ") return "ignore";
-      if (fold(ch) !== fold(text[s.at])) { s.bad = true; if (missed !== s.at) { missed = s.at; s.slips++; } return "bad"; }
+      if (!tells(ch, text[s.at])) { s.bad = true; if (missed !== s.at) { missed = s.at; s.slips++; } return "bad"; }
       s.bad = false; s.at++;
       if (s.at < text.length) return text[s.at] === " " ? "word" : "right";
       s.clears.push(CLEAR[Math.min(CLEAR.length - 1, s.slips)]);

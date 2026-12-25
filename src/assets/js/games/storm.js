@@ -30,6 +30,7 @@ import { fingerForKey } from "../engine/layouts.js";
 import { STORM, SHIFTED, loadAt, makeEndless, makeStorm } from "./storm-rules.js";
 import { getActive } from "../profiles.js";
 import { onDark } from "./word/stage.js";
+import { typesLetter } from "./letters.js";
 import { gameFolds } from "./folds.js";
 import { GALE } from "./score/themes.js";
 
@@ -275,6 +276,12 @@ export default {
         return won ? 3400 : 2400;
       },
       finaleFrame(dt) { S.alive(); scene.frame(dt / 1000); },
+      /* With Ignore capitalization on, a letter stands as its fragment has it. */
+      shown(ch, buf) {
+        if (storm.live.some((f) => f.text.startsWith(buf + ch))) return ch;
+        const f = storm.live.find((o) => o.text.length > buf.length && o.text.startsWith(buf) && typesLetter(ch, o.text[buf.length]));
+        return f ? f.text[buf.length] : ch;
+      },
       key(ch, buf) {
         st.key();
         if (!buf && ch === " ") return "ignore";
