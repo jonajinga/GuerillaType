@@ -253,7 +253,10 @@ if ((await fetch(`${B}/games/together/`)).ok) for (const [id, read] of [
   await p.click('[data-tg-seats="2"]');
   await p.click("#tg-go");
   const now = async (n = 1) => {
-    for (const t0 = Date.now(); Date.now() - t0 < 40000;) { const s = await p.evaluate(() => window.__ttRaid.snapshot()), r = s.state === "play" ? read(s) : null; if (r && r.rest.length >= (n > 1 ? 4 : 1)) return r; await p.waitForTimeout(20); }
+    for (const t0 = Date.now(); Date.now() - t0 < 40000;) { const s = await p.evaluate(() => window.__ttRaid.snapshot()), r = s.state === "play" ? read(s) : null; if (r && r.rest.length >= (n > 1 ? 4 : 1)) return r;
+      /* The raid keeps a word until it is typed: a short one is typed, for the next. */
+      if (r && id === "raid") for (const c of r.rest) await p.keyboard.press(c);
+      await p.waitForTimeout(20); }
     return null;
   };
   await slips(p, id, { now });
