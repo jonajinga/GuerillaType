@@ -8,7 +8,7 @@
    B. In a page, with touches the browser itself makes: a game starts with it,
       Close is remembered, and a real keyboard makes it step aside.
    C. It is the person's own keyboard: each choice of the workbench is seen or
-      heard on it, or stands in tapped.js's list of what cannot be.
+      heard on it, or stands in CANNOT, below.
    D. Its letters are timed and judged as a person's.
    E. Speed, on a processor slowed four times.
    What each layout's keys are is onscreen-keyboard's to check.
@@ -173,11 +173,21 @@ console.log("\nB. Where it comes up, and how it goes");
   }
 }
 
+/* What the workbench offers that these keys do not show, and why. Every other
+   choice is held to a change that can be seen or heard. */
+const CANNOT = {
+  form: "the keys are placed for thumbs, and have a left, right, and split form of their own",
+  "legend.shifted": "each of those marks has a key of its own, under 123",
+  cable: "a cable runs behind the case, and there is nothing behind a phone's keys",
+  rest: "a wrist rest lies under the keys, where the screen ends",
+  mat: "a mat lies round the case, and the case is as wide as the screen",
+  carriage: "a carriage needs a rail under the keys, where the screen ends",
+};
+
 console.log("\nC. It is the keyboard of the workbench");
 {
   const B_ = await import("../src/assets/js/keyboards/build.js"), P = await import("../src/assets/js/keyboards/parts.js");
   const o = await open({ prefs: { mobileKeyboard: "on" } }); await testReady(o.p, "/practice/?mode=words&words=25"); await o.p.waitForFunction(() => document.getElementById("tt-vkbd").dataset.feel);
-  const { CANNOT } = await o.p.evaluate(async () => { const m = await import(__mod("/assets/js/keyboards/tapped.js")); return { CANNOT: m.CANNOT }; });
   /* Put a build on, and read all that can be seen of the keys, and heard of them. */
   const seen = (parts, settings, shift = false) => o.p.evaluate(async ({ parts, settings, shift }) => {
     const [m, t, v] = await Promise.all(["profiles.js", "keyboards/tapped.js", "keyboards/voice.js"].map((f) => import(__mod("/assets/js/" + f))));
