@@ -214,7 +214,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     } else if (e.kind === "spray") {
       let end = 0;
       for (let i = 0; i < e.list.length; i += 9) end = Math.max(end, e.list[i + 4] + e.list[i + 5]);
-      parts.push({ kind: "spray", dim: e.dim || 1, t: e.t, life: end, held: !!e.held, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle });
+      parts.push({ kind: "spray", dim: e.dim || 1, t: e.t, life: end, held: !!e.held, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle, jets: e.jets, arms: e.arms || 0 });
     } else if (e.kind === "constellation") {
       parts.push({ kind: "stars", t: e.t + (e.lift || 0), x: e.x, y: e.y, r: e.r, life: e.life, stars: e.stars, links: e.links, name: e.name || "", born: e.born || null, clear: e.clear || null, seeds: e.stars.map(() => rand()) });
       if (e.lift && !e.bare) parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: false, seed: rand() });
@@ -308,15 +308,33 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     strokes(b, a, fade * b.faint, white ? css(hot) : css(c2), 1, 0.022, thick * (shared ? 1.35 : 1.75));
     if (b.crackle && p > 0.4) crackle(b, a, p);
   }
+  /* The heart of a fountain, white hot and steady. Its sparks all leave by one
+     narrow way, and over the dark each of them would make it blink; over a
+     light that stands they do not. It comes up and goes down once, and is
+     never dimmed with the sparks. [x, foot, tall, from, until, half its width
+     at the top, as a share of its height] */
+  function heart([x, foot, tall, from, until, wide = 0.08], a) {
+    const k = Math.min(1, (a - from) / 0.3, (until - a) / 0.5); if (k <= 0) return;
+    const top = foot - tall * (0.55 + 0.45 * k);
+    /* Three, one in another, so that it has no edge. */
+    for (const [q, c] of [[1, "255,190,96"], [0.62, "255,218,140"], [0.3, "255,246,220"]]) {
+      const g = ctx.createLinearGradient(0, foot, 0, top), r = tall * wide * q; g.addColorStop(0, `rgba(${c},${0.6 * k})`); g.addColorStop(0.5, `rgba(${c},${0.42 * k})`); g.addColorStop(1, `rgba(${c},0)`);
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 2 * q, foot); ctx.quadraticCurveTo(x - r * 0.6, foot - tall * 0.5, x - r, top); ctx.lineTo(x + r, top); ctx.quadraticCurveTo(x + r * 0.6, foot - tall * 0.5, x + 2 * q, foot); ctx.fill();
+    }
+  }
   /* Sparks with a start of their own, drawn in one stroke for each color and
-     each of three strengths. */
+     each of three strengths. `arms`: they follow one another along so many
+     lines, the first of the list in front. Only those in front have a bright
+     head and twinkle: a row of heads going by one spot makes it blink. */
   function spray(b, a) {
     const L = b.list, back = b.tail, tails = new Map();
     if (night && b.glow && a < 0.5) spot(b.c1, b.x, b.y, b.r * (0.75 + a), 0.3 * (1 - a / 0.5) ** 1.5);
+    if (night && b.jets) for (const v of b.jets) heart(v, a);
     for (let i = 0; i < L.length; i += 9 * (spare > 1 ? 2 : 1)) {
       const s = a - L[i + 4], p = s / L[i + 5];
       if (s <= 0 || p >= 1) continue;
-      if (p > 0.6 && ((L[i + 7] * 7 + a * blink(L[i + 7])) % 1) < 0.4) continue;
+      const led = b.arms && i >= b.arms * 9;
+      if (!led && p > 0.6 && ((L[i + 7] * 7 + a * blink(L[i + 7])) % 1) < 0.4) continue;
       const band = p < 0.45 ? 0 : p < 0.75 ? 1 : 2, key = L[i + 6] * 3 + band;
       if (!tails.has(key)) tails.set(key, []);
       const seg = [], turn = L[i + 8];
@@ -324,7 +342,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
         const t = Math.max(0, s - back * (1 - q / 3)), out = going(t), w0 = turn * t * TAU, k = turn ? Math.sin(w0) * 0.16 : 0;
         seg.push(L[i] + L[i + 2] * out - L[i + 3] * k * out + b.wind * t, L[i + 1] + L[i + 3] * out + L[i + 2] * k * out + drop(t) * b.fall * g.u * 0.62 * pull);
       }
-      tails.get(key).push(seg);
+      seg.led = led; tails.get(key).push(seg);
     }
     for (const [key, segs] of tails) {
       const c = css(colors[Math.floor(key / 3)]), fade = [1, 0.66, 0.3][key % 3] * b.dim;
@@ -334,7 +352,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       for (const v of segs) { ctx.moveTo(v[0], v[1]); ctx.lineTo(v[2], v[3]); ctx.lineTo(v[4], v[5]); ctx.lineTo(v[6], v[7]); }
       ctx.stroke();
       ctx.globalAlpha = fade; ctx.lineWidth = thick * 1.75; ctx.beginPath();
-      for (const v of segs) { ctx.moveTo(v[6], v[7]); ctx.lineTo(v[6] + 0.02, v[7]); }
+      for (const v of segs) if (!v.led) { ctx.moveTo(v[6], v[7]); ctx.lineTo(v[6] + 0.02, v[7]); }
       ctx.stroke();
     }
   }

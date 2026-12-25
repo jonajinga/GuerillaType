@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-steady: steadier fireworks (2026-12-25)
+
+- Every Fireworks show already stayed at two flashes in a second. The nearest came within 0.01 of a third (0.24 of a part, where 0.25 counts). The cause was mostly inside single pieces, not in how many opened: a fountain's sparks crossed one narrow column, and beads that followed each other along an arm made it blink.
+- `fx/shell-sky.js`: a spray may have `jets`, a steady heart that comes up and goes down once, and `arms`, where only the leading spark has a bright head. Nothing else that uses the engine changes.
+- `fireworks-shells.js`: falls and fountains have fewer sparks and longer threads. In `space`, one that turns, and a palm, count for more, the finale's letters count as openings, and a shell with no free place for three seconds opens softly. The finale has one small shell beside each large one on a middling stage, not two, and its last ground pieces start further apart on a narrow one.
+- The gate `fireworks-flash` now also holds how near a third may come: at most 0.2 of any part.
+
 ## Release 956: the test comes first (2026-12-25)
 
 - The owner's yes to the quality review's question: no announcement is shown until a run has been finished in this browser, so the first thing a newcomer meets is the test. It is read from the kept text before the first paint, so nothing moves.
