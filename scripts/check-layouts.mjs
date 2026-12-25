@@ -243,7 +243,9 @@ const surfaceText = () => page.$$eval(".tt-char", (els) =>
   els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
 const openRun = async (query) => {
   await page.goto(`${BASE}/practice/?${query}`);
-  await page.waitForFunction(() => document.querySelectorAll(".tt-char").length > 10, null, { timeout: 15000 });
+  /* The words show before the engine has come, and a key typed then is not
+     marked until it has (check-early-paint.mjs holds those keys). */
+  await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelectorAll(".tt-char").length > 10, null, { timeout: 15000 });
   await page.click("#tt-stage");
   return surfaceText();
 };
