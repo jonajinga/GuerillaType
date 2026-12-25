@@ -260,6 +260,26 @@ What I take it not to touch, since these guard people and not the design: the fi
 
 Still the owner's to choose: the direction (question 1), the returning person (2), the address (3), the small typing surface (4), the doors (8), a newcomer line (9), and the research (10). The coordinating session recommends B's first screen with A's pictured doors, C's rooms and counts, and the quiet test for a returning person.
 
+## 10b. The owner's choice of direction (December 25, 2026)
+
+The coordinating session asked the owner: "Should it be built on B's village with the best of the other two, as I recommend, on A, or on C?" The owner: "As you recommend".
+
+So question 1 is settled, and it replaces the recommendation in section 7, which kept A's first screen:
+
+- **B's painted village is the first screen.**
+- **A's six pictured doors** stand under the text, in place of B's plain icons.
+- **C's rooms open in place** when a door is pressed, and C's directory with its true counts is below.
+- **A returning person sees the quiet test** at the same address, with a Front page choice in Settings. This settles question 2 as recommended.
+
+What the village must prove in the second pass, each by measure:
+
+1. The key budget holds on the slowed phone while the rocket is in the air.
+2. The words to type stand out above the picture, so that a newcomer types before pressing a door. B's cold reader pressed a door first.
+3. The text is painted first, and the scene arrives behind it with nothing shifting.
+4. The pause button sits clear of the people in the scene.
+
+It is still a plan and a page to try. The front page changes only when the owner says so.
+
 ## 11. The second pass
 
 After December 26, 2026, 3:00 UTC:

@@ -10,11 +10,15 @@ Branch `task/home-page-plan`, from `task/train-16` at 8dfb7e03. The plan is `pla
 
 ## Recommended, and waiting on the owner
 
-A's first screen, with C's rooms and directory inside it, and B's art at the foot. A returning browser sees the quiet test at the same address. The ten questions are in section 10 of the plan.
+This session recommended A's first screen, with C's rooms and directory inside it, and B's art at the foot. The owner has since chosen B's first screen (below). Questions 3, 4, 8, 9, and 10 in section 10 of the plan still wait.
 
 ## The owner's word, December 25, 2026
 
 "You can bend any rule needed to get the best home page possible". Recorded in the plan, section 10a, with what it settles (questions 5, 6, and 7, and B's three rules) and what I take it not to touch (the first key, flashing, sound, truth, money, names, copying, a child's place). The direction is still to be chosen.
+
+## The owner's choice, December 25, 2026
+
+Asked by the coordinating session whether to build on B's village with the best of the other two, on A, or on C, the owner said: "As you recommend". So the second pass builds B's village as the first screen, A's pictured doors, C's rooms and directory, and the quiet test for a returning person (plan, section 10b, with the four things the village must prove).
 
 ## Learned
 
