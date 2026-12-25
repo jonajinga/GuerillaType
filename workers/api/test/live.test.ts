@@ -740,9 +740,12 @@ describe("a duel", () => {
 
     /* B is the slower typist, and sent a false position on the way. */
     send(B, { t: "p", i: 20, ms: 3000, e: 0 });
+    await A.next("p");
     tick(rb.ms - ra.ms);
     send(B, { t: "done", ms: 1 });
-    await A.next("fin");
+    /* B's page claims a run of a millisecond. The room passes on no time
+       shorter than it saw pass itself, within a log's allowance. */
+    expect((await A.next("fin")).ms).toBe(Math.max(1, rb.ms - ra.ms - 2_000));
 
     const sa = await submit(code, a, ra.log);
     expect(sa.status).toBe(200);
