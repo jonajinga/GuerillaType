@@ -8,7 +8,7 @@ pagination:
 permalink: "{{ bl.url }}"
 eleventyComputed:
   title: "{{ 'First lines' if bl.which == 'first' else 'Last lines' }}{% if bl.at %}, page {{ bl.at + 1 }}{% endif %}"
-  metaDescription: "{% if bl.at %}Page {{ bl.at + 1 }} of the {{ bl.which }} lines of the library's books, to read or type.{% endif %}"
+  metaDescription: "{% if bl.at %}Page {{ bl.at + 1 }} of the {{ bl.which }} lines of the library's books, each to read or to type.{% endif %}"
   description: "{{ 'The first sentence of ' if bl.which == 'first' else 'The last sentence of ' }}{{ bl.total | num }} books in the library. Read how each one {{ 'begins' if bl.which == 'first' else 'ends' }}, and type it."
 ---
 {% set FIRST = bl.which == "first" %}
