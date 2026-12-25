@@ -23,8 +23,8 @@ import type { Env } from "../env.js";
      POST /live/now { wpm? } -> { code, joined, startsAt }
        Joins the waiting Race now nearest your figure (never the daily
        race), if one starts more than a second and a half from now and has
-       a seat; otherwise makes one, which starts by itself WAIT_MS from now
-       (live/room.ts, the lobby alarm). Your figure (release 584, P5) is your season's
+       a seat; otherwise makes one, which starts by itself when you reach
+       it (WAIT_MS; live/room.ts, takeSeat and the lobby alarm). Your figure (release 584, P5) is your season's
        rating's per-run average: the rating divided by the sum of the
        place weights of the runs it counts (engine/rating.js
        perRunAverage), so a typist with few runs is not matched low. With
@@ -55,7 +55,14 @@ import type { Env } from "../env.js";
    December 16, 2026). */
 
 export const SEATS = 4;
-export const WAIT_MS = 10_000;
+/* A new Race now waits for nobody (it was 10 seconds until release 978):
+   its start is due as it is made, its room calls the countdown when its
+   first person arrives (room.ts, takeSeat; limits.ts, NOW_COUNTDOWN_MS),
+   and a second person who presses Race now is given the next room, at
+   once, since a room is joined only while its start is more than
+   JOIN_MARGIN_MS away. A room that waits, by Wait longer from a page
+   older than that release, is still joined as before. */
+export const WAIT_MS = 0;
 export const RECS = 3;
 export const BAND = 0.15, BAND_WIDE = 0.30, BAND_MIN = 6;
 export const DEFAULT_NOW_DAILY = 50;

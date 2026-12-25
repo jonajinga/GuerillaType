@@ -2,6 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 978: Race now starts at once (2026-12-25)
+
+- Found by the walk for the racing plan: a visitor's Race now reached its first key in 3.9 s and a signed-in person's in 15.2 s. A signed-in race waited 10 s for another person (`WAIT_MS`, `live/now.ts`), then counted 5 (`COUNTDOWN_MS`), though recordings filled its seats from the start.
+- A Race now waits for nobody. Its start is due as it is made (`WAIT_MS` is 0). Its room calls the countdown half a second after its first person arrives (`NOW_ARRIVE_MS`; `takeSeat` and the lobby alarm in `live/room.ts`), and that countdown is three and a half seconds (`NOW_COUNTDOWN_MS`), with the text on the page from its first moment. The half second lets the page fetch its recordings; the race also waits for them itself, two and a half seconds at most.
+- A room is started by an arrival and not by a clock, so a slow phone never reaches a closed room. A room nobody reaches closes after half a minute (`NOW_EMPTY_MS`).
+- Somebody who presses Race now while another's race is starting is given the next room, at once: a room is joined only while its start is more than a second and a half away. Two people who pressed within a few seconds of each other were once seated together; that is given up, and the racing plan's open track is to bring it back properly.
+- Wait longer left the page, since there is no wait to lengthen. Its route and the room's `wait` stay: a page loaded before the release may still ask, and a room that waits is joined as before.
+- The page draws no list of seats for the half second before the text, which would come and go as a lurch; the title and one line stand.
+- Old and new together: a page from before the release, with the new service, shows its lobby for a moment and follows the room's start as it always did. The new page, with the service from before, finds a start 10 s away, draws the lobby in full, and waits, without Wait longer.
+- A race of a past race keeps its own wait of 8 s and takes the shorter countdown. The daily race, a race made for friends, and a rematch are as they were.
+- The Race page's line, the guide's article and two sentences of the privacy page say recordings and no longer say 10 seconds or Wait longer. `live` and the Worker's `live.test.ts` hold the new rule.
+
 ## Release 977: somebody at first sight (2026-12-25)
 
 - The first release of `plans/avatar-engine.md`, whose hold the owner lifted on December 25, 2026: a picture for everyone from a seed. A profile that never chose a picture was the gorilla with the original face in one of eight bandanas, so a list of new people was one face in eight colors. It is now a character and a face as well, drawn from the profile's id: 480 pictures from free parts alone. A picture a person chose, None included, is exactly as it was.
