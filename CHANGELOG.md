@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## A gate that pins every drawing of a person (2026-12-25)
+
+- Phase 0 of `plans/avatar-engine.md`, set before any drawing code is touched. Gates held that generated files were fresh and that a piece fit, read, and kept its line; none said that an id drew today what it drew yesterday. `npm run art-pins` does: 630 heads at six sizes, 114 worn things alone on each of the six heads at four sizes, 23 looks of several things together with a rank's patch, the 17 patches, four country flags on their poles, the mascot's ten faces, eight banners, and the beret kept from before release 205.
+- `scripts/lib/art-pins.json` holds a short hash of each. The ids inside a drawing carry a counter, so they are numbered again by where they first stand before hashing. `ART_PINS_WRITE=1 npm run art-pins` writes the list, and the commit that carries a new list says why. An id added to the site or taken from it fails until the list names it.
+- Bodies were pinned already (`body`). Shop portraits, room things, and keyboards are not pinned yet; they join when one engine draws them.
+- Nothing a visitor sees.
+
 ## Release tba: the same person everywhere, and no change in a drawn page (2026-12-25)
 
 - Release 977 met the coordinating session's decisions on the seed in all but three places, which this mends. No drawing changes, and no pinned seed moves.
