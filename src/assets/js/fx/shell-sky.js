@@ -214,7 +214,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
     } else if (e.kind === "spray") {
       let end = 0;
       for (let i = 0; i < e.list.length; i += 9) end = Math.max(end, e.list[i + 4] + e.list[i + 5]);
-      parts.push({ kind: "spray", t: e.t, life: end, held: !!e.held, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle });
+      parts.push({ kind: "spray", dim: e.dim || 1, t: e.t, life: end, held: !!e.held, list: e.list, fall: e.fall ?? 0.3, tail: e.tail ?? 0.14, wind: e.wind || 0, glow: e.glow, x: e.x, y: e.y, r: e.r || 0, c1: e.c1 || 0, extra: e.extra, crackle: e.crackle });
     } else if (e.kind === "constellation") {
       parts.push({ kind: "stars", t: e.t + (e.lift || 0), x: e.x, y: e.y, r: e.r, life: e.life, stars: e.stars, links: e.links, name: e.name || "", born: e.born || null, clear: e.clear || null, seeds: e.stars.map(() => rand()) });
       if (e.lift && !e.bare) parts.push({ kind: "rocket", t: e.t, lift: e.lift, x: e.x, y: e.y, from: e.from, bend: (rand() - 0.5) * 0.05 * g.u, big: false, seed: rand() });
@@ -327,7 +327,7 @@ export function createShellSky(canvas, { ground = [255, 255, 255], palette = nul
       tails.get(key).push(seg);
     }
     for (const [key, segs] of tails) {
-      const c = css(colors[Math.floor(key / 3)]), fade = [1, 0.66, 0.3][key % 3];
+      const c = css(colors[Math.floor(key / 3)]), fade = [1, 0.66, 0.3][key % 3] * b.dim;
       ctx.strokeStyle = c;
       if (!spare && night) { ctx.globalAlpha = 0.16 * fade; ctx.lineWidth = thick * 4; ctx.beginPath(); for (const v of segs) { ctx.moveTo(v[2], v[3]); ctx.lineTo(v[6], v[7]); } ctx.stroke(); }
       ctx.globalAlpha = 0.55 * fade; ctx.lineWidth = thick; ctx.beginPath();
