@@ -6,6 +6,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - Seen on what is live at 320 by 400 and near it: the note "Type the name, a space, then the setting." took two lines and lay over the words of the first call that waited, for much of a round.
 - On a phone with a keyboard up the note is now the first line of the calls' list (`games/crew.js` moves it there), so it stands over the calls however tall they are and never over a call's words. The crew gate holds it in 9d, at 320 by 400 and 340 by 400 as well.
+- Where the list with the note would pass the stage's top, the note steps aside (`is-crowded`, set when a part of the list changes size). At 320 by 340, two calls and two waiting calls of two lines each still pass the stage's top by 48 px, with no note; marking a waiting call on its machine, which the picking trial tries, ends that.
+- Narrow phones: in a row of three machines the names are smaller by the screen's width, not its height, and where three settings stand under a machine the wanted one's arrow stands over its word. Both were cut or ran over at 320 and 340 wide by 400.
+- Found by the keyboard's session: one to five finished calls in a run were never said to a screen reader. A finished call was read from the line, which has few places. Each is now said from the order itself (`said` in `games/crew-rules.js`), and the gate compares the calls spoken with the calls finished.
 
 ## Release 967: a race goes on to the end of the text (2026-12-25)
 
