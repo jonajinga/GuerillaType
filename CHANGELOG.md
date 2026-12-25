@@ -9,6 +9,24 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - All Hands: a small letter for the capital that begins an order is a wrong key, where it would have done nothing and said nothing.
 - The gate `game-typing` types the other case in every game, with the setting off and on.
 
+## Release 961: the word stands under the landmark (2026-12-25)
+
+- The reviewer saw the board at the end of a clean line hide half the lighthouse in the storm at 1440 px. Seen in all sixteen places it hid more: the castle's gate, the town clock, the big wheel, the bridge, and the middle arch, on a phone as well, where it is most of the width.
+- `fireworks-shells.js`, set piece: its size and height go by the scene's own scale and not only by the stage, so it is no taller than a cottage and stands just over the heads of the crowd. No building was moved.
+- The gate `fireworks` holds it there at five sizes, for a short word and a long one.
+
+## Release 960: steadier fireworks (2026-12-25)
+
+- Every Fireworks show already stayed at two flashes in a second. The nearest came within 0.01 of a third (0.24 of a part, where 0.25 counts). The cause was mostly inside single pieces, not in how many opened: a fountain's sparks crossed one narrow column, and beads that followed each other along an arm made it blink.
+- `fx/shell-sky.js`: a spray may have `jets`, a steady heart that comes up and goes down once, and `arms`, where only the leading spark has a bright head and the rest are one even thread. Nothing else that uses the engine changes.
+- `fireworks-shells.js`: the falls and the fountain have fewer sparks and longer threads. In `space`, one that turns, and a palm, count for more, the finale's letters count as openings, and a shell with no free place for three seconds opens softly. The finale has one small shell beside each large one on a middling stage, not two, and its last ground pieces start further apart on a narrow one.
+- The gate `fireworks` holds that every shell opens at once in an empty sky.
+- The gate `fireworks-flash` now also holds how near a third may come: at most 0.2 of any part.
+
+## Release 959: only the ways that make an account (2026-12-25)
+
+- Create an account offered "Sign in with a passkey", which opens an account and never makes one. It is put away there (`profile.css`); Sign in keeps it. The gate `classes` holds both.
+
 ## Release 958: Backspace takes out the mistake (2026-12-25)
 
 - The owner's report: how a mistake is put right differed from game to game. In seven games Backspace after a wrong key took away a right letter, since the wrong key had never been typed; in Keep the Fire it let the whole word go; in Fireworks and Typing Golf the right key did nothing until Backspace.
