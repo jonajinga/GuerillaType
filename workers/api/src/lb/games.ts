@@ -15,6 +15,7 @@ import { cipherPool, golfShortPool } from "../../../../src/assets/js/games/pools
 import PROVERBS from "../../../../src/data/proverbs.json";
 import CHAIN_WORDS from "../../../../src/data/quiz/chain-words.json";
 import LADDERS from "../../../../src/data/quiz/ladders.json";
+import { raceWords } from "./race-words.js";
 import { STORIES } from "../../../../src/assets/js/games/constellations-lines.js";
 import { wordSet } from "../../../../src/assets/js/puzzles/chain.js";
 import { laddersOf } from "../../../../src/assets/js/puzzles/ladder.js";
@@ -30,7 +31,8 @@ import type { Env } from "../env.js";
    round from the seed, so this Worker draws it again from the same
    pools (games/pools.js, built from the same proverbs) and replays the
    round's keys on the game's own rules: the board shows this Worker's
-   score. Typing Race's speed is worked out again from the keys' times.
+   score. Typing Race's text is drawn again from the seed and the
+   language's list (race-words.ts), and its keys typed again on it.
    Star by Star's day is the constellation of the ticket's day
    (games/constellations-day.js): its story is told again from the keys,
    by the game's own rules, and the board shows the stars clear and the
@@ -73,6 +75,7 @@ const POOLS = {
   ciphers: cipherPool(PROVERBS),
   golfShort: golfShortPool(PROVERBS),
   stories: STORIES,
+  raceWords,
   get chainWords() { return (chainWords ??= wordSet(CHAIN_WORDS)); },
   ladders: laddersOf(LADDERS),
 };
@@ -229,7 +232,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const periods = periodsOf(board, t.i);
   const v = checkRound({
     board, seed: t.s, day: t.d, log: body.log, claimed: body.claimed, pools: POOLS,
-    texts: (Array.isArray(body.texts) ? body.texts : null), wallMs: now - t.i, limits: judgeOf(env).game,
+    texts: (Array.isArray(body.texts) ? body.texts : null), wallMs: now - t.i, issuedAt: t.i, limits: judgeOf(env).game,
   });
   const computed = { score: v.score, ms: v.ms, acc: v.acc };
   /* An honest Ciphers Sprint from a page opened before its clock changed

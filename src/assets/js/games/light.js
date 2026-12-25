@@ -27,6 +27,8 @@
    score, the best and the day's result are settled: a key of the correcting
    is told to the shell as none. One press shows the picture clear without. */
 import sounds from "./light-sounds.js";
+import { howNow } from "./how-now.js";
+import { paintRow } from "./story-line.js";
 import { telling, fold, tells, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { STORIES } from "./light-stories.js";
 import { nameOf, storyOfDay } from "./light-day.js";
@@ -81,13 +83,13 @@ export default {
   startSay: (mode) => `${nameOf(mode === "daily" ? dayPicture() : picture())}. Type each line of its story to bring the picture up.`,
 
   create(api, mode) {
-    const daily = mode === "daily", id = daily ? dayPicture() : picture(), story = STORY[id], game = telling(story), s = game.state, of = story.lines.length;
+    const daily = mode === "daily", id = daily ? dayPicture() : picture(), story = STORY[id], game = telling(story, howNow()), s = game.state, of = story.lines.length;
     const { stage, line } = api, typed = document.getElementById("gx-typed"); if (!daily) chosen = id;
     stage.classList.add("gx-ctl"); line.classList.add("gx-sbs-line", "gx-ctl-line");
     const sheet = createSheet(stage, { reduced: api.reduced }); sheet.open(story, wayNow());
     typed.innerHTML = `<div class="gx-sbs__now" data-sky="now"></div><div class="gx-sbs__next" data-sky="next"></div>`;
     const now = typed.querySelector("[data-sky=now]"), next = typed.querySelector("[data-sky=next]");
-    let typedMs = 0, looked = 0, over = false;
+    let typedMs = 0, looked = 0, over = false, begun = false;
     /* The words with a wrong key, by line and place; and the one being put right. */
     const slips = new Map(), keepBlur = blurNow(); let left = [], fix = null;
     /* At the end: whose picture it is, and what can be done with it. */
@@ -104,11 +106,10 @@ export default {
     let drawn = -1, cells = [];
     function paint() {
       if (drawn !== s.line) {
-        drawn = s.line; now.innerHTML = game.text.split(" ").map((w) => `<span class="gx-sbs__w">${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}<i class="is-gap"> </i></span>`).join("");
+        drawn = s.line; now.innerHTML = game.text.split(" ").map((w) => `<span class="gx-sbs__w">${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}<i class="is-gap" data-gap="1"> </i></span>`).join("");
         cells = [...now.querySelectorAll("i")]; if (cells.length) cells.pop().remove(); next.textContent = game.next;
       }
-      const a = s.at; if (cells[a - 1]) cells[a - 1].className = `${cells[a - 1].classList.contains("is-gap") ? "is-gap " : ""}is-done`;
-      if (cells[a]) cells[a].className = `${cells[a].classList.contains("is-gap") ? "is-gap " : ""}is-cur`;
+      paintRow(cells, game.row);
       line.toggleAttribute("data-bad", s.bad);
     }
     /* The picture keeps one size through a round: the line and the next one
@@ -170,40 +171,43 @@ export default {
       want: () => game.want(),
       key(ch) {
         if (s.done) { mendKey(ch); return "ignore"; }
-        const first = !s.line && !s.at, res = game.key(ch), i = s.line;
+        const from = s.line, res = game.key(ch), i = s.line, at = s.slipped;
         if (res === "ignore") return "ignore";
-        if (res === "bad") {
-          /* The word it is in; a slip at a space is the word's before it. */
-          const all = s.lines[i].split(" "), at = Math.min(all.length - 1, s.lines[i].slice(0, s.at).split(" ").length - 1);
-          slips.set(`${i} ${at}`, { line: i, at, word: all[at] }); paint(); return "bad";
-        }
-        if (first) { api.sound("dip"); sheet.print(); }
+        if (s.re) api.amend(s.re);
+        if (at !== null) slips.set(`${from} ${at}`, { line: from, at, word: s.lines[from].split(" ")[at] });
+        if (res === "bad") { paint(); api.nextKey(game.want()); return "bad"; }
+        if (!begun) { begun = true; api.sound("dip"); sheet.print(); }
         if (res === "star" || res === "whole") {
           const clean = s.clears[s.clears.length - 1] === 1; sheet.settle(i - 1, clean); if (clean) api.bump("clear");
           api.streak(s.clears.length - 1 - s.clears.map((c) => c === 1).lastIndexOf(false));
           if (res === "whole") {
             ending(); api.sound(left.length ? "soft" : "whole");
           } else { api.sound(clean ? "part" : "soft"); sheet.lift(s.line, 0); count(); paint(); api.say(game.text); }
-          return "done";
+          if (at === null) return "done";
+          if (!s.done) api.nextKey(game.want());
+          return "bad";
         }
         sheet.lift(s.line, s.at / s.lines[s.line].length);
         if (res === "word") api.sound("word");
         paint(); return "right";
       },
       afterKey() { if (!s.done) api.nextKey(game.want()); },
-      backspace() { if (fix && fix.bad) { fix.bad = false; mend(); } },
-      unslip() { s.bad = false; paint(); },
+      ownSlips: true,
+      backspace(wide) {
+        if (fix) { if (fix.bad) { fix.bad = false; mend(); } return; }
+        if (game.back(wide)) { paint(); api.nextKey(game.want()); }
+      },
       enter() { if (fix) return "handled"; if (s.done && left.length && looked > QUIET_S) correct(); else leave(); return "handled"; },
       paintLine() {},
       /* The lines take their room first, and the picture what is left. */
       resize() { room(); sheet.resize(); },
       summary() {
         const before = foundNow(), done = s.done, clear = s.clears.filter((c) => c === 1).length;
-        const wpm = typedMs > 0 ? ((s.lines.slice(0, s.line).reduce((a, l) => a + l.length, 0) + s.at) / 5) / (typedMs / 60000) : 0;
+        const wpm = typedMs > 0 ? (game.credit() / 5) / (typedMs / 60000) : 0;
         const found = done ? withRound(before, id, { wpm, clear }) : before, then = done && !daily ? nextFigure(ORDER, found, id) : null;
         last = { id, done, clear, of, found };
         return {
-          score: wpm, count: s.clears.length, counts: done, typedMs, untilMs: typedMs,
+          score: wpm, count: s.clears.length, counts: done, speedKeys: game.credit(), typedMs, untilMs: typedMs,
           title: done ? nameOf(id) : "Round ended",
           rows: [["Clear lines", `${clear} of ${of}`], ["Pictures", `${Object.keys(found).length} of ${ORDER.length}`]],
           tip: done && clear < of ? keepBlur ? "A word with a wrong key keeps its part blurred until it is typed again." : "A line with a wrong key leaves its part soft until the end." : "",

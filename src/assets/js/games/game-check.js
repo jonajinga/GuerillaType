@@ -33,8 +33,12 @@
              golf-rules.js replayGolf), or the day's story told again by
              them (constellations-rules.js replayTelling). The score is
              the replay's.
-     race    the speed is worked out from the right keys and the time of
-             the last; it must be the card's, and a win over the ghost.
+     race    the text is drawn again from the seed and the language's list,
+             and its keys typed again (running-line.js): the speed is that
+             of its whole right words, over the time to the text's end. It
+             must be the card's, and a win over the ghost. A page from
+             before this rule had its speed from the right keys alone; one
+             may post until RACE_OLD_UNTIL.
      bounds  the score must be one the right keys could earn.
      chain   Word chain (puzzles/chain.js replayChain): the first letter
              is drawn again from the seed and the keys typed again into
@@ -60,6 +64,9 @@ import { replayLadder, ladderOfDay, ladderScore, LADDER_TOP } from "../puzzles/l
 import { replayCiphers, seeded } from "./ciphers-rules.js";
 import { replayGolf, course, HOLES, dailyCourse, dailyScore } from "./golf-rules.js";
 import { replayTelling } from "./constellations-rules.js";
+import { runningLine, howFrom, DAY } from "./running-line.js";
+import { typesLetter } from "./letters.js";
+import { raceText } from "./word-pool.js";
 import { figureOfDay } from "./constellations-day.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
 import { timingFlags } from "../engine/verify.js";
@@ -77,6 +84,9 @@ export const GAME_LIMITS = Object.freeze({
   /* Typing Race: 30 words, of the lengths its word lists hold. */
   raceKeys: [60, 450],
 });
+
+/* Set at the release: a day or two past it. */
+export const RACE_OLD_UNTIL = Date.parse("2026-12-29T00:00:00Z");
 
 export const MARK = "\u0001";
 
@@ -98,6 +108,23 @@ export function readLog(log) {
 }
 
 /* The reason a refused round is given: the bot checks share one name. */
+/* A race's keys on its text: { credit, rights, wrongs, ms, done }, with
+   `ms` the time its last letter was typed. */
+export function replayRace({ text, events, how }) {
+  const row = runningLine(text, how, typesLetter), out = { credit: 0, rights: 0, wrongs: 0, ms: 0, done: false };
+  for (const [t, k] of events) {
+    if (row.done) break;
+    if (k === "\b" || k === "\u007f") { row.back(k === "\u007f"); continue; }
+    if (k.length !== 1 || k < " ") continue;
+    const r = row.key(k);
+    if (r.res === "ignore") continue;
+    if (r.res === "ok") out.rights++; else out.wrongs++;
+    out.rights += r.re; out.wrongs -= r.re; out.ms = t;
+  }
+  out.credit = row.credit(); out.done = row.done;
+  return out;
+}
+
 export function reasonFor(flags) {
   if (flags.some((f) => f.startsWith("bot_"))) return "bot";
   return flags[0] || "rejected";
@@ -112,6 +139,7 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
               for Word chain, with { ladders } for Word ladder
      texts    Typing Golf's long course: the round's nine holes
      wallMs   how long the ticket has existed
+     issuedAt when it was given
    limits   optional: { flagWpm, keysPerSec, wallSlackMs, overtimeMs,
             timing } replacing those values (timing is a partial
             engine/verify.js VERIFY_LIMITS); the account service passes
@@ -121,8 +149,8 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
    Ciphers Sprint from a page opened before its clock changed. It is no
    fault of the person's, and not on the board either: it ran longer than
    the rounds beside it. REMOVE AFTER JANUARY 5, 2027 (oldClock). */
-/** @param {{ board: string, seed?: number, day?: string, log: any, claimed: any, pools?: any, texts?: string[] | null, wallMs?: number, limits?: { flagWpm?: number, keysPerSec?: number, wallSlackMs?: number, overtimeMs?: number, timing?: object } }} args */
-export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}, texts = null, wallMs = Infinity, limits } = {}) {
+/** @param {{ board: string, seed?: number, day?: string, log: any, claimed: any, pools?: any, texts?: string[] | null, wallMs?: number, issuedAt?: number, limits?: { flagWpm?: number, keysPerSec?: number, wallSlackMs?: number, overtimeMs?: number, timing?: object } }} args */
+export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}, texts = null, wallMs = Infinity, issuedAt = 0, limits } = {}) {
   const flagWpm = limits?.flagWpm ?? FLAG_WPM;
   const L = {
     ...GAME_LIMITS,
@@ -193,7 +221,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
   } else if (spec.check === "replay" && spec.game === "starbystar") {
     const story = (pools.stories || []).find((s) => s.con === figureOfDay(day));
     if (!story) { flags.push("no_round"); return out(0, 0, 0, ms); }
-    const rep = replayTelling(story, events);
+    const rep = replayTelling(story, events, log.v >= 3 ? DAY : undefined);
     rights = rep.rights; wrongs = rep.wrongs; score = rep.clear;
     if (!rep.done) flags.push("not_whole");
     if (c.score !== rep.clear) flags.push("mismatch");
@@ -218,7 +246,19 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     if (rep.solved && score <= 0) flags.push("bad_log");
     if (c.score !== score) flags.push("mismatch");
     if (score > LADDER_TOP) flags.push("score_bound");
+  } else if (spec.check === "race" && log.v >= 3) {
+    const words = pools.raceWords && typeof c.lang === "string" ? pools.raceWords(c.lang) : null;
+    if (!words) { flags.push("no_round"); return out(0, 0, 0, ms); }
+    const rep = replayRace({ text: raceText(words, seeded(seed >>> 0)), events: events.map(([t, k]) => [t, k]), how: howFrom(log.h) });
+    rights = rep.rights; wrongs = rep.wrongs;
+    const speed = rep.ms > 0 ? (rep.credit / 5) / (rep.ms / 60000) : 0, points = Math.round(speed);
+    if (!rep.done) flags.push("not_whole");
+    if (Math.abs(c.score - points) > 1) flags.push("mismatch");
+    if (c.won !== true || speed < spec.ghost) flags.push("not_won");
+    if (speed > flagWpm) flags.push("too_fast");
+    score = points;
   } else {
+    if (spec.check === "race" && issuedAt >= RACE_OLD_UNTIL) flags.push("bad_log");
     for (const e of events) { if (e[2] === "r") rights++; else if (e[2] === "x") wrongs++; }
     if (spec.check === "race") {
       const lastRight = [...events].reverse().find((e) => e[2] === "r");

@@ -67,7 +67,7 @@ type Race = {
   waitMax?: number;
   /* It starts at its hour whoever asks: the daily race (daily-race.ts). */
   onHour?: boolean;
-  /* A group that starts by itself (release tba): when its countdown will
+  /* A group that starts by itself (release 983): when its countdown will
      be called, on the room's clock, or 0 for none; and whether its maker
      holds it, so that only Start begins it. */
   autoAt?: number; hold?: boolean;
@@ -624,7 +624,7 @@ export class RaceRoom extends RoomBase<Att> {
     await this.maybeStart();
   }
 
-  /* A group race starts by itself (release tba): once two are here, its
+  /* A group race starts by itself (release 983): once two are here, its
      countdown is called AUTO_GROUP_MS after the latest person sat, with
      everyone here, ready or not. Each arrival puts it off again, so eight
      people who come one by one all get in. Told to every page as the
@@ -652,7 +652,7 @@ export class RaceRoom extends RoomBase<Att> {
     const seats = this.seats();
     const ready = seats.filter((s) => s.ready);
     /* Both ready, and both in view: a page that is hidden, or a phone that
-       is locked, is not a person ready to race (release tba). */
+       is locked, is not a person ready to race (release 983). */
     if (seats.length === r.cap && ready.length === seats.length && seats.every((s) => !s.away)) await this.startCountdown(ready.map((s) => s.n));
   }
 
@@ -915,7 +915,7 @@ export class RaceRoom extends RoomBase<Att> {
       return;
     }
     if (r.state === "lobby" && r.round === 0 && typeof r.autoAt === "number" && r.autoAt > 0 && !r.hold && this.now() >= r.autoAt - 50) {
-      /* A group that starts by itself (release tba): everyone here and in
+      /* A group that starts by itself (release 983): everyone here and in
          view races, ready or not, and each page is told who was made
          ready, since a page counts its racers by that. Somebody whose
          page is hidden then sits this race out, and can join the next.

@@ -43,7 +43,7 @@
    browsers: the sheet shows Live; a friend's row makes a room and goes
    to the lobby with the link; the friend is told, and Join from the
    inbox takes the second person to the lobby; nobody presses Ready, and a
-   duel starts by itself when the second racer sits (release tba); the
+   duel starts by itself when the second racer sits (release 983); the
    countdown dims the text and holds the keys; both reach the
    start within 150 milliseconds of each other; each sees the other's
    cursor move; both results are the replay's; Race again starts a second
@@ -71,9 +71,9 @@
    a computer draws both other cursors while the slowest phone draws only
    the one just ahead, the place list holds three rows and never scrolls,
    and the finish lists all three from the replay. A second group room
-   that nobody holds starts by itself (release tba), with everyone racing.
+   that nobody holds starts by itself (release 983), with everyone racing.
 
-   A page out of view (release tba): a race of two waits for it, the other
+   A page out of view (release 983): a race of two waits for it, the other
    page reads Away and may Race now, the hidden page's title calls its
    person back; a group starts with those in view; and a page hidden and
    shown during the countdown still races.

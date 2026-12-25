@@ -60,7 +60,7 @@ export async function listIfOpen(env: Env, code: string, makerId: string): Promi
 
 type Row = { code: string; handle: string; board: string; wpm: number | null };
 
-/* Race now looks here first (release tba, now.ts): the newest open race
+/* Race now looks here first (release 983, now.ts): the newest open race
    that a person made, is still in its lobby with its maker or another
    racer there, and has a seat free; never the asker's own, and never
    across a block. Up to NOW_SCAN listings are tried, so the press costs

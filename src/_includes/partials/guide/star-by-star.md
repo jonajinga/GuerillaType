@@ -22,7 +22,7 @@ There is no clock, and nothing can be lost.
 
 ### The day's constellation
 
-**Daily** is one constellation a day, the same for everyone. It changes at midnight UTC, and it is typed as any other is.{% if site.accounts.enabled %} Signed in, your first whole telling of the day goes on [its board](/leaderboards/games/?board=starbystar-daily), if [Post my runs to the boards](/you/account/#post-runs) is on. The most clear stars come first, and then the shorter time. Any telling after the first is practice.{% endif %}
+**Daily** is one constellation a day, the same for everyone. It changes at midnight UTC, and in it a word waits until it is right, whatever your settings are.{% if site.accounts.enabled %} Signed in, your first whole telling of the day goes on [its board](/leaderboards/games/?board=starbystar-daily), if [Post my runs to the boards](/you/account/#post-runs) is on. The most clear stars come first, and then the shorter time. Any telling after the first is practice.{% endif %}
 
 ### A night's sky
 
@@ -34,7 +34,7 @@ Dawn ends the night. A figure half made keeps its stars for the score, but only 
 
 ### Clear stars and haze
 
-A wrong key is counted and not typed. A line with no wrong key leaves a clear star. A line with a wrong key leaves its star in haze, thicker with more of them. To clear a star, type the constellation again. Your chart keeps the most stars you have had clear in one telling.
+You type and correct as in a test, by your own [settings for mistakes](/guide/mistakes/). A line with no wrong key leaves a clear star. A line with a wrong key leaves its star in haze, thicker with more of them, even if you put it right. To clear a star, type the constellation again. Your chart keeps the most stars you have had clear in one telling.
 
 A star's size never depends on your typing. It is the star's true brightness.
 

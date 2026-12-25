@@ -429,7 +429,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     /* The seat's state in words at the row's end (the lobby of December
        16, 2026): Ready with its check, Not ready, or Reconnecting. */
     const state = el("span", "live-seat__state");
-    /* Only Reconnecting is said (release tba): nobody presses Ready, so a
+    /* Only Reconnecting is said (release 983): nobody presses Ready, so a
        seat that is here needs no word. */
     if (!s.here) {
       state.dataset.here = "0";
@@ -570,7 +570,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
      (release 978): a Race now waits for nobody. A page older than that may
      still ask the room to wait, and this one follows what the room says. */
   function onWait(m) {
-    /* A group of friends (release tba): when the room will start by
+    /* A group of friends (release 983): when the room will start by
        itself, or 0 when its maker holds it. */
     if (!S.rn && typeof m.startsAt === "number") {
       S.autoAt = m.startsAt > 0 ? m.startsAt : 0;
@@ -771,7 +771,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       line.setAttribute("role", "status");
       panel.append(main, line);
     } else {
-      /* Nobody presses Ready (release tba): a seat is ready as it is
+      /* Nobody presses Ready (release 983): a seat is ready as it is
          taken (onRoom), and the room starts by itself. A race of two
          starts when the second racer sits. A group's countdown is called
          ten seconds after the latest person sat; its maker may start it
@@ -853,7 +853,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const line = el("p", "live-later");
       const now = btn(`${P}-type-now`, "Type it now", "btn btn--quiet");
       now.addEventListener("click", () => typeItNow());
-      /* A maker alone may race recordings at once instead (release tba):
+      /* A maker alone may race recordings at once instead (release 983):
          the Race page's own Race now, pressed for them. */
       const alone = ![...S.seats.values()].some((x) => x.n !== S.me && x.here !== false);
       if (alone && !S.guest) {
@@ -874,7 +874,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const target = keep ? panel.querySelector(`#${keep}`) : null;
     if (target && !target.disabled) target.focus({ preventScroll: true });
     else if (!S.readyFocus) {
-      /* With Ready gone (release tba), the lobby's focus goes to what the
+      /* With Ready gone (release 983), the lobby's focus goes to what the
          page asks for: Start for a group's maker, else the invite. */
       const first = panel.querySelector(`#${P}-again:not(:disabled), #${P}-start:not(:disabled), #${P}-share-btn, #${P}-copy`);
       if (first) { first.focus({ preventScroll: true }); S.readyFocus = true; }
@@ -1294,7 +1294,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       return;
     }
     if (S.view === "watch") S.view = "lobby";
-    /* Nobody presses Ready (release tba): a seat in a first lobby is ready
+    /* Nobody presses Ready (release 983): a seat in a first lobby is ready
        as it is taken, so a race of two starts when the second racer sits,
        with this service and with one from before the release, whose rule
        that is. Not a maker who holds a group, and not after a race, where
@@ -1834,7 +1834,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     lobby();
   }
 
-  /* A racer sat while this page was out of view (release tba): the person
+  /* A racer sat while this page was out of view (release 983): the person
      is called back. The tab's title says so until the page is looked at
      again; the site's bell rings, if key sounds are on; and a notice is
      shown where this person has already allowed notices, and never asked
@@ -1888,7 +1888,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
        are here; the room made the same list. */
     /* A group's racers are its ready seats that are here and, in a race
        friends made, in view: the room leaves out a seat whose page was
-       hidden when the countdown was called (release tba), and each page
+       hidden when the countdown was called (release 983), and each page
        must count as the room does, this page's own seat included. */
     S.racers = new Set([...S.seats.values()].filter((x) => !group() || ((x.ready || (S.rn && S.roomState !== "finished")) && x.here !== false && (S.rn || !x.away))).map((x) => x.n));
     S.start = { board: m.board, seed: m.seed, at: m.at };

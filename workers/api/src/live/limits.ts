@@ -50,7 +50,7 @@ export const COUNTDOWN_MS = 5_000;
 export const NOW_COUNTDOWN_MS = 3_500;
 export const NOW_ARRIVE_MS = 500;
 export const NOW_EMPTY_MS = 30_000;
-/* A room starts by itself (release tba): nobody presses Ready. A race of
+/* A room starts by itself (release 983): nobody presses Ready. A race of
    two starts when both are seated, by the countdown every race has. A
    group race calls its countdown AUTO_GROUP_MS after the latest person
    sat, once two are here, so a friend still has time to come; its maker

@@ -254,7 +254,7 @@ function setUpSolo() {
     }
   };
   b.addEventListener("click", () => go());
-  /* From a room where the other racer is away (release tba,
+  /* From a room where the other racer is away (release 983,
      pages/live-run.js): /race/#now presses Race now. */
   if (location.hash === "#now") { history.replaceState(null, "", location.pathname); go(); }
   /* The last race's Race again met the check: carry on here. */
@@ -275,7 +275,7 @@ function setUpMake() {
       let wpm;
       try { const m = await import("../social/my-average.js"); wpm = m.browserAverage ? m.browserAverage() : undefined; } catch { wpm = undefined; }
       const r = await lv.raceNow(wpm);
-      /* A person's open race, if one is waiting (release tba): said here,
+      /* A person's open race, if one is waiting (release 983): said here,
          and its lobby shows who is in it. Otherwise recordings, each
          marked Recording in the race. */
       if (r && typeof r.open === "string" && r.open) status.textContent = `You are joining a race ${r.open} made.`;
@@ -286,7 +286,7 @@ function setUpMake() {
       status.textContent = lv ? lv.liveErrorText(e) : "That did not work. Try again.";
     }
   });
-  /* From a room whose maker would rather not wait (release tba,
+  /* From a room whose maker would rather not wait (release 983,
      pages/live-run.js): /race/#now presses Race now for them. */
   if (location.hash === "#now") { history.replaceState(null, "", location.pathname); $("race-now").click(); }
   $("race-make").addEventListener("click", async () => {

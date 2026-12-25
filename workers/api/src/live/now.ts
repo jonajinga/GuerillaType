@@ -22,7 +22,7 @@ import type { Env } from "../env.js";
 
      POST /live/now { wpm? } -> { code, joined, startsAt, open? }
        First an open race a person made and is waiting in (`open`, its
-       maker's codename; release tba).
+       maker's codename; release 983).
        Joins the waiting Race now nearest your figure (never the daily
        race), if one starts more than a second and a half from now and has
        a seat; otherwise makes one, which starts by itself when you reach
@@ -187,7 +187,7 @@ export async function raceNow(request: Request, env: Env, ctx: ExecutionContext)
     }
   }
 
-  /* A person's own race comes before recordings (release tba): one that
+  /* A person's own race comes before recordings (release 983): one that
      somebody made, left open to everyone, and is waiting in, with a seat
      free (open-rooms.ts). The answer names its maker, so the page can say
      which it was; a page older than the release goes to the code all the
