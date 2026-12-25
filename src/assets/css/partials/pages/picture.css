@@ -12,8 +12,8 @@
    and the preview answers with a short spring, still with motion off. */
 .picture-page__surprise{position:absolute;top:0;right:0}
 @media (prefers-reduced-motion:no-preference){
-  .picture-page__both.is-fresh{animation:picture-fresh .28s cubic-bezier(.2,.9,.3,1.35)}
-  .picture-page__surprise.is-fresh .icon{animation:picture-turn .28s ease-out}
+  .picture-page__both.is-fresh{animation:picture-fresh var(--t-enter) var(--ease-spring)}
+  .picture-page__surprise.is-fresh .icon{animation:picture-turn var(--t-enter) var(--ease)}
   [data-motion="off"] .picture-page__both.is-fresh,[data-motion="off"] .picture-page__surprise.is-fresh .icon{animation:none}
 }
 @keyframes picture-fresh{from{transform:scale(.9) rotate(-4deg)}to{transform:none}}
