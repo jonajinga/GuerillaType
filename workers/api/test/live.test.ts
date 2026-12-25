@@ -162,7 +162,7 @@ describe("539: online now", () => {
 /* Release 540 (plans/races-more.md, change 3): Race now. */
 describe("540: race now", () => {
   const cand = (handle: string, wpm: number, board = "words-50", seed = 1) => ({ user_id: "id-" + handle, handle, board, seed, wpm, acc: 97, ms: 15000, proof_key: "k-" + handle });
-  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM lb_entries").run().catch(() => {}); });
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM race_now").run().catch(() => {}); await env.DB.prepare("DELETE FROM live_open").run().catch(() => {}); await env.DB.prepare("DELETE FROM lb_entries").run().catch(() => {}); });
 
   it("chooses the text with the most runs near the speed, skips a text already typed, and takes the nearest three, one a person", () => {
     const cands = [cand("a", 60, "words-50", 1), cand("b", 62, "words-50", 1), cand("c", 90, "words-50", 1), cand("d", 61, "daily", 2), cand("e", 59, "words-50", 1), cand("f", 58, "words-50", 1)];
@@ -295,6 +295,30 @@ describe("549: open races", () => {
     expect((await list(c)).map((r: any) => r.code)).toContain(d.code);
     expect((await call("PUT", `/live/race/${d.code}/open`, { h: a.h, body: { on: false } })).body).toEqual({ on: false });
     expect((await list(c)).map((r: any) => r.code)).not.toContain(d.code);
+  });
+
+  it("Race now seats a person in an open race with its maker waiting, before it turns to recordings: never the maker's own, a full one, an empty one, or one across a block", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), d = await signIn();
+    await env.DB.prepare("DELETE FROM race_now").run().catch(() => {});
+    const g = await makeRoom(a, "group", 2);
+    /* Listed, but nobody is in its lobby yet: not a race to be sent to. */
+    const empty = await call("POST", "/live/now", { h: b.h, body: { wpm: 50 } });
+    expect(empty.body.code).not.toBe(g.code);
+    expect(empty.body.open).toBeUndefined();
+    await seated(g.code, a);
+    /* Its maker's own Race now is against recordings. */
+    expect((await call("POST", "/live/now", { h: a.h, body: { wpm: 50 } })).body.code).not.toBe(g.code);
+    /* A block either way keeps the two apart. */
+    expect((await call("POST", `/blocks/${a.u.handle}`, { h: d.h })).status).toBeLessThan(300);
+    expect((await call("POST", "/live/now", { h: d.h, body: { wpm: 50 } })).body.code).not.toBe(g.code);
+    /* Anyone else is seated there, and told whose race it is. */
+    const got = await call("POST", "/live/now", { h: b.h, body: { wpm: 50 } });
+    expect([got.body.code, got.body.joined, got.body.open]).toEqual([g.code, true, a.u.handle]);
+    await seated(g.code, b);
+    /* Full: the next person races recordings. */
+    const next = await call("POST", "/live/now", { h: c.h, body: { wpm: 50 } });
+    expect(next.body.code).not.toBe(g.code);
+    expect(next.body.open).toBeUndefined();
   });
 
   it("Make my races open, off, leaves new races unlisted and takes every listing off; a block hides a maker", async () => {
