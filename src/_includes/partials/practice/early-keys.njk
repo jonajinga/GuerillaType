@@ -73,6 +73,7 @@ window.__ttEarlyKeys = function (k, inp) {
       if (up && c.length === 1) shift(false);
     });
     d.body.appendChild(host);
+    d.documentElement.style.setProperty("--vkbd-h", host.offsetHeight + "px");
   } catch (e2) {}
 };
 {% endminscript %}</script>

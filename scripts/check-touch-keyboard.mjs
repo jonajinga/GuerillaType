@@ -261,6 +261,20 @@ console.log("\nD. The numbers are a person's");
 }
 
 console.log("\nE. Everywhere a person types");
+/* The bar at a phone's foot is the way to the rest of the site: it stands on the keys
+   until a run begins, clear of the text and of what is under it, and no key moves. */
+{
+  const bad = [];
+  for (const [w, h] of [[390, 844], [390, 664], [360, 640], [320, 568]]) for (const url of ["/", "/practice/?lesson=1", "/practice/?mode=book&book=meditations"]) {
+    const o = await open({ w, h }); await testReady(o.p, url); await o.p.waitForTimeout(400);
+    const look = () => o.p.evaluate(() => { const r = (q) => { const e = document.querySelector(q), x = e && e.getClientRects().length && e.getBoundingClientRect(); return x ? { t: Math.round(x.top), b: Math.round(x.bottom) } : null; }; return { bar: r("#tab-bar"), keys: r("#tt-vkbd"), text: r("#tt-text"), under: r(".tt-caption:not([hidden])"), search: r(".header-search") }; });
+    const a = await look(); const k = await o.key("f"); await o.p.touchscreen.tap(k.cx, k.cy); await o.p.waitForTimeout(250); const b = await look();
+    const roomy = h > 600;
+    if (!a.bar || !a.search || a.bar.b > a.keys.t || (roomy && (a.text.b > a.bar.t || (a.under && a.under.t + 24 > a.bar.t))) || b.bar || !b.keys || b.keys.t !== a.keys.t) bad.push([w, h, url, a, b]);
+    await o.end();
+  }
+  chk(!bad.length, "before a run the bar at the foot stands on the keys, over no text, and with the first letter it goes and no key moves", bad.slice(0, 3));
+}
 {
   const pc = await open({ w: 1280, h: 900, touch: false }); await pc.p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "load" }); await pc.p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length, null, { timeout: 20000 }); await pc.p.waitForTimeout(1500);
   chk(await pc.p.evaluate(() => !document.getElementById("tt-vkbd") && !performance.getEntriesByType("resource").some((r) => /virtual-keyboard\.js|touch-keys\.js/.test(r.name))), "a computer's test shows no keys to tap, and never asks for their files"); await pc.end();

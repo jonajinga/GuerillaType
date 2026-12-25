@@ -230,7 +230,7 @@
 @media (max-width:767.98px) and (max-height:499.98px){.header-search{display:none}.picture-menu .pm-search{display:flex}}
 /* Where the bar shows, your picture is its last tab. The bar steps
    aside for the whole of a run, for as long as the tap-to-type
-   keyboard is on, and while a text field has focus (nav.js, which
+   keyboard is on in a game or a story, and while a text field has focus (nav.js, which
    marks the page data-bar-away): your picture is back in the header
    then, in Search's place, so your menu, and sound in it, is never out
    of reach, and Search is the first thing in that menu. A run and the
@@ -242,9 +242,9 @@
      header moves when the bar goes or comes back. */
   html[data-bar-away] .site-header .site-header__tools .header-pic.header-pic,
   body[data-running] .site-header .site-header__tools .header-pic.header-pic,
-  body.has-vkbd .site-header .site-header__tools .header-pic.header-pic{display:inline-flex;order:-1;margin-right:0}
-  html[data-bar-away] .header-search,body[data-running] .header-search,body.has-vkbd .header-search{display:none}
-  html[data-bar-away] .picture-menu .pm-search,body[data-running] .picture-menu .pm-search,body.has-vkbd .picture-menu .pm-search{display:flex}
+  body.has-vkbd:not([data-page="home"],[data-page="practice"]) .site-header .site-header__tools .header-pic.header-pic{display:inline-flex;order:-1;margin-right:0}
+  html[data-bar-away] .header-search,body[data-running] .header-search,body.has-vkbd:not([data-page="home"],[data-page="practice"]) .header-search{display:none}
+  html[data-bar-away] .picture-menu .pm-search,body[data-running] .picture-menu .pm-search,body.has-vkbd:not([data-page="home"],[data-page="practice"]) .picture-menu .pm-search{display:flex}
 }
 .header-pic{position:relative;flex:none;margin-right:calc((20px - 44px) / 2)}
 html[data-you] .header-pic{margin-right:calc((28px - 44px) / 2)}
@@ -394,6 +394,11 @@ html[data-you] .you-disc{
   .tab-bar[data-tabs="5"]{grid-template-columns:repeat(5, minmax(0, 1fr))}
   .tab-bar[data-hide]:not([data-hide=""]){display:none}
   .tab-bar[data-returning]{animation:tab-bar-in var(--t-fast) var(--ease)}
+  /* Where the site's own keys are up from the first paint, the typing page, the
+     bar stands on them until a run begins (plans/touch-keyboard.md): the way to
+     the rest of the site, and the keys never move. */
+  html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar{bottom:calc(var(--vkbd-h, 240px) + 4px);padding:3px 4px 5px;border-radius:14px;box-shadow:none}
+  html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar__tab{min-height:44px;padding:0}
   /* Room for the bar, so nothing is ever behind it, and focus is never
      hidden under it (WCAG 2.4.11). Kept while it steps aside, so the
      page does not jump when it comes back. */

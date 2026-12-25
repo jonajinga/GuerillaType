@@ -544,6 +544,8 @@ function setHidden(reason, on) {
 const NOT_TEXT = /^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i;
 function isTextField(el) {
   if (!el || el === body) return false;
+  /* The site's own keys are up, and the box they type in raises no keyboard. */
+  if (el.id === "tt-input" && el.readOnly) return false;
   if (el.isContentEditable) return true;
   if (el.tagName === "TEXTAREA" || el.tagName === "SELECT") return true;
   return el.tagName === "INPUT" && !NOT_TEXT.test(el.type || "text");
@@ -666,7 +668,10 @@ if (bar) {
         is on. */
   const syncBody = () => {
     setHidden("running", body.hasAttribute("data-running"));
-    setHidden("vkbd", body.classList.contains("has-vkbd"));
+    /* On the typing page it stands on those keys until a run begins
+       (navigation.css). */
+    setHidden("vkbd", body.classList.contains("has-vkbd") && !/^(home|practice)$/.test(body.dataset.page));
+    syncFocus();
     /* 4a. A replay is open: its controls stand in the bar's place on a
            phone (release 565, live/replay-view.js). */
     setHidden("replay", body.classList.contains("has-replay-dock"));
