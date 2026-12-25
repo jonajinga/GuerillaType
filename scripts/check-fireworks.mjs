@@ -270,7 +270,8 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
     /* As in a test, the wrong letter is typed and the mark goes on, or to the
        space after a word of one letter; Backspace brings it back. */
     const bad = y.word[0].toLowerCase() === "x" ? "v" : "x";
-    await p.keyboard.type(bad); const z = await snap(p), m3 = await mark(), stands = await p.evaluate(() => document.querySelectorAll(".gx-fw__now .is-wrong").length);
+    const wrongs = () => p.evaluate(() => document.querySelectorAll(".gx-fw__now .is-wrong").length), w0 = await wrongs();
+    await p.keyboard.type(bad); const z = await snap(p), m3 = await mark(), stands = (await wrongs()) - w0;
     await p.keyboard.press("Backspace"); const m4 = await mark(); await p.keyboard.type(y.word[0]); const v = await snap(p);
     chk((y.word.length > 1 ? z.at === 1 : z.gap) && z.err === bad && stands === 1 && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4, stands, z.at]));
     await p.keyboard.type(y.word.slice(1));
