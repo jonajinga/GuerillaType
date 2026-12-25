@@ -4,7 +4,7 @@
    lib/og/picture.js ("m:head:grin:teal", "bg:twilight"), or "" for none,
    which keeps the letter disc (A7). A profile that never chose has no
    key at all, and shows the default picture (23 November 2026,
-   util/default-picture.js): the gorilla's head in a bandana picked
+   util/default-picture.js): a character, a face, and a bandana picked
    for it. Nothing is written for that, so None, once chosen, stays
    none. A preference syncs on its own, with
    a time per key (profiles.js stampChanges; sync/merge.js), so the

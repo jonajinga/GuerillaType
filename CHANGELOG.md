@@ -2,6 +2,17 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 977: somebody at first sight (2026-12-25)
+
+- The first release of `plans/avatar-engine.md`, whose hold the owner lifted on December 25, 2026: a picture for everyone from a seed. A profile that never chose a picture was the gorilla with the original face in one of eight bandanas, so a list of new people was one face in eight colors. It is now a character and a face as well, drawn from the profile's id: 480 pictures from free parts alone. A picture a person chose, None included, is exactly as it was.
+- `util/default-picture.js`, `seededPicture`: each choice is drawn from the seed and the choice's own name, so a new kind of choice changes nobody's character or face; each option draws as many lots as its weight and the lowest wins, so an option added to a list moves only the people who draw it. The lists are kept in the module (`SEED_POOLS`), apart from the site's own, and a part joins one only by a commit. Whole numbers only, so every browser and the account service agree. Half the crowd are gorillas, a quarter orangutans, a quarter chimpanzees; the plain and the glad faces come more often than the tired ones.
+- The bandana is still the one the profile's id picked before, so nobody's color changes, and the camp at the foot of the page and a camp's banner keep theirs.
+- The account service reads the same module (`servedPicture`, `social/common.ts`). An account whose browser has sent no picture, with no public page's either, was a letter to everyone; it is now the picture its codename draws, wherever the service names a person. A choice of none stays none, and a person blocked either way still shows nothing. A guest in a live race has the picture their given name draws. No query was added.
+- The early script in the header still draws the kept picture before the first paint. With none kept, which happens once, it draws the gorilla in the profile's bandana, and `social/you-button.js` puts the character and the face right after load and keeps it.
+- A browser that already sent the old default to its account sends the new one the next time it is open; until then others see the old one, which is a picture the person could have chosen.
+- `pictures` holds the lists to the site's parts, the share of each character and face, that one choice knows nothing of another, and 104 seeds pinned to their pictures (`scripts/lib/seed-pins.json`; `SEED_PINS_WRITE=1` writes it, and a commit must say why). `xp`, `public-profile`, and `share-page` hold the default a summary and a link carry. Nine tests of the account service that expected no picture for a new account expect the seeded one, and one new test holds the seed, the choice, None, and a block.
+- Not in this release: a build or a coat from the seed. The body of a person who never chose one is still Oak in Ink, in its own kind.
+
 ## Release 976: the word games as sharp as the screen (2026-12-25)
 
 - The owner's report: Catch the Word looks blurry on their phone. On a screen with three pixels to the point its still ground was painted at 2, and the gorilla, the cart, and the fruit on one sheet at 1.6, which fell to 1.2 in every round measured on a slowed machine: about a dozen slow frames were enough, the first of a round among them, and nothing brought it back. Punctuation Storm and Ciphers stand on the same stage.

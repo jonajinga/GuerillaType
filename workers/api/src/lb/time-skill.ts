@@ -1,6 +1,6 @@
 import { HttpError, json } from "../http.js";
 import { authenticate } from "../auth/session.js";
-import { boardHeaders, cleanPicture, limitClient, limitUser } from "../social/common.js";
+import { boardHeaders, servedPicture, limitClient, limitUser } from "../social/common.js";
 import { DAY_MS } from "../crypto.js";
 import { boardLang, isRankedLayout, periodEnd, periodOf, windowOf } from "../../../../src/assets/js/engine/ranked.js";
 import {
@@ -241,7 +241,7 @@ async function blockedBy(env: Env, me: string | undefined): Promise<Set<string>>
    before it was kept, the level its speed stands for. */
 const level = (r: { wpm: number; level?: number | null }) => r.level ?? 1 + Math.floor(Math.max(0, r.wpm) / 5);
 
-const who = (r: Placed) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? cleanPicture(r.pic) : null });
+const who = (r: Placed) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? servedPicture(r.pic, r.handle) : null });
 
 const timeEntry = (r: TimeRow) => ({ ...who(r), ms: r.ms, runs: r.runs });
 const skillEntry = (r: SkillRow) => ({ ...who(r), xp: r.xp, wpm: r.wpm, level: level(r), layout: r.layout });

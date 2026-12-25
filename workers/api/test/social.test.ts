@@ -1,4 +1,5 @@
 import { env } from "cloudflare:test";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { runSweep } from "../src/sweep.js";
 import { call, clearAll, honestSubmission, signIn, ticketFor } from "./social-helpers.js";
@@ -17,19 +18,19 @@ describe("follows", () => {
     expect((await (await call("POST", `/friends/${b.u.handle}`, a.h)).json<any>()).mutual).toBe(false);
 
     let mine = await (await call("GET", "/friends", a.h)).json<any>();
-    expect(mine).toEqual({ following: [{ handle: b.u.handle, mutual: false, public: false, pic: null }], followers: [] });
+    expect(mine).toEqual({ following: [{ handle: b.u.handle, mutual: false, public: false, pic: seededPicture(b.u.handle) }], followers: [] });
     const theirs = await (await call("GET", "/friends", b.h)).json<any>();
-    expect(theirs).toEqual({ following: [], followers: [{ handle: a.u.handle, public: false, pic: null }] });
+    expect(theirs).toEqual({ following: [], followers: [{ handle: a.u.handle, public: false, pic: seededPicture(a.u.handle) }] });
 
     expect((await (await call("POST", `/friends/${a.u.handle}`, b.h)).json<any>()).mutual).toBe(true);
     mine = await (await call("GET", "/friends", a.h)).json<any>();
-    expect(mine.following).toEqual([{ handle: b.u.handle, mutual: true, public: false, pic: null }]);
+    expect(mine.following).toEqual([{ handle: b.u.handle, mutual: true, public: false, pic: seededPicture(b.u.handle) }]);
     expect(mine.followers).toEqual([]);
 
     // Unfollowing is idempotent, and ends the friendship both ways.
     expect((await call("DELETE", `/friends/${b.u.handle}`, a.h)).status).toBe(200);
     expect((await call("DELETE", `/friends/${b.u.handle}`, a.h)).status).toBe(200);
-    expect((await (await call("GET", "/friends", b.h)).json<any>()).following).toEqual([{ handle: a.u.handle, mutual: false, public: false, pic: null }]);
+    expect((await (await call("GET", "/friends", b.h)).json<any>()).following).toEqual([{ handle: a.u.handle, mutual: false, public: false, pic: seededPicture(a.u.handle) }]);
   });
 
   it("shows whether a followed person has a public profile", async () => {

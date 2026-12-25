@@ -11,7 +11,7 @@ import { online, onlineOne, getOnlineSwitch, setOnlineSwitch, getChallengeSwitch
 import { HttpError, assertTrustedOrigin, credentialedOrigins, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, b64url, hmacSha256, isoIn, nowIso, timingSafeEqual, b64urlText, textFromB64url } from "../crypto.js";
-import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "../social/common.js";
+import { NO_STORE, limitClient, limitUser, readJsonObject, servedPicture, userIdByHandle } from "../social/common.js";
 import { areFriends, blockedEitherWay, prefsOf, putLiveAsk } from "../social/inbox.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { pictureFor, picturesFor } from "../social/pictures.js";
@@ -243,6 +243,10 @@ async function socket(request: Request, env: Env, ctx: ExecutionContext, rawCode
     /* The seat's picture is dressed as it is everywhere else, with its flag. */
     if (pic) worn = (await wornByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? [];
     flag = (await flagsByHandle(env, [who.handle]).catch(() => null))?.get(who.handle) ?? "";
+  } else if (who.guest) {
+    /* A guest is somebody too: the picture the name they were given
+       draws, from free parts alone (servedPicture, social/common.ts). */
+    pic = servedPicture(null, who.handle);
   }
   const h = new Headers({ Upgrade: "websocket" });
   const set = (k: string, v: string) => h.set(k, encodeURIComponent(v));

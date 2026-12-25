@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { call, clearAll, pack, signIn, typeRun } from "./social-helpers.js";
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { DUEL_BOARD } from "../src/social/duels.js";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
+import { parsePicture } from "../../../lib/og/picture.js";
 
 /* The account's picture (release 41b; plans/boards.md, "Accounts keep
    more, and fewer words about privacy"): the account keeps one picture
@@ -46,6 +48,27 @@ describe("the account's picture", () => {
   it("needs a session", async () => {
     const a = await signIn();
     expect((await call("PUT", "/me/picture", { Origin: a.h.Origin! }, { pic: "m:head:grin:teal" })).status).toBe(401);
+  });
+
+  it("an account that has sent no picture is the one its codename draws, and None stays none", async () => {
+    const a = await signIn(), b = await signIn();
+    await call("POST", `/friends/${a.u.handle}`, b.h);
+    const want = seededPicture(a.u.handle);
+    /* A picture the site can draw, from free parts, and the same each time. */
+    expect(parsePicture(want)).toMatchObject({ kind: "mark", cut: "head" });
+    expect((await following(b))[0].pic).toBe(want);
+    expect((await following(b))[0].pic).toBe(want);
+    expect((await env.DB.prepare("SELECT pic FROM users WHERE id = ?").bind(a.u.id).first<any>()).pic).toBeNull();
+    /* A choice is kept exactly: a picture, and none. */
+    await setPic(a, "m:head:grin:teal");
+    expect((await following(b))[0].pic).toBe("m:head:grin:teal");
+    await setPic(a, "");
+    expect((await following(b))[0].pic).toBeNull();
+    /* Blocked either way: nothing, as before. */
+    const c = await signIn();
+    await call("POST", `/friends/${c.u.handle}`, b.h);
+    await call("POST", `/blocks/${b.u.handle}`, c.h);
+    expect(((await following(b)).find((f: any) => f.handle === c.u.handle) || { pic: null }).pic).toBeNull();
   });
 
   it("everyone sees the account's own picture, friend or not, with no public page (release 554)", async () => {

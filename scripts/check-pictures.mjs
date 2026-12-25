@@ -64,7 +64,7 @@
    Usage: node scripts/check-pictures.mjs   (N only)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-pictures.mjs
           (npm run pictures) */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -291,15 +291,50 @@ console.log("\nO. The owner's picture is the one the owner chose (November 29, 2
 console.log("\nD. The default picture (23 November 2026)");
 {
   /* Everyone has a picture from the first visit (plans/boards.md, "Your
-     picture, front and center"): the head with the original face, in a
-     free bandana with a color picked from the profile's id. */
+     picture, front and center"), and everyone is somebody (the owner,
+     December 25, 2026; plans/avatar-engine.md, 2.1): a character and a
+     face drawn from the profile's id, in a free bandana with a color. */
   const D = await mod("src/assets/js/util/default-picture.js");
   const free = P.bandanasFor([]).filter((b) => b.color).map((b) => b.id);
   chk(JSON.stringify(D.DEFAULT_PICTURE_BANDS) === JSON.stringify(free), "its bandanas are the free ones with a color, in order", D.DEFAULT_PICTURE_BANDS.join(" "));
-  const ids = Array.from({ length: 400 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+  const ids = Array.from({ length: 4000 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
   const pics = ids.map((id) => D.defaultPicture(id));
-  chk(pics.every((id) => { const x = P.parsePicture(id); return !!x && x.kind === "mark" && x.cut === "head" && x.face === "original" && x.who === "gorilla" && free.includes(x.band); }), "for a stored profile: the gorilla's head, the original face, a free bandana with a color");
-  chk(ids.every((id) => D.defaultPicture(id) === D.defaultPicture(id)) && new Set(pics).size === free.length, "the same for the same profile, and every color is used");
+  const whoPool = D.SEED_POOLS.who.map((x) => x[0]), facePool = D.SEED_POOLS.face.map((x) => x[0]);
+  chk(whoPool.every((w) => P.characterById(w)) && facePool.every((f) => P.faceById(f)) && [...D.SEED_POOLS.who, ...D.SEED_POOLS.face].every((x) => Number.isInteger(x[1]) && x[1] >= 1 && x[1] <= 8), "the seed draws only from characters and faces the site has, each with a whole weight");
+  chk(new Set(whoPool).size === whoPool.length && new Set(facePool).size === facePool.length, "and names each once");
+  chk(pics.every((id) => { const x = P.parsePicture(id); return !!x && x.kind === "mark" && x.cut === "head" && facePool.includes(x.face) && whoPool.includes(x.who) && free.includes(x.band) && P.pictureId(x) === id; }), "for a stored profile: a head from free parts alone, as the id the site itself writes");
+  chk(ids.every((id) => D.defaultPicture(id) === D.defaultPicture(id)), "the same for the same profile");
+  const count = (key) => { const n = {}; for (const id of pics) { const v = P.parsePicture(id)[key]; n[v] = (n[v] || 0) + 1; } return n; };
+  const share = (pool, n) => { const all = pool.reduce((a, x) => a + x[1], 0); return pool.every(([id, w]) => Math.abs((n[id] || 0) / pics.length - w / all) < 0.03); };
+  chk(share(D.SEED_POOLS.who, count("who")) && share(D.SEED_POOLS.face, count("face")), "each character and face comes as often as its weight says, within three in a hundred", JSON.stringify([count("who"), count("face")]));
+  chk(Object.keys(count("band")).length === free.length && new Set(pics).size > 300, `every color is used, and ${ids.length} profiles make more than 300 different pictures`, String(new Set(pics).size));
+  /* The bandana is the one a profile had before the seed chose more. */
+  chk(ids.slice(0, 200).every((id) => P.parsePicture(D.defaultPicture(id)).band === D.defaultBand(id)), "the bandana is still the one the profile's id picked before");
+  /* One choice knows nothing of another: a list with a new kind of
+     choice beside it draws the same, and an option added to a list moves
+     only the people who draw it. */
+  {
+    const seeds = ids.slice(0, 1000), grown = [...D.SEED_POOLS.who, ["a-new-one", 1]];
+    const moved = seeds.filter((s) => D.seedPick(s, "who", grown) !== D.seedPick(s, "who", D.SEED_POOLS.who));
+    chk(moved.length > 0 && moved.every((s) => D.seedPick(s, "who", grown) === "a-new-one"), "an option added to a list changes only the people who draw the new one", String(moved.length));
+    chk(seeds.some((s) => D.seedPick(s, "who", D.SEED_POOLS.who) !== D.seedPick(s, "kind", D.SEED_POOLS.who)), "and each choice is drawn under its own name");
+  }
+  /* Pinned: what a row of seeds draws today is what it drew when the
+     list was written (scripts/lib/seed-pins.json), in the page and in the
+     account service, which reads this same module. A picture changes
+     only when a commit says so: SEED_PINS_WRITE=1 writes the list. */
+  {
+    const file = join(ROOT, "scripts/lib/seed-pins.json");
+    const words = ["Crimson", "Amber", "Quiet", "Swift", "Mossy", "Brave", "Silver", "Lucky", "Tidal", "Hollow"], things = ["Cypress", "Falcon", "River", "Maple", "Otter", "Heron", "Cedar", "Comet", "Lynx", "Harbor"];
+    const seeds = [...ids.slice(0, 40), ...Array.from({ length: 60 }, (_, i) => words[i % 10] + things[(i * 7 + 3) % 10] + (100 + (i * 37) % 900)), "a", "Trail Boss", "p2", "\u00e9\u4e16\u754c"];
+    const now = Object.fromEntries(seeds.map((s) => [s, D.seededPicture(s)]));
+    if (process.env.SEED_PINS_WRITE === "1") { writeFileSync(file, JSON.stringify(now, null, 1) + "\n"); console.log("  wrote scripts/lib/seed-pins.json"); }
+    let kept = {};
+    try { kept = JSON.parse(read("scripts/lib/seed-pins.json")); } catch { kept = {}; }
+    const moved = Object.keys(now).filter((s) => kept[s] !== now[s]);
+    chk(Object.keys(kept).length === Object.keys(now).length && !moved.length, `every pinned seed draws the picture it was pinned to (${Object.keys(now).length})`, moved.slice(0, 5).join(" "));
+    chk(/seededPicture\(handle\)/.test(read("workers/api/src/social/common.ts")) && /util\/default-picture\.js/.test(read("workers/api/src/social/common.ts")), "the account service draws from this same module for an account that has sent no picture");
+  }
   chk(D.defaultPicture("") === "m:head:original:own" && D.defaultPicture() === D.UNSTORED_PICTURE, "before anything is stored: the mark's own bandana");
   const S = await mod("src/assets/js/engine/public-summary.js");
   chk(S.buildSummary({ id: ids[0], preferences: {} }).pic === D.defaultPicture(ids[0]), "a public summary carries the default for a profile that never chose");
