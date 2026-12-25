@@ -455,6 +455,63 @@ if (BASE) {
     await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture("m:whole:grin:teal"); });
     await page.waitForTimeout(200);
   }
+  /* Your picture as a file (plans/avatar-engine.md, section 3): Download,
+     under More, in a word the site has. The file is made on the device:
+     a PNG of 512 px, the picture with what it wears. */
+  {
+    await openTab("more");
+    const row = page.locator("#picture-save");
+    chk(await row.isVisible() && (await row.textContent()).trim() === "Download" && await row.evaluate((el) => el.tagName === "BUTTON" && el.classList.contains("glist__row")), "Download is a row under More, shown while the picture is a drawing");
+    const requests = [];
+    const hear = (r) => { if (!/^(data|blob):/.test(r.url())) requests.push(r.url()); };
+    page.on("request", hear);
+    const [file] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), row.click()]);
+    const bytes = readFileSync(await file.path());
+    page.off("request", hear);
+    const w = bytes.readUInt32BE(16), h = bytes.readUInt32BE(20);
+    chk(file.suggestedFilename() === "guerillatype-picture.png" && bytes.subarray(1, 4).toString() === "PNG" && w === 512 && h === 512 && bytes.length > 4000, "it saves a PNG of 512 px, named for the site", `${file.suggestedFilename()} ${w}x${h} ${bytes.length}`);
+    chk(requests.filter((u) => !/\/assets\/js\//.test(u)).length === 0, "and nothing is sent anywhere to make it", requests.join(" "));
+    const ACCOUNTS = await page.evaluate(() => !!document.querySelector('meta[name="gt-api"]'));
+    const link = await page.locator("#picture-link").count();
+    chk(ACCOUNTS ? link === 1 && !(await page.locator("#picture-link").isVisible()) : link === 0, ACCOUNTS ? "Copy link is there for somebody signed in with a public page, and hidden here, signed out" : "without accounts there is no address, and no Copy link");
+    if (ACCOUNTS) {
+      /* Signed in, with the public page on and published from this profile:
+         the address the picture has of its own (lib/og/u-picture.js). */
+      await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+      await page.evaluate(async () => {
+        const m = await import("/assets/js/profiles.js");
+        m.saveProfiles(m.getProfiles());
+        const id = m.getActive().id;
+        localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: "BraveOtter42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() }));
+        localStorage.setItem("tt:public-profile", JSON.stringify({ account: "u-1", on: true, profileId: id }));
+      });
+      await page.goto(BASE + "/you/picture/#more", { waitUntil: "load" });
+      await page.waitForFunction(() => { const el = document.querySelector("[data-picture-preview]"); return !!el && ("tone" in el.dataset || "pic" in el.dataset); }, null, { timeout: 15000 }).catch(() => {});
+      await openTab("more");
+      const lk = page.locator("#picture-link");
+      const shown = await lk.isVisible();
+      chk(shown && (await lk.locator(".glist__label").textContent()).trim() === "Copy link", "signed in with the public page on, Copy link is a row under More", String(shown));
+      if (shown) {
+        await lk.click();
+        await page.waitForTimeout(300);
+        const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+        const said = (await lk.locator("[data-picture-link-said]").textContent()).trim();
+        chk(copied === BASE + "/u/BraveOtter42/picture.svg" && said === "Copied", "it copies the address of the picture, and says Copied", `${copied} | ${said}`);
+      }
+      await page.evaluate(() => localStorage.setItem("tt:public-profile", JSON.stringify({ account: "u-1", on: false, profileId: null })));
+      await page.goto(BASE + "/you/picture/#more", { waitUntil: "load" });
+      await page.waitForTimeout(800);
+      chk(!(await page.locator("#picture-link").isVisible()) && await page.locator("#picture-save").isVisible(), "with the public page off there is no address to copy, and Download stays");
+      await page.evaluate(() => { localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile"); });
+      await page.goto(BASE + "/you/picture/", { waitUntil: "networkidle" }).catch(() => {});
+      await openTab("more");
+    }
+    await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture(""); });
+    await page.waitForTimeout(200);
+    chk(!(await row.isVisible()), "with No picture there is nothing to download");
+    await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture("m:whole:grin:teal"); });
+    await page.waitForTimeout(200);
+  }
   await page.goto(BASE + "/menu/you/", { waitUntil: "networkidle" });
   const youRow = await page.evaluate(() => { const a = document.getElementById("you-picture-row"); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), values: a.querySelectorAll(".glist__value, [data-you-picture-value]").length } : null; });
   chk(!!youRow && youRow.text === "Your picture" && youRow.values === 0, "the Your picture row on You is its picture and its name, with no value beside it", JSON.stringify(youRow));

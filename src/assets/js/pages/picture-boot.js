@@ -38,6 +38,7 @@ import { bodyId, ownFor, OWN } from "../og/body-record.js";
 import { KINDS } from "../og/body.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { myBody, setMyBody, BODY_EVENT, darkNow, onMode } from "../social/my-body.js";
+import { pageProfile, speaks } from "../social/speaks.js";
 
 wireOpens();
 
@@ -108,6 +109,7 @@ function paint(id) {
   paintBody(id);
   pictureName(id).then((n) => { if (myPicture() === id) nameEl.textContent = id ? n : "None"; });
   noneBtn.hidden = !id;
+  showFileRows();
   const p = parts(id);
   for (const k of ["who", "cut", "face", "band"]) for (const r of radios(k)) r.checked = !!p && r.value === p[k];
   const { who, face, band } = p || DEFAULT_MARK;
@@ -172,6 +174,50 @@ if (surprise) {
     for (const el of [preview.parentElement, surprise]) { el.classList.remove("is-fresh"); void el.offsetWidth; el.classList.add("is-fresh"); }
   });
 }
+/* Your picture as a file (plans/avatar-engine.md, section 3): the round
+   picture with what it wears, drawn here in the ink and paper the page
+   has now, as a PNG of 512 px, or as the SVG where a browser will not
+   make the PNG. Nothing is sent: the file is made on this device. A
+   country flag is left out, since its cloth is a file of its own. */
+const saveBtn = $("picture-save"), linkBtn = $("picture-link");
+const pictureSvg = async (size) => {
+  const p = parts(myPicture());
+  if (!p) return "";
+  const worn = myWorn().filter((id) => !/^flag-cc-/.test(id));
+  try { await loadDepotItems(worn); } catch { /* without what will not load */ }
+  const cs = getComputedStyle(preview), ink = cs.getPropertyValue("--pic-ink").trim() || cs.color || "#111111", paper = cs.getPropertyValue("--pic-paper").trim() || "#ffffff";
+  return outfitSvgLoaded({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size, ink, paper, seed: "file" });
+};
+if (saveBtn) saveBtn.addEventListener("click", async () => {
+  const svg = await pictureSvg(512);
+  if (!svg) return;
+  const { saveFile } = await import("../util/save-file.js");
+  const asSvg = () => saveFile(new Blob([svg], { type: "image/svg+xml" }), "guerillatype-picture.svg");
+  try {
+    const img = new Image();
+    img.decoding = "sync";
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    c.getContext("2d").drawImage(img, 0, 0, 512, 512);
+    c.toBlob((blob) => (blob ? saveFile(blob, "guerillatype-picture.png") : asSvg()), "image/png");
+  } catch { asSvg(); }
+});
+/* The address your picture has of its own, for somebody signed in whose
+   public page is on and whose open profile speaks for the account: the
+   picture is shown there only then (lib/og/u-picture.js). */
+const pictureAddress = () => { const h = handle(); return h && pageProfile() && speaks() === "yes" && parts(myPicture()) ? `${location.origin}/u/${encodeURIComponent(h)}/picture.svg` : ""; };
+function showFileRows() {
+  if (saveBtn) saveBtn.hidden = !parts(myPicture());
+  if (linkBtn) linkBtn.hidden = !pictureAddress();
+}
+if (linkBtn) linkBtn.addEventListener("click", async () => {
+  const url = pictureAddress(), said = linkBtn.querySelector("[data-picture-link-said]");
+  if (!url) return;
+  try { await navigator.clipboard.writeText(url); said.textContent = "Copied"; } catch { said.textContent = url; }
+  setTimeout(() => { if (said.textContent === "Copied") said.textContent = ""; }, 2400);
+});
 noneBtn.addEventListener("click", () => {
   setMyPicture("");
   /* The button goes; the focus goes to the preview's name. */

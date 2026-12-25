@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: your picture as a file, and its address to copy (2026-12-25)
+
+- Release 3 of `plans/avatar-engine.md`, its second part, as the coordinating session decided: Your picture offers the picture as a file and its address to copy, in one release, in words the site already has.
+- Download, a row under More: the round picture with what it wears, drawn in the browser in the ink and paper the page has now, as a PNG of 512 px, or as the SVG where a browser will not make the PNG. Nothing is sent. A country flag is left out. It is hidden for No picture and for a background or a cover.
+- Copy link, a row under More, in the build with accounts: the address `/u/<handle>/picture.svg` (`lib/og/u-picture.js`), copied, with "Copied" beside it for a moment. It is shown only to somebody signed in whose public page is on and whose open profile speaks for the account, since the address answers only then.
+- Both rows are under a tab that is closed when the page opens, and "Download", "Copy link", and "Copied" were strings of the interface already, so the calm ceilings and the count of words stand.
+- `pictures` holds the rows: the file's name, form, and size, that nothing is sent to make it, the copied address, and that each row hides when it has nothing to give.
+
 ## One format for what is drawn of a person (2026-12-25)
 
 - Release 2 of `plans/avatar-engine.md`, its second half. Nothing a visitor sees, and no pinned drawing moves: no drawing code was changed.
