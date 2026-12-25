@@ -29,6 +29,7 @@ Fireworks, Keep the Fire, Star by Star, and the crew's airship have sessions of 
 
 - **The rules of play and the bests stand.** The files named `*-rules.js` stay as they are. A better way to play is proposed beside the art, never slipped in with it, and keeps bests of its own.
 - **A key is answered at once.** On the phone page with the processor slowed four times, a key reaches the paint in 40 ms at the median and under 100 at the slowest twentieth. `npm run typing-perf` and the game's own frame check pass.
+- **As sharp as the screen.** On a phone the still ground, the player's own gorilla, and what is near are painted at the screen's own ratio, up to 3. A thing painted once and moved by the browser costs next to nothing (`src/assets/js/games/word/cutouts.js`); a sheet as large as the stage, drawn again in every frame, costs as much as it has pixels, and holds only what fills the stage or comes in a shower. A device that falls behind gives up movement first and sharpness last, never under 1.5, and gets it back. `src/assets/js/games/scenery/sharp.js` keeps this rule for every stage, and the gate `games-sharp` holds each to it.
 - **The words come first.** They are 4.5 to 1 on their plates in every place and both themes, and nothing drawn passes over the word being typed.
 - **Nothing flashes** more than twice in a second; `scripts/lib/flash.mjs` is the one counter.
 - **It can be played** with no sound, with less motion, by color-blind players, with a screen reader where it can be today, at 320 px, and with a phone's keyboard up.

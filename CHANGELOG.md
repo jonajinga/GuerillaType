@@ -2,7 +2,7 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
-## Release tba (touch-keyboard): the site's keyboard comes up first in the games (2026-12-25)
+## Release 977: the site's keyboard comes up first in the games (2026-12-25)
 
 - `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.
 - The keys are no longer drawn again at each Shift. A browser loses a finger whose key is taken out of the page, and a second thumb's letter went with it.
@@ -16,6 +16,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A game goes by its phone layout for a raised keyboard up to 700 px of stage with the site's keys up (560 without), so All Hands shows five and six machines whole on the tallest phones too.
 - In Keep the Fire the three cards of a rest are set tighter at 360 px and under, where the third was cut off with a keyboard up. In Typing Golf the picture of the last hole stays inside its card when the stage is wide and short.
 - Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
+
+## Release 976: the word games as sharp as the screen (2026-12-25)
+
+- The owner's report: Catch the Word looks blurry on their phone. On a screen with three pixels to the point its still ground was painted at 2, and the gorilla, the cart, and the fruit on one sheet at 1.6, which fell to 1.2 in every round measured on a slowed machine: about a dozen slow frames were enough, the first of a round among them, and nothing brought it back. Punctuation Storm and Ciphers stand on the same stage.
+- On a phone all that is near and moves is now a small picture of its own, painted once at the screen's ratio, up to 3, and moved by the browser (`games/word/cutouts.js`). What fills the storm's stage, and its showers of spray, stay together on one sheet at 1.5, and its far sky and water are at 2. Wide screens draw as they did.
+- The still ground is painted at 1.5 before the count and again at the full ratio in idle moments, a plane at a time (`at` and `most` in `scenery/engine.js`).
+- A device that falls behind is judged by two seconds at a time. It moves things in fewer frames first, then holds its large sheets at 2, then the small pictures, and never goes under 1.5; it gets each back when its frames are quick again. One that is slow to paint begins with its large sheets at 2.
+- The gates `games-frames`, `punctuation-storm`, and `ciphers` read the ratios at 2 and at 3, in a slow spell, after it, and after a slow countdown, and count flashes on a phone too.
+- Found by the look at 975: the line "You were faster on ..." at the end of a race against a run stood 103 px left of the middle at 1440; the page's line width no longer holds it (`share/ghost.js`).
 
 ## Fireworks: the water waits for nothing (2026-12-25)
 

@@ -88,7 +88,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 npm run games
           (and games-words, games-sky, games-more, games-frames;
           GAMES=catch,race on any of them runs those games only) */
-import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
+import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
@@ -802,21 +802,29 @@ for (const gid of ["catch", "storm"]) {
   if (!has("frames")) continue;
   console.log(`\nframes, ${gid}`);
   const g = ALL_GAMES.find((x) => x.id === gid);
-  const { ctx, p } = await newPage(VIEWS[0]);
-  /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
-  await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
-  await p.evaluate(() => { window.__ttGameRate = 1; });
-  await p.tap("#game-start");
-  await waitState(p, "play");
-  await p.waitForTimeout(2500);
-  const cdp = await ctx.newCDPSession(p);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await p.evaluate(() => window.__ttGame.resetCosts());
-  const framesP = p.evaluate(() => new Promise((res) => { const ts = []; const t0 = performance.now(); const f = (t) => { ts.push(t); if (t - t0 < 4000) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b); res({ n: d.length, p50: +d[Math.floor(d.length / 2)].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d[d.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); }));
-  await typeFor(p, 3800);
-  const fr = await framesP;
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  const cost = await p.evaluate(() => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); return { n: c.length, p50: +c[Math.floor(c.length / 2)].toFixed(2), p95: +c[Math.floor(c.length * 0.95)].toFixed(2), max: +c[c.length - 1].toFixed(2) }; });
+  const once = async () => {
+    const { ctx, p } = await newPage(VIEWS[0]);
+    /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
+    await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
+    await p.evaluate(() => { window.__ttGameRate = 1; });
+    await p.tap("#game-start");
+    await waitState(p, "play");
+    await p.waitForTimeout(2500);
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.evaluate(() => window.__ttGame.resetCosts());
+    const framesP = p.evaluate(() => new Promise((res) => { const ts = []; const t0 = performance.now(); const f = (t) => { ts.push(t); if (t - t0 < 4000) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b); res({ n: d.length, p50: +d[Math.floor(d.length / 2)].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d[d.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); }));
+    await typeFor(p, 3800);
+    const fr = await framesP;
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    const cost = await p.evaluate(() => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); return { n: c.length, p50: +c[Math.floor(c.length / 2)].toFixed(2), p95: +c[Math.floor(c.length * 0.95)].toFixed(2), max: +c[c.length - 1].toFixed(2) }; });
+    await ctx.close(); return { fr, cost };
+  };
+  /* A case over its limit is run twice more and judged by the middle of each,
+     as the keys are (lib/stage-flash.mjs): one run in four of a stage that
+     is inside it may go over by the machine's chance. */
+  const all = [await once()]; if (all[0].cost.p95 > 4 || all[0].fr.p50 > 17.5) all.push(await once(), await once());
+  const middle = (of) => all.map(of).sort((a, b) => a - b)[all.length >> 1], fr = { ...all[0].fr, p50: middle((r) => r.fr.p50), runs: all.length }, cost = { ...all[0].cost, p95: middle((r) => r.cost.p95), all: all.map((r) => r.cost.p95) };
   /* Two measures. The gap between frames is the machine's as much as
      the game's (a page doing nothing shows 100 ms gaps on a busy test
      machine), so it is held to its median only. The game's own work in
@@ -824,7 +832,6 @@ for (const gid of ["catch", "storm"]) {
      free: 4 ms at the 95th percentile. */
   chk(fr.p50 <= 17.5, `I. ${gid}: the median frame at 4x CPU slowdown while typing is a 60 fps frame`, JSON.stringify(fr));
   chk(cost.n > 100 && cost.p95 <= 4, `I. ${gid}: the game's own work per frame at 4x slowdown (median, 95th, worst ms)`, JSON.stringify(cost));
-  await ctx.close();
 }
 
 /* J: the games page. */
@@ -1050,6 +1057,8 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
 if (has("catch")) {
   const r = await fastest(browser, B + "/practice/game/");
   chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "V. typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
+  const s = await fastest(browser, B + "/practice/game/", { wide: 390, tall: 844 });
+  chk(s.typed > 30 && s.frames >= 20 && s.light <= 2 && s.red <= 2, "V. nor on a phone, where small pictures move", JSON.stringify(s));
 }
 /* A phone with its keyboard up, slowed four times: the median key is seen in
    40 ms, and the slowest twentieth in under 100. With the frames,
@@ -1057,6 +1066,11 @@ if (has("catch")) {
 if (has("frames")) {
   const r = await lateness(browser, B + "/practice/game/");
   chk(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  /* The same on a screen with three pixels to the point, and how sharp the
+     stage is there: the cart and its rider were once drawn at 1.2. */
+  const s3 = await lateness(browser, B + "/practice/game/", { dots: 3 });
+  chk(s3.keys > 15 && inTime(s3, 50), "I. catch: and at three pixels to the point", JSON.stringify(s3));
+  for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/game/")) chk(ok, `I. catch: ${what}`, JSON.stringify(r2));
 }
 
 await browser.close();

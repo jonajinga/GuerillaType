@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 977
 date: 2026-12-25
-order: 0
+order: 1017
 title: "A keyboard for your thumbs"
 labels: [games, languages, settings]
 ---
