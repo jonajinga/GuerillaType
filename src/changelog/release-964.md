@@ -1,5 +1,5 @@
 ---
-release: tba-game-capitals
+release: 964
 date: 2026-12-25
 order: 1004
 title: "Capitals count in every game"

@@ -751,8 +751,8 @@ if (gameOf("race")) {
   const whole = [12, 20, 25, 33].every((cols) => { const s = L.linesOf(text, cols), parts = s.map((f, i) => text.slice(f, s[i + 1] ?? text.length)); return parts.join("") === text && parts.every((x) => x.length <= cols) && parts.slice(0, -1).every((x) => x.endsWith(" ")); });
   chk(whole, "N. the lines hold whole words, none longer than the line, and nothing is lost");
   const race = (n, step, more) => L.chase({ places: Array.from({ length: n }, (_, i) => [(i + 1) * step, i + 1]), N: 160, ghostPerMs: 0.005, ...more });
-  const won = race(160, 150, { ms: 24000, won: true }), lost = race(100, 320, { ms: 32000 });
-  chk(won.line === "8.0 seconds ahead" && lost.line === "60 characters behind" && race(3, 100, { ms: 32000 }) === null && won.you.length < 70, "N. the drawing says how far apart you were at the end, and is not drawn for a race hardly begun", `${won.line}; ${lost.line}`);
+  const won = race(160, 150, { ms: 24000, won: true }), lost = race(100, 320, { ms: 32000 }), late = race(160, 250, { ms: 40000, whole: true });
+  chk(won.line === "8.0 seconds ahead" && lost.line === "60 characters behind" && late.line === "8.0 seconds behind" && late.say.endsWith("You finished 8.0 seconds behind the ghost.") && late.ghost.at(-1)[1] === 1 && race(3, 100, { ms: 32000 }) === null && won.you.length < 70, "N. the drawing says how far apart you were at the end, and is not drawn for a race hardly begun", `${won.line}; ${lost.line}`);
   for (const [width, height] of [[360, 640], [390, 844]]) {
     const { ctx, p } = await newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
     await openGame(p, gameOf("race"), "easy");
@@ -778,6 +778,45 @@ if (gameOf("race")) {
     await p.waitForTimeout(300);
     const e = await p.evaluate(() => { const f = document.querySelector(".gx-chase"), svg = f && f.querySelector("svg"); return { one: document.querySelectorAll(".gx-chase").length, strip: document.getElementById("gx-end-strip").hidden, cap: f && f.textContent.replace(/\s+/g, " ").trim(), label: svg && svg.getAttribute("aria-label"), tall: svg && svg.getBoundingClientRect().height, side: document.documentElement.scrollWidth <= innerWidth, speeds: (document.getElementById("gx-end").textContent.match(/wpm/g) || []).length }; });
     chk(e.one === 1 && e.strip && /You ?The toad ?[\d.]+ seconds ahead/.test(e.cap) && /and the toad's, .*You finished [\d.]+ seconds ahead of the toad\./.test(e.label) && e.tall > 80 && e.side, `N. ${width} by ${height}: the end card draws you and the ghost, in place of the strip`, JSON.stringify(e));
+    await ctx.close();
+  }
+  /* The other car wins, and the text is still typed to its end: no key lost,
+     the winner named once, and the card with both times. */
+  for (const view of VIEWS) {
+    const { ctx, p } = await newPage(view);
+    await openGame(p, gameOf("race"), "pro");
+    await p.evaluate(() => { window.__said = []; new MutationObserver(() => window.__said.push(document.getElementById("gx-live").textContent.trim())).observe(document.getElementById("gx-live"), { childList: true, characterData: true, subtree: true }); });
+    await press(p, "#game-start", view.hasTouch);
+    await waitState(p, "play");
+    const text = (await snap(p)).text;
+    await p.keyboard.type(text.slice(0, 40), { delay: 20 });
+    await p.waitForFunction(() => window.__ttGame.snapshot().theirs > 0, null, { timeout: 40000 });
+    const s0 = await snap(p), plate = await p.evaluate(() => { const e = document.querySelector(".gx-race__won"), r = e && e.getBoundingClientRect(), t = document.getElementById("gx-typed").getBoundingClientRect(); return { text: e && e.textContent, seen: !!r && r.height > 0 && r.bottom <= t.top + 1 }; });
+    await p.keyboard.type(text.slice(40, -1), { delay: 25 });
+    await p.waitForTimeout(700);
+    const s1 = await snap(p);
+    chk(s0.state === "play" && s1.state === "play" && s1.cursor === text.length - 1 && s1.wrong === s0.wrong && plate.text === "The fox won" && plate.seen, `N. ${view.name}: the other car is home first, the plate names it, and the typing goes on with no key lost`, JSON.stringify({ was: s0.cursor, now: s1.cursor, of: text.length, plate, state: s1.state }));
+    await p.keyboard.type(text.slice(-1));
+    await waitState(p, "end", 8000);
+    await p.waitForTimeout(300);
+    const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, line: (document.querySelector(".gx-chase figcaption") || {}).textContent, photo: !!document.querySelector(".gx-photo"), said: window.__said.filter((t) => t.startsWith("The fox won. ") && !/Accuracy/.test(t)).length }));
+    const m = (await profile(p)).gameStats.byMode["race-pro"];
+    chk(e.title === "The fox won" && /The fox[\d.]+ s, 100 wpm/.test(e.stats) && !/of the way/.test(e.stats) && /[\d.]+ seconds behind/.test(e.line || "") && e.photo && e.said === 1, `N. ${view.name}: the card says who won, both times, and how far behind`, JSON.stringify(e));
+    chk(m && m.rounds === 1 && !m.wins && !m.highScore, `N. ${view.name}: it is kept as a round, and as no win and no best`, JSON.stringify(m));
+    await ctx.close();
+  }
+  /* Somebody who stops typing after that is let go. */
+  {
+    const { ctx, p } = await newPage(VIEWS[1]);
+    await openGame(p, gameOf("race"), "pro");
+    await press(p, "#game-start", false);
+    await waitState(p, "play");
+    await p.evaluate(() => { window.__ttGameRate = 4; });
+    await p.waitForFunction(() => window.__ttGame.snapshot().theirs > 0, null, { timeout: 40000 });
+    await p.keyboard.type((await snap(p)).text.slice(0, 3));
+    await p.waitForTimeout(1500);
+    const still = (await snap(p)).state;
+    chk(still === "play" && await waitState(p, "end", 9000), "N. fifteen seconds without a key after that end the race", still);
     await ctx.close();
   }
   const { ctx, p } = await newPage(VIEWS[1]);

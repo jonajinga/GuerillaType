@@ -56,6 +56,8 @@ const RIVALS = { easy: ["toad", "The toad"], medium: ["boar", "The boar"], hard:
 const NAMES = Object.fromEntries(Object.entries(RIVALS).map(([k, v]) => [k, v[1]]));
 /* The car rolls on past the line for this long before the card. */
 const ROLL_MS = 650;
+/* With the other car home, somebody who has stopped typing is let go after this. */
+const STOPPED_MS = 15000;
 
 /* The last race, kept from its summary for the end card's drawing. */
 let raced = null;
@@ -155,6 +157,8 @@ export default {
     const how = howNow(), row = runningLine(text, how, typesLetter);
     let cursor = 0, gone = 0, words = 0, wide = api.width, cw = 14, cols = 20, tapeFs = 22;
     let finishedAt = 0, rolls = 0, quarter = 0, clean = 0, slipped = false, ended = null, photo = null;
+    /* The other car's finish: when, the road as the photograph wants it, and the last key. */
+    let theirs = 0, marked = null, keyAt = 0, plate = null;
     let lines = [0], rows = 2;         // where each line starts, and how many are in view
     const lineH = 34;
     const places = [];                 // [ms, characters] at each right key
@@ -174,6 +178,9 @@ export default {
     paintRow(chars, row);
 
     const ghostAt = rec ? () => rec.at(api.gameMs) : () => Math.min(N, (api.gameMs / 1000) * (ghostWpm * 5 / 60));
+    /* Ahead of the other car, as if its road had no end: so a car that came to
+       the end second is behind, as the account service reckons it. */
+    const ahead = () => gone >= (rec ? (theirs ? Infinity : rec.at(api.gameMs)) : (api.gameMs / 1000) * (ghostWpm * 5 / 60));
     const wpm = () => (api.gameMs > 500 ? (gone / 5) / (api.gameMs / 60000) : 0);
     const pct = (n) => Math.floor((n / N) * 100) + "%";
 
@@ -208,8 +215,15 @@ export default {
 
     const name = mode === "best" ? "your best" : rec ? "the record" : `the ${beast}`;
     const title = (t) => t[0].toUpperCase() + t.slice(1);
-    /* The race is over; the first car rolls past the line, and then the card. */
-    function over(won) { ended = { won }; rolls = 0; if (won) road.win(); else road.lose(); tunes.cheer(won ? 2.2 : 1.2, won ? 1 : 0.5); }
+    /* The race is over; the car rolls past the line, and then the card. */
+    function over(won) { ended = { won }; rolls = 0; if (won) road.win(); else if (theirs && row.done) road.arrive(); else road.lose(); if (plate) plate.remove(); tunes.cheer(won ? 2.2 : 1.2, won ? 1 : 0.5); }
+    /* The other car is home first. It is cheered and drives on; the player types on. */
+    const theyWon = rec ? "The record stands" : `${title(name)} won`;
+    function lost() {
+      theirs = api.gameMs; road.rivalHome(); tunes.cheer(1.2, 0.5);
+      plate = document.createElement("p"); plate.className = "gx-race__note gx-race__won"; plate.textContent = theyWon; stage.append(plate);
+      api.say(`${theyWon}. ${text.slice(cursor).split(" ")[0]}`);
+    }
 
     return {
       ready: paintHud,
@@ -231,16 +245,24 @@ export default {
       },
       frame(dt, at, drawn = true) {
         if (ended) rolls += dt;
-        road.step(dt / 1000, { you: gone, rival: ended && !ended.won ? N : ghostAt() });
+        road.step(dt / 1000, { you: gone, rival: theirs || (ended && !ended.won) ? N : ghostAt() });
         if (drawn) road.draw();
         tunes.keep("race");
         tunes.drive(Math.min(1, road.state.v / 430), road.state.near);
-        if (!ended) { paintHud(); if (ghostAt() >= N) { finishedAt = api.gameMs; over(false); } return; }
-        /* The photograph is taken as the first car crosses the line. */
-        if (rolls >= (api.reduced ? 0 : ROLL_MS)) { photo = road.photo(); tunes.shutter(); api.end(ended); }
+        if (theirs && !marked && api.gameMs - theirs >= (api.reduced ? 0 : ROLL_MS)) marked = road.mark();
+        if (!ended) {
+          paintHud();
+          if (!theirs && ghostAt() >= N) lost();
+          if (plate && api.gameMs - theirs > 4000) { plate.remove(); plate = null; }
+          if (theirs && api.gameMs - Math.max(theirs - STOPPED_MS + ROLL_MS, keyAt) >= STOPPED_MS) { finishedAt = Math.max(theirs, keyAt); over(false); }
+          return;
+        }
+        /* The photograph is of the first car over the line. */
+        if (rolls >= (api.reduced ? 0 : ROLL_MS)) { photo = road.photo(marked); tunes.shutter(); api.end(ended); }
       },
       key(ch) {
         if (ended) return "ignore";
+        keyAt = api.gameMs;
         const r = row.key(ch);
         if (r.res === "ignore") return "ignore";
         const bad = r.res === "bad", want = text[r.at];
@@ -260,7 +282,7 @@ export default {
         /* Whoever is ahead when the text ends has won. */
         if (row.done) {
           finishedAt = api.gameMs;
-          const won = gone >= ghostAt();
+          const won = ahead();
           if (won) api.say("You won.");
           over(won);
           return bad ? "bad" : "done";
@@ -274,7 +296,7 @@ export default {
           if (q > quarter) {
             quarter = q;
             const g = ghostAt();
-            line = `${["", "A quarter", "Half", "Three quarters"][q] || ""} of the way, ${g > gone ? `${name} is ahead` : "you are ahead"}. ${line}`;
+            if (!theirs) line = `${["", "A quarter", "Half", "Three quarters"][q] || ""} of the way, ${g > gone ? `${name} is ahead` : "you are ahead"}. ${line}`;
           }
           api.say(line);
           return "done";
@@ -285,7 +307,7 @@ export default {
       ownSlips: true,
       backspace(wide) {
         if (ended || !row.back(wide)) return;
-        cursor = row.cursor; gone = row.credit(); places.push([api.gameMs, gone]);
+        keyAt = api.gameMs; cursor = row.cursor; gone = row.credit(); places.push([api.gameMs, gone]);
         paintRow(chars, row); moveTape(); api.nextKey(text[cursor]);
       },
       afterKey() { api.nextKey(cursor < N ? text[cursor] : null); },
@@ -298,25 +320,26 @@ export default {
            (games/game-check.js checks it); the card shows it exact, the
            shell's one speed for the round. */
         const speed = ms > 0 ? (gone / 5) / (ms / 60000) : 0;
-        raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: name, name: title(name), photo: photo || (won ? road.photo() : null), whose: rec ? rec.name : "", won, quit: !!out.quit };
+        raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: name, name: title(name), photo: photo || (won ? road.photo() : null), whose: rec ? rec.name : "", won, quit: !!out.quit, whole: row.done };
         return {
           score: Math.round(speed), speedKeys: gone, lang, how, won, counts: won, count: words, typedMs: ms,   // the cars roll on past the line, and that is no typing
           title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : `${title(name)} won`,
           rows: [
-            ["Result", won ? "Won" : `${pct(gone)} of the way`],
+            ...(row.done && !won ? [] : [["Result", won ? "Won" : `${pct(gone)} of the way`]]),
             ["Time", (ms / 1000).toFixed(1) + " s"],
-            rec ? ["The record", speedText(rec.wpm, api.unit)] : [title(name), ruleText(ghostWpm, api.unit)],
+            [rec ? "The record" : title(name), `${theirs ? `${(theirs / 1000).toFixed(1)} s, ` : ""}${rec ? speedText(rec.wpm, api.unit) : ruleText(ghostWpm, api.unit)}`],
           ],
         };
       },
       /* The other car within a few letters, and the last quarter for whichever is
          ahead (score/music.js). */
       mood() {
+        if (theirs && !ended) return { danger: 0, progress: gone / N, last: false };
         const g = ghostAt(), gap = Math.abs(gone - g);
         return { danger: gone > 14 ? Math.max(0, Math.min(1, 1.2 - gap / 14)) : 0, progress: gone / N, last: Math.max(gone, g) / N > 0.75, over: ended ? ended.won : undefined };
       },
       destroy() { late.forEach(clearTimeout); tunes.off(); typed.classList.remove("gx-typed--tape", "gx-typed--lines"); stage.classList.remove("gx-race"); },
-      snapshot() { return { text, cursor, gone, done: row.done, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },
+      snapshot() { return { text, cursor, gone, done: row.done, theirs, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },
     };
   },
 };

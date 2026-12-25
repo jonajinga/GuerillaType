@@ -36,6 +36,7 @@
    here touches a page, and every draw comes from `rand`. */
 
 import { shuffle } from "../util/rng.js";
+import { typesLetter as same } from "./letters.js";
 import { runningLine } from "./running-line.js";
 import { PACE, clampPace, keyMs, paceWeight } from "./pace.js";
 
@@ -207,6 +208,7 @@ export function show({ pace, acts, finale, places = null, how = {}, rand = Math.
   };
   const word = () => s.words[s.wi] || null;
   /* A rocket gone up is not called back. */
+  let spill = "";
   const typing = { ...how, back: how.back === "max" ? "max" : "on" };
   /* A new line under the hands. */
   function lay(text) {
@@ -388,7 +390,11 @@ export function show({ pace, acts, finale, places = null, how = {}, rand = Math.
     const row = s.row, c = row.cursor, inFinale = s.phase !== "acts";
     /* A second space costs nothing. */
     if (ch === " " && s.line[c] !== " " && (c === 0 || s.line[c - 1] === " ")) return "ignore";
-    const r = row.key(ch);
+    /* A letter too many in a line's last word leaves that word's own last letter
+       over: it is no mistake in the next line. */
+    const over = spill; spill = "";
+    if (over && c === 0 && same(ch, over) && !same(ch, s.line[0])) return "ignore";
+    const r = row.key(ch), last = s.line.at(-1);
     if (r.res === "ignore") return "ignore";
     s.begun = true;
     s.right += r.re; s.wrong -= r.re;
@@ -424,6 +430,7 @@ export function show({ pace, acts, finale, places = null, how = {}, rand = Math.
       lay(next); s.next = { text: finaleLine() };
       on("line", { text: s.line, next: s.next.text });
     } else if (s.row === row) look();
+    if (s.row !== row) spill = bad ? last : "";
     return bad ? "bad" : "ok";
   }
   function advance(dt) {
@@ -473,3 +480,5 @@ export function show({ pace, acts, finale, places = null, how = {}, rand = Math.
     },
   };
 }
+/* A place in a sentence: "the harbor", "the Moon", "Mars", "over Jupiter". */
+export const called = (name) => (/^(Mars|Neptune|Saturn)/.test(name) ? name : /^(Over|Under|The) /.test(name) ? name[0].toLowerCase() + name.slice(1) : `the ${name.toLowerCase()}`);

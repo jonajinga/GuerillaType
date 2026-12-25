@@ -13,14 +13,14 @@ button[aria-pressed=true],.go{background:var(--ink);color:var(--bg);border-color
 #typing,#type{scroll-margin-top:calc(min(62vh,620px) + 70px)}#typing{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}#typing.on{border-color:var(--gold)}
 #line{font:22px/1.5 ui-monospace,"JetBrains Mono",monospace;cursor:text}#line i{font-style:normal}#line .d{color:var(--soft)}#line .n{background:var(--ink);color:var(--bg)}#line.no .n{background:#c62828;color:#fff}
 #type{position:absolute;inset:0;opacity:0;width:100%;font-size:16px;cursor:text}
-.row span[role=group]{display:inline-flex;flex-wrap:wrap}.row span[role=group] button{border-radius:0;margin-left:-1px}.row span[role=group] button:first-child{border-radius:10px 0 0 10px}.row span[role=group] button:last-child{border-radius:0 10px 10px 0}#word{font:inherit;min-height:44px;width:11em;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit}.row label{align-self:center}#pairs{display:grid;gap:18px}#new{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}figure canvas{width:100%;border-radius:10px}.one{display:block}figcaption{grid-column:1/-1;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+.row span[role=group]{display:inline-flex;flex-wrap:wrap}.row span[role=group] button{border-radius:0;margin-left:-1px}.row span[role=group] button:first-child{border-radius:10px 0 0 10px}.row span[role=group] button:last-child{border-radius:0 10px 10px 0}#word{font:inherit;min-height:44px;width:11em;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit}.row label{align-self:center}#pairs{display:grid;gap:18px}#new{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}figure canvas{width:100%;border-radius:10px}.one{display:block}#comets{display:grid;gap:18px}#comets .one{display:grid;grid-template-columns:3.05fr 1fr;align-items:start}#comets img{width:100%;border-radius:10px}figcaption{grid-column:1/-1;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
 .shells{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.shells button{text-align:left;padding:10px 12px;line-height:1.3}.shells b{display:block}.shells small{font-size:13px;color:var(--soft)}.shells .seen{border-color:var(--gold)}
 table{border-collapse:collapse;width:100%;max-width:720px}td,th{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}
 ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
-@media(max-width:560px){figure{grid-template-columns:1fr}.shells{grid-template-columns:1fr 1fr}#sky{height:44vh}#line{font-size:19px}}
+@media(max-width:560px){figure,#comets .one{grid-template-columns:1fr}#comets img+img{width:60%}.shells{grid-template-columns:1fr 1fr}#sky{height:44vh}#line{font-size:19px}}
 [hidden]{display:none!important}</style></head><body><main>
 <h1>The shells of Fireworks</h1>
-<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. Ten places are finished. The six new ones wait for your word.</p>
+<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. Sixteen places are in the game. Five more are on their way, and the comet waits for your word.</p>
 <div id="box"><div id="sky" role="img" aria-label="The night sky over the town"></div><p id="said" role="status">Press a shell.</p></div>
 <div class="row"><button id="finale" class="go">Play a finale</button><button id="stop">Stop</button><button id="tour">Show me all of them</button><button id="any">One I have not seen</button><button id="again">Again</button></div>
 <div class="row"><label for="word">A word for the set piece</label><input id="word" value="bravo" maxlength="12"><button id="setpiece">Light it</button></div>
@@ -28,6 +28,9 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <div class="row"><button id="surprise">Surprise me</button><button id="today">Today's place</button><button id="pass">Pass the hours and seasons</button><span id="where" hidden></span></div>
 <div class="row"><span role="group" aria-label="Hour"><button data-hour="night" aria-pressed="true">Night</button><button data-hour="dusk" aria-pressed="false">Dusk</button><button data-hour="dawn" aria-pressed="false">Dawn</button><button data-hour="day" aria-pressed="false">Day</button></span><span role="group" aria-label="Season"><button data-season="spring" aria-pressed="false">Spring</button><button data-season="summer" aria-pressed="true">Summer</button><button data-season="fall" aria-pressed="false">Fall</button><button data-season="winter" aria-pressed="false">Winter</button></span><span role="group" aria-label="Weather"><button data-weather="clear" aria-pressed="true">Clear</button><button data-weather="rain" aria-pressed="false">Rain</button><button data-weather="snow" aria-pressed="false">Snow</button><button data-weather="fog" aria-pressed="false">Fog</button></span></div>
 <div class="row"><button id="sound" aria-pressed="true">Sound</button><button id="less" aria-pressed="false">Less motion</button><button id="named" aria-pressed="true">Names of the stars</button><button id="full">Full screen</button></div>
+<div id="six"><h2>The comet, drawn again</h2>
+<p>The dust tail is soft and curves away, the gas tail is thin and straight, and most of the sky is dark. The other five places are being made ready for the game as they were drawn.</p>
+<div id="comets"><figure class="one"><img src="@old-1240@" alt="The comet as it was: pale straight streaks across half of the sky"><img src="@old-390@" alt="The same on a phone"><figcaption>As it was</figcaption></figure><figure class="one"><img src="@new-1240@" alt="The comet now: a soft gold tail that curves, a thin blue one, and a dark sky"><img src="@new-390@" alt="The same on a phone"><figcaption>Now <button id="tocomet" aria-label="Go to the comet">Go there</button></figcaption></figure></div></div>
 <h2>Type, and they go up</h2>
 <p>Click the line and type it. The word chooses the shell. After a line or two, play a finale: it is made from what you typed. </p>
 <div id="typing"><div id="line" aria-hidden="true"></div><input id="type" aria-label="Type the line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
@@ -43,15 +46,12 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <tr><th>The end of a line</th><td>A ground piece, larger when more words were clean. With all of them clean, the line's longest word burns on a frame.</td></tr>
 </tbody></table>
 <p>Among those a word may send, one you have not seen comes first.</p>
-<div id="six"><h2>Six more places</h2>
-<p>Sparks fall fast over Jupiter and hardly at all by Saturn, as they would. The sizes of the moons and of Saturn in the sky are true too. There is no lightning in the storm.</p>
-<div id="new"></div></div>
 <h2>The book of shells</h2>
 <p id="book"></p>
 <div id="list"></div>
 <h2>Questions, with what I recommend</h2>
 <ol>
 <li><b>Which should go?</b> Name any shell or ground piece that looks or sounds wrong to you, and I will draw it again or leave it out.</li>
-<li><b>The six new places.</b> Are the arches, the reef, the northern lights, the storm, Jupiter, and Saturn right as they are? I recommend all six.</li>
-<li><b>What comes after?</b> On Earth: a fjord, a volcano island, a canyon, a rice terrace, and a jungle temple. Beyond it: Venus, Neptune, a comet, a station in orbit, and a nebula. I recommend the volcano island, the rice terrace, and the jungle temple, with Neptune, the comet, and the nebula.</li>
+<li><b>The comet.</b> Is it right as it is now? I recommend it.</li>
+<li><b>What comes after?</b> On Earth: a fjord, a canyon, an ice cave, and a waterfall city. Beyond it: Venus, a station in orbit, a world with two suns, and a ring of small worlds being built. I recommend the fjord, the canyon, the ice cave, Venus, the station, and the two suns.</li>
 </ol></main><script>/*JS*/</script></body></html>

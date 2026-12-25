@@ -205,7 +205,7 @@ if (B) {
     });
     await p.evaluate((later) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: "BraveOtter42" }, expiresAt: later, lastVerifiedAt: new Date().toISOString() })), later);
     await p.goto(`${B}/practice/star-by-star/?mode=daily`, { waitUntil: "load" }); await p.waitForFunction(() => !!window.__ttGame, null, { timeout: 15000 }); await begin(p);
-    const s0 = await snap(p), story = STORIES.find((s) => s.con === s0.con); await p.keyboard.type("#");
+    const s0 = await snap(p), story = STORIES.find((s) => s.con === s0.con); await p.keyboard.type("#"); await p.keyboard.press("Backspace");
     for (const ch of R.fold(story.lines.map((l) => l[1]).join(""))) { await p.keyboard.type(ch); await p.waitForTimeout(45 + Math.random() * 90); }
     await p.waitForTimeout(3000); await p.keyboard.press("Enter"); await p.waitForFunction(() => document.getElementById("gx-end-board").dataset.state === "posted", null, { timeout: 15000 }).catch(() => {});
     const said = await p.textContent("#gx-end-board"), v = sent && checkRound({ board: "starbystar-daily", day, log: sent.log, claimed: sent.claimed, pools: { stories: STORIES }, wallMs: 1e7 });

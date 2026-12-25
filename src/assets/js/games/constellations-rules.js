@@ -32,7 +32,7 @@ export const tale = (con, lines, after) => Object.freeze({ con, lines: lines.tri
 export function telling(story, how = HELD) {
   const lines = story.lines.map((l) => l[1]);
   const s = { line: 0, at: 0, slips: 0, bad: false, clears: [], done: false, lines, slipped: null, re: 0 };
-  let row = runningLine(lines[0] || "", how, tells), words = new Set(), won = 0;
+  let row = runningLine(lines[0] || "", how, tells), words = new Set(), won = 0, spill = "";
   return {
     state: s,
     get row() { return row; },
@@ -46,12 +46,16 @@ export function telling(story, how = HELD) {
     key(ch) {
       s.slipped = null; s.re = 0;
       if (s.done) return "ignore";
-      const text = lines[s.line], r = row.key(ch);
+      const text = lines[s.line], over = spill; spill = "";
+      /* A letter too many in a line's last word leaves that word's own last
+         letter over: it is no mistake in the next line. */
+      if (over && tells(ch, over) && !tells(ch, text[0])) return "ignore";
+      const r = row.key(ch);
       if (r.res === "ignore") return "ignore";
       s.at = row.cursor; s.re = r.re; s.bad = r.res === "bad";
       if (s.bad) { s.slipped = row.wordAt(r.at); words.add(s.slipped); s.slips = words.size; }
       if (!row.done) return s.bad ? "bad" : text[s.at] === " " ? "word" : "right";
-      won += row.credit();
+      won += row.credit(); spill = s.bad ? text.at(-1) : "";
       s.clears.push(CLEAR[Math.min(CLEAR.length - 1, s.slips)]);
       s.line++; s.at = 0; s.slips = 0; words = new Set();
       if (s.line === lines.length) { s.done = true; return "whole"; }

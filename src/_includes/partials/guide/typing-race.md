@@ -19,7 +19,7 @@ The road is a coast, a pass, a desert, a city, or snow. One is drawn by chance. 
 
 ### How a round of Typing Race begins and ends
 
-The picture beside the place is the car you race. Press it to choose another speed, then press **Start**. After the countdown the other car starts, and you type. The race ends when you reach the last letter, or when the other car does. Whoever is ahead then has won. Pause, then **End round**, ends it early.
+The picture beside the place is the car you race. Press it to choose another speed, then press **Start**. After the countdown the other car starts, and you type. The race ends when you reach the last letter, and whoever is ahead then has won. If the other car gets there first, you still type to the end; the race also ends if you type nothing for 15 seconds after that. Pause, then **End round**, ends it early.
 
 ### How Typing Race is scored
 
