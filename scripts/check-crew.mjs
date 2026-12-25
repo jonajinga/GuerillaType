@@ -179,6 +179,8 @@ async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, 
   }
   await p.evaluate((r) => {
     window.__ttGameRate = r; window.__gtLive = [];
+    /* The crew's finished calls, as the game counts them while a round is played. */
+    setInterval(() => { try { const x = window.__ttGame.snapshot(); if (x && x.callsDone !== undefined) window.__gtDone = x.callsDone; } catch { /* between rounds */ } }, 80);
     new MutationObserver((recs) => { for (const x of recs) for (const n of x.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(document.getElementById("gx-live"), { childList: true, subtree: true });
   }, rate);
   if (start) {
@@ -317,15 +319,16 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   }
   const end = await until(p, (x) => x.state === "end" || x.over, 240000, 14);
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 30000 }).catch(() => {});
-  const e = await p.evaluate(() => ({ done: window.__ttGame.snapshot().callsDone, live: window.__gtLive.slice(), title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
+  const e = await p.evaluate(() => ({ done: window.__gtDone, live: window.__gtLive.slice(), title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
   const calls = e.live.filter((t) => t.includes("A call on the line")).flatMap((t) => t.match(/A call on the line for anyone: [^.]*\./g) || []);
   const whole = calls.every((t) => /: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
   const twice = calls.filter((t, i) => i && calls[i - 1] === t);
   const odd = calls.filter((t) => !/: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
   chk(calls.length >= 5 && whole && !twice.length && !e.live.some((t) => t.includes(GONE)), `${tag}: a finished call is spoken once and whole`, `${calls.length} calls; ${[...odd, ...twice, ...calls].slice(0, 3).join(" ")}`);
   /* None is left unsaid. The end's own line takes the place of what was
-     still waiting to be said, so the last one or two may be missing. */
-  chk(e.done >= 5 && calls.length >= e.done - 2 && calls.length <= e.done, `${tag}: every finished call of the crew is spoken, whether the line had a place for it or not`, `${calls.length} spoken of ${e.done} finished`);
+     still waiting to be said, so the last one or two may be missing, and the count is read
+     every 80 ms, so it may be one behind. */
+  chk(e.done >= 5 && Math.abs(calls.length - e.done) <= 2, `${tag}: every finished call of the crew is spoken, whether the line had a place for it or not`, `${calls.length} spoken of ${e.done} finished`);
   const m = e.kept["crew-mail"] || {};
   const made = end && /Legs made5 of 5/.test(e.stats);
   chk(made && /personal best|mail is in/i.test(e.title), `${tag}: a quick typist brings the mail in`, `${e.title}: ${e.stats}`);
@@ -419,7 +422,7 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"]]) {
     if (++looks % 2) continue;
     const m = await p.evaluate(() => {
       const box = document.querySelector(".gx-crew__console"), shown = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length && e.textContent.trim() && getComputedStyle(e).visibility !== "hidden");
-      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__mine .gx-crew__hint, .gx-crew__panel .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
+      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__calls > .gx-crew__hint, .gx-crew__mine .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
     });
     counts.add(m.n); if (m.wait) withWait.add(m.n); if (m.note) withNote.add(m.n);
     if (m.scroll) scrolls++;
