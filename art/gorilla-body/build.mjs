@@ -7,8 +7,9 @@ import { BUILDS, BUILD_IDS, body } from "./rig.mjs";
 
 const ITEMS = Object.keys(DEPOT_ART).filter((i) => /^(band|head|face|neck|back|flag)-/.test(i));
 const KIND = { band: "Bandanas", head: "On the head", face: "On the face", neck: "At the neck", back: "On the back", flag: "Flags" };
-const tall = (b) => body(b).box[3];
-const fig = (o, scale) => whole({ ...o, size: Math.round(tall(o.build) * scale) }).svg;
+const tall = (b, who) => body(b, "ready", { kind: who }).box[3];
+const WHO = [["gorilla", "Gorilla"], ["female", "Female gorilla"], ["female-tuft", "Female gorilla with a tuft"], ["orangutan", "Orangutan"], ["orangutan-pads", "Orangutan with cheek pads"], ["chimpanzee", "Chimpanzee"]];
+const fig = (o, scale) => whole({ ...o, size: Math.round(tall(o.build, o.who) * scale) }).svg;
 const row = (cls, inner, extra = "") => `<div class="panel ${cls}" ${extra}>${inner}</div>`;
 const six = (o, scale, named) => BUILD_IDS.map((b) => `<figure>${fig({ ...o, build: b }, scale)}${named ? `<figcaption>${BUILDS[b].name}</figcaption>` : ""}</figure>`).join("");
 
@@ -18,6 +19,13 @@ for (const th of ["light", "dark"]) A += row(th + " line", six({}, 0.5, true));
 const SIZES = [160, 96, 64, 48, 32, 24];
 let ladder = "";
 for (const th of ["light", "dark"]) ladder += row(th + " ladder", SIZES.map((px) => `<div class="rung"><div class="line">${BUILD_IDS.map((b) => whole({ build: b, size: Math.round((px * tall(b)) / tall("cedar")), worn: px >= 64 ? ["head-boonie"] : [] }).svg).join("")}</div><span>${px} px</span></div>`).join(""));
+
+/* The other characters: each kind's own proportions on the same six builds. */
+let K1 = `<div class="pair">${["light", "dark"].map((th) => row(th + " line", `<figure>${fig({ build: "oak", who: "orangutan" }, 1.0)}<figcaption>Orangutan, Oak</figcaption></figure>`)).join("")}</div>`;
+let K2 = "", K3 = "";
+for (const th of ["light", "dark"]) K2 += row(th + " line", WHO.map(([who, name]) => `<figure>${fig({ build: "oak", who }, 0.5)}<figcaption>${name}</figcaption></figure>`).join(""));
+for (const [th, who] of [["light", "orangutan"], ["dark", "orangutan-pads"], ["light", "chimpanzee"]]) K3 += row(th + " line", BUILD_IDS.map((b) => `<figure>${fig({ build: b, who }, 0.46)}<figcaption>${BUILDS[b].name}</figcaption></figure>`).join(""));
+const K4 = row("dark line", [["orangutan", ["head-straw", "neck-scarf", "back-rucksack"]], ["orangutan-pads", ["head-headphones", "face-round", "back-canteen"]], ["chimpanzee", ["head-boonie", "face-aviators", "neck-tags", "back-radio"]], ["female", ["head-beret-olive", "neck-medal-star", "flag-stars"]]].map(([who, worn]) => `<figure>${fig({ build: "oak", who, worn }, 0.6)}</figure>`).join(""));
 
 /* B. What people own today, on every build. */
 const OUTFITS = [
@@ -36,8 +44,8 @@ for (const k of Object.keys(KIND)) {
   grid += "</div>";
 }
 const css = fs.readFileSync(new URL("./board.css", import.meta.url), "utf8"), words = fs.readFileSync(new URL("./board.html", import.meta.url), "utf8");
-const page = words.replace("/*CSS*/", css).replace("<!--DEFS-->", defs([{}], ITEMS) + bodyDefs(BUILD_IDS, G))
-  .replace("<!--A-->", A).replace("<!--LADDER-->", ladder).replace("<!--BSETS-->", Bsets).replace("<!--GRID-->", grid)
+const page = words.replace("/*CSS*/", css).replace("<!--DEFS-->", defs(WHO.map(([who]) => ({ who })), ITEMS) + bodyDefs(BUILD_IDS, G))
+  .replace("<!--A-->", A).replace("<!--K1-->", K1).replace("<!--K2-->", K2).replace("<!--K3-->", K3).replace("<!--K4-->", K4).replace("<!--LADDER-->", ladder).replace("<!--BSETS-->", Bsets).replace("<!--GRID-->", grid)
   .replaceAll("{{items}}", String(ITEMS.length)).replaceAll("{{figures}}", String(ITEMS.length * BUILD_IDS.length));
 fs.writeFileSync(process.argv[2], page);
 console.log(ITEMS.length, "items", Math.round(page.length / 1024), "KB");

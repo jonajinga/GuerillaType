@@ -300,42 +300,74 @@ function gboard(ops, c, deg, k) {
   ops.push({ d: keys, fill: "key", t, part: "keys", min: 40 });
 }
 /* A hand on an end of the board: the palm past the edge, the thumb on the face. */
-function grip(ops, c, r, s, deg) {
-  const q = (x, y) => rot([c[0] + x * s, c[1] + y], c, deg * s);
-  ops.push({ d: blob([q(-r * 1.05, -r * 0.5), q(-r * 0.2, -r * 0.92), q(r * 0.7, -r * 0.55), q(r * 0.8, r * 0.5), q(r * 0.1, r * 1.0), q(-r * 0.9, r * 0.7)]), fill: "fur", part: "hand" });
-  ops.push({ d: capsule(q(r * 0.2, -r * 0.45), r * 0.36, q(r * 1.5, -r * 0.2), r * 0.3), fill: "fur", part: "thumb" });
-  ops.push({ d: [0.1, 0.42, 0.74].map((u) => `M${pt(q(-r * 0.75 + u * r * 1.5, r * 0.28))}L${pt(q(-r * 0.7 + u * r * 1.45, r * 0.88))}`).join(""), stroke: "paper", w: 2.8, min: 56 });
+function grip(ops, c, r, s, deg, long = 1) {
+  const q = (x, y) => rot([c[0] + x * s, c[1] + y], c, deg * s), L = long;
+  ops.push({ d: blob([q(-r * 1.05, -r * 0.5), q(-r * 0.2, -r * 0.92), q(r * 0.7, -r * 0.55), q(r * 0.8, r * 0.5 * L), q(r * 0.1, r * 1.0 * L), q(-r * 0.9, r * 0.7 * L)]), fill: "fur", part: "hand" });
+  ops.push({ d: capsule(q(r * 0.2, -r * 0.45), r * 0.36, q(r * (1.2 + 0.3 * L), -r * 0.2), r * 0.3), fill: "fur", part: "thumb" });
+  ops.push({ d: [0.1, 0.42, 0.74].map((u) => `M${pt(q(-r * 0.75 + u * r * 1.5, r * 0.2))}L${pt(q(-r * 0.7 + u * r * 1.45, r * 0.88 * L))}`).join(""), stroke: "paper", w: 2.8, min: 56 });
 }
 /* A foot: the sole, and the great toe set apart, as an ape's is. */
-function apeFoot(ops, c, rx, dir, min = 56) {
-  ops.push({ d: blob([[c[0] - rx * dir * 0.9, -4], [c[0] - rx * dir, -15], [c[0] - rx * dir * 0.3, -25], [c[0] + rx * dir * 0.7, -21], [c[0] + rx * dir * 1.15, -9], [c[0] + rx * dir * 0.8, 0], [c[0] - rx * dir * 0.5, 0]]), fill: "fur", part: "foot" });
-  ops.push({ d: capsule([c[0] - rx * dir * 0.5, -12], 9, [c[0] - rx * dir * 1.25, -5], 7), fill: "fur", part: "toe" });
-  ops.push({ d: [0.35, 0.62, 0.88].map((u) => `M${f(c[0] + rx * dir * u)},${f(-17 + u * 6)}L${f(c[0] + rx * dir * (u + 0.1))},-4`).join(""), stroke: "paper", w: 2.4, min });
+function apeFoot(ops, c, rx0, dir, long = 1, min = 56) {
+  const rx = rx0 * (0.9 + 0.1 * long), x = c[0];
+  ops.push({ d: blob([[x - rx * dir * 0.62, -3], [x - rx * dir * 0.7, -15], [x - rx * dir * 0.2, -25], [x + rx * dir * 0.7, -20], [x + rx * dir * 1.2, -9], [x + rx * dir * 0.9, 0], [x - rx * dir * 0.3, 0]]), fill: "fur", part: "foot" });
+  /* The great toe stands off behind and to the side, like a thumb. */
+  ops.push({ d: capsule([x - rx * dir * 0.3, -13], 10, [x - rx * dir * (1.2 + 0.25 * long), -4 - 3 * long], 6.5), fill: "fur", part: "toe" });
+  ops.push({ d: [0.4, 0.66, 0.92].map((u) => `M${f(x + rx * dir * u)},${f(-17 + u * 6)}L${f(x + rx * dir * (u + 0.1))},-4`).join(""), stroke: "paper", w: 2.4, min });
+}
+
+/* The kinds of ape. A kind is a row of multipliers laid over a build's row,
+   so every build is open to every kind and each keeps its own proportions:
+   an orangutan's arms are long on every build, a chimpanzee's shoulders
+   narrow on every build. hair: how far the coat hangs from arm and back.
+   fur: a coat that keeps its color in both themes, with its second tones. */
+export const KINDS = Object.freeze({
+  gorilla: {},
+  female: { sw: 0.93, cw: 0.95, trap: 0.72, ur: 0.9, er: 0.9, wr: 0.92, g: { headUp: 6 } },
+  "female-tuft": { sw: 0.93, cw: 0.95, trap: 0.72, ur: 0.9, er: 0.9, wr: 0.92, g: { headUp: 6 } },
+  chimpanzee: { sw: 0.8, cw: 0.82, ww: 0.84, hw: 0.84, trap: 0.5, torso: 0.94, up: 1.04, fore: 1.12, ur: 0.74, er: 0.72, wr: 0.74, hand: 1.0, thigh: 0.74, shin: 0.76, bd: 0.92, g: { hip: 1.1, headUp: 14, elbow: -6, fwd: 4 }, tuft: 0.6, long: 1.25 },
+  orangutan: { sw: 0.84, cw: 0.9, ww: 1.1, hw: 0.8, trap: 0.34, torso: 0.98, up: 1.3, fore: 1.34, ur: 0.8, er: 0.76, wr: 0.74, hand: 1.0, thigh: 0.8, shin: 0.8, stance: 0.92, bd: 1.22, g: { hip: 0.7, headUp: -8, headX: 6, elbow: 14, boardY: -14 }, hair: 54, long: 1.5, bow: 16, hang: true, fur: { base: "#B0521F", far: "#96441A", shade: "#8C3F17", lit: "#C2632E" } },
+  "orangutan-pads": { sw: 0.94, cw: 1.02, ww: 1.2, hw: 0.86, trap: 0.4, torso: 1.0, up: 1.3, fore: 1.34, ur: 0.9, er: 0.84, wr: 0.8, hand: 1.06, thigh: 0.86, shin: 0.84, stance: 0.96, bd: 1.34, g: { hip: 0.7, headUp: -10, headX: 6, elbow: 16, boardY: -14 }, hair: 70, long: 1.5, bow: 18, hang: true, pouch: true, fur: { base: "#B0521F", far: "#96441A", shade: "#8C3F17", lit: "#C2632E" } },
+});
+function ofKind(B, K) {
+  const o = { ...B, g: { ...(B.g || {}) } };
+  for (const [k, v] of Object.entries(K)) if (typeof v === "number" && typeof o[k] === "number") o[k] *= v;
+  const g = K.g || {}; if (g.hip) o.g.hip = (o.g.hip || o.hipY * 0.74) * g.hip;
+  for (const k of ["headUp", "headX", "elbow", "boardY", "fwd"]) if (g[k]) o.g[k] = (o.g[k] || (k === "headUp" ? 30 : 0)) + g[k];
+  o.bd = Math.max(o.bd, B.bd); return o;
+}
+/* Long hair that hangs from the under side of an arm or the back. */
+function drape(ops, a, b, r0, r1, n, len, tone) {
+  let s = "";
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, c = mix(a, b, t), r = r0 + (r1 - r0) * t, x = c[0], y = c[1] + r * 0.5, w = 9 + (i % 3) * 2, L = len * (0.7 + ((i * 7) % 5) * 0.09), sway = ((i % 2) * 2 - 1) * 4;
+    s += `M${f(x - w)},${f(y)}Q${f(x - w * 0.6 + sway)},${f(y + L * 0.6)} ${f(x + sway * 1.4)},${f(y + r * 0.5 + L)}Q${f(x + w * 0.9 + sway)},${f(y + L * 0.5)} ${f(x + w)},${f(y)}Z`; }
+  ops.push({ d: s, fill: "fur", tone, part: "hair", min: 40 });
 }
 
 export function body(build = "oak", stance = "ready", o = {}) {
-  const B = typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, G = B.g || {}, ops = [], wear = o.wear || [];
+  const K = KINDS[o.kind] || KINDS.gorilla, B = ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), G = B.g || {}, ops = [], wear = o.wear || [], tk = K.tuft ?? 1;
   const hipY = G.hip || B.hipY * 0.74, tor = B.torso, hc = [-10, -hipY], sc = [hc[0] + 16 + (G.fwd || 0), hc[1] - tor], sw = B.sw, sf = sw * 0.8;
   const yc = sc[1] + tor * 0.34, yw = sc[1] + tor * 0.72, belly = Math.max(0, B.bd - 84) * 0.5;
   /* Joints. n is the near side (the viewer's left), f the far. */
   const Sn = [sc[0] - sw + 8, sc[1] + 14], Sf = [sc[0] + sf - 6, sc[1] + 8];
   const bk = G.board || 1.22, bc = [hc[0] + 30 + belly * 0.5, hc[1] - tor * 0.3 + (G.boardY || 0)], bdeg = -7;
   const end = (s) => rot([bc[0] + s * 80 * bk, bc[1] + 4], bc, bdeg);
-  const Wn = end(-1), Wf = end(1);
-  const En = [Sn[0] - 16 - (G.elbow || 0), Sn[1] + B.up * 0.8], Ef = [Sf[0] + 22 + (G.elbow || 0) * 0.6, Sf[1] + B.up * 0.74];
+  /* An orangutan lets its near arm hang to the ground and holds the board in the far one. */
+  const hang = !!K.hang, Wf = end(1), Wn = hang ? [Sn[0] - B.ur * 0.9 - 18, -B.hand * 0.8] : end(-1);
+  const En = hang ? [Sn[0] - B.ur * 0.9 - 30, Math.min(Sn[1] + B.up * 0.94, -B.fore * 0.72)] : [Sn[0] - 16 - (G.elbow || 0), Sn[1] + B.up * 0.8], Ef = [Sf[0] + 22 + (G.elbow || 0) * 0.6, Sf[1] + B.up * 0.74];
   const Hn = [hc[0] - B.hw * 0.52, hc[1] + 4], Hf = [hc[0] + B.hw * 0.46, hc[1] + 6];
   const Fn = [-B.stance - 4, -22], Ff = [B.stance + 12, -22];
-  const Kn = [(Hn[0] + Fn[0]) / 2 - 20, (Hn[1] + Fn[1]) / 2 + 6], Kf = [(Hf[0] + Ff[0]) / 2 + 22, (Hf[1] + Ff[1]) / 2 + 4];
+  const Kn = [(Hn[0] + Fn[0]) / 2 - 20 - (K.bow || 0), (Hn[1] + Fn[1]) / 2 + 6], Kf = [(Hf[0] + Ff[0]) / 2 + 22 + (K.bow || 0), (Hf[1] + Ff[1]) / 2 + 4];
   const headC = [sc[0] + 26 + (G.headX || 0), sc[1] - (G.headUp ?? 30)], hs = B.hs || 1;
   /* The far arm's upper part lies behind the trunk. */
   ops.push({ d: capsule(Sf, B.ur * 0.92, Ef, B.er * 0.92), fill: "fur", tone: "far", part: "arm-far" });
-  tufts(ops, Sf, B.ur * 0.92, Ef, B.er * 0.92, -1, [0.45, 0.75], 14);
+  tufts(ops, Sf, B.ur * 0.92, Ef, B.er * 0.92, -1, [0.45, 0.75], 14 * tk);
+  if (K.hair) drape(ops, Sf, Ef, B.ur, B.er, 4, K.hair * 0.8, "far");
   /* The legs, short and bent, the knees turned out. */
   ops.push({ d: capsule(Hf, B.thigh, Kf, B.thigh * 0.84) + capsule(Kf, B.thigh * 0.84, Ff, B.shin * 0.86), fill: "fur", tone: "far", part: "leg-far" });
-  apeFoot(ops, [Ff[0] + 4, 0], B.foot + 6, 1);
+  apeFoot(ops, [Ff[0] + 4, 0], B.foot + 6, 1, K.long);
   ops.push({ d: capsule(Hn, B.thigh * 1.06, Kn, B.thigh * 0.9) + capsule(Kn, B.thigh * 0.9, Fn, B.shin * 0.9), fill: "fur", part: "leg-near" });
   tufts(ops, Hn, B.thigh * 1.06, Kn, B.thigh * 0.9, 1, [0.5], 12);
-  apeFoot(ops, [Fn[0] - 2, 0], B.foot + 4, -1);
+  apeFoot(ops, [Fn[0] - 2, 0], B.foot + 4, -1, K.long);
   /* The trunk: the back's rise behind the head, the near shoulder forward
      and large, the far one turned away, the belly toward the far side. */
   const trunk = [
@@ -344,35 +376,40 @@ export function body(build = "oak", stance = "ready", o = {}) {
     [hc[0] + B.hw * 0.62, hc[1] + B.thigh * 0.56], [hc[0] + B.hw * 0.96 + belly * 0.4, hc[1] - 8], [hc[0] + B.ww * 0.94 + belly, yw + 4], [sc[0] + B.cw * 0.9 + belly * 0.3, yc + 8],
     [Sf[0] + B.ur * 0.5, Sf[1] + 30], [Sf[0] + B.ur * 0.4, Sf[1] - 6], [sc[0] + sf * 0.5, sc[1] - B.trap * 0.36], [sc[0] + sw * 0.1, sc[1] - B.trap],
   ];
+  if (K.hair) drape(ops, [sc[0] - B.cw + 10, yc + 30], [hc[0] - B.hw + 6, hc[1] + 6], 6, 6, 4, K.hair * 0.7);
   ops.push({ d: blob(trunk, 0.92), fill: "fur", part: "trunk" });
+  if (K.pouch) ops.push({ d: curve([[headC[0] - 44, headC[1] + 74 * hs], [headC[0] - 4, headC[1] + 104 * hs], [headC[0] + 46, headC[1] + 78 * hs]]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "pouch" });
   /* Fur breaks the edge at the shoulder and the flank. */
-  tufts(ops, [sc[0] - sw * 0.2, sc[1] - B.trap], 10, [Sn[0] - 4, Sn[1] - 6], B.ur * 0.8, 1, [0.3, 0.62, 0.9], 13);
+  tufts(ops, [sc[0] - sw * 0.2, sc[1] - B.trap], 10, [Sn[0] - 4, Sn[1] - 6], B.ur * 0.8, 1, [0.66, 0.92], 13 * tk);
   tufts(ops, [sc[0] - B.cw + 6, yc + 20], 8, [hc[0] - B.hw - 2, hc[1] - 10], 8, 1, [0.25, 0.6], 12);
   /* Planes of the coat. */
   ops.push({ d: blob([[sc[0] + B.cw * 0.92 + belly * 0.3, yc + 4], [hc[0] + B.ww * 0.96 + belly, yw + 2], [hc[0] + B.hw + belly * 0.4, hc[1] - 4], [hc[0] + 6, hc[1] + B.thigh * 0.5], [hc[0] - B.ww * 0.34, hc[1] - 4], [hc[0] + B.ww * 0.36 + belly * 0.5, yw + 14], [sc[0] + B.cw * 0.5 + belly * 0.3, yc + 40]], 0.9), fill: "shade", clip: "trunk", part: "plane", min: 64 });
   /* The chest: one line under each side of it, as the mark draws a brow. */
-  ops.push({ d: curve([[sc[0] + sf * 0.6, yc - 4], [sc[0] + sf * 0.32, yc + 9], [sc[0] + 6, yc + 2]]) + curve([[sc[0] + 6, yc + 2], [sc[0] - sw * 0.34, yc + 14], [Sn[0] + B.ur * 0.95, yc - 4]]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
+  ops.push({ d: curve([[sc[0] + sf * 0.56, yc + 2], [sc[0] + sf * 0.34, yc + 8], [sc[0] + 16, yc + 5]]) + curve([[sc[0] - 8, yc + 6], [sc[0] - sw * 0.32, yc + 12], [Sn[0] + B.ur * 1.0, yc + 2]]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
   ops.push({ slot: "trunk" });
   for (const w of wear) if (WEAR3[w] && WEAR3[w].trunk) WEAR3[w].trunk(ops, { B, sc, hc, yc, yw, Sn, Sf, sw, sf, belly, trunk }, o);
   /* The far forearm comes round to the board's far end. */
   ops.push({ d: capsule(Ef, B.er * 0.92, Wf, B.wr * 0.95), fill: "fur", tone: "far", part: "forearm-far" });
-  tufts(ops, Ef, B.er * 0.92, Wf, B.wr * 0.95, -1, [0.25, 0.55], 15);
+  tufts(ops, Ef, B.er * 0.92, Wf, B.wr * 0.95, -1, [0.25, 0.55], 15 * tk);
+  if (K.hair) drape(ops, Ef, mix(Ef, Wf, 0.8), B.er, B.wr, 4, K.hair * 0.7, "far");
   ops.push({ d: sideLine(Ef, B.er * 0.92, Wf, B.wr * 0.95, 1, 0.15, 0.8, 1), stroke: "paper", w: 3.6, clip: "trunk", min: 44 });
   gboard(ops, bc, bdeg, bk);
   /* The near arm, over all. */
   ops.push({ d: capsule(Sn, B.ur * 1.08, En, B.er * 1.04) + capsule(En, B.er * 1.04, Wn, B.wr * 1.04), fill: "fur", part: "arm-near" });
-  tufts(ops, Sn, B.ur * 1.08, En, B.er, 1, [0.35, 0.62, 0.86], 15);
-  tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.12, 0.38, 0.62], 19);
+  tufts(ops, Sn, B.ur * 1.08, En, B.er, 1, [0.35, 0.62, 0.86], 15 * tk);
+  tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.12, 0.38, 0.62], 19 * tk);
+  if (K.hair) { drape(ops, mix(Sn, En, 0.2), En, B.ur, B.er, hang ? 4 : 5, K.hair * (hang ? 0.6 : 1)); if (hang) tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.1, 0.3, 0.5, 0.7], K.hair * 0.6); else drape(ops, En, mix(En, Wn, 0.78), B.er, B.wr, 5, K.hair * 0.9); }
   ops.push({ d: sideLine(Sn, B.ur * 1.08, En, B.er * 1.04, -1, 0.3, 1.0, 1.5), stroke: "paper", w: 4, clip: "trunk", min: 28, part: "armline" });
   for (const w of wear) if (WEAR3[w] && WEAR3[w].arm) WEAR3[w].arm(ops, { B, Sn, En, Wn, Sf, Ef, Wf }, o);
-  grip(ops, [Wn[0] - 2, Wn[1] + 2], B.hand * 1.12, 1, bdeg + 6);
-  grip(ops, [Wf[0] + 2, Wf[1] + 2], B.hand * 1.02, -1, -bdeg + 4);
+  if (hang) { ops.push({ d: blob([[Wn[0] - B.hand * 0.9, Wn[1] - B.hand * 0.6], [Wn[0] + B.hand * 0.7, Wn[1] - B.hand * 0.8], [Wn[0] + B.hand * 1.5, Wn[1] + B.hand * 0.2], [Wn[0] + B.hand * 1.2, -1], [Wn[0] - B.hand * 0.7, -1]]), fill: "fur", part: "hand" }); ops.push({ d: [0.2, 0.6, 1.0].map((u) => `M${f(Wn[0] + B.hand * u)},${f(Wn[1] - B.hand * 0.1)}L${f(Wn[0] + B.hand * (u + 0.15))},-3`).join(""), stroke: "paper", w: 2.6, min: 56 }); }
+  else grip(ops, [Wn[0] - 2, Wn[1] + 2], B.hand * 1.12, 1, bdeg + 6, K.long);
+  grip(ops, [Wf[0] + 2, Wf[1] + 2], B.hand * 1.02, -1, -bdeg + 4, K.long);
   for (const w of wear) if (WEAR3[w] && WEAR3[w].over) WEAR3[w].over(ops, { B, Sn, En, Wn, Sf, Ef, Wf, Kn, Fn, Kf, Ff }, o);
   const top = headC[1] - 140 * hs - 4, left = Math.min(En[0] - B.er - 26, Fn[0] - B.foot - 22, headC[0] - 150 * hs), right = Math.max(Ef[0] + B.er + 22, Ff[0] + B.foot + 26, headC[0] + 140 * hs);
   return {
     ops, head: { x: headC[0], y: headC[1], s: hs, rot: G.tilt || 0 },
     slots: { head: headC, shoulder: [Sn[0] + 6, sc[1] - (16 + B.trap * 0.5)], hip: [hc[0] - B.ww * 0.5, yw + 2], strap: [sc[0] - B.cw * 0.34, sc[1] + 62] },
-    box: [left, top, right - left, -top + 8], points: { head: headC, hands: [Wn, Wf], feet: [0, 0], chest: [sc[0] - B.cw * 0.3, yc - 14] },
+    box: [left, top, right - left, -top + 8], points: { head: headC, hands: [Wn, Wf], feet: [0, 0], chest: [sc[0] - B.cw * 0.3, yc - 14] }, fur: K.fur || null,
   };
 }
 export const WEAR3 = {};
