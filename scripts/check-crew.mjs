@@ -315,6 +315,9 @@ if (want("7")) {
 console.log("\n## 7. All hands, the live region, and the end of a run");
 for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
+  /* The calls the crew finished, by their own numbers: two orders in a row can
+     have the same words (4 runs in 400), and each is spoken. */
+  await p.evaluate(() => { const ids = window.__gtCalls = new Set(), look = () => { for (const o of window.__ttCrew.run.orders) if (o.called && o.caller !== 0) ids.add(o.id); requestAnimationFrame(look); }; look(); });
   const h = await until(p, (x) => x.hands && !x.hands.landed, 120000, 12);
   const band = h && await p.evaluate(() => ({ shown: !document.querySelector(".gx-crew__hands").hidden, cry: document.querySelector(".gx-crew__cry").textContent, seats: document.querySelectorAll(".gx-crew__seats li").length }));
   chk(band && band.shown && band.seats === 4 && /All hands/.test(band.cry), `${tag}: all hands is called, with a place for each seat`, JSON.stringify(band));
@@ -327,12 +330,11 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   }
   const end = await until(p, (x) => x.state === "end" || x.over, 240000, 14);
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 30000 }).catch(() => {});
-  const e = await p.evaluate(() => ({ live: window.__gtLive.slice(), title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
+  const e = await p.evaluate(() => ({ live: window.__gtLive.slice(), finished: window.__gtCalls.size, title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
   const calls = e.live.filter((t) => t.includes("A call on the line")).flatMap((t) => t.match(/A call on the line for anyone: [^.]*\./g) || []);
   const whole = calls.every((t) => /: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
-  const twice = calls.filter((t, i) => i && calls[i - 1] === t);
   const odd = calls.filter((t) => !/: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
-  chk(calls.length >= 5 && whole && !twice.length && !e.live.some((t) => t.includes(GONE)), `${tag}: a finished call is spoken once and whole`, `${calls.length} calls; ${[...odd, ...twice, ...calls].slice(0, 3).join(" ")}`);
+  chk(calls.length >= 5 && whole && calls.length <= e.finished && !e.live.some((t) => t.includes(GONE)), `${tag}: a finished call is spoken once and whole`, `${calls.length} spoken, ${e.finished} finished; ${[...odd, ...calls].slice(0, 3).join(" ")}`);
   const m = e.kept["crew-mail"] || {};
   const made = end && /Legs made5 of 5/.test(e.stats);
   chk(made && /personal best|mail is in/i.test(e.title), `${tag}: a quick typist brings the mail in`, `${e.title}: ${e.stats}`);
