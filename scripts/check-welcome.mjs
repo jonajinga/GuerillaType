@@ -939,6 +939,28 @@ if (ONLY.has("W")) {
   }
   chk(!wrong.length && went > long.length * 0.8, "on a computer the key that stands up is the next letter's, and a key typed goes down", `${wrong.slice(0, 3).join("; ")} ${went} of ${long.length} seen down`);
   await desk.ctx.close();
+  /* A layout kept in Settings is the one drawn: Dvorak's home row, not QWERTY's. */
+  const own = await open(DESK), d = own.p;
+  await doorsUp(d);
+  const kept = await d.evaluate(async () => {
+    const rooms = performance.getEntriesByType("resource").map((e) => e.name).find((n) => /welcome-rooms/.test(n));
+    const { updateActive, getActive } = await import(new URL("../profiles.js", rooms).href);
+    updateActive((q) => { q.settings.layout = "dvorak"; });
+    return getActive().settings.layout;
+  });
+  await d.reload({ waitUntil: "load" });
+  await doorsUp(d);
+  await d.click(doorOf("learn"));
+  await d.waitForFunction(() => document.querySelector(".welcome-keys [data-k='a']"), null, { timeout: 15000 });
+  await d.waitForTimeout(1500);
+  const home = await d.evaluate(() => {
+    const at = (k) => document.querySelector(`.welcome-keys [data-k="${k}"]`).getBoundingClientRect();
+    /* The key wanted stands a little higher than its row. */
+    const y = Math.round(at("o").top);
+    return [..."oeuidhtns"].filter((k) => Math.round(at(k).top) === y).join("") + " " + (Math.abs(at("a").top - y) < 12 && at("a").left < at("o").left && at("o").left < at("e").left);
+  });
+  chk(kept === "dvorak" && home === "oeuidhtns true", "a kept Dvorak is the keyboard drawn: its home row is a o e u i d h t n s", `${kept}: ${home}`);
+  await own.ctx.close();
 }
 
 /* ---- X ---- */
