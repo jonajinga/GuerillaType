@@ -40,7 +40,12 @@ hideBreadcrumbs: true
    which is the village itself by night; Race a friend, with accounts, and
    Type a story without; and For a child. The race is Typing Race's own
    road, and the story a picture story of the site's, both fetched when
-   their door is first pressed. #}
+   their door is first pressed.
+
+   The fifth release (W5) is the page under the first screen: a shelf of
+   twelve books, whose covers open the book room at their own book, and
+   every place by name with its count. It is HTML, CSS, and lazy pictures;
+   the covers are links until assets/js/pages/welcome-rooms.js is in. #}
 {%- set rooms = [
   { id: "learn", href: "/lessons/", place: "Lessons" },
   { id: "faster", href: "/practice/", place: "Typing test" },
@@ -421,4 +426,47 @@ hideBreadcrumbs: true
   {%- endif %}
   <a class="welcome-door" href="/first-keys/" data-door="child"><span class="welcome-door__pic welcome-door__pic--child">{% mascot "original", 96 %}</span><span>For a child</span></a>
 </nav>
+{#- A child's place and a class are only in the build with accounts, and so
+    are their articles of the guide. -#}
+{%- if site.accounts.enabled %}
+<p class="welcome-grown" data-not-for-a-child><a href="/guide/a-childs-place/">For parents</a> <a href="/guide/classes/">For teachers</a></p>
+{%- endif %}
+</div>
+
+<div class="welcome-below">
+{#- Twelve books (src/_data/welcomeBooks.js), each a link to its own page. A
+    cover pressed opens the book room at that book, so its first paragraph
+    is here as lines to type (data-lines, a stroke between two): about 5 KB,
+    less than a file fetched for it would cost a press on a slow phone. No
+    line is over 52 letters, so that none makes the typing box taller at any
+    width, and opening a book moves nothing. In a
+    child's place the books that are not for a child go
+    (src/child-place-css.njk), and so do the figures that count them. -#}
+<section aria-labelledby="welcome-library">
+  <div class="welcome-head"><h2 id="welcome-library">Library</h2><span class="welcome-count" data-not-for-a-child>{{ books.length | num }}</span></div>
+  <ul class="welcome-shelf" data-calm-content>
+    {%- for slug in welcomeBooks %}{% set b = books | bookOf(slug) %}{% set cv = b | cover %}
+    <li><a class="welcome-cover" href="{{ b.permalink }}" data-by="{{ b.author }}" data-full="{{ cv.avif }}" data-lines="{{ b.first[0] | openingLines(52) | join("|") }}"><img src="{{ cv.avif | shelfCover }}" alt="" width="270" height="405" loading="lazy" decoding="async" fetchpriority="low"><span>{{ b.title }}</span></a></li>
+    {%- endfor %}
+  </ul>
+  <a class="btn btn--quiet welcome-all" href="/library/">Browse the library</a>
+</section>
+
+{#- Every place by name (src/_data/welcomePlaces.js, from the menus and
+    src/_data/everything.js). -#}
+<section aria-labelledby="welcome-everything">
+  <h2 id="welcome-everything">Everything</h2>
+  <div class="welcome-places">
+    {%- for g in welcomePlaces %}
+    <section aria-labelledby="welcome-places-{{ g.id }}">
+      <h3 id="welcome-places-{{ g.id }}">{{ g.name }}</h3>
+      <ul>
+        {%- for p in g.places %}
+        <li><a href="{{ p.href }}"><span>{{ p.name }}</span>{% if p.count %} <span class="welcome-count" data-not-for-a-child>{{ p.count }}</span>{% endif %}</a></li>
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+</section>
 </div>

@@ -113,9 +113,10 @@ console.log("\nC. nothing until it is near");
 }
 
 console.log("\nD. at every width");
-await Promise.all([320, 390, 768, 1024, 1280, 1440, 1920].map(async (w) => {
+/* On an ordinary page, and on the welcome, whose <main> has no side room and no most width. */
+for (const url of ["/privacy/", "/welcome/"]) await Promise.all([320, 390, 768, 1024, 1280, 1440, 1920].map(async (w) => {
   for (const [theme, now, weather] of [["light", "2026-07-10T12:00", "rain"], ["dark", "2026-12-24T22:00", "snow"], ["dracula", "2026-10-08T18:00", "fog"]]) {
-    const { p, done: end } = await open("/privacy/", { w, theme, now, weather });
+    const { p, done: end } = await open(url, { w, theme, now, weather });
     const r = await p.evaluate(async () => {
       const foot = document.querySelector(".site-footer"), before = foot.offsetHeight, out = [];
       foot.scrollIntoView({ block: "end" });
@@ -142,7 +143,7 @@ await Promise.all([320, 390, 768, 1024, 1280, 1440, 1920].map(async (w) => {
       if (shut.length) { shut.forEach((e) => e.click()); await two(); if ([...foot.querySelectorAll(".site-footer__links a")].some((a) => !a.getClientRects().length)) out.push("a link stays hidden"); see(); }
       return { out: [...new Set(out)], h: before };
     });
-    chk(r.out.length === 0, `${w} px, ${theme}, ${weather} at ${now.slice(11)}: whole, plain, and still as it comes (${r.h} px)`, r.out);
+    chk(r.out.length === 0, `${url} ${w} px, ${theme}, ${weather} at ${now.slice(11)}: whole, plain, and still as it comes (${r.h} px)`, r.out);
     await end();
   }
 }));

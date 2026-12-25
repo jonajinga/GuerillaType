@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The welcome's lower page, where nothing links to it (2026-12-25)
+
+- Under the first screen `/welcome/` now has a shelf of twelve books and every place by name (`plans/home-page.md`, W5). The front page is unchanged, and a visitor notices nothing. The first screen is unchanged to the pixel at 390 by 844 and at 1440 by 900, but for two links under the doors with accounts: For parents, to the guide's article on a child's place, and For teachers, to its article on classes. Without accounts neither article exists, so neither link does.
+- The shelf (`src/_data/welcomeBooks.js`) is the Library's six short books to start with and six more as well known, no author twice. A cover is a link to its book. Once the rooms' script is in, a press opens that book in the Read a book room, with its own title, author, cover, and first paragraph to type, and Back returns to the cover. The lines are in the page, about 5 KB, so that a press waits for nothing; none is over 52 letters, since a longer one made the typing box a line taller on some phones and moved the doors. The covers are the small copies the Library's shelves use (`scripts/shelf-covers.mjs` reads this page too), and are asked for when they are near.
+- The directory (`src/_data/welcomePlaces.js`) writes nothing by hand but the addresses: each name is the footer's, the menus', or the page of everything's, and each count is the data's. Keyboards, Look, and Settings have no count, since You's own page has none.
+- In a child's place the shelf keeps the children's books, the directory the places a child may go, and no figure counts what a child has not.
+- The village's sled stood behind a pine in the still pictures. It now stands a third of the way down its slope there, in the open. The welcome says where (`e.sled` in `places/village.js`), and Fireworks, which does not, draws what it drew. The four stills are drawn again.
+- Four words are new to the interface, the names of the two links. The gate `welcome` holds the lower page in seven new parts, AF to AL, and `footer` holds the camp on this page as on Privacy.
+
 ## Release 975: the end of a race on a phone (2026-12-25)
 
 - Three faults of layout from the look at what is new. The two cards at the end of a shared race (`share/ghost.js`) were `1fr 1fr`, so a speed such as 152.00 widened its column past the page at 390; they are `minmax(0, 1fr)`, and the figure is 7 in 100 of the width at most. The lines around them were held to 68 characters and stood left of the middle at 1440.
