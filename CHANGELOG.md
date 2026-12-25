@@ -12,7 +12,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Still in ink: live race rooms, link cards and shared runs, the camp at the foot, the artisan key, and the games' figures (`plans/gorilla-body.md`, section 11).
 - The worn-things gate: the line of paper round the head now tilts with the head; a speck of a thing that has the fur's own color is no longer taken for fur; and the far ends can be measured in all four stances.
 - The privacy page says it in the sentences that already told what a picture wears. Nothing was raised, and no word was added to the interface.
-## Release tba: room for what your picture wears (2026-12-25)
+## Release 982: room for what your picture wears (2026-12-25)
 
 - A fault of release 968, which `npm run gear-room` held and I had not run. On a phone the round picture on Your picture was made 5.5rem, 88 px, when the body came to stand beside it. A picture under 96 px is given no room for what it wears (`social/person.js`, `LARGE`), so a canteen or a map tube lay over the name beneath: 180 crossings at 320 px. The round picture is 6rem there now, and is given its room.
 - On You, where the picture is the character's head, the body stands in its place and the disc is hidden, so the gate found no picture to measure. The gate now dresses the body there, as the page draws it, and holds that the body's own paint covers no line of text.

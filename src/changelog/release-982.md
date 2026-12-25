@@ -1,7 +1,7 @@
 ---
-release: tba
+release: 982
 date: 2026-12-25
-order: 9904
+order: 1022
 title: "Room for what your picture wears"
 labels: [profiles, look-and-sound]
 ---
