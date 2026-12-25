@@ -30,7 +30,7 @@ On a computer, leave it off. It changes nothing there.
 - A key pressed on a joined keyboard puts the site's out of sight, in a game at the next pause or round. Tap the page to bring it back.
 - For a language whose letters it cannot type, such as Vietnamese, your device's keyboard is used.
 
-It starts off, on a computer too. While it is up, it takes the place of the drawing from [The on-screen keyboard](/guide/on-screen-keyboard/). [Mobile](/guide/mobile/) tells how its keys work: Shift, the digits and symbols, and Backspace.
+On a computer it starts off. While it is up, it takes the place of the drawing from [The on-screen keyboard](/guide/on-screen-keyboard/). [Mobile](/guide/mobile/) tells how its keys work: Shift, the digits and symbols, and Backspace.
 
 ### Auto-advance on a touch screen
 
