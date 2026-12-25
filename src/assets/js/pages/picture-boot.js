@@ -157,6 +157,21 @@ onMode(() => paintBody(myPicture()));
     t.addEventListener("click", () => show(t));
     t.addEventListener("keydown", (e) => { const i = bt.indexOf(t), next = e.key === "ArrowRight" ? bt[(i + 1) % bt.length] : e.key === "ArrowLeft" ? bt[(i - 1 + bt.length) % bt.length] : e.key === "Home" ? bt[0] : e.key === "End" ? bt[bt.length - 1] : null; if (!next) return; e.preventDefault(); show(next); next.focus(); });
   } }
+/* Surprise me (plans/avatar-engine.md, section 3; December 25, 2026): a
+   fresh picture at one press. Another character, another face, and
+   another bandana than the ones in the picture now, from the choices on
+   this page, so every press shows somebody new. It is saved as any
+   choice is. The body is left as the person made it. */
+const surprise = $("picture-surprise");
+if (surprise) {
+  const other = (name, not) => { const all = radios(name).filter((r) => !r.disabled && !r.closest("label[hidden], li[hidden]")).map((r) => r.value), pool = all.filter((v) => v !== not); return (pool.length ? pool : all)[Math.floor(Math.random() * (pool.length || all.length))]; };
+  surprise.addEventListener("click", () => {
+    const now = parts(myPicture()) || {};
+    const id = pictureId({ kind: "mark", cut: "head", who: other("who", now.who), face: other("face", now.face), band: other("band", now.band) });
+    if (!id || !setMyPicture(id)) return;
+    for (const el of [preview.parentElement, surprise]) { el.classList.remove("is-fresh"); void el.offsetWidth; el.classList.add("is-fresh"); }
+  });
+}
 noneBtn.addEventListener("click", () => {
   setMyPicture("");
   /* The button goes; the focus goes to the preview's name. */
