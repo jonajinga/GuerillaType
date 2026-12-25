@@ -944,6 +944,10 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
    title over a card of rows keeps the card's inset. */
 .race-page .race-code .glist__title,.race-page #race-now-status,.race-page #race-now-line,.race-page .race-quiet{padding-inline:0}
 .race-page #race-now-line{margin-bottom:var(--space-4)}
+/* Each list on the page leaves the room under it that the code's field
+   does, so the next heading never stands against a card: Online now and
+   Races to watch stood 0 px under the card above. */
+.race-page .race-daily,.race-page .race-open,.race-page .race-recent{margin-bottom:var(--space-4)}
 .race-code .glist__title label{font:inherit;color:inherit}
 .race-code__line{display:flex;gap:var(--space-2);align-items:stretch;min-width:0}
 .race-code__input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:var(--radius-md,12px);background:var(--bg-0);color:var(--fg-0)}

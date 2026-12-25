@@ -1799,6 +1799,26 @@ describe("a group race starts by itself", () => {
     expect(rows.n).toBe(1);
   });
 
+  it("lets its maker change the race's length before the first start, tells every page, and refuses anyone else, another kind of text, and a race under way", async () => {
+    const a = await signIn(), b = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const A = (await seated(g.code, a)).s;
+    const B = (await seated(g.code, b)).s;
+    expect((await call("PUT", `/live/race/${g.code}/board`, { body: { board: "words-50" } })).status).toBe(401);
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: b.h, body: { board: "words-50" } })).status).toBe(404);
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "quote-short" } })).status).toBe(400);
+    const set = await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "words-50" } });
+    expect([set.status, set.body.board]).toEqual([200, "words-50"]);
+    expect((await A.next("room")).board).toBe("words-50");
+    expect((await B.next("room")).board).toBe("words-50");
+    expect((await env.DB.prepare("SELECT board FROM open_duels WHERE code = ?").bind(g.code).first<any>()).board).toBe("words-50");
+    send(B, { t: "ready", on: true });
+    await A.next("seat");
+    send(A, { t: "start" });
+    expect((await B.next("start")).board).toBe("words-50");
+    expect((await call("PUT", `/live/race/${g.code}/board`, { h: a.h, body: { board: "words-10" } })).status).toBe(409);
+  });
+
   it("is not for a race of two, which starts when both are ready, as it always did", async () => {
     const a = await signIn(), b = await signIn();
     const d = await makeRoom(a);
