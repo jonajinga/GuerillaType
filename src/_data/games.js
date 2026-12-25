@@ -85,8 +85,8 @@ export default withPlaceIcons([
     aliases: {},
     howto: [
       "You and the other driver type the same 30 words. A toad drives at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, and never makes a mistake.",
-      "You type and correct as in a test. Your car moves with every right key, and falls back by a word left wrong.",
-      "Be ahead when the text ends to win. Your speed in a win is your personal best for that speed if it is your fastest.",
+      "You type and correct as in a test. Your car moves with every right key, and back by a word left wrong.",
+      "Finish ahead to win. Your speed in a win is your personal best for that speed if it is your fastest.",
       "Your best races you, in a silver car, at the speed of your fastest win, so there is always one race you have not won yet.",
       ...(ACCOUNTS ? ["The record is a quote someone has typed for the leaderboards. The other car is the fastest posted run on it, mistakes and all, named with its speed. It is practice: your race is not posted."] : []),
     ],
@@ -314,7 +314,7 @@ export default withPlaceIcons([
     howto: [
       "A show is three acts of plain sentences and a finale, about 90 seconds. It cannot be lost.",
       "A word typed with no wrong key launches a rocket on its last letter. Press the space between words yourself.",
-      "You correct as in a test, but a word with a wrong key in it stays a dud.",
+      "You correct as in a test. A word with a wrong key stays a dud.",
       "A rocket that bursts while the last one still hangs joins it, and together they are a volley. The fuse under the sky shows the time left to join.",
       "A volley's points are held, not scored. Press <kbd>Enter</kbd> or <b>Set off</b> to bank them, times a multiplier that grows with each rocket, up to 3 at ten rockets. If the fuse runs out, or a word has a wrong key in it, you keep only a quarter of them.",
       "Six clean words in a row light six fuses, and each fuse makes the next bursts worth more. A sentence's period fires a salute.",
@@ -408,7 +408,7 @@ export default withPlaceIcons([
     aliases: {},
     howto: [
       "A story has a line for each star of its constellation. The last key of a line bursts the firework and leaves the star.",
-      "You type and correct as in a test. A line with no wrong key leaves a clear star, and one with a wrong key leaves its star in haze.",
+      "You type and correct as in a test. A line with no wrong key leaves a clear star, and one with a wrong key leaves it in haze.",
       "When the last star is up, the lines join and the figure shows itself. Press <kbd>Enter</kbd> to go on.",
       "The score is your speed from the first key to the last star.",
       "Daily is one constellation for everyone, and changes at midnight UTC.",
