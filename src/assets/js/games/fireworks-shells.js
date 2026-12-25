@@ -319,8 +319,9 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   /* A wide stage wants more shells across it than a phone does. */
   const wide = Math.max(1, Math.min(2.1, w / u)), thin = wide < 1.3, GOLDS = [[C.AMBER, C.GOLD, C.WHITE], [C.GOLD, C.WHITE, C.WHITE], [C.SILVER, C.WHITE, C.BLUE]];
   let at = t;
-  for (const [i, x] of [0.08, 0.92, 0.24, 0.76].entries()) send("mine", at + i * 0.16, x, 1, { colors: SETS[(i * 5) % SETS.length] });
-  send((OWN[place] || OWN.square).find((i) => LOW.has(i)), at + 0.3, 0.5, 1);
+  /* On a narrow stage they stand close, so they open further apart in time. */
+  for (const [i, x] of [0.08, 0.92, 0.24, 0.76].entries()) send("mine", at + i * (thin ? 0.34 : 0.16), x, 1, { colors: SETS[(i * 5) % SETS.length] });
+  send((OWN[place] || OWN.square).find((i) => LOW.has(i)), at + (thin ? 1.1 : 0.3), 0.5, 1);
   send("silver-willow", at + 0.2, 0.3, 0.3, { size: 1.15, lift: 0.7 }); send("willow", at + 0.55, 0.7, 0.28, { size: 1.15, lift: 0.7 });
   at += thin ? 1.7 : 2;
   const kept = typed.filter((v) => SHELL[v.id] && !LOW.has(v.id) && SHELL[v.id].group !== "stars" && SHELL[v.id].group !== "ground"), again = (kept.length ? kept : [{ id: "peony", colors: SETS[0] }]).slice(thin ? -10 : -14);
