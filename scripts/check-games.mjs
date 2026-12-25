@@ -145,7 +145,7 @@ const ALL_GAMES = [
   { id: "crew", url: "/practice/all-hands/", modes: [["mail", "crew-mail"]], quit: true, rate: 4 },
   /* Coming to Light (plans/coming-to-light.md); its own gate is
      check-coming-to-light.mjs. */
-  { id: "comingtolight", url: "/practice/coming-to-light/", modes: [["picture", "comingtolight-picture"], ["daily", "comingtolight-daily"]], quit: true },
+  { id: "comingtolight", url: "/practice/coming-to-light/", modes: [["picture", "comingtolight-picture"], ["daily", "comingtolight-daily"]], quit: true, play: 800 },
 ];
 /* Every part, once: each game, and the three that are no one game's.
    Part I times frames, so it runs by itself, with nothing beside it on the
@@ -234,7 +234,9 @@ function nextText(s) {
     const c = s.creatures.find((x) => x.id === s.target) || s.creatures.slice().sort((a, b) => a.p - b.p)[0];
     return !c ? "" : c.gnats ? c.gnats[0] : c.text.slice(c.done);
   }
-  if (s.game === "starbystar" || s.game === "worldbyworld" || s.game === "comingtolight") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  /* A little at a time: a day's story can be short, and once it is whole there is no round left to quit. */
+  if (s.game === "comingtolight") return s.done ? "" : s.text.slice(s.at, s.at + 30).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (s.game === "starbystar" || s.game === "worldbyworld") return s.done ? "" : s.text.slice(s.at).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   /* All Hands: the word for all hands, or the order in hand, called. */
   if (s.game === "crew") {
     if (s.hands && !s.hands.landed) return s.hands.word.slice(s.hands.typed);
