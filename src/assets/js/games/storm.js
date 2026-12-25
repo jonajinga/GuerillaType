@@ -31,6 +31,7 @@ import { STORM, SHIFTED, loadAt, makeEndless, makeStorm } from "./storm-rules.js
 import { getActive } from "../profiles.js";
 import { onDark } from "./word/stage.js";
 import { gameFolds } from "./folds.js";
+import { GALE } from "./score/themes.js";
 
 gameFolds();
 
@@ -46,6 +47,10 @@ export function hardestKey(text) {
   const rank = (c) => (COMMON.includes(c) ? COMMON.indexOf(c) : 40) + (SHIFTED.test(c) ? 20 : 0);
   return list.sort((a, b) => rank(b) - rank(a))[0];
 }
+/* The end of the 90 seconds, for the music. */
+const FINAL_MS = 15000;
+/* How much of the sea and the rain is left while the music plays. */
+export const UNDER = 0.3;
 const isEndless = (mode) => /-endless$/.test(mode);
 const KEY_NAMES = { ",": "comma", ".": "period", "'": "apostrophe", '"': "quotation mark", "-": "hyphen", "_": "underscore", ":": "colon", ";": "semicolon", "`": "backtick" };
 
@@ -55,7 +60,7 @@ if (notice) notice.hidden = !((getActive() || {}).preferences || {}).skipPunctua
 
 /* D minor, five notes, plucked. */
 const HARP = [[1, 1, 1], [2, 0.3, 0.5], [3.01, 0.12, 0.3]];
-const SEA_SOUND = { sea: { hz: 340, q: 0.3, peak: 0.24, swell: [0.12, 0.5], sweep: 150 }, rain: { hz: 5200, q: 0.4, type: "bandpass", peak: 0.06 }, wind: { hz: 520, q: 3.2, type: "bandpass", peak: 0.12, swell: [0.07, 0.6], sweep: 210 }, low: { chord: [73.4, 110], peak: 0.08 } };
+export const GROUND_SOUND = { sea: { hz: 340, q: 0.3, peak: 0.24, swell: [0.12, 0.5], sweep: 150 }, rain: { hz: 5200, q: 0.4, type: "bandpass", peak: 0.06 }, wind: { hz: 520, q: 3.2, type: "bandpass", peak: 0.12, swell: [0.07, 0.6], sweep: 210 }, low: { chord: [73.4, 110], peak: 0.08 } };
 const thunder = (S, big, pan) => { S.tap(180, { ms: big ? 2300 : 1300, peak: big ? 0.42 : 0.22, q: 0.4, a: 0.12, at: 160, to: 48, type: "lowpass", wet: 0.7, pan }); S.tap(90, { ms: 1500, peak: big ? 0.3 : 0.14, q: 0.6, a: 0.3, at: 700, to: 44, type: "lowpass", wet: 0.6, pan }); };
 /* Each mark's own sound. */
 const HEARD = {
@@ -81,6 +86,7 @@ export default {
     { id: "score", label: "Score" },
     { id: "combo", label: "Combo" },
   ],
+  score: () => GALE,
   startSay: (mode) => (isEndless(mode) ? "Fragments fall. Type each one exactly." : "Fragments fall for 90 seconds. Type each one exactly."),
 
   async create(api, mode) {
@@ -105,7 +111,7 @@ export default {
     stage.innerHTML = `<div class="gx-storm__place" aria-hidden="true"></div>`;
     const scene = openStorm(stage.querySelector(".gx-storm__place"), { dark: onDark(), reduced: api.reduced }), st = scene.st;
     const S = createSound({ bus: api.soundBus, level: 1 }), N = scale(146.8, [0, 3, 5, 7, 10]), walk = walker(12);
-    S.start(SEA_SOUND);
+    S.start(GROUND_SOUND);
     const lay = () => S.lay(() => { for (let i = 0; i < 3; i++) S.note(N(i), { ms: 330, peak: 0.2, wave: "triangle", parts: HARP, pan: 0.1, wet: 0.45 }); });
     st.idle(lay);
 
@@ -254,6 +260,7 @@ export default {
            with a combo. */
         const load = Math.min(1, 0.22 + loadAt(api.gameMs, api.pace) * 0.24 + storm.live.reduce((n, f) => n + f.p, 0) * 0.13 + (STORM.SHIELDS - storm.shields) * 0.14 - Math.min(0.3, combo * 0.025));
         S.alive();
+        S.under(api.score && api.score.chord() !== null ? UNDER : 1);
         S.set("rain", 0.3 + scene.level * 1.1);
         S.set("wind", 0.2 + scene.level);
         scene.frame(dt / 1000, { aim: aimed(), progress: endless ? 0.5 - 0.5 * Math.cos(api.gameMs / 45000) : api.gameMs / STORM.LENGTH_MS, load });
@@ -287,6 +294,12 @@ export default {
           title: out.title || (out.quit ? "Round ended" : "Round over"),
           rows: [["Cleared", nFragments(cleared)], ["Leaks", nFragments(leaks)], ["Longest combo", String(bestCombo)]],
         };
+      },
+      /* The fragment nearest the sea, and the last lamp or the last seconds
+         (score/music.js). */
+      mood() {
+        const near = storm.live.reduce((m, f) => Math.max(m, f.p), 0);
+        return { danger: Math.max(0, Math.min(1, (near - 0.5) / 0.45)), last: storm.shields === 1 || (!endless && api.gameMs > STORM.LENGTH_MS - FINAL_MS) };
       },
       destroy() { ended = true; S.stop(); scene.remove(); stage.classList.remove("gx-storm"); },
       snapshot() {

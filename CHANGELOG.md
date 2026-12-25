@@ -2,6 +2,44 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-storm-music: Punctuation Storm has music (2026-12-24)
+
+- The theme GALE rolls in D minor, in the five notes of the game's strings, as Catch the Word's does in its own.
+- mood() reads the fragment nearest the sea, and the last lamp or the last 15 seconds.
+- The ground a place has of its own steps back while the music plays, in every game with both: it was up to 16 dB louder than the music in the two sky games. game-music holds it to 5 dB over the music at its calmest.
+
+## Release tba-catch-music: Catch the Word has music (2026-12-24)
+
+- The theme ORCHARD has only the five notes the game's keys wander over, so any key agrees with any chord and neither is told of the other.
+- mood() reads the lowest word, or in Defuse how little of the bar is left. A bonus word is no danger, and neither is anything while the words are frozen.
+
+## Release tba-stars-music: Star Shooter has music (2026-12-24)
+
+- The theme SPACE, slower and open, stands on the four chords of the game's glass (sky-sound.js, TABLES), as Skyline Guard's does on its own.
+- mood() reads the nearest asteroid, and the last life or the last 15 seconds of a Sprint.
+
+## Release tba-guard-music: Skyline Guard has music (2026-12-24)
+
+- The theme CITY stands on the four chords the game's keys and its ground play (sky-sound.js, TABLES), which take the music's chord while it plays.
+- mood() reads the lowest word over a tower that stands. A word over a fallen one is no danger.
+- A Classic round always ends with every tower down, so only a new best has the bright end there.
+
+## Release tba-tug-music: Tug of War pulls in time with its music (2026-12-24)
+
+- A theme for each of the three places, over the place's own chords, with eight beats to a heave of 3.8 seconds. A drum's line in a theme may now differ from bar to bar.
+- A round with a beat of its own says when it falls next, in mood(). The player sets its count by that as it comes in from silence, never while it is heard.
+- The heave's drum is the music's while that plays, and the game's own where it does not: with the music off, or under a background sound.
+- The list of the places is in tug-rules.js, which the picture and the music both read.
+- together-music holds that the two beats fall within 40 ms, in the first pull, after a silence, and in the next pull.
+
+## Release tba-raid-music: Boss raid has Boss Battle's music (2026-12-24)
+
+- The page of the games played together owns the music, as the shell does for the others: play-together-page.js asks a round for mood() ten times a second. The raid plays Boss Battle's round, which had it already.
+- A key of the countdown begins nothing. The music is held while the page is hidden, since a round together has no pause.
+- The page's one speaker turns the sounds and the music off, and on again only what it turned off.
+- The guide says "some of the games", so that it need not name each.
+- New gate: together-music, with accounts on only. It plays the page.
+
 ## Release TBA (lesson-words): a lesson's words come first (2026-12-25)
 
 - 24 of the 501 lessons have words made for them, 10 of the course's first 24 among them (`?lesson=1`, the fourth, is the first). Their box stood empty until practice-boot.js and all it imports had loaded: 10.9 seconds on a slowed phone, where a lesson with a text of its own showed it at 1.8.

@@ -29,6 +29,8 @@ import { draw } from "./raid-rules.js";
 
 export const BEAT_MS = 3800;
 export const WARM = 3;               // heaves that measure and pull nothing
+/* Where a match is pulled, by the room's seed (games/bout/places.js). */
+export const TUG_PLACES = ["ford", "bridge", "snow"];
 export const PULLS = 3;              // best of
 export const LINE = 5;               // how far the rope must go
 export const CLOSE_FROM = 7, CLOSE_BY = 0.75, CLOSE_LEAST = 0.5; // the lines close in

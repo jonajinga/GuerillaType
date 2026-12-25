@@ -33,6 +33,7 @@ import {
 } from "./stars-rules.js";
 import { createStarsStage, kindOf } from "./stars-stage.js";
 import { createSkySound } from "./sky-sound.js";
+import { SPACE } from "./score/themes.js";
 import { gamePicks } from "./picks.js";
 import { gameFolds } from "./folds.js";
 import { lookOf } from "./scenery/look.js";
@@ -43,6 +44,8 @@ import { reducedMotion } from "../util/motion.js";
 const TAU = Math.PI * 2;
 /* An asteroid broken this far along its trip was close. */
 const CLOSE = 0.7;
+/* The end of a Sprint, for the music. */
+const FINAL_MS = 15000;
 
 const picks = gamePicks();
 gameFolds();
@@ -58,6 +61,7 @@ export default {
     mode === "sprint" ? { id: "time", label: "Time" } : { id: "lives", label: "Lives", hearts: true },
     { id: "combo", label: "Combo" },
   ],
+  score: () => SPACE,
   startSay: () => "Type a word before it hits your ship.",
 
   async create(api, mode) {
@@ -74,7 +78,7 @@ export default {
     box.innerHTML = "";
     const look = lookOf(box, () => stage.colors(look.now));
     const stage = createStarsStage(box, { ship, reduced, lives: sprint ? 0 : LIVES, figureOf, look: look.now });
-    const sound = createSkySound("space", api.soundBus);
+    const sound = createSkySound("space", api.soundBus, api.score && api.score.chord);
     const pen = document.createElement("canvas").getContext("2d");
 
     let W = api.width, H = api.height, fs = 20;
@@ -258,6 +262,12 @@ export default {
         last = { ship, count: destroyed, won: !over, figureOf };
         const rows = [["Destroyed", String(destroyed)], ["Hits taken", String(missed)], ["Longest combo", String(bestCombo)]];
         return { score, count: destroyed, missed, lost: over, title: out.title || (out.quit ? "Round ended" : "Round over"), rows };
+      },
+      /* The nearest asteroid, and the last life or the end of the Sprint
+         (score/music.js). */
+      mood() {
+        const near = rocks.reduce((m, r) => Math.max(m, r.p), 0);
+        return { danger: Math.max(0, Math.min(1, (near - 0.5) / 0.45)), last: sprint ? api.gameMs > SPRINT_MS - FINAL_MS : lives === 1 };
       },
       destroy() {
         look.stop();

@@ -14,8 +14,10 @@
    room: the rope moves when the room has heard a heave from everyone. */
 import { loadWords, makePicker, typesLetter } from "../games/words.js";
 import { baseLetter } from "../engine/plain-keys.js";
-import { lengthsFor, newMeasure, measure, wordsOf, lineAt, offeredAt, beatAt, BEAT_MS, WARM, LINE, PULLS } from "../games/tug-rules.js";
+import { lengthsFor, newMeasure, measure, wordsOf, lineAt, offeredAt, beatAt, BEAT_MS, WARM, LINE, PULLS, CLOSE_FROM, TUG_PLACES } from "../games/tug-rules.js";
 import { GAMES } from "./messages.js";
+import { tugTheme } from "../games/score/themes.js";
+import { PLACES } from "../games/bout/places.js";
 import { tugSvg, poseTug } from "./tug-art.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -76,6 +78,7 @@ export default {
     let pair = null, mine = 0, typed = 0, waiting = false, drummed = -1, ended = "", left = 0;
     const t = () => room.now() - (st ? st.from : room.start);
 
+    const where = TUG_PLACES[(room.seed >>> 0) % TUG_PLACES.length], theme = tugTheme(where, PLACES[where].chords);
     const plain = (w) => baseLetter([...w][0]);
     function offer() {
       const { short, long } = lengthsFor(room.seed, room.n, n, m);
@@ -148,6 +151,12 @@ export default {
       paintLine(_, bad) { document.getElementById("gx-line").toggleAttribute("data-bad", bad); if (bad) { paint(); if (art) art.wrong(); } },
       backspace(all) { if (!pair) return; typed = all ? 0 : Math.max(0, typed - 1); if (!typed) mine = 0; paint(); },
       enter() { typed = 0; mine = 0; paint(); },
+      /* How near the water the front of the person's side stands, a drum more as
+         the lines close in, and the pull that decides (score/music.js). */
+      mood() {
+        const on = !!st && st.phase === "pull" && !ended, now = t(), heaves = on ? Math.max(0, st.heave - (st.pull === 0 ? WARM : 0)) : 0;
+        return { theme, over: ended ? ended === "won" : undefined, hush: !on || now < 0, beat: BEAT_MS - (now % BEAT_MS), danger: on ? Math.max(0, Math.min(1, -st.rope / lineAt(heaves))) : 0, progress: Math.min(1, heaves / (3 * CLOSE_FROM)), last: on && st.won[0] + st.won[1] === PULLS - 1 };
+      },
       destroy() { if (art) art.destroy(); stage.classList.remove("tw", "tw--lit"); line.classList.remove("gx-typed--tug"); line.removeAttribute("data-waiting"); },
     };
     let was = null;

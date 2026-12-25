@@ -59,6 +59,8 @@ export function createTunes({ level = 0.32, bus = null, chordNow = () => null } 
     ground = { g, all: [surf.s, wind.s, slow], wind, surf };
     if (kind === "race") { const f = c.createBiquadFilter(), k = c.createGain(); f.type = "lowpass"; f.frequency.value = 220; k.gain.value = 0.0001; f.connect(k); k.connect(g); const os = [1, 1.5, 2.01].map((m, i) => { const o = c.createOscillator(), v = c.createGain(); o.type = i ? "triangle" : "sawtooth"; o.frequency.value = 46 * m; v.gain.value = [0.5, 0.42, 0.24][i]; o.connect(v); v.connect(f); o.start(); return [o, m]; }); const crowd = loop("bandpass", 720, 0.8, 0.0001); Object.assign(ground, { os, f, k, crowd }); ground.all.push(crowd.s, ...os.map(([o]) => o)); }
   }
+  /* How much of it is left while the music plays (games/score/). */
+  const UNDER = 0.6;
   return {
     on(kind) { if (!make()) return; const go = () => bed(kind); if (c.state === "running") go(); else c.resume().then(go, () => {}); n = 0; chord = 0; words = 0; },
     /* Lays the way from each sound to the ear while the round counts down, in
@@ -69,7 +71,7 @@ export function createTunes({ level = 0.32, bus = null, chordNow = () => null } 
     /* Called as the round runs, with the shell's bus: it begins the ground a
        moment after the first key, which has enough to do, and lets it sound a little longer each time, so that when
        the frames stop, for a pause or the end, it dies away. */
-    keep(kind) { if (!make()) return; if (!due) due = c.currentTime + 0.3; if (!ground && c.currentTime >= due) bed(kind); if (!ground) return; const t = c.currentTime; if (t - (ground.fed || 0) < 0.2) return; ground.fed = t; const v = ground.g.gain; v.cancelScheduledValues(t); v.setTargetAtTime(1, t, 0.4); v.setTargetAtTime(0.0001, t + 0.6, 0.2); },
+    keep(kind) { if (!make()) return; if (!due) due = c.currentTime + 0.3; if (!ground && c.currentTime >= due) bed(kind); if (!ground) return; const t = c.currentTime; if (t - (ground.fed || 0) < 0.2) return; ground.fed = t; const v = ground.g.gain; v.cancelScheduledValues(t); v.setTargetAtTime(chordNow() === null ? 1 : UNDER, t, 0.4); v.setTargetAtTime(0.0001, t + 0.6, 0.2); },
     cheer(secs = 2.2, much = 1) { if (ready()) claps(secs, much); },
     hold(v) { if (c) (v ? c.suspend() : c.resume()).catch(() => {}); },
     /* the engine, 0 to 1; the people, 0 to 1 */

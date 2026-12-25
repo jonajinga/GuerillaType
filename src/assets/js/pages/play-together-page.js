@@ -18,7 +18,8 @@ import tug from "../together/tug.js";
 import { localRoom } from "../together/local-room.js";
 import { netRoom } from "../together/net-room.js";
 import { GAMES as ROOMS, NO_MORE, SAYS } from "../together/messages.js";
-import { gamePlayer } from "../games/sounds.js";
+import { gamePlayer, GAME_VOLUME } from "../games/sounds.js";
+import { gameMusic, MUSIC_VOLUME } from "../games/score/music.js";
 import { PACE, clampPace, paceOf, paceWeight } from "../games/pace.js";
 import { attachInput } from "../engine/input-capture.js";
 import { plainKey, baseLetter } from "../engine/plain-keys.js";
@@ -278,7 +279,7 @@ $("tg-share").addEventListener("click", async () => {
   if (typeof navigator.share === "function") { try { await navigator.share({ title: "GuerillaType", text: `Play ${game.title} with me on GuerillaType.`, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(url); note("Link copied."); } catch { note("The link could not be copied."); }
 });
-document.addEventListener("visibilitychange", () => { if (info()) net.send({ t: "away", on: document.hidden }); });
+document.addEventListener("visibilitychange", () => { music.hold(document.hidden); if (info()) net.send({ t: "away", on: document.hidden }); });
 for (const id of ["tg-say", "tg-end-say"]) $(id).append(saySomething({ id: `${id}-btn`, onSay: (k) => { if (net) { net.send({ t: "say", k }); said.set(myN(), k); showSaid(myN(), k); setTimeout(() => { said.delete(myN()); showSaid(myN(), null); }, 6000); } } }));
 menuButton($("tg-ask-friend"), $("tg-friends"), { async onOpen() {
   const box = $("tg-friends");
@@ -304,16 +305,27 @@ $("tg-friends").addEventListener("click", async (e) => {
 paintStart();
 
 /* ---- sound ---- */
-const player = gamePlayer({ ...raid.sounds, ...tug.sounds }, prefs);
+const player = gamePlayer({ ...raid.sounds, ...tug.sounds }, prefs), music = gameMusic(prefs);
+/* One switch for the sounds and the music, as on a game's start screen. What it
+   turned off it turns on again, and no more. */
+let turnedOff = null;
+const soundOn = () => player.on || music.on;
 function paintSound() {
   if (!$("tg-sound")) return;
-  $("tg-sound").setAttribute("aria-pressed", String(player.on));
-  $("tg-sound-icon").innerHTML = icon(player.on ? "volume-2" : "volume-x");
+  $("tg-sound").setAttribute("aria-pressed", String(soundOn()));
+  $("tg-sound-icon").innerHTML = icon(soundOn() ? "volume-2" : "volume-x");
 }
 if ($("tg-sound")) $("tg-sound").addEventListener("click", () => {
-  const on = !player.on;
-  updateActive((p) => { p.preferences = { ...(p.preferences || {}), gameSounds: on, ...(on ? { soundMuted: false } : {}) }; return p; });
-  player.set((getActive() || {}).preferences || {});
+  const on = !soundOn(), [s, m] = (on && turnedOff) || [true, true];
+  if (!on) turnedOff = [player.on, music.on];
+  updateActive((p) => {
+    const was = p.preferences || {};
+    /* On with the volume at nothing would still be silence. */
+    p.preferences = { ...was, ...(s ? { gameSounds: on } : {}), ...(m ? { gameMusic: on } : {}), ...(on ? { soundMuted: false } : {}), ...(on && s && was.gameSoundVolume === 0 ? { gameSoundVolume: GAME_VOLUME } : {}), ...(on && m && was.gameMusicVolume === 0 ? { gameMusicVolume: MUSIC_VOLUME } : {}) };
+    return p;
+  });
+  const now = (getActive() || {}).preferences || {};
+  player.set(now); music.set(now);
   paintSound();
 });
 paintSound();
@@ -328,6 +340,7 @@ function say(text) {
 }
 
 /* ---- the round ---- */
+let moodAt = 0, sung = false;
 let state = "start", round = null, room = null, live = null, raf = 0, lastTs = 0, clock = null, right = 0, wrong = 0, ms = 0, W = 0, H = 0, vkbd = false, final = null;
 const costs = [];
 const stage = $("gx-stage");
@@ -347,6 +360,7 @@ const api = {
   get pace() { return pace; }, get width() { return W; }, get height() { return H; }, get gameMs() { return ms; },
   sound: (name, opts) => player.play(name, opts),
   soundBus: () => player.bus(),
+  score: music,
   nextKey(ch) { if (vkbd) highlightNextKey(ch == null ? null : /^[a-z]$/.test(baseLetter(ch)) ? baseLetter(ch) : ch); },
   streak() {},
   end(out) { finish(out); },
@@ -400,12 +414,14 @@ async function begin() {
   $("tg-stats").innerHTML = game.hud.map(([id, l]) => `<div class="gx-stat" data-hud="${id}"><dt class="gx-stat__label">${l}</dt><dd class="gx-stat__value"></dd></div>`).join("");
   paintParty(null);
   layout();
+  moodAt = 0; sung = false;
   right = wrong = ms = 0; clock = activeClock(); final = null; costs.length = 0;
   if (net) begun = info().round;
   room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
   live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n) }) });
   round = live.round;
   round.resize(W, H);
+  music.ready(round.mood ? round.mood().theme : null);
   setRunning(true);
   state = "play";
   say(game.sayStart);
@@ -421,6 +437,12 @@ function loop(ts) {
   lastTs = ts;
   const t0 = performance.now();
   for (let n = 0; dt > 0 && n < 400; n++) { const d = Math.min(50, dt); dt -= d; if (!live.ended) ms += d; /* the end being shown is not play */ /* drawn once, at the last piece */ round.frame(d, ms, dt <= 0); if (state !== "play") return; }
+  /* How the round stands, for its music (games/score/music.js). A round that is
+     decided has its end at once, while the picture still shows it. */
+  if (round.mood && music.on && ts - moodAt > 100) {
+    moodAt = ts; const mood = round.mood();
+    if (mood.over === undefined) music.follow(mood); else if (!sung) sung = music.end(mood.over);
+  }
   const left = room.start - room.now(), n = Math.ceil(left / 1000);
   $("tg-count").hidden = !(n > 0 && n <= 3);
   if (!$("tg-count").hidden && $("tg-count").textContent !== String(n)) { $("tg-count").textContent = String(n); player.play("countdown"); }
@@ -435,9 +457,10 @@ function onChar(raw) {
   for (const c of raw === "—" ? ["-", "-"] : [raw]) {
     if (live.ended) return;
     clock.key(ms); player.key();
+    if (room.now() >= room.start) music.key();      // a key of the countdown begins nothing
     const got = round.key(plainKey(c));
     if (got === "bad") { wrong++; player.play("wrong") || playMistake(); round.paintLine("", true); }
-    else if (got === "ok" || got === "done") { right++; playKey(c); round.paintLine("", false); round.afterKey(); }
+    else if (got === "ok" || got === "done") { right++; playKey(c); round.paintLine("", false); round.afterKey(); if (got === "done") music.word(); }
     if (state !== "play") return;
   }
 }
@@ -475,7 +498,8 @@ function finish({ won = false, quit = false }) {
   setRunning(false);
   document.documentElement.classList.remove("gx-lock");
   $("tg-arena").hidden = true; $("tg-end").hidden = false;
-  if (!quit) player.play(won ? "win" : "lose");
+  /* The music plays its own end, in the place of these. */
+  if (quit) music.stop(); else if (!(sung || music.end(won))) { music.stop(); player.play(won ? "win" : "lose"); }
   const keys = right + wrong, acc = keys ? (right / keys) * 100 : 0, wpm = ms ? right / 5 / (ms / 60000) : 0;
   const save = ((getActive() || {}).preferences || {}).saveResults !== false && right >= 10;
   if (save) {
@@ -529,4 +553,6 @@ window.__ttRaid = {
   get state() { return state; },
   snapshot() { return { state, ms, right, wrong, game: game.id, size, room: final, ...(live ? live.snapshot() : {}) }; },
   frameCosts: () => costs.slice(),
+  music: () => ({ on: music.on, ...(music.state || {}) }),
+  sounds: () => ({ on: player.on, ...player.stats }),
 };

@@ -55,20 +55,35 @@ The shell does the rest.
 | --- | --- | --- | --- |
 | Keep the Fire | How near the nearest creature is, and two logs or fewer | None | One log, or the Elder of the last wave: a heartbeat joins |
 | Boss Battle | The wind-up | The boss's health: a drum at each third | One heart, or the end of the fifth boss |
+| Skyline Guard | The lowest word over a tower that stands | None | The last tower, or the last 20 seconds of a Sprint |
+| Star Shooter | The nearest asteroid | None | The last life, or the last 15 seconds of a Sprint |
+| Catch the Word | The lowest word, or how little of the bar is left | None | The last life, or the last 15 seconds of a round with a clock |
+| Punctuation Storm | The fragment nearest the sea | None | The last lamp, or the last 15 seconds before the storm blows out |
 | Typing Race | The other car within a few letters | None | The last quarter, for whichever car is ahead |
 
 Each lair keeps the chords it has now, with a gait of its own.
+
+**The ground steps back.** A place with a steady sound of its own, a sea or an engine, keeps less of it while the music plays, and all of it where the music does not. `game-music` holds the ground to 5 dB over the music at its calmest.
+
+**In five notes.** The keys of the word games wander over a scale of five notes. Their music's chords use only those five, so that any key agrees with any chord, and neither needs to be told of the other.
+
+**A new best ends brightly**, though the round was lost. Skyline Guard's Classic can end no other way than with every tower down.
+
+## The games played together
+
+`pages/play-together-page.js` owns the music there, as the shell does elsewhere. A round names its theme in `mood()`, since the room draws the order of the bosses and the place. A key of the countdown begins nothing. There is no pause, so a hidden page is what silences it. `npm run together-music` plays them. It also tries a child's place, which keeps the games' music: sound is not on the list of what a child's place goes without.
+
+| Game | Danger | Progress | Last |
+| --- | --- | --- | --- |
+| Boss raid | As Boss Battle | As Boss Battle: the room holds the boss's health, so every seat has the same drums | The person's own last heart, or the end of the fifth boss |
+| Tug of War | How near the water the front of the person's own side stands | The lines closing in: a drum more from the seventh heave, and from the fourteenth | The pull that decides, at one each |
+
+**A beat of its own.** A heave comes every 3.8 seconds. Tug of War's theme has eight beats to a heave, so each heave falls on the first beat of a chord, with the one great drum. The round says in `mood()` when its beat falls next, and the count is set by that as the music comes in from silence, never while it is heard. The music is silent between two pulls, whose beats need not agree. The drum the game had is heard where the music does not play.
 
 ## The other games
 
 | Game | What the music would do |
 | --- | --- |
-| Boss raid | As Boss Battle. The room holds the boss's health, so every seat hears the same drums. |
-| Tug of War | Danger is how near the water our front player stands. Last is the final pull. It has a drum now, and the score's would replace it. |
-| Skyline Guard | Danger is the lowest thing still falling. Last is the last city, or the end of the timed round. |
-| Star Shooter | Danger is the nearest asteroid. Last is the last life. |
-| Catch the Word | Danger is the lowest word. Last is the last life, or the last seconds. |
-| Punctuation Storm | Danger is the lowest fragment. Last is the last shield, or the last seconds before the storm blows out. |
 | Fireworks | None during a show, whose bursts are its music. A ground alone could be tried under the pauses. |
 | Typing Golf, Ciphers, Star by Star, One at a time in any game, and the picture stories | None. They have no clock, and quiet is part of them. |
 

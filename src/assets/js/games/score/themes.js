@@ -30,6 +30,56 @@ const LAIRS = {
   /* The clock of the belfry ticks on this beat. */
   belfry: { bpm: 120, beat: "9 . . . . . . . 6 . . . . . . .", more: ". . . . 7 . . . . . . . 7 . . 4", most: "5 . 3 . 5 . 3 . 5 . 3 . 5 . 3 3" },
 };
+/* Skyline Guard: D minor, in the four chords its keys play (games/sky-sound.js,
+   TABLES), walking. */
+export const CITY = {
+  name: "city", bpm: 104, level: 1.1, push: 0.66, sing: 0.9,
+  chords: [[38, 62, 65, 69, 72, 74], [34, 62, 65, 70, 72, 74], [41, 60, 65, 69, 72, 77], [36, 62, 67, 71, 72, 74]],
+  far: ["1 . . . . . 3 . . . . . 2 . . .", ". . . . 4 . . . . . . . . . . ."],
+  walk: "7 . . . . . . . 5 . . . . . 3 .",
+  pulse: "9 . . 5 . . 7 . 8 . . 5 . . 6 .",
+  bright: ["3 . 4 . 5 . . 4 3 . 4 . 2 . . .", "5 . 4 . 3 . . 4 5 . 3 . 4 . . ."], brush: "5 . 3 2 6 . 3 2 5 . 3 2 6 . 4 3",
+};
+/* Star Shooter: slower and open, over the chords of its glass. */
+export const SPACE = {
+  name: "space", bpm: 84, level: 1.2, push: 0.7, sing: 0.95,
+  chords: [[40, 59, 64, 66, 71, 73], [33, 57, 62, 64, 69, 71], [42, 57, 61, 66, 69, 73], [37, 56, 61, 64, 68, 71]],
+  far: ["5 . . . . . . . . . 3 . . . . .", ". . . . . . 4 . . . . . . . 2 ."],
+  pulse: "9 . . . 6 . 4 . 8 . . . 6 . 4 .",
+  bright: ["2 . 4 . 5 . 4 . 3 . 5 . 4 . 2 .", "3 . 5 . 4 . 2 . 4 . 5 . 3 . . ."], brush: "4 . 2 . 5 . 2 3 4 . 2 . 5 . 3 3",
+};
+/* Catch the Word: an evening in G. The chords use only the five notes the
+   game's keys play (games/catch.js), so that any key agrees with any of them. */
+export const ORCHARD = {
+  name: "orchard", bpm: 92, level: 0.95, push: 0.66, sing: 0.9,
+  chords: [[43, 62, 67, 71, 74, 79], [40, 62, 64, 67, 71, 76], [36, 62, 64, 67, 69, 76], [38, 62, 64, 67, 69, 74]],
+  far: ["1 . . . . . 3 . . . . . . . 4 .", ". . . . 2 . . . . . 5 . . . . ."],
+  walk: "6 . . . . . . . 5 . . . 3 . . .",
+  pulse: "9 . . . 6 . . 4 8 . . . 6 . . .",
+  bright: ["3 . 5 . 4 . 3 . . . 2 . 4 . . .", "5 . 4 . 3 . 2 . . . 3 . 4 . 5 ."], brush: "4 2 5 2 4 2 5 3 4 2 5 2 4 3 5 3",
+};
+/* Punctuation Storm: D minor, rolling, in the five notes of the game's keys
+   (games/storm.js). */
+export const GALE = {
+  name: "gale", bpm: 100, level: 1, push: 0.75, sing: 0.95,
+  chords: [[38, 62, 65, 69, 72, 74], [41, 60, 65, 67, 69, 77], [43, 62, 65, 67, 72, 74], [36, 60, 62, 67, 69, 72]],
+  far: ["5 . . . . . . . . . 3 . . . . .", ". . . . . . . . 4 . . . . . 2 ."],
+  walk: "7 . . 4 . . 6 . . . 4 . . . . .",
+  pulse: "9 . . 5 . . 7 . . 5 . . 7 . 5 .",
+  bright: ["2 . . 3 . . 5 . . 4 . . 3 . 4 .", "5 . . 4 . . 3 . . 4 . . 2 . 3 ."], brush: "5 2 2 4 2 2 6 2 2 4 2 2 5 2 4 3",
+};
+/* Tug of War: eight beats to a heave, which is 3.8 seconds (games/tug-rules.js,
+   BEAT_MS), so that each heave falls on the first beat of a chord. The one great
+   drum is the heave's; the rest walk up to it. The chords are the place's own. */
+const HEAVE = 3.8;
+export const tugTheme = (name, chords) => ({
+  name, bpm: 480 / HEAVE, level: 0.9, push: 0.7, sing: 1.1, chords,
+  far: ["1 . . . . . . . . . . . . . . .", ". . . . . . . . 3 . . . 2 . . ."], pulse: "9 . . . 5 . . . 7 . . . 5 . . .",
+  beat: ["9 . . . . . . . . . . . . . . .", ". . . . . . . . 3 . . . 5 . . ."],
+  more: [". . . . 5 . . . . . . . 5 . . .", ". . . . 5 . . . . . . . 6 . 5 ."],
+  most: ["4 . 3 . 4 . 3 . 4 . 3 . 4 . 3 .", "4 . 3 . 4 . 3 . 5 . 4 . 5 4 5 6"],
+  bright: ["3 . . . 4 . . . 5 . . . 4 . . .", "3 . . . 4 . . . 5 . 4 . 3 . 4 ."],
+});
 export const LAIR_NAMES = Object.keys(LAIRS);
 export const lairTheme = (name, chords) => ({
   name, level: 1, push: 0.7, sing: 1.4, chords, ...LAIRS[name],

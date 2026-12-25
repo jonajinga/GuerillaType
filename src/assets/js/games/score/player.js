@@ -11,6 +11,10 @@
    nothing ever changes speed. Only what is heard runs: a loop that runs in
    silence still costs a slow device its time, and its keys.
 
+   A ROUND WITH A BEAT OF ITS OWN says in mood() how many ms are left until it
+   falls next (`beat`). The loops then begin on it: the count is set by it as the
+   music is let in from silence, and never while it is heard.
+
    A LONG LAST. After SETTLES seconds the last layer sinks by degrees to EASED of
    itself, since a person may hold on for minutes at one heart. It rises again
    whenever danger does.
@@ -31,7 +35,9 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
   let c = null, out = null, deck = null, on = true, held = false, typed = false, timer = 0, first = 0, silent = false;
   let now = { danger: 0, progress: 0, last: false };
   const kept = new Map(), coming = new Map(), log = [];
-  let lastAt = 0;
+  let lastAt = 0, falls = 0;
+  /* One whole loop before the round's next beat, so that the beat begins one. */
+  const setBy = (d) => { if (falls) d.start = c.currentTime + (falls - performance.now()) / 1000 - d.beats * d.beat; };
 
   /* A loudness that knows where it stands, so that a change always starts from
      there. Two ramps can never cross. */
@@ -65,7 +71,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
     if (!deck || deck.name !== want) deck = load(want, kept.get(want));
     if (!deck) return;
     const d = deck, t = c.currentTime + 0.1;
-    d.start = t; silent = false; d.open = false; wake(d, t, 1.6);
+    d.start = t; setBy(d); silent = false; d.open = false; wake(d, t, 1.6);
     if (!timer) timer = setInterval(tick, TICK);
   }
   /* The whole of it, heard and not: silenced, its loops are stopped, and the
@@ -80,7 +86,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
   function tick() {
     const d = deck; if (!d || !d.start) return;
     if (!open()) { sleep(d); return; }
-    if (!d.open) { if (c.currentTime > d.shut) wake(d, next()[0], 0.3); return; }
+    if (!d.open) { if (c.currentTime > d.shut) { setBy(d); wake(d, next()[0], 0.3); } return; }
     const [t, n] = next(), L = d.layers;
     const turn = (k, yes, much = 1, bar = false) => {
       const l = L[k]; if (!l) return;
@@ -117,7 +123,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
       return coming.get(name);
     },
     /* Loads the way out and the loops for the round's first theme. */
-    ready() { typed = false; now = { danger: 0, progress: 0, last: false }; silent = false; if (ending) { try { ending.stop(); } catch { /* it had ended */ } ending = null; } if (deck) { drop(deck, 0.1); deck = null; } log.length = 0; if (lay() && kept.get(want)) deck = load(want, kept.get(want)); ready = true; },
+    ready() { typed = false; falls = 0; now = { danger: 0, progress: 0, last: false }; silent = false; if (ending) { try { ending.stop(); } catch { /* it had ended */ } ending = null; } if (deck) { drop(deck, 0.1); deck = null; } log.length = 0; if (lay() && kept.get(want)) deck = load(want, kept.get(want)); ready = true; },
     key() { if (typed || !ready) return; typed = true; if (first) return; const mine = first = {}; requestAnimationFrame(() => setTimeout(() => { if (first === mine) begin(); }, 30)); },
     /* Another place in the same round. */
     async move(t) {
@@ -128,7 +134,7 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
       deck = load(t.name, kept.get(t.name));
       if (typed) begin();
     },
-    follow(v) { Object.assign(now, v); },
+    follow(v) { Object.assign(now, v); falls = v.beat == null ? 0 : performance.now() + v.beat; },
     word() { if (!playing()) return; setTimeout(() => { if (!playing()) return; const [t, n] = next(0.5), ch = Math.floor((((n / 8) % 4) + 4) % 4), m = kept.get(deck.name).chords[ch]; const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 440 * 2 ** ((m[3 + (Math.floor(n * 2) % 3)] + 12 - 69) / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(deck.all.g); o.start(t); o.stop(t + 0.52); }, 90); },
     chord() { return playing() && c.currentTime >= deck.start ? Math.floor((c.currentTime - deck.start) / deck.beat / 8) % 4 : null; },
     get tones() { const i = this.chord(); return i === null ? null : kept.get(deck.name).chords[i]; },
@@ -141,6 +147,6 @@ export function createPlayer({ bus, compose, quiet = () => false, steps = [0, 1 
     set(v) { on = v; tick(); },
     get on() { return on; },
     stop() { first = 0; ready = false; clearInterval(timer); timer = 0; if (deck) drop(deck, 0.25); deck = null; if (ending) { const e = ending; ending = null; try { e.stop(); } catch { /* it had ended */ } } },
-    get state() { return { ...now, playing: playing(), theme: want, log: log.slice(), layers: deck ? Object.fromEntries(Object.entries(deck.layers).map(([k, l]) => [k, l.on])) : {} }; },
+    get state() { return { ...now, playing: playing(), at: playing() ? (c.currentTime - deck.start) / deck.beat : null, theme: want, log: log.slice(), layers: deck ? Object.fromEntries(Object.entries(deck.layers).map(([k, l]) => [k, l.on])) : {} }; },
   };
 }

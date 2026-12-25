@@ -7,7 +7,8 @@
    seat the game plays has one of the site's characters, in its side's color.
 
    The sound is as in battle.js: where the page says, after the first key,
-   and silent while the round stands still. */
+   and silent while the round stands still. The heave's drum is the music's
+   while that plays (games/score/themes.js), and this one where it does not. */
 import { createTugStage } from "./tug-stage.js";
 import { FORD } from "./ford.js";
 import { CANYON } from "./canyon.js";
@@ -17,14 +18,14 @@ import { figureSvgWith } from "../../og/figure.js";
 import { outfitSvgLoaded } from "../../og/outfit-lazy.js";
 import { parsePicture } from "../../og/picture.js";
 import { ownFigure } from "../own-figure.js";
-import { lineAt, BEAT_MS, WARM, LINE } from "../tug-rules.js";
+import { lineAt, BEAT_MS, WARM, LINE, TUG_PLACES } from "../tug-rules.js";
 
-const PLACES = [[FORD, "ford"], [CANYON, "bridge"], [SNOW, "snow"]];
+const SCENES = { ford: FORD, bridge: CANYON, snow: SNOW };
 const CAST = ["female", "orangutan", "gorilla", "chimpanzee"], BANDS = ["blue", "orange"];
 const LOUD = 0.7, SILENT = new Proxy({}, { get: () => () => {} });
 
 export async function createPull(host, api, { seats, seed }) {
-  const size = seats.length / 2, [place, where] = PLACES[(seed >>> 0) % PLACES.length];
+  const size = seats.length / 2, where = TUG_PLACES[(seed >>> 0) % TUG_PLACES.length], place = SCENES[where];
   const figureFor = (who, band) => (o) => { try { return figureSvgWith(outfitSvgLoaded, { who, band, worn: [], ink: "#0b0f0e", paper: "#f1ead8", seed: "bout", ...o }); } catch { return null; } };
   const mine = await ownFigure(), players = seats.map(({ pic, game }, k) => {
     const p = (!game && pic && parsePicture(pic)) || {}, [who, band] = p.kind === "mark" ? [p.who, p.band] : [CAST[k % CAST.length], BANDS[k < size ? 0 : 1]];
@@ -35,7 +36,7 @@ export async function createPull(host, api, { seats, seed }) {
   let snd = null, making = 0, quiet = 0, still = false, gone = false, played = 0, beatNo = 0, done = 0, was = null, owed = 0;
   const sound = () => { if (snd && api.soundBus && api.soundBus()) { played++; return snd; } return SILENT; };
   /* Made just after the first key has been painted, never in the key itself. */
-  const soon = () => { if (snd || making || gone) return; making = setTimeout(() => { making = 0; const b = !gone && api.soundBus && api.soundBus(); if (b) snd = boutSound(b.c, where, { out: b.out, level: LOUD }); }, 24); };
+  const soon = () => { if (snd || making || gone) return; making = setTimeout(() => { making = 0; const b = !gone && api.soundBus && api.soundBus(); if (b) snd = boutSound(b.c, where, { out: b.out, level: LOUD, chordNow: api.score ? api.score.chord : undefined }); }, 24); };
   function heard() { if (!snd) return; clearTimeout(quiet); if (still) { still = false; snd.set(true); } quiet = setTimeout(() => { still = true; snd.set(false); }, 300); }
   S.onSplash = () => sound().splash();
   /* A long word that wraps takes a line from the stage, for that word alone.
@@ -73,8 +74,9 @@ export async function createPull(host, api, { seats, seed }) {
     wrong() { S.wrong(); S.keyed(); soon(); },
     frame(dt, now, part, last) {
       owed += dt; if (!last) return; heard();
+      if (snd && api.score) snd.under(api.score.chord() !== null);
       const beat = Math.floor(now / BEAT_MS);
-      if (was && was.phase === "pull" && beat !== beatNo) { beatNo = beat; if (beat > 0) { S.beat(); sound().drum(); } }
+      if (was && was.phase === "pull" && beat !== beatNo) { beatNo = beat; if (beat > 0) { S.beat(); if (!api.score || api.score.chord() === null) sound().drum(); } }
       S.grip(part);
       const gap = owed / 1000, n = Math.max(1, Math.ceil(gap / 0.034)); owed = 0;
       for (let i = 0; i < n; i++) S.step(gap / n, i ? 0 : gap);

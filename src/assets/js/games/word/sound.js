@@ -5,6 +5,7 @@
      const s = createSound({ on, level });
      s.start(ground)      the ground, which runs until stop()
      s.set(name, 0..1)    how much of one of the ground's layers is heard
+     s.under(0..1)        how much of the whole ground is, while music plays over it
      s.note(...), s.tap(...)   the two voices the games are written with
 
    On the site the shell's player gives the way out (`bus`, api.soundBus): its
@@ -27,7 +28,8 @@ function reckon() {
 export function createSound({ on = true, level = 0.58, bus: given = null } = {}) {
   RAW ||= reckon();
   let laid = false, dry = false, waiting = null, due = 0, hush = 0, quiet = false, armed = 0;
-  let c = null, bus = null, out = null, air = null, layers = {}, live = 0, noise = null;
+  let c = null, bus = null, out = null, air = null, layers = {}, live = 0, noise = null, back = 1;
+  const much = (l) => Math.max(0.0001, l.peak * (l.now ?? 1) * back);
   function open(early = false) {
     if (given) { const b = given(early); if (!b) return null; if (c === b.c) return c; c = b.c; bus = b.out; airOf(); return c; }
     if (c) return c; c = audioContext(); if (!c) return null;
@@ -59,18 +61,18 @@ export function createSound({ on = true, level = 0.58, bus: given = null } = {})
   function start(ground) {
     waiting = ground; stop(); if (!on || !open()) return; waiting = null; if (c.state === "suspended") c.resume();
     for (const [name, d] of Object.entries(ground)) {
-      const e = c.createGain(), stops = []; e.gain.value = 0.0001; e.gain.setTargetAtTime(d.peak * (d.from ?? 1), c.currentTime, 1.2); e.connect(bus);
+      const e = c.createGain(), stops = []; e.gain.value = 0.0001; e.gain.setTargetAtTime(Math.max(0.0001, d.peak * (d.from ?? 1) * back), c.currentTime, 1.2); e.connect(bus);
       const swell = (param, hz, depth) => { const o = c.createOscillator(), k = c.createGain(); o.frequency.value = hz; k.gain.value = depth; o.connect(k); k.connect(param); o.start(); stops.push(o); };
       if (d.chord) for (const [i, hz] of d.chord.entries()) { const o = c.createOscillator(), k = c.createGain(); o.type = d.wave || "sine"; o.frequency.value = hz; k.gain.value = 0.5; swell(k.gain, 0.05 + i * 0.023, 0.4); o.connect(k); k.connect(e); o.start(); stops.push(o); }
       else { const n = c.createBufferSource(), f = c.createBiquadFilter(), k = c.createGain(); n.buffer = noise; n.loop = true; f.type = d.type || "lowpass"; f.frequency.value = d.hz; f.Q.value = d.q || 0.4; if (d.swell) { k.gain.value = 1 - d.swell[1]; swell(k.gain, d.swell[0], d.swell[1]); if (d.sweep) swell(f.frequency, d.swell[0], d.sweep); } n.connect(f); f.connect(k); k.connect(e); n.start(0, Math.random() * 2); stops.push(n); }
-      layers[name] = { e, stops, peak: d.peak };
+      layers[name] = { e, stops, peak: d.peak, now: d.from };
     }
   }
   function stop(fade = 0.5) { for (const l of Object.values(layers)) { l.e.gain.setTargetAtTime(0.0001, c.currentTime, fade / 3); for (const s of l.stops) s.stop(c.currentTime + fade + 0.1); } layers = {}; clearTimeout(hush); quiet = false; }
   function alive() {
     /* The ground begins a moment after the first key, which has enough to do. */
     if (waiting) { if (!on || !open()) return; if (!due) due = c.currentTime + 0.3; if (c.currentTime < due) return; start(waiting); }
-    if (quiet) { quiet = false; for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(Math.max(0.0001, l.peak * (l.now ?? 1)), c.currentTime, 0.3); }
+    if (quiet) { quiet = false; for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(much(l), c.currentTime, 0.3); }
     const at = performance.now(); if (at - armed < 150 && armed) return; armed = at;
     clearTimeout(hush); hush = setTimeout(() => { quiet = true; armed = 0; for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(0.0001, c.currentTime, 0.08); }, 400);
   }
@@ -88,7 +90,8 @@ export function createSound({ on = true, level = 0.58, bus: given = null } = {})
       try { const q = new OfflineAudioContext(1, 256, c.sampleRate); c = q; bus = q.destination; air = q.createGain(); noise = q.createBuffer(1, 256, q.sampleRate); first(); } catch { /* it is only practice */ }
       [c, bus, air, noise, live] = was; dry = false;
     },
-    note, tap, start, stop, alive, set(name, k, secs = 0.6) { const l = layers[name]; if (!l || (l.now !== undefined && Math.abs(l.now - k) < 0.04)) return; l.now = k; if (!quiet) l.e.gain.setTargetAtTime(Math.max(0.0001, l.peak * k), c.currentTime, secs); },
+    note, tap, start, stop, alive, set(name, k, secs = 0.6) { const l = layers[name]; if (!l || (l.now !== undefined && Math.abs(l.now - k) < 0.04)) return; l.now = k; if (!quiet) l.e.gain.setTargetAtTime(much(l), c.currentTime, secs); },
+    under(k) { if (k === back) return; back = k; if (c && !quiet) for (const l of Object.values(layers)) l.e.gain.setTargetAtTime(much(l), c.currentTime, 0.8); },
     turn(v) { on = v; if (out) out.gain.setTargetAtTime(on ? level : 0, c.currentTime, 0.05); }, get on() { return on; }, get context() { return c; },
   };
 }

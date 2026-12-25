@@ -25,6 +25,7 @@ const ACCOUNTS = site.accounts.enabled;
 export default withPlaceIcons([
   {
     id: "catch",
+    music: true,
     title: "Catch the Word",
     url: "/practice/game/",
     icon: "arrow-down-to-line",
@@ -120,6 +121,7 @@ export default withPlaceIcons([
   },
   {
     id: "storm",
+    music: true,
     title: "Punctuation Storm",
     url: "/practice/storm/",
     icon: "cloud-lightning",
@@ -152,6 +154,7 @@ export default withPlaceIcons([
   },
   {
     id: "stars",
+    music: true,
     title: "Star Shooter",
     url: "/practice/star-shooter/",
     icon: "rocket",
@@ -203,6 +206,7 @@ export default withPlaceIcons([
   },
   {
     id: "skyline",
+    music: true,
     title: "Skyline Guard",
     url: "/practice/guard/",
     icon: "skyline",
