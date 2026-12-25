@@ -12,6 +12,11 @@ export const rgb = (h) => (Array.isArray(h) ? h : [1, 3, 5].map((i) => parseInt(
 export const mix = (a, b, t) => { a = rgb(a); b = rgb(b); return a.map((v, i) => v + (b[i] - v) * t); };
 export const css = (c, a = 1) => `rgba(${c.map((v) => Math.round(Math.max(0, Math.min(255, v)))).join(",")},${a})`;
 
+/* The most dots to a pixel any stage is drawn at (sharp.js, engine.js). It
+   stands here, where every painter already looks, so that a page with a
+   scene and no game asks for no file more. */
+export const MOST = 3;
+
 /* sky top, middle, and low; the haze; what it does to paint; how lit the
    windows are; the stars. */
 export const HOURS = Object.freeze({
