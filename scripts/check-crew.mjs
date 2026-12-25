@@ -371,8 +371,9 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
     watch.disconnect();
     return seen;
   });
-  const lines = (said || []).filter((x) => x.includes("A call on the line"));
-  chk(lines.length === 2 && lines[0] === lines[1] && said.slice(said.indexOf(lines[0]) + 1, said.lastIndexOf(lines[1])).includes("empty"), "a second call with the same words is a new line in an emptied region", JSON.stringify(said));
+  /* Another call may finish between the two, and is spoken too. */
+  const lines = (said || []).filter((x) => x.includes("A call on the line")), twin = lines.find((x, i) => lines.indexOf(x) !== i), at = (said || []).flatMap((x, i) => (x === twin ? [i] : []));
+  chk(at.length === 2 && said.slice(at[0] + 1, at[1]).includes("empty"), "a second call with the same words is a new line in an emptied region", JSON.stringify(said));
   await ctx.close();
 }
 
