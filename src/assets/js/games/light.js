@@ -191,7 +191,8 @@ export default {
         paint(); return "right";
       },
       afterKey() { if (!s.done) api.nextKey(game.want()); },
-      backspace() {},
+      backspace() { if (fix && fix.bad) { fix.bad = false; mend(); } },
+      unslip() { s.bad = false; paint(); },
       enter() { if (fix) return "handled"; if (s.done && left.length && looked > QUIET_S) correct(); else leave(); return "handled"; },
       paintLine() {},
       /* The lines take their room first, and the picture what is left. */

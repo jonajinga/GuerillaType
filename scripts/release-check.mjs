@@ -351,6 +351,9 @@ const BOTH_BUILDS = ["child-settings", "boot-recovery", "keyboard-one-for-one", 
   /* Typing Golf (plans/games.md, G9): the game in both builds, and the
      camp's card only with accounts, against a stand-in service. */
   "typing-golf",
+  /* A slip is put right the same way in every game; the two played
+     together only with accounts. */
+  "game-typing",
   /* The Trading Post (plans/guerrilla-theme.md), as teams and open
      duels are: with accounts against a stand-in service, and without
      them that nothing of it is built or said. */

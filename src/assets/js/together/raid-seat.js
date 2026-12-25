@@ -113,6 +113,8 @@ export function raidSeat({ n, seed, order, now, send, who, tell = () => {} }) {
       tell("rallied", who(f));
       return "done";
     },
+    /* Backspace in a rally takes back the rally's letter. */
+    back(all) { if (!typed) return false; typed = all ? 0 : typed - 1; return true; },
     flush,
     get safeFor() { return sentFor; },
     HEARTS,

@@ -109,7 +109,8 @@ console.log("\n## 1. The rules");
   for (const ch of d.s.words[0].text) d.g.key(ch.toUpperCase());
   const next = d.s.words[1].text[0];
   chk(d.s.gap && d.g.key(next) === "bad" && d.s.ci === 0 && d.s.gap && !d.s.words[1].bad && d.s.volley === 1, "the next word waits for its space: a letter there is a wrong key, and spoils no word", JSON.stringify({ gap: d.s.gap, ci: d.s.ci, volley: d.s.volley }));
-  chk(d.g.key(" ") === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.g.key(" ") === "ok", "a wrong key stands, and nothing types until Backspace takes it out");
+  chk(d.g.key(next) === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.s.err === null, "a wrong key stands, other wrong keys cost nothing, and Backspace takes it out");
+  chk(d.g.key(next) === "bad" && d.g.key(" ") === "ok" && d.s.err === null && !d.s.gap, "the right key after a wrong one goes on");
   chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a capital counts as its letter, and a second space costs nothing");
   const l = plain(), first = l.s.line;
   while (l.s.line === first) word(l);
@@ -259,7 +260,7 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
     chk(m0.sp && !m0.red && m0.all === 1 && x.gap && x.at === 0 && x.word === w.word && m1.sp && m1.red && !y.gap && y.err === null && !m2.sp && !m2.red, "the mark stands on the space, and the word cannot be typed until the space is", JSON.stringify([m0, m1, m2]));
     /* A word of one letter, "a", is done with its one key. */
     const bad = y.word[0].toLowerCase() === "x" ? "v" : "x";
-    await p.keyboard.type(bad + y.word); const z = await snap(p), m3 = await mark();
+    await p.keyboard.type(bad + bad); const z = await snap(p), m3 = await mark();
     await p.keyboard.press("Backspace"); const m4 = await mark(); await p.keyboard.type(y.word[0]); const v = await snap(p);
     chk(z.at === 0 && z.err === bad && m3.text === bad && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4]));
     await p.keyboard.type(y.word.slice(1));
