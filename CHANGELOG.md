@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 950: a race's true speed on its card (2026-12-25)
+
+- Since the cars roll on past the line for 650 ms, the shell reckoned the card's speed over that time too (`gameMs`), while the best and the board used the time of the last key. The race now gives its own time (`typedMs`), as the games with a rest after the typing do. Nothing kept was wrong.
+- The score and the best on the end card are paragraphs, so the site's column width held them 16 px left of the middle at 1440.
+- `games` checks both: the card's speed against the kept one, and every line of the card against its middle. Found by the first look at what is new.
+
 ## Release 949: room for the names in All Hands (2026-12-25)
 
 - A rule that takes the padding from every paragraph in the game (`.gx-crew p`) weighed more than the plates' own, so the leg's name touched both edges of its plate. The rule now weighs less (`:where`), and `check-crew` asks for room at the sides of every plate.

@@ -285,7 +285,7 @@ export default {
         const speed = ms > 0 ? (cursor / 5) / (ms / 60000) : 0;
         raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: name, name: title(name), photo: photo || (won ? road.photo() : null), whose: rec ? rec.name : "", won, quit: !!out.quit };
         return {
-          score: Math.round(speed), won, counts: won, count: words,
+          score: Math.round(speed), won, counts: won, count: words, typedMs: ms,   // the cars roll on past the line, and that is no typing
           title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : `${title(name)} won`,
           rows: [
             ["Result", won ? "Won" : `${pct(cursor)} of the way`],

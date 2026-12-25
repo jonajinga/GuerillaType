@@ -447,6 +447,9 @@ for (const view of VIEWS) {
       const card = await readCard(p);
       const shown = speedOf(bySpeed(g, mode) ? card.score : card.stats.Speed);
       chk(card.right > 0 && Math.abs(shown - roundSpeed(card)) <= 0.011, `C. ${tag}: the card's speed is the right keys over the round's time`, JSON.stringify({ shown, is: +roundSpeed(card).toFixed(3), right: card.right, ms: Math.round(card.ms) }));
+      /* What stands over the buttons stands in the card's middle. */
+      const off = await p.evaluate(() => { const m = (e) => { const r = e.getBoundingClientRect(); return (r.left + r.right) / 2; }, mid = m(document.getElementById("gx-end")); return [...document.querySelectorAll("#gx-end > p")].filter((e) => e.getClientRects().length && Math.abs(m(e) - mid) > 1).map((e) => e.id); });
+      chk(!off.length, `C. ${tag}: every line of the card is centered`, off.join());
       /* The last frame may run past the end by a frame: 50 ms, at the gate's rate. */
       if (SPRINTS[key]) chk(card.ms >= SPRINTS[key] && card.ms <= SPRINTS[key] + 50 * (g.rate || 4) + 1, `C. ${tag}: the Sprint lasts ${SPRINTS[key] / 1000} seconds of the round's time`, Math.round(card.ms));
       if (touch) chk(card.buttons.every((b) => b.top >= 0 && b.bottom <= card.floor && b.left >= 0 && b.right <= 390), `C. ${tag}: Play again, Change mode and All games are on the first screen, clear of the tab bar`, JSON.stringify({ floor: card.floor, buttons: card.buttons }));
@@ -471,6 +474,8 @@ for (const view of VIEWS) {
       chk((c.title === "New personal best") === (m.wins === 1) && card.gold === (m.wins === 1), `C. ${tag}: a first round is headed "New personal best" only when it was won`, JSON.stringify({ title: c.title, wins: m.wins || 0, gold: card.gold }));
       chk(m.rounds === 1 && typeof m.lastPlayedAt === "string" && m.bestCount != null, `E. ${tag}: the round is kept under ${key}`, JSON.stringify(m));
       chk(typeof m.bestAcc === "number" && m.bestAcc > 0 && m.bestAcc <= 100, `E. ${tag}: with its accuracy, the best so far, for Stats`, JSON.stringify(m));
+      /* The cars roll on past the line; the card's speed leaves that out, as the kept one does. */
+      if (g.id === "race" && longPlay) chk(Math.abs(shown - m.highScore) <= 0.51, `E. ${tag}: the card shows the speed that is kept`, JSON.stringify({ shown, kept: m.highScore }));
       if (g.id === "race" && longPlay) chk(m.wins === 1 && m.highScore > 0, `E. ${tag}: a win counts, and its speed is the personal best`, JSON.stringify(m));
       if (g.id === "race" && mode === "pro") chk(!m.highScore && !m.wins, `E. ${tag}: a lost race sets no personal best`, JSON.stringify(m));
       chk((prof.achievements || []).includes("game-first-round"), `E. ${tag}: First round is earned`, JSON.stringify(prof.achievements));
