@@ -155,6 +155,9 @@ console.log("\n## 4. The balance");
   chk(at.every((c) => c.idle <= 0.12), "no leg strands the person: at the pace, at most 12 parts in 100 with nothing to do", at.map((c) => `${c.pace}: ${pct(c.idle)}`).join(", "));
 }
 
+/* PARTS=9,9c runs only those of the browser's parts (5 to 12), for work on
+   one of them; a run for a release names none. */
+const PARTS = (process.env.PARTS || "").split(",").map((x) => x.trim()).filter(Boolean), want = (n) => !PARTS.length || PARTS.includes(n);
 if (!B) { console.log(`\n(no BASE_URL: the browser half is skipped)\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 
 const browser = await chromium.launch();
@@ -233,6 +236,7 @@ const dotsUnder = (p) => p.evaluate(() => {
   return { dots: (s.dots || []).length, hit };
 });
 
+if (want("5")) {
 console.log("\n## 5. The start screen");
 for (const view of [WIDE, PHONE]) {
   const { ctx, p, errors } = await open({ view, start: false });
@@ -242,6 +246,8 @@ for (const view of [WIDE, PHONE]) {
   await ctx.close();
 }
 
+}
+if (want("6")) {
 console.log("\n## 6. A round");
 for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 2, prefs: { outfit: ["head-cap"] } });
@@ -294,6 +300,8 @@ for (const [view, scheme] of [[WIDE, "light"], [PHONE, "dark"]]) {
   await ctx.close();
 }
 
+}
+if (want("7")) {
 console.log("\n## 7. All hands, the live region, and the end of a run");
 for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
@@ -332,6 +340,8 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   await ctx.close();
 }
 
+}
+if (want("8")) {
 console.log("\n## 8. Reduced motion");
 {
   const still = async (reduced) => {
@@ -347,6 +357,8 @@ console.log("\n## 8. Reduced motion");
   chk(!m.same, "with motion on it drifts");
 }
 
+}
+if (want("9")) {
 console.log("\n## 9. A phone with its keyboard up");
 for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"]]) {
   const tag = `${view.width} by ${view.height}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
@@ -384,6 +396,42 @@ for (const view of [PHONE, { width: 360, height: 740 }]) {
   await ctx.close();
 }
 
+}
+if (want("9c")) {
+console.log("\n## 9c. Small phones with a keyboard up: every machine in sight");
+/* A machine that cannot be seen cannot be worked. 360 by 389 and 320 by
+   340 are what a keyboard, the site's own or the phone's, leaves of 360 by
+   640 and 320 by 568. A whole run is played, so that every count of
+   machines a leg has is looked at, with a waiting call and with a note
+   over the machines. Nothing scrolls there. */
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"]]) {
+  const tag = `${width} by ${tall}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4 });
+  const seen = [], counts = new Set(), withWait = new Set(), withNote = new Set();
+  let looks = 0, scrolls = 0, stageMin = 1e9, stageMax = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 240000) {
+    const s = await turn(p, 10);
+    if (!s || s.state !== "play" || s.over) break;
+    if (++looks % 2) continue;
+    const m = await p.evaluate(() => {
+      const box = document.querySelector(".gx-crew__console"), shown = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length && e.textContent.trim() && getComputedStyle(e).visibility !== "hidden");
+      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__mine .gx-crew__hint, .gx-crew__panel .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
+    });
+    counts.add(m.n); if (m.wait) withWait.add(m.n); if (m.note) withNote.add(m.n);
+    if (m.scroll) scrolls++;
+    stageMin = Math.min(stageMin, m.stage); stageMax = Math.max(stageMax, m.stage);
+    seen.push(...(await cut(p)).map((x) => `${m.n} machines${m.wait ? ", a call waiting" : ""}${m.note ? ", a note" : ""}: ${x}`));
+  }
+  const list = (x) => [...x].sort().join(", ");
+  chk([4, 5, 6].every((n) => counts.has(n)) && withWait.size >= 2 && withNote.size >= 1, `${tag}: panels of four, five, and six machines were looked at, with a call waiting and with a note`, `machines ${list(counts)}; waiting with ${list(withWait)}; a note with ${list(withNote)}; ${looks} turns`);
+  chk(!seen.length, `${tag}: no machine and no word is cut off`, [...new Set(seen)].slice(0, 6).join(" | "));
+  chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks`);
+  chk(stageMin >= 56, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
+  chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
+  await ctx.close();
+}
+}
+if (want("9b")) {
 console.log("\n## 9b. A phone with its keyboard up: the whole ship in sight");
 /* The owner, December 25, 2026: "Can't see the air ship in full on
    mobile". Her whole box, balloon, pennants, keel and sack, stands inside
@@ -414,6 +462,8 @@ for (const [width, tall, scheme] of [[360, 400, "dark"], [390, 400, "light"], [4
   await ctx.close();
 }
 
+}
+if (want("10")) {
 console.log("\n## 10. Nothing of the scenery over a window");
 /* The stage draws each moment twice, with and without what stands in front
    of the ship, and counts the points that differ in each window. */
@@ -457,6 +507,8 @@ for (const [view, scheme] of [[KEYS, "dark"], [{ width: 360, height: 460 }, "lig
   await ctx.close();
 }
 
+}
+if (want("11")) {
 console.log("\n## 11. The gates' hook");
 {
   const hook = (driven) => async () => {
@@ -485,6 +537,8 @@ console.log("\n## 11. The gates' hook");
   chk(d.driven === true && d.keys === "hand,look,run,state,tell", "a driven browser is handed the run, its hand, its events and the probe", d.keys);
 }
 
+}
+if (want("12")) {
 console.log("\n## 12. The frame");
 {
   const { ctx, p } = await open({});
@@ -497,6 +551,7 @@ console.log("\n## 12. The frame");
   await ctx.close();
 }
 
+}
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
