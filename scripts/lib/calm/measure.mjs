@@ -337,7 +337,10 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   }
   function take(el, text, isContent) {
     const n = wordsIn(text);
-    if (!n) return;
+    /* The keys a finger types on (the site's keyboard on a phone) are one thing to
+       type with, as a phone's own keyboard is, and not thirty controls and words:
+       check-touch-keyboard holds their size. What stands above them counts. */
+    if (!n || el.closest(".vkbd__keys")) return;
     const px = sizeOf(el);
     /* A key's name on the drawn keyboard fits its cap, however small the
        drawing (the owner, December 23, 2026). The keyboard's own gate,
@@ -511,6 +514,8 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   for (const el of root.querySelectorAll(SELECTOR)) {
     /* In the Tab order but not something to press: a region that scrolls, a group. */
     if (!pressable(el) || inGrid.has(el)) continue;
+    /* The keys to type on are one thing (take, above). */
+    if (el.closest(".vkbd__keys")) continue;
     const own = shownBox(el);
     const more = [...[...(el.labels || [])].map(shownBox).filter(Boolean), ...(own ? stretchOf(el) : [])];
     const parts = own ? [own, ...more] : more;

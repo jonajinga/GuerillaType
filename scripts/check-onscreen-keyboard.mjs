@@ -362,7 +362,7 @@ console.log("B. Phones and tablets");
     const ctx = await touchCtx(w, h);
     const p = await newPage(ctx);
     const firstLine = () => p.evaluate(() => document.querySelector("#tt-text .tt-char").getBoundingClientRect().top + scrollY);
-    await setPrefs(p, { showVirtualKeyboard: false }, { layout: "qwerty" });
+    await setPrefs(p, { showVirtualKeyboard: false, mobileKeyboard: "off" }, { layout: "qwerty" });
     await p.goto(BASE + "/practice/?mode=time&duration=30");
     await ready(p);
     const off = await firstLine();

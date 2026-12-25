@@ -53,7 +53,7 @@ html body.has-vkbd :is(.tt-focus-prompt,.welcome-hint){display:none!important}
 
 /* The card before a lesson with new keys stands first; the keys wait below the
    screen and rise when it is put away. */
-.vkbd{transition:transform .2s var(--ease)}
+.vkbd{transition:transform var(--t-fast) var(--ease)}
 :root[data-motion="off"] .vkbd{transition:none}
 body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
 
@@ -72,6 +72,8 @@ body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
 .vkbd[data-locked] .vkbd__layout .icon,.vkbd[data-locked] .vkbd__tool{visibility:hidden}
 .vkbd[data-locked] .vkbd__list{cursor:default}
 .vkbd__tools{display:inline-flex;align-items:center;gap:var(--space-1)}
+/* Each is 44 px to a finger: 8 of them lie over the edge, in the gap to the page. */
+@media (min-height:501px){.vkbd :is(.vkbd__layout,.vkbd__tool,.vkbd__close){min-height:calc(var(--bar-h) + 8px);margin-top:-8px;padding-top:8px}}
 .vkbd__tool{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:var(--bar-h);padding:0;color:var(--fg-1);background:transparent;border:0;border-radius:var(--radius-sm);cursor:pointer}
 .vkbd__tool .icon{width:1.125rem;height:1.125rem}
 .vkbd__look{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);padding:var(--space-1) var(--space-2) var(--space-2);font-family:var(--font-sans);font-size:.875rem;color:var(--fg-1)}

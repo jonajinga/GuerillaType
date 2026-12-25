@@ -646,6 +646,7 @@ if (header) wireKeys(header, ".section-nav__button, .header-search, .header-pic"
 wireKeys(body, ".btn[data-start-key], .results__btn, .seg__opt, .tabs__btn, .kb-toggle__btn, .contrib-toggle__btn, .lines-switch > a, .mode-bar__opt, .test-bar__btn, .tt-live-end");
 
 if (bar) {
+  doc.documentElement.removeAttribute("data-foot-wait");
   const keyLeft = wireKeys(bar, ".tab-bar__tab", true);
   /* 1. A text field, text area or select has focus: gone the moment
         someone taps the text, the search box or a form, before the

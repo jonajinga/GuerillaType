@@ -600,7 +600,9 @@ addEventListener("pageswap",function(e){var t=e.viewTransition;if(!t)return;q(t)
 {% include "partials/nav/tab-bar.njk" %}
 {% include "partials/nav/child-play.njk" %}
 {#- The header and the bar are whole: they show from here (release 435). -#}
-<script>document.documentElement.removeAttribute("data-shell-wait")</script>
+<script>document.documentElement.removeAttribute("data-shell-wait"){% if preloadPractice %};document.documentElement.setAttribute("data-foot-wait",""){% endif %}</script>
+{#- On the typing page the bar waits on: a phone's stands on the site's keys, and
+    the stage's own script says where (practice/typing-shell.njk). -#}
 {#- The header's height, measured here, while the page holds little more
     than the header, rather than by main.js once the whole page is in: a
     variable set on <html> then restyles every element, which took a

@@ -397,7 +397,7 @@ html[data-you] .you-disc{
   /* Where the site's own keys are up from the first paint, the typing page, the
      bar stands on them until a run begins (plans/touch-keyboard.md): the way to
      the rest of the site, and the keys never move. */
-  html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar{bottom:calc(var(--vkbd-h, 240px) + 4px);padding:3px 4px 5px;border-radius:14px;box-shadow:none}
+  html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar{bottom:calc(var(--vkbd-h, 257px) + 4px);padding:3px 4px 5px;border-radius:14px;box-shadow:none}
   html:not([data-results-up],[data-read-mode]) body.has-vkbd .tab-bar__tab{min-height:44px;padding:0}
   /* Room for the bar, so nothing is ever behind it, and focus is never
      hidden under it (WCAG 2.4.11). Kept while it steps aside, so the
@@ -875,7 +875,7 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
    removes data-shell-wait (layouts/base.njk). The header's own band
    shows from the first frame. */
 html[data-shell-wait] .site-header__inner,
-html[data-shell-wait] .tab-bar{visibility:hidden}
+html:is([data-shell-wait],[data-foot-wait]) .tab-bar{visibility:hidden}
 
 /* Larger letters on a phone: a browser set to half as large again or more
    (at 24 px letters a phone's 390 px are 16rem wide; the narrowest phone

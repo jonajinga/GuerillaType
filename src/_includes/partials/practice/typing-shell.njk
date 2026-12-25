@@ -105,6 +105,9 @@
          it away, and the text moved up by its height. */
       try{
         var ft = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {};
+        /* The site's keys are up from the first paint (tk, below), and what
+           stands over them keeps to their room before it is drawn. */
+        if (ft.tk === 1 || (ft.tk === undefined && touch)) document.body.classList.add("has-vkbd");
         if (ft.h) document.body.classList.add("is-hide-ui", "is-hide-toolbar");
         else if (ft.b) document.body.classList.add("is-hide-toolbar");
       }catch(e3){}
@@ -932,6 +935,7 @@
             if (back) back.hidden = false;
           }
         } catch (e0) {}
+        d.documentElement.removeAttribute("data-foot-wait");
         var set = window.__ttSetup;
         if (!set) return;
         var saved = {};
