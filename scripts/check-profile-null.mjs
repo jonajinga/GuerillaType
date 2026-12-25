@@ -311,6 +311,9 @@ console.log("\n## G. Census: who reads the raw storage key");
     /* Since release 309: a book's page writes the way back to it for
        the test (tt:book-first) only when saved data exists; it asks
        whether the key is there and never reads the profile. */
+    /* Since release 956: whether a run was ever finished, looked for in
+       the kept text itself, which is never parsed. */
+    "src/_includes/partials/announcement.njk",
     "src/_includes/partials/book-reader.njk",
     "src/_includes/partials/practice/typing-shell.njk",
     /* Since 8 November: the background sound follows a change made in

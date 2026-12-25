@@ -84,6 +84,11 @@ if (carried.length) {
       const a = b.querySelector("[data-announce-link]");
       return { text: b.querySelector("[data-announce-text]").textContent, href: a.hidden ? "" : a.getAttribute("href"), above: r.bottom <= hd.top + 1, close: [Math.round(c.width), Math.round(c.height)], sideways: document.documentElement.scrollWidth > innerWidth };
     });
+    chk((await look()) === null, `${w} px: nobody sees it before a first finished run`);
+    const count = (n) => p.evaluate((n) => { const all = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); const one = all[0] || { id: "p1", name: "Guest", sessions: [] }; one.lifetime = { ...(one.lifetime || {}), sessions: n }; localStorage.setItem("tt:profiles", JSON.stringify([one])); localStorage.setItem("tt:active-profile", JSON.stringify(one.id)); }, n);
+    await count(0); await p.reload({ waitUntil: "load" });
+    chk((await look()) === null, `${w} px: nor with a profile that has none`);
+    await count(1); await p.reload({ waitUntil: "load" });
     const a = await look();
     chk(!!a && a.text === first.text && a.href === (first.href || "") && a.above && a.close[0] >= 44 && a.close[1] >= 44 && !a.sideways,
       `${w} px: on its first day the line shows above the header, with its link and a 44 px Close`, JSON.stringify(a));

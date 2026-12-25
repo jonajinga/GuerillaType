@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 956: the test comes first (2026-12-25)
+
+- The owner's yes to the quality review's question: no announcement is shown until a run has been finished in this browser, so the first thing a newcomer meets is the test. It is read from the kept text before the first paint, so nothing moves.
+
 ## Release 955: a beginner's first result (2026-12-25)
 
 - From the quality review. A first result under 25 wpm or 90% accuracy kept Next test filled and set Start the lessons among the quiet ones. Until a lesson has been passed, a first result now fills Start the lessons; Next test stands beside it, still on Enter, and Share goes to the line below.
