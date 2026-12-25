@@ -30,6 +30,7 @@ import { applyCursorLook, cursorLook, rendererCursor, watchCursorInks } from "..
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { createEmulator } from "../engine/layout-emulation.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
 import { writePreference } from "../util/pref-write.js";
 import { icon } from "../util/icons.js";
 import { lastPage } from "../story/last-page.js";
@@ -189,8 +190,9 @@ function play(from) {
   place();
   mendSaid = -1;
   mendNow();
-  if (prefs().mobileKeyboard === true) {
-    mountVirtualKeyboard({ layout: (getActive() || {}).settings?.layout || "qwerty", needed: linesOf(story).join(""), input });
+  const needed = linesOf(story).join(""), tapped = siteKeyboard("text") && layoutToTap((getActive() || {}).settings?.layout || "qwerty", needed);
+  if (tapped) {
+    mountVirtualKeyboard({ layout: tapped, needed, input, look: touchLook(), onLook: keepLook, onClose: usePhones });
     highlightNextKey(player.engine.targetArr[0]);
   }
   scrollTo(0, 0);

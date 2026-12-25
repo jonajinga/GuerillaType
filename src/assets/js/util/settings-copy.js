@@ -1722,16 +1722,20 @@ const KEYBOARD = {
       controls: {
         "pref-physicalKeyboard": {
           label: "This device has a physical keyboard",
-          hint: "On a phone or tablet the site waits for a tap on the text before a run, to bring up the phone's keyboard. Turn this on if you type on a physical keyboard here, and each run takes your keys at once.",
+          hint: "A phone or tablet waits for a tap on the text, to bring up its keyboard. Turn this on if you type on a physical one here.",
           guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-mobileKeyboard": {
           label: "Typing keyboard",
-          shortLabel: "Type on it by touch",
-          hint: "Tap the keys of the site's own keyboard, in the layout chosen above, instead of your phone's or tablet's keyboard: practice Dvorak, Colemak or a language yours lacks. Hold a key for its accented letters. Close, above its keys, brings your own keyboard back. It starts off, on a computer too.",
+          hint: "Where a phone or tablet has the site's own keys to tap, in the layout above, in place of its keyboard.",
           guide: "keyboard-settings",
           oldNames: [],
+          choices: [
+            { value: "auto", label: "In games" },
+            { value: "on", label: "Everywhere" },
+            { value: "off", label: "Never" },
+          ],
         },
       },
     },

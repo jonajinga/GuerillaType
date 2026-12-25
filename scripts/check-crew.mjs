@@ -22,7 +22,7 @@
         end card after a run made and a run lost, and what the profile
         keeps.
      8. Reduced motion: nothing drifts.
-     9. A phone with its keyboard up: two calls and a count, nothing cut,
+     9. A phone with its keyboard up, its own and the site's: two calls and a count, nothing cut,
         and the typing dots clear of the chips at the top.
     10. The frame: under 4 ms of the game's own work at the 95th percentile.
 
@@ -164,7 +164,10 @@ const browser = await chromium.launch();
 const WIDE = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 }, KEYS = { width: 390, height: 480 };
 const snap = (p) => p.evaluate(() => (window.__ttGame ? window.__ttGame.snapshot() : null));
 async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, start = true, prefs = null } = {}) {
+  /* A short window stands for a phone whose own keyboard has taken its room, so
+     the site's is closed there; the site's comes up in the whole of the screen. */
   const mobile = view.width < 640;
+  if (mobile && view.height < 560) prefs = { mobileKeyboard: "off", ...prefs };
   const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
   const p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
@@ -192,15 +195,25 @@ async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, 
 const rate = (p, r) => p.evaluate((x) => { window.__ttGameRate = x; }, r);
 /* One step of play from what the page tells: all hands, a control on the
    panel that is wanted, or else the order. */
+/* On the site's keyboard a finger types, with Shift before a capital: keys from a
+   real one put it away. */
+const tapped = async (p, t) => {
+  const tap = async (q) => { const at = await p.evaluate((x) => { const k = document.querySelector(x), r = k && k.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; }, `#tt-vkbd ${q}`); if (at) await p.touchscreen.tap(...at); };
+  for (const ch of t) {
+    if (ch === "\n") { await tap(".vkbd__key--return"); continue; }
+    if (ch !== ch.toLowerCase()) await tap('[data-action="shift"]');
+    await tap(`[data-k="${ch}"]`);
+  }
+};
 async function turn(p, n = 60) {
   const s = await snap(p);
   if (!s || s.state !== "play" || s.over || s.rest > 0) { await p.waitForTimeout(30); return s; }
-  const type = (t) => p.keyboard.type(t.slice(0, n));
+  const type = (t) => (p.taps ? tapped(p, t.slice(0, n)) : p.keyboard.type(t.slice(0, n)));
   if (s.hands && !s.hands.landed) { await type(s.hands.word.slice(s.hands.typed)); return s; }
   const found = [...s.panel.filter((c) => c.rung >= 0 && c.rung !== c.at).map((c) => ({ name: c.name, setting: c.rung })), ...own(s), ...read(s, true)];
   if (s.target?.kind === "control") {
     const c = s.panel.find((x) => x.name === s.target.name), g = found.find((x) => x.name === c.name);
-    if (!g) await p.keyboard.press("Enter"); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
+    if (!g) await (p.taps ? tapped(p, "\n") : p.keyboard.press("Enter")); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
     return s;
   }
   if (s.target?.kind === "order") { if (s.order) await type(s.order.text.slice(s.order.typed)); return s; }
@@ -307,6 +320,9 @@ if (want("7")) {
 console.log("\n## 7. All hands, the live region, and the end of a run");
 for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   const tag = String(view.width), { ctx, p, errors } = await open({ view, scheme, rate: 6 });
+  /* The calls the crew finished, by their own numbers: two orders in a row can
+     have the same words (4 runs in 400), and each is spoken. */
+  await p.evaluate(() => { const ids = window.__gtCalls = new Set(), look = () => { for (const o of window.__ttCrew?.run?.orders || []) if (o.called && o.caller !== 0) ids.add(o.id); requestAnimationFrame(look); }; look(); });
   const h = await until(p, (x) => x.hands && !x.hands.landed, 120000, 12);
   const band = h && await p.evaluate(() => ({ shown: !document.querySelector(".gx-crew__hands").hidden, cry: document.querySelector(".gx-crew__cry").textContent, seats: document.querySelectorAll(".gx-crew__seats li").length }));
   chk(band && band.shown && band.seats === 4 && /All hands/.test(band.cry), `${tag}: all hands is called, with a place for each seat`, JSON.stringify(band));
@@ -319,12 +335,11 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   }
   const end = await until(p, (x) => x.state === "end" || x.over, 240000, 14);
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 30000 }).catch(() => {});
-  const e = await p.evaluate(() => ({ done: window.__gtDone, live: window.__gtLive.slice(), title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
+  const e = await p.evaluate(() => ({ done: window.__gtDone, live: window.__gtLive.slice(), finished: window.__gtCalls.size, title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
   const calls = e.live.filter((t) => t.includes("A call on the line")).flatMap((t) => t.match(/A call on the line for anyone: [^.]*\./g) || []);
   const whole = calls.every((t) => /: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
-  const twice = calls.filter((t, i) => i && calls[i - 1] === t);
   const odd = calls.filter((t) => !/: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
-  chk(calls.length >= 5 && whole && !twice.length && !e.live.some((t) => t.includes(GONE)), `${tag}: a finished call is spoken once and whole`, `${calls.length} calls; ${[...odd, ...twice, ...calls].slice(0, 3).join(" ")}`);
+  chk(calls.length >= 5 && whole && calls.length <= e.finished && !e.live.some((t) => t.includes(GONE)), `${tag}: a finished call is spoken once and whole`, `${calls.length} spoken, ${e.finished} finished; ${[...odd, ...calls].slice(0, 3).join(" ")}`);
   /* None is left unsaid. The end's own line takes the place of what was
      still waiting to be said, so the last one or two may be missing, and the count is read
      every 80 ms, so it may be one behind. */
@@ -343,6 +358,28 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 90000 });
   const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, note: document.getElementById("gx-end-note").textContent }));
   chk(e.title === LINES.end.down, "left alone, the ship settles in the treetops", JSON.stringify(e));
+  await ctx.close();
+}
+
+{
+  /* Two calls in a row with the same words: the region is emptied and a new
+     line written, or a screen reader would say nothing the second time. */
+  const { ctx, p } = await open({ view: PHONE, rate: 2 });
+  await p.waitForFunction(() => window.__ttCrew.run.orders.some((o) => o.called && o.caller !== 0), null, { timeout: 60000, polling: "raf" }).catch(() => {});
+  await rate(p, 0.01);
+  await p.waitForTimeout(600);
+  const said = await p.evaluate(async () => {
+    const { run, tell } = window.__ttCrew, order = run.orders.find((o) => o.called && o.caller !== 0), region = document.getElementById("gx-live"), seen = [];
+    if (!order) return null;
+    const watch = new MutationObserver((list) => { for (const m of list) { if (m.removedNodes.length && !region.textContent) seen.push("empty"); for (const n of m.addedNodes) if (n.textContent.trim()) seen.push(n.textContent); } });
+    watch.observe(region, { childList: true, subtree: true });
+    for (let i = 0; i < 2; i++) { tell("call-done", { order, clean: true }); await new Promise((r) => setTimeout(r, 600)); }
+    watch.disconnect();
+    return seen;
+  });
+  /* Another call may finish between the two, and is spoken too. */
+  const lines = (said || []).filter((x) => x.includes("A call on the line")), twin = lines.find((x, i) => lines.indexOf(x) !== i), at = (said || []).flatMap((x, i) => (x === twin ? [i] : []));
+  chk(at.length === 2 && said.slice(at[0] + 1, at[1]).includes("empty"), "a second call with the same words is a new line in an emptied region", JSON.stringify(said));
   await ctx.close();
 }
 
@@ -366,8 +403,9 @@ console.log("\n## 8. Reduced motion");
 }
 if (want("9")) {
 console.log("\n## 9. A phone with its keyboard up");
-for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"]]) {
-  const tag = `${view.width} by ${view.height}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
+for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "dark"], [{ width: 390, height: 664 }, "light"]]) {
+  const own = view.height < 560, tag = `${view.width} by ${view.height}, ${own ? "the phone's keyboard" : "the site's"}`, { ctx, p, errors } = await open({ view, scheme, rate: 4 });
+  p.taps = !own;
   const seen = [], most = { calls: 0, more: 0 }, under = [];
   let looks = 0, dotted = 0;
   const t0 = Date.now();
@@ -383,6 +421,7 @@ for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "da
     under.push(...d.hit);
     if (most.more > 2 && s.leg >= 2) break;
   }
+  chk(await p.evaluate(() => { const k = document.getElementById("tt-vkbd"); return !!k && !k.hidden; }) === !own, `${tag}: it is the one that is up, to the end`);
   chk(most.calls <= 2 && most.more > 0, `${tag}: at most two calls, and the rest as a count`, JSON.stringify(most));
   chk(looks > 30 && !seen.length, `${tag}: no text or machine is cut off`, [...new Set(seen)].slice(0, 5).join(" | "));
   /* A plate holds its words away from its edges. */
@@ -392,7 +431,7 @@ for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "da
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
-for (const view of [PHONE, { width: 360, height: 740 }]) {
+for (const view of [PHONE, { width: 360, height: 740 }, { width: 440, height: 956 }]) {
   const { ctx, p } = await open({ view, rate: 6 });
   await until(p, (x) => x.panel.length >= 5 && x.waiting.length >= 1, 150000, 14);
   await rate(p, 0.01);
@@ -409,9 +448,11 @@ console.log("\n## 9c. Small phones with a keyboard up: every machine in sight");
    340 are what a keyboard, the site's own or the phone's, leaves of 360 by
    640 and 320 by 568. A whole run is played, so that every count of
    machines a leg has is looked at, with a waiting call and with a note
-   over the machines. Nothing scrolls there. */
-for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"]]) {
+   over the machines, and once on the site's own keys in the whole of 320 by
+   568. Nothing scrolls there. */
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [320, 568, "light"]]) {
   const tag = `${width} by ${tall}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4 });
+  p.taps = tall >= 560;
   const seen = [], counts = new Set(), withWait = new Set(), withNote = new Set();
   let looks = 0, scrolls = 0, stageMin = 1e9, stageMax = 0;
   const worst = {};

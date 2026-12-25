@@ -38,7 +38,7 @@ Daily's dispatch changes at midnight UTC. Only your first round of each day's di
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). The keyboard's Return key shows the hidden letter at the cursor, for no points. The question mark reads the word at the cursor aloud, on any keyboard that has one. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
+Type on the site's own keyboard, which comes up with the round. Close, above its keys, brings your phone's own. The keyboard's Return key shows the hidden letter at the cursor, for no points. The question mark reads the word at the cursor aloud, on any keyboard that has one. The Pause button at the start of the bar above the round pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
 Type on your keyboard. <kbd>Enter</kbd> shows the hidden letter at the cursor, for no points, and <kbd>?</kbd> reads the word at the cursor aloud. <kbd>Backspace</kbd> does nothing, since a wrong key moves nothing. <kbd>Escape</kbd> pauses, and so does leaving the window.

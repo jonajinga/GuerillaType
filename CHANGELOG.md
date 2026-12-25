@@ -2,6 +2,21 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 980: the site's keyboard comes up first in the games (2026-12-25)
+
+- `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.
+- The keys are no longer drawn again at each Shift. A browser loses a finger whose key is taken out of the page, and a second thumb's letter went with it.
+- `mobileKeyboard` is "auto", "on", or "off" (`util/pref-write.js`). The false every profile was made with reads as "auto", which `keyboards/touch-choice.js` turns into the site's keyboard in the games on a touch screen. Settings shows a list in place of the switch, with the same id.
+- The caps' colors change at once. Their fades were painted at every frame on the thread the next letter waits for, and doubled the wait on a phone slowed four times.
+- Arabic, Persian, Urdu, and Hebrew had an empty letter layer, since a letter was told by its capital. A layout's one or two letters from the number row have keys where a row has room.
+- The owner, December 25, 2026, after trying it: "typing on landing feels right, keep it"; on its size, "Have the default size of the keyboard and keys be close me to this", with a picture of their own phone's; and "yes, put the artisan key on enter". A row is 54 px, a cap 43, on a phone held upright. Every choice of the workbench shows on the keys or stands in `CANNOT` (`scripts/check-touch-keyboard.mjs`) with its reason.
+- Each letter carries the time of its touch. Touches a stalled page held back were timed as if typed at once.
+- The typing page asks for the keyboard only when a run is tapped on it (`putKeys` in `keyboards/touch-choice.js`), so a computer's test never loads it.
+- A real keyboard's first key puts the site's keys away, which in a round had the whole stage drawn again: a race stood still for 1.6 s on a phone slowed four times. In a game they now go at the next pause or round (`still` in `engine/virtual-keyboard.js`). The gate `race-road` found it.
+- A game goes by its phone layout for a raised keyboard up to 700 px of stage with the site's keys up (560 without), so All Hands shows five and six machines whole on the tallest phones too.
+- In Keep the Fire the three cards of a rest are set tighter at 360 px and under, where the third was cut off with a keyboard up. In Typing Golf the picture of the last hole stays inside its card when the stage is wide and short.
+- Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
+
 ## Release 979: bodies stand whole in their frames (2026-12-25)
 
 - Two faults in the bodies of release 973, found on the live site by the session that looks at what is new.
