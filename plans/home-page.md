@@ -463,6 +463,19 @@ Not proven: a real phone, Safari, Firefox, and the worker's memory.
 - Mended with it, from the live first screen: Enter after a line is Next test wherever the focus is; "Tap to type" stands in the middle on a tablet; the cable car's line runs out of the picture. The village's own cable is being mended the same way on another branch; when it is joined, the welcome's copy goes and the four stills are drawn again.
 - Not proven: a real phone, Safari, Firefox, a real screen reader.
 
+### W4 as built (December 25, 2026)
+
+- Play a game, Race a friend, and For a child open as the first three rooms do. Without accounts the fifth door is Type a story, since a race needs a rival's place. The game is the village at night, with a rocket for each word. The story and the child's room are the site's own picture stories, and the gate reads their lines against the stories' data.
+- The race is Typing Race's own road, cars, and drivers (`games/course/road.js`), painted in a worker as the village is, so no key waits on it. The person's car goes by each right letter and the rival's at a steady 40 wpm. With motion off the cars step at each word. The room rests three seconds after the last key, so it has no pause button.
+- The race and the story are fetched when their door is first pressed: the race 21 files, 213 KB (83 compressed); a story 4 files, 99 KB (17 compressed); the game nothing more. At rest the page loads what it did at W3.
+- No word was added to the interface (14,170 strings with accounts). No rule was bent. Layout shift is 0 in every room.
+- The keyboard room failed its key time in the first full run and passed only on a retry, which is not a pass. Two causes were found. A key every 150 ms is nine frames to the millisecond, so a run's keys all fell at one point of the frame and one unchanged room read from 10 to 26 ms; the gate now paces its timed keys 130 to 170 ms apart, seeded, with the limits (26 and 50 ms) and the tries unchanged. And marking the key typed cost that room a frame on the slowed phone, so a touch screen marks only the key wanted; a computer marks both, as before.
+- After that, five runs in five passed on the first try in each build. Key to the second frame on the slowed phone, the range of the runs' medians and the worst key, without and with accounts: first line 9.8 to 11.7 and 32.0, 9.9 to 12.7 and 33.5 ms; keys 12.1 to 13.5 and 31.9, 11.1 to 12.2 and 30.6; speed 13.7 to 17.1 and 33.2, 15.2 to 16.7 and 31.0; book 10.6 to 12.9 and 27.5, 10.7 to 13.0 and 31.0; game 11.7 to 14.6 and 31.4, 10.4 to 14.3 and 31.2; story 11.7 to 13.7 and 33.4; race 10.2 to 11.8 and 31.6; child 10.4 to 14.2 and 33.9, 10.4 to 13.6 and 33.4.
+- The welcome's own copy of the cable is gone, the village draws its own, and the four stills are drawn again. In the stills the sled's halfway place is now behind a pine, so little of it shows; the place is the village's, not the welcome's.
+- The gate `welcome` has 223 lines without accounts and 243 with, parts A to AE.
+- To come with the race's own branch: the rival drives on when it is in first, and the person's car still crosses the line (`rivalHome`, `arrive`); the four lines the welcome added to the road are carried there.
+- Not proven: a real phone, Safari, Firefox, a real screen reader. The slowed phone slows the page's thread and probably not a worker.
+
 ### The site's own on-screen keyboard (the owner, December 25, 2026)
 
 The site's own on-screen keyboard is to come up first on phones in every mode; another branch builds it. The welcome's line will use it too, and must not load it before the first tap is answered. The way is agreed with that work after its first release. Until then the welcome keeps the phone's own keyboard.
