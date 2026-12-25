@@ -137,7 +137,7 @@ b1:ridge:mhkkf:ash:-:broad:proud
 - The kind is not in it. It is the character of the picture's own id (`m:head:grin:teal:orangutan`), so the two can never disagree.
 - Clothing is not in it. A garment is an item, and what is worn stays where it is today, in the list of what is worn.
 
-**Without an account** it is `preferences.body` in the browser, beside `preferences.picture` and `preferences.outfit`. Nothing checks it, since nobody else sees it. With nothing stored, a person is the gorilla in Oak, in ink, ready: today's figure.
+**Without an account** it is `preferences.body` in the browser, beside `preferences.picture` and `preferences.outfit`. Nothing checks it, since nobody else sees it. With nothing stored, a person's whole figure is their own kind in Oak, in that kind's own coat, ready. For the gorilla that is today's figure. For another character it is that kind's own body, where today it is the gorilla's body in another color; this takes effect in each place in the release that brings bodies there (the coordinating session, December 25, 2026). The picture's code and the head never change.
 
 **With an account** it is one column beside the picture, carried in the public summary, so that a race, a profile, and a camp can draw another person whole.
 
@@ -220,7 +220,7 @@ A browser's cost on a slowed phone is in section 15, with what it means for game
 
 A picture's name today is its character, face, and bandana. A body adds short whole sentences, each from one list, never a sentence built from pieces:
 
-> Orangutan, grinning, teal bandana. Oak build. Chestnut coat. Arms folded.
+> Gorilla, grinning, teal bandana. Oak build. Chestnut coat. Proud.
 
 - A build is said by its name, "Oak build". No sentence describes a body's size.
 - Sliders are not said. They are fine tuning, and a spoken list of five numbers tells nobody anything.
@@ -255,19 +255,20 @@ A child's place has no boards, strangers, friends, chat, sharing, or giving, and
 
 ## 11. The releases, in order
 
-Each is small, whole, and safe to stop after. The coordinating session gives the numbers.
+Each is small, whole, and safe to stop after. The coordinating session gives the numbers, and set this order on December 25, 2026, so that the making is whole early and the games come soon.
 
-| | What ships | A visitor sees | Gates |
+| | What ships | A visitor sees | Before it ships |
 |---|---|---|---|
-| 1 | **Choose a build.** The rig in `lib/og/`, the record, the six builds for all six kinds, the maker's first two steps on the picture page, the whole body on your own You page and in the Shop's trying-on. `art/STANDARD.md`, section 3, takes the second tone, with the owner's words | A body of their own, at once | `figure` for each build, `pictures`, `you-picture`, `calm`, `words`, `voice`, `screen-reader`, a new gate that pins each body |
-| 2 | **Seen by others.** The column, the public summary, the service's checks, the whole body on the public profile and the results card; the privacy page's line | Their body where others see it | `public-profile`, `sync-e2e`, the privacy page's gate, both builds |
-| 3 | **Games from the front.** The record through `figure.js` in Boss Battle, Skyline Guard, Catch the Word, Punctuation Storm, Ciphers, and Keep the Fire | Their body in six games | `games`, each game's frame check, `typing-perf` |
-| 4 | **The side body.** Tug of War, Typing Golf, Typing Race, the lanes of a live race, a true side body in Keep the Fire; the party in Boss raid in their own builds | Their body pulling, driving, swinging | The same, and `figure` for the side poses |
-| 5 | **The camp at the foot of the page** takes the body, with its session | Their own body by the fire | `footer` |
-| 6 | **Coats, a second color, hair, and the kinds' own choices** | Color of their own | The art gate's contrast on four grounds, `theme-grid` |
-| 7 | **The sliders and the stances** | The fine shaping | `figure` at the far ends |
-| 8 | **Clothing** in the Shop, Your items, and Trades, after its own board of portraits | Garments to earn and wear | `shop-art`, `depot-fit`, `one-button` |
+| 1 | **Choose a build.** The body in `lib/og/`, the record, the six builds for all six kinds, the maker's first two steps on the picture page, the whole body on a person's own pages. `art/STANDARD.md`, section 3, takes the second tone, with the owner's words | A body of their own, at once | Contrast of every worn thing on Ink and on the orangutan's hair, measured |
+| 2 | **Coats, a second color, hair, the kinds' own choices, the sliders, and the stances.** One record and nearly no bytes; split in two if the gates make it large. CLAUDE.md and `docs/rules.md` say that a coat is a measured pair and other colors stay as they are | The making, whole | Every worn thing on every coat, in both themes, with an outline where one fails |
+| 3 | **Games from the front,** through `lib/og/figure.js` | Their body in six games | Each game's frame check, with poses kept as pictures |
+| 4 | **Seen by others.** The column, the public summary, the service's checks, the public profile and the results card; the privacy page's line | Their body where others see it | Both builds, the privacy page's gate |
+| 5 | **The side body.** The rope, the swing, the seat at the wheel, the lanes of a race | Their body pulling, driving, swinging | Standing upright from the side, Boulder against Oak, and the orangutan going on its fists, drawn again |
+| 6 | **The camp at the foot of the page,** with its session | Their own body by the fire | `footer` |
+| 7 | **Clothing,** after its own board of portraits | Garments to earn and wear | `shop-art`, `depot-fit`, `one-button` |
 | Later | The head's own choices for each kind; a whole body on a profile's link preview | | |
+
+The maker replaces choices the picture page has now, where it can, so that the page's calm and its count of words go down or stay. A ceiling is raised only after it is measured and the coordinating session has seen the number.
 
 Release 1 alone is something a visitor would be glad of: a body they chose, on their own page.
 
@@ -279,19 +280,21 @@ Four steps, named, with pictures in place of every other word: **Character** (si
 
 Each choice shows at once on a large figure and in two places where it will appear: a results card and a lane of a race. One filled button, to save.
 
-## 13. Questions for the owner
+## 13. The questions, and how they were decided
 
-Each with a reason and the answer recommended.
+The owner approved the work and its plans on December 25, 2026: "I APPROVE ALL GORILLA BODY WORK AND PLANS". The coordinating session then decided these in the owner's place, on the same day.
 
-1. **The names of the builds.** Oak, Cedar, Reed, Boulder, Sapling, Ridge. *Recommended: keep them.* They are no words for a body, they translate, and the coordinating session found them good.
-2. **Coats: measured pairs, or any color.** CLAUDE.md says an avatar may take any color; December 13 chose measured palettes. *Recommended: measured pairs for coats, all free,* since a coat lies under the face and beside everything worn. CLAUDE.md is reworded in the release that ships coats.
-3. **Colors of clothing.** *Recommended: each garment in a few colors of its own, as items are today,* and December 13's colors sold in the Shop left as it was decided, to be planned with that shelf.
-4. **The second tone on the other pictures.** The owner allowed it for a person's own character. *Recommended: the head stays in two values for now,* so that a body with form sits under a flat head only until the heads are drawn again in release "later".
-5. **Five sliders, or none.** They add five words and a third step. *Recommended: ship the six builds first and the sliders in release 7,* and drop them if the builds prove enough.
-6. **The head's own choices** (a chimpanzee's face and ears, cheek pads, a gorilla's crown). *Recommended: yes, later,* as its own release with its own board, because every hat and face piece must be fitted again.
-7. **A silver back on the female gorillas.** The animal has none. *Recommended: do not offer it,* and say nothing of it on the page.
-8. **Which stance others see.** *Recommended: the one chosen, on the profile and the results card; in a game the game's own action.*
-9. **A whole body on the profile's link preview.** *Recommended: wait,* as December 13 did for a picture there.
+1. **The names of the builds.** Kept: Oak, Cedar, Reed, Boulder, Sapling, Ridge.
+2. **Coats.** Measured pairs, all free. CLAUDE.md and `docs/rules.md` are reworded in the release that ships coats: a coat is a measured pair, and other colors stay as they are.
+3. **Colors of clothing.** Each garment in a few colors of its own, as items are today.
+4. **The second tone on the head.** The head stays in two values for now.
+5. **The sliders.** They ship, and are not to be dropped: the owner asked for shaping.
+6. **The head's own choices.** Yes, later, with a board of their own.
+7. **A silver back on the female gorillas.** Not offered, and nothing said of it.
+8. **Which stance others see.** The one chosen, on the profile and the results card; in a game, the game's own action.
+9. **A whole body on the profile's link preview.** Wait.
+
+No fact that section 2 lists as not found is said anywhere on the site.
 
 ## 14. What is weak, and what is not measured
 
@@ -302,7 +305,7 @@ Said plainly, so that nobody takes a board for more than it is:
 - Not measured: contrast of worn things and of clothing on each coat. Whether a garment's own cloth leaves the box was not measured either; only what is worn over it was.
 - Five facts about the animals were not found at the sources that could be read (section 2).
 
-## 15. The releases, smallest first, with what each costs
+## 15. What each release costs
 
 Measured December 25, 2026, in a headless browser set to a phone's screen with the processor slowed four times, as the games' standard asks. Bytes are the module as served, compressed. Times are medians of fifteen.
 
@@ -321,11 +324,13 @@ Loading the modules took 9 ms once they had arrived.
 
 The three scenes on the board write their figures again as markup while they move. On that slowed phone they ran at a median of 117 to 133 ms a frame, about eight frames a second. That is the board's way, and it is too slow for a game. It proves what `lib/og/figure.js` already says: **a game draws each pose once into memory before play and lays that picture down each frame.** A cycle of 24 poses costs about a quarter of a second of drawing before a round begins, off the path of any key, and nothing of it after. The first release that moves a body carries a frame check of its own, and its measure is the game's, not the board's.
 
-### The releases
+### The releases, by what they add
+
+The order they ship in is section 11's. The rows below keep the names.
 
 | | Release | Sent to a browser | When it is paid | The service stores | A visitor's old picture |
 |---|---|---|---|---|---|
-| 1 | Choose a build, seen on your own pages | 19 KB (the front body and the figure's markup), and 8 KB for the maker on the picture page alone | Only on a page that shows a body, when that part is near; about 9 ms for one body | Nothing new | Unchanged; with no body chosen he is Oak, in ink, ready, which is today's figure |
+| 1 | Choose a build, seen on your own pages | 19 KB (the front body and the figure's markup), and 8 KB for the maker on the picture page alone | Only on a page that shows a body, when that part is near; about 9 ms for one body | Nothing new | Unchanged; with no body chosen a whole figure is the person's own kind in Oak, ready |
 | 2 | Seen by others | Nothing more | The same | One short text column beside the picture, at most 64 characters, empty for everyone at first; the public summary and a race's list of people grow by that much a person | Unchanged |
 | 3 | Games from the front | Nothing more; the games load the body as they load the figure today | Before a round, once a pose | Nothing more | Unchanged |
 | 4 | The side body | 10.5 KB more, in the games and lanes that use it | Before a round | Nothing more | Unchanged |
@@ -336,6 +341,6 @@ The three scenes on the board write their figures again as markup while they mov
 
 ### What an old picture code becomes
 
-Nothing changes in it, ever. `m:head:grin:teal` and `m:head:grin:teal:orangutan` mean what they always meant, and a picture that is a background or a book's cover stays that. The body is a second value beside it. A person who never chooses one has no body value at all, and is drawn as today. A picture with the cut `whole` stays the mark as it walks, where a picture is shown as a picture; the body is what stands in a game, on the profile's large figure, and wherever section 5 says a whole body goes.
+Nothing changes in it, ever. `m:head:grin:teal` and `m:head:grin:teal:orangutan` mean what they always meant, and a picture that is a background or a book's cover stays that. The body is a second value beside it. A person who never chooses one has no body value at all: their picture and their head are drawn as today, and a whole figure of theirs is their own kind in Oak, in each place from the release that brings bodies there. A picture with the cut `whole` stays the mark as it walks, where a picture is shown as a picture; the body is what stands in a game, on the profile's large figure, and wherever section 5 says a whole body goes.
 
 A browser that used the site before keeps working: it has no `preferences.body`, and nothing reads one that is missing as anything but the plain body.
