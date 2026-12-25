@@ -155,6 +155,11 @@ const site = {
   data: {
     origin: dataOrigin(),
     get v() { return dataVersion(); },
+    /* Whether the heads' pictures for link previews are on the data host
+       (lib/og/head-picture.js; scripts/head-pictures.mjs draws them and
+       r2-sync sends them). Said by the build that knows: GT_HEAD_PICTURES=1.
+       Unset, a public profile's preview shows the site's card. */
+    heads: process.env.GT_HEAD_PICTURES === "1",
   },
 };
 
