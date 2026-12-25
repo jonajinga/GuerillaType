@@ -1214,9 +1214,17 @@ async function browserHalf() {
       await setHidden(pA, false);
       await pA.goto(`${BASE}/practice/`, { waitUntil: "load" });
       await awayRoom(pA, pG, "#tt-lr-race-now");
+      /* The press is seen leaving the page and is stopped there. The
+         service keeps its choice of recordings for visitors for five
+         minutes, an empty one too, and no run is kept yet at this point of
+         the gate: let through, this press would leave the visitor's own
+         Race now, checked further down, with nothing to race. */
+      const stopSolo = (route) => (route.request().method() === "POST" && !/\/(guest|run)$/.test(route.request().url()) ? route.abort() : route.continue());
+      await pG.route(/\/live\//, stopSolo);
       const solo = pG.waitForRequest((r) => r.method() === "POST" && /\/live\//.test(r.url()) && !/\/(guest|run)$/.test(r.url()), { timeout: 20000 }).then(() => true, () => false);
       await pG.click("#tt-lr-race-now");
       chk(await solo, "and signed out it does the same", pG.url());
+      await pG.unroute(/\/live\//, stopSolo);
       await setHidden(pA, false);
       await pA.goto(`${BASE}/practice/`, { waitUntil: "load" });
     }
