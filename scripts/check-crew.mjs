@@ -352,6 +352,27 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   await ctx.close();
 }
 
+{
+  /* Two calls in a row with the same words: the region is emptied and a new
+     line written, or a screen reader would say nothing the second time. */
+  const { ctx, p } = await open({ view: PHONE, rate: 2 });
+  await p.waitForFunction(() => window.__ttCrew.run.orders.some((o) => o.called && o.caller !== 0), null, { timeout: 60000, polling: "raf" }).catch(() => {});
+  await rate(p, 0.01);
+  await p.waitForTimeout(600);
+  const said = await p.evaluate(async () => {
+    const { run, tell } = window.__ttCrew, order = run.orders.find((o) => o.called && o.caller !== 0), region = document.getElementById("gx-live"), seen = [];
+    if (!order) return null;
+    const watch = new MutationObserver((list) => { for (const m of list) { if (m.removedNodes.length && !region.textContent) seen.push("empty"); for (const n of m.addedNodes) if (n.textContent.trim()) seen.push(n.textContent); } });
+    watch.observe(region, { childList: true, subtree: true });
+    for (let i = 0; i < 2; i++) { tell("call-done", { order, clean: true }); await new Promise((r) => setTimeout(r, 600)); }
+    watch.disconnect();
+    return seen;
+  });
+  const lines = (said || []).filter((x) => x.includes("A call on the line"));
+  chk(lines.length === 2 && lines[0] === lines[1] && said.slice(said.indexOf(lines[0]) + 1, said.lastIndexOf(lines[1])).includes("empty"), "a second call with the same words is a new line in an emptied region", JSON.stringify(said));
+  await ctx.close();
+}
+
 }
 if (want("8")) {
 console.log("\n## 8. Reduced motion");
