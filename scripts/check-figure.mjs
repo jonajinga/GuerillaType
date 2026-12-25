@@ -132,5 +132,62 @@ console.log("\n## 7. Pulling");
   chk(still, "pulling is a side's whole figure: from the front, or as a head and shoulders, it is the figure as it was");
 }
 
+console.log("\n## 8. With no frame, the figure as it was");
+{
+  /* Every figure drawn without a frame is pinned as it stood before the
+     frame came (scripts/lib/figure-pins.json), with the ids a head makes
+     afresh on each call set aside. FIGURE_PINS_WRITE=1 writes the file; it
+     is written only when a change to today's figures is meant. */
+  const { createHash } = await import("node:crypto"), fs = await import("node:fs");
+  const plain = (svg) => svg.replace(/id="[^"]*"/g, "").replace(/url\(#[^)]*\)/g, "").replace(/href="#[^"]*"/g, "");
+  const file = join(ROOT, "scripts/lib/figure-pins.json"), now = {};
+  for (const who of CHARACTERS.map((c) => c.id)) for (const view of FIGURE_VIEWS) for (const pose of FIGURE_POSES) for (const turn of TURNS) for (const crop of CROPS) for (const worn of [[], ["head-cap", "back-rucksack", "neck-tags"]]) for (const lean of pose === "pull" && view === "side" && crop === "whole" ? [0, 20, MOST_LEAN] : [0]) {
+    const f = fig({ who, view, pose, turn, crop, worn, lean, lit: "#ffb45e" });
+    now[[who, view, pose, turn, crop, worn.length, lean].join(" ")] = createHash("sha256").update(plain(f.svg) + JSON.stringify([f.box, f.points])).digest("hex").slice(0, 16);
+  }
+  if (process.env.FIGURE_PINS_WRITE === "1") { fs.writeFileSync(file, JSON.stringify(now, null, 0).replace(/","/g, '",\n"') + "\n"); console.log("  wrote scripts/lib/figure-pins.json"); }
+  const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}, moved = Object.keys(now).filter((k) => kept[k] !== now[k]);
+  chk(Object.keys(kept).length === Object.keys(now).length && !moved.length, `every figure with no frame draws as it was pinned (${Object.keys(now).length})`, moved.slice(0, 5).join("; "));
+  const bare = fig({ view: "front", body: false, frame: "b1:boulder:kkkkk:moss:-:-:proud" }), bust = fig({ view: "front", crop: "bust", frame: "" }), side = fig({ view: "side", frame: "" }), back = fig({ view: "back", frame: "" });
+  chk(!/data-frame/.test(bare.svg) && plain(bare.svg) === plain(fig({ view: "front", body: false }).svg) && !/data-frame/.test(bust.svg + side.svg + back.svg) && fig({ view: "front", frame: null }).grow === undefined, "with a frame given, the head alone is the head alone still, and a bust, a side, and a back are as they were");
+}
+
+console.log("\n## 9. A person's own body, in its frame");
+{
+  /* The frame is one box for every body, so a game never reads the body:
+     the feet stand on one spot, the box is the same, and everything drawn,
+     with the tallest things worn, lies inside it. Looked at as pictures. */
+  const { BUILD_IDS, KINDS, STANCE3, SLIDERS } = await import(at("lib/og/body.js")), { bodyId } = await import(at("lib/og/body-record.js")), { FRAME_BOX, FRAME_GROW } = await import(at("lib/og/figure.js"));
+  const names = Object.keys(SLIDERS), shapes = [{}, Object.fromEntries(names.map((n) => [n, -1])), Object.fromEntries(names.map((n) => [n, 1])), { height: 1 }, { shoulders: 1 }, { belly: 1 }, { arms: 1 }];
+  const TALL = ["head-jungle", "back-antenna-pennant", "back-batwings", "flag-quills"].filter((i) => DEPOT_ART[i]);
+  const jobs = [], odd = [];
+  for (const who of Object.keys(KINDS)) for (const b of BUILD_IDS) for (const st of Object.keys(STANCE3)) for (const sh of shapes) for (const pose of ["sit", "throw"]) for (const turn of pose === "throw" ? TURNS : ["right"]) {
+    const frame = bodyId({ build: b, stance: st, shape: sh, hair: "shaggy", own: KINDS[who].hair ? "longest" : "" });
+    const f = fig({ who, view: "front", pose, turn, frame, worn: TALL, size: 160 });
+    if (f.box.join() !== FRAME_BOX.join() || f.points.feet.join() !== "0,0" || f.grow !== FRAME_GROW || !/ data-frame=""/.test(f.svg)) odd.push(`${who} ${b} ${st} ${pose} ${turn}`);
+    const [x, y, w, h] = f.box, inside = (p) => p[0] >= x && p[0] <= x + w && p[1] >= y && p[1] <= y + h;
+    if (!inside(f.points.head) || !inside(f.points.hand)) odd.push(`${who} ${b} ${st} ${pose} ${turn}: a point outside the frame`);
+    jobs.push({ k: `${who} ${b} ${st} ${pose} ${turn} ${Object.keys(sh).join("") || "plain"}`, svg: f.svg });
+  }
+  chk(!odd.length, `every body has the one frame, its feet on the one spot, and its points inside (${jobs.length})`, odd.slice(0, 4).join("; "));
+  const mirror = fig({ view: "front", pose: "throw", turn: "left", frame: "" }), right = fig({ view: "front", pose: "throw", frame: "" });
+  chk(mirror.points.hand[0] === -right.points.hand[0] && mirror.points.hand[1] === right.points.hand[1] && mirror.points.head[0] === -right.points.head[0], "turned left, the body and its points are mirrored about the feet");
+  const browser = await chromium.launch(), page = await browser.newPage();
+  const look = (list) => page.evaluate(async (list) => {
+    const out = [];
+    for (const j of list) {
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(j.svg); });
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height, on = (x, y) => d[(y * w + x) * 4 + 3] > 60; let n = 0;
+      for (let x = 0; x < w; x++) { if (on(x, 0) || on(x, h - 1)) n++; } for (let y = 0; y < h; y++) { if (on(0, y) || on(w - 1, y)) n++; }
+      if (n) out.push(`${j.k} (${n})`);
+    }
+    return out;
+  }, list);
+  const cut = []; for (let i = 0; i < jobs.length; i += 150) cut.push(...(await look(jobs.slice(i, i + 150))));
+  await browser.close();
+  chk(!cut.length, "nothing drawn, with the tallest things worn, touches the edge of the frame", `${cut.length}: ${cut.slice(0, 5).join("; ")}`);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
