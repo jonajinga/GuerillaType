@@ -10,7 +10,7 @@ You can also start one from [Race](/race/), under Compete: **Make a race** opens
 
 ### The lobby
 
-You see who is in the seats, with a check beside each person who is ready, and the link, with **Share** and **Copy link**. When both of you press **Ready**, the text appears dimmed and a countdown runs for five seconds. Your keys wait until it ends. The person who made the duel also has **Type it now**, which leaves the lobby and types the duel as a recording.
+You see who is in the seats, and the link, with **Share** or **Copy link**. Nobody presses anything to begin: when the second racer sits, the text appears dimmed and a countdown runs for five seconds. Your keys wait until it ends. The person who made the duel also has **Race now**, which leaves the lobby for a race against recordings, and **Type it now**, which types the duel as a recording.
 
 ### The race
 

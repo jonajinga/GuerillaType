@@ -460,6 +460,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   function pressStart() {
     const m = meSeat();
     if (!m || !S.client || !canStart()) return;
+    /* Start is the maker's own Ready too, and the room does not echo it
+       back: a maker who held the race counts as racing from here. */
+    S.holding = false;
+    if (!m.ready) S.seats.set(S.me, { ...m, ready: true });
     S.client.start();
     S.readyFocus = true;
   }
@@ -2147,7 +2151,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     keys(true);
     S.phase = "countdown";
     const secs = Math.max(1, Math.round((goAt() - Date.now()) / 1000));
-    say(group() ? `The race starts in ${secs} seconds.` : `Both ready. The race starts in ${secs} seconds.`);
+    say(`The race starts in ${secs} seconds.`);
     if (group() && engine.renderer) {
       /* The first other cursor is the page's pace cursor (ghost); the rest
          are made here, each on its own racer's positions. */
