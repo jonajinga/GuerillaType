@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 974: the games, in play (2026-12-25)
+
+- The owner, of the games page: "it would be cool to have GIFs play/playable for each game", and, of the trial, "Yes all 16 same size and moving". Each of the sixteen tiles is now a picture of its game with five seconds of real play, all of one size, in the order they had. The icons go from this page and stay on every other. Four to a row on a computer and two on a tablet or a phone. A phone's are square and taken in a square window, where each game wraps its own words, so they can be read.
+- `npm run game-loops` plays each game in a small window with the page's clock held, a frame at a time, and makes a still (WebP) and a silent loop (H.264, which every browser the site serves can play). A name holds a hash of its bytes. Its words come from a seed (`scripts/lib/game-loops.mjs`), the same each time, and are read against the site's word filter and a short list beside it.
+- One loop at a time, asked for only as it is about to play (`pages/games-loops.js`): under the pointer or the keyboard's focus on a computer, and in the row nearest the middle on a phone, where each of the two plays once, one and then the other, and rests, since what moves by itself for more than five seconds must have a way to stop it (WCAG 2.2.2). None with motion off, with reduced motion, or with the data saver on.
+- The loops are on the data host with the backgrounds (`lib/data-origin.js`); the stills stay on the site. They go up with `npm run r2-sync` before the push. The service worker lets a loop through, since a video comes in parts.
+- Tug of War stands for Play together, played by its drawing board. The trial is in `notes/boards/games-moving/`.
+- The gate `games-tiles` holds the files, the flashes, and the page.
+
 ## Release 973: shape, coat, and stance (2026-12-25)
 
 - The second release of `plans/gorilla-body.md`. The sheet that chose a build now makes the whole body, in three tabs: Build, Shape, and Look. Nothing was added to the page itself, so its calm ceilings stand as they were.
