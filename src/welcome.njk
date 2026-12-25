@@ -1,0 +1,278 @@
+---
+layout: layouts/base.njk
+typed: true
+title: "Welcome"
+description: "Type a line, see your speed, and choose where to go next: lessons, tests, books, or games, all free."
+pageSlug: "welcome"
+permalink: "/welcome/"
+noindex: true
+eleventyExcludeFromCollections: true
+noGift: true
+hideBreadcrumbs: true
+---
+{# The welcome: the page meant to greet a newcomer (plans/home-page.md,
+   sections 11 and 12). It is built here in small releases, at an address
+   nothing links to, that is out of the site map and not indexed, until the
+   owner replaces the front page with it. The front page is not touched.
+
+   This is the first release (W1), the first screen, still: the village as
+   a picture, one line for a newcomer, a line of words that answers the
+   first key, the result, and six pictured links. Nothing here needs a
+   script but the typing: with scripts off the words, the picture, and the
+   links are all in the page.
+
+   The site's engine is not loaded. The small script under the words marks
+   the letters and times the line, and it runs as the page is parsed, so a
+   key pressed at the first paint is typed. A line typed here is not kept
+   as a run yet. The gate is npm run welcome (scripts/check-welcome.mjs). #}
+<h1 class="sr-only">GuerillaType</h1>
+
+<div class="welcome-first">
+{#- The picture is on the first screen and still lazy, so that it is asked
+    for once the page has a layout: the stylesheet and the words come first,
+    on a slow phone too. With scripts off a browser loads it at once. -#}
+<picture class="welcome-scene">
+  <source media="(max-width:767.98px)" srcset="/assets/img/welcome/still-narrow.webp?v={{ cssVersion }}" width="780" height="574">
+  <img src="/assets/img/welcome/still-wide.webp?v={{ cssVersion }}" width="1600" height="440" decoding="async" fetchpriority="low" loading="lazy" alt="A village in snow">
+</picture>
+
+<p class="welcome-lead">Type this. Everything here is free.</p>
+
+{#- The words, the result, and the lines still to come share one box, each
+    laid out from the first paint, so the box is as tall as the tallest and
+    nothing under it ever moves. Each sentence is true of this page as it is
+    in this release: the village does not answer the typing yet. -#}
+<div class="welcome-type" id="welcome-type">
+  <div class="welcome-box" id="welcome-box">
+    <p class="welcome-words" id="welcome-words" translate="no" data-calm-content>snow lies on every roof in the village while you type this line</p>
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-line>the first key you press starts the clock and the last one stops it</p>
+    <p class="welcome-words welcome-words--next" translate="no" data-calm-content data-line>six pictures under this line each lead to something else to type</p>
+    {#- The id is the games' own for a field that types: search's "/" and the
+        shortcuts know it by that (layouts/base.njk, shortcuts.js), so "/"
+        still opens search here until a line is begun. Hidden until the
+        script below can answer it. -#}
+    <input class="welcome-field" id="game-input" type="text" hidden
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+           inputmode="text" enterkeyhint="done"
+           aria-label="Typing input" aria-describedby="welcome-words" aria-autocomplete="none"
+           data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
+    <div class="welcome-result" id="welcome-result">
+      <p class="welcome-figures"><span id="welcome-speed"></span> <span><span id="welcome-accuracy"></span> accuracy</span></p>
+      <button type="button" class="btn btn--primary" id="welcome-again" data-start-key>Next test</button>
+    </div>
+  </div>
+  <p class="welcome-hint" id="welcome-hint" aria-hidden="true">Tap to type</p>
+</div>
+<p class="sr-only" id="welcome-status" role="status"></p>
+<p class="sr-only" id="welcome-wanted" aria-live="polite"></p>
+<script>{% minscript %}
+(function () {
+  var d = document, root = d.documentElement;
+  var $ = function (id) { return d.getElementById("welcome-" + id); };
+  var box = $("box"), words = $("words"), field = d.getElementById("game-input"), again = $("again"), status = $("status"), wanted = $("wanted");
+
+  /* A touch device or one with a keyboard. This is a copy of the inline
+     test in partials/practice/typing-shell.njk (which is itself a copy of
+     practice-boot.js's isMobileLike()): the hardware guess, then the
+     "This device has a physical keyboard" preference. Change them
+     together. data-tap-hint is its mark too: this phone has not begun a
+     line yet (tt:tapped). */
+  var touch = false;
+  try {
+    var ua = (navigator.userAgent || "").toLowerCase();
+    if (window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches) touch = true;
+    if (!touch && /iphone|ipad|ipod|android|mobile/.test(ua)) touch = true;
+    if (!touch && /macintosh/.test(ua) && navigator.maxTouchPoints > 1) touch = true;
+    if (touch && (localStorage.getItem("tt:profiles") || "").indexOf('"physicalKeyboard":true') !== -1) {
+      var ps = JSON.parse(localStorage.getItem("tt:profiles")) || [], id = JSON.parse(localStorage.getItem("tt:active-profile") || "null"), p = null;
+      for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].id === id) p = ps[i];
+      p = p || ps[0];
+      if (p && p.preferences && p.preferences.physicalKeyboard === true) touch = false;
+    }
+    if (touch) root.setAttribute("data-touch", "true");
+    if (touch && !localStorage.getItem("tt:tapped")) root.setAttribute("data-tap-hint", "");
+  } catch (e) {}
+
+  var lines = [words.textContent], more = d.querySelectorAll("[data-line]"), line = 0;
+  for (var n = 0; n < more.length; n++) lines.push(more[n].textContent);
+
+  /* state: "ready", with the first letter up as a key; "going"; "done". */
+  var state = "ready", going = false, chars, spans, at, keys, wrong, t0, held = 0, seen = "", quiet = 0, said = 0;
+
+  function draw(text) {
+    chars = Array.from(text); spans = []; at = keys = wrong = t0 = 0; state = "ready"; seen = field.value = "";
+    /* A screen reader is given the line whole; the letters are for the eye. */
+    var whole = d.createElement("span"), shown = d.createElement("span"), word = null;
+    whole.className = "sr-only"; whole.textContent = text;
+    shown.setAttribute("aria-hidden", "true");
+    chars.forEach(function (c) {
+      var s = d.createElement("span");
+      s.className = "welcome-ch";
+      s.textContent = c;
+      if (c === " ") { word = null; s.className += " is-space"; shown.appendChild(s); }
+      else {
+        if (!word) { word = d.createElement("span"); word.className = "welcome-word"; shown.appendChild(word); }
+        word.appendChild(s);
+      }
+      spans.push(s);
+    });
+    words.textContent = "";
+    words.appendChild(whole);
+    words.appendChild(shown);
+    words.setAttribute("data-key-up", "");
+    spans[0].classList.add("is-next");
+  }
+
+  /* While a line is typed the page is marked as every run marks it
+     (util/run-state.js): the links fade, and "/" is a letter. It comes
+     back after three seconds with no key, on Escape, and at the end. */
+  function rest() {
+    clearTimeout(quiet);
+    if (going) { going = false; d.body.removeAttribute("data-running"); }
+  }
+  function awake() {
+    clearTimeout(quiet);
+    quiet = setTimeout(rest, 3000);
+    if (!going) { going = true; d.body.setAttribute("data-running", ""); }
+  }
+
+  /* One key. Nothing here but marking letters: no size or place is read. */
+  function press(k) {
+    if (state === "done") return;
+    if (k === "Backspace") {
+      if (!at) return;
+      awake();
+      if (at < spans.length) spans[at].classList.remove("is-next");
+      at--;
+      spans[at].classList.remove("is-right", "is-wrong");
+      spans[at].classList.add("is-next");
+      return;
+    }
+    if (state === "ready") {
+      if (k === " ") return;
+      state = "going"; t0 = performance.now();
+      words.removeAttribute("data-key-up");
+      tapped();
+    }
+    awake();
+    var right = k === chars[at];
+    keys++;
+    spans[at].classList.remove("is-next");
+    spans[at].classList.add(right ? "is-right" : "is-wrong");
+    if (!right) { wrong++; say(chars[at]); }
+    at++;
+    if (at < spans.length) spans[at].classList.add("is-next");
+    else finish(performance.now());
+  }
+  /* The letter wanted, for a screen reader, once a second at most. */
+  function say(c) {
+    var now = performance.now();
+    if (now - said < 1000) return;
+    said = now;
+    setTimeout(function () { wanted.textContent = ""; setTimeout(function () { wanted.textContent = c === " " ? "space" : c; }, 50); }, 0);
+  }
+  function tapped() {
+    if (!root.hasAttribute("data-tap-hint")) return;
+    root.removeAttribute("data-tap-hint");
+    try { localStorage.setItem("tt:tapped", "1"); } catch (e) {}
+  }
+
+  /* The site's own way to write a speed and an accuracy
+     (util/speed-unit.js, util/number-look.js), which every page has
+     loaded by the time its scripts are in. Until then a line is written
+     by the head's __gtSpeed, in the person's unit too. */
+  var write = null;
+  addEventListener("load", function () {
+    Promise.all([import("/assets/js/util/speed-unit.js?v={{ cssVersion }}"), import("/assets/js/util/number-look.js?v={{ cssVersion }}")]).then(function (m) {
+      write = function (w, a) { return [m[0].speedText(w, m[0].speedUnit()), m[1].shownAccuracy(a, m[0].speedPlaces() > 0)]; };
+    }).catch(function () {});
+  });
+
+  function finish(end) {
+    var w = chars.length / 5 / ((end - t0) / 60000), a = 100 * (keys - wrong) / keys;
+    var f = write ? write(w, a) : [window.__gtSpeed(w), String(Math.floor(a + 1e-6))];
+    state = "done"; held = end + 1000;
+    rest();
+    $("speed").textContent = f[0];
+    $("accuracy").textContent = f[1] + "%";
+    status.textContent = f[0] + ", " + f[1] + "% accuracy";
+    box.setAttribute("data-done", "");
+    if (d.activeElement !== field) focus();
+  }
+  function next() {
+    line = (line + 1) % lines.length;
+    /* The field takes the focus before the button goes, so it is never lost. */
+    focus();
+    box.removeAttribute("data-done");
+    status.textContent = "";
+    held = 0;
+    draw(lines[line]);
+  }
+  function focus() { try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); } }
+
+  /* For one second after a line ends no key does anything, so somebody who
+     types on past the end neither scrolls the page nor presses the button.
+     Tab, Escape, and a key with Ctrl or Command still work. */
+  function hold(e) {
+    if (state !== "done" || e.ctrlKey || e.metaKey || e.altKey || e.key === "Tab" || e.key === "Escape") return;
+    if (performance.now() < held || (e.repeat && e.key === " ")) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+  addEventListener("keydown", hold, true);
+  addEventListener("keyup", hold, true);
+
+  /* Somewhere else has the keys: a field, a menu, a window, the camp's line. */
+  function elsewhere(a) {
+    if (!a || a === d.body || a === root) return !!d.querySelector("dialog[open]");
+    return a.isContentEditable || !!a.closest('input,textarea,select,dialog,[role="menu"],[role="listbox"],.site-footer');
+  }
+  d.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    var k = e.key || "", mine = e.target === field, a = d.activeElement;
+    if (!mine && elsewhere(a)) return;
+    if (k === "Escape") { rest(); return; }
+    if (k.length !== 1 && k !== "Backspace") return;
+    /* "/" is search's, and "?" the list of shortcuts, on their own terms. */
+    if (window.__gtSlashSearch && (window.__gtSlashSearch(e) || (k === "?" && !mine && !going && !window.__gtSlashSearch.off()))) return;
+    if (state === "done") { if (mine) e.preventDefault(); return; }
+    if (k === " " && !mine && a && /^(A|BUTTON|SUMMARY)$/.test(a.tagName)) return;
+    e.preventDefault();
+    press(k);
+    if (!mine && !touch) setTimeout(focus, 0);
+  });
+  /* A phone's keyboard may name no key, and tells the field instead: what
+     changed in the field since the last look is what was typed. */
+  field.addEventListener("input", function () {
+    var v = field.value, same = 0;
+    while (same < seen.length && same < v.length && seen[same] === v[same]) same++;
+    for (var i = seen.length; i > same; i--) press("Backspace");
+    seen = v;
+    Array.from(v.slice(same)).forEach(press);
+  });
+  field.addEventListener("click", function () { field.setSelectionRange(field.value.length, field.value.length); });
+  field.addEventListener("focus", function () { if (touch) root.removeAttribute("data-tap-hint"); });
+  again.addEventListener("click", next);
+
+  field.hidden = false;
+  draw(lines[0]);
+  if (!touch) focus();
+})();
+{% endminscript %}</script>
+
+<nav class="welcome-doors" aria-label="Browse">
+  <a class="welcome-door" href="/lessons/"><span class="welcome-door__pic"><svg viewBox="0 0 160 120" aria-hidden="true"><rect class="wk-cap" x="11.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="25.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="39.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="53.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="67.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="81.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="95.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="109.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="123.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="137.5" y="36.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="16.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="30.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="44.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-side" x="58" y="51" width="12" height="17" rx="2.5"/><rect class="wk-ink" x="58" y="50" width="12" height="15" rx="2.5"/><path class="wk-bump" d="M61.5 61h5"/><rect class="wk-cap" x="72.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="86.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-side" x="100" y="51" width="12" height="17" rx="2.5"/><rect class="wk-ink" x="100" y="50" width="12" height="15" rx="2.5"/><path class="wk-bump" d="M103.5 61h5"/><rect class="wk-cap" x="114.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="128.5" y="53.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="24.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="38.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="52.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="66.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="80.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="94.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="108.5" y="70.5" width="11" height="14" rx="2"/><rect class="wk-cap" x="46.5" y="87.5" width="66" height="10" rx="2"/></svg></span><span>Learn the keys</span></a>
+  <a class="welcome-door" href="/practice/"><span class="welcome-door__pic"><svg viewBox="0 0 160 120" aria-hidden="true"><path class="wk-grid" d="M16 28H144"/><path class="wk-grid" d="M16 44H144"/><path class="wk-grid" d="M16 60H144"/><path class="wk-grid" d="M16 76H144"/><path class="wk-grid" d="M16 92H144"/><path class="wk-line" d="M20.0 82L33.3 76L46.6 79L59.9 67L73.2 69L86.5 58L99.8 60L113.1 48L126.4 42L139.7 32"/><circle class="wk-dot" cx="20.0" cy="82" r="1.8"/><circle class="wk-dot" cx="33.3" cy="76" r="1.8"/><circle class="wk-dot" cx="46.6" cy="79" r="1.8"/><circle class="wk-dot" cx="59.9" cy="67" r="1.8"/><circle class="wk-dot" cx="73.2" cy="69" r="1.8"/><circle class="wk-dot" cx="86.5" cy="58" r="1.8"/><circle class="wk-dot" cx="99.8" cy="60" r="1.8"/><circle class="wk-dot" cx="113.1" cy="48" r="1.8"/><circle class="wk-dot" cx="126.4" cy="42" r="1.8"/><circle class="wk-last" cx="139.7" cy="32" r="5"/></svg></span><span>Get faster</span></a>
+  {#- Three real covers, among the lightest files the library has. -#}
+  <a class="welcome-door" href="/library/"><span class="welcome-door__pic welcome-door__pic--books">
+    {%- for slug in ["white-fang", "black-beauty", "wizard-of-oz"] %}{% for b in books %}{% if b.slug == slug %}{% set cv = b | cover %}<img src="{{ cv.avif }}" alt="" width="{{ cv.pageSize[0] }}" height="{{ cv.pageSize[1] }}" decoding="async" fetchpriority="low">{% endif %}{% endfor %}{% endfor -%}
+  </span><span>Read a book</span></a>
+  <a class="welcome-door" href="/games/"><span class="welcome-door__pic"><img src="/assets/img/games/skyline-dusk.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Play a game</span></a>
+  {% if site.accounts.enabled -%}
+  <a class="welcome-door" href="/race/"><span class="welcome-door__pic welcome-door__pic--race"><img src="/assets/img/games/race-coast.webp?v={{ cssVersion }}" alt="" width="640" height="400" decoding="async" fetchpriority="low"></span><span>Race a friend</span></a>
+  {%- else -%}
+  {#- A cover from the picture stories' own shelf (/picture-stories/), with its colors. -#}
+  {%- for s in pictureStories %}{% if s.id == "ship" %}<style>{{ s.css | safe }}</style>
+  <a class="welcome-door" href="/picture-stories/"><span class="welcome-door__pic">{{ s.cover | safe }}</span><span>Type a story</span></a>{% endif %}{% endfor %}
+  {%- endif %}
+  <a class="welcome-door" href="/first-keys/"><span class="welcome-door__pic welcome-door__pic--child">{% mascot "original", 96 %}</span><span>For a child</span></a>
+</nav>
+</div>
