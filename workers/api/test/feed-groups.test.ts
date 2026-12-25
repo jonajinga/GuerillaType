@@ -1,4 +1,5 @@
 import { env } from "cloudflare:test";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { runSweep } from "../src/sweep.js";
 import { DAILY_SENDS } from "../src/social/inbox.js";
@@ -174,8 +175,8 @@ describe("friend groups", () => {
     expect(seen.week).toBe(weekOf());
     // Camps (release camps): members by codename, never ranked by time.
     expect(seen.groups[0].members).toEqual([
-      { handle: b.u.handle, pic: null, secs: null, me: false },
-      { handle: a.u.handle, pic: null, secs: 900, me: true },
+      { handle: b.u.handle, pic: seededPicture(b.u.handle), secs: null, me: false },
+      { handle: a.u.handle, pic: seededPicture(a.u.handle), secs: 900, me: true },
     ].sort((x, y) => (x.handle < y.handle ? -1 : 1)));
     expect((await groups(b)).groups[0].invited).toBeUndefined();
   });

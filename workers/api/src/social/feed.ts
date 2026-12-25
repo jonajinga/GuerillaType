@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { DAY_MS, nowIso, randomToken } from "../crypto.js";
-import { cleanPicture, limitUser, readJsonObject } from "./common.js";
+import { limitUser, readJsonObject, servedPicture } from "./common.js";
 import { ensureDefaults, markPrefsWritten, prefsWritten, switchOnSql } from "./defaults.js";
 import type { Env } from "../env.js";
 
@@ -92,7 +92,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     try { data = JSON.parse(r.data); } catch {}
     /* Every event is a friend's, so its picture is theirs, always
        (release 41b, social/pictures.ts). */
-    return { id: r.id, from: r.handle, pic: cleanPicture(r.pic), kind: r.kind, data, at: r.at };
+    return { id: r.id, from: r.handle, pic: servedPicture(r.pic, r.handle), kind: r.kind, data, at: r.at };
   });
   return json({ events, prefs }, request, env);
 }

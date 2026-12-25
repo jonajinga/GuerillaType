@@ -6,7 +6,8 @@
      type(p, secs, gap)  type whatever the game asks for, gap ms between keys
      flashes(p)        { light, red, next, from, second, frames, typed }
      fastest(browser, url)  all of it, at 35 ms between keys, 768 px wide
-     lateness(browser, url)  how long a key takes to be seen, in a short window */
+     lateness(browser, url)  how long a key takes to be seen, in a short window
+     sharpness(browser, url)  the ratio of each sheet, and what a slow spell does */
 import { counter } from "./flash.mjs";
 
 export const full = (p) => p.addInitScript(() => { window.__ttFullShow = true; });
@@ -15,7 +16,11 @@ export async function watch(p) {
   await p.evaluate(() => {
     const z = 8, st = document.getElementById("gx-stage"), c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); window.N = 0; window.T = 0; c.width = Math.round(st.clientWidth / z); c.height = Math.round(st.clientHeight / z); window.C = counter(c.width, c.height, z); let t0 = 0;
     const f = (t) => { t0 ||= t; if (document.querySelector(".gx-place")) {
-      for (const e of st.querySelectorAll(".gx-place canvas")) { const s = getComputedStyle(e); if (s.visibility === "hidden") continue; g.globalAlpha = +s.opacity; g.drawImage(e, e.offsetLeft / z, e.offsetTop / z, e.offsetWidth / z, e.offsetHeight / z); } g.globalAlpha = 1; const o = st.getBoundingClientRect();
+      for (const e of document.querySelector(".gx-place").children) {
+        /* A layer of small pictures that the browser moves (word/cutouts.js):
+           each where its own transform puts it, in its order, cut to the layer. */
+        if (e.classList.contains("gx-place__cut")) { const x = e.offsetLeft, y = e.offsetTop, all = [...e.children].map((c) => ({ c, s: c.style })).filter((o) => !o.s.transform.startsWith("translate(-9999")).sort((a, b) => a.s.zIndex - b.s.zIndex); g.save(); g.beginPath(); g.rect(x / z, y / z, e.offsetWidth / z, e.offsetHeight / z); g.clip(); for (const { c, s } of all) { const m = new DOMMatrix(s.transform); g.setTransform(m.a / z, m.b / z, m.c / z, m.d / z, (x + m.e) / z, (y + m.f) / z); g.globalAlpha = +s.opacity; g.drawImage(c, 0, 0, parseFloat(s.width), parseFloat(s.height)); } g.restore(); continue; }
+        const s = getComputedStyle(e); if (s.visibility === "hidden" || s.display === "none" || !e.width) continue; g.globalAlpha = +s.opacity; g.drawImage(e, e.offsetLeft / z, e.offsetTop / z, e.offsetWidth / z, e.offsetHeight / z); } g.globalAlpha = 1; const o = st.getBoundingClientRect();
       for (const e of st.querySelectorAll(".gx-fall,.gx-ciph__paper,.gx-storm__hint kbd")) { const r = e.getBoundingClientRect(); g.globalAlpha = +getComputedStyle(e).opacity; g.fillStyle = getComputedStyle(e).backgroundColor; g.fillRect((r.left - o.left) / z, (r.top - o.top) / z, r.width / z, r.height / z); } g.globalAlpha = 1;
       for (const e of st.querySelectorAll(".gx-ciph__win")) { const r = e.getBoundingClientRect(); g.fillStyle = e.parentElement.classList.contains("gx-ciph__pair") ? "#e8dcbc" : "#271a12"; g.fillRect((r.left - o.left) / z, (r.top - o.top) / z, r.width / z, r.height / z); }
       C.see(g.getImageData(0, 0, c.width, c.height).data, (t - t0) / 1000); N++; window.T = (t - t0) / 1000; } requestAnimationFrame(f); }; requestAnimationFrame(f);
@@ -35,9 +40,9 @@ export async function fastest(browser, url, { secs = 12, gap = 35, wide = 768, t
    keyboard up, which leaves a window 500 px high: { median, slow (its slowest
    twentieth), frame (the median gap between frames), keys }, in ms. A case
    over the limits is run twice more and judged by the middle of each. */
-export async function lateness(browser, url, { wide = 390, tall = 500, secs = 10, gap = 110, runs = 1, dark = false } = {}) {
+export async function lateness(browser, url, { wide = 390, tall = 500, dots = 2, secs = 10, gap = 110, runs = 1, dark = false } = {}) {
   const one = async () => {
-    const ctx = await browser.newContext({ viewport: { width: wide, height: tall }, deviceScaleFactor: 2, isMobile: wide < 600, hasTouch: wide < 600, serviceWorkers: "block", colorScheme: dark ? "dark" : "light" }), p = await ctx.newPage();
+    const ctx = await browser.newContext({ viewport: { width: wide, height: tall }, deviceScaleFactor: dots, isMobile: wide < 600, hasTouch: wide < 600, serviceWorkers: "block", colorScheme: dark ? "dark" : "light" }), p = await ctx.newPage();
     await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort()); await p.goto(url, { waitUntil: "load" }); await p.waitForFunction(() => window.__ttGame);
     const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.click("#game-start"); await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 12000 });
@@ -53,3 +58,33 @@ export async function lateness(browser, url, { wide = 390, tall = 500, secs = 10
    frames: it read 25 to 45 over about 30 runs on one machine (December 24, 2026),
    so 40 would fail it by chance. The rest is the same for all. */
 export const inTime = (r, most = 40) => r.median <= most && r.slow < 100 && r.frame <= 17.5;
+
+/* How sharp a phone's stage is, at `dots` pixels to the point: the least ratio
+   among its still sheets, its one large moving sheet, and the player's own
+   gorilla. A sheet that is never shown whole at once (a light that flashes) is
+   counted too. Then the same when its frames have been slow for `slow` seconds,
+   and when they have been quick again. count: only the countdown is slow. */
+export async function sharpness(browser, url, { dots = 3, slow = 14, count = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: dots, isMobile: true, hasTouch: true, serviceWorkers: "block" }), p = await ctx.newPage();
+  await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort()); await p.goto(url, { waitUntil: "load" }); await p.waitForFunction(() => window.__ttGame);
+  await p.evaluate(() => { window.DRAG = 0; const f = () => { const end = performance.now() + window.DRAG; while (performance.now() < end) { /* a slow device */ } requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const read = () => p.evaluate(() => { const s = __ttGame.snapshot(), least = (q) => { const all = [...document.querySelectorAll(q)].filter((c) => c.width > 1 && c.offsetWidth).map((c) => c.width / (parseFloat(c.style.width) || c.offsetWidth)); return all.length ? +Math.min(...all).toFixed(2) : null; }; return { still: least(".gx-place__pic"), own: least('.gx-place__bit[data-is="own"]'), wide: least(".gx-place__live"), spare: s.spare ?? (s.scene || {}).spare }; });
+  const settle = async (ms) => { const end = Date.now() + ms; let r; do { await type(p, 1.5, 200); r = await read(); } while (Date.now() < end && r.spare > 0); return r; };
+  await p.click("#game-start"); if (count) { await p.waitForTimeout(500); await p.evaluate(() => { window.DRAG = 70; }); }
+  await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 }); await p.evaluate(() => { window.DRAG = 0; });
+  if (count) { await type(p, 5, 200); const r = await read(); await ctx.close(); return { first: r }; }
+  const first = await settle(20000); if (!slow) { await ctx.close(); return { first }; }
+  await p.evaluate(() => { window.DRAG = 45; }); let worst = first; for (const end = Date.now() + slow * 1000; Date.now() < end; ) { await type(p, 1, 200); const r = await read(); if (r.spare >= worst.spare) worst = r; }
+  await p.evaluate(() => { window.DRAG = 0; }); const after = await settle(24000); await ctx.close(); return { first, worst, after };
+}
+/* What sharpness() must show, for a place whose far ground is held at `far`:
+   a list of [holds, what, the reading]. */
+export async function sharpLines(browser, url, { far = 3, wide = false } = {}) {
+  const out = [], near = (a, b) => a !== null && a >= b - 0.04, ok = (r, d) => near(r.still, Math.min(d, far)) && near(r.own, d) && (wide ? near(r.wide, 1.5) : r.wide === null);
+  for (const d of [2, 3]) {
+    const r = await sharpness(browser, url, { dots: d, slow: d === 3 ? 14 : 0 });
+    out.push([r.first.spare === 0 && ok(r.first, d), `sharp at ${d} pixels to the point: the still ground, and the gorilla`, r.first]);
+    if (d === 3) { out.push([r.worst.spare > 0 && near(r.worst.still, 1.5) && near(r.worst.own, 1.5) && (!wide || near(r.worst.wide, 1.5)), "frames that stay slow lower it to no less than 1.5", r.worst]); out.push([r.after.spare === 0 && ok(r.after, d), "and it comes back when they are quick again", r.after]); }
+  }
+  const c = (await sharpness(browser, url, { count: true })).first; out.push([ok(c, 3), "a slow countdown does not lower the round", c]); return out;
+}

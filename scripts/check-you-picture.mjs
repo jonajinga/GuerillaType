@@ -143,7 +143,11 @@ async function choosePicture(p) {
   await p.waitForFunction(() => { const el = document.querySelector("[data-picture-preview]"); return !!el && ("tone" in el.dataset || "pic" in el.dataset) && document.getElementById("picture-name").textContent.trim() !== "None"; }, null, { timeout: 15000 }).catch(() => {});
   /* The default picture is the page's first choice, so the face and the
      mark's own bandana make PIC whatever bandana the profile had. */
-  /* Each part is a tab since release 259. */
+  /* Each part is a tab since release 259. The default has a character of
+     its own since the seed chose one, so the gorilla is chosen too. */
+  await openTab(p, "who");
+  await p.locator("#picture-who-gorilla").check();
+  await p.waitForTimeout(200);
   await openTab(p, "face");
   await p.locator("#picture-face-grin").check();
   await p.waitForTimeout(200);

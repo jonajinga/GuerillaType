@@ -499,7 +499,7 @@ try {
   /* A profile that never chose a picture carries the default one, like a
      chosen picture (release 151, util/default-picture.js). */
   chk(JSON.stringify(Object.keys(putBody.summary || {}).sort()) === (QON ? '["activity","bests","pic","quarters","show","skill","streakDays"]' : '["activity","bests","pic","show","skill","streakDays"]'), "the summary has exactly the listed keys (with which parts show, release 23, the default picture, release 151, and your room, Q2b), none of the old XP, and no count of achievements while they are off", Object.keys(putBody.summary || {}).join(","));
-  chk(/^m:head:original:[a-z]+$/.test((putBody.summary || {}).pic || ""), "the picture is the default one: the gorilla's head in a bandana from the profile's id", (putBody.summary || {}).pic);
+  chk((putBody.summary || {}).pic === (await mod("src/assets/js/util/default-picture.js")).defaultPicture(PROFILE_ID), "the picture is the default one: the character, face, and bandana the profile's id draws", (putBody.summary || {}).pic);
   chk(JSON.stringify(putBody.summary.skill) === '{"level":13,"xp":7400,"layout":"qwerty","input":"keyboard","wpm":61.2}', "the level, its layout, its kind of input, its measured speed and the skill number the server still holds", JSON.stringify(putBody.summary.skill));
   chk(!JSON.stringify(putBody).includes(SECRET_NAME) && !/quote:/.test(JSON.stringify(putBody)), "never the profile's name, and no quote best");
   chk(JSON.stringify(putBody.summary) === JSON.stringify(expected), "and it is the summary engine/public-summary.js builds from this profile", JSON.stringify(putBody.summary).slice(0, 200));
@@ -667,7 +667,7 @@ try {
   chk(v.level === "13" && !v.xpRow && v.streak === "3" && !v.achievements, "level and streak, no XP row, and no count of achievements while they are off", `${v.level} ${v.xpRow} ${v.streak} ${v.achievements}`);
   /* Release 151: a profile that never chose shows the default picture,
      sent like a chosen one, where the handle's first letter used to be. */
-  chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, the gorilla's head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
+  chk(v.discPic.kind === "mark" && v.discPic.svg, "the disc holds the default picture, a head, not the handle's letter (P4, release 151)", JSON.stringify(v.discPic) + " " + v.disc);
   chk(v.follow.shown && v.follow.text === "Sign in to add friends" && v.follow.href === "/you/account/" && !v.follow.button, "a visitor who is not signed in sees Sign in to add friends, a link to Sign in (P3; release 83)", JSON.stringify(v.follow));
   chk(v.figs === "best,streak" && v.order === "Standing,Activity" && !v.owner && !v.empty, "the head has the two figures there are, with no rating and no zero, then Standing and Activity, and nothing that is empty", JSON.stringify([v.figs, v.order, v.owner, v.empty]));
   chk(v.best === "88.50" && v.bestVerified, "Best speed is the verified run, with its check mark", `${v.best} ${v.bestVerified}`);

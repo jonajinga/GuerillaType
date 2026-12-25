@@ -25,7 +25,7 @@
    words after the date, on its line: no boxes. A search or a filter still reaches every
    entry, the first included. */
 .changelog{max-width:42rem}
-.changelog__entry{padding:var(--space-5) 0}
+.changelog__entry{padding:1.25rem 0}
 .changelog__entry--lead{margin:0 0 var(--space-3);padding:var(--space-5);border-bottom:0;border-radius:20px;background:var(--bg-1)}
 .changelog__entry--lead .changelog__title{font-size:var(--fs-700);font-weight:var(--fw-bold);letter-spacing:-.02em;line-height:1.15}
 .changelog__title{font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold);letter-spacing:-.01em}
@@ -44,7 +44,7 @@
 .changelog__tag{display:inline;border:0;padding:0;font-size:var(--fs-200);font-weight:var(--fw-regular);color:var(--fg-2)}
 .changelog__tag + .changelog__tag::before{content:", ";content:", " / ""}
 @media (max-width:767.98px){
-  .changelog__entry{padding:var(--space-4) 0}
+  .changelog__entry{padding:.875rem 0}
   .changelog__entry--lead{padding:var(--space-4)}
   .changelog__entry--lead .changelog__title{font-size:var(--fs-600)}
 }

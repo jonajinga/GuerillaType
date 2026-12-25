@@ -10,7 +10,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `tt:first-test` holds the choice as `tk` 1 or 0, or not at all, when the device decides. It is written where the choice is made, so Close in a game holds for the next test's first paint.
 - Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
 
-## Release tba (touch-keyboard): the site's keyboard comes up first in the games (2026-12-25)
+## Release 979: the site's keyboard comes up first in the games (2026-12-25)
 
 - `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.
 - The keys are no longer drawn again at each Shift. A browser loses a finger whose key is taken out of the page, and a second thumb's letter went with it.
@@ -24,6 +24,39 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A game goes by its phone layout for a raised keyboard up to 700 px of stage with the site's keys up (560 without), so All Hands shows five and six machines whole on the tallest phones too.
 - In Keep the Fire the three cards of a rest are set tighter at 360 px and under, where the third was cut off with a keyboard up. In Typing Golf the picture of the last hole stays inside its card when the stage is wide and short.
 - Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
+
+## Release 978: Race now starts at once (2026-12-25)
+
+- Found by the walk for the racing plan: a visitor's Race now reached its first key in 3.9 s and a signed-in person's in 15.2 s. A signed-in race waited 10 s for another person (`WAIT_MS`, `live/now.ts`), then counted 5 (`COUNTDOWN_MS`), though recordings filled its seats from the start.
+- A Race now waits for nobody. Its start is due as it is made (`WAIT_MS` is 0). Its room calls the countdown half a second after its first person arrives (`NOW_ARRIVE_MS`; `takeSeat` and the lobby alarm in `live/room.ts`), and that countdown is three and a half seconds (`NOW_COUNTDOWN_MS`), with the text on the page from its first moment. The half second lets the page fetch its recordings; the race also waits for them itself, two and a half seconds at most.
+- A room is started by an arrival and not by a clock, so a slow phone never reaches a closed room. A room nobody reaches closes after half a minute (`NOW_EMPTY_MS`).
+- Somebody who presses Race now while another's race is starting is given the next room, at once: a room is joined only while its start is more than a second and a half away. Two people who pressed within a few seconds of each other were once seated together; that is given up, and the racing plan's open track is to bring it back properly.
+- Wait longer left the page, since there is no wait to lengthen. Its route and the room's `wait` stay: a page loaded before the release may still ask, and a room that waits is joined as before.
+- The page draws no list of seats for the half second before the text, which would come and go as a lurch; the title and one line stand.
+- Old and new together: a page from before the release, with the new service, shows its lobby for a moment and follows the room's start as it always did. The new page, with the service from before, finds a start 10 s away, draws the lobby in full, and waits, without Wait longer.
+- A race of a past race keeps its own wait of 8 s and takes the shorter countdown. The daily race, a race made for friends, and a rematch are as they were.
+- The Race page's line, the guide's article and two sentences of the privacy page say recordings and no longer say 10 seconds or Wait longer. `live` and the Worker's `live.test.ts` hold the new rule.
+
+## Release 977: somebody at first sight (2026-12-25)
+
+- The first release of `plans/avatar-engine.md`, whose hold the owner lifted on December 25, 2026: a picture for everyone from a seed. A profile that never chose a picture was the gorilla with the original face in one of eight bandanas, so a list of new people was one face in eight colors. It is now a character and a face as well, drawn from the profile's id: 480 pictures from free parts alone. A picture a person chose, None included, is exactly as it was.
+- `util/default-picture.js`, `seededPicture`: each choice is drawn from the seed and the choice's own name, so a new kind of choice changes nobody's character or face; each option draws as many lots as its weight and the lowest wins, so an option added to a list moves only the people who draw it. The lists are kept in the module (`SEED_POOLS`), apart from the site's own, and a part joins one only by a commit. Whole numbers only, so every browser and the account service agree. Half the crowd are gorillas, a quarter orangutans, a quarter chimpanzees; the plain and the glad faces come more often than the tired ones.
+- The bandana is still the one the profile's id picked before, so nobody's color changes, and the camp at the foot of the page and a camp's banner keep theirs.
+- The account service reads the same module (`servedPicture`, `social/common.ts`). An account whose browser has sent no picture, with no public page's either, was a letter to everyone; it is now the picture its codename draws, wherever the service names a person. A choice of none stays none, and a person blocked either way still shows nothing. A guest in a live race has the picture their given name draws. No query was added.
+- The early script in the header still draws the kept picture before the first paint. With none kept, which happens once, it draws the gorilla in the profile's bandana, and `social/you-button.js` puts the character and the face right after load and keeps it.
+- A browser that already sent the old default to its account sends the new one the next time it is open; until then others see the old one, which is a picture the person could have chosen.
+- `pictures` holds the lists to the site's parts, the share of each character and face, that one choice knows nothing of another, and 104 seeds pinned to their pictures (`scripts/lib/seed-pins.json`; `SEED_PINS_WRITE=1` writes it, and a commit must say why). `xp`, `public-profile`, and `share-page` hold the default a summary and a link carry. Nine tests of the account service that expected no picture for a new account expect the seeded one, and one new test holds the seed, the choice, None, and a block.
+- Not in this release: a build or a coat from the seed. The body of a person who never chose one is still Oak in Ink, in its own kind.
+
+## Release 976: the word games as sharp as the screen (2026-12-25)
+
+- The owner's report: Catch the Word looks blurry on their phone. On a screen with three pixels to the point its still ground was painted at 2, and the gorilla, the cart, and the fruit on one sheet at 1.6, which fell to 1.2 in every round measured on a slowed machine: about a dozen slow frames were enough, the first of a round among them, and nothing brought it back. Punctuation Storm and Ciphers stand on the same stage.
+- On a phone all that is near and moves is now a small picture of its own, painted once at the screen's ratio, up to 3, and moved by the browser (`games/word/cutouts.js`). What fills the storm's stage, and its showers of spray, stay together on one sheet at 1.5, and its far sky and water are at 2. Wide screens draw as they did.
+- The still ground is painted at 1.5 before the count and again at the full ratio in idle moments, a plane at a time (`at` and `most` in `scenery/engine.js`).
+- A device that falls behind is judged by two seconds at a time. It moves things in fewer frames first, then holds its large sheets at 2, then the small pictures, and never goes under 1.5; it gets each back when its frames are quick again. One that is slow to paint begins with its large sheets at 2.
+- The gates `games-frames`, `punctuation-storm`, and `ciphers` read the ratios at 2 and at 3, in a slow spell, after it, and after a slow countdown, and count flashes on a phone too.
+- Found by the look at 975: the line "You were faster on ..." at the end of a race against a run stood 103 px left of the middle at 1440; the page's line width no longer holds it (`share/ghost.js`).
+- What's new stands closer: its newest entries are short, so the page had grown taller than its calm ceiling for its words. An entry has 20 px above and below on a wide screen (24 before) and 14 on a phone (16 before).
 
 ## Fireworks: the water waits for nothing (2026-12-25)
 

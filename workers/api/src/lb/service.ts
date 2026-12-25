@@ -1,7 +1,7 @@
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS } from "../crypto.js";
-import { NO_STORE, boardHeaders, cleanPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
+import { NO_STORE, boardHeaders, servedPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import { ensureDefaults, notOptedOut } from "../social/defaults.js";
 import {
   MILESTONE_POINTS, MILESTONES_A_WEEK, SERVICE_BOARD, SERVICE_WINDOWS,
@@ -251,7 +251,7 @@ export async function serviceAround(env: Env, period: string, userId: string, hi
   return { rank: own.place, entries: rows.filter((r) => !hide.has(r.user_id)).map(serviceEntry), total: own.n };
 }
 
-const serviceEntry = (r: Row) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? cleanPicture(r.pic) : null, points: r.pts, ms: r.ms });
+const serviceEntry = (r: Row) => ({ rank: r.place, handle: r.handle, public: !!r.pub, pic: r.pub ? servedPicture(r.pic, r.handle) : null, points: r.pts, ms: r.ms });
 
 /* GET /service?window= */
 export async function board(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
