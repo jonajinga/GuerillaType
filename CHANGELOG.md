@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-camp-tree: the oak fits a phone's sky (2026-12-25)
+
+- On a page narrower than 768 px the camp's oak was taller than the sky over it, so its crown was cut off in a straight line where the scene begins. `broad` in `foot/paint.js` now takes `fit`: what stands higher than the lanterns' limbs is drawn lower, limbs, twigs, snow, and leaves alike. The scene is no taller, what hangs on the tree is where it was, and a wider page is unchanged.
+- The gate `footer`, part D, holds that the crown ends inside the scene at five widths, bare and in leaf.
+
 ## Release 949: room for the names in All Hands (2026-12-25)
 
 - A rule that takes the padding from every paragraph in the game (`.gx-crew p`) weighed more than the plates' own, so the leg's name touched both edges of its plate. The rule now weighs less (`:where`), and `check-crew` asks for room at the sides of every plate.
