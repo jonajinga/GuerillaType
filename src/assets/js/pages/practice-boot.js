@@ -4078,7 +4078,7 @@ function startEngine(target) {
   /* The keys to tap for this text, or none: its letters, and those of the list
      where it is made of one, since a timed test draws more words. Known before
      the engine is, which then waits for no tap to raise a keyboard. */
-  tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + (listLang() ? mixLists(state.language).map(listChars).join("") : "");
+  tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + (listRun() ? mixLists(state.language).map(listChars).join("") : "");
   tapping = siteKeyboard("text", (getActive() || profile).preferences || {}) ? layoutToTap(runLayout(), tapNeeds) : "";
   if (tapping) inputEl.setAttribute("inputmode", "none"), inputEl.setAttribute("readonly", "");
   engine = new TypingEngine({
@@ -4480,8 +4480,8 @@ function startEngine(target) {
     showHandGuide(false);
   }
   paintUseKeys();
-  if (listLang() && listTaps !== tapping) { listTaps = tapping; if (isTouchFirstDevice() || tapping) writeFirstTest(); }
-  offerKeyCard(typingKb);
+  if (listRun() && listTaps !== tapping) { listTaps = tapping; if (isTouchFirstDevice() || tapping) writeFirstTest(); }
+  offerKeyCard();
   if (prefs.showTicker) {
     mountLiveTicker();
     showLiveTicker(true);
@@ -4503,7 +4503,10 @@ function startEngine(target) {
       onLayout: (id) => { writeSetting("layout", id); dispatchEvent(new CustomEvent("gt:settings-changed", { detail: { key: "layout" } })); },
       locked: typingRun,
       /* The next key is marked where that is the build's light. */
-      lights: resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
+      /* A lesson that teaches keys always marks it, in the color of the finger
+         for it, as the drawing under the text does (release 922). */
+      lights: lessonKeys || resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
+      fingers: lessonKeys && fingers !== "off",
       onClose: () => {
         typingKbOpts = null;
         tapping = "";
@@ -6399,11 +6402,13 @@ function testLabelPlain() {
   return "Practice";
 }
 
+/* Is the run made of a list's words? */
+function listRun() { return ["time", "words", "tape", "tape-zen", "zen", "adaptive", "letters"].includes(state.mode); }
 /* The language of the run's words when they come from a non-English
    list ("es" for es-1k), so they can be marked for a screen reader;
    "" otherwise. */
 function listLang() {
-  if (!["time", "words", "tape", "tape-zen", "zen", "adaptive", "letters"].includes(state.mode)) return "";
+  if (!listRun()) return "";
   const id = (state.mode === "letters" ? lettersListId() : state.language) || "";
   /* A mix is marked only when its lists are all in one language. */
   const tags = new Set(mixLists(id).map((x) => { const m = /^([a-z]{2})-\d+k$/.exec(x); return m ? m[1] : themedTag(x); }));
@@ -9249,8 +9254,9 @@ function writeFirstTest() {
 
 /* The card before a lesson that brings in new keys (viz/key-card.js):
    where the hands rest, the finger for each new key, and a keyboard. For
-   a lesson not passed yet, once a visit, where the hand guide shows, and
-   never over a run that has begun. Its code is asked for only then. */
+   a lesson not passed yet, once a visit, where the hand guide shows (or would,
+   but for the keys tapped on a phone, which wait below the screen till it is put
+   away), and never over a run that has begun. Its code is asked for only then. */
 const cardsShown = new Set();
 /* The keys a lesson's own keyboard labels: those taught so far. Null, for
    every label, with On-screen keyboard on, where the person has asked for
@@ -9259,10 +9265,10 @@ function taughtKeys(prefs) {
   const lesson = state.mode === "lesson" && !prefs.showVirtualKeyboard ? state._lesson : null;
   return lesson && lesson.tk && Letters.courseTypes(state.layout) ? lesson.tk : null;
 }
-function offerKeyCard(typingKb) {
+function offerKeyCard() {
   const lesson = state.mode === "lesson" ? state._lesson : null;
   const id = state.lessonId;
-  if (!lesson || !lesson.nk || typingKb || cardsShown.has(id) || getLessonBest(id)) return;
+  if (!lesson || !lesson.nk || cardsShown.has(id) || getLessonBest(id)) return;
   if (!lessonKeyboardWanted(((getActive() || profile).preferences || {}).handGuide, { mode: "lesson", lessonId: id }) || !Letters.courseTypes(state.layout)) return;
   const mine = engine;
   const untyped = () => engine === mine && stage.dataset.state === "ready" && !mine.totalKeystrokes;

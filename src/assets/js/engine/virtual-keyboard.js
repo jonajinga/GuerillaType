@@ -38,7 +38,7 @@
    Its keys keep the size a thumb needs, so its form stays its own. */
 
 import { typingLayers, layoutFits } from "./keyboard-layers.js";
-import { getLayout, layoutTitle, LAYOUT_LIST, LAYOUT_FAMILIES } from "./layouts.js";
+import { getLayout, layoutTitle, fingerForKey, LAYOUT_LIST, LAYOUT_FAMILIES } from "./layouts.js";
 import { createTouchKeys, nearestKey, charOf } from "./touch-keys.js";
 import { icon } from "../util/icons.js";
 import { offerKeys } from "../keyboards/touch-choice.js";
@@ -93,6 +93,8 @@ const pop = () => host && host.querySelector(".vkbd__pop");
    layout    a layout id (the numpad has no letters, so QWERTY stands in);
    needed    the characters the text may ask for, so each has a key;
    lights    "next" marks the next key, as the on-screen keyboard does;
+   fingers   true where the next key is lit in the color of the finger for it,
+             in a lesson that teaches keys;
    input     the box to type into, when it is not the practice page's;
    free      true where there is no text to keep to (Zen);
    look      { size, form }, and onLook(look) to keep a new one;
@@ -151,7 +153,7 @@ export function unmountVirtualKeyboard() {
   if (early) early.remove();
   host = area = bar = boxes = null; keys = []; old = []; peeks.clear();
   mounted = aside = leaving = false;
-  document.body.classList.remove("has-vkbd");
+  document.body.classList.remove("has-vkbd", "vkbd-away");
   document.documentElement.style.removeProperty("--vkbd-h");
   window.__ttBottomInset = 0;
   quietInput(false);
@@ -161,6 +163,7 @@ export function unmountVirtualKeyboard() {
 function stand() {
   host.hidden = aside;
   document.body.classList.toggle("has-vkbd", !aside);
+  document.body.classList.toggle("vkbd-away", aside);      // the text stays where it was
   inset();
   if (!aside) requestAnimationFrame(keepCaretInView);
 }
@@ -407,6 +410,7 @@ export function highlightNextKey(ch) {
     if (layer !== "letters") { mark(find((k) => k.to === "letters")); return; }
     const key = find((k) => k.code === where.code);
     mark(key);
+    if (key && opts.fingers) key.dataset.finger = fingerForKey(nextCh, host.dataset.layout) || "";
     if (where.alt) mark(key, "is-hold");
     if (where.shift ? shift === "off" : shift === "caps") mark(find((k) => k.action === "shift"));
     return;
@@ -507,6 +511,8 @@ function bind() {
     if (e.target === inputEl()) stepAside(true);
   }, { capture: true });
   on(window, "resize", () => { boxes = null; inset(); });
+  /* They rise when the card before a lesson is put away (virtual-keyboard.css). */
+  on(host, "transitionend", (e) => { if (e.target === host) boxes = null; });
   on(window, "blur", () => T.clear());
   const run = new MutationObserver(syncVirtualKeyboard);
   run.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
