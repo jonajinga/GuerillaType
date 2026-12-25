@@ -6,9 +6,14 @@ This plan covers live rooms, where people type at the same moment, from the firs
 
 It extends four plans and repeats none of them: `duels-and-live-races.md` (the room, the fair start, the replay), `races-more.md` (the Race page, Race now, recordings, open races, the daily race), `race-results.md` (time, marks, the track, the results page, visitors' races) and `race-and-replay-polish.md`. Release labels here (RC1 to RC9) are working names.
 
-**State of this file:** complete as a plan. The boards draw each screen and can be pressed.
+**State of this file:** complete as a plan, and approved in the owner's place by the coordinating session on December 25, 2026, with one refusal and some conditions; section 9 records each. The boards draw each screen and can be pressed.
 
-**Built ahead of the plan (December 25, 2026):** RC0, on branch `task/race-now-quick`. A signed-in Race now reached its first key in 15.1 s; it now does in 5.0 s (7.2 s on a phone slowed four times), and it seats a person in somebody's open race before it turns to recordings.
+**The order, as decided:** RC2, then RC1, then RC4 before RC3, since the open track is what fills an empty room; then RC3, RC5, RC6, RC7, RC8, RC9.
+
+**Built (December 25, 2026):**
+
+- RC0, live as release 978: a signed-in Race now reached its first key in 15.1 s, and now does in 5.0 s (7.2 s on a phone slowed four times).
+- RC2, first part, on branch `task/room-starts-itself`: nobody presses Ready. A race of two starts when the second racer sits; a group ten seconds after the latest person sat, with Start and Hold for its maker. It carries Race now's seating in a person's open race, which was held back until a room could start by itself. From a guest opening a link to the first key: 5.6 s and no press.
 
 ## 1. What is there, measured
 
@@ -16,8 +21,8 @@ Walked on December 25, 2026, at 390 px, on a local build with accounts and the r
 
 | Road | Today | Target | What stands in the way |
 |---|---|---|---|
-| Any page to a race that has begun, with no account | 3 presses, then a tap; 3.9 s after the last | 1 press; under 5 s | Race is two presses deep (Compete, Race). The race opens on another page, so a phone needs one more tap to raise its keyboard. |
-| The same, signed in | 3 presses; 15.2 s | 1 press; under 5 s | A person with an account waits four times as long as a visitor: 10 seconds for others, then 5 of countdown, even when every other seat is a recording. |
+| Any page to a race that has begun, with no account | 3 presses, then a tap; 3.9 s after the last | 2 presses from the bar, 1 from a results card or a key; under 5 s | Race is two presses deep (Compete, Race). The race opens on another page, so a phone needs one more tap to raise its keyboard. |
+| The same, signed in | 3 presses; 15.2 s (5.0 s since release 978) | 2 presses from the bar, 1 from a results card or a key; under 5 s | A person with an account waits four times as long as a visitor: 10 seconds for others, then 5 of countdown, even when every other seat is a recording. |
 | Make a race and have its link ready | 3 presses; an account is needed | 1 press; no account | Make a race, then Anyone with the link, then Copy link. The lobby has 49 words and 7 controls. A visitor cannot make a race. |
 | From the link to a seat, with no account | 2 presses; 0.6 s to the seat | 1 press | Join the race, then Ready; then the wait for the maker's Ready, then 5 seconds. |
 | From the finish to the next race | 1 press each; 3.9 s alone, 5.8 s for two | 1 press, or none in a series | Good already. The result shows 25 ms after the last key. |
@@ -36,7 +41,7 @@ Stated as what GuerillaType should do. "Now" is the site at release 976 with RC0
 
 | Area | The standard | Now | The release that closes it |
 |---|---|---|---|
-| Arriving to the first key | One press from any page; under 5 s | 3 presses; 5.0 s signed in, 3.9 s not | RC1 |
+| Arriving to the first key | One press from a results card or a key, two from the bar; under 5 s | 3 presses; 5.0 s signed in, 3.9 s not | RC1 |
 | Making a race | One press, the link ready, no account | 3 presses and an account | RC2 |
 | Joining | One press from a link, a code, or a screen nearby | 2 presses, then both press Ready; no code to scan | RC2 |
 | An opponent at any hour | A person when one is typing; an honest recording when none is | Recordings, marked; a person's open race first; one race a day | RC4, RC7 |
@@ -101,8 +106,8 @@ Each stands whole and can go live alone. Sizes: S is a day, M two to three, L ab
 | Release | What a player gains | Size | The service | Tests | What may break |
 |---|---|---|---|---|---|
 | RC0 (built) | Race now starts at once, and seats a person in an open race first | S | No migration. About 9 queries a press, and at most 3 calls to rooms | Worker `live.test.ts` (123), `live` | A maker who left a lobby open in a tab holds a seat; RC2's start by itself mends it |
-| RC1 | **One press to a race.** Race in the header of every page and first in Compete's panel; Race on every results card; Live said only where a person is typing; where no run is kept, a race alone on a fresh text, said plainly | S to M | None | `calm` (every page's header), `menu-coverage`, `one-button`, `live`, `screen-reader`, the full release run, since the header is on every page | The header at 360 px; the calm ceiling of every page rises by one control, which needs the owner's word |
-| RC2 | **Make and join in one press** (section 3) | M to L | No migration. The room: start when the second sits, and one new message, hold. A visitor's rooms counted by network in `help_counts`. 3 queries to make | Worker tests for the start rule, hold, a visitor's limit; `live` with two and three browsers; `open-duels`; `privacy`; a page from before the release with the new room, and the reverse | An old page waits for Ready that the new room never asks; the room must still take `ready` and `start` from old pages. Rooms made by scripts: the limit and the check |
+| RC1 | **The shortest way to a race.** Race beside Play at the head of Compete, where Play is the one black button; first on the Race page; on the results card, with its key; one letter key that works where no test stands; Live said only where a person is typing; where no run is kept, a race alone on a fresh text, said plainly. Two presses from the bar, one from a card or a key | S to M | None | `calm` (Compete, the results card), `menu-coverage`, `one-button`, `keyboard-nav`, `live`, `screen-reader` | The key must never fire while a person types; the results card's count of controls |
+| RC2 | **Make and join in one press** (section 3). Built first: no Ready, the room starts by itself (see above). Then: Make a race makes it at once with the link ready; the page behind the link; a visitor may make | M to L | No migration. The room: start when the second sits, and one new message, hold. A visitor's rooms counted by network in `help_counts`. 3 queries to make | Worker tests for the start rule, hold, a visitor's limit; `live` with two and three browsers; `open-duels`; `privacy`; a page from before the release with the new room, and the reverse | An old page waits for Ready that the new room never asks; the room must still take `ready` and `start` from old pages. Rooms made by scripts: the limit and the check |
 | RC3 | **The road**, with each person's own character, and sound | L | None: the room already sends what each person wears | `typing-perf` with seven racers at four times slowdown; `race-road`'s flash and frame checks on the race page; `race-first-frame`; `screen-reader`; both themes | A key's paint time on a slow phone: the road loads only when the race starts, and falls back to the strip on a device that falls behind |
 | RC4 | **The open track** (section 5) | L | One table, `race_open_texts (board, seed, wpm, code, began_at)`, one row a Race now, swept hourly. 2 queries more a press. The room relays a late person's positions as it does a seated one's; a room holds 8 as now | Worker tests: who is offered which text, the 20 seconds, a block, the switch; `live` with two browsers ten seconds apart; the finish that fills in | The finish list changing after it is shown: rows are added, never reordered above the reader's own row without a word |
 | RC5 | **Texts worth racing**: words, quotes, a page of a book; length; language | M | No migration: a board and a seed name a text. Book pages are cut at build time into numbered passages the service can name | `live` on each kind; `word-filter` (it never touches a book); `languages`; Worker replay tests on a passage | A passage the replay cannot rebuild the same in the browser and the service: both read one built file |
@@ -137,10 +142,21 @@ Each stands whole and can go live alone. Sizes: S is a day, M two to three, L ab
 - **Starting the race inside the page that was left.** It would raise a phone's keyboard without a touch, and it means the typing engine on every page. The touch costs no time, since it is made during the countdown.
 - **Voice, or typed chat.** Set phrases by number, as now.
 
-## 9. Questions for the owner
+## 9. The decisions
 
-1. **A Race button in the header of every page?** It is the only way to one press from any page. It is quiet, never black, and adds one control to every page's count. Recommended: yes. The other course is two presses: Compete, then Race now first in its panel.
-2. **May a live race have the game's road, the player's own character, and sound?** The rules give these to games. Recommended: yes, as a setting that starts on, sound low, a switch in the room, and the present track kept for anyone who turns it off.
-3. **May a visitor with no account make a race?** Accounts lock nothing, and today this is locked. Recommended: yes, within the limits of section 3.
-4. **May a person who is racing be joined on the open track without being asked each time?** It shows a person to others, so it starts on, with a switch and a sentence on the privacy page. Recommended: yes.
-5. **The race on the hour, every hour, in place of one a day?** Recommended: yes, with the reminder kept to one a day.
+Answered on December 25, 2026, by the coordinating session in the owner's place, under the owner's word of that day to make all decisions.
+
+1. **A Race button in the header of every page: no.** It would add a control to every screen of a site whose owner wants fewer, and the same was refused for Play. Instead Race stands beside Play at the head of Compete, with one black button there, Play; it is first on the Race page; it is on the results card with its key; and one letter key starts a race where no test stands. Counted honestly: two presses from the bar, one from a card or a key.
+2. **The road, the person's own character, and sound in a race: yes**, as a setting that starts on, with the present track kept.
+3. **A visitor making a race: yes.**
+4. **Being joined on the open track: yes**, with a switch and a plain word on the privacy page.
+5. **The race on the hour: yes**, with its reminder off for a person who has never raced.
+6. **Nobody is ever shown as here now who is not.**
+
+Conditions:
+
+- **RC4.** The wait for other racers' marks never delays a key. The result is decided by each person's own time. A person blocked is never matched. The migration's number is asked of the coordinating session first.
+- **RC3.** The race's first key and every key stay within the limits the `race-road` gate holds, and the session working on Typing Race is told before `road.js` is touched.
+- **RC9.** Watching shows only what a person already shows to others.
+- **Privacy page.** Its ceiling is not raised: if a sentence comes in, another is shortened.
+- **A child's place.** Only its class's and its family's races.
