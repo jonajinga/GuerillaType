@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: one way of drawing a person, and the coat with the picture (2026-12-25)
+
+- The pages' own round pictures are drawn by the one call (`lib/og/look.js`, `drawLook`), as the coordinating session asked once the body's release 3 had joined: there is no second way of drawing a person. `social/person.js` (every disc of a person, plain and dressed), `social/you-button.js` (the header's picture), and a new `social/my-look.js` (you wearing something: the try-on, the Shop's cards, a trade, your room) all hand a look to it: the picture, what is worn, the flag where it flies in the picture, and the body, whose coat the head takes.
+- The call is in two files so that no page grows. `look.js` is light and draws the round picture; every page that shows a person loads it, and it loads none of the body's modules. `look-figure.js` has the same call and draws the person's own body and the games' figure as well. A body's value passes through a look whole, whatever its version.
+- The coat reaches a drawing in one of two ways. On a page the drawing is marked with its coat and the styles give the fur for the ground, as the body's release made it, so a kept drawing is right in both themes. Where no page's styles reach, the head is drawn in the coat's fur: the file Download saves, in the fur for the ground the page has, and the address `/u/<handle>/picture.svg`, in the deep fur on the light paper and the pale one with `?theme=dark`. The address reads the body the public profile's answer names, under the same switch as what is worn. Its tag follows the coat.
+- The heads for link previews stay in the plain coat, as decided.
+- The Function's part is 24.3 KiB compressed, of 40 allowed; the coats' furs are the one thing it takes from `body.js`.
+- `person-look` holds that the disc, the header's picture, your own look, the try-ons, and the saved file are drawn by the one call and no other way, and that the coat is marked or drawn in its fur. `picture-address` holds the coat at the address in both themes.
+- Still drawn their own way, since none is a round picture of a person: the tiles of choices on Your picture, the body and the builds, the camp's figure and the friends at its fire, the games' figures, and the share card.
+
 ## Release 987: your own character at the camp (2026-12-25)
 
 - A fault of release 977, found on the live site by the coordinating session. A person who never chose a picture is the character their profile's id draws, but the camp at the foot of the page asked for a person's own drawing (`foot/mine.js`) only when `preferences.picture` was set. So a seeded chimpanzee or orangutan saw a gorilla by the fire, in the right bandana. `foot/camp.js` now asks by the picture shown: it works that out itself from `util/default-picture.js`, which has no imports, so a first visitor with no stored profile still loads nothing more, and neither does somebody whose profile draws the gorilla with the original face, who is the scene's own gorilla.

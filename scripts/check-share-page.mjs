@@ -341,6 +341,11 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
        own assets. scripts/check-picture-address.mjs runs the Function and
        holds its bundle under 40 KiB compressed. */
     "lib/og/u-picture.js",
+    /* The one call that draws a person (look.js, the light file: the round
+       picture alone), and the coats' furs, which are data in body.js, a
+       module with no imports. */
+    "lib/og/look.js",
+    "lib/og/body.js",
     "lib/og/outfit-core.js",
     "lib/og/layers.js",
     "lib/og/depot-anchors.js",
