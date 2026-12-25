@@ -129,7 +129,7 @@ export function createTouchKeys(h, { after = (ms, f) => setTimeout(f, ms), stop 
     state: s, down, move, up: (id, x, y) => end(id, x, y, false), cancel,
     /* Every finger is gone: another keyboard, or the page is left. */
     clear() { shut(); for (const id of [...fingers.keys()]) { const f = fingers.get(id); f.wait = false; cancel(id); } },
-    reset() { this.clear(); s.shift = s.shift === "caps" ? "caps" : "off"; s.layer = "letters"; },
+    reset(home = "letters") { this.clear(); s.shift = s.shift === "caps" ? "caps" : "off"; s.layer = home; },
     get touching() { return fingers.size; },
     /* A press with no finger: a switch, a screen reader, or a key of the real
        keyboard on a drawn one. A key with accents opens its row. */

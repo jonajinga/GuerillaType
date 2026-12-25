@@ -10,7 +10,8 @@
    C. It is the person's own keyboard: each choice of the workbench is seen or
       heard on it, or stands in tapped.js's list of what cannot be.
    D. Its letters are timed and judged as a person's.
-   E. Speed, on a processor slowed four times.
+   E. The test and every mode have it, from the first paint.
+   F. Speed, on a processor slowed four times.
    What each layout's keys are is onscreen-keyboard's to check.
 
    BASE_URL=http://127.0.0.1:8765 node scripts/check-touch-keyboard.mjs */
@@ -243,7 +244,43 @@ console.log("\nD. The numbers are a person's");
   chk(late.length === 4 && gaps.every((g) => g > 40), "touches that a stalled page held back keep the times they landed at", gaps); await o.end();
 }
 
-console.log("\nE. How soon a key is on the screen");
+console.log("\nE. Everywhere a person types");
+{
+  const o = await open(), first = async (url) => { await o.p.goto(B + url, { waitUntil: "load" }); await o.p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length, null, { timeout: 20000 }); };
+  const at = () => o.p.evaluate(() => { const k = document.getElementById("tt-vkbd"), i = document.getElementById("tt-input"), c = document.querySelector("#tt-text .tt-caret"); return { up: !!k && !k.hidden && k.getBoundingClientRect().height > 100, focus: document.activeElement === i, ro: i.readOnly, over: c && k ? k.getBoundingClientRect().top - c.getBoundingClientRect().bottom : -1, wait: document.getElementById("tt-stage").dataset.mobileWaiting || "" }; });
+  const bad = [];
+  for (const url of ["/", "/practice/?mode=time&duration=30", "/practice/?mode=quote&quote=daily", "/practice/?lesson=1", "/practice/?mode=book&book=meditations", "/practice/?mode=zen", "/practice/?mode=code"]) { await first(url); const r = await at(); if (!r.up || !r.focus || !r.ro || r.over < 0 || r.wait) bad.push([url, r]); }
+  chk(bad.length === 0, "the front page, a test, a quote, a lesson, a book, Zen, and code start with it, ready to type with no tap first", bad);
+  await first("/practice/?mode=numpad"); chk((await o.p.evaluate(() => document.getElementById("tt-vkbd")?.dataset.layer)) === "0", "a text of figures starts on the figures");
+  /* Close holds everywhere at once, a game's too, and the way back is under the text. */
+  await play(o); await o.p.tap("#game-pause"); await o.p.tap("#tt-vkbd .vkbd__close"); await first("/practice/?mode=words&words=10");
+  const off = await o.p.evaluate(() => ({ up: !!document.getElementById("tt-vkbd"), im: document.getElementById("tt-input").getAttribute("inputmode"), way: !document.getElementById("tt-use-keys").hidden }));
+  chk(!off.up && off.im === "text" && off.way, "Close in a game holds for the test, and the way back is under its text", off);
+  await o.p.tap("#tt-use-keys"); await o.p.waitForFunction(() => document.getElementById("tt-vkbd"), null, { timeout: 5000 }).catch(() => {}); chk((await at()).up, "one press brings the site's back there"); await o.end();
+}
+{
+  /* The first tap, before the page's scripts have come. */
+  const o = await open(); await o.ctx.route(/practice-boot|\/main\.js/, async (r) => { await new Promise((f) => setTimeout(f, 1500)); await r.continue(); });
+  o.p.goto(B + "/practice/?mode=words&words=25").catch(() => {});
+  await o.p.waitForSelector("#tt-vkbd [data-k]", { timeout: 10000 }); await o.p.waitForFunction(() => window.__ttEarlyStop);
+  const early = await o.p.evaluate(() => { const r = document.querySelector("#tt-vkbd").getBoundingClientRect(), q = document.querySelector('#tt-vkbd [data-k="q"]').getBoundingClientRect(); return { h: r.height, x: q.x, y: q.y, w: q.width, text: [...document.querySelectorAll("#tt-text .tt-char:not(.tt-char--before)")].slice(0, 4).map((c) => (c.classList.contains("tt-char--space") ? " " : c.textContent)).join("") }; });
+  for (const c of early.text) { const k = await o.key(c); await o.touchAt("touchStart", [[k.cx, k.cy]]); await o.touchAt("touchEnd", [[k.cx, k.cy]]); await o.p.waitForTimeout(90); }
+  const marked = await o.p.evaluate(() => ({ boot: !!window.__tt, right: document.querySelectorAll("#tt-text .tt-char--correct").length }));
+  await o.p.waitForFunction(() => window.__tt && window.__tt.cursor >= 4 && document.getElementById("tt-vkbd").dataset.layout, null, { timeout: 15000 }).catch(() => {});
+  const late = await o.p.evaluate(() => { const r = document.querySelector("#tt-vkbd").getBoundingClientRect(), q = document.querySelector('#tt-vkbd [data-k="q"]').getBoundingClientRect(); return { h: r.height, x: q.x, y: q.y, w: q.width, cursor: window.__tt && window.__tt.cursor, n: document.querySelectorAll("#tt-vkbd").length }; });
+  chk(!marked.boot && marked.right === 4 && late.cursor === 4, "taps before the scripts have loaded are shown at once, and typed into the test", { marked, late });
+  chk(late.n === 1 && ["h", "x", "y", "w"].every((k) => Math.abs(late[k] - early[k]) < .6), "the keys of the first paint and the engine's stand in the same places", { early, late }); await o.end();
+}
+{
+  const v = await open({ settings: { language: "vi-1k" } }); await v.p.goto(B + "/practice/?mode=words&words=10"); await v.p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length);
+  const r = await v.p.evaluate(() => ({ up: !!document.getElementById("tt-vkbd"), im: document.getElementById("tt-input").getAttribute("inputmode"), ro: document.getElementById("tt-input").readOnly })); chk(!r.up && r.im === "text" && !r.ro, "a language these keys cannot type keeps the phone's", r); await v.end();
+  const short = []; for (const [w, h] of [[320, 568], [844, 390]]) { const o = await open({ w, h }); await testReady(o.p, "/practice/?mode=book&book=meditations"); const c = await o.p.evaluate(() => { const t = window.__tt.targetArr.slice(0, 150); return t; }); for (const x of c) { const k = await o.p.evaluate((x) => { const e = document.querySelector(`#tt-vkbd .vkbd__row [data-k="${x}"]`); return !!e; }, x === "\n" ? " " : x); if (k) await o.p.evaluate((x) => document.getElementById("tt-input").dispatchEvent(new KeyboardEvent("keydown", { key: x, bubbles: true, cancelable: true })), x); else await o.p.evaluate((x) => document.getElementById("tt-input").dispatchEvent(new KeyboardEvent("keydown", { key: x, bubbles: true, cancelable: true })), x); } await o.p.waitForTimeout(700); const m = await o.p.evaluate(() => { const c = document.querySelector("#tt-text .tt-caret").getBoundingClientRect(), k = document.getElementById("tt-vkbd").getBoundingClientRect(); return { top: c.top, room: k.top - c.bottom }; }); if (m.top < 0 || m.room < 0) short.push([w, h, m]); await o.end(); }
+  chk(short.length === 0, "150 letters into a book, the line stays in view above the keys at 320 by 568 and sideways", short);
+  const e = await open(); await e.p.goto(B + "/practice/?mode=pi"); await e.p.waitForFunction(() => document.getElementById("tt-vkbd"), null, { timeout: 10000 }).catch(() => {}); const pi = []; for (const c of "3.14") { const k = await e.key(c).catch(() => null); if (!k) { pi.push(c); break; } await e.touchAt("touchStart", [[k.cx, k.cy]]); await e.touchAt("touchEnd", [[k.cx, k.cy]]); }
+  chk(pi.length === 0 && (await up(e.p)), "an endless run has it, and takes its taps", pi); await e.end();
+}
+
+console.log("\nF. How soon a key is on the screen");
 {
   /* Plain, and a build with every light it can have. */
   for (const [name, parts, settings] of [["plain", [], {}], ["lit", ["keyboard-caps-carbon", "keyboard-case-graphite", "keyboard-lights-ripple", "keyboard-artisan-gorilla"], { light: { mode: "ripple", color: "green", brightness: "bright", speed: "fast" }, underglow: "violet" }]]) {

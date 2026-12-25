@@ -43,7 +43,7 @@ Some of the games have music as well. It begins softly, a pulse joins when dange
 The round fills the screen above the keyboard. Type on [the site's own keyboard](/guide/physical-keyboard-on-a-phone/#typing-keyboard), which comes up with the round. Close, above its keys, brings your phone's own. Fewer words, asteroids, or fragments are on screen at once than on a computer.
 {% endguideTab %}
 {% guideTab "On a computer" %}
-The round sits under the site's header, and you type on your keyboard. <kbd>Escape</kbd> pauses and resumes. You can type on the site's drawn keys here too: choose The site's, everywhere under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard).
+The round sits under the site's header, and you type on your keyboard. <kbd>Escape</kbd> pauses and resumes. You can type on the site's drawn keys here too: choose The site's, always under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard).
 {% endguideTab %}
 {% endguideTabs %}
 

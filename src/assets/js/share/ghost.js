@@ -30,6 +30,8 @@
    already here. The one exception is pressed on purpose: "Tell
    <handle>" at the end, in a build with accounts (_mountTell). */
 
+import { tapKeys } from "../keyboards/touch-choice.js";
+import { unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { readLog } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
 import { reportService, reportTime, preloadTotals, markRunPoints } from "../service-report.js";
@@ -341,6 +343,8 @@ export class GhostTest {
       const tr = p && p.skill && p.skill.tracks && p.skill.tracks[trackId(this.layout, isMobileLike() && !physicalKeyboardOn() ? "touch" : "keyboard")];
       if (tr && tr.lang) loadReference(tr.lang);
     }
+    /* The keys to tap, on a phone or a tablet (keyboards/touch-choice.js). */
+    const tapped = this.tapped = tapKeys(this.input, String(t.target || ""));
     this.engine = new TypingEngine({
       host: this.stage,
       inputEl: this.input,
@@ -378,7 +382,7 @@ export class GhostTest {
       skipPunctuation: this.viewerPrefs.skipPunctuation,
       locale: localeForList(lang),
       autoScroll: prefs.autoScroll !== false,
-      physicalKeyboard: () => physicalKeyboardOn(),
+      physicalKeyboard: () => physicalKeyboardOn() || tapped,
       markWord: highlightOf(prefs.highlightWord) !== "off" || needsWordMarks(mods),
       /* The viewer's input extras, as on the practice page: these are
          the viewer's keys (typing-engine.js). */
@@ -395,6 +399,7 @@ export class GhostTest {
       } },
       ...(this.cycle ? { emulateKey: createEmulator({ getLayoutId: () => this.cycle.layout, isEnabled: () => true }).translate } : {}),
       onTick: () => {
+        if (this.tapped && this.engine) highlightNextKey(this.engine.targetArr[this.engine.cursor] ?? null);
         /* Zen has no end of its own, and a timed test here has no more
            words than the ones they typed: the text's end is the end of
            the run (owner, December 19, 2026: a timed race against a past
@@ -502,6 +507,8 @@ export class GhostTest {
 
   // ------------------------------------------------------------ finish
   _onFinish(res) {
+    if (this.tapped) unmountVirtualKeyboard();
+    this.tapped = false;
     if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
     /* The ghost stands where the sharer was at the moment the viewer
        finished. */
@@ -771,6 +778,8 @@ export class GhostTest {
   }
 
   _teardownRun() {
+    if (this.tapped) unmountVirtualKeyboard();
+    this.tapped = false;
     if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
     if (this.reader && this.reader.detach) { try { this.reader.detach(); } catch {} }
     this.reader = null;

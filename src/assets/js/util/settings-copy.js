@@ -1722,19 +1722,19 @@ const KEYBOARD = {
       controls: {
         "pref-physicalKeyboard": {
           label: "This device has a physical keyboard",
-          hint: "On a phone or tablet the site waits for a tap on the text before a run, to bring up the phone's keyboard. Turn this on if you type on a physical keyboard here, and each run takes your keys at once.",
+          hint: "A phone or tablet shows the site's own keys to tap. Turn this on if you type on a physical keyboard here: the keys stay away, and each run takes your typing at once.",
           guide: "keyboard-settings",
           oldNames: [],
         },
         "pref-mobileKeyboard": {
           label: "Typing keyboard",
           shortLabel: "Keys you tap",
-          hint: "The keys you tap on a phone or tablet: the site's own keyboard, in the layout chosen above, or your device's. The site's comes up first in the games. Above its keys are the layout, the size and shape, and Close, which brings your own back.",
+          hint: "The keys you tap on a phone or tablet: the site's own keyboard, in the layout chosen above, or your device's. The site's comes up first on a touch screen. Above its keys are the layout, the size and shape, and Close, which brings your own back.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
-            { value: "auto", label: "The site's, in games", short: "In games" },
-            { value: "on", label: "The site's, everywhere", short: "Everywhere" },
+            { value: "auto", label: "The site's, on touch screens", short: "On touch" },
+            { value: "on", label: "The site's, always", short: "Always" },
             { value: "off", label: "Your device's own", short: "Your own" },
           ],
         },

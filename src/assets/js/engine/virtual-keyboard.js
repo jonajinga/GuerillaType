@@ -123,7 +123,8 @@ export function mountVirtualKeyboard(o = {}) {
   }
   host.setAttribute("aria-label", `Typing keyboard, ${layoutName(id)}`);
   host.dataset.layout = id;
-  T.reset();
+  /* A text of figures alone starts on the figures. */
+  T.reset(/\p{N}/u.test(opts.needed || "") && !/\p{L}/u.test(opts.needed) ? 0 : "letters");
   wearLook();
   drawBar();
   draw();

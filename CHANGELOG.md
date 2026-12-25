@@ -9,6 +9,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The typing is a small script in the page, so the site's engine is not loaded, and a run here is not kept yet. With scripts off, the words, the picture, and the links are all there. For one second after a line ends no key does anything.
 - The gate `welcome` holds it: the first key with every script held back, the first paint, the words, the shift, the bytes, and the scripts beside those of `/` and `/about/` on a slowed phone, the time from a key to the screen, the words on the first screen, and motion off.
 
+## Release tba (touch-everywhere): The site's keyboard everywhere a person types (2026-12-25)
+
+- `plans/touch-keyboard.md`, release two. The owner, December 25, 2026: "yes, bring it up first in the other modes too". `FIRST` in `keyboards/touch-choice.js` has "text" beside "game", and taking it out is the way back.
+- The first paint draws the keys on a touch screen and keeps what is tapped (`partials/practice/early-keys.njk`); the engine types it. A computer runs none of it.
+- The endless runs, the quizzes, and a race against a friend's run have boxes of their own, and ask for the keys through `tapKeys`.
+- `tt:first-test` holds the choice as `tk` 1 or 0, or not at all, when the device decides. It is written where the choice is made, so Close in a game holds for the next test's first paint.
+- Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
+
 ## Release tba (touch-keyboard): The site's keyboard comes up first in the games (2026-12-25)
 
 - `plans/touch-keyboard.md`, release one. What a finger means is `engine/touch-keys.js`, which has no page in it, and the gate `npm run touch-keyboard` plays a thousand random hands at it. A key types on landing; overlapping fingers keep their order; each touch goes to the nearest key; the text's next letter is read only to decide whether a key with accents must wait.

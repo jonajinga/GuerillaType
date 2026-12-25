@@ -12,7 +12,7 @@ Two settings under **This device** in [Settings, Keyboard](/settings/keyboard/#p
 
 ### This device has a physical keyboard
 
-A web page cannot tell a tablet with a keyboard case from one without. So on a phone or tablet the site waits for a tap on the text before a run, to bring up the device's keyboard. Turn on **This device has a physical keyboard** if you type on a physical keyboard here, and each run takes your keys at once, with no tap first.
+A web page cannot tell a tablet with a keyboard case from one without. So a phone or tablet starts with the site's own keys on the screen, and puts them away when you press a key of a real keyboard. Turn on **This device has a physical keyboard** if you always type on one here, and the keys on the screen stay away.
 
 With it on, a run on this device also counts as typed on a keyboard in your stats, not on a touch screen.
 
@@ -20,13 +20,13 @@ On a computer, leave it off. It changes nothing there.
 
 ### Typing keyboard
 
-[**Typing keyboard**](/settings/keyboard/#pref-mobileKeyboard) taps the keys of the site's own keyboard, in the layout you chose, instead of your phone's or tablet's keyboard. You can practice Dvorak, Colemak, or a language your device has no keyboard for. It wears your build from [the workbench](/guide/the-workbench/): the colors of its keycaps and case, the shape of its caps, its legends, how a key goes down, its lights, and its sound. Its keys keep the size a thumb needs, so its form stays its own: it has no function row, mat, wrist rest, cable, or Escape key, whatever your board has. An artisan key stands on Enter instead. It comes up first in the games. Choose **The site's, everywhere** to have it for every test too, or **Your device's own**.
+[**Typing keyboard**](/settings/keyboard/#pref-mobileKeyboard) taps the keys of the site's own keyboard, in the layout you chose, instead of your phone's or tablet's keyboard. You can practice Dvorak, Colemak, or a language your device has no keyboard for. It wears your build from [the workbench](/guide/the-workbench/): the colors of its keycaps and case, the shape of its caps, its legends, how a key goes down, its lights, and its sound. Its keys keep the size a thumb needs, so its form stays its own: it has no function row, mat, wrist rest, cable, or Escape key, whatever your board has. An artisan key stands on Enter instead. It comes up first wherever you type a text: in tests, lessons, books, stories, races, and games. Choose **Your device's own** if you would rather have that.
 
 - A key types as your finger lands, and each touch goes to the nearest key, so two thumbs may overlap. It goes by where your finger lands and never by what the text wants next, so your speed and your mistakes are your own.
 - Shift works for one letter. Tap it twice for capitals until you tap it again, or hold it while you type.
 - Hold a key for its accented letters, and the period for other marks. Slide from 123 to a mark to type it and come back to the letters.
 - Above the keys, the layout's name opens the list of layouts, and the gear sets the size and moves the keys toward one hand. On a tablet they can also be split for two thumbs. Both wait while you type.
-- **Close** brings your own keyboard back, and the device remembers it. In a game, **Use the site's keyboard** undoes that.
+- **Close** brings your own keyboard back, and the device remembers it. **Use the site's keyboard**, under the text or in a game's pause menu, undoes that.
 - A key pressed on a joined keyboard puts the site's out of sight. Tap the page to bring it back.
 - For a language whose letters it cannot type, such as Vietnamese, your device's keyboard is used.
 
@@ -34,4 +34,4 @@ It starts off, on a computer too. While it is up, it takes the place of the draw
 
 ### Auto-advance on a touch screen
 
-With [Auto-advance](/guide/auto-advance/) on, the next run takes your next key if the device's keyboard is still up. Otherwise one tap on the text starts it. With a physical keyboard declared, no tap is needed.
+With [Auto-advance](/guide/auto-advance/) on, the next run takes your next key, on the site's keys or a physical keyboard. With your device's own keyboard, one tap on the text starts it when that keyboard has closed.

@@ -84,7 +84,7 @@ const DEFAULT_PREFERENCES = {
      is keyboards/touch-choice.js's to say. All three stay on the device
      (DEVICE_PREFERENCES in sync/merge.js). */
   mobileKeyboard: "auto",
-  touchKeysSize: 100, touchKeysForm: "full",
+  touchKeysSize: 0, touchKeysForm: "full",
   /* Test behaviour (Settings -> "Test behaviour"). Every default is
      "what the site did before the setting existed". Profiles written
      before these keys were added simply lack them, and every reader

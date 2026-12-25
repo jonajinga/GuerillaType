@@ -39,6 +39,8 @@
 
    A quiz is not a typing test: its runs are not saved to stats. */
 
+import { tapKeys } from "../keyboards/touch-choice.js";
+import { unmountVirtualKeyboard } from "../engine/virtual-keyboard.js";
 import { shareModeTest } from "./test-link.js";
 import { RESULT_ICONS } from "../util/results-card-view.js";
 import {
@@ -80,7 +82,7 @@ export function createQuizRun({ resultsEl, stage }) {
     again: $("tt-quiz-again"), box: $("tt-quiz-box"), input: $("tt-quiz-input"), inputLabel: $("tt-quiz-input-label"),
     answers: $("tt-quiz-area"), status: $("tt-quiz-status"), keys: $("tt-quiz-keys"), pass: $("tt-quiz-pass"), end: $("tt-quiz-end"),
   };
-  let quiz = null, choice = null, run = null, active = false, ticker = 0, token = 0, speaker = null, posting = null;
+  let quiz = null, choice = null, run = null, active = false, ticker = 0, token = 0, speaker = null, posting = null, tapped = false;
   const now = () => performance.now();
   const say = (t) => { if (el.status.textContent !== (t || "")) el.status.textContent = t || ""; };
   const sayPrompt = (t) => { el.said.textContent = t || ""; };
@@ -304,8 +306,12 @@ export function createQuizRun({ resultsEl, stage }) {
     el.time.textContent = lim ? clockText(Math.max(0, lim - t)) : clockText(t);
     if (lim && t >= lim) finish("time");
   }
+  /* The keys to tap, on a phone or a tablet (keyboards/touch-choice.js). None is
+     ever marked: that would give an answer away. */
+  const putAway = () => { if (tapped) unmountVirtualKeyboard(); tapped = false; };
   async function arm() {
     const mine = ++token;
+    tapped = tapKeys(el.input, "abcdefghijklmnopqrstuvwxyz0123456789 '-", { lights: "static" });
     clearInterval(ticker);
     if (speaker) speaker.stop();
     run = null;
@@ -445,6 +451,7 @@ export function createQuizRun({ resultsEl, stage }) {
   function finish(how) {
     if (!run || run.ended) return;
     run.ended = true;
+    putAway();
     clearInterval(ticker);
     if (speaker) speaker.stop();
     el.time.classList.remove("is-low");
@@ -681,6 +688,7 @@ export function createQuizRun({ resultsEl, stage }) {
     stop() {
       if (!active) return;
       active = false;
+      putAway();
       token++;
       clearInterval(ticker);
       if (speaker) speaker.stop();

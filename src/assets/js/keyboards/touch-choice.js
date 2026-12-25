@@ -8,11 +8,17 @@
 import { isMobileLike } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
-import { tapChoice } from "../util/tap-choice.js";
-import { layoutFits, layoutFor } from "../engine/keyboard-layers.js";
+import { tapChoice, rememberTap } from "../util/tap-choice.js";
+import { layoutFits, layoutFor, typingLayers } from "../engine/keyboard-layers.js";
+import { layoutTitle } from "../engine/layouts.js";
+import { resolveBuild } from "./build.js";
+import { wornFor } from "./parts.js";
+import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn } from "../engine/virtual-keyboard.js";
+import { inChildRoom } from "../room.js";
 
-/* Where it comes up first. The test and the rest join when the owner says so. */
-export const FIRST = new Set(["game"]);
+/* Where it comes up first: everywhere a person types (the owner, December 25,
+   2026). A place taken out of this list starts with the phone's own again. */
+export const FIRST = new Set(["game", "text"]);
 const prefs = () => ((getActive() || {}).preferences) || {};
 const asked = () => { try { return new URLSearchParams(location.search).get("vkbd"); } catch { return null; } };
 
@@ -34,18 +40,38 @@ export function layoutToTap(chosen, needed) {
   const other = layoutFor(needed);
   return !other && tapChoice(prefs().mobileKeyboard) === "on" ? chosen : other;
 }
-export const usePhones = () => writePreference("mobileKeyboard", "off");
+const choose = (v) => { writePreference("mobileKeyboard", v); rememberTap(v); };
+export const usePhones = () => choose("off");
 /* Back to the site's: where it comes up by itself, no choice is needed. */
-export const useSites = () => writePreference("mobileKeyboard", prefs().physicalKeyboard === true ? "on" : "auto");
+export const useSites = () => choose(prefs().physicalKeyboard === true ? "on" : "auto");
 
 /* Its size and its form, kept on this device. */
 export const SIZES = { min: 80, max: 140, step: 5 };
+/* A child's hands land less surely, so a child's place starts with larger keys. */
+const CHILD_SIZE = 115;
 export const FORMS = ["full", "left", "right", "split"];
 export function touchLook(p = prefs()) {
-  const size = Number(p.touchKeysSize) || 100;
+  const size = Number(p.touchKeysSize) || (inChildRoom() ? CHILD_SIZE : 100);
   return { size: Math.min(SIZES.max, Math.max(SIZES.min, size)), form: FORMS.includes(p.touchKeysForm) ? p.touchKeysForm : "full" };
 }
 export function keepLook({ size, form }) {
   if (size) writePreference("touchKeysSize", size, { quiet: true });
   if (form) writePreference("touchKeysForm", form, { quiet: true });
+}
+/* Put it up for a box that types a text, where it is this device's keyboard and a
+   layout here types that text. False: the device's own is the one to use. */
+export function tapKeys(input, needed, more = {}) {
+  const id = siteKeyboard("text") && layoutToTap(((getActive() || {}).settings || {}).layout || "qwerty", needed);
+  if (!id) { if (virtualKeyboardOn()) unmountVirtualKeyboard(); return false; }
+  mountVirtualKeyboard({ input, layout: id, needed, look: touchLook(), onLook: keepLook, onClose: usePhones, ...more });
+  return true;
+}
+/* What the first paint needs to draw these keys before any script of the page has
+   loaded (partials/practice/early-keys.njk): the layout's name, its letters row by
+   row, whether Shift stands under them, the size and form, and the build's shape.
+   The colors are kept already (keyboards/skin.js). Null for the keys as they come. */
+export function firstKeys(id) {
+  const who = getActive() || {}, L = typingLayers(id, ""), look = touchLook(), worn = wornFor(who), r = resolveBuild(who.preferences || {}, undefined, worn);
+  const plain = id === "qwerty" && look.size === 100 && look.form === "full" && r.legend.size === "medium" && r.legend.position === "center" && !worn.values.profile;
+  return plain ? null : { n: layoutTitle(id), r: L.rows.map((row) => row.map((k) => k.base).join("")), b: L.modsBelow ? 1 : 0, w: L.width, z: look.size, f: look.form, p: [worn.values.profile || "low", r.legend.size, r.legend.position] };
 }

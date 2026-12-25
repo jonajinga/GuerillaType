@@ -100,7 +100,7 @@ import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuid
 import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
-import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
+import { siteKeyboard, layoutToTap, usePhones, useSites, onPhones, touchLook, keepLook, firstKeys } from "../keyboards/touch-choice.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
@@ -1329,7 +1329,7 @@ function quizTest() {
 function seqFocus() {
   const own = endlessRun && endlessRun.active ? endlessRun : quizRun && quizRun.active ? quizRun : null;
   if (!own) return false;
-  if (!isMobileLike()) own.focus();
+  if (!needsTap()) own.focus();
   return true;
 }
 const hintKey = (ch) => ((dictation && dictation.hiding) || (puzzle && puzzle.hiding) ? null : ch);
@@ -3850,6 +3850,7 @@ function dropLeadSlashes(target) {
   }
   return cut.target;
 }
+let tapNeeds = "", tapping = "";
 function startEngine(target) {
   /* Retire the previous engine completely, not just its clock. It
      shares #tt-input, the stage and the text element with the one
@@ -4072,6 +4073,12 @@ function startEngine(target) {
   /* How a key is read under this person's layout and modifiers: by the
      engine, and for the keys kept from before it came (below). */
   const keyOptions = heldKeys(modKeys(layoutInputOptions(), modIds));
+  /* The keys to tap for this text, or none: its letters, and those of the list
+     where it is made of one, since a timed test draws more words. Known before
+     the engine is, which then waits for no tap to raise a keyboard. */
+  tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + (listLang() ? mixLists(state.language).map(listChars).join("") : "");
+  tapping = siteKeyboard("text", (getActive() || profile).preferences || {}) ? layoutToTap(runLayout(), tapNeeds) : "";
+  if (tapping) inputEl.setAttribute("inputmode", "none"), inputEl.setAttribute("readonly", "");
   engine = new TypingEngine({
     /* A Wikipedia article's signs no key types: passed over. */
     autoSkip: runAutoSkip(modIds),
@@ -4169,7 +4176,7 @@ function startEngine(target) {
     /* A function, not a boolean: the engine outlives a trip to
        Settings in another tab, and the preference decides whether it
        may take focus on every start(). */
-    physicalKeyboard: () => physicalKeyboardOn(),
+    physicalKeyboard: () => physicalKeyboardOn() || !!tapping,
     /* As the run is configured (runConfig): a challenge turns both off. */
     ignoreCapitalization: rc.ignoreCapitalization,
     skipPunctuation: rc.skipPunctuation,
@@ -4430,8 +4437,7 @@ function startEngine(target) {
   // useful for quick testing without going through Settings.
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
-  const tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + mixLists(state.language).map(listChars).join("");
-  const typingKb = siteKeyboard("text", prefs) && !!layoutToTap(runLayout(), tapNeeds);
+  const typingKb = !!tapping;
   // target may be a string or paragraph array — derive first char.
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The finger colors: over the caps, or resting on a build with colors of its
@@ -4471,6 +4477,7 @@ function startEngine(target) {
   } else {
     showHandGuide(false);
   }
+  paintUseKeys();
   offerKeyCard(typingKb);
   if (prefs.showTicker) {
     mountLiveTicker();
@@ -4496,14 +4503,15 @@ function startEngine(target) {
       lights: resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
       onClose: () => {
         typingKbOpts = null;
+        tapping = "";
         usePhones();
         Object.assign(prefs, { mobileKeyboard: "off" });
         writeFirstTest();
-        toast("Typing with your own keyboard. Settings, Keyboard brings this one back.");
+        paintUseKeys();
       },
     };
     /* In the run's layout, which layout cycling moves on (cycleStep). */
-    mountVirtualKeyboard({ ...typingKbOpts, layout: layoutToTap(runLayout(), tapNeeds) });
+    mountVirtualKeyboard({ ...typingKbOpts, layout: tapping });
     if (firstCh) vkbdNext(firstCh);
   } else {
     typingKbOpts = null;
@@ -5486,6 +5494,18 @@ function autoAdvanceKey() {
 function isMobileLike() {
   return isTouchFirstDevice() && !physicalKeyboardOn();
 }
+/* Must the text be tapped before it can be typed? Not with the site's own keys up,
+   which need no keyboard raised. */
+const needsTap = () => isMobileLike() && !tapping;
+/* The way back to them, for who chose the phone's own (keyboards/touch-choice.js):
+   under the text, before a run. */
+const useKeysBtn = document.getElementById("tt-use-keys");
+function paintUseKeys() { if (useKeysBtn) useKeysBtn.hidden = !onPhones(); }
+if (useKeysBtn) useKeysBtn.addEventListener("click", () => {
+  useSites();
+  paintUseKeys();
+  dispatchEvent(new CustomEvent("gt:settings-changed", { detail: { key: "mobileKeyboard" } }));
+});
 function readAutoAdvanceMap() {
   const p = getActive();
   const map = p && p.preferences && p.preferences.autoAdvance;
@@ -5532,7 +5552,7 @@ window.ttToggleAutoAdvance = () => {
   const what = key === "book" && (isStory() || isSpeech() || isPlay()) ? `this ${bookNoun()}` : (AUTO_ADVANCE_LABELS[key] || key);
   toast(next ? `Auto-advance on for ${what}. Esc or End test still shows your results.` : `Auto-advance off for ${what}.`);
   // Keep the keyboard on the typing surface; the click just took it.
-  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
 };
 
 /* Resolve what "next" means for the run that just ended. Returns a
@@ -9159,13 +9179,17 @@ function writeFirstTest() {
   const r = remembered || { m: "time", d: 30 };
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && !siteKeyboard("text", pr) ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && !tapping ? 1 : 0 };
   /* ln: a themed list's name, or a mix's, which the menu does not carry until the
      page's script adds it, so the first paint can name it. */
   if (themedName(out.l) || mixName(out.l)) out.ln = themedName(out.l) || mixName(out.l);
   /* tk: the typing keyboard is on, so the first paint keeps the
      device's own keyboard closed from the first tap. */
-  if (siteKeyboard("text", pr)) out.tk = 1;
+  if (tapping && !isTouchFirstDevice()) out.tk = 1;
+  else if (!tapping && isMobileLike()) out.tk = 0;
+  /* kd: its keys, where they are not the ones it comes with, so the first paint
+     can draw them and keep what is tapped. */
+  if (tapping) { const kd = firstKeys(tapping); if (kd) out.kd = kd; }
   /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
      and the bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */
@@ -9205,7 +9229,7 @@ function writeFirstTest() {
   try {
     const had = localStorage.getItem(FIRST_TEST_KEY);
     if (had === json) return;
-    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && !out.tk && !out.v && !out.a && !out.z && !out.f && !out.nf && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
+    const plain = !remembered && out.l === "en-1k" && !out.p && !out.n && out.c === "line" && !out.t && !out.k && out.tk === undefined && !out.kd && !out.v && !out.a && !out.z && !out.f && !out.nf && !out.r && !out.h && !out.b && !out.u && !out.uz && !out.x && !out.xc && !out.tm && !out.mo && !out.lc && !out.lo && !out.g && !out.hg && !out.nm;
     if (plain && had == null) return;
     localStorage.setItem(FIRST_TEST_KEY, json);
   } catch {}
@@ -10695,7 +10719,7 @@ if (rulesDialog && rulesForm) {
     }
     if (document.documentElement.hasAttribute("data-panel-open")) return;
     if (rulesByKeyboard && back) back.focus({ preventScroll: true });
-    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   });
 }
 
@@ -10723,7 +10747,7 @@ const modsUi = mountModsDialog({
       await boot();
     }
     if (back) back.focus({ preventScroll: true });
-    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   },
 });
 /* ── Tags and Save results (pages/practice-tags.js) ─────────────────
@@ -10734,7 +10758,7 @@ const tagsUi = mountPracticeTags({
   counted: () => !!(ranked || rankedParam),
   onClose: ({ back }) => {
     if (back) back.focus({ preventScroll: true });
-    else if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+    else if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   },
 });
 async function openTags(opener, viaKeyboard = false) {
@@ -10786,7 +10810,7 @@ function setTextAside(gone = false) {
   saySlow();
   /* A press on the bar leaves the keyboard with the page, where Space
      would scroll it. */
-  if (!isMobileLike() && !document.querySelector("dialog[open]") && document.activeElement === document.body) inputEl.focus({ preventScroll: true });
+  if (!needsTap() && !document.querySelector("dialog[open]") && document.activeElement === document.body) inputEl.focus({ preventScroll: true });
 }
 /* A text a few seconds late says so, in the line under it, rather than
    leave the place blank with no word. */
@@ -11681,7 +11705,7 @@ function closeRead({ focus } = {}) {
   if (focus) focusText();
 }
 function focusText() {
-  if (!seqFocus() && engine && engine.capture && !isMobileLike()) engine.capture.focus();
+  if (!seqFocus() && engine && engine.capture && !needsTap()) engine.capture.focus();
   else if (readBtn && readBtn.offsetParent) readBtn.focus({ preventScroll: true });
 }
 if (readBtn) {

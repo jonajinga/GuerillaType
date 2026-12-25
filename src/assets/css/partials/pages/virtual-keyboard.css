@@ -29,6 +29,10 @@
 .vkbd[hidden]{display:none}
 /* Not while the results card is up: it is the card's turn. */
 html[data-results-up] body .vkbd{display:none}
+/* Nor while the text is being read. */
+html[data-read-mode] body .vkbd{display:none}
+/* With the keys up nothing has to be tapped first. */
+html body.has-vkbd :is(.tt-focus-prompt,.welcome-hint){display:none}
 
 /* The bar above the keys: the layout's name, and Close. */
 .vkbd{--bar-h:36px}

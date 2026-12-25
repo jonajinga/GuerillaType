@@ -17,7 +17,7 @@ Catch the Word, Boss Battle, Star Shooter, Skyline Guard, and Keep the Fire brin
 
 ### Games on any device
 
-Every game works on a phone, with the phone's keyboard or the site's own typing keyboard, and pauses when you leave it.
+Every game works on a phone, with the site's own keyboard or the phone's, and pauses when you leave it.
 
 ### Suggest a game you would play
 
