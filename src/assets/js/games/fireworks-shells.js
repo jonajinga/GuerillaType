@@ -349,7 +349,7 @@ export function finale(typed, { w, h, u, rand, t = 0, foot = h, at: put = null, 
   at += 1.3;
   if (word) {
     const n = word.length, span = Math.min(0.88, (n * u * 0.18) / w), each = (span * w) / n;
-    [...word].forEach((ch, i) => { const x = w * (0.5 - span / 2) + each * (i + 0.5); out.push({ kind: "shell", t: at + i * 0.13, lift: 0.5, from: x, x, y: h * 0.26, r: each * 0.5, dots: letterDots(ch, 1.05, 0.13), loose: 0, holds: true, fall: 0.012, tail: 0.08, hang: 1.35, life: 2.6 - i * 0.1, glitter: 0.88, c1: C.GOLD, c2: C.WHITE, loud: 0.3, glow: i === 0, pitch: 1.1 + i * 0.06, voices: ["bell"], shell: "letter" }); });
+    [...word].forEach((ch, i) => { const x = w * (0.5 - span / 2) + each * (i + 0.5); out.push({ kind: "shell", t: at + i * 0.13, lift: 0.5, from: x, x, y: h * 0.26, r: each * 0.5, dots: letterDots(ch, 1.05, 0.13), loose: 0, holds: true, fall: 0.012, tail: 0.08, hang: 1.35, life: (thin ? 2.6 : 3.7) - i * 0.1, glitter: 0.88, c1: C.GOLD, c2: C.WHITE, loud: 0.3, glow: i === 0, pitch: 1.1 + i * 0.06, voices: ["bell"], shell: "letter" }); });
     at += 1.5 + n * 0.13;
   }
   const full = at;
