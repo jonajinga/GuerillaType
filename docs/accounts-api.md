@@ -85,6 +85,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | PUT | `/me/worn` | me/worn { worn: [ids] } -> { worn }. |
 | GET | `/ribbons/rarity` | How many people hold each ribbon. |
 | GET | `/u/:handle` | A public profile by handle: summary, badges, rank and more. 404 unless the profile is on. Cached for a minute. |
+| GET | `/u/:handle/picture.svg` | The picture a public profile shows, with what it wears, as one SVG (`?theme=dark`, `?size=16` to `512`). 404 unless the profile is on and its picture is a drawing. Its tag (`X-Picture-Tag`) in `?v=` lets it be kept for a year; otherwise five minutes. |
 
 ### Leaderboards, ratings and Service
 
