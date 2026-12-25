@@ -431,7 +431,7 @@ for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "da
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
-for (const view of [PHONE, { width: 360, height: 740 }]) {
+for (const view of [PHONE, { width: 360, height: 740 }, { width: 440, height: 956 }]) {
   const { ctx, p } = await open({ view, rate: 6 });
   await until(p, (x) => x.panel.length >= 5 && x.waiting.length >= 1, 150000, 14);
   await rate(p, 0.01);
