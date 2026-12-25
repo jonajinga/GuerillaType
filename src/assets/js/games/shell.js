@@ -522,8 +522,10 @@ export function runGame(game) {
     el.arena.toggleAttribute("data-cover", cover);
     el.arena.toggleAttribute("data-compact", h < 440);
     /* A phone with its keyboard up may be a little over that: a panel of
-       several lines needs its smaller spaces there too. */
-    el.arena.toggleAttribute("data-short", h < 560);
+       several lines needs its smaller spaces there too. The site's keyboard
+       leaves the tallest phones 590 to 690 px, which is still a phone's stage
+       with its keyboard up. */
+    el.arena.toggleAttribute("data-short", h < (vk && window.innerWidth < 640 ? 700 : 560));
     el.arena.toggleAttribute("data-tiny", h < 250);
   }
   const ro = window.ResizeObserver ? new ResizeObserver((entries) => {
@@ -1260,6 +1262,7 @@ export function runGame(game) {
       look: touchLook(), onLook: keepLook,
       onLayout(id) { writeSetting("layout", id); put(id); layout(); },
       locked: () => state !== "pause",
+      still: () => state === "play" || state === "count",
       onHeight: layout,
       onClose() { vkbd = false; usePhones(); paintKeys(); layout(); },
     });

@@ -136,6 +136,12 @@ console.log("\nB. Where it comes up, and how it goes");
 {
   const old = await open({ prefs: { mobileKeyboard: false } }); await play(old); chk(await up(old.p), "a profile from before, with a false nobody chose, starts with it too"); await old.end();
   const real = await open({ prefs: { physicalKeyboard: true } }); await play(real); chk(!(await up(real.p)), "a device said to have a real keyboard does not"); await real.end();
+  /* A real key in a round: nothing is laid out again until the round rests. */
+  const far = await open(), stage = () => far.p.evaluate(() => Math.round(document.getElementById("gx-arena").getBoundingClientRect().height)); await play(far); const tall = await stage();
+  await far.p.keyboard.press("q"); await far.p.waitForTimeout(200); const kept1 = (await up(far.p)) && (await stage()) === tall;
+  await far.p.tap("#game-pause"); await far.p.waitForTimeout(200); const went = !(await up(far.p)) && (await stage()) > tall;
+  await play(far); const away = !(await up(far.p)); await far.p.touchscreen.tap(195, 300); await far.p.waitForTimeout(200);
+  chk(kept1 && went && away && await up(far.p), "a real key in a round leaves the stage as it is; the keys go at the pause and stay away the next round, until a finger asks", { kept1, went, away }); await far.end();
   const pc = await open({ w: 1280, h: 900, touch: false }); pc.touch = false; await play(pc); chk(!(await up(pc.p)) && !(await pc.p.evaluate(() => performance.getEntriesByType("resource").some((r) => /tapped\.js/.test(r.name)))), "nor does a computer, which loads nothing more for it"); await pc.end();
 }
 {

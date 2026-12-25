@@ -409,7 +409,7 @@ async function begin() {
   const tapped = siteKeyboard("game") && layoutToTap(((getActive() || {}).settings || {}).layout || "qwerty", game.needed);
   if (tapped) {
     /* A round together has no pause, so the layout is a name here. */
-    mountVirtualKeyboard({ input: $("tg-input"), layout: tapped, needed: game.needed, lights: "next", look: touchLook(), onHeight: layout, onClose: () => { vkbd = false; usePhones(); layout(); } });
+    mountVirtualKeyboard({ input: $("tg-input"), layout: tapped, needed: game.needed, lights: "next", look: touchLook(), still: () => true, onHeight: layout, onClose: () => { vkbd = false; usePhones(); layout(); } });
     vkbd = true;
   }
   Object.keys(hudWas).forEach((k) => delete hudWas[k]);

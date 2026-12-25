@@ -182,6 +182,8 @@ async function open({ view = WIDE, reduced = false, scheme = "light", rate = 1, 
   }
   await p.evaluate((r) => {
     window.__ttGameRate = r; window.__gtLive = [];
+    /* The crew's finished calls, as the game counts them while a round is played. */
+    setInterval(() => { try { const x = window.__ttGame.snapshot(); if (x && x.callsDone !== undefined) window.__gtDone = x.callsDone; } catch { /* between rounds */ } }, 80);
     new MutationObserver((recs) => { for (const x of recs) for (const n of x.addedNodes) if (n.textContent.trim()) window.__gtLive.push(n.textContent); }).observe(document.getElementById("gx-live"), { childList: true, subtree: true });
   }, rate);
   if (start) {
@@ -333,11 +335,15 @@ for (const [view, scheme] of [[WIDE, "dark"], [PHONE, "light"]]) {
   }
   const end = await until(p, (x) => x.state === "end" || x.over, 240000, 14);
   await p.waitForFunction(() => window.__ttGame.state === "end", null, { timeout: 30000 }).catch(() => {});
-  const e = await p.evaluate(() => ({ live: window.__gtLive.slice(), finished: window.__gtCalls.size, title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
+  const e = await p.evaluate(() => ({ done: window.__gtDone, live: window.__gtLive.slice(), finished: window.__gtCalls.size, title: document.getElementById("gx-end-title").textContent, stats: document.getElementById("gx-end-stats").textContent, rows: [...document.querySelectorAll("#gx-end-card tbody tr")].map((r) => r.textContent), wide: document.documentElement.scrollWidth > innerWidth, kept: ((JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).gameStats || {}).byMode || {} }));
   const calls = e.live.filter((t) => t.includes("A call on the line")).flatMap((t) => t.match(/A call on the line for anyone: [^.]*\./g) || []);
   const whole = calls.every((t) => /: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
   const odd = calls.filter((t) => !/: ([SOPT][a-z]+|blank)( [a-z]+){2,}\.$/.test(t));
   chk(calls.length >= 5 && whole && calls.length <= e.finished && !e.live.some((t) => t.includes(GONE)), `${tag}: a finished call is spoken once and whole`, `${calls.length} spoken, ${e.finished} finished; ${[...odd, ...calls].slice(0, 3).join(" ")}`);
+  /* None is left unsaid. The end's own line takes the place of what was
+     still waiting to be said, so the last one or two may be missing, and the count is read
+     every 80 ms, so it may be one behind. */
+  chk(e.done >= 5 && Math.abs(calls.length - e.done) <= 2, `${tag}: every finished call of the crew is spoken, whether the line had a place for it or not`, `${calls.length} spoken of ${e.done} finished`);
   const m = e.kept["crew-mail"] || {};
   const made = end && /Legs made5 of 5/.test(e.stats);
   chk(made && /personal best|mail is in/i.test(e.title), `${tag}: a quick typist brings the mail in`, `${e.title}: ${e.stats}`);
@@ -425,7 +431,7 @@ for (const [view, scheme] of [[KEYS, "light"], [{ width: 360, height: 460 }, "da
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
-for (const view of [PHONE, { width: 360, height: 740 }]) {
+for (const view of [PHONE, { width: 360, height: 740 }, { width: 440, height: 956 }]) {
   const { ctx, p } = await open({ view, rate: 6 });
   await until(p, (x) => x.panel.length >= 5 && x.waiting.length >= 1, 150000, 14);
   await rate(p, 0.01);
@@ -457,7 +463,7 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [3
     if (++looks % 2) continue;
     const m = await p.evaluate(() => {
       const box = document.querySelector(".gx-crew__console"), shown = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length && e.textContent.trim() && getComputedStyle(e).visibility !== "hidden");
-      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__mine .gx-crew__hint, .gx-crew__panel .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
+      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__calls > .gx-crew__hint, .gx-crew__mine .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
     });
     counts.add(m.n); if (m.wait) withWait.add(m.n); if (m.note) withNote.add(m.n);
     if (m.scroll) scrolls++;
@@ -482,7 +488,7 @@ console.log("\n## 9d. Small phones: the worst words the game can put together");
    four machines and on six, the widest settings, the longest order with
    its state, two calls of the longest order, each finished, two calls
    waiting, and the note. Every machine must still stand whole. */
-for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"]]) {
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"], [320, 400, "light"], [340, 400, "dark"]]) {
   const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
   await p.waitForTimeout(1500);
   await p.tap("#game-pause");
@@ -512,13 +518,18 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [3
       all(".gx-crew__call").slice(0, 2).forEach((li) => { li.hidden = false; li.className = "gx-crew__call gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__who", who), el("span", "gx-crew__said", order), el("span", "gx-crew__clock"), el("span", "gx-crew__done", LINES.labels.called)); });
       const more = $(".gx-crew__more"); more.hidden = false; more.textContent = "8 more";
       all(".gx-crew__wait").forEach((li) => { li.className = "gx-crew__wait gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__said", order), el("span", "gx-crew__waitstate", LINES.labels.rang), el("span", "gx-crew__clock")); });
-      const hint = $(".gx-crew__order > .gx-crew__hint"); hint.hidden = false; hint.textContent = Object.values(LINES.order).sort((a, b) => b.length - a.length)[0];
+      const hint = $(".gx-crew__hint"); hint.hidden = false; hint.textContent = Object.values(LINES.order).sort((a, b) => b.length - a.length)[0];
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const arena = document.getElementById("gx-arena").getBoundingClientRect(), box = $(".gx-crew__console");
       const low = Math.max(...all(".gx-crew .ctl").map((e) => e.getBoundingClientRect().bottom));
-      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__order > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
-      return { names, order, over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
+      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__flight > * > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
+      /* The note lies over no call's words, waiting or not, nor over the order's. */
+      const nr = hint.getBoundingClientRect(), under = all(".gx-crew__call:not(.is-empty), .gx-crew__wait:not(.is-empty), .gx-crew__sentence").filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && nr.left < r.right - 1 && nr.right > r.left + 1 && nr.top < r.bottom - 1 && nr.bottom > r.top + 1; }).map((e) => e.className.split(" ")[0]);
+      const stageTop = $(".gx-crew__scene").getBoundingClientRect().top, listTop = Math.min(...all(".gx-crew__call:not(.is-empty), .gx-crew__wait:not(.is-empty)").map((e) => e.getBoundingClientRect().top));
+      return { names, order, under, noteShown: nr.width > 20, noteWhole: nr.width <= 20 || nr.top >= stageTop - 1, listOver: Math.round(stageTop - listTop),
+        over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
     }, n);
+    chk(m.noteWhole && !m.under.length, `${width} by ${tall}, ${n} machines: the note stands whole over the calls and over no call's words, or steps aside`, `${m.noteShown ? "shown" : "aside"}; the list passes the stage's top by ${m.listOver} px; ${m.under.join(" | ")}`);
     chk(m.tiles === n && m.over <= 0 && !m.clip.length, `${width} by ${tall}, ${n} machines with the widest words: every machine stands whole and no word is cut`, `over by ${m.over} px; stage ${m.stage} px; ${m.clip.slice(0, 4).join(" | ")}; names: ${m.names.join(", ")}; order: ${m.order}`);
   }
   chk(!errors.length, `${width} by ${tall}: no console errors`, errors.join(" | "));

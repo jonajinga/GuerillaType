@@ -16,14 +16,14 @@ The [games page](/games/) holds the site's {{ games.length }} typing games, unde
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with its picture and name, two to a row.", "The games page on a phone." %}
+{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with a picture of its play and its name, two to a row.", "The games page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a tile for each game with its picture and name, five to a row.", "The games page on a computer." %}
+{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a tile for each game with a picture of its play and its name, four to a row.", "The games page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
-Press a tile to open its game. The game's first screen has its modes as tabs, each with your best in it. The tile shows **Best** and your highest score in any mode, once you have one. [Search](/guide/search/) finds a mode by its name, such as "Ciphers, Sprint". **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
+Press a tile to open its game. Point at a tile, or on a phone bring it to the middle of the screen, and it plays a few seconds of the game without sound. With [Motion](/settings/accessibility/#pref-motion) off, it stays a picture. The game's first screen has its modes as tabs, each with your best in it. The tile shows **Best** and your highest score in any mode, once you have one. [Search](/guide/search/) finds a mode by its name, such as "Ciphers, Sprint". **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
 
 ### How a game round runs
 
