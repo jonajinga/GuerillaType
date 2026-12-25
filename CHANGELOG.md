@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 965: the machines hold their place whatever the words (2026-12-25)
+
+- Release 963 kept room under the stage for calls that wait, and still failed two gate runs in four at 320 by 340: with some names and orders, four machines needed up to 23 px more. With the worst words at once (two calls of two lines, the order's state, two calls waiting) the machines ran over by 12 to 72 px at 393 by 400 and smaller.
+- What stands under the stage on a phone with a keyboard up now has a room that never changes: a band for two calls, the order with its state line, and two rows of machines. The calls and the calls that wait are one list (`games/crew.js` moves the waiting list there) that stands on the band's foot and grows upward over the stage's foot when it must. No machine moves, and nothing scrolls. The rooms kept empty, and the rule for the very smallest screen, are gone.
+- The stage gains what was kept empty: 138 px at 393 by 400 (107 in release 963, 132 in release 957), 127 at 360 by 389, 78 at 320 by 340.
+- Cost: while a call takes two lines, or one waits, the list covers the foot of the stage, and the keel with it on the smallest screens.
+- The crew gate fills a paused round with the widest words there are, measured in the page's own type, on the real machines: the widest names, the widest setting, three settings, the longest order with its state, two finished calls, two waiting, and the note (9d), at 320 by 340, 360 by 389, and 393 by 400, with four machines and with six.
+
 ## Release 964: a capital is a capital in every game (2026-12-25)
 
 - Fireworks and All Hands showed capitals and took small letters; every other game asked for the capital, and none followed Ignore capitalization. One rule now, `games/letters.js`: a capital shown is typed as a capital, unless the person has Ignore capitalization on, and then either will do.
