@@ -150,7 +150,7 @@ export default {
     /* ---------------- the run ---------------- */
     const run = {
       t: 0, dirty: true, painted: 0, over: 0, typedAt: crew.map(() => -9), mood: crew.map(() => null), ranOut: null, gone: [],
-      ordersSeen: 0, hintFirst: 0, taught: null, badRun: 0, combo: 0, rungAt: new Map(), rungWaits: [], wrongControl: 0, missedKeys: {},
+      ordersSeen: 0, callsDone: 0, hintFirst: 0, taught: null, badRun: 0, combo: 0, rungAt: new Map(), rungWaits: [], wrongControl: 0, missedKeys: {},
       hands: null, handsEnd: null, handsMissed: 0, legsMade: 0, live: [],
     };
     const announce = (text) => run.live.push(text);
@@ -176,9 +176,13 @@ export default {
         const caller = d.order.caller;
         if (caller === 0 || d.order.holder === 0) sound(d.clean ? "call" : "rough", caller === 0 ? {} : { pan: 0.3 });
         if (caller !== 0) {
-          /* Spoken once, when the call is finished, and whole. */
-          const call = game.view(0).line.find((c) => c.id === d.order.id);
-          if (call) announce(fill(LINES.live.onLine, call.said.replaceAll(GONE, LINES.labels.blank)));
+          /* Spoken once, when the call is finished, and whole: every
+             call, from the order itself. Read from the line, a call that
+             the line had no place for was never spoken, one to five in
+             a run, and a call nobody hears cannot be worked by somebody
+             who listens. */
+          run.callsDone++;
+          announce(fill(LINES.live.onLine, game.said(d.order).replaceAll(GONE, LINES.labels.blank)));
         }
       } else if (name === "gap") {
         if (d.seat === 0) sound("gap");
@@ -717,7 +721,7 @@ export default {
         line.classList.remove("gx-crew-line");
       },
       snapshot() {
-        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots, ship: sky.layout().ship };
+        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots, ship: sky.layout().ship, callsDone: run.callsDone };
       },
     };
   },
