@@ -66,6 +66,18 @@ function apiOf(html) {
   return v && /^https?:\/\//.test(v) ? v.replace(/\/$/, "") : null;
 }
 
+/* Where the heads' pictures are, when the build says they are on the
+   data host: <meta name="gt-data" content="<origin>" data-heads="1">
+   (src/_data/site.js; lib/data-origin.js, HEAD_PICTURES_ON). Otherwise null, and a preview
+   shows the site's card. */
+function headsOf(html) {
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-data["']?[^>]*>/i) || [])[0];
+  if (!tag || !/\bdata-heads=["']?1["']?/.test(tag)) return null;
+  const m = tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]*))/i);
+  const v = (m && (m[1] ?? m[2] ?? m[3])) || "";
+  return /^https:\/\/[a-z0-9.-]+$/i.test(v) ? { origin: v } : v === "" ? { origin: "" } : null;
+}
+
 function headersFor(status, cache, index = false) {
   const h = new Headers();
   h.set("Content-Type", "text/html; charset=utf-8");
@@ -151,7 +163,7 @@ export async function onRequestGet(context) {
     } catch { /* unknown */ }
   }
 
-  const meta = uMeta(state === "found" ? data : null, { origin: url.origin, handle, unknown: state === "unknown" });
+  const meta = uMeta(state === "found" ? data : null, { origin: url.origin, handle, unknown: state === "unknown", heads: headsOf(html) });
   const status = state === "missing" ? 404 : 200;
 
   /* The data goes in straight after <title>, not appended to <head>:

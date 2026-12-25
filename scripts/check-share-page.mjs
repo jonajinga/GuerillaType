@@ -341,6 +341,9 @@ console.log("\nG. nothing under functions/ may reach a bundler it cannot survive
        own assets. scripts/check-picture-address.mjs runs the Function and
        holds its bundle under 40 KiB compressed. */
     "lib/og/u-picture.js",
+    /* A head as a picture file for a link's preview: u-meta.js works out
+       its address with it. Plain ESM, importing picture.js and u-picture.js. */
+    "lib/og/head-picture.js",
     "lib/og/outfit-core.js",
     "lib/og/layers.js",
     "lib/og/depot-anchors.js",

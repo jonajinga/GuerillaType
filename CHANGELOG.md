@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 988: a person's link shows the person (2026-12-25)
+
+- Release 3 of `plans/avatar-engine.md`, its last part, as the coordinating session decided: the heads as PNG, on the data host and not in the deploy, each named by its id and a version, with the present card where a head is missing.
+- `npm run head-pictures-draw` draws each of the 630 heads the site can draw (six characters, ten faces, nine bandanas, and the gorilla's whole mark) as a card of 1200 by 630: the head, large, on the light theme's paper, with no words. What is worn is not on it. All 630 take under a minute and 18.7 MB. They are made in the picture library's folder (`.cache/pictures/assets/img/pictures/heads/`), outside the repository and the deploy, and `r2-sync` sends them with the library, with no change to it.
+- A file's name is the picture's id and a tag of the card's own drawing, so a head that is redrawn has a new file by itself. The old file is left in the bucket, as the library's pictures are, so a preview somebody kept still finds it.
+- `lib/og/u-meta.js`: a public profile's preview names the person's head as its picture, where the build says the heads are on the data host and the picture is a drawing. The page's Function works the name out by drawing the card and taking its tag, so no list of names rides in the Functions' bundle. No picture, a background, a cover, a missing profile, and one that could not be asked for keep the site's card.
+- The build says the heads are there by one constant in the repository, `HEAD_PICTURES_ON` in `lib/data-origin.js`, beside the data host's own, and only in a build that names a data host. It is true from this release, whose heads were uploaded before it shipped. The order for shipping is: `npm run head-pictures-draw`, then `npm run r2-sync`, then the constant turned to true in the commit that ships. After a head is redrawn (`art-pins` says so), draw and sync again before the push.
+- `head-pictures` holds the names, the card, the preview's rule, the setting, and that no such file is in the repository or the site.
+
 ## Release 987: your own character at the camp (2026-12-25)
 
 - A fault of release 977, found on the live site by the coordinating session. A person who never chose a picture is the character their profile's id draws, but the camp at the foot of the page asked for a person's own drawing (`foot/mine.js`) only when `preferences.picture` was set. So a seeded chimpanzee or orangutan saw a gorilla by the fire, in the right bandana. `foot/camp.js` now asks by the picture shown: it works that out itself from `util/default-picture.js`, which has no imports, so a first visitor with no stored profile still loads nothing more, and neither does somebody whose profile draws the gorilla with the original face, who is the scene's own gorilla.
