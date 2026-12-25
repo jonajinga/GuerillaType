@@ -188,6 +188,7 @@ body:has(#tt-key-card[open]) .vkbd{transform:translateY(100%)}
 .vkbd__key.is-next[data-finger="R_middle"]{--nf:#6ba9b3}
 .vkbd__key.is-next[data-finger="R_ring"]{--nf:#6c71c4}
 .vkbd__key.is-next[data-finger="R_pinky"]{--nf:#d33682}
+.vkbd__key.is-next[data-finger="R_thumb"]{--nf:#b88930}
 .vkbd .vkbd__key.is-next[data-finger]:not([data-finger=""]) .vkbd__cap{background-color:color-mix(in oklab, var(--nf) 34%, var(--vk-cap,var(--bg-0)));color:var(--vk-ink,var(--fg-0))}
 /* The accented letters of a held key, in a row above it. */
 .vkbd__pop{

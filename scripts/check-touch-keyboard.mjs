@@ -269,8 +269,8 @@ console.log("\nE. Everywhere a person types");
   await o.p.waitForSelector("#tt-key-card[open]", { timeout: 15000 }).catch(() => {}); await o.p.waitForTimeout(500);
   const look = () => o.p.evaluate(() => { const k = document.getElementById("tt-vkbd"), n = k && k.querySelector(".is-next"), cap = n && getComputedStyle(n.querySelector(".vkbd__cap")).backgroundColor, other = k && getComputedStyle(k.querySelector('[data-k="p"] .vkbd__cap')).backgroundColor; return { card: !!document.querySelector("#tt-key-card[open]"), top: k && Math.round(k.getBoundingClientRect().top), finger: n && n.dataset.finger, want: window.__tt && window.__tt.targetArr[0], lit: !!cap && cap !== other }; });
   const a = await look(); await o.p.tap("#tt-key-card .key-card__start"); await o.p.waitForTimeout(500); const b = await look();
-  const k = await o.key(b.want); await o.p.touchscreen.tap(k.cx, k.cy); await o.p.waitForTimeout(150); const typed = await o.p.evaluate(() => window.__tt.cursor);
-  chk(a.card && a.top >= 844 && !b.card && b.top < 700 && b.lit && b.finger === (b.want === "f" ? "L_index" : "R_index") && typed === 1, "a lesson's card for new keys stands first; the keys rise when it is put away, the one wanted in its finger's color, and take a tap at once", { a, b, typed }); await o.end();
+  const k = await o.key(b.want); await o.p.touchscreen.tap(k.cx, k.cy); await o.p.waitForTimeout(150); const typed = await o.p.evaluate(() => window.__tt.cursor), space = (await look()).finger;
+  chk(a.card && a.top >= 844 && !b.card && b.top < 700 && b.lit && b.finger === (b.want === "f" ? "L_index" : "R_index") && typed === 1 && space === "R_thumb", "a lesson's card for new keys stands first; the keys rise when it is put away, the one wanted in its finger's color, and take a tap at once", { a, b, typed }); await o.end();
 }
 /* The bar at a phone's foot is the way to the rest of the site: it stands on the keys
    until a run begins, clear of the text and of what is under it, and no key moves. */

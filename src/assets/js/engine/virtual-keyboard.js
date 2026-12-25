@@ -402,7 +402,7 @@ export function highlightNextKey(ch) {
   area.querySelectorAll(".is-next, .is-hold").forEach((k) => k.classList.remove("is-next", "is-hold"));
   if (opts.lights !== "next" || nextCh == null || !L) return;
   const mark = (el, cls = "is-next") => { if (el) el.classList.add(cls); }, find = (f) => (keys.find(f) || {}).el, layer = T.state.layer, shift = T.state.shift;
-  if (nextCh === " ") { for (const k of keys) if (k.base === " ") mark(k.el); return; }
+  if (nextCh === " ") { for (const k of keys) if (k.base === " ") { mark(k.el); if (opts.fingers) k.el.dataset.finger = "R_thumb"; } return; }
   if (nextCh === "," || nextCh === ".") { const el = find((k) => !k.action && k.base === nextCh); if (el) { mark(el); return; } }
   const where = L.reach(nextCh);
   if (!where) return;
