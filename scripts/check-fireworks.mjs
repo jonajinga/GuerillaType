@@ -98,11 +98,25 @@ console.log("\n## 1. The rules");
   word(c); word(c);
   for (let i = 0; i < 60 * 12; i++) c.g.advance(1 / 60);
   chk(c.s.volley === 0 && c.log.some(([k, o]) => k === "lapse" && !o.dud), "a fuse that burns out loses the volley the same way");
+  /* In an empty sky every shell opens when and where its word sent it, however
+     heavy it counts, and at full strength; a second heavy one over it does not. */
+  { const w = 768, h = 760, u = 760, thrown = (id, group) => T.throwShell(id, { x: w / 2, y: h * 0.3, w, h, u, lift: 0.4, rand: mulberry32(9), colors: [1, 4, 3], word: "lantern" }).map((e) => ({ ...e, group }));
+    const moved = T.SHELLS.map((v) => v.id).filter((id) => { const ev = thrown(id, 1), was = JSON.stringify(ev.map((e) => [e.t, e.x, e.dim, e.faint])); T.space(ev, { w, u, most: 1.5, signs: true }); return JSON.stringify(ev.map((e) => [e.t, e.x, e.dim, e.faint])) !== was; });
+    chk(!moved.length, "every shell opens at once in an empty sky", moved.join(" "));
+    const two = [...thrown("swarm", 1), ...thrown("swarm", 2)]; T.space(two, { w, u, most: 1.5, signs: true }); const [p, q] = [1, 2].map((g) => two.find((e) => e.group === g && e.kind === "shell"));
+    chk(p.x !== q.x || q.t - p.t > 1 || q.faint, "two that turn never open in full over each other"); }
+  /* The word at the end of a line stands on a board in the middle. What a place
+     is known by (a lighthouse, a clock, a castle) is over it, never behind it:
+     no higher than 125 of the scene's units from the crowd's ground, and above
+     their heads. */
+  { const high = []; for (const [w, h] of [[320, 368], [390, 560], [1024, 640], [1440, 640], [1440, 900]]) for (const word of ["bravo", "extraordinary"]) { const u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))), z = Math.max(0.5, Math.min(1.5, h / 720)), foot = h - 46 * z, b = T.throwShell("set-piece", { x: w / 2, y: h * 0.36, w, h, u, foot, at: Object.assign((x, y) => [w / 2 + x * z, h - y * z], { scale: z }), rand: mulberry32(9), colors: [1, 4, 3], word, size: 0.62 }).find((e) => e.kind === "board"), top = (foot - b.y) / z, under = (foot - b.y - b.h) / z; if (top > 125 || under < 25 || b.x < 0 || b.x + b.w > w) high.push(`${w}x${h} ${word}: ${top.toFixed(0)} to ${under.toFixed(0)}`); }
+    chk(!high.length, "the word on its board stands under what a place is known by, and over the crowd", high.join("; ")); }
   const d = plain();
   for (const ch of d.s.words[0].text) d.g.key(ch.toUpperCase());
   const next = d.s.words[1].text[0];
   chk(d.s.gap && d.g.key(next) === "bad" && d.s.ci === 0 && d.s.gap && !d.s.words[1].bad && d.s.volley === 1, "the next word waits for its space: a letter there is a wrong key, and spoils no word", JSON.stringify({ gap: d.s.gap, ci: d.s.ci, volley: d.s.volley }));
-  chk(d.g.key(" ") === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.g.key(" ") === "ok", "a wrong key stands, and nothing types until Backspace takes it out");
+  chk(d.g.key(next) === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.s.err === null, "a wrong key stands, other wrong keys cost nothing, and Backspace takes it out");
+  chk(d.g.key(next) === "bad" && d.g.key(" ") === "ok" && d.s.err === null && !d.s.gap, "the right key after a wrong one goes on");
   chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a capital counts as its letter, and a second space costs nothing");
   const l = plain(), first = l.s.line;
   while (l.s.line === first) word(l);
@@ -252,7 +266,7 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
     chk(m0.sp && !m0.red && m0.all === 1 && x.gap && x.at === 0 && x.word === w.word && m1.sp && m1.red && !y.gap && y.err === null && !m2.sp && !m2.red, "the mark stands on the space, and the word cannot be typed until the space is", JSON.stringify([m0, m1, m2]));
     /* A word of one letter, "a", is done with its one key. */
     const bad = y.word[0].toLowerCase() === "x" ? "v" : "x";
-    await p.keyboard.type(bad + y.word); const z = await snap(p), m3 = await mark();
+    await p.keyboard.type(bad + bad); const z = await snap(p), m3 = await mark();
     await p.keyboard.press("Backspace"); const m4 = await mark(); await p.keyboard.type(y.word[0]); const v = await snap(p);
     chk(z.at === 0 && z.err === bad && m3.text === bad && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4]));
     await p.keyboard.type(y.word.slice(1));

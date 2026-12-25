@@ -28,7 +28,7 @@ Type the line under the sky. A word typed with no wrong key launches a rocket on
 
 A shell you have not seen in this show comes before one you have. Set off ten rockets or more, and a figure in stars stands over the place.
 
-You press the space between two words yourself, as in a test. A wrong key stands in red, and nothing more types until you press <kbd>Backspace</kbd>, as in a race with other people. A word with a wrong key in it is a dud: a pale puff, and no more. A wrong key in place of a space spoils no word.
+You press the space between two words yourself, as in a test. A wrong key stands in red until you type the right one or press <kbd>Backspace</kbd>. A word with a wrong key in it is a dud: a pale puff, and no more. A wrong key in place of a space spoils no word.
 
 ### Hold a volley or set it off
 

@@ -367,7 +367,7 @@ try {
     chk(w.paras[0] === "You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free."
       && w.paras.includes("GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels, and boards.")
       && w.paras.includes("Type well, Comrade. The keyboard is the people’s instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
-    chk(w.items.length === 4 && w.items[3] === "Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
+    chk(w.items.length === 4 && w.items[3] === "Every kind of notice starts on. Turn any off under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
     chk(w.ps === `I am ${OWNER_HANDLE}, and I built this place. I have added you as a friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`, "its last lines name the owner by handle and say the two are friends", w.ps);
     chk(!w.beret, "and beside it the owner's own picture, if any, never the beret (November 29, 2026)");
     chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),

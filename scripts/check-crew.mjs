@@ -76,7 +76,10 @@ console.log("\n## 2. The rules");
   const c = g.view(0).panel[0];
   g.key(0, c.name[0]);
   chk(g.view(0).target?.kind === "control" && g.view(0).target.name === c.name, "a control's first letter picks the control", c.name);
-  g.letGo(0);
+  g.key(0, c.name[1]); g.back(0);
+  chk(g.view(0).target?.name === c.name && g.view(0).panel[0].typed === 1, "Backspace takes back a control's last letter");
+  g.back(0);
+  chk(!g.view(0).target, "and with none left lets it go");
   g.key(0, o.text[0]);
   const r = g.key(0, "7");
   const line = [1, 2, 3].map((i) => g.view(i).line.find((l) => l.caller === 0)).find(Boolean);
@@ -192,7 +195,7 @@ async function turn(p, n = 60) {
   const found = [...s.panel.filter((c) => c.rung >= 0 && c.rung !== c.at).map((c) => ({ name: c.name, setting: c.rung })), ...own(s), ...read(s, true)];
   if (s.target?.kind === "control") {
     const c = s.panel.find((x) => x.name === s.target.name), g = found.find((x) => x.name === c.name);
-    if (!g) await p.keyboard.press("Backspace"); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
+    if (!g) await p.keyboard.press("Enter"); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
     return s;
   }
   if (s.target?.kind === "order") { if (s.order) await type(s.order.text.slice(s.order.typed)); return s; }
@@ -378,6 +381,36 @@ for (const view of [PHONE, { width: 360, height: 740 }]) {
   await p.waitForTimeout(200);
   const seen = await cut(p);
   chk((await snap(p)).panel.length >= 5 && !seen.length, `${view.width}: five machines and a waiting call, all whole`, seen.join(" | "));
+  await ctx.close();
+}
+
+console.log("\n## 9b. A phone with its keyboard up: the whole ship in sight");
+/* The owner, December 25, 2026: "Can't see the air ship in full on
+   mobile". Her whole box, balloon, pennants, keel and sack, stands inside
+   the stage and clear of every plate over it, at three widths, high, in
+   the middle and low, listing as she does there, in both themes. */
+/* 400 px tall is a phone's own keyboard; 510 is the site's, which is shorter. */
+for (const [width, tall, scheme] of [[360, 400, "dark"], [390, 400, "light"], [430, 400, "dark"], [390, 510, "dark"], [360, 510, "light"]]) {
+  const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
+  if (width === 360 && tall === 400) {
+    const wide = await p.evaluate(async () => { const { windowBox } = await import("/assets/js/games/crew-ship.js"); return [4, 8].map((n) => Math.max(...[0, n - 1].map((i) => { const b = windowBox(i, n); return Math.max(Math.abs(b.x), Math.abs(b.x + b.w)); }))); });
+    chk(wide.every((x) => x < 296), "the windows of 4 and of 8 seats lie inside the gondola, so the ship's box is the same for any crew", wide.join(" and "));
+  }
+  for (const height of [100, 50, 15]) {
+    await p.evaluate((h) => { window.__ttCrew.run.height = h; }, height);
+    await p.waitForTimeout(2600);
+    const m = await p.evaluate(() => {
+      const box = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom, name: e.className.split(" ").pop() }; };
+      const sky = box(document.querySelector(".gx-crew__sky")), s = window.__ttGame.snapshot().ship;
+      const ship = { x: sky.x + s.x, y: sky.y + s.y, r: sky.x + s.x + s.w, b: sky.y + s.y + s.h };
+      const plates = [...document.querySelectorAll(".gx-hud__pause, .gx-stat, .gx-crew__chip, .gx-crew__gauge, .gx-crew__fog, .gx-crew__more")].filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 2).map(box);
+      return { sky, ship, hit: plates.filter((q) => q.x < ship.r && q.r > ship.x && q.y < ship.b && q.b > ship.y).map((q) => q.name), plates: plates.length, short: document.querySelector("#gx-arena").hasAttribute("data-short") };
+    });
+    const r = (n) => Math.round(n), inside = m.ship.x >= m.sky.x + 2 && m.ship.r <= m.sky.r - 2 && m.ship.y >= m.sky.y + 2 && m.ship.b <= m.sky.b - 2;
+    chk(m.short && inside, `${width} by ${tall}, height ${height}: the whole ship stands inside the stage`, `ship ${r(m.ship.x)},${r(m.ship.y)} to ${r(m.ship.r)},${r(m.ship.b)}; stage ${r(m.sky.x)},${r(m.sky.y)} to ${r(m.sky.r)},${r(m.sky.b)}`);
+    chk(m.plates >= 4 && !m.hit.length, `${width} by ${tall}, height ${height}: no plate stands over the ship`, m.hit.join(" | "));
+  }
+  chk(!errors.length, `${width} by ${tall}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
 

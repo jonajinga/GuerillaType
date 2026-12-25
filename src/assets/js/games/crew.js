@@ -648,8 +648,8 @@ export default {
         if (run.dirty) paintPage();
         return result;
       },
-      backspace() { game.letGo(0); run.dirty = true; paintPage(); },
-      enter() { return "handled"; },
+      backspace(word) { if (word) game.letGo(0); else game.back(0); run.dirty = true; paintPage(); },
+      enter() { game.letGo(0); run.dirty = true; paintPage(); return "handled"; },
       paintLine() {},
       resize() { reframe(); },
       summary(out) {
@@ -700,7 +700,7 @@ export default {
         line.classList.remove("gx-crew-line");
       },
       snapshot() {
-        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots };
+        return { ...game.view(0), names: crew.map((c) => c.name), paces: crew.map((c) => c.pace), heads: people.map((p) => p.who), figures: sky.figures(), legsMade: run.legsMade, score: S.tally[0].score, dots: sky.layout().dots, ship: sky.layout().ship };
       },
     };
   },

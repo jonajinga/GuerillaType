@@ -9,6 +9,39 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The typing is the page's own small script, which now tells a room of each key in one message and takes a straight quotation mark, apostrophe, or hyphen for the printed one, as the test does. No word was added to the interface.
 - Three faults of the first two releases are mended: Enter after a line is Next test wherever the focus is; "Tap to type" stands in the middle on a tablet; and the cable car's line, which stopped in open sky, runs out of the picture. The four still pictures are the live scene's own again.
 - The gate `welcome` holds the rooms in seven new parts, S to Y, and Enter and the tablet in F and J.
+## Release 962: your own character at the camp (2026-12-25)
+
+- The owner: "the gorilla should reflect the users profile with what it's wearing its type etc." `figure` in `foot/mine.js` takes the games' drawing of a person's character (og/figure.js) and parts it for the camp: the bandana's two ends, a group for each eye, the face at rest, and the wink. What it wears loads one item at a time, as for the header.
+- The orangutans' bodies are orange there. In the games' side view they are still black or white.
+- A frame stays on the round picture. A medal hangs in the tent's door only where nobody wears it, and a flag that flies on the pole is not worn as well.
+- At night the moon's light and the fire's lie on the edge of whatever is worn, by two shadows with no blur, since a hat changes the outline.
+- Somebody who has chosen nothing loads nothing more; the bandana takes the color their picture has by default (`bands` in parts.json).
+- A child's place shows the child's own character and what it wears, where it had no beret (the owner's yes). Nobody else sees it.
+
+## Release 961: the word stands under the landmark (2026-12-25)
+
+- The reviewer saw the board at the end of a clean line hide half the lighthouse in the storm at 1440 px. Seen in all sixteen places it hid more: the castle's gate, the town clock, the big wheel, the bridge, and the middle arch, on a phone as well, where it is most of the width.
+- `fireworks-shells.js`, set piece: its size and height go by the scene's own scale and not only by the stage, so it is no taller than a cottage and stands just over the heads of the crowd. No building was moved.
+- The gate `fireworks` holds it there at five sizes, for a short word and a long one.
+
+## Release 960: steadier fireworks (2026-12-25)
+
+- Every Fireworks show already stayed at two flashes in a second. The nearest came within 0.01 of a third (0.24 of a part, where 0.25 counts). The cause was mostly inside single pieces, not in how many opened: a fountain's sparks crossed one narrow column, and beads that followed each other along an arm made it blink.
+- `fx/shell-sky.js`: a spray may have `jets`, a steady heart that comes up and goes down once, and `arms`, where only the leading spark has a bright head and the rest are one even thread. Nothing else that uses the engine changes.
+- `fireworks-shells.js`: the falls and the fountain have fewer sparks and longer threads. In `space`, one that turns, and a palm, count for more, the finale's letters count as openings, and a shell with no free place for three seconds opens softly. The finale has one small shell beside each large one on a middling stage, not two, and its last ground pieces start further apart on a narrow one.
+- The gate `fireworks` holds that every shell opens at once in an empty sky.
+- The gate `fireworks-flash` now also holds how near a third may come: at most 0.2 of any part.
+
+## Release 959: only the ways that make an account (2026-12-25)
+
+- Create an account offered "Sign in with a passkey", which opens an account and never makes one. It is put away there (`profile.css`); Sign in keeps it. The gate `classes` holds both.
+
+## Release 958: Backspace takes out the mistake (2026-12-25)
+
+- The owner's report: how a mistake is put right differed from game to game. In seven games Backspace after a wrong key took away a right letter, since the wrong key had never been typed; in Keep the Fire it let the whole word go; in Fireworks and Typing Golf the right key did nothing until Backspace.
+- `games/shell.js` counts the wrong keys since the last right one. Backspace takes those out first, and no right letter; the right key goes on, everywhere. `pages/play-together-page.js` does the same for Boss raid and Tug of War. Keep the Fire and All Hands take back a letter with Backspace and let go with Enter.
+- Typing Golf: a slip is still one stroke over par. The log a round sends has `v: 2` (`games/log-rules.js`); a log without it is judged by the old rule, for pages opened before this release. That rule goes after January 25, 2027. The account service must be deployed with or before the pages. Scores compare: the fewest strokes a slip can cost are what they were.
+- The gate `game-typing` makes the same slip in every game, in both builds.
 
 ## The welcome's village wakes, where nothing links to it (2026-12-25)
 
@@ -16,6 +49,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A dark page shows the village at dusk, in two pictures of its own (`scripts/make-welcome-stills.mjs`), and its evening begins there. Dark is read from the page's ground, so every theme and a built one are right.
 - A pause button stands in the sky. With motion off the village is a still picture for each hour, with no rocket and no button. Where a browser has no worker the still picture stays. Out of view nothing is painted.
 - The page comes back a tenth of a second after a line's end, not with it, since both at once took the last key over 50 ms on a slow phone. The gate `welcome` holds all of it, in seven new parts.
+
+## Release 957: the whole airship on a phone (2026-12-25)
+
+- The owner, from a phone, December 25, 2026: "Can't see the air ship in full on mobile". With the keyboard up the stage was 92 px tall and framed the windows, so only the gondola showed.
+- The head bar lies over the sky as plates in the corners (pause at the left, the leg and the score at the right), which gives the stage its 45 px; the mail stands at the right foot and the height at the left, and the place's name is put away there, since a leg's start tells it. "1 more" stands at the stage's foot and takes no row.
+- `frame()` in `games/crew-scene.js` sizes the ship by her whole box with her sack and 20 units for her list, which is half as steep on this stage. The typing dots keep a size that can be seen (`zoom`).
+- The crew gate holds the ship's box inside the stage and clear of every plate at 360, 390, and 430 px, at heights 100, 50, and 15 (9b).
 
 ## The welcome's first screen, where nothing links to it (2026-12-25)
 

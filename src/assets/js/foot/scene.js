@@ -54,19 +54,22 @@ export const feastOf = (d) => { const m = d.getMonth() + 1, n = d.getDate(); ret
 /* The mark as it is. At night a black gorilla is lost, so the moon lights
    the edge of him that is up and away, and the fire the edge that faces
    it. In a dark theme he is light already. */
-const inked = (c, d) => `<path fill="${/^(ink|band|pupil)$/.test(c) ? "var(--ink)" : "var(--paper)"}" fill-rule="evenodd" d="${d}"/>`;
+const ink1 = (c, d) => `<path fill="${/^(ink|band|pupil)$/.test(c) ? "var(--ink)" : "var(--paper)"}" fill-rule="evenodd" d="${d}"/>`;
 /* His face as the logo has it. The parts of each eye stand together, so
    that a blink can close them (foot/camp.js). The wink is drawn, not made. */
 const EYES = { calm: [[3], [10]], sleepy: [[3, 4, 5], [11, 12, 13]] };
-export const faceOf = (m, face) => { const all = m.faces[face], eyes = EYES[face] || []; return all.map(([c, d], i) => { const e = eyes.find((l) => l.includes(i)); return !e ? inked(c, d) : i === e[0] ? `<g class="eye">${e.map((n) => inked(...all[n])).join("")}</g>` : ""; }).join(""); };
+export const faceOf = (m, face) => { const all = m.faces[face], eyes = EYES[face] || []; return all.map(([c, d], i) => { const e = eyes.find((l) => l.includes(i)); return !e ? ink1(c, d) : i === e[0] ? `<g class="eye">${e.map((n) => ink1(...all[n])).join("")}</g>` : ""; }).join(""); };
 /* He sits in a small box of his own, x 0, y 0 at his feet, so that a breath
    lifts him from the ground. The bandana's two ends are apart, and each
    turns about the knot. */
-function gorilla(m, edge, fire, beret) {
+function gorilla(m, edge, fire, own, tint) {
   const box = (cls, d) => `<svg class="${cls}" viewBox="-90 -176 170 190" width="170" height="190" aria-hidden="true" focusable="false"><g transform="translate(-74 -158) scale(.424) translate(-98 -62)">${d}</g></svg>`;
+  /* A person's own character (foot/mine.js): camp.js fills its body, and the same two lights lie along its edge. */
+  if (own) return `<div class="foot-him own${edge ? " lit" : ""}"${edge ? ` style="--near:${fire ? "#ffa04a" : "#53699c"}"` : ""}><div class="him"><div class="breath">${box("end1", own.ends[0])}${box("end2", own.ends[1])}${box("body", `<g class="face"></g>`)}</div></div></div>`;
+  const inked = (c, d) => (tint && c === "band" ? `<path fill="${tint}" d="${d}"/>` : ink1(c, d));
   const end = (i) => (edge ? `<path d="${m.band[i][1]}" fill="none" stroke="#8fabe0" stroke-width="8" stroke-linejoin="round"/>` : "") + inked(...m.band[i]);
   const rim = edge ? `<defs><linearGradient id="foot-rim" gradientUnits="userSpaceOnUse" x1="150" y1="90" x2="400" y2="300"><stop offset="0" stop-color="#a9c3f2"/><stop offset=".42" stop-color="#7f9bd0"/><stop offset=".66" stop-color="${fire ? "#c0683a" : "#53699c"}"/><stop offset=".86" stop-color="${fire ? "#ffa04a" : "#53699c"}"/></linearGradient><clipPath id="foot-noends"><path d="M0 0H600V600H0V141H262V118H279V74H0Z"/></clipPath></defs><path d="${m.outer}" clip-path="url(#foot-noends)" fill="none" stroke="url(#foot-rim)" stroke-width="8" stroke-linejoin="round"/>` : "";
-  return `<div class="foot-him"><div class="him"><div class="breath">${box("end1", end(0))}${box("end2", end(1))}${box("body", `${rim}${inked("ink", m.body)}${inked("paper", m.boardMark)}${m.keys.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--ink)"/>`).join("")}${inked("paper", m.ear)}${m.band.slice(2).map(([c, d]) => inked(c, d)).join("")}<g class="face"></g>${beret || ""}`)}</div></div></div>`;
+  return `<div class="foot-him"><div class="him"><div class="breath">${box("end1", end(0))}${box("end2", end(1))}${box("body", `${rim}${inked("ink", m.body)}${inked("paper", m.boardMark)}${m.keys.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--ink)"/>`).join("")}${inked("paper", m.ear)}${m.band.slice(2).map(([c, d]) => inked(c, d)).join("")}<g class="face"></g>`)}</div></div></div>`;
 }
 export function fireArt(n) {
   const log = (a, x, y) => `<g transform="translate(${x} ${y}) rotate(${a})">${`<rect x="-46" y="-8" width="92" height="16" rx="8" fill="${C("wood")}"/><rect x="-44" y="-8" width="80" height="5" rx="2.5" fill="${C("wood-l")}"/>`}<circle cx="${a > 0 ? 39 : -39}" r="6" fill="${C("wood-l")}"/></g>`;
@@ -151,7 +154,7 @@ export function campScene(m, L, o, at) {
       flag: flagArt(o.mine && o.mine.flag, L),
       company: company(L, o),
       art: `<svg class="foot-campart" viewBox="-400 -330 800 400" width="800" height="400" aria-hidden="true" focusable="false">${campArt(m, L, o)}</svg>`,
-      him: gorilla(m, L.night && !o.dark, o.fire, (o.mine && o.mine.beret) || ""),
+      him: gorilla(m, L.night && !o.dark, o.fire, o.mine && o.mine.him, o.tint),
       fire: fireArt(o.fire),
     },
     air: o.weather === "rain" ? air("rain") : o.weather === "snow" ? air("snow") + air("snow", " two") : o.weather === "wind" && L.season !== "winter" ? air("leaves", "", [C0(L, "leaf"), C0(L, "leaf-l")]) : "",

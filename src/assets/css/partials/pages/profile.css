@@ -157,6 +157,8 @@
 .signin-age__q{margin:0 0 var(--space-3);font-size:var(--fs-400);color:var(--fg-0)}
 html:not([data-signin="new"]) :is(.signin-lead,.signin-age),.glist__group.signin-under{display:none}
 html[data-signin="new"]:not([data-age13="yes"]) .signin-ways{display:none}
+/* A passkey opens an account and never makes one. */
+html[data-signin="new"] #signin-passkey{display:none}
 /* The check at email sign-in (util/person-check.js) fills this only for
    someone it is unsure of; its own frame is 300 px at the narrowest. */
 .signin-check{margin-top:var(--space-3)}
