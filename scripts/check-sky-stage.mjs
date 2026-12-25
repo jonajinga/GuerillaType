@@ -13,7 +13,10 @@
      B. Speed. 390 px, the processor slowed four times, no graphics chip,
         110 wpm: a key reaches the paint in 40 ms at the median and 100 at the
         slowest twentieth, with 45 frames a second or more. It times frames, so
-        release-check runs this gate with nothing beside it (ALONE).
+        release-check runs this gate with nothing beside it (ALONE). The machine's
+        own pace is read before and after each place (scripts/lib/yardstick.mjs):
+        poor figures on a machine below the pace the limits were set on are NOT
+        JUDGED, which is not a pass, and the gate then ends with 75.
      C. The words on their plates stand 4.5 to 1 or better, typed and untyped,
         in both themes, and nothing is drawn over the word being typed.
      D. An asteroid stands clear of what is behind it, over the bright planet as
@@ -25,11 +28,12 @@
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "./lib/gate-browser.mjs";
+import { OWED, judge, rate, say, yardstick } from "./lib/yardstick.mjs";
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), SRC = at("../src/assets/js");
 const only = (process.env.ONLY || "ABCD").split(""), wanted = (process.env.PICKS || "").split(",").filter(Boolean);
 const PICKS = [...["dusk", "snow", "rain", "dawn"].map((v) => ["skyline", v]), ...["dart", "beetle", "skiff"].map((v) => ["stars", v])].filter(([, v]) => !wanted.length || wanted.includes(v));
-let pass = 0, fail = 0;
+let pass = 0, fail = 0, owed = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra ? "  " + extra : ""}`); ok ? pass++ : fail++; };
 const { outputFiles } = await build({
   stdin: { contents: `export { default as skyline } from "${SRC}/games/skyline.js"; export { default as stars } from "${SRC}/games/stars.js"; export { layout } from "${SRC}/games/stars-place.js"; export { counter } from "${at("./lib/flash.mjs")}"; export { mulberry32 } from "${SRC}/util/rng.js";`, resolveDir: at("..") },
@@ -89,9 +93,10 @@ if (only.includes("A")) {
 
 if (only.includes("B")) {
   console.log("\n## B. Speed");
+  const rod = await yardstick(browser); let before = await rod.read();
   for (const pick of PICKS) {
     const hour = pick[1], { ctx, p, errors } = await open(390, 440, pick, "light", { deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-    const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: rate() });
     const r = await p.evaluate(() => new Promise((done) => {
       const keys = [], gaps = [], t0 = performance.now(); let last = t0, due = t0, run = 0;
       const loop = (now) => { const dt = Math.min(50, now - last); if (run++ && now - t0 > 3000) gaps.push(now - last); last = now; step(Math.max(0, dt)); if (now - t0 < 11000) requestAnimationFrame(loop); else done({ keys: keys.sort((a, b) => a - b), fps: 1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length), spare: G.snapshot().spare }); };
@@ -99,9 +104,13 @@ if (only.includes("B")) {
       requestAnimationFrame(loop); type();
     }));
     const q = (k) => r.keys[Math.min(r.keys.length - 1, Math.floor(r.keys.length * k))];
-    chk(!errors.length && r.keys.length >= 30 && q(0.5) <= 40 && q(0.95) <= 100 && r.fps >= 45, `${hour}: a key reaches the paint in ${q(0.5).toFixed(0)} ms at the median, ${q(0.95).toFixed(0)} at the slowest twentieth; ${r.fps.toFixed(0)} frames a second`, `${r.keys.length} keys${r.spare ? `; ${r.spare} of 3 steps of finery given up` : ""} ${errors.join(" ")}`);
-    await ctx.close();
+    await ctx.close(); const after = await rod.read();
+    const said = `${hour}: a key reaches the paint in ${q(0.5).toFixed(0)} ms at the median, ${q(0.95).toFixed(0)} at the slowest twentieth; ${r.fps.toFixed(0)} frames a second`, more = `${r.keys.length} keys${r.spare ? `; ${r.spare} of 3 steps of finery given up` : ""} ${errors.join(" ")}`;
+    const verdict = errors.length ? "fail" : judge(r.keys.length >= 30 && q(0.5) <= 40 && q(0.95) <= 100 && r.fps >= 45, before, after);
+    if (verdict === "not judged") { owed++; console.log(`  NOT JUDGED  ${said}; ${say(before, after)}`); } else chk(verdict === "pass", said, verdict === "pass" ? more : `${more}; ${say(before, after)}`);
+    before = after;
   }
+  await rod.close();
 }
 
 if (only.includes("C")) {
@@ -135,5 +144,5 @@ if (only.includes("D") && PICKS.some(([id]) => id === "stars")) {
   await ctx.close();
 }
 await browser.close();
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+console.log(`\n${pass} passed, ${fail} failed${owed ? `, ${owed} not judged: run this again on a quicker machine, or later` : ""}`);
+process.exit(fail ? 1 : owed ? OWED : 0);
