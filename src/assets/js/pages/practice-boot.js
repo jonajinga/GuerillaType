@@ -99,8 +99,7 @@ import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown, lessonKeyboardWanted } from "../viz/hand-guide.js";
 import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
-import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
-import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
+import { siteKeyboard, layoutToTap, usePhones, touchLook, keepLook, putKeys, dropKeys, lightKey } from "../keyboards/touch-choice.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
@@ -3975,7 +3974,7 @@ function startEngine(target) {
          apostrophe, e for an é in a library text (engine/plain-keys.js). */
       const nextCh = hintKey(keyFor(engine.targetArr[engine.cursor] || null, engine.plainLetters));
       highlightChar(nextCh);
-      vkbdNext(nextCh);
+      lightKey(nextCh);
       handGuideNext(nextCh);
       speakAt();
     });
@@ -4503,11 +4502,11 @@ function startEngine(target) {
       },
     };
     /* In the run's layout, which layout cycling moves on (cycleStep). */
-    mountVirtualKeyboard({ ...typingKbOpts, layout: layoutToTap(runLayout(), tapNeeds) });
-    if (firstCh) vkbdNext(firstCh);
+    putKeys({ ...typingKbOpts, layout: layoutToTap(runLayout(), tapNeeds) });
+    if (firstCh) lightKey(firstCh);
   } else {
     typingKbOpts = null;
-    unmountVirtualKeyboard();
+    dropKeys();
   }
 }
 
@@ -9004,9 +9003,9 @@ function cycleStep() {
      (startEngine); either one is drawn again in the next layout, the
      drawing in its own shape, labels and keys. */
   if (typingKbOpts) {
-    mountVirtualKeyboard({ ...typingKbOpts, layout: next });
+    putKeys({ ...typingKbOpts, layout: next });
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
-    if (ch) vkbdNext(ch);
+    if (ch) lightKey(ch);
   } else if (pr.showVirtualKeyboard || lessonKeyboardWanted(pr.handGuide, { mode: state.mode, lessonId: state.lessonId })) {
     drawTypedKeyboard(getActive() || profile, next);
   }

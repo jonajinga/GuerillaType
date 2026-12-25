@@ -41,6 +41,7 @@ import { typingLayers, layoutFits } from "./keyboard-layers.js";
 import { getLayout, layoutTitle, LAYOUT_LIST, LAYOUT_FAMILIES } from "./layouts.js";
 import { createTouchKeys, nearestKey, charOf } from "./touch-keys.js";
 import { icon } from "../util/icons.js";
+import { offerKeys } from "../keyboards/touch-choice.js";
 
 let host = null, area = null, bar = null, mounted = false, opts = {};
 let L = null;               // the layers for the layout and text
@@ -217,8 +218,8 @@ function drawBar() {
   bar.innerHTML = (opts.onLayout
     ? `<span class="vkbd__layout"><span class="vkbd__name" aria-hidden="true">${name}</span>${icon("chevron-down")}<select class="vkbd__list" aria-label="Keyboard layout">${layoutOptions(id)}</select></span>`
     : `<span class="vkbd__name" aria-hidden="true">${name}</span>`)
-    + `<span class="vkbd__tools">${opts.onLook ? `<button type="button" class="vkbd__tool" data-action="look" aria-expanded="false" aria-label="Size and shape of the keyboard">${icon("settings")}</button>` : ""}`
-    + `<button type="button" class="vkbd__close" data-action="close" aria-label="Close the typing keyboard">${icon("keyboard-off")}<span>Close</span></button></span>`;
+    + `<span class="vkbd__tools">${opts.onLook ? `<button type="button" class="vkbd__tool" data-action="look" aria-expanded="false" aria-label="Size and shape">${icon("settings")}</button>` : ""}`
+    + `<button type="button" class="vkbd__close" data-action="close">${icon("keyboard-off")}<span>Close</span></button></span>`;
   host.querySelector(".vkbd__look").hidden = true;
   syncVirtualKeyboard();
 }
@@ -505,3 +506,5 @@ function close() {
   if (input) { try { input.focus({ preventScroll: true }); } catch {} }
   if (typeof done === "function") done();
 }
+
+offerKeys({ mount: mountVirtualKeyboard, unmount: unmountVirtualKeyboard, light: highlightNextKey });

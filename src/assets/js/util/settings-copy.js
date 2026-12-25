@@ -1728,14 +1728,13 @@ const KEYBOARD = {
         },
         "pref-mobileKeyboard": {
           label: "Typing keyboard",
-          shortLabel: "Keys you tap",
-          hint: "The keys you tap on a phone or tablet: the site's, in the layout above, or your device's.",
+          hint: "Where a phone or tablet has the site's own keys to tap, in the layout above, in place of its keyboard.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
-            { value: "auto", label: "The site's, in games", short: "In games" },
-            { value: "on", label: "The site's, everywhere", short: "Everywhere" },
-            { value: "off", label: "Your device's own", short: "Your own" },
+            { value: "auto", label: "In games" },
+            { value: "on", label: "Everywhere" },
+            { value: "off", label: "Never" },
           ],
         },
       },

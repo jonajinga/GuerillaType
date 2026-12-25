@@ -584,7 +584,7 @@ console.log("E. The typing keyboard");
     const off = await p.evaluate(() => ({ kb: !!document.getElementById("tt-vkbd"), im: document.getElementById("tt-input").getAttribute("inputmode") }));
     await p.goto(BASE + "/settings/");
     await settingsReady(p);
-    const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").value, name: document.getElementById("pref-mobileKeyboard-name").textContent, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
+    const row = await p.evaluate(() => ({ on: document.getElementById("pref-mobileKeyboard").value, changed: !!document.getElementById("pref-mobileKeyboard").closest(".settings__row").querySelector(".settings-reset:not([hidden])") }));
     chk(!off.kb && off.im !== "none" && row.on === "auto" && !row.changed, "E. the test starts with the phone's own keyboard, and Settings says the site's is for games", JSON.stringify({ off, row }));
     /* Turned on in Settings. */
     await p.selectOption("#pref-mobileKeyboard", "on");

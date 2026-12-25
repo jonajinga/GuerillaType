@@ -342,7 +342,7 @@ function say(text) {
 
 /* ---- the round ---- */
 let moodAt = 0, sung = false;
-let state = "start", round = null, room = null, live = null, raf = 0, lastTs = 0, clock = null, right = 0, wrong = 0, ms = 0, W = 0, H = 0, vkbd = false, final = null;
+let state = "start", round = null, room = null, live = null, raf = 0, lastTs = 0, clock = null, right = 0, wrong = 0, slips = 0, ms = 0, W = 0, H = 0, vkbd = false, final = null;
 const costs = [];
 const stage = $("gx-stage");
 const hudWas = {};
@@ -418,7 +418,7 @@ async function begin() {
   paintParty(null);
   layout();
   moodAt = 0; sung = false;
-  right = wrong = ms = 0; clock = activeClock(); final = null; costs.length = 0;
+  right = wrong = slips = ms = 0; clock = activeClock(); final = null; costs.length = 0;
   if (net) begun = info().round;
   room = net ? net.round() : localRoom({ game: game.id, size, pace, won: Number(kept().wins) > 0 });
   live = await game.start({ api, size, room, who, say, seatArt: (n) => ({ pic: (seatOf(n) || {}).pic || null, mark: marks.get(n) || 0, game: !seatOf(n) }) });
@@ -462,15 +462,23 @@ function onChar(raw) {
     clock.key(ms); player.key();
     if (room.now() >= room.start) music.key();      // a key of the countdown begins nothing
     const got = round.key(plainKey(c));
-    if (got === "bad") { wrong++; player.play("wrong") || playMistake(); round.paintLine("", true); }
-    else if (got === "ok" || got === "done") { right++; playKey(c); round.paintLine("", false); round.afterKey(); if (got === "done") music.word(); }
+    if (got === "bad") { wrong++; slips++; player.play("wrong") || playMistake(); round.paintLine("", true); }
+    else if (got === "ok" || got === "done") { right++; slips = 0; playKey(c); round.paintLine("", false); round.afterKey(); if (got === "done") music.word(); }
     if (state !== "play") return;
   }
 }
 attachInput($("tg-input"), $("tg-arena"), {
   onChar,
-  onBackspace: (word) => { if (state === "play") round.backspace(word); },
-  onEnter: () => { if (state === "play") round.enter(); },
+  /* Straight after a wrong key it takes out that key, and no right letter
+     (games/shell.js, A SLIP). */
+  onBackspace: (word) => {
+    if (state !== "play") return;
+    const slip = slips > 0;
+    slips = word ? 0 : Math.max(0, slips - 1);
+    if (slip) round.paintLine("", false);
+    if (!slip || word) round.backspace(word);
+  },
+  onEnter: () => { if (state === "play") { slips = 0; round.paintLine("", false); round.enter(); } },
   onEscape: () => ask(true),
   quickRestart: () => "off",
 });

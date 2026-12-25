@@ -2,6 +2,32 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 960: steadier fireworks (2026-12-25)
+
+- Every Fireworks show already stayed at two flashes in a second. The nearest came within 0.01 of a third (0.24 of a part, where 0.25 counts). The cause was mostly inside single pieces, not in how many opened: a fountain's sparks crossed one narrow column, and beads that followed each other along an arm made it blink.
+- `fx/shell-sky.js`: a spray may have `jets`, a steady heart that comes up and goes down once, and `arms`, where only the leading spark has a bright head and the rest are one even thread. Nothing else that uses the engine changes.
+- `fireworks-shells.js`: the falls and the fountain have fewer sparks and longer threads. In `space`, one that turns, and a palm, count for more, the finale's letters count as openings, and a shell with no free place for three seconds opens softly. The finale has one small shell beside each large one on a middling stage, not two, and its last ground pieces start further apart on a narrow one.
+- The gate `fireworks` holds that every shell opens at once in an empty sky.
+- The gate `fireworks-flash` now also holds how near a third may come: at most 0.2 of any part.
+
+## Release 959: only the ways that make an account (2026-12-25)
+
+- Create an account offered "Sign in with a passkey", which opens an account and never makes one. It is put away there (`profile.css`); Sign in keeps it. The gate `classes` holds both.
+
+## Release 958: Backspace takes out the mistake (2026-12-25)
+
+- The owner's report: how a mistake is put right differed from game to game. In seven games Backspace after a wrong key took away a right letter, since the wrong key had never been typed; in Keep the Fire it let the whole word go; in Fireworks and Typing Golf the right key did nothing until Backspace.
+- `games/shell.js` counts the wrong keys since the last right one. Backspace takes those out first, and no right letter; the right key goes on, everywhere. `pages/play-together-page.js` does the same for Boss raid and Tug of War. Keep the Fire and All Hands take back a letter with Backspace and let go with Enter.
+- Typing Golf: a slip is still one stroke over par. The log a round sends has `v: 2` (`games/log-rules.js`); a log without it is judged by the old rule, for pages opened before this release. That rule goes after January 25, 2027. The account service must be deployed with or before the pages. Scores compare: the fewest strokes a slip can cost are what they were.
+- The gate `game-typing` makes the same slip in every game, in both builds.
+
+## The welcome's village wakes, where nothing links to it (2026-12-25)
+
+- The second small release of `/welcome/` (`plans/home-page.md`, W2), which nothing links to yet, so a visitor notices nothing. Once the words are painted and the page is idle, a live village is laid over the still one. It is painted in a worker, so no key waits on it. As a line is typed the afternoon turns to sunset, dusk, and night, the windows light, and one rocket goes up at the end.
+- A dark page shows the village at dusk, in two pictures of its own (`scripts/make-welcome-stills.mjs`), and its evening begins there. Dark is read from the page's ground, so every theme and a built one are right.
+- A pause button stands in the sky. With motion off the village is a still picture for each hour, with no rocket and no button. Where a browser has no worker the still picture stays. Out of view nothing is painted.
+- The page comes back a tenth of a second after a line's end, not with it, since both at once took the last key over 50 ms on a slow phone. The gate `welcome` holds all of it, in seven new parts.
+
 ## Release 957: the whole airship on a phone (2026-12-25)
 
 - The owner, from a phone, December 25, 2026: "Can't see the air ship in full on mobile". With the keyboard up the stage was 92 px tall and framed the windows, so only the gondola showed.

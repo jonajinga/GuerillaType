@@ -1,14 +1,13 @@
 /* Which keyboard a person taps on this device, asked in one place by every page
    that types (plans/touch-keyboard.md).
 
-   `mobileKeyboard` holds the choice (util/tap-choice.js): "on", the site's, on
+   `mobileKeyboard` holds the choice (util/pref-write.js): "on", the site's, on
    any device; "off", the phone's, chosen with Close or in Settings. With none, a
    touch screen starts with the site's keyboard in the places named in FIRST,
    unless Settings says that it has a real keyboard. */
 import { isMobileLike } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
-import { writePreference } from "../util/pref-write.js";
-import { tapChoice } from "../util/tap-choice.js";
+import { writePreference, tapChoice } from "../util/pref-write.js";
 import { layoutFits, layoutFor } from "../engine/keyboard-layers.js";
 
 /* Where it comes up first. The test and the rest join when the owner says so. */
@@ -49,3 +48,25 @@ export function keepLook({ size, form }) {
   if (size) writePreference("touchKeysSize", size, { quiet: true });
   if (form) writePreference("touchKeysForm", form, { quiet: true });
 }
+
+/* The keys themselves (engine/virtual-keyboard.js) come only to a device that
+   taps them, so that a computer never asks for the file. A page that imports
+   them has them from its start; the typing page calls these three, and what it
+   asks for before they are here is done when they are. */
+let keys = null, waiting = null, lit = null;
+export const offerKeys = (k) => { keys = k; };
+export function putKeys(o) {
+  if (keys) { keys.mount(o); return; }
+  const first = !waiting, box = o.input || document.getElementById("tt-input");
+  waiting = o;
+  /* The device's own keyboard stays closed while they come. */
+  if (box) { box.setAttribute("inputmode", "none"); box.setAttribute("readonly", ""); }
+  if (first) import("../engine/virtual-keyboard.js").then(() => { const w = waiting; waiting = null; if (w) { keys.mount(w); if (lit != null) keys.light(lit); } }).catch(dropKeys);
+}
+export function dropKeys() {
+  if (keys) { keys.unmount(); return; }
+  const box = (waiting && waiting.input) || document.getElementById("tt-input");
+  waiting = lit = null;
+  if (box && box.getAttribute("inputmode") === "none") { box.setAttribute("inputmode", box.dataset.inputmode || "text"); box.removeAttribute("readonly"); }
+}
+export const lightKey = (ch) => { if (keys) keys.light(ch); else lit = ch; };

@@ -347,8 +347,8 @@ export default {
         document.getElementById("gx-line").toggleAttribute("data-bad", bad);
         if (bad) { paintLine(); paintHud(); nextKey(); if (art) art.wrong(); }
       },
-      backspace(all) { battle.back(all); paintLine(); nextKey(); },
-      enter() { battle.back(true); paintLine(); nextKey(); return "handled"; },
+      backspace(all) { if (!(seat && seat.back(all))) battle.back(all); paintLine(); nextKey(); },
+      enter() { if (seat) seat.back(true); battle.back(true); paintLine(); nextKey(); return "handled"; },
       summary(out) {
         const won = !!out.won;
         const by = s.over === "lost" ? battle.boss().name : "";
