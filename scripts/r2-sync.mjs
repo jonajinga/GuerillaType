@@ -70,7 +70,7 @@ const TOKEN = process.env.CLOUDFLARE_API_TOKEN || "";
 const ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID || "";
 const TRIES = 5;
 
-const TYPES = { ".json": "application/json; charset=utf-8", ".avif": "image/avif", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".json": "application/json; charset=utf-8", ".avif": "image/avif", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".mp4": "video/mp4" };
 const typeOf = (key) => TYPES[path.extname(key).toLowerCase()] || "application/octet-stream";
 const YEAR = "public, max-age=31536000, immutable";
 const cacheOf = (key) => (key === "manifest.json" ? "public, max-age=60" : YEAR);

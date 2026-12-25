@@ -1,0 +1,98 @@
+{
+ "fire": {
+  "still": "fire-714976cf.webp",
+  "loop": "fire-19b8c014.mp4",
+  "squareStill": "fire-square-7353a207.webp",
+  "squareLoop": "fire-square-1ebf50e6.mp4"
+ },
+ "fireworks": {
+  "still": "fireworks-d0355aca.webp",
+  "loop": "fireworks-6e46ea7d.mp4",
+  "squareStill": "fireworks-square-ba6b2973.webp",
+  "squareLoop": "fireworks-square-78f0759c.mp4"
+ },
+ "race": {
+  "still": "race-7e911394.webp",
+  "loop": "race-b1ae73b5.mp4",
+  "squareStill": "race-square-ec82392c.webp",
+  "squareLoop": "race-square-b65aaef2.mp4"
+ },
+ "crew": {
+  "still": "crew-0fa3a86d.webp",
+  "loop": "crew-453504e8.mp4",
+  "squareStill": "crew-square-5020c709.webp",
+  "squareLoop": "crew-square-59c58380.mp4"
+ },
+ "catch": {
+  "still": "catch-103ca55e.webp",
+  "loop": "catch-13d745e0.mp4",
+  "squareStill": "catch-square-9f893157.webp",
+  "squareLoop": "catch-square-26c2690e.mp4"
+ },
+ "boss": {
+  "still": "boss-3040b6da.webp",
+  "loop": "boss-80ed6b01.mp4",
+  "squareStill": "boss-square-7484f1e4.webp",
+  "squareLoop": "boss-square-033677f3.mp4"
+ },
+ "storm": {
+  "still": "storm-476f6586.webp",
+  "loop": "storm-b78d2e2f.mp4",
+  "squareStill": "storm-square-b632bd08.webp",
+  "squareLoop": "storm-square-be65fb10.mp4"
+ },
+ "stars": {
+  "still": "stars-acb5d9a9.webp",
+  "loop": "stars-146a0bea.mp4",
+  "squareStill": "stars-square-55d2499d.webp",
+  "squareLoop": "stars-square-024631f1.mp4"
+ },
+ "golf": {
+  "still": "golf-8d73746b.webp",
+  "loop": "golf-b197a3c0.mp4",
+  "squareStill": "golf-square-ede82aa8.webp",
+  "squareLoop": "golf-square-d39365cd.mp4"
+ },
+ "skyline": {
+  "still": "skyline-26f21600.webp",
+  "loop": "skyline-c6fb83d5.mp4",
+  "squareStill": "skyline-square-b50e9189.webp",
+  "squareLoop": "skyline-square-6ae97176.mp4"
+ },
+ "ciphers": {
+  "still": "ciphers-76e39e15.webp",
+  "loop": "ciphers-994d3811.mp4",
+  "squareStill": "ciphers-square-2692f83c.webp",
+  "squareLoop": "ciphers-square-00099256.mp4"
+ },
+ "starbystar": {
+  "still": "starbystar-21b24850.webp",
+  "loop": "starbystar-759837d7.mp4",
+  "squareStill": "starbystar-square-262e3438.webp",
+  "squareLoop": "starbystar-square-52195417.mp4"
+ },
+ "worldbyworld": {
+  "still": "worldbyworld-510d4b00.webp",
+  "loop": "worldbyworld-4549d346.mp4",
+  "squareStill": "worldbyworld-square-78a077a0.webp",
+  "squareLoop": "worldbyworld-square-e64277b8.mp4"
+ },
+ "comingtolight": {
+  "still": "comingtolight-13dcf0b8.webp",
+  "loop": "comingtolight-5894d89a.mp4",
+  "squareStill": "comingtolight-square-b04fbd51.webp",
+  "squareLoop": "comingtolight-square-56b7d448.mp4"
+ },
+ "two": {
+  "still": "two-ed906bbe.webp",
+  "loop": "two-4d5b5f39.mp4",
+  "squareStill": "two-square-4614e64e.webp",
+  "squareLoop": "two-square-c4454b99.mp4"
+ },
+ "together": {
+  "still": "together-200c7b1e.webp",
+  "loop": "together-6c692bab.mp4",
+  "squareStill": "together-square-bf81f1cf.webp",
+  "squareLoop": "together-square-bb50bf0b.mp4"
+ }
+}

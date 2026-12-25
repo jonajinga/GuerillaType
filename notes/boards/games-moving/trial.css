@@ -1,0 +1,49 @@
+/* The trial's own rules. Everything else on the page is the site's. */
+.trial{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(16px,calc((100vw - 1072px) / 2));background:var(--bg-2);color:var(--fg-0);font:400 .875rem/1.4 var(--font-sans)}
+.trial p{margin:0;max-width:none;flex:1 1 16rem;color:var(--fg-1)}
+.trial fieldset{display:flex;align-items:center;gap:0;margin:0;padding:2px;border:1px solid var(--fg-2);border-radius:12px}
+.trial legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.trial button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;cursor:pointer}
+.trial button[aria-pressed=true]{background:var(--bg-0);font-weight:600;box-shadow:inset 0 0 0 1px var(--fg-2)}
+.trial button:focus-visible{outline:3px solid var(--fg-0);outline-offset:2px}
+
+/* A tile: a picture with the words under it. The picture's room is kept
+   before it comes, so nothing on the page moves. */
+.moving .game-grid{gap:var(--space-4) var(--space-3)}
+.moving .game-tile{padding:0;overflow:hidden;gap:0}
+.moving .game-tile:focus-visible{outline:3px solid var(--fg-0);outline-offset:3px}
+.pic{position:relative;display:block;aspect-ratio:8/5;overflow:hidden;background:var(--bg-2)}
+.pic img,.pic video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0;margin:0}
+.pic video{opacity:0;transition:opacity .25s}
+.pic video.is-on{opacity:1}
+.said{display:flex;flex-direction:column;gap:2px;padding:12px 14px 14px;overflow-wrap:anywhere}
+.said .btn{align-self:flex-start;margin-top:var(--space-4)}
+
+/* On a phone, A is one column, so the words in a picture can be read. */
+@media (max-width:599.98px){
+  .moving[data-layout=a] .game-grid{grid-template-columns:minmax(0,1fr)}
+  .moving[data-layout=b] .said{padding:10px 10px 12px}
+}
+@media (min-width:600px) and (max-width:1023.98px){.moving .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.moving[data-layout=b] .game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px){.moving[data-layout=a] .game-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* C, for a phone alone: two columns, each picture square and taken in a
+   square window, so its words stay large. */
+#layout-c{display:none}
+@media (max-width:599.98px){
+  #layout-c{display:block}
+  .trial button{padding:0 10px}
+  .moving[data-layout=c] .pic{aspect-ratio:1}
+  .moving[data-layout=c] .said{padding:10px 10px 12px}
+}
+
+/* B: one large, the rest small under it. */
+.is-large{grid-column:1/-1}
+.is-large .game-tile__title{font-size:var(--fs-600)}
+.is-large .said{padding:var(--space-4)}
+@media (min-width:768px){
+  .is-large.game-tile{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr);align-items:center}
+  .is-large .said{padding:var(--space-6)}
+}
+@media (prefers-reduced-motion:reduce){.pic video{display:none}}
+:root[data-motion=off] .pic video{display:none}

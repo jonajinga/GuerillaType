@@ -64,7 +64,7 @@ export const padNames = () => (access ? [...access.inputs.values()].map((i) => i
 let job = "";
 export function padField({ h, say, select, options, redraw }) {
   const p = now(), at = (list, what) => Object.keys(list).find((k) => list[k] === what);
-  const teach = (kind, what, name) => { waiting = waiting && waiting.what === what ? null : { kind, what }; onTaught = () => { say(`${name}: taught.`); redraw(); }; say(waiting ? (kind === "knob" ? "Turn the knob now." : "Press the button now.") : "Stopped listening."); redraw(); };
+  const teach = (kind, what, name) => { waiting = waiting && waiting.what === what ? null : { kind, what }; onTaught = () => { say(`${name}: taught.`); redraw(); }; say(waiting ? (kind === "knob" ? "Turn the knob now" : "Press the button now") : "Stopped listening."); redraw(); };
   const row = (kind, what, name, has) => { const on = !!waiting && waiting.what === what, b = h("button", { type: "button", class: "btn wb-listen", "data-pad": what, "aria-pressed": on ? "true" : "false", text: on ? (kind === "knob" ? "Turn the knob now" : "Press the button now") : `${name}: ${has ? `${kind === "knob" ? "knob" : "button"} ${has.split(":")[1]}` : kind === "knob" ? "choose a knob" : "choose a button"}` }); b.addEventListener("click", () => teach(kind, what, name)); return b; };
   const out = h("div", { class: "wb-field", role: "group", "aria-label": "A pad of knobs", id: "wb-pad-field" }, h("p", { class: "wb-field__name", text: "A pad of knobs", "aria-hidden": "true" }),
     h("p", { class: "wb-note", text: "Press a line, then turn a knob or press a button on the pad." }), ...TURNS.map((t) => row("knob", t, KNOBS[t], at(p.knobs, t))),

@@ -60,7 +60,7 @@ const rel = (p) => path.relative(ROOT, p);
 /* ── A. the sources ───────────────────────────────────────────────── */
 console.log("\nA. every address of the moved files goes through the base");
 {
-  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|backgrounds|space|myths))\/(?!sheets\/)/;
+  const LIT = /["'`]\/(?:data\/(?:books|eb1911|dictionary)|assets\/img\/(?:covers|backgrounds|space|myths|game-loops))\/(?!sheets\/)/;
   const WRAP = /\b(?:dataUrl|DU|dataHref)\(/;
   const isComment = (l) => /^\s*(\/\/|\/\*|\*|\{#|#|<!--)/.test(l);
   const files = [
@@ -152,7 +152,7 @@ if (!NO_BUILD) {
 
     /* Every concrete address of a moved file. Unprefixed: a path at the
        start of a value. Prefixed: the base and the path. */
-    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
+    const PATHS = "(?:assets\\/img\\/(?:covers|(?:backgrounds|space|myths)(?!\\/sheets\\/|\\/[a-z0-9-]+-160\\.))\\/[A-Za-z0-9._\\/-]+\\.(?:avif|webp)|assets\\/img\\/game-loops\\/[a-z0-9-]+\\.mp4|data\\/(?:books|eb1911|dictionary)\\/[A-Za-z0-9._%\\/-]+\\.json)";
     const BARE = new RegExp(`(?<![A-Za-z0-9.:_/-])\\/${PATHS}`, "g");
     const FULL = new RegExp(`${origin ? origin.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") : "(?!)"}\\/${PATHS}`, "g");
     const moved = [...DATA_DIRS, COVER_DIR].map((d) => path.join(SITE, d) + path.sep);
@@ -191,7 +191,7 @@ if (!NO_BUILD) {
       /* The small pictures a page shows at once are the site's own. */
       const small = PICTURE_DIRS.flatMap((d) => walk(path.join(ROOT, "src", d)).map((f) => path.relative(path.join(ROOT, "src"), f).split(path.sep).join("/"))).filter((k) => STAYS.test(k));
       const lost = small.filter((k) => !fs.existsSync(path.join(SITE, k)));
-      chk(small.length > 100 && !lost.length, `the backgrounds' sheets and the myths' thumbnails stay on the site (${small.length})`, lost.slice(0, 5).join(", "));
+      chk(small.length > 100 && !lost.length, `the backgrounds' sheets, the myths' thumbnails, and the games' stills stay on the site (${small.length})`, lost.slice(0, 5).join(", "));
       const mf = path.join(ROOT, R2_DIR, "manifest.json");
       let man = null;
       try { man = JSON.parse(fs.readFileSync(mf, "utf8")); } catch {}

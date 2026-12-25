@@ -2,7 +2,7 @@
 
 Everything a person types on the site is either written for it (CC0) or taken from a work in the public domain in the United States. This page says where each kind comes from and which script brings it in. Each importer has a long comment at its top that says what it reads, what it writes, and what it leaves out. Read that before you run one.
 
-Every source file is in the repository, and the build reads it from there. The live site serves what the build makes of the books, the encyclopedia, the dictionary, the shared poems, the covers, and the large pictures of the backgrounds, of space, and of the myths from a data host, https://data.guerillatype.com, because the whole site has more files than Cloudflare Pages takes in one deploy: the build that names the host in `GT_DATA_ORIGIN` writes those files to `.cache/r2-data`, and `scripts/r2-sync.mjs` uploads them (`lib/data-origin.js`). Any other build serves them from its own `_site`. To work without all 2 GB, see `docs/start.md`, "A lighter clone".
+Every source file is in the repository, and the build reads it from there. The live site serves what the build makes of the books, the encyclopedia, the dictionary, the shared poems, the covers, the large pictures of the backgrounds, of space, and of the myths, and the loops of the games page from a data host, https://data.guerillatype.com, because the whole site has more files than Cloudflare Pages takes in one deploy: the build that names the host in `GT_DATA_ORIGIN` writes those files to `.cache/r2-data`, and `scripts/r2-sync.mjs` uploads them (`lib/data-origin.js`). Any other build serves them from its own `_site`. To work without all 2 GB, see `docs/start.md`, "A lighter clone".
 
 ## The rule for adding a text
 
