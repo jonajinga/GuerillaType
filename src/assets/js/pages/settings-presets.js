@@ -52,14 +52,14 @@ export function mountSettingPresets({ beforeApply = () => {}, afterApply = () =>
     if (a) {
       const name = a.dataset.apply;
       beforeApply();
-      if (!applySettingPreset(name)) { say("Not applied: this browser has no room left."); return; }
+      if (!applySettingPreset(name)) { say("Not applied: this browser has no room left for it."); return; }
       afterApply(`Applied ${name}.`);
       return;
     }
     const d = e.target.closest("[data-delete]");
     if (d) {
       const name = d.dataset.delete;
-      if (!deleteSettingPreset(name)) { say("Not saved: this browser has no room left."); return; }
+      if (!deleteSettingPreset(name)) { say("Not saved: this browser has no room left for it."); return; }
       say(`${name} is deleted.`);
       paint();
       field.focus();

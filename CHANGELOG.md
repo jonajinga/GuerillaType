@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Fewer words (2026-12-25)
+
+- Three ways of saying that a browser is full are one, "Not saved: this browser has no room left for it.", with the same advice after it where there is room for advice; and deleting a shared run says the same from the results card as from Stats. The guide quotes the sentence as it stands.
+- The word count no longer reads a list of languages by their codes as words.
+
 ## Release 988: a person's link shows the person (2026-12-25)
 
 - Release 3 of `plans/avatar-engine.md`, its last part, as the coordinating session decided: the heads as PNG, on the data host and not in the deploy, each named by its id and a version, with the present card where a head is missing.

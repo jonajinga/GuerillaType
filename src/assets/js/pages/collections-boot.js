@@ -134,7 +134,7 @@ grid.addEventListener("click", async (e) => {
     if (again) again.focus();
     /* Undo, in the toast: the text back in its place. */
     toast("Removed from the collection.", null, { action: { label: "Undo", run: () => {
-      if (addToCollection(id, entry) !== "added") { toast("Not saved: this browser has no room left.", "bad"); return; }
+      if (addToCollection(id, entry) !== "added") { toast("Not saved: this browser has no room left for it.", "bad"); return; }
       const now = getCollection(id);
       if (now && was >= 0) reorderCollection(id, now.items.length - 1, was);
       render();
@@ -166,7 +166,7 @@ newBtn.addEventListener("click", async () => {
   const name = await promptModal({ title: "New collection", label: "Name", placeholder: "Morning warm-up", maxLength: 80, confirmLabel: "Make collection" });
   if (!name) return;
   const c = createCollection(name);
-  if (!c) { toast("Not saved: this browser has no room left.", "bad"); return; }
+  if (!c) { toast("Not saved: this browser has no room left for it.", "bad"); return; }
   toast(`Made the collection "${c.name}". Add quotes to it from the list.`);
   location.href = fillHref(c.id);
 });

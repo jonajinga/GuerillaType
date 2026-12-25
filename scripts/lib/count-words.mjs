@@ -39,7 +39,7 @@ export function countWords(root) {
   const strings = new Map();
   const clean = (t) => t.replace(/[\u00ad\u200b]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, "\"").replace(/\s+/g, " ").trim();
   const words = (t) => (t.replace(/\{\}/g, " ").match(/\p{L}[\p{L}\p{N}'’-]*/gu) || []).length;
-  function add(t, area, where, kind) { t = clean(t).replace(/\d[\d,.]*/g, "{}"); if (!words(t) || /^[{}\s\p{P}]*$/u.test(t)) return; const s = strings.get(t) || { t, w: words(t), areas: new Set(), at: new Set(), kinds: new Set() }; s.areas.add(area); if (s.at.size < 6) s.at.add(where); s.kinds.add(kind); strings.set(t, s); }
+  function add(t, area, where, kind) { t = clean(t).replace(/\d[\d,.]*/g, "{}"); if (!words(t) || /^[{}\s\p{P}]*$/u.test(t) || /^en( [a-z]{2,3}){3,}$/.test(t)) return; /* a list of languages by their codes is not words */ const s = strings.get(t) || { t, w: words(t), areas: new Set(), at: new Set(), kinds: new Set() }; s.areas.add(area); if (s.at.size < 6) s.at.add(where); s.kinds.add(kind); strings.set(t, s); }
   const INLINE = new Set("a b i em strong span kbd small abbr cite q code sub sup u time mark bdi br data".split(" ")), SKIP = new Set("script style svg noscript template pre textarea".split(" "));
   const ATTR = ["aria-label", "title", "placeholder", "alt", "data-tip", "aria-description", "aria-roledescription"];
   /* What is content, not interface, by the names calm knows it by. */
