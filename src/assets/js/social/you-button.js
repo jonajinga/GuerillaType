@@ -115,28 +115,33 @@ function wanted() {
      flag flies in the picture here: the disc is too small for a pole of
      its own beside it. */
   const worn = ownWorn(p);
-  return { profile: (isStored && p && p.id) || "", pic, handle, worn, next };
+  /* The coat of the body, which the head wears (plans/gorilla-body.md). */
+  return { profile: (isStored && p && p.id) || "", pic, handle, worn, next, body: (p && p.preferences && typeof p.preferences.body === "string" && p.preferences.body) || "" };
 }
 
 /* A picture id -> { t, v }: the mark as an SVG, or a background or a
    cover as the CSS that cuts it to the disc; null when it is not one
    this build can draw. */
-async function draw(id, worn = []) {
-  const { parseServedPicture, markSvg, ownerSvg } = await import("../og/picture.js");
+async function draw(id, worn = [], body = "") {
+  const { parseServedPicture, markSvg, ownerSvg, coatIn, coatSvg } = await import("../og/picture.js");
   const p = parseServedPicture(id);
   if (!p) return null;
   if (p.kind === "mark" && worn.length) {
     /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
     const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
-    return { t: "svg", v: await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }) };
+    return { t: "svg", v: coatSvg(await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: 28, seed: "youo" }), coatIn(body, p.who)) };
   }
   /* The beret, from a drawing kept before release 205. */
   if (p.kind === "owner") return { t: "svg", v: ownerSvg({ size: 28, idSeed: "you-", base: p.base }) };
-  if (p.kind === "mark") return { t: "svg", v: markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }) };
+  if (p.kind === "mark") return { t: "svg", v: coatSvg(markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 28, idSeed: "you-" }), coatIn(body, p.who)) };
   const { backgroundPictureCss } = await import("./person.js");
   const css = await backgroundPictureCss(p.id);
   return css ? { t: "css", v: css } : null;
 }
+
+/* The coat in a body's value, for the kept drawing's name only: the
+   drawing itself reads it properly (og/picture.js coatIn). */
+const coatKey = (body) => { const c = /^b[12]:/.test(body) ? body.split(":")[3] || "" : ""; return c && c !== "ink" ? `|c:${c}` : ""; };
 
 let run = 0;
 export async function paintYouButton() {
@@ -146,24 +151,24 @@ export async function paintYouButton() {
   let drawing = null;
   if (w.pic) {
     const c = readCache(w.profile);
-    const cid = w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic;
+    const cid = `${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatKey(w.body)}`;
     if (c && c.id === cid && (c.t === "svg" || c.t === "css")) drawing = c;
     else {
-      try { drawing = await draw(w.pic, w.worn); } catch { drawing = null; }
+      try { drawing = await draw(w.pic, w.worn, w.body); } catch { drawing = null; }
       if (mine !== run) return;
       writeCache(w.profile, drawing ? { id: cid, t: drawing.t, v: drawing.v } : NONE);
     }
   } else {
     writeCache(w.profile, NONE);
   }
-  const nid = w.next ? (w.worn.length ? `${w.next.pic}|${w.worn.join(",")}` : w.next.pic) : "";
+  const nid = w.next ? `${w.worn.length ? `${w.next.pic}|${w.worn.join(",")}` : w.next.pic}${coatKey(w.body)}` : "";
   if (w.next && (readCache(w.next.profile) || {}).id !== nid) {
     const cid = nid;
-    try { const d = await draw(w.next.pic, w.worn); if (d) writeCache(w.next.profile, { id: cid, t: d.t, v: d.v }); } catch { /* the next page draws it after load, once */ }
+    try { const d = await draw(w.next.pic, w.worn, w.body); if (d) writeCache(w.next.profile, { id: cid, t: d.t, v: d.v }); } catch { /* the next page draws it after load, once */ }
     if (mine !== run) return;
   }
   const letter = letterOf(w.handle);
-  const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}` : letter ? `l:${w.handle}` : "";
+  const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatKey(w.body)}` : letter ? `l:${w.handle}` : "";
   /* Drawn already, by the early script or a paint before: nothing moves. */
   if ((root.getAttribute("data-you-key") || "") === key) return;
   const discs = document.querySelectorAll("[data-you-nav]");
@@ -198,7 +203,7 @@ export function bootYouButton() {
   booted = true;
   const again = () => { paintYouButton().catch(() => {}); };
   again();
-  for (const ev of [PICTURE_EVENT, "gt:outfit", "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
+  for (const ev of [PICTURE_EVENT, "gt:outfit", "gt:body", "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
   window.addEventListener("storage", (e) => {
     if (e.key === null || e.key === KEY_PROFILES || e.key === KEY_ACTIVE || e.key === "tt:session.v1") again();
   });

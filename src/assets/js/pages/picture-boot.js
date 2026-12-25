@@ -25,6 +25,8 @@
    here, goes back to the letter disc (A7). */
 
 import { parsePicture, pictureId, markSvg, DEFAULT_MARK } from "../og/picture.js";
+import { myCoat } from "../social/my-picture.js";
+import { coatSvg } from "../og/picture.js";
 import { fillDisc } from "../social/person.js";
 import { myPicture, setMyPicture, onMyPicture } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";
@@ -116,14 +118,14 @@ function paint(id) {
   if (cutSet) cutSet.hidden = who !== "gorilla";
   /* The characters with the face and bandana they would wear, and the
      faces on the character, in its bandana. */
-  const key = `${who}:${face}:${band}`;
+  const key = `${who}:${face}:${band}:${myBody().coat}`;
   if (key !== lastTiles) {
     lastTiles = key;
     for (const tile of document.querySelectorAll(".picture-tile__pic[data-who]")) {
-      tile.innerHTML = markSvg({ who: tile.dataset.who, cut: "head", face, band, size: 56 });
+      tile.innerHTML = coatSvg(markSvg({ who: tile.dataset.who, cut: "head", face, band, size: 56 }), myCoat(tile.dataset.who));
     }
     for (const tile of document.querySelectorAll(".picture-tile__pic[data-face]")) {
-      tile.innerHTML = markSvg({ who, cut: "head", face: tile.dataset.face, band, size: 56 });
+      tile.innerHTML = coatSvg(markSvg({ who, cut: "head", face: tile.dataset.face, band, size: 56 }), myCoat(who));
     }
   }
 }
@@ -141,7 +143,8 @@ for (const k of ["who", "cut", "face", "band"]) {
   for (const r of radios(k)) r.addEventListener("change", () => { if (r.checked) choose(k, r.value); });
 }
 for (const r of radios("build")) r.addEventListener("change", () => { if (r.checked) setMyBody({ build: r.value }); });
-window.addEventListener(BODY_EVENT, () => paintBody(myPicture()));
+/* The round picture and the tiles wear the coat too, so the whole page is drawn again. */
+window.addEventListener(BODY_EVENT, () => paint(myPicture()));
 /* The rest of the body (release 2 of plans/gorilla-body.md): each choice
    is saved as it is made. A slider draws as it moves and saves when let go. */
 for (const [name, part] of [["body-coat", "coat"], ["body-second", "second"], ["body-stance", "stance"], ["body-hair", "hair"], ["body-saddle", "own"], ["body-length", "own"]]) {

@@ -166,6 +166,11 @@ export const putMyFlag = (flag) =>
    by social/picture-account.js with the picture, quietly. */
 export const putMyWorn = (worn) =>
   apiFetch("/me/worn", { method: "PUT", quiet: true, body: JSON.stringify({ worn }) });
+/* The body of the account's character (workers/api/src/social/body.ts):
+   one short value, or "" for the plain body or with Show what I wear off.
+   Sent by social/picture-account.js when it changes, quietly. */
+export const putMyBody = (body) =>
+  apiFetch("/me/body", { method: "PUT", quiet: true, body: JSON.stringify({ body }) });
 /* A profile's facts for the totals from synced profiles (release 61;
    workers/api/src/totals/people.ts), sent and deleted quietly by
    social/profile-facts.js, as the publisher's calls are. */

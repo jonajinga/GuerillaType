@@ -22,8 +22,10 @@ import { patchNode, rankFor, flagFor } from "./rank-tag.js";
 import { poleNode, pairSoon } from "./name-flags.js";
 import { gearRoom } from "../og/gear-reach.js";
 import { flagCode, flagItemId } from "../og/flags.js";
-import { wornBy, myCodename } from "./worn.js";
+import { wornBy, bodyBy, myCodename } from "./worn.js";
 import { shownPicture, PICTURE_EVENT } from "./my-picture.js";
+import { myBodyValue, myCoat, BODY_EVENT } from "./my-picture.js";
+import { coatSvg, coatIn } from "../og/picture.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -176,7 +178,7 @@ let stamps = 0;
    a new picture, Wear, Take off, a sale, a trade or a sync, here or in
    another tab, each is drawn again once, when what it shows has changed. */
 const followed = new Map();
-const wornKey = (handle) => `${shownPicture()}|${wornBy(handle).join(",")}|${flagFor(handle) || ""}`;
+const wornKey = (handle) => `${shownPicture()}|${wornBy(handle).join(",")}|${flagFor(handle) || ""}|${myBodyValue()}`;
 let watching = false;
 function follow(el, handle, pic, rankNo, opts) {
   if (!handle || String(handle) !== myCodename()) { followed.delete(el); return; }
@@ -191,7 +193,7 @@ function follow(el, handle, pic, rankNo, opts) {
       if (wornKey(f.handle) !== f.key) fillDisc(d, f.handle, f.pic, f.rankNo, undefined, f.opts);
     }
   };
-  for (const ev of [PICTURE_EVENT, "gt:outfit", "gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, () => { due ||= setTimeout(again, 60); });
+  for (const ev of [PICTURE_EVENT, "gt:outfit", BODY_EVENT, "gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, () => { due ||= setTimeout(again, 60); });
 }
 /* `worn`: what the picture wears. Left out, it is what the person of this
    codename wears (social/worn.js): your own from this browser, anybody
@@ -204,6 +206,9 @@ function follow(el, handle, pic, rankNo, opts) {
    something is worn, whole at every size. */
 export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = false, proven = false } = {}) {
   if (!el) return;
+  /* Your own head wears your body's coat (plans/gorilla-body.md). A caller
+     that passes what is worn draws your own picture. */
+  const own = worn !== undefined || (!!handle && String(handle) === myCodename());
   if (worn === undefined) { worn = wornBy(handle); if (handle && String(handle) === myCodename()) pic = shownPicture(); follow(el, handle, pic, rankNo, { patch, hold, proven }); } else followed.delete(el);
   rankNo = rankFor(handle, rankNo, { proven });
   if (patch) patchOff.delete(el); else patchOff.set(el, true);
@@ -225,7 +230,7 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
      picture, as You's head kept it for the first paint
      (partials/you/header.njk), keeps showing it while it is drawn again,
      so it never passes through the letter or the undressed mark. */
-  const heldKey = [String(pic || ""), Array.isArray(worn) ? worn.join(",") : "", cc].join("|");
+  const heldKey = [String(pic || ""), Array.isArray(worn) ? worn.join(",") : "", cc, own ? myBodyValue() : ""].join("|");
   const held = hold && el.dataset.held === heldKey && el.childElementCount > 0;
   /* Kept while the held drawing shows, so a second paint before the new
      one is ready holds it too. */
@@ -259,12 +264,13 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
     return;
   }
   if (p.kind === "mark") {
-    const plain = () => { el.dataset.pic = "mark"; el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 }); addPatch(el, rankNo); };
+    const coat = own ? myCoat(p.who) : coatIn(bodyBy(handle), p.who);
+    const plain = () => { el.dataset.pic = "mark"; el.innerHTML = coatSvg(markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 }), coat); addPatch(el, rankNo); };
     const dressed = Array.isArray(worn) && worn.length && p.cut !== "whole";
     /* Held: the kept drawing stays until dress() has the new one. */
     if (held && dressed) addPatch(el, rankNo);
     else plain();
-    if (dressed) { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo, heldKey, plain); }
+    if (dressed) { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo, heldKey, plain, coat); }
     else el.dataset.held = heldKey;
     return;
   }
@@ -303,7 +309,7 @@ const myTurn = (el) => new Promise((go) => {
   if (!turning) { turning = true; setTimeout(turn, 0); }
 });
 
-async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
+async function dress(el, p, worn, stamp, rankNo, heldKey, plain, coat = "") {
   try {
     /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
     const { loadDepotItems, outfitSvgLoaded } = await import("../og/outfit-lazy.js");
@@ -313,7 +319,7 @@ async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
     if (el.dataset.picStamp !== stamp) return;
     const px = await myTurn(el);
     if (el.dataset.picStamp !== stamp) return;
-    const svg = outfitSvgLoaded({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
+    const svg = coatSvg(outfitSvgLoaded({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" }), coat);
     if (!/data-outfit/.test(svg)) { if (el.dataset.pic !== "mark") { delete el.dataset.held; plain(); } return; }
     el.innerHTML = svg;
     el.dataset.pic = "outfit";

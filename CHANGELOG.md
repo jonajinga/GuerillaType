@@ -2,6 +2,8 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 986: your picture wears your coat (2026-12-25)
+
 ## Release 985: your picture as a file, and its address to copy (2026-12-25)
 
 - Release 3 of `plans/avatar-engine.md`, its second part, as the coordinating session decided: Your picture offers the picture as a file and its address to copy, in one release, in words the site already has.

@@ -91,6 +91,7 @@ const DESCRIBE = {
   "GET /me/badges": "The badges the account holds, with the day each was granted.",
   "PUT /me/picture": "Sets the account's picture, or clears it.",
   "PUT /me/flag": "Sets the country flag shown beside the codename, or clears it.",
+  "PUT /me/body": "Sets the body of the account's character, or clears it. Only a value the site's own reader accepts is kept.",
   "PUT /me/rank": "Folds the rank a browser has kept into the account's.",
   "GET /u/:handle": "A public profile by handle: summary, badges, rank and more. 404 unless the profile is on. Cached for a minute.",
   "GET /honors/me": "The seasonal honors the account has earned, and whether they show publicly.",
