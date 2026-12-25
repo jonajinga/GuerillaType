@@ -6,6 +6,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 - The gate's reading of a frame's own work failed about once in eight runs. A run lives in one of the governor's steps by chance, and in the first of them the water read the shells' canvas in the frame that drew it, so the page stood still for 12 to 40 ms while the browser finished it. The water now shows the picture already on the screen, a frame older and taken at half its size (`fireworks-stage.js`, `reflect`). Held at that step for a whole round, the 95th percentile is 3 ms where it was 15. The pace of the frames themselves did not change, and the water looks the same.
 
+## Release tba: bodies stand whole in their frames (2026-12-25)
+
+- Two faults in the bodies of release 973, found on the live site by the session that looks at what is new.
+- A body with short legs was cut off at the foot: the frame ended 8 units under the soles whatever was drawn, and a keyboard stood on end, an orangutan's hanging hair, and a thick lower leg all reached lower. Now nothing hangs below the ground: the board on end is lifted to rest on it with the hand on its top, hair and locks of fur stop at it, and a lower leg is no rounder at the ankle than the ankle is high. The frame is then fitted to what is drawn (`extent` in `lib/og/body.js` walks every path along its curves) on the left, the right, and above, and its foot is the same for every body (`UNDER`), so the feet stand on one line whatever the sliders say.
+- A hole in a leg: where one piece of a limb lies wholly inside the next, the piece was drawn as a circle turned the other way from the rest, and the two cancelled where they crossed. It showed in Boulder with every slider at its lowest, on the gorilla as on the female, in 24 cases. The circle now turns as the rest does.
+- `npm run body` now looks at what is drawn: every kind, build, and stance, with each slider alone at its two ends and all five together at each end, 1,872 bodies, each drawn in a browser. Nothing may touch its frame's edge, and a limb drawn whole must cover all that its pieces cover. Run against the code as it was live, the first check fails 670 times and the second 24.
+- The pinned drawings were written again, since every frame's foot moved.
+
 ## Release 975: the end of a race on a phone (2026-12-25)
 
 - Three faults of layout from the look at what is new. The two cards at the end of a shared race (`share/ghost.js`) were `1fr 1fr`, so a speed such as 152.00 widened its column past the page at 390; they are `minmax(0, 1fr)`, and the figure is 7 in 100 of the width at most. The lines around them were held to 68 characters and stood left of the middle at 1440.
