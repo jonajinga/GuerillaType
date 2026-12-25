@@ -22,10 +22,10 @@ import { patchNode, rankFor, flagFor } from "./rank-tag.js";
 import { poleNode, pairSoon } from "./name-flags.js";
 import { gearRoom } from "../og/gear-reach.js";
 import { flagCode, flagItemId } from "../og/flags.js";
-import { wornBy, myCodename } from "./worn.js";
+import { wornBy, bodyBy, myCodename } from "./worn.js";
 import { shownPicture, PICTURE_EVENT } from "./my-picture.js";
 import { myBodyValue, myCoat, BODY_EVENT } from "./my-coat.js";
-import { coatSvg } from "../og/coats.js";
+import { coatSvg, coatIn } from "../og/coats.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -264,7 +264,7 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
     return;
   }
   if (p.kind === "mark") {
-    const coat = own ? myCoat(p.who) : "";
+    const coat = own ? myCoat(p.who) : coatIn(bodyBy(handle), p.who);
     const plain = () => { el.dataset.pic = "mark"; el.innerHTML = coatSvg(markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 }), coat); addPatch(el, rankNo); };
     const dressed = Array.isArray(worn) && worn.length && p.cut !== "whole";
     /* Held: the kept drawing stays until dress() has the new one. */

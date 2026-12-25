@@ -37,6 +37,11 @@ export const showWornOn = (profile = getActive()) => !(profile && profile.prefer
 
 const seen = new Map();
 const KEYS = { handle: "worn", from: "fromWorn", with: "withWorn" };
+/* Each person's body, as an answer gave it beside their picture
+   (workers/api/src/social/body.ts): one short value, read where it is
+   drawn (og/coats.js, og/body-record.js). */
+const bodies = new Map();
+const BODY_KEYS = { handle: "body", from: "fromBody", with: "withBody" };
 
 /* Remember what an answer says its people wear. An answer that names a
    person without it says they show nothing (any more). */
@@ -48,6 +53,8 @@ export function noteWorn(data, depth = 0) {
     if (typeof h !== "string" || !h || !("pic" in data)) continue;
     const list = pictureIds(data[KEYS[key]]);
     if (list.length) seen.set(h, list); else seen.delete(h);
+    const b = data[BODY_KEYS[key]];
+    if (typeof b === "string" && b && b.length <= 64) bodies.set(h, b); else bodies.delete(h);
   }
   for (const k in data) if (data[k] && typeof data[k] === "object") noteWorn(data[k], depth + 1);
 }
@@ -61,3 +68,8 @@ export function wornBy(codename) {
   if (!h) return [];
   return h === myCodename() ? ownWorn() : seen.get(h) || [];
 }
+
+/* The body of the person of this codename, as the account service last
+   gave it; "" for none, and for yourself, whose body is this browser's
+   (social/my-coat.js). */
+export const bodyBy = (codename) => bodies.get(String(codename || "")) || "";
