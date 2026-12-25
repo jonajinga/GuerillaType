@@ -88,7 +88,7 @@
    Usage: BASE_URL=http://127.0.0.1:8765 npm run games
           (and games-words, games-sky, games-more, games-frames;
           GAMES=catch,race on any of them runs those games only) */
-import { fastest, inTime, lateness } from "./lib/stage-flash.mjs";
+import { fastest, inTime, lateness, sharpLines } from "./lib/stage-flash.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
@@ -1090,6 +1090,8 @@ for (const view of VIEWS) for (const scheme of ["light", "dark"]) for (const [g,
 if (has("catch")) {
   const r = await fastest(browser, B + "/practice/game/");
   chk(r.typed > 30 && r.frames >= 20 && r.light <= 2 && r.red <= 2, "V. typed as fast as can be, nothing flashes more than twice in a second", JSON.stringify(r));
+  const s = await fastest(browser, B + "/practice/game/", { wide: 390, tall: 844 });
+  chk(s.typed > 30 && s.frames >= 20 && s.light <= 2 && s.red <= 2, "V. nor on a phone, where small pictures move", JSON.stringify(s));
 }
 /* A phone with its keyboard up, slowed four times: the median key is seen in
    40 ms, and the slowest twentieth in under 100. With the frames,
@@ -1097,6 +1099,11 @@ if (has("catch")) {
 if (has("frames")) {
   const r = await lateness(browser, B + "/practice/game/");
   chk(r.keys > 15 && inTime(r, 50), "I. catch: at 390 by 500, slowed four times, a key is seen in time", JSON.stringify(r));
+  /* The same on a screen with three pixels to the point, and how sharp the
+     stage is there: the cart and its rider were once drawn at 1.2. */
+  const s3 = await lateness(browser, B + "/practice/game/", { dots: 3 });
+  chk(s3.keys > 15 && inTime(s3, 50), "I. catch: and at three pixels to the point", JSON.stringify(s3));
+  for (const [ok, what, r2] of await sharpLines(browser, B + "/practice/game/")) chk(ok, `I. catch: ${what}`, JSON.stringify(r2));
 }
 
 await browser.close();

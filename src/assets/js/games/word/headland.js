@@ -37,7 +37,7 @@ function headland(p, s, half) {
   p.s("#7d9a5c", 1.7); c.beginPath(); for (let q = left; q < edge - 24; q += 5) { const b = top(q) - 3; c.moveTo(q, b); c.lineTo(q + 5, b - 4 - r() * 6); } c.stroke();
 }
 export const headlandPlace = ({ H, half }) => { const s = spot(half); return {
-  seed: 67, moon: [0.62, 0.2],
+  seed: 67, moon: [0.62, 0.2], soft: 2, wide: true,
   lights: { dark: DARK, lift: LIFT, lit: LIT, morn: MORN },
   heaven(g, e) {
     const { w, h, S, hour, css } = e;
