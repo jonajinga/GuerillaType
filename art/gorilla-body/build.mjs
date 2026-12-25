@@ -1,0 +1,43 @@
+/* Writes the design boards as one page: node art/gorilla-body/build.mjs out.html
+   The page is for the owner's eye and is never part of the site. */
+import fs from "node:fs";
+import { DEPOT_ART } from "../../lib/og/depot-art.js";
+import { whole, defs, bodyDefs } from "./draw.mjs";
+import { BUILDS, BUILD_IDS, front } from "./rig.mjs";
+
+const ITEMS = Object.keys(DEPOT_ART).filter((i) => /^(band|head|face|neck|back|flag)-/.test(i));
+const KIND = { band: "Bandanas", head: "On the head", face: "On the face", neck: "At the neck", back: "On the back", flag: "Flags" };
+const tall = (b) => front(b).box[3];
+const fig = (o, scale) => whole({ ...o, size: Math.round(tall(o.build) * scale) }).svg;
+const row = (cls, inner, extra = "") => `<div class="panel ${cls}" ${extra}>${inner}</div>`;
+const six = (o, scale, named) => BUILD_IDS.map((b) => `<figure>${fig({ ...o, build: b }, scale)}${named ? `<figcaption>${BUILDS[b].name}</figcaption>` : ""}</figure>`).join("");
+
+/* A. The six builds, and the ladder of sizes. */
+let A = "";
+for (const th of ["light", "dark"]) A += row(th + " line", six({}, 0.56, true));
+const SIZES = [160, 96, 64, 48, 32, 24];
+let ladder = "";
+for (const th of ["light", "dark"]) ladder += row(th + " ladder", SIZES.map((px) => `<div class="rung"><div class="line">${BUILD_IDS.map((b) => whole({ build: b, size: Math.round((px * tall(b)) / tall("cedar")), worn: px >= 64 ? ["head-boonie"] : [] }).svg).join("")}</div><span>${px} px</span></div>`).join(""));
+
+/* B. What people own today, on every build. */
+const OUTFITS = [
+  ["head-boonie", "face-aviators", "neck-tags", "back-rucksack"], ["head-helmet", "face-paint-olive", "neck-bandolier-keys", "back-radio"],
+  ["head-headphones", "face-monocle-brass", "neck-scarf", "back-antenna-pennant"], ["head-beret-owner", "neck-medal-star", "flag-stars", "back-strap-olive"],
+  ["head-antlers", "face-rose", "neck-xmas-scarf", "back-batwings"], ["head-straw", "face-grass", "neck-shemagh", "back-canteen"],
+  ["head-goggles", "face-round", "neck-binoculars", "back-maptube"], ["head-party", "face-hearts", "neck-ribbon-scarf", "back-papel", "band-sprinkles"],
+];
+let Bsets = "";
+OUTFITS.forEach((w, i) => { Bsets += row((i % 2 ? "dark" : "light") + " line", six({ worn: w }, 0.44)); });
+const G = 92; let grid = "";
+for (const k of Object.keys(KIND)) {
+  const ids = ITEMS.filter((i) => i.startsWith(k + "-"));
+  grid += `<h4>${KIND[k]} <span class="count">${ids.length}</span></h4><div class="grid">`;
+  ids.forEach((id, i) => { grid += row((i % 2 ? "dark" : "light") + " line small", BUILD_IDS.map((b) => whole({ build: b, worn: [id], size: Math.round((G * tall(b)) / tall("cedar")), shared: G }).svg).join("")); });
+  grid += "</div>";
+}
+const css = fs.readFileSync(new URL("./board.css", import.meta.url), "utf8"), words = fs.readFileSync(new URL("./board.html", import.meta.url), "utf8");
+const page = words.replace("/*CSS*/", css).replace("<!--DEFS-->", defs([{}], ITEMS) + bodyDefs(BUILD_IDS, G))
+  .replace("<!--A-->", A).replace("<!--LADDER-->", ladder).replace("<!--BSETS-->", Bsets).replace("<!--GRID-->", grid)
+  .replaceAll("{{items}}", String(ITEMS.length)).replaceAll("{{figures}}", String(ITEMS.length * BUILD_IDS.length));
+fs.writeFileSync(process.argv[2], page);
+console.log(ITEMS.length, "items", Math.round(page.length / 1024), "KB");
