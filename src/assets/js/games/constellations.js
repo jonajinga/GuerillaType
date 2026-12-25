@@ -19,7 +19,7 @@
    stars placed. A figure half made at dawn keeps its stars for the score. */
 import sounds, { noteOf } from "./constellations-sounds.js";
 import { howNow } from "./how-now.js";
-import { HELD } from "./running-line.js";
+import { DAY } from "./running-line.js";
 import { telling, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { COUNTS, LONG, LONG_NEXT } from "./constellations-index.js";
 import { storyOf, fetchFigure } from "./constellations-figures.js";
@@ -105,7 +105,7 @@ export default {
       return here.find((c) => !names().includes(c)) || here[0] || con;
     }
     function tell(which) {
-      con = which; story = storyOf(con); fig = FIGURE[con]; if (game) keys += game.credit(); game = telling(story, daily ? HELD : howNow()); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
+      con = which; story = storyOf(con); fig = FIGURE[con]; if (game) keys += game.credit(); game = telling(story, daily ? DAY : howNow()); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
       sky.open(fig, story.lines.map(([l]) => fig.stars.findIndex((v) => v[4] === l)), night ? night.at(fig, hour()).lean : 0);
       ahead();
     }

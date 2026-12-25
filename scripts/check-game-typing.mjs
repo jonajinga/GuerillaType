@@ -44,7 +44,7 @@ const word = (s, all) => { const w = all.filter((x) => x.text).sort((a, b) => [.
 const inLine = (s) => (s.done ? null : { at: s.line * 1000 + s.at, rest: s.text.slice(s.at) });
 const GAMES = [
   { id: "catch", url: "/practice/game/", back: 1, read: (s) => word(s, s.words.filter((w) => !w.power)) },
-  { id: "race", url: "/practice/race/", back: 0, read: (s) => ({ at: s.cursor, rest: s.text.slice(s.cursor) }) },
+  { id: "race", url: "/practice/race/", back: 1, runs: true, read: (s) => ({ at: s.cursor, rest: s.text.slice(s.cursor) }) },
   { id: "boss", url: "/practice/boss/", back: 1, onward: true, read: (s) => (s.between || !s.word ? null : { at: s.typed, rest: s.word.slice(s.typed) }) },
   { id: "storm", url: "/practice/storm/?mode=prose", back: 1, read: (s) => { const f = s.fragments.filter((x) => x.text.startsWith(s.buffer)).sort((a, b) => b.text.length - a.text.length)[0]; return f ? { at: s.buffer.length, rest: f.text.slice(s.buffer.length) } : null; } },
   { id: "stars", url: "/practice/star-shooter/", back: 1, read: (s) => word(s, s.rocks) },
@@ -84,6 +84,24 @@ const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(
   is("Delete on error, Word", "the cax", "4,false,4", { erase: "word" });
   is("a line that must be right waits at its end", "the cat sax", "11,false,10", { stop: "word", whole: true });
   is("and ends when it is put right", "the cat sax<t", "11,true,11", { stop: "word", whole: true });
+}
+
+/* No race is easier than it was before a mistake could be left: the same
+   hand, by the old rule at its quickest (the right key straight after the
+   wrong one) and by this one, with its slips put right and with them left. */
+{
+  const { raceText, cleanWords } = await import("../src/assets/js/games/word-pool.js"), { replayRace } = await import("../src/assets/js/games/game-check.js"), { seeded } = await import("../src/assets/js/games/ciphers-rules.js");
+  const list = cleanWords(JSON.parse(readFileSync(new URL("../src/data/words/en-1k.json", import.meta.url), "utf8")));
+  const keys = (text, rate, seed, put) => { const rand = seeded(seed), out = []; for (const c of text) { if (c !== " " && rand() < rate) out.push(...put(c)); else out.push(c); } return out; };
+  let over = 0, clean = 0, n = 0;
+  for (let seed = 1; seed <= 300; seed++) for (const rate of [0, 1 / 100, 1 / 30, 1 / 12]) {
+    const text = raceText(list, seeded(seed)), was = text.length / keys(text, rate, seed, (c) => ["#", c]).length;
+    for (const put of [(c) => ["#", "\b", c], () => ["#"]]) {
+      const ks = keys(text, rate, seed, put), rep = replayRace({ text, events: ks.map((k, i) => [i + 1, k]), how: {} }), now = rep.credit / rep.ms;
+      n++; if (now > was + 1e-9) over++; if (!rate && Math.abs(now - was) > 1e-9) clean++;
+    }
+  }
+  chk(!over && !clean, `a race: none of ${n} rounds is faster by the test's rule than by the old one, and a clean one is the same`, `${over} faster, ${clean} clean ones changed`);
 }
 
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean), mine = (id) => !ONLY.length || ONLY.includes(id);

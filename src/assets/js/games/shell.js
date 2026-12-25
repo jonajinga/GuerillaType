@@ -67,9 +67,9 @@
    as it begins (lb/game-post.js), and the shell keeps a log of the
    round: every key the round was given, Backspace and Enter, and the
    marks a game makes as a dispatch or a hole begins, each with its game
-   time and what the game said of it (games/game-check.js). Ciphers and
-   Typing Golf wait for the ticket, up to a few seconds, and draw the
-   round from its seed (api.rand), so the service can play it again. The
+   time and what the game said of it (games/game-check.js). Ciphers,
+   Typing Golf, and Typing Race wait for the ticket, up to a few seconds,
+   and draw the round from its seed (api.rand), so the service can play it again. The
    round posts itself when it ends, under Post my runs to the boards,
    and one line under the end card's buttons says where it went. */
 
@@ -807,7 +807,7 @@ export function runGame(game) {
     /* With Save results off the round posts nowhere, so it asks for no ticket. */
     if (boardId && apiTagged() && saving()) {
       boardStart = import("../lb/game-post.js").then((m) => m.startRound(boardId, { ticket: !skip })).catch(() => null);
-      if (!skip && gameBoard(boardId).check === "replay") {
+      if (!skip && ["replay", "race"].includes(gameBoard(boardId).check)) {
         const late = {};
         const t = await Promise.race([boardStart, new Promise((res) => setTimeout(() => res(late), TICKET_WAIT_MS))]);
         if (state !== "loading") return;
@@ -1214,8 +1214,8 @@ export function runGame(game) {
     if (boardBox) { boardBox.hidden = true; boardBox.textContent = ""; }
     const boardId = boardOfMode(game.id, mode);
     if (boardBox && boardStart && boardId && kept && save) {
-      const roundLog = { t: log.t, k: log.k, r: log.r, v: LOG_RULES };
-      const claimed = { score: sum.posts ?? score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(api.pace ? { pace: api.pace } : {}) };
+      const roundLog = { t: log.t, k: log.k, r: log.r, v: LOG_RULES, ...(sum.how ? { h: sum.how } : {}) };
+      const claimed = { score: sum.posts ?? score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(sum.lang ? { lang: sum.lang } : {}), ...(api.pace ? { pace: api.pace } : {}) };
       /* A race's mode is its ghost's speed, in the reader's unit. */
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
       const notCounted = eased ? "Not posted: Ignore capitalization is on." : game.notCounted ? game.notCounted(mode) : "";

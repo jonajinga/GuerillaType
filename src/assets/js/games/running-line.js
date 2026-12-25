@@ -38,6 +38,15 @@ import { typesLetter } from "./letters.js";
 /* The cursor waits at a wrong key and never goes back: how these games were
    typed before, and how a game among several people still is. */
 export const HELD = Object.freeze({ stop: "letter", back: "max" });
+/* A day's round, the same for everyone: a word waits until it is right, so a
+   line ends when it is right, whatever the person's own settings are. */
+export const DAY = Object.freeze({ stop: "word", whole: true });
+/* The settings as a round's log carries them to the account service, and read
+   back: nothing but the choices there are. */
+export function howFrom(raw) {
+  const h = raw && typeof raw === "object" ? raw : {}, one = (v, list) => (list.includes(v) ? v : "off");
+  return { stop: one(h.stop, ["word", "letter"]), back: one(h.back, ["on", "max"]), lock: h.lock === true, erase: one(h.erase, ["letter", "letterBefore", "letterHard", "word", "wordHard"]), strict: h.strict === true };
+}
 
 /* The person's settings, from the profile's test (profiles.js, testConfig). */
 export const howOf = (c = {}) => ({ stop: c.stopOnError || "off", back: c.confidenceMode || "off", lock: !!c.lockCorrectWords, erase: c.deleteOnError || "off", strict: !!c.strictMatching });

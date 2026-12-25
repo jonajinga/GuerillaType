@@ -13,7 +13,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export function paintRow(cells, row) {
   const at = row.cursor;
   for (let i = 0; i < cells.length; i++) {
-    const look = row.look(i), c = cells[i], gap = c.dataset.gap ? "is-gap " : "", name = gap + (i === at ? "is-cur" : look ? "is-done" : "") + (look === "wrong" ? " is-wrong" : "");
+    const look = row.look(i), c = cells[i], base = c.dataset.gap ? "is-gap " : c.dataset.base ? `${c.dataset.base} ` : "", name = base + (i === at ? "is-cur" : look ? "is-done" : "") + (look === "wrong" ? " is-wrong" : "");
     if (c.className !== name) c.className = name;
   }
 }

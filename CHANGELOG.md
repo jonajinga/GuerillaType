@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (game line): running text in the games is typed as a test is (2026-12-25)
+
+- Typing Race, Fireworks, Star by Star, World by World, and Coming to Light share one line, `games/running-line.js`, read by the test's own class (`engine/word-line.js`): a wrong key is typed, a slip spoils only its own word, and Stop on error, Delete on error, Backspace, Lock words typed right, and Strict matching do what they do in a test. The games of separate targets go on waiting at a mistake.
+- Decided by the coordinating session in the owner's place. The race's speed is the test's own, whole right words. The car stands where that count stands, so a word left wrong takes it back, and whoever is ahead when the text ends has won. In Star by Star's day a word waits until it is right, whatever the person's settings are, so that every line ends right and nobody gains time from a mistake. In Fireworks a dud stays a dud.
+- A race's text is drawn from its ticket, and the account service types the round's keys again on it, by the settings the round's log carries. The race's old rule is taken only from tickets given before `RACE_OLD_UNTIL` (`games/game-check.js`); set it to two days after the release.
+- No race is easier than it was. The same typist, by the old rule at its quickest and by the new one, over 2,000 texts: 60.00 and 60.00 wpm clean; with a slip in 30 letters, 58.38 before, and 56.83 with the slips put right or 50.00 with them left. No text gave more by the new rule. `game-typing` holds it.
+
 ## Release tba (game capitals): a capital is a capital in every game (2026-12-25)
 
 - Fireworks and All Hands showed capitals and took small letters; every other game asked for the capital, and none followed Ignore capitalization. One rule now, `games/letters.js`: a capital shown is typed as a capital, unless the person has Ignore capitalization on, and then either will do.

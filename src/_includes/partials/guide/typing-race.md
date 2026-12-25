@@ -13,13 +13,13 @@
 
 ### What you do in Typing Race
 
-You and the other driver type the same text, 30 words from your word list. Your own gorilla drives the red car, in what it wears, and moves with every right key. A toad drives the other at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, as every speed on the site does, and never makes a mistake. A strip along the top shows the whole road and both cars. On a computer the text is two lines, the one you are typing and the next. On a phone it is three, with yours in the middle.
+You and the other driver type the same text, 30 words from your word list. Your own gorilla drives the red car, in what it wears, and moves with every right key. A word you leave wrong takes it back by that word, until you put it right. A toad drives the other at 40 wpm, a boar at 60, a wolf at 80, and a fox at 100. Each types at exactly its speed, counting five characters as a word, as every speed on the site does, and never makes a mistake. A strip along the top shows the whole road and both cars. On a computer the text is two lines, the one you are typing and the next. On a phone it is three, with yours in the middle.
 
 The road is a coast, a pass, a desert, a city, or snow. One is drawn by chance. To choose, press its picture on the start screen, and press another.
 
 ### How a round of Typing Race begins and ends
 
-The picture beside the place is the car you race. Press it to choose another speed, then press **Start**. After the countdown the other car starts, and you type. The race ends when you reach the last letter, which is a win, or when the other car does, which is a loss. Pause, then **End round**, ends it early.
+The picture beside the place is the car you race. Press it to choose another speed, then press **Start**. After the countdown the other car starts, and you type. The race ends when you reach the last letter, or when the other car does. Whoever is ahead then has won. Pause, then **End round**, ends it early.
 
 ### How Typing Race is scored
 
@@ -46,10 +46,10 @@ You need no account to race it. A person who has blocked you, or whom you have b
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). Three lines of the text stand above the keyboard, or fewer when the screen is short. A wrong key is counted and not typed: type the right one to go on. The Pause button at the start of the bar above the race pauses, and closing the keyboard pauses too.
+Type on your phone's keyboard, or on the site's own typing keyboard if you turned it on under [Typing keyboard](/settings/keyboard/#pref-mobileKeyboard). Three lines of the text stand above the keyboard, or fewer when the screen is short. You type and correct as in a test, by your own [settings for mistakes](/guide/mistakes/). The Pause button at the start of the bar above the race pauses, and closing the keyboard pauses too.
 {% endguideTab %}
 {% guideTab "On a computer" %}
-Type on your keyboard. A wrong key is counted and not typed: type the right one to go on. <kbd>Backspace</kbd> and <kbd>Enter</kbd> do nothing here, since your car never goes back. <kbd>Escape</kbd> pauses, and so does leaving the window.
+Type on your keyboard. You type and correct as in a test, by your own [settings for mistakes](/guide/mistakes/). <kbd>Enter</kbd> does nothing here. <kbd>Escape</kbd> pauses, and so does leaving the window.
 {% endguideTab %}
 {% endguideTabs %}
 

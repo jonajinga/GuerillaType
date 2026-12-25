@@ -22,7 +22,7 @@ There is no clock, and nothing can be lost. The score is your speed from the fir
 
 ### Clear lines and haze
 
-A wrong key is counted and not typed. A line with a wrong key leaves its part of the world in haze. To clear it, type the story again. Your profile keeps the most lines you have had clear in one telling.
+You type and correct as in a test, by your own [settings for mistakes](/guide/mistakes/). A line with a wrong key leaves its part of the world in haze, even if you put it right. To clear it, type the story again. Your profile keeps the most lines you have had clear in one telling.
 
 ### The worlds under the start screen
 

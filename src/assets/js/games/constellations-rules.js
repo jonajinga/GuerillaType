@@ -72,11 +72,13 @@ export function telling(story, how = HELD) {
 
 /* A telling played again from its keys, for the account service: what the
    story's own rules make of them. `ms` is the time of the last star. */
-export function replayTelling(story, events) {
-  const g = telling(story), out = { rights: 0, wrongs: 0, clear: 0, done: false, ms: 0 };
+export function replayTelling(story, events, how = HELD) {
+  const g = telling(story, how), out = { rights: 0, wrongs: 0, clear: 0, done: false, ms: 0 };
   for (const [t, k] of events) {
-    if (g.state.done || k.length !== 1 || k < " " || k === "\u007f") continue;
+    if (!g.state.done && (k === "\b" || k === "\u007f")) { g.back(k === "\u007f"); continue; }
+    if (g.state.done || k.length !== 1 || k < " ") continue;
     const r = g.key(k); if (r === "bad") out.wrongs++; else if (r !== "ignore") { out.rights++; out.ms = t; }
+    out.rights += g.state.re; out.wrongs -= g.state.re;
   }
   out.clear = g.state.clears.filter((c) => c === 1).length; out.done = g.state.done;
   return out;

@@ -26,7 +26,11 @@
    The end card shows a photograph of the finish and draws the race: both places against the time, and how far
    apart they were at the end (race-look.js, chase). */
 
-import { loadWords, makePicker, typesLetter } from "./words.js";
+import { loadWords, typesLetter } from "./words.js";
+import { raceText } from "./word-pool.js";
+import { runningLine } from "./running-line.js";
+import { howNow } from "./how-now.js";
+import { paintRow } from "./story-line.js";
 import { getActive } from "../profiles.js";
 import { speedText, ruleText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
@@ -35,7 +39,6 @@ import { gamePicks } from "./picks.js";
 import { gameFolds } from "./folds.js";
 import { RACE } from "./score/themes.js";
 
-const WORDS = 30;
 const DATA = JSON.parse((document.getElementById("gx-data") || {}).textContent || "{\"modes\":[]}");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -119,7 +122,7 @@ export default {
   },
 
   async create(api, mode) {
-    let text, rec = null;
+    let text, rec = null, lang = null;
     if (mode === "record") {
       const got = await import("./race-record.js").then((m) => m.takeRecord()).catch(() => ({ why: "unread" }));
       /* No race to give: the shell goes back to the start screen, which
@@ -131,11 +134,9 @@ export default {
       }
       ({ text, rec } = got);
     } else {
-      const { words: pool, lang } = await loadWords("race");
-      const pick = makePicker(pool, { useMissed: false, lang });
-      const list = [];
-      for (let i = 0; i < WORDS; i++) list.push(pick({ min: 2, max: 8 }) || "word");
-      text = list.join(" ");
+      const got = await loadWords("race");
+      lang = got.lang;
+      text = raceText(got.words, api.rand || Math.random);
     }
     const ghostWpm = rec ? rec.wpm : ghostOf(mode, DATA);
     const N = text.length;
@@ -147,7 +148,12 @@ export default {
     try { who = (parsePicture(shownPicture()) || {}).who || who; } catch { /* the plain gorilla will do */ }
     const own = { id: "own", who, figureOf: await ownFigure() }, [beast] = RIVALS[mode] || RIVALS.easy;
     const rivalOf = beast ? { id: beast } : mode === "best" ? { own, paint: "#7f97ad" } : { own: { id: "record", who: "gorilla", figureOf: await plainFigure() }, paint: "#c9a227" };
-    let cursor = 0, words = 0, wide = api.width, cw = 14, cols = 20, tapeFs = 22;
+    /* The line as it is typed, by the person's own settings, and the car's
+       place: the letters of its whole right words, and the right start of the
+       word in hand, which is what the speed is made from. A word left wrong
+       takes the car back with it. */
+    const how = howNow(), row = runningLine(text, how, typesLetter);
+    let cursor = 0, gone = 0, words = 0, wide = api.width, cw = 14, cols = 20, tapeFs = 22;
     let finishedAt = 0, rolls = 0, quarter = 0, clean = 0, slipped = false, ended = null, photo = null;
     let lines = [0], rows = 2;         // where each line starts, and how many are in view
     const lineH = 34;
@@ -161,14 +167,14 @@ export default {
     /* The drivers' pictures come a moment after the road. */
     const late = [120, 400, 900].map((ms) => setTimeout(() => { if (!api.gameMs) road.draw(); }, ms));
 
-    typed.innerHTML = `<div class="gx-tape__win"><div class="gx-tape">${[...text].map((c) => `<span class="gx-tape__c">${c === " " ? " " : esc(c)}</span>`).join("")}</div></div>`;
+    typed.innerHTML = `<div class="gx-tape__win"><div class="gx-tape">${[...text].map((c) => `<span class="gx-tape__c" data-base="gx-tape__c">${c === " " ? " " : esc(c)}</span>`).join("")}</div></div>`;
     typed.classList.add("gx-typed--tape", "gx-typed--lines");
     const tape = typed.querySelector(".gx-tape");
     const chars = [...tape.children];
-    chars[0].classList.add("is-cur");
+    paintRow(chars, row);
 
     const ghostAt = rec ? () => rec.at(api.gameMs) : () => Math.min(N, (api.gameMs / 1000) * (ghostWpm * 5 / 60));
-    const wpm = () => (api.gameMs > 500 ? (cursor / 5) / (api.gameMs / 60000) : 0);
+    const wpm = () => (api.gameMs > 500 ? (gone / 5) / (api.gameMs / 60000) : 0);
     const pct = (n) => Math.floor((n / N) * 100) + "%";
 
     /* The cells as lines of whole words. */
@@ -225,48 +231,50 @@ export default {
       },
       frame(dt, at, drawn = true) {
         if (ended) rolls += dt;
-        road.step(dt / 1000, { you: cursor, rival: ended && !ended.won ? N : ghostAt() });
+        road.step(dt / 1000, { you: gone, rival: ended && !ended.won ? N : ghostAt() });
         if (drawn) road.draw();
         tunes.keep("race");
         tunes.drive(Math.min(1, road.state.v / 430), road.state.near);
-        if (!ended) { paintHud(); if (ghostAt() >= N && cursor < N) { finishedAt = api.gameMs; over(false); } return; }
+        if (!ended) { paintHud(); if (ghostAt() >= N) { finishedAt = api.gameMs; over(false); } return; }
         /* The photograph is taken as the first car crosses the line. */
         if (rolls >= (api.reduced ? 0 : ROLL_MS)) { photo = road.photo(); tunes.shutter(); api.end(ended); }
       },
       key(ch) {
-        if (ended || cursor >= N) return "ignore";
-        const want = text[cursor];
-        if (!typesLetter(ch, want)) {
-          chars[cursor].classList.add("is-bad");
-          slipped = true; clean = 0; road.wrong();
-          return "bad";
+        if (ended) return "ignore";
+        const r = row.key(ch);
+        if (r.res === "ignore") return "ignore";
+        const bad = r.res === "bad", want = text[r.at];
+        if (r.re) api.amend(r.re);
+        cursor = row.cursor; gone = row.credit();
+        places.push([api.gameMs, gone]);
+        if (bad) { slipped = true; clean = 0; road.wrong(); } else { road.key(gone); tunes.key((road.state.you - road.state.rival) / 900); }
+        const closed = row.done || (cursor > r.at && text[cursor - 1] === " ");
+        if (closed) {
+          words = row.wordAt(cursor) + (row.done ? 1 : 0);
+          clean = slipped ? 0 : clean + 1;
+          if (!bad) { road.word(clean > 0); tunes.word(clean); if (clean && clean % 4 === 0) tunes.gull(); }
+          slipped = false;
         }
-        chars[cursor].classList.remove("is-cur", "is-bad");
-        chars[cursor].classList.add("is-done");
-        cursor++;
-        places.push([api.gameMs, cursor]);
-        road.key(cursor);
-        tunes.key((road.state.you - road.state.rival) / 900);
-        if (want === " " || cursor === N) { clean = slipped ? 0 : clean + 1; road.word(clean > 0); tunes.word(clean); if (clean && clean % 4 === 0) tunes.gull(); slipped = false; }
-        if (want === " ") words++;
-        if (cursor < N) chars[cursor].classList.add("is-cur");
+        paintRow(chars, row);
         moveTape();
-        if (cursor >= N) {
-          words++;
+        /* Whoever is ahead when the text ends has won. */
+        if (row.done) {
           finishedAt = api.gameMs;
-          api.say("You won.");
-          over(true);
-          return "done";
+          const won = gone >= ghostAt();
+          if (won) api.say("You won.");
+          over(won);
+          return bad ? "bad" : "done";
         }
+        if (bad) { api.nextKey(text[cursor]); return "bad"; }
         if (want === " ") {
           /* A screen reader hears the next word, and every quarter of
              the way, who is ahead. */
-          const q = Math.floor((cursor / N) * 4);
+          const q = Math.floor((gone / N) * 4);
           let line = text.slice(cursor).split(" ")[0];
           if (q > quarter) {
             quarter = q;
             const g = ghostAt();
-            line = `${["", "A quarter", "Half", "Three quarters"][q] || ""} of the way, ${g > cursor ? `${name} is ahead` : "you are ahead"}. ${line}`;
+            line = `${["", "A quarter", "Half", "Three quarters"][q] || ""} of the way, ${g > gone ? `${name} is ahead` : "you are ahead"}. ${line}`;
           }
           api.say(line);
           return "done";
@@ -274,11 +282,14 @@ export default {
         return "ok";
       },
       want: () => text[cursor] || null,
+      ownSlips: true,
+      backspace(wide) {
+        if (ended || !row.back(wide)) return;
+        cursor = row.cursor; gone = row.credit(); places.push([api.gameMs, gone]);
+        paintRow(chars, row); moveTape(); api.nextKey(text[cursor]);
+      },
       afterKey() { api.nextKey(cursor < N ? text[cursor] : null); },
-      /* The cursor never goes back in a race. */
-      backspace() {},
-      unslip() { if (chars[cursor]) chars[cursor].classList.remove("is-bad"); },
-      paintLine(buf, bad) { document.getElementById("gx-line").toggleAttribute("data-bad", bad); },
+      paintLine() {},
       enter() { return "handled"; },
       summary(out) {
         const won = !!out.won;
@@ -286,13 +297,13 @@ export default {
         /* The board and the best keep a race's speed whole, as its score
            (games/game-check.js checks it); the card shows it exact, the
            shell's one speed for the round. */
-        const speed = ms > 0 ? (cursor / 5) / (ms / 60000) : 0;
+        const speed = ms > 0 ? (gone / 5) / (ms / 60000) : 0;
         raced = { places, ms, N, ghostPerMs: (ghostWpm * 5) / 60000, ghost: rec ? rec.places : null, rival: name, name: title(name), photo: photo || (won ? road.photo() : null), whose: rec ? rec.name : "", won, quit: !!out.quit };
         return {
-          score: Math.round(speed), won, counts: won, count: words, typedMs: ms,   // the cars roll on past the line, and that is no typing
+          score: Math.round(speed), speedKeys: gone, lang, how, won, counts: won, count: words, typedMs: ms,   // the cars roll on past the line, and that is no typing
           title: out.quit ? "Race ended" : rec ? (won ? "You beat the record" : "The record stands") : won ? "You won" : `${title(name)} won`,
           rows: [
-            ["Result", won ? "Won" : `${pct(cursor)} of the way`],
+            ["Result", won ? "Won" : `${pct(gone)} of the way`],
             ["Time", (ms / 1000).toFixed(1) + " s"],
             rec ? ["The record", speedText(rec.wpm, api.unit)] : [title(name), ruleText(ghostWpm, api.unit)],
           ],
@@ -301,11 +312,11 @@ export default {
       /* The other car within a few letters, and the last quarter for whichever is
          ahead (score/music.js). */
       mood() {
-        const g = ghostAt(), gap = Math.abs(cursor - g);
-        return { danger: cursor > 14 ? Math.max(0, Math.min(1, 1.2 - gap / 14)) : 0, progress: cursor / N, last: Math.max(cursor, g) / N > 0.75, over: ended ? ended.won : undefined };
+        const g = ghostAt(), gap = Math.abs(gone - g);
+        return { danger: gone > 14 ? Math.max(0, Math.min(1, 1.2 - gap / 14)) : 0, progress: gone / N, last: Math.max(gone, g) / N > 0.75, over: ended ? ended.won : undefined };
       },
       destroy() { late.forEach(clearTimeout); tunes.off(); typed.classList.remove("gx-typed--tape", "gx-typed--lines"); stage.classList.remove("gx-race"); },
-      snapshot() { return { text, cursor, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },
+      snapshot() { return { text, cursor, gone, done: row.done, N, ghostWpm, ghostAt: ghostAt(), next: text[cursor] || null, lines: lines.slice(), rows, place, rival: name, seen: { you: road.state.you / road.step1, rival: road.state.rival / road.step1 } }; },
     };
   },
 };
