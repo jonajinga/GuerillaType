@@ -87,6 +87,14 @@ Branch `task/fire-tonight`, from `task/train-14` with the icon session's `task/i
 - The private page plays all four: https://claude.ai/artifact/JDHYDndK32eiwUPwtYg27f. `task/fire-ridge` holds the first sketch and is superseded.
 - Not mine, and failing on the train as I last built it: calm on /changelog/ (height for its words), and changelog until the entries are numbered.
 
+## Next: games with several people (set December 25, 2026)
+
+- Releases 919 (the river and the snow) and 920 (the summit) are joined.
+- The owner, on the order of games with several people: "yes, set that order and plan the golf match". The order: All Hands, Keep the Fire, Fireworks, Skyline Guard, then a golf match. `plans/games-together.md` is on `task/train-17` with that order at its top.
+- This session's part, **not before December 26, 2026, 3:00 UTC**: the base first, T3, T1 and T4, each its own small release on the live main; agree the shape of `replay(seed, seat, keys)` with the crew game's session (session_019d7yR1BG7WPsvduhSQrxUt) before writing it; then F1, one fire side by side. The seven open decisions in section 9 of that plan stand as recommended, by the coordinating session's decision in the owner's place. F2 (Fireworks) and F3 (Guard) go to other sessions on this base, so T1's exports and `together/parts.js` are written for others to use.
+- Friends, links and camps first; T2 stays unbuilt; a child's place has none of it. Art and sound at the standard the owner set for the game alone. Each release's branch goes to the coordinating session with its measured figures.
+- A message to this session is set for December 26, 03:05 UTC, to begin.
+
 ## Owed to other sessions, after step 4
 
 `lib/og/figure.js`: a pulling pose from the side (`pose: "pull"`, a `lean` in degrees, points for hands and feet) and a side body in each character's own fur, for Tug of War. The bout session's own drawing is in `art/bout/tug-stage.js`, `puller()`; take its proportions.
