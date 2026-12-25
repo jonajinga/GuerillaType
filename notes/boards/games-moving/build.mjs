@@ -66,7 +66,7 @@ writeFileSync(join(OUT, "index.html"), `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Games in moving tiles</title>
-<meta name="claude:search" content="A trial of a typing site's games page with a picture on each of sixteen tiles. Four tiles play a short silent loop of real play when pointed at, or when scrolled to the middle of a phone. Two layouts can be compared: an even grid, and one large tile over smaller ones, in a light and a dark theme.">
+<meta name="claude:search" content="A trial of the GuerillaType games page with a picture on each of sixteen tiles. Four tiles play a short silent loop of real play when pointed at, or when scrolled to the middle of a phone. Two layouts can be compared: an even grid, and one large tile over smaller ones, in a light and a dark theme.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="site/site.css">
 <link rel="stylesheet" href="trial.css">
