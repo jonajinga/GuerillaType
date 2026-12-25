@@ -29,7 +29,10 @@
    any of it, even one small box. So put what is near on canvases of its own
    size, painted once and moved by the browser (word/cutouts.js), and let only
    what fills the stage share one large sheet, at LEAST. */
-export const MOST = 3, LEAST = 1.5, BUDGET = 3.4e6;
+import { MOST } from "./light.js";
+
+export { MOST };
+export const LEAST = 1.5, BUDGET = 3.4e6;
 
 /* That sum: the best of three, in ms: 1.5 on the computer this was set on, and 6 to 7 there slowed
    four times. */

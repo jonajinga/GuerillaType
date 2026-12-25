@@ -56,8 +56,7 @@
    scale() of them to a pixel. x 0 is the middle of the stage, so a phone
    sees the middle of a picture whose sides are for a wide screen. */
 import { mulberry32 } from "../../util/rng.js";
-import { MOST } from "./sharp.js";
-import { lightOf, css, rgb, mix } from "./light.js";
+import { MOST, lightOf, css, rgb, mix } from "./light.js";
 import { person, suited } from "./kit.js";
 
 const TAU = Math.PI * 2, DEEP = 60;
