@@ -83,7 +83,7 @@ import { DICTIONARY_CHOICES, DICTIONARY_CREDIT, REVIEW_DAYS, REVIEW_ACCURACY, di
 import { entriesOf, nextInCollection, readPlaying } from "../engine/collection-items.js";
 import { loadLinks, linksNow, authorLinksHtml, workLinkHtml, linkText, sourceHref as linkHref } from "../util/work-links.js";
 import { markIsCurrent } from "../engine/stale-marks.js";
-import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, keysTaughtBy } from "../engine/lesson-text.js";
+import { getLessonById, wordsOfLesson, loadCourseOrder, loadLessons, reviewText, keysTaughtBy } from "../engine/lesson-text.js";
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
@@ -2997,19 +2997,17 @@ async function buildText() {
        Next lesson link, which all go by the course, not the id. */
     state._lesson = lesson;
     state._course = order;
-    const list = await loadWordlist("en-1k");
-    // Pure-adaptive lesson (no key restriction): bias across the whole
-    // wordlist via the engine's adaptive model.
-    if (lesson.adaptive && !lesson.keys) {
-      const picker = buildPicker(list, model);
-      return picker.next(50);
+    /* A lesson whose words are made has them drawn already, as a rule,
+       or in a moment: the early script asked for them first (typing-
+       shell.njk). Those are the ones typed. Once this has made its own,
+       the early script draws none. */
+    if (!lessonSetsText(lesson) && !window.__ttBooted) {
+      if (!window.__ttFirst && window.__ttWait) await Promise.race([window.__ttWait, new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+      const drawn = window.__ttFirst;
+      if (drawn && drawn.made && drawn.id === state.lessonId && typeof drawn.target === "string") return drawn.target;
+      window.__ttLessonOwn = true;
     }
-    const sources = {};
-    if (lesson.source === "punctuation") sources.punctuation = await loadWordlist("punctuation");
-    if (lesson.source === "numbers") sources.numbers = await loadWordlist("numbers");
-    // Pass the model so lessonText() can adapt within the lesson's
-    // restricted key set (Phase 2.2 — adaptive lessons).
-    return lessonText(lesson, list, sources, model);
+    return wordsOfLesson(lesson, model, loadWordlist);
   }
   if (state.mode === "book" && state.bookSlug) {
     // Public-domain library — fetch the book's JSON (cached on state

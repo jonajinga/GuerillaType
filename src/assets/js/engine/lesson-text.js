@@ -51,6 +51,8 @@
 import { courseOrder } from "./course.js";
 import { isBlocked } from "./wordfilter.js";
 import { uniformText, buildPicker } from "./wordpicker.js";
+import { AdaptiveModel } from "./adaptive.js";
+import { firstNotSlash } from "./first-key.js";
 import { shuffle, weightedChooser } from "../util/rng.js";
 
 const TARGET_WORDS = 40;
@@ -278,6 +280,41 @@ function synthetic(keys, n, keyMap = null) {
     if (w) out.push(w);
   }
   return out.join(" ");
+}
+
+/* The words a lesson opens with. practice-boot.js (buildText) asks for
+   them each time a lesson begins, and the early script in partials/
+   practice/typing-shell.njk once, before that module has loaded: most
+   lessons set their own text, which that script draws from the lesson's
+   file, but the words of the others are made here, and their box stood
+   empty until the whole page had loaded, eleven seconds on a slow phone:
+   ten of the first 24 lessons. This module and its imports are some fifteen
+   files the page loads anyway, so they come first and the words with
+   them. The words are made once: practice-boot.js types the ones the
+   early script drew (window.__ttFirst).
+
+   listOf(id) -> the words of a list. The model leans the words to the
+   keys the person misses. */
+export async function wordsOfLesson(lesson, model, listOf) {
+  const list = await listOf("en-1k");
+  /* No keys of its own: the whole list, by the adaptive model. */
+  if (lesson.adaptive && !lesson.keys) return buildPicker(list, model).next(50);
+  const more = {};
+  for (const id of ["punctuation", "numbers"]) if (lesson.source === id) more[id] = await listOf(id);
+  return lessonText(lesson, list, more, model);
+}
+
+/* For the early script: the same words, by the profile as it is stored,
+   and never beginning with "/", which opens search until a run begins.
+   get(address) -> what the file holds. */
+export async function firstWordsOfLesson(lesson, get) {
+  let who = null;
+  try {
+    const all = JSON.parse(localStorage.getItem("tt:profiles") || "[]") || [], id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
+    who = all.find((p) => p && p.id === id) || all[0] || null;
+  } catch { /* nothing kept that can be read: every key weighs the same */ }
+  const listOf = async (id) => { const j = await get(`/data/words/${id}.json`); return Array.isArray(j) ? j : (j && j.words) || []; };
+  return firstNotSlash(await wordsOfLesson(lesson, new AdaptiveModel(who), listOf));
 }
 
 let _lessonsCache = null;
