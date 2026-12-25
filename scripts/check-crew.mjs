@@ -408,6 +408,7 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"]]) {
   const tag = `${width} by ${tall}`, { ctx, p, errors } = await open({ view: { width, height: tall }, scheme, rate: 4 });
   const seen = [], counts = new Set(), withWait = new Set(), withNote = new Set();
   let looks = 0, scrolls = 0, stageMin = 1e9, stageMax = 0;
+  const worst = {};
   const t0 = Date.now();
   while (Date.now() - t0 < 240000) {
     const s = await turn(p, 10);
@@ -415,17 +416,18 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"]]) {
     if (++looks % 2) continue;
     const m = await p.evaluate(() => {
       const box = document.querySelector(".gx-crew__console"), shown = (q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length && e.textContent.trim() && getComputedStyle(e).visibility !== "hidden");
-      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__mine .gx-crew__hint, .gx-crew__panel .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
+      return { n: document.querySelectorAll(".gx-crew__panel > li").length, wait: shown(".gx-crew__wait:not(.is-empty)"), note: shown(".gx-crew__mine .gx-crew__hint, .gx-crew__panel .gx-crew__hint"), scroll: box.scrollHeight > box.clientHeight + 1, over: box.scrollHeight - box.clientHeight, stage: document.querySelector(".gx-crew__scene").getBoundingClientRect().height };
     });
     counts.add(m.n); if (m.wait) withWait.add(m.n); if (m.note) withNote.add(m.n);
     if (m.scroll) scrolls++;
+    worst[m.n] = Math.max(worst[m.n] || 0, m.over);
     stageMin = Math.min(stageMin, m.stage); stageMax = Math.max(stageMax, m.stage);
     seen.push(...(await cut(p)).map((x) => `${m.n} machines${m.wait ? ", a call waiting" : ""}${m.note ? ", a note" : ""}: ${x}`));
   }
   const list = (x) => [...x].sort().join(", ");
   chk([4, 5, 6].every((n) => counts.has(n)) && withWait.size >= 2 && withNote.size >= 1, `${tag}: panels of four, five, and six machines were looked at, with a call waiting and with a note`, `machines ${list(counts)}; waiting with ${list(withWait)}; a note with ${list(withNote)}; ${looks} turns`);
   chk(!seen.length, `${tag}: no machine and no word is cut off`, [...new Set(seen)].slice(0, 6).join(" | "));
-  chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks`);
+  chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks; most over, by machines: ${JSON.stringify(worst)}`);
   chk(stageMin >= 44, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();
