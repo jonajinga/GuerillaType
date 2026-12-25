@@ -426,7 +426,7 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"]]) {
   chk([4, 5, 6].every((n) => counts.has(n)) && withWait.size >= 2 && withNote.size >= 1, `${tag}: panels of four, five, and six machines were looked at, with a call waiting and with a note`, `machines ${list(counts)}; waiting with ${list(withWait)}; a note with ${list(withNote)}; ${looks} turns`);
   chk(!seen.length, `${tag}: no machine and no word is cut off`, [...new Set(seen)].slice(0, 6).join(" | "));
   chk(!scrolls, `${tag}: the machines do not scroll`, `${scrolls} looks`);
-  chk(stageMin >= 56, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
+  chk(stageMin >= 44, `${tag}: the stage keeps a height the ship can be seen in`, `${Math.round(stageMin)} to ${Math.round(stageMax)} px`);
   chk(!errors.length, `${tag}: no console errors`, errors.join(" | "));
   await ctx.close();
 }
@@ -438,7 +438,7 @@ console.log("\n## 9b. A phone with its keyboard up: the whole ship in sight");
    the stage and clear of every plate over it, at three widths, high, in
    the middle and low, listing as she does there, in both themes. */
 /* 400 px tall is a phone's own keyboard; 510 is the site's, which is shorter. */
-for (const [width, tall, scheme] of [[360, 400, "dark"], [390, 400, "light"], [430, 400, "dark"], [390, 510, "dark"], [360, 510, "light"]]) {
+for (const [width, tall, scheme] of [[320, 340, "light"], [360, 389, "dark"], [360, 400, "dark"], [390, 400, "light"], [430, 400, "dark"], [390, 510, "dark"], [360, 510, "light"]]) {
   const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
   if (width === 360 && tall === 400) {
     const wide = await p.evaluate(async () => { const { windowBox } = await import("/assets/js/games/crew-ship.js"); return [4, 8].map((n) => Math.max(...[0, n - 1].map((i) => { const b = windowBox(i, n); return Math.max(Math.abs(b.x), Math.abs(b.x + b.w)); }))); });
