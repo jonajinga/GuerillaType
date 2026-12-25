@@ -1,5 +1,5 @@
 ---
-release: tba-fireworks-word
+release: 972
 date: 2026-12-25
 order: 1012
 title: "The last word holds"

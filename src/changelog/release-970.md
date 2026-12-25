@@ -1,5 +1,5 @@
 ---
-release: tba-fireworks-comet
+release: 970
 date: 2026-12-25
 order: 1010
 title: "Fireworks on a comet"
