@@ -58,8 +58,9 @@ export function createSky(canvas, { reduced = false, people: who = [], theme = {
          for her list, which is half as steep here.
          The camp and the trees keep to the foot. */
       const hang = 148, drop = H * 0.06, wide = SHIP.right - SHIP.left, tall = hang - SHIP.top + 40;
-      /* 54 px at each side are the plates' (game.css). */
-      const s = clamp(Math.min((W - 108) / wide, (H - 9 - drop) / tall), 0.2, 1.1);
+      /* 58 px at each side are the plates' (game.css), and 24 units are
+         for the width her list adds. */
+      const s = clamp(Math.min((W - 116) / (wide + 24), (H - 9 - drop) / tall), 0.2, 1.1);
       const cx = W * 0.5 - ((SHIP.left + SHIP.right) / 2) * s, gyHi = 4 + (20 - SHIP.top) * s, gapMax = H * 0.12;
       const treeLo = gyHi + drop + (hang - 78) * s;
       return { phone: true, wide: false, s, hang, cx, gyHi, drop, gapMax, treeLo, crownTall: Math.max(30, H - treeLo), campSize: 84, campX: W * 0.86, campY: H * 0.84 };
