@@ -6,7 +6,7 @@ Your picture is the small round face that stands for you: in the corner of every
 
 Open [Your picture](/you/picture/) from You. A large preview sits at the top, with four tabs under it: **Character**, **Face**, **Bandana** and **More**. [Characters and faces](/guide/characters-and-faces/) lists the choices in the first three. Press a choice and the preview changes at once. There is nothing to save.
 
-Until you choose, your picture is the gorilla's head with the original face, in a bandana color picked for you.
+Until you choose, your picture is a character, a face, and a bandana picked for you.
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}

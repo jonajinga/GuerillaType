@@ -1,4 +1,5 @@
 import { env } from "cloudflare:test";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import worker from "../src/index.js";
 import { cleanSummary } from "../src/profile/routes.js";
@@ -302,7 +303,8 @@ describe("public profile: the picture (release 38)", () => {
     const after = await (await call("GET", "/lb/time-60", anonHeaders())).json<any>();
     expect(after.entries.map((e: any) => e.pic)).toEqual([null, null]);
     const fr2 = await (await call("GET", "/friends", b.h)).json<any>();
-    expect(fr2.following[0].pic).toBeNull();
+    /* The public page's picture goes; a friend sees the one the codename draws. */
+    expect(fr2.following[0].pic).toBe(seededPicture(a.u.handle));
   });
 
   it("a profile published before release 38 has no picture", async () => {

@@ -2,7 +2,7 @@ import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { b64urlText, hmacSha256, randomToken, textFromB64url, timingSafeEqual } from "../crypto.js";
 import { secretOf } from "../auth/state.js";
-import { boardHeaders, cleanPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
+import { boardHeaders, servedPicture, limitClient, limitUser, readJsonObject } from "../social/common.js";
 import { postingOff } from "./posting.js";
 import { ensureCamps } from "../social/groups.js";
 import { campColor } from "../../../../src/assets/js/social/camps.js";
@@ -273,7 +273,7 @@ const SELECT_ROWS = `SELECT e.user_id, u.handle, e.score, e.ms, e.acc, e.at, (p.
 const ORDER = `ORDER BY e.score DESC, e.ms ASC, e.at ASC`;
 const entryOf = (r: Row, rank: number) => ({
   rank, handle: r.handle, score: r.score, ms: r.ms, acc: r.acc, at: r.at, public: !!r.pub,
-  pic: r.pub ? cleanPicture(r.pic) : null,
+  pic: r.pub ? servedPicture(r.pic, r.handle) : null,
 });
 
 /* The rows around one person on a game board, for GET /lb/find

@@ -57,8 +57,19 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   /* Snow gives back most of the light that falls on it, so it is lit less,
      or it would flash with the shells. */
   const pale = () => (((look.place.always || {}).season || look.season) === "winter" ? 0.6 : 1);
-  const look3 = () => ({ glows, u, under: sky.spare > 1 ? [back] : busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null, boards, dim, sharp: fine });
+  const look3 = () => ({ glows, u, under: sky.spare > 1 || !shone ? [back] : [back, shone], low: busyLow ? low : null, boards, dim, sharp: fine });
   const paint = (dt) => { piece = null; land.draw(front.getContext("2d"), t, dt, look3()); };
+  /* What the water shows of the shells: the picture that is on the screen, at
+     half its size, taken before the next is drawn over it. To read a canvas in
+     the frame that draws it makes the browser stop and finish it first, which
+     held the page for 12 to 40 ms on a slow machine. */
+  let shone = null;
+  function reflect() {
+    if (sky.spare > 1 || !look.place.planes.some((v) => v.water)) { shone = null; return; }
+    if (sky.spare && piece && name !== "mirror") return;
+    const cw = Math.max(1, Math.round(w / 2)), ch = Math.max(1, Math.round(h / 2)); if (!shone) shone = make(false); if (shone.width !== cw || shone.height !== ch) { shone.width = cw; shone.height = ch; }
+    const c = shone.getContext("2d"); c.globalCompositeOperation = "copy"; c.drawImage(air, 0, 0, cw, ch); if (busyLow) { c.globalCompositeOperation = day() ? "destination-over" : "lighter"; c.drawImage(low, 0, 0, cw, ch); }
+  }
   /* On a machine that is slow the ground is drawn out of sight, a piece in
      each frame, and shown whole when it is done: its lamps and people can
      wait a little, a rocket and a key cannot. */
@@ -97,6 +108,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
      had of this frame, which the ground then goes without. */
   function step(dt, draw = true, spent = 0) {
     t += dt; since += dt; if (!sky || !draw) return 0;
+    reflect();
     /* Before anything is painted, never after: easing empties the canvas, and
        an empty frame in the middle of a show is a flash of the whole sky. */
     /* A gate that counts flashes wants the whole show, however slowly it is
@@ -149,7 +161,7 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     boards = events.filter((e) => e.kind === "board").map((e) => ({ ...e, t: t - 1 }));
     for (const e of events) { if (e.kind === "board") continue; (e.low ? b : a).add({ ...e, smoke: false }); at = Math.max(at, e.kind === "spray" ? e.t + Math.min(1.2, (e.lasts || 1.1) * 0.6) : e.t + (e.lift || 0.5) + (e.kind === "constellation" ? 2 : 0.5)); }
     a.draw(at); busyLow = b.draw(at) > 0; glows = events.filter((e) => e.kind === "shell" && e.r > 20).slice(0, 1).map((e) => ({ at: t - 0.3, x: e.x, y: e.y, r: e.r, rgb: colorOf(e.c1), k: 0.9 }));
-    paint(0);
+    reflect(); paint(0);
     hush = setTimeout(() => { air.style.transition = "opacity .8s linear"; air.style.opacity = "0"; glows = []; boards = []; busyLow = false; paint(0); }, hold);
   }
   function clear() { clearTimeout(hush); clearTimeout(next); next = 0; waiting = []; air.style.opacity = "1"; glows = []; boards = []; swell = null; busyLow = false; sky = engine(air); ground = engine(low); }

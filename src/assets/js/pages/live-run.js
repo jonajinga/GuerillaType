@@ -551,29 +551,17 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const d = /^\d{4}-\d{2}-\d{2}$/.test(day || "") ? new Date(`${day}T12:00:00Z`) : null;
     return d ? `The race of ${d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}` : "Race this";
   };
-  async function waitLongerNow(w) {
-    w.disabled = true;
-    try {
-      if (!S.api) S.api = await import("../net/live-api.js");
-      const r = await S.api.waitLonger(S.code);
-      onWait({ startsAt: r.startsAt, more: !!r.more });
-      say(r.more ? "The race waits 20 seconds more." : "The race waits as long as it can.");
-    } catch (e) {
-      w.disabled = false;
-      const l = document.getElementById(`${P}-now-line`);
-      if (l && S.api) l.textContent = S.api.liveErrorText(e);
-    }
-  }
-  /* The room's new start, from a press here or anyone else's. */
+  /* The room's new start. Wait longer left this page with the quick start
+     (release 978): a Race now waits for nobody. A page older than that may
+     still ask the room to wait, and this one follows what the room says. */
   function onWait(m) {
     if (!S.rn || typeof m.startsAt !== "number") return;
     S.rn.startsAt = m.startsAt;
-    S.rn.more = m.more !== false;
     if (S.view === "lobby" && S.roomState === "lobby") {
       const keep = document.activeElement && document.activeElement.id;
       nowLobby();
       const again = keep && document.getElementById(keep);
-      if (again) again.focus(); else { const l = document.getElementById(`${P}-leave`); if (l && keep === `${P}-wait`) l.focus(); }
+      if (again) again.focus();
     }
   }
   /* Between races (S5, item 6): signed in only, on the Race now lobby and
@@ -613,6 +601,25 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const h = el("h2", "ranked-panel__title", S.rn.past ? pastTitle(S.rn.past.day) : "Race now");
     h.id = `${P}-title`;
     panel.append(liveMark(0), h);
+    /* The quick start (release 978): a Race now's room calls the countdown
+       half a second after this page reaches it, so the text is about to
+       take this panel's place. Its seats are not drawn for that moment:
+       a list that came and went would be a lurch. The title and one line
+       stand, and the racers are on the track with the text. A service
+       older than the release still waits ten seconds, and the daily race
+       its ten minutes; their lobbies are drawn in full, below. */
+    if (!S.rn.onHour && rnStartsIn() === 0) {
+      const due = el("p", "ranked-panel__status", rnLine());
+      due.id = `${P}-now-line`;
+      due.setAttribute("role", "status");
+      panel.append(due);
+      panel.hidden = false;
+      stage.hidden = true;
+      bar.hidden = true;
+      places.hidden = true;
+      if (hintEl) hintEl.textContent = "";
+      return;
+    }
     const ul = el("ul", "live-seats");
     ul.id = `${P}-seats`;
     ul.setAttribute("aria-label", "Seats");
@@ -640,18 +647,6 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     line.setAttribute("role", "status");
     panel.append(line);
     if (betweenOn()) { panel.append(betweenNode(`${P}-between`)); loadBetween(); }
-    /* Wait longer (release 552): 20 seconds more at each press, up to a
-       minute, for people to come; the race is listed under Open races
-       while it waits. Not in a race of a past race, which is yours alone,
-       nor in the daily race, which starts at its hour for everyone.
-       It is the lobby's one main button, the width of the panel. */
-    if (!S.rn.past && !S.rn.onHour && S.rn.more !== false && !S.guest) {
-      const main = el("p", "ranked-panel__actions live-main");
-      const w = btn(`${P}-wait`, "Wait longer");
-      w.addEventListener("click", () => waitLongerNow(w));
-      main.append(w);
-      panel.append(main);
-    }
     const more = el("div", "live-foot");
     const leave = btn(`${P}-leave`, "Leave");
     leave.addEventListener("click", () => leaveNow());
@@ -1969,7 +1964,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (facts && typeof facts.startsAt === "number" && (who || solo)) {
         S.rn = S.rn || { startsAt: facts.startsAt, recs: null, live: null };
         S.rn.onHour = facts.onHour === true;
-        S.api.getRaceNow(S.code).then((r) => {
+        /* Kept as a promise: the start may now reach this page before
+           the recordings do, and the race waits for them (below). */
+        S.rn.loading = S.api.getRaceNow(S.code).then((r) => {
           const list = r && Array.isArray(r.recs) ? r.recs : [];
           S.rn.recs = list.filter((x) => x && typeof x.log === "string" && Number.isFinite(x.wpm)).slice(0, 7).map((x, i) => ({
             n: REC_N + i, handle: typeof x.handle === "string" && x.handle ? x.handle : "A racer", pic: x.handle ? x.pic || null : null,
@@ -2026,6 +2023,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     await ensureBoardTexts(start.board);
     S.text = rankedText(start.board, start.seed);
     S.board = start.board;
+    /* Two and a half seconds at most: a race without its recordings is
+       better than a race that never starts. */
+    if (S.rn && S.rn.loading) await Promise.race([S.rn.loading, new Promise((r) => setTimeout(r, 2500))]);
     /* Race now (release 540): each recording played once through the
        engine, so its cursor moves as it did; one that does not reach the
        end of this text is left out. */

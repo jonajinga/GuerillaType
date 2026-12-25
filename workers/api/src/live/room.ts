@@ -8,7 +8,7 @@ import { parseClient } from "../../../../src/assets/js/live/messages.js";
 import { recordResult } from "../social/duel-record.js";
 import { placeRows } from "../../../../src/assets/js/engine/places.js";
 import {
-  CLEAR_AFTER_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
+  CLEAR_AFTER_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, NOW_ARRIVE_MS, NOW_COUNTDOWN_MS, NOW_EMPTY_MS, MAX_FRAME_BYTES, MESSAGES_PER_SECOND, PHRASE_GAP_MS,
   RECONNECT_GRACE_MS, RUN_GRACE_MS, TIME_ALLOWANCE_MS, WATCHERS, raceClockMs, seatsFor,
 } from "./limits.js";
 
@@ -438,6 +438,18 @@ export class RaceRoom extends RoomBase<Att> {
     if (look) this.fanout(look, n, ws);
     this.fanout({ t: "seat", n, join: this.view(s) }, n, ws);
     if (was === "watch") this.announceWatching(ws);
+    /* A Race now whose start is due begins a moment after this arrival
+       (the alarm calls the countdown with everyone here). Somebody who
+       presses Race now after this is never sent here: the service joins
+       a room only while its start is more than a second and a half away
+       (now.ts), so they get the next room, at once. */
+    if (this.dueNow(r)) await this.ctx.storage.setAlarm(this.now() + NOW_ARRIVE_MS);
+  }
+
+  /* Is this a Race now's lobby whose wait is over? Not the daily race,
+     which starts at its hour for everyone. */
+  private dueNow(r: Race): boolean {
+    return r.state === "lobby" && r.round === 0 && typeof r.startsAt === "number" && !r.onHour && this.now() >= r.startsAt - 50;
   }
 
   /* sit (L5): a watcher asks for a free seat, in the lobby or after the
@@ -616,7 +628,9 @@ export class RaceRoom extends RoomBase<Att> {
     const seed = typeof r.fixed === "number" ? r.fixed : crypto.getRandomValues(new Uint32Array(1))[0]!;
     const chars = rankedText(r.board, seed).length;
     const clock = raceClockMs(chars);
-    const at = this.now() + COUNTDOWN_MS;
+    /* A Race now's first round is against recordings and waits for nobody:
+       a shorter countdown (limits.ts). The daily race counts as any race. */
+    const at = this.now() + (typeof r.startsAt === "number" && !r.onHour && r.round === 0 ? NOW_COUNTDOWN_MS : COUNTDOWN_MS);
     const round = r.round + 1;
     const raceId = `${r.code}.${round}`;
     this.pos.clear();
@@ -832,6 +846,11 @@ export class RaceRoom extends RoomBase<Att> {
          ready or not; the recordings fill the rest. Nobody here, and the
          room closes. */
       const here = this.seats().filter((s) => this.isHere(s.n)).map((s) => s.n).sort((a, b) => a - b);
+      /* Nobody here yet. A Race now starts when its first person arrives
+         (takeSeat), since a slow phone may take longer to reach the room
+         than the room waits; it closes only if nobody comes at all. The
+         daily race starts at its hour, and with nobody there it closes. */
+      if (!here.length && !r.onHour && this.now() < r.startsAt + NOW_EMPTY_MS - 50) { await this.ctx.storage.setAlarm(r.startsAt + NOW_EMPTY_MS); return; }
       if (!here.length) { await closeAll("lobby_timeout"); return; }
       for (const n of here) this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, n);
       await this.startCountdown(here);

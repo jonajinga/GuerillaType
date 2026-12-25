@@ -1,6 +1,6 @@
 import { assertTrustedOrigin, HttpError, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
-import { cleanPicture, limitUser, readJsonObject } from "./common.js";
+import { cleanPicture, limitUser, readJsonObject, servedPicture } from "./common.js";
 import type { Env } from "../env.js";
 
 /* The account's picture (release 41b; plans/boards.md, "Accounts keep
@@ -20,7 +20,9 @@ import type { Env } from "../env.js";
    not this.
 
    An account whose browser has not sent a picture yet (NULL) shows the
-   public profile's, when there is one; "" is a choice of none. */
+   public profile's, when there is one, and otherwise the one its
+   codename draws (servedPicture, common.ts; the owner, December 25,
+   2026: everyone is somebody at first sight); "" is a choice of none. */
 
 /* PUT /me/picture { pic } -> { pic }: the account's picture, or none
    for "", null or anything that is not a picture id. */
@@ -61,7 +63,7 @@ export async function picturesFor(env: Env, viewerId: string, handles: readonly 
               END AS pic
          FROM users u WHERE u.handle IN (${marks})`,
     ).bind(viewerId, ...part).all<{ handle: string; id: string; blk: number; pic: string | null }>();
-    for (const r of results ?? []) out.set(r.handle, r.blk ? null : cleanPicture(r.pic));
+    for (const r of results ?? []) out.set(r.handle, r.blk ? null : servedPicture(r.pic, r.handle));
   }
   return out;
 }

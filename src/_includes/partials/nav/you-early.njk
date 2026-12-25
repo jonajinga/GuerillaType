@@ -41,7 +41,7 @@
     var t = 0, i, els = d.querySelectorAll("[data-you-nav]");
     for (i = 0; i < h.length; i++) t = (t * 31 + h.charCodeAt(i)) >>> 0;
     for (i = 0; i < els.length; i++) {
-      if (ok && c.t === "svg") { els[i].innerHTML = c.v.replace(/pic-clip-you-\d+/g, "pic-clip-you-e" + i).replace(/youo\d+/g, "youoe" + i); els[i].setAttribute("data-pic", "mark"); }
+      if (ok && c.t === "svg") { els[i].innerHTML = c.v.replace(/pic-(clip|eye)-you-\d+/g, "pic-$1-you-e" + i).replace(/youo\d+/g, "youoe" + i); els[i].setAttribute("data-pic", "mark"); }
       else if (ok) { els[i].setAttribute("style", c.v); els[i].setAttribute("data-pic", "bg"); }
       else { els[i].textContent = l; els[i].setAttribute("data-tone", String(t % 3)); }
     }
