@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Surprise me (2026-12-25)
+
+- Release 1b of `plans/avatar-engine.md`: the seed made into a pleasure. Your picture has an icon button at the corner of the preview. One press gives another character, another face, and another bandana than the picture has now, from the free choices on the page, and saves it as any choice is. The preview answers with a short spring, still with motion off.
+- It has no words to see: the family's shuffle icon, as the lists' random button has, and the name "Surprise me" for a screen reader, a string the interface already had. So the page's calm ceilings and the count of words stand where they were.
+- The body is left as the person made it. A coat or a stance could join the press later; a build and the sliders should not, since a shaped body would be lost at a touch.
+- `pictures` holds the button: its size and name, that each press changes all three parts and saves a head from free parts, that presses do not repeat, and that the keyboard works it.
+
 ## A gate that pins every drawing of a person (2026-12-25)
 
 - Phase 0 of `plans/avatar-engine.md`, set before any drawing code is touched. Gates held that generated files were fresh and that a piece fit, read, and kept its line; none said that an id drew today what it drew yesterday. `npm run art-pins` does: 630 heads at six sizes, 114 worn things alone on each of the six heads at four sizes, 23 looks of several things together with a rank's patch, the 17 patches, four country flags on their poles, the mascot's ten faces, eight banners, and the beret kept from before release 205.
