@@ -7,7 +7,17 @@
    social.css); only the bandana keeps its color. */
 .picture-page{display:flex;flex-direction:column;gap:var(--space-5)}
 .picture-page > .page-title{width:100%}
-.picture-page__preview{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0}
+.picture-page__preview{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0;position:relative}
+/* A fresh picture at one press: the button stands at the preview's corner,
+   and the preview answers with a short spring, still with motion off. */
+.picture-page__surprise{position:absolute;top:0;right:0}
+@media (prefers-reduced-motion:no-preference){
+  .picture-page__both.is-fresh{animation:picture-fresh .28s cubic-bezier(.2,.9,.3,1.35)}
+  .picture-page__surprise.is-fresh .icon{animation:picture-turn .28s ease-out}
+  [data-motion="off"] .picture-page__both.is-fresh,[data-motion="off"] .picture-page__surprise.is-fresh .icon{animation:none}
+}
+@keyframes picture-fresh{from{transform:scale(.9) rotate(-4deg)}to{transform:none}}
+@keyframes picture-turn{from{transform:rotate(-120deg)}to{transform:none}}
 .picture-page .picture-page__big{width:9rem;height:9rem;font-size:3.5rem}
 /* The whole body stands beside the picture (plans/gorilla-body.md): the
    body is the theme's ink and paper too, and its far arm and leg a step

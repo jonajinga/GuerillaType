@@ -31,7 +31,16 @@ export const PICTURE_EVENT = "gt:picture";
    only once it has (profiles.js, persistProfiles). Before that, the
    Default's id is new on every page, so it picks no bandana. */
 function stored() {
+  if (beganNew()) return false;
   try { return !!JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null"); } catch { return false; }
+}
+/* A page that began with nothing stored (html[data-you-new], set by the
+   early script, partials/nav/you-early.njk) keeps the picture it began
+   with, the mark's own gorilla, until the next page, whatever is stored
+   meanwhile: nobody becomes somebody else in a page already drawn. A
+   picture chosen on that page still shows at once. */
+export function beganNew() {
+  try { return document.documentElement.hasAttribute("data-you-new"); } catch { return false; }
 }
 
 /* Whether the profile ever chose a picture, None included. */

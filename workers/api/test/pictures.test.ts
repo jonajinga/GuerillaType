@@ -5,6 +5,8 @@ import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { DUEL_BOARD } from "../src/social/duels.js";
 import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { parsePicture } from "../../../lib/og/picture.js";
+import { servedPicture } from "../src/social/common.js";
+import SEED_PINS from "../../../scripts/lib/seed-pins.json";
 
 /* The account's picture (release 41b; plans/boards.md, "Accounts keep
    more, and fewer words about privacy"): the account keeps one picture
@@ -48,6 +50,14 @@ describe("the account's picture", () => {
   it("needs a session", async () => {
     const a = await signIn();
     expect((await call("PUT", "/me/picture", { Origin: a.h.Origin! }, { pic: "m:head:grin:teal" })).status).toBe(401);
+  });
+
+  it("draws every pinned seed as the site's gate pins it (scripts/lib/seed-pins.json)", () => {
+    const pins = Object.entries(SEED_PINS as Record<string, string>);
+    expect(pins.length).toBeGreaterThan(100);
+    for (const [seed, pic] of pins) expect(servedPicture(null, seed)).toBe(pic);
+    expect(servedPicture("", "AnyName123")).toBeNull();
+    expect(servedPicture("m:head:grin:teal", "AnyName123")).toBe("m:head:grin:teal");
   });
 
   it("an account that has sent no picture is the one its codename draws, and None stays none", async () => {

@@ -340,9 +340,13 @@ console.log("\nD. The default picture (23 November 2026)");
   chk(S.buildSummary({ id: ids[0], preferences: {} }).pic === D.defaultPicture(ids[0]), "a public summary carries the default for a profile that never chose");
   chk(!("pic" in S.buildSummary({ id: ids[0], preferences: { picture: "" } })), "and none for a profile that chose No picture");
   const Y = (await mod("src/_data/pictureChoices.js")).default.youDefault;
-  chk(JSON.stringify(Y.ids) === JSON.stringify(D.DEFAULT_PICTURE_BANDS) && Y.colors.every((c, i) => c === P.bandanaById(Y.ids[i]).color), "the early script's copy has the same bandanas and colors");
-  const early = Y.svg.split(Y.band).join(Y.colors[2]);
-  chk(early.includes(Y.colors[2]) && !/#BAND|data-part/.test(early) && /fill="var\(--pic-ink/.test(early), "and draws the head in the theme's ink and the bandana's color");
+  /* The early script draws only what it can draw right: the mark's own
+     gorilla for a browser with nothing stored. A stored profile's picture
+     is the kept one, and nothing changes in a page already drawn. */
+  chk(Object.keys(Y).join() === "svg" && !/data-part|#[0-9A-Fa-f]{6}/.test(Y.svg) && /fill="var\(--pic-ink/.test(Y.svg), "the early script's copy is the mark's own gorilla, in the theme's ink, with no color of its own");
+  const early = read("src/_includes/partials/nav/you-early.njk");
+  chk(/if \(!a\) d\.documentElement\.setAttribute\("data-you-new", ""\)/.test(early) && /if \(!ok && !none && !a\)/.test(early) && !/Y\.ids|Y\.colors/.test(early), "it marks a page begun with nothing stored, and draws the default for that page alone");
+  chk(/data-you-new/.test(read("src/assets/js/social/my-picture.js")) && /data-you-new|beganNew/.test(read("src/assets/js/social/you-button.js")), "and a page begun so keeps its picture until the next page");
 }
 
 console.log("\nT. The tabs (release 259)");
@@ -423,6 +427,34 @@ if (BASE) {
      no value beside it (the owner, December 20, 2026: no row on You has
      a value). */
   chk((await page.locator("#picture-name").textContent()).trim() === "Grin, teal, whole mark", "the picture page names the whole picture", await page.locator("#picture-name").textContent());
+  /* Surprise me (December 25, 2026): a fresh picture at one press, from
+     the free parts on the page, saved as any choice is. */
+  {
+    const btn = page.locator("#picture-surprise");
+    const box = await btn.boundingBox(), fig = await page.locator(".picture-page__preview").boundingBox();
+    chk(!!box && box.width >= 44 && box.height >= 44 && (await btn.getAttribute("aria-label")) === "Surprise me" && (await btn.textContent()).trim() === "" && await btn.locator("svg").count() === 1, "Surprise me is an icon button of 44 px with its name for a screen reader and no words to see", JSON.stringify(box));
+    chk(!!box && !!fig && box.x >= fig.x - 1 && box.x + box.width <= fig.x + fig.width + 1 && box.y >= fig.y - 1, "it stands inside the preview, at its corner");
+    const seen = [];
+    let was = P.parsePicture(await pref()), ok = true;
+    for (let i = 0; i < 24; i++) {
+      await btn.click();
+      const id = await pref(), now = P.parsePicture(id);
+      seen.push(id);
+      ok = ok && !!now && now.kind === "mark" && now.cut === "head" && now.who !== was.who && now.face !== was.face && now.band !== was.band && P.pictureId(now) === id && !P.bandanaById(now.band).tier;
+      was = now || was;
+    }
+    chk(ok, "each press saves a head with another character, another face, and another bandana, from free parts", seen.slice(0, 4).join(" "));
+    chk(new Set(seen).size >= 16 && new Set(seen.map((id) => P.parsePicture(id).who)).size >= 4, "and the presses do not repeat themselves", String(new Set(seen).size));
+    await page.waitForTimeout(250);
+    const shown = await page.evaluate(() => ({ name: document.getElementById("picture-name").textContent.trim(), who: document.querySelector('input[name="picture-who"]:checked')?.value, drawn: !!document.querySelector('[data-picture-preview] svg') }));
+    chk(shown.who === was.who && shown.drawn && shown.name !== "None" && shown.name !== "Grin, teal, whole mark", "the preview, its name, and the choices follow", JSON.stringify(shown));
+    await page.locator("#picture-surprise").focus();
+    await page.keyboard.press("Enter");
+    chk(await pref() !== seen.at(-1), "the keyboard presses it too");
+    /* As it was, for what follows. */
+    await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture("m:whole:grin:teal"); });
+    await page.waitForTimeout(200);
+  }
   await page.goto(BASE + "/menu/you/", { waitUntil: "networkidle" });
   const youRow = await page.evaluate(() => { const a = document.getElementById("you-picture-row"); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), values: a.querySelectorAll(".glist__value, [data-you-picture-value]").length } : null; });
   chk(!!youRow && youRow.text === "Your picture" && youRow.values === 0, "the Your picture row on You is its picture and its name, with no value beside it", JSON.stringify(youRow));
