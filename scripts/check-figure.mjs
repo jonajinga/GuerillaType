@@ -172,6 +172,18 @@ console.log("\n## 9. A person's own body, in its frame");
   chk(!odd.length, `every body has the one frame, its feet on the one spot, and its points inside (${jobs.length})`, odd.slice(0, 4).join("; "));
   const mirror = fig({ view: "front", pose: "throw", turn: "left", frame: "" }), right = fig({ view: "front", pose: "throw", frame: "" });
   chk(mirror.points.hand[0] === -right.points.hand[0] && mirror.points.hand[1] === right.points.hand[1] && mirror.points.head[0] === -right.points.head[0], "turned left, the body and its points are mirrored about the feet");
+  /* A flag keeps its hand in a frame too; a game that asks for nothing worn gets nothing worn; and the stage's light is one rim on the side it stands. */
+  const flags = Object.keys(DEPOT_ART).filter((i) => slotOf(i) && slotOf(i).keepsItsHand).slice(0, 6), fl = flags.filter((id) => !/data-unmirrored/.test(fig({ view: "front", frame: "", turn: "left", worn: [id] }).svg) || /data-unmirrored/.test(fig({ view: "front", frame: "", turn: "right", worn: [id] }).svg));
+  chk(flags.length > 0 && !fl.length, `turned left in a frame, a flag is mirrored back and marked, and turned right it is not (${flags.length})`, fl.join(" "));
+  const bareOf = fig({ view: "front", frame: "", worn: ["head-cap", "back-rucksack"], show: false }).svg, small = fig({ view: "front", frame: "", worn: ["head-cap"], size: 30, plainBelow: 40 }).svg, dressed = fig({ view: "front", frame: "", worn: ["head-cap", "back-rucksack"] }).svg;
+  chk(!/data-gear="(head-cap|back-rucksack)/.test(bareOf) && !/data-gear="head-cap/.test(small) && /data-gear="head-cap/.test(dressed) && /data-gear="back-rucksack/.test(dressed), "a framed figure wears what the figure's own rules say: nothing where a game shows nothing, nothing when small, all of it otherwise");
+  const lr = fig({ view: "front", frame: "", lit: "#ffe7a6", litFrom: "right" }).svg, ll = fig({ view: "front", frame: "", lit: "#ffe7a6", litFrom: "left", turn: "left" }).svg, dx = (v) => Number((/<feOffset[^>]* dx="([-\d.]+)"/.exec(v) || [])[1]);
+  chk(dx(lr) < 0 && dx(ll) > 0 && (lr.match(/<filter id="fl/g) || []).length === 1 && !/<filter id="fl/.test(fig({ view: "front", frame: "" }).svg) && ll.indexOf('<g filter="url(#fl') < ll.indexOf('transform="scale(-1 1)"'), "the stage's light is one rim along the outline on the side the light stands, whichever way the figure is turned, and none where no light is given");
+  /* A framed figure is mostly room, and says how much taller to draw it: every file that asks for a frame must read that number. */
+  { const fs = await import("node:fs"), dir = join(ROOT, "src/assets/js/games"), deaf = [];
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith(".js")) { const t = fs.readFileSync(f, "utf8"); if (/\bframe: true\b|\{ frame: |, frame, dark/.test(t) && !/own-figure\.js$/.test(f) && !/\.grow\b/.test(t)) deaf.push(f.slice(dir.length + 1)); } } };
+    walk(dir);
+    chk(!deaf.length && /\.grow\b/.test(fs.readFileSync(join(dir, "word/me.js"), "utf8")) && /\.grow\b/.test(fs.readFileSync(join(dir, "scenery/flight.js"), "utf8")), "every file that asks for a frame reads how much taller to draw it", deaf.join(" ")); }
   const browser = await chromium.launch(), page = await browser.newPage();
   const look = (list) => page.evaluate(async (list) => {
     const out = [];
