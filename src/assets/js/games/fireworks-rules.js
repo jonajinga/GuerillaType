@@ -390,8 +390,8 @@ export function show({ pace, acts, finale, places = null, how = {}, rand = Math.
     const row = s.row, c = row.cursor, inFinale = s.phase !== "acts";
     /* A second space costs nothing. */
     if (ch === " " && s.line[c] !== " " && (c === 0 || s.line[c - 1] === " ")) return "ignore";
-    /* A letter too many in a line's last word leaves that word's own last letter
-       over: it is no mistake in the next line. */
+    /* A letter too many in a line's last word, or no space before it, leaves that
+       word's own last letter over: it is no mistake in the next line. */
     const over = spill; spill = "";
     if (over && c === 0 && same(ch, over) && !same(ch, s.line[0])) return "ignore";
     const r = row.key(ch), last = s.line.at(-1);
@@ -430,7 +430,7 @@ export function show({ pace, acts, finale, places = null, how = {}, rand = Math.
       lay(next); s.next = { text: finaleLine() };
       on("line", { text: s.line, next: s.next.text });
     } else if (s.row === row) look();
-    if (s.row !== row) spill = bad ? last : "";
+    if (s.row !== row) spill = same(ch, last) ? "" : last;
     return bad ? "bad" : "ok";
   }
   function advance(dt) {

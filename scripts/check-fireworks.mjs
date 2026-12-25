@@ -124,6 +124,11 @@ console.log("\n## 1. The rules");
   const l = plain(), first = l.s.line;
   while (l.s.line === first) word(l);
   chk(!l.s.gap && l.s.wi === 0 && l.g.key(" ") === "ignore" && l.g.key(l.s.words[0].text[0]) === "ok", "a new line begins with its first word, and a space before it costs nothing");
+  { /* The space before a line's last word missed: the line is read as a test reads
+       it, and the word's own last letter is no mistake in the next. */
+    const m = plain(), was = m.s.line, i = was.lastIndexOf(" ");
+    for (const c of was.slice(0, i) + was.slice(i + 1)) m.g.key(c);
+    chk(m.s.line !== was && m.s.wi === 0 && m.s.ci === 0 && m.s.err === null, "a missed space before a line's last word puts no mistake in the next line", JSON.stringify([was, m.s.line, m.s.ci, m.s.err])); }
   chk(R.multOf(5) === 2 && R.multOf(10) === 3 && R.multOf(30) === 3, "the number is 2 at five rockets and 3 at ten, and goes no higher");
 }
 
@@ -261,7 +266,9 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   const d = await snap(p);
   if (place === "square") {
     /* As a hand does it: a letter where the space belongs, then the right keys. */
-    while (!(await snap(p)).gap) await typeWord(p);
+    /* Not before a line's last word, which ends the line when its space is missed. */
+    const last = () => p.evaluate(() => { const g = [...document.querySelectorAll(".gx-fw__now .gx-fw__sp")]; return g.at(-1).classList.contains("is-cur"); });
+    while (!(await snap(p)).gap || await last()) await typeWord(p);
     const mark = () => p.evaluate(() => { const c = document.querySelector(".gx-fw__now .is-cur"); return { sp: c.className.includes("gx-fw__sp"), text: c.textContent, red: document.getElementById("gx-line").hasAttribute("data-bad"), all: document.querySelectorAll(".gx-fw__now .is-cur").length }; });
     const w = await snap(p), m0 = await mark();
     await p.keyboard.type(w.word); const x = await snap(p), m1 = await mark();
