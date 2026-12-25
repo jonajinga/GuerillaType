@@ -346,7 +346,7 @@ export const SLIDERS = Object.freeze({
   height:    { torso: 0.2, hipY: 0.28, up: 0.14, fore: 0.14, hip: 0.28 },
   shoulders: { sw: 0.26, cw: 0.14, trap: 0.42, ur: 0.2 },
   belly:     { ww: 0.42, hw: 0.2, bd: 0.7 },
-  arms:      { up: 0.22, fore: 0.22, ur: 0.28, er: 0.3, wr: 0.26, hand: 0.16 },
+  arms:      { up: 0.26, fore: 0.26, ur: 0.38, er: 0.4, wr: 0.34, hand: 0.2 },
   legs:      { hip: 0.38, hipY: 0.38, thigh: 0.22, shin: 0.22 },
 });
 export function shaped(B, sh) {

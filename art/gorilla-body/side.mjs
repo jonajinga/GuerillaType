@@ -11,11 +11,19 @@
    hipY crouches (0 standing, 1 on the ground); dx and dy move the hips and
    all above them (up is negative). board: "back", "hand", "lap", "none".
    Also: both (the far hand joins the near one), club (its angle), onBoard
-   (the hands rest on the board on the lap), air (the feet leave the ground
-   with the body), fold (longer leg bones, for knees up when sitting).
+   (the hands rest on the lap), air (the feet leave the ground with the
+   body), seat (sitting on something: the legs keep the rig's own length),
+   brace (0 to 1, a straight front leg against a pull), and quad: on all
+   fours, with handN and handF ([along, lift] in arm lengths from under the
+   shoulder), and the spine found from the arms and the legs.
 
-   side() returns what body() in rig.mjs returns, and paint() draws it. */
-import { BUILDS, KINDS, ofKind, rad, f, pt, mix, capsule, blob, curve, tufts, drape } from "./rig.mjs";
+   A kind goes as its animal does: walk and run are the knuckle gaits, or for
+   a kind with long hanging arms an upright walk with the arms held high and a
+   run that swings the body between its planted fists.
+
+   side() returns what body() in rig.mjs returns, and paint() draws it. It
+   takes o.shape and o.own as body() does. */
+import { BUILDS, KINDS, ofKind, shaped, rad, f, pt, mix, capsule, blob, curve, tufts, drape } from "./rig.mjs";
 
 /* Garments for this view, filled in the way WEAR3 is: { trunk, arm, over }. */
 export const WEAR_SIDE = {};
@@ -40,23 +48,42 @@ function step(p, on, reach, high) {
   return [-reach + 2 * reach * smooth(u), high * Math.sin(Math.PI * u)];
 }
 
+const hangs = (opt) => !!(KINDS[opt.kind] || {}).hang;
+
+/* On all fours. The walk moves the near hand with the far foot; the run is a
+   bounding gallop, the hands together and then the feet. */
+function knuckle(t = 0, opt = {}) {
+  const p = wrap(t);
+  if (opt.gait === "crutch") {
+    /* The long-armed run: both fists plant ahead and the body swings through between them. */
+    const a = step(p, 0.55, 0.36, 0.2), b = step(p - 0.06, 0.55, 0.36, 0.2), c = step(p + 0.5, 0.5, 0.5, 0.42), d = step(p + 0.44, 0.5, 0.5, 0.42), fly = Math.max(0, Math.sin((p - 0.5) * TAU));
+    return { quad: true, air: true, spine: 6 * Math.sin(p * TAU), head: -3, handN: [a[0] + 0.14, a[1]], handF: [b[0] + 0.26, b[1]], footN: [c[0] + 0.06, c[1]], footF: [d[0] + 0.2, d[1]], armN: [0, 0], armF: [0, 0], legN: [20, -40], legF: [20, -40], dx: 0, dy: -20 * fly, board: "back" };
+  }
+  if (opt.gait !== "run") {
+    const a = step(p, 0.66, 0.2, 0.14), b = step(p + 0.5, 0.66, 0.2, 0.14), c = step(p, 0.66, 0.34, 0.26), d = step(p + 0.5, 0.66, 0.34, 0.26);
+    return { quad: true, spine: 0, head: 2 * Math.cos(p * TAU * 2), handN: [a[0] + 0.04, a[1]], handF: [b[0] + 0.16, b[1]], footN: [d[0] - 0.12, d[1]], footF: [c[0] + 0.14, c[1]], armN: [0, 0], armF: [0, 0], legN: [20, -40], legF: [20, -40], dx: 0, dy: 3 * Math.cos(p * TAU * 2), board: "back" };
+  }
+  const a = step(p, 0.4, 0.4, 0.3), b = step(p - 0.09, 0.4, 0.4, 0.3), c = step(p - 0.5, 0.4, 0.56, 0.4), d = step(p - 0.59, 0.4, 0.56, 0.4);
+  const fly = Math.max(0, Math.sin((p - 0.3) * TAU * 2));
+  return { quad: true, air: true, spine: 8 * Math.sin((p + 0.1) * TAU), head: -4 * Math.sin((p + 0.1) * TAU), handN: [a[0] + 0.12, a[1]], handF: [b[0] + 0.2, b[1]], footN: [c[0] + 0.02, c[1]], footF: [d[0] + 0.2, d[1]], armN: [0, 0], armF: [0, 0], legN: [20, -40], legF: [20, -40], dx: 0, dy: -22 * fly, board: "back" };
+}
+/* Upright on short bowed legs, the long arms held high for balance. */
+function highArms(t) {
+  const p = wrap(t), s = Math.cos(p * TAU), n = step(p, 0.66, 0.34, 0.2), q = step(p + 0.5, 0.66, 0.34, 0.2);
+  return { spine: 13 + 3 * Math.cos(p * TAU * 2), head: 0, armN: [66 - 16 * s, 102 + 8 * s], armF: [-58 - 12 * s, -76 + 8 * s], legN: [30, -40], legF: [-10, -30], footN: [n[0] - 0.08, n[1]], footF: [q[0] + 0.12, q[1]], hipY: 0.06 + 0.05 * Math.cos(p * TAU * 2), dx: -0.06, dy: 0, board: "back" };
+}
+
 export const SIDE_POSES = Object.freeze({
-  stand(t = 0) {
-    const b = Math.sin(t * TAU);
-    return { spine: 24 - b * 0.8, head: b, armN: [14 + b, 30], armF: [32 + b, 20], legN: [8, -16], legF: [22, -18], footN: [-0.4, 0], footF: [0.08, 0], hipY: 0.02 + 0.015 * b, dx: -0.18, dy: 0, board: "hand" };
+  stand(t = 0, opt = {}) {
+    const b = Math.sin(t * TAU), h = hangs(opt);
+    return { spine: 23 - b * 0.8, head: b, armN: h ? [2 + b, 52] : [7 + b, 12], armF: h ? [18 + b, 46] : [22 + b, 12], legN: [8, -16], legF: [22, -18], footN: [-0.34, 0], footF: [0.24, 0], hipY: 0.03 + 0.015 * b, dx: -0.12, dy: 0, board: "hand" };
   },
-  walk(t = 0) {
-    const p = wrap(t), s = Math.cos(p * TAU), n = step(p, 0.6, 0.46, 0.22), q = step(p + 0.5, 0.6, 0.46, 0.22);
-    return { spine: 28 + 2 * Math.cos(p * TAU * 2), head: -2, armN: [13 - 29 * s, 20 - 8 * s], armF: [19 + 29 * s, 20 + 8 * s], legN: [30, -30], legF: [-10, -20], footN: [n[0] - 0.2, n[1]], footF: [q[0] - 0.08, q[1]], hipY: 0.09 + 0.07 * Math.cos(p * TAU * 2), dx: -0.14, dy: 0, board: "back" };
-  },
-  run(t = 0) {
-    const p = wrap(t), s = Math.cos(p * TAU), n = step(p, 0.34, 0.78, 0.6), q = step(p + 0.5, 0.34, 0.78, 0.6), h = wrap(p * 2) / 2;
-    const fly = h > 0.3 ? Math.sin((Math.PI * (h - 0.3)) / 0.2) : 0;
-    return { spine: 36 + 3 * Math.cos(p * TAU * 2), head: -8, armN: [-58 * s, 48 - 22 * s], armF: [58 * s + 6, 48 + 22 * s], legN: [50, -50], legF: [-30, -60], footN: [n[0] - 0.14, n[1]], footF: [q[0] - 0.02, q[1]], hipY: 0.2 - 0.06 * fly, dx: 0, dy: -30 * fly, air: true, board: "back" };
-  },
+  knuckle,
+  walk(t = 0, opt = {}) { return hangs(opt) ? highArms(t) : knuckle(t, { gait: "walk" }); },
+  run(t = 0, opt = {}) { return knuckle(t, { gait: hangs(opt) ? "crutch" : "run" }); },
   pull(t = 0, opt = {}) {
     const lean = clamp(opt.lean || 0, 0, 40), u = lean / 40, b = Math.sin(t * TAU);
-    return { spine: 22 - lean + b, head: 2 - lean * 0.12, armN: [62 + 20 * u, 22 - 14 * u], armF: [62 + 20 * u, 22 - 14 * u], both: [20, -1], legN: [40, -20], legF: [-20, -30], footN: [0.68, 0], footF: [-0.4, 0], hipY: 0.28 + 0.1 * u, dx: -0.04 - 0.22 * u, dy: 0, board: "back" };
+    return { spine: 2 - 30 * u + b, head: 8 + lean * 0.3, armN: [66 + 16 * u, 24 - 12 * u], armF: [66 + 16 * u, 24 - 12 * u], both: [22, -1], brace: u, legN: [40, -10], legF: [-10, -60], footN: [0.6, 0], footF: [-0.4, 0], dx: 0, dy: 0, board: "back" };
   },
   throw(t = 0) {
     t = clamp(t);
@@ -70,11 +97,11 @@ export const SIDE_POSES = Object.freeze({
   },
   sit(t = 0) {
     const b = Math.sin(t * TAU);
-    return { spine: 6 + b * 0.8, head: 6 + b, armN: [30, 70], armF: [34, 70], onBoard: true, fold: 1.2, legN: [140, -130], legF: [130, -120], footN: [0.3, 0], footF: [0.55, 0], hipY: 1, dx: -0.46, dy: 0, board: "lap" };
+    return { spine: 7 + b * 0.8, head: 4 + b, armN: [10, 80], armF: [20, 74], onBoard: true, seat: true, legN: [90, -90], legF: [86, -80], footN: [0.22, 0], footF: [0.42, 0], hipY: 0.36, dx: -0.3, dy: 0, board: "lap" };
   },
   drive(t = 0) {
     const b = Math.abs(Math.sin(t * TAU));
-    return { spine: 8 + b * 2, head: b * 2, armN: [34, 62], armF: [44, 54], legN: [100, -80], legF: [96, -70], footN: [0.72, 0], footF: [0.98, 0.04], hipY: 0.46, dx: -0.26, dy: -5 * b, board: "none" };
+    return { spine: 6 + b * 2, head: b * 2, armN: [30, 58], armF: [40, 52], seat: true, legN: [90, -80], legF: [86, -70], footN: [0.34, 0], footF: [0.54, 0], hipY: 0.46, dx: -0.26, dy: -5 * b, board: "none" };
   },
   swing(t = 0) {
     t = clamp(t);
@@ -156,9 +183,48 @@ function slab(ops, c, deg, len, th, face) {
   const q = (x, y) => { const v = turn(x, y, deg); return pt(add(c, v[0], v[1])); };
   const h = len / 2, v = th / 2, r = v * 0.8;
   let bumps = "";
-  for (let i = 0; i < 6; i++) { const x = -h + 12 + i * ((len - 24) / 6), w = (len - 24) / 6 - 6; bumps += `M${q(x, face * v)}L${q(x + 2, face * (v + 7))}L${q(x + w - 2, face * (v + 7))}L${q(x + w, face * v)}Z`; }
+  for (let i = 0; i < 6; i++) { const x = -h + 12 + i * ((len - 24) / 6), w = (len - 24) / 6 - 6; bumps += `M${q(x, face * v)}L${q(x + 2, face * (v + 5))}L${q(x + w - 2, face * (v + 5))}L${q(x + w, face * v)}Z`; }
   ops.push({ d: bumps, fill: "key", stroke: "paper", w: 1.6, part: "keys", min: 40 });
   ops.push({ d: `M${q(-h + r, -v)}L${q(h - r, -v)}Q${q(h, -v)} ${q(h, -v + r)}L${q(h, v - r)}Q${q(h, v)} ${q(h - r, v)}L${q(-h + r, v)}Q${q(-h, v)} ${q(-h, v - r)}L${q(-h, -v + r)}Q${q(-h, -v)} ${q(-h + r, -v)}Z`, fill: "board", stroke: "edge", w: 3.6, part: "board" });
+}
+
+/* Points along the smooth line through a few points. */
+function sample(p) {
+  const out = [];
+  for (let i = 0; i < p.length - 1; i++) { const p0 = p[Math.max(0, i - 1)], p1 = p[i], p2 = p[i + 1], p3 = p[Math.min(p.length - 1, i + 2)];
+    for (let k = 0; k < 8; k++) { const t = k / 8, u = 1 - t; out.push([0, 1].map((j) => u * u * u * p1[j] + 3 * u * u * t * (p1[j] + (p2[j] - p0[j]) / 6) + 3 * u * t * t * (p2[j] - (p3[j] - p1[j]) / 6) + t * t * t * p2[j])); } }
+  out.push(p[p.length - 1]);
+  return out;
+}
+/* Each point of a line with the way out of the body there. The line runs from
+   the hips up to the neck, so out is to its left. */
+const normals = (line) => line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { p, n: [(b[1] - a[1]) / d, -(b[0] - a[0]) / d] }; });
+const off = (s, v) => [s.p[0] + s.n[0] * v, s.p[1] + s.n[1] * v];
+/* The part of a line between two distances along it. */
+function stretch(line, from, to) {
+  let run = 0;
+  return line.filter((p, i) => { if (i) run += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]); return run >= from && run <= to; });
+}
+const lengthOf = (line) => line.reduce((n, p, i) => n + (i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0);
+/* The G board slung on the back: a thin slab lying along the back's own line,
+   its keys small bumps on the outer face. */
+function backBoard(ops, line, len) {
+  const all = lengthOf(line), mid = all * 0.56, s = normals(stretch(line, mid - len / 2, mid + len / 2));
+  if (s.length < 3) return null;
+  const inner = s.map((q) => off(q, 3)), outer = s.map((q) => off(q, 15)), n = s.length;
+  let bumps = "";
+  for (let i = 0; i < 5; i++) { const a = Math.round(((i + 0.2) / 5) * (n - 1)), b = Math.round(((i + 0.75) / 5) * (n - 1)); bumps += `M${pt(off(s[a], 15))}L${pt(off(s[a], 20))}L${pt(off(s[b], 20))}L${pt(off(s[b], 15))}Z`; }
+  ops.push({ d: bumps, fill: "key", stroke: "paper", w: 1.4, part: "keys", min: 40 });
+  ops.push({ d: `M${inner.map(pt).join("L")}Q${pt(off(s[n - 1], 16))} ${pt(outer[n - 1])}L${outer.slice().reverse().map(pt).join("L")}Q${pt(off(s[0], 2))} ${pt(inner[0])}Z`, fill: "board", stroke: "edge", w: 3, part: "board" });
+  return off(s[n - 1], 8);
+}
+/* A silver back: the back's upper surface, its lower edge broken like fur. */
+function saddle(ops, line, deep) {
+  const all = lengthOf(line), s = normals(stretch(line, all * 0.06, all * 0.82)), n = s.length;
+  const outer = s.map((q) => off(q, 4));
+  let low = "";
+  for (let i = n - 1; i >= 0; i--) { const u = i / (n - 1), w = deep * (0.45 + 0.55 * Math.sin(Math.PI * clamp(u * 0.86 + 0.08))); low += `L${pt(off(s[i], -(w + (i % 3 === 0 ? 11 : i % 3 === 1 ? -5 : 0))))}`; }
+  ops.push({ d: `M${outer.map(pt).join("L")}${low}Z`, fill: "silver", clip: "trunk", min: 40, part: "saddle" });
 }
 
 /* The box of a path's own letters (the ones rig.mjs and this file write). */
@@ -175,68 +241,95 @@ function extent(d, box) {
 }
 
 export function side(build = "oak", pose = "stand", o = {}) {
-  const K = KINDS[o.kind] || KINDS.gorilla, raw = typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, B = ofKind(raw, K), G = B.g || {};
+  const K0 = KINDS[o.kind] || KINDS.gorilla, own = o.own || {}, K = K0.hair ? { ...K0, hair: K0.hair * ({ short: 0.55, long: 1, longest: 1.45 }[own.hair] || 1) } : K0;
+  const raw = typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, plain = ofKind(raw, K), B = shaped(plain, o.shape), G = B.g || {};
   const P = typeof pose === "string" ? (SIDE_POSES[pose] || SIDE_POSES.stand)(o.t || 0, o) : pose;
-  const ops = [], wear = o.wear || [], tk = K.tuft ?? 1, hs = B.hs || 1;
-  const leg = G.hip || B.hipY * 0.74, tor = B.torso, deep = B.cw / raw.cw, cd = B.cd * deep, hump = B.hump * deep, belly = B.bd * (0.55 + 0.45 * deep), round = Math.max(0, B.bd - 84) * 0.55;
-  const ankle = 17, bone = Math.max(24, (leg - ankle) * (0.575 + (K.bow || 0) / 400)) * (P.fold || 1);
+  const ops = [], wear = o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1), hs = B.hs || 1;
+  /* From the side the legs show their whole length, a little more than the
+     front view's; a sitter keeps the rig's own, so a seat can be built for it. */
+  const tor = B.torso, leg = (G.hip || B.hipY * 0.74) * (P.seat ? 1 : 1.18), deep = plain.cw / raw.cw * (B.cw / plain.cw), cd = B.cd * deep, hump = B.hump * deep;
+  const rise = (hump - 20 * deep) * (B.trap > 50 ? 1.25 : 1), front = cd * 0.4 + Math.max(0, B.bd - 72) * 0.95 + Math.max(0, B.bd - 100) * 0.9;
+  const ankle = 17, bone = Math.max(24, (leg - ankle) * (0.585 + (K.bow || 0) / 500));
+  const hand = B.hand * 1.05, armK = P.quad && !K.hang ? 0.9 : 1, upper = B.up * armK, lower = B.fore * armK;
 
   /* The hips, then everything above them along the spine. */
-  const hipH = Math.max(B.thigh * 1.25, leg * (1 - (P.hipY || 0)));
-  const hip = [(P.dx || 0) * leg, -hipH + (P.dy || 0)];
-  /* A planted foot stays on the ground: the hips come down until it is in reach. */
-  if (!P.dy) for (const [foot, x] of [[P.footN, -4], [P.footF, 16]]) {
-    if (!foot || foot[1]) continue;
-    const off = Math.abs(foot[0] * leg - hip[0] - x), most = bone * 2 - 1;
-    if (off < most) hip[1] = Math.max(hip[1], -ankle - Math.sqrt(most * most - off * off));
+  let hipH = Math.max(B.thigh * 1.25, leg * (1 - (P.hipY || 0))), hipX = (P.dx || 0) * leg, sp = P.spine ?? 24;
+  let footN = P.footN && [P.footN[0] * leg, P.footN[1] * leg], footF = P.footF && [P.footF[0] * leg, P.footF[1] * leg];
+  if (P.quad) {
+    /* The shoulders stand on the arms and the hips on the legs: the back's
+       slope is what joins them. */
+    const tall = hand * 1.18 + (upper + lower) * 0.97, most = bone * 2 + ankle - 4, span = tor * 0.83;
+    const lean = clamp((Math.acos(clamp((tall - leg * 0.82) / span, -1, 1)) * 180) / Math.PI, K.hang ? 34 : 52, 74);
+    hipH = clamp(tall - span * Math.cos(rad(lean)), B.thigh, most); sp = lean + (P.spine || 0);
   }
-  const sp = P.spine ?? 24, up = [Math.sin(rad(sp)), -Math.cos(rad(sp))], fw = [Math.cos(rad(sp)), Math.sin(rad(sp))];
+  if (P.brace !== undefined) {
+    /* Braced: the front foot far ahead and its leg straight, the hips drawn back. */
+    const L = bone * 1.97, u = P.brace;
+    hipX = -L * (0.02 + 0.26 * u); footN = [L * 0.62, 0]; footF = [-L * 0.4, 0];
+    hipH = ankle + Math.sqrt(Math.max(400, L * L - (footN[0] - hipX + 4) ** 2));
+  }
+  const hip = [hipX, -hipH + (P.dy || 0)];
+  if (P.quad) { footN = [hipX + footN[0], footN[1]]; footF = [hipX + footF[0] + 10, footF[1]]; }
+  /* A planted foot stays on the ground: the hips come down until it is in reach. */
+  if (!P.dy && P.brace === undefined) for (const [foot, x] of [[footN, -4], [footF, 16]]) {
+    if (!foot || foot[1]) continue;
+    const gap = Math.abs(foot[0] - hip[0] - x), most = bone * 2 - 1;
+    if (gap < most) hip[1] = Math.max(hip[1], -ankle - Math.sqrt(most * most - gap * gap));
+  }
+  const up = [Math.sin(rad(sp)), -Math.cos(rad(sp))], fw = [Math.cos(rad(sp)), Math.sin(rad(sp))];
   const at = (u, v) => [hip[0] + up[0] * u + fw[0] * v, hip[1] + up[1] * u + fw[1] * v];
-  const Sn = at(tor * 0.83, cd * 0.02), Sf = at(tor * 0.86, cd * 0.5);
-  const hv = turn(cd * 0.66 + (G.headX || 0) + (G.fwd || 0) * 0.5, -(G.headUp ?? 30) * 0.8 - 8, (sp - 24) * 0.55);
+  const Sn = at(tor * 0.83, cd * 0.04), Sf = at(tor * 0.86, cd * 0.5);
+  /* The head is carried in front of the shoulders; on all fours it is held up. */
+  const low = (G.headUp ?? 30) - 30;
+  const hv = P.quad ? turn(cd * 0.78 + 20 + (G.headX || 0) * 0.5, -low * 0.5 - 2, sp - 58) : turn(cd * 0.74 + (G.headX || 0) + (G.fwd || 0) * 0.5, -low * 0.7 - 20, (sp - 23) * 0.55);
   const headC = add(at(tor, 0), hv[0], hv[1]);
 
   /* Legs. A planted foot's knee is solved; otherwise the angles are used. */
   const legOf = (H, foot, ang) => {
     if (!foot) { const K_ = along(H, bone, ang[0]); return { H, K: K_, F: along(K_, bone, ang[0] + ang[1]), tip: 0 }; }
-    const lift = foot[1] * leg, to = [foot[0] * leg, -ankle - lift + (P.air ? Math.min(0, P.dy || 0) : 0)];
+    const to = [foot[0], -ankle - foot[1] + (P.air ? Math.min(0, P.dy || 0) : 0)];
     const [knee, F] = solve(H, to, bone, bone, 1);
     /* A knee never goes into the ground: it rests on it, as in a half kneel. */
-    knee[1] = Math.min(knee[1], -B.thigh * 0.8);
+    knee[1] = Math.min(knee[1], -B.thigh * 0.62);
     return { H, K: knee, F, tip: clamp(-F[1] - ankle, 0, 40) * 0.8 };
   };
-  const Ln = legOf(add(hip, -4, 0), P.footN, P.legN), Lf = legOf(add(hip, 16, -3), P.footF, P.legF);
-  const legSegs = (L, k = 1) => [[L.H, B.thigh * 1.18 * k, L.K, B.thigh * 0.84 * k], [L.K, B.thigh * 0.84 * k, L.F, B.shin * 0.74 * k]];
+  const Ln = legOf(add(hip, -4, 0), footN, P.legN), Lf = legOf(add(hip, 16, -3), footF, P.legF);
+  const thick = [B.thigh * 0.98, B.thigh * 0.68, B.shin * 0.64];
+  const legSegs = (L, k = 1) => [[L.H, thick[0] * k, L.K, thick[1] * k], [L.K, thick[1] * k, L.F, thick[2] * k]];
   const limbD = (segs) => segs.map((s) => capsule(...s)).join("");
 
-  /* Arms, by their angles, kept above the ground. */
-  const floor = -B.hand * 0.95;
+  /* Arms, by their angles or their hands' places, kept above the ground. */
+  const floor = -hand * 0.95;
   const armOf = (S, a) => {
-    let [sh, el] = a, E = along(S, B.up, sh);
-    if (E[1] > floor - 6) { sh = (Math.acos(clamp((floor - 6 - S[1]) / B.up, -1, 1)) * 180) / Math.PI; E = along(S, B.up, sh); }
-    let fa = sh + el, W = along(E, B.fore, fa);
-    if (W[1] > floor) { fa = (Math.acos(clamp((floor - E[1]) / B.fore, -1, 1)) * 180) / Math.PI; W = along(E, B.fore, fa); }
+    let [sh, el] = a, E = along(S, upper, sh);
+    if (E[1] > floor - 6) { sh = (Math.acos(clamp((floor - 6 - S[1]) / upper, -1, 1)) * 180) / Math.PI; E = along(S, upper, sh); }
+    let fa = sh + el, W = along(E, lower, fa);
+    if (W[1] > floor) { fa = (Math.acos(clamp((floor - E[1]) / lower, -1, 1)) * 180) / Math.PI; W = along(E, lower, fa); }
     return { S, E, W, fa };
   };
-  const reachTo = (S, to) => { const [E, W] = solve(S, to, B.up, B.fore, -1); return { S, E, W, fa: (Math.atan2(W[0] - E[0], W[1] - E[1]) * 180) / Math.PI }; };
-  let An = armOf(Sn, P.armN), Af = armOf(Sf, P.armF);
-  const slabLen = 150 * (0.55 + 0.45 * Math.min(1.2, tor / 196)), slabTh = slabLen * 0.125;
+  const reachTo = (S, to) => { const [E, W] = solve(S, to, upper, lower, -1); return { S, E, W, fa: (Math.atan2(W[0] - E[0], W[1] - E[1]) * 180) / Math.PI }; };
+  const planted = (S, h) => reachTo(S, [S[0] + h[0] * (upper + lower), -hand * 1.18 - h[1] * (upper + lower) + (P.air ? Math.min(0, P.dy || 0) : 0)]);
+  /* A big belly shows in front of the near arm, which hangs a little behind it. */
+  const clear = typeof pose === "string" && pose === "stand" ? Math.max(0, B.bd - 100) * 0.5 : 0;
+  let An = P.quad ? planted(Sn, P.handN) : armOf(Sn, [P.armN[0] - clear, P.armN[1] + clear * 0.4]), Af = P.quad ? planted(Sf, P.handF) : armOf(Sf, P.armF);
+  const slabLen = 150 * (0.55 + 0.45 * Math.min(1.2, tor / 196)), slabTh = 13;
   let lap = null;
-  if (P.board === "lap") {
-    const c = [Math.max(Ln.K[0] + slabLen * 0.12, hip[0] + belly * 0.7 + slabLen * 0.36), Math.min(Ln.K[1] - B.thigh * 0.84 - slabTh * 0.5, -B.thigh * 2)];
-    lap = { c, deg: -8 };
+  if (P.board === "lap" || P.onBoard) {
+    /* Elbows low by the belly, forearms forward, and the board under the hands on the thighs. */
+    const rest = Math.min(Ln.H[1], Ln.K[1]) - thick[0] - slabTh * 0.5;
+    const onto = (S, sh) => { const E = along(S, upper, sh), fa = (Math.acos(clamp((rest - hand * 0.9 - E[1]) / lower, -1, 1)) * 180) / Math.PI; return { S, E, W: along(E, lower, fa), fa }; };
+    if (P.onBoard) { An = onto(Sn, 6); Af = onto(Sf, 20); }
+    if (P.board === "lap") lap = { c: [An.W[0] + slabLen * 0.06, Math.max(An.W[1] + hand * 0.9, rest)], deg: -4 };
   }
-  if (P.onBoard && lap) { An = reachTo(Sn, add(lap.c, -slabLen * 0.22, -slabTh - B.hand * 0.4)); Af = reachTo(Sf, add(lap.c, slabLen * 0.34, -slabTh - B.hand * 0.6)); }
   if (P.both) {
     /* Both hands on one thing: draw the near hand in until the far arm reaches. */
     let to = An.W;
-    const most = B.up + B.fore - 1;
+    const most = upper + lower - 1;
     for (let i = 0; i < 4; i++) { const g = add(to, P.both[0], P.both[1]), d = Math.hypot(g[0] - Sf[0], g[1] - Sf[1]); if (d > most) to = add(mix(Sf, g, most / d), -P.both[0], -P.both[1]); }
     An = reachTo(Sn, to);
     Af = reachTo(Sf, add(An.W, P.both[0], P.both[1]));
   }
   const armSegs = (A, k = 1) => [[A.S, B.ur * k, A.E, B.er * 0.92 * k], [A.E, B.er * 0.98 * k, A.W, B.wr * 0.94 * k]];
-  const hand = B.hand * 1.05;
   /* Hair hangs no further than the ground. */
   const hair = (a, b, r0, r1, n, len, tone) => { const room = (-Math.max(a[1], b[1]) - Math.max(r0, r1)) / 1.1; if (room > 8) drape(ops, a, b, r0, r1, n, Math.min(len, room), tone); };
 
@@ -250,37 +343,45 @@ export function side(build = "oak", pose = "stand", o = {}) {
   ops.push({ d: limbD(fl), fill: "fur", tone: "far", part: "leg-far" });
   sole(ops, Lf.F, B.foot * (0.92 + 0.08 * (K.long || 1)), Lf.tip, "far");
 
-  /* ---- The trunk: rump, back, the rise to the neck, chest, belly. ---- */
-  const back = [at(-B.thigh * 0.08, -B.hw * 0.72), at(tor * 0.16, -B.hw * 0.84), at(tor * 0.4, -(B.ww * 0.34 + cd * 0.3 + hump * 0.24)), at(tor * 0.66, -(cd * 0.68 + hump * 0.74)), at(tor * 0.9, -(cd * 0.7 + hump * 0.94)), at(tor + B.trap * 0.56 + 8, -(cd * 0.42 + hump * 0.42))];
+  /* ---- The trunk: small hips, a deep chest, the back rising to the neck. ---- */
+  const back = [at(-B.thigh * 0.1, -B.hw * 0.46), at(tor * 0.15, -B.hw * 0.54), at(tor * 0.38, -(B.ww * 0.34 + rise * 0.3)), at(tor * 0.64, -(cd * 0.55 + rise * 1.2)), at(tor * 0.9, -(cd * 0.56 + rise * 1.75)), at(tor + B.trap * 0.6 + 10, -(cd * 0.3 + rise * 1.0))];
+  const crest = at(tor + B.trap * 0.85 + 16, cd * 0.08);
   const trunk = [
-    at(-B.thigh * 0.4, -B.hw * 0.2), ...back, at(tor + B.trap * 0.78 + 14, cd * 0.06), at(tor + B.trap * 0.2 + 6, cd * 0.46),
-    at(tor * 0.82, cd * 0.9), at(tor * 0.62, cd * 0.98), at(tor * 0.44, belly * 0.72 + round * 0.6), at(tor * 0.22, belly * 0.8 + round), at(0, belly * 0.6 + round * 0.7), at(-B.thigh * 0.3, B.hw * 0.16),
+    at(-B.thigh * 0.36, -B.hw * 0.1), ...back, crest, at(tor + B.trap * 0.2 + 6, cd * 0.5),
+    at(tor * 0.82, cd * 0.8), at(tor * 0.62, cd * 0.82), at(tor * 0.42, front * 0.88), at(tor * 0.22, front), at(tor * 0.05, front * 0.66), at(-B.thigh * 0.26, B.hw * 0.14),
   ];
+  const spineLine = sample([...back, crest]);
   /* Fur breaks the edge along the back; a kind with long hair hangs it here. */
   if (K.hair) { hair(back[4], back[2], 8, 8, 4, K.hair * 0.9); hair(back[2], back[0], 8, 8, 3, K.hair * 0.7); }
   ops.push({ d: blob(trunk, 0.9), fill: "fur", part: "trunk" });
-  ops.push({ d: capsule(add(headC, -28 * hs, 16 * hs), 46 * hs, at(tor * 0.82, -cd * 0.08), cd * 0.48), fill: "fur", part: "nape" });
-  if (tk) { tufts(ops, back[5], -2, back[3], -2, 1, [0.3, 0.68, 0.98], 13 * tk); tufts(ops, back[3], -2, back[1], -2, 1, [0.4, 0.8], 11 * tk); }
-  ops.push({ d: blob([at(tor * 0.44, belly * 0.72 + round * 0.6), at(tor * 0.22, belly * 0.8 + round), at(0, belly * 0.6 + round * 0.7), at(-B.thigh * 0.3, B.hw * 0.16), at(tor * 0.06, belly * 0.36 + round * 0.5), at(tor * 0.24, belly * 0.56 + round * 0.7)]), fill: "shade", clip: "trunk", part: "plane", min: 64 });
+  ops.push({ d: capsule(add(headC, -26 * hs, 16 * hs), 46 * hs, at(tor * 0.82, -cd * 0.04), cd * 0.48), fill: "fur", part: "nape" });
+  if (tk) { for (const k of [0.3, 0.44, 0.6, 0.74, 0.88]) { const i = Math.round(k * (spineLine.length - 2)); tufts(ops, spineLine[i + 1], -3, spineLine[Math.max(0, i - 2)], -3, 1, [0.5], 11 * tk); } }
+  ops.push({ d: blob([at(tor * 0.42, front * 0.88), at(tor * 0.22, front), at(tor * 0.05, front * 0.66), at(-B.thigh * 0.2, B.hw * 0.14), at(tor * 0.1, front * 0.44), at(tor * 0.26, front * 0.7)]), fill: "shade", clip: "trunk", part: "plane", min: 64 });
+  const silver = own.saddle && K0.saddle;
+  if (silver) saddle(ops, spineLine, cd * (own.saddle === "broad" ? 0.86 : 0.62));
   /* The chest: one line under it. */
-  ops.push({ d: curve([at(tor * 0.54, cd * 0.98), at(tor * 0.47, cd * 0.56), at(tor * 0.52, cd * 0.1)]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
+  ops.push({ d: curve([at(tor * 0.54, cd * 0.82), at(tor * 0.46, cd * 0.48), at(tor * 0.51, cd * 0.12)]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
   if (K.pouch) ops.push({ d: curve([add(headC, -44 * hs, 70 * hs), add(headC, -8 * hs, 100 * hs), add(headC, 40 * hs, 76 * hs)]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "pouch" });
-  const T = { B, at, hip, tor, cd, belly, headC, trunk };
+  const T = { B, at, hip, tor, cd, belly: front, headC, trunk };
   for (const w of wear) if (WEAR_SIDE[w] && WEAR_SIDE[w].trunk) WEAR_SIDE[w].trunk(ops, T, o);
 
-  /* A board slung along the back, its keys outward, on a strap. */
+  /* A board slung along the back, its strap over the shoulder. */
   if (P.board === "back") {
-    const a = back[4], b = back[1], deg = (Math.atan2(a[1] - b[1], a[0] - b[0]) * 180) / Math.PI, m = at(tor * 0.48, -(cd * 0.6 + hump * 0.7 + slabTh * 0.5 + 6));
-    ops.push({ d: curve([add(m, up[0] * slabLen * 0.34, up[1] * slabLen * 0.34), at(tor * 0.98, -cd * 0.2), at(tor * 0.72, cd * 0.42), at(tor * 0.36, belly * 0.7)]), stroke: "paper", w: 7, clip: "trunk", part: "strap" });
-    slab(ops, m, deg, slabLen, slabTh, -1);
+    const top = backBoard(ops, spineLine, slabLen);
+    if (top) ops.push({ d: curve([top, at(tor * 0.96, -cd * 0.14), at(tor * 0.74, cd * 0.4), at(tor * 0.42, front * 0.82)]), stroke: "paper", w: 6, clip: "trunk", part: "strap" });
   }
   ops.push({ slot: "trunk" });
 
   /* ---- The near leg, over the trunk and the far leg. ---- */
   const nl = legSegs(Ln);
   ops.push({ d: limbD(nl), fill: "fur", part: "leg-near" });
-  tufts(ops, Ln.H, B.thigh * 1.18, Ln.K, B.thigh * 0.84, 1, [0.5, 0.82], 11 * tk);
-  over(ops, nl, (p) => fl.some((s) => inCapsule(p, s, 2)) || (inPoly(p, trunk) && p[1] > hip[1] - B.thigh * 1.1), 3.8, 0.12);
+  tufts(ops, Ln.H, thick[0], Ln.K, thick[1], 1, [0.5, 0.82], 11 * tk);
+  if (silver && own.saddle === "broad") {
+    /* The broad saddle runs on over the top of the thigh. */
+    const dx = Ln.K[0] - Ln.H[0], dy = Ln.K[1] - Ln.H[1], d = Math.hypot(dx, dy) || 1, q = (t, k) => { const c = mix(Ln.H, Ln.K, t), r = thick[0] + (thick[1] - thick[0]) * t; return pt([c[0] - (dy / d) * r * k, c[1] + (dx / d) * r * k]); };
+    ops.push({ d: `M${q(0, 0.92)}L${q(0.3, 0.92)}L${q(0.66, 0.9)}L${q(0.5, 0.45)}L${q(0.6, 0.2)}L${q(0.3, 0.14)}L${q(0.34, -0.14)}L${q(0, -0.1)}Z`, fill: "silver", min: 40, part: "saddle" });
+  }
+  over(ops, nl, (p) => fl.some((s) => inCapsule(p, s, 2)) || (inPoly(p, trunk) && p[1] > hip[1] - B.thigh * 1.1), 3.8, 0.16);
   sole(ops, Ln.F, B.foot * (0.96 + 0.08 * (K.long || 1)), Ln.tip);
   if (lap) slab(ops, lap.c, lap.deg, slabLen, slabTh, -1);
 
@@ -301,7 +402,7 @@ export function side(build = "oak", pose = "stand", o = {}) {
   over(ops, na, (p) => inPoly(p, trunk) || below.some((s) => inCapsule(p, s, 2)), 3.8, 0.3);
   for (const w of wear) if (WEAR_SIDE[w] && WEAR_SIDE[w].arm) WEAR_SIDE[w].arm(ops, { ...An, far: Af }, T, o);
   if (P.board === "hand") {
-    const c = [An.W[0] + hand * 0.2, Math.min(An.W[1] + hand * 0.6, -slabTh - 6)];
+    const c = [An.W[0] + hand * 0.4, Math.min(An.W[1] + hand * 0.6, -slabTh - 4)];
     slab(ops, c, -14, slabLen, slabTh, -1);
   }
   fist(ops, An.W, hand, An.fa);
@@ -314,8 +415,8 @@ export function side(build = "oak", pose = "stand", o = {}) {
   box[2] = Math.ceil(e[2] + 8) - box[0]; box[3] = Math.ceil(e[3] + 8) - box[1];
   return {
     ops, head: { x: headC[0], y: headC[1], s: hs, rot: (P.head || 0) + (G.tilt || 0) },
-    slots: { head: headC, shoulder: at(tor + B.trap * 0.3, -cd * 0.5), hip: at(tor * 0.2, -B.hw * 0.5), strap: at(tor * 0.68, cd * 0.4) },
-    box, points: { head: headC, hand: An.W, hands: [An.W, Af.W], feet: [0, 0] }, fur: K.fur || null,
+    slots: { head: headC, shoulder: at(tor + B.trap * 0.3, -cd * 0.5), hip: at(tor * 0.2, -B.hw * 0.42), strap: at(tor * 0.68, cd * 0.4) },
+    box, points: { head: headC, hand: An.W, hands: [An.W, Af.W], feet: [0, 0], hip }, fur: K.fur || null,
   };
 }
 

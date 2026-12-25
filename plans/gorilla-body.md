@@ -80,7 +80,11 @@ Only what the animal truly varies in is offered:
 
 Never offered, because the animal has none: a silver back on an orangutan or a chimpanzee, cheek pads on a female or a young orangutan, a tail.
 
-The facts behind these were read from search summaries of zoo, museum, and university pages. The work could not open the pages themselves. Each fact is read again at its source before a release says it.
+The facts behind these were read at their sources on December 25, 2026: a national zoo's pages on the western lowland gorilla and the orangutan, and papers in a public library of medicine.
+
+- Stated there: a grown male gorilla carries a saddle of white hair across the back, which in western lowland gorillas may reach the rump and thighs; grown females have the skull's crest too, much less marked, and may go gray at the ears, neck, and crown; an orangutan's arms are much longer than its legs, its hair is long, sparse, and orange or reddish, and its hands and feet grasp, with long curved fingers and toes; some fully grown male orangutans have cheek pads, and both sexes have a throat sac, which grows very large in grown males; a chimpanzee is far lighter than a gorilla, with long forelimbs; a young chimpanzee's face is pale and a grown one's dark; gorillas and chimpanzees walk on their knuckles, and an orangutan on the sides of its clenched fists.
+- Not found stated there: the age at which the silver first shows, that a female never carries it, that a female or a young orangutan has no cheek pads, an orangutan's arm span, and a chimpanzee's large ears. Nothing on the site says any of these until a source does.
+- So the drawing follows: the orangutan's hair is long and hangs in locks, and "shaggy" is a style of hair a person may choose on any coat, not a claim about an animal.
 
 ### Five sliders
 
@@ -105,7 +109,7 @@ Clothing is an item like any other: bought with GuerillaCoin or earned, never an
 
 ### Stances
 
-Five: ready (the board in both hands at the belly), leaning in to type, proud (a fist on the hip, the board stood on end), relaxed, and arms folded (the board slung on the back). He always holds the G board. A keyboard a person owns is never worn in the body.
+Four: ready (the board in both hands at the belly), leaning in to type, proud (a fist on the hip, the board stood on end), and relaxed. A fifth, arms folded with the board slung on the back, was drawn and left out, since it did not read. He always holds the G board. A keyboard a person owns is never worn in the body.
 
 ## 3. What is worn today, on every body
 
@@ -129,7 +133,7 @@ b1:ridge:mhkkf:ash:-:broad:proud
 ```
 
 - `b1` is the version. A later form gets a new number, and every value made before means what it always meant.
-- `<build>` is one of six words. `<shape>` is five letters, one a slider, `a` to `u` for 21 steps, `k` the middle. `<coat>` and `<second>` are words from the list of coats, or `ink` and `-`. `<own>` is the kind's own choice or `-`. `<stance>` is one of five words.
+- `<build>` is one of six words. `<shape>` is five letters, one a slider, `a` to `u` for 21 steps, `k` the middle. `<coat>` and `<second>` are words from the list of coats, or `ink` and `-`. `<own>` is the kind's own choice or `-`. `<stance>` is one of four words.
 - The kind is not in it. It is the character of the picture's own id (`m:head:grin:teal:orangutan`), so the two can never disagree.
 - Clothing is not in it. A garment is an item, and what is worn stays where it is today, in the list of what is worn.
 
@@ -210,7 +214,7 @@ What the plan holds to:
 - **Lists stay heads.** No list writes a body.
 - **Budgets in the gate:** a body under 14 KB at 200 px and under 5 KB at 32 px; a game's frame check and `npm run typing-perf` pass as they do today.
 
-Not measured: the time a browser takes to turn a body's markup into a picture, and a moving scene's frame time on a slowed phone. Both are measured in the first release that moves a body.
+A browser's cost on a slowed phone is in section 15, with what it means for games.
 
 ## 8. What a screen reader says
 
@@ -271,7 +275,7 @@ What each must keep true: free for everyone; the mark and the mascot unchanged; 
 
 ## 12. The making of it
 
-Three steps, with pictures in place of words: **who** (six figures), **build** (six figures of that character), **shape** (five sliders, the coats as swatches, the kind's own choice, the stance as five small figures). On a phone they are three tabs; on a computer all three stand beside the figure.
+Four steps, named, with pictures in place of every other word: **Character** (six figures), **Build** (six figures of that character), **Shape** (five sliders and the kind's own choice), **Look** (the coats as swatches and the stance as four small figures). On a phone they are four tabs, and the figure stays in view while a slider moves; on a computer all four stand beside the figure. Clothing is not in the maker: it is worn from the place the site already has for what is worn, so that one thing is worn from one place.
 
 Each choice shows at once on a large figure and in two places where it will appear: a results card and a lane of a race. One filled button, to save.
 
@@ -293,9 +297,45 @@ Each with a reason and the answer recommended.
 
 Said plainly, so that nobody takes a board for more than it is:
 
-- Arms folded is the weakest stance and wants another drawing. The board stood on end at the hip can read as a ladder.
-- From the side, standing and walking are hunched, and Oak, Boulder, and Ridge are closer to each other than from the front.
-- A silver back barely shows from the front.
+- From the side, the gorilla and the chimpanzee now go on their knuckles and the pull is braced, and these read. Standing upright from the side is still bent, the orangutan's walk with its arms held high can read as a wave, Boulder is close to Oak in profile, and the board along the back can read as a rim more than a keyboard.
 - The female gorillas' crown is the head's own drawing and was not changed.
-- Not measured: contrast of worn things and of clothing on each coat; clothing at the far ends of the sliders; a browser's cost for a body; a moving scene on a slowed phone.
-- The facts about the animals were not read at their sources.
+- Not measured: contrast of worn things and of clothing on each coat. Whether a garment's own cloth leaves the box was not measured either; only what is worn over it was.
+- Five facts about the animals were not found at the sources that could be read (section 2).
+
+## 15. The releases, smallest first, with what each costs
+
+Measured December 25, 2026, in a headless browser set to a phone's screen with the processor slowed four times, as the games' standard asks. Bytes are the module as served, compressed. Times are medians of fifteen.
+
+### What one body costs on that phone
+
+| Thing | Write the markup | Put it in the page | Markup |
+|---|---|---|---|
+| A bare body from the front at 200 px | 2.3 ms | 6.1 ms | 9.2 KB |
+| A clothed orangutan with a hat, tags, and a pack | 3.5 ms | 13.0 ms | 17.7 KB |
+| A runner from the side at 64 px | 4.9 ms | 5.5 ms | 10.2 KB |
+| A body at 32 px | 1.8 ms | 4.9 ms | 4.4 KB |
+
+Loading the modules took 9 ms once they had arrived.
+
+### What a moving scene costs, and what follows from it
+
+The three scenes on the board write their figures again as markup while they move. On that slowed phone they ran at a median of 117 to 133 ms a frame, about eight frames a second. That is the board's way, and it is too slow for a game. It proves what `lib/og/figure.js` already says: **a game draws each pose once into memory before play and lays that picture down each frame.** A cycle of 24 poses costs about a quarter of a second of drawing before a round begins, off the path of any key, and nothing of it after. The first release that moves a body carries a frame check of its own, and its measure is the game's, not the board's.
+
+### The releases
+
+| | Release | Sent to a browser | When it is paid | The service stores | A visitor's old picture |
+|---|---|---|---|---|---|
+| 1 | Choose a build, seen on your own pages | 19 KB (the front body and the figure's markup), and 8 KB for the maker on the picture page alone | Only on a page that shows a body, when that part is near; about 9 ms for one body | Nothing new | Unchanged; with no body chosen he is Oak, in ink, ready, which is today's figure |
+| 2 | Seen by others | Nothing more | The same | One short text column beside the picture, at most 64 characters, empty for everyone at first; the public summary and a race's list of people grow by that much a person | Unchanged |
+| 3 | Games from the front | Nothing more; the games load the body as they load the figure today | Before a round, once a pose | Nothing more | Unchanged |
+| 4 | The side body | 10.5 KB more, in the games and lanes that use it | Before a round | Nothing more | Unchanged |
+| 5 | The camp at the foot of the page | Nothing more | When the camp is near | Nothing more | Unchanged |
+| 6 | Coats, a second color, hair, the kinds' own choices | Under 1 KB of lists | With the body | Nothing more: they are parts of the same value | Unchanged |
+| 7 | Sliders and stances | Nothing more | With the body | Nothing more | Unchanged |
+| 8 | Clothing | A garment's drawing is a few lines of the body's own module; its portrait for the Shop is under 6 KB, as every portrait is | In the Shop and where it is worn | Nothing more: a garment is an item in the list of what is worn | Unchanged |
+
+### What an old picture code becomes
+
+Nothing changes in it, ever. `m:head:grin:teal` and `m:head:grin:teal:orangutan` mean what they always meant, and a picture that is a background or a book's cover stays that. The body is a second value beside it. A person who never chooses one has no body value at all, and is drawn as today. A picture with the cut `whole` stays the mark as it walks, where a picture is shown as a picture; the body is what stands in a game, on the profile's large figure, and wherever section 5 says a whole body goes.
+
+A browser that used the site before keeps working: it has no `preferences.body`, and nothing reads one that is missing as anything but the plain body.

@@ -43,69 +43,84 @@ function restored() {
 const CSS = `
 .makers { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; min-width: 0; }
 .makers > [data-maker] { display: flex; justify-content: center; width: 100%; min-width: 0; }
-.gbk-root { min-width: 0; background: var(--card); color: var(--fg); border: 1px solid var(--rule); }
+.gbk-root { min-width: 0; background: var(--card); color: var(--fg); border: 1px solid var(--rule); font-size: 1rem; line-height: 1.4; }
 .gbk-root *, .gbk-root *::before { box-sizing: border-box; }
 .gbk-root button { font: inherit; color: inherit; cursor: pointer; margin: 0; -webkit-tap-highlight-color: transparent; }
 .gbk-root button:focus-visible, .gbk-root input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.gbk-phone { width: 100%; max-width: 390px; height: 800px; border-radius: 36px; border-width: 2px; padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+/* The phone is never taller than the screen. Its figure and two places give
+   up height on a short one, so the choices keep room under them. */
+.gbk-phone { --h: min(800px, 100vh - 16px); --stage: clamp(150px, var(--h) - 484px, 290px); --places: clamp(76px, var(--h) * 0.2 - 48px, 112px); width: 100%; max-width: 390px; height: var(--h); border-radius: 36px; border-width: 2px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; container-type: inline-size; }
+@supports (height: 100dvh) { .gbk-phone { --h: min(800px, 100dvh - 16px); } }
 .gbk-wide { width: 100%; max-width: 960px; border-radius: 16px; padding: 20px; container-type: inline-size; }
-.gbk-cols { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
-.gbk-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.gbk-cols { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; }
+.gbk-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .gbk-phone .gbk-side { flex: none; gap: 8px; }
-.gbk-cols > .gbk-side:first-child { position: sticky; top: 12px; }
-@container (max-width: 780px) { .gbk-cols > .gbk-side:first-child { position: static; } }
-@container (max-width: 780px) { .gbk-cols { grid-template-columns: minmax(0, 1fr); } }
-.gbk-stage.panel { position: relative; padding: 8px; height: 440px; }
-.gbk-phone .gbk-stage.panel { height: 290px; }
-@container (max-width: 780px) { .gbk-wide .gbk-stage.panel { height: 320px; } }
-.gbk-stage > .gbk-fig, .gbk-stage > .gbk-fig svg { display: block; width: 100%; height: 100%; }
+.gbk-stage.panel { position: relative; padding: 8px; flex: none; }
+.gbk-phone .gbk-stage.panel { height: var(--stage); border-radius: 26px 26px 10px 10px; }
+.gbk-wide .gbk-stage.panel { flex: 3 1 0; min-height: 420px; }
+.gbk-fig { position: relative; display: block; min-width: 0; }
+.gbk-stage > .gbk-fig { width: 100%; height: 100%; }
+.gbk-stage svg, .gbk-card svg, .gbk-lane svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gbk-theme { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: transparent; }
 .gbk-theme svg { display: block; width: 24px; height: 24px; }
-.gbk-places { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 8px; }
-.gbk-card.panel, .gbk-lane.panel { height: 112px; padding: 6px; overflow: hidden; }
-.gbk-card.panel { display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.14); }
-.gbk-card .gbk-fig { flex: 1 1 0; min-width: 0; }
-.gbk-card svg { display: block; width: 100%; height: 100px; }
-.gbk-score { flex: none; display: grid; justify-items: start; line-height: 1; padding-right: 6px; }
-.gbk-score b { font-family: var(--display); font-size: 40px; font-variant-numeric: tabular-nums; }
-.gbk-score span { font-size: 14px; opacity: 0.72; }
+.gbk-places { display: grid; gap: 8px; }
+.gbk-phone .gbk-places { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); grid-template-rows: var(--places); }
+.gbk-wide .gbk-places { flex: 2 1 0; min-height: 300px; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.gbk-card.panel, .gbk-lane.panel { padding: 6px; overflow: hidden; }
+.gbk-card.panel { display: flex; align-items: stretch; gap: 6px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.14); }
+.gbk-card .gbk-fig { flex: 1 1 0; }
+.gbk-score { flex: none; align-self: center; display: grid; justify-items: start; line-height: 1; padding-right: 8px; }
+.gbk-score b { font-family: var(--display); font-size: 4rem; font-variant-numeric: tabular-nums; }
+.gbk-score span { font-size: 1.1rem; opacity: 0.72; }
+.gbk-phone .gbk-score b { font-size: min(2.5rem, var(--places) * 0.42); }
+.gbk-phone .gbk-score span { font-size: min(0.875rem, var(--places) * 0.2); }
 .gbk-lane.panel { position: relative; }
-.gbk-lane .gbk-fig svg { display: block; width: 100%; height: 84px; margin-top: 8px; }
+.gbk-lane .gbk-fig { position: absolute; inset: 6px 6px 12px; }
 .gbk-track { position: absolute; left: 0; right: 0; bottom: 8px; height: 6px; overflow: hidden; }
 .gbk-track i { position: absolute; left: -40px; right: -40px; top: 0; border-top: 2px solid currentColor; opacity: 0.55; }
 .gbk-track i + i { top: 4px; border-top: 2px dashed currentColor; opacity: 0.3; border-image: repeating-linear-gradient(90deg, currentColor 0 14px, transparent 14px 40px) 2 0 0 0; }
-.gbk-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex: none; }
-.gbk-tabs button { min-height: 44px; border: 0; border-bottom: 3px solid var(--rule); background: transparent; font-weight: 600; font-variant-numeric: tabular-nums; }
+@container (max-width: 780px) {
+  .gbk-cols { grid-template-columns: minmax(0, 1fr); }
+  .gbk-wide .gbk-stage.panel { flex: none; height: 320px; min-height: 0; }
+  .gbk-wide .gbk-places { flex: none; min-height: 0; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); grid-template-rows: 120px; }
+  .gbk-wide .gbk-score b { font-size: 2.5rem; }
+  .gbk-wide .gbk-score span { font-size: 0.875rem; }
+}
+.gbk-tabs { display: flex; flex-wrap: wrap; column-gap: 6px; flex: none; }
+.gbk-tabs button { flex: 1 0 auto; min-width: 44px; min-height: 44px; padding: 4px 6px; border: 0; border-bottom: 3px solid var(--rule); background: transparent; font-weight: 600; }
+/* With large text the four names stand two and two. */
+@container (max-width: 16em) { .gbk-tabs button { flex: 1 0 40%; } }
 .gbk-root .gbk-tabs button[aria-selected="true"] { border-bottom-color: var(--fg); }
 .gbk-tabs button[aria-selected="false"] { color: var(--dim); }
 .gbk-steps { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
 .gbk-phone .gbk-steps { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px; }
-.gbk-step { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; }
+.gbk-step { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
 .gbk-step[hidden] { display: none; }
 .gbk-root .gbk-head { font-size: 1rem; margin: 0; }
-.gbk-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.gbk-phone .gbk-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@container (max-width: 780px) { .gbk-wide .gbk-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.gbk-row.gbk-own { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.gbk-row.gbk-stances, .gbk-phone .gbk-row.gbk-stances { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.gbk-pick.panel { min-width: 0; min-height: 56px; padding: 5px 2px; border-radius: 10px; display: grid; justify-items: center; align-content: end; gap: 3px; line-height: 1.2; font-size: 0.85rem; }
-.gbk-pick .gbk-fig { display: block; width: 100%; }
-.gbk-pick svg { display: block; width: 100%; height: 70px; }
-.gbk-stances svg { height: 64px; }
-.gbk-own svg { height: 80px; }
+.gbk-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(14%, 4.6em), 1fr)); gap: 8px; }
+.gbk-phone .gbk-row { grid-template-columns: repeat(auto-fill, minmax(max(28%, 4.6em), 1fr)); }
+.gbk-row.gbk-own, .gbk-phone .gbk-row.gbk-own { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gbk-row.gbk-stances, .gbk-phone .gbk-row.gbk-stances { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gbk-pick.panel { min-width: 0; min-height: 56px; padding: 4px 2px; border-radius: 10px; display: grid; justify-items: center; align-content: end; gap: 2px; line-height: 1.2; font-size: 0.85rem; }
+.gbk-pick .gbk-fig { width: 100%; }
+.gbk-pick svg { display: block; width: 100%; height: 66px; }
+.gbk-stances svg { height: 68px; }
+.gbk-own svg { height: 84px; }
 .gbk-pick > span:last-child:not(.gbk-fig) { overflow-wrap: anywhere; text-align: center; }
 .gbk-root button[aria-pressed="true"].gbk-pick { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--fg); }
 .gbk-root button.gbk-pick:focus-visible { outline-offset: 5px; }
 .gbk-sliders { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-.gbk-slider { display: grid; grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px; }
-.gbk-slider input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--fg); cursor: pointer; background: transparent; }
+.gbk-slider { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; min-height: 44px; }
+.gbk-slider label { flex: 0 0 5.6em; }
+.gbk-slider input { flex: 1 1 9em; min-width: 0; height: 44px; margin: 0; accent-color: var(--fg); cursor: pointer; background: transparent; }
 .gbk-coats.panel { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px; }
 .gbk-coats[hidden], .gbk-own[hidden] { display: none; }
 .gbk-swatch { width: 44px; height: 44px; flex: none; padding: 0; border-radius: 50%; border: 4px solid transparent; background-clip: padding-box; }
 .gbk-root .gbk-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px currentColor; border-width: 6px; }
 .gbk-foot { display: flex; justify-content: flex-end; flex: none; }
 .gbk-phone .gbk-foot { display: grid; }
-.gbk-root button.gbk-save { min-height: 48px; min-width: 160px; padding: 8px 24px; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.gbk-root button.gbk-save { min-height: 44px; min-width: 160px; padding: 8px 24px; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.gbk-phone button.gbk-save { border-radius: 10px 10px 26px 26px; }
 .gbk-save svg { width: 20px; height: 20px; visibility: hidden; }
 .gbk-save.gbk-done svg { visibility: visible; }
 .gbk-save i { width: 20px; flex: none; }
@@ -166,6 +181,7 @@ const STRIDE = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
    large figure leaves room for a tall build; the two places are small, so
    they leave room for the Oak as it comes. */
 const TALL = -540;
+const PHONE_TALL = -470;
 const OAK = -430;
 
 function picture(opts, box, size) {
@@ -256,9 +272,10 @@ function mount(host) {
 
   const group = (label, cls, kids) => el("div", { class: cls, role: "group", "aria-label": label }, ...kids);
   const contents = [
-    ["Who", [group("Who", "gbk-row", whos)]],
+    ["Character", [group("Character", "gbk-row", whos)]],
     ["Build", [group("Build", "gbk-row", builds)]],
-    ["Shape", [el("div", { class: "gbk-sliders" }, ...ranges.map((r) => r.row)), coats, own, group("Stance", "gbk-row gbk-stances", stances)]],
+    ["Shape", [el("div", { class: "gbk-sliders" }, ...ranges.map((r) => r.row)), own]],
+    ["Look", [coats, group("Stance", "gbk-row gbk-stances", stances)]],
   ];
   const steps = el("div", { class: "gbk-steps" });
   const sections = contents.map(([name, kids], i) => {
@@ -269,7 +286,7 @@ function mount(host) {
 
   let tabs = null;
   if (phone) {
-    const list = contents.map(([name], i) => button({ role: "tab", id: `${uid}-tab${i}`, "aria-label": name, "aria-controls": `${uid}-step${i}` }, String(i + 1)));
+    const list = contents.map(([name], i) => button({ role: "tab", id: `${uid}-tab${i}`, "aria-controls": `${uid}-step${i}` }, name));
     const show = (i) => {
       list.forEach((t, j) => { t.setAttribute("aria-selected", String(i === j)); t.tabIndex = i === j ? 0 : -1; sections[j].hidden = i !== j; });
       steps.scrollTop = 0;
@@ -277,7 +294,7 @@ function mount(host) {
     list.forEach((t, i) => {
       t.onclick = () => show(i);
       t.onkeydown = (e) => {
-        const to = { ArrowRight: (i + 1) % 3, ArrowLeft: (i + 2) % 3, Home: 0, End: 2 }[e.key];
+        const n = list.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
         if (to === undefined) return;
         e.preventDefault(); show(to); list[to].focus();
       };
@@ -352,11 +369,11 @@ function mount(host) {
       const sizes = frame(BUILD_IDS.map((build) => ({ who: state.who, build, stance: "ready" })));
       const poses = frame(Object.keys(STANCE3).map((stance) => ({ ...mine, coat: "", stance })));
       const posed = { ...mine, stance: state.stance };
-      put(big, { ...posed, theme }, frame([{ ...posed, coat: "" }], TALL), phone ? 280 : 420);
+      put(big, { ...posed, theme }, frame([{ ...posed, coat: "" }], phone ? PHONE_TALL : TALL), phone ? 220 : 460);
       put(cardFig, { ...posed, theme }, frame([{ ...posed, coat: "" }], OAK), 100);
-      for (const b of whos) { const who = b.dataset.id; press(b, who === state.who); put(b.gbkFig, { who, build: "oak", stance: "ready", theme, coat: takesCoat(who) ? state.coat : "" }, oaks, 70); }
-      for (const b of builds) { const build = b.dataset.id; press(b, build === state.build); put(b.gbkFig, { who: state.who, build, stance: "ready", theme, coat, own: state.own }, sizes, 70); }
-      for (const b of stances) { const stance = b.dataset.id; press(b, stance === state.stance); put(b.gbkFig, { ...mine, stance, theme }, poses, 64); }
+      for (const b of whos) { const who = b.dataset.id; press(b, who === state.who); put(b.gbkFig, { who, build: "oak", stance: "ready", theme, coat: takesCoat(who) ? state.coat : "" }, oaks, 66); }
+      for (const b of builds) { const build = b.dataset.id; press(b, build === state.build); put(b.gbkFig, { who: state.who, build, stance: "ready", theme, coat, own: state.own }, sizes, 66); }
+      for (const b of stances) { const stance = b.dataset.id; press(b, stance === state.stance); put(b.gbkFig, { ...mine, stance, theme }, poses, 68); }
       const c = choiceOf(state.who);
       if (ownFor !== c) {
         ownFor = c;
@@ -367,12 +384,15 @@ function mount(host) {
         own.hidden = !c;
         for (const b of owns) b.classList.add(theme);
       }
-      const kept = c ? frame(c.items.map(([v]) => ({ ...mine, coat: "", own: v ? { [c.key]: v } : {}, stance: "ready" }))) : null;
-      for (const b of owns) {
+      /* The silver shows most on the widest back, so it is shown on a Ridge. */
+      const worn = c === SADDLE ? { ...mine, build: "ridge" } : mine;
+      const choices = c ? c.items.map(([v]) => ({ ...worn, own: v ? { [c.key]: v } : {}, stance: "ready" })) : [];
+      const kept = c ? frame(choices.map((o) => ({ ...o, coat: "" }))) : null;
+      owns.forEach((b, i) => {
         const v = b.dataset.id;
         press(b, v === (state.own[c.key] ?? c.base));
-        put(b.gbkFig, { ...mine, own: v ? { [c.key]: v } : {}, stance: "ready", theme }, kept, 80);
-      }
+        put(b.gbkFig, { ...choices[i], theme }, kept, 84);
+      });
       coats.hidden = !takesCoat(state.who);
       for (const b of swatches) {
         const id = b.dataset.id;
