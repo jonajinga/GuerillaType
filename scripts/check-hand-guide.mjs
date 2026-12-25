@@ -394,6 +394,7 @@ console.log("C. Phones");
   const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
   for (const [w, h] of [[320, 568], [390, 844], [430, 932]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: PHONE_UA });
+    await ownKeyboard(ctx, BASE);
     const p = await newPage(ctx);
     await p.goto(BASE + "/practice/?lesson=1");
     await ready(p);

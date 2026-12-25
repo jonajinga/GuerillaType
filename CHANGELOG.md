@@ -8,6 +8,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The first paint draws the keys on a touch screen and keeps what is tapped (`partials/practice/early-keys.njk`); the engine types it. A computer runs none of it.
 - The endless runs, the quizzes, and a race against a friend's run have boxes of their own, and ask for the keys through `tapKeys`.
 - `tt:first-test` holds the choice as `tk` 1 or 0, or not at all, when the device decides. It is written where the choice is made, so Close in a game holds for the next test's first paint.
+- The bar at a phone's foot stands on the keys until a run begins, so the way to the rest of the site stays in sight. It goes with the first letter, and no key moves. In a game and a story it gives way, as before.
+- The first paint shows Use the site's keyboard to somebody who closed it, so nothing under the text moves.
 - Left with the device's keyboard: an answer typed in a course unit, search, and every form. First keys has large drawn keys of its own to press.
 
 ## Release 979: the site's keyboard comes up first in the games (2026-12-25)

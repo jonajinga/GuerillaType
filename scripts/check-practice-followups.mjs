@@ -497,7 +497,7 @@ const readSession = (pg) => pg.evaluate(() => {
     viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, serviceWorkers: "block",
     userAgent: "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
   });
-  await ownKeyboard(kb.context(), B);
+  await ownKeyboard(kb, B);
   kb.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)));
   const focusedId = () => kb.evaluate(() => (document.activeElement && document.activeElement.id) || null);
 

@@ -9198,7 +9198,7 @@ function writeFirstTest() {
     if (was.l === out.l) { if (was.tk !== undefined) out.tk = was.tk; if (was.kd) out.kd = was.kd; }
   }
   if (taps !== "" && !isTouchFirstDevice()) out.tk = 1;
-  else if (taps === "" && isMobileLike()) out.tk = 0;
+  else if (taps === "" && isMobileLike()) out.tk = onPhones(pr) ? 0 : -1;
   /* kd: its keys, where they are not the ones it comes with, so the first paint
      can draw them and keep what is tapped. */
   if (taps) { const kd = firstKeys(taps); if (kd) out.kd = kd; }
