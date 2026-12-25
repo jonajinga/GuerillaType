@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba (game typing): Backspace takes out the mistake (2026-12-25)
+
+- The owner's report: how a mistake is put right differed from game to game. In seven games Backspace after a wrong key took away a right letter, since the wrong key had never been typed; in Keep the Fire it let the whole word go; in Fireworks and Typing Golf the right key did nothing until Backspace.
+- `games/shell.js` counts the wrong keys since the last right one. Backspace takes those out first, and no right letter; the right key goes on, everywhere. `pages/play-together-page.js` does the same for Boss raid and Tug of War. Keep the Fire and All Hands take back a letter with Backspace and let go with Enter.
+- Typing Golf: a slip is still one stroke over par. The log a round sends has `v: 2` (`games/log-rules.js`); a log without it is judged by the old rule, for pages opened before this release. That rule goes after January 25, 2027. The account service must be deployed with or before the pages. Scores compare: the fewest strokes a slip can cost are what they were.
+- The gate `game-typing` makes the same slip in every game, in both builds.
+
 ## Release 955: a beginner's first result (2026-12-25)
 
 - From the quality review. A first result under 25 wpm or 90% accuracy kept Next test filled and set Start the lessons among the quiet ones. Until a lesson has been passed, a first result now fills Start the lessons; Next test stands beside it, still on Enter, and Share goes to the line below.

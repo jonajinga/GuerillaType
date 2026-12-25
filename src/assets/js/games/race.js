@@ -275,6 +275,9 @@ export default {
       },
       want: () => text[cursor] || null,
       afterKey() { api.nextKey(cursor < N ? text[cursor] : null); },
+      /* The cursor never goes back in a race. */
+      backspace() {},
+      unslip() { if (chars[cursor]) chars[cursor].classList.remove("is-bad"); },
       paintLine(buf, bad) { document.getElementById("gx-line").toggleAttribute("data-bad", bad); },
       enter() { return "handled"; },
       summary(out) {

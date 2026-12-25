@@ -253,6 +253,33 @@ describe("Typing Golf, replayed", () => {
   });
 });
 
+/* A log says which rule it was typed under (games/log-rules.js). */
+describe("Typing Golf's two rules for a slip", () => {
+  const round = async (slip: [string, string][], v?: number) => {
+    const { u, h } = await signIn();
+    const tk = await issueGameTicket(env, u.id, "golf-short", Date.now() - 10 * 60_000);
+    const holes = course(GOLF, seeded(tk.seed)), gap = hand(11), events: Ev[] = [];
+    let t = 0;
+    holes.forEach((hole: any, i: number) => {
+      if (i) { t += GOLF_NEXT + 20; events.push([t, MARK, "-"]); }
+      const chars = [...hole.text].map((c) => ({ "‘": "'", "’": "'", "“": '"', "”": '"' } as Record<string, string>)[c] || c);
+      chars.forEach((c, j) => {
+        if (i === 0 && j === 2) for (const [k, r] of slip) { t += gap(); events.push([t, k === "right" ? c : k, r]); }
+        t += gap(); events.push([t, c, "r"]);
+      });
+    });
+    return (await submit(h, { ticket: tk.ticket, log: { ...pack(events), ...(v ? { v } : {}) }, claimed: { score: 26, ms: t + GOLF_NEXT } })).json<any>();
+  };
+  it("takes a slip put right by the right key alone, from a page of today", async () => {
+    const res = await round([["#", "x"]], 2);
+    expect([res.accepted, res.computed.score]).toEqual([true, 26]);
+  });
+  it("takes a right key that an older page held, and its Backspace", async () => {
+    const res = await round([["#", "x"], ["right", "x"], ["\b", "-"]]);
+    expect([res.accepted, res.computed.score]).toEqual([true, 26]);
+  });
+});
+
 /* A round of golf: every hole clean but the first, with `slips` wrong
    keys there, each taken out, played for `upTo` holes. */
 function playGolf(holes: any[], slips: number, seed = 9, upTo = 9) {

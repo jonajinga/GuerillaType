@@ -15,7 +15,7 @@
 
 Your order is a sentence, such as "Set the nap bell to soft". It is most often for a control on somebody else's panel, so type it to call it to them. To work a control on your own panel, type its name, a space, and then the setting you want.
 
-Every order begins with S, O, P, or T, and no control's name does. So your first key picks your order or one of your controls. <kbd>Backspace</kbd> lets go, and a call you let go of goes on from where it was.
+Every order begins with S, O, P, or T, and no control's name does. So your first key picks your order or one of your controls. <kbd>Backspace</kbd> takes back your last letter. <kbd>Enter</kbd> lets go, and a call you let go of goes on from where it was.
 
 ### The line in All Hands
 

@@ -186,7 +186,7 @@ export default withPlaceIcons([
     rule: "Every key is a stroke. Par is a clean typing.",
     goal: "Type nine short texts in as few strokes as you can.",
     hook: "Nine holes, each a proverb or a quote. Par is its length, and every Backspace is a stroke over.",
-    why: "It trains you to type cleanly, since every mistake has to be taken back.",
+    why: "It trains you to type cleanly, since every mistake costs a stroke.",
     modes: [
       { id: "short", key: "golf-short", label: "Short", line: "Nine proverbs, from a dictionary of proverbs printed in 1880." },
       { id: "long", key: "golf-long", label: "Long", line: "Nine quotes from the site's list, each a line or two." },

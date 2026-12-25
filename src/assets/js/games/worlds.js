@@ -98,6 +98,7 @@ export default {
       },
       afterKey() { api.nextKey(game.want()); },
       backspace() {},
+      unslip() { s.bad = false; paint(); },
       enter() { if (s.done && looked > 0.4) leave(); return "handled"; },
       paintLine() {},
       /* The lines take their room first, and the sky what is left. */

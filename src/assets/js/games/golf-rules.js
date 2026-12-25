@@ -4,8 +4,9 @@
    A round is nine holes. A hole is a short text, and its par is its
    number of characters: the keys a clean typing takes. Every right key
    is a stroke, and so is every Backspace. A wrong key is typed in red
-   and the cursor waits until Backspace takes it out, so each mistake is
-   one stroke over par. A hole scores points, as some golf scoring
+   and the cursor waits: Backspace takes it out, or the right key goes
+   on, and either way the mistake is one stroke over par. Backspaces for
+   the wrong keys pressed after it take out nothing and cost nothing. A hole scores points, as some golf scoring
    does, so a higher score is better: 3 at par, 2 one over, 1 two over, and
    none for more.
 
@@ -96,13 +97,16 @@ export function wordStart(text, pos) {
    over), or MARK, logged as each hole after the first begins, NEXT_MS
    after the last one ended.
 
+   held: a log from a page of the old rule, where nothing but Backspace
+   took a wrong key out (log-rules.js).
+
    -> { points, holes, strokes, over, rights, wrongs, ms, flags } */
 export const MARK = "\u0001";
 export const MARK_SLACK_MS = 120;
 
-export function replayGolf({ holes, events }) {
+export function replayGolf({ holes, events, held = false }) {
   const flags = [];
-  let h = 0, text = [...String((holes[0] || {}).text || "")], pos = 0, err = null, strokes = 0;
+  let h = 0, text = [...String((holes[0] || {}).text || "")], pos = 0, err = null, strokes = 0, slips = 0;
   let between = false, finishAt = 0, last = 0, points = 0, played = 0, rights = 0, wrongs = 0, overSum = 0, strokeSum = 0;
   if (!holes.length) return { points: 0, holes: 0, strokes: 0, over: 0, rights: 0, wrongs: 0, ms: 0, flags: ["no_round"] };
   const done = () => between && h >= holes.length - 1;
@@ -113,7 +117,7 @@ export function replayGolf({ holes, events }) {
       if (!between || done() || t < finishAt + NEXT_MS - 2 || t > finishAt + NEXT_MS + MARK_SLACK_MS) { flags.push("bad_mark"); break; }
       h++;
       text = [...String(holes[h].text)];
-      pos = 0; err = null; strokes = 0; between = false;
+      pos = 0; err = null; strokes = 0; slips = 0; between = false;
       continue;
     }
     if (between) {
@@ -123,14 +127,17 @@ export function replayGolf({ holes, events }) {
     if (k === "\n") continue;
     if (k === "\b" || k === "\u007f") {
       const word = k === "\u007f";
+      if (err === null && slips > 0 && !held) { slips--; continue; }
       if (err === null && pos === 0) continue;
-      if (err !== null) { err = null; if (word) pos = wordStart(text.join(""), pos); }
+      if (err !== null) { err = null; slips = word ? 0 : slips - 1; if (word) pos = wordStart(text.join(""), pos); }
       else pos = word ? wordStart(text.join(""), pos) : pos - 1;
       strokes++;
       continue;
     }
-    if (err !== null) { wrongs++; continue; }
+    if (err !== null && held) { wrongs++; continue; }
     if (typesAs(k, text[pos], true)) {
+      if (err !== null) { err = null; strokes++; }
+      slips = 0;
       pos++; strokes++; rights++;
       if (pos >= text.length) {
         const over = Math.max(0, strokes - text.length);
@@ -140,7 +147,8 @@ export function replayGolf({ holes, events }) {
       }
       continue;
     }
-    err = k; wrongs++;
+    if (err === null) err = k;
+    slips++; wrongs++;
   }
   return { points, holes: played, strokes: strokeSum, over: overSum, rights, wrongs, ms: last, flags };
 }

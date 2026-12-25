@@ -46,7 +46,7 @@ export const LINES = {
     full: "The next order comes when a waiting call closes.",
     toCall: "Type this to call it to the crew.",
     toWork: "Type the name, a space, then the setting.",
-    first: "The first letter picks your order or a control. Backspace lets go.",
+    first: "The first letter picks your order or a control. Enter lets go.",
   },
   rest: { made: "Leg made: {}" },
   end: {
