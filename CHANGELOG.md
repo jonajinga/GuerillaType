@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## A picture at an address of its own (2026-12-25)
+
+- Release 3 of `plans/avatar-engine.md`, its first half: `GET /u/:handle/picture.svg` on the account service answers with the picture a public profile shows, with what it wears, as one SVG. It is the first thing drawn by the one call (`lib/og/look.js`), and the tests hold it to the byte against what the site draws.
+- Who is shown is exactly who `GET /u/:handle` shows: an account whose public profile is on. A profile that is off, a handle that is nobody's, a choice of No picture, and a picture that is a background or a cover all answer 404, and cannot be told apart. What is worn shows only while Show what I wear is on and the account holds the thing. A child's place has no account, so nothing of one is here.
+- A picture in an `<img>` cannot follow the site's theme, so it is drawn on its own paper disc in the light theme's ink, or the dark one's with `?theme=dark`; `?size=` from 16 to 512. A country flag is left out, since its cloth is a file an `<img>` may not load.
+- The answer carries a tag made from the look. An address that names it (`?v=`) may be kept for a year; any other for five minutes. Cloudflare keeps no copy at its edge, so a profile turned off stops being answered at once.
+- Three queries at most and no migration. The service's bundle grew from 2,437 to 2,553 KiB compressed, since it now carries the drawings of worn things; the ceiling is 2,800.
+- No page links to it yet, so there is no public entry, and the privacy page is as it was: the picture is the one the public profile already shows, under the same switch. Whether the privacy page should name the address is put to the owner.
+- Not in this release: a PNG, which a link preview needs. Drawing one for each request is beyond the free plan. What can be had: the 630 heads drawn once at build time, without what is worn. That is put to the coordinating session before it is built.
+
 ## One record of a look, one order of layers, one call (2026-12-25)
 
 - Release 2 of `plans/avatar-engine.md`, its first half. Nothing a visitor sees, and no pinned drawing moves.
