@@ -5,7 +5,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 ## Release tba: three small things in races (2026-12-25)
 
 - From the look at releases 976 to 978. A visitor's Race now still drew its list of seats for 0.17 to 0.44 s before the text: `live/solo-race.js` gives a start three seconds on, the countdown itself, so the room's rule (a start that is due) did not apply; a visitor's race now never draws the list (`nowLobby` in `pages/live-run.js`), and `live` holds it.
-- On the Race page the heading Online now stood 0 px under The daily race's card, since it is drawn into a holder of its own; it has the room the other headings have.
+- On the Race page the headings Online now and Races to watch stood 0 px under the card above them: only the code's field left room under itself. Each list now does, 16 px, at both widths.
 - In a result on a phone the place number of a recording's row stood about 14 px lower than the picture beside it, between the row's two lines; it stands on the first line, centered on the picture.
 
 ## Release 983: a room starts by itself (2026-12-25)
