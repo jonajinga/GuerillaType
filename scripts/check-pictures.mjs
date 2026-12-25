@@ -314,7 +314,7 @@ console.log("\nT. The tabs (release 259)");
 {
   const njk = read("src/you-picture.njk");
   const list = /<div class="[^"]*picture-tabs[^"]*" role="tablist" aria-label="([^"]+)"/.exec(njk);
-  chk(!!list && (njk.match(/role="tablist"/g) || []).length === 1, "one tablist, named", list && list[1]);
+  chk(!!list && (njk.match(/picture-tabs[^"]*" role="tablist"/g) || []).length === 1 && (njk.match(/role="tablist"/g) || []).length === 2, "one tablist on the page, named, and one in the build's sheet", list && list[1]);
   const block = njk.slice(njk.indexOf('role="tablist"'), njk.indexOf("</div>", njk.indexOf('role="tablist"')));
   const tabs = [...block.matchAll(/\{ id: "([a-z]+)", name: "([^"]+)", also: "([^"]*)" \}/g)].map((m) => ({ id: m[1], name: m[2], also: m[3] }));
   chk(JSON.stringify(tabs.map((t) => t.name)) === JSON.stringify(["Character", "Face", "Bandana", "More"]), "four tabs in the editor's order: Character, Face, Bandana and More", tabs.map((t) => t.name).join(", "));
@@ -329,7 +329,7 @@ console.log("\nT. The tabs (release 259)");
   chk(njk.indexOf("data-picture-preview") < njk.indexOf('role="tablist"'), "the preview stands above the tabs");
   const early = (/<script>(\(function\(\)\{try\{var tabs=[\s\S]*?)<\/script>/.exec(njk) || [])[1] || "";
   chk(/location\.hash/.test(early) && /try\{k=localStorage\.getItem\("tt:picture-tab"\)/.test(early) && early.indexOf("location.hash") < early.indexOf("localStorage"), "the early script opens the #anchor's tab first, then the kept one, reading storage in a try");
-  chk(njk.indexOf("(function(){try{var tabs=") > njk.lastIndexOf('role="tabpanel"'), "and it comes after the last panel, so the panels it shows are there to show");
+  chk(njk.indexOf("(function(){try{var tabs=") > njk.lastIndexOf('role="tabpanel" id="picture-panel-'), "and it comes after the last panel, so the panels it shows are there to show");
   chk(tabs.find((t) => t.id === "who").also.split(" ").includes("build") && ["cut", "gear"].every((w) => tabs.find((t) => t.id === "more").also.split(" ").includes(w)), "#build opens Character, and #cut and #gear open More");
   const boot = read("src/assets/js/pages/picture-boot.js");
   chk(["ArrowRight", "ArrowLeft", "Home", "End"].every((k) => boot.includes(`"${k}"`)) && /addEventListener\("hashchange"/.test(boot), "the script answers the arrow keys, Home, End and a later hash");
@@ -418,8 +418,47 @@ if (BASE) {
   await page.waitForTimeout(300);
   chk(await bodyPref() === "b1:ridge:kkkkk:ink:-:-:ready" && await pref() === "m:head:grin:teal", "a build is kept at once beside the picture, whose own id does not change", String(await bodyPref()));
   chk(await page.locator('[data-picture-body] svg[data-build="ridge"]').count() === 1 && await page.locator("#build-sheet[open]").count() === 1 && (await page.locator("[data-build-name]").textContent()).trim() === "Ridge", "the body in the preview changes at once, the sheet stays open, and the row names the build");
+  /* The rest of the body (release 2 of plans/gorilla-body.md): its shape and
+     its look, made in the same sheet, each kept as it is chosen. */
+  const sheetTabs = () => page.evaluate(() => ({ names: [...document.querySelectorAll("#build-sheet [role=tab]")].map((t) => t.textContent.trim()), shown: [...document.querySelectorAll("#build-sheet [role=tabpanel]")].filter((x) => !x.hidden).map((x) => x.id), stops: [...document.querySelectorAll("#build-sheet [role=tab]")].filter((t) => t.tabIndex === 0).length }));
+  let st = await sheetTabs();
+  chk(st.names.join(",") === "Build,Shape,Look" && st.shown.join(",") === "build-panel-build" && st.stops === 1, "the sheet has three tabs, Build, Shape and Look, with one Tab stop and one panel shown", JSON.stringify(st));
+  await page.locator('[data-build-tab="build"]').focus(); await page.keyboard.press("ArrowRight");
+  st = await sheetTabs();
+  chk(st.shown.join(",") === "build-panel-shape" && await page.evaluate(() => document.activeElement && document.activeElement.dataset.buildTab) === "shape", "Right moves to Shape, with the focus", JSON.stringify(st));
+  const seen = (sel) => page.evaluate((q) => { const el = document.querySelector(q); return !!el && !el.hidden; }, sel);
+  chk(await page.locator("#build-panel-shape input[type=range][data-body-shape]").count() === 5 && await seen('[data-body-own="saddle"]') && !(await seen('[data-body-own="hair"]')) && await seen("[data-body-hair]"), "Shape has five sliders, each with its name, and on the gorilla the silver back and the hair");
+  chk(await page.evaluate(() => [...document.querySelectorAll("#build-panel-shape input[type=range]")].every((r) => r.labels && r.labels[0] && r.labels[0].textContent.trim())), "every slider is named by its label");
+  const before = await page.locator("[data-build-large]").innerHTML();
+  await page.locator("#body-shape-belly").evaluate((r) => { r.value = "9"; r.dispatchEvent(new Event("input", { bubbles: true })); });
+  chk(await bodyPref() === "b1:ridge:kkkkk:ink:-:-:ready" && before !== await page.locator("[data-build-large]").innerHTML(), "a slider being moved draws the body and is not yet kept", String(await bodyPref()));
+  await page.locator("#body-shape-belly").dispatchEvent("change");
+  await page.locator("label:has(#body-saddle-broad)").click(); await page.locator("label:has(#body-hair-shaggy)").click();
+  await page.waitForTimeout(200);
+  chk(await bodyPref() === "b2:ridge:kktkk:ink:-:shaggy:broad:ready", "let go, it is kept, with the silver back and the hair", String(await bodyPref()));
+  await page.locator('[data-build-tab="look"]').click();
+  chk(await page.locator("#build-panel-look input[name=body-coat]").count() === 9 && await page.locator("#build-panel-look input[name=body-second]").count() === 9 && await page.locator("#build-panel-look input[name=body-stance]").count() === 4 && await page.evaluate(() => [...document.querySelectorAll("#build-panel-look input[name=body-coat],#build-panel-look input[name=body-second]")].every((r) => r.getAttribute("aria-label"))), "Look has the plain coat and eight more, a second color or none, and four stances, every color named");
+  await page.locator("label:has(#body-coat-moss)").click(); await page.locator("label:has(#body-second-sand)").click(); await page.locator("label:has(#body-stance-proud)").click();
+  await page.waitForTimeout(300);
+  chk(await bodyPref() === "b2:ridge:kktkk:moss:sand:shaggy:broad:proud" && await pref() === "m:head:grin:teal", "a coat, a second color and a stance are kept at once, and the picture's own id does not change", String(await bodyPref()));
+  chk(await page.locator('[data-picture-body] svg[data-coat="moss"][data-stance="proud"]').count() === 1 && await page.locator('[data-build-large] svg[data-coat="moss"]').count() === 1, "the body in the preview and in the sheet wear the coat and take the stance");
+  {
+    const dot = () => page.evaluate(() => getComputedStyle(document.querySelector("#body-coat-moss + .build-coat")).backgroundColor);
+    const light = await dot(), fur = () => page.evaluate(() => { const el = document.querySelector('[data-picture-body] svg [data-part="trunk"]'); return el ? getComputedStyle(el).fill : ""; }), furLight = await fur();
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await page.waitForTimeout(500);
+    chk(light !== await dot() && furLight && furLight !== await fur(), "in a dark theme the coat is its paler fur, on the dot and on the body, drawn again as the theme changes", `${light} ${await dot()} ${furLight} ${await fur()}`);
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+    await page.waitForTimeout(300);
+  }
   await page.locator("#build-sheet [data-closes]").click();
   await page.waitForTimeout(200);
+  /* An orangutan keeps its own hair: the length to choose, and no coat. */
+  await page.locator("#picture-who-orangutan").check();
+  await page.waitForTimeout(300);
+  chk(!(await seen("[data-body-coats]")) && await seen('[data-body-own="hair"]') && !(await seen('[data-body-own="saddle"]')) && !(await seen("[data-body-hair]")), "on an orangutan the sheet has the hair's length and neither a coat nor a silver back");
+  await page.locator("#picture-who-gorilla").check();
+  await page.waitForTimeout(300);
   await openTab("more");
   await page.locator("#picture-none").click();
   await page.waitForTimeout(200);
@@ -434,11 +473,11 @@ if (BASE) {
     await tp.evaluate(() => { try { localStorage.removeItem("tt:picture-tab"); } catch {} });
     await tp.reload({ waitUntil: "networkidle" });
     const state = () => tp.evaluate(() => {
-      const tabs = [...document.querySelectorAll('[role="tablist"] [role="tab"]')];
-      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+      const tabs = [...document.querySelectorAll('.picture-tabs[role="tablist"] [role="tab"]')];
+      const panels = [...document.querySelectorAll('[role="tabpanel"][id^="picture-panel-"]')];
       const shown = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
       return {
-        lists: document.querySelectorAll('[role="tablist"]').length,
+        lists: document.querySelectorAll('.picture-tabs[role="tablist"]').length,
         names: tabs.map((t) => t.textContent.trim()),
         selected: tabs.filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent.trim()),
         stops: tabs.filter((t) => t.tabIndex === 0).map((t) => t.textContent.trim()),
@@ -505,7 +544,7 @@ if (BASE) {
         n++;
         if (el.closest('[role="tabpanel"][hidden]')) hiddenPanel++;
       }
-      const tabs = document.querySelectorAll('[role="tab"]').length;
+      const tabs = document.querySelectorAll('.picture-tabs [role="tab"]').length;
       const panel = [...document.querySelector('[role="tabpanel"]:not([hidden])').querySelectorAll('a[href],button:not([hidden]),input')].filter((el) => (el.labels && el.labels[0] ? el.labels[0] : el).getClientRects().length).length;
       return { n, hiddenPanel, tabs, panel };
     });
