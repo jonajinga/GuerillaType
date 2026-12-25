@@ -93,6 +93,7 @@ const DESCRIBE = {
   "PUT /me/flag": "Sets the country flag shown beside the codename, or clears it.",
   "PUT /me/rank": "Folds the rank a browser has kept into the account's.",
   "GET /u/:handle": "A public profile by handle: summary, badges, rank and more. 404 unless the profile is on. Cached for a minute.",
+  "GET /u/:handle/picture.svg": "The picture a public profile shows, with what it wears, as one SVG (`?theme=dark`, `?size=16` to `512`). 404 unless the profile is on and its picture is a drawing. Its tag (`X-Picture-Tag`) in `?v=` lets it be kept for a year; otherwise five minutes.",
   "GET /honors/me": "The seasonal honors the account has earned, and whether they show publicly.",
   "PUT /honors/public": "Turns the public display of honors on or off.",
   "GET /ribbons/rarity": "How many people hold each ribbon.",
