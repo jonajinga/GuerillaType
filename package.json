@@ -146,6 +146,7 @@
     "art-pins": "node scripts/check-art-pins.mjs",
     "person-look": "node scripts/check-person-look.mjs",
     "definitions": "node scripts/check-definitions.mjs",
+    "palette": "node scripts/check-palette.mjs",
     "picture-address": "node scripts/check-picture-address.mjs",
     "pictures": "node scripts/check-pictures.mjs",
     "ranks": "node scripts/check-ranks.mjs",
