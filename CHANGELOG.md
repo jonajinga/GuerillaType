@@ -13,6 +13,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each letter carries the time of its touch. Touches a stalled page held back were timed as if typed at once.
 - The typing page asks for the keyboard only when a run is tapped on it (`putKeys` in `keyboards/touch-choice.js`), so a computer's test never loads it.
 - A real keyboard's first key puts the site's keys away, which in a round had the whole stage drawn again: a race stood still for 1.6 s on a phone slowed four times. In a game they now go at the next pause or round (`still` in `engine/virtual-keyboard.js`). The gate `race-road` found it.
+- In Keep the Fire the three cards of a rest are set tighter at 360 px and under, where the third was cut off with a keyboard up. In Typing Golf the picture of the last hole stays inside its card when the stage is wide and short.
 - Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
 
 ## Release 969: the note over the calls, never over their words (2026-12-25)
