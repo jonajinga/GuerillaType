@@ -1949,6 +1949,8 @@ async function browserHalf() {
           const facts = await apiCall(pN, "GET", `/live/race/${mk.code}`);
           chk(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(mk.code || "") && !mk.sheet && facts.body.kind === "group" && facts.body.cap === 8 && mk.line === "The race starts when a second racer sits.", "one press on Make a race makes a group race of eight seats and lands in its room, with no sheet between", JSON.stringify({ mk, facts: facts.body }));
           chk(mk.link.endsWith(`/d/${mk.code}`) && mk.filled.length === 1 && /-(copy|share-btn)$/.test(mk.filled[0]) && (mk.clip === null ? true : mk.clip.endsWith(`/d/${mk.code}`) && mk.note === "Link copied."), "its link is in the room, the invite is the one filled button, and where the browser lets a page copy, the link is copied and the room says so", JSON.stringify(mk));
+          await pN.waitForTimeout(1500);
+          chk(!(await pN.$("#tt-lr-ask")) && !!(await pN.$("#tt-lr-words")), "a maker with no friend has no Ask friends, and has Words", "");
           chk((await fits(pN, "#tt-lr")).length === 0, "and the room fits at 390 px", (await fits(pN, "#tt-lr")).join(", "));
           await ctxN.close();
           /* Race now without an account (RR7): the Race page's one button,
@@ -2085,6 +2087,33 @@ async function browserHalf() {
   } catch (e) {
     chk(false, "the two browsers ran to the end", e && e.stack ? e.stack.split("\n").slice(0, 4).join(" | ") : String(e));
   } finally {
+    /* The room has what the sheet had (release tba): its maker asks a
+       friend from it, and sets its length, and nothing a person could do
+       before is lost. A is B's friend. */
+    console.log("  In the room: Ask friends, and Words");
+    await pA.goto(BASE + "/race/", { waitUntil: "load" });
+    await pA.waitForSelector("#race-make:not([hidden]):not([disabled])", { timeout: 15000 });
+    await Promise.all([pA.waitForURL(/\/practice\/\?live=/, { timeout: 20000 }), pA.click("#race-make")]);
+    const roomCode = new URL(pA.url()).searchParams.get("live");
+    await pA.waitForSelector("#tt-lr-words", { timeout: 20000 });
+    await pA.selectOption("#tt-lr-words", "50");
+    await pA.waitForFunction(() => (document.getElementById("tt-lr-title") || {}).textContent === "50 words", null, { timeout: 10000 }).catch(() => {});
+    const afterWords = await pA.evaluate(() => ({ title: document.getElementById("tt-lr-title").textContent, sel: document.getElementById("tt-lr-words").value, label: document.querySelector('label[for="tt-lr-words"] .glist__label').textContent }));
+    chk(afterWords.title === "50 words" && afterWords.sel === "50" && afterWords.label === "Words", "the maker sets the race's length in the room, under This race, and the room's title follows", JSON.stringify(afterWords));
+    await pA.waitForSelector("#tt-lr-ask", { timeout: 15000 });
+    await pA.click("#tt-lr-ask");
+    await pA.waitForSelector(`#ask-friends[open] [data-handle="${b.handle}"]`, { timeout: 15000 });
+    const sheetA = await pA.evaluate(() => ({ title: document.getElementById("ask-friends-title").textContent, rows: document.querySelectorAll("#ask-friends-list > li").length, typed: !!document.querySelector("#ask-friends input, #ask-friends textarea") }));
+    await pA.click(`#ask-friends [data-handle="${b.handle}"]`);
+    await pA.waitForFunction((h) => document.getElementById("ask-friends-status").textContent === `${h} has been asked.`, b.handle, { timeout: 15000 }).catch(() => {});
+    chk(sheetA.title === "Ask friends" && sheetA.rows >= 1 && !sheetA.typed && (await pA.$eval("#ask-friends-status", (e) => e.textContent)) === `${b.handle} has been asked.`, "Ask friends, under the invite, lists the maker's friends with nothing to type, and a press asks one", JSON.stringify(sheetA));
+    await pA.keyboard.press("Escape");
+    await pB.goto(BASE + "/you/inbox/", { waitUntil: "load" });
+    await pB.waitForSelector('#inbox-list [data-kind="live_duel"]', { timeout: 20000 });
+    await pB.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((x) => x.click()));
+    const asked = await pB.$$eval('#inbox-list [data-kind="live_duel"]', (lis) => lis.map((li) => ({ text: li.querySelector(".inbox__line").textContent, join: (li.querySelector('[data-action="join"]') || {}).href || "" })));
+    chk(asked.some((n) => n.text === `${a.handle} asks you to race now.` && n.join.endsWith(`/practice/?live=${roomCode}`)), "the friend gets the notice the sheet sent, with Join to this room", JSON.stringify(asked.slice(0, 3)));
+    chk((await fits(pA, "#tt-lr")).length === 0, "and the room, with Ask friends and Words, fits at 390 px", (await fits(pA, "#tt-lr")).join(", "));
     await ctxA.close();
     await ctxB.close();
     await browser.close();
