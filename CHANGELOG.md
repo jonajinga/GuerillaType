@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The rules of color, in the data (2026-12-25)
+
+- Release 4 of `plans/avatar-engine.md`, its first step. Nothing a visitor sees, and nothing is offered because of it yet.
+- `lib/og/palette.js`: the rules a color must keep are data, and one small set of functions measures any color against them in both themes. For a bandana: it stands 2.5 to 1 or more from the theme's ink, light and dark (the figure `pictures` already held); it does not run together with a coat's fur (1.25 to 1 at least); and, for a color beyond the free palette, it comes no nearer than a seen difference of 10 to a color kept for one use (the rank's brass, the coin's brass, the beret's red and gold, the orangutans' hair), and no nearer than 12 to another color offered. A color that breaks a rule is faulted with a sentence that says why.
+- What the rules find today: the eight free bandanas all keep the rule against ink, and no two are alike (the nearest pair, red and orange, are 27.6 apart). Five pairs of bandana and coat run together, and a person can choose them now: gold on Walnut and on Copper in the dark theme, and red, blue, and purple on Sand in the light. Nothing is taken away; `palette` keeps the list, so a change to a coat or a bandana shows. Every coat is left with five bandanas or more that stand clear of it.
+- A board of sixteen candidate colors, each measured, is on the owner's private page with four questions: the colors and their names, the price, which part takes color first, and what to do about the five pairs. No color becomes an item before the owner's yes.
+- The rule of December 1 in CLAUDE.md and `art/STANDARD.md` ("any color a person chooses") is not reworded here. The plan rewords it in the release that ships colors.
+
 ## Release 994: a finished run never reads 900,000 wpm (2026-12-25)
 
 - Seen once in the live gate, on three pages at once: each page's own row read 900,000.00 wpm at the end of a race, and no result came. The coordinating session took it for a clock read wrongly. It was two things, neither a clock.
