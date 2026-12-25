@@ -17,12 +17,16 @@ import polar from "../../../src/assets/js/games/scenery/places/polar.js";
 import storm from "../../../src/assets/js/games/scenery/places/storm.js";
 import jupiter from "../../../src/assets/js/games/scenery/places/jupiter.js";
 import rings from "../../../src/assets/js/games/scenery/places/rings.js";
-const PLACES = { square, rooftops, castle, harbor, lanterns, fair, village, endless, moon, mars, arches, reef, polar, storm, jupiter, rings };
-let SHELVES = [["Towns", ["square", "rooftops", "castle"]], ["Water", ["harbor", "lanterns", "endless", "reef", "storm"]], ["Hills and mountains", ["fair", "village", "arches", "polar"]], ["Other worlds", ["moon", "mars", "jupiter", "rings"]]];
-/* Counted for flashes (December 24, 2026): the first ten whole, the six new ones in twelve shows. */
+import volcano from "../../../src/assets/js/games/scenery/places/volcano.js";
+import terraces from "../../../src/assets/js/games/scenery/places/terraces.js";
+import jungle from "../../../src/assets/js/games/scenery/places/jungle.js";
+import neptune from "../../../src/assets/js/games/scenery/places/neptune.js";
+import comet from "../../../src/assets/js/games/scenery/places/comet.js";
+import nebula from "../../../src/assets/js/games/scenery/places/nebula.js";
+const PLACES = { square, rooftops, castle, harbor, lanterns, fair, village, endless, moon, mars, arches, reef, polar, storm, jupiter, rings, volcano, terraces, jungle, neptune, comet, nebula };
+let SHELVES = [["Towns", ["square", "rooftops", "castle"]], ["Water", ["harbor", "lanterns", "endless", "reef", "storm", "volcano"]], ["Hills and mountains", ["fair", "village", "arches", "polar", "terraces", "jungle"]], ["Other worlds", ["moon", "mars", "jupiter", "rings", "neptune", "comet", "nebula"]]];
 const NEW = true; if (!NEW) for (const v of SHELVES) v[1] = v[1].filter((i) => ["square", "harbor", "fair", "endless"].includes(i));
 const OPENING = { square: "clock", harbor: "sailboat", fair: "big-wheel", endless: "milky-way" };
-import { createScenery } from "../../../src/assets/js/games/scenery/engine.js";
 import { mulberry32 } from "../../../src/assets/js/util/rng.js";
 const GROUPS = Object.freeze([["round", "Round"], ["rings", "Rings"], ["falling", "Falling"], ["trees", "Trees"], ["turning", "Turning"], ["breaking", "Breaking"], ["sparkling", "Sparkling"], ["pictures", "Pictures"], ["town", "Town square's own"], ["harbor", "Harbor's own"], ["fair", "Hill fair's own"], ["endless", "Endless's own"], ["ground", "From the ground"], ["stars", "Constellations"]]);
 const $ = (id) => document.getElementById(id), box = $("sky");
@@ -119,11 +123,11 @@ const stopPass = () => { clearInterval(passing); passing = 0; $("pass").textCont
 $("pass").onclick = () => { if (passing) { stopPass(); return; } const P = PLACES.endless.passes; pass = 0; const next = () => { const p = P[pass++ % P.length]; go({ place: "endless", weather: "clear", ...p }); say(`${p.hour[0].toUpperCase() + p.hour.slice(1)}, ${p.season}${p.weather ? ", " + p.weather : ""}.`); one(["willow", "harlequin", "crossette", "peony"][pass % 4]); }; next(); passing = setInterval(next, 6500); $("pass").textContent = "Stop passing"; };
 $("named").onclick = () => { named = !named; $("named").setAttribute("aria-pressed", String(named)); one("sky-gorilla"); };
 $("setpiece").onclick = () => one("set-piece");
-if (NEW) for (const id of ["arches", "reef", "polar", "storm", "jupiter", "rings"]) { const f = document.createElement("figure"); f.className = "one"; const c = document.createElement("canvas"), v = document.createElement("canvas"); c.width = v.width = 1240; c.height = v.height = 620; const q = createScenery(PLACES[id], { w: 1240, h: 620, dpr: 1, hour: "night" }), x = c.getContext("2d"); q.sky(x); for (let i = 0; i < 2; i++) q.draw(v.getContext("2d"), 3, 0.03, { under: [c, c] }); x.drawImage(v, 0, 0); f.append(c); f.insertAdjacentHTML("beforeend", `<figcaption>${PLACES[id].name} <button>Go there</button></figcaption>`); f.querySelector("button").onclick = () => { visit(id); $("box").scrollIntoView({ block: "start" }); }; f.querySelector("button").setAttribute("aria-label", `Go to ${PLACES[id].name}`); $("new").append(f); }
+$("tocomet").onclick = () => { visit("comet"); $("box").scrollIntoView({ block: "start" }); };
 $("sound").onclick = () => { sound = !sound; if (!sound) hush(); $("sound").setAttribute("aria-pressed", String(sound)); };
 $("less").onclick = () => { reduced = !reduced; hush(); $("less").setAttribute("aria-pressed", String(reduced)); build(); one(last || "peony"); };
 $("less").setAttribute("aria-pressed", String(reduced));
 $("full").onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : $("box").requestFullscreen && $("box").requestFullscreen(); if (p && p.catch) p.catch(() => say("This window does not allow full screen.")); };
 new ResizeObserver(() => { if (stage && box.clientWidth && (stage.size.w !== box.clientWidth || stage.size.h !== box.clientHeight)) stage.resize(box.clientWidth, box.clientHeight); }).observe(box);
-build(); setLine(); alive(); $("book").textContent = `0 of ${SHELLS.length} seen`; $("count").textContent = String(SHELLS.length); $("many").textContent = NEW ? "sixteen" : "four";
+build(); setLine(); alive(); $("book").textContent = `0 of ${SHELLS.length} seen`; $("count").textContent = String(SHELLS.length); $("many").textContent = NEW ? "twenty-two" : "four";
 window.__fw = { one, word: (v, c = 1) => { chain = c; sendWord(v, c % 5 === 0); }, place: (v) => document.querySelector(`[data-place="${v}"]`).click(), finale: () => $("finale").click(), get stage() { return stage; }, SHELLS };

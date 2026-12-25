@@ -642,7 +642,7 @@ if (B && built && !QON) {
       await p.locator('[data-buy-q="kind-tree"]').click();
       await p.locator("#item-sheet [data-act='buy']").click();
       await p.waitForTimeout(150);
-      chk(/^Bought: Treehouse village\./.test(await p.locator("#depot-status").textContent()), "buy the Treehouse village in the Shop", await p.locator("#depot-status").textContent());
+      chk(/^Bought Treehouse village\./.test(await p.locator("#depot-status").textContent()), "buy the Treehouse village in the Shop", await p.locator("#depot-status").textContent());
       await p.goto(`${B}/you/room/`, { waitUntil: "load" });
       await p.waitForSelector(".quarters-room__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Tree hut", "the Hut becomes the Tree hut, every step kept");
@@ -680,7 +680,7 @@ if (B && built && !QON) {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
-    chk(after === before - 50 && /^Bought: bamboo shelf\. It is in Your items\.$/.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo").count() === 0, "buying the Bamboo shelf spends 50, and it leaves the shelf for Your items", `${before} ${after}`);
+    chk(after === before - 50 && /^Bought bamboo shelf\. It is in Your items\.$/.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo").count() === 0, "buying the Bamboo shelf spends 50, and it leaves the shelf for Your items", `${before} ${after}`);
     /* Place it from Your cache's sheet: Place in your quarters, then Move and Put away. */
     await p.goto(`${B}/you/items/#q-shelf-bamboo`, { waitUntil: "load" });
     await p.waitForSelector('[data-thing="shelf-bamboo"]', { timeout: 10000 });

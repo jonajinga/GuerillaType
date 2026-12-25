@@ -28,10 +28,10 @@
         there is no footer. In forced colors the picture goes.
      H. A child's place shows no link it may not have (with accounts).
      I. What is a person's own (foot/mine.js, foot/mates.js): the keyboard
-        in use, the medal and the beret they wear, their flag, and two
+        in use, their own character in what it wears, their flag, and two
         friends whose pictures the browser already holds, for this account
         alone. Somebody new sees none of it and loads none of it. A child's
-        place has no friends, flag, or beret there. The service is asked for nothing.
+        place has no friends and no flag on the pole. The service is asked for nothing.
 
    Usage: npm run build, serve _site, then
      BASE_URL=http://127.0.0.1:8765 npm run footer
@@ -360,13 +360,31 @@ console.log("\nI. what is a person's own");
     m.updateActive((p) => { p.preferences = { ...p.preferences, ...prefs }; p.depot = { ...(p.depot || {}), bought: { "flag-cc-fr": { at: "2026-10-01T00:00:00.000Z" } } }; return p; });
     if (mates) { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { handle: "TestHeron1" } })); sessionStorage.setItem("gt:foot-mates", JSON.stringify({ me: mates, pics: ["m:head:grin:teal:chimpanzee", "m:head:calm:red"] })); }
   }, [prefs, mates]); x.asked.length = 0; await x.p.reload({ waitUntil: "load" }); await down(x.p); await x.p.waitForFunction(() => document.querySelector(".foot-camp .board svg"), null, { timeout: 8000 }).catch(() => {}); };
-  const has = (p) => p.evaluate(() => { const c = document.querySelector(".foot-camp"), n = (s) => c.querySelectorAll(s).length; return { board: n(".board svg"), medal: n(".medal"), flag: n(".own-flag"), beret: /#b8282e/.test(c.querySelector(".him").innerHTML), mates: n(".mate") }; });
+  const has = (p) => p.evaluate(() => { const c = document.querySelector(".foot-camp"), n = (s) => c.querySelectorAll(s).length; return { board: n(".board svg"), medal: n(".medal"), flag: n(".own-flag"), him: n(".foot-him.own"), gear: [...c.querySelectorAll(".him [data-gear]")].map((e) => e.dataset.gear).sort().join(), eyes: n(".him .eye"), ends: n(".end1 path") > 0 && n(".end2 path") > 0, mates: n(".mate") }; });
   const none = await open("/about/", {}); await down(none.p);
   const bare = await has(none.p);
-  chk(!bare.board && !bare.medal && !bare.flag && !bare.beret && !bare.mates && !none.asked.some((u) => /mine\.js/.test(u)), "somebody new has a whole camp, and nothing more is loaded for them", bare);
+  chk(!bare.board && !bare.medal && !bare.flag && !bare.him && bare.eyes > 0 && !bare.mates && !none.asked.some((u) => /mine\.js/.test(u)), "somebody new has a whole camp, and nothing more is loaded for them", bare);
   await give(none, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "");
   const own = await has(none.p);
-  chk(own.board === 1 && own.medal === 1 && own.flag === (accounts ? 1 : 0) && own.beret && own.mates === 0, "their keyboard is on the crate, and he wears their beret, by their medal and, with accounts, under their flag", own);
+  /* The flag flies on the pole with accounts, and on him without. */
+  chk(own.board === 1 && own.flag === (accounts ? 1 : 0) && own.gear === `${accounts ? "" : "flag-cc-fr,"}head-beret-owner,neck-medal-star` && !own.medal && own.mates === 0, "their keyboard is on the crate, and the gorilla wears what their picture wears, each thing in one place", own);
+  chk(own.eyes > 0 && own.ends, "his eyes can blink, and the bandana's two ends can move", own);
+  /* Every character, by its own drawing, in a patterned bandana and a frame, which stays on the round picture. */
+  const who = [];
+  for (const [id, w, fur] of [["m:head:grin:teal:orangutan", "orangutan", "#B0521F"], ["m:head:calm:red:orangutan-pads", "pads", "#B0521F"], ["m:head:proud:own:chimpanzee", "chimpanzee", "var(--ink)"], ["m:head:original:pink:female", "female", "var(--ink)"], ["m:head:original:gold:female-tuft", "tuft", "var(--ink)"], ["m:whole:sleepy:blue", "gorilla", "var(--ink)"]]) {
+    await give(none, { picture: id, outfit: ["band-hearts", "head-cap", "frame-gold"] }, "");
+    const at = await has(none.p), skin = await none.p.evaluate(() => [document.querySelector('.foot-him [data-part="body"]').getAttribute("fill"), [...document.querySelectorAll('.foot-him [clip-path],.foot-him [fill^="url("]')].flatMap((e) => [e.getAttribute("clip-path"), e.getAttribute("fill")]).filter((v) => /^url/.test(v || "")).every((v) => document.getElementById(v.slice(5, -1)))]);
+    if (!(at.him === 1 && at.gear === "head-cap" && at.eyes > 0 && at.ends && skin[0] === fur && skin[1])) who.push([w, at, skin]);
+  }
+  chk(!who.length, "every character sits there in its own fur, with a hat, a patterned bandana, and no frame", who);
+  const looks = () => none.p.evaluate(() => document.querySelector(".him .face").innerHTML), rested = await looks();
+  await none.p.evaluate(() => document.querySelector(".foot-log").scrollIntoView({ block: "center" })); await none.p.click(".foot-log");
+  await none.p.keyboard.type(await none.p.evaluate(() => [...document.querySelectorAll(".foot-log__line i")].map((e) => e.textContent).join("").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')));
+  await none.p.waitForTimeout(400); const winks = await looks(); await none.p.waitForTimeout(1900);
+  chk(winks !== rested && (await looks()) === rested, "it winks when the line is typed, and has its own face again after");
+  await give(none, { picture: "", outfit: ["head-cap"] }, ""); const no = await has(none.p);
+  chk(!no.him && no.eyes > 0 && !no.gear, "somebody who chose no picture has the plain gorilla", no);
+  await give(none, { picture: "m:head:grin:teal", outfit: ["head-beret-owner"] }, "");
   await give(none, {}, "SomebodyElse2"); chk((await has(none.p)).mates === 0, "friends kept for another account do not show", await has(none.p));
   await give(none, {}, "TestHeron1"); const sat = await has(none.p);
   chk(sat.mates === (accounts ? 2 : 0), accounts ? "two friends who show their pictures sit at the fire" : "without accounts nobody else sits at the fire", sat);
@@ -378,7 +396,7 @@ console.log("\nI. what is a person's own");
   if (await kid.p.$("html[data-child]")) {
     await give(kid, { outfit: ["head-beret-owner", "neck-medal-star", "flag-cc-fr"], quarters: { places: { keyboard: "keyboard-form-75" } } }, "TestHeron1");
     const k = await has(kid.p);
-    chk(k.board === 1 && k.medal === 1 && !k.mates && !k.flag && !k.beret, "a child's place has a keyboard and a medal, and no friends, flag, or beret", k);
+    chk(k.board === 1 && k.him === 1 && /head-beret-owner,neck-medal-star$/.test(k.gear) && !k.mates && !k.flag, "a child's place has their keyboard and their own character in what it wears, and no friends and no flag on the pole", k);
   } else if (accounts) chk(false, "a child's place opens About");
   await kid.done();
 }

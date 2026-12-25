@@ -28,7 +28,10 @@
   {{ you.title("Your picture", "You", "/menu/you/") }}
 
   <figure class="picture-page__preview">
-    <span class="disc picture-page__big" data-picture-preview aria-hidden="true"></span>
+    {#- The whole body beside the picture (plans/gorilla-body.md; the
+        owner, December 25, 2026): the picture is what a list shows, the
+        body what stands where there is room. -#}
+    <span class="picture-page__both"><span class="picture-page__body" data-picture-body aria-hidden="true"></span><span class="disc picture-page__big" data-picture-preview aria-hidden="true"></span></span>
     <figcaption class="picture-page__name" id="picture-name" aria-live="polite">None</figcaption>
   </figure>
 
@@ -43,10 +46,10 @@
       changed later. -#}
   <div class="seg picture-tabs" role="tablist" aria-label="Parts of your picture" data-picture-choices>
     {%- for t in [
-      { id: "who", name: "Character", also: "character cut" },
+      { id: "who", name: "Character", also: "character build body" },
       { id: "face", name: "Face", also: "" },
       { id: "bandana", name: "Bandana", also: "band" },
-      { id: "more", name: "More", also: "background picture cover gear" }
+      { id: "more", name: "More", also: "cut background picture cover gear" }
     ] %}
     <button type="button" class="seg__opt picture-tabs__tab" role="tab" id="picture-tab-{{ t.id }}" aria-controls="picture-panel-{{ t.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-picture-tab="{{ t.id }}"{% if t.also %} data-also="{{ t.also }}"{% endif %}>{{ t.name }}</button>
     {%- endfor %}
@@ -65,16 +68,19 @@
       </div>
     </fieldset>
 
-    {#- Only the gorilla has the whole mark: for another character,
-        pages/picture-boot.js hides the cut. -#}
-    <fieldset class="picture-page__set" data-picture-choices data-picture-cuts>
-      <legend class="glist__title">Cut</legend>
-      <div class="seg seg--full picture-page__cuts">
-        {%- for c in pictureChoices.cuts %}
-        <label class="seg__opt"><input type="radio" name="picture-cut" value="{{ c.id }}" id="picture-cut-{{ c.id }}"><span>{{ c.name }}</span></label>
-        {%- endfor %}
+    {#- The build of the body (plans/gorilla-body.md; the owner, December
+        25, 2026): one row, with the body chosen drawn beside its name,
+        that opens the sheet where a body is made. More than three choices
+        open from one control (notes/working-method.md). -#}
+    <div class="glist picture-page__build">
+      <div class="glist__rows">
+        <button type="button" class="glist__row" id="picture-build" data-opens="build-sheet" aria-haspopup="dialog">
+          <span class="glist__label">Build</span>
+          <span class="glist__value picture-page__built"><span class="picture-page__built-pic" data-build-now aria-hidden="true"></span><span data-build-name>{{ pictureChoices.builds[0].name }}</span></span>
+          <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+        </button>
       </div>
-    </fieldset>
+    </div>
   </div>
 
   <div class="picture-page__panel" role="tabpanel" id="picture-panel-face" aria-labelledby="picture-tab-face" data-picture-choices hidden>
@@ -106,6 +112,17 @@
   </div>
 
   <div class="picture-page__panel glist" role="tabpanel" id="picture-panel-more" aria-labelledby="picture-tab-more" data-picture-choices hidden>
+    {#- Only the gorilla has the whole mark: for another character,
+        pages/picture-boot.js hides the cut. It moved here from Character
+        when the build took its place there (release 968). -#}
+    <fieldset class="picture-page__set" data-picture-choices data-picture-cuts>
+      <legend class="glist__title">Cut</legend>
+      <div class="seg seg--full picture-page__cuts">
+        {%- for c in pictureChoices.cuts %}
+        <label class="seg__opt"><input type="radio" name="picture-cut" value="{{ c.id }}" id="picture-cut-{{ c.id }}"><span>{{ c.name }}</span></label>
+        {%- endfor %}
+      </div>
+    </fieldset>
     <div class="glist__rows">
       <button type="button" class="glist__row" id="picture-other" data-opens="picture-sheet" aria-haspopup="dialog">
         <span class="glist__label">A picture or a book cover</span>
@@ -129,6 +146,122 @@
   <p class="glist__footnote picture-page__note">
     {%- if site.accounts.enabled %}Friends always see it, and runs you share carry it.{% else %}Runs you share carry it.{% endif -%}
   </p>
+
+  {#- The sheet where a body is made (plans/gorilla-body.md): six builds
+      now, each a large body in your own character, face, and bandana,
+      at one scale with the feet on one line. A press shows on the body
+      at its head and in the preview at once, and the sheet stays open,
+      so that several can be tried. -#}
+  <dialog class="sheet dialog build-sheet" id="build-sheet" aria-labelledby="build-sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <div class="sheet__head dialog__head">
+      <h2 class="sheet__title dialog__title" id="build-sheet-title" tabindex="-1">Build</h2>
+      <button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+    </div>
+    <div class="sheet__body build-sheet__body">
+      <div class="build-sheet__now" data-build-large aria-hidden="true"></div>
+      <div class="build-sheet__make">
+        {#- The whole body is made here, a part at a time: its build, its
+            shape, and its look. pages/picture-boot.js wires the tabs as it
+            wires the page's own. -#}
+        <div class="seg seg--full build-sheet__tabs" role="tablist" aria-labelledby="build-sheet-title">
+          {%- for t in [{ id: "build", name: "Build" }, { id: "shape", name: "Shape" }, { id: "look", name: "Look" }] %}
+          <button type="button" class="seg__opt" role="tab" id="build-tab-{{ t.id }}" aria-controls="build-panel-{{ t.id }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-build-tab="{{ t.id }}">{{ t.name }}</button>
+          {%- endfor %}
+        </div>
+        <div class="build-sheet__panel" role="tabpanel" id="build-panel-build" aria-labelledby="build-tab-build">
+          <fieldset class="picture-page__set build-sheet__set">
+            <legend class="visually-hidden">Build</legend>
+            <div class="build-sheet__tiles">
+              {%- for b in pictureChoices.builds %}
+              <label class="picture-build">
+                <input type="radio" name="picture-build" value="{{ b.id }}" id="picture-build-{{ b.id }}">
+                <span class="picture-build__pic" data-build="{{ b.id }}" aria-hidden="true"></span>
+                <span class="picture-build__name">{{ b.name }}</span>
+              </label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+        </div>
+        <div class="build-sheet__panel" role="tabpanel" id="build-panel-shape" aria-labelledby="build-tab-shape" hidden>
+          <div class="build-sheet__sliders">
+            {%- for s in pictureChoices.sliders %}
+            <label class="build-slider" for="body-shape-{{ s.id }}"><span class="build-slider__name">{{ s.name }}</span><input type="range" id="body-shape-{{ s.id }}" min="-10" max="10" step="1" value="0" data-body-shape="{{ s.id }}"></label>
+            {%- endfor %}
+          </div>
+          {#- A kind's own choice shows only on that kind: the silver back on
+              the gorilla, the length of the hair on an orangutan. -#}
+          <fieldset class="picture-page__set" data-body-own="saddle" hidden>
+            <legend class="glist__title">Silver back</legend>
+            <div class="seg seg--full">
+              {%- for o in [{ id: "", name: "None" }, { id: "saddle", name: "Narrow" }, { id: "broad", name: "Wide" }] %}
+              <label class="seg__opt"><input type="radio" name="body-saddle" value="{{ o.id }}" id="body-saddle-{{ o.id or 'none' }}"><span>{{ o.name }}</span></label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="picture-page__set" data-body-own="hair" hidden>
+            <legend class="glist__title">Hair</legend>
+            <div class="seg seg--full">
+              {%- for o in [{ id: "short", name: "Short" }, { id: "", name: "Long" }, { id: "longest", name: "Longest" }] %}
+              <label class="seg__opt"><input type="radio" name="body-length" value="{{ o.id }}" id="body-length-{{ o.id or 'long' }}"><span>{{ o.name }}</span></label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="picture-page__set" data-body-hair>
+            <legend class="glist__title">Hair</legend>
+            <div class="seg seg--full">
+              {%- for o in [{ id: "short", name: "Short" }, { id: "", name: "Plain" }, { id: "shaggy", name: "Shaggy" }] %}
+              <label class="seg__opt"><input type="radio" name="body-hair" value="{{ o.id }}" id="body-hair-{{ o.id or 'plain' }}"><span>{{ o.name }}</span></label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+        </div>
+        <div class="build-sheet__panel" role="tabpanel" id="build-panel-look" aria-labelledby="build-tab-look" hidden>
+          {#- A coat is two furs of one hue, one for a light ground and one
+              for a dark; the dot shows the one this theme has. An orangutan
+              keeps its own hair, so it has no coat to choose. -#}
+          <fieldset class="picture-page__set" data-body-coats>
+            <legend class="glist__title">Coat</legend>
+            <div class="picture-page__tiles picture-page__tiles--bands">
+              <label class="picture-swatch">
+                <input type="radio" name="body-coat" value="ink" id="body-coat-ink" aria-label="Plain">
+                <span class="picture-swatch__dot"></span>
+              </label>
+              {%- for c in pictureChoices.coats %}
+              <label class="picture-swatch">
+                <input type="radio" name="body-coat" value="{{ c.id }}" id="body-coat-{{ c.id }}" aria-label="{{ c.name }}">
+                <span class="picture-swatch__dot build-coat" style="--coat-light:{{ c.light }};--coat-dark:{{ c.dark }}"></span>
+              </label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="picture-page__set">
+            <legend class="glist__title">Second color</legend>
+            <div class="picture-page__tiles picture-page__tiles--bands">
+              <label class="picture-swatch">
+                <input type="radio" name="body-second" value="" id="body-second-none" aria-label="None">
+                <span class="picture-swatch__dot build-coat build-coat--none"></span>
+              </label>
+              {%- for c in pictureChoices.coats %}
+              <label class="picture-swatch">
+                <input type="radio" name="body-second" value="{{ c.id }}" id="body-second-{{ c.id }}" aria-label="{{ c.name }}">
+                <span class="picture-swatch__dot build-coat" style="--coat-light:{{ c.light }};--coat-dark:{{ c.dark }}"></span>
+              </label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="picture-page__set">
+            <legend class="glist__title">Stance</legend>
+            <div class="seg seg--full build-sheet__stances">
+              {%- for t in pictureChoices.stances %}
+              <label class="seg__opt"><input type="radio" name="body-stance" value="{{ t.id }}" id="body-stance-{{ t.id }}"><span>{{ t.name }}</span></label>
+              {%- endfor %}
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   {#- One level down: every background picture and book cover, as the
       background picker in Settings draws them (background-picker.js). -#}

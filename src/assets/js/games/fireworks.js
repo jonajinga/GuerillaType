@@ -31,7 +31,7 @@ import { createShow } from "./fireworks-show.js";
 import { SETS, OWN, LOW, LINE_PIECES, OUR_FIGURES, shellFor, lineFor } from "./fireworks-shells.js";
 import { shellSvg } from "./fireworks-shapes.js";
 import { PLACES, FINALE_WORDS } from "./fireworks-lines.js";
-import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow } from "./fireworks-rules.js";
+import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow, called } from "./fireworks-rules.js";
 import { PACE } from "./pace.js";
 import { keptOf } from "./kept.js";
 import { lastedText } from "./lasted.js";
@@ -39,8 +39,6 @@ import { ruleText } from "../util/speed-unit.js";
 import { getActive } from "../profiles.js";
 import { reducedMotion } from "../util/motion.js";
 
-/* A place in a sentence: "the harbor", "the Moon", "Mars". */
-const called = (name) => (name === "Mars" ? name : name.startsWith("The ") ? `the ${name.slice(4)}` : `the ${name.toLowerCase()}`);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const times = (m) => `x${Math.round(m * 10) / 10}`;
@@ -53,6 +51,7 @@ const ART = {
   harbor: () => import("./scenery/places/harbor.js"), lanterns: () => import("./scenery/places/lanterns.js"), bend: () => import("./scenery/places/endless.js"),
   fair: () => import("./scenery/places/fair.js"), village: () => import("./scenery/places/village.js"), moon: () => import("./scenery/places/moon.js"), mars: () => import("./scenery/places/mars.js"),
   arches: () => import("./scenery/places/arches.js"), reef: () => import("./scenery/places/reef.js"), polar: () => import("./scenery/places/polar.js"), storm: () => import("./scenery/places/storm.js"), jupiter: () => import("./scenery/places/jupiter.js"), rings: () => import("./scenery/places/rings.js"),
+  volcano: () => import("./scenery/places/volcano.js"), terraces: () => import("./scenery/places/terraces.js"), jungle: () => import("./scenery/places/jungle.js"), neptune: () => import("./scenery/places/neptune.js"), comet: () => import("./scenery/places/comet.js"), nebula: () => import("./scenery/places/nebula.js"),
 };
 const drawing = async (id) => (await (ART[id] || ART.square)()).default;
 /* The end card's twelve, by their names on the stage. */
@@ -286,7 +285,7 @@ export default {
     function paint() { line.toggleAttribute("data-bad", s.err !== null); paintText(); paintHeld(); api.hud("score", fmt(s.score)); }
     function nextKey() {
       const w = s.words[s.wi];
-      api.nextKey(!w || s.phase === "rest" || s.err !== null ? null : s.gap ? " " : w.text[s.ci]);
+      api.nextKey(!w || s.phase === "rest" ? null : s.gap ? " " : w.text[s.ci]);
     }
     function setOff() { if (!endless && s.phase === "close") game.closeIn(0); else if (game.setOff()) paint(); }
 
@@ -319,13 +318,14 @@ export default {
         if (w && s.phase === "acts") { if (s.ci === 0) wordAt = s.t; else if (s.ci === w.text.length - 1) fast = w.letters > 3 && w.letters / 5 / (Math.max(0.05, s.t - wordAt) / 60) > s.P.pace * 1.34; }
         const res = game.key(ch);
         if (res === "ignore") return "ignore";
-        if (res === "bad" && !saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
+        if (res === "bad" && !saidErr) { saidErr = true; api.say("Wrong key."); }
         api.streak(s.chain);
         paint();
         return res;
       },
       afterKey() { nextKey(); },
-      backspace() { if (game.backspace()) { paint(); nextKey(); } },
+      backspace() {},
+      unslip() { if (game.backspace()) { paint(); nextKey(); } },
       enter() { setOff(); return "handled"; },
       paintLine() {},
       resize(w, h) { sky.resize(w, h); },

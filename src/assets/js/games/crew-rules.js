@@ -10,6 +10,7 @@
 
    Time is in seconds. Nothing here touches a page, and every draw comes
    from `rand`. A round never changes with how well it is going. */
+import { typesLetter as same } from "./letters.js";
 
 export const RULES = Object.freeze({
   START: 60,          // height at the start of a run, 0 to 100
@@ -58,7 +59,7 @@ export const RULES = Object.freeze({
 const ORDER_STARTS = "sopt";
 const keyTime = (pace) => 12 / pace;
 const letters = (text) => text.replace(/[^a-z]/gi, "").length;
-const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const near = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 /* voyage({ seats, deck, hands, solo, legs, startLeg, rand, on })
      seats    [{ pace, game }], 1 to 8; game when the game plays the seat
@@ -421,11 +422,24 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
       s.targets[seat] = { kind: "control", control: c, typed: 0, setting: -1 };
       return controlKey(seat, ch);
     }
+    /* A small letter for the capital that begins an order is a wrong key. */
+    if ((o && near(ch, o.text[0])) || s.panels[seat].some((x) => near(ch, x.name[0]))) return "bad";
     s.tally[seat].idle++;
     return "ignore";
   }
   /* A call keeps its letters; work on a control is lost. */
   function letGo(seat) { s.targets[seat] = null; }
+  /* Backspace takes back the last letter, and with none left lets go. */
+  function back(seat) {
+    const h = s.hands?.seats[seat], target = s.targets[seat];
+    if (h && !h.landed && h.left > 0) { h.typed = Math.max(0, h.typed - 1); return; }
+    if (!target) return;
+    const at = target.kind === "order" ? orderOf(seat) : target;
+    if (!at) return;
+    at.typed = Math.max(0, at.typed - 1);
+    if (target.kind === "control" && at.typed <= target.control.name.length + 1) target.setting = -1;
+    if (!at.typed) letGo(seat);
+  }
 
   function step(dt) {
     if (s.over) return;
@@ -516,5 +530,5 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     };
   }
 
-  return { state: s, key, letGo, step, view, strain, holderOf, consts: R, LEGS: legs };
+  return { state: s, key, letGo, back, step, view, strain, holderOf, said: saidOf, consts: R, LEGS: legs };
 }

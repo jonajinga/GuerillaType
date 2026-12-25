@@ -897,9 +897,40 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
 /* A phone with its keyboard up: the windows, two calls, the order and
    the panel. */
 @media (max-width:899.98px){
-  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(92px,calc(100cqh - 306px),170px)}
-  .gx-arena[data-short] .gx-crew__calls{position:static;transform:none;margin:2px 4px 0}
-  .gx-arena[data-short] .gx-crew__gauge{top:30px;bottom:4px}
+  /* The head bar lies over the sky as plates in its corners, and the
+     stage has its height: the whole ship is in sight (games/crew-scene.js,
+     frame). The place's name is told when a leg begins and is put away
+     here; the mail and the height stand in the corners, clear of her. */
+  .gx-arena[data-short]:has(.gx-crew) .gx-hud{position:absolute;z-index:3;inset:3px 4px auto;width:auto;max-width:none;margin:0;padding:0;min-height:0;border:0;align-items:flex-start;justify-content:space-between;gap:0;pointer-events:none}
+  .gx-arena[data-short]:has(.gx-crew) .gx-hud__pause{pointer-events:auto;margin:0;width:44px;height:44px;background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .gx-arena[data-short]:has(.gx-crew) .gx-stats{flex-direction:column;align-items:flex-end;gap:2px;margin:0}
+  .gx-arena[data-short]:has(.gx-crew) .gx-stat{min-width:0;padding:1px 6px;border-radius:var(--radius);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .gx-arena[data-short]:has(.gx-crew) .gx-stat__value{font-size:.8125rem;line-height:1.25}
+  .gx-arena[data-short]:has(.gx-crew) .gx-stat__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  /* The sky gives up height before the machines do. What stands under
+     the stage has a room that never changes: a band for two calls, the
+     order with a line for its state, and two rows of machines (--under).
+     The stage has the rest, never under 44 px, in which the ship is
+     still whole. The calls, and the calls that wait under them
+     (games/crew.js moves them here), are one list that stands on the
+     band's foot and grows upward over the stage's foot when a call takes
+     two lines or one waits; so whatever the words are, no machine moves
+     and nothing scrolls (check-crew, 9d). */
+  .gx-arena[data-short] .gx-crew__flight{--scene-h:clamp(44px,calc(100cqh - var(--under)),200px);--under:262px}
+  .gx-arena[data-short] .gx-crew__calls{position:relative;z-index:2;top:auto;left:auto;right:auto;transform:none;height:45px;margin:0 4px;justify-content:flex-end;gap:1px}
+  .gx-arena[data-short] .gx-crew__calls > *{flex:0 0 auto}
+  .gx-arena[data-short] .gx-crew__calls .gx-crew__waiting{margin:0!important;padding:0!important}
+  .gx-arena[data-short] .gx-crew__order{min-height:72px}
+  /* The note is the first line of that list (games/crew.js moves it
+     there): it stands over the calls however tall they are, takes no
+     room under the stage, and never lies over a call's words. */
+  .gx-arena[data-short] .gx-crew__calls > .gx-crew__hint{align-self:flex-start;max-width:100%;margin:0 0 1px 26px!important;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .gx-arena[data-short] .gx-crew__legname{display:none}
+  .gx-arena[data-short] .gx-crew__top{left:auto;right:4px;top:auto;bottom:4px;flex-direction:column;align-items:flex-end}
+  .gx-arena[data-short] .gx-crew__orders{flex-direction:column;gap:2px;padding:3px 8px}
+  .gx-arena[data-short] .gx-crew__pips{max-width:24px}
+  .gx-arena[data-short] .gx-crew__more{position:absolute;z-index:2;left:36px;top:calc(var(--scene-h) - 22px);align-self:auto}
+  .gx-arena[data-short] .gx-crew__gauge{top:52px;bottom:4px}
   .gx-arena[data-short] .gx-crew__line{gap:1px}
   .gx-arena[data-short] .gx-crew__call{min-height:20px}
   .gx-arena[data-short] .gx-crew__call.is-empty{display:none}
@@ -923,6 +954,25 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew .ctl{--stage:42px;--col:64px;min-height:0;padding:1px 4px 2px;gap:0}
   .gx-arena[data-short] .gx-crew .ctl-sets{font-size:.75rem;line-height:1.2}
   .gx-arena[data-short] .gx-crew .ctl-name{font-size:.875rem;line-height:1.2;min-height:0;padding:0 8px;letter-spacing:-.01em}
+  .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.8125rem;padding:0 2px}
+  /* Narrow phones with five or six machines: three stand in a row, so
+     their names are a little smaller, to keep to one line, and where
+     three settings stand under a machine each has the column's third:
+     the arrow of the one wanted stands over its word and takes no
+     width. */
+  @container (max-width:379.98px){
+    .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-name{font-size:.75rem;letter-spacing:-.02em;padding:0}
+  }
+  .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-under .ctl-sets[data-n="3"] .ctl-set{position:relative;gap:0;letter-spacing:-.01em}
+  .gx-arena[data-short] .gx-crew__panel:is([data-n="5"],[data-n="6"]) .ctl-under .ctl-sets[data-n="3"] .ctl-arrow{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:7px;height:7px}
+  /* When the list has no room for the note over it, the note steps aside
+     (games/crew.js): it is advice, and the calls are the game. */
+  .gx-arena[data-short] .gx-crew__calls.is-crowded > .gx-crew__hint{display:none}
+  /* A stage too low for the plates one under another (games/crew.js sets
+     data-low): the height stands beside the pause, and the mail beside
+     the leg and the score. The ship is small there and stands between. */
+  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__gauge{left:52px;top:3px;bottom:3px}
+  .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__top{top:3px;bottom:auto;right:58px}
   .gx-arena[data-short] .gx-crew .ctl-under .ctl-art{height:calc(var(--stage) - 16px)}
   .gx-arena[data-short] .gx-crew .ctl::before,.gx-arena[data-short] .gx-crew .ctl::after{display:none}
   .gx-arena[data-short] .gx-crew .ctl-bell{width:13px;height:13px;top:1px;right:1px}

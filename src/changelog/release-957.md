@@ -2,7 +2,7 @@
 release: 957
 date: 2026-12-25
 order: 997
-title: "Sharper word games"
+title: "All Hands: the whole airship on a phone"
 labels: [games]
 ---
-- Fixed: Catch the Word, Punctuation Storm, and Ciphers are sharp on a phone.
+- Better: On a phone, the whole airship is in sight while you type.

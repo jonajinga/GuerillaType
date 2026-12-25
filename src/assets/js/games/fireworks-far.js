@@ -1,10 +1,11 @@
-/* Thirteen more places a Fireworks show can be typed in, seven of them here
-   and six in fireworks-beyond.js, in the form of
+/* Nineteen more places a Fireworks show can be typed in, seven of them here,
+   six in fireworks-beyond.js, and six in fireworks-wider.js, in the form of
    fireworks-lines.js and under its limits: three acts each, fourteen
    sentences to an act, written for the game. Loaded only when one of them is
    chosen, or for an endless show. What is said of the Moon and of Mars is true
    of them. */
 import { T as BEYOND } from "./fireworks-beyond.js";
+import { T as WIDER } from "./fireworks-wider.js";
 
 const T = {
   village: ["Snow village", [
@@ -337,4 +338,4 @@ Every hill has a taller one behind it.
 We will find out tomorrow where it ends.`],
   ]],
 };
-export const MORE_PLACES = Object.freeze(Object.entries({ ...T, ...BEYOND }).map(([id, [name, acts]]) => ({ id, name, acts: acts.map(([act, text]) => ({ name: act, lines: text.trim().split("\n") })) })));
+export const MORE_PLACES = Object.freeze(Object.entries({ ...T, ...BEYOND, ...WIDER }).map(([id, [name, acts]]) => ({ id, name, acts: acts.map(([act, text]) => ({ name: act, lines: text.trim().split("\n") })) })));

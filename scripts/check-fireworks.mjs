@@ -98,12 +98,29 @@ console.log("\n## 1. The rules");
   word(c); word(c);
   for (let i = 0; i < 60 * 12; i++) c.g.advance(1 / 60);
   chk(c.s.volley === 0 && c.log.some(([k, o]) => k === "lapse" && !o.dud), "a fuse that burns out loses the volley the same way");
+  /* In an empty sky every shell opens when and where its word sent it, however
+     heavy it counts, and at full strength; a second heavy one over it does not. */
+  { const w = 768, h = 760, u = 760, thrown = (id, group) => T.throwShell(id, { x: w / 2, y: h * 0.3, w, h, u, lift: 0.4, rand: mulberry32(9), colors: [1, 4, 3], word: "lantern" }).map((e) => ({ ...e, group }));
+    const moved = T.SHELLS.map((v) => v.id).filter((id) => { const ev = thrown(id, 1), was = JSON.stringify(ev.map((e) => [e.t, e.x, e.dim, e.faint])); T.space(ev, { w, u, most: 1.5, signs: true }); return JSON.stringify(ev.map((e) => [e.t, e.x, e.dim, e.faint])) !== was; });
+    chk(!moved.length, "every shell opens at once in an empty sky", moved.join(" "));
+    const two = [...thrown("swarm", 1), ...thrown("swarm", 2)]; T.space(two, { w, u, most: 1.5, signs: true }); const [p, q] = [1, 2].map((g) => two.find((e) => e.group === g && e.kind === "shell"));
+    chk(p.x !== q.x || q.t - p.t > 1 || q.faint, "two that turn never open in full over each other"); }
+  /* The word at the end of a line stands on a board in the middle. What a place
+     is known by (a lighthouse, a clock, a castle) is over it, never behind it:
+     no higher than 125 of the scene's units from the crowd's ground, and above
+     their heads. */
+  { const high = []; for (const [w, h] of [[320, 368], [390, 560], [1024, 640], [1440, 640], [1440, 900]]) for (const word of ["bravo", "extraordinary"]) { const u = Math.max(260, Math.min(760, Math.min(w * 1.05, h))), z = Math.max(0.5, Math.min(1.5, h / 720)), foot = h - 46 * z, b = T.throwShell("set-piece", { x: w / 2, y: h * 0.36, w, h, u, foot, at: Object.assign((x, y) => [w / 2 + x * z, h - y * z], { scale: z }), rand: mulberry32(9), colors: [1, 4, 3], word, size: 0.62 }).find((e) => e.kind === "board"), top = (foot - b.y) / z, under = (foot - b.y - b.h) / z; if (top > 125 || under < 25 || b.x < 0 || b.x + b.w > w) high.push(`${w}x${h} ${word}: ${top.toFixed(0)} to ${under.toFixed(0)}`); }
+    chk(!high.length, "the word on its board stands under what a place is known by, and over the crowd", high.join("; ")); }
   const d = plain();
-  for (const ch of d.s.words[0].text) d.g.key(ch.toUpperCase());
+  const first1 = d.s.words[0].text[0];
+  chk(first1 !== first1.toLowerCase() && d.g.key(first1.toLowerCase()) === "bad" && d.s.ci === 0, "a small letter is a wrong key for a capital", first1);
+  d.s.wrong = 0; d.s.words[0].bad = false;
+  for (const ch of d.s.words[0].text) d.g.key(ch);
   const next = d.s.words[1].text[0];
   chk(d.s.gap && d.g.key(next) === "bad" && d.s.ci === 0 && d.s.gap && !d.s.words[1].bad && d.s.volley === 1, "the next word waits for its space: a letter there is a wrong key, and spoils no word", JSON.stringify({ gap: d.s.gap, ci: d.s.ci, volley: d.s.volley }));
-  chk(d.g.key(" ") === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.g.key(" ") === "ok", "a wrong key stands, and nothing types until Backspace takes it out");
-  chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a capital counts as its letter, and a second space costs nothing");
+  chk(d.g.key(next) === "ignore" && d.s.wrong === 1 && d.g.backspace() && !d.g.backspace() && d.s.err === null, "a wrong key stands, other wrong keys cost nothing, and Backspace takes it out");
+  chk(d.g.key(next) === "bad" && d.g.key(" ") === "ok" && d.s.err === null && !d.s.gap, "the right key after a wrong one goes on");
+  chk(d.s.clean === 1 && d.g.key(" ") === "ignore" && d.g.key(next) === "ok", "a second space costs nothing");
   const l = plain(), first = l.s.line;
   while (l.s.line === first) word(l);
   chk(!l.s.gap && l.s.wi === 0 && l.g.key(" ") === "ignore" && l.g.key(l.s.words[0].text[0]) === "ok", "a new line begins with its first word, and a space before it costs nothing");
@@ -157,7 +174,7 @@ console.log("\n## 3. The shells");
 console.log("\n## 4. The sentences");
 {
   const all = L.PLACES.flatMap((p) => p.acts.flatMap((a) => a.lines));
-  chk(L.PLACES.length === 16 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "sixteen places of three acts, 14 sentences or more in each", all.length);
+  chk(L.PLACES.length === 22 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "twenty-two places of three acts, 14 sentences or more in each", all.length);
   const odd = all.filter((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52);
   chk(!odd.length, "each is five to nine words of letters and one period", odd.join(" | "));
   chk(new Set(all).size === all.length, "none comes twice");
@@ -194,7 +211,7 @@ console.log("\n## 5. The drawings and the colors");
 console.log("\n## 5b. The places, and the bests from before them");
 {
   const list = typeof GAME === "function" ? await GAME() : GAME, g = list.find((v) => v.id === "fireworks"), ids = g.places.flatMap((v) => v.list.map((p) => p.id));
-  chk(ids.length === 16 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
+  chk(ids.length === 22 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
   chk(ids.every((id) => T.OWN[id] && T.OWN[id].some((k) => T.LOW.has(k)) && T.OWN[id].every((k) => T.SHELL[k])), "each place has shells of its own, one of them on the ground");
   const m = g.modes.find((v) => v.id === "show"), old = { "fireworks-square": { highScore: 900, rounds: 4, wins: 1, bestCount: 40, topPace: 55, lastPlayedAt: "2026-12-22T10:00:00.000Z" }, "fireworks-harbor": { highScore: 2400, rounds: 2, wins: 2, bestCount: 31, topPace: 40, lastPlayedAt: "2026-12-23T10:00:00.000Z" }, "fireworks-fair": { highScore: 100, rounds: 1, lastPlayedAt: "2026-12-20T10:00:00.000Z" } };
   const was = JSON.stringify(old), a = keptOf({ gameStats: { byMode: old } }, m), b = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 1200, rounds: 3 } } } }, m), c = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 5000, rounds: 3 } } } }, m);
@@ -252,7 +269,7 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
     chk(m0.sp && !m0.red && m0.all === 1 && x.gap && x.at === 0 && x.word === w.word && m1.sp && m1.red && !y.gap && y.err === null && !m2.sp && !m2.red, "the mark stands on the space, and the word cannot be typed until the space is", JSON.stringify([m0, m1, m2]));
     /* A word of one letter, "a", is done with its one key. */
     const bad = y.word[0].toLowerCase() === "x" ? "v" : "x";
-    await p.keyboard.type(bad + y.word); const z = await snap(p), m3 = await mark();
+    await p.keyboard.type(bad + bad); const z = await snap(p), m3 = await mark();
     await p.keyboard.press("Backspace"); const m4 = await mark(); await p.keyboard.type(y.word[0]); const v = await snap(p);
     chk(z.at === 0 && z.err === bad && m3.text === bad && m3.red && m4.text === y.word[0] && !m4.red && (y.word.length > 1 ? v.at === 1 : v.gap || v.word !== y.word), "a wrong letter shows in red until Backspace takes it out", JSON.stringify([m3, m4]));
     await p.keyboard.type(y.word.slice(1));
@@ -285,8 +302,10 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   chk(e.said.some((t) => t === a.line || /^[A-Z][a-z A-Z]+\.$/.test(t)) && e.said.some((t) => /^Set off\. [\d,]+ points?\.$/.test(t)) && e.said.includes("Volley lost.") && e.said.some((t) => /finale/i.test(t)), `${place}: a screen reader hears the lines, a volley set off, one lost, and the finale`, JSON.stringify(e.said.slice(0, 5)));
   await p.click("[data-fw-replay]");
   await p.waitForTimeout(1500);
-  const again = await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas:nth-child(2)"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; });
-  chk(again > 50, `${place}: Watch it again plays the sky back`, `${again} bright pixels`);
+  /* Eight looks in two seconds: a show has quiet moments between its bursts,
+     and one look may fall in one. The light must be there, and must move. */
+  const again = []; for (let i = 0; i < 8; i++) { again.push(await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas:nth-child(2)"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; })); await p.waitForTimeout(250); }
+  chk(Math.max(...again) > 50 && new Set(again).size >= 4, `${place}: Watch it again plays the sky back`, `bright pixels: ${again.join(", ")}`);
   chk(!errors.length, `${place}: no console errors`, errors.join(" | "));
   await ctx.close();
 }));

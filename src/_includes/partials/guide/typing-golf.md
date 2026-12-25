@@ -25,7 +25,7 @@ Choose a course and press **Start**. There is no clock. A hole ends on its last 
 
 ### How Typing Golf is scored
 
-A wrong key is typed in red and struck through, and nothing more types until you press **Backspace** to take it out. So each mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again costs another.
+A wrong key is typed in red and struck through. Type the right key, or take the wrong one out with **Backspace** first: either way the mistake is one stroke over par. Taking back a right letter costs a stroke, and typing it again costs another.
 
 A hole scores 3 points at par, 2 at one over (a bogey), 1 at two over (a double bogey), and none for more. Your score is the points of the round, so 27 is a perfect card.
 

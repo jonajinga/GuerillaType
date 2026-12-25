@@ -93,15 +93,15 @@ const CSS = `
 .ghost-run__key{display:inline-block;width:2px;height:1em;vertical-align:-.15em;background:color-mix(in oklab, var(--fg-0) 35%, transparent)}
 .ghost-run__key--you{background:var(--fg-0)}
 .ghost-run .tt-stage{margin:var(--space-3) 0 0;padding:var(--space-4);background:var(--bg-1);border-radius:var(--radius);min-height:6em}
-.ghost-run__hint{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.ghost-run__hint{max-width:none;margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 .ghost-run__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
 .tt-ghost-caret{position:absolute;left:0;top:0;width:2px;height:var(--tt-gh, 1.2em);margin-top:var(--tt-gt, 0em);background:color-mix(in oklab, var(--fg-0) 35%, transparent);pointer-events:none;z-index:0;opacity:0;will-change:transform;border-radius:1px}
 .tt-ghost-caret[data-on="true"]{opacity:1}
 .tt-ghost-caret[data-wrong="true"]{background:color-mix(in oklab, var(--bad) 55%, transparent)}
-.ghost-vs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-4)}
+.ghost-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-4)}
 .ghost-vs__side{padding:var(--space-4);background:var(--bg-1);border-radius:var(--radius)}
 .ghost-vs__who{margin:0;font-size:var(--fs-200);font-weight:600;color:var(--fg-2)}
-.ghost-vs__wpm{margin:var(--space-1) 0 0;font-size:var(--fs-800);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.ghost-vs__wpm{margin:var(--space-1) 0 0;font-size:min(var(--fs-800), 7vw);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
 .ghost-vs__wpm small{font-size:var(--fs-300);font-weight:400;color:var(--fg-2);margin-left:.3rem}
 .ghost-vs__row{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200);font-variant-numeric:tabular-nums}
 .ghost-vs__side--ahead .ghost-vs__who::after{content:" · faster";color:var(--fg-0)}
@@ -114,7 +114,7 @@ const CSS = `
 .ghost-where__word--them{background:transparent;color:var(--fg-0);box-shadow:inset 0 0 0 1.5px var(--fg-1)}
 .ghost-where__legend{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-2) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
 .ghost-where__swatch{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:.3rem}
-.ghost-run__note{margin:var(--space-3) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
+.ghost-run__note{max-width:none;margin:var(--space-3) 0 0;color:var(--fg-2);font-size:var(--fs-200)}
 @media (max-width:330px){.ghost-vs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ghost-run .tt-caret{animation:none}}
 `;
@@ -203,6 +203,11 @@ export class GhostTest {
        longer kept). The test is still the same test; there is just no
        cursor to race, and the side-by-side uses the shared numbers. */
     this.hasGhost = Array.isArray(this.run.entries) && this.run.entries.length > 0;
+    /* A race is over the text, never against the clock. A timed run's text
+       is the words its typist had time for, so their cursor comes to the
+       end of it at the bell; the same bell would stop whoever is behind
+       in the middle of a word (the owner, December 25, 2026). */
+    if (this.hasGhost && this.test && TIMED.has(this.test.mode)) this.test = { ...this.test, mode: "words", seconds: 0 };
     /* The sharer's whole run, once, for the side-by-side at the end. */
     if (this.hasGhost) {
       const full = new HeadlessRun({ entries: this.run.entries, text: this.test ? this.test.target : "", prefs: this.sharerPrefs, model: this.run.model });

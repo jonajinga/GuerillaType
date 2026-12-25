@@ -27,7 +27,7 @@
    score, the best and the day's result are settled: a key of the correcting
    is told to the shell as none. One press shows the picture clear without. */
 import sounds from "./light-sounds.js";
-import { telling, fold, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
+import { telling, fold, tells, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { STORIES } from "./light-stories.js";
 import { nameOf, storyOfDay } from "./light-day.js";
 import { createSheet, sourcesOf } from "./light-sheet.js";
@@ -150,7 +150,7 @@ export default {
     function mend() { cells.forEach((c, k) => { c.className = k < fix.n ? "is-done" : k === fix.n ? "is-cur" : ""; }); line.toggleAttribute("data-bad", fix.bad); api.nextKey(fold(fix.word[fix.n] || " ")); }
     function mendKey(ch) {
       if (!fix || (ch === " " && !fix.n)) return;
-      if (fold(ch) !== fold(fix.word[fix.n])) { fix.bad = true; mend(); return; }
+      if (!tells(ch, fix.word[fix.n])) { fix.bad = true; mend(); return; }
       fix.bad = false; if (++fix.n < fix.word.length) { mend(); return; }
       const i = fix.line, all = [...slips.values()].filter((v) => v.line === i).length; left.shift(); fix = null; line.removeAttribute("data-bad");
       sheet.clear(i, 1 - left.filter((v) => v.line === i).length / all);
@@ -191,7 +191,8 @@ export default {
         paint(); return "right";
       },
       afterKey() { if (!s.done) api.nextKey(game.want()); },
-      backspace() {},
+      backspace() { if (fix && fix.bad) { fix.bad = false; mend(); } },
+      unslip() { s.bad = false; paint(); },
       enter() { if (fix) return "handled"; if (s.done && left.length && looked > QUIET_S) correct(); else leave(); return "handled"; },
       paintLine() {},
       /* The lines take their room first, and the picture what is left. */

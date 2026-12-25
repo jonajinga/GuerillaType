@@ -439,3 +439,21 @@ Commit 9cf1f366 on `task/welcome`, with `task/train-17` merged forward (cc3a808b
 - The page adds 26 words to the interface. The whole count is 68,310 against a ceiling of 66,250: the branch it stands on is already 2,034 over, from six more places in Fireworks. The ceiling is not raised here.
 
 Two departures: the village picture is lazy, so the words paint first; and the scripts are held beside `/about/` scrolled to its camp, since the camp loads on this short page.
+
+### W2 as built (December 25, 2026)
+
+Commit 415d736f on `task/welcome`. The gate `welcome` has parts L to R for it and passes 82 checks in each build.
+
+- The village is painted in a worker over the still picture, asked for only once the words are painted and the page is idle. On the slowed phone it is ready about 3.3 seconds after load. A browser with no worker keeps the still picture.
+- A key across a line's end with the rocket up, run alone: 8.9 ms at the median and 25.6 at the worst. Beside five other gates the same check passed on a second or third try, and in one run not at all, so the figure is sound and the machine's load is what it feels.
+- No flashing measured; layout shift 0; no word added. The scene's nine files are 77 KB, 30.5 KB compressed. Scripts by 8 seconds: 130 without accounts and 136 with, five over `/about/` with its camp.
+- A dark page begins at dusk and has a dusk still of its own (`scripts/make-welcome-stills.mjs`). Dark is read from the ground's lightness, so a theme a person built is right too.
+- The page comes back a tenth of a second after a line's end, since both at once took the last key over 50 ms on the slowed phone.
+- The rocket burns on over the next line if Next test is pressed early.
+
+Not proven: a real phone, Safari, Firefox, and the worker's memory.
+
+### For W4, from the owner (December 25, 2026)
+
+The owner tried the sketch's race room and said the cars just sat there: the sketch moved two markers on a line under a still painting. In the built room the two cars themselves drive, the person's by each right letter and the rival's at its steady pace, with the art and motion of the site's own Typing Race. With motion off they step at each word. The door's small picture on the first screen stays still.
+

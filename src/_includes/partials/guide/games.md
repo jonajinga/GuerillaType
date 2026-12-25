@@ -16,14 +16,14 @@ The [games page](/games/) holds the site's {{ games.length }} typing games, unde
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with its picture and name, two to a row.", "The games page on a phone." %}
+{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with a picture of its play and its name, two to a row.", "The games page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
-{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a tile for each game with its picture and name, five to a row.", "The games page on a computer." %}
+{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a tile for each game with a picture of its play and its name, four to a row.", "The games page on a computer." %}
 {% endguideTab %}
 {% endguideTabs %}
 
-Press a tile to open its game. The game's first screen has its modes as tabs, each with your best in it. The tile shows **Best** and your highest score in any mode, once you have one. [Search](/guide/search/) finds a mode by its name, such as "Ciphers, Sprint". **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
+Press a tile to open its game. Point at a tile, or on a phone bring it to the middle of the screen, and it plays a few seconds of the game without sound. With [Motion](/settings/accessibility/#pref-motion) off, it stays a picture. The game's first screen has its modes as tabs, each with your best in it. The tile shows **Best** and your highest score in any mode, once you have one. [Search](/guide/search/) finds a mode by its name, such as "Ciphers, Sprint". **Play a random game** opens one of the games at random.{% if site.accounts.enabled %} Signed in, a tile also shows your best place on the game's boards: see [Game boards](/guide/game-boards/).{% endif %}
 
 ### How a game round runs
 
@@ -49,7 +49,7 @@ The round sits under the site's header, and you type on your keyboard. <kbd>Esca
 
 ### Wrong keys, accuracy, and speed in games
 
-In every game but two, a wrong key is counted and not typed, so there is nothing to delete. In Typing Golf and Fireworks a wrong key stays until you press <kbd>Backspace</kbd>, and in Typing Golf that is the game. Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
+In every game, a wrong key is counted, and the right key after it goes on. <kbd>Backspace</kbd> after a wrong key takes out that key, never a right letter. A capital you see is typed as a capital, unless [Ignore capitalization](/settings/typing-test/#pref-ignoreCapitalization) is on.{% if site.accounts.enabled %} A round it helped goes on no board, and in a round with other people capitals always count.{% endif %} Accuracy is your right keys out of all your keys. Speed is your right keys over the time of the whole round, five keys to a word, so the time you wait for the next word counts too. In Star by Star, World by World, and Coming to Light the time ends with the story's last key. The countdown, any pause, and the rests in an endless Fireworks show do not.
 
 ### What a kept game round counts toward
 
