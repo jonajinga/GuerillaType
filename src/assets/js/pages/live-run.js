@@ -730,6 +730,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const note = el("p", "live-invite__status");
       note.id = `${P}-share-status`;
       note.setAttribute("role", "status");
+      /* Made in one press on the Race page (release tba), which copied the
+         link in that press: said here once. */
+      try { if (sessionStorage.getItem("gt-live-copied") === S.code) { S.copiedNote = true; sessionStorage.removeItem("gt-live-copied"); } } catch { /* nothing to say */ }
+      if (S.copiedNote) note.textContent = "Link copied.";
       const doCopy = async () => {
         try { await navigator.clipboard.writeText(url); note.textContent = "Link copied."; } catch { note.textContent = "The link could not be copied."; }
       };
@@ -1843,6 +1847,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   let titleWas = "", titleCall = "";
   function callBack(handle) {
     try { if (!titleCall) titleWas = document.title; titleCall = `${handle} is here to race | GuerillaType`; document.title = titleCall; } catch { /* the title stays */ }
+    /* Counted on the page, so the gate can hold that the bell is asked for
+       once for each racer who sits, and not again. */
+    try { window.__ttCalledBack = (window.__ttCalledBack || 0) + 1; } catch { /* no count */ }
     import("../engine/sounds.js").then((m) => m.playBell()).catch(() => {});
     try {
       if (typeof Notification !== "undefined" && Notification.permission === "granted" && navigator.serviceWorker) {

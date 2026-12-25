@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Make a race, in one press (2026-12-25)
+
+- The second part of making and joining in one press (plans/racing.md, RC2). Until now Make a race on the Race page opened the Duel sheet, where Anyone with the link made a race of two, and Copy link was a third press in its room.
+- One press makes the race: a group race of up to eight seats on 25 words (`makeOpenDuel`, `makeLiveGroup`, in `pages/race-page.js`), and goes to its room. The link is copied in that same press, since a browser lets a page copy only inside a press; the room says "Link copied." once. On a phone the room's Share is its one black button while the maker is alone. If the race cannot be made, the Duel sheet opens as before.
+- A group, and not a race of two, because a link sent to friends reaches more than one. It starts by itself ten seconds after the latest person sat (release 983), and is listed under Open races unless its maker turned that off, so Race now seats people in it.
+- Asking chosen friends from the Race page is given up there: the Duel sheet, with its friends' rows, is still on every results card and on a friend's row.
+- The gate now holds in a browser what release 983 pinned only in the source: the bell is asked for once when a racer sits while the page is out of view (`window.__ttCalledBack`), and no page ever asks to be allowed notices.
+- Nothing of the service changes.
+
 ## Release 983: a room starts by itself (2026-12-25)
 
 - Nobody presses Ready. Until now a race of two began when both had pressed it, and a group when its maker pressed Start after two had; a person sent to a lobby whose maker had wandered off waited for a press that never came.

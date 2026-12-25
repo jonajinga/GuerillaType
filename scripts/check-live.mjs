@@ -659,6 +659,9 @@ async function browserHalf() {
   /* The live region's sentences, kept in order on the page itself. */
   const SAID = () => {
     window.__said = [];
+    /* Whether a page ever asks to be allowed notices: it never may. */
+    window.__askedNotices = 0;
+    try { if (window.Notification) { const was = window.Notification.requestPermission; window.Notification.requestPermission = function (...a) { window.__askedNotices += 1; return was ? was.apply(this, a) : Promise.resolve("default"); }; } } catch { /* no notices in this browser */ }
     const watch = () => {
       const el = document.getElementById("tt-lr-say");
       if (!el || el.__watched) return !!el;
@@ -1188,6 +1191,8 @@ async function browserHalf() {
       chk(seen.line === awayLine(a.handle) && seen.quiet && seen.main, "with one line saying who is away, and a quiet Race now in the main row", JSON.stringify(seen));
       await pA.waitForFunction((h) => document.title === `${h} is here to race | GuerillaType`, b.handle, { timeout: 5000 }).catch(() => {});
       chk((await pA.title()) === `${b.handle} is here to race | GuerillaType`, "the hidden page's title calls its person back", await pA.title());
+      const called = await pA.evaluate(() => ({ bell: window.__ttCalledBack || 0, asked: window.__askedNotices }));
+      chk(called.bell === 1 && called.asked === 0, "the bell is asked for once, and the page never asks to be allowed notices", JSON.stringify(called));
       await sleep(7000);
       chk((await Promise.all([pA, pB].map((p) => p.evaluate(() => document.getElementById("tt-stage").hidden)))).every(Boolean), "and no race starts while that page is out of view");
       await setHidden(pA, false);
@@ -1926,6 +1931,25 @@ async function browserHalf() {
           await pN.waitForTimeout(2500);
           const after = await at();
           chk(before.length >= 2 && before.every((x, k) => x !== after[k]), "every seat's cursor moves as the replay plays, the recording's too", JSON.stringify({ before, after }));
+          /* Make a race, in one press (release tba): from the Race page
+             to a group race's room with nothing chosen first, the link
+             copied in the press where the browser allows it. */
+          console.log("  Make a race, in one press");
+          await ctxN.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+          await pN.goto(BASE + "/race/", { waitUntil: "load" });
+          await pN.waitForSelector("#race-make:not([hidden]):not([disabled])", { timeout: 15000 });
+          await Promise.all([pN.waitForURL(/\/practice\/\?live=/, { timeout: 20000 }), pN.click("#race-make")]);
+          await pN.waitForSelector("#tt-lr-start-line", { timeout: 20000 });
+          const mk = await pN.evaluate(async () => ({
+            code: new URL(location.href).searchParams.get("live"), sheet: !!document.querySelector("#duel-sheet[open]"),
+            line: document.getElementById("tt-lr-start-line").textContent, note: (document.getElementById("tt-lr-share-status") || {}).textContent || "",
+            link: (document.getElementById("tt-lr-link") || {}).textContent || "", clip: await navigator.clipboard.readText().catch(() => null),
+            filled: [...document.querySelectorAll("#tt-lr .btn--primary")].filter((x) => x.checkVisibility()).map((x) => x.id),
+          }));
+          const facts = await apiCall(pN, "GET", `/live/race/${mk.code}`);
+          chk(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(mk.code || "") && !mk.sheet && facts.body.kind === "group" && facts.body.cap === 8 && mk.line === "The race starts when a second racer sits.", "one press on Make a race makes a group race of eight seats and lands in its room, with no sheet between", JSON.stringify({ mk, facts: facts.body }));
+          chk(mk.link.endsWith(`/d/${mk.code}`) && mk.filled.length === 1 && /-(copy|share-btn)$/.test(mk.filled[0]) && (mk.clip === null ? true : mk.clip.endsWith(`/d/${mk.code}`) && mk.note === "Link copied."), "its link is in the room, the invite is the one filled button, and where the browser lets a page copy, the link is copied and the room says so", JSON.stringify(mk));
+          chk((await fits(pN, "#tt-lr")).length === 0, "and the room fits at 390 px", (await fits(pN, "#tt-lr")).join(", "));
           await ctxN.close();
           /* Race now without an account (RR7): the Race page's one button,
              a race against the recording with no lobby, a result the
