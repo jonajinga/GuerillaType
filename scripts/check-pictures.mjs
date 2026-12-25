@@ -474,38 +474,7 @@ if (BASE) {
     const ACCOUNTS = await page.evaluate(() => !!document.querySelector('meta[name="gt-api"]'));
     const link = await page.locator("#picture-link").count();
     chk(ACCOUNTS ? link === 1 && !(await page.locator("#picture-link").isVisible()) : link === 0, ACCOUNTS ? "Copy link is there for somebody signed in with a public page, and hidden here, signed out" : "without accounts there is no address, and no Copy link");
-    if (ACCOUNTS) {
-      /* Signed in, with the public page on and published from this profile:
-         the address the picture has of its own (lib/og/u-picture.js). */
-      await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
-      await page.evaluate(async () => {
-        const m = await import("/assets/js/profiles.js");
-        m.saveProfiles(m.getProfiles());
-        const id = m.getActive().id;
-        localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: "BraveOtter42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() }));
-        localStorage.setItem("tt:public-profile", JSON.stringify({ account: "u-1", on: true, profileId: id }));
-      });
-      await page.goto(BASE + "/you/picture/#more", { waitUntil: "load" });
-      await page.waitForFunction(() => { const el = document.querySelector("[data-picture-preview]"); return !!el && ("tone" in el.dataset || "pic" in el.dataset); }, null, { timeout: 15000 }).catch(() => {});
-      await openTab("more");
-      const lk = page.locator("#picture-link");
-      const shown = await lk.isVisible();
-      chk(shown && (await lk.locator(".glist__label").textContent()).trim() === "Copy link", "signed in with the public page on, Copy link is a row under More", String(shown));
-      if (shown) {
-        await lk.click();
-        await page.waitForTimeout(300);
-        const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
-        const said = (await lk.locator("[data-picture-link-said]").textContent()).trim();
-        chk(copied === BASE + "/u/BraveOtter42/picture.svg" && said === "Copied", "it copies the address of the picture, and says Copied", `${copied} | ${said}`);
-      }
-      await page.evaluate(() => localStorage.setItem("tt:public-profile", JSON.stringify({ account: "u-1", on: false, profileId: null })));
-      await page.goto(BASE + "/you/picture/#more", { waitUntil: "load" });
-      await page.waitForTimeout(800);
-      chk(!(await page.locator("#picture-link").isVisible()) && await page.locator("#picture-save").isVisible(), "with the public page off there is no address to copy, and Download stays");
-      await page.evaluate(() => { localStorage.removeItem("tt:session.v1"); localStorage.removeItem("tt:public-profile"); });
-      await page.goto(BASE + "/you/picture/", { waitUntil: "networkidle" }).catch(() => {});
-      await openTab("more");
-    }
+    /* Signed in, with the public page on, Copy link copies the address: check-you-picture holds that, with accounts. */
     await page.evaluate(async () => { (await import("/assets/js/social/my-picture.js")).setMyPicture(""); });
     await page.waitForTimeout(200);
     chk(!(await row.isVisible()), "with No picture there is nothing to download");
