@@ -42,6 +42,7 @@ html body.has-vkbd :is(.tt-focus-prompt,.welcome-hint){display:none}
    list itself lies over the name, clear, so that a phone opens its own. */
 .vkbd__layout{position:relative;display:inline-flex;align-items:center;gap:.25rem;min-height:var(--bar-h);padding:0 .5rem;border-radius:var(--radius-sm)}
 .vkbd__layout .vkbd__name{font-size:.8125rem;letter-spacing:0;color:var(--fg-1)}
+.vkbd__bar > .vkbd__name{padding:0 .5rem;font-size:.8125rem;letter-spacing:0;color:var(--fg-1)}
 .vkbd__layout .icon{width:.875rem;height:.875rem;flex:none}
 .vkbd__list{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:pointer;appearance:none;-webkit-appearance:none}
 .vkbd__layout:focus-within{outline:2px solid var(--ring,var(--fg-0));outline-offset:-2px}

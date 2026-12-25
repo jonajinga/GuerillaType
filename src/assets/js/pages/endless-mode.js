@@ -37,7 +37,7 @@
              unchanged. */
 
 import { tapKeys } from "../keyboards/touch-choice.js";
-import { unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { unmountVirtualKeyboard, highlightNextKey, syncVirtualKeyboard } from "../engine/virtual-keyboard.js";
 import { shareModeTest } from "./test-link.js";
 import { RESULT_ICONS } from "../util/results-card-view.js";
 import { bestChipHtml } from "../util/best-chip.js";
@@ -260,7 +260,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
     const board = boardOf(seq.id, rule, layoutId());
     ticket = accounts() && board ? import("../lb/seq-post.js").then((m) => m.startSeqRun(board)).catch(() => null) : null;
     paint();
-    tapped = tapKeys(el.input, seq.digits ? "0123456789." : rows.join("") + " " + stream.text.slice(0, 400));
+    tapped = tapKeys(el.input, seq.digits ? "0123456789." : rows.join("") + " " + stream.text.slice(0, 400), { locked: () => first !== null });
     if (tapped) nextKey();
     focus();
   }
@@ -283,6 +283,7 @@ export function createEndless({ resultsEl, stage, onCardShown }) {
     const now = performance.now();
     if (first === null) {
       first = now;
+      if (tapped) syncVirtualKeyboard();
       if (ghost) ghost.begin(now);
       tick = setInterval(clock, 250);
     }

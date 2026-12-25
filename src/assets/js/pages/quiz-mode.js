@@ -311,7 +311,7 @@ export function createQuizRun({ resultsEl, stage }) {
   const putAway = () => { if (tapped) unmountVirtualKeyboard(); tapped = false; };
   async function arm() {
     const mine = ++token;
-    tapped = tapKeys(el.input, "abcdefghijklmnopqrstuvwxyz0123456789 '-", { lights: "static" });
+    tapped = tapKeys(el.input, "abcdefghijklmnopqrstuvwxyz0123456789 '-", { lights: "static", locked: () => !!(run && run.log && run.log.length) });
     clearInterval(ticker);
     if (speaker) speaker.stop();
     run = null;

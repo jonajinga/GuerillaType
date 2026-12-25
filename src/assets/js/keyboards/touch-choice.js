@@ -7,7 +7,7 @@
    unless Settings says that it has a real keyboard. */
 import { isMobileLike } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
-import { writePreference } from "../util/pref-write.js";
+import { writePreference, writeSetting } from "../util/pref-write.js";
 import { tapChoice, rememberTap } from "../util/tap-choice.js";
 import { layoutFits, layoutFor, typingLayers } from "../engine/keyboard-layers.js";
 import { layoutTitle } from "../engine/layouts.js";
@@ -63,7 +63,7 @@ export function keepLook({ size, form }) {
 export function tapKeys(input, needed, more = {}) {
   const id = siteKeyboard("text") && layoutToTap(((getActive() || {}).settings || {}).layout || "qwerty", needed);
   if (!id) { if (virtualKeyboardOn()) unmountVirtualKeyboard(); return false; }
-  mountVirtualKeyboard({ input, layout: id, needed, look: touchLook(), onLook: keepLook, onClose: usePhones, ...more });
+  mountVirtualKeyboard({ input, layout: id, needed, look: touchLook(), onLook: keepLook, onClose: usePhones, onLayout: (l) => { writeSetting("layout", l); tapKeys(input, needed, more); }, ...more });
   return true;
 }
 /* What the first paint needs to draw these keys before any script of the page has
