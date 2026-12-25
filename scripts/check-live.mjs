@@ -1941,8 +1941,16 @@ async function browserHalf() {
           const door = await pG.evaluate(() => { const vis = (id) => { const e = document.getElementById(id); return !!e && e.checkVisibility(); }; return { line: document.getElementById("race-now-line").checkVisibility() && document.getElementById("race-now-line").textContent, primaries: [...document.querySelectorAll("#race-root .btn--primary")].filter((b) => b.checkVisibility()).length, make: vis("race-make"), signin: vis("race-signin"), h: Math.round(document.getElementById("race-now").getBoundingClientRect().height) }; });
           chk(door.line === "No account needed. You race recordings of real runs." && door.primaries === 1 && !door.make && door.signin && door.h >= 44, "signed out, the Race page has Race now, the only filled button, and says what it is", JSON.stringify(door));
           chk((await fits(pG, "#race-root")).length === 0, "and fits at 390 px", (await fits(pG, "#race-root")).join(", "));
+          /* A visitor's race goes straight to the text too: its list of
+             seats came and went for a fraction of a second (the look at
+             release 978). Watched from the page's first script on. */
+          await pG.addInitScript(() => { if (!/[?&]race=now/.test(location.search)) return; window.__sawSeats = false; const t = setInterval(() => { if (document.getElementById("tt-lr-seats")) window.__sawSeats = true; const st = document.getElementById("tt-stage"); if (st && !st.hidden && document.querySelectorAll("#tt-text .tt-char").length > 0) clearInterval(t); }, 20); });
           await pG.click("#race-now");
           const went = await pG.waitForURL((u) => /[?&]race=now/.test(String(u)), { timeout: 20000 }).then(() => true, () => false);
+          if (went) {
+            await pG.waitForFunction(() => { const st = document.getElementById("tt-stage"); return st && !st.hidden && document.querySelectorAll("#tt-text .tt-char").length > 0; }, null, { timeout: 30000 }).catch(() => {});
+            chk((await pG.evaluate(() => window.__sawSeats)) === false, "signed out, Race now goes from the press to the text with no list of seats between", String(await pG.evaluate(() => window.__sawSeats)));
+          }
           chk(went, "Race now, signed out, goes to the race", went ? "" : `${pG.url()} ${await pG.evaluate(() => (document.getElementById("race-now-status") || {}).textContent)}`);
           await pG.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && document.getElementById("tt-stage").dataset.liveGo, null, { timeout: 40000 });
           const mid = await pG.evaluate(() => ({ marks: document.querySelectorAll("#tt-lr-track .race-track__mark").length, carets: document.querySelectorAll(".tt-pace-caret").length }));
