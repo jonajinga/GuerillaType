@@ -17,7 +17,7 @@
         the card.
      G. The run just above (plans/competing.md, release 2): the line under
         the figures names it, "1.20 wpm from SwiftHeron.". When the answer
-        came before the card, Race stands after See the board, and R presses
+        came before the card, Race stands after See the board, and A presses
         it, which asks for that run's recording; a refusal is said on the
         card and the button can be pressed again. When the answer comes
         late the line gains the sentence, no button arrives, and nothing
@@ -189,10 +189,10 @@ const aboveRuns = [[390, 50], [320, 50], [1440, 50], [390, 4000]].map(async ([wi
     chk(acts.map((x) => x.t).join() === "Next run,Share,See the board,Race SwiftHeron" && acts.every((x, i) => !i || acts[i - 1].k < x.k), `G. ${at}, Race stands after See the board, in the order of the Tab key`, JSON.stringify(acts));
     chk(acts.every((x) => !x.cut && x.h >= 44) && !b.wide, `G. ${at}, no button is cut or under 44 px, and the page is not wider than the screen`, JSON.stringify(acts));
     if (width === 1440) {
-      await p.keyboard.press("r");
+      await p.keyboard.press("a");
       await p.waitForFunction(() => /no longer on the board/.test((document.getElementById("tt-ranked-rating") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => {});
       const after = await p.evaluate(() => ({ note: document.getElementById("tt-ranked-rating").textContent.replace(/\s+/g, " ").trim(), off: document.getElementById("tt-ranked-race").disabled }));
-      chk(p.proofs.length === 1 && p.proofs[0] === `/lb/words-50/proof/SwiftHeron?period=${encodeURIComponent(WEEK)}`, "G. R asks for the recording of that run, on the board and week the card shows", p.proofs.join());
+      chk(p.proofs.length === 1 && p.proofs[0] === `/lb/words-50/proof/SwiftHeron?period=${encodeURIComponent(WEEK)}`, "G. A asks for the recording of that run, on the board and week the card shows", p.proofs.join());
       chk(/no longer on the board/.test(after.note) && !after.off, "G. a refusal is said on the card, and Race can be pressed again", JSON.stringify(after));
     }
   }

@@ -14,7 +14,7 @@ These are the keys the site answers: the ones you use while you type, the ones t
 | `Enter` | On the results card, start the next test |
 | `Shift + Enter` | On the results card, go back to the previous text, when this visit has drawn one |
 {% if site.accounts.enabled -%}
-| `R` | On a ranked run's results card, race the run just above, when the card names one |
+| `A` | On a ranked run's results card, race the run just above, when the card names one |
 {% endif -%}
 | `Backspace` | Rewind one character |
 | `Ctrl + Backspace` | Rewind a whole word (`Alt + Backspace` works too, and `Option + Delete` or `Cmd + Delete` on a Mac) |

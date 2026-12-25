@@ -472,7 +472,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
        just above, on the same text, as a board's Race does it
        (pages/leaderboards-boot.js, openProof): practice, sent to no
        board. Only when the answer came before the card, so that no
-       button arrives late and moves the others. R presses it
+       button arrives late and moves the others. A presses it
        (shortcuts.js). */
     if (actions && known && known.above && !quiet) {
       const who = known.above;
@@ -480,7 +480,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       b.type = "button";
       b.className = "btn results__btn";
       b.id = "tt-ranked-race";
-      b.setAttribute("aria-keyshortcuts", "R");
+      b.setAttribute("aria-keyshortcuts", "A");
       b.innerHTML = `${icon("flag")}<span class="results__btn-label">Race ${htmlEscape(who.handle)}</span>`;
       b.addEventListener("click", () => { raceAbove(b, who, (said) => { if (line) line.innerHTML = noteHtml(known.rating, known.took, said); }); });
       actions.append(b);

@@ -76,7 +76,7 @@ function rows() {
   test.push({ keys: ["Enter"], desc: "The next test, on the results card" });
   test.push({ keys: ["Shift", "Enter"], desc: "Back to the previous text, on the results card" });
   /* Race (pages/ranked-run.js, release 2), where a ranked card offers it. */
-  if (document.getElementById("tt-ranked-race")) test.push({ keys: ["R"], desc: off ? "Race the run just above: turned off, so use its button" : "Race the run just above, on a ranked run's results card" });
+  if (document.getElementById("tt-ranked-race")) test.push({ keys: ["A"], desc: off ? "Race the run just above: turned off, so use its button" : "Race the run just above, on a ranked run's results card" });
   test.push({ keys: isMac ? ["⌥", "Delete"] : ["Ctrl", "Backspace"], desc: "Go back a whole word" });
   /* A long text: a book, a poem, a parable, an idiom or one of your
      texts (the owner's request of 7 November 2026). */
@@ -194,12 +194,13 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  /* A plain "r" on a ranked run's results card presses Race, the
-     recording of the run just above (pages/ranked-run.js, release 2).
+  /* A plain "a", for the run above, on a ranked run's results card
+     presses Race, the recording of that run (pages/ranked-run.js,
+     release 2). Not R, which the racing plan keeps for Race now.
      Only while that button is on the card, so never as typing; not in a
      field or over a dialog, and not with the one-key shortcuts turned
      off. */
-  if ((e.key === "r" || e.key === "R") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat
+  if ((e.key === "a" || e.key === "A") && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat
       && !editable && tag !== "SELECT" && !singleKeyOff() && !document.querySelector("dialog[open]")) {
     const raceBtn = document.getElementById("tt-ranked-race");
     if (raceBtn && raceBtn.getClientRects().length && !raceBtn.disabled) { e.preventDefault(); e.stopImmediatePropagation(); raceBtn.click(); return; }

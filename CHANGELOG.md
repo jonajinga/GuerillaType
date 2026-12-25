@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the run just above (2026-12-25)
+
+- `plans/competing.md`, release 2. A ranked run's card said the place and what the rating gained, and left the person to open the board to learn who was next.
+- The account service answers a posted run with the entry just above it on the window the card shows, this week's for a test (`lb/routes.ts`, `applyRun`, `above`): its codename and speed, by one query, never someone the person blocked, and nothing for first place. No migration.
+- The card says it in the boards' own words for a gap, "1.20 wpm from QuietOtter." (`lb/standing.js`, `aboveLine`), as a third sentence of the line under the figures, which keeps its room so that nothing moves.
+- Race stands after See the board and opens that run's recording on the same text, as a board's Race does (`/r/?race=1`): practice, sent to no board. It is there only when the answer came with the card, so no button arrives late. A refusal is said on the card and the button can be pressed again. A presses it; R is kept for the racing plan's Race now.
+- Not built: typing the same text again. A ranked text is drawn by the service each time, so that needs the quote's own board.
+- Gates: `results-ranked`, section G. Worker: one test in `lb.test.ts`.
+
 ## Release 978: Race now starts at once (2026-12-25)
 
 - Found by the walk for the racing plan: a visitor's Race now reached its first key in 3.9 s and a signed-in person's in 15.2 s. A signed-in race waited 10 s for another person (`WAIT_MS`, `live/now.ts`), then counted 5 (`COUNTDOWN_MS`), though recordings filled its seats from the start.
