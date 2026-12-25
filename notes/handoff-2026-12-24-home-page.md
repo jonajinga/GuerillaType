@@ -45,8 +45,26 @@ The owner: "Start the second pass now". Done that day (plan, section 11).
 - `src/assets/img/mark/mark.svg` does not load as an `<img>`: a comment in it holds two hyphens together (`--ink`). It is drawn inline on the site, so nothing shows the fault today. The mend belongs in `scripts/gen-mark.mjs`.
 - A sketch builder working from the Fireworks scenery found that the engine cannot light windows one at a time; the sketch lays a lit painting over a dark one.
 
+## Building, December 25, 2026
+
+The owner said to build. The welcome stands at `/welcome/`, linked from nowhere and kept from search; the front page is unchanged. The work is on `task/welcome`, in whole releases W1 to W8 (plan, 11.6), and the plan's section 12 holds each one as built.
+
+- **W1:** the first screen and a line that types at once. Live.
+- **W2:** the village wakes as the line is typed. Joined to the release branch.
+- **W3:** Learn the keys, Get faster, Read a book. Joined to the release branch.
+- **W4:** Play a game, Race a friend (Type a story without accounts), For a child. On `task/welcome`, with the key check mended; told to the coordinating session.
+- **Next:** W5, then W6 to W8 in the plan's order. Each other season's place is shown to the owner before it is built. The banner's place is W8.
+- **With the race's branch:** when it is joined, drop the welcome's four lines in `games/course/road.js` and call `rivalHome()` and `arrive()` from `pages/welcome-race-worker.js`.
+- **With the on-screen keyboard's branch:** agree how the welcome's line uses it without loading it before the first tap is answered.
+- **Pictures for the owner:** `notes/boards/home-page/index.html`, published privately; W1 to W4 are at its head.
+
+## Learned in the building
+
+- A gate that types a key every 150 ms puts every key at one point of a 60 Hz frame. Pace timed keys unevenly (`timedKeys` in `scripts/check-welcome.mjs`).
+- A background command here is stopped at about thirty minutes. The welcome's gate takes about fifteen minutes a build and runs alone, so run one build at a time.
+- Joining the release branch or main always conflicts in `CHANGELOG.md`; keep both sides.
+- A frame loop on the page's own thread costs a key its time on a slowed phone even when it draws nothing. Paint in a worker.
+
 ## Open
 
-- The second pass, after December 26, 2026, 3:00 UTC (plan, section 11).
-- Nobody has tried a sketch on a real phone, with a screen reader, or by hand.
-- The cold readers were one small model for each sketch, shown pictures.
+- Nobody has tried the built page on a real phone, in Safari or Firefox, or with a real screen reader.

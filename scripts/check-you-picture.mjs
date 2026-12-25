@@ -223,6 +223,10 @@ console.log("\nY. Your picture in the header, on a computer and on a phone");
     const stored = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.saveProfiles(m.getProfiles()); return m.getActive().id; });
     const want = defaultPicture(stored);
     await p.waitForTimeout(300);
+    /* Nobody becomes somebody else in a page already drawn: the page that
+       began with nothing stored keeps the mark's own gorilla. */
+    const kept = await youState(p, sel);
+    chk(kept.key === "p:m:head:original:own" && kept.log.length === 1 && kept.box === a.box, `${where}: the page already drawn keeps its picture when the profile is stored`, JSON.stringify(kept));
     await p.goto(B + "/menu/learn/", { waitUntil: "load" });
     await p.waitForTimeout(600);
     const a2 = await youState(p, sel);

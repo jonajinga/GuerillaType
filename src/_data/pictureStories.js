@@ -3,7 +3,7 @@
    data (src/picture-stories-data.njk). A story's shape is in
    art/stories/README.md. */
 import { STORIES } from "../../art/stories/index.mjs";
-import { countWords, draw } from "../../art/stories/shape.mjs";
+import { countWords, draw, linesOf } from "../../art/stories/shape.mjs";
 
 export default STORIES.map(({ story, scene }, i) => ({
   id: story.id,
@@ -15,6 +15,7 @@ export default STORIES.map(({ story, scene }, i) => ({
      the keys taught by then (npm run story-keys). */
   lesson: story.lesson || null,
   words: countWords(story),
+  lines: linesOf(story),
   /* What a child's page says of a picture book, by the verses done, and
      the words at each verse's end (src/child.njk). */
   wants: story.wants || null,

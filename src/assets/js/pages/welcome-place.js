@@ -1,7 +1,8 @@
 /* The village over the welcome's words: which hour it is, which windows are
-   lit, and the rocket at a line's end. It draws with the site's own scenery
-   (games/scenery/) and runs in a worker (welcome-scene-worker.js). The page
-   only says what has happened.
+   lit, and the rockets: one at a line's end, and in the room Play a game,
+   where it is night throughout, one for each word. It draws with the site's
+   own scenery (games/scenery/) and runs in a worker
+   (welcome-scene-worker.js). The page only says what has happened.
 
    One evening goes by with each line. On a light page it runs from late
    afternoon to sunset, dusk, and night. On a dark page it begins at dusk,
@@ -30,18 +31,10 @@ const NIGHT = 3, LIT_AT_DUSK = 2;
 const CHALETS = [[-250, -34, 104, 78], [-420, -44, 92, 70], [-590, -42, 108, 82], [84, -14, 98, 78], [204, -10, 84, 66], [342, -14, 110, 84], [500, -16, 92, 74], [760, -22, 108, 80], [-830, -44, 96, 76], [920, -24, 92, 72], [-1160, -42, 104, 80]];
 const ground = (x) => -58 - 8 * Math.sin(x / 170 + 1);
 const TAU = Math.PI * 2;
-/* The village's cable (places/village.js, cableCar) stops at a place in the
-   sky, 330 across and 262 up. Here it goes on from there at the slope it
-   has, 244 up for every 760 across, and out of the picture. */
-const CABLE = 1;
-function cable(g, e) {
-  g.strokeStyle = e.k(0, -160)("#39404f"); g.lineWidth = 1;
-  g.beginPath(); g.moveTo(330, -262); g.lineTo(3370, -1238); g.stroke();
-}
 
 export function createPlace({ out, fx, canvas, ready }) {
   let w = 0, h = 0, ratio = 1, z = 1, vw = 0, vh = 0, sig = "", lands = [], groups = [];
-  let share = 0, step = 0, words = 0, total = 13, done = false;
+  let share = 0, step = 0, words = 0, total = 13, done = false, night = false;
   let dark = false, still = false, paused = false, seen = true, told = false;
   /* The clock begins with the sled halfway down its slope, as it is in the still pictures. */
   let t = 5.9, last = 0, timer = 0, dirty = true, glows = [], fading = [], cross = null, lastKey = -1e9, gen = 0, slow = false, cost = 6, frames = 0;
@@ -49,6 +42,8 @@ export function createPlace({ out, fx, canvas, ready }) {
   const now = () => performance.now();
   const raf = (f) => (self.requestAnimationFrame ? self.requestAnimationFrame(f) : setTimeout(() => f(now()), 16));
   const calm = () => still || paused;
+  /* The last picture, with every lamp lit. */
+  const full = () => done || night;
   const stepAt = () => (dark ? (share >= 0.5 ? NIGHT : 2) : share >= 0.62 ? 2 : share >= 0.3 ? 1 : 0);
   /* How many of the groups of lights are lit. */
   const lit = () => words + (dark ? LIT_AT_DUSK : 0);
@@ -92,7 +87,7 @@ export function createPlace({ out, fx, canvas, ready }) {
       ...village, moon: H.moon, hours: { [H.name]: { ...H, lamps: on ? (i ? 1 : 0.85) : 0 } },
       /* The planes do not drift, so that a light stays on its window. Only
          the last picture takes the rocket's light. */
-      planes: village.planes.map((p, n) => ({ ...p, ...(n === CABLE && { live(g, e) { p.live(g, e); cable(g, e); } }), drift: 0, dark: i === NIGHT && on ? p.dark : true })),
+      planes: village.planes.map((p) => ({ ...p, drift: 0, dark: i === NIGHT && on ? p.dark : true })),
       crowd: { ...village.crowd, deep: 26 },
     }, { w: vw, h: vh, dpr: Math.min(2, out.width / vw), hour: H.name, season: "winter", reduced: still, people: w < 700 ? 6 : 16 });
     land.applied = 0;
@@ -137,7 +132,7 @@ export function createPlace({ out, fx, canvas, ready }) {
 
   /* One frame of the village, onto the canvas on the page. */
   function paint(dt) {
-    const land = done ? make(NIGHT, true) : catchUp(false);
+    const land = full() ? make(NIGHT, true) : catchUp(false);
     land.draw(ground2.getContext("2d"), t, dt, { glows, u: vh * 0.9, sharp: out.width / vw });
     let a = 1;
     if (cross) { a = Math.min(1, (now() - cross.at) / cross.ms); comp.drawImage(snap, 0, 0); }
@@ -178,16 +173,26 @@ export function createPlace({ out, fx, canvas, ready }) {
 
   /* ---- the rocket: a light that rises, and one soft burst of 36 sparks ---- */
   const SPOTS = [[0.66, 0.3], [0.3, 0.24], [0.54, 0.36]], COLORS = ["#ffcb52", "#ff9a6e", "#8fe0b4", "#a9c8ff"], RISE = 0.55, ALL = 1.6;
-  let rocket = null, count = 0, wait = 0, beat = 0;
+  /* The rockets of words typed fast wait their turn: APART is longer than a
+     rise, and leaves no more than two bursts in any second. */
+  const APART = 560;
+  let up = [], count = 0, wait = 0, beat = 0, held = 0, turnAt = 0;
   function fire() {
     if (calm() || !seen || !w) return;
     const rand = mulberry32(17 + count * 31), spot = SPOTS[count % SPOTS.length];
-    rocket = {
+    up.push({
       at: now(), x: spot[0] * w, y: spot[1] * h, r: Math.min(h * 0.3, w * 0.22), color: COLORS[count % COLORS.length], open: false,
       sparks: Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * TAU + rand() * 0.14, v = (i % 2 ? 0.7 : 1) * (0.86 + rand() * 0.2); return [Math.cos(a) * v, Math.sin(a) * v]; }),
-    };
+    });
     count++;
     if (!beat) beat = raf(fly);
+  }
+  function send() {
+    clearTimeout(wait);
+    if (!held) return;
+    const left = turnAt - now();
+    if (left <= 0) { held--; turnAt = now() + APART; fire(); }
+    wait = setTimeout(send, Math.max(1, turnAt - now()));
   }
   function burst(b, age) {
     const far = 1 - (1 - Math.min(age / 0.85, 1)) ** 2.6, fade = Math.max(0, 1 - (age / 1.05) ** 2), fall = age * age * b.r * 0.22, wide = b.r * 1.3;
@@ -203,9 +208,13 @@ export function createPlace({ out, fx, canvas, ready }) {
   }
   function fly() {
     beat = 0;
-    const k = fx.width / w, b = rocket, age = b ? (now() - b.at) / 1000 : ALL;
+    const k = fx.width / w, n = now();
     fg.setTransform(k, 0, 0, k, 0, 0); fg.clearRect(0, 0, w, h);
-    if (age >= ALL) { rocket = null; return; }
+    up = up.filter((b) => n - b.at < ALL * 1000);
+    for (const b of up) climb(b, (n - b.at) / 1000);
+    if (up.length) beat = raf(fly);
+  }
+  function climb(b, age) {
     if (age < RISE) {
       const e = 1 - (1 - age / RISE) ** 2, y = h * 0.74 - (h * 0.74 - b.y) * e, x = b.x - (1 - e) * 12, tail = fg.createLinearGradient(x, y, x, y + 34);
       tail.addColorStop(0, "#ffe2a0"); tail.addColorStop(1, "rgba(255,210,130,0)");
@@ -213,12 +222,11 @@ export function createPlace({ out, fx, canvas, ready }) {
       fg.fillStyle = "#fff6da"; fg.beginPath(); fg.arc(x, y, 2.4, 0, TAU); fg.fill();
     } else {
       /* The village takes its light, as it does a shell's in the games. */
-      if (!b.open) { b.open = true; if (done) glows.push({ at: t, x: b.x / z, y: b.y / z, r: b.r / z, rgb: [255, 203, 82], k: 0.45 }); }
+      if (!b.open) { b.open = true; if (full()) glows.push({ at: t, x: b.x / z, y: b.y / z, r: b.r / z, rgb: [255, 203, 82], k: 0.45 }); }
       burst(b, age - RISE);
     }
-    beat = raf(fly);
   }
-  function wipe() { clearTimeout(wait); rocket = null; glows = []; fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, fx.width, fx.height); }
+  function wipe() { clearTimeout(wait); up = []; held = 0; glows = []; fg.setTransform(1, 0, 0, 1, 0, 0); fg.clearRect(0, 0, fx.width, fx.height); }
 
   /* The other hours are painted ahead, one at a time, between keys. */
   function ahead() {
@@ -254,7 +262,7 @@ export function createPlace({ out, fx, canvas, ready }) {
     dark(v) {
       if (v === dark) return;
       if (w) turn(500);
-      dark = v; if (!done) step = stepAt();
+      dark = v; if (!full()) step = stepAt();
       group(); allOut();
       if (w) { ahead(); change(); }
     },
@@ -283,6 +291,18 @@ export function createPlace({ out, fx, canvas, ready }) {
       done = false; words = 0; share = 0; step = stepAt();
       /* A rocket still up burns out over the new line. */
       glows = []; allOut(); change();
+    },
+    /* The room Play a game: night, from its opening until it is left. */
+    night(v) {
+      if (v === night) return;
+      if (w) turn(700);
+      night = v; step = v ? NIGHT : stepAt();
+      if (w) { wipe(); change(); }
+    },
+    /* A word is typed there. */
+    rocket() {
+      if (calm() || !seen || !w) return;
+      lastKey = now(); held++; send();
     },
     pause(v) { paused = v; last = 0; if (v) { cross = null; wipe(); } change(); },
     seen(v) { if (v === seen) return; seen = v; last = 0; if (v) { if (w) ahead(); change(); } else { cross = null; wipe(); } },
