@@ -86,7 +86,7 @@ export async function openShot(browser, base, shot, size, theme) {
   const vp = s.viewport;
   return {
     ctx, page, top,
-    fp: () => fingerprint(page, shot.frame, top),
+    fp: () => fingerprint(page, shot.frame, top, !!shot.long),
     png,
   };
 }

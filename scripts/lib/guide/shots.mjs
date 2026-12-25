@@ -67,7 +67,7 @@ export const SHOTS = [
   { name: "quotes", url: "/quotes/", sizes: ["phone", "computer"], scale: { phone: 1.6 } },
   { name: "idioms", url: "/idioms/", sizes: ["phone", "computer"] },
   { name: "parables", url: "/parables/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
-  { name: "poetry", url: "/poetry/", sizes: ["phone", "computer"] },
+  { name: "poetry", url: "/poetry/", sizes: ["phone", "computer"], long: true },
   { name: "songs", url: "/songs/", sizes: ["phone", "computer"] },
   { name: "rhymes", url: "/rhymes/", sizes: ["phone", "computer"] },
   { name: "self-talk", url: "/self-talk/", sizes: ["phone", "computer"], scale: { phone: 1.5, computer: 1.5 } },

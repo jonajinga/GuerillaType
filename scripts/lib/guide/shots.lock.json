@@ -11045,7 +11045,7 @@
     "sha": "e36af99f977943f87c8eafdce0d2e42924344ba55fbf356d5cf014a970943e3f",
     "fp": {
       "off": {
-        "hash": "390f8bbf9234e015ad7367c3a849d3f4ac85332b670b08a848a53065131ae40f",
+        "hash": "d269df6c0b3db8e082da5364a1392013c472f7e5576cdfe107529ee309260c9c",
         "n": 55,
         "texts": [
           "25,259 poems",
@@ -11064,7 +11064,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "a39c97e6e4b2b5555be9b08cc7c109ff6a4e09609326297bfe724d5036506e99",
+        "hash": "d269df6c0b3db8e082da5364a1392013c472f7e5576cdfe107529ee309260c9c",
         "n": 55,
         "texts": [
           "25,259 poems",
@@ -11092,7 +11092,7 @@
     "sha": "d810f391ca0a06d81ae306ef77ea7c77db4967bc850a6e8c66ede03c782b4c43",
     "fp": {
       "off": {
-        "hash": "f8f2a5f00c3d4b12aa565afc4e49a5da543678b72daee02582900b316cd2407c",
+        "hash": "721c7dd9c6dab5a0e379c87d42eeecfb68b4aa0e39b8ad74e962133a159737ba",
         "n": 55,
         "texts": [
           "25,259 poems",
@@ -11111,7 +11111,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "3a4886deced5be1c2fcd65e3da60745e6d1980852ced43a7740517eed3a34265",
+        "hash": "721c7dd9c6dab5a0e379c87d42eeecfb68b4aa0e39b8ad74e962133a159737ba",
         "n": 55,
         "texts": [
           "25,259 poems",
@@ -11139,7 +11139,7 @@
     "sha": "b5980c54508166ece126328dfb4dc8993862d5b6e21d884e79ece30e39bfb7a2",
     "fp": {
       "off": {
-        "hash": "4e13c30e8244a54e2a0224ab9b908bd63aa8f9562cfa7c0940e3774f09569561",
+        "hash": "4082506e4d3dc18ae6b02276bf907a8e870a9235ccfd2eb8b59058f293cbce68",
         "n": 74,
         "texts": [
           "25,259 poems",
@@ -11166,7 +11166,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "4e13c30e8244a54e2a0224ab9b908bd63aa8f9562cfa7c0940e3774f09569561",
+        "hash": "4082506e4d3dc18ae6b02276bf907a8e870a9235ccfd2eb8b59058f293cbce68",
         "n": 74,
         "texts": [
           "25,259 poems",
@@ -11202,7 +11202,7 @@
     "sha": "156b084c73c0cfff4ce77af564004695e285637ca5e2e7da0eead1fb3ee386d8",
     "fp": {
       "off": {
-        "hash": "2ec820fb3dad4dd23a7cd065b3df25eb2072957c88f831f3f4b0363ae6cda835",
+        "hash": "4f357daab1f53bdfd552985754ce2c24ddce931cc58cc37370c39140e1c564d7",
         "n": 74,
         "texts": [
           "25,259 poems",
@@ -11229,7 +11229,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "2ec820fb3dad4dd23a7cd065b3df25eb2072957c88f831f3f4b0363ae6cda835",
+        "hash": "4f357daab1f53bdfd552985754ce2c24ddce931cc58cc37370c39140e1c564d7",
         "n": 74,
         "texts": [
           "25,259 poems",
@@ -11941,7 +11941,7 @@
         "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "74b79fad19036540876440bf69cc71dd10eac7da09744decafe5f7861acf54d9",
+        "hash": "f714157d1184ee830123ab4e576b9e7407581ba7c9eeeec0895b0a6898005a06",
         "n": 100,
         "texts": [
           "A",
@@ -11977,12 +11977,7 @@
         ],
         "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
       }
-    },
-    "onFile": "race-of-two-computer-light-on.webp",
-    "onWidth": 2000,
-    "onHeight": 1104,
-    "onBytes": 63964,
-    "onSha": "2db82cb633bcb62c0a144619195f128a064af8b20ecce25535c7c6f13ff74dfd"
+    }
   },
   "race-of-two-phone-dark": {
     "file": "race-of-two-phone-dark.webp",
@@ -12015,11 +12010,11 @@
     "file": "race-of-two-phone-light.webp",
     "width": 748,
     "height": 1250,
-    "bytes": 40420,
-    "sha": "0589eacb1854071fd4fdb9eb2d73dfed5ef71ab9f10448bf17a38cbbbe1a0427",
+    "bytes": 40454,
+    "sha": "f1b310524cc4de85edfbaebe52533e522f1abf6321a5e0c797de7a65175428b9",
     "fp": {
       "off": {
-        "hash": "61e1e1c248a5874bfa076844c00b921bcbaf9a00d004451feb305f32d0249d83",
+        "hash": "af50aa0d64463a557c4ad2c2344a88e4baaceb0d2b5088569fbe4173eec7c042",
         "n": 59,
         "texts": [
           "A race of two",
@@ -12036,12 +12031,7 @@
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
       }
-    },
-    "onFile": "race-of-two-phone-light-on.webp",
-    "onWidth": 748,
-    "onHeight": 1250,
-    "onBytes": 40454,
-    "onSha": "f1b310524cc4de85edfbaebe52533e522f1abf6321a5e0c797de7a65175428b9"
+    }
   },
   "ranks-computer-dark": {
     "file": "ranks-computer-dark.webp",
