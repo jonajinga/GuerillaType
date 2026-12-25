@@ -307,6 +307,7 @@ export default withPlaceIcons([
         { id: "jupiter", label: "Over Jupiter" },
         { id: "rings", label: "Saturn's rings" },
         { id: "neptune", label: "Neptune" },
+        { id: "comet", label: "On a comet" },
         { id: "nebula", label: "Star cloud" },
       ] },
     ],

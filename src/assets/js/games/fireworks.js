@@ -51,7 +51,7 @@ const ART = {
   harbor: () => import("./scenery/places/harbor.js"), lanterns: () => import("./scenery/places/lanterns.js"), bend: () => import("./scenery/places/endless.js"),
   fair: () => import("./scenery/places/fair.js"), village: () => import("./scenery/places/village.js"), moon: () => import("./scenery/places/moon.js"), mars: () => import("./scenery/places/mars.js"),
   arches: () => import("./scenery/places/arches.js"), reef: () => import("./scenery/places/reef.js"), polar: () => import("./scenery/places/polar.js"), storm: () => import("./scenery/places/storm.js"), jupiter: () => import("./scenery/places/jupiter.js"), rings: () => import("./scenery/places/rings.js"),
-  volcano: () => import("./scenery/places/volcano.js"), terraces: () => import("./scenery/places/terraces.js"), jungle: () => import("./scenery/places/jungle.js"), neptune: () => import("./scenery/places/neptune.js"), nebula: () => import("./scenery/places/nebula.js"),
+  volcano: () => import("./scenery/places/volcano.js"), terraces: () => import("./scenery/places/terraces.js"), jungle: () => import("./scenery/places/jungle.js"), neptune: () => import("./scenery/places/neptune.js"), comet: () => import("./scenery/places/comet.js"), nebula: () => import("./scenery/places/nebula.js"),
 };
 const drawing = async (id) => (await (ART[id] || ART.square)()).default;
 /* The end card's twelve, by their names on the stage. */

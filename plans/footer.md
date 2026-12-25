@@ -14,7 +14,7 @@ The page ends at a camp by a lake, where the gorilla keeps a fire. The links are
 
 **The day.** The date chooses the weather, by odds that suit the season, and one visitor: an owl, a fox, a canoe, a balloon, a deer, a kite, a line of bandanas, or a shooting star. It is the same for everybody. It is never presented as the weather outside, which the site does not ask for. The camp keeps the new year, late December, Halloween, and June 23, the typewriter's day.
 
-**The person.** The fire is laid until they type that day, lit after a run, and high once they meet their goal. Someone who has been here long sees the keyboard they own on a crate, their medal in the tent's door, the beret on the gorilla if they own it, their flag, and up to two friends in blankets, as in a camp's own picture. Someone new sees a whole camp, and no word says that anything is missing.
+**The person.** The fire is laid until they type that day, lit after a run, and high once they meet their goal. Someone who has been here long sees the keyboard they own on a crate, their own character in place of the gorilla, in what their picture wears, their flag, and up to two friends in blankets, as in a camp's own picture. Someone new sees a whole camp, and no word says that anything is missing.
 
 **The links.** Each group is a post and each link a board nailed to it. The board of the page a person is on is lit, bold, and carries a lantern, so color is never the only sign. Two woods, light by day and dark by night, keep the words plain at every hour. From 1340 px the camp stands among its signs; below that the signs stand in front of it; on a phone they are five boards, closed until opened.
 
@@ -35,7 +35,7 @@ The page ends at a camp by a lake, where the gorilla keeps a fire. The links are
 - The home page hides it during a test.
 - With motion off, by the switch or the device, the scene is one still picture.
 - A screen reader hears the signs, the state of the fire, the line, the closing words, and the plate. The picture is hidden from it.
-- A child's place has no friends, flag, or beret, and the same links as today.
+- A child's place has no friends and no flag on the pole, and the same links as today. A child's own character sits there in what it wears (the owner, December 25, 2026; before that it had no beret): it comes from that computer alone, and nobody else sees it.
 - In forced colors the picture goes and each sign has an edge.
 - With accounts off there are no friends and no flag.
 
@@ -81,7 +81,7 @@ Not yet tried: a real phone, a screen reader by hand, and Safari and Firefox.
 3. **The log and the fire.** The lines, the typing, and the fire that knows the day. Gates: `keyboard-paths`, `screen-reader`, `voice`, `calm`.
 4. **It moves.** The flames, water, weather, and depth, after a reading on real phones. Gates: the motion switch and the device's setting.
 5. **The visitors and the days it keeps.**
-6. **What is yours.** The keyboard, medal, beret, and flag, then friends. The privacy page says so. Gates: the ones for accounts, in both builds.
+6. **What is yours.** The keyboard, medal, beret, and flag, then friends; and from December 25, 2026, the person's whole character (the owner: "the gorilla should reflect the users profile with what it's wearing its type etc."). The privacy page says so. Gates: the ones for accounts, in both builds.
 
 A new gate, `npm run footer`, grows from `check.cjs` and measures the built pages. `icons` is not touched: the signs carry words alone.
 

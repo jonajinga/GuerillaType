@@ -11,12 +11,34 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - In the snow village the sled slid over the fronts of two chalets, since it was drawn with the houses. It is drawn with the hill behind them now and comes down it, so the houses and the near pines pass in front.
 - The cable of the cable car ended in open sky. It goes on up its own slope and out of the picture at any width, and the cabins ride all of it. The welcome's village is the same drawing.
 
+## Release tba-fireworks-comet: Fireworks on a comet (2026-12-25)
+
+- The twenty-second place, with 42 sentences and shells of its own. Its tail was drawn again before it came in: one soft curved band of dust and a thin straight line of gas, so that most of the sky is dark behind the shells.
+- What is said of it was looked up: two tails, both away from the Sun, the dust bent and the gas straight and blue; ice that turns to gas and blows out in jets; two halves that met slowly; and a pull so small that everyone is on a line.
+
 ## Release tba-fireworks-five: five more places for Fireworks (2026-12-25)
 
 - Volcano island, rice terraces, jungle temple, Neptune from its great moon, and a star cloud (`scenery/places/`), 210 sentences (`games/fireworks-wider.js`), and shells of their own. The owner saw them drawn and said yes, December 25, 2026. A comet waits, its tail drawn again (`art/fireworks/next/`).
 - What is said of them was looked up: Neptune's paler blue (the 2024 study of its true color), its winds, arcs, and finding; its moon's backward path, dimpled ground, and dark plumes; black sand from lava in the sea; strangler figs and leafcutter ants; the red of hydrogen and the green and blue of oxygen, which the bare eye sees as gray.
 - An endless show said "Next, the over Jupiter" and "the under the reef". `called` (`fireworks-rules.js`) says each place as a person would, and the gate `fireworks-endless` holds it.
 - The start screen is no longer than before: the place is one control that opens a list, now of 21.
+
+## Release 963: every machine in sight on a small phone (2026-12-25)
+
+- Found by the keyboard's session: in All Hands on 360 by 640 and 320 by 568, with a keyboard up, the lowest row of machines was cut off, and a machine that cannot be seen cannot be worked. It happened with four machines too, when a call waited or the order showed its state.
+- On the short stage the sky gives up height before the machines do (`--under` in `pages/game.css`): two calls, the order with a line for its state, two waiting calls, and two rows of machines have their room, more with five or six machines on the smallest phones, and the stage has the rest, never under 44 px. The note stands over the stage's foot and takes no line. The stage is framed again when its box changes (`games/crew.js`).
+- A stage under 104 px sets its plates side by side (`data-low`), and the ship keeps between them. On the very smallest screen (under 360 px left) a call that waits lies over the stage's foot while it waits; nothing else could be found to give.
+- Cost: with a phone's own keyboard at 393 by 400 the stage is 107 px and not 132, so the ship is a fifth smaller than in release 957.
+- The crew gate plays a whole run at 360 by 389 and 320 by 340 (9c) and looks at four, five, and six machines with a call waiting and with a note; `PARTS=9c` runs a part alone.
+
+## Release 962: your own character at the camp (2026-12-25)
+
+- The owner: "the gorilla should reflect the users profile with what it's wearing its type etc." `figure` in `foot/mine.js` takes the games' drawing of a person's character (og/figure.js) and parts it for the camp: the bandana's two ends, a group for each eye, the face at rest, and the wink. What it wears loads one item at a time, as for the header.
+- The orangutans' bodies are orange there. In the games' side view they are still black or white.
+- A frame stays on the round picture. A medal hangs in the tent's door only where nobody wears it, and a flag that flies on the pole is not worn as well.
+- At night the moon's light and the fire's lie on the edge of whatever is worn, by two shadows with no blur, since a hat changes the outline.
+- Somebody who has chosen nothing loads nothing more; the bandana takes the color their picture has by default (`bands` in parts.json).
+- A child's place shows the child's own character and what it wears, where it had no beret (the owner's yes). Nobody else sees it.
 
 ## Release 961: the word stands under the landmark (2026-12-25)
 
@@ -548,6 +570,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A fourth subject, Physics, and its first unit, Motion, for age 11 and up (art/stories/motion.mjs, art/subjects/physics-motion.mjs). Twelve lines, seven terms, and six questions, from five pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-motion.md).
 - The six units planned, their sources, and the mistakes those sources hold are in notes/boards/stories/subject-physics.md. It comes before How computers work, whose best sources stand on hosts that are refused for now.
 - The Subjects page has room for a fourth card within its ceilings: "Checks come back" is hidden until a unit is done, or while it is off, since before that there is no check to come back (src/courses.njk, src/assets/js/pages/courses-page.js). The courses gate looks for both.
+
 ## The sentence at the foot of every page is shorter (2026-12-24)
 
 - The owner, December 24, 2026: "GuerillaType is a free maximalist typing website." The voice rules no longer excuse the exclamation mark the longer one had.
@@ -1336,11 +1359,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - So that noise cannot hide a slow drift, a line at the end counts the cases that needed it and names them. More than five fail the gate, whatever the middles say. What is not a time must be right in every run.
 - scripts/lib/second-look.mjs holds the rule, and the gate tries it on made-up readings first.
 - No What's new entry: a visitor sees nothing new.
+
 ## A word is learned after its key, not inside it (2026-12-23)
 
 - Since slips S3 the adaptive model learns a word when its space falls, and counted every letter of it inside that one key: 0.8 ms more on the first word of a run. The key ends first now and the word is learned straight after it (typing-engine.js, _feedSoon and _learn), before any other key is read, so the model is told the same things in the same order.
 - Gate: word-line types 600 random runs both ways and asks that the model is told the same, and nothing inside the key that closes a word.
 - No What's new entry: a visitor sees nothing new.
+
 ## Pages from before are asked to reload (2026-12-22)
 
 - 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
@@ -1351,6 +1376,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The checks are the same, all 1,143 of them, in scripts/check-games.mjs, whose top says which gate takes which part. Each gate fails if a part is taken by none of them or by two, so a new game must be given to one. games no longer needs 25 minutes in release-check.
 - K failed now and then on Ciphers at 390 px. It asks for 15 pixels of ink in two letters, and an I, an L or a J drawn whole at that size has 9 to 14, so a cipher that began with one failed. It measures the first two of the other letters, with the same 15 pixels, and says how many each has.
 - No What's new entry: a visitor sees nothing new.
+
 ## What the games' rooms cost in a day (2026-12-22)
 
 - A raid of four writes 47 rows, from 104 as the database counts them, and a Tug of War of eight 51, from 89. The alarm is set once for a strike or a beat, at its own moment, and moved only when that has passed with someone still to be heard; it used to move as each person was. The copy of the round is kept every fifteen seconds and not every five. A person who drops needs only the seats, which are kept as they change.
