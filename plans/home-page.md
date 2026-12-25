@@ -476,6 +476,24 @@ Not proven: a real phone, Safari, Firefox, and the worker's memory.
 - To come with the race's own branch: the rival drives on when it is in first, and the person's car still crosses the line (`rivalHome`, `arrive`); the four lines the welcome added to the road are carried there.
 - Not proven: a real phone, Safari, Firefox, a real screen reader. The slowed phone slows the page's thread and probably not a worker.
 
+### W5 as built (December 25, 2026)
+
+- Under the first screen: a shelf of twelve books and every place by name, then the camp at the foot, which the layout already drew. It is HTML, CSS, and lazy pictures; nothing new loads before the first screen is answered, and the first screen is the same to the pixel at 390 by 844 and 1440 by 900, but for the two links under the doors with accounts.
+- **The shelf** (`src/_data/welcomeBooks.js`): the library's six starters and six more as well known, no author twice. A cover is a link to its book; once the rooms' script is in, a press opens that book in the Read a book room with its own title, author, and first paragraph. The lines are in the page (about 5 KB), none over 52 letters, so a press waits for nothing and the typing box keeps its height. On a phone the shelf is one row, three whole covers and the edge of a fourth, the measure the owner chose for the library's own shelves; from 768 px it is two rows of six.
+- **The directory** (`src/_data/welcomePlaces.js`): five groups, each name the menus' own, each count from `everything.js` and read by the gate against the data. Yours has no counts, as on You's own page. With accounts Classes stands first under Play. In a child's place the rows and figures not for a child go, by the site's own mechanism.
+- **For parents, For teachers** stand under the doors with accounts, where a child's place and classes are. They open the guide's own articles.
+- Words: 66,231 before and 66,235 after with accounts, ceiling 66,250. The two links are the only new strings. No rule was bent.
+- The page's calm ceilings rose, since it is a longer page by design: words 48 to 97 and 81 to 130 without accounts, 50 to 109 and 90 to 149 with; screens 2.3 to 4.3 on a phone and 2 to 3.6 on a computer; controls in the first screen 13 to 15 with accounts, for the two links.
+- HTML: 37 to 41 KB compressed without accounts, 35 to 39 with. Before load the page asks for about 1,165 KB against 1,126 at W4.
+- The sled stands a third of the way down its slope in a still picture, clear of the pines, on the welcome alone (`e.sled`); Fireworks draws what it drew, pixel for pixel in 48 pictures.
+- The gate `welcome` has parts AF to AL for the lower page, and part W holds a kept Dvorak: the coordinating session found the keyboard room reading the layout from the wrong place, and mended it.
+- **For W6:** a letter typed while the page is scrolled down types the line out of view. On a long page the text must come back into view at the first key.
+- Not proven: a real phone, Safari, Firefox, a real screen reader.
+
+### For W5 or W6, from the coordinating session (December 25, 2026)
+
+New on the site since this plan: Race starts five seconds from the press, newcomers have pictures of their own, and people have whole bodies. The village's figures may be real people of the site's own kinds, and the race room may start as Race now does.
+
 ### The site's own on-screen keyboard (the owner, December 25, 2026)
 
 The site's own on-screen keyboard is to come up first on phones in every mode; another branch builds it. The welcome's line will use it too, and must not load it before the first tap is answered. The way is agreed with that work after its first release. Until then the welcome keeps the phone's own keyboard.
