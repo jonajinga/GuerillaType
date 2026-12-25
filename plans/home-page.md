@@ -453,6 +453,20 @@ Commit 415d736f on `task/welcome`. The gate `welcome` has parts L to R for it an
 
 Not proven: a real phone, Safari, Firefox, and the worker's memory.
 
+### W3 as built (December 25, 2026)
+
+- Learn the keys, Get faster, and Read a book open in the scene's box, so nothing under it moves, and the village rests behind a room. The doors are buttons once `assets/js/pages/welcome-rooms.js` is in (4.3 KB, 2.1 compressed), and links until then and with scripts off. Back, Escape, or the door again closes a room, and the focus returns to the door.
+- The keyboard follows the person's own layout where it has every letter. The speed is the line's own so far. The book is the library's own: its cover, title, author, and first paragraph, cut into lines at build time (`lib/opening-lines.js`), and the gate reads them against the book's data.
+- No word was added to the interface. No rule was bent.
+- Key to the second frame on the slowed phone, median and worst, without and with accounts: keys 19.6 and 27.0, 24.5 and 27.7 ms; speed 12.5 and 29.1, 13.4 and 31.0; book 9.5 and 27.1, 11.7 and 28.4. The keyboard room is near the 26 ms limit, so its keys ease only where there is a mouse.
+- Scripts by eight seconds: 131 and 137, one more than W2. Layout shift is 0 in every room. The gate `welcome` has 147 lines, parts A to Y.
+- Mended with it, from the live first screen: Enter after a line is Next test wherever the focus is; "Tap to type" stands in the middle on a tablet; the cable car's line runs out of the picture. The village's own cable is being mended the same way on another branch; when it is joined, the welcome's copy goes and the four stills are drawn again.
+- Not proven: a real phone, Safari, Firefox, a real screen reader.
+
+### The site's own on-screen keyboard (the owner, December 25, 2026)
+
+The site's own on-screen keyboard is to come up first on phones in every mode; another branch builds it. The welcome's line will use it too, and must not load it before the first tap is answered. The way is agreed with that work after its first release. Until then the welcome keeps the phone's own keyboard.
+
 ### For W4, from the owner (December 25, 2026)
 
 The owner tried the sketch's race room and said the cars just sat there: the sketch moved two markers on a line under a still painting. In the built room the two cars themselves drive, the person's by each right letter and the rival's at its steady pace, with the art and motion of the site's own Typing Race. With motion off they step at each word. The door's small picture on the first screen stays still.
