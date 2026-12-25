@@ -172,10 +172,26 @@ if (!BASE) {
   /* In the page: put `worn` on the disc (or draw the Depot's try-on),
      wait for the drawing, and return every crossing of a worn item's
      box, or the patch's, with a line of text near the picture. */
-  const MEASURE = async ({ sel, worn, who, rank, depot }) => {
+  const MEASURE = async ({ sel, worn, who, rank, depot, body }) => {
     const el = document.querySelector(sel);
     if (!el) return { missing: true };
-    if (depot) {
+    if (body) {
+      /* You's head: where the picture is the character's head, the whole
+         body stands in its place (release 968), in what the picture wears.
+         So the body is dressed, as pages/you-head.js draws it, and it is
+         the body's own paint that must not cover a line of text. */
+      const v = new URL(document.querySelector('script[src*="/assets/js/main.js"]').src).search;
+      const [{ bodyFigureSvgWith }, { loadDepotItems, outfitSvgLoaded }] = await Promise.all([import(`/assets/js/og/body-figure.js${v}`), import(`/assets/js/og/outfit-lazy.js${v}`)]);
+      await loadDepotItems(worn);
+      const link = el.closest(".you-head__pic"); if (link) link.setAttribute("data-body-alone", "");
+      /* A page still settling may draw its own body there again; then this one is put back, so it is the one measured. */
+      for (let tries = 0; tries < 6; tries++) {
+        el.innerHTML = bodyFigureSvgWith(outfitSvgLoaded, { who, face: "grin", band: "teal", worn, size: 208 }).svg;
+        el.querySelector("svg").setAttribute("data-outfit", "body");
+        await new Promise((r) => setTimeout(r, 80));
+        if (el.querySelector(':scope > svg[data-outfit="body"]')) break;
+      }
+    } else if (depot) {
       const { outfitSvgLazy } = await import("/assets/js/og/outfit-lazy.js");
       el.innerHTML = await outfitSvgLazy({ who, face: "grin", band: "teal", cut: "head", worn, size: 240, seed: "gr" });
     } else {
@@ -262,7 +278,7 @@ if (!BASE) {
   /* A surface: a page, the disc there, and how its page fills it. */
   const SURFACES = [
     { name: "Your picture: the preview and its name", path: "/you/picture/", sel: "[data-picture-preview]", rank: 0 },
-    { name: "You's head", path: "/menu/you/", sel: "[data-you-disc]", rank: 3 },
+    { name: "You's head, the body that stands there", path: "/menu/you/", sel: "[data-you-body]", rank: 0, body: true },
     { name: "your items's preview", path: "/you/items/", sel: "[data-cache-preview]", rank: 0 },
     { name: "the Shop's try-on", path: "/you/shop/", sel: "[data-depot-me]", depot: true },
     ...(ACCOUNTS ? [
@@ -306,7 +322,7 @@ if (!BASE) {
       if (s.run && kept) { page = kept; await page.p.setViewportSize({ width, height: 900 }); await page.p.waitForTimeout(200); }
       else { page = await open(s.path, width); await ready(s, page.p); if (s.run) kept = page; }
       for (const who of heads) for (const worn of outfits) {
-        const r = await page.p.evaluate(MEASURE, { sel: s.sel, worn, who, rank: s.rank, depot: !!s.depot });
+        const r = await page.p.evaluate(MEASURE, { sel: s.sel, worn, who, rank: s.rank, depot: !!s.depot, body: !!s.body });
         if (r.missing || r.undrawn) { missing = r.missing ? `no ${s.sel} at ${width} px` : `${worn.join(", ")} not drawn at ${width} px`; break; }
         checks++;
         for (const h of r.hits) bad.push(`${width} px, ${who}, ${worn.join(" + ")}: ${h}`);
