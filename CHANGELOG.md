@@ -8,6 +8,8 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
 - What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
 - The storm has no lightning. Flashes are counted as for the others.
+- For hands near 300 words a minute, in every place: the more there is in the sky, the fainter, smaller and shorter each shell (`up` in games/fireworks-show.js), and the finale's rockets count toward it. Three shows on a 768 px stage had three flashes in a second; the aim is two.
+- `fireworks-endless` holds the memory over 18 minutes once all sixteen places have been seen.
 
 ## Release 886f: the Fireworks show played again (2026-12-24)
 
