@@ -30,8 +30,8 @@
    panels/depot-quarters.js's. */
 
 import { getActive } from "../profiles.js";
-import { myCoat } from "../social/my-coat.js";
-import { coatSvg } from "../og/coats.js";
+import { myCoat } from "../social/my-picture.js";
+import { coatSvg } from "../og/picture.js";
 import { ITEMS, PRICES, GRADE_NAMES, SEASON_NAMES, SEASON_WHEN, FEATS, catalogNow, inSeason, priceOf, owns, ownedIds, itemById, tryOn } from "../engine/depot.js";
 import { myLedger, buyItem, recordBought, myWorn, setWorn } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";

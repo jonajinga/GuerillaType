@@ -26,7 +26,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { readFileSync } from "node:fs";
 import { body, paint, BUILD_IDS, KINDS, HEAD, COATS, GROUNDS, STANCE3, SLIDERS, contrast, coatTones } from "../lib/og/body.js";
 import { parseBody, bodyId, bodyOptions, BODY_RE, DEFAULT_BODY } from "../lib/og/body-record.js";
-import { OWN_FUR, coatIn, coatSvg } from "../lib/og/coats.js";
+import { OWN_FUR, coatIn, coatSvg } from "../lib/og/picture.js";
 import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
 import { outfitSvg } from "../lib/og/outfit.js";
 import { markSvg, parsePicture, CHARACTERS } from "../lib/og/picture.js";

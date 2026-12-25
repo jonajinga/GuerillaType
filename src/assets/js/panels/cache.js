@@ -22,8 +22,8 @@
    (social/my-outfit.js): there is nothing to save. */
 
 import { getActive } from "../profiles.js";
-import { myCoat } from "../social/my-coat.js";
-import { coatSvg } from "../og/coats.js";
+import { myCoat } from "../social/my-picture.js";
+import { coatSvg } from "../og/picture.js";
 import { ITEMS, itemById, ownedIds, MAX_GEAR, gearCount, SLOTS, purchasesOf, depotOf, cleanTrade, setText } from "../engine/depot.js";
 import { myWorn, myKits, saveKit, deleteKit, wearKit, setWorn, onMyOutfit, codenameFlagOn, setCodenameFlag, setShowWorn } from "../social/my-outfit.js";
 import { showWornOn } from "../social/worn.js";

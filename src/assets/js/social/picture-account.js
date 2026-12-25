@@ -27,7 +27,7 @@
    same switch (KEY_BODY_SENT). */
 
 import { KEY_PICTURE_SENT, KEY_FLAG_SENT, KEY_WORN_SENT, KEY_BODY_SENT } from "../storage.js";
-import { myBodyValue, BODY_EVENT } from "./my-coat.js";
+import { myBodyValue, BODY_EVENT } from "./my-picture.js";
 import { childsPlace } from "../room.js";
 import { myPicture, PICTURE_EVENT } from "./my-picture.js";
 import { getActive } from "../profiles.js";

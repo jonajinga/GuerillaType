@@ -13,7 +13,7 @@ import { getActive, updateActive } from "../profiles.js";
 import { parseBody, bodyId, DEFAULT_BODY } from "../og/body-record.js";
 import { modeNow } from "../util/theme-pair.js";
 
-import { BODY_EVENT } from "./my-coat.js";
+import { BODY_EVENT } from "./my-picture.js";
 export { BODY_EVENT };
 
 /* The open profile's body as its value, or "" when none was chosen. */

@@ -25,8 +25,8 @@
    here, goes back to the letter disc (A7). */
 
 import { parsePicture, pictureId, markSvg, DEFAULT_MARK } from "../og/picture.js";
-import { myCoat } from "../social/my-coat.js";
-import { coatSvg } from "../og/coats.js";
+import { myCoat } from "../social/my-picture.js";
+import { coatSvg } from "../og/picture.js";
 import { fillDisc } from "../social/person.js";
 import { myPicture, setMyPicture, onMyPicture } from "../social/my-picture.js";
 import { pictureName } from "../social/picture-names.js";

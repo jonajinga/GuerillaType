@@ -24,8 +24,8 @@ import { gearRoom } from "../og/gear-reach.js";
 import { flagCode, flagItemId } from "../og/flags.js";
 import { wornBy, bodyBy, myCodename } from "./worn.js";
 import { shownPicture, PICTURE_EVENT } from "./my-picture.js";
-import { myBodyValue, myCoat, BODY_EVENT } from "./my-coat.js";
-import { coatSvg, coatIn } from "../og/coats.js";
+import { myBodyValue, myCoat, BODY_EVENT } from "./my-picture.js";
+import { coatSvg, coatIn } from "../og/picture.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -270,7 +270,7 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
     /* Held: the kept drawing stays until dress() has the new one. */
     if (held && dressed) addPatch(el, rankNo);
     else plain();
-    if (dressed) { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo, heldKey, plain); }
+    if (dressed) { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo, heldKey, plain, coat); }
     else el.dataset.held = heldKey;
     return;
   }
@@ -309,7 +309,7 @@ const myTurn = (el) => new Promise((go) => {
   if (!turning) { turning = true; setTimeout(turn, 0); }
 });
 
-async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
+async function dress(el, p, worn, stamp, rankNo, heldKey, plain, coat = "") {
   try {
     /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
     const { loadDepotItems, outfitSvgLoaded } = await import("../og/outfit-lazy.js");

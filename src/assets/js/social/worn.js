@@ -39,7 +39,7 @@ const seen = new Map();
 const KEYS = { handle: "worn", from: "fromWorn", with: "withWorn" };
 /* Each person's body, as an answer gave it beside their picture
    (workers/api/src/social/body.ts): one short value, read where it is
-   drawn (og/coats.js, og/body-record.js). */
+   drawn (og/picture.js, og/body-record.js). */
 const bodies = new Map();
 const BODY_KEYS = { handle: "body", from: "fromBody", with: "withBody" };
 
@@ -71,5 +71,5 @@ export function wornBy(codename) {
 
 /* The body of the person of this codename, as the account service last
    gave it; "" for none, and for yourself, whose body is this browser's
-   (social/my-coat.js). */
+   (social/my-picture.js). */
 export const bodyBy = (codename) => bodies.get(String(codename || "")) || "";

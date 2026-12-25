@@ -30,8 +30,6 @@
    drawing modules are loaded only when a picture has to be drawn. */
 
 import { getActive } from "../profiles.js";
-import { myBodyValue, BODY_EVENT } from "./my-coat.js";
-import { coatIn, coatSvg } from "../og/coats.js";
 import { KEY_YOU_PICTURE, KEY_ACTIVE, KEY_PROFILES } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { defaultPicture } from "../util/default-picture.js";
@@ -111,14 +109,14 @@ function wanted() {
      its own beside it. */
   const worn = ownWorn(p);
   /* The coat of the body, which the head wears (plans/gorilla-body.md). */
-  return { profile: (isStored && p && p.id) || "", pic, handle, worn, body: myBodyValue(p) };
+  return { profile: (isStored && p && p.id) || "", pic, handle, worn, body: (p && p.preferences && typeof p.preferences.body === "string" && p.preferences.body) || "" };
 }
 
 /* A picture id -> { t, v }: the mark as an SVG, or a background or a
    cover as the CSS that cuts it to the disc; null when it is not one
    this build can draw. */
 async function draw(id, worn = [], body = "") {
-  const { parseServedPicture, markSvg, ownerSvg } = await import("../og/picture.js");
+  const { parseServedPicture, markSvg, ownerSvg, coatIn, coatSvg } = await import("../og/picture.js");
   const p = parseServedPicture(id);
   if (!p) return null;
   if (p.kind === "mark" && worn.length) {
@@ -134,6 +132,10 @@ async function draw(id, worn = [], body = "") {
   return css ? { t: "css", v: css } : null;
 }
 
+/* The coat in a body's value, for the kept drawing's name only: the
+   drawing itself reads it properly (og/picture.js coatIn). */
+const coatKey = (body) => { const c = /^b[12]:/.test(body) ? body.split(":")[3] || "" : ""; return c && c !== "ink" ? `|c:${c}` : ""; };
+
 let run = 0;
 export async function paintYouButton() {
   const mine = ++run;
@@ -142,7 +144,7 @@ export async function paintYouButton() {
   let drawing = null;
   if (w.pic) {
     const c = readCache(w.profile);
-    const cid = `${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatIn(w.body) ? `|c:${coatIn(w.body)}` : ""}`;
+    const cid = `${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatKey(w.body)}`;
     if (c && c.id === cid && (c.t === "svg" || c.t === "css")) drawing = c;
     else {
       try { drawing = await draw(w.pic, w.worn, w.body); } catch { drawing = null; }
@@ -153,7 +155,7 @@ export async function paintYouButton() {
     writeCache(w.profile, NONE);
   }
   const letter = letterOf(w.handle);
-  const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatIn(w.body) ? `|c:${coatIn(w.body)}` : ""}` : letter ? `l:${w.handle}` : "";
+  const key = drawing ? `p:${w.worn.length ? `${w.pic}|${w.worn.join(",")}` : w.pic}${coatKey(w.body)}` : letter ? `l:${w.handle}` : "";
   /* Drawn already, by the early script or a paint before: nothing moves. */
   if ((root.getAttribute("data-you-key") || "") === key) return;
   const discs = document.querySelectorAll("[data-you-nav]");
@@ -188,7 +190,7 @@ export function bootYouButton() {
   booted = true;
   const again = () => { paintYouButton().catch(() => {}); };
   again();
-  for (const ev of [PICTURE_EVENT, "gt:outfit", BODY_EVENT, "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
+  for (const ev of [PICTURE_EVENT, "gt:outfit", "gt:body", "gt:profiles-saved", "gt:profile-added", "gt:profile-deleted", "gt:synced", "gt:account"]) window.addEventListener(ev, again);
   window.addEventListener("storage", (e) => {
     if (e.key === null || e.key === KEY_PROFILES || e.key === KEY_ACTIVE || e.key === "tt:session.v1") again();
   });

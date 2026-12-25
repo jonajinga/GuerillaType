@@ -2,8 +2,8 @@
    Shop, Your items and Trades (the Wishlist, a public page): alone, and
    on you when you try it on. Each drawing comes when it is asked for. */
 import { getActive } from "../profiles.js";
-import { myCoat } from "../social/my-coat.js";
-import { coatSvg } from "../og/coats.js";
+import { myCoat } from "../social/my-picture.js";
+import { coatSvg } from "../og/picture.js";
 import { ownedIds, tryOn } from "../engine/depot.js";
 import { isKeyboardId, sheetPic, fillKeyboards } from "../keyboards/draw.js";
 import { hasPortrait, portraitSvg, portraitMark, fillPortraits } from "../util/shop-portrait.js";
