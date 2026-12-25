@@ -254,6 +254,9 @@ function setUpSolo() {
     }
   };
   b.addEventListener("click", () => go());
+  /* From a room where the other racer is away (release tba,
+     pages/live-run.js): /race/#now presses Race now. */
+  if (location.hash === "#now") { history.replaceState(null, "", location.pathname); go(); }
   /* The last race's Race again met the check: carry on here. */
   if (new URLSearchParams(location.search).get("check") === "1") go(true);
 }

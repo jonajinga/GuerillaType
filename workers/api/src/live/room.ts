@@ -549,10 +549,15 @@ export class RaceRoom extends RoomBase<Att> {
     }
   }
 
-  private onAway(ws: WebSocket, att: Att, on: boolean) {
+  private async onAway(ws: WebSocket, att: Att, on: boolean) {
     if (att.role !== "seat") return;
     this.run(`UPDATE seat SET away = ? WHERE n = ?`, on ? 1 : 0, att.n);
     this.fanout({ t: "seat", n: att.n, away: on }, att.n, ws);
+    /* A race never starts on a person whose page is out of view (release
+       tba): a seat's Ready is the page's own now, and must mean somebody
+       is there. Back in view, the race of two may start, and a group
+       counts this person again. */
+    if (!on && this.race()?.state === "lobby") { await this.maybeStart(); await this.maybeAuto(); }
   }
 
   private async onLeave(ws: WebSocket, att: Att) {
@@ -630,7 +635,9 @@ export class RaceRoom extends RoomBase<Att> {
   private async maybeAuto() {
     const r = this.race()!;
     if (r.state !== "lobby" || r.round !== 0 || r.kind !== "group" || typeof r.startsAt === "number" || r.hold) return;
-    if (this.seats().filter((s) => this.isHere(s.n)).length < 2) return;
+    /* Two in view: somebody whose page is hidden is not waited for, and
+       is not counted. */
+    if (this.seats().filter((s) => this.isHere(s.n) && !s.away).length < 2) return;
     const at = this.now() + AUTO_GROUP_MS;
     this.setRace({ autoAt: at });
     await this.ctx.storage.setAlarm(at);
@@ -644,7 +651,9 @@ export class RaceRoom extends RoomBase<Att> {
     if (r.state !== "lobby" || r.kind !== "duel") return;
     const seats = this.seats();
     const ready = seats.filter((s) => s.ready);
-    if (seats.length === r.cap && ready.length === seats.length) await this.startCountdown(ready.map((s) => s.n));
+    /* Both ready, and both in view: a page that is hidden, or a phone that
+       is locked, is not a person ready to race (release tba). */
+    if (seats.length === r.cap && ready.length === seats.length && seats.every((s) => !s.away)) await this.startCountdown(ready.map((s) => s.n));
   }
 
   /* start (L4, B4): the maker of a group race begins the round once at
@@ -906,11 +915,12 @@ export class RaceRoom extends RoomBase<Att> {
       return;
     }
     if (r.state === "lobby" && r.round === 0 && typeof r.autoAt === "number" && r.autoAt > 0 && !r.hold && this.now() >= r.autoAt - 50) {
-      /* A group that starts by itself (release tba): everyone here races,
-         ready or not, and each page is told who was made ready, since a
-         page counts its racers by that. Fewer than two here, and it waits
-         for the next arrival. */
-      const here = this.seats().filter((s) => this.isHere(s.n));
+      /* A group that starts by itself (release tba): everyone here and in
+         view races, ready or not, and each page is told who was made
+         ready, since a page counts its racers by that. Somebody whose
+         page is hidden then sits this race out, and can join the next.
+         Fewer than two in view, and it waits for the next arrival. */
+      const here = this.seats().filter((s) => this.isHere(s.n) && !s.away);
       this.setRace({ autoAt: 0 });
       if (here.length < 2) { await this.ctx.storage.setAlarm(this.now() + LOBBY_ALONE_MS); return; }
       for (const s of here) if (!s.ready) { this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, s.n); this.fanout({ t: "seat", n: s.n, ready: true }, s.n); }

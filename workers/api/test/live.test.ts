@@ -1769,6 +1769,37 @@ describe("a group race starts by itself", () => {
     expect((await B.next("start")).at).toBe(t + COUNTDOWN_MS);
   });
 
+  it("never starts on a person whose page is out of view: a race of two waits until they are back, and a group neither waits for them nor seats them", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    /* Two: the maker's page is hidden when the friend sits and is ready. */
+    const d = await makeRoom(a);
+    const A = (await seated(d.code, a)).s;
+    send(A, { t: "ready", on: true }); send(A, { t: "away", on: true });
+    const B = (await seated(d.code, b)).s;
+    send(B, { t: "ready", on: true });
+    await new Promise((r) => setTimeout(r, 30));
+    expect((await call("GET", `/live/race/${d.code}`)).body.state).toBe("lobby");
+    send(A, { t: "away", on: false });
+    expect((await B.next("start")).at).toBe(t + COUNTDOWN_MS);
+    /* A group: with one of three hidden, two in view set the start, and
+       the hidden one is not among the racers. */
+    const g = await makeRoom(a, "group", 4);
+    const GA = (await seated(g.code, a)).s;
+    send(GA, { t: "away", on: true });
+    const GB = (await seated(g.code, b)).s;
+    await new Promise((r) => setTimeout(r, 30));
+    /* One in view: no start is set yet. */
+    const GC = (await seated(g.code, c)).s;
+    expect((await GB.next("wait")).startsAt).toBe(t + AUTO_GROUP_MS);
+    t += AUTO_GROUP_MS;
+    await runDurableObjectAlarm(room(g.code));
+    await GB.next("start"); await GC.next("start");
+    expect((await call("GET", `/live/race/${g.code}`)).body.state).toBe("countdown");
+    /* The hidden maker was not made ready: nobody was told so, and a page counts its racers by that. */
+    const rows = await env.DB.prepare("SELECT COUNT(*) AS n FROM live_races WHERE code = ?").bind(g.code).first<any>();
+    expect(rows.n).toBe(1);
+  });
+
   it("is not for a race of two, which starts when both are ready, as it always did", async () => {
     const a = await signIn(), b = await signIn();
     const d = await makeRoom(a);

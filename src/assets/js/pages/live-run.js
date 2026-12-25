@@ -434,6 +434,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (!s.here) {
       state.dataset.here = "0";
       state.innerHTML = `${icon("wifi-off")}<span>Reconnecting</span>`;
+    } else if (s.away && n !== S.me) {
+      /* The person's page is out of view: said, since the race waits for
+         them. */
+      state.dataset.away = "";
+      state.innerHTML = "<span>Away</span>";
     }
     li.append(who, state);
     if (n !== S.me && S.me >= 0) li.append(muteButton(n, s));
@@ -774,7 +779,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
          which of these it is. With a service from before the release a
          group still waits for its maker's Start, and the line says so. */
       const others = [...S.seats.values()].filter((x) => x.n !== S.me && x.here !== false).length;
+      /* Somebody whose page is out of view is not a racer who is ready:
+         the room starts nothing on them, and the line says who is away.
+         In a group they are not waited for once two are in view. */
+      const awayOnes = [...S.seats.values()].filter((x) => x.n !== S.me && x.here !== false && x.away);
+      const waitsOn = awayOnes.length && others - awayOnes.length < 1 ? awayOnes[0] : null;
       const text = !others ? "The race starts when a second racer sits."
+        : waitsOn ? `${waitsOn.handle} is away. The race starts when they are back.`
         : !group() ? "The race is starting."
         : S.autoAt > 0 && !S.heldRoom ? startsLine(S.autoAt)
         : isMaker() ? "" : "Waiting for the maker to start.";
@@ -799,6 +810,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         panel.append(main);
       }
       if (text) panel.append(startLine(text));
+      /* Beside that line, a way not to wait: Race now, against recordings. */
+      if (waitsOn) {
+        const rn = btn(`${P}-race-now`, "Race now");
+        rn.addEventListener("click", () => location.assign("/race/#now"));
+        main.append(rn);
+        if (!main.isConnected) panel.append(main);
+      }
       clearInterval(S.autoTick);
       if (S.autoAt > 0 && !S.heldRoom) S.autoTick = setInterval(() => {
         const l = document.getElementById(`${P}-start-line`);
@@ -1282,6 +1300,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (m.state === "lobby" && !S.rn && !S.holding && S.client && S.client.ready) {
       const mm = seatOf(S.me);
       if (mm && !mm.ready) { S.client.ready(true); S.seats.set(S.me, { ...mm, ready: true }); }
+      /* Ready must mean somebody is there: a page that sits while it is
+         out of view says so at once, as it says it at each change after
+         (the visibilitychange listener), and the room starts no race on
+         a seat that is away. */
+      if (mm && document.hidden && S.client.away) S.client.away(true);
     }
     if (S.wrOn && !S.sat && m.state !== "countdown" && m.state !== "racing") stopWatchRound();
     if (m.state === "lobby" && S.view !== "race") { S.view = "lobby"; if (S.phase === "idle") paintLobby(); }
@@ -1809,6 +1832,26 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     lobby();
   }
 
+  /* A racer sat while this page was out of view (release tba): the person
+     is called back. The tab's title says so until the page is looked at
+     again; the site's bell rings, if key sounds are on; and a notice is
+     shown where this person has already allowed notices, and never asked
+     for here. The race waits for them: the room starts nothing on a seat
+     that is away. */
+  let titleWas = "", titleCall = "";
+  function callBack(handle) {
+    try { if (!titleCall) titleWas = document.title; titleCall = `${handle} is here to race | GuerillaType`; document.title = titleCall; } catch { /* the title stays */ }
+    import("../engine/sounds.js").then((m) => m.playBell()).catch(() => {});
+    try {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted" && navigator.serviceWorker) {
+        navigator.serviceWorker.ready.then((reg) => reg.showNotification("GuerillaType", { body: `${handle} is here to race.`, tag: "gt-race", data: { url: location.pathname + location.search }, icon: "/assets/img/gt-icon-192.png", badge: "/assets/img/gt-icon-48.png" })).catch(() => {});
+      }
+    } catch { /* no notice */ }
+  }
+  /* Looked at again: the title it had, unless the page has since given
+     itself another. */
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden && titleCall) { if (document.title === titleCall) document.title = titleWas; titleCall = ""; } });
+
   function onSeat(m) {
     const was = S.seats.get(m.n);
     if (m.maker) {
@@ -1820,6 +1863,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     else if (m.join) {
       S.seats.set(m.n, m.join);
       if (m.n !== S.me) say(`${m.join.handle} joined.`);
+      if (m.n !== S.me && S.me >= 0 && S.roomState === "lobby" && document.hidden) callBack(m.join.handle);
       reconcileMutes();
     }
     else if (was) {
