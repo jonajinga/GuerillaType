@@ -323,7 +323,7 @@ console.log("\nT. The tabs (release 259)");
   chk(JSON.stringify(panels.map((x) => x.id)) === JSON.stringify(tabs.map((t) => t.id)) && panels.every((x) => x.by === x.id), "a role=tabpanel for each tab, in order, labelled by its tab", JSON.stringify(panels));
   chk(panels.length === 4 && !panels[0].hidden && panels.slice(1).every((x) => x.hidden), "only the first panel shows before any script");
   const panelOf = (needle) => { const at = njk.indexOf(needle); const before = njk.slice(0, at); const m = [...before.matchAll(/id="picture-panel-([a-z]+)"/g)].pop(); return m ? m[1] : null; };
-  chk(panelOf('name="picture-who"') === "who" && panelOf("data-picture-cuts") === "who" && panelOf('name="picture-face"') === "face" && panelOf('name="picture-band"') === "bandana", "the characters and the cut in Character, the faces in Face, the bandanas in Bandana");
+  chk(panelOf('name="picture-who"') === "who" && panelOf("data-picture-cuts") === "who" && panelOf('name="picture-build"') === "who" && panelOf('name="picture-face"') === "face" && panelOf('name="picture-band"') === "bandana", "the characters, the builds and the cut in Character, the faces in Face, the bandanas in Bandana");
   chk(panelOf('id="picture-other"') === "more" && panelOf('id="picture-gear"') === "more" && panelOf('id="picture-none"') === "more", "A picture or a book cover, Gear and No picture in More");
   chk(njk.indexOf("data-picture-preview") < njk.indexOf('role="tablist"'), "the preview stands above the tabs");
   const early = (/<script>(\(function\(\)\{try\{var tabs=[\s\S]*?)<\/script>/.exec(njk) || [])[1] || "";

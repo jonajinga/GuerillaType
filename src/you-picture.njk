@@ -28,7 +28,10 @@
   {{ you.title("Your picture", "You", "/menu/you/") }}
 
   <figure class="picture-page__preview">
-    <span class="disc picture-page__big" data-picture-preview aria-hidden="true"></span>
+    {#- The whole body beside the picture (plans/gorilla-body.md; the
+        owner, December 25, 2026): the picture is what a list shows, the
+        body what stands where there is room. -#}
+    <span class="picture-page__both"><span class="picture-page__body" data-picture-body aria-hidden="true"></span><span class="disc picture-page__big" data-picture-preview aria-hidden="true"></span></span>
     <figcaption class="picture-page__name" id="picture-name" aria-live="polite">None</figcaption>
   </figure>
 
@@ -43,7 +46,7 @@
       changed later. -#}
   <div class="seg picture-tabs" role="tablist" aria-label="Parts of your picture" data-picture-choices>
     {%- for t in [
-      { id: "who", name: "Character", also: "character cut" },
+      { id: "who", name: "Character", also: "character cut build body" },
       { id: "face", name: "Face", also: "" },
       { id: "bandana", name: "Bandana", also: "band" },
       { id: "more", name: "More", also: "background picture cover gear" }
@@ -60,6 +63,23 @@
         <label class="picture-tile">
           <input type="radio" name="picture-who" value="{{ c.id }}" id="picture-who-{{ c.id }}" aria-label="{{ c.name }}">
           <span class="disc picture-tile__pic" data-pic="mark" data-who="{{ c.id }}">{{ c.svg | safe }}</span>
+        </label>
+        {%- endfor %}
+      </div>
+    </fieldset>
+
+    {#- The build of the body (plans/gorilla-body.md; the owner, December
+        25, 2026): six, each drawn on the character chosen by
+        pages/picture-boot.js. It stands with the character, since it is
+        the same question: who you are. -#}
+    <fieldset class="picture-page__set" data-picture-choices>
+      <legend class="glist__title">Build</legend>
+      <div class="picture-page__tiles picture-page__tiles--builds">
+        {%- for b in pictureChoices.builds %}
+        <label class="picture-build">
+          <input type="radio" name="picture-build" value="{{ b.id }}" id="picture-build-{{ b.id }}">
+          <span class="picture-build__pic" data-build="{{ b.id }}" aria-hidden="true"></span>
+          <span class="picture-build__name">{{ b.name }}</span>
         </label>
         {%- endfor %}
       </div>
