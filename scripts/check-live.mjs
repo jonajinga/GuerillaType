@@ -1934,7 +1934,8 @@ async function browserHalf() {
           chk(door.line === "No account needed. You race recordings of real runs." && door.primaries === 1 && !door.make && door.signin && door.h >= 44, "signed out, the Race page has Race now, the only filled button, and says what it is", JSON.stringify(door));
           chk((await fits(pG, "#race-root")).length === 0, "and fits at 390 px", (await fits(pG, "#race-root")).join(", "));
           await pG.click("#race-now");
-          await pG.waitForURL((u) => /[?&]race=now/.test(String(u)), { timeout: 20000 });
+          const went = await pG.waitForURL((u) => /[?&]race=now/.test(String(u)), { timeout: 20000 }).then(() => true, () => false);
+          chk(went, "Race now, signed out, goes to the race", went ? "" : `${pG.url()} ${await pG.evaluate(() => (document.getElementById("race-now-status") || {}).textContent)}`);
           await pG.waitForFunction(() => document.querySelectorAll("#tt-text .tt-char").length > 0 && document.getElementById("tt-stage").dataset.liveGo, null, { timeout: 40000 });
           const mid = await pG.evaluate(() => ({ marks: document.querySelectorAll("#tt-lr-track .race-track__mark").length, carets: document.querySelectorAll(".tt-pace-caret").length }));
           chk(mid.marks === 2 && mid.carets === 1, "the race starts by itself, with the recording on the track and in the text", JSON.stringify(mid));

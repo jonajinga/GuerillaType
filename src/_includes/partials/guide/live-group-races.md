@@ -12,7 +12,7 @@ A group race you make is listed under **Open races** on the [Race page](/race/) 
 
 ### In the lobby
 
-The race starts by itself, ten seconds after the latest person sat, once two of you are there; a line counts the seconds. You, who made the race, can press **Start** to begin sooner, or **Hold** to wait for more people, and then only **Start** begins it. Anyone who comes after the countdown has begun can [watch](/guide/watching-a-race/) and join the next one.
+The race starts by itself, ten seconds after the latest person sat, once two of you are there; a line counts the seconds. You, who made the race, can press **Start** to begin sooner, or **Hold** to wait for more people, and then only **Start** begins it. Someone whose page is out of view is not waited for once two of you are there, and sits that race out. Anyone who comes after the countdown has begun can [watch](/guide/watching-a-race/) and join the next one.
 
 ### In the race
 

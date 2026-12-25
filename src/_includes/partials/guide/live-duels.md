@@ -10,7 +10,7 @@ You can also start one from [Race](/race/), under Compete: **Make a race** opens
 
 ### The lobby
 
-You see who is in the seats, and the link, with **Share** or **Copy link**. Nobody presses anything to begin: when the second racer sits, the text appears dimmed and a countdown runs for five seconds. Your keys wait until it ends. The person who made the duel also has **Race now**, which leaves the lobby for a race against recordings, and **Type it now**, which types the duel as a recording.
+You see who is in the seats, and the link, with **Share** or **Copy link**. Nobody presses anything to begin: when the second racer sits, the text appears dimmed and a countdown runs for five seconds. Your keys wait until it ends. A race never starts on someone whose page is out of view: their row says **Away**, the race waits until they are back, and their tab's title says a racer is there. The person who made the duel also has **Race now**, which leaves the lobby for a race against recordings, and **Type it now**, which types the duel as a recording.
 
 ### The race
 

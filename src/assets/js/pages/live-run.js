@@ -874,7 +874,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const target = keep ? panel.querySelector(`#${keep}`) : null;
     if (target && !target.disabled) target.focus({ preventScroll: true });
     else if (!S.readyFocus) {
-      const first = panel.querySelector(`#${P}-again:not(:disabled), #${P}-ready:not(:disabled)`);
+      /* With Ready gone (release tba), the lobby's focus goes to what the
+         page asks for: Start for a group's maker, else the invite. */
+      const first = panel.querySelector(`#${P}-again:not(:disabled), #${P}-start:not(:disabled), #${P}-share-btn, #${P}-copy`);
       if (first) { first.focus({ preventScroll: true }); S.readyFocus = true; }
     }
   }
@@ -1283,7 +1285,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
          under way can be drawn. */
       if (S.view === "closed") return;
       S.view = "watch";
-      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || (x.ready && (S.rn || !x.away))).map((x) => x.n));
       const under = (m.state === "countdown" || m.state === "racing") && Number.isInteger(m.seed) && typeof m.at === "number";
       if (under && (!S.wrOn || S.wseed !== m.seed)) startWatchRound(m.board, m.seed, m.at);
       else if (!under && m.state !== "countdown" && m.state !== "racing" && S.wrOn) stopWatchRound();
@@ -1304,7 +1306,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
          out of view says so at once, as it says it at each change after
          (the visibilitychange listener), and the room starts no race on
          a seat that is away. */
-      if (mm && document.hidden && S.client.away) S.client.away(true);
+      if (mm && document.hidden && S.client.away) { S.client.away(true); S.seats.set(S.me, { ...S.seats.get(S.me), away: true }); }
     }
     if (S.wrOn && !S.sat && m.state !== "countdown" && m.state !== "racing") stopWatchRound();
     if (m.state === "lobby" && S.view !== "race") { S.view = "lobby"; if (S.phase === "idle") paintLobby(); }
@@ -1884,7 +1886,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     S.roomState = "countdown";
     /* Who races this round: a duel's two, or the group's ready seats that
        are here; the room made the same list. */
-    S.racers = new Set([...S.seats.values()].filter((x) => !group() || ((x.ready || (S.rn && S.roomState !== "finished")) && x.here !== false)).map((x) => x.n));
+    /* A group's racers are its ready seats that are here and, in a race
+       friends made, in view: the room leaves out a seat whose page was
+       hidden when the countdown was called (release tba), and each page
+       must count as the room does, this page's own seat included. */
+    S.racers = new Set([...S.seats.values()].filter((x) => !group() || ((x.ready || (S.rn && S.roomState !== "finished")) && x.here !== false && (S.rn || !x.away))).map((x) => x.n));
     S.start = { board: m.board, seed: m.seed, at: m.at };
     S.startSeq += 1;
     S.start.n = S.startSeq;
@@ -1893,7 +1899,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     /* A watcher draws the race and never waits for a text to type. */
     if (watcher()) {
       S.consumed = S.start.n;
-      S.racers = new Set([...S.seats.values()].filter((x) => !group() || x.ready).map((x) => x.n));
+      S.racers = new Set([...S.seats.values()].filter((x) => !group() || (x.ready && (S.rn || !x.away))).map((x) => x.n));
       S.view = "watch";
       startWatchRound(m.board, m.seed, m.at);
       paintWatch();
@@ -2009,7 +2015,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       .on("status", (s) => {
         if (s === "reconnecting" && (S.phase === "racing" || S.phase === "countdown")) drawRaceList(true);
       });
-    document.addEventListener("visibilitychange", () => { if (S.me >= 0) c.away(document.hidden); });
+    /* The room does not echo a seat's own `away` back to it, so this page
+       keeps its own. */
+    document.addEventListener("visibilitychange", () => { if (S.me >= 0) { c.away(document.hidden); const mm = S.seats.get(S.me); if (mm) S.seats.set(S.me, { ...mm, away: document.hidden }); } });
     c.connect();
     return c;
   }
