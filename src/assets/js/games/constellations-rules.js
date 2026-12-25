@@ -1,11 +1,11 @@
 /* What a key does in Star by Star (plans/constellations.md). A story is a
-   line for each star. A right key moves on; a wrong key moves nothing and is
-   counted, and the star of that line will hang in haze. A space typed before
-   a line's first letter costs nothing, since a hand that has typed a full
-   stop goes on to the space.
+   line for each star, typed as a line of a test is (running-line.js), by the
+   person's own settings. The star of a line with a wrong key in it will hang
+   in haze, whether or not the key was put right. A line that is done is done:
+   Backspace never goes back into it.
 
    HOW CLEAR A STAR IS. 1 with no slip in its line, then 0.6, 0.35 and 0.12.
-   Two wrong keys at one letter are one slip: it is one mistake, made twice.
+   A slip is a word with a wrong key in it, however many it has.
 
    WHAT IS KEPT, in a profile's gameStats.starbystar.figures, by the
    figure's short name: `w` the best speed, `c` the most stars clear, and `n`
@@ -13,6 +13,7 @@
 
    Pure: no page, no canvas. */
 import { typesLetter } from "./letters.js";
+import { runningLine, HELD } from "./running-line.js";
 
 export const CLEAR = Object.freeze([1, 0.6, 0.35, 0.12]);
 /* An accented letter is typed by its plain key, and a curly mark by the
@@ -25,27 +26,46 @@ export const tells = (typed, want) => fold(typed) === fold(want) || typesLetter(
    card says. The words are the site's own. */
 export const tale = (con, lines, after) => Object.freeze({ con, lines: lines.trim().split("\n").map((v) => { const t = v.trim(), i = t.indexOf(" "); return [t.slice(0, i), t.slice(i + 1)]; }), after });
 
-export function telling(story) {
+/* `how` is a line's settings (running-line.js). With none, the cursor waits
+   at a wrong key and never goes back, as the account service judges a day's
+   round. */
+export function telling(story, how = HELD) {
   const lines = story.lines.map((l) => l[1]);
-  const s = { line: 0, at: 0, slips: 0, bad: false, clears: [], done: false, lines };
-  let missed = -1;
+  const s = { line: 0, at: 0, slips: 0, bad: false, clears: [], done: false, lines, slipped: null, re: 0 };
+  let row = runningLine(lines[0] || "", how, tells), words = new Set(), won = 0;
   return {
     state: s,
+    get row() { return row; },
     get text() { return lines[s.line] || ""; },
     get next() { return lines[s.line + 1] || ""; },
-    want() { return s.done ? null : lines[s.line][s.at]; },
-    /* ignore | bad | right | word (the space after a word) | star | whole */
+    want() { return s.done ? null : lines[s.line][s.at] ?? null; },
+    /* ignore | bad | right | word (the space after a word) | star | whole.
+       A line's last key may be a wrong one: `s.bad` says so. `s.slipped` is
+       the word a wrong key fell in, and `s.re` how many keys judged wrong
+       before were right after all. */
     key(ch) {
+      s.slipped = null; s.re = 0;
       if (s.done) return "ignore";
-      const text = lines[s.line];
-      if (s.at === 0 && ch === " ") return "ignore";
-      if (!tells(ch, text[s.at])) { s.bad = true; if (missed !== s.at) { missed = s.at; s.slips++; } return "bad"; }
-      s.bad = false; s.at++;
-      if (s.at < text.length) return text[s.at] === " " ? "word" : "right";
+      const text = lines[s.line], r = row.key(ch);
+      if (r.res === "ignore") return "ignore";
+      s.at = row.cursor; s.re = r.re; s.bad = r.res === "bad";
+      if (s.bad) { s.slipped = row.wordAt(r.at); words.add(s.slipped); s.slips = words.size; }
+      if (!row.done) return s.bad ? "bad" : text[s.at] === " " ? "word" : "right";
+      won += row.credit();
       s.clears.push(CLEAR[Math.min(CLEAR.length - 1, s.slips)]);
-      s.line++; s.at = 0; s.slips = 0; missed = -1;
+      s.line++; s.at = 0; s.slips = 0; words = new Set();
       if (s.line === lines.length) { s.done = true; return "whole"; }
+      row = runningLine(lines[s.line], how, tells);
       return "star";
+    },
+    /* The letters of whole right words, and the right start of the one in
+       hand: what the speed is taken from, as a test's is. */
+    credit: () => won + (s.done ? 0 : row.credit()),
+    /* Backspace, or a word of it: did anything change? */
+    back(wide) {
+      if (s.done || !(row.back(wide) || s.bad)) return false;
+      s.at = row.cursor; s.bad = false;
+      return true;
     },
   };
 }

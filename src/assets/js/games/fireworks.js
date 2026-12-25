@@ -31,6 +31,7 @@ import { createShow } from "./fireworks-show.js";
 import { SETS, OWN, LOW, LINE_PIECES, OUR_FIGURES, shellFor, lineFor } from "./fireworks-shells.js";
 import { shellSvg } from "./fireworks-shapes.js";
 import { PLACES, FINALE_WORDS } from "./fireworks-lines.js";
+import { howNow } from "./how-now.js";
 import { show, SHELLS, SHELL_ROWS, FUSES, shellFeat, multOf, cleanCareer, afterShow } from "./fireworks-rules.js";
 import { PACE } from "./pace.js";
 import { keptOf } from "./kept.js";
@@ -238,19 +239,20 @@ export default {
       end() { api.end({ ...(endless ? { title: "Everyone has gone home" } : {}) }); },
     };
     let crowdSaid = 3;
-    const game = show({ pace, rand, places, acts: endless ? null : place.acts.map((a) => a.lines), finale: FINALE_WORDS, on: (kind, o) => on[kind](o) });
+    const game = show({ pace, rand, places, acts: endless ? null : place.acts.map((a) => a.lines), finale: FINALE_WORDS, how: howNow(), on: (kind, o) => on[kind](o) });
     const s = game.state;
 
     /* Where along the stage a word's rocket stands: the line's own order. */
     const padX = (at, of) => 0.13 + 0.74 * (of > 1 ? at / (of - 1) : 0.5);
 
     /* ---- the line ---- */
-    let drawn = null, spans = [], gaps = [], said = "", noteLeft = 0, saidErr = false;
+    let drawn = null, spans = [], gaps = [], starts = [], said = "", noteLeft = 0, saidErr = false;
     function note(text) { said = text; noteLeft = 1500; paintHeld(); }
     function paintText() {
       if (drawn !== s.words) {
         drawn = s.words;
         ui.now.innerHTML = s.words.map((w) => `<span class="gx-fw__w">${[...w.text].map((c) => `<span>${esc(c)}</span>`).join("")}</span>`).join(`<span class="gx-fw__sp"> </span>`);
+        starts = []; s.words.reduce((from, w) => (starts.push(from), from + w.text.length + 1), 0);
         spans = [...ui.now.querySelectorAll(".gx-fw__w")];
         gaps = [...ui.now.querySelectorAll(".gx-fw__sp")];
         ui.next.textContent = s.next && s.words.length ? s.next.text : "";
@@ -258,12 +260,10 @@ export default {
       spans.forEach((w, i) => {
         const word = s.words[i], now = i === s.wi;
         w.className = "gx-fw__w" + (now ? " is-now" : "") + (word.done ? " is-done" : "") + (word.bad ? " is-dud" : "");
-        if (!now && !w.dataset.was) return;
-        [...w.children].forEach((c, k) => { c.className = !now ? "" : k < s.ci ? "is-done" : k === s.ci && !s.gap ? "is-cur" : ""; if (now) c.textContent = c.classList.contains("is-cur") && s.err !== null && s.err !== " " ? s.err : [...word.text][k]; });
-        if (now) w.dataset.was = "1"; else delete w.dataset.was;
+        [...w.children].forEach((c, k) => { const look = s.row.look(starts[i] + k), at = starts[i] + k === s.row.cursor; const name = (at ? "is-cur" : look ? "is-done" : "") + (look === "wrong" ? " is-wrong" : ""); if (c.className !== name) c.className = name; });
       });
       /* The space is a key like any other, so the mark of the next key stands on it. */
-      gaps.forEach((g, i) => { g.className = "gx-fw__sp" + (s.gap && i === s.wi - 1 ? " is-cur" : ""); });
+      gaps.forEach((g, i) => { g.className = "gx-fw__sp" + (s.gap && i === s.wi - 1 ? " is-cur" : "") + (s.row && s.row.look(starts[i + 1] - 1) === "wrong" ? " is-wrong" : ""); });
     }
     function paintHeld() {
       const acts = s.phase === "acts";
@@ -319,14 +319,15 @@ export default {
         if (w && s.phase === "acts") { if (s.ci === 0) wordAt = s.t; else if (s.ci === w.text.length - 1) fast = w.letters > 3 && w.letters / 5 / (Math.max(0.05, s.t - wordAt) / 60) > s.P.pace * 1.34; }
         const res = game.key(ch);
         if (res === "ignore") return "ignore";
+        if (res === "bad") nextKey();
         if (res === "bad" && !saidErr) { saidErr = true; api.say("Wrong key."); }
         api.streak(s.chain);
         paint();
         return res;
       },
       afterKey() { nextKey(); },
-      backspace() {},
-      unslip() { if (game.backspace()) { paint(); nextKey(); } },
+      ownSlips: true,
+      backspace(wide) { if (game.backspace(wide)) { paint(); nextKey(); } },
       enter() { setOff(); return "handled"; },
       paintLine() {},
       resize(w, h) { sky.resize(w, h); },
@@ -336,7 +337,7 @@ export default {
           game.stop();
           const gone = s.crowd <= 0, speed = game.speed(), slower = Math.max(PACE.min, Math.floor((speed * 0.8) / PACE.step) * PACE.step);
           return {
-            score: s.score, typedMs: s.typed * 1000, count: s.clean, missed: s.duds,
+            score: s.score, speedKeys: game.credit(), typedMs: s.typed * 1000, count: s.clean, missed: s.duds,
             title: gone ? "Everyone has gone home" : "Show ended",
             tip: gone && slower < pace ? `From a pace of ${ruleText(slower, api.unit)} the crowd would have stayed longer.` : "A word with no wrong key brings people. Slow down for the hard ones.",
             pace: s.P.pace === pace ? "" : `${ruleText(pace, api.unit).replace(/\s.*$/, "")} to ${ruleText(s.P.pace, api.unit)}`,
@@ -351,7 +352,7 @@ export default {
         if (whole) { const r = afterShow(career, { place: place.id, pace, noDuds: s.total > 0 && !s.duds, score: s.score, best }, 3); career = r.career; got.push(...r.got); }
         last = { record, place: place.id, pace, career, got };
         return {
-          score: s.score, count: s.clean, ...(whole && game.speed() >= pace ? { won: true } : {}),
+          score: s.score, speedKeys: game.credit(), count: s.clean, ...(whole && game.speed() >= pace ? { won: true } : {}),
           tip: nextShell(career, pace, s),
           title: out.quit ? "Show ended" : "The show is over",
           rows: [["Largest volley", String(s.bestVolley)], ["Best set off", fmt(s.bestOff)], ["Clean words", `${s.clean} of ${s.total}`]],

@@ -3,10 +3,20 @@
    when the story is told, its name, its last word, and the way on.
 
    `game` is a telling (constellations-rules.js). The letters are changed in
-   place, so a key touches two of them. The line and the next one are given the
+   place, so a key touches one or two of them. The line and the next one are given the
    room of the longest there is, so that the sky keeps one size through a
    round. */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* The letters of a line as they stand (running-line.js): each cell's class
+   is changed only where it differs. */
+export function paintRow(cells, row) {
+  const at = row.cursor;
+  for (let i = 0; i < cells.length; i++) {
+    const look = row.look(i), c = cells[i], gap = c.dataset.gap ? "is-gap " : "", name = gap + (i === at ? "is-cur" : look ? "is-done" : "") + (look === "wrong" ? " is-wrong" : "");
+    if (c.className !== name) c.className = name;
+  }
+}
 
 export function storyLine(line, leave) {
   const typed = document.getElementById("gx-typed"); line.classList.add("gx-sbs-line");
@@ -20,11 +30,10 @@ export function storyLine(line, leave) {
     paint(game) {
       const s = game.state;
       if (drawn !== s.line) {
-        drawn = s.line; now.innerHTML = game.text.split(" ").map((w) => `<span class="gx-sbs__w">${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}<i class="is-gap"> </i></span>`).join("");
+        drawn = s.line; now.innerHTML = game.text.split(" ").map((w) => `<span class="gx-sbs__w">${[...w].map((c) => `<i>${esc(c)}</i>`).join("")}<i class="is-gap" data-gap="1"> </i></span>`).join("");
         cells = [...now.querySelectorAll("i")]; if (cells.length) cells.pop().remove(); next.textContent = game.next;
       }
-      const a = s.at; if (cells[a - 1]) cells[a - 1].className = `${cells[a - 1].classList.contains("is-gap") ? "is-gap " : ""}is-done`;
-      if (cells[a]) cells[a].className = `${cells[a].classList.contains("is-gap") ? "is-gap " : ""}is-cur`;
+      paintRow(cells, game.row);
       line.toggleAttribute("data-bad", s.bad);
     },
     /* The lines there may be, and those that may stand second. */

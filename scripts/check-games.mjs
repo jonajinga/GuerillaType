@@ -277,7 +277,7 @@ async function readCard(p) {
       title: document.getElementById("gx-end-title").textContent, score: document.getElementById("gx-end-score").textContent.trim(),
       stats: Object.fromEntries([...document.querySelectorAll("#gx-end-stats .gx-end__stat")].map((x) => [x.querySelector("dt").textContent, x.querySelector("dd").textContent])),
       best: document.getElementById("gx-end-best").textContent, gold: !!document.querySelector("#gx-end-best .is-new"),
-      right: s.right, ms: s.speedMs || s.gameMs, floor: br && br.height ? Math.round(br.top) : innerHeight,
+      right: s.speedKeys, ms: s.speedMs || s.gameMs, floor: br && br.height ? Math.round(br.top) : innerHeight,
       buttons: [box("#gx-again"), box("#gx-change"), box(".gx-end__actions a")],
     };
   });

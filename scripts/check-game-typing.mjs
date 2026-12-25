@@ -14,6 +14,12 @@
      6. with no slip, Backspace takes back the last letter, in the games
         where a letter can be taken back.
 
+   The games of running text (`runs`) are typed as a test is: the wrong key
+   is typed, in red, and the typing goes on; and Stop on error, Delete on
+   error, and Backspace, as the person has set them, do there what they do
+   in a test. The line they share (games/running-line.js) is held to the
+   test's own reading by itself first.
+
    Boss raid and Tug of War, where the build has their page
    (accounts), are held to 2, 3, and 4, and to
    capitals whatever the setting says.
@@ -45,12 +51,12 @@ const GAMES = [
   { id: "golf", url: "/practice/typing-golf/", back: 1, read: (s) => (s.between ? null : { at: s.pos, rest: s.text.slice(s.pos) }) },
   { id: "skyline", url: "/practice/guard/", back: 1, read: (s) => word(s, s.words) },
   { id: "ciphers", url: "/practice/ciphers/", back: 0, letters: true, read: (s) => (s.between || !s.rest ? null : { at: s.pos, rest: s.rest }) },
-  { id: "fireworks", url: "/practice/fireworks/", back: 0, onward: true, read: (s) => (s.word ? { at: s.gap ? -1 : s.at, rest: (s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at) } : null) },
+  { id: "fireworks", url: "/practice/fireworks/", back: 1, runs: true, onward: true, read: (s) => (s.word ? { at: s.gap ? -1 : s.at, rest: (s.gap ? " " : "") + s.word.slice(s.gap ? 0 : s.at) } : null) },
   { id: "fire", url: "/practice/keep-the-fire/", back: 1, read: (s) => { const c = s.creatures.find((x) => x.id === s.target) || s.creatures.filter((x) => x.text && !x.gnats).sort((a, b) => b.text.length - a.text.length)[0]; return s.phase === "wave" && c ? { at: s.target === null ? 0 : c.done, rest: c.text.slice(c.done) } : null; } },
-  { id: "starbystar", url: "/practice/star-by-star/", back: 0, read: inLine },
-  { id: "worldbyworld", url: "/practice/world-by-world/", back: 0, read: inLine },
+  { id: "starbystar", url: "/practice/star-by-star/", back: 1, runs: true, read: inLine },
+  { id: "worldbyworld", url: "/practice/world-by-world/", back: 1, runs: true, read: inLine },
   { id: "crew", url: "/practice/all-hands/", back: 1, marks: "the word", read: (s) => (s.order && (!s.hands || s.hands.landed) ? { at: s.order.typed, rest: s.order.text.slice(s.order.typed) } : null) },
-  { id: "comingtolight", url: "/practice/coming-to-light/", back: 0, read: inLine },
+  { id: "comingtolight", url: "/practice/coming-to-light/", back: 1, runs: true, read: inLine },
 ];
 const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
 {
@@ -60,27 +66,47 @@ const plain = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(
   chk(all.length >= 14 && !left.length, `every one of the ${all.length} games is here`, left.join());
 }
 
+/* The line by itself: where it stands, is it done, and what it counts. */
+{
+  const { runningLine, HELD } = await import("../src/assets/js/games/running-line.js");
+  const T = "the cat sat", go = (keys, how) => { const l = runningLine(T, how); for (const k of keys) { if (k === "<") l.back(); else l.key(k); } return `${l.cursor},${l.done},${l.credit()}`; };
+  const is = (name, keys, want, how) => chk(go(keys, how) === want, `the line: ${name}`, `${go(keys, how)}, not ${want}`);
+  is("typed right", "the cat sat", "11,true,11");
+  is("a wrong letter spoils its word, and its space", "txe cat sat", "11,true,7");
+  is("a wrong letter put right costs nothing", "tx<he cat sat", "11,true,11");
+  is("a letter missed spoils only its word", "the ct sat", "11,true,7");
+  is("a letter too many spoils only its word", "thee cat sat", "11,true,7");
+  is("a space missed spoils no word", "thecat sat", "11,true,10");
+  is("Each word: the space waits until the word is right", "txe c", "3,false,1", { stop: "word" });
+  is("Each letter: the cursor waits", "txhe cat sat", "11,true,11", { stop: "letter" });
+  is("held, a Backspace takes nothing", "the<<", "3,false,3", HELD);
+  is("Inside the word: Backspace stops at the word", "the ca<<<<", "4,false,4", { back: "on" });
+  is("Delete on error, Word", "the cax", "4,false,4", { erase: "word" });
+  is("a line that must be right waits at its end", "the cat sax", "11,false,10", { stop: "word", whole: true });
+  is("and ends when it is put right", "the cat sax<t", "11,true,11", { stop: "word", whole: true });
+}
+
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean), mine = (id) => !ONLY.length || ONLY.includes(id);
 const browser = await chromium.launch();
-async function page(url, ready, ease = false) {
+async function page(url, ready, prefs = null) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" }), p = await ctx.newPage(), errors = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   await p.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
   /* Before the page's own scripts, a profile with the setting on. */
-  if (ease) await p.addInitScript(() => {
+  if (prefs) await p.addInitScript((prefs) => {
     if (localStorage.getItem("tt:profiles")) return;
-    localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: { ignoreCapitalization: true }, settings: {}, sessions: [], gameStats: { rounds: 0, byMode: {} }, achievements: [] }]));
+    localStorage.setItem("tt:profiles", JSON.stringify([{ id: "p_gate", name: "Default", createdAt: "2020-01-01T00:00:00.000Z", lifetime: {}, preferences: prefs, settings: {}, sessions: [], gameStats: { rounds: 0, byMode: {} }, achievements: [] }]));
     localStorage.setItem("tt:active-profile", JSON.stringify("p_gate"));
-  });
+  }, prefs);
   await p.goto(B + url, { waitUntil: "load" });
   await p.waitForFunction(ready, null, { timeout: 15000 });
   return { ctx, p, errors };
 }
 /* The slip, in the game open on `p`. `now()` reads { at, rest }. */
-async function slips(p, name, { now, back, letters, marks }) {
+async function slips(p, name, { now, back, letters, marks, runs }) {
   const type = async (t) => { for (const c of plain(t)) await p.keyboard.press(c === " " ? "Space" : c); };
   const erase = async (n) => { for (let i = 0; i < n; i++) await p.keyboard.press("Backspace"); };
-  const red = () => p.evaluate(() => document.getElementById("gx-line").hasAttribute("data-bad"));
+  const red = () => p.evaluate((runs) => (runs ? !!document.querySelector("#gx-line .is-wrong") : document.getElementById("gx-line").hasAttribute("data-bad")), !!runs);
   /* A key the text does not want: a letter, where only letters are keys. */
   const wrongFor = (rest) => (letters ? (plain(rest)[0].toLowerCase() === "x" ? "z" : "x") : "#");
   let s = await now(8);
@@ -90,7 +116,8 @@ async function slips(p, name, { now, back, letters, marks }) {
   const at = s.at, w = wrongFor(s.rest);
   await p.keyboard.press(w);
   const a = await now(), aRed = await red();
-  chk(a.at === at && (aRed || !!marks), `${name}: a wrong key moves nothing on${marks ? "" : ", and the line shows it"}`, JSON.stringify({ at, now: a.at, red: aRed }));
+  if (runs) chk(a.at === at + 1 && aRed, `${name}: a wrong key is typed, in red, and the cursor goes on`, JSON.stringify({ at, now: a.at, red: aRed }));
+  else chk(a.at === at && (aRed || !!marks), `${name}: a wrong key moves nothing on${marks ? "" : ", and the line shows it"}`, JSON.stringify({ at, now: a.at, red: aRed }));
   await erase(1);
   const b = await now(), bRed = await red();
   chk(b.at === at && !bRed, `${name}: Backspace takes out the wrong key, and no right letter`, JSON.stringify({ at, now: b.at, red: bRed }));
@@ -98,10 +125,10 @@ async function slips(p, name, { now, back, letters, marks }) {
   await erase(3);
   const c = await now();
   chk(c.at === at, `${name}: three wrong keys and three Backspaces leave every right letter`, JSON.stringify({ at, now: c.at }));
-  await p.keyboard.press(w);
+  if (!runs) await p.keyboard.press(w);
   const want = c.rest[0]; await type(want);
   const d = await now(), dRed = await red();
-  chk(d.at === at + 1 && !dRed, `${name}: the right key after a wrong one goes on`, JSON.stringify({ at, now: d.at, want, red: dRed }));
+  chk(d.at === at + 1 && !dRed, `${name}: the right key ${runs ? "" : "after a wrong one "}goes on`, JSON.stringify({ at, now: d.at, want, red: dRed }));
   if (back === undefined) return;
   await erase(1);
   const e = await now();
@@ -122,7 +149,7 @@ async function cases(p, name, { now, right }) {
 }
 
 for (const [g, ease] of GAMES.filter((x) => mine(x.id)).flatMap((g) => [[g, false], [g, true]])) {
-  const { ctx, p, errors } = await page(g.url, () => !!window.__ttGame, ease);
+  const { ctx, p, errors } = await page(g.url, () => !!window.__ttGame, ease ? { ignoreCapitalization: true } : null);
   await p.click("#game-start");
   await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
   const read = async () => { const s = await p.evaluate(() => window.__ttGame.snapshot()); return s.state === "play" ? g.read(s) : null; };
@@ -143,12 +170,28 @@ for (const [g, ease] of GAMES.filter((x) => mine(x.id)).flatMap((g) => [[g, fals
   await ctx.close();
 }
 
+/* The settings, in the games that follow them. */
+for (const g of GAMES.filter((x) => x.runs && mine(x.id))) {
+  for (const [what, prefs, moves] of [["Stop on error, Each letter", { stopOnError: "letter" }, 0], ["Delete on error, Letter", { deleteOnError: "letter" }, 0], ["Backspace, Off", { confidenceMode: "max" }, 1]]) {
+    const { ctx, p } = await page(g.url, () => !!window.__ttGame, prefs);
+    await p.click("#game-start");
+    await p.waitForFunction(() => window.__ttGame.state === "play", null, { timeout: 20000 });
+    const now = async (n = 1) => { for (let i = 0; i < 400; i++) { const s = await p.evaluate(() => window.__ttGame.snapshot()), r = s.state === "play" ? g.read(s) : null; if (r && r.rest.length >= n) return r; await p.waitForTimeout(30); } return null; };
+    const s = await now(1);
+    await p.keyboard.press("#");
+    const a = await now(); await p.keyboard.press("Backspace"); const b = await now();
+    await p.keyboard.press(plain((await now()).rest)[0]); const c = await now();
+    chk(s && a.at === s.at + moves && b.at === s.at + moves && (c.at !== b.at || c.rest !== b.rest), `${g.id}: ${what}: ${moves ? "the wrong key stands, and Backspace takes nothing" : "the cursor waits, Backspace takes nothing right, and the right key goes on"}`, JSON.stringify([s.at, a.at, b.at, c.at]));
+    await ctx.close();
+  }
+}
+
 /* Boss raid and Tug of War, alone with seats the game plays. */
 if ((await fetch(`${B}/games/together/`)).ok) for (const [id, read] of [
   ["raid", (s) => (s.phase === "fight" && s.word && s.hearts > 0 && !s.wind ? { at: s.typed, rest: s.word.slice(s.typed) } : null)],
   ["tug", (s) => (s.pair && s.left > 2500 ? { at: s.typed, rest: s.pair[s.mine ? s.mine - 1 : 1].slice(s.typed) } : null)],
 ].filter(([id]) => mine(id))) {
-  const { ctx, p, errors } = await page(`/games/together/?game=${id}`, () => !!window.__ttRaid, true);
+  const { ctx, p, errors } = await page(`/games/together/?game=${id}`, () => !!window.__ttRaid, { ignoreCapitalization: true });
   await p.click('[data-tg-seats="2"]');
   await p.click("#tg-go");
   const now = async (n = 1) => {

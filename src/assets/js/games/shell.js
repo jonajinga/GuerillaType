@@ -36,7 +36,8 @@
    as 50 ms, so a stall never moves anything by a jump.
 
    THE SPEED (release games-faults). One speed for every game: the
-   round's right keys, five to a word, over the round's time. A word
+   round's right keys, five to a word, over the round's time; in a game of
+   running text, the letters of its whole right words, as in a test. A word
    half typed counts, and so does the wait for the next one.
 
    THE ROUND'S END. A person still typing presses a key or two after the
@@ -442,6 +443,9 @@ export function runGame(game) {
       queueMicrotask(() => finish(outcome || {}));
     },
     bump(kind) { tally.events[kind] = (tally.events[kind] || 0) + 1; },
+    /* Keys judged wrong that were right after all, once the line was read
+       to its space (running-line.js). */
+    amend(n) { tally.right += n; tally.wrong -= n; },
     streak(n) { if (n > tally.bestStreak) tally.bestStreak = n; },
     /* An accented Latin letter lights its plain letter, which types it
        (games/words.js): the typing keyboard may have no key for it. */
@@ -888,6 +892,7 @@ export function runGame(game) {
   let pausedFromCount = false;
   let instead = null;
   let nextGo = null;
+  let speedKeys = 0;
   let speedMs = 0;               // the time the last card's speed was taken over
   function backToStart() {
     unmountKeyboard();
@@ -986,7 +991,8 @@ export function runGame(game) {
     /* The round's speed, the one speed a person is shown. */
     const roundMs = sum.typedMs || gameMs;          // without the rests a game gives, or the looking when the typing is done
     speedMs = roundMs;
-    const wpm = roundMs > 0 ? (tally.right / 5) / (roundMs / 60000) : 0;
+    speedKeys = sum.speedKeys ?? tally.right;       // whole right words, where a mistake can be left
+    const wpm = roundMs > 0 ? (speedKeys / 5) / (roundMs / 60000) : 0;
     /* The fastest the keys themselves came, for the flag limit only. */
     const typingMin = tally.typingMs / 60000;
     const burst = Math.max(wpm, sum.burstWpm != null ? sum.burstWpm : (typingMin > 0 ? (tally.typedChars / 5) / typingMin : 0));
@@ -1297,7 +1303,7 @@ export function runGame(game) {
     get mode() { return mode; },
     snapshot() {
       return {
-        game: game.id, mode, state, gameMs, speedMs, buffer, bad, pace: api.pace, weight: api.weight, lostAt: tally ? tally.lost.length : 0,
+        game: game.id, mode, state, gameMs, speedMs, speedKeys, buffer, bad, pace: api.pace, weight: api.weight, lostAt: tally ? tally.lost.length : 0,
         right: tally ? tally.right : 0, wrong: tally ? tally.wrong : 0,
         ...(round && round.snapshot ? round.snapshot() : {}),
       };
