@@ -375,9 +375,6 @@ const sections = [
           { label: "15 seconds", href: "/leaderboards/?board=time-15", panel: "Leaderboards", at: 2, icon: "zap", panelOnly: true, keywords: "15 seconds leaderboard board sprint ranked top speeds" },
           { label: "Daily 50 words", href: "/leaderboards/?board=daily", panel: "Leaderboards", at: 3, icon: "sun", panelOnly: true, keywords: "daily 50 words leaderboard board today ranked same words for everyone" },
           { label: "Leaderboards", href: "/leaderboards/", panel: "Leaderboards", at: 4, panelLabel: "All leaderboards", icon: "list-ordered", big: 3, keywords: "ranked runs leaderboard boards rank top speeds" },
-          /* Play, the first step of Compete's page (`first`, above), as
-             a row of Everything in Compete, which holds every link. */
-          { label: "Play", href: "/practice/?ranked=quote-medium", id: "play", icon: "play", keywords: "play rated run ranked next text quote one press quick" },
           /* One row for the ranked runs (plans/quiet.md, section 7,
              answer 3): its page lists them, and a tap starts one. */
           { label: "Ranked runs", href: "/ranked/", big: 2, keywords: "ranked run runs play ranked 15 seconds 60 seconds 50 words daily text of the year submit leaderboard same words for everyone" },
