@@ -14,6 +14,8 @@ window.__ttEarlyKeys = function (k, inp) {
     var d = document, up = false, pics = d.getElementById("tt-early-icons").content.children, keys = [];
     if (!k || !Array.isArray(k.r)) k = { n: "QWERTY (US)", r: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], b: 0, w: 10, z: 100, f: "full", p: [] };
     d.body.classList.add("has-vkbd");
+    /* The keys that take their place, asked for once this frame is drawn. */
+    requestAnimationFrame(function () { setTimeout(function () { ["engine/virtual-keyboard", "engine/touch-keys", "keyboards/tapped"].forEach(function (m) { var l = d.createElement("link"); l.rel = "modulepreload"; l.href = "/assets/js/" + m + ".js?v={{ cssVersion }}"; d.head.appendChild(l); }); }, 0); });
     if (k.f === "split") return;
     var make = function (tag, cls, text, to) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (to) to.appendChild(e); return e; };
     var pic = function (i) { return pics[i].cloneNode(true); };

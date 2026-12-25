@@ -1,19 +1,17 @@
 /* Which keyboard a person taps on this device, asked in one place by every page
    that types (plans/touch-keyboard.md).
 
-   `mobileKeyboard` holds the choice (util/tap-choice.js): "on", the site's, on
+   `mobileKeyboard` holds the choice (util/pref-write.js): "on", the site's, on
    any device; "off", the phone's, chosen with Close or in Settings. With none, a
    touch screen starts with the site's keyboard in the places named in FIRST,
    unless Settings says that it has a real keyboard. */
 import { isMobileLike } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
-import { writePreference, writeSetting } from "../util/pref-write.js";
-import { tapChoice, rememberTap } from "../util/tap-choice.js";
+import { writePreference, writeSetting, tapChoice, rememberTap } from "../util/pref-write.js";
 import { layoutFits, layoutFor, typingLayers } from "../engine/keyboard-layers.js";
 import { layoutTitle } from "../engine/layouts.js";
 import { resolveBuild } from "./build.js";
 import { wornFor } from "./parts.js";
-import { mountVirtualKeyboard, unmountVirtualKeyboard, virtualKeyboardOn } from "../engine/virtual-keyboard.js";
 import { inChildRoom } from "../room.js";
 
 /* Where it comes up first: everywhere a person types (the owner, December 25,
@@ -62,8 +60,8 @@ export function keepLook({ size, form }) {
    layout here types that text. False: the device's own is the one to use. */
 export function tapKeys(input, needed, more = {}) {
   const id = siteKeyboard("text") && layoutToTap(((getActive() || {}).settings || {}).layout || "qwerty", needed);
-  if (!id) { if (virtualKeyboardOn()) unmountVirtualKeyboard(); return false; }
-  mountVirtualKeyboard({ input, layout: id, needed, look: touchLook(), onLook: keepLook, onClose: usePhones, onLayout: (l) => { writeSetting("layout", l); tapKeys(input, needed, more); }, ...more });
+  if (!id) { if (!keys || keys.on()) dropKeys(); return false; }
+  putKeys({ input, layout: id, needed, look: touchLook(), onLook: keepLook, onClose: usePhones, onLayout: (l) => { writeSetting("layout", l); tapKeys(input, needed, more); }, ...more });
   return true;
 }
 /* What the first paint needs to draw these keys before any script of the page has
@@ -75,3 +73,30 @@ export function firstKeys(id) {
   const plain = id === "qwerty" && look.size === 100 && look.form === "full" && r.legend.size === "medium" && r.legend.position === "center" && !worn.values.profile;
   return plain ? null : { n: layoutTitle(id), r: L.rows.map((row) => row.map((k) => k.base).join("")), b: L.modsBelow ? 1 : 0, w: L.width, z: look.size, f: look.form, p: [worn.values.profile || "low", r.legend.size, r.legend.position] };
 }
+
+/* The keys themselves (engine/virtual-keyboard.js) come only to a device that
+   taps them, so that a computer never asks for the file. A page that imports
+   them has them from its start; the typing page calls these three, and what it
+   asks for before they are here is done when they are. */
+let keys = null, waiting = null, lit = null;
+export const offerKeys = (k) => { keys = k; };
+export function putKeys(o) {
+  if (keys) { waiting = null; keys.mount(o); return; }
+  const first = !waiting, box = o.input || document.getElementById("tt-input");
+  waiting = o;
+  /* The device's own keyboard stays closed while they come. */
+  if (box) { box.setAttribute("inputmode", "none"); box.setAttribute("readonly", ""); }
+  if (first) import("../engine/virtual-keyboard.js").then(() => { const w = waiting; waiting = null; if (w) { keys.mount(w); if (lit != null) keys.light(lit); } }).catch(dropKeys);
+}
+export function dropKeys() {
+  if (keys) { waiting = null; keys.unmount(); return; }
+  const box = (waiting && waiting.input) || document.getElementById("tt-input");
+  waiting = lit = null;
+  /* And the first paint's (partials/practice/early-keys.njk), where the text
+     turns out to want the device's own. */
+  const early = document.getElementById("tt-vkbd");
+  if (early) early.remove();
+  document.body.classList.remove("has-vkbd");
+  if (box && box.getAttribute("inputmode") === "none") { box.setAttribute("inputmode", box.dataset.inputmode || "text"); box.removeAttribute("readonly"); }
+}
+export const lightKey = (ch) => { if (keys) keys.light(ch); else lit = ch; };

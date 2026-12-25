@@ -129,7 +129,7 @@ export function night({ pace, long = false, phone = false, calm = false, plan = 
   const s = {
     phase: "start", wait: 1.2, t: 0, played: 0, wave: 0, waves: endless ? Infinity : levels.length, endless, waveT: 0, calm,
     logs: LOGS, score: 0, combo: 0, bestCombo: 0, right: 0, wrong: 0, words: 0, scattered: 0, chain: 0, flares: 1, elders: 0,
-    creatures: [], target: null, flareAt: 0, slipped: false, cards: [], card: null, cardAt: 0, has: {}, took: [], lostIn: [], lostTo: {}, waveLost: 0, dared: 0, sent: 0, quota: 0,
+    creatures: [], target: null, flareAt: 0, slipped: false, slips: 0, cards: [], card: null, cardAt: 0, has: {}, took: [], lostIn: [], lostTo: {}, waveLost: 0, dared: 0, sent: 0, quota: 0,
   };
   let id = 0, credit = 0, coming = null, gnatsIn = 0, surged = false, elderDue = false, side = null, grace = 0, gap = 0, second = false, opening = [];
   const has = (c) => s.has[c] || 0;
@@ -217,7 +217,7 @@ export function night({ pace, long = false, phone = false, calm = false, plan = 
     on("wave", { n: s.wave, of: s.waves });
   }
   function endWave() {
-    s.target = null; s.flareAt = 0; s.slipped = false;
+    s.target = null; s.flareAt = 0; s.slipped = false; s.slips = 0;
     if (s.wave >= s.waves) { s.phase = "dawn"; s.wait = 2.6; on("dawn", {}); return; }
     s.phase = "rest"; s.card = null; s.cardAt = 0;
     let mended = false;
@@ -263,12 +263,12 @@ export function night({ pace, long = false, phone = false, calm = false, plan = 
   }
   function slip() {
     if (grace > 0) return "ignore";
-    s.wrong++; s.slipped = true; s.combo = 0;
+    s.wrong++; s.slipped = true; s.slips++; s.combo = 0;
     if (s.target) s.target.clean = false;
     on("slip", {});
     return "bad";
   }
-  const good = () => { s.right++; s.slipped = false; return "ok"; };
+  const good = () => { s.right++; s.slipped = false; s.slips = 0; return "ok"; };
   function flare() {
     s.flares--; s.flareAt = 0;
     const reach = light() + FLARE_REACH, hit = s.creatures.filter((c) => calm || c.p <= reach);
@@ -282,8 +282,8 @@ export function night({ pace, long = false, phone = false, calm = false, plan = 
       if (!s.card) {
         const c = s.cards.find((x) => same(ch, x[0]));
         if (!c) return "ignore";
-        s.card = c; s.cardAt = 1; s.slipped = false;
-      } else if (same(ch, s.card[s.cardAt])) { s.cardAt++; s.slipped = false; } else { s.slipped = true; return "ignore"; }
+        s.card = c; s.cardAt = 1; s.slipped = false; s.slips = 0;
+      } else if (same(ch, s.card[s.cardAt])) { s.cardAt++; s.slipped = false; s.slips = 0; } else { s.slipped = true; s.slips++; return "ignore"; }
       on("hit", null);
       if (s.cardAt >= s.card.length) take(s.card);
       return "ok";
@@ -330,8 +330,20 @@ export function night({ pace, long = false, phone = false, calm = false, plan = 
      keeps the words already done. */
   function letGo() {
     const c = s.target;
-    s.target = null; s.flareAt = 0; s.card = null; s.cardAt = 0; s.slipped = false;
-    if (c) c.done = c.kind === "elder" ? c.text.lastIndexOf(" ", c.done - 1) + 1 : 0;
+    s.target = null; s.flareAt = 0; s.card = null; s.cardAt = 0; s.slipped = false; s.slips = 0;
+    if (c) c.done = floorOf(c);
+  }
+  /* What of a word stays when it is let go: the Elder's finished words. */
+  const floorOf = (c) => (c.kind === "elder" ? c.text.lastIndexOf(" ", c.done - 1) + 1 : 0);
+  /* Backspace: the wrong keys first, then the last letter. With none left
+     the word is let go. */
+  function back() {
+    if (s.slips > 0) { s.slips--; s.slipped = false; return; }
+    const c = s.target;
+    if (s.card) { if (--s.cardAt <= 0) letGo(); }
+    else if (s.flareAt) s.flareAt--;
+    else if (c && c.done - 1 > floorOf(c)) c.done--;
+    else letGo();
   }
 
   const typing = () => s.target && s.t - s.target.typedAt < Math.max(1.2, 6 / keys);
@@ -406,7 +418,7 @@ export function night({ pace, long = false, phone = false, calm = false, plan = 
     if (at >= 1 && !s.creatures.length && !elderDue) endWave();
   }
   return {
-    state: s, key, letGo, step, light, mult, speedOf, take, taken,
+    state: s, key, letGo, back, step, light, mult, speedOf, take, taken,
     /* How far the night has gone, 0 to 1, for the sky. */
     progress: () => (endless ? 0.9 * (1 - 1 / (1 + (s.wave - (s.phase === "wave" ? 1 - Math.min(1, s.waveT / (WAVE_S + 6)) : 0)) / 9)) : s.phase === "dawn" ? 1 : Math.max(0, (s.wave - 1 + (s.phase === "wave" ? Math.min(0.98, calm ? s.sent / (s.quota + 1) : s.waveT / (WAVE_S + 6)) : s.wave ? 1 : 0)) / s.waves)),
   };

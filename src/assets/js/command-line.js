@@ -29,7 +29,7 @@
    a test, restarting and repeating are the person's own call and act at
    once. */
 
-import { tapChoice } from "./util/tap-choice.js";
+import { tapChoice } from "./util/pref-write.js";
 import { getActive, liveSpeedOn, testConfig, NO_ROOM_MESSAGE, readingOnce } from "./profiles.js";
 import { writePreference, writeLiveSpeed, applyPreference, writeSetting, cursorChoice, isDepotCursor, writeStopOnError, writeAutoAdvance } from "./util/pref-write.js";
 import { chooseTheme } from "./util/theme-choose.js";

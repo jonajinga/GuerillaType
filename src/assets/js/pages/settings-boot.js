@@ -7,7 +7,7 @@
    starts that is not part of that markup, a listener on the window or a
    timer, ends when `signal` aborts, as the dialog closes. */
 
-import { tapChoice } from "../util/tap-choice.js";
+import { tapChoice } from "../util/pref-write.js";
 import { storyOfPicture, addressOf } from "../games/light-day.js";
 import { childsPlace, dbName, NOT_HERE, readRoom } from "../room.js";
 import { listOption, carryMixedLanguages } from "../word-mixes.js";

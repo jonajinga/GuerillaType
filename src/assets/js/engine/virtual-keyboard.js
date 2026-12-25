@@ -41,6 +41,7 @@ import { typingLayers, layoutFits } from "./keyboard-layers.js";
 import { getLayout, layoutTitle, LAYOUT_LIST, LAYOUT_FAMILIES } from "./layouts.js";
 import { createTouchKeys, nearestKey, charOf } from "./touch-keys.js";
 import { icon } from "../util/icons.js";
+import { offerKeys } from "../keyboards/touch-choice.js";
 
 let host = null, area = null, bar = null, mounted = false, opts = {};
 let L = null;               // the layers for the layout and text
@@ -509,3 +510,5 @@ function close() {
   if (input) { try { input.focus({ preventScroll: true }); } catch {} }
   if (typeof done === "function") done();
 }
+
+offerKeys({ mount: mountVirtualKeyboard, unmount: unmountVirtualKeyboard, light: highlightNextKey, on: virtualKeyboardOn });

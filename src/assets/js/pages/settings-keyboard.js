@@ -16,9 +16,8 @@
    typing keyboard, which takes the drawing's place: k is whether the
    first paint keeps the room at all. */
 
-import { tapChoice, rememberTap } from "../util/tap-choice.js";
 import { getActive } from "../profiles.js";
-import { writePreference } from "../util/pref-write.js";
+import { writePreference, tapChoice, rememberTap } from "../util/pref-write.js";
 import { keyboardLook, viewBoxFor, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { keepsPlain } from "../keyboards/build.js";
 import { lookFor } from "../keyboards/shown.js";

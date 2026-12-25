@@ -358,12 +358,14 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.waitForTimeout(500);
       const vis = (sel) => p.isVisible(sel);
       chk(await vis("#signin-google") && await vis("#signin-email") && !(await vis("#signin-age-yes")) && !(await vis(".signin-lead")), "signed out, Account opens on Sign in, with the ways at once and no question");
+      chk((await vis("#signin-passkey")) === (await p.evaluate(() => "PublicKeyCredential" in window)), "with a passkey among them where the browser has them");
       const goes = async () => { let to = ""; await p.route("**/auth/login**", (r) => { to = r.request().url(); r.fulfill({ status: 204 }); }); await p.click("#signin-google"); for (let i = 0; i < 40 && !to; i++) await p.waitForTimeout(100); await p.unroute("**/auth/login**"); return new URL(to || "http://none/"); };
       chk((await goes()).searchParams.get("only") === "1", "and it tells the service to make no account");
       await p.click('#signin-which [data-signin="new"]');
       chk(await vis("#signin-age-yes") && await vis("#signin-age-no") && await vis(".signin-lead") && !(await vis("#signin-google")) && !(await vis("#signin-email")), "Create an account asks whether you are 13 or older before any way to make one");
       await p.click("#signin-age-yes");
       chk(await vis("#signin-google") && await vis("#signin-email") && !(await vis("#signin-age-yes")), "Yes shows the ways to sign in");
+      chk(!(await vis("#signin-passkey")), "and no passkey, which cannot make an account");
       chk((await p.evaluate(() => localStorage.getItem("tt:age13"))) === "yes", "and keeps only the answer");
       chk(!(await goes()).searchParams.has("only"), "and now an account may be made");
       await p.goto(p.url().split("?")[0] + "?new=1", { waitUntil: "load" });

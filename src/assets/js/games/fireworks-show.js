@@ -15,8 +15,8 @@
 
    NOTHING FLASHES. Whatever is asked for goes through space() and lights()
    first: no part of the sky opens more than twice in a second, so a shell
-   too many moves to a clear place or waits (scripts/check-fireworks-flash.mjs
-   holds the whole game to it).
+   too many moves to a clear place or waits, and with none to be had opens
+   softly (scripts/check-fireworks-flash.mjs holds the whole game to it).
 
    A sound is handed to the audio clock only a moment before it is due, so
    a pause stops the show and its sound together.

@@ -76,7 +76,10 @@ console.log("\n## 2. The rules");
   const c = g.view(0).panel[0];
   g.key(0, c.name[0]);
   chk(g.view(0).target?.kind === "control" && g.view(0).target.name === c.name, "a control's first letter picks the control", c.name);
-  g.letGo(0);
+  g.key(0, c.name[1]); g.back(0);
+  chk(g.view(0).target?.name === c.name && g.view(0).panel[0].typed === 1, "Backspace takes back a control's last letter");
+  g.back(0);
+  chk(!g.view(0).target, "and with none left lets it go");
   g.key(0, o.text[0]);
   const r = g.key(0, "7");
   const line = [1, 2, 3].map((i) => g.view(i).line.find((l) => l.caller === 0)).find(Boolean);
@@ -192,7 +195,7 @@ async function turn(p, n = 60) {
   const found = [...s.panel.filter((c) => c.rung >= 0 && c.rung !== c.at).map((c) => ({ name: c.name, setting: c.rung })), ...own(s), ...read(s, true)];
   if (s.target?.kind === "control") {
     const c = s.panel.find((x) => x.name === s.target.name), g = found.find((x) => x.name === c.name);
-    if (!g) await p.keyboard.press("Backspace"); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
+    if (!g) await p.keyboard.press("Enter"); else await type(`${c.name} ${c.settings[g.setting]}`.slice(c.typed));
     return s;
   }
   if (s.target?.kind === "order") { if (s.order) await type(s.order.text.slice(s.order.typed)); return s; }

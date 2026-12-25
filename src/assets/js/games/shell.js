@@ -21,7 +21,15 @@
    the site's typing keyboard sends its keys the same way. A curly quote
    or dash (a phone's smart punctuation) is its plain key. The game says
    whether a key is right; a wrong key is counted and not typed (Typing
-   Golf shows it in its own text until Backspace, through backspace()).
+   Golf and Fireworks show it in their own text).
+
+   A SLIP is taken out the same way in every game (the owner, December 25,
+   2026). The right key straight after a wrong one goes on. Backspace after
+   a wrong key takes out the wrong key and no right letter, and as many
+   presses as there were wrong keys take out nothing more. With no slip,
+   Backspace takes back the last letter. The shell counts the slips; a round
+   that keeps its own `bad` hears unslip() as the mark goes, and one that
+   counts slips itself, by its own rules, says ownSlips.
 
    TIME. Game time runs only while the round is playing: not during the
    countdown, a pause, or a hidden tab. A frame longer than 50 ms counts
@@ -98,6 +106,7 @@ import { pinHereTarget } from "../pins-ui.js";
 import { baseLetter } from "../engine/plain-keys.js";
 /* The game boards (plans/boards.md, "Game boards"): which mode has one. */
 import { boardOfMode, gameBoard } from "./game-boards.js";
+import { LOG_RULES } from "./log-rules.js";
 import { seeded } from "./ciphers-rules.js";
 
 /* A round with fewer right keys than this is not kept, as the practice
@@ -390,6 +399,7 @@ export function runGame(game) {
   let round = null;               // the game's round
   let buffer = "";
   let bad = false;
+  let slips = 0;                  // wrong keys since the last right one
   let tally = null;
   let gameMs = 0;
   let lastTs = 0;
@@ -422,7 +432,7 @@ export function runGame(game) {
     soundBus: (ahead) => sounds.bus(ahead),
     score: music,
     say,
-    setBuffer(s) { buffer = s; bad = false; paintLine(); },
+    setBuffer(s) { buffer = s; bad = false; slips = 0; paintLine(); },
     /* The round is over. It ends after the key or frame that ended it
        has been counted, never in the middle of it. */
     end(outcome) {
@@ -574,6 +584,7 @@ export function runGame(game) {
       tally.wrong++;
       if (want) tally.missed[want] = (tally.missed[want] || 0) + 1;
       bad = true;
+      slips++;
       playMistake();
       /* The person's own error sound, where they chose one, is enough. */
       if (!errorHeard()) sounds.play("wrong");
@@ -585,6 +596,7 @@ export function runGame(game) {
     if (!buffer) tally.burstAt = gameMs;
     playKey(ch);
     bad = false;
+    slips = 0;
     if (res === "done") {
       music.word();
       /* The speed of the keys alone: a word's letters after its first,
@@ -605,6 +617,13 @@ export function runGame(game) {
     if (state !== "play" || !round) return;
     if (clock) clock.key(gameMs);
     logEvent(word ? "\u007f" : "\b", "-");
+    /* Straight after a wrong key it takes out that key, and no right letter. */
+    if (slips && !round.ownSlips) {
+      slips--;
+      if (bad) { bad = false; if (round.unslip) round.unslip(); paintLine(); }
+      if (!word) return;
+      slips = 0;
+    }
     /* A game that counts Backspace itself (Typing Golf, where each is a
        stroke) is given it whatever the line holds. */
     if (round.backspace) { round.backspace(word); bad = false; paintLine(); return; }
@@ -621,6 +640,7 @@ export function runGame(game) {
     if (round.enter && round.enter(buffer) === "handled") return;
     buffer = "";
     bad = false;
+    slips = 0;
     paintLine();
     if (round.onBuffer) round.onBuffer(buffer);
   }
@@ -751,7 +771,7 @@ export function runGame(game) {
     el.arena.querySelector(".gx-hud__mode").textContent = modeOf(mode).label;
     el.hudBest.textContent = readBest(mode).score ? scoreText(readBest(mode).score) : "None yet";
     if (modeOf(mode).times && readBest(mode).seconds) el.hudBest.textContent = `${lastedText(readBest(mode).seconds)}, ${readBest(mode).score.toLocaleString()}`;
-    buffer = ""; bad = false;
+    buffer = ""; bad = false; slips = 0;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {}, rights: [], lost: [], missed: {} };
     api.pace = hasPace(mode) ? paceOf(getActive(), modeOf(mode)) : null;
     api.place = placeNow();
@@ -1187,7 +1207,7 @@ export function runGame(game) {
     if (boardBox) { boardBox.hidden = true; boardBox.textContent = ""; }
     const boardId = boardOfMode(game.id, mode);
     if (boardBox && boardStart && boardId && kept && save) {
-      const roundLog = { t: log.t, k: log.k, r: log.r };
+      const roundLog = { t: log.t, k: log.k, r: log.r, v: LOG_RULES };
       const claimed = { score: sum.posts ?? score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(api.pace ? { pace: api.pace } : {}) };
       /* A race's mode is its ghost's speed, in the reader's unit. */
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
