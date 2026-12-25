@@ -23,7 +23,7 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { chromium } from "./lib/gate-browser.mjs";
-import { body, paint, BUILD_IDS, KINDS, HEAD } from "../lib/og/body.js";
+import { body, paint, BUILD_IDS, KINDS, HEAD, COATS, GROUNDS, STANCE3, SLIDERS, contrast, coatTones } from "../lib/og/body.js";
 import { parseBody, bodyId, bodyOptions, BODY_RE, DEFAULT_BODY } from "../lib/og/body-record.js";
 import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
 import { outfitSvg } from "../lib/og/outfit.js";
@@ -44,6 +44,18 @@ console.log("1. The value");
   chk(odd && odd.build === "oak" && odd.coat === "ink" && odd.second === "" && odd.own === "" && odd.stance === "ready", "a part that is on no list falls back to the plain choice", JSON.stringify(odd));
   const o = (who, own) => bodyOptions(parseBody(bodyId({ own })), who).own;
   chk(o("gorilla", "broad").saddle === "broad" && !o("female", "broad").saddle && !o("orangutan", "broad").saddle && o("orangutan", "longest").hair === "longest" && !o("gorilla", "longest").hair && !o("chimpanzee", "saddle").saddle, "a silver back is the gorilla's alone and hair the orangutans', whatever the value says");
+  /* The second form carries the hair; a body with plain hair is still written in the first. */
+  const shag = bodyId({ build: "reed", hair: "shaggy", coat: "plum", own: "saddle", stance: "relaxed" }), rs = parseBody(shag);
+  chk(shag === "b2:reed:kkkkk:plum:-:shaggy:saddle:relaxed" && rs.hair === "shaggy" && bodyId(rs) === shag && bodyId({ hair: "" }).startsWith("b1:") && parseBody("b2:oak:kkkkk:ink:-:curly:-:ready").hair === "" && bodyOptions(rs, "gorilla").own.shag === "shaggy", "hair is kept in a second form of the value, and plain hair is written as before", shag);
+  /* Every coat is a pair, and each fur and its darker tones stand 3 to 1 from the page and from a card of its own theme. */
+  const weak = []; for (const [id, c] of Object.entries(COATS)) for (const th of ["light", "dark"]) { const t = coatTones(c[th]); for (const g of GROUNDS[th]) for (const [name, v] of [["fur", t.base], ["far", t.far], ["near", t.nl]]) if (contrast(v, g) < 3) weak.push(`${id} ${th} ${name} on ${g}: ${contrast(v, g).toFixed(2)}`); }
+  chk(Object.keys(COATS).length === 8 && weak.length === 0, "each of eight coats, with its tones, stands 3 to 1 from the page and a card in both themes", weak.join("; "));
+  /* Every stance, each slider at both ends, every coat and both kinds of hair draw, in a box that holds numbers. */
+  { let drawn = 0; const bad = [];
+    for (const who of Object.keys(KINDS)) for (const b of BUILD_IDS) for (const st of Object.keys(STANCE3)) for (const [k, v] of [["", 0], ...Object.keys(SLIDERS).flatMap((n) => [[n, 1], [n, -1]])]) {
+      try { const f = bodyFigureSvgWith(outfitSvg, { who, body: bodyId({ build: b, stance: st, shape: k ? { [k]: v } : {}, coat: "slate", second: "sand", hair: v > 0 ? "shaggy" : "short" }), size: 120, dark: v < 0 }); if (!f.box.every(Number.isFinite) || /NaN|undefined/.test(f.svg)) bad.push(`${who} ${b} ${st} ${k}${v}`); drawn++; } catch (e) { bad.push(`${who} ${b} ${st} ${k}${v}: ${e.message}`); }
+    }
+    chk(bad.length === 0 && drawn === Object.keys(KINDS).length * BUILD_IDS.length * 4 * 11, `every character in every build and stance draws at each slider's two ends, in a coat (${drawn})`, bad.slice(0, 4).join("; ")); }
   chk(parsePicture("m:head:grin:teal:orangutan").who === "orangutan" && parsePicture("b1:oak:kkkkk:ink:-:-:ready") === null, "a picture's id is still a picture's id, and a body's value is none");
 }
 

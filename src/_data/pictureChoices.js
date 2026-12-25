@@ -4,7 +4,7 @@
    lib/og/picture.js, so the page lists exactly what can be drawn. */
 import { CHARACTERS, CUTS, FACES, bandanasFor, bandanaById, markSvg } from "../../lib/og/picture.js";
 import { DEFAULT_PICTURE_BANDS } from "../assets/js/util/default-picture.js";
-import { BUILDS, BUILD_IDS } from "../../lib/og/body.js";
+import { BUILDS, BUILD_IDS, COATS, STANCE3, SLIDERS } from "../../lib/og/body.js";
 
 /* The default picture (util/default-picture.js), for the early script
    that draws the header's picture before the first paint
@@ -23,6 +23,11 @@ export default {
   /* The six builds of a body (lib/og/body.js); the page draws each on the
      character chosen. */
   builds: BUILD_IDS.map((id) => ({ id, name: BUILDS[id].name })),
+  /* The rest of a body: its five shapes, its coats (a fur for a light
+     ground and one for a dark), and how it stands. */
+  sliders: Object.keys(SLIDERS).map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) })),
+  coats: Object.entries(COATS).map(([id, c]) => ({ id, name: c.name, light: c.light, dark: c.dark })),
+  stances: Object.keys(STANCE3).map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) })),
   faces: FACES.map((f) => ({ ...f, svg: markSvg({ cut: "head", face: f.id, band: "own", size: 56, idSeed: "t" }) })),
   /* Without a season tier: release 37's tiers add theirs for whoever
      holds one (pages/picture-boot.js). */
