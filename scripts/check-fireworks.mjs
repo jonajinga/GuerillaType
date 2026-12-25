@@ -161,7 +161,7 @@ console.log("\n## 3. The shells");
 console.log("\n## 4. The sentences");
 {
   const all = L.PLACES.flatMap((p) => p.acts.flatMap((a) => a.lines));
-  chk(L.PLACES.length === 10 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "ten places of three acts, 14 sentences or more in each", all.length);
+  chk(L.PLACES.length === 16 && L.PLACES.every((p) => p.acts.length === 3 && p.acts.every((a) => a.lines.length >= 14)), "sixteen places of three acts, 14 sentences or more in each", all.length);
   const odd = all.filter((t) => !/^[A-Z][A-Za-z ]+\.$/.test(t) || t.split(" ").length < 5 || t.split(" ").length > 9 || t.length > 52);
   chk(!odd.length, "each is five to nine words of letters and one period", odd.join(" | "));
   chk(new Set(all).size === all.length, "none comes twice");
@@ -198,7 +198,7 @@ console.log("\n## 5. The drawings and the colors");
 console.log("\n## 5b. The places, and the bests from before them");
 {
   const list = typeof GAME === "function" ? await GAME() : GAME, g = list.find((v) => v.id === "fireworks"), ids = g.places.flatMap((v) => v.list.map((p) => p.id));
-  chk(ids.length === 10 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
+  chk(ids.length === 16 && ids.slice().sort().join() === L.PLACES.map((p) => p.id).sort().join() && g.places.flatMap((v) => v.list).every((v) => L.PLACES.find((p) => p.id === v.id).name === v.label), "the chooser offers every place there is, by its name", ids.join());
   chk(ids.every((id) => T.OWN[id] && T.OWN[id].some((k) => T.LOW.has(k)) && T.OWN[id].every((k) => T.SHELL[k])), "each place has shells of its own, one of them on the ground");
   const m = g.modes.find((v) => v.id === "show"), old = { "fireworks-square": { highScore: 900, rounds: 4, wins: 1, bestCount: 40, topPace: 55, lastPlayedAt: "2026-12-22T10:00:00.000Z" }, "fireworks-harbor": { highScore: 2400, rounds: 2, wins: 2, bestCount: 31, topPace: 40, lastPlayedAt: "2026-12-23T10:00:00.000Z" }, "fireworks-fair": { highScore: 100, rounds: 1, lastPlayedAt: "2026-12-20T10:00:00.000Z" } };
   const was = JSON.stringify(old), a = keptOf({ gameStats: { byMode: old } }, m), b = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 1200, rounds: 3 } } } }, m), c = keptOf({ gameStats: { byMode: { ...old, "fireworks-show": { highScore: 5000, rounds: 3 } } } }, m);
@@ -236,7 +236,7 @@ async function typeWord(p, slip = false) {
 }
 
 console.log("\n## 6, 10, 11. A show in each place");
-await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["harbor", { width: 390, height: 844 }, true, "dark"], ["fair", { width: 1440, height: 900 }, false, "dark"], ["moon", { width: 390, height: 844 }, true, "light"], ["mars", { width: 1440, height: 900 }, false, "light"]].map(async ([place, view, mobile, scheme]) => {
+await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["harbor", { width: 390, height: 844 }, true, "dark"], ["fair", { width: 1440, height: 900 }, false, "dark"], ["moon", { width: 390, height: 844 }, true, "light"], ["mars", { width: 1440, height: 900 }, false, "light"], ["storm", { width: 390, height: 844 }, true, "dark"], ["jupiter", { width: 1440, height: 900 }, false, "dark"]].map(async ([place, view, mobile, scheme]) => {
   const { ctx, p, errors } = await open(place, { view, mobile, scheme });
   for (let i = 0; i < 3; i++) await typeWord(p);
   const a = await snap(p);

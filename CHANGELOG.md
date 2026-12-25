@@ -16,6 +16,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Typing Golf: a slip is still one stroke over par. The log a round sends has `v: 2` (`games/log-rules.js`); a log without it is judged by the old rule, for pages opened before this release. That rule goes after January 25, 2027. The account service must be deployed with or before the pages. Scores compare: the fewest strokes a slip can cost are what they were.
 - The gate `game-typing` makes the same slip in every game, in both builds.
 
+## Release 956: the test comes first (2026-12-25)
+
+- The owner's yes to the quality review's question: no announcement is shown until a run has been finished in this browser, so the first thing a newcomer meets is the test. It is read from the kept text before the first paint, so nothing moves.
+
 ## Release 955: a beginner's first result (2026-12-25)
 
 - From the quality review. A first result under 25 wpm or 90% accuracy kept Next test filled and set Start the lessons among the quiet ones. Until a lesson has been passed, a first result now fills Start the lessons; Next test stands beside it, still on Enter, and Share goes to the line below.
@@ -23,7 +27,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - First keys: with no name, Letters asks for A, B, and C, which stand on the keys that were blank.
 - Search: "teacher", "school", "pupils", and the like bring Classes, with accounts, and "kids" and "child" bring First keys.
 - The tour's first step on a phone named buttons that are not on its screen.
-- From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. "Black-footed ferrets" has its hyphen, and the crew's table names its first column Name.
+- From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. The ferrets of Coming to Light are ferrets alone, since their hyphen is no plain key, and the crew's table names its first column Name.
 - From the same look: the hearts by each name in Boss raid were outlines though all were kept; "attributed to" had a capital in mid-line in Coming to Light, and the mark after its source could stand alone on a line; a check in Programs lay against the 4 of REPEAT 4; three lines on Together had no period. The welcome in the inbox told a person there to open the inbox, and lacked a comma; release 923 claimed for every screen what is true of a phone.
 
 ## Release 954: the camp's oak on a phone (2026-12-25)
@@ -112,6 +116,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Each list kept some 1,600 rows in its HTML, 1 MB, and hid all but 80. The HTML now holds 150 to a page, with a pager to the rest (`/first-lines/page/2/` and on, `src/_data/bookLinePages.js`), and the first page goes on through them all from `/data/first-lines.json` or `/data/last-lines.json`, as the quotes do. 1,400 elements at rest. The old addresses, their searches, and every row's link are as they were.
 - What the two share is now one module and one macro: `util/file-list.js` (rows from a file, asked for when needed, drawn when shown) and `partials/list-pager.njk`. `quotes-boot.js` keeps only what is about quotes.
 - `book-lines` reads every page of both lists, and holds the pager and the file to them row for row. Part Q of `mode-pages` asks the same of all three lists.
+
+## Release 940: six more places for a show (2026-12-25)
+
+- Desert arches, under the reef, northern lights, lighthouse in a storm, over Jupiter, and Saturn's rings, so Fireworks has sixteen places. The owner asked for "many many more backgrounds", with "things like the moon, mars, other planets".
+- Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
+- What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
+- The storm has no lightning. Flashes are counted as for the others.
+- The mend for hands near 300 words a minute (under release 911) holds for these places too: before it the arches and the storm had three flashes in a second.
+- `fireworks-endless` holds the memory over 18 minutes once all sixteen places have been seen.
 
 ## Release 939: signing in starts at once (2026-12-25)
 

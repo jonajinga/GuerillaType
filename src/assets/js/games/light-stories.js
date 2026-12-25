@@ -240,7 +240,7 @@ export const STORIES = Object.freeze([
       ["paws", "It holds its food up to its mouth in its paws."],
       ["body", "It digs burrows, and so lets air into the soil."],
       ["plants", "Its digging helps the plants of the prairie to grow."],
-      ["belly", "Burrowing owls and black-footed ferrets live in its burrows."],
+      ["belly", "Burrowing owls and ferrets live in its burrows."],
       ["head", "The coyote, the badger, the eagle, and the hawk all hunt it."],
     ],
     parts: [
