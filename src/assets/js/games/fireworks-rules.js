@@ -438,3 +438,5 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
     },
   };
 }
+/* A place in a sentence: "the harbor", "the Moon", "Mars", "over Jupiter". */
+export const called = (name) => (/^(Mars|Neptune|Saturn)/.test(name) ? name : /^(Over|Under|The) /.test(name) ? name[0].toLowerCase() + name.slice(1) : `the ${name.toLowerCase()}`);
