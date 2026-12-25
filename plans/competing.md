@@ -2,7 +2,7 @@
 
 The owner, December 25, 2026: bring competing to the level of the best in the field and past it, and make a competition "extremely easy" to make and to join. This plan covers what is measured over many runs or many days: runs against boards, a quote and its board, one text after the next, the rating, seasons, leagues, a competitor's page, and competitions that anyone can make. What happens inside one live room belongs to the racing plan, written beside this one. Making and joining is one design shared by both; the racing plan leads on it.
 
-Nothing here is built. The design boards are a private page. This file is the first step: the walk through the site as it is, the one shape, and the outline of the releases. The account of the field and the boards follow.
+Nothing here is built. The design boards are a private page: https://claude.ai/artifact/UjxyrFrKmL1XX8SFgmvGkN This file is the first step: the walk through the site as it is, the one shape, and the outline of the releases. The account of the field and the boards follow.
 
 Measured on main at 60939512 (release 975), December 25, 2026, on the live site signed out, and on a build of the same commit with the repository's local test service and its made-up people, signed in, on a phone 390 wide.
 
