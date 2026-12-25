@@ -191,12 +191,22 @@ In the trial, about 30. Past 2,000 people, about 60 with keepers, and without th
 
 **After a month in public, close it or change it if:** fewer than 10 people wrote in the fourth week; more than half of all messages are the bot's; the owner's time passed 90 minutes in two weeks running; or something happened to a young person that the settings could not have stopped. The change short of closing is **announcement-only**: news, races, and board stay, written by the bot alone, and talk and help close. That form asks nothing of anyone and still calls people to the race.
 
-## 9. Questions for the owner
+## 9. What is decided, and what waits
 
-1. **Now, or later?** The site's races are still few, and a room needs about ten people who speak to feel alive. *Recommended:* build C1 and C2 and run the trial now, since they cost little and the call to the daily race helps the races themselves; hold the link on the site until the measure is met, however long that takes.
-2. **May the founder be present in the server, with requests still going only to the desk?** *Recommended:* yes, with the one sentence added to the rule.
-3. **May the chat service be named in a listed set of files,** as the gift link's service is? *Recommended:* yes. Without it the page cannot say where it leads.
-4. **A separate account for the founder there,** under the founder's handle? *Recommended:* yes. It keeps the owner's own name and account out of the room.
-5. **May a person link the two accounts?** *Recommended:* yes, in C3, not in the trial, as laid out in section 6.
-6. **The mark the service gives to people who pay it.** *Recommended:* accept that it exists, give it nothing, and never ask for it.
-7. **Keepers.** *Recommended:* none until 300 people; then two or three adults, asked by the owner.
+The owner, December 25, 2026: "I'll trust you to make all of the correct decisions." So the session settled what it could in the owner's place, as it had advised. What changes a standing rule, and what only the owner can do by hand, still waits.
+
+**Settled, by the session in the owner's place.**
+
+1. **A trial first.** The site's races are still few, and a room needs about ten people who speak. No link stands on the site until the measure in section 8 is met, however long that takes.
+2. **A separate account for the founder** on the chat service, under the founder's handle.
+3. **A person may link the two accounts,** by choice, in C3 and not in the trial, as section 6 lays out.
+4. **The mark the service gives to people who pay it** is given nothing and never asked for.
+5. **No keepers until 300 people;** then two or three adults, asked by the owner.
+6. **No voice room,** and no question sent to a model.
+7. **The server's picture** is the site's mark, ink on paper; its banner is a camp at night in about a dozen flat colors.
+
+**Waiting for the owner.** Nothing that names the service enters the repository, and no code for the bot is joined, until both rules are answered.
+
+1. **May the founder be present in the server, with requests still going only to the desk?** It bends "the contact form and live chat are the only ways to reach the owner." *Recommended:* yes, with one sentence added to the rule.
+2. **May the chat service be named in a listed set of files,** as the gift link's service is? *Recommended:* yes. Without it the page cannot say where it leads.
+3. **By hand:** read the service's policy and terms for bots; make the account and open the server by the list on the private page; ask the first people.
