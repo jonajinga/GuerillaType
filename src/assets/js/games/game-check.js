@@ -13,7 +13,10 @@
    k one character for each event (a key, "\b" or "\u007f" for
    Backspace, "\n" for Enter, "\u0001" for a mark: a dispatch or a hole
    begun), and r one character for each: "r" a right key, "x" a wrong
-   one, "-" anything else.
+   one, "-" anything else. `v` beside them is LOG_RULES (log-rules.js): a log with none
+   is from a page opened before a slip could be put right by the right
+   key alone, and Typing Golf's keys are judged by the rule that page had.
+   REMOVE THE OLD RULE AFTER JANUARY 25, 2027.
 
    What is checked, for every board:
      - the log reads, and is not longer than a round can be;
@@ -180,7 +183,7 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
       if (!ok) { flags.push("bad_holes"); return out(0, 0, 0, ms); }
       holes = texts.map((text) => ({ text }));
     }
-    const rep = replayGolf({ holes, events: events.map(([t, k]) => [t, k]) });
+    const rep = replayGolf({ holes, events: events.map(([t, k]) => [t, k]), held: !(log.v >= 2) });
     flags.push(...rep.flags);
     rights = rep.rights; wrongs = rep.wrongs;
     if (c.score !== rep.points) flags.push("mismatch");

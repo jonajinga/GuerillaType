@@ -12,8 +12,8 @@
    though not one in a word, so it makes no dud. A new line begins with
    its first word, and a space before it costs nothing.
 
-   A wrong key stands where it was typed, as in a race against people,
-   and no key does anything until Backspace takes it out. Rockets that burst while
+   A wrong key stands where it was typed until Backspace takes it out or
+   the right key takes its place. Rockets that burst while
    the last burst still hangs join it, and the joined bursts are a
    volley. A volley's points are held, not scored, and each rocket in it
    raises what they will be worth. Enter sets the volley off and banks
@@ -357,9 +357,11 @@ export function show({ pace, acts, finale, places = null, rand = Math.random, on
   function backspace() { const had = s.err !== null; s.err = null; return had; }
   /* A key. "ok", "bad", or "ignore" for one that costs nothing. */
   function key(ch) {
-    if (s.phase === "close" || s.phase === "end" || s.phase === "rest" || !word() || s.err !== null) return "ignore";
+    if (s.phase === "close" || s.phase === "end" || s.phase === "rest" || !word()) return "ignore";
     const inFinale = s.phase !== "acts";
     const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+    /* While one stands, the right key goes on, and any other costs nothing. */
+    if (s.err !== null) { if (s.gap ? ch !== " " : !same(ch, word().text[s.ci])) return "ignore"; s.err = null; }
     const wrong = () => { s.wrong++; s.err = ch; if (inFinale) s.finaleWrong++; return "bad"; };
     if (s.gap) {
       if (ch === " ") { s.gap = false; s.right++; return "ok"; }

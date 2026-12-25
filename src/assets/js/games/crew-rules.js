@@ -426,6 +426,17 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
   }
   /* A call keeps its letters; work on a control is lost. */
   function letGo(seat) { s.targets[seat] = null; }
+  /* Backspace takes back the last letter, and with none left lets go. */
+  function back(seat) {
+    const h = s.hands?.seats[seat], target = s.targets[seat];
+    if (h && !h.landed && h.left > 0) { h.typed = Math.max(0, h.typed - 1); return; }
+    if (!target) return;
+    const at = target.kind === "order" ? orderOf(seat) : target;
+    if (!at) return;
+    at.typed = Math.max(0, at.typed - 1);
+    if (target.kind === "control" && at.typed <= target.control.name.length + 1) target.setting = -1;
+    if (!at.typed) letGo(seat);
+  }
 
   function step(dt) {
     if (s.over) return;
@@ -516,5 +527,5 @@ export function voyage({ seats, deck, hands, solo = false, legs = 5, startLeg = 
     };
   }
 
-  return { state: s, key, letGo, step, view, strain, holderOf, consts: R, LEGS: legs };
+  return { state: s, key, letGo, back, step, view, strain, holderOf, consts: R, LEGS: legs };
 }

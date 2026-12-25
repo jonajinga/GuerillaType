@@ -7,7 +7,8 @@
    player's camps (social/camp-golf.js). A hole's
    par is its number of characters. Every right key is a stroke, and so
    is every Backspace. A wrong key is typed in red and the cursor waits
-   until Backspace takes it out, so each mistake is a stroke over par.
+   until Backspace takes it out or the right key goes on, so each mistake
+   is a stroke over par (golf-rules.js).
    Unlike the other games, here a wrong key has to be deleted: that is
    the game. A scorecard ends the round.
 
@@ -92,7 +93,7 @@ export default {
     const stage = api.stage;
     const line = document.getElementById("gx-line");
     const typedEl = document.getElementById("gx-typed");
-    let h = -1, text = [], pos = 0, err = null, strokes = 0, backs = 0;
+    let h = -1, text = [], pos = 0, err = null, strokes = 0, slips = 0, backs = 0;
     let between = false, nextIn = 0;
     const card = [];             // { par, strokes, over, backs }
     let typingMs = 0, chars = 0, firstAt = -1, lastAt = 0;
@@ -173,7 +174,7 @@ export default {
       if (h < 0) typedEl.innerHTML = holes.length ? `<span class="gx-golf__strokes">Strokes 0</span><span class="gx-typed__hint">Par ${[...holes[0].text].length}</span>` : "";
       else typedEl.innerHTML = between
         ? `<span class="gx-typed__hint">${esc(h >= holes.length - 1 && between ? "Round over" : "Next hole")}</span>`
-        : `<span class="gx-golf__strokes">Strokes ${strokes}</span><span class="gx-typed__hint">${err !== null ? "Press Backspace" : `Par ${text.length}`}</span>`;
+        : `<span class="gx-golf__strokes">Strokes ${strokes}</span><span class="gx-typed__hint">Par ${text.length}</span>`;
     }
     function paintAll() { paintText(); paintCard(); paintHud(); paintLine(); }
 
@@ -181,7 +182,7 @@ export default {
       h = i;
       const hole = holes[h];
       text = [...hole.text];
-      pos = 0; err = null; strokes = 0; backs = 0; between = false; firstAt = -1; saidErr = false;
+      pos = 0; err = null; strokes = 0; slips = 0; backs = 0; between = false; firstAt = -1; saidErr = false;
       layText();
       links.hole(h, text.length);
       byEl.textContent = hole.by || "";
@@ -265,9 +266,10 @@ export default {
       },
       key(ch) {
         if (between || h < 0) return "ignore";
-        /* While a wrong key stands, nothing more is typed. */
-        if (err !== null) return "bad";
         if (typesLetter(ch, text[pos])) {
+          /* The right key takes the place of a wrong one, for its stroke. */
+          if (err !== null) { err = null; strokes++; links.back(pos, Math.max(0, strokes - pos)); }
+          slips = 0;
           const gap = firstAt < 0 ? 0 : (api.gameMs - lastAt) / 1000;
           if (firstAt < 0) firstAt = api.gameMs;
           lastAt = api.gameMs;
@@ -280,21 +282,25 @@ export default {
           paintText(); paintHud(); paintLine();
           return "ok";
         }
+        slips++;
+        if (err !== null) return "bad";
         err = ch;
         links.wrong(pos);
         paintText(); paintHud(); paintLine();
-        if (!saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
+        if (!saidErr) { saidErr = true; api.say("Wrong key."); }
         return "bad";
       },
-      want: () => (err === null && !between ? text[pos] : null),
-      afterKey() { if (!between) api.nextKey(err !== null ? null : text[pos]); },
+      want: () => (between ? null : text[pos]),
+      afterKey() { if (!between) api.nextKey(text[pos]); },
+      ownSlips: true,
       /* Every Backspace that deletes something is a stroke. */
       backspace(word) {
         if (between || h < 0) return;
+        if (err === null && slips > 0) { slips--; return; }
         if (err === null && pos === 0) return;
         /* A Backspace takes out the wrong key; with a modifier it takes
            the rest of the word back too, for the same one stroke. */
-        if (err !== null) { err = null; if (word) pos = wordStart(text.join(""), pos); }
+        if (err !== null) { err = null; slips = word ? 0 : slips - 1; if (word) pos = wordStart(text.join(""), pos); }
         else pos = word ? wordStart(text.join(""), pos) : pos - 1;
         strokes++;
         backs++;

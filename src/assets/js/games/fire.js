@@ -353,7 +353,8 @@ export default {
         api.streak(s.bestCombo);
         return res;
       },
-      backspace() { game.letGo(); paint(); },
+      ownSlips: true,
+      backspace(word) { if (word) game.letGo(); else game.back(); paint(); },
       enter() { game.letGo(); paint(); return "handled"; },
       paintLine() {},
       resize() { wood.resize(...sizeNow()); flareBox = null; for (const p of plates.values()) p.x = null; },

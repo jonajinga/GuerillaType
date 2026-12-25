@@ -14,9 +14,9 @@
         the games page, the site map and the guide list it.
      4. Playing, at 1440 and at 390: a clean hole is par, in exactly as
         many strokes as it has characters. A wrong key is counted, shown,
-        and holds the cursor (nothing more types) until Backspace takes
-        it out, which is one stroke over par. Backspace over a right
-        letter costs a stroke, and so does retyping it.
+        and holds the cursor until Backspace takes it out or the right key
+        goes on, which is one stroke over par either way. Backspace over a
+        right letter costs a stroke, and so does retyping it.
      5. Nine holes end the round with a scorecard: a row a hole with its
         par, strokes and result, and the totals; the score is the points.
      6. A better score than the last is kept, shown as a new personal
@@ -68,6 +68,11 @@ console.log("\n## 1. The rules");
   const c = R.course(pool);
   chk(c.length === R.HOLES && new Set(c.map((h) => h.text)).size === R.HOLES, "a round is nine holes, none twice");
   chk(R.wordStart("one two three", 6) === 4 && R.wordStart("one two three", 8) === 4 && R.wordStart("one two", 4) === 0, "Backspace with a modifier goes back to the start of the word");
+  /* The service's replay, under the page's rule and the one before it. */
+  const play = (keys, held) => { const r = R.replayGolf({ holes: [{ text: "abcd" }], events: [...keys].map((k, i) => [i * 100, k]), held }); return `${r.strokes},${r.over},${r.wrongs},${r.flags.length}`; };
+  chk(play("axbcd") === "5,1,1,0" && play("ax\bbcd") === "5,1,1,0", "the right key after a wrong one goes on, for the one stroke a Backspace costs", play("axbcd"));
+  chk(play("abxyz\b\b\bcd") === "5,1,3,0" && play("abxyz\b\b\b\bbcd") === "7,3,3,0", "three wrong keys and three Backspaces cost one stroke and no right letter; a fourth takes one back", play("abxyz\b\b\b\bbcd"));
+  chk(play("axb\bbcd", true) === "5,1,2,0" && play("abxy\b\bbcd", true) === "7,3,2,0", "a round from an older page is judged by the rule it was played under", play("abxy\b\bbcd", true));
 }
 
 {
@@ -185,14 +190,18 @@ for (const [label, view, mobile] of [["1440", { width: 1440, height: 900 }, fals
   const w = wrongFor(a.text[3]);
   await p.keyboard.type(w);
   const b = await snap(p);
-  await p.keyboard.type(plainText(a.text.slice(3, 5)));
+  await p.keyboard.type(w + w);
   const c = await snap(p);
   chk(b.error === w && b.pos === 3 && b.wrong === a.wrong + 1 && b.strokes === 3, `${label}: a wrong key (${w}) is counted, shown, and is no stroke`, JSON.stringify({ error: b.error, pos: b.pos, wrong: b.wrong }));
   const shown = await p.evaluate(() => { const e = document.querySelector(".gx-golf__c.is-bad"); return e ? { text: e.textContent, dash: getComputedStyle(e).textDecorationLine } : null; });
-  chk(!!shown && shown.text.replace(/ /, " ") === w && /line-through/.test(shown.dash) && c.pos === 3 && c.wrong === b.wrong + 2 && c.error === w, `${label}: it stands in the text, struck through, and nothing more types until it is out`, JSON.stringify({ shown, pos: c.pos, wrong: c.wrong }));
+  chk(!!shown && shown.text.replace(/ /, " ") === w && /line-through/.test(shown.dash) && c.pos === 3 && c.wrong === b.wrong + 2 && c.error === w, `${label}: it stands in the text, struck through,, and more wrong keys add nothing to it`, JSON.stringify({ shown, pos: c.pos, wrong: c.wrong }));
   await p.keyboard.press("Backspace");
   const d = await snap(p);
   chk(d.error === null && d.pos === 3 && d.strokes === 4 && d.over === 1, `${label}: Backspace takes it out, one stroke over par`, JSON.stringify({ error: d.error, strokes: d.strokes, over: d.over }));
+  /* The other two wrong keys are taken out for nothing. */
+  await p.keyboard.press("Backspace"); await p.keyboard.press("Backspace");
+  const d2 = await snap(p);
+  chk(d2.pos === 3 && d2.strokes === 4, `${label}: Backspace for the other wrong keys takes no right letter and no stroke`, JSON.stringify({ pos: d2.pos, strokes: d2.strokes }));
   /* And Backspace over a right letter: a stroke, and one to retype it. */
   await p.keyboard.press("Backspace");
   const e = await snap(p);
@@ -218,7 +227,7 @@ for (const [label, view, mobile] of [["1440", { width: 1440, height: 900 }, fals
   chk(r.fit, `${label}: the scorecard fits its box, every figure whole`);
   if (label === "1440") {
     console.log("\n## 9. Screen readers");
-    chk(r.said.some((t) => /^Hole 1 of 9, par \d+\. /.test(t)) && r.said.some((t) => t === "Wrong key. Backspace takes it out.") && r.said.some((t) => /^Triple bogey: \d+ strokes on a par \d+\. Next hole\.$/.test(t)) && r.said.some((t) => /^(Round over|New personal best)\./.test(t)), "the live region says each hole and its text, a wrong key, each result, and the end", JSON.stringify(r.said.slice(-3)));
+    chk(r.said.some((t) => /^Hole 1 of 9, par \d+\. /.test(t)) && r.said.some((t) => t === "Wrong key.") && r.said.some((t) => /^Triple bogey: \d+ strokes on a par \d+\. Next hole\.$/.test(t)) && r.said.some((t) => /^(Round over|New personal best)\./.test(t)), "the live region says each hole and its text, a wrong key, each result, and the end", JSON.stringify(r.said.slice(-3)));
   }
   const m = ((await profile(p)).gameStats.byMode || {})[label === "1440" ? "golf-long" : "golf-short"] || {};
   chk(m.highScore === 24 && m.bestCount === 8 && m.rounds === 1, `${label}: the round is kept, its points the best`, JSON.stringify(m));

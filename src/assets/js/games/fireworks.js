@@ -286,7 +286,7 @@ export default {
     function paint() { line.toggleAttribute("data-bad", s.err !== null); paintText(); paintHeld(); api.hud("score", fmt(s.score)); }
     function nextKey() {
       const w = s.words[s.wi];
-      api.nextKey(!w || s.phase === "rest" || s.err !== null ? null : s.gap ? " " : w.text[s.ci]);
+      api.nextKey(!w || s.phase === "rest" ? null : s.gap ? " " : w.text[s.ci]);
     }
     function setOff() { if (!endless && s.phase === "close") game.closeIn(0); else if (game.setOff()) paint(); }
 
@@ -319,13 +319,14 @@ export default {
         if (w && s.phase === "acts") { if (s.ci === 0) wordAt = s.t; else if (s.ci === w.text.length - 1) fast = w.letters > 3 && w.letters / 5 / (Math.max(0.05, s.t - wordAt) / 60) > s.P.pace * 1.34; }
         const res = game.key(ch);
         if (res === "ignore") return "ignore";
-        if (res === "bad" && !saidErr) { saidErr = true; api.say("Wrong key. Backspace takes it out."); }
+        if (res === "bad" && !saidErr) { saidErr = true; api.say("Wrong key."); }
         api.streak(s.chain);
         paint();
         return res;
       },
       afterKey() { nextKey(); },
-      backspace() { if (game.backspace()) { paint(); nextKey(); } },
+      backspace() {},
+      unslip() { if (game.backspace()) { paint(); nextKey(); } },
       enter() { setOff(); return "handled"; },
       paintLine() {},
       resize(w, h) { sky.resize(w, h); },
