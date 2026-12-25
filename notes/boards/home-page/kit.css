@@ -1,0 +1,80 @@
+/* The boards' shared look (plans/home-page.md): the site's own values,
+   copied by hand from src/assets/css/partials/tokens.css so that a sketch
+   is one small page. No part of the built site.
+   Layout idea: one column, 1120 px at most, the typing text first. */
+:root{
+  color-scheme:light;
+  --bg-0:#FFFFFF;--bg-1:#F4F4F3;--bg-2:#EBEBE9;--bg-3:#DEDEDB;
+  --fg-0:#111111;--fg-1:#333333;--fg-2:#3A3A3F;
+  --rule:#5E5E63;--sep:rgba(94,94,99,.3);
+  --bad:#B3261E;--good:#2E6B3F;--focus:#1E6AE8;
+  --band:#C8372D;--hair:#B0521F;
+  --font-sans:Inter,"Segoe UI","Helvetica Neue",Arial,Roboto,sans-serif;
+  --font-serif:"EB Garamond",Georgia,"Times New Roman",serif;
+  --font-typing:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --fs-typing:clamp(1.4rem,1.1rem + 1.4vw,2.05rem);
+  --radius:8px;--max:1120px;--gutter:clamp(1rem,2vw,1.5rem);--tap:2.75rem;
+  --key-side:#111111;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg-0:#111111;--bg-1:#1B1B1B;--bg-2:#242424;--bg-3:#2F2F2F;
+    --fg-0:#EDEDED;--fg-1:#C8C8C8;--fg-2:#C8C8CC;
+    --rule:#8E8E93;--sep:rgba(142,142,147,.3);
+    --bad:#E06A5E;--good:#8FBF90;--focus:#4F7FA8;--key-side:#EDEDED;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg-0:#111111;--bg-1:#1B1B1B;--bg-2:#242424;--bg-3:#2F2F2F;
+  --fg-0:#EDEDED;--fg-1:#C8C8C8;--fg-2:#C8C8CC;
+  --rule:#8E8E93;--sep:rgba(142,142,147,.3);
+  --bad:#E06A5E;--good:#8FBF90;--focus:#4F7FA8;--key-side:#EDEDED;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg-0);color:var(--fg-0);font:1rem/1.45 var(--font-sans)}
+img,canvas,svg{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.col{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+
+/* The header, as the site's: the mark, the name, four places. */
+.gt-head{display:flex;align-items:center;gap:1rem;min-height:3.25rem;max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+.gt-head__name{font-weight:700;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.gt-head__name svg{width:1.75rem;height:1.75rem}
+.gt-head nav{display:flex;gap:1.25rem;margin-left:auto}
+.gt-head nav a{text-decoration:none;font-size:.9375rem;color:var(--fg-1)}
+.gt-head nav a:hover{color:var(--fg-0);text-decoration:underline}
+@media (max-width:767.98px){.gt-head nav{display:none}}
+
+/* The typing text. Untyped is the muted ink, typed the full ink, and a
+   wrong letter is underlined in red, as on the site. */
+.gt-typer{position:relative;font-family:var(--font-typing);font-size:var(--fs-typing);line-height:1.6;cursor:text}
+.gt-line{display:flex;flex-wrap:wrap}
+.gt-word{white-space:nowrap}
+.gt-ch{color:var(--fg-2);opacity:.62;position:relative}
+.gt-ch.is-right{color:var(--fg-0);opacity:1}
+.gt-ch.is-wrong{color:var(--bad);opacity:1;text-decoration:underline;text-decoration-thickness:2px}
+.gt-ch.is-next::before{content:"";position:absolute;left:-1px;top:.2em;width:2px;height:1.2em;background:var(--fg-0);animation:gt-blink 1.05s steps(1) infinite}
+.gt-typer.is-going .gt-ch.is-next::before{animation:none}
+@keyframes gt-blink{50%{opacity:0}}
+.gt-field{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent}
+@media (hover:hover) and (pointer:fine){.gt-field{pointer-events:none}}
+
+/* Buttons: one filled one on a page, raised as a key when it starts typing. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:var(--tap);padding:0 1rem;border-radius:var(--radius);border:0;background:var(--bg-2);color:var(--fg-0);font:500 1rem var(--font-sans);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--bg-3)}
+.btn--primary{background:var(--fg-0);color:var(--bg-0)}
+.btn--primary:hover{background:var(--fg-1)}
+.btn--key{box-shadow:0 3px 0 var(--rule);transform:translateY(-3px);transition:transform 80ms,box-shadow 80ms}
+.btn--key:active{box-shadow:0 0 0 var(--rule);transform:none}
+.btn--quiet{background:transparent}
+
+/* The board's own strip under a sketch: never part of the design. */
+[data-board]{font:13px/1.4 var(--font-sans);color:var(--fg-2);border-top:1px dashed var(--rule);margin-top:3rem;padding:.75rem var(--gutter);display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+[data-board] button{font:inherit;min-height:2rem;padding:0 .6rem;border:1px solid var(--rule);background:transparent;color:inherit;border-radius:6px;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

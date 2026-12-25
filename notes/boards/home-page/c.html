@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sketch C: a minute round the site</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="kit.css">
+<style>
+.gm-ink{fill:var(--fg-0)}.gm-paper,.gm-band-line{fill:var(--bg-0)}.gm-band{fill:var(--fg-0)}
+.gm-pupil{fill:#111}.gm-glint{fill:#fff}
+:root{--stage-w:45rem}
+[hidden]{display:none!important}
+
+/* The rail */
+.rail{display:flex;justify-content:center;align-items:center;gap:0;max-width:var(--stage-w);margin:0 auto .5rem}
+.rail button{padding-bottom:6px!important;position:relative;display:flex;align-items:center;justify-content:center;gap:.4rem;min-width:2.75rem;min-height:3rem;padding:0 .25rem;border:0;background:none;color:var(--fg-2);font:500 .9375rem var(--font-sans);cursor:pointer;border-radius:var(--radius)}
+.rail button:hover{background:var(--bg-1);color:var(--fg-0)}
+.rail button::after{content:"";position:absolute;left:.55rem;right:.55rem;bottom:2px;height:3px;border-radius:2px;background:transparent}
+.rail button[aria-current="step"]{color:var(--fg-0);font-weight:700}
+.rail button[aria-current="step"]::after{background:var(--fg-0)}
+.rail .ic{position:relative;width:20px;height:20px;flex:none}
+.rail .ic svg{width:20px;height:20px;fill:currentColor;fill-rule:evenodd}
+.rail .ic .on,.rail [aria-current="step"] .ic .off{display:none}
+.rail [aria-current="step"] .ic .on{display:block}
+.rail .tick{position:absolute;left:3px;top:21px;width:14px;height:14px;display:none}
+.rail .tick path{fill:none;stroke:var(--fg-0);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rail .is-done .tick{display:block}
+.rail [aria-current="step"] .tick{display:none}
+.rail-now{display:none;font-weight:700;font-size:.9375rem;min-width:3.4rem;margin-left:.5rem}
+@media (min-width:768px){.rail{gap:.75rem}.rail button{padding:0 .6rem}}
+@media (max-width:767.98px){
+  .rail .rn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rail-now{display:block}
+}
+
+/* The stage: its size is set from the first paint */
+.stage{position:relative;width:100%;max-width:var(--stage-w);aspect-ratio:4/3;margin:0 auto;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);container-type:size}
+@media (min-width:768px){.stage{aspect-ratio:16/9}}
+.layer{position:absolute;inset:0;opacity:1;transition:opacity 300ms linear}
+.layer.is-new{opacity:0}
+.layer img.fill,.layer canvas.fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+.speed{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:var(--bg-0)}
+.speed__n{font-family:var(--font-typing);font-size:4rem;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.speed__n small{font-size:.32em;margin-left:.6em;color:var(--fg-2)}
+.speed svg{width:72%;height:18cqh;overflow:visible}
+.speed .base{stroke:var(--sep);stroke-width:1}
+.speed .run{fill:none;stroke:var(--fg-0);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+@media (min-width:768px){.speed__n{font-size:6rem}}
+/* Room 1 is the page's own ground, so the box needs an edge to be seen. */
+.layer--test{background:var(--bg-0);border:1px solid var(--sep);border-radius:var(--radius)}
+
+.kbd{position:absolute;inset:0;width:100%;height:100%;padding:2%}
+@media (min-width:768px){.kbd{padding:3%}}
+.kbd .side{fill:var(--rule);opacity:.45}
+.kbd .cap{fill:var(--bg-0)}
+.kbd .k text{fill:var(--fg-1);font:500 .4px var(--font-typing);text-anchor:middle}
+.kbd .k.home .cap{fill:var(--bg-3)}
+.kbd .k.home text{fill:var(--fg-0)}
+.kbd .bump{stroke:var(--fg-0);stroke-width:.07;stroke-linecap:round}
+.kbd .top{transition:transform 60ms}
+.kbd .k.next .top{transform:translateY(-.13px)}
+.kbd .k.next .cap{fill:var(--fg-0)}
+.kbd .k.next .side{opacity:1}
+.kbd .k.next text{fill:var(--bg-0)}
+.kbd .k.next .bump{stroke:var(--bg-0)}
+.kbd .k.down .top{transform:translateY(.11px)}
+
+.page{position:absolute;inset:0;display:flex;align-items:center;gap:6cqw;padding:0 7cqw;background:var(--bg-1)}
+.page img{height:74cqh;width:auto;aspect-ratio:2/3;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.25);flex:none}
+.page__body{font-family:var(--font-serif);min-width:0}
+.page__title{font-style:italic;font-size:1.25rem;line-height:1.2;margin:0}
+.page__by{font-size:1rem;color:var(--fg-2);margin:.1rem 0 1rem}
+.page__text{font-size:1.375rem;line-height:1.35;margin:0;text-wrap:balance}
+.page__text span{color:var(--fg-2);opacity:.55}
+.page__text span.in{color:var(--fg-0);opacity:1}
+@media (min-width:768px){.page__title{font-size:1.625rem}.page__by{font-size:1.125rem;margin-bottom:1.75rem}.page__text{font-size:1.75rem}}
+
+.track{position:absolute;left:6%;right:6%;top:72%;height:44px;border-radius:22px;background:rgba(17,17,17,.62)}
+.track__line{position:absolute;left:22px;right:22px;top:21px;height:2px;background:#F4EFE2}
+.track__line::before,.track__line::after{content:"";position:absolute;top:-8px;width:2px;height:18px;background:#F4EFE2}
+.track__line::before{left:0}.track__line::after{right:0}
+.marker{position:absolute;left:0;top:6px;width:32px;height:32px;margin-left:6px;border-radius:50%;border:3px solid #F4EFE2;transition:transform 120ms linear}
+.marker--you{background:#fff;z-index:2}
+.marker--you{--fg-0:#111;--bg-0:#fff}
+.marker--you svg{width:100%;height:100%}
+.marker--rival{background:#6B6B70}
+
+.story{position:absolute;inset:0}
+.story svg{width:100%;height:100%;max-width:none}
+
+.doors{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:2.5cqw;padding:3cqw;background:var(--bg-1)}
+.door{display:flex;flex-direction:column;gap:.3rem;min-width:0;min-height:0;text-decoration:none;font-size:.8125rem;line-height:1.2;text-align:center;justify-content:center}
+.door__pic{position:relative;flex:1;min-height:0;border-radius:6px;overflow:hidden;background:var(--bg-0);display:flex;align-items:center;justify-content:center;border:1px solid var(--sep)}
+.door:hover .door__pic{border-color:var(--fg-0)}
+.door__pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.door__pic>img.book{position:static;width:auto;height:86%;aspect-ratio:2/3;border-radius:2px}
+.door__pic .kbd{padding:6%}
+.door__pic .kbd .cap{fill:var(--bg-3)}
+.door__pic .kbd .k.home .cap{fill:var(--fg-1)}
+.door__pic .kbd .side{opacity:.8}
+.door__pic .kbd text{display:none}
+.door__pic .story{position:absolute}
+.door__num{font:1.6rem var(--font-typing);white-space:nowrap}
+.door__num small{font-size:.5em;margin-left:.4em;color:var(--fg-2)}
+@media (min-width:768px){.door{font-size:1rem}.door__num{font-size:2.5rem}}
+
+/* Under the stage: the text, then one quiet line. Its height is kept. */
+.under{position:relative;max-width:var(--stage-w);margin:0 auto}
+.textbox{--lines:3;font-size:var(--fs-typing);min-height:calc(var(--lines) * 1.6em);margin:.75rem 0}
+.textbox .gt-typer{font-size:1em;text-align:center}
+.textbox .gt-line{justify-content:center}
+.fallback{margin:0;font-family:var(--font-typing);text-align:center}
+@media (min-width:380px){.textbox{--lines:2}}
+@media (min-width:768px){.textbox{--lines:1;font-size:min(var(--fs-typing),1.65rem);margin-top:1.25rem;margin-bottom:.75rem}}
+.footline{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;justify-content:space-between;min-height:3.25rem}
+.footline a{font-size:.9375rem;color:var(--fg-1);display:inline-flex;align-items:center;min-height:var(--tap);text-underline-offset:3px}
+.stay{font-size:.9375rem;background:var(--bg-2);box-shadow:0 3px 0 var(--rule);transform:translateY(-3px);transition:transform 80ms,box-shadow 80ms;padding:0 .8rem;margin-left:auto}
+.stay[aria-pressed="true"]{box-shadow:none;transform:none;background:var(--bg-3)}
+.under.is-end .textbox,.under.is-end .footline{visibility:hidden}
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.85rem}
+.end p{margin:0;font:1.25rem var(--font-typing);text-align:center}
+
+/* The directory */
+.dir{margin-top:5rem}
+.dir h2{font-size:1.75rem;letter-spacing:-.01em;margin:0 0 1.5rem}
+.dir__cols{columns:1;column-gap:3rem}
+@media (min-width:900px){.dir__cols{columns:3}}
+.dir section{break-inside:avoid;margin:0 0 2rem}
+.dir h3{font-size:.875rem;font-weight:600;color:var(--fg-2);margin:0;padding-bottom:.4rem;border-bottom:2px solid var(--fg-0)}
+.dir ul{list-style:none;margin:0;padding:0}
+.dir li a{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;min-height:3rem;padding:.6rem 0 .5rem;border-bottom:1px solid var(--sep);text-decoration:none;font-size:1.375rem;line-height:1.3}
+.dir li a:hover{border-bottom-color:var(--fg-0);background:var(--bg-1)}
+.dir li a span+span{font:1rem var(--font-typing);font-variant-numeric:tabular-nums;color:var(--fg-1);white-space:nowrap}
+.close{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;margin-top:3rem}
+.close svg{width:96px;height:96px}
+.close p{margin:0;font-size:1.125rem;text-wrap:balance}
+
+[data-board] output{font-family:var(--font-typing)}
+</style>
+<noscript><style>.rail,.stay,#back{display:none!important}</style></noscript>
+<script src="kit.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="gm" viewBox="0 0 512 512"><g><path class="gm-ink" fill-rule="evenodd" d="M191.25,162.31 C204.75,160.02 218.25,157.68 231.75,155.38 C239.63,154.03 248.58,155.56 255.38,151.38 C262.26,147.14 266.99,139.5 270,131.98 C272.66,125.32 275.36,118.66 278.01,112 C284,97.06 291.02,81.58 302.76,70.6 C310.01,63.81 321.39,62.41 331.29,62.14 C338.04,61.96 344.56,65.69 350.33,69.21 C356.58,73.03 361.76,78.43 366.75,83.79 C375.03,92.74 385.74,100.57 390.02,112 C392,117.36 396,128.02 396,128.02 C396,128.02 400.1,131.22 401.67,133.24 C403.29,135.27 405.23,137.43 405.5,139.99 C405.81,143.32 406.17,146.65 406.49,149.98 C406.98,155.33 407.52,160.64 408.02,166 C408.87,175.09 415.31,183.37 415.04,192.51 C414.72,202.72 411.84,213.34 406.31,221.94 C401.18,229.86 393.12,236.29 384.39,239.89 C375.3,243.63 355.01,243 355.01,243 L354.02,247.99 C354.02,247.99 382.95,259.33 392.67,270.67 C402.3,281.92 409.01,297.18 409.01,311.98 C409.01,348.66 409.01,385.33 409.01,422.01 C409.01,429.12 406.98,436.86 402.35,442.26 C398.25,447.07 391.37,450 385.02,450 C375.35,450 365.67,450 356,450 C351.86,450 347.31,448.42 344.39,445.5 C341.51,442.62 340.02,438.12 340.02,434.02 C340.02,431.68 340.02,429.34 340.02,427 C340.02,424.93 341.42,422.81 343.13,421.69 C345.38,420.25 351,419.98 351,419.98 L323.01,386.01 L251.01,386.01 L251.01,423.99 C251.01,423.99 259.34,425.25 263.07,427.05 C266.49,428.71 270.04,430.87 272.07,434.11 C274.09,437.35 275.94,441.76 274.59,445.31 C273.42,448.38 269.24,450 266,450 C248.67,450 231.34,450 214.02,450 C211.01,450 207.81,448.69 205.61,446.62 C203.22,444.42 202.14,441.04 201.02,437.98 C200.03,435.33 199.26,432.58 198,430.02 C191.34,416.34 178.02,389.02 178.02,389.02 L153,423.99 C153,423.99 160.88,426.24 163.62,428.98 C166.5,431.86 169.02,435.91 169.02,440.01 C169.02,443.34 169.02,450 169.02,450 C169.02,450 139.01,450 124.02,450 C117.36,450 110.12,447.34 105.39,442.62 C100.67,437.89 98.01,430.65 98.01,423.99 C98.01,357.97 98.01,292 98.01,225.99 C98.01,218.88 98.82,211.41 101.79,204.93 C104.35,199.3 108.81,194.4 113.98,191.02 C124.65,184 135.32,177.03 145.98,170.01 C158.76,161.59 176.18,164.88 191.25,162.31 Z M142.02,373.99 C142.02,373.99 138.02,381.33 135.99,385.02 C129.11,397.62 120.02,425.02 120.02,425.02 C120.02,425.02 122.36,429.07 124.38,429.25 C126.54,429.48 128.83,427.86 130.01,426.01 C138.69,412.33 156.02,385.02 156.02,385.02 C156.02,385.02 151.16,381.6 148.82,379.75 C146.48,377.91 142.02,373.99 142.02,373.99 Z M365,373.99 C365,373.99 361.35,378.13 359.24,379.89 C356.99,381.82 351.99,385.02 351.99,385.02 C351.99,385.02 370.67,413.01 379.98,427 C381.11,428.71 383.49,430.24 385.52,429.79 C387.45,429.39 388.98,425.02 388.98,425.02 C388.98,425.02 374.36,392.35 367.02,376.02 C366.84,375.56 366.35,375.34 365.99,374.98 C365.67,374.67 365,373.99 365,373.99 Z" /><path class="gm-paper" d="M315,140.98 C315,140.98 312.16,138.55 310.46,137.92 C309.33,137.52 307.84,137.43 306.81,138.01 C305.37,138.82 303.8,140.17 303.66,141.83 C303.16,147.23 305.01,157.99 305.01,157.99 C305.01,157.99 299.07,152.86 298.17,149.26 C297,144.63 296.19,138.69 299.16,134.91 C301.77,131.62 307.58,130.95 311.49,132.43 C314.37,133.56 315,140.98 315,140.98 Z" /></g><g><path class="gm-band" d="M280.98,110.02 C280.98,110.02 259.88,111.55 251.46,106.29 C243.32,101.2 235.98,81.99 235.98,81.99 C235.98,81.99 254.16,86.49 262.66,90.35 C266.85,92.25 270.27,95.62 273.42,99 C276.44,102.24 280.98,110.02 280.98,110.02 Z" /><path class="gm-band" d="M280.98,112.99 C280.98,112.99 268.16,127.75 259.7,132.12 C254.88,134.64 248.76,133.29 243.36,132.48 C239.63,131.89 233.01,128.02 233.01,128.02 C233.01,128.02 243.68,120.01 248.99,116.01 C252.72,113.22 258.12,113.85 262.76,113.4 C268.78,112.81 280.98,112.99 280.98,112.99 Z" /><path class="gm-band" d="M277.88,108.13 C282.06,105.39 287.01,103.5 292.01,103 C318.69,100.35 345.33,97.65 372.02,94.99 C374.54,94.72 376.97,96.34 378.99,97.87 C381.11,99.45 382.86,101.6 383.99,103.99 C387.31,111.01 394.02,125.01 394.02,125.01 C394.02,125.01 369.36,120.96 356.94,120.01 C338,118.62 318.96,119.02 300.02,117.98 C294.03,117.67 288,117.31 282.02,117 C279.72,116.86 276.98,115.69 275.99,113.58 C275.17,111.82 276.26,109.21 277.88,108.13 Z" /><path class="gm-band-line" d="M300.02,106.02 L373.01,98.01 L383,121 C383,121 361.08,117.67 350.01,117 C336.69,116.14 310.01,114.52 310.01,114.52 L345.02,111.51 C345.02,111.51 335.07,108.9 329.99,108.49 C320,107.68 300.02,106.02 300.02,106.02 Z" /></g><g><path class="gm-paper" d="M337.01,155.02 C337.01,155.02 336.74,146.11 338.54,142.2 C340.92,136.98 344.12,131.39 349.11,128.65 C353.3,126.36 358.83,127.17 363.42,128.47 C368.82,130.05 378,137.02 378,137.02 C378,137.02 384.3,135.54 387.54,135.54 C390.42,135.54 396,137.02 396,137.02 C396,137.02 397.4,140.94 397.76,143.01 C398.07,144.98 397.98,148.99 397.98,148.99 L392,144.98 C392,144.98 389.25,146.2 387.99,147.01 C387,147.69 385.02,148.99 385.02,148.99 L382.01,147.01 L378,148.99 C378,148.99 375.35,147.69 374,147.01 C367.61,143.82 360.36,141.43 353.21,141.66 C348.89,141.79 345.24,145.3 341.91,148.05 C339.71,149.85 337.01,155.02 337.01,155.02 Z" /><path class="gm-paper" d="M333,164.02 C333,164.02 342.45,160.78 347.4,160.38 C353.7,159.83 366.3,161.27 366.3,161.27 C366.3,161.27 362.75,162.45 360.9,162.85 C359.28,163.21 356,163.52 356,163.52 C356,163.52 349.11,163.66 345.65,163.75 C341.42,163.84 333,164.02 333,164.02 Z" /><path class="gm-paper" d="M339.35,173.29 C344.07,168.52 356,162 356,162 C356,162 361.31,161.19 364.01,161.01 C368.69,160.69 378,160.02 378,160.02 L383.99,163.48 C383.99,163.48 387.95,162 390.02,162 C392.36,162 396.99,162 396.99,162 C396.99,162 399.51,165.69 400.14,167.76 C400.86,170.1 401,175 401,175 C401,175 405.68,183.46 405.72,188.09 C405.81,195.21 405.18,202.95 401.45,208.98 C396.72,216.67 389.79,223.78 381.51,227.38 C375.21,230.13 367.47,228.73 360.95,226.62 C354.96,224.64 349.83,220.23 345.51,215.64 C341.55,211.41 338.81,206.09 336.65,200.74 C335.25,197.32 335.25,193.5 335.03,189.85 C334.89,187.51 334.89,185.08 335.48,182.79 C336.33,179.5 336.96,175.72 339.35,173.29 Z" /><path class="gm-paper" d="M382.73,158.35 C382.73,158.35 385.61,154.12 387.68,152.73 C389.43,151.51 391.64,150.97 393.75,150.79 C395.06,150.66 397.58,151.87 397.58,151.87 C397.58,151.87 395.96,155.47 394.43,156.64 C392.72,157.95 390.47,158.57 388.35,158.89 C386.51,159.16 382.73,158.35 382.73,158.35 Z" /><path class="gm-ink" d="M389.84,154.75 A2.79,2.79 0 1 0 395.42,154.75 A2.79,2.79 0 1 0 389.84,154.75 Z" /><path class="gm-pupil" d="M391.51,154.88 A1.34,1.34 0 1 0 394.18,154.88 A1.34,1.34 0 1 0 391.51,154.88 Z" /><path class="gm-glint" d="M390.38,153.67 A1.17,1.17 0 1 0 392.72,153.67 A1.17,1.17 0 1 0 390.38,153.67 Z" /><path class="gm-ink" d="M365.99,157.99 L370.98,160.02 C370.98,160.02 369.05,166.09 369.41,169.2 C369.77,172.35 373.01,178.02 373.01,178.02 L368.01,178.02 C368.01,178.02 363.6,171.67 363.24,167.98 C362.88,164.56 365.99,157.99 365.99,157.99 Z" /><path class="gm-ink" d="M374,166.99 C374.18,165.64 376.38,165.28 377.73,165.37 C379.62,165.46 381.6,166.18 383,167.49 C384.35,168.75 385.61,170.68 385.38,172.53 C385.25,173.74 383.45,174.42 382.23,174.28 C380.25,174.06 378.41,172.93 376.92,171.63 C375.57,170.41 373.77,168.79 374,166.99 Z" /><path class="gm-ink" d="M390.02,169.02 C389.93,167.76 391.23,166.41 392.45,166.09 C394.02,165.69 395.87,166.32 397.22,167.22 C398.56,168.12 399.47,169.6 400.01,171.13 C400.46,172.35 400.01,175 400.01,175 C400.01,175 398.97,174.69 398.43,174.51 C396.59,173.92 394.47,173.83 392.85,172.75 C391.55,171.9 390.11,170.59 390.02,169.02 Z" /><path class="gm-ink" d="M388.98,180 L391.5,180 L395.01,189.99 L392.99,189.99 L388.98,180 Z" /><path class="gm-ink" d="M342,187.02 C342,187.02 344.03,182.16 345.69,180.13 C347.36,178.11 351.81,175.09 351.81,175.09 L355.14,177.07 C355.14,177.07 351.09,181.57 352.08,183.82 C353.52,187.11 357.71,188.46 360.9,190.12 C364.59,192.01 368.51,193.72 372.6,194.35 C377.64,195.16 382.86,195.16 387.9,194.35 C394.16,193.36 406.13,189.04 406.13,189.04 L407.97,194.08 C407.97,194.08 395.96,198.36 389.7,199.39 C383.76,200.38 377.64,201.01 371.7,200.2 C366.48,199.48 361.44,197.46 356.85,194.89 C353.93,193.27 352.62,189.45 349.65,187.87 C347.4,186.66 342,187.02 342,187.02 Z" /><path class="gm-ink" d="M372.02,207.49 C372.02,207.49 382.91,205.65 388.31,204.48 C392.9,203.49 401.99,201.01 401.99,201.01 C401.99,201.01 393.66,207.04 388.8,208.08 C383.31,209.25 372.02,207.49 372.02,207.49 Z" /><path class="gm-paper" d="M356.18,158.03 C356.18,158.03 358.8,154.19 360.68,152.92 C362.28,151.81 364.28,151.32 366.2,151.16 C367.39,151.04 369.68,152.14 369.68,152.14 C369.68,152.14 368.21,155.41 366.82,156.48 C365.27,157.67 363.22,158.23 361.29,158.52 C359.62,158.77 356.18,158.03 356.18,158.03 Z" /><path class="gm-ink" d="M362.65,154.76 A2.54,2.54 0 1 0 367.72,154.76 A2.54,2.54 0 1 0 362.65,154.76 Z" /><path class="gm-pupil" d="M364.17,154.88 A1.22,1.22 0 1 0 366.59,154.88 A1.22,1.22 0 1 0 364.17,154.88 Z" /><path class="gm-glint" d="M363.14,153.78 A1.06,1.06 0 1 0 365.27,153.78 A1.06,1.06 0 1 0 363.14,153.78 Z" /></g><g><path class="gm-paper" d="M149,202 C149,192.6,156.6,185,166,185 H250 C289,186,323.5,215,323.5,242 Q323.5,249,316.5,249 H269 A5,5 0 0 0 264,254 V284 A5,5 0 0 0 269,289 H349 A10,10 0 0 1 359,299 V354 C359,363.4,351.4,371,342,371 H166 C156.6,371,149,363.4,149,354 Z" /><path class="gm-ink" d="M323.5,242 Q323.5,249 316.5,249 H269 A5,5 0 0 0 264,254 V284 A5,5 0 0 0 269,289 H349 A10,10 0 0 1 359,299 V250 H323.5 Z" /><g class="gm-ink"><rect x="160" y="214" width="24" height="24" rx="3" /><rect x="195" y="214" width="24" height="24" rx="3" /><rect x="230" y="214" width="24" height="24" rx="3" /><rect x="266" y="214" width="24" height="24" rx="3" /><rect x="160" y="249" width="38" height="24" rx="3" /><rect x="210" y="249" width="24" height="24" rx="3" /><rect x="160" y="284" width="57" height="24" rx="3" /><rect x="228" y="284" width="32" height="24" rx="3" /><rect x="160" y="319" width="24" height="24" rx="3" /><rect x="195" y="318" width="119" height="25" rx="3" /></g></g></symbol></defs></svg>
+
+<header class="gt-head">
+  <a class="gt-head__name" href="/"><svg aria-hidden="true"><use href="#gm"/></svg>GuerillaType</a>
+  <nav><a href="/practice/">Practice</a><a href="/menu/learn/">Learn</a><a href="/library/">Library</a><a href="/games/">Play</a></nav>
+</header>
+
+<main class="col">
+  <h1 class="sr-only">GuerillaType: typing tests, lessons, books, and games</h1>
+
+  <div class="rail" id="rail"><button type="button" data-room="0" aria-current="step"><span class="ic" aria-hidden="true"><svg class="off" viewBox="0 0 20 20"><path d="M10 1.1h5.2q.5 0 .6.7v.5a1 1 0 0 1-.6.7h-1.6v14h1.6q.5 0 .6.7v.5a1 1 0 0 1-.6.7H10l-.5-.2-.2-.5v-.5q0-.6.7-.7h1.6V3H10l-.5-.2-.2-.5v-.5q0-.6.7-.7M8 5.4H1.8q-.5 0-.6.7v.7q0 .7.6.7H8q.7 0 .7-.7v-.7q0-.7-.7-.7m8.5 1.2h2q.3 0 .5.2l.2.5v.6a1 1 0 0 1-.7.7h-2a1 1 0 0 1-.7-.7v-.6l.2-.5zm-11 5.3H1.8q-.5 0-.6.7v.7q0 .6.6.7h3.7q.7 0 .7-.7v-.7q0-.6-.7-.7"/></svg><svg class="on" viewBox="0 0 20 20"><path d="M16.75.75H3.25a2.5 2.5 0 0 0-2.5 2.5v13.5a2.5 2.5 0 0 0 2.5 2.5h13.5a2.5 2.5 0 0 0 2.5-2.5V3.25a2.5 2.5 0 0 0-2.5-2.5M10 3.41h3.82c.28 0 .5.22.5.49v.42q0 .2-.15.35a.5.5 0 0 1-.35.14h-1.18v10.44h1.18c.28 0 .5.22.5.49v.42q0 .2-.15.35a.5.5 0 0 1-.35.14H10a.5.5 0 0 1-.35-.14.5.5 0 0 1-.14-.35v-.42a.5.5 0 0 1 .49-.49h1.18V4.81H10a.5.5 0 0 1-.35-.14.5.5 0 0 1-.14-.35V3.9a.5.5 0 0 1 .49-.49m-6.04 3.2h4.56a.5.5 0 0 1 .49.5v.54a.5.5 0 0 1-.49.5H3.96a.5.5 0 0 1-.5-.5v-.54c0-.28.22-.5.5-.5m10.85.87h1.48a.5.5 0 0 1 .35.14q.14.15.14.35v.48a.5.5 0 0 1-.14.35.5.5 0 0 1-.35.14h-1.48a.5.5 0 0 1-.35-.14.5.5 0 0 1-.14-.35v-.48q0-.2.14-.35a.5.5 0 0 1 .35-.14m-8.14 3.94H3.96a.5.5 0 0 0-.5.5v.54c0 .27.22.5.5.5h2.71a.5.5 0 0 0 .49-.5v-.54a.5.5 0 0 0-.49-.5"/></svg><svg class="tick" viewBox="0 0 13 13"><path d="M3 6.8l2.4 2.4L10 4.2"/></svg></span><span class="rn">Test</span></button><button type="button" data-room="1"><span class="ic" aria-hidden="true"><svg class="off" viewBox="0 0 20 20"><path d="M13.5.9h-7q-.7 0-.7.7 0 .8.8.8h6.9q.6 0 .7-.7 0-.8-.7-.8m2 2.7h-11q-.8 0-.8.7a.7.7 0 0 0 .8.8h11a.7.7 0 0 0 0-1.5M3.8 6.4h12.6c1.3 0 2.4 1 2.4 2.4v7.9c0 1.3-1 2.4-2.4 2.4H3.7c-1.3 0-2.4-1-2.4-2.4V8.8c0-1.3 1-2.4 2.4-2.4m13.5 10-.9.2H3.7l-.9-.2V8.8q0-.9.9-.9h12.6q.9 0 .9.9zM6.9 14.6l2.3-6h1.7l2.2 6h-1.7l-.4-1.2H9l-.4 1.2zm3.6-2.5-.5-1.6-.5 1.6z"/></svg><svg class="on" viewBox="0 0 20 20"><path d="M6.6.9h6.9q.6 0 .7.7 0 .8-.7.8h-7a1 1 0 0 1-.7-.7q0-.8.8-.8M4.4 3.6h11q.8 0 .8.7a1 1 0 0 1-.7.8h-11a.7.7 0 0 1 0-1.5m11.8 2.8H3.7c-1.3 0-2.4 1-2.4 2.4v4.4c0 1.3 1 2.4 2.4 2.4h12.6c1.3 0 2.4-1 2.4-2.4V8.8c0-1.3-1-2.4-2.4-2.4M9.2 8.6l-2.3 6h1.7l.4-1.2h2l.4 1.2H13l-2.2-6zm.8 2 .5 1.5h-1zm-8.7 6.1v-2.5c0 1.3 1 2.4 2.4 2.4h12.6c1.3 0 2.4-1 2.4-2.4v2.5c0 1.3-1 2.4-2.4 2.4H3.7c-1.3 0-2.4-1-2.4-2.4"/></svg><svg class="tick" viewBox="0 0 13 13"><path d="M3 6.8l2.4 2.4L10 4.2"/></svg></span><span class="rn">Lesson</span></button><button type="button" data-room="2"><span class="ic" aria-hidden="true"><svg class="off" viewBox="0 0 20 20"><path d="M15.83 1H4.5a1.2 1.2 0 0 0-1.17 1.17v2.75q.01.48.35.82c.21.22.51.34.82.34h11.33q.48 0 .83-.34.34-.34.34-.82V2.17C17 1.52 16.48 1 15.83 1m-11 1.5h1.78v2.08H4.83zm3.31 0v2.08h7.36V2.5zM2.17 7.46H14.5c.64 0 1.17.52 1.17 1.16v2.75a1.2 1.2 0 0 1-1.17 1.17H2.17q-.48 0-.83-.34a1.2 1.2 0 0 1-.34-.83V8.62a1.17 1.17 0 0 1 1.17-1.16m8.61 1.5H2.5v2.08h8.28zm1.53 2.08V8.96h1.86v2.08zm5.36 2.88h-14q-.48 0-.83.34-.33.34-.34.82v2.75c0 .65.52 1.17 1.17 1.17h14c.64 0 1.16-.52 1.16-1.17v-2.75c0-.64-.52-1.16-1.16-1.16M4 15.42h1.94v2.08H4zm3.47 0v2.08h9.86v-2.08z"/></svg><svg class="on" viewBox="0 0 20 20"><path d="M4.5 1h2.1v5H4.5q-.5 0-.8-.3-.4-.3-.4-.8V2.2A1.2 1.2 0 0 1 4.5 1m3.6 5V1h7.7Q17 1 17 2.2v2.7q0 .5-.3.8-.4.4-.9.4zm-6 1.5h8.7v5H2.2q-.5 0-.9-.3-.3-.3-.3-.8V8.6a1.2 1.2 0 0 1 1.2-1.1m10.2 5v-5h2.2q1 .1 1.2 1.1v2.8a1.2 1.2 0 0 1-1.2 1.1zM3.7 14h2.2v5H3.7q-1.1 0-1.2-1.2v-2.7q0-.5.3-.8.4-.4.9-.4M7.5 19v-5h10.2q1 0 1.1 1v2.8q-.1 1.1-1.1 1.2z"/></svg><svg class="tick" viewBox="0 0 13 13"><path d="M3 6.8l2.4 2.4L10 4.2"/></svg></span><span class="rn">Book</span></button><button type="button" data-room="3"><span class="ic" aria-hidden="true"><svg class="off" viewBox="0 0 20 20"><path d="M7.67.83a3.84 3.84 0 0 0-.84 7.58v3.26H4.67a2.16 2.16 0 0 0-2.17 2.16v2.75c0 .58.23 1.13.63 1.54.41.4.96.63 1.54.63h10.66a2.2 2.2 0 0 0 1.54-.63c.4-.41.63-.96.63-1.54v-2.75a2.16 2.16 0 0 0-2.17-2.16H8.5V8.41a3.84 3.84 0 0 0 2.8-4.98l-.01-.01A3.8 3.8 0 0 0 7.67.83m0 5.17c.82 0 1.63-.27 2.29-.76q.04-.27.04-.57 0-2.34-2.33-2.34-2.34 0-2.34 2.34 0 .3.04.57a4 4 0 0 0 2.3.76M16 16.14q-.33.1-.67.11H4.67q-.34 0-.67-.11v-2.31q0-.27.2-.47a.6.6 0 0 1 .47-.19h10.66q.28 0 .47.19.2.2.2.47zm-2.6-2.41q-.31.33-.32.77.01.45.32.77a1.09 1.09 0 0 0 1.85-.77 1.07 1.07 0 0 0-1.08-1.08q-.45 0-.77.31"/></svg><svg class="on" viewBox="0 0 20 20"><path d="M7.67 5c-1.44 0-2.76-.8-3.41-2.08a3.83 3.83 0 0 1 6.82 0A3.8 3.8 0 0 1 7.67 5m-3.84-.33q0-.65.21-1.25a3.85 3.85 0 0 0 7.25 0q.21.6.21 1.25a3.84 3.84 0 0 1-3 3.74v3.26h6.83a2.16 2.16 0 0 1 2.14 1.79q-.13.67-.6 1.16c-.41.4-.96.63-1.54.63h-.38a1.1 1.1 0 0 0-.02-1.52c-.2-.2-.48-.31-.76-.31q-.45 0-.77.31-.31.33-.32.77 0 .44.3.75H4.67a2.2 2.2 0 0 1-1.54-.63 2.2 2.2 0 0 1-.6-1.16q.13-.67.6-1.16c.41-.41.96-.63 1.54-.63h2.16V8.41a3.84 3.84 0 0 1-3-3.74M2.5 14.08v2.5c0 .58.23 1.13.63 1.54.41.4.96.63 1.54.63h10.66a2.2 2.2 0 0 0 1.54-.63c.4-.41.63-.96.63-1.54v-2.5a2.2 2.2 0 0 1-.63 1.54c-.41.4-.96.63-1.54.63H4.67a2.2 2.2 0 0 1-1.54-.63 2.2 2.2 0 0 1-.63-1.54"/></svg><svg class="tick" viewBox="0 0 13 13"><path d="M3 6.8l2.4 2.4L10 4.2"/></svg></span><span class="rn">Game</span></button><button type="button" data-room="4"><span class="ic" aria-hidden="true"><svg class="off" viewBox="0 0 20 20"><path d="M1.8 9q-1 0-1 1.2V14q0 1 1 1h.3q0-1.6 1.1-2.5h-.9v-2.2l1.3-.3A4 4 0 0 0 6 8.3l1.7-2.5.3-.1h4.3l.4.1 1.8 2.6a5 5 0 0 0 2.2 1.7l1 .4v2h-1q1.2 1 1.2 2.5h.3q1 0 1-1v-3.5q0-1-1-1.4l-1-.4q-.9-.3-1.4-1.2L13.9 5q-.6-.8-1.6-.8H8q-1 0-1.6.8L4.7 7.5q-.5 1-1.5 1zm7.7-3H8L6.3 8.5h3.2zm1.3 0h1.7l1.7 2.5h-3.4zm.4 9q0-1.6 1.2-2.5H7.6q1.1 1 1.2 2.5zM3 15q0-1 .7-1.7a2.4 2.4 0 0 1 3.4 0 2.4 2.4 0 0 1-3.4 3.4Q3 16.1 3 15m9.2 0a2.4 2.4 0 0 1 2.4-2.4 2.4 2.4 0 0 1 0 4.8c-1.3 0-2.4-1-2.4-2.4m1.5 0 .2-.7.7-.2a1 1 0 0 1 .9.9q0 .3-.3.7a1 1 0 0 1-1.5-.7m-9.2 0q0-.9 1-1 .7.1.8 1l-.2.7-.7.2a1 1 0 0 1-.9-.9"/></svg><svg class="on" viewBox="0 0 20 20"><path d="M.8 10.2q0-1 1-1.3l1.4-.3q1-.3 1.5-1L6.4 5Q7 4.2 8 4.2h4.3q1 0 1.6.8l1.8 2.5q.6.9 1.6 1.2l1 .4q.9.4.9 1.4 0 1-1 1H1.8q-1 0-1-1zM8 6h1.5v2.5H6.3zm4.5 0h-1.7v2.5h3.4zm-9.3 6.5H1.8q-1 0-1-1V14q0 1 1 1h.3q0-1.6 1.1-2.5m15 0q1 0 1-1V14q0 1-1 1h-.3q0-1.6-1.1-2.5zm-5.8 0H7.6q1.1 1 1.2 2.5h2.4q0-1.6 1.2-2.5M3 15q0-1 .7-1.7a2.4 2.4 0 0 1 3.4 0 2.4 2.4 0 0 1-3.4 3.4Q3 16.1 3 15m9.2 0a2.4 2.4 0 0 1 2.4-2.4 2.4 2.4 0 0 1 0 4.8c-1.3 0-2.4-1-2.4-2.4m1.5 0 .2-.7.7-.2a1 1 0 0 1 .9.9q0 .3-.3.7a1 1 0 0 1-1.5-.7m-9.2 0q0-.9 1-1 .7.1.8 1l-.2.7-.7.2a1 1 0 0 1-.9-.9"/></svg><svg class="tick" viewBox="0 0 13 13"><path d="M3 6.8l2.4 2.4L10 4.2"/></svg></span><span class="rn">Race</span></button><button type="button" data-room="5"><span class="ic" aria-hidden="true"><svg class="off" viewBox="0 0 20 20"><path d="M3.83 1h12.34c1.19 0 2.16.97 2.16 2.17v13.66c0 1.2-.97 2.17-2.16 2.17H3.83a2.16 2.16 0 0 1-2.16-2.17V3.17A2.16 2.16 0 0 1 3.83 1m13 15.39q-.32.1-.66.11H3.83q-.34 0-.66-.11V3.17q0-.28.19-.47.2-.2.47-.2h12.34q.66 0 .66.67zm-4.8-11.47a1.5 1.5 0 0 1 1.47-1.51 1.46 1.46 0 0 1 1.47 1.51 1.46 1.46 0 0 1-1.47 1.5 1.46 1.46 0 0 1-1.47-1.5m-8.2 6.25h12.34L12 7.33l-1.67 1.5L8 6.17zm10.67 1.77h-9a.5.5 0 0 0-.5.5v.71c0 .27.22.5.5.5h9a.5.5 0 0 0 .35-.15q.15-.14.15-.35v-.71a.5.5 0 0 0-.5-.5"/></svg><svg class="on" viewBox="0 0 20 20"><path d="M16.17 1H3.83a2.16 2.16 0 0 0-2.16 2.17v10.16a2.16 2.16 0 0 0 2.16 2.17h12.34c1.19 0 2.16-.97 2.16-2.17V3.17c0-1.2-.97-2.17-2.16-2.17m-3.72 2.85q-.43.45-.42 1.07a1.46 1.46 0 0 0 1.47 1.5 1.46 1.46 0 0 0 1.47-1.5 1.5 1.5 0 0 0-1.47-1.51c-.4 0-.78.16-1.05.44m3.72 7.32H3.83l4.17-5 2.33 2.66L12 7.33zM5.5 12.94h9a.5.5 0 0 1 .5.5v.71q0 .2-.15.35a.5.5 0 0 1-.35.15h-9a.5.5 0 0 1-.5-.5v-.71c0-.28.22-.5.5-.5m-3.83 3.89v-2.5a2.16 2.16 0 0 0 2.16 2.17h12.34c1.19 0 2.16-.97 2.16-2.17v2.5c0 1.2-.97 2.17-2.16 2.17H3.83a2.16 2.16 0 0 1-2.16-2.17"/></svg><svg class="tick" viewBox="0 0 13 13"><path d="M3 6.8l2.4 2.4L10 4.2"/></svg></span><span class="rn">Story</span></button><span class="rail-now" aria-hidden="true">Test</span></div>
+
+  <div class="stage" id="stage">
+    <div class="layer layer--test" data-first>
+      <div class="speed">
+        <div class="speed__n" role="status" aria-live="off"><span>0</span><small>wpm</small></div>
+        <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><line class="base" x1="0" y1="20" x2="100" y2="20" vector-effect="non-scaling-stroke"/><polyline class="run" points="" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="under" id="under">
+    <div class="textbox">
+      <p class="sr-only" id="say" aria-live="polite"></p>
+      <div id="typer"><p class="fallback" data-lit>time and light make every day feel new</p></div>
+      <script>
+        (function(){
+          var el=document.getElementById("typer");el.textContent="";
+          window.C={};
+          C.typer=GTSketch.typer(el,{text:"time and light make every day feel new",
+            onStart:function(){C.start&&C.start()},
+            onKey:function(k){C.key&&C.key(k)},
+            onWord:function(i,w){C.word&&C.word(i,w)},
+            onDone:function(r){C.done&&C.done(r)}});
+          document.getElementById("say").textContent="time and light make every day feel new";
+          document.getElementById("say").setAttribute("data-lit","");
+        })();
+      </script>
+    </div>
+    <div class="footline">
+      <a id="door" href="/practice/">Open the typing test</a>
+      <button type="button" class="btn btn--quiet stay" id="stay" aria-pressed="false">Stay in this room</button>
+    </div>
+    <div class="end" id="end" hidden>
+      <p id="result"></p>
+      <button type="button" class="btn btn--primary btn--key" id="again">Go round again</button>
+    </div>
+  </div>
+
+  <section class="dir" aria-labelledby="all">
+    <h2 id="all">Everything here</h2>
+    <div class="dir__cols"><section><h3>Practice</h3><ul><li><a href="/practice/"><span>Typing test</span></a></li><li><a href="/today/"><span>Today</span></a></li><li><a href="/drills/"><span>Drills</span><span><span data-count="drills">250</span></span></a></li><li><a href="/challenges/"><span>Challenges</span><span><span data-count="challenges">599</span></span></a></li></ul></section><section><h3>Learn</h3><ul><li><a href="/lessons/"><span>Lessons</span><span><span data-count="lessons">501</span></span></a></li><li><a href="/first-keys/"><span>First keys</span></a></li><li><a href="/courses/"><span>Subjects</span><span><span data-count="subjects">6</span></span></a></li></ul></section><section><h3>Library</h3><ul><li><a href="/library/"><span>Books</span><span><span data-count="books">1,988</span></span></a></li><li><a href="/stories/"><span>Short stories</span><span><span data-count="stories">665</span></span></a></li><li><a href="/speeches/"><span>Speeches</span><span><span data-count="speeches">452</span></span></a></li><li><a href="/poetry/"><span>Poems</span><span><span data-count="poems">25,259</span></span></a></li><li><a href="/quotes/"><span>Quotes</span><span><span data-count="quotes">8,020</span></span></a></li><li><a href="/songs/"><span>Songs</span><span><span data-count="songs">1,054</span></span></a></li><li><a href="/picture-stories/"><span>Picture stories</span><span><span data-count="pictureStories">5</span></span></a></li></ul></section><section><h3>Play</h3><ul><li><a href="/games/"><span>Games</span><span><span data-count="games">13</span></span></a></li><li data-accounts><a href="/race/"><span>Races</span></a></li><li data-accounts><a href="/d/"><span>Duels</span></a></li><li data-accounts><a href="/camps/"><span>Camps</span></a></li><li data-accounts><a href="/families/"><span>Families</span></a></li><li data-accounts><a href="/classes/"><span>Classes</span></a></li><li data-accounts><a href="/leaderboards/"><span>Leaderboards</span></a></li></ul></section><section><h3>Yours</h3><ul><li><a href="/you/shop/#keyboards"><span>Keyboards</span><span><span data-count="keyboards">49</span></span></a></li><li><a href="/settings/look/"><span>Themes</span><span><span data-count="themes">190</span></span></a></li><li><a href="/settings/typing-test/"><span>Languages</span><span><span data-count="languages">44</span></span></a></li><li><a href="/stats/"><span>Stats</span></a></li></ul></section></div>
+  </section>
+
+  <div class="close">
+    <svg aria-hidden="true"><use href="#gm"/></svg>
+    <p>Free for everyone, with no account needed.</p>
+    <button type="button" class="btn btn--quiet" id="back">Back to the text</button>
+  </div>
+</main>
+
+<div data-board>
+  <strong>C: A minute round the site</strong>
+  <button type="button" id="b-theme">Light or dark</button>
+  <button type="button" id="b-acc" aria-pressed="false">Accounts off</button>
+  <button type="button" id="b-over">Start over</button>
+  <span>Room <button type="button" data-jump="0">1</button> <button type="button" data-jump="1">2</button> <button type="button" data-jump="2">3</button> <button type="button" data-jump="3">4</button> <button type="button" data-jump="4">5</button> <button type="button" data-jump="5">6</button></span>
+  <button type="button" id="b-end">Show the end</button>
+  <span>Words in the interface: <span data-word-count></span></span>
+  <span>Link: <output id="b-link">none pressed</output></span>
+</div>
+
+<script src="c/stage.js" defer></script>
+</body>
+</html>
