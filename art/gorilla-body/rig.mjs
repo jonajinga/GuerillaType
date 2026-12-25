@@ -261,6 +261,7 @@ export function paint(ops, o = {}) {
   for (let p of ops) {
     if (p.slot) { s += (o.slots && o.slots[p.slot]) || ""; continue; }
     if (p.min && size < p.min) continue;
+    if (p.fill === "second") p = { ...p, fill: o.vars ? "var(--f2, var(--f))" : o.second || C.fur };
     if (p.fill === "silver") p = { ...p, fill: o.vars ? "var(--silver, #a9aeb4)" : lum(C.fur) < 0.3 ? "#b4b9be" : "#9aa1a8" };
     if (p.stroke === "nlit" || p.stroke === "nshade") { const c = o.vars ? (p.stroke === "nlit" ? "var(--f-nl, none)" : "var(--f-ns, none)") : p.stroke === "nlit" ? (lum(C.fur) < 0.3 ? blend(C.fur, "#ffffff", 0.09) : null) : lum(C.fur) > 0.1 ? blend(C.fur, "#000000", 0.08) : null; if (!c || o.planes === false) continue; p = { ...p, stroke: c, cap: "round" }; }
     if ((p.fill === "lit" || p.stroke === "lit") && !C.lit) continue;
@@ -302,18 +303,18 @@ export function gboard(ops, c, deg, k) {
   ops.push({ d: keys, fill: "key", t, part: "keys", min: 40 });
 }
 /* A hand on an end of the board: the palm past the edge, the thumb on the face. */
-export function grip(ops, c, r, s, deg, long = 1) {
+export function grip(ops, c, r, s, deg, long = 1, fill = "fur") {
   const q = (x, y) => rot([c[0] + x * s, c[1] + y], c, deg * s), L = long;
-  ops.push({ d: blob([q(-r * 1.05, -r * 0.5), q(-r * 0.2, -r * 0.92), q(r * 0.7, -r * 0.55), q(r * 0.8, r * 0.5 * L), q(r * 0.1, r * 1.0 * L), q(-r * 0.9, r * 0.7 * L)]), fill: "fur", part: "hand" });
-  ops.push({ d: capsule(q(r * 0.2, -r * 0.45), r * 0.36, q(r * (1.2 + 0.3 * L), -r * 0.2), r * 0.3), fill: "fur", part: "thumb" });
+  ops.push({ d: blob([q(-r * 1.05, -r * 0.5), q(-r * 0.2, -r * 0.92), q(r * 0.7, -r * 0.55), q(r * 0.8, r * 0.5 * L), q(r * 0.1, r * 1.0 * L), q(-r * 0.9, r * 0.7 * L)]), fill, part: "hand" });
+  ops.push({ d: capsule(q(r * 0.2, -r * 0.45), r * 0.36, q(r * (1.2 + 0.3 * L), -r * 0.2), r * 0.3), fill, part: "thumb" });
   ops.push({ d: [0.1, 0.42, 0.74].map((u) => `M${pt(q(-r * 0.75 + u * r * 1.5, r * 0.2))}L${pt(q(-r * 0.7 + u * r * 1.45, r * 0.88 * L))}`).join(""), stroke: "paper", w: 2.8, min: 56 });
 }
 /* A foot: the sole, and the great toe set apart, as an ape's is. */
-export function apeFoot(ops, c, rx0, dir, long = 1, min = 56) {
+export function apeFoot(ops, c, rx0, dir, long = 1, min = 56, fill = "fur") {
   const rx = rx0 * (0.9 + 0.1 * long), x = c[0];
-  ops.push({ d: blob([[x - rx * dir * 0.62, -3], [x - rx * dir * 0.7, -15], [x - rx * dir * 0.2, -25], [x + rx * dir * 0.7, -20], [x + rx * dir * 1.2, -9], [x + rx * dir * 0.9, 0], [x - rx * dir * 0.3, 0]]), fill: "fur", part: "foot" });
+  ops.push({ d: blob([[x - rx * dir * 0.62, -3], [x - rx * dir * 0.7, -15], [x - rx * dir * 0.2, -25], [x + rx * dir * 0.7, -20], [x + rx * dir * 1.2, -9], [x + rx * dir * 0.9, 0], [x - rx * dir * 0.3, 0]]), fill, part: "foot" });
   /* The great toe stands off behind and to the side, like a thumb. */
-  ops.push({ d: capsule([x - rx * dir * 0.3, -13], 10, [x - rx * dir * (1.2 + 0.25 * long), -4 - 3 * long], 6.5), fill: "fur", part: "toe" });
+  ops.push({ d: capsule([x - rx * dir * 0.3, -13], 10, [x - rx * dir * (1.2 + 0.25 * long), -4 - 3 * long], 6.5), fill, part: "toe" });
   ops.push({ d: [0.4, 0.66, 0.92].map((u) => `M${f(x + rx * dir * u)},${f(-17 + u * 6)}L${f(x + rx * dir * (u + 0.1))},-4`).join(""), stroke: "paper", w: 2.4, min });
 }
 
@@ -364,7 +365,7 @@ export function drape(ops, a, b, r0, r1, n, len, tone) {
 
 export function body(build = "oak", stance = "ready", o = {}) {
   const K0 = KINDS[o.kind] || KINDS.gorilla, own = o.own || {}, K = K0.hair ? { ...K0, hair: K0.hair * ({ short: 0.55, long: 1, longest: 1.45 }[own.hair] || 1) } : K0;
-  const B = shaped(ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), o.shape), G = B.g || {}, ops = [], wear = o.wear || [], tk = K.tuft ?? 1;
+  const B = shaped(ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), o.shape), G = B.g || {}, ops = [], wear = o.wear || [], tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1);
   /* A band of the coat's second tone along one side of a limb: toward the light on a dark coat, away from it on a light one. */
   const band = (a, ra, b, rb, side, s0, e0, tone) => ops.push({ d: sideLine(a, ra, b, rb, side, s0, e0, Math.min(ra, rb) * 0.5), stroke: tone, w: Math.min(ra, rb) * 0.8, min: 96, part: "plane" });
   const hipY = G.hip || B.hipY * 0.74, tor = B.torso, hc = [-10, -hipY], sc = [hc[0] + 16 + (G.fwd || 0), hc[1] - tor], sw = B.sw, sf = sw * 0.8;
@@ -374,16 +375,28 @@ export function body(build = "oak", stance = "ready", o = {}) {
   const bk = G.board || 1.22, bc = [hc[0] + 30 + belly * 0.5, hc[1] - tor * 0.3 + (G.boardY || 0)], bdeg = -7;
   const end = (s) => rot([bc[0] + s * 80 * bk, bc[1] + 4], bc, bdeg);
   /* An orangutan lets its near arm hang to the ground and holds the board in the far one. */
-  const hang = !!K.hang, Wf = end(1), Wn = hang ? [Sn[0] - B.ur * 0.9 - 18, -B.hand * 0.8] : end(-1);
-  const En = hang ? [Sn[0] - B.ur * 0.9 - 30, Math.min(Sn[1] + B.up * 0.94, -B.fore * 0.72)] : [Sn[0] - 16 - (G.elbow || 0), Sn[1] + B.up * 0.8], Ef = [Sf[0] + 22 + (G.elbow || 0) * 0.6, Sf[1] + B.up * 0.74];
+  const ST = STANCE3[stance] || STANCE3.ready, held = ST.board || "hands";
+  const hang = !!K.hang && stance in { ready: 1, undefined: 1 }; let Wf = end(1), Wn = hang ? [Sn[0] - B.ur * 0.9 - 18, -B.hand * 0.8] : end(-1);
+  let En = hang ? [Sn[0] - B.ur * 0.9 - 30, Math.min(Sn[1] + B.up * 0.94, -B.fore * 0.72)] : [Sn[0] - 16 - (G.elbow || 0), Sn[1] + B.up * 0.8], Ef = [Sf[0] + 22 + (G.elbow || 0) * 0.6, Sf[1] + B.up * 0.74];
+  /* A stance moves the arms and the board; the legs and the trunk stay the build's own. */
+  let bC = bc, bD = bdeg, bK = bk;
+  if (held === "side") { /* the board stood on end at the far hip, the far hand on its top; the near fist on the hip or hanging */
+    bD = -82; bK = bk * 0.94; bC = [hc[0] + B.hw + belly * 0.4 + 44, hc[1] - 6]; Ef = [Sf[0] + 30, Sf[1] + B.up * 0.66]; Wf = [bC[0] + 2, bC[1] - 78 * bK];
+    if (ST.near === "hip") { En = [Sn[0] - 44, Sn[1] + B.up * 0.62]; Wn = [hc[0] - B.hw * 0.86, hc[1] - 18]; }
+    else { En = [Sn[0] - 20, Sn[1] + B.up * 0.86]; Wn = [En[0] + 14, Math.min(En[1] + B.fore * 0.82, -B.hand * 1.2)]; } }
+  if (held === "back") { En = [Sn[0] + 2, yc + 62]; Ef = [Sf[0] + 8, yc + 52]; Wn = [sc[0] + B.cw * 0.46, yc + 34]; Wf = [sc[0] - B.cw * 0.3, yc + 58]; }
+  if (held === "high") { bC = [bc[0] + 6, bc[1] - tor * 0.12]; bD = -12; Wn = rot([bC[0] - 80 * bk, bC[1] + 4], bC, bD); Wf = rot([bC[0] + 80 * bk, bC[1] + 4], bC, bD); En = [En[0] - 14, En[1] - 10]; Ef = [Ef[0] + 10, Ef[1] - 8]; }
   const Hn = [hc[0] - B.hw * 0.52, hc[1] + 4], Hf = [hc[0] + B.hw * 0.46, hc[1] + 6];
   const Fn = [-B.stance - 4, -22], Ff = [B.stance + 12, -22];
   const Kn = [(Hn[0] + Fn[0]) / 2 - 20 - (K.bow || 0), (Hn[1] + Fn[1]) / 2 + 6], Kf = [(Hf[0] + Ff[0]) / 2 + 22 + (K.bow || 0), (Hf[1] + Ff[1]) / 2 + 4];
-  const headC = [sc[0] + 26 + (G.headX || 0), sc[1] - (G.headUp ?? 30)], hs = B.hs || 1;
+  const headC = [sc[0] + 26 + (G.headX || 0) + (ST.headX || 0), sc[1] - (G.headUp ?? 30) - (ST.headUp || 0)], hs = B.hs || 1;
+  const cloth = (hook, J) => { for (const w of wear) { const id = typeof w === "string" ? w : w.id, def = WEAR3[id]; if (def && def[hook]) def[hook](ops, J, { c0: "#5f6f3a", c1: "#d1a93c", ...(def.colors || {}), ...(typeof w === "object" ? w : {}) }); } };
+  if (held === "back") gboard(ops, [Sn[0] + 14, sc[1] - B.trap * 0.2 + 6], 60, bk * 0.92);
   /* The far arm's upper part lies behind the trunk. */
   ops.push({ d: capsule(Sf, B.ur * 0.92, Ef, B.er * 0.92), fill: "fur", tone: "far", part: "arm-far" });
   tufts(ops, Sf, B.ur * 0.92, Ef, B.er * 0.92, -1, [0.45, 0.75], 14 * tk);
   if (K.hair) drape(ops, Sf, Ef, B.ur, B.er, 5, K.hair * 0.9, "far");
+  cloth("far", { B, Sf, Ef, Wf });
   /* The legs, short and bent, the knees turned out. */
   ops.push({ d: capsule(Hf, B.thigh, Kf, B.thigh * 0.84) + capsule(Kf, B.thigh * 0.84, Ff, B.shin * 0.86), fill: "fur", tone: "far", part: "leg-far" });
   apeFoot(ops, [Ff[0] + 4, 0], B.foot + 6, 1, K.long);
@@ -412,34 +425,105 @@ export function body(build = "oak", stance = "ready", o = {}) {
   if (own.saddle && K0.saddle) { const wide = own.saddle === "broad" ? 1 : 0.62;
     ops.push({ d: blob([[sc[0] - sw * 0.9, sc[1] + 30], [sc[0] - B.cw + 26 * wide, yc + 10], [hc[0] - B.ww + 34 * wide, yw], [hc[0] - B.hw + 30 * wide, hc[1] + 14], [hc[0] - B.hw - 30, hc[1] + 20], [hc[0] - B.ww - 30, yw], [sc[0] - B.cw - 30, yc]], 0.9), fill: "silver", clip: "trunk", min: 40, part: "saddle" }); }
   /* The chest: one line under each side of it, as the mark draws a brow. */
-  ops.push({ d: curve([[sc[0] + sf * 0.56, yc + 2], [sc[0] + sf * 0.34, yc + 8], [sc[0] + 16, yc + 5]]) + curve([[sc[0] - 8, yc + 6], [sc[0] - sw * 0.32, yc + 12], [Sn[0] + B.ur * 1.0, yc + 2]]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
+  if (held !== "back") ops.push({ d: curve([[sc[0] + sf * 0.56, yc + 2], [sc[0] + sf * 0.34, yc + 8], [sc[0] + 16, yc + 5]]) + curve([[sc[0] - 8, yc + 6], [sc[0] - sw * 0.32, yc + 12], [Sn[0] + B.ur * 1.0, yc + 2]]), stroke: "paper", w: 4, clip: "trunk", min: 44, part: "chest" });
+  if (own.second) ops.push({ d: blob([[sc[0] - sw * 0.42, sc[1] + 4], [sc[0] + sf * 0.5, sc[1] + 2], [sc[0] + B.cw * 0.7 + belly * 0.3, yc + 20], [hc[0] + B.ww * 0.6 + belly * 0.6, yw + 10], [hc[0] + 4, hc[1] - 8], [hc[0] - B.ww * 0.5, yw], [sc[0] - B.cw * 0.6, yc + 10]], 0.9), fill: "second", clip: "trunk", part: "second" });
+  if (own.second && held !== "back") ops.push({ d: curve([[sc[0] + sf * 0.56, yc + 2], [sc[0] + sf * 0.34, yc + 8], [sc[0] + 16, yc + 5]]) + curve([[sc[0] - 8, yc + 6], [sc[0] - sw * 0.32, yc + 12], [Sn[0] + B.ur * 1.0, yc + 2]]), stroke: "paper", w: 4, clip: "trunk", min: 44 });
   ops.push({ slot: "trunk" });
-  for (const w of wear) if (WEAR3[w] && WEAR3[w].trunk) WEAR3[w].trunk(ops, { B, sc, hc, yc, yw, Sn, Sf, sw, sf, belly, trunk }, o);
+  if (held === "back") ops.push({ d: curve([[Sn[0] + 10, sc[1] - B.trap * 0.2], [sc[0] + 6, yc + 10], [hc[0] + B.ww * 0.8 + belly, yw + 10]]), stroke: "#7a5a2e", w: 10, clip: "trunk", cap: "butt", part: "strap" });
+  cloth("trunk", { B, sc, hc, yc, yw, Sn, Sf, sw, sf, belly, trunk, tor });
   /* The far forearm comes round to the board's far end. */
   ops.push({ d: capsule(Ef, B.er * 0.92, Wf, B.wr * 0.95), fill: "fur", tone: "far", part: "forearm-far" });
   tufts(ops, Ef, B.er * 0.92, Wf, B.wr * 0.95, -1, [0.25, 0.55], 15 * tk);
   if (K.hair) drape(ops, Ef, mix(Ef, Wf, 0.86), B.er, B.wr, 6, K.hair * 1.0, "far");
   ops.push({ d: sideLine(Ef, B.er * 0.92, Wf, B.wr * 0.95, 1, 0.15, 0.8, 1), stroke: "paper", w: 3.6, clip: "trunk", min: 44 });
-  gboard(ops, bc, bdeg, bk);
+  if (own.second) ops.push({ d: capsule(mix(Ef, Wf, 0.3), B.er * 0.9, Wf, B.wr * 0.95), fill: "second", part: "second" });
+  cloth("farfore", { B, Sf, Ef, Wf });
+  if (held !== "back") gboard(ops, bC, bD, bK);
   /* The near arm, over all. */
   ops.push({ d: capsule(Sn, B.ur * 1.08, En, B.er * 1.04) + capsule(En, B.er * 1.04, Wn, B.wr * 1.04), fill: "fur", part: "arm-near" });
   tufts(ops, Sn, B.ur * 1.08, En, B.er, 1, [0.35, 0.62, 0.86], 15 * tk);
   tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.12, 0.38, 0.62], 19 * tk);
   if (K.hair) { drape(ops, mix(Sn, En, 0.1), En, B.ur, B.er, hang ? 5 : 5, K.hair * (hang ? 0.8 : 1)); if (hang) { tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, 1, [0.05, 0.22, 0.4, 0.58, 0.74], K.hair * 0.62); tufts(ops, En, B.er * 1.04, Wn, B.wr * 1.04, -1, [0.12, 0.34, 0.56], K.hair * 0.5); drape(ops, [En[0] - B.er, En[1] - 10], [En[0] + B.er, En[1] - 4], 4, 4, 3, K.hair * 0.9); } else drape(ops, En, mix(En, Wn, 0.78), B.er, B.wr, 5, K.hair * 0.9); }
   band(Sn, B.ur * 1.08, En, B.er * 1.04, 1, 0.02, 0.5, "nlit"); band(Sn, B.ur * 1.08, En, B.er * 1.04, -1, 0.35, 0.95, "nshade"); band(En, B.er * 1.04, Wn, B.wr * 1.04, hang ? -1 : 1, 0.15, 0.8, hang ? "nshade" : "nlit");
-  ops.push({ d: sideLine(Sn, B.ur * 1.08, En, B.er * 1.04, -1, 0.3, 1.0, 1.5), stroke: "paper", w: 4, clip: "trunk", min: 28, part: "armline" });
-  for (const w of wear) if (WEAR3[w] && WEAR3[w].arm) WEAR3[w].arm(ops, { B, Sn, En, Wn, Sf, Ef, Wf }, o);
+  ops.push({ d: sideLine(Sn, B.ur * 1.08, En, B.er * 1.04, -1, 0.3, held === "back" ? 0.72 : 1.0, 1.5), stroke: "paper", w: 4, clip: "trunk", min: 28, part: "armline" });
+  if (own.second) ops.push({ d: capsule(mix(En, Wn, 0.3), B.er * 1.0, Wn, B.wr * 1.04), fill: "second", part: "second" });
+  if (held === "back") ops.push({ d: sideLine(En, B.er * 1.04, Wn, B.wr * 1.04, 1, 0.34, 0.96, 1) + sideLine(En, B.er * 1.04, Wn, B.wr * 1.04, -1, 0.2, 0.96, 1), stroke: "paper", w: 4, clip: "trunk", min: 28 });
+  cloth("arm", { B, Sn, En, Wn });
+  const gl = (wear.map((w) => (typeof w === "string" ? { id: w } : w)).find((w) => w.id === "gloves") || null), glove = gl ? gl.c0 || WEAR3.gloves.colors.c0 : "fur";
   if (hang) { ops.push({ d: blob([[Wn[0] - B.hand * 0.9, Wn[1] - B.hand * 0.6], [Wn[0] + B.hand * 0.7, Wn[1] - B.hand * 0.8], [Wn[0] + B.hand * 1.5, Wn[1] + B.hand * 0.2], [Wn[0] + B.hand * 1.2, -1], [Wn[0] - B.hand * 0.7, -1]]), stroke: "paper", w: 7, min: 40, part: "hand-edge" }); ops.push({ d: blob([[Wn[0] - B.hand * 0.9, Wn[1] - B.hand * 0.6], [Wn[0] + B.hand * 0.7, Wn[1] - B.hand * 0.8], [Wn[0] + B.hand * 1.5, Wn[1] + B.hand * 0.2], [Wn[0] + B.hand * 1.2, -1], [Wn[0] - B.hand * 0.7, -1]]), fill: "fur", part: "hand" }); ops.push({ d: [0.2, 0.6, 1.0].map((u) => `M${f(Wn[0] + B.hand * u)},${f(Wn[1] - B.hand * 0.1)}L${f(Wn[0] + B.hand * (u + 0.15))},-3`).join(""), stroke: "paper", w: 2.6, min: 56 }); }
-  else grip(ops, [Wn[0] - 2, Wn[1] + 2], B.hand * 1.12, 1, bdeg + 6, K.long);
-  grip(ops, [Wf[0] + 2, Wf[1] + 2], B.hand * 1.02, -1, -bdeg + 4, K.long);
-  for (const w of wear) if (WEAR3[w] && WEAR3[w].over) WEAR3[w].over(ops, { B, Sn, En, Wn, Sf, Ef, Wf, Kn, Fn, Kf, Ff }, o);
+  else if (held === "hands" || held === "high") grip(ops, [Wn[0] - 2, Wn[1] + 2], B.hand * 1.12, 1, bD + 6, K.long, glove);
+  else fistAt(ops, Wn, B.hand * 1.1, held === "back" ? 80 : ST.near === "hip" ? -60 : 10, glove);
+  if (held === "hands" || held === "high") grip(ops, [Wf[0] + 2, Wf[1] + 2], B.hand * 1.02, -1, -bD + 4, K.long, glove);
+  else if (held === "side") grip(ops, [Wf[0], Wf[1] - 2], B.hand * 1.02, -1, 84, K.long, glove);
+  /* folded: the far hand lies under the near arm */
+  cloth("over", { B, Sn, En, Wn, Sf, Ef, Wf, Kn, Fn, Kf, Ff, K });
   const shoulder = [Sn[0] + 6, sc[1] - (16 + B.trap * 0.5)];
   /* The box holds the head's whole square, and the tallest thing that can stand at the shoulder. */
-  const top = Math.min(headC[1] - 140 * hs, shoulder[1] - 172 * hs) - 4, left = Math.min(En[0] - B.er - 26, Fn[0] - B.foot - 22, headC[0] - 150 * hs, shoulder[0] - 52 * hs, Wn[0] - B.hand * 2), right = Math.max(Ef[0] + B.er + 22, Wf[0] + B.hand * 2.4, Ff[0] + B.foot + 26, headC[0] + 150 * hs), bottom = 10;
+  const top = Math.min(headC[1] - 140 * hs, shoulder[1] - 172 * hs) - 4, left = Math.min(En[0] - B.er - 26, Fn[0] - B.foot - 22, headC[0] - 150 * hs, shoulder[0] - 52 * hs, Wn[0] - B.hand * 2), right = Math.max(Ef[0] + B.er + 22, Wf[0] + B.hand * 2.4, held === "side" ? bC[0] + 44 : 0, Ff[0] + B.foot + 26, headC[0] + 150 * hs), bottom = 10;
   return {
-    ops, head: { x: headC[0], y: headC[1], s: hs, rot: G.tilt || 0 },
+    ops, head: { x: headC[0], y: headC[1], s: hs, rot: (G.tilt || 0) + (ST.tilt || 0) },
     slots: { head: headC, shoulder, hip: [hc[0] - B.ww * 0.5, yw + 2], strap: [sc[0] - B.cw * 0.34, sc[1] + 62] },
-    box: [left, top, right - left, -top + 8], points: { head: headC, hands: [Wn, Wf], feet: [0, 0], chest: [sc[0] - B.cw * 0.3, yc - 14] }, fur: K.fur || null,
+    box: [left, top, right - left, -top + 8], points: { head: headC, hands: [Wn, Wf], feet: [0, 0], chest: [sc[0] - B.cw * 0.42, yc - 22] }, fur: K.fur || null,
   };
 }
-export const WEAR3 = {};
+function fistAt(ops, c, r, deg, fill = "fur") {
+  ops.push({ d: capsule(c, r, c, r), fill, part: "hand" });
+  ops.push({ d: [-0.42, 0, 0.42].map((u) => `M${pt(rot([c[0] + u * r, c[1] + r * 0.15], c, deg))}L${pt(rot([c[0] + u * r * 1.1, c[1] + r * 0.86], c, deg))}`).join(""), stroke: "paper", w: 2.6, min: 56 });
+}
+/* The stances. board: "hands" (held at the belly), "high" (raised to type),
+   "side" (stood on end at the hip), "back" (slung, the arms folded). */
+export const STANCE3 = Object.freeze({
+  ready:   { board: "hands" },
+  typing:  { board: "high", tilt: 7, headX: 4, headUp: -8 },
+  proud:   { board: "side", near: "hip", headUp: 10, tilt: -4 },
+  relaxed: { board: "side", near: "hang", tilt: 3 },
+  folded:  { board: "back", headUp: 4 },
+});
+/* Clothing, as parts of the skeleton: one definition fits every build and
+   kind. A piece on the trunk is a band cut by the trunk's own outline, so
+   it can never stand off the body. Cloth has three tones and a dark line. */
+const lo = (c) => blend(c, "#1A0E06", 0.22), hi = (c) => blend(c, "#FFF8EC", 0.18), LINE = "#3A2E12";
+const bandOf = (T, y0, y1) => `M${f(T.sc[0] - 400)},${f(y0)}H${f(T.sc[0] + 400)}V${f(y1)}H${f(T.sc[0] - 400)}Z`;
+const front3 = (T, y1) => curve([[T.sc[0] + 30, T.sc[1] - 10], [T.sc[0] + 16, T.yc + 20], [T.hc[0] + 22 + T.belly * 0.5, y1 + 6]]);
+function coat3(ops, T, C, y1, open) {
+  ops.push({ d: bandOf(T, T.sc[1] - 200, y1), fill: C.c0, clip: "trunk", part: "cloth" });
+  ops.push({ d: blob([[T.sc[0] + T.B.cw * 0.5 + T.belly * 0.3, T.yc + 30], [T.hc[0] + T.B.ww + T.belly + 30, T.yw], [T.hc[0] + T.B.hw + 40, y1 + 10], [T.hc[0] - 10, y1 + 10], [T.hc[0] + T.B.ww * 0.3 + T.belly * 0.5, T.yw + 6]], 0.9), fill: lo(C.c0), clip: "trunk", min: 48 });
+  ops.push({ d: `M${f(T.sc[0] - 400)},${f(y1)}H${f(T.sc[0] + 400)}`, stroke: LINE, w: 4, clip: "trunk", cap: "butt", min: 40 });
+  if (open) { ops.push({ d: front3(T, y1), stroke: LINE, w: open + 6, clip: "trunk", cap: "butt" }); ops.push({ d: front3(T, y1), stroke: "fur", w: open, clip: "trunk", cap: "butt" }); }
+  else ops.push({ d: front3(T, y1), stroke: lo(C.c0), w: 4, clip: "trunk", min: 48 });
+}
+const sleeve = (ops, a, ra, b, rb, c, upTo = 1, tone) => { const e = mix(a, b, upTo); ops.push({ d: capsule(a, ra + 3, e, ra + (rb - ra) * upTo + 3), fill: tone ? lo(c) : c, part: "sleeve" }); };
+const ribbons = (ops, T, n = 3) => { const [x, y] = [T.sc[0] - T.B.cw * 0.5, T.yc - 30]; for (let i = 0; i < n; i++) ops.push({ d: `M${f(x + i * 15)},${f(y)}h12v8h-12Z`, fill: ["#b8282e", "#e2b227", "#2f6f8f"][i % 3], stroke: LINE, w: 1.6, clip: "trunk", min: 64, part: "ribbon" }); };
+export const WEAR3 = {
+  vest:    { colors: { c0: "#b59a63", c1: "#6b5630" }, trunk(ops, T, C) { coat3(ops, T, C, T.yw + 26, 34); ribbons(ops, T, 2); } },
+  sweater: { colors: { c0: "#a3312c", c1: "#f0e6d2" },
+    far(ops, J, C) { sleeve(ops, J.Sf, J.B.ur * 0.92, J.Ef, J.B.er * 0.92, C.c0, 1, true); },
+    trunk(ops, T, C) { coat3(ops, T, C, T.hc[1] - 4, 0); ops.push({ d: `M${f(T.sc[0] - 400)},${f(T.hc[1] - 16)}H${f(T.sc[0] + 400)}`, stroke: C.c1, w: 7, clip: "trunk", cap: "butt", min: 48 }); },
+    farfore(ops, J, C) { sleeve(ops, J.Ef, J.B.er * 0.92, J.Wf, J.B.wr * 0.95, C.c0, 0.78, true); },
+    arm(ops, J, C) { sleeve(ops, J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, C.c0); sleeve(ops, J.En, J.B.er * 1.04, J.Wn, J.B.wr * 1.04, C.c0, 0.78); const e = mix(J.En, J.Wn, 0.78); ops.push({ d: capsule(e, J.B.wr + 5, e, J.B.wr + 5), fill: C.c1, min: 48 }); ops.push({ d: sideLine(J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, -1, 0.3, 1.0, 0), stroke: lo(C.c0), w: 4, clip: "trunk", min: 40 }); } },
+  jacket:  { colors: { c0: "#5f6f3a", c1: "#d1a93c" },
+    far(ops, J, C) { sleeve(ops, J.Sf, J.B.ur * 0.92, J.Ef, J.B.er * 0.92, C.c0, 1, true); },
+    trunk(ops, T, C) { coat3(ops, T, C, T.hc[1] + 6, 22); for (const u of [0.3, 0.55, 0.8]) { const y = T.yc + 26 + (T.hc[1] - T.yc - 30) * u; ops.push({ d: capsule([T.sc[0] + 30 - u * 6, y], 4.4, [T.sc[0] + 30 - u * 6, y], 4.4), fill: C.c1, clip: "trunk", min: 64 }); } ops.push({ d: blob([[T.sc[0] - T.sw * 0.5, T.sc[1] - 12], [T.sc[0] - 4, T.yc - 6], [T.sc[0] + 10, T.yc + 22], [T.sc[0] - T.sw * 0.3, T.yc - 18]], 0.7), fill: lo(C.c0), clip: "trunk", min: 48 }); ribbons(ops, T, 3); },
+    farfore(ops, J, C) { sleeve(ops, J.Ef, J.B.er * 0.92, J.Wf, J.B.wr * 0.95, C.c0, 0.8, true); },
+    arm(ops, J, C) { sleeve(ops, J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, C.c0); sleeve(ops, J.En, J.B.er * 1.04, J.Wn, J.B.wr * 1.04, C.c0, 0.8); ops.push({ d: sideLine(J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, -1, 0.3, 1.0, 0), stroke: lo(C.c0), w: 4, clip: "trunk", min: 40 }); ops.push({ d: `M${pt([J.Sn[0] - 12, J.Sn[1] + 22])}h20v10h-20Z`, fill: C.c1, stroke: LINE, w: 1.6, min: 64 }); } },
+  sash:    { colors: { c0: "#b8282e", c1: "#e2b227" }, trunk(ops, T, C) { const a = [T.Sn[0] + 4, T.sc[1] - 20], b = [T.hc[0] + T.B.ww + T.belly, T.yw + 30]; ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: LINE, w: 40, clip: "trunk", cap: "butt" }); ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: C.c0, w: 34, clip: "trunk", cap: "butt", part: "sash" }); ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: C.c1, w: 5, clip: "trunk", cap: "butt", min: 48 }); const m = mix(a, b, 0.42); ops.push({ d: capsule(m, 9, m, 9), fill: C.c1, stroke: LINE, w: 2, clip: "trunk", min: 56 }); } },
+  belt:    { colors: { c0: "#6b4a2a", c1: "#d1a93c" }, trunk(ops, T, C) { const y = T.hc[1] - 14; ops.push({ d: bandOf(T, y - 11, y + 11), fill: C.c0, stroke: LINE, w: 3, clip: "trunk", part: "belt" }); ops.push({ d: `M${f(T.hc[0] + 14)},${f(y - 13)}h26v26h-26Z`, fill: C.c1, stroke: LINE, w: 3, clip: "trunk", min: 40 }); } },
+  gloves:  { colors: { c0: "#c9a66b", c1: "#6b4a2a" }, over(ops, J, C) { for (const [e, w, r] of [[J.En, J.Wn, J.B.wr * 1.04], [J.Ef, J.Wf, J.B.wr * 0.95]]) { const a = mix(e, w, 0.8); ops.push({ d: `M${pt([a[0] - r - 3, a[1]])}L${pt([a[0] + r + 3, a[1]])}`, stroke: C.c1, w: 7, min: 56, under: true }); } } },
+  boots:   { colors: { c0: "#4a3a2a", c1: "#d1a93c" }, over(ops, J, C) { for (const [k, fo, dir, x] of [[J.Kf, J.Ff, 1, J.Ff[0] + 4], [J.Kn, J.Fn, -1, J.Fn[0] - 2]]) { ops.push({ d: capsule(mix(k, fo, 0.45), J.B.shin * 0.92 + 3, fo, J.B.shin * 0.9 + 3), fill: C.c0, part: "boot" }); apeFoot(ops, [x, 0], J.B.foot + (dir > 0 ? 8 : 6), dir, 0.6, 999, C.c0); const t = mix(k, fo, 0.45); ops.push({ d: `M${pt([t[0] - J.B.shin, t[1]])}L${pt([t[0] + J.B.shin, t[1]])}`, stroke: C.c1, w: 6, min: 56 }); } } },
+};
+
+/* Coats. Each is a fur for the light theme and a fur for the dark, the same
+   hue at two depths, so that it stands 3 to 1 or better from the page and
+   from a card in its own theme. The face stays the theme's paper. */
+export const COATS = Object.freeze({
+  umber:    { name: "Umber",    light: "#3b2a20", dark: "#b99c88" },
+  chestnut: { name: "Chestnut", light: "#6b3a1e", dark: "#cf9466" },
+  russet:   { name: "Russet",   light: "#8c3f17", dark: "#d9824a" },
+  sand:     { name: "Sand",     light: "#7a6238", dark: "#dcc79c" },
+  ash:      { name: "Ash",      light: "#4b4d50", dark: "#c6c9cc" },
+  slate:    { name: "Slate",    light: "#39485a", dark: "#a9b9cc" },
+  moss:     { name: "Moss",     light: "#3f4d2b", dark: "#b0c08e" },
+  plum:     { name: "Plum",     light: "#4d3152", dark: "#c9a6cf" },
+});
+export const GROUNDS = Object.freeze({ light: ["#ffffff", "#ebebe9"], dark: ["#111111", "#242424"] });
+export const coatTones = (c) => ({ base: c, far: blend(c, "#000000", 0.16), shade: blend(c, "#000000", 0.22), lit: c, nl: blend(c, "#ffffff", 0.08), ns: blend(c, "#000000", 0.08) });
