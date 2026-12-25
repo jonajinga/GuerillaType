@@ -283,6 +283,9 @@ function setUpMake() {
       status.textContent = lv ? lv.liveErrorText(e) : "That did not work. Try again.";
     }
   });
+  /* From a room whose maker would rather not wait (release tba,
+     pages/live-run.js): /race/#now presses Race now for them. */
+  if (location.hash === "#now") { history.replaceState(null, "", location.pathname); $("race-now").click(); }
   $("race-make").addEventListener("click", async () => {
     const { openDuelSheet } = await import("../social/duel-sheet.js");
     openDuelSheet({ words: 25, live: true });

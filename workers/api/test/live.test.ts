@@ -29,7 +29,7 @@ import { slotOf, stateOf, remindDailyRace, DAILY_SEATS } from "../src/live/daily
 import { putEntry } from "./social-helpers.js";
 import { encodeLog } from "../../../src/assets/js/share/codec.js";
 import { lastAverages, sinceOf } from "../src/live/mine.js";
-import { COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, NOW_ARRIVE_MS, NOW_COUNTDOWN_MS, NOW_EMPTY_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
+import { AUTO_GROUP_MS, COUNTDOWN_MS, IDLE_MS, LOBBY_ALONE_MS, NOW_ARRIVE_MS, NOW_COUNTDOWN_MS, NOW_EMPTY_MS, MAX_FRAME_BYTES, RECONNECT_GRACE_MS, RUN_GRACE_MS, raceClockMs } from "../src/live/limits.js";
 
 let ipSeq = 0;
 const ip = () => `198.18.${(ipSeq >> 8) & 255}.${ipSeq++ & 255}`;
@@ -1722,6 +1722,59 @@ describe("L4: the live group race", () => {
     expect(parseClient(JSON.stringify({ t: "start" })).ok).toBe(true);
     expect(CLIENT_TYPES).toContain("start");
     for (const code of ["not_maker", "too_few", "busy"]) expect(isServerMessage({ t: "err", code })).toBe(true);
+  });
+});
+
+/* Release tba: nobody presses Ready, and a group starts by itself. */
+describe("a group race starts by itself", () => {
+  it("ten seconds after the latest person sat, with everyone here, ready or not, and tells each page when", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const A = (await seated(g.code, a)).s;
+    const B = (await seated(g.code, b)).s;
+    const w1 = await A.next("wait");
+    expect(w1).toMatchObject({ startsAt: t + AUTO_GROUP_MS, more: false });
+    expect((await B.next("wait")).startsAt).toBe(w1.startsAt);
+    /* A third person puts it off again. */
+    t += 4_000;
+    const C = (await seated(g.code, c)).s;
+    const w2 = await A.next("wait");
+    expect(w2.startsAt).toBe(t + AUTO_GROUP_MS);
+    await C.next("wait");
+    /* Nobody pressed Ready. At the time, each is made ready and all race. */
+    t += AUTO_GROUP_MS;
+    expect(await runDurableObjectAlarm(room(g.code))).toBe(true);
+    const start = await A.next("start");
+    expect(start.at).toBe(t + COUNTDOWN_MS);
+    await B.next("start"); await C.next("start");
+    const f = (await call("GET", `/live/race/${g.code}`)).body;
+    expect([f.state, f.seats]).toEqual(["countdown", 3]);
+  });
+
+  it("is held by its maker's Not ready, which only Start ends, and a person who sits then is told", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const g = await makeRoom(a, "group", 4);
+    const A = (await seated(g.code, a)).s;
+    const B = (await seated(g.code, b)).s;
+    await A.next("wait"); await B.next("wait");
+    send(B, { t: "ready", on: true });
+    send(A, { t: "ready", on: false });
+    expect((await B.next("wait")).startsAt).toBe(0);
+    t += AUTO_GROUP_MS + 1_000;
+    await runDurableObjectAlarm(room(g.code));
+    expect((await call("GET", `/live/race/${g.code}`)).body.state).toBe("lobby");
+    const C = (await seated(g.code, c)).s;
+    expect((await C.next("wait")).startsAt).toBe(0);
+    send(A, { t: "start" });
+    expect((await B.next("start")).at).toBe(t + COUNTDOWN_MS);
+  });
+
+  it("is not for a race of two, which starts when both are ready, as it always did", async () => {
+    const a = await signIn(), b = await signIn();
+    const d = await makeRoom(a);
+    const A = (await seated(d.code, a)).s, B = (await seated(d.code, b)).s;
+    send(A, { t: "ready", on: true }); send(B, { t: "ready", on: true });
+    expect((await A.next("start")).at).toBe(t + COUNTDOWN_MS);
   });
 });
 

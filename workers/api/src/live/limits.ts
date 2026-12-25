@@ -50,6 +50,12 @@ export const COUNTDOWN_MS = 5_000;
 export const NOW_COUNTDOWN_MS = 3_500;
 export const NOW_ARRIVE_MS = 500;
 export const NOW_EMPTY_MS = 30_000;
+/* A room starts by itself (release tba): nobody presses Ready. A race of
+   two starts when both are seated, by the countdown every race has. A
+   group race calls its countdown AUTO_GROUP_MS after the latest person
+   sat, once two are here, so a friend still has time to come; its maker
+   may start it sooner, or hold it. A room with one person in it waits. */
+export const AUTO_GROUP_MS = 10_000;
 /* Messages from one socket: 4 a second; a message: 256 bytes. */
 export const MESSAGES_PER_SECOND = 4;
 export const MAX_FRAME_BYTES = 256;

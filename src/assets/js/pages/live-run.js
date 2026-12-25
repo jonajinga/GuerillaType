@@ -429,13 +429,12 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     /* The seat's state in words at the row's end (the lobby of December
        16, 2026): Ready with its check, Not ready, or Reconnecting. */
     const state = el("span", "live-seat__state");
+    /* Only Reconnecting is said (release tba): nobody presses Ready, so a
+       seat that is here needs no word. */
     if (!s.here) {
       state.dataset.here = "0";
       state.innerHTML = `${icon("wifi-off")}<span>Reconnecting</span>`;
-    } else if (s.ready) {
-      state.dataset.ready = "";
-      state.innerHTML = `${icon("check")}<span>Ready</span>`;
-    } else state.innerHTML = "<span>Not ready</span>";
+    }
     li.append(who, state);
     if (n !== S.me && S.me >= 0) li.append(muteButton(n, s));
     return li;
@@ -457,7 +456,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   /* Start (a group's maker): at least two seats are ready, this one among
      them. Race again is a seat's Ready after a race, so the same count. */
   const readyCount = () => [...S.seats.values()].filter((x) => x.ready && x.here !== false).length;
-  const canStart = () => { const m = meSeat(); return !!m && m.ready && readyCount() >= 2; };
+  const canStart = () => { const m = meSeat(); return !!m && [...S.seats.values()].filter((x) => x.n !== S.me && x.ready && x.here !== false).length >= 1; };
   function pressStart() {
     const m = meSeat();
     if (!m || !S.client || !canStart()) return;
@@ -545,6 +544,13 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const s = rnStartsIn();
     return s > 0 ? `The race starts in ${s} ${s === 1 ? "second" : "seconds"}.` : "The race is starting.";
   };
+  /* The same line for a group that starts by itself, from the time the
+     room gave on its own clock. */
+  const startsLine = (roomAt) => {
+    const at = S.client && S.client.localTime ? S.client.localTime(roomAt) : roomAt;
+    const s = Math.max(0, Math.ceil((at - Date.now()) / 1000));
+    return s > 0 ? `The race starts in ${s} ${s === 1 ? "second" : "seconds"}.` : "The race is starting.";
+  };
   /* Race this (release 546): "The race of December 14", in UTC as the
      service keeps the day. */
   const pastTitle = (day) => {
@@ -555,6 +561,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
      (release 978): a Race now waits for nobody. A page older than that may
      still ask the room to wait, and this one follows what the room says. */
   function onWait(m) {
+    /* A group of friends (release tba): when the room will start by
+       itself, or 0 when its maker holds it. */
+    if (!S.rn && typeof m.startsAt === "number") {
+      S.autoAt = m.startsAt > 0 ? m.startsAt : 0;
+      S.heldRoom = !(m.startsAt > 0);
+      if (S.view === "lobby" && S.roomState === "lobby") lobby();
+      return;
+    }
     if (!S.rn || typeof m.startsAt !== "number") return;
     S.rn.startsAt = m.startsAt;
     if (S.view === "lobby" && S.roomState === "lobby") {
@@ -700,7 +714,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       l.id = `${P}-link`;
       what.append(l);
       const canShare = typeof navigator.share === "function";
-      const share = btn(canShare ? `${P}-share-btn` : `${P}-copy`, canShare ? "Share" : "Copy link", "btn live-invite__btn");
+      /* Alone in the room, sending the link is the one thing the page
+         asks for, so it is the black button; with a racer here, it is quiet. */
+      const lone = ![...S.seats.values()].some((x) => x.n !== S.me && x.here !== false);
+      const share = btn(canShare ? `${P}-share-btn` : `${P}-copy`, canShare ? "Share" : "Copy link", lone ? "btn btn--primary live-invite__btn" : "btn live-invite__btn");
       const note = el("p", "live-invite__status");
       note.id = `${P}-share-status`;
       note.setAttribute("role", "status");
@@ -745,27 +762,46 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       line.setAttribute("role", "status");
       panel.append(main, line);
     } else {
-      const m = meSeat();
-      /* One main button: Ready; once pressed it is the plain Not ready,
-         and a group's maker who can start has Start as the main one. */
-      const ready = btn(`${P}-ready`, m && m.ready ? "Not ready" : "Ready", m && m.ready ? "btn" : "btn btn--primary");
-      ready.setAttribute("aria-pressed", m && m.ready ? "true" : "false");
-      ready.disabled = S.me < 0;
-      ready.addEventListener("click", () => { const mm = meSeat(); if (mm && S.client) { S.client.ready(!mm.ready); /* the room does not echo it back to the sender */ S.seats.set(S.me, { ...mm, ready: !mm.ready }); lobby(); } });
-      main.append(ready);
-      panel.append(main);
-      if (group() && isMaker()) {
-        const st = startKey(btn(`${P}-start`, "Start", canStart() ? "btn btn--primary" : "btn"));
+      /* Nobody presses Ready (release tba): a seat is ready as it is
+         taken (onRoom), and the room starts by itself. A race of two
+         starts when the second racer sits. A group's countdown is called
+         ten seconds after the latest person sat; its maker may start it
+         sooner, or hold it, and then only Start begins it. One line says
+         which of these it is. With a service from before the release a
+         group still waits for its maker's Start, and the line says so. */
+      const others = [...S.seats.values()].filter((x) => x.n !== S.me && x.here !== false).length;
+      const text = !others ? "The race starts when a second racer sits."
+        : !group() ? "The race is starting."
+        : S.autoAt > 0 && !S.heldRoom ? startsLine(S.autoAt)
+        : isMaker() ? "" : "Waiting for the maker to start.";
+      if (group() && isMaker() && others) {
+        const st = startKey(btn(`${P}-start`, "Start", "btn btn--primary"));
         st.disabled = !canStart();
         st.addEventListener("click", () => pressStart());
         main.append(st);
-        if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
-      } else if (group() && S.makerN >= 0) {
-        const line = el("p", "ranked-panel__status", "Waiting for the maker to start.");
-        line.id = `${P}-wait-line`;
-        line.setAttribute("role", "status");
-        panel.append(line);
+        if (S.autoAt > 0 && !S.heldRoom) {
+          const hold = btn(`${P}-hold`, "Hold");
+          hold.addEventListener("click", () => {
+            const mm = meSeat();
+            if (!mm || !S.client) return;
+            /* The maker's Not ready, which the room takes as a hold. */
+            S.holding = true; S.heldRoom = true; S.autoAt = 0;
+            S.client.ready(false);
+            S.seats.set(S.me, { ...mm, ready: false });
+            lobby();
+          });
+          main.append(hold);
+        }
+        panel.append(main);
       }
+      if (text) panel.append(startLine(text));
+      clearInterval(S.autoTick);
+      if (S.autoAt > 0 && !S.heldRoom) S.autoTick = setInterval(() => {
+        const l = document.getElementById(`${P}-start-line`);
+        if (!l || S.view !== "lobby" || !(S.autoAt > 0)) { clearInterval(S.autoTick); return; }
+        const t = startsLine(S.autoAt);
+        if (l.textContent !== t) l.textContent = t;
+      }, 500);
     }
     if (invite) panel.append(invite);
     /* The maker's settings for this race, as switch rows (December 16,
@@ -795,7 +831,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const line = el("p", "live-later");
       const now = btn(`${P}-type-now`, "Type it now", "btn btn--quiet");
       now.addEventListener("click", () => typeItNow());
-      line.append(el("span", "", "Rather not wait? "), now, el("span", "", " as a recorded duel."));
+      /* A maker alone may race recordings at once instead (release tba):
+         the Race page's own Race now, pressed for them. */
+      const alone = ![...S.seats.values()].some((x) => x.n !== S.me && x.here !== false);
+      if (alone && !S.guest) {
+        const rn = btn(`${P}-race-now`, "Race now", "btn btn--quiet");
+        rn.addEventListener("click", () => location.assign("/race/#now"));
+        line.append(el("span", "", "Rather not wait? "), rn, el("span", "", ", or "), now, el("span", "", " as a recorded duel."));
+      } else line.append(el("span", "", "Rather not wait? "), now, el("span", "", " as a recorded duel."));
       panel.append(line);
     }
     if (S.note) { const n = el("p", "ranked-panel__status", S.note); n.id = `${P}-note`; panel.append(n); }
@@ -1227,6 +1270,15 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       return;
     }
     if (S.view === "watch") S.view = "lobby";
+    /* Nobody presses Ready (release tba): a seat in a first lobby is ready
+       as it is taken, so a race of two starts when the second racer sits,
+       with this service and with one from before the release, whose rule
+       that is. Not a maker who holds a group, and not after a race, where
+       Race again is each person's own press. */
+    if (m.state === "lobby" && !S.rn && !S.holding && S.client && S.client.ready) {
+      const mm = seatOf(S.me);
+      if (mm && !mm.ready) { S.client.ready(true); S.seats.set(S.me, { ...mm, ready: true }); }
+    }
     if (S.wrOn && !S.sat && m.state !== "countdown" && m.state !== "racing") stopWatchRound();
     if (m.state === "lobby" && S.view !== "race") { S.view = "lobby"; if (S.phase === "idle") paintLobby(); }
     else if (m.state === "finished" && S.view !== "race") { S.view = "lobby"; paintLobby(); }
