@@ -2,6 +2,15 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-camp-own: your own character at the camp (2026-12-25)
+
+- The owner: "the gorilla should reflect the users profile with what it's wearing its type etc." `figure` in `foot/mine.js` takes the games' drawing of a person's character (og/figure.js) and parts it for the camp: the bandana's two ends, a group for each eye, the face at rest, and the wink. What it wears loads one item at a time, as for the header.
+- The orangutans' bodies are orange there. In the games' side view they are still black or white.
+- A frame stays on the round picture. A medal hangs in the tent's door only where nobody wears it, and a flag that flies on the pole is not worn as well.
+- At night the moon's light and the fire's lie on the edge of whatever is worn, by two shadows with no blur, since a hat changes the outline.
+- Somebody who has chosen nothing loads nothing more; the bandana takes the color their picture has by default (`bands` in parts.json).
+- A child's place shows the child's own character and what it wears, where it had no beret (the owner's yes). Nobody else sees it.
+
 ## Release 957: the whole airship on a phone (2026-12-25)
 
 - The owner, from a phone, December 25, 2026: "Can't see the air ship in full on mobile". With the keyboard up the stage was 92 px tall and framed the windows, so only the gondola showed.
