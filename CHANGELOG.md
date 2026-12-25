@@ -12,6 +12,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The owner, December 25, 2026, after trying it: "typing on landing feels right, keep it"; on its size, "Have the default size of the keyboard and keys be close me to this", with a picture of their own phone's; and "yes, put the artisan key on enter". A row is 54 px, a cap 43, on a phone held upright. Every choice of the workbench shows on the keys or stands in `CANNOT` (`scripts/check-touch-keyboard.mjs`) with its reason.
 - Each letter carries the time of its touch. Touches a stalled page held back were timed as if typed at once.
 - The typing page asks for the keyboard only when a run is tapped on it (`putKeys` in `keyboards/touch-choice.js`), so a computer's test never loads it.
+- A real keyboard's first key puts the site's keys away, which in a round had the whole stage drawn again: a race stood still for 1.6 s on a phone slowed four times. In a game they now go at the next pause or round (`still` in `engine/virtual-keyboard.js`). The gate `race-road` found it.
 - Checked with simulated touches in Chromium only. The trial page for a real phone is made by `art/touch-keyboard/make-trial.mjs`.
 
 ## Release 969: the note over the calls, never over their words (2026-12-25)

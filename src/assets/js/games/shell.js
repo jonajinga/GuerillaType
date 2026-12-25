@@ -1260,6 +1260,7 @@ export function runGame(game) {
       look: touchLook(), onLook: keepLook,
       onLayout(id) { writeSetting("layout", id); put(id); layout(); },
       locked: () => state !== "pause",
+      still: () => state === "play" || state === "count",
       onHeight: layout,
       onClose() { vkbd = false; usePhones(); paintKeys(); layout(); },
     });

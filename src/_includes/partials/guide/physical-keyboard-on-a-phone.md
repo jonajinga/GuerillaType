@@ -27,7 +27,7 @@ On a computer, leave it off. It changes nothing there.
 - Hold a key for its accented letters, and the period for other marks. Slide from 123 to a mark to type it and come back to the letters.
 - Above the keys, the layout's name opens the list of layouts, and the gear sets the size and moves the keys toward one hand. On a tablet they can also be split for two thumbs. Both wait while you type.
 - **Close** brings your own keyboard back, and the device remembers it. In a game, **Use the site's keyboard** undoes that.
-- A key pressed on a joined keyboard puts the site's out of sight. Tap the page to bring it back.
+- A key pressed on a joined keyboard puts the site's out of sight, in a game at the next pause or round. Tap the page to bring it back.
 - For a language whose letters it cannot type, such as Vietnamese, your device's keyboard is used.
 
 It starts off, on a computer too. While it is up, it takes the place of the drawing from [The on-screen keyboard](/guide/on-screen-keyboard/). [Mobile](/guide/mobile/) tells how its keys work: Shift, the digits and symbols, and Backspace.

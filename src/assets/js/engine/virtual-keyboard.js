@@ -50,6 +50,7 @@ let keys = [], boxes = null, old = [];
 let lastPointerAt = -1e9, ro = null, off = null;
 let dress = null;           // the build on it (keyboards/tapped.js), once loaded
 let aside = false;          // a real keyboard is typing
+let leaving = false;        // it is, and these keys go when the round rests
 const peeks = new Map();
 const JOINED = "gt:keys-joined";
 
@@ -100,6 +101,9 @@ const pop = () => host && host.querySelector(".vkbd__pop");
    locked    says when neither may change: by default, while a run goes on;
    onHeight  called when it is taller or shorter: its Size, or a real
              keyboard that it steps aside for;
+   still     says when its height may not change: while a round of a game is
+             played, a real keyboard's first key would have the whole stage
+             drawn again, so these keys go at the next pause or round;
    onClose   called when Close is pressed, to save the choice. */
 export function mountVirtualKeyboard(o = {}) {
   opts = { lights: "next", ...o };
@@ -142,7 +146,7 @@ export function unmountVirtualKeyboard() {
   if (off) { off.abort(); off = null; }
   if (host && host.parentNode) host.parentNode.removeChild(host);
   host = area = bar = boxes = null; keys = []; old = []; peeks.clear();
-  mounted = aside = false;
+  mounted = aside = leaving = false;
   document.body.classList.remove("has-vkbd");
   document.documentElement.style.removeProperty("--vkbd-h");
   window.__ttBottomInset = 0;
@@ -156,11 +160,14 @@ function stand() {
   inset();
   if (!aside) requestAnimationFrame(keepCaretInView);
 }
+const joined = (on) => { try { if (on) sessionStorage.setItem(JOINED, "1"); else sessionStorage.removeItem(JOINED); } catch { /* this page only */ } };
 function stepAside(on) {
   if (on === aside) return;
+  joined(on);
+  leaving = on && !!opts.still && opts.still();
+  if (leaving) return;
   aside = on;
   T.clear();
-  try { if (on) sessionStorage.setItem(JOINED, "1"); else sessionStorage.removeItem(JOINED); } catch { /* this page only */ }
   stand();
 }
 
@@ -227,6 +234,7 @@ function drawBar() {
    page that has other states than those tells it when they change. */
 export function syncVirtualKeyboard() {
   if (!mounted || !host) return;
+  if (leaving && !opts.still()) stepAside(true);
   const shut = locked(), list = host.querySelector(".vkbd__list"), tool = host.querySelector('[data-action="look"]');
   host.toggleAttribute("data-locked", shut);
   if (list) list.disabled = shut;
@@ -481,7 +489,7 @@ function bind() {
   });
   on(host, "contextmenu", (e) => e.preventDefault());
   on(document, "pointerdown", (e) => {
-    if (host.contains(e.target)) return;
+    if (host.contains(e.target)) { if (leaving) { leaving = false; joined(false); } return; }
     T.shut();
     /* A tap on the page, and not on something to press, brings it back. */
     if (aside && e.pointerType === "touch" && !e.target.closest("a, button, input:not([readonly]), select, textarea, label, summary, dialog, [role=button]")) stepAside(false);
