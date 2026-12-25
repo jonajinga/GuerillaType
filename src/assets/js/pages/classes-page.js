@@ -329,7 +329,7 @@ export function mountClass() {
       lesson ||= m.wireLesson({
         data: () => data,
         read: paint,
-        /* The picture everyone starts with, its bandana from the name. */
+        /* The picture everyone starts with, drawn from the name. */
         head: (name) => discNode(name, "", defaultPicture(name), undefined, { patch: false }),
         setWork: async (w) => {
           const a = await loadApi();

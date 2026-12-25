@@ -1085,7 +1085,7 @@ const byFor = await pageH.evaluate(async ({ fx, acct, handle, pic }) => {
   for (const [k, v] of [["tt:profiles", keep.profiles], ["tt:active-profile", keep.active]]) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
   return out;
 }, { fx: FIXTURES.quote, acct: ACCT, handle: HANDLE, pic: PIC });
-chk(byFor.defaultBy === null && /^m:head:original:[a-z]+$/.test(byFor.defaultPic || ""), "H. signed out, a profile that never chose a picture: the link carries the default picture and no name (release 151)", String(byFor.defaultPic));
+chk(byFor.defaultBy === null && /^m:head:[a-z]{2,16}:(?:red|orange|gold|green|teal|blue|purple|pink)(?::[a-z-]{2,24})?$/.test(byFor.defaultPic || ""), "H. signed out, a profile that never chose a picture: the link carries the default picture and no name (release 151)", String(byFor.defaultPic));
 chk(!/(^|&)(by|pic)=/.test(byFor.plain), "H. signed out with None chosen: the link names nobody and carries no picture", byFor.plain.slice(-60));
 chk(byFor.signedOut === null && byFor.signedOutPic === PIC, "H. signed out with a picture: the link carries the picture and no name", byFor.signedOutQuery.slice(-60));
 chk(canonicalQuery(byFor.signedOutQuery) === byFor.plain, "H. and the canonical query, which a short link keeps, leaves that picture out");

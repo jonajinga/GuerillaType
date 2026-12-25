@@ -364,6 +364,10 @@ console.log("\n## G. Census: who reads the raw storage key");
     "src/library.njk",
     /* Since 31 October: a pre-paint line for somebody with no runs. */
     "src/stats.njk",
+    /* Since December 25, 2026: the welcome asks whether a touch device has a
+       keyboard of its own. It skips an entry that is empty, falls back to
+       the first, and checks its preferences, inside a try. */
+    "src/welcome.njk",
     /* Since release 225: the word lists' pre-paint reader opens the
        group of the list in use. It skips a null element and null-checks
        the profile it settles on, inside a try. */

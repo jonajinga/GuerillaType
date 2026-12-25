@@ -1,4 +1,5 @@
 import { env } from "cloudflare:test";
+import { seededPicture } from "../../../src/assets/js/util/default-picture.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DAILY_SENDS } from "../src/social/inbox.js";
 import { MAX_TOGETHER } from "../src/social/together.js";
@@ -90,7 +91,7 @@ describe("books together", () => {
     expect((await call("POST", "/together", a.h, { book: "Not a book!", to: b.u.handle })).status).toBe(400);
     const { id } = await (await call("POST", "/together", a.h, { book: "moby-dick", to: b.u.handle })).json<any>();
     expect((await (await call("POST", "/together", a.h, { book: "moby-dick", to: b.u.handle })).json<any>()).id).toBe(id);
-    expect((await booksOf(b)).books).toEqual([{ id, book: "moby-dick", with: a.u.handle, pic: null, joined: false, asked: false, me: null, them: null, whole: null, done: null }]);
+    expect((await booksOf(b)).books).toEqual([{ id, book: "moby-dick", with: a.u.handle, pic: seededPicture(a.u.handle), joined: false, asked: false, me: null, them: null, whole: null, done: null }]);
     expect((await call("POST", `/together/${id}/join`, c.h)).status).toBe(404);
     expect((await call("POST", `/together/${id}/join`, b.h)).status).toBe(200);
     await call("PUT", "/together/progress", a.h, { book: "moby-dick", ch: 4 });
