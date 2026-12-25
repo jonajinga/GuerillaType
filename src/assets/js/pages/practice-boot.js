@@ -3850,6 +3850,9 @@ function dropLeadSlashes(target) {
   return cut.target;
 }
 let tapNeeds = "", tapping = "";
+/* The same for the test the front page draws first, a list's words: null until one
+   has been made on this visit (writeFirstTest). */
+let listTaps = null;
 function startEngine(target) {
   /* Retire the previous engine completely, not just its clock. It
      shares #tt-input, the stage and the text element with the one
@@ -4477,6 +4480,7 @@ function startEngine(target) {
     showHandGuide(false);
   }
   paintUseKeys();
+  if (listLang() && listTaps !== tapping) { listTaps = tapping; if (isTouchFirstDevice() || tapping) writeFirstTest(); }
   offerKeyCard(typingKb);
   if (prefs.showTicker) {
     mountLiveTicker();
@@ -4503,6 +4507,7 @@ function startEngine(target) {
       onClose: () => {
         typingKbOpts = null;
         tapping = "";
+        listTaps = null;
         usePhones();
         Object.assign(prefs, { mobileKeyboard: "off" });
         writeFirstTest();
@@ -9176,19 +9181,27 @@ function writeFirstTest() {
   const set = p.settings || {};
   const pr = p.preferences || {};
   const r = remembered || { m: "time", d: 30 };
+  /* The site's keys for that test: "" for none, null where this visit has not made
+     one yet, and the record keeps what it said of the same list. */
+  const taps = siteKeyboard("text", pr) ? listTaps : "";
   /* t: tape, so the first paint draws the words on one line; k: the
      on-screen keyboard, so its room is kept from the first paint. */
-  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && !tapping ? 1 : 0 };
+  const out = { m: r.m, d: r.d, w: r.w, q: r.q, dl: r.dl, xl: r.xl, l: set.language || "en-1k", p: set.punctuation ? 1 : 0, n: set.numbers ? 1 : 0, c: set.caret || "line", t: pr.tapeDisplay === true ? 1 : 0, k: pr.showVirtualKeyboard && !(taps || taps === null) ? 1 : 0 };
   /* ln: a themed list's name, or a mix's, which the menu does not carry until the
      page's script adds it, so the first paint can name it. */
   if (themedName(out.l) || mixName(out.l)) out.ln = themedName(out.l) || mixName(out.l);
   /* tk: the typing keyboard is on, so the first paint keeps the
      device's own keyboard closed from the first tap. */
-  if (tapping && !isTouchFirstDevice()) out.tk = 1;
-  else if (!tapping && isMobileLike()) out.tk = 0;
+  if (taps === null) {
+    let was = {};
+    try { was = JSON.parse(localStorage.getItem(FIRST_TEST_KEY) || "{}") || {}; } catch { /* none kept */ }
+    if (was.l === out.l) { if (was.tk !== undefined) out.tk = was.tk; if (was.kd) out.kd = was.kd; }
+  }
+  if (taps !== "" && !isTouchFirstDevice()) out.tk = 1;
+  else if (taps === "" && isMobileLike()) out.tk = 0;
   /* kd: its keys, where they are not the ones it comes with, so the first paint
      can draw them and keep what is tapped. */
-  if (tapping) { const kd = firstKeys(tapping); if (kd) out.kd = kd; }
+  if (taps) { const kd = firstKeys(taps); if (kd) out.kd = kd; }
   /* v, a, z, r, h, b, lc, lo: how the text, the readouts, the keyboard
      and the bar look (util/text-look.js), only when chosen, so the record of
      someone who chose none is the one it always was. */

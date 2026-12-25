@@ -270,6 +270,7 @@ console.log("\nE. Everywhere a person types");
   const at = () => o.p.evaluate(() => { const k = document.getElementById("tt-vkbd"), i = document.getElementById("tt-input"), c = document.querySelector("#tt-text .tt-caret"); return { up: !!k && !k.hidden && k.getBoundingClientRect().height > 100, focus: document.activeElement === i, ro: i.readOnly, over: c && k ? k.getBoundingClientRect().top - c.getBoundingClientRect().bottom : -1, wait: document.getElementById("tt-stage").dataset.mobileWaiting || "" }; });
   const bad = [];
   for (const url of ["/", "/practice/?mode=time&duration=30", "/practice/?mode=quote&quote=daily", "/practice/?lesson=1", "/practice/?mode=book&book=meditations", "/practice/?mode=zen", "/practice/?mode=code"]) { await first(url); const r = await at(); if (!r.up || !r.focus || !r.ro || r.over < 0 || r.wait) bad.push([url, r]); }
+  const again = await o.p.evaluate(() => JSON.parse(localStorage.getItem("tt:first-test") || "{}").tk); chk(again === undefined, "and what is kept for the next first paint does not put them away", again);
   chk(bad.length === 0, "the front page, a test, a quote, a lesson, a book, Zen, and code start with it, ready to type with no tap first", bad);
   await first("/practice/?mode=numpad"); chk(await o.p.waitForFunction(() => document.getElementById("tt-vkbd")?.dataset.layer === "0", null, { timeout: 8000 }).then(() => true, () => false), "a text of figures starts on the figures");
   /* Close holds everywhere at once, a game's too, and the way back is under the text. */
