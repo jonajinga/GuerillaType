@@ -65,6 +65,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - Also for every list: with more shown than a page, the browser's history keeps how many and the row at the top, so Back returns to the row that was opened. Focus goes to the first new row after Show more where the rows come from files (the poems too).
 - `mode-pages`, part Q, holds it: the rows in the page, the files asked for, the order, the focus, and Back. What each filter, sort and search of the quotes must give is now worked out from the HTML of all their pages.
 
+## The typing page is held less while it loads (2026-12-24)
+
+- The page's modules, more than three hundred, were asked for in one go, which held a slow phone's page for about 0.2 seconds. They are asked for sixteen at a time (base.njk).
+- What cuts a word into its letters (engine/modifiers.js) is made at the first word that asks for it, and a keyboard layout (engine/layouts.js) is worked out when it is first used. Both were made on every typing page as it loaded.
+
 ## Release 934: Music that follows the round (2026-12-24)
 
 - The owner asked how sound could add intensity to a round, and said of the trial, "The scores are fantastic". Typing Race, Boss Battle, and Keep the Fire have it first.
