@@ -344,7 +344,7 @@ Plan: [plans/sharing-friends-duels.md](plans/sharing-friends-duels.md); every qu
 91. **Time typed today on the results card** (S; post 5).
 92. **Vote and follow counts on every row** (S; post 4), shown from 1 on board posts only.
 93. **Reset countdowns with seconds** (S to M; post 2), ticking under reduced motion too.
-94. **The share card, for every run** (L): drawn in the browser with the handle, picture and full stats; a preview in the sheet; Wide, Square and Story; light and dark; a QR code on Story.
+94. **The share card, for every run** (L): drawn in the browser with the handle, picture and full stats; a preview in the sheet; Wide, Square and Story; light and dark; a QR code on Story. When it is next changed, its picture moves to the one call that draws a person (`lib/og/look.js`), so that it shows what is worn and the coat as every page does (December 25, 2026).
 95. **Starred leaderboards and reset notices** (M; post 3; migration 0051).
 96. **Finding friends** (M; migration 0052): invite link, QR code, friend code, people you have met, and people your friends know (opt-in on both sides).
 97. **Open duels** (L; migration 0053): a link anyone can take for 7 days; signed in, counted and shown to the maker by handle.
