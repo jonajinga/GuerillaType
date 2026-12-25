@@ -7,7 +7,9 @@
       fingers came, none is lost, and none is typed twice.
    B. In a page, with touches the browser itself makes: a game starts with it,
       Close is remembered, and a real keyboard makes it step aside.
-   C. Speed, on a processor slowed four times.
+   C. It is the person's own keyboard: each choice of the workbench is seen or
+      heard on it, or stands in tapped.js's list of what cannot be.
+   D. Speed, on a processor slowed four times.
    What each layout's keys are is onscreen-keyboard's to check.
 
    BASE_URL=http://127.0.0.1:8765 node scripts/check-touch-keyboard.mjs */
@@ -90,11 +92,11 @@ if (!B) { console.log("\nNo BASE_URL: the parts that open the site were left out
 const { chromium } = await import("./lib/gate-browser.mjs");
 const { pageModules } = await import("./lib/page-module.mjs");
 const browser = await chromium.launch(), errors = [];
-const open = async ({ w = 390, h = 844, touch = true, prefs = null, settings = null } = {}) => {
+const open = async ({ w = 390, h = 844, touch = true, prefs = null, settings = null, bought = [] } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, serviceWorkers: "block" });
   await pageModules(ctx);
   const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
-  if (prefs || settings) { await p.goto(B + "/privacy/"); await p.evaluate(async ([a, b]) => { const m = await import(__mod("/assets/js/profiles.js")); m.updateActive((q) => { q.preferences = { ...q.preferences, ...a }; q.settings = { ...q.settings, ...b }; return q; }); }, [prefs, settings]); }
+  if (prefs || settings) { await p.goto(B + "/privacy/"); await p.evaluate(async ([a, b, ids]) => { const m = await import(__mod("/assets/js/profiles.js")); m.updateActive((q) => { q.preferences = { ...q.preferences, ...a }; q.settings = { ...q.settings, ...b }; q.depot = { ...q.depot, bought: Object.fromEntries(ids.map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 50 }])) }; return q; }); }, [prefs, settings, bought]); }
   const cdp = await ctx.newCDPSession(p);
   const touchAt = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y, id = 0]) => ({ x, y, id })) });
   const box = (sel) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }; }, sel);
@@ -148,7 +150,7 @@ console.log("\nB. Where it comes up, and how it goes");
   /* Between two keys, off the end of the short row, and under the space bar. */
   const n0 = await o.p.evaluate(() => { window.__sent = []; document.getElementById("tt-input").addEventListener("keydown", (e) => window.__sent.push(e.key), true); return 0; });
   const a = await o.key("a"), sp = await o.box("#tt-vkbd .vkbd__key--space"), hit = async (x, y) => { await o.touchAt("touchStart", [[x, y]]); await o.touchAt("touchEnd", [[x, y]]); };
-  await hit(2, a.cy); await hit(sp.cx, sp.y + sp.h + 2); const near = await o.p.evaluate(() => window.__sent.splice(0)); chk(n0 === 0 && near.join() === "a, ", "a touch beside the A is an A, and one under the space bar is a space", near);
+  await hit(1, a.cy); await hit(sp.cx, sp.y + sp.h + 2); const near = await o.p.evaluate(() => window.__sent.splice(0)); chk(n0 === 0 && near.join() === "a, ", "a touch beside the A is an A, and one under the space bar is a space", near);
   await o.touchAt("touchStart", [[a.cx, a.cy]]); const peek = await o.p.evaluate(() => { const x = [...document.querySelectorAll(".vkbd__peek")].find((e) => !e.hidden), r = x && x.getBoundingClientRect(), k = document.getElementById("tt-vkbd").getBoundingClientRect(); return x && { t: x.textContent, top: r.top - k.top, left: r.left, right: innerWidth - r.right }; });
   await o.touchAt("touchEnd", [[a.cx, a.cy]]); const q = await o.key("q"); await o.touchAt("touchStart", [[q.cx, q.cy]]); const top = await o.p.evaluate(() => { const x = [...document.querySelectorAll(".vkbd__peek")].find((e) => !e.hidden).getBoundingClientRect(); return x.top - document.getElementById("tt-vkbd").getBoundingClientRect().top; }); await o.touchAt("touchEnd", [[q.cx, q.cy]]);
   chk(peek && peek.t === "a" && peek.left >= 0 && peek.right >= 0 && top >= -1, "the letter shows over the thumb, on the screen, and never over the text", { peek, top });
@@ -170,9 +172,59 @@ console.log("\nB. Where it comes up, and how it goes");
   }
 }
 
-console.log("\nC. How soon a key is on the screen");
+console.log("\nC. It is the keyboard of the workbench");
 {
-  const o = await open(); await testReady(o.p, "/practice/?mode=words&words=50&vkbd=1"); await o.cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const B_ = await import("../src/assets/js/keyboards/build.js"), P = await import("../src/assets/js/keyboards/parts.js");
+  const o = await open({ prefs: { mobileKeyboard: "on" } }); await testReady(o.p, "/practice/?mode=words&words=25"); await o.p.waitForFunction(() => document.getElementById("tt-vkbd").dataset.feel);
+  const { CANNOT } = await o.p.evaluate(async () => { const m = await import(__mod("/assets/js/keyboards/tapped.js")); return { CANNOT: m.CANNOT }; });
+  /* Put a build on, and read all that can be seen of the keys, and heard of them. */
+  const seen = (parts, settings, shift = false) => o.p.evaluate(async ({ parts, settings, shift }) => {
+    const [m, t, v] = await Promise.all(["profiles.js", "keyboards/tapped.js", "keyboards/voice.js"].map((f) => import(__mod("/assets/js/" + f))));
+    m.updateActive((q) => { q.preferences = { ...q.preferences, keyboardEffects: "effects", soundTheme: "keyboard", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts, settings }] }, capWear: { caps: "plain|low", n: { KeyE: 9000 } } }; q.depot = { bought: Object.fromEntries(parts.filter((x) => /^keyboard-/.test(x)).map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 50 }])) }; return q; });
+    const h = document.getElementById("tt-vkbd"); t.dress(h, h.dataset.layout);
+    const dyed = parts.some((x) => /-(caps|case|artisan)-/.test(x)), drawn = parts.some((x) => /-artisan-/.test(x)), until = performance.now() + 6000;
+    while (performance.now() < until && ((dyed && !drawn && !h.dataset.skin) || (drawn && !h.querySelector(".vkbd__artisan")))) await new Promise((f) => setTimeout(f, 30));
+    await new Promise((f) => setTimeout(f, 60));
+    const s = (e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.backgroundImage, c.color, c.borderTopColor, c.borderRadius, c.boxShadow, c.outline, c.fontSize, c.alignItems, c.justifyContent, c.padding].join(); };
+    const caps = ["[data-code=KeyQ]", "[data-code=KeyF]", "[data-code=KeyZ]", ".vkbd__key--space", "[data-action=shift]", "[data-action=return]"].map((q) => s(h.querySelector(`${q} .vkbd__cap`)));
+    const art = h.querySelector(".vkbd__artisan"), ret = h.querySelector("[data-action=return]"), a = art && art.getBoundingClientRect(), c = ret.firstElementChild.getBoundingClientRect(), under = h.querySelector(".live-kb__under"), lights = h.querySelector(".vkbd__glow .live-kb__lights");
+    const heard = v.voiceOf(m.getActive());
+    return { look: JSON.stringify([getComputedStyle(h).backgroundColor, caps, art && art.outerHTML]), move: [...["--kb-travel", "--kb-down", "--kb-up", "--kb-ease-down", "--kb-ease-up", "--kb-light", "--kb-glow"].map((n) => h.style.getPropertyValue(n)), h.dataset.feel, h.dataset.light, h.dataset.legendAt, h.dataset.legendSize].join("|"),
+      glow: `${lights ? lights.dataset.glow : ""}|${under ? under.style.background + under.dataset.alive : ""}`, heard: [heard.feel, heard.material, heard.tone].join(), art: a && { inside: a.left >= c.left - 1 && a.right <= c.right + 1 && a.top >= c.top - 1 && a.bottom <= c.bottom + 1, square: Math.abs(a.width - a.height) < 1.5, mark: !!ret.querySelector(".vkbd__cap > .icon"), name: ret.getAttribute("aria-label") } };
+  }, { parts, settings, shift });
+  const all = (r) => [r.look, r.move, r.glow, r.heard].join("~"), plain = await seen([], {}), same = [], arts = [];
+  const lit = { mode: "steady", color: "accent", brightness: "medium", speed: "medium" };
+  const choices = [
+    ...B_.FEELS.slice(1).map((v) => ["feel " + v, [], { feel: v }]), ...B_.DEPTHS.filter((v) => v !== "normal").map((v) => ["depth " + v, [], { depth: v }]),
+    ...B_.LEGEND_SIZES.filter((v) => v !== "medium").map((v) => ["legend size " + v, [], { legend: { size: v } }]), ...B_.LEGEND_POSITIONS.slice(1).map((v) => ["legend at " + v, [], { legend: { position: v } }]),
+    ...B_.LIGHT_MODES.filter((v) => v !== "next" && !B_.PART_LIGHTS.includes(v)).map((v) => ["light " + v, [], { light: { ...lit, mode: v } }]), ...B_.SOLD_LIGHTS.map((v) => ["light " + v, [`keyboard-lights-${v}`], { light: { ...lit, mode: v } }]),
+    ...B_.LIGHT_COLORS.slice(1).map((v) => ["light color " + v, [], { light: { ...lit, color: v } }, { light: lit }]), ...B_.BRIGHTNESS.filter((v) => v !== "medium").map((v) => ["brightness " + v, [], { light: { ...lit, brightness: v } }, { light: lit }]),
+    ["underglow", [], { underglow: "green" }],
+    ...P.PART_KINDS.filter((k) => !CANNOT[k]).flatMap((k) => P.partsOfKind(k).map((p) => [`${k} ${p.value}`, [p.id], {}])),
+  ];
+  for (const [name, parts, settings, from] of choices) { const r = await seen(parts, settings), was = from ? await seen([], from) : plain; if (all(r) === all(was)) same.push(name); if (/^artisan/.test(name)) arts.push([name, r.art]); }
+  chk(choices.length > 40 && same.length === 0, `each of ${choices.length} choices of the workbench is seen or heard on these keys`, same);
+  chk(arts.length >= 4 && arts.every(([, a]) => a && a.inside && a.square && a.mark && a.name === "Return"), "each artisan key stands whole on Enter, in its own proportions, with a small Return mark, and Enter keeps its name", arts);
+  /* The list of what cannot match is short, and each has its reason. A new kind of part or choice must be seen, or join it. */
+  const known = ["form", "keycaps", "legend.size", "legend.position", "legend.shifted", "feel", "depth", "light.mode", "light.color", "light.color2", "light.brightness", "light.speed", "underglow"];
+  const full = B_.cleanSettings({ form: "split", keycaps: "ink", legend: { size: "large", position: "front", shifted: true }, feel: "clicky", depth: "deep", light: { mode: "wave", color: "amber", color2: "blue", brightness: "dim", speed: "fast" }, underglow: "green" });
+  const has = Object.entries(full).flatMap(([k, v]) => (v && typeof v === "object" ? Object.keys(v).map((x) => `${k}.${x}`) : [k]));
+  chk(has.length === known.length && has.every((x) => known.includes(x)) && Object.keys(CANNOT).join() === "form,legend.shifted,cable,rest,mat,carriage" && Object.values(CANNOT).every((x) => x.length > 20), "what cannot match is a short list, each with its reason, and the workbench has no choice this does not know", [has, CANNOT]);
+  /* Nothing is lost with Shift, 123, a new layout, or another form. */
+  const parts = ["keyboard-caps-olive", "keyboard-case-walnut", "keyboard-profile-round", "keyboard-artisan-banana"]; await seen(parts, { feel: "clicky", legend: { size: "large" } });
+  const kept_ = () => o.p.evaluate(() => { const h = document.getElementById("tt-vkbd"), c = getComputedStyle(h.querySelector(".vkbd__row [data-k] .vkbd__cap")); return [h.dataset.skin, h.dataset.profile, h.dataset.legendSize, h.dataset.feel, c.backgroundColor, c.borderRadius, !!h.querySelector("[data-action=return] .vkbd__artisan")].join("|"); });
+  const base = await kept_(), lost = [], step = async (name, f) => { await f(); await o.p.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)))); const now = await kept_(); if (now !== base) lost.push([name, now]); };
+  await step("Shift", () => o.p.tap('#tt-vkbd [data-action="shift"]')); await step("123", () => o.p.tap('#tt-vkbd [data-action="layer"]')); await step("#+=", () => o.p.tap('#tt-vkbd [data-action="layer"]')); await step("ABC", () => o.p.tap('#tt-vkbd [data-to="letters"]'));
+  await o.p.tap('[data-action="look"]'); for (const f of ["left", "right", "full"]) await step(f, () => o.p.tap(`.vkbd__form[data-form="${f}"]`));
+  await o.p.selectOption(".vkbd__list", "dvorak"); await o.p.waitForFunction(() => document.getElementById("tt-vkbd").dataset.layout === "dvorak"); await o.p.waitForTimeout(400); await step("Dvorak", async () => {});
+  chk(/olive/.test(base) && lost.length === 0, "none of it is lost with Shift, 123, another layout, or another form", [base, lost]); await o.end();
+}
+
+console.log("\nD. How soon a key is on the screen");
+{
+  /* Plain, and a build with every light it can have. */
+  for (const [name, parts, settings] of [["plain", [], {}], ["lit", ["keyboard-caps-carbon", "keyboard-case-graphite", "keyboard-lights-ripple", "keyboard-artisan-gorilla"], { light: { mode: "ripple", color: "green", brightness: "bright", speed: "fast" }, underglow: "violet" }]]) {
+  const o = await open({ prefs: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts, settings }] } }, bought: parts }); await testReady(o.p, "/practice/?mode=words&words=50&vkbd=1"); await o.p.waitForTimeout(600); await o.cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   /* What the page does with a touch, first listener to last, and the first frame after it. The browser's own
      delivery of the touch comes before that and is the machine's, so it is told and not judged. */
   await o.p.evaluate(() => {
@@ -183,10 +235,11 @@ console.log("\nC. How soon a key is on the screen");
   const text = await o.p.evaluate(() => window.__tt.targetArr.slice(0, 40).join(""));
   for (const c of text) { const b = await o.key(c); await o.touchAt("touchStart", [[b.cx, b.cy]]); await o.p.waitForTimeout(40); await o.touchAt("touchEnd", [[b.cx, b.cy]]); await o.p.waitForTimeout(60); }
   const t = (await o.p.evaluate(() => window.__took)), mid = (k) => { const a = t.slice(4).map((x) => x[k]).sort((a, b) => a - b); return a[Math.floor(a.length / 2)]; };
-  chk(t.length === 40 && t.every((x) => x.typed === 1) && mid("work") < 8, `on a phone slowed four times every letter is in the very next frame, and the page takes half a frame for it at most (${mid("work").toFixed(1)} ms; ${mid("all").toFixed(0)} ms from the touch, the browser's part included)`, t.map((x) => [x.typed, Math.round(x.work), Math.round(x.all)]));
+  chk(t.length === 40 && t.every((x) => x.typed === 1) && mid("work") < 8, `${name}: on a phone slowed four times every letter is in the very next frame, and the page takes half a frame for it at most (${mid("work").toFixed(1)} ms; ${mid("all").toFixed(0)} ms from the touch, the browser's part included)`, t.map((x) => [x.typed, Math.round(x.work), Math.round(x.all)]));
   /* Nothing on the keys but their place moves over time: what fades is painted at the next letter's expense. */
   const fades = await o.p.evaluate(() => [...document.querySelectorAll("#tt-vkbd .vkbd__cap")].map((e) => getComputedStyle(e).transitionProperty).filter((x) => !/^(transform|all)$/.test(x) || x === "all"));
   chk(fades.length === 0, "only a key's place moves over time", fades.slice(0, 3)); await o.end();
+  }
 }
 chk(errors.length === 0, "no page threw an error", errors.slice(0, 4));
 await browser.close();

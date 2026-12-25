@@ -1,10 +1,13 @@
 /* THE BUILD ON THE TYPING KEYBOARD, the one tapped on a phone in place of the
-   phone's own (engine/virtual-keyboard.js; the owner, December 23, 2026). Its
-   keys keep the size a thumb needs, so its form stays its own: no function row,
-   no mat, no rest, no cable, and no Escape for an artisan key. The rest is the
-   build's: the colors of its keycaps and its case, the shape of a cap, the
-   legends, the way a key goes down, its lights, and its wear. Its sound is the
-   typing page's own, since every tap arrives there as a key.
+   phone's own (engine/virtual-keyboard.js; the owner, December 23, 2026, and
+   again on December 25: a person's keyboard in the workbench and the one they
+   tap are the same keyboard). Its keys keep the size a thumb needs, so its form
+   stays its own; CANNOT, below, names every choice of the workbench that has no
+   place here, and why. The rest is the build's: the colors of its keycaps and
+   its case, the shape of a cap, the legends, the way a key goes down, its
+   lights, its wear, and its artisan key, which stands on Enter, since there is
+   no Escape. Its sound is the typing page's own, since every tap arrives there
+   as a key.
 
    The glow is the live keyboard's own (keyboards/lights.js), drawn in a picture
    behind the keys whose units are the page's pixels. The places of the keys are
@@ -15,6 +18,7 @@
 import { getActive } from "../profiles.js";
 import { fingerForKey } from "../engine/layouts.js";
 import { heatLetters } from "../viz/key-fade.js";
+import { homeBumps } from "../viz/keyboard-geometry.js";
 import { createFlashGuard } from "../viz/flash-guard.js";
 import { effectiveLight } from "../viz/live-keyboard.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
@@ -26,6 +30,16 @@ import { wearNow } from "./wear.js";
 const NS = "http://www.w3.org/2000/svg";
 let host = null, layout = "qwerty", svg = null, r = null, wear = null, calm = false, still = false, alive = null, aliveKind = "";
 let lights = null, loading = null, cfg = null, frame = 0, heard = false;
+/* What the workbench offers that these keys do not show. check-touch-keyboard
+   holds every other choice to a change that can be seen. */
+export const CANNOT = {
+  form: "the keys are placed for thumbs, and have a left, right, and split form of their own",
+  "legend.shifted": "each of those marks has a key of its own, under 123",
+  cable: "a cable runs behind the case, and there is nothing behind a phone's keys",
+  rest: "a wrist rest lies under the keys, where the screen ends",
+  mat: "a mat lies round the case, and the case is as wide as the screen",
+  carriage: "a carriage needs a rail under the keys, where the screen ends",
+};
 const guard = createFlashGuard();
 const isStill = () => still || reducedMotion();
 
@@ -40,13 +54,12 @@ export function dress(box, id) {
   host.dataset.legendSize = r.legend.size; host.dataset.legendAt = r.legend.position;
   host.toggleAttribute("data-still", still);
   set("--kb-light", LIGHT_CSS[r.light.color] || LIGHT_CSS.accent); set("--kb-glow", String(GLOW[r.light.brightness] || GLOW.medium));
-  /* A cap has 3 px of room under it, so the deepest press goes that far. */
-  set("--kb-travel", `${Math.min(3, TRAVEL[r.depth] || TRAVEL.normal)}px`); set("--kb-down", `${press.down}ms`); set("--kb-up", `${press.up}ms`); set("--kb-ease-down", press.easeDown); set("--kb-ease-up", press.easeUp);
+  /* There is room under a cap for the deepest press. */
+  set("--kb-travel", `${TRAVEL[r.depth] || TRAVEL.normal}px`); set("--kb-down", `${press.down}ms`); set("--kb-up", `${press.up}ms`); set("--kb-ease-down", press.easeDown); set("--kb-ease-up", press.easeUp);
   const mine = host, kept = skinNow(who);
   wearSkin(kept);
   if (!kept) skinLater(who).then((s) => { if (host === mine) wearSkin(s); }).catch(() => {});
   aliveKind = aliveOf(who);
-  /* A typewriter's carriage has no rail here. */
   if (aliveKind === "carriage") aliveKind = "";
   if (!heard) { heard = true; onMotionChange(light); new MutationObserver(() => { if (host && calm) light(); }).observe(document.body, { attributes: true, attributeFilter: ["data-running"] }); }
   drawn();
@@ -60,15 +73,45 @@ export function undress() {
 
 function wearSkin(s) {
   for (const n of [...host.style]) if (n.startsWith("--kbs-")) host.style.removeProperty(n);
+  artisanKey(s && s.artisan);
   if (!s || !s.vars || !Object.keys(s.vars).length) { host.removeAttribute("data-skin"); return; }
   for (const [n, v] of Object.entries(s.vars)) host.style.setProperty(n, v);
   host.setAttribute("data-skin", s.id);
+}
+
+/* The artisan key's drawing, made once and put on Enter each time it is drawn.
+   "gorilla" wears the person's own picture (keyboards/face-key.js). */
+let art = "", artOf = "";
+async function artisanKey(shape) {
+  const want = typeof shape === "string" ? shape : "";
+  if (want === artOf) { putArt(); return; }
+  artOf = want; art = "";
+  putArt();
+  if (!want) return;
+  try {
+    const got = want === "gorilla" ? await (await import("./face-key.js")).faceMark({ size: 40 })
+      : `<svg viewBox="0 0 40 40" aria-hidden="true">${(await import("./art/qwerty.js")).artisan(want, { x: 2, y: 3.8, w: 36, h: 36 }, { ink: "currentColor", paper: "var(--vk-cap, var(--bg-2))" })}</svg>`;
+    if (artOf !== want) return;
+    art = got; putArt();
+  } catch { /* Enter keeps its own mark */ }
+}
+function putArt() {
+  const key = host && host.querySelector(".vkbd__key--return"), cap = key && key.firstElementChild;
+  if (!cap) return;
+  const was = cap.querySelector(".vkbd__artisan");
+  if (was) was.remove();
+  key.toggleAttribute("data-artisan", !!art);
+  if (!art) return;
+  cap.insertAdjacentHTML("afterbegin", art);
+  cap.firstElementChild.setAttribute("class", "vkbd__artisan");
 }
 
 /* The keys were drawn again: another layer, or Shift. */
 export function drawn() {
   if (!host) return;
   for (const b of host.querySelectorAll("[data-code]")) { const v = wear && wear[b.dataset.code]; if (v) b.style.setProperty("--shine", (v * 0.8).toFixed(2)); }
+  for (const code of homeBumps(layout)) { const b = host.querySelector(`[data-code="${code}"]`), cap = b && b.firstElementChild; if (cap && !cap.querySelector(".vkbd__bump")) { const i = document.createElement("i"); i.className = "vkbd__bump"; cap.append(i); } }
+  putArt();
   light();
   if (!frame) frame = requestAnimationFrame(() => { frame = 0; place(); });
 }

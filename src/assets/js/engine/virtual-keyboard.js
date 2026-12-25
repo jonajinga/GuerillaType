@@ -255,6 +255,7 @@ function setLook(patch, kept = true) {
 
 /* ---- drawing ---- */
 const typed = (k) => ({ action: "", ...k });
+const apart = (k) => (k.u >= 1.4 ? { ...k, cls: `${k.cls} vkbd__key--apart` } : k);
 const sign = (c) => typed({ base: c, shift: c, alts: [] });
 const SPACE = () => ({ ...sign(" "), cls: "vkbd__key--space" });
 const act = (action, cls, u, more = {}) => ({ action, cls: `vkbd__key--mod vkbd__key--${cls}`, u, ...more });
@@ -274,13 +275,13 @@ function rowsNow() {
     if (L.modsBelow) rows.push([page(1.2), shift(1.3), sign(","), { ...SPACE(), u: W - 7 }, dot, back(1.3), ret(1.2)]);
     else {
       const side = Math.max(1, (W - rows[last].length) / 2);
-      rows[last] = [shift(side), ...rows[last], back(side)];
+      rows[last] = [apart(shift(side)), ...rows[last], apart(back(side))];
       rows.push([page(1.5), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
     }
   } else {
     rows = L.pages[layer].map((r, ri) => r.map((c, ci) => ({ ...sign(c), pg: `${ri}-${ci}` })));
     const side = Math.max(1.5, (W - rows[2].length) / 2);
-    rows[2] = [page(side), ...rows[2], back(side)];
+    rows[2] = [page(side), ...rows[2], apart(back(side))];
     rows.push([act("layer", "layer", 1.5, { to: "letters", label: "ABC", aria: "Letters" }), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
   }
   return opts.look && opts.look.form === "split" ? rows.map(cut) : rows;
@@ -335,6 +336,8 @@ function draw() {
   if (dress) dress.drawn();
 }
 const nameOf = (ch) => ({ " ": "Space", ",": "Comma", ".": "Period" })[ch] || ch;
+/* The letter itself: the build may have put a bump beside it. */
+const letterOf = (el) => el.firstElementChild.firstChild;
 /* Shift: the same keys, other letters. */
 function label() {
   const s = T.state;
@@ -344,7 +347,7 @@ function label() {
     if (k.action || k.base === k.shift) continue;
     const ch = charOf(k, s.shift);
     if (k.el.dataset.k === ch) continue;
-    k.el.dataset.k = ch; k.el.setAttribute("aria-label", nameOf(ch)); k.el.firstElementChild.textContent = ch;
+    k.el.dataset.k = ch; k.el.setAttribute("aria-label", nameOf(ch)); letterOf(k.el).data = ch;
   }
   highlightNextKey(nextCh);
 }
