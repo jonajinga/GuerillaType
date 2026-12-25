@@ -433,6 +433,9 @@ for (const view of VIEWS) {
       const s1 = await snap(p);
       /* In Typing Golf it is typed, and held until Backspace (its own gate). */
       chk(s1.wrong === s0.wrong + 1 && s1.buffer === s0.buffer && (g.id !== "golf" || s1.error === "Q"), `C. ${tag}: a wrong key is counted${g.id === "golf" ? ", and held until Backspace" : " and not typed"}`, JSON.stringify({ w0: s0.wrong, w1: s1.wrong, b: s1.buffer }));
+      /* A day's round waits until the word is right, as the test does with
+         Stop on error at each word: the wrong key is taken out. */
+      if (mode === "daily" && (g.id === "starbystar" || g.id === "comingtolight")) await p.keyboard.press("Backspace");
       /* Then type: to the end where typing ends it, else for a while
          and then let it run out. */
       const longPlay = (g.id === "race" && mode !== "pro") || (g.id === "boss");

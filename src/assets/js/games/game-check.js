@@ -251,12 +251,12 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     if (!words) { flags.push("no_round"); return out(0, 0, 0, ms); }
     const rep = replayRace({ text: raceText(words, seeded(seed >>> 0)), events: events.map(([t, k]) => [t, k]), how: howFrom(log.h) });
     rights = rep.rights; wrongs = rep.wrongs;
-    const speed = rep.ms > 0 ? (rep.credit / 5) / (rep.ms / 60000) : 0;
+    const speed = rep.ms > 0 ? (rep.credit / 5) / (rep.ms / 60000) : 0, points = Math.round(speed);
     if (!rep.done) flags.push("not_whole");
-    if (Math.abs(c.score - Math.round(speed)) > 1) flags.push("mismatch");
+    if (Math.abs(c.score - points) > 1) flags.push("mismatch");
     if (c.won !== true || speed < spec.ghost) flags.push("not_won");
     if (speed > flagWpm) flags.push("too_fast");
-    score = Math.round(speed);
+    score = points;
   } else {
     if (spec.check === "race" && issuedAt >= RACE_OLD_UNTIL) flags.push("bad_log");
     for (const e of events) { if (e[2] === "r") rights++; else if (e[2] === "x") wrongs++; }
