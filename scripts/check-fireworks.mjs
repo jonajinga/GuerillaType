@@ -302,8 +302,10 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   chk(e.said.some((t) => t === a.line || /^[A-Z][a-z A-Z]+\.$/.test(t)) && e.said.some((t) => /^Set off\. [\d,]+ points?\.$/.test(t)) && e.said.includes("Volley lost.") && e.said.some((t) => /finale/i.test(t)), `${place}: a screen reader hears the lines, a volley set off, one lost, and the finale`, JSON.stringify(e.said.slice(0, 5)));
   await p.click("[data-fw-replay]");
   await p.waitForTimeout(1500);
-  const again = await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas:nth-child(2)"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; });
-  chk(again > 50, `${place}: Watch it again plays the sky back`, `${again} bright pixels`);
+  /* Eight looks in two seconds: a show has quiet moments between its bursts,
+     and one look may fall in one. The light must be there, and must move. */
+  const again = []; for (let i = 0; i < 8; i++) { again.push(await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas:nth-child(2)"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; })); await p.waitForTimeout(250); }
+  chk(Math.max(...again) > 50 && new Set(again).size >= 4, `${place}: Watch it again plays the sky back`, `bright pixels: ${again.join(", ")}`);
   chk(!errors.length, `${place}: no console errors`, errors.join(" | "));
   await ctx.close();
 }));
