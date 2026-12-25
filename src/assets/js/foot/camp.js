@@ -15,7 +15,7 @@
 import { getActive } from "../profiles.js";
 import { dayTotals, goalToday } from "../engine/daily-goal.js";
 import { KEY_ACTIVE } from "../storage.js";
-import { defaultBand } from "../util/default-picture.js";
+import { defaultBand, defaultPicture } from "../util/default-picture.js";
 import { reducedMotion, onMotionChange } from "../util/motion.js";
 import { campLight, seasonOf, weatherOf, windOf, inSouth, dayNo } from "./light.js";
 import { campScene, campPaint, faceOf, guestOf, feastOf } from "./scene.js";
@@ -53,8 +53,26 @@ function fireNow(now) {
 /* The color of the bandana in the picture a person has until they choose one,
    once this browser has stored them, as social/my-picture.js has it. */
 function bandNow(bands) {
-  try { const p = getActive(); return typeof (p.preferences || {}).picture === "string" || !JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null") ? "" : (bands || {})[defaultBand(p.id)] || ""; } catch { return ""; }
+  try { const p = getActive(); return typeof (p.preferences || {}).picture === "string" || beganNew() || !JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null") ? "" : (bands || {})[defaultBand(p.id)] || ""; } catch { return ""; }
 }
+/* A page that began with nothing stored keeps the picture it began with
+   (html[data-you-new], social/my-picture.js). */
+const beganNew = () => document.documentElement.hasAttribute("data-you-new");
+/* The picture the open profile shows, as social/my-picture.js has it,
+   worked out here so that nothing is loaded to know it: the one chosen
+   ("" for none), or the one the profile's id draws once this browser has
+   stored it (util/default-picture.js), or "" before that. */
+function shownNow(p) {
+  try {
+    const id = ((p && p.preferences) || {}).picture;
+    if (typeof id === "string") return id;
+    return beganNew() || !JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null") ? "" : defaultPicture(p.id);
+  } catch { return ""; }
+}
+/* Whether a picture is the camp's own gorilla as the scene draws him: no
+   picture, or the gorilla's head with the original face, whose bandana
+   bandNow gives. Anybody else is drawn by foot/mine.js. */
+const campsOwn = (id) => !id || /^m:head:original:[a-z0-9-]+$/.test(id);
 
 async function boot() {
   const v = window.__cssVersion ? `?v=${window.__cssVersion}` : "", art = foot.querySelector(".foot-art"), camp = foot.querySelector(".foot-camp"), log = foot.querySelector(".foot-log");
@@ -150,10 +168,13 @@ async function boot() {
      who has any of it. */
   async function own() {
     let p = null; try { p = getActive(); } catch { return; }
-    const prefs = (p && p.preferences) || {}, held = [prefs.outfit, ((prefs.quarters || {}).places || {}).keyboard, prefs.codenameFlag, matesKept(), prefs.keyboard, prefs.picture, p && p.id], as = JSON.stringify(held);
+    /* The picture is the one shown, not only one chosen: a person who
+       never chose is the character their profile's id draws (release 977),
+       and he is theirs to see at the fire too. */
+    const prefs = (p && p.preferences) || {}, shown = shownNow(p), held = [prefs.outfit, ((prefs.quarters || {}).places || {}).keyboard, prefs.codenameFlag, matesKept(), prefs.keyboard, prefs.picture, p && p.id, shown], as = JSON.stringify(held);
     if (as === mineOf) return;
     mineOf = as;
-    const any = (Array.isArray(held[0]) && held[0].length) || held[1] || held[3].length || held[4] || held[5];
+    const any = (Array.isArray(held[0]) && held[0].length) || held[1] || held[3].length || held[4] || held[5] || !campsOwn(shown);
     try { const next = any ? await (await import("./mine.js")).drawMine(p) : null; if (as !== mineOf) return; mine = next && { ...next, as }; } catch { mine = null; }
     paint();
   }

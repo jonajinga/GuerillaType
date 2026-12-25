@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: your own character at the camp (2026-12-25)
+
+- A fault of release 977, found on the live site by the coordinating session. A person who never chose a picture is the character their profile's id draws, but the camp at the foot of the page asked for a person's own drawing (`foot/mine.js`) only when `preferences.picture` was set. So a seeded chimpanzee or orangutan saw a gorilla by the fire, in the right bandana. `foot/camp.js` now asks by the picture shown: it works that out itself from `util/default-picture.js`, which has no imports, so a first visitor with no stored profile still loads nothing more, and neither does somebody whose profile draws the gorilla with the original face, who is the scene's own gorilla.
+- Five more places read `preferences.picture` itself and drew the gorilla for somebody who never chose: the try-on (`social/thing-pics.js`), the Shop's cards (`panels/depot.js`), the Shop's room things (`panels/depot-quarters.js`), Trades (`panels/trading-post.js`), and Your room (`pages/quarters-page.js`, the picture and the bandana's color). Each reads `shownPicture` now. The share link and the public summary already worked the default out, and the header reads the profile as it should.
+- The camp's bandana for the scene's own gorilla keeps to the rule of release 981: a page that began with nothing stored changes nothing until the next page.
+- `footer` holds a seeded chimpanzee and a seeded orangutan at the fire, with nothing written to the profile, and that the gorilla with the original face loads nothing more.
+
 ## Release 985: your picture as a file, and its address to copy (2026-12-25)
 
 - Release 3 of `plans/avatar-engine.md`, its second part, as the coordinating session decided: Your picture offers the picture as a file and its address to copy, in one release, in words the site already has.
