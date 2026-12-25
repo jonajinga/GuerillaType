@@ -10,14 +10,6 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - `npm run body` now looks at what is drawn: every kind, build, and stance, with each slider alone at its two ends and all five together at each end, 1,872 bodies, each drawn in a browser. Nothing may touch its frame's edge, and a limb drawn whole must cover all that its pieces cover. Run against the code as it was live, the first check fails 670 times and the second 24.
 - The pinned drawings were written again, since every frame's foot moved.
 
-## Release 979 (slips S4): a phone's two spaces (2026-12-22)
-
-- A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
-
-## Release 979 (slips S6): pages from before are asked to reload (2026-12-22)
-
-- 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
-
 ## Release 978: Race now starts at once (2026-12-25)
 
 - Found by the walk for the racing plan: a visitor's Race now reached its first key in 3.9 s and a signed-in person's in 15.2 s. A signed-in race waited 10 s for another person (`WAIT_MS`, `live/now.ts`), then counted 5 (`COUNTDOWN_MS`), though recordings filled its seats from the start.
@@ -1478,6 +1470,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What a page has is written on <html> at the build, as data-page-has (lib/page-has.js): a test, its bar, a table of contents, a book's header. What comes and goes is kept in util/page-marks.js alone: data-sheet, data-sheet-menu, data-sheet-pins, data-results-up, data-text-whole, data-tags-open, data-held-header, data-held-bar. A mark is read again from the page whenever the state could have changed, by the attribute itself, by the thing being taken off the page, or by a return to the page, so no way of closing a sheet can leave it behind. The rules on the keyboard, the hands, and a run in progress became plain siblings.
 - New gate: page-marks asks each rule its old way and its new one and holds them to the same elements, on 15 pages and through each way in and out: Escape, a pull, a script, a sheet taken away, the picture menu, the pinned tests, a run and its card, and a page come back to.
 - No What's new entry: a visitor sees nothing new.
+
+## Release TBA (slips S4): a phone's two spaces (2026-12-22)
+
+- A phone may write two presses of Space as a period and a space. Read as typed, that was a wrong key and an early space, which since S3 passes over a word. It is read as the one space too many it was (engine/input-capture.js). Tried by sending the phone's own events; a hand test on a real phone is still owed.
+
+## Release TBA (slips S6): pages from before are asked to reload (2026-12-22)
+
+- 30 days after ranked runs line up, January 31, 2027, a run on a ticket that names the rule must have been typed by it. A page left open since before January 1 is told to reload. The date turns it on (`RANKED_LINES_ONLY`; the service may move it with `JUDGE_LINES_ONLY`), so this can be joined any time before.
 
 ## The timing gate looks again before it fails (2026-12-23)
 
