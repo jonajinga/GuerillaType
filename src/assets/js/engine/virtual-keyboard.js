@@ -141,6 +141,9 @@ export function unmountVirtualKeyboard() {
   if (ro) { ro.disconnect(); ro = null; }
   if (off) { off.abort(); off = null; }
   if (host && host.parentNode) host.parentNode.removeChild(host);
+  /* And the first paint's, where these keys turn out not to fit the text. */
+  const early = document.getElementById("tt-vkbd");
+  if (early) early.remove();
   host = area = bar = boxes = null; keys = []; old = []; peeks.clear();
   mounted = aside = false;
   document.body.classList.remove("has-vkbd");
@@ -218,8 +221,8 @@ function drawBar() {
   bar.innerHTML = (opts.onLayout
     ? `<span class="vkbd__layout"><span class="vkbd__name" aria-hidden="true">${name}</span>${icon("chevron-down")}<select class="vkbd__list" aria-label="Keyboard layout">${layoutOptions(id)}</select></span>`
     : `<span class="vkbd__name" aria-hidden="true">${name}</span>`)
-    + `<span class="vkbd__tools">${opts.onLook ? `<button type="button" class="vkbd__tool" data-action="look" aria-expanded="false" aria-label="Size and shape of the keyboard">${icon("settings")}</button>` : ""}`
-    + `<button type="button" class="vkbd__close" data-action="close" aria-label="Close the typing keyboard">${icon("keyboard-off")}<span>Close</span></button></span>`;
+    + `<span class="vkbd__tools">${opts.onLook ? `<button type="button" class="vkbd__tool" data-action="look" aria-expanded="false" aria-label="Size and shape">${icon("settings")}</button>` : ""}`
+    + `<button type="button" class="vkbd__close" data-action="close">${icon("keyboard-off")}<span>Close</span></button></span>`;
   host.querySelector(".vkbd__look").hidden = true;
   syncVirtualKeyboard();
 }
