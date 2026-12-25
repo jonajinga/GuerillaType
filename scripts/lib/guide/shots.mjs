@@ -40,7 +40,7 @@ export const SHOTS = [
   { name: "drills", url: "/drills/", sizes: ["phone", "computer"] },
   { name: "drills-french", url: "/drills/fr/", sizes: ["phone", "computer"] },
   { name: "challenge-ladder", url: "/challenges/", sizes: ["phone", "computer"], frame: ".challenge-row[data-id=\"sp-60\"]", steps: [["click", ".challenge-row[data-id=\"sp-60\"] .ch-ladder__open"], ["wait", 400], ["settle"]] },
-  { name: "games", url: "/games/", sizes: ["phone", "computer"], scale: { computer: 1.5 } },
+  { name: "games", url: "/games/", sizes: ["phone", "computer"], scale: { phone: 1.7, computer: 1.5 } },
   { name: "game-catch", url: "/practice/game/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-race", url: "/practice/race/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },
   { name: "game-boss", url: "/practice/boss/", sizes: ["phone", "computer"], frame: "#gx-start", pad: 8, steps: [["waitFor", "#gx-start .pin-btn:not([hidden])"], ["settle"]] },

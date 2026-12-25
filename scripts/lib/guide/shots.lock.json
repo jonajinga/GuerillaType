@@ -6031,8 +6031,8 @@
     "file": "games-computer-dark.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 86950,
-    "sha": "b62d183ee55d9df2d454a8d23a7ed7529e646d62ed3851a629d110fae58a157a",
+    "bytes": 85616,
+    "sha": "9752357243d90e3014391ea43b9f83101bbabca2c4f2c048c61f0e766ec8fde7",
     "fp": {
       "off": {
         "hash": "d717294ce951a67955d4130886cb4034194d0c494ba292fd4aa73327a2451a15",
@@ -6073,15 +6073,15 @@
     "onFile": "games-computer-dark-on.webp",
     "onWidth": 1536,
     "onHeight": 875,
-    "onBytes": 78982,
-    "onSha": "39ea94b84cc285a7be05578d1e034e6a95f48f80173d95f9363785e55d742ef5"
+    "onBytes": 76826,
+    "onSha": "214bec8344ead58ddfad7f8a5a1ec9ad61bb1fb3ecf842e34c33965a1978f605"
   },
   "games-computer-light": {
     "file": "games-computer-light.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 88758,
-    "sha": "8a42fcae7736d90d9e9193e6154a715dfa421e13985f78cd169ac3251d8c067f",
+    "bytes": 87636,
+    "sha": "0809d215e89964cc46c17e92cc6a6fa4fbf45dc7e0c57e98d3f7429b323a027a",
     "fp": {
       "off": {
         "hash": "e5f0ead16c96da4ce654cf09de747021a5b4da5785f7b6ced3949a97ba44cb42",
@@ -6122,82 +6122,90 @@
     "onFile": "games-computer-light-on.webp",
     "onWidth": 1536,
     "onHeight": 875,
-    "onBytes": 80412,
-    "onSha": "ea76899481da2c0c68261708997f4e4ccb7b3817c6d0970de5534ba1f670bffa"
+    "onBytes": 78890,
+    "onSha": "458025e7a354fdf7f98aeb9e25ef2935e1af3ac365a217c08a856504b2293cb5"
   },
   "games-phone-dark": {
     "file": "games-phone-dark.webp",
-    "width": 780,
-    "height": 1574,
-    "bytes": 51110,
-    "sha": "999658058efb8b4373372161cdb4789b342f6f2a8687468b37d9bcb58ee730fb",
+    "width": 663,
+    "height": 1338,
+    "bytes": 58288,
+    "sha": "2843ba1c438fafe3d2f15a0a2d5ae2e0e96fcfafd6f86436ab584ba73fc68e33",
     "fp": {
       "off": {
-        "hash": "08644949a1c3883b8ad33bd3bb0ccca73bb3d438061e65eacffe884286a166aa",
-        "n": 23,
+        "hash": "2d4dc649bf0c5e733731791ad68d430348109ecf7c0fd3e8d420d4740036ad21",
+        "n": 34,
         "texts": [
+          "Boss Battle",
           "Catch the Word",
           "Games",
           "Play a random game",
+          "Punctuation Storm",
           "Typing Race"
         ],
         "icons": "info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "edb33cb2c67c5df34e2323b9b516218c5084ec03b869c65def16a4ae5f406349",
-        "n": 27,
+        "hash": "9b1dacfefa925c76d57678439434e60f6717417eb707c134308110822ca067cb",
+        "n": 38,
         "texts": [
+          "Boss Battle",
           "Catch the Word",
           "Compete",
           "Games",
           "Play a random game",
+          "Punctuation Storm",
           "Typing Race"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 shuffle:132c7633"
       }
     },
     "onFile": "games-phone-dark-on.webp",
-    "onWidth": 780,
-    "onHeight": 1574,
-    "onBytes": 45956,
-    "onSha": "4c31e3b2342dfb9b08d4908b80ea8c62ac24d077fd03c3cc432b213ff6351cb1"
+    "onWidth": 663,
+    "onHeight": 1338,
+    "onBytes": 57002,
+    "onSha": "5bde7a6ed79b76de879dcf3a9fb76054724200bc7a5decfba8ca3028c87e7fac"
   },
   "games-phone-light": {
     "file": "games-phone-light.webp",
-    "width": 780,
-    "height": 1574,
-    "bytes": 50654,
-    "sha": "4220ca491349c5930090f17c0edf7ea1ae2549ebc785629c9661559ed22936b5",
+    "width": 663,
+    "height": 1338,
+    "bytes": 59132,
+    "sha": "8e496245bed35f96eb23131b4f61378d079f6b5b51702b63f7dd45bd204639c4",
     "fp": {
       "off": {
-        "hash": "781b963b41e8920986b362e83569ee2f843b3e8d703809b35546a88d450d6d95",
-        "n": 23,
+        "hash": "f39d4be7b5542e85179fc6486003e9d5a5bfc54d34f1ed46b5a8450523fdbe3a",
+        "n": 34,
         "texts": [
+          "Boss Battle",
           "Catch the Word",
           "Games",
           "Play a random game",
+          "Punctuation Storm",
           "Typing Race"
         ],
         "icons": "info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "8c75af242109970463de3d60bdec66a09601cdc0ac9032d4360d340e8c7d6c1c",
-        "n": 27,
+        "hash": "cf9eca5f471f196d40b12abb5e3e45937ec66cd6f67e52c0edb2b69b347bb555",
+        "n": 38,
         "texts": [
+          "Boss Battle",
           "Catch the Word",
           "Compete",
           "Games",
           "Play a random game",
+          "Punctuation Storm",
           "Typing Race"
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 shuffle:132c7633"
       }
     },
     "onFile": "games-phone-light-on.webp",
-    "onWidth": 780,
-    "onHeight": 1574,
-    "onBytes": 45690,
-    "onSha": "c4dc180b631d82a4b562465c00af57626a72e9621f27677bd4e0bb8e05fd8fe5"
+    "onWidth": 663,
+    "onHeight": 1338,
+    "onBytes": 57586,
+    "onSha": "735d5a59dd939b3f267aeffd92e71e2aa335af2b26af4f9e684aa2b4c67c9c48"
   },
   "hand-guide-computer-dark": {
     "file": "hand-guide-computer-dark.webp",
