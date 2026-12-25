@@ -379,8 +379,8 @@
     "sha": "54f5130c3fa8a1aa87e91ad2f9464daabdcb4b17b111ecd08dd7b29cdb719501",
     "fp": {
       "off": {
-        "hash": "7ebf1c1f3f23976737f492c6e8791844960a6be0845e3c2dc83251cc13dde748",
-        "n": 131,
+        "hash": "ce4b05f8e1fdaa99b0242d931d7f260ac8780c31379e496fcec0fa207e1d295b",
+        "n": 130,
         "texts": [
           ",",
           ".",
@@ -413,8 +413,8 @@
         "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56"
       },
       "on": {
-        "hash": "76bee91223606ca4d6d981e37df2743f251cc73caa713de3ad39f34766299314",
-        "n": 131,
+        "hash": "92a230bc7846f43978197b93e417a200eb537ebc601b8d7caa0cdd363e370b0e",
+        "n": 130,
         "texts": [
           ",",
           ".",
@@ -456,8 +456,8 @@
     "sha": "10f633a8220d27c0050802c8751d42d7ac7729253804308dcfb648257cd444c0",
     "fp": {
       "off": {
-        "hash": "ecb51421c011acccfe936a387fd672a66dc2d2c51472a358bec185f6baf23bad",
-        "n": 131,
+        "hash": "8bdb1e0ba88c6e42d2c647740678e727d69b80a7908fe8703570e6d678f28a44",
+        "n": 130,
         "texts": [
           ",",
           ".",
@@ -490,8 +490,8 @@
         "icons": "chevron-down:2d8bfa7b pin:a3e97354 rotate-ccw:bfccca56"
       },
       "on": {
-        "hash": "ec6d55b2a62ff3b6279a6339c85bfded8ea85aee27753a0a6a24c5e2dc6d14f5",
-        "n": 131,
+        "hash": "ec869eab17758316ecdffae47de43a837d561a4e5c830984b91a9c4b10b1e445",
+        "n": 130,
         "texts": [
           ",",
           ".",
@@ -533,8 +533,8 @@
     "sha": "79ec20947890ccd5973d918e2262fbc982c318093f49755dbf971eb17170e992",
     "fp": {
       "off": {
-        "hash": "f7ea0a3a3d63622c37151f27b0863dddd15d962a2105ee2c82f18cfd3d08e3a7",
-        "n": 106,
+        "hash": "736cfc041c80015c862e924cb67749e23fcf88a7a989f4b660862aa305b10710",
+        "n": 105,
         "texts": [
           ",",
           ".",
@@ -567,8 +567,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "f7ea0a3a3d63622c37151f27b0863dddd15d962a2105ee2c82f18cfd3d08e3a7",
-        "n": 106,
+        "hash": "736cfc041c80015c862e924cb67749e23fcf88a7a989f4b660862aa305b10710",
+        "n": 105,
         "texts": [
           ",",
           ".",
@@ -610,8 +610,8 @@
     "sha": "85bee03ee992246baaedecb9380ecc47ce6d9aefb86444fc727d7331470b49f2",
     "fp": {
       "off": {
-        "hash": "0d69b8a46f9ca8fa797eac1515908695f1a46c653680175b7cd075e37008616d",
-        "n": 106,
+        "hash": "8212cef208edc01478c58f40a89b7206fbe370214d51533192b377978f79236a",
+        "n": 105,
         "texts": [
           ",",
           ".",
@@ -644,8 +644,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "0d69b8a46f9ca8fa797eac1515908695f1a46c653680175b7cd075e37008616d",
-        "n": 106,
+        "hash": "8212cef208edc01478c58f40a89b7206fbe370214d51533192b377978f79236a",
+        "n": 105,
         "texts": [
           ",",
           ".",
@@ -765,7 +765,7 @@
     "sha": "59ccf58f24bcad60f624b5af818ee6b5eb568ed0d5430fe4b36db14e438bfc34",
     "fp": {
       "off": {
-        "hash": "9b052cae043b26a35e08e25f7b8b03ea7383d861e9da05347cfa776f735ac12c",
+        "hash": "28b3a0a430452461677ea84833f0e8169306a9e1118217fe681f9f545eb20cca",
         "n": 45,
         "texts": [
           ", 1813",
@@ -787,7 +787,7 @@
         "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       },
       "on": {
-        "hash": "9b052cae043b26a35e08e25f7b8b03ea7383d861e9da05347cfa776f735ac12c",
+        "hash": "28b3a0a430452461677ea84833f0e8169306a9e1118217fe681f9f545eb20cca",
         "n": 45,
         "texts": [
           ", 1813",
@@ -818,7 +818,7 @@
     "sha": "7a5f90a1fd9e473379e406ac3d0cfa94a218e45772f89df20d620915e485f67f",
     "fp": {
       "off": {
-        "hash": "fc374abffb10a3231c7a1fff97d83243b40f57a7cc38ba692a690e9a1e2b9b89",
+        "hash": "25631fa0ab40b25cbe427ec53b0d551929fa80252e2074485ff6b1a400b1cb4b",
         "n": 45,
         "texts": [
           ", 1813",
@@ -840,7 +840,7 @@
         "icons": "book-open-text:34af8cb1 chevron-down:2d8bfa7b"
       },
       "on": {
-        "hash": "fc374abffb10a3231c7a1fff97d83243b40f57a7cc38ba692a690e9a1e2b9b89",
+        "hash": "25631fa0ab40b25cbe427ec53b0d551929fa80252e2074485ff6b1a400b1cb4b",
         "n": 45,
         "texts": [
           ", 1813",
@@ -1147,8 +1147,8 @@
     "sha": "c322dab9a71977a3340fd0ed85a0aca256701a8de88fb3a8842298364be15d26",
     "fp": {
       "off": {
-        "hash": "7f342dda14e5b03f8afc8d28e20a2fc8f927f483777f3ca1b45d6892958d66ed",
-        "n": 96,
+        "hash": "d0a9d30dc17b86b8774db7b25a1f45918656ed213c4acf42817ee718d42566f5",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1179,8 +1179,8 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "2afdbab087f906db802161049ba18f7121fb9e7b727bfeefee04b076b21e55e7",
-        "n": 96,
+        "hash": "64abf1ee631ce8554f8bb1432e4b92cc2f5d3ae0353af466b3f7287e1f7f1f14",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1220,8 +1220,8 @@
     "sha": "f85f2ef85e545198df46a0dc115d8ca9a06c15eaf87fa6435fdd816e7edcd0a9",
     "fp": {
       "off": {
-        "hash": "873de3a2a234a0d81925e8bc65eafbbfbb9374e686bca02b67dd9d0c75f2e6e8",
-        "n": 96,
+        "hash": "4a7ada3ff4ee7f6f6de75997f96750a68926f35ac3ad0f96daa454be558b345b",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1252,8 +1252,8 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "cc95728af045ddea3893f3c62c0f8c57250b47902c386e920fc813d2a8a6f630",
-        "n": 96,
+        "hash": "b21cd5ec2de92c3d421aa580289bcb120cdd03c8a896dc725af947832a30e436",
+        "n": 95,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1293,8 +1293,8 @@
     "sha": "e2cef64f660a16c1a7ebd38312e7b6a8f57faac3d57d7138299c1479e389a613",
     "fp": {
       "off": {
-        "hash": "2cbf34178d1947745d04389a1f2743c2c87d24e036d31b7236b8d6295c19ddff",
-        "n": 83,
+        "hash": "cc17dbe43aab53b633de5bedfddb4f0ceb80c3adc463a657fc510dec0f7b198b",
+        "n": 82,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1323,8 +1323,8 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "2cbf34178d1947745d04389a1f2743c2c87d24e036d31b7236b8d6295c19ddff",
-        "n": 83,
+        "hash": "cc17dbe43aab53b633de5bedfddb4f0ceb80c3adc463a657fc510dec0f7b198b",
+        "n": 82,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1362,8 +1362,8 @@
     "sha": "1aa82af97e6a8f111d3e9affc84818a46ae33bfba6c0642ff1a3ecf55670ba5c",
     "fp": {
       "off": {
-        "hash": "260bf983b3e486b0b3ca749efb0bc1db12d58884db93e325e14b5ea3188f17d9",
-        "n": 83,
+        "hash": "7c32036739cdaa9cef61143e811722a981ab0204439533413b5554a85437e61f",
+        "n": 82,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1392,8 +1392,8 @@
         "icons": "check:58aca0fb chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "260bf983b3e486b0b3ca749efb0bc1db12d58884db93e325e14b5ea3188f17d9",
-        "n": 83,
+        "hash": "7c32036739cdaa9cef61143e811722a981ab0204439533413b5554a85437e61f",
+        "n": 82,
         "texts": [
           "0 of 2 done",
           "1",
@@ -1619,8 +1619,8 @@
     "sha": "999e5605e3b288f0ee37cefeb7d8d3372a5dcc4b51f446ddab66803601c2e727",
     "fp": {
       "off": {
-        "hash": "197e947ef9be03d02acf77d038702547ab788f394b1a59532e21fd0289e47769",
-        "n": 30,
+        "hash": "5c39642425900f44dbea376e0a5c89d466988ac23a529764806ebe29937e5f2a",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1632,8 +1632,8 @@
         "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
-        "hash": "51fc343400278151a92b6aca8c1f34a522b07123ca814a4075afb4440572fc34",
-        "n": 30,
+        "hash": "78330223e0ec457b5adbdecfcf0eb4c6f14abd061d958ecfe4d6de2379b503b2",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1654,8 +1654,8 @@
     "sha": "061c171d73ad2233c68b35b91be1b7868a31d17d7cb59361abab6a3dd8e8075b",
     "fp": {
       "off": {
-        "hash": "8c500b3f177d1f8a053648a207024f4c59b91ac34cf4b3b6795bf5eac5b3b209",
-        "n": 30,
+        "hash": "b9e3f98420ff1db7d32eb3aae7343a6da815d05b8cc48b8af7b223cdbaa32362",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1667,8 +1667,8 @@
         "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
-        "hash": "34498e91b3fada8232c0c133e6fe2541453c4cc299de3a265d4f2ba0fee676b8",
-        "n": 30,
+        "hash": "5009a3ce42081655cc15f646c2245668f2ea3fdccc3109c6b76a8e671cc70633",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1689,8 +1689,8 @@
     "sha": "a6b0aa362bda1c2ef85399117628f126f155c2103813b0bc5fdca9d9bdd1d055",
     "fp": {
       "off": {
-        "hash": "2529288e27da533944860c2c2e7e180088fe3c80c03c0a992fc39ebfe782dd8d",
-        "n": 30,
+        "hash": "96b2788fb1e48332943988eac166f64bb273eff21e1746451507c1b8479ee5b5",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1703,8 +1703,8 @@
         "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
-        "hash": "2529288e27da533944860c2c2e7e180088fe3c80c03c0a992fc39ebfe782dd8d",
-        "n": 30,
+        "hash": "96b2788fb1e48332943988eac166f64bb273eff21e1746451507c1b8479ee5b5",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1726,8 +1726,8 @@
     "sha": "533c14b79a52418772f7a53dfbf7b36589c2ad0002d7e05bf263ea41fdd9c483",
     "fp": {
       "off": {
-        "hash": "52c2f584ff45ba5d0615dd00ccca907aa61c77b818a08e90b002bd597e8cd9e3",
-        "n": 30,
+        "hash": "3359b89adb5b3c28e21b4025f8231491ed606226d90a431aebfc987aa6634c1e",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1740,8 +1740,8 @@
         "icons": "chevron-left:bdd5d53b file-plus:c3f70387 info:fd2707f1"
       },
       "on": {
-        "hash": "52c2f584ff45ba5d0615dd00ccca907aa61c77b818a08e90b002bd597e8cd9e3",
-        "n": 30,
+        "hash": "3359b89adb5b3c28e21b4025f8231491ed606226d90a431aebfc987aa6634c1e",
+        "n": 29,
         "texts": [
           "Add a text",
           "Choose a file",
@@ -1889,7 +1889,7 @@
     "sha": "601a67d43bca1a62aebe354215cedf6d717c92729a9c435034cd6c6e6e198396",
     "fp": {
       "off": {
-        "hash": "7cef6f401f8f7c62fcb80cf61ca2bff6eca3e185ccd59e415f9bf3594b1897c3",
+        "hash": "6966a4e0cf1bc37bb1428982f8f982fe93432307b3603f818d53c458d08db5e4",
         "n": 104,
         "texts": [
           "0",
@@ -1909,7 +1909,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 search:a1961235"
       },
       "on": {
-        "hash": "7cef6f401f8f7c62fcb80cf61ca2bff6eca3e185ccd59e415f9bf3594b1897c3",
+        "hash": "6966a4e0cf1bc37bb1428982f8f982fe93432307b3603f818d53c458d08db5e4",
         "n": 104,
         "texts": [
           "0",
@@ -1938,7 +1938,7 @@
     "sha": "1fdc1f6a9d8c603695c04833ca1b8a77beb1db47c0ec4b480bed3fe49369b386",
     "fp": {
       "off": {
-        "hash": "79fe0df10cc4771bc8c1aa9de03deb95aeac8dcc571985564766e4f27efdfc8d",
+        "hash": "4d23b41135c5992018672b92fb7c787b0e8fde8d963ce87b8248da7ea1fbedc9",
         "n": 104,
         "texts": [
           "0",
@@ -1958,7 +1958,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 search:a1961235"
       },
       "on": {
-        "hash": "79fe0df10cc4771bc8c1aa9de03deb95aeac8dcc571985564766e4f27efdfc8d",
+        "hash": "4d23b41135c5992018672b92fb7c787b0e8fde8d963ce87b8248da7ea1fbedc9",
         "n": 104,
         "texts": [
           "0",
@@ -1987,8 +1987,8 @@
     "sha": "6b08b13236752c5a192b92a9f4ba4acf49da350976eb8eecba02c02b982523f7",
     "fp": {
       "off": {
-        "hash": "a3fb05f46ae05d1531ebc76f4b4044db8a1b86d94ae2e5610387617af4173ca9",
-        "n": 49,
+        "hash": "5f8eebc08c936ed547bc5271b5d641bcfc9a6543c057ef2d7da76edf99fdd9f9",
+        "n": 48,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2005,8 +2005,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "1239bb59dc05c9b1bd3506a98864673b0e91566ea367d11f252b3a20c38724da",
-        "n": 49,
+        "hash": "ad58fec242ebbe943792f355ad3df42e849f6be62c12e6042b60299d3de94288",
+        "n": 48,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2032,8 +2032,8 @@
     "sha": "52dbe8b1f45f4a2312befe07377419ae16dbc6c3f25b2ceb3479dc468e90a98f",
     "fp": {
       "off": {
-        "hash": "577d5ebc1bcc25ef20f541793cb98aa566002a16147f17782c391250bc1c3975",
-        "n": 49,
+        "hash": "325202211e97b5137dc919f85fdf8041ba6d12b5f1425d482660b871c08dca77",
+        "n": 48,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2050,8 +2050,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "cb825f53ba13d0d1167af6ef25a3a7d35cd1294cd5e8154d2326f55a0712dfdb",
-        "n": 49,
+        "hash": "df9a1422c58b0a70777fda972f9f83fec8650326f08648c13a5561f6b34d12fb",
+        "n": 48,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2077,8 +2077,8 @@
     "sha": "be8473bf76f2133ea630f0f0106d240f4f0c0da92fb473bc80cdc3ed51e3117c",
     "fp": {
       "off": {
-        "hash": "754edc5cdbae9b1f09bca5c077e6e63804ee03cbc97a2629e809f4e00f1edca1",
-        "n": 39,
+        "hash": "9329f3d19b79679f93a5bbfe06cc0cec602125e48a50d7f0c7e8827fdfa80e05",
+        "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2095,8 +2095,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "754edc5cdbae9b1f09bca5c077e6e63804ee03cbc97a2629e809f4e00f1edca1",
-        "n": 39,
+        "hash": "9329f3d19b79679f93a5bbfe06cc0cec602125e48a50d7f0c7e8827fdfa80e05",
+        "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2122,8 +2122,8 @@
     "sha": "92355ab453d553528172a9ff6ba8e7a2913cb71294bd392bc6fc8ed3b7df3090",
     "fp": {
       "off": {
-        "hash": "a209dcd3117a5ae7da466162bc8957dfa5718e9036c9be2fc1c9db7a05a95712",
-        "n": 39,
+        "hash": "dd6f89df1f70b4ed15a0a80d49efba19d11337e412a60ca5da7782b1795b356e",
+        "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2140,8 +2140,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "a209dcd3117a5ae7da466162bc8957dfa5718e9036c9be2fc1c9db7a05a95712",
-        "n": 39,
+        "hash": "dd6f89df1f70b4ed15a0a80d49efba19d11337e412a60ca5da7782b1795b356e",
+        "n": 38,
         "texts": [
           "44 calls, each with a made-up address, n",
           "911 dispatcher",
@@ -2387,7 +2387,7 @@
     "sha": "cc76f59c6dcf14be26ad6ec8bf5374ac92ddab022285de99050856d34cceb6a3",
     "fp": {
       "off": {
-        "hash": "3103d414c3964af6c949055638060f3ab47ef0178dfa526b5ab62919f793c50f",
+        "hash": "0e129a738526fd4922e3418041fac909db8482256cfcfe8d8329bc3686afdea0",
         "n": 83,
         "texts": [
           "118 drills",
@@ -2413,7 +2413,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "3103d414c3964af6c949055638060f3ab47ef0178dfa526b5ab62919f793c50f",
+        "hash": "0e129a738526fd4922e3418041fac909db8482256cfcfe8d8329bc3686afdea0",
         "n": 83,
         "texts": [
           "118 drills",
@@ -2448,7 +2448,7 @@
     "sha": "bded2fa5ab6b1a2a1ec6866d032cb41d12f68c6a5384e20ceb286b3471bc3666",
     "fp": {
       "off": {
-        "hash": "1780adda955c3687aa1af025cbd7ea262ba677619490923c32fe958320722114",
+        "hash": "bbd388afac2d41abd140d0c29073b14a27a5069f281a9b02c5f402c01044affa",
         "n": 83,
         "texts": [
           "118 drills",
@@ -2474,7 +2474,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "1780adda955c3687aa1af025cbd7ea262ba677619490923c32fe958320722114",
+        "hash": "bbd388afac2d41abd140d0c29073b14a27a5069f281a9b02c5f402c01044affa",
         "n": 83,
         "texts": [
           "118 drills",
@@ -2509,7 +2509,7 @@
     "sha": "d2a58d223caa3bde63f18b77585de7472f0170144023cd9ba59482556ef70f94",
     "fp": {
       "off": {
-        "hash": "ea64cc7523d4011e931f93840e1aa043ff327aac9e099aa3f2afd8a08605d4d0",
+        "hash": "6814b9c36b420cb3accd98ecf3b7537fb7faacce8e1c6c7d3a9bded30dd0a6ef",
         "n": 77,
         "texts": [
           ".,;:'\"!?-itsdonwyurehcalkf",
@@ -2534,7 +2534,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "ea64cc7523d4011e931f93840e1aa043ff327aac9e099aa3f2afd8a08605d4d0",
+        "hash": "6814b9c36b420cb3accd98ecf3b7537fb7faacce8e1c6c7d3a9bded30dd0a6ef",
         "n": 77,
         "texts": [
           ".,;:'\"!?-itsdonwyurehcalkf",
@@ -2568,7 +2568,7 @@
     "sha": "9e7d837464b28aada159845096c2c45e3f28d9795b4e64d0e9173f60dd1b659f",
     "fp": {
       "off": {
-        "hash": "dddaf3b2217fa166d38aa2f83e409cf5356f539929f6c83996bc84d70dae04e1",
+        "hash": "cb77608975e4c367c1e8d380fd293e470b68f243a4fa5bb065bb38327bb89ca4",
         "n": 77,
         "texts": [
           ".,;:'\"!?-itsdonwyurehcalkf",
@@ -2593,7 +2593,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "dddaf3b2217fa166d38aa2f83e409cf5356f539929f6c83996bc84d70dae04e1",
+        "hash": "cb77608975e4c367c1e8d380fd293e470b68f243a4fa5bb065bb38327bb89ca4",
         "n": 77,
         "texts": [
           ".,;:'\"!?-itsdonwyurehcalkf",
@@ -2627,8 +2627,8 @@
     "sha": "713cdfc39556f387e4f838177474bb591acce3de1e254a984b20af250b5949ae",
     "fp": {
       "off": {
-        "hash": "da67778022bd74373234b5a5bb4d97d2e6e54c3d3d08095013c495b6b4254903",
-        "n": 177,
+        "hash": "c26ae4c795bf7d2dc13fd597aa36ed778abac69bdf45c2ef860a9c1de84a75bb",
+        "n": 176,
         "texts": [
           "0",
           "1,046",
@@ -2694,8 +2694,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
-        "hash": "c5977f122c94b7769bbd9f59ca8a4958dfd50be6ce252db8906b599c35187110",
-        "n": 177,
+        "hash": "3769bfc809d784c189923105f9854528de5cd593a984c08be5f702d03d72cd0a",
+        "n": 176,
         "texts": [
           "0",
           "1,046",
@@ -2770,8 +2770,8 @@
     "sha": "7e43d3e569a88a18da2f5d959780ede9513ca04b998e78a35ac3cd4b7ec268c7",
     "fp": {
       "off": {
-        "hash": "992e747267e48155f88f68112f723278e3f3fdfa93df970d50b083034fa91e1b",
-        "n": 177,
+        "hash": "7cd24eb613d8b0a1c0670de41fb5bfe3723abccdeb440365ee910a8dbf0f6c7a",
+        "n": 176,
         "texts": [
           "0",
           "1,046",
@@ -2837,8 +2837,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
-        "hash": "40e38d4329e8f7bea0c7fa40ff0bdf4dd7e38ae5180a4624b27838fcfbc3e3d5",
-        "n": 177,
+        "hash": "989cf34a3700c05d877baa9b4a432f852cb3da313041df64266080f69ce88c87",
+        "n": 176,
         "texts": [
           "0",
           "1,046",
@@ -2913,8 +2913,8 @@
     "sha": "e1fbc97cc25ef6d2b34f35794a10a941532118bf246df3bc150e77b73363229d",
     "fp": {
       "off": {
-        "hash": "96ae2024dca7edeb07e11be278f989c385c6a7cca75f0a95b97b3494ddaa96e0",
-        "n": 167,
+        "hash": "fdb920a5035ff61f597ce98c4728566f9e969c4f82f94a2cc09c188536099b8c",
+        "n": 166,
         "texts": [
           "0",
           "1,046",
@@ -2980,8 +2980,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
-        "hash": "96ae2024dca7edeb07e11be278f989c385c6a7cca75f0a95b97b3494ddaa96e0",
-        "n": 167,
+        "hash": "fdb920a5035ff61f597ce98c4728566f9e969c4f82f94a2cc09c188536099b8c",
+        "n": 166,
         "texts": [
           "0",
           "1,046",
@@ -3056,8 +3056,8 @@
     "sha": "91fff15f38962b8b8e32e1eb713d586bdd8cd49d161dfaf4ecc60bc95e03a4a8",
     "fp": {
       "off": {
-        "hash": "467916c1c3001f9ce326b32d5de583ce6eeac8b494820ef7ec23d746421ca76a",
-        "n": 167,
+        "hash": "2e548b8207f6baba09904c473657aa23ea8a64394a937810588a2675b38ae747",
+        "n": 166,
         "texts": [
           "0",
           "1,046",
@@ -3123,8 +3123,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235"
       },
       "on": {
-        "hash": "467916c1c3001f9ce326b32d5de583ce6eeac8b494820ef7ec23d746421ca76a",
-        "n": 167,
+        "hash": "2e548b8207f6baba09904c473657aa23ea8a64394a937810588a2675b38ae747",
+        "n": 166,
         "texts": [
           "0",
           "1,046",
@@ -3289,7 +3289,7 @@
     "sha": "6cf91ae25a26cf102aea05b8b8a71babd173cf4bc75b38188b0c48d536819694",
     "fp": {
       "off": {
-        "hash": "6ac2313d5e912d2157ef5445764f2548621c60e6eb43cd126b801bf83b0c4c02",
+        "hash": "45c2a06618b0fe923182971fb04fe42f3d0e1a941441b43e120e3cc063b06eba",
         "n": 71,
         "texts": [
           "10 minutes",
@@ -3310,7 +3310,7 @@
         "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "6ac2313d5e912d2157ef5445764f2548621c60e6eb43cd126b801bf83b0c4c02",
+        "hash": "45c2a06618b0fe923182971fb04fe42f3d0e1a941441b43e120e3cc063b06eba",
         "n": 71,
         "texts": [
           "10 minutes",
@@ -3340,7 +3340,7 @@
     "sha": "2159a0e42305c958697d34444f11ffcc6994c01ccbb52f36f2c531bf7da02c93",
     "fp": {
       "off": {
-        "hash": "5ad56864c3ea414c34cd12eb40121e25b5e4264569e91e1f517d60d19691921e",
+        "hash": "88f3b1f8dff90de79bbef0f2dcbddf86e5f3e39b52c678c7cb921575e77e46d8",
         "n": 71,
         "texts": [
           "10 minutes",
@@ -3361,7 +3361,7 @@
         "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "5ad56864c3ea414c34cd12eb40121e25b5e4264569e91e1f517d60d19691921e",
+        "hash": "88f3b1f8dff90de79bbef0f2dcbddf86e5f3e39b52c678c7cb921575e77e46d8",
         "n": 71,
         "texts": [
           "10 minutes",
@@ -3497,7 +3497,7 @@
     "sha": "6f4301c5ec136d0f075e80155987f17625cc30ab8841839ce6e04adfd673a9de",
     "fp": {
       "off": {
-        "hash": "61477245e8accaa7b55a182737518b9fdcf4c423a82e54981878eec65c42a17f",
+        "hash": "17c88bbc51b7ee22b98945807f75a2f0d56ffb0bc630e5959a789a3319f7ea0f",
         "n": 54,
         "texts": [
           "388 facts",
@@ -3520,7 +3520,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "61477245e8accaa7b55a182737518b9fdcf4c423a82e54981878eec65c42a17f",
+        "hash": "17c88bbc51b7ee22b98945807f75a2f0d56ffb0bc630e5959a789a3319f7ea0f",
         "n": 54,
         "texts": [
           "388 facts",
@@ -3552,7 +3552,7 @@
     "sha": "3a877f3f01eaad839528aa2dd1d0bae991aec6a0191cbb1eddba8788f2a9c3ea",
     "fp": {
       "off": {
-        "hash": "89e7cb8f82c7666b733cf4abc6d0a18520c04da29ddf39d789b22840a0c2302b",
+        "hash": "dc46326be46824bbb029c5d0799e80407c8599b829028784ffcea5d0e264788c",
         "n": 54,
         "texts": [
           "388 facts",
@@ -3575,7 +3575,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "89e7cb8f82c7666b733cf4abc6d0a18520c04da29ddf39d789b22840a0c2302b",
+        "hash": "dc46326be46824bbb029c5d0799e80407c8599b829028784ffcea5d0e264788c",
         "n": 54,
         "texts": [
           "388 facts",
@@ -3603,17 +3603,17 @@
     "file": "first-lines-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 72030,
-    "sha": "89025a179723b93bbe4ada2273162965eec2e355851ec082e84c916a9883c5f9",
+    "bytes": 71992,
+    "sha": "1e4a27b78e50d86cf245c7a66c0c4941dd01e2529570eb455a3171138b134ff3",
     "fp": {
       "off": {
-        "hash": "106e6759b97f15c6bdbfcffc71f9ab028321967ea54b18bbe4d00e5df6dfb386",
+        "hash": "a753043a64d39c642c03e4e86ea90c8573bac9df291941f2519b8f7358fd6c17",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,487 lines",
+          "1,617 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3631,13 +3631,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "02c6622b02119e7548ffd77f73b8f093179c373da56e50b02c6b0bae9c44af24",
+        "hash": "d166656d66eb82bf4e6f67f53c4f45fa03d0929dac4ce471043ff9f9019cefa6",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,487 lines",
+          "1,617 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3660,17 +3660,17 @@
     "file": "first-lines-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 74626,
-    "sha": "8adadef4057c96eb886ff3fe2ff32f6bfdb372d30a9d2382bc24983f23cb5ad1",
+    "bytes": 74588,
+    "sha": "7da5a7c70e2d7b1dfba52f81f2246536077afbdfe1d7c662ea4ae35aea7bf015",
     "fp": {
       "off": {
-        "hash": "85cbf9089c0f4d50c6360e5deb8ea0c83973f3ae69787b25f26240c99faeca70",
+        "hash": "a064b4ff82ac3ad191dea3adf4599a7a8f02bb9c2b2ca841a6f19dcf77450914",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,487 lines",
+          "1,617 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3688,13 +3688,13 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "231b7e96f10d275c2b49e5c319da1f48265782a8c8897b6d4c59c0fc0b7b6978",
+        "hash": "9d58e3043b958890508bd703de623b37e8f90fdefb5ca24b31f188bf05a88080",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
-          "1,487 lines",
+          "1,617 lines",
           "Filters",
           "First and last lines",
           "First lines",
@@ -3717,18 +3717,18 @@
     "file": "first-lines-phone-dark.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 57368,
-    "sha": "2571549c057fa45ed5aaba92223d640ff188d38459eaadfd0802560ffba2e8db",
+    "bytes": 57348,
+    "sha": "c0cba2b866ac3d19abfa5ed15fc2749060d078bd9b495af836a1452d543e3214",
     "fp": {
       "off": {
-        "hash": "13856d11646c218ba26bbad0aa0a4b3d4cbfb743c849ee90460f9fdf99b40de7",
+        "hash": "04c7e1287730966b2c86a5b318c058005b4669ddf0e644c1c1b1fdb28cbd7a50",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,487 lines",
+          "1,617 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3747,14 +3747,14 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "13856d11646c218ba26bbad0aa0a4b3d4cbfb743c849ee90460f9fdf99b40de7",
+        "hash": "04c7e1287730966b2c86a5b318c058005b4669ddf0e644c1c1b1fdb28cbd7a50",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,487 lines",
+          "1,617 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3778,18 +3778,18 @@
     "file": "first-lines-phone-light.webp",
     "width": 585,
     "height": 1181,
-    "bytes": 58568,
-    "sha": "536d0750e69f7824e2cd5a6c60fdc6b730d7fda4461a3bdaf00b2e1fc21d7c88",
+    "bytes": 58578,
+    "sha": "0f3cc787e8776e359fa37353da5e3c66041f6270a2aa9a8c383b7e6f5a4f4b1a",
     "fp": {
       "off": {
-        "hash": "5fcd7c1e6bfd9ca8cee81af68d0fc00442635ee9334666c9bea70be616ae7eef",
+        "hash": "48f87dc58691d9229f737f7075b78814412cc19bce1f20a08a85590bdd32e246",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,487 lines",
+          "1,617 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -3808,14 +3808,14 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "5fcd7c1e6bfd9ca8cee81af68d0fc00442635ee9334666c9bea70be616ae7eef",
+        "hash": "48f87dc58691d9229f737f7075b78814412cc19bce1f20a08a85590bdd32e246",
         "n": 55,
         "texts": [
           ", A. A. Milne · 1922",
           ", A. A. Milne · 1926",
           ", A. A. Milne · 1928",
           ", A. E. W. Mason · 1910",
-          "1,487 lines",
+          "1,617 lines",
           "At the Villa Rose",
           "Filters",
           "First and last lines",
@@ -6605,7 +6605,7 @@
     "sha": "8900d876ed3f908913494bbae58cff683b40678b373f2d615a93b1227d82a387",
     "fp": {
       "off": {
-        "hash": "5f43ee30bff9f7a4965259b06ad133b2693bb5d411ae029e7be2dac91c9742b9",
+        "hash": "83ea93bfa8662945791ccc0810731da865747a4f22fc39047439d3c6ac577d08",
         "n": 61,
         "texts": [
           "715 idioms",
@@ -6631,7 +6631,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "5f43ee30bff9f7a4965259b06ad133b2693bb5d411ae029e7be2dac91c9742b9",
+        "hash": "83ea93bfa8662945791ccc0810731da865747a4f22fc39047439d3c6ac577d08",
         "n": 61,
         "texts": [
           "715 idioms",
@@ -6666,7 +6666,7 @@
     "sha": "1e23345bf183d910e8b5537eafa9ec5dc1c0121c6268bff2361273932b537e0c",
     "fp": {
       "off": {
-        "hash": "d69d897367769dc94973561718129875c7e4f117c5a966d33085f0b665036a9f",
+        "hash": "4630c1c13e2c03e954eb6da3b4228ccca41c32f0e8498abd28f31e6c0ed57d62",
         "n": 61,
         "texts": [
           "715 idioms",
@@ -6692,7 +6692,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "d69d897367769dc94973561718129875c7e4f117c5a966d33085f0b665036a9f",
+        "hash": "4630c1c13e2c03e954eb6da3b4228ccca41c32f0e8498abd28f31e6c0ed57d62",
         "n": 61,
         "texts": [
           "715 idioms",
@@ -6727,8 +6727,8 @@
     "sha": "4c846340b91657c909c34265bb853e8aa2bbed61c6d4f30815a2c21ba9671f39",
     "fp": {
       "on": {
-        "hash": "e9eacc8f1ce36e15ad07a4a927145d041206dcba8651551280e56d7d3c3f6fe7",
-        "n": 34,
+        "hash": "d92d9831996eb6442ac8a1085efc9c71c3a969f64e69d49e578f6e9c28a09d8d",
+        "n": 33,
         "texts": [
           "Classes",
           "Find the class",
@@ -6752,8 +6752,8 @@
     "sha": "48dfe32c25aef13568e78b084b04c750dfd06b879e545b317c2b1545867a26f4",
     "fp": {
       "on": {
-        "hash": "1b73d78b6679223a0d7cf7d60bed68c2f20bf44dfdd086959a8e5e08ce5efc97",
-        "n": 34,
+        "hash": "4a6a0cf06ffb0745c8efaf03f4aaf207b270141408c01ce767c9f7366385b578",
+        "n": 33,
         "texts": [
           "Classes",
           "Find the class",
@@ -6777,8 +6777,8 @@
     "sha": "1d4ef2d3536d2e7152e2cd60631190a1895917e1824f9f4286bfe490c9b821eb",
     "fp": {
       "on": {
-        "hash": "6ea1659910e15a4ed9d92f1cdea7c859baee091372b7392cd3f1c9dea1344a51",
-        "n": 32,
+        "hash": "d050991266b13d56f22b3edd957093d2f91e0ecea3a2d6117d358c80ce3b5889",
+        "n": 31,
         "texts": [
           "Classes",
           "Find the class",
@@ -6802,8 +6802,8 @@
     "sha": "79c3eea34f8c2802f30a22df5e487a5f645dd9b06dd5f899ba839f582aba6498",
     "fp": {
       "on": {
-        "hash": "f18377af0f5eb9e0ca5a09803a5bb51a6a5e1ed5c22f6a801ac38b84d6da3eb2",
-        "n": 32,
+        "hash": "d60cc095b738b4b9bb2eff21582976e53c5a0c82a7ad7a66eb6121bf0f4013de",
+        "n": 31,
         "texts": [
           "Classes",
           "Find the class",
@@ -6913,8 +6913,8 @@
     "sha": "a1836e98f6de35a74e0c40793111c428171a2a0394f4e585e5c528e8d95aabbd",
     "fp": {
       "off": {
-        "hash": "2ceb114cf8cbace1805e8e130e161c125a7280487a8d7fd7be121bab09b814a7",
-        "n": 342,
+        "hash": "2d485d73d58f0b97f5441114e8a28f20dfca9bcc27842f185090eccbffa8b682",
+        "n": 341,
         "texts": [
           "12 wpm",
           "95%",
@@ -6928,8 +6928,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "2ceb114cf8cbace1805e8e130e161c125a7280487a8d7fd7be121bab09b814a7",
-        "n": 342,
+        "hash": "2d485d73d58f0b97f5441114e8a28f20dfca9bcc27842f185090eccbffa8b682",
+        "n": 341,
         "texts": [
           "12 wpm",
           "95%",
@@ -6952,8 +6952,8 @@
     "sha": "0af5bc8f4c505db43b354a4de90612f0b28e9d59be0678ef9a93cfe76488d4d8",
     "fp": {
       "off": {
-        "hash": "3eb59aa8b96bc4b361a0746419bcc994a524c6ed337c8240de39dca2ecdc6697",
-        "n": 342,
+        "hash": "8a666e51715100c77cccab220c99b7443a7113d5974bfd3c34cbc2e5ebdc1298",
+        "n": 341,
         "texts": [
           "12 wpm",
           "95%",
@@ -6967,8 +6967,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "3eb59aa8b96bc4b361a0746419bcc994a524c6ed337c8240de39dca2ecdc6697",
-        "n": 342,
+        "hash": "8a666e51715100c77cccab220c99b7443a7113d5974bfd3c34cbc2e5ebdc1298",
+        "n": 341,
         "texts": [
           "12 wpm",
           "95%",
@@ -7077,7 +7077,7 @@
     "sha": "3f3501412a74ea9146f3f090fc848154361e32e73ae31ca907f712c7eb8f8a15",
     "fp": {
       "off": {
-        "hash": "9d4823a7d27327aee927c787a7dd36ae6d84180bed3b41b9814a97bd722ca6e0",
+        "hash": "d855df857f883c479d4e6135ee0d2fbce93ad7e62727c148aff2cf0a434471a7",
         "n": 61,
         "texts": [
           "21 lessons",
@@ -7100,7 +7100,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "9d4823a7d27327aee927c787a7dd36ae6d84180bed3b41b9814a97bd722ca6e0",
+        "hash": "d855df857f883c479d4e6135ee0d2fbce93ad7e62727c148aff2cf0a434471a7",
         "n": 61,
         "texts": [
           "21 lessons",
@@ -7132,7 +7132,7 @@
     "sha": "1c1d6091b1a52b13e3302e65f0d8308e6480c37bbfb89f4b03dc84a6b5219294",
     "fp": {
       "off": {
-        "hash": "c96613a92150f8a29671762ea065d641262a33f86f31f4fa94e3227ea6ffe833",
+        "hash": "174ada342ef8bd4280d3dc0cbd6e96c7d5006949e91c9d5ec13b0489d1af73d7",
         "n": 61,
         "texts": [
           "21 lessons",
@@ -7155,7 +7155,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "c96613a92150f8a29671762ea065d641262a33f86f31f4fa94e3227ea6ffe833",
+        "hash": "174ada342ef8bd4280d3dc0cbd6e96c7d5006949e91c9d5ec13b0489d1af73d7",
         "n": 61,
         "texts": [
           "21 lessons",
@@ -7183,14 +7183,14 @@
     "file": "library-computer-dark.webp",
     "width": 1536,
     "height": 875,
-    "bytes": 72556,
-    "sha": "46bc506ca4639f9eadd190504df0aa945e9adbe1b575ee0632c5ac5ca3240080",
+    "bytes": 72584,
+    "sha": "0c45af359eec8c14a921ad302896d73154055861e92860531b6e65bb6a7c2294",
     "fp": {
       "off": {
-        "hash": "d1187ae313de24d670b0b4aafe92850fddb899479083ea1bbcfa9575d7a4824e",
+        "hash": "66f0fce6c8cfd262bddc0e24626f7cd48c82e0df16f34b249bfeaa6945ca6de0",
         "n": 71,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -7206,10 +7206,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "b8b1c9f95b2328c4ef5f0d91e7cb26db66f70007ca77a73b2428778012a7e80f",
+        "hash": "cda3abe0bf71e976ccdeb0b2f7dd56987df3669c02372bcd01126daeab1a67b6",
         "n": 71,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -7231,13 +7231,13 @@
     "width": 1536,
     "height": 875,
     "bytes": 74214,
-    "sha": "25f8241762a57e007f1b360b517f010a735f03e27748bcdbbe6855af4ae31207",
+    "sha": "7d56becda81feff07f8122987faddaaa1a7a9e37e32f66bf0a817bc15320f15f",
     "fp": {
       "off": {
-        "hash": "8fd8b3f33832975c7d8c8acf997cd9eae24d7eecd27e75aeb1e64225a4ccaae2",
+        "hash": "2d04ea850e91975e933c4a6e078059a43a28222b2c2a77757f1f74d0ab3177c8",
         "n": 71,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -7253,10 +7253,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "02fa3079f0eb916690a42b4dc8e6bc66ded4cb9f8dddef2c050ac2d75764a89a",
+        "hash": "044b08a1dd9e7aaaf9dda716bd3bf5e0f172b20208ed20222477f02482461cc9",
         "n": 71,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Bartleby",
@@ -7277,14 +7277,14 @@
     "file": "library-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 56072,
-    "sha": "0b2084040fa2860665cbf88864b9d3ec3dc3864ba9dcb6f13d6bb81dabdcb139",
+    "bytes": 56134,
+    "sha": "edba1f04f000a925b09e1f48a51ab28ceea0f904fd53ce061c3050b518c09a4d",
     "fp": {
       "off": {
-        "hash": "ebe2a4504e3be130ab4daf7c193cfd11f8f7702b1823590d56dc48694def953e",
+        "hash": "d77cda4df1afb349bb35a3a6156afbfaa7eff9cafb97fa32091c0e915d3d2ecf",
         "n": 83,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -7304,10 +7304,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "ebe2a4504e3be130ab4daf7c193cfd11f8f7702b1823590d56dc48694def953e",
+        "hash": "d77cda4df1afb349bb35a3a6156afbfaa7eff9cafb97fa32091c0e915d3d2ecf",
         "n": 83,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -7332,14 +7332,14 @@
     "file": "library-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 57532,
-    "sha": "726f0b9ef18e7df09a565cfd28c99320fc2e550c5756e9a0962d6a0f2db23a11",
+    "bytes": 57576,
+    "sha": "e9a6e8c405ac1b2fafc1011ee8faa1dd74b17e42c6f5bd4951aebd767f79d522",
     "fp": {
       "off": {
-        "hash": "5cb2696e956fc1194d87364c74feb772f68c99c005620ac8b167f0f634c55edb",
+        "hash": "8b7a707389e7576a899664d7488073fe89acd1b60f3ea8d9f0a0125cb01253f3",
         "n": 83,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -7359,10 +7359,10 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "5cb2696e956fc1194d87364c74feb772f68c99c005620ac8b167f0f634c55edb",
+        "hash": "8b7a707389e7576a899664d7488073fe89acd1b60f3ea8d9f0a0125cb01253f3",
         "n": 83,
         "texts": [
-          "1,834 books",
+          "1,988 books",
           "A Christmas Carol",
           "Alice’s Adventures in Wonderland",
           "Books",
@@ -8493,7 +8493,7 @@
     "sha": "c0e4c51808ef2d22b2ceb7be5f4c851c36303e6bb37ace03328cb7595710eae4",
     "fp": {
       "off": {
-        "hash": "8173e11c680d82b971d739516a7bb0f235ce34f7f596c50386c9ff9fbb837007",
+        "hash": "693dbcd8421a428fd2a2b8965466225bb03f5015930ae0a77dd484fb88d80fb1",
         "n": 298,
         "texts": [
           "0 of 1 campaign",
@@ -8539,7 +8539,7 @@
         "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "8173e11c680d82b971d739516a7bb0f235ce34f7f596c50386c9ff9fbb837007",
+        "hash": "693dbcd8421a428fd2a2b8965466225bb03f5015930ae0a77dd484fb88d80fb1",
         "n": 298,
         "texts": [
           "0 of 1 campaign",
@@ -8594,7 +8594,7 @@
     "sha": "9e4c192f9e9bc49bcd40460cada4f20b12957f44181a2f4d35616967073b4054",
     "fp": {
       "off": {
-        "hash": "e5e7b5c8e686e337c8951624ac21b454c2923c28a5f704042b11ea79e2f74769",
+        "hash": "da12195cc651ad1003b0aa4b545dce2b7235fd04e5347b5622651755750203f2",
         "n": 298,
         "texts": [
           "0 of 1 campaign",
@@ -8640,7 +8640,7 @@
         "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1 shuffle:132c7633"
       },
       "on": {
-        "hash": "e5e7b5c8e686e337c8951624ac21b454c2923c28a5f704042b11ea79e2f74769",
+        "hash": "da12195cc651ad1003b0aa4b545dce2b7235fd04e5347b5622651755750203f2",
         "n": 298,
         "texts": [
           "0 of 1 campaign",
@@ -8695,8 +8695,8 @@
     "sha": "c330ca35dee43edf6febf30b0eb9383d3e1131685082ecc82bacdc5bc2300ee3",
     "fp": {
       "off": {
-        "hash": "2c1affc5cca8a064ebab116d1f620a47eeaa226657e0bf84a92f073af203226c",
-        "n": 411,
+        "hash": "8a41a3e298902c9de4a8626810397d5d48cb838f4cfc6e4c1d531694a017189e",
+        "n": 410,
         "texts": [
           "1,000",
           "1,619",
@@ -8762,8 +8762,8 @@
         "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countries:346749a2 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
-        "hash": "251712d1cd94083c1fa482558a1d71148ef2765ad46c63d9f9c833ccb1968343",
-        "n": 411,
+        "hash": "93b2b587e3d016c0706a154ef605223da4a38248b171e0595a2d1bc69479ef60",
+        "n": 410,
         "texts": [
           "1,000",
           "1,619",
@@ -8838,8 +8838,8 @@
     "sha": "f680979f61e2da78a887aea494658ab9ef349f88b4b75f87b35d38e21151b782",
     "fp": {
       "off": {
-        "hash": "ba82dd30b053dbb4bbfdbc9a02849cf93c976166ee2d96d8e40b0a3331e6df06",
-        "n": 411,
+        "hash": "075c6d09bbd8504e85eff89907fe097ab3039886b4b525e86b41f676c7fb44e3",
+        "n": 410,
         "texts": [
           "1,000",
           "1,619",
@@ -8905,8 +8905,8 @@
         "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countries:346749a2 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
-        "hash": "cda0551560c82a80b705eed2525c26a64ebcdfe4d7df01d18dbf21d1fdc3fc3f",
-        "n": 411,
+        "hash": "253dafa91f03becb6782557b92d5d594ac43343b6e24c5eb4ea0233dc097e533",
+        "n": 410,
         "texts": [
           "1,000",
           "1,619",
@@ -8981,8 +8981,8 @@
     "sha": "ff43327b39c4ff6c37eb876ab06daaa198ca7356f617783e22c8a2bb056858a5",
     "fp": {
       "off": {
-        "hash": "d17384c2fbfb174736ca98c9c2975c6c8fd7a5c2b4d583f2a1d10c2e3bc53e46",
-        "n": 391,
+        "hash": "cd11594a6ac9022319eb40aae08119cc310e03438dcd60b952031afb49f496a5",
+        "n": 390,
         "texts": [
           "1,000",
           "1,619",
@@ -9048,8 +9048,8 @@
         "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
-        "hash": "d17384c2fbfb174736ca98c9c2975c6c8fd7a5c2b4d583f2a1d10c2e3bc53e46",
-        "n": 391,
+        "hash": "cd11594a6ac9022319eb40aae08119cc310e03438dcd60b952031afb49f496a5",
+        "n": 390,
         "texts": [
           "1,000",
           "1,619",
@@ -9124,8 +9124,8 @@
     "sha": "c6fdc26f272d2cc56c4e581834c422653883c15c74372cda77d7949d0313295d",
     "fp": {
       "off": {
-        "hash": "ff5bf519de1cdac108ad44859a7bffbe93cd206404a8fcf4abf649448b03dfb4",
-        "n": 391,
+        "hash": "1a942e3f434894e53022d2dbbbfb7710a31154d21a1b05127f9157d04c6e3b34",
+        "n": 390,
         "texts": [
           "1,000",
           "1,619",
@@ -9191,8 +9191,8 @@
         "icons": "alphabet:8bc8fe9b binary:50221d0f blank:592ad270 capitals:ea026124 chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a correspondence:9f0b9778 countup:41c8a29c elements:49bf2cdb encyclopedia:c3e28fb6 euler:4973a387 fibonacci:588b09cc hex:1a109454 info:fd2707f1 math:6d796321 morse:57db32f4 myths:430f8e4b numbers:eb11b4ae numpad:f271cf54 pangram:a626fd24 periodic:9882e455 phi:21d0311d phonetic:75f4f101 pi:09746dbb powers:6f73a598 primes:eed008f7 proverbs:a0d6fce2 recipes:9d8b111a riddles:12411185 roman:57ad0df6 root2:ab26a80a rows:d4c9986f spelling:190ba1c0 wordchain:302a592b wordladder:b57251b2"
       },
       "on": {
-        "hash": "ff5bf519de1cdac108ad44859a7bffbe93cd206404a8fcf4abf649448b03dfb4",
-        "n": 391,
+        "hash": "1a942e3f434894e53022d2dbbbfb7710a31154d21a1b05127f9157d04c6e3b34",
+        "n": 390,
         "texts": [
           "1,000",
           "1,619",
@@ -9607,8 +9607,8 @@
     "sha": "45901c1b886d6d350564395a3ed8acb1898682e7067b5b2fd0d088463a1faf39",
     "fp": {
       "off": {
-        "hash": "4f9b884fcb18b7ee823d62362c77989bf526fc5c724d5d37c48151cbf9d52053",
-        "n": 211,
+        "hash": "b738d18eaef50dd410356477d151be32bc4c3fa37f226eb50ed6e223eb69c900",
+        "n": 210,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9626,8 +9626,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "09577f6819774cd213274ed1e8c87454a668c903cd711bd36dc71b626e861a9e",
-        "n": 211,
+        "hash": "5585c0080c59fab17400dc44b0ee6d20e15057d654f2c98c2bf3b98359562dde",
+        "n": 210,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9654,8 +9654,8 @@
     "sha": "84712c7251c46b1afada1bf78578c8b18630a02c4fdc7b55245a60bf34485798",
     "fp": {
       "off": {
-        "hash": "a8bd21fb77fa7e9967a3d09bc6bd93b187ec570bc93cbe25d98c0db403ab85cf",
-        "n": 211,
+        "hash": "5a6ffb1b27bfaccc7ab3234935b2f6edfcd52fba78db88924988e07a3c9dc247",
+        "n": 210,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9673,8 +9673,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "4bef608a312d04f3d246d4689e889394102afa8c90d0dc6a6b6226d22cae1e5d",
-        "n": 211,
+        "hash": "0e0b55bcafcd1d6abb53e553cb96fb42c145caa3ea0a352260c802807b4699e2",
+        "n": 210,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9701,8 +9701,8 @@
     "sha": "072a41137c6467b56880404569b7859bb5954c9c364002c3c45515fa6cc095c5",
     "fp": {
       "off": {
-        "hash": "6f2c02d42d1ae44e9da2aa9634784e1a17b9d9c9a693b0c204252d9334609c41",
-        "n": 137,
+        "hash": "23b2e7bb76faea42424b1b47b43544ac40f645b578cbe88090567517757327fe",
+        "n": 136,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9721,8 +9721,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "6f2c02d42d1ae44e9da2aa9634784e1a17b9d9c9a693b0c204252d9334609c41",
-        "n": 137,
+        "hash": "23b2e7bb76faea42424b1b47b43544ac40f645b578cbe88090567517757327fe",
+        "n": 136,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9750,8 +9750,8 @@
     "sha": "c19179115b6b2289680a20d39a54fadd9f6d0f72579b59d6fe35fc23d26fb810",
     "fp": {
       "off": {
-        "hash": "5cbaea7164e68ac58c72f4e258848dd33e9174b52ba4211ee43bb4c1bfb0d8c7",
-        "n": 137,
+        "hash": "abb39961b751158b6510b624253b4facdc3e4d4acd25cfd03e5a4f1c3897c747",
+        "n": 136,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9770,8 +9770,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "5cbaea7164e68ac58c72f4e258848dd33e9174b52ba4211ee43bb4c1bfb0d8c7",
-        "n": 137,
+        "hash": "abb39961b751158b6510b624253b4facdc3e4d4acd25cfd03e5a4f1c3897c747",
+        "n": 136,
         "texts": [
           "Morse code",
           "Show the word",
@@ -9901,7 +9901,7 @@
     "sha": "45053958ed96bc579f69fad0f6c561ac2a25594e40c6d0d689cf6bb8d49665e2",
     "fp": {
       "off": {
-        "hash": "40aa317a55b0875e2907e7f125d35b3b5ff7ec9183e98348335d77b733726b83",
+        "hash": "3e5798700b37eeac6e6abacdb14d0215225881eb8e8a20412129bb4e5978e6a3",
         "n": 93,
         "texts": [
           "2 min",
@@ -9929,7 +9929,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "40aa317a55b0875e2907e7f125d35b3b5ff7ec9183e98348335d77b733726b83",
+        "hash": "3e5798700b37eeac6e6abacdb14d0215225881eb8e8a20412129bb4e5978e6a3",
         "n": 93,
         "texts": [
           "2 min",
@@ -9966,7 +9966,7 @@
     "sha": "c82870e4dc99a1ceb70e5794f038a4932c9956fc7362ad4e36a73028aa8f391f",
     "fp": {
       "off": {
-        "hash": "8007e77c2e347d1faebf59cdfb9d460f8f5e38337ff4f3096c1dbbf04813eb7e",
+        "hash": "87437eff709c1b0ac413c14270af7b0b84eb19616b39f24e5124fac9c7937726",
         "n": 93,
         "texts": [
           "2 min",
@@ -9994,7 +9994,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "8007e77c2e347d1faebf59cdfb9d460f8f5e38337ff4f3096c1dbbf04813eb7e",
+        "hash": "87437eff709c1b0ac413c14270af7b0b84eb19616b39f24e5124fac9c7937726",
         "n": 93,
         "texts": [
           "2 min",
@@ -10287,8 +10287,8 @@
     "sha": "9a9caaa5604c1d3ba89605697802ee20a2e118ab01ac0f24e58c7371e7f27fc1",
     "fp": {
       "off": {
-        "hash": "280c328b786df347080ef77c68b9e98924b08325991f7cd1b3c4e7b34dc9200c",
-        "n": 695,
+        "hash": "3d4021f6581fc8237e0822c87d77a34dca4765a54c4afb1e7242e56898a84f58",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
@@ -10322,8 +10322,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "e6e3f4f781b2c37b28725eaf55630fd9dac8b8a6fd96318bb81582c82bbeba23",
-        "n": 695,
+        "hash": "ed20253919cffee9f7d30ad0d674be585dd90705f28cbd245196d7a85c93b2b1",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
@@ -10366,8 +10366,8 @@
     "sha": "66acae2c169f63a6d26f976c0d28d7560b5fbbe868039fce4adb0a32eba39d0b",
     "fp": {
       "off": {
-        "hash": "083e499de1aa923ad8a0ae2c5fd8726f3bcb7afb7e18b9e52f95de5b82d73b11",
-        "n": 695,
+        "hash": "ca98390d4d63a6ed21b88111b41915d7c5a900650494ba33f0db0197232f9dc2",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
@@ -10401,8 +10401,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "bb709651778ff304dd781776d940d9101ccfc80d8e1c3f56c5ac20969f39e34c",
-        "n": 695,
+        "hash": "1c5dfb500c0ab8934148b725f186c3d27939e5c9d06dd7f53f795f43c84ae603",
+        "n": 685,
         "texts": [
           ".",
           "2 of 7",
@@ -10445,8 +10445,8 @@
     "sha": "06398e268e2bda350f02317b52e14e674c214f273d63b713788163974ab17a3d",
     "fp": {
       "off": {
-        "hash": "5fe87ecb8f66619a8b7aa9959965274bb95e9481f6357a501456724fdfe22e00",
-        "n": 564,
+        "hash": "0ac9c3b72e5e90020a3fa7a894ea8d2d1975698e661897a5363a4e021d5f705c",
+        "n": 558,
         "texts": [
           ".",
           "2 of 7",
@@ -10476,8 +10476,8 @@
         "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "5fe87ecb8f66619a8b7aa9959965274bb95e9481f6357a501456724fdfe22e00",
-        "n": 564,
+        "hash": "0ac9c3b72e5e90020a3fa7a894ea8d2d1975698e661897a5363a4e021d5f705c",
+        "n": 558,
         "texts": [
           ".",
           "2 of 7",
@@ -10516,8 +10516,8 @@
     "sha": "0caf62daac062fa796c699a35073e203c5471dbc624d56d29cbbd14df23ec17e",
     "fp": {
       "off": {
-        "hash": "593830189c751ee85ac3f3db8c031066882ca83d26656b46ffe89b9056923f44",
-        "n": 564,
+        "hash": "e4f71e5b2c9792679a234b4dd9bfc4f7996394e696d2d5a45ec01376efa9401e",
+        "n": 558,
         "texts": [
           ".",
           "2 of 7",
@@ -10547,8 +10547,8 @@
         "icons": "drawing:2fe19ade drawing:6c125e41 eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "593830189c751ee85ac3f3db8c031066882ca83d26656b46ffe89b9056923f44",
-        "n": 564,
+        "hash": "e4f71e5b2c9792679a234b4dd9bfc4f7996394e696d2d5a45ec01376efa9401e",
+        "n": 558,
         "texts": [
           ".",
           "2 of 7",
@@ -10927,7 +10927,7 @@
     "sha": "9cc43fcadd7f6896b8df04065f5ce551667ad12ae13baf44801ead8c0420fc64",
     "fp": {
       "off": {
-        "hash": "61608b5d357b9847d68c69b2130f68f392e3469db835a00cfb936a0e0b7c76f8",
+        "hash": "43048dced6b3265e434d060a67ad02e6afbc683ffb4e7dd53647e38b1ff1a1bd",
         "n": 75,
         "texts": [
           "1 hr",
@@ -10952,7 +10952,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "61608b5d357b9847d68c69b2130f68f392e3469db835a00cfb936a0e0b7c76f8",
+        "hash": "43048dced6b3265e434d060a67ad02e6afbc683ffb4e7dd53647e38b1ff1a1bd",
         "n": 75,
         "texts": [
           "1 hr",
@@ -10986,7 +10986,7 @@
     "sha": "b18ccd5f3a0d61403cf6222450fde03c20715efd7d020fc3141c1a27a4d9d77c",
     "fp": {
       "off": {
-        "hash": "0444eec3cf5e0506652175d09ffbee5946ee1567401c6d09ee988b49a0fc6771",
+        "hash": "ba475b545ac1fcdcdf347612590d96230df2a3409d216cc0c1fd94735f9fee41",
         "n": 75,
         "texts": [
           "1 hr",
@@ -11011,7 +11011,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "0444eec3cf5e0506652175d09ffbee5946ee1567401c6d09ee988b49a0fc6771",
+        "hash": "ba475b545ac1fcdcdf347612590d96230df2a3409d216cc0c1fd94735f9fee41",
         "n": 75,
         "texts": [
           "1 hr",
@@ -11041,14 +11041,14 @@
     "file": "poetry-computer-dark.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 28192,
-    "sha": "18667c088c47d12cb51d24168ff9b86d161c3f262a43b21b08926ce08d1a4c92",
+    "bytes": 28194,
+    "sha": "e36af99f977943f87c8eafdce0d2e42924344ba55fbf356d5cf014a970943e3f",
     "fp": {
       "off": {
-        "hash": "ef03298c4b11459f674c21fb0e1b520419af06f80f4fe4f52b282304e0362f79",
+        "hash": "390f8bbf9234e015ad7367c3a849d3f4ac85332b670b08a848a53065131ae40f",
         "n": 55,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "Filters",
           "Leroy F. Jackson",
           "Library",
@@ -11064,10 +11064,10 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "da976e8d85c71ed94b1155a28a43fd8ffe6cd95f6e85e56498de0685387bba17",
+        "hash": "a39c97e6e4b2b5555be9b08cc7c109ff6a4e09609326297bfe724d5036506e99",
         "n": 55,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "Filters",
           "Leroy F. Jackson",
           "Library",
@@ -11088,14 +11088,14 @@
     "file": "poetry-computer-light.webp",
     "width": 2048,
     "height": 1166,
-    "bytes": 29206,
-    "sha": "a41e939b81ab022251ad6cbd0c8eb6a89c382b3bb1ad7c7e2eda8ef63a361c73",
+    "bytes": 29170,
+    "sha": "d810f391ca0a06d81ae306ef77ea7c77db4967bc850a6e8c66ede03c782b4c43",
     "fp": {
       "off": {
-        "hash": "aebceb90dac2324e4f0fc04bd42b0d2c1f3f5a22920f504a4700c4d11d8af85e",
+        "hash": "f8f2a5f00c3d4b12aa565afc4e49a5da543678b72daee02582900b316cd2407c",
         "n": 55,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "Filters",
           "Leroy F. Jackson",
           "Library",
@@ -11111,10 +11111,10 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "ec9e4bf98b88328b181617490e59bd4f50dc4618091eb671ed7604abeb3f102f",
+        "hash": "3a4886deced5be1c2fcd65e3da60745e6d1980852ced43a7740517eed3a34265",
         "n": 55,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "Filters",
           "Leroy F. Jackson",
           "Library",
@@ -11135,14 +11135,14 @@
     "file": "poetry-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 30690,
-    "sha": "a44119704635f142de0fa0a7701fc3dcc7a604f041cccc6e7cd233a7f96d7652",
+    "bytes": 30648,
+    "sha": "b5980c54508166ece126328dfb4dc8993862d5b6e21d884e79ece30e39bfb7a2",
     "fp": {
       "off": {
-        "hash": "40989148f851d977eb2263e990bdbb36671dbe68df4fa38993817c0c117bb97e",
+        "hash": "4e13c30e8244a54e2a0224ab9b908bd63aa8f9562cfa7c0940e3774f09569561",
         "n": 74,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "4 min",
           "Filters",
           "Hope is the thing with feathers",
@@ -11166,10 +11166,10 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "40989148f851d977eb2263e990bdbb36671dbe68df4fa38993817c0c117bb97e",
+        "hash": "4e13c30e8244a54e2a0224ab9b908bd63aa8f9562cfa7c0940e3774f09569561",
         "n": 74,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "4 min",
           "Filters",
           "Hope is the thing with feathers",
@@ -11198,14 +11198,14 @@
     "file": "poetry-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 31890,
-    "sha": "84b83ee2bf71ec568b4e4fc62fd5693b1b33d5b562ea9f7c56f8ee227666dda4",
+    "bytes": 31832,
+    "sha": "156b084c73c0cfff4ce77af564004695e285637ca5e2e7da0eead1fb3ee386d8",
     "fp": {
       "off": {
-        "hash": "325cb0edb951209500d144283589e26c6b2d68355bc658af36cfec83026933da",
+        "hash": "2ec820fb3dad4dd23a7cd065b3df25eb2072957c88f831f3f4b0363ae6cda835",
         "n": 74,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "4 min",
           "Filters",
           "Hope is the thing with feathers",
@@ -11229,10 +11229,10 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "325cb0edb951209500d144283589e26c6b2d68355bc658af36cfec83026933da",
+        "hash": "2ec820fb3dad4dd23a7cd065b3df25eb2072957c88f831f3f4b0363ae6cda835",
         "n": 74,
         "texts": [
-          "25,098 poems",
+          "25,259 poems",
           "4 min",
           "Filters",
           "Hope is the thing with feathers",
@@ -11625,7 +11625,7 @@
     "sha": "a5ccc77dade48d550613871349ca40d0df22e262f72fd60265d3673689172670",
     "fp": {
       "off": {
-        "hash": "ce1a45469b6120afd6de0371526ebc343782a84756d78c67dcfea3db09fba6ed",
+        "hash": "3a55d7c3042d2cae5982c2db173e1e59970b8d2687e7a43632d8c824ab6e74d1",
         "n": 55,
         "texts": [
           "8,020 quotes",
@@ -11645,7 +11645,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "a54a4efa51a1bb4fc05f65b0d16189a9d548e146440e7221c3ff2a8b5be3a95f",
+        "hash": "0a05d3cbbdd0ff1151b46c03d5ae4ab8ea4ea755a75d5fd222e59b6c4f0be577",
         "n": 55,
         "texts": [
           "8,020 quotes",
@@ -11674,7 +11674,7 @@
     "sha": "1202c821317739141a142e69a07ace5edbc94f7f0e33a7a98b1e79fd27324400",
     "fp": {
       "off": {
-        "hash": "9437003c28ec2e032800f440c55439842593258e43fea27d774f72eb4842701b",
+        "hash": "0ea5f610682ae114a9dc07a5a27f9b79825e2aa6ce2e62d0ad77f5e1ab64e15c",
         "n": 55,
         "texts": [
           "8,020 quotes",
@@ -11694,7 +11694,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "9a726ec327fe2dcb1681c129339d89bd4f6760148ed950717693a78a3e7d5023",
+        "hash": "7983f87eddb75f8ffe378bd95f1b1e4fe1169c2f4de7c027bc0ff963e1f70035",
         "n": 55,
         "texts": [
           "8,020 quotes",
@@ -11723,7 +11723,7 @@
     "sha": "d93d253ee78e19e4a1f4c7b950c149ecfe5281985858057c5c19941a1937f2c8",
     "fp": {
       "off": {
-        "hash": "9442258c91839c33a98b2939754a0436377107ee8ccfc9782fbbd9ddd11cd612",
+        "hash": "8f630f8d5ff7759e754d6bfbe3eb059281e8651d06de38aefbcb97104af5b8d7",
         "n": 50,
         "texts": [
           "8,020 quotes",
@@ -11743,7 +11743,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "9442258c91839c33a98b2939754a0436377107ee8ccfc9782fbbd9ddd11cd612",
+        "hash": "8f630f8d5ff7759e754d6bfbe3eb059281e8651d06de38aefbcb97104af5b8d7",
         "n": 50,
         "texts": [
           "8,020 quotes",
@@ -11772,7 +11772,7 @@
     "sha": "da49979d2a417a0261acfa0ca27a948da87951fd0d01d818fef095f18076d02e",
     "fp": {
       "off": {
-        "hash": "2cfb6547677fc71f926057a215710f8657323c42e41f2a4971eec71d6410e403",
+        "hash": "c7f15895abdea933e675a5266434e53d8b3f84d5b7a8768caab17b21a5ed4b3a",
         "n": 50,
         "texts": [
           "8,020 quotes",
@@ -11792,7 +11792,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "2cfb6547677fc71f926057a215710f8657323c42e41f2a4971eec71d6410e403",
+        "hash": "c7f15895abdea933e675a5266434e53d8b3f84d5b7a8768caab17b21a5ed4b3a",
         "n": 50,
         "texts": [
           "8,020 quotes",
@@ -11900,8 +11900,8 @@
     "file": "race-of-two-computer-light.webp",
     "width": 2000,
     "height": 1104,
-    "bytes": 64208,
-    "sha": "946cbc2ec75ad662c1a155857711ae03dbfeb4e2eaf93386b59b8acc9a94c3dd",
+    "bytes": 64052,
+    "sha": "c36723e75471478aa910620e0004a7c908abbe8587b2bb5f67d2911e8871e642",
     "fp": {
       "off": {
         "hash": "f714157d1184ee830123ab4e576b9e7407581ba7c9eeeec0895b0a6898005a06",
@@ -11941,7 +11941,7 @@
         "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "f714157d1184ee830123ab4e576b9e7407581ba7c9eeeec0895b0a6898005a06",
+        "hash": "74b79fad19036540876440bf69cc71dd10eac7da09744decafe5f7861acf54d9",
         "n": 100,
         "texts": [
           "A",
@@ -11977,7 +11977,12 @@
         ],
         "icons": "arrow-left-right:74f042ee chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
       }
-    }
+    },
+    "onFile": "race-of-two-computer-light-on.webp",
+    "onWidth": 2000,
+    "onHeight": 1104,
+    "onBytes": 63964,
+    "onSha": "2db82cb633bcb62c0a144619195f128a064af8b20ecce25535c7c6f13ff74dfd"
   },
   "race-of-two-phone-dark": {
     "file": "race-of-two-phone-dark.webp",
@@ -12010,11 +12015,11 @@
     "file": "race-of-two-phone-light.webp",
     "width": 748,
     "height": 1250,
-    "bytes": 40378,
-    "sha": "221b6729eb639f7e52a499f4a6cd9c8c063f2bceaef7636b11215f97149ac036",
+    "bytes": 40420,
+    "sha": "0589eacb1854071fd4fdb9eb2d73dfed5ef71ab9f10448bf17a38cbbbe1a0427",
     "fp": {
       "off": {
-        "hash": "af50aa0d64463a557c4ad2c2344a88e4baaceb0d2b5088569fbe4173eec7c042",
+        "hash": "61e1e1c248a5874bfa076844c00b921bcbaf9a00d004451feb305f32d0249d83",
         "n": 59,
         "texts": [
           "A race of two",
@@ -12031,7 +12036,12 @@
         ],
         "icons": "chevron-left:bdd5d53b info:fd2707f1 volume-2:06e769e9"
       }
-    }
+    },
+    "onFile": "race-of-two-phone-light-on.webp",
+    "onWidth": 748,
+    "onHeight": 1250,
+    "onBytes": 40454,
+    "onSha": "f1b310524cc4de85edfbaebe52533e522f1abf6321a5e0c797de7a65175428b9"
   },
   "ranks-computer-dark": {
     "file": "ranks-computer-dark.webp",
@@ -12187,7 +12197,7 @@
     "sha": "404f64dbc5cdaa0422b5ccb37c9f55f48cec525339217fd7dcefd5a016cce306",
     "fp": {
       "off": {
-        "hash": "44ecd8efacea1597d1bc1d36d97eb0f1965276433af2fb0a8e39346b9082d0aa",
+        "hash": "7f211a7fd0a80f152a97729fe777fedcc1f5af4fef7fbb551957b223cdd28863",
         "n": 138,
         "texts": [
           ", level 1",
@@ -12228,7 +12238,7 @@
         "icons": "chevron-left:bdd5d53b drawing:60550219 drawing:698fc01c drawing:c8041c7b drawing:c91a5be0 drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       },
       "on": {
-        "hash": "44ecd8efacea1597d1bc1d36d97eb0f1965276433af2fb0a8e39346b9082d0aa",
+        "hash": "7f211a7fd0a80f152a97729fe777fedcc1f5af4fef7fbb551957b223cdd28863",
         "n": 138,
         "texts": [
           ", level 1",
@@ -12278,7 +12288,7 @@
     "sha": "79bc769e148ceebefaf6d442b4e527ebeadc773b427295751f2b18826177d322",
     "fp": {
       "off": {
-        "hash": "962e4fe0fe5bc0c41ecb25bfb0ec76c09c2ca06a7e9123035d64fe14aecb217a",
+        "hash": "5413f7fcf7272f96f71715ebfd38ae0e66222b6e7cf765a3e27cfa99b387fd80",
         "n": 138,
         "texts": [
           ", level 1",
@@ -12319,7 +12329,7 @@
         "icons": "chevron-left:bdd5d53b drawing:60550219 drawing:698fc01c drawing:c8041c7b drawing:c91a5be0 drawing:ca4c118d drawing:d9dd11e5 drawing:dcc75d3d drawing:f34dd0b4 drawing:fef3cb92 info:fd2707f1"
       },
       "on": {
-        "hash": "962e4fe0fe5bc0c41ecb25bfb0ec76c09c2ca06a7e9123035d64fe14aecb217a",
+        "hash": "5413f7fcf7272f96f71715ebfd38ae0e66222b6e7cf765a3e27cfa99b387fd80",
         "n": 138,
         "texts": [
           ", level 1",
@@ -12557,7 +12567,7 @@
     "sha": "deae8fab20036a879f9448807202ad3adf296ee0ff739ebe5d4446a5bb36a311",
     "fp": {
       "off": {
-        "hash": "626479df6a83cd854990b9cb14627f98495505f38f87bd0de9476bbbeca7aa9b",
+        "hash": "4a0f5a33cee50243a74d0342bf9af7c0a211fe7d107a2028012dbad42795c5e9",
         "n": 62,
         "texts": [
           "964 rhymes",
@@ -12583,7 +12593,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "626479df6a83cd854990b9cb14627f98495505f38f87bd0de9476bbbeca7aa9b",
+        "hash": "4a0f5a33cee50243a74d0342bf9af7c0a211fe7d107a2028012dbad42795c5e9",
         "n": 62,
         "texts": [
           "964 rhymes",
@@ -12618,7 +12628,7 @@
     "sha": "22dbd430530a0b991109d0804d2ab3b9b5b8354f500cc2469029e0e1ed83ecfe",
     "fp": {
       "off": {
-        "hash": "fd783cb5382ff8a5aa211f14bfb1733d423bdbaf9e4e7e2aec11ba7501bb0022",
+        "hash": "1e547a3578a5313df5395c9b46af450f234bf164c08b1d734173e3cb362fc268",
         "n": 62,
         "texts": [
           "964 rhymes",
@@ -12644,7 +12654,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "fd783cb5382ff8a5aa211f14bfb1733d423bdbaf9e4e7e2aec11ba7501bb0022",
+        "hash": "1e547a3578a5313df5395c9b46af450f234bf164c08b1d734173e3cb362fc268",
         "n": 62,
         "texts": [
           "964 rhymes",
@@ -12679,8 +12689,8 @@
     "sha": "328d70c0bb83a2dc95ee9089e20e48f896fba9bcd0a14943d6d6763c3b5ed062",
     "fp": {
       "off": {
-        "hash": "ee95557e752c234f046c44b0a788b380826f1a8639d91c7003729ae3e635fff0",
-        "n": 100,
+        "hash": "d789017f95e288a63c99d86ebe962d1df744d1cd1763acd055a6a7ac23618efc",
+        "n": 99,
         "texts": [
           "-",
           "A riddle, a riddle, as I suppose, A hund",
@@ -12700,8 +12710,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "21a0c847f50f60ab89d245ba40d9e8ae710a608df0db979c85ddca7464f4b7b0",
-        "n": 100,
+        "hash": "81111aaec711f5beb9ecf0f263657208eaeecfc52b7f058b241a1812c797f10f",
+        "n": 99,
         "texts": [
           "-",
           "A riddle, a riddle, as I suppose, A hund",
@@ -12730,8 +12740,8 @@
     "sha": "9c70275fea60746f4023f001b7f63b308acfb849e9d3bc1c1e4365887f9352f2",
     "fp": {
       "off": {
-        "hash": "55a982ec8e2224d95f7fa958c3720b8e36c9dc1fb210dfac76a4f2fb0ae34260",
-        "n": 100,
+        "hash": "f6a229e872f0650807325df0bbe529125802e74ac4ec791559162cc06e5df9d0",
+        "n": 99,
         "texts": [
           "-",
           "A riddle, a riddle, as I suppose, A hund",
@@ -12751,8 +12761,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "8888050e22925c3b12b2512a308117bd7ad733263d968348143026266466c837",
-        "n": 100,
+        "hash": "00ccd36532ccd7432d229ed2dfc8138e29b08bba7dcd268012484c1e10ad3866",
+        "n": 99,
         "texts": [
           "-",
           "A riddle, a riddle, as I suppose, A hund",
@@ -12781,8 +12791,8 @@
     "sha": "ef13a191d99b251437051ed9ee0aa05346f91bd8206306c446df2654338a82b9",
     "fp": {
       "off": {
-        "hash": "69ce7935a6930c8120e1de20c6c7061d7d07b6347cc69e75e3582289f25b3daa",
-        "n": 37,
+        "hash": "78e67c899f4828f55e7853e17ea84d50fad8350f58a32e45ae209f8ee2b22fe8",
+        "n": 36,
         "texts": [
           "-",
           "A riddle",
@@ -12804,8 +12814,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "69ce7935a6930c8120e1de20c6c7061d7d07b6347cc69e75e3582289f25b3daa",
-        "n": 37,
+        "hash": "78e67c899f4828f55e7853e17ea84d50fad8350f58a32e45ae209f8ee2b22fe8",
+        "n": 36,
         "texts": [
           "-",
           "A riddle",
@@ -12836,8 +12846,8 @@
     "sha": "a1a52d861811fbc657375036334e9ac7bd398a305e664325c41e804ee183530a",
     "fp": {
       "off": {
-        "hash": "95c4cec8ca7ee6fa17297c75739c21e60ae5c3292d2bf6757eda1636fea795bf",
-        "n": 37,
+        "hash": "cd64b8871c04a8ca331409e20afe67f15d4b89dd0eacede425d788d441884385",
+        "n": 36,
         "texts": [
           "-",
           "A riddle",
@@ -12859,8 +12869,8 @@
         "icons": ""
       },
       "on": {
-        "hash": "95c4cec8ca7ee6fa17297c75739c21e60ae5c3292d2bf6757eda1636fea795bf",
-        "n": 37,
+        "hash": "cd64b8871c04a8ca331409e20afe67f15d4b89dd0eacede425d788d441884385",
+        "n": 36,
         "texts": [
           "-",
           "A riddle",
@@ -13169,7 +13179,7 @@
     "sha": "aa0600e49f4b9b34f4d0fd5ac3ae72ab45223e7080b640db7d366c2544976396",
     "fp": {
       "off": {
-        "hash": "3455892b42b440c7c32b76e87823eef4941414de6be10642103ae9c29bf2b185",
+        "hash": "4e4828ee33c29918956090a6fab0cfb2dd5fb028e2b554f6a5234a4edb526014",
         "n": 42,
         "texts": [
           "245 lines",
@@ -13186,7 +13196,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "3455892b42b440c7c32b76e87823eef4941414de6be10642103ae9c29bf2b185",
+        "hash": "4e4828ee33c29918956090a6fab0cfb2dd5fb028e2b554f6a5234a4edb526014",
         "n": 42,
         "texts": [
           "245 lines",
@@ -13212,7 +13222,7 @@
     "sha": "dd3cf057a5ffebf705c516a0118883a3b15f6b85108d7e1da65714499d49c2f0",
     "fp": {
       "off": {
-        "hash": "3b2d2977a081b6b761b74f11c64d4296bd5aa004374e9382f3ab9cb38f82e298",
+        "hash": "9751fa82b846d5af365a56045836655123e6220b466ce23848041cebe2d02aef",
         "n": 42,
         "texts": [
           "245 lines",
@@ -13229,7 +13239,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "3b2d2977a081b6b761b74f11c64d4296bd5aa004374e9382f3ab9cb38f82e298",
+        "hash": "9751fa82b846d5af365a56045836655123e6220b466ce23848041cebe2d02aef",
         "n": 42,
         "texts": [
           "245 lines",
@@ -13255,8 +13265,8 @@
     "sha": "bc8ec79198a33eb95ac1eff121c87c57d6e3c2ad289ab3527e7f74257ceb8494",
     "fp": {
       "off": {
-        "hash": "667834a5bb5f1a45318a200310587d0a80e599576f2fe0b8181ef9f7e50add38",
-        "n": 48,
+        "hash": "97d003654a2321292962c6c3d9d0bf60b52cad1b59a49b64ff40a585542ced99",
+        "n": 47,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13278,8 +13288,8 @@
         "icons": "ellipsis:28d790bf"
       },
       "on": {
-        "hash": "4836f4a756924e317ff45ed61530f21e2cd7d68abb6b7549ae58e8b3e87484d4",
-        "n": 48,
+        "hash": "842411a1dab2f21da394f2c243605b8af9bf205ac476c8cb0c265a5a78a51de1",
+        "n": 47,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13310,8 +13320,8 @@
     "sha": "e49a966d46c633144b22d8684f9c379c13a186c88b01ec701842e30e7277cab4",
     "fp": {
       "off": {
-        "hash": "2be3f6971176d388e7394f2890a27f643e228db98dd3c272c17c039453e1707d",
-        "n": 48,
+        "hash": "63c19dc94e44eefce45b5aa67ec0ea339edc6c08060f1be1ef661dd0d7e0b4c9",
+        "n": 47,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13333,8 +13343,8 @@
         "icons": "ellipsis:28d790bf"
       },
       "on": {
-        "hash": "7c9c6a88ab5e358f185d967767cac32fb6e61ae29ed8db87209bbe80e9873d15",
-        "n": 48,
+        "hash": "db554be13a7742c1bea3dd5a9f274c74b9496b545054ccbd76ce69b75a4fe4ff",
+        "n": 47,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13365,8 +13375,8 @@
     "sha": "31f102f60059e22e80ad98dd3d292a6917b18f4fc79600c9a30244883e064a45",
     "fp": {
       "off": {
-        "hash": "4d7875a65b7d113ae93176b1c1fe60f8ca48a1a49a4de17bc663d4d3a9524022",
-        "n": 38,
+        "hash": "61953ed8604a56eb3e8a0c12773eec2e97133814401daa14fa7c1ffb8766b717",
+        "n": 37,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13388,8 +13398,8 @@
         "icons": "ellipsis:28d790bf"
       },
       "on": {
-        "hash": "4d7875a65b7d113ae93176b1c1fe60f8ca48a1a49a4de17bc663d4d3a9524022",
-        "n": 38,
+        "hash": "61953ed8604a56eb3e8a0c12773eec2e97133814401daa14fa7c1ffb8766b717",
+        "n": 37,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13420,8 +13430,8 @@
     "sha": "15d1d7a3890dc308509bcfb076b061370f36a441b082dee425ce1f1b3bc9044c",
     "fp": {
       "off": {
-        "hash": "d1196264ab292e4a486368c85b8e74e7a9f7212d41c496e1c3a0522b4b44575f",
-        "n": 38,
+        "hash": "56389752c39002ebc4fd662fd235f7f17942c14ca7fbc989de302ef5cfc8a06b",
+        "n": 37,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13443,8 +13453,8 @@
         "icons": "ellipsis:28d790bf"
       },
       "on": {
-        "hash": "d1196264ab292e4a486368c85b8e74e7a9f7212d41c496e1c3a0522b4b44575f",
-        "n": 38,
+        "hash": "56389752c39002ebc4fd662fd235f7f17942c14ca7fbc989de302ef5cfc8a06b",
+        "n": 37,
         "texts": [
           "155 keystrokes, 5 of them wrong.",
           "5",
@@ -13593,12 +13603,12 @@
     "file": "shelves-phone-dark.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 25136,
-    "sha": "b8b32595740f4c351561574fd42d6a76e18bf011e5873fac9117a3dc38dd39cb",
+    "bytes": 25206,
+    "sha": "513abbc1aa7e56a744b4e616d847b12b135039b21fe484b25c40d9768fb3c854",
     "fp": {
       "off": {
-        "hash": "a77d2c2f4781767793e9aae30d79c418ee443b8d488ddc8f4932c3298201ecab",
-        "n": 96,
+        "hash": "78fec37ae373710f0b10f4776ef38fa23d4e42a22e4205b8b7e5fcce99578b98",
+        "n": 95,
         "texts": [
           "110",
           "142",
@@ -13609,7 +13619,7 @@
           "36",
           "70",
           "87",
-          "96",
+          "99",
           "Adventure",
           "By length",
           "By period",
@@ -13628,8 +13638,8 @@
         "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "a77d2c2f4781767793e9aae30d79c418ee443b8d488ddc8f4932c3298201ecab",
-        "n": 96,
+        "hash": "78fec37ae373710f0b10f4776ef38fa23d4e42a22e4205b8b7e5fcce99578b98",
+        "n": 95,
         "texts": [
           "110",
           "142",
@@ -13640,7 +13650,7 @@
           "36",
           "70",
           "87",
-          "96",
+          "99",
           "Adventure",
           "By length",
           "By period",
@@ -13664,12 +13674,12 @@
     "file": "shelves-phone-light.webp",
     "width": 780,
     "height": 1574,
-    "bytes": 25812,
-    "sha": "116337ca30b0d9e43382479b6cdfca32586b1c0808429aaf1804650853d97c8b",
+    "bytes": 25800,
+    "sha": "08d8af32486c3310603c04cf70df18ea6a4ceaf095bdab562700bf2de898333b",
     "fp": {
       "off": {
-        "hash": "fcd3387c5901d30188df264d8365eee4e7d0d07c1fdcfc93af4b63d778e9ded9",
-        "n": 96,
+        "hash": "4a3f6b6afb62f0a4b1eeba95d5eee00cfab183c4bb82049bc94be9230c133d47",
+        "n": 95,
         "texts": [
           "110",
           "142",
@@ -13680,7 +13690,7 @@
           "36",
           "70",
           "87",
-          "96",
+          "99",
           "Adventure",
           "By length",
           "By period",
@@ -13699,8 +13709,8 @@
         "icons": "chevron-left:bdd5d53b chevron-right:8668fd9a info:fd2707f1"
       },
       "on": {
-        "hash": "fcd3387c5901d30188df264d8365eee4e7d0d07c1fdcfc93af4b63d778e9ded9",
-        "n": 96,
+        "hash": "4a3f6b6afb62f0a4b1eeba95d5eee00cfab183c4bb82049bc94be9230c133d47",
+        "n": 95,
         "texts": [
           "110",
           "142",
@@ -13711,7 +13721,7 @@
           "36",
           "70",
           "87",
-          "96",
+          "99",
           "Adventure",
           "By length",
           "By period",
@@ -13739,8 +13749,8 @@
     "sha": "f6f8d25bd961ce352cdb35835ed9f2c236b6c4fd98a2d01508ceb7c5d0efe6c9",
     "fp": {
       "on": {
-        "hash": "843b7268e550c1f54db4d91d90b03f8587144ad2a5d5a62438da1b19934e8cbe",
-        "n": 49,
+        "hash": "c87dc2d96289281bcfe949791f28b8a18e6221937c7a760b061c24c235356406",
+        "n": 48,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -13766,8 +13776,8 @@
     "sha": "a69849f83ac1d38641c50a7eede7a1fc455d1c0c67795fcc4d1d73ba7bf00ef7",
     "fp": {
       "on": {
-        "hash": "e697ccd8a868eea24aee0f05b7c00491ffbe250ef9a12d371ee87bcbba9ee19e",
-        "n": 49,
+        "hash": "813077dac03bd22ab7e9ea0fa76809ae83ed2aaa377992144a046c79bdf245a6",
+        "n": 48,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -13793,8 +13803,8 @@
     "sha": "c2c39431b41fdae44ab5858664d86c31ec428c62ca76c45dca02e03f8d5d40e7",
     "fp": {
       "on": {
-        "hash": "04d514b5d8cf31d20f70c7ecac85378a638ba425c7a358d026f5fa505efad5ba",
-        "n": 39,
+        "hash": "786dd01c049e8d6b2bda1344633ae7fdf9dc5a5afd270846ce2204bddbafe7c9",
+        "n": 38,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -13820,8 +13830,8 @@
     "sha": "25db873b0e9a652d412c017358f033b1f0de68cb300fe031756256e5ccefa0a3",
     "fp": {
       "on": {
-        "hash": "abf52a3774b2f020d9bf76d52d27666e388390660162814f15343847d6288da3",
-        "n": 39,
+        "hash": "7854290deb26af8551d91244a161fe2a02f7c3c30e417d686a236322eb658fec",
+        "n": 38,
         "texts": [
           "Account",
           "Before you make an account: are you 13 o",
@@ -13945,7 +13955,7 @@
     "sha": "6596ee74da047eaca4c23b9bee464a9b77aca729108dabf1ace340e4c5427b20",
     "fp": {
       "off": {
-        "hash": "d4b8a70266801e9ac0eb89f9499e1ca81e78877895a7cd2e3e8d1d860d66ebe7",
+        "hash": "319c23365a99bccc2d1fef6742cafe7f5c615ca9e8eaf8e193d36f8ca1a5bee0",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -13968,7 +13978,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "d4b8a70266801e9ac0eb89f9499e1ca81e78877895a7cd2e3e8d1d860d66ebe7",
+        "hash": "319c23365a99bccc2d1fef6742cafe7f5c615ca9e8eaf8e193d36f8ca1a5bee0",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -14000,7 +14010,7 @@
     "sha": "d565dbe8968ad2df8fdc16e2785f3896f7408f0b3e41228230bd5e75b4625ad4",
     "fp": {
       "off": {
-        "hash": "d612eda32d1b5aa5bc3d940e5fcbfe3121082e25380fb141a95b0899dee1930c",
+        "hash": "c255333f028279bbcc27b5ac3c6193317d2811b3bb361e27290bbbf370ea81e9",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -14023,7 +14033,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 shuffle:132c7633 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "d612eda32d1b5aa5bc3d940e5fcbfe3121082e25380fb141a95b0899dee1930c",
+        "hash": "c255333f028279bbcc27b5ac3c6193317d2811b3bb361e27290bbbf370ea81e9",
         "n": 57,
         "texts": [
           "1,054 songs",
@@ -14161,7 +14171,7 @@
     "sha": "6e30216fab3d83831658898e1f788c5645a249241885834c90735de69120e6c1",
     "fp": {
       "off": {
-        "hash": "02df085bc17fc4af579c5008babedbe3792194bf9d978b773fd7990f4193baf4",
+        "hash": "be0ff56ee10b8be9481a1566639b7f1bba2c376b1ae5d35f25fcb74fedd5a781",
         "n": 64,
         "texts": [
           "1 hr",
@@ -14190,7 +14200,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "02df085bc17fc4af579c5008babedbe3792194bf9d978b773fd7990f4193baf4",
+        "hash": "be0ff56ee10b8be9481a1566639b7f1bba2c376b1ae5d35f25fcb74fedd5a781",
         "n": 64,
         "texts": [
           "1 hr",
@@ -14228,7 +14238,7 @@
     "sha": "15556042efa207a0f1f595820228d0322e7ea2ab9b9c11ff1a0858972e9c5284",
     "fp": {
       "off": {
-        "hash": "0dee2220fa4a06104cb26bb7596699e1e380cfbb51f63edab727e354538e562f",
+        "hash": "fce42364755dc415f19a959881db5e62b32daf5a7ef614747e62204020e204ce",
         "n": 64,
         "texts": [
           "1 hr",
@@ -14257,7 +14267,7 @@
         "icons": "book-open-text:34af8cb1 chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "0dee2220fa4a06104cb26bb7596699e1e380cfbb51f63edab727e354538e562f",
+        "hash": "fce42364755dc415f19a959881db5e62b32daf5a7ef614747e62204020e204ce",
         "n": 64,
         "texts": [
           "1 hr",
@@ -14889,7 +14899,7 @@
     "sha": "c401959d63149b4e886613b15c535d4a31d3ad97c2f29349031656c0213d2c44",
     "fp": {
       "off": {
-        "hash": "f0c4581f9091093c2210c150f478cfddc979516d17dfd9fac0ffb08009115ea2",
+        "hash": "63722bfeebab4947553835bf1556f060b209b8998641e0df97ef285236331fc7",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -14921,7 +14931,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "f0c4581f9091093c2210c150f478cfddc979516d17dfd9fac0ffb08009115ea2",
+        "hash": "63722bfeebab4947553835bf1556f060b209b8998641e0df97ef285236331fc7",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -14962,7 +14972,7 @@
     "sha": "0bbcfc100c687ac1ca0dbb6046d2bf4eb66689d9249d121bd07296ac77650584",
     "fp": {
       "off": {
-        "hash": "21c126c38a68485778f6356b9097f5dea6bf1806031499d71f29c7e80e478aa3",
+        "hash": "95dc391662479e80f542d2f81fef794fdc9c5dc24e4cc806e587759b656a05c1",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -14994,7 +15004,7 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "21c126c38a68485778f6356b9097f5dea6bf1806031499d71f29c7e80e478aa3",
+        "hash": "95dc391662479e80f542d2f81fef794fdc9c5dc24e4cc806e587759b656a05c1",
         "n": 85,
         "texts": [
           "2.5 hr",
@@ -15035,8 +15045,8 @@
     "sha": "ba880b40510c2b327a4dfa7ebeef2cca32a91a446ef9b32e403b8c3332afae45",
     "fp": {
       "off": {
-        "hash": "df03b6b7a1d78d0de3b3c1bf9fd010f88580254a2c47120b5203e7f349cb9921",
-        "n": 514,
+        "hash": "1003dee1b0859974d800ead393a93352559361c975fa0d3d899dcaafe5f4f457",
+        "n": 504,
         "texts": [
           "'",
           ".",
@@ -15092,8 +15102,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "69b7873050b2a7b3e710ffe70659212381fc6e34cc9d496354464cedb88f18c7",
-        "n": 514,
+        "hash": "b1246e25f3cdf13577309242e01510029851b36ecd0563a46acacb8884b444dc",
+        "n": 504,
         "texts": [
           "'",
           ".",
@@ -15158,8 +15168,8 @@
     "sha": "da78226a4d559717d5ea1ecb7c57eafed12a602ccd910736b56d88565f4bcb0c",
     "fp": {
       "off": {
-        "hash": "4c1fbc0e17993b18de1722f9b5e369aa07257362b5df272da55d36d02203ddf4",
-        "n": 514,
+        "hash": "3c4bd6d0bef20baf4c81bcea7001fff54680033cf7558fad3fad05c4a4a1d901",
+        "n": 504,
         "texts": [
           "'",
           ".",
@@ -15215,8 +15225,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "16ffe6368a695819d277930f27d72b180c6ed7c3162ac8c308e3fd5dc2289921",
-        "n": 514,
+        "hash": "7221865b694a5c5766012c21bf7dcb71e9f7f3590a4a804c80b310ea472219cf",
+        "n": 504,
         "texts": [
           "'",
           ".",
@@ -15281,8 +15291,8 @@
     "sha": "1b386f0e9b8c2ad20851796a147d1d573768cd1f7cccbebe1de5e9cc42fb9a1e",
     "fp": {
       "off": {
-        "hash": "7c0ce8e8a5924070a6d23a42d3eada97c46003179813bea0d5472928def9b9ed",
-        "n": 388,
+        "hash": "49d1b7dd1897f46a8e27bd8c435ee4ab5c531e674841be38ed35defe3274f9f0",
+        "n": 382,
         "texts": [
           "'",
           ".",
@@ -15334,8 +15344,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "7c0ce8e8a5924070a6d23a42d3eada97c46003179813bea0d5472928def9b9ed",
-        "n": 388,
+        "hash": "49d1b7dd1897f46a8e27bd8c435ee4ab5c531e674841be38ed35defe3274f9f0",
+        "n": 382,
         "texts": [
           "'",
           ".",
@@ -15396,8 +15406,8 @@
     "sha": "c0771722f2a4dd828fe51ecd4ed7d0a129329309e4e79fe4604040affb9cdec5",
     "fp": {
       "off": {
-        "hash": "fcbd1a19bf496a5e4d4bcff97c40c7ae8c1f5deaaec11c4d0d3625fd75d64b11",
-        "n": 388,
+        "hash": "706e19a4cf909ac1091fbac2a4a83defcb1044366357fb67b54cafe96cee0a92",
+        "n": 382,
         "texts": [
           "'",
           ".",
@@ -15449,8 +15459,8 @@
         "icons": "eye:0b95891f info:fd2707f1 volume-2:06e769e9 x:67ae3c08"
       },
       "on": {
-        "hash": "fcbd1a19bf496a5e4d4bcff97c40c7ae8c1f5deaaec11c4d0d3625fd75d64b11",
-        "n": 388,
+        "hash": "706e19a4cf909ac1091fbac2a4a83defcb1044366357fb67b54cafe96cee0a92",
+        "n": 382,
         "texts": [
           "'",
           ".",
@@ -16175,11 +16185,11 @@
     "file": "tour-computer-dark.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 68016,
-    "sha": "8ab93a5bc46f4db4ddc03fc8fae5f98d8cc115d360e702d0575e04d1cfa865db",
+    "bytes": 64028,
+    "sha": "e29a2aed22dbb373f45de57005c94c8cfcc56af30f80470d3ddf499c00b64e31",
     "fp": {
       "off": {
-        "hash": "c9caad8349a50374fd740f59627b26b33e931cc1cc181f45899e95f6a2a10987",
+        "hash": "92a660c7b169805f02eb27796542259dfb82b11d133e383f1fe838036fe7696b",
         "n": 630,
         "texts": [
           "/",
@@ -16194,6 +16204,7 @@
           "Enter",
           "Esc",
           "GuerillaType",
+          "It starts with your first key. Tab, then",
           "Learn",
           "Leave",
           "Library",
@@ -16210,7 +16221,6 @@
           "Step 1 of 7",
           "Tab",
           "The typing test",
-          "This is the test, ready to type. It star",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16243,7 +16253,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
-        "hash": "e78dc2ea9e322a96b5cd6e1fc1d7ec8360789b1d1ab07ad4aff1fdcc44ce63fa",
+        "hash": "43784eaeae305fd69f088748466d6a35c884546ea9c0bd1934d723459a1abf5d",
         "n": 630,
         "texts": [
           "/",
@@ -16259,6 +16269,7 @@
           "Enter",
           "Esc",
           "GuerillaType",
+          "It starts with your first key. Tab, then",
           "Learn",
           "Leave",
           "Library",
@@ -16274,7 +16285,6 @@
           "Step 1 of 8",
           "Tab",
           "The typing test",
-          "This is the test, ready to type. It star",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16310,18 +16320,18 @@
     "onFile": "tour-computer-dark-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 68514,
-    "onSha": "70b6d400ccd4c8f69aff8818cc1ed5050a41a8132e5025c8382865e2156418b8"
+    "onBytes": 64510,
+    "onSha": "9ec6c264c16170957491dbe97ebc3f00f58e4490749d35f19840278f47b48790"
   },
   "tour-computer-light": {
     "file": "tour-computer-light.webp",
     "width": 2048,
     "height": 1280,
-    "bytes": 69592,
-    "sha": "01f9450ccd04f3a1ef02b1ec320ae6a65402042b6fff46960660cee2ada22c49",
+    "bytes": 66380,
+    "sha": "2d4c192d2f2c7c5df61164cc784fe6137e9b583dd52a4a1bc2c3170913858bce",
     "fp": {
       "off": {
-        "hash": "c5eafd973122a7e99655e0de6e7867f50c2a676c76a45f92d454ac973acbd8be",
+        "hash": "fea0d66aab90c5b0c4c328a7a629b6f2eebf9166d41c5f292b9b5118bf5147f4",
         "n": 630,
         "texts": [
           "/",
@@ -16336,6 +16346,7 @@
           "Enter",
           "Esc",
           "GuerillaType",
+          "It starts with your first key. Tab, then",
           "Learn",
           "Leave",
           "Library",
@@ -16352,7 +16363,6 @@
           "Step 1 of 7",
           "Tab",
           "The typing test",
-          "This is the test, ready to type. It star",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16385,7 +16395,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 pin:a3e97354 rotate-ccw:bfccca56 search:a1961235 sliders-horizontal:f4ae4875 x:67ae3c08"
       },
       "on": {
-        "hash": "4e9188f7882478e144d18d4a527d08a686e01648246aea00593a47a3eeeccb12",
+        "hash": "0865e76de4633ab62b2d493d571af8685ff582197f7f561ba94463976ddc7c26",
         "n": 630,
         "texts": [
           "/",
@@ -16401,6 +16411,7 @@
           "Enter",
           "Esc",
           "GuerillaType",
+          "It starts with your first key. Tab, then",
           "Learn",
           "Leave",
           "Library",
@@ -16416,7 +16427,6 @@
           "Step 1 of 8",
           "Tab",
           "The typing test",
-          "This is the test, ready to type. It star",
           "Time",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16452,18 +16462,18 @@
     "onFile": "tour-computer-light-on.webp",
     "onWidth": 2048,
     "onHeight": 1280,
-    "onBytes": 70760,
-    "onSha": "827f986cdd5c660511614f2bbaf003be681c94455bb8781cae05b4ca4631d52b"
+    "onBytes": 66880,
+    "onSha": "371e14b5347b170e3a59a3911dc8ec13cd1f145221be7cbfdf96dfa07a6c703e"
   },
   "tour-phone-dark": {
     "file": "tour-phone-dark.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 41354,
-    "sha": "c5b863010242e52cab2d095ecab01d120debdd72a7d11e7b4b4e67ac1a88f218",
+    "bytes": 36020,
+    "sha": "610a0fac3dfe193798c7c5a1a09feeb36ba7649ebceeab1417533a45acbc2fd5",
     "fp": {
       "off": {
-        "hash": "730a45498b6a7b7a13471d1bb1ae0875291eafe62d753fcad211686b710922cd",
+        "hash": "8533a82598e0a34707bb9b842065f1c6069a5422091705459c1c739118c1073d",
         "n": 624,
         "texts": [
           "1/7",
@@ -16477,9 +16487,9 @@
           "Play",
           "Practice",
           "Step 1 of 7",
+          "Tap the words and type. The buttons at t",
           "Tap to type",
           "The typing test",
-          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16511,7 +16521,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       },
       "on": {
-        "hash": "c77cb312b89b863b5b49c9318161a4dab85f580c4d837b540a18c5540f592ee7",
+        "hash": "cc056c926c87ae908bfb308ed9f677a3daa80ba5e6d9d11827fed446f8f7a246",
         "n": 624,
         "texts": [
           "1/8",
@@ -16525,9 +16535,9 @@
           "Next",
           "Practice",
           "Step 1 of 8",
+          "Tap the words and type. The buttons at t",
           "Tap to type",
           "The typing test",
-          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16562,18 +16572,18 @@
     "onFile": "tour-phone-dark-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 41584,
-    "onSha": "14a9f38dadb829fda8dda994fc11522bb278b7ab37c8ede7c568b39c80b43124"
+    "onBytes": 36214,
+    "onSha": "9b0b34496555df0e48a1a5e37a8e8e061053afda1a8296ae11d5a48749e945fd"
   },
   "tour-phone-light": {
     "file": "tour-phone-light.webp",
     "width": 780,
     "height": 1688,
-    "bytes": 43464,
-    "sha": "76bae356d2e5df68dcf78b73dab60fadaf0d368d1eaa73cd098df9dc7ea0983b",
+    "bytes": 37650,
+    "sha": "1d99ba48926ccf911521f47ee33bc60a1bc208b5e0481305137536658e02ed34",
     "fp": {
       "off": {
-        "hash": "1d2b62bfdb84d2f9e12dbec91af919113cf64cabb01f9ef62b49fc0c9c7c7604",
+        "hash": "3831b4bd199b4b5f7ded1d1deaeb8ccc8deaf3b0fff88b3d14462671c83b3d2f",
         "n": 624,
         "texts": [
           "1/7",
@@ -16587,9 +16597,9 @@
           "Play",
           "Practice",
           "Step 1 of 7",
+          "Tap the words and type. The buttons at t",
           "Tap to type",
           "The typing test",
-          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16621,7 +16631,7 @@
         "icons": "chevron-down:2d8bfa7b compass:2217a4bd drawing:e480fa29 games:fbbe0ec6 learn:8f99b66d library:eea45920 practice:9cadd3a8 search:a1961235 x:67ae3c08"
       },
       "on": {
-        "hash": "0f85bfc929f7f6b4fa1b5c1e01c45a0f341ce2888c0314dfac255891d413de4b",
+        "hash": "ba8e8ec4f887b3ededc184adc976d6a558efadb0725e4c7f4ec59c43e1dd8423",
         "n": 624,
         "texts": [
           "1/8",
@@ -16635,9 +16645,9 @@
           "Next",
           "Practice",
           "Step 1 of 8",
+          "Tap the words and type. The buttons at t",
           "Tap to type",
           "The typing test",
-          "This is the test. Tap the words to open ",
           "Time · 30 s",
           "Timed test, 30 seconds",
           "Type: line. Next: woman.",
@@ -16672,8 +16682,8 @@
     "onFile": "tour-phone-light-on.webp",
     "onWidth": 780,
     "onHeight": 1688,
-    "onBytes": 43708,
-    "onSha": "ee36247031cf9992ef00fc14b4c7b81c88237b04aaaea7b77ad6d29fe6198609"
+    "onBytes": 37902,
+    "onSha": "f2d8359bcc790283f8a6f155d502f375d94423cd72fccb17bff80ba95b003a03"
   },
   "training-computer-dark": {
     "file": "training-computer-dark.webp",
@@ -16683,8 +16693,8 @@
     "sha": "7f355d80c5db6f94f19ba6f427ab3bdfc5ca9a8d63ca140d7974bfb39b96b1a3",
     "fp": {
       "off": {
-        "hash": "a10fcec3490670f2340a8cf7f7d2fa7d4b6aa8299b305a8dadd492e638313492",
-        "n": 141,
+        "hash": "47b84df9052aa240c24a0e060fceebd7d61322b669c6b4aeff755f0c0d8d7c27",
+        "n": 140,
         "texts": [
           "'",
           ",",
@@ -16745,8 +16755,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "139ec609298dfc3023f5249abce425cb8b95cac76b2b2dbf11b8c175aeca4cff",
-        "n": 141,
+        "hash": "8e7e53d8ef751fafb711d85ec64a6ae2bb3f34b3cf17dbb8d0a3f026793e3b54",
+        "n": 140,
         "texts": [
           "'",
           ",",
@@ -16816,8 +16826,8 @@
     "sha": "3ccde844c22b0a00213ec7ba8c5a6f59c38a5ad966cb5ef9d7d17ad3b75027e2",
     "fp": {
       "off": {
-        "hash": "81e569a77c0894c0fa20450072d1600e0a55e0b1a36e2a58a527460e08fcb343",
-        "n": 141,
+        "hash": "3cb638c86c06d4c6eae4f476dd178bf865d7283d56547aa09453e7900d961851",
+        "n": 140,
         "texts": [
           "'",
           ",",
@@ -16878,8 +16888,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "29f6c1a539652b34ec1971525760ee6d2ff47b723da97bfab46bf64f11840926",
-        "n": 141,
+        "hash": "90187e34858f19273d822c69403e085f4978fecc0404a22e2347b87ec41fbefe",
+        "n": 140,
         "texts": [
           "'",
           ",",
@@ -16949,8 +16959,8 @@
     "sha": "f018cb4da532cf339baa0d0a477fef4020055b3a5344cd46197c2cbf88d2d1a4",
     "fp": {
       "off": {
-        "hash": "6b969ba26692d10578defd0fa35939d04c579ce1d2001a54bcfc770d4f2a98a6",
-        "n": 125,
+        "hash": "2856cfdd969119ce5bbb467a2a5aff5c7c9f916862b1b98ce40d93cf8401aef8",
+        "n": 124,
         "texts": [
           "'",
           ",",
@@ -17010,8 +17020,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "6b969ba26692d10578defd0fa35939d04c579ce1d2001a54bcfc770d4f2a98a6",
-        "n": 125,
+        "hash": "2856cfdd969119ce5bbb467a2a5aff5c7c9f916862b1b98ce40d93cf8401aef8",
+        "n": 124,
         "texts": [
           "'",
           ",",
@@ -17080,8 +17090,8 @@
     "sha": "3b87b570e3622fe5d65851f7cf649bb4ae653b7da32a72dfcdb5f208cf6daecc",
     "fp": {
       "off": {
-        "hash": "feaa80aab8ff858639c272f65dedf5582d802c90824131567b83e634bd4ae1dc",
-        "n": 125,
+        "hash": "ee0de2f22a6900b7e911406a67541d48ce663dc2ecfc64dad8ae4e600d49d181",
+        "n": 124,
         "texts": [
           "'",
           ",",
@@ -17141,8 +17151,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1"
       },
       "on": {
-        "hash": "feaa80aab8ff858639c272f65dedf5582d802c90824131567b83e634bd4ae1dc",
-        "n": 125,
+        "hash": "ee0de2f22a6900b7e911406a67541d48ce663dc2ecfc64dad8ae4e600d49d181",
+        "n": 124,
         "texts": [
           "'",
           ",",
@@ -17211,8 +17221,8 @@
     "sha": "9651b6e10e4fd79117b955e44778fa30ab339eab2d23aca2aad609f5650da8fe",
     "fp": {
       "off": {
-        "hash": "81a2e99096cb947c9b3dcb6ca03704593b0c4f7b300d68008cb676f7ae12efc1",
-        "n": 132,
+        "hash": "6e367b2036b6406d1c83e6f40a4f0fc43364fc942974d3f4df30953bc3f002fd",
+        "n": 131,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17250,8 +17260,8 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "6c992b1d81bb42abea3f03aff24abe96f8e0be64f926e313ba382c393510d6fd",
-        "n": 132,
+        "hash": "20f567ec7acad039818188bb1eeeac8024b5ed1dbbd29303598041a26eabdad3",
+        "n": 131,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17298,8 +17308,8 @@
     "sha": "c003d3e51b8b0072f55ed1976c07f707e9f66bdb88341ace593d7468690209ac",
     "fp": {
       "off": {
-        "hash": "dec88bf688ef4118c473fe7a13a5189c13b6f74859de77e1273318d9d3ddf66b",
-        "n": 132,
+        "hash": "4f8c8e0a9f4842a240e1fab7cd17e908ebe47e7f899d678b39312d5c00186673",
+        "n": 131,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17337,8 +17347,8 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "1f6547e1523af670d75e31020160d47d78282a3c0434630e78ed0673d87b8fa6",
-        "n": 132,
+        "hash": "9b6544d0e87a306f517346e23ef9d04af4088d6784c83f7e0c95603661a1befb",
+        "n": 131,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17385,8 +17395,8 @@
     "sha": "3980e09d8eda27bba0d576a9e332d61b9ca47d7f60c98d36de1170a73dbd76cc",
     "fp": {
       "off": {
-        "hash": "032dc420c59432a738ef48dec6f9873de86298498df27879835f61e424ad20af",
-        "n": 211,
+        "hash": "51b5805328af2a475eeaf25c84ab40e437e1f19aeadd4e226168936e1b5387f6",
+        "n": 210,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17452,8 +17462,8 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 outside:20654568 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "032dc420c59432a738ef48dec6f9873de86298498df27879835f61e424ad20af",
-        "n": 211,
+        "hash": "51b5805328af2a475eeaf25c84ab40e437e1f19aeadd4e226168936e1b5387f6",
+        "n": 210,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17528,8 +17538,8 @@
     "sha": "a6711bb5a6b2e73b53be20e4423d2dc55040948e1378504a9c80c47fc99add20",
     "fp": {
       "off": {
-        "hash": "a7a7b6cedc551bb9465e7d414eab821ca52feecc0726f1159201180b44c3cdb8",
-        "n": 211,
+        "hash": "e66fede5ca5d23f31d064500eec64124faf5b065ff9d6027029d3c09c0da604e",
+        "n": 210,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17595,8 +17605,8 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b info:fd2707f1 outside:20654568 search:a1961235 sliders-horizontal:f4ae4875"
       },
       "on": {
-        "hash": "a7a7b6cedc551bb9465e7d414eab821ca52feecc0726f1159201180b44c3cdb8",
-        "n": 211,
+        "hash": "e66fede5ca5d23f31d064500eec64124faf5b065ff9d6027029d3c09c0da604e",
+        "n": 210,
         "texts": [
           "1,000 words",
           "10,000 words",
@@ -17671,8 +17681,8 @@
     "sha": "69d7089c883af77a700e7ccb55c7a2b293294a7dd5dd547037fdc30a83e0b5ae",
     "fp": {
       "off": {
-        "hash": "24263284d08dec950a5b4f958b9671b296647ca3f17aebb745c6e9fa4c89e794",
-        "n": 811,
+        "hash": "bd26d1f4cb857e4589bde60525a3b1d854d72601c2161eb195e914aba57e9360",
+        "n": 810,
         "texts": [
           "'",
           ",",
@@ -17738,8 +17748,8 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "4dc8e9f10caf2f0ed524ea3778edb0c0e9a66231b9ffff25c8c377fa00758d75",
-        "n": 811,
+        "hash": "da74407d073410f0925f1cb1b050d924a7a4911900377def235e976f8053add6",
+        "n": 810,
         "texts": [
           "'",
           ",",
@@ -17814,8 +17824,8 @@
     "sha": "e74cf880b3f7ce03b0a4d7bcfc95a5b68db4c66066f8f21aeea682cd5b204d2a",
     "fp": {
       "off": {
-        "hash": "d927d468fb0e49d8d1a029314131f8ace32f66cf5727cf8fc61201ea3876863b",
-        "n": 811,
+        "hash": "8a2390628ec274db43c532de2fb4375fd06680928e43c004e11afe4247ce8c4a",
+        "n": 810,
         "texts": [
           "'",
           ",",
@@ -17881,8 +17891,8 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 drawing:ff858827 info:fd2707f1 volume-2:06e769e9"
       },
       "on": {
-        "hash": "91ce403419fa3af5b853bceecf0ba505ae495b86c074cf23e9bf9e0775923a1f",
-        "n": 811,
+        "hash": "e018fe91af4f208b9a183d6c140afec881fe432aa673a1293e1a4b0c8428962a",
+        "n": 810,
         "texts": [
           "'",
           ",",
@@ -17957,7 +17967,7 @@
     "sha": "d56e34c0357bf42ba1c2cdb16ba735a9a35cafd4c5f6a8b48b88070590cb2fc3",
     "fp": {
       "off": {
-        "hash": "0790829d8e74e8f257606bcbe799cf6155e67c3a731f8f2fcc24f41c86546def",
+        "hash": "61fdf845d3f40b582c9297530d7ca731e14ba72805df083dcb915af4ae436328",
         "n": 471,
         "texts": [
           "'",
@@ -18024,7 +18034,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "676b5bcf97c41207d9a37dfd60cd9f7a3a3ce7ed566d4cdd01906781a09b18cb",
+        "hash": "728e8d8060bcf1f9536b1955a01da668184ec0f933c2f3bbab441b7d52316f9f",
         "n": 471,
         "texts": [
           "'",
@@ -18100,7 +18110,7 @@
     "sha": "27067f710155dc53e6fef87d8b80c4dcddebd906e95ec497e6ecde8b970e8ae1",
     "fp": {
       "off": {
-        "hash": "a30ee41c7e561832154f480a2a32e828f3b3f3104e5cd47da98e679888188eed",
+        "hash": "d430b4374221fe7f8780872e2d69fca82b88a7ccae90840ecc657d939a35880c",
         "n": 471,
         "texts": [
           "'",
@@ -18167,7 +18177,7 @@
         "icons": "chevron-down:2d8bfa7b chevron-left:bdd5d53b chevron-right:8668fd9a drawing:52ff83c1 info:fd2707f1"
       },
       "on": {
-        "hash": "4b265e0fa3bd55944cd413a4078af5059051ac37ed24a36586af197689177503",
+        "hash": "a73e6f6e63e60f3b935347ec52bdc5d1c34a38916f2d595af03f2c03d18bca4b",
         "n": 471,
         "texts": [
           "'",
@@ -18243,8 +18253,8 @@
     "sha": "37f957c6b157bc370d88e248c1436d973f820be6c90a7fc9082e7c57448f2ea7",
     "fp": {
       "off": {
-        "hash": "8be8a21c74b92412c44d151cb67c61e1873f5b2172299d5d2fb89bb27369607f",
-        "n": 241,
+        "hash": "3e9273fd58724e742646df9878b69d4349452de34189862ada6b9ec0486bccae",
+        "n": 240,
         "texts": [
           "Bandana",
           "Character",
@@ -18260,8 +18270,8 @@
         "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
-        "hash": "85e2956f2885e8af394b4f96e242059597c0acf0313e23734385d833065de559",
-        "n": 241,
+        "hash": "dd25856bad36a3cfdbd59fcfd632eb9c7c138ed974a59f48d96c0d7fee18041a",
+        "n": 240,
         "texts": [
           "Bandana",
           "Character",
@@ -18286,8 +18296,8 @@
     "sha": "bebd8f0366b7773a7c058d001e408a15b07c819435800d5bcd1ef74b9ad86660",
     "fp": {
       "off": {
-        "hash": "940ab42411546eb647fb0f22d0d7bd1ec3c10f265a127956ad32aec258580799",
-        "n": 241,
+        "hash": "2399bfc463f7bc2824e8ec485ef09ca538c2cf1a4bef14ea2a99d6cb23548b2c",
+        "n": 240,
         "texts": [
           "Bandana",
           "Character",
@@ -18303,8 +18313,8 @@
         "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
-        "hash": "d40d90715bcdce71e43d741f61e00f11862224a24c9a56f762a9bf198d184536",
-        "n": 241,
+        "hash": "d4827f607bdf0ae1497cb6ab5543cadd60e95b7589c2ebe650cec2a88be99cf2",
+        "n": 240,
         "texts": [
           "Bandana",
           "Character",
@@ -18329,8 +18339,8 @@
     "sha": "377f4f8ce153926db3f64d0753d8f8fb03715673ccc555bba4ba20a195b34c68",
     "fp": {
       "off": {
-        "hash": "2dca9e252b9e8543b29db8ecc7a36734eb009383b197d2466755515a5c52ab02",
-        "n": 240,
+        "hash": "eb2bffd2b8bd4854e1cc6a770d6ece72799b5b1050d6bb0f5911411258821673",
+        "n": 239,
         "texts": [
           "Bandana",
           "Character",
@@ -18347,8 +18357,8 @@
         "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
-        "hash": "4f3c289c80fda8bb25dceddda18d9fe9a223330c3d559686d71148dd05fab5cf",
-        "n": 240,
+        "hash": "0a772bca35ab43e1b95a821f97b1e29e59961d149424356d7a3cf8ef27d4e6df",
+        "n": 239,
         "texts": [
           "Bandana",
           "Character",
@@ -18379,8 +18389,8 @@
     "sha": "b9ad42db4fe91c3b61fd5d08fa9e26d66a6c173d2a4b1e6c1c0ef44a13c3f7fa",
     "fp": {
       "off": {
-        "hash": "34afc6eae28d48b71d167edcb9a367d44d5ffa639bc62f80cc0a4c0765782536",
-        "n": 240,
+        "hash": "72d8ea7c42d3f3196d9fc9749a2395a3c3a1ad4dbd9ef2c73373c12027622e38",
+        "n": 239,
         "texts": [
           "Bandana",
           "Character",
@@ -18397,8 +18407,8 @@
         "icons": "chevron-left:bdd5d53b drawing:09fd0cf8 drawing:206560f2 drawing:3eac918d drawing:5317431e drawing:5eed88ec drawing:db7a0a41"
       },
       "on": {
-        "hash": "8bf004d3b3b8bbde25ccedd9c22e469eedbc3f9ffd4c18aa174d31193cc28a15",
-        "n": 240,
+        "hash": "8626f35eebb785cd07475ecfabaa64f9822adb63194ae6e6122db483f885bd53",
+        "n": 239,
         "texts": [
           "Bandana",
           "Character",
@@ -18429,8 +18439,8 @@
     "sha": "fb522e4bd63d50e808dc060a61ffe1e2a9cb582cff5c6c353cbc4dc2f42819ce",
     "fp": {
       "off": {
-        "hash": "d7d0d8f2b3ef496c70b3fffe8e406c75b81fc66d522e4976603923313665d549",
-        "n": 48,
+        "hash": "69527e7cfa0e5c4ca529e61d075c7873bdaed2eb7548d94f0b27e15359e10598",
+        "n": 47,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",
@@ -18448,8 +18458,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "98e7f15c4b5194118befbc12622625f04530544a9bdde9be5c717f6b5f1ac1ee",
-        "n": 48,
+        "hash": "c5fb9a235a7e81d8fb73a68df29ec526f3a75290db023c56952e64be007c5684",
+        "n": 47,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",
@@ -18476,8 +18486,8 @@
     "sha": "6a8e0a4e03905c8a6e00342e3cd37da719ab6a215f2101e21991abde442b61b4",
     "fp": {
       "off": {
-        "hash": "ec3e3ca338673802ee03ae69a3ffae72abd7cf0e5b4cc0c89f983173bca62ba6",
-        "n": 48,
+        "hash": "80fc2085bde7aab7a597eb844b54846fb647883ef1f94514096d08737a0844cb",
+        "n": 47,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",
@@ -18495,8 +18505,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "bc3ac722feb28bad9b4920242974c17eb884672802b3ac2a6939d5bb5c073966",
-        "n": 48,
+        "hash": "b3affec384d0bdf566a51e2280f084bf147ba7a797802542b35f7ae163639cc5",
+        "n": 47,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",
@@ -18523,8 +18533,8 @@
     "sha": "76a9efa92c26d488cdfa8954bfd9fc8833aacc50e13d84e11707a110efc11a07",
     "fp": {
       "off": {
-        "hash": "24fcee5a26024b8bd3b1e2725a9cf9846a5a64aeec186b1fd1e5965cf63734da",
-        "n": 38,
+        "hash": "d65d9341da7dd26d84d138643946196bf58b6398c90ac91e14ffdb2bbc58ad1a",
+        "n": 37,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",
@@ -18542,8 +18552,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "24fcee5a26024b8bd3b1e2725a9cf9846a5a64aeec186b1fd1e5965cf63734da",
-        "n": 38,
+        "hash": "d65d9341da7dd26d84d138643946196bf58b6398c90ac91e14ffdb2bbc58ad1a",
+        "n": 37,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",
@@ -18570,8 +18580,8 @@
     "sha": "075789175eb00f472d5572d66066e7b41cb89257bcd00e1496568518498f504c",
     "fp": {
       "off": {
-        "hash": "e99cb04ed4c982444a8be7eb88cc0ce2ec9bc46daeef913e77b02871416ede1b",
-        "n": 38,
+        "hash": "c0248c2188febb1832f01aa47b77d2b127bdcd7b083591bfddc7af63bb7da536",
+        "n": 37,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",
@@ -18589,8 +18599,8 @@
         "icons": "chevron-left:bdd5d53b info:fd2707f1 plus:2b0e59af"
       },
       "on": {
-        "hash": "e99cb04ed4c982444a8be7eb88cc0ce2ec9bc46daeef913e77b02871416ede1b",
-        "n": 38,
+        "hash": "c0248c2188febb1832f01aa47b77d2b127bdcd7b083591bfddc7af63bb7da536",
+        "n": 37,
         "texts": [
           "26,545 words",
           "A sample so you can try this out. It is ",

@@ -170,13 +170,14 @@ async function tug() {
     if (s.state !== "play" || (s.room && s.room.rope <= -2)) break;
     if (s.pair && !s.typed) for (const ch of s.pair[0]) await F.keyboard.press(ch, { delay: 90 }); else await F.waitForTimeout(40);
   }
-  /* Where each painted stage holds the rope (games/bout/tug-stage.js). */
-  const x = (p) => p.evaluate(() => window.__ttRaid.snapshot().art.off);
-  /* Each stage eases to the room's rope in its own time, so the two are read
-     until both have come to rest at the same place. */
+  /* Where each painted stage holds the rope (games/bout/tug-stage.js), in the
+     rope's own steps, since a phone's stage is smaller than a computer's:
+     less than nothing is to the left. Each eases to the room's rope in its own
+     time, so the two are read until both have come to rest at one place. */
+  const x = (p) => p.evaluate(() => -window.__ttRaid.snapshot().art.rope);
   let xa, xf;
-  for (const end = Date.now() + 10000; Date.now() < end;) { [xa, xf] = await Promise.all([x(A), x(F)]); if (xf < -5 && Math.abs(xa + xf) < 2) break; await F.waitForTimeout(100); }
-  chk(xf < -5 && Math.abs(xa + xf) < 2, "E. each person's own side is on the left, on one rope", [xa, xf]);
+  for (const end = Date.now() + 10000; Date.now() < end;) { [xa, xf] = await Promise.all([x(A), x(F)]); if (xf <= -1 && Math.abs(xa + xf) < 0.1) break; await F.waitForTimeout(100); }
+  chk(xf <= -1 && Math.abs(xa + xf) < 0.1, "E. each person's own side is on the left, on one rope", [xa, xf]);
   await Promise.all([look(A, "7-tug"), look(F, "7-tug")]);
 }
 
