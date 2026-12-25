@@ -14,9 +14,10 @@
      5. The spoken name is a list: the picture's name, then what is worn.
 
      npm run person-look         (Node alone) */
-import { LOOK_VERSION, LOOK_MAX, LOOK_WORN_MAX, NO_LOOK, lookOf, lookId, parseLook, lookLabel, drawLook, SURFACES } from "../lib/og/look.js";
+import { LOOK_VERSION, LOOK_MAX, LOOK_WORN_MAX, NO_LOOK, lookOf, lookId, parseLook, lookLabel, drawLook as drawPicture, SURFACES } from "../lib/og/look.js";
+import { drawLook } from "../lib/og/look-figure.js";
 import { LAYERS, OVER_HEAD, GEAR_LAYERS } from "../lib/og/layers.js";
-import { CHARACTERS, FACES, BANDANAS, markSvg } from "../lib/og/picture.js";
+import { CHARACTERS, FACES, BANDANAS, markSvg, coatSvg, COAT_IDS } from "../lib/og/picture.js";
 import { outfitSvg } from "../lib/og/outfit.js";
 import { DEPOT_ART } from "../lib/og/depot-art.js";
 import { bodyFigureSvgWith } from "../lib/og/body-figure.js";
@@ -65,7 +66,10 @@ console.log("\n2. The body passes through whole");
 {
   const l = parseLook(lookId({ pic: "m:head:calm:red", body: BODY }));
   chk(!!l && l.body === BODY && bodyId(parseBody(l.body)) === BODY, "a body's value is carried as it is, and its own module reads it", l && l.body);
-  chk(!/parseBody\(/.test(readFileSync(new URL("../lib/og/look.js", import.meta.url), "utf8").split("export function drawLook")[0]), "the value is not read apart before it is drawn");
+  const light = readFileSync(new URL("../lib/og/look.js", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  chk(!/body-record|body-figure|figure\.js|body\.js|depot-art/.test(light) && /from "\.\/picture\.js"/.test(light), "the file every page loads reads no part of a body but its coat, and loads none of the body's modules or the catalog");
+  const later = "b7:oak:kkkkk:moss:sand:shaggy:-:proud:more";
+  chk(parseLook(lookId({ pic: "m:head:calm:red", body: later })).body === later, "a body of a later version passes through untouched");
 }
 
 console.log("\n3. One order of layers");
@@ -86,6 +90,17 @@ console.log("\n3. One order of layers");
 console.log("\n4. One call");
 {
   chk(Object.keys(SURFACES).join() === "picture,body,figure", "a look is drawn on the picture, the body, and the figure");
+  chk(drawPicture(artOf, { pic: "m:head:grin:teal" }, { surface: "body" }) === null && same(drawPicture(artOf, { pic: "m:head:grin:teal" }, { size: 64 }).svg, drawLook(artOf, { pic: "m:head:grin:teal" }, { size: 64 }).svg), "the light file draws the picture alone, and the whole one draws the picture the same");
+  {
+    /* The coat: marked on the drawing for a page's styles, or drawn in its fur where no styles reach. */
+    const moss = bodyId({ coat: "moss" }), pic = "m:head:grin:teal:chimpanzee", plain = outfitSvg({ cut: "head", who: "chimpanzee", face: "grin", band: "teal", worn: [wornIds[0]], size: 64 });
+    const marked = drawPicture(artOf, { pic, body: moss, worn: [wornIds[0]] }, { size: 64 }).svg;
+    chk(COAT_IDS.includes("moss") && same(marked, coatSvg(plain, "moss")) && /^<svg data-coat="moss" /.test(marked), "a coat is marked on the picture, and the drawing is otherwise the same in every theme");
+    const inked = drawPicture(artOf, { pic, body: moss, worn: [wornIds[0]] }, { size: 64, coatInk: (c) => (c === "moss" ? "#3f4d2b" : "") }).svg;
+    chk(!/data-coat/.test(inked) && same(inked, outfitSvg({ cut: "head", who: "chimpanzee", face: "grin", band: "teal", worn: [wornIds[0]], size: 64, ink: "#3f4d2b" })), "where no page's styles reach, the head is drawn in the coat's fur");
+    const own = drawPicture(artOf, { pic: "m:head:grin:teal:orangutan", body: moss }, { size: 64 }).svg, ink = drawPicture(artOf, { pic, body: bodyId({ coat: "ink" }) }, { size: 64 }).svg;
+    chk(!/data-coat/.test(own) && !/data-coat/.test(ink) && !/data-coat/.test(drawPicture(artOf, { pic }, { size: 64 }).svg), "an orangutan keeps its own hair, and the theme's ink and no body are no coat");
+  }
   let ok = true, n = 0, bad = "";
   for (let i = 0; i < wornIds.length; i++) {
     const c = CHARACTERS[i % CHARACTERS.length], f = FACES[i % FACES.length], b = BANDANAS[i % BANDANAS.length];
@@ -114,6 +129,22 @@ console.log("\n4. One call");
     figs = figs && same(a.svg, b.svg) && a.box.join() === b.box.join() && JSON.stringify(a.points) === JSON.stringify(b.points);
   }
   chk(figs, "on the figure it draws what the games' figure draws, in each view and pose");
+}
+
+console.log("\n4b. No second way of drawing a person");
+{
+  /* Every round picture of a person on a page comes from the one call:
+     the disc wherever a person is named, the header's picture, and you
+     wearing something in a try-on, the Shop, a trade, or your room. */
+  const src = (f) => readFileSync(new URL(`../src/assets/js/${f}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const other = /\b(markSvg|outfitSvgLoaded|outfitSvgLazy|outfitSvg|coatSvg)\(/;
+  const callers = ["social/person.js", "social/you-button.js", "social/my-look.js"];
+  const bad = callers.filter((f) => other.test(src(f)) || !/drawLook\(/.test(src(f)));
+  chk(!bad.length, "the disc, the header's picture, and your own look are drawn by the one call and no other way", bad.join(" "));
+  const tryOns = [["social/thing-pics.js", /tryPic = [\s\S]*?\n};/], ["panels/trading-post.js", /const tryPic = [\s\S]*?\n  };/], ["panels/depot.js", /const drawWorn = [^\n]*/], ["pages/quarters-page.js", /function pictureSvg[\s\S]*?\n}/]];
+  const wrong = tryOns.filter(([f, re]) => { const m = re.exec(src(f)); return !m || other.test(m[0]) || !/myHeadSvg\(/.test(m[0]); }).map(([f]) => f);
+  chk(!wrong.length, "each try-on draws you through your own look", wrong.join(" "));
+  chk(/coatInk/.test(src("pages/picture-boot.js").split("const pictureSvg")[1].split("};")[0]) && /drawLook\(/.test(src("pages/picture-boot.js")), "the file Your picture saves is drawn by the one call, in the coat's fur");
 }
 
 console.log("\n5. The spoken name");
