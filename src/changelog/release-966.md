@@ -1,5 +1,5 @@
 ---
-release: tba-fireworks-five
+release: 966
 date: 2026-12-25
 order: 1006
 title: "Fireworks over a volcano and among the stars"
