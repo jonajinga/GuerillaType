@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Fireworks: the water waits for nothing (2026-12-25)
+
+- The gate's reading of a frame's own work failed about once in eight runs. A run lives in one of the governor's steps by chance, and in the first of them the water read the shells' canvas in the frame that drew it, so the page stood still for 12 to 40 ms while the browser finished it. The water now shows the picture already on the screen, a frame older and taken at half its size (`fireworks-stage.js`, `reflect`). Held at that step for a whole round, the 95th percentile is 3 ms where it was 15. The pace of the frames themselves did not change, and the water looks the same.
+
 ## Release 975: the end of a race on a phone (2026-12-25)
 
 - Three faults of layout from the look at what is new. The two cards at the end of a shared race (`share/ghost.js`) were `1fr 1fr`, so a speed such as 152.00 widened its column past the page at 390; they are `minmax(0, 1fr)`, and the figure is 7 in 100 of the width at most. The lines around them were held to 68 characters and stood left of the middle at 1440.
