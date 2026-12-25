@@ -28,8 +28,8 @@
    its loop lies over it (pages/games-loops.js). */
 .game-tile__pic{position:relative;display:block;aspect-ratio:1;margin:0 calc(-1 * var(--side)) var(--space-2);overflow:hidden;background:var(--bg-2)}
 .game-tile__pic :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;border-radius:0;object-fit:cover}
-.game-tile__pic video{opacity:0;transition:opacity .25s}
-.game-tile__pic video.is-on{opacity:1}
+.game-tile__pic video{opacity:0;transition:opacity var(--t-exit) var(--ease-exit)}
+.game-tile__pic video.is-on{opacity:1;transition:opacity var(--t-enter) var(--ease)}
 @media (prefers-reduced-motion:reduce){.game-tile__pic video{display:none}}
 :root[data-motion="off"] .game-tile__pic video{display:none}
 .game-tile__title{font-size:var(--fs-300);font-weight:var(--fw-semibold);line-height:1.25}

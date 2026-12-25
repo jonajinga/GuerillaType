@@ -36,7 +36,7 @@ function stop() {
   now = video = null;
   if (!v) return;
   v.classList.remove("is-on");
-  setTimeout(() => { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); }, 260);
+  setTimeout(() => { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); }, 160);
 }
 
 function play(tile, { after = 0, then = null } = {}) {
