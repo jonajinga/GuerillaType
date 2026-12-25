@@ -357,6 +357,25 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
      says (engine/word-line.js). */
   const engineConfig = () => ({ ...RANKED_ENGINE, lineUp: !!(ticket && ticket.lines), plainLetters: boardPlainLetters(board) });
 
+  /* Race the run just above (release 2): its recording from the board,
+     opened on /r/ with the race begun, as a board's Race opens it
+     (pages/leaderboards-boot.js, openProof). A refusal is said through
+     `say`, and the button can be pressed again. Kept out of
+     decorateResults, which draws the card without waiting on the
+     network. */
+  async function raceAbove(btn, who, say) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const lb = await loadApi();
+      const proof = await lb.getProof(board, who.handle, who.period);
+      location.assign((await watchUrl(proof, location.origin)).replace("/r/?", "/r/?race=1&"));
+    } catch (err) {
+      btn.disabled = false;
+      say(errorText(err));
+    }
+  }
+
   /* The results card of a ranked run (plans/boards.md, L10; "Runs post
      themselves", 23 November 2026). Its verdict is what became of it, in
      the verdict's place under the speed (the owner, December 22, 2026):
@@ -463,18 +482,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       b.id = "tt-ranked-race";
       b.setAttribute("aria-keyshortcuts", "R");
       b.innerHTML = `${icon("flag")}<span class="results__btn-label">Race ${htmlEscape(who.handle)}</span>`;
-      b.addEventListener("click", async () => {
-        if (b.disabled) return;
-        b.disabled = true;
-        try {
-          const lb = await loadApi();
-          const proof = await lb.getProof(board, who.handle, who.period);
-          location.assign((await watchUrl(proof, location.origin)).replace("/r/?", "/r/?race=1&"));
-        } catch (err) {
-          b.disabled = false;
-          if (line) line.innerHTML = noteHtml(known.rating, known.took, errorText(err));
-        }
-      });
+      b.addEventListener("click", () => { raceAbove(b, who, (said) => { if (line) line.innerHTML = noteHtml(known.rating, known.took, said); }); });
       actions.append(b);
     }
 
