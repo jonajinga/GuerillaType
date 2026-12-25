@@ -103,6 +103,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - What the two share is now one module and one macro: `util/file-list.js` (rows from a file, asked for when needed, drawn when shown) and `partials/list-pager.njk`. `quotes-boot.js` keeps only what is about quotes.
 - `book-lines` reads every page of both lists, and holds the pager and the file to them row for row. Part Q of `mode-pages` asks the same of all three lists.
 
+## Release 940: six more places for a show (2026-12-25)
+
+- Desert arches, under the reef, northern lights, lighthouse in a storm, over Jupiter, and Saturn's rings, so Fireworks has sixteen places. The owner asked for "many many more backgrounds", with "things like the moon, mars, other planets".
+- Each is one drawing in games/scenery/places/, and has 42 sentences of its own in games/fireworks-beyond.js and shells of its own in `OWN`.
+- What is true: on Jupiter things weigh two and a half times as much, and sparks fall at the root of that; how large Saturn and Jupiter's moons look, what makes the northern lights green and red, and that Saturn's rings are seen open only from the large moon whose path leans.
+- The storm has no lightning. Flashes are counted as for the others.
+- The mend for hands near 300 words a minute (under release 911) holds for these places too: before it the arches and the storm had three flashes in a second.
+- `fireworks-endless` holds the memory over 18 minutes once all sixteen places have been seen.
+
 ## Release 939: signing in starts at once (2026-12-25)
 
 - The check that a person is signing in began when the email field was chosen. A person who chose it before the page's code had come never started it, and the button stayed shut. It now begins at once when the field already has the focus (`src/assets/js/pages/account-panel.js`).

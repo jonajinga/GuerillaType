@@ -52,6 +52,7 @@ const ART = {
   square: () => import("./scenery/places/square.js"), rooftops: () => import("./scenery/places/rooftops.js"), castle: () => import("./scenery/places/castle.js"),
   harbor: () => import("./scenery/places/harbor.js"), lanterns: () => import("./scenery/places/lanterns.js"), bend: () => import("./scenery/places/endless.js"),
   fair: () => import("./scenery/places/fair.js"), village: () => import("./scenery/places/village.js"), moon: () => import("./scenery/places/moon.js"), mars: () => import("./scenery/places/mars.js"),
+  arches: () => import("./scenery/places/arches.js"), reef: () => import("./scenery/places/reef.js"), polar: () => import("./scenery/places/polar.js"), storm: () => import("./scenery/places/storm.js"), jupiter: () => import("./scenery/places/jupiter.js"), rings: () => import("./scenery/places/rings.js"),
 };
 const drawing = async (id) => (await (ART[id] || ART.square)()).default;
 /* The end card's twelve, by their names on the stage. */
