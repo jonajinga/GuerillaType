@@ -1,5 +1,5 @@
 ---
-release: tba-fireworks-board
+release: 961
 date: 2026-12-25
 order: 1001
 title: "The word under the lighthouse"
