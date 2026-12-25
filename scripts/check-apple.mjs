@@ -95,8 +95,11 @@ const STILL = {
    over it would push the text down and name it twice.
    A child's two screens, First keys and the child's place, have none:
    each is a room of its own, with its own h1 drawn large
-   (plans/families.md; December 24, 2026). */
-const NO_TITLE = new Set(["home", "practice", "read", "first-keys", "child"]);
+   (plans/families.md; December 24, 2026).
+   The welcome (plans/home-page.md) is meant to take the front page's
+   place, and has none for its reason: the text to type is the page, and
+   its h1 is for a screen reader. */
+const NO_TITLE = new Set(["home", "practice", "read", "first-keys", "child", "welcome"]);
 
 if (!existsSync(join(SITE, "index.html"))) { console.log(`check-apple: no built site at ${relative(ROOT, SITE) || SITE}; run npm run build first`); process.exit(1); }
 

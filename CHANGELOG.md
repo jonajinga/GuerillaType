@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the welcome's first screen (2026-12-25)
+
+- `/welcome/` is the first of eight small releases of a new first page (`plans/home-page.md`, W1). It is built where nothing links to it: it is not indexed and not in the site map. The front page is unchanged, and a visitor notices nothing.
+- It holds a still picture of the village, one line for a newcomer, a line of words that answers the first key, the result, and six pictured links: Learn the keys, Get faster, Read a book, Play a game, Race a friend (Type a story in the build without accounts), and For a child.
+- The typing is a small script in the page, so the site's engine is not loaded, and a run here is not kept yet. With scripts off, the words, the picture, and the links are all there. For one second after a line ends no key does anything.
+- The gate `welcome` holds it: the first key with every script held back, the first paint, the words, the shift, the bytes, and the scripts beside those of `/` and `/about/` on a slowed phone, the time from a key to the screen, the words on the first screen, and motion off.
+
 ## Release 955: a beginner's first result (2026-12-25)
 
 - From the quality review. A first result under 25 wpm or 90% accuracy kept Next test filled and set Start the lessons among the quiet ones. Until a lesson has been passed, a first result now fills Start the lessons; Next test stands beside it, still on Enter, and Share goes to the line below.

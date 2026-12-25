@@ -33,6 +33,7 @@ function chk(ok, label, detail = "") {
 
 const PAGES = [
   ["home", "/"],
+  ["the welcome", "/welcome/"],
   ["practice", "/practice/"],
   ["lessons", "/lessons/"],
   ["library", "/library/"],
