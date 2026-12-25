@@ -193,10 +193,13 @@ const state = (p) => p.evaluate(() => {
 
 /* The hands as they light a given key: the drawing's own module on the
    page, as practice-boot.js loaded it (the same address, so the same
-   instance), told the key. */
+   instance), told the key. The address is read from what the page has loaded:
+   the links that name it are written later, when the page is idle. */
 const letterState = async (p, ch) => {
+  /* The page tells its first key once more as its layout arrives. */
+  await p.waitForLoadState("load"); await p.waitForTimeout(500);
   await p.evaluate(async (c) => {
-    const src = [...document.querySelectorAll('link[rel="modulepreload"], script[type="module"]')].map((e) => e.href || e.src).find((u) => /hand-guide/.test(u || "")) || "/assets/js/viz/hand-guide.js";
+    const src = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/viz\/hand-guide\.js/.test(u)) || "/assets/js/viz/hand-guide.js";
     const m = await import(src);
     m.handGuideNext(c);
   }, ch);
