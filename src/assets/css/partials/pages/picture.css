@@ -8,6 +8,45 @@
 .picture-page{display:flex;flex-direction:column;gap:var(--space-5)}
 .picture-page__preview{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0}
 .picture-page .picture-page__big{width:9rem;height:9rem;font-size:3.5rem}
+/* The whole body stands beside the picture (plans/gorilla-body.md): the
+   body is the theme's ink and paper too, and its far arm and leg a step
+   toward the paper. The row for the build shows the body chosen beside
+   its name. */
+.picture-page__both{display:flex;align-items:flex-end;justify-content:center;gap:var(--space-4);flex-wrap:wrap}
+.picture-page__body{display:block;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0);min-height:15rem;min-width:9rem}
+.picture-page__body svg{display:block;height:15rem;width:auto;max-width:100%}
+.picture-page__built{display:inline-flex;align-items:center;gap:var(--space-2)}
+.picture-page__built-pic{display:block;height:2.5rem;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0)}
+.picture-page__built-pic svg{display:block;height:100%;width:auto}
+/* The sheet where a body is made. On a phone the body chosen stays in
+   sight in a band under the sheet's head, on the sheet's own ground from
+   edge to edge, low enough that a whole row of choices stands under it
+   on a small phone; the six stand two in a row. On a wide screen the
+   body chosen stands large at the left and the six at its right, three
+   in a row. All at one scale, with their feet on one line. */
+.build-sheet__body{display:flex;flex-direction:column;gap:var(--space-3)}
+.build-sheet__now{display:flex;justify-content:center;--pic-ink:var(--fg-0);--pic-paper:var(--bg-0);position:sticky;top:calc(var(--tap-target) + 2 * var(--space-2));z-index:1;margin-inline:calc(-1 * var(--space-4));padding:0 var(--space-4) var(--space-2);background:var(--bg-0);border-bottom:1px solid var(--rule-soft)}
+.build-sheet__now svg{display:block;height:clamp(5.5rem,17vh,10rem);width:auto;max-width:100%}
+.build-sheet__tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2)}
+.picture-build{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--space-1);padding:var(--space-2);border-radius:var(--radius);cursor:pointer;min-height:44px}
+.picture-build input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.picture-build__pic{display:flex;align-items:flex-end;justify-content:center;height:clamp(6.5rem,19vh,9.5rem);--pic-ink:var(--fg-0);--pic-paper:var(--bg-0);pointer-events:none}
+.picture-build__pic svg{display:block;width:auto;max-width:100%}
+.picture-build__name{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.picture-build:has(input:checked){box-shadow:inset 0 0 0 2px var(--fg-0)}
+.picture-build:has(input:focus-visible){outline:2px solid var(--ring,var(--focus));outline-offset:2px}
+@media (min-width:640px){
+  .dialog.build-sheet{width:min(64rem,94vw);max-width:94vw;left:0;right:0;margin-inline:auto}
+  .build-sheet__body{flex-direction:row;align-items:center;gap:var(--space-5)}
+  .build-sheet__now{position:static;flex:0 0 34%;margin:0;padding:0;border:0;align-items:flex-end}
+  .build-sheet__now svg{height:min(22rem,52vh)}
+  .build-sheet__set{flex:1 1 auto;min-width:0}
+  .build-sheet__tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .picture-build__pic{height:min(11rem,24vh)}
+}
+/* On a phone the picture and the body stay in view while a choice below
+   them is made, a little smaller, on the page's own ground. */
+@media (max-width:639px){.picture-page__preview{position:sticky;top:var(--picture-top,3.5rem);z-index:2;padding:var(--space-2) 0;background:var(--bg-0);border-radius:var(--radius)}.picture-page__body{min-height:11rem}.picture-page__body svg{height:11rem}.picture-page .picture-page__big{width:5.5rem;height:5.5rem}}
 .picture-page__name{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);text-align:center}
 /* The tabs are the segmented control (components/segmented.css) across
    the width: each tab as wide as its name at least, so a name is never
