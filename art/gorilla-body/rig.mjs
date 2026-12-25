@@ -53,10 +53,10 @@ export const STANCES = Object.freeze({
   folded:  { L: [22, -104], R: [22, -104], board: "back", lean: 0, head: 0, feet: 1.05, folded: true },
 });
 
-const f = (n) => String(Math.round(n * 10) / 10);
-const rad = (d) => (d * Math.PI) / 180;
-const pt = (p) => `${f(p[0])},${f(p[1])}`;
-const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+export const f = (n) => String(Math.round(n * 10) / 10);
+export const rad = (d) => (d * Math.PI) / 180;
+export const pt = (p) => `${f(p[0])},${f(p[1])}`;
+export const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /* A limb's piece: the hull of two circles. */
 export function capsule(a, ra, b, rb) {
@@ -79,13 +79,13 @@ export function curve(p) {
   return d;
 }
 /* The line along one side of a limb's piece, from s to e of its length. */
-function sideLine(a, ra, b, rb, side, s = 0.2, e = 0.9, inset = 0) {
+export function sideLine(a, ra, b, rb, side, s = 0.2, e = 0.9, inset = 0) {
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = (-dy / d) * side, ny = (dx / d) * side;
   const at = (t) => { const c = mix(a, b, t), r = ra + (rb - ra) * t - inset; return [c[0] + nx * r, c[1] + ny * r]; };
   return curve([at(s), at((s + e) / 2), at(e)]);
 }
 
-const rot = (p, c, deg) => { const r = rad(deg), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(r) - y * Math.sin(r), c[1] + x * Math.sin(r) + y * Math.cos(r)]; };
+export const rot = (p, c, deg) => { const r = rad(deg), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(r) - y * Math.sin(r), c[1] + x * Math.sin(r) + y * Math.cos(r)]; };
 
 /* The G board, seen from the front: the paper case and its keys. Drawn
    round its own middle, 156 by 64. */
@@ -284,14 +284,14 @@ export function paint(ops, o = {}) {
    are planes a coat may carry; paint() leaves them out where they would
    not show.
    ------------------------------------------------------------------------ */
-function tufts(ops, a, ra, b, rb, side, list, len = 18) {
+export function tufts(ops, a, ra, b, rb, side, list, len = 18) {
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, nx = -uy * side, ny = ux * side; let s = "";
   for (const t of list) { const c = mix(a, b, t), r = ra + (rb - ra) * t - 4, p = [c[0] + nx * r, c[1] + ny * r], b1 = [p[0] - ux * 9, p[1] - uy * 9], b2 = [p[0] + ux * 10, p[1] + uy * 10], tip = [p[0] + nx * (len * 0.5 + 4) + ux * len, p[1] + ny * (len * 0.5 + 4) + uy * len];
     s += `M${pt(b1)}Q${pt([p[0] + nx * (len * 0.5 + 4), p[1] + ny * (len * 0.5 + 4)])} ${pt(tip)}Q${pt([p[0] + ux * 12 + nx * 2, p[1] + uy * 12 + ny * 2])} ${pt(b2)}Z`; }
   ops.push({ d: s, fill: "fur", part: "tuft", min: 40 });
 }
 /* The G board, larger, seen a little from above: case, keys, and the bar. */
-function gboard(ops, c, deg, k) {
+export function gboard(ops, c, deg, k) {
   const t = `translate(${f(c[0])} ${f(c[1])}) rotate(${f(deg)}) scale(${f(k)})`;
   ops.push({ d: "M-68,-33H68A11,11 0 0,1 79,-22V22A11,11 0 0,1 68,33H-68A11,11 0 0,1 -79,22V-22A11,11 0 0,1 -68,-33Z", fill: "board", stroke: "edge", w: 3.4, t, part: "board" });
   let keys = "";
@@ -300,14 +300,14 @@ function gboard(ops, c, deg, k) {
   ops.push({ d: keys, fill: "key", t, part: "keys", min: 40 });
 }
 /* A hand on an end of the board: the palm past the edge, the thumb on the face. */
-function grip(ops, c, r, s, deg, long = 1) {
+export function grip(ops, c, r, s, deg, long = 1) {
   const q = (x, y) => rot([c[0] + x * s, c[1] + y], c, deg * s), L = long;
   ops.push({ d: blob([q(-r * 1.05, -r * 0.5), q(-r * 0.2, -r * 0.92), q(r * 0.7, -r * 0.55), q(r * 0.8, r * 0.5 * L), q(r * 0.1, r * 1.0 * L), q(-r * 0.9, r * 0.7 * L)]), fill: "fur", part: "hand" });
   ops.push({ d: capsule(q(r * 0.2, -r * 0.45), r * 0.36, q(r * (1.2 + 0.3 * L), -r * 0.2), r * 0.3), fill: "fur", part: "thumb" });
   ops.push({ d: [0.1, 0.42, 0.74].map((u) => `M${pt(q(-r * 0.75 + u * r * 1.5, r * 0.2))}L${pt(q(-r * 0.7 + u * r * 1.45, r * 0.88 * L))}`).join(""), stroke: "paper", w: 2.8, min: 56 });
 }
 /* A foot: the sole, and the great toe set apart, as an ape's is. */
-function apeFoot(ops, c, rx0, dir, long = 1, min = 56) {
+export function apeFoot(ops, c, rx0, dir, long = 1, min = 56) {
   const rx = rx0 * (0.9 + 0.1 * long), x = c[0];
   ops.push({ d: blob([[x - rx * dir * 0.62, -3], [x - rx * dir * 0.7, -15], [x - rx * dir * 0.2, -25], [x + rx * dir * 0.7, -20], [x + rx * dir * 1.2, -9], [x + rx * dir * 0.9, 0], [x - rx * dir * 0.3, 0]]), fill: "fur", part: "foot" });
   /* The great toe stands off behind and to the side, like a thumb. */
@@ -328,7 +328,7 @@ export const KINDS = Object.freeze({
   orangutan: { sw: 0.84, cw: 0.9, ww: 1.1, hw: 0.8, trap: 0.34, torso: 0.98, up: 1.3, fore: 1.34, ur: 0.8, er: 0.76, wr: 0.74, hand: 1.0, thigh: 0.8, shin: 0.8, stance: 0.92, bd: 1.22, g: { hip: 0.7, headUp: -8, headX: 6, elbow: 14, boardY: -14 }, hair: 54, long: 1.5, bow: 16, hang: true, fur: { base: "#B0521F", far: "#96441A", shade: "#8C3F17", lit: "#C2632E" } },
   "orangutan-pads": { sw: 0.94, cw: 1.02, ww: 1.2, hw: 0.86, trap: 0.4, torso: 1.0, up: 1.3, fore: 1.34, ur: 0.9, er: 0.84, wr: 0.8, hand: 1.06, thigh: 0.86, shin: 0.84, stance: 0.96, bd: 1.34, g: { hip: 0.7, headUp: -10, headX: 6, elbow: 16, boardY: -14 }, hair: 70, long: 1.5, bow: 18, hang: true, pouch: true, fur: { base: "#B0521F", far: "#96441A", shade: "#8C3F17", lit: "#C2632E" } },
 });
-function ofKind(B, K) {
+export function ofKind(B, K) {
   const o = { ...B, g: { ...(B.g || {}) } };
   for (const [k, v] of Object.entries(K)) if (typeof v === "number" && typeof o[k] === "number") o[k] *= v;
   const g = K.g || {}; if (g.hip) o.g.hip = (o.g.hip || o.hipY * 0.74) * g.hip;
@@ -336,7 +336,7 @@ function ofKind(B, K) {
   o.bd = Math.max(o.bd, B.bd); return o;
 }
 /* Long hair that hangs from the under side of an arm or the back. */
-function drape(ops, a, b, r0, r1, n, len, tone) {
+export function drape(ops, a, b, r0, r1, n, len, tone) {
   let s = "";
   for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, c = mix(a, b, t), r = r0 + (r1 - r0) * t, x = c[0], y = c[1] + r * 0.5, w = 9 + (i % 3) * 2, L = len * (0.7 + ((i * 7) % 5) * 0.09), sway = ((i % 2) * 2 - 1) * 4;
     s += `M${f(x - w)},${f(y)}Q${f(x - w * 0.6 + sway)},${f(y + L * 0.6)} ${f(x + sway * 1.4)},${f(y + r * 0.5 + L)}Q${f(x + w * 0.9 + sway)},${f(y + L * 0.5)} ${f(x + w)},${f(y)}Z`; }
