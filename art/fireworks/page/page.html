@@ -13,16 +13,15 @@ button[aria-pressed=true],.go{background:var(--ink);color:var(--bg);border-color
 #typing,#type{scroll-margin-top:calc(min(62vh,620px) + 70px)}#typing{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}#typing.on{border-color:var(--gold)}
 #line{font:22px/1.5 ui-monospace,"JetBrains Mono",monospace;cursor:text}#line i{font-style:normal}#line .d{color:var(--soft)}#line .n{background:var(--ink);color:var(--bg)}#line.no .n{background:#c62828;color:#fff}
 #type{position:absolute;inset:0;opacity:0;width:100%;font-size:16px;cursor:text}
-.row span[role=group]{display:inline-flex;flex-wrap:wrap}.row span[role=group] button{border-radius:0;margin-left:-1px}.row span[role=group] button:first-child{border-radius:10px 0 0 10px}.row span[role=group] button:last-child{border-radius:0 10px 10px 0}#word{font:inherit;min-height:44px;width:11em;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit}.row label{align-self:center}#pairs{display:grid;gap:18px}#new{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}figure canvas{width:100%;border-radius:10px}.one{display:block}figcaption{grid-column:1/-1;color:var(--soft)}
+.row span[role=group]{display:inline-flex;flex-wrap:wrap}.row span[role=group] button{border-radius:0;margin-left:-1px}.row span[role=group] button:first-child{border-radius:10px 0 0 10px}.row span[role=group] button:last-child{border-radius:0 10px 10px 0}#word{font:inherit;min-height:44px;width:11em;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit}.row label{align-self:center}#pairs{display:grid;gap:18px}#new{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}figure canvas{width:100%;border-radius:10px}.one{display:block}figcaption{grid-column:1/-1;color:var(--soft);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
 .shells{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.shells button{text-align:left;padding:10px 12px;line-height:1.3}.shells b{display:block}.shells small{font-size:13px;color:var(--soft)}.shells .seen{border-color:var(--gold)}
 table{border-collapse:collapse;width:100%;max-width:720px}td,th{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top}
 ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 @media(max-width:560px){figure{grid-template-columns:1fr}.shells{grid-template-columns:1fr 1fr}#sky{height:44vh}#line{font-size:19px}}
 [hidden]{display:none!important}</style></head><body><main>
 <h1>The shells of Fireworks</h1>
-<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. The shells and the finale come to the game first, in the four shows it has. The ten places follow in a chooser of their own.</p>
+<p><span id="count"></span> shells and ground pieces, over <span id="many"></span> places. Press anything in the book below. Ten places are finished. The six new ones wait for your word.</p>
 <div id="box"><div id="sky" role="img" aria-label="The night sky over the town"></div><p id="said" role="status">Press a shell.</p></div>
-<p id="warn"><b>The finale is back.</b> It was away because, on a fast computer, it could flash four times in a second on a wide screen, and three is the most that is safe. It now flashes twice at most, counted over 32 finales at four widths with nothing left out.</p>
 <div class="row"><button id="finale" class="go">Play a finale</button><button id="stop">Stop</button><button id="tour">Show me all of them</button><button id="any">One I have not seen</button><button id="again">Again</button></div>
 <div class="row"><label for="word">A word for the set piece</label><input id="word" value="bravo" maxlength="12"><button id="setpiece">Light it</button></div>
 <div class="row" id="places"></div>
@@ -45,7 +44,7 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 </tbody></table>
 <p>Among those a word may send, one you have not seen comes first.</p>
 <div id="six"><h2>Six more places</h2>
-<p>Each has its own light and its own small life. On the Moon and on Mars things fall as slowly as they would there.</p>
+<p>Sparks fall fast over Jupiter and hardly at all by Saturn, as they would. The sizes of the moons and of Saturn in the sky are true too. There is no lightning in the storm.</p>
 <div id="new"></div></div>
 <h2>The book of shells</h2>
 <p id="book"></p>
@@ -53,6 +52,6 @@ ol{padding-left:22px;max-width:72ch}li{margin:0 0 12px}
 <h2>Questions, with what I recommend</h2>
 <ol>
 <li><b>Which should go?</b> Name any shell or ground piece that looks or sounds wrong to you, and I will draw it again or leave it out.</li>
-<li><b>The six new places.</b> Are the village, the rooftops, the river of lanterns, the castle, the Moon, and Mars right as they are? I recommend all six.</li>
-<li><b>What comes after?</b> On Earth: a desert of arches, a fjord, a reef from below the water, a volcano island, a canyon, and a lighthouse in a storm. Beyond it: the clouds of Jupiter, the rings of Saturn, Neptune, a comet, and a nebula. I recommend three of each next.</li>
+<li><b>The six new places.</b> Are the arches, the reef, the northern lights, the storm, Jupiter, and Saturn right as they are? I recommend all six.</li>
+<li><b>What comes after?</b> On Earth: a fjord, a volcano island, a canyon, a rice terrace, and a jungle temple. Beyond it: Venus, Neptune, a comet, a station in orbit, and a nebula. I recommend the volcano island, the rice terrace, and the jungle temple, with Neptune, the comet, and the nebula.</li>
 </ol></main><script>/*JS*/</script></body></html>

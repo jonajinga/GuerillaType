@@ -661,7 +661,9 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   /* poems opens a dozen pages and reads the 24,000 poems' files: under a minute alone, so 15 is ample. */
   /* sync-e2e takes 770 to 870 seconds on a quiet machine; beside other gates it was stopped at 15 minutes with nothing failed
      (December 24, 2026). */
-  const LONG = { "sync-e2e": 25, "results-card-whole": 25, "cursor-fit": 25, combinations: 25, quarters: 20, "guide-media": 25, "shop-previews": 25 };
+  /* fireworks-flash draws each frame of eleven shows, however long that takes: nine were stopped at 15 minutes beside other gates
+     and passed alone (December 25, 2026). */
+  const LONG = { "sync-e2e": 25, "fireworks-flash": 30, "results-card-whole": 25, "cursor-fit": 25, combinations: 25, quarters: 20, "guide-media": 25, "shop-previews": 25 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));

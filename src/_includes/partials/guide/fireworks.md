@@ -50,7 +50,7 @@ The pace is the typing speed a show is made for. A harder pace burns the fuse fa
 
 ### The places of Fireworks
 
-Choose one of ten under **Place**: {% for g in games %}{% if g.id == "fireworks" %}{% set names = [] %}{% for v in g.places %}{% for p in v.list %}{% set names = (names.push(p.label), names) %}{% endfor %}{% endfor %}{{ names | join(", ") }}{% endif %}{% endfor %}. Each has sentences of its own. **Surprise me** picks another each time you press **Start**. The place changes nothing about the score.
+These are under **Place**: {% for g in games %}{% if g.id == "fireworks" %}{% set names = [] %}{% for v in g.places %}{% for p in v.list %}{% set names = (names.push(p.label), names) %}{% endfor %}{% endfor %}{{ names | join(", ") }}{% endif %}{% endfor %}. Each has sentences of its own. **Surprise me** picks another each time you press **Start**. The place changes nothing about the score.
 
 ### Endless in Fireworks
 
