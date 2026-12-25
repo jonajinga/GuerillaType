@@ -9,7 +9,8 @@ A small server with six rooms, a bot that lives on the site's own account servic
 ## What was read, and how far to trust it
 
 - **Seen by the session itself:** the chat service's developer documentation, in its public repository, as it stood on December 23, 2026 (commands sent to a web address, the open connection, limits, automatic rules, events, linked roles). Every statement about what the bot can do rests on it.
-- **Not seen:** the service's terms and community guidelines. The working session's network refused their host. What this plan says of the least age comes from memory and is marked so; the owner or a later session must read both pages before the trial.
+- **Also seen, on December 25, 2026, at the service's own pages:** its terms (in force since December 15, 2026) and its community guidelines (in force since September 29, 2025).
+- **Not seen:** the service's policy and terms for bots, and its help pages on the least age country by country. They sit on its help desk, which refused an automated reader, and the session stopped there. The owner must read the policy for bots before C1; what section 6 keeps is planned to be less than any such policy could ask.
 - **Only read about, over years, and not checked this week:** how communities live and die. Section 1 is judgment, not measurement.
 
 ## 1. What it is for
@@ -107,17 +108,19 @@ No voice room: nobody can keep one safe at night. No room for chatter off the su
 - **A raid:** the service's own alarm pauses invitations and private messages for an hour. The owner's one act is to press it again if it goes on.
 - **Appeals:** through the contact form. The owner decides once and does not argue it in the room.
 - **Keepers:** none before 300 members. Then two or three adults in different time zones, asked by the owner from people who have been kind there for 60 days. Nobody applies. A keeper can time a person out and remove a message; only the owner bans. Keepers get nothing on the site.
-- **Something serious** (a threat, a person in danger, anything sexual about a minor): remove nothing that is evidence, report it to the chat service through its own form, ban, and where the law asks, tell the authorities. This is the owner's alone and cannot be handed to a bot.
+- **Something serious** (a threat, a person in danger, anything sexual about a minor): remove nothing that is evidence, report it to the chat service through its own form, ban, and where a person is in danger, tell the police of that place. The service's guidelines say that it reports the abuse of children to the proper body itself, and that it may act against members who investigate on their own, so nobody in the server does. This is the owner's alone and cannot be handed to a bot.
 
 **The honest hours.** For eight hours of every day nobody is watching. The automatic rules and the night's slow pace hold the room, and what slips past stays until morning. A public chat will, a few times a year, ask for an hour at a bad time. If that is more than the owner will give, the answer is the announcement-only form in section 8.
 
 ## 5. Children
 
-- The chat service sets its own least age: 13, and higher in some countries (from memory; its terms could not be opened today and must be read before the trial). The server repeats that in rule 5 and asks nobody's age.
+- The chat service sets its own least age. Its terms, read December 25, 2026, ask each person to confirm that they are at least 13 and of the least age their own country's law sets, say the service is not made for anyone under 13, and say the service may itself take steps to learn whether a person is old enough. A person under the age of majority needs a parent's agreement to those terms. So some members will be 13 to 17, and the server must be fit for them.
+- The server repeats the age in rule 5 and asks nobody's age: finding it out is the service's part.
+- Nothing in the server is ever for adults only. The guidelines forbid making sexual content available to anyone under 18 and forbid any place that helps teenagers to date; the automatic rules and rule 2 keep both out.
 - **The link may stand** on one page of the site made for it, and that page may be linked from About, What's new, the Race page, the board, and the roadmap.
 - **The link must never stand** in a child's place, on a class's or a family's pages, in a lesson, a picture story, or a subject, on the home page, on the typing page, or in the footer's camp, which every page carries. The page joins `src/_data/childAway.js`, so a child's place is turned away from it and every link to it is hidden there.
 - The pages for classes say nothing of it, and no teacher is invited to bring a class.
-- In the server: a person who says they are under the age is removed and told why, kindly. Keepers are adults. The site's place for children is not discussed there as a place to meet them.
+- In the server: a person who says they are under the age is removed, told why, kindly, and reported to the service through its own form. Keepers are adults. The site's place for children is not discussed there as a place to meet them.
 
 ## 6. Privacy and the link between accounts
 
@@ -127,6 +130,7 @@ No voice room: nobody can keep one safe at night. No room for chatter off the su
 - **Undone from either side,** at once: the row is deleted and the roles are taken off. Deleting the site account does the same.
 - The site never shows a person's name on the chat service, and the server shows a site codename only for a linked person who chose it.
 - **What the bot keeps:** for a linked person, one row (the account, the chat service's number for the person, three switches, the day). For everyone: the marker of the last news posted, and the numbers of its own posts for a day so that it can change them. No message, no list of members, no record of who ran which command.
+- **Unread, and to be read before C1:** the service's policy for bots. The plan assumes it asks for a privacy statement for the bot and for no more to be kept than is needed; the row above is the whole of it.
 - **The privacy page would say:** that the community is on another company's service under that company's terms; what linking joins and how to undo it; what the row holds; that an idea or fault sent by command is kept as any message to the owner is.
 
 ## 7. The standing rules this touches
@@ -141,7 +145,7 @@ Each is laid before the owner. None is bent in this plan.
 | Handles are generated; the founder's handle is the one typed, never a personal name | On the chat service people choose their names | **Keep.** The owner makes a separate account there under the founder's handle, used for nothing else. It is never written into the repository |
 | Giving buys and marks nothing | The chat service lets a person pay it to "boost" a server, and marks that person itself | **Lay before the owner.** The mark cannot be turned off. The plan gives it nothing: no color, no room, no thanks, its notices off, and it is never asked for. The campaign is not announced in the server beyond What's new |
 | Every feature starts on, and each can be turned off | A link between accounts cannot start on | **Keep in spirit.** Linking is an act; what it shows starts ticked, with a switch for each |
-| Icons are our own only; no other company's logo | A link to a company's service | **Keep.** A new icon of the family for the page's address. The server's picture and banner are the site's own art |
+| Icons are our own only; no other company's logo | A link to a company's service | **Keep.** A new icon of the family for the page's address. The server's picture and banner are the site's own art. The service's terms allow its marks only under its own brand rules, which is one more reason to use none |
 | No color emoji anywhere | The service is full of them | **Keep in what is ours:** the bot writes none, and the server's own set is the site's gorilla faces |
 | The fewer words on a page, the better; the words ceiling only goes down | One new page, and a paragraph on the privacy page | **One rise,** by exactly what the approved page measures, recorded as earlier rises were |
 | The repository never alludes to another typing site | The reason for wanting this was a comparison | **Keep.** No pushed file makes it |
