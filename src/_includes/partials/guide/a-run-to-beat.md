@@ -8,7 +8,7 @@ On a leaderboard row, **Watch** plays the run's replay. Press a row for more, an
 
 ### Race a run
 
-**Race**, on the row just above yours or in a row's sheet, opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. A race is practice: it is never sent to a board. The result says how your speed compares with theirs.
+**Race**, on the row just above yours or in a row's sheet, opens the run's own page and starts the same text at once, with that run as a second, fainter cursor. You type to the end of the text, even after their run has ended. A race is practice: it is never sent to a board. The result says how your speed compares with theirs.
 
 ### Type a shared run
 
