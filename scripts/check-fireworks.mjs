@@ -300,6 +300,9 @@ await Promise.all([["square", { width: 1440, height: 900 }, false, "light"], ["h
   chk(e.shells === 12 && /earns the|All twelve/.test(e.tip) && !e.wide, `${place}: the card shows the twelve shells and names the nearest one left`);
   chk(sent >= 24, `${place}: a show sends many kinds of shell`, `${sent} kinds`);
   chk(e.said.some((t) => t === a.line || /^[A-Z][a-z A-Z]+\.$/.test(t)) && e.said.some((t) => /^Set off\. [\d,]+ points?\.$/.test(t)) && e.said.includes("Volley lost.") && e.said.some((t) => /finale/i.test(t)), `${place}: a screen reader hears the lines, a volley set off, one lost, and the finale`, JSON.stringify(e.said.slice(0, 5)));
+  /* The card takes no press at first where the round was typed on the screen, so
+     that a finger still typing presses nothing (games/shell.js, openCardKeys). */
+  if (mobile) await p.waitForTimeout(1000);
   await p.click("[data-fw-replay]");
   await p.waitForTimeout(1500);
   const again = await p.evaluate(() => { const c = document.querySelector(".gx-shells__sky canvas:nth-child(2)"); if (!c || !c.offsetParent) return 0; const d = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height * 0.6)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 420) n++; return n; });
