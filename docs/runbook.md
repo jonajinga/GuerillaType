@@ -35,9 +35,11 @@ Start with what changed last, and whether it is the site or the service.
 **A game looks different from its tile on the games page.** The tile is a recording. Make it again when the game's look changes.
 
 1. Build the site and serve it on port 8765. For Play together, run `node art/bout/page/build.mjs .cache/bout/index.html` and serve this folder on port 8766.
-2. `npm run game-loops` makes all sixteen in a few minutes, or, for one game, `node scripts/record-games.mjs --only=race && node scripts/encode-games.mjs --only=race --keep`. It needs ffmpeg on the machine, built with libx264 (GPL). That is a tool for making the files: no part of it is in the repository or the site. What each tile shows, and from which second, is in `scripts/lib/game-loops.mjs`.
-3. Look at each one. The words are drawn by chance, and the script turns away only the grim ones it knows.
+2. `npm run game-loops` makes all sixteen, wide and square, in several minutes. For one game, `node scripts/record-games.mjs --only=race && node scripts/encode-games.mjs --only=race --keep`, and the same two with `--square` for the phone's. It needs ffmpeg on the machine, built with libx264 (GPL). That is a tool for making the files: no part of it is in the repository or the site. What each tile shows, and from which second, is in `scripts/lib/game-loops.mjs`.
+3. Look at each one. The words come from the seed there and are the same each time. The script reads them against the site's word filter and a short list of grim words, and plays a loop that fails on the next seed, which it tells you to write down.
 4. `npm run games-tiles`, then build for production and `npm run r2-sync` before the push, as for the reading data. A file that changed has a new name, so an old page keeps its old loop.
+
+The photograph in Coming to Light's tile is in the public domain. Its credit stands where the game shows it whole, in its story (`src/assets/js/games/light-stories.js`), and the tile has none.
 
 **The caps and switches.** Each is a variable in `workers/api/wrangler.jsonc` under `vars`. Change it and push.
 

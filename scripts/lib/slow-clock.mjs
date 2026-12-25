@@ -5,11 +5,17 @@
    and every CSS and Web animation. So a frame may take as long as it needs
    to be drawn and kept, and the loop is as smooth as if the machine were
    never late. Chance is seeded
-   again as the clock is taken, so the same scene comes each time, and in most games
-   the same words; a game that paints aside while it plays may draw others. */
+   again as the clock is taken, so the same words come each time. */
 export function clock(seed) {
-  let a = seed >>> 0;
-  Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  /* Each script file draws from a chance of its own, seeded by its name, so
+     sparks and rain, which fall by how the machine is doing, leave the
+     words as they were. */
+  const chances = new Map(), nameOf = (n) => { let h = seed >>> 0; for (const c of n) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  Math.random = () => {
+    const was = Error.stackTraceLimit; Error.stackTraceLimit = 2; const from = (/([\w-]+\.js)[?:]/.exec((new Error().stack || "").split("\n")[2] || "") || ["", "page"])[1]; Error.stackTraceLimit = was;
+    let a = ((chances.has(from) ? chances.get(from) : nameOf(from)) + 0x6d2b79f5) | 0; chances.set(from, a);
+    let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   const real = { now: performance.now.bind(performance), date: Date.now.bind(Date), raf: requestAnimationFrame.bind(window), caf: cancelAnimationFrame.bind(window), st: setTimeout.bind(window), ct: clearTimeout.bind(window), si: setInterval.bind(window), ci: clearInterval.bind(window) };
   let held = false, T = 0, day = 0, id = 1e6, frames = new Map(), timers = new Map();
   performance.now = () => (held ? T : real.now());
@@ -34,7 +40,7 @@ export function clock(seed) {
     }
   };
   window.__clock = {
-    hold() { a = seed >>> 0; T = real.now(); day = real.date() - T; held = true; move(0); },
+    hold() { chances.clear(); T = real.now(); day = real.date() - T; held = true; move(0); },
     step(ms) {
       T += ms;
       for (;;) {

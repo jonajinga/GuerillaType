@@ -22,12 +22,11 @@
 }
 
 
-/* A phone has one tile to a row, so that the words in a picture can be read. */
-.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
-.game-tile,a.game-tile:visited{display:flex;flex-direction:column;gap:var(--space-1);padding:0 var(--space-4) var(--space-4);border-radius:18px;overflow:hidden;background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);text-decoration:none}
-/* The picture, to the tile's edges. Its room is kept before it comes, and
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.game-tile,a.game-tile:visited{display:flex;flex-direction:column;gap:var(--space-1);--side:var(--space-3);padding:0 var(--side) var(--space-3);border-radius:18px;overflow:hidden;background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);text-decoration:none}
+/* The picture, to the tile's edges, square on a phone. Its room is kept before it comes, and
    its loop lies over it (pages/games-loops.js). */
-.game-tile__pic{position:relative;display:block;aspect-ratio:8/5;margin:0 calc(-1 * var(--space-4)) var(--space-2);overflow:hidden;background:var(--bg-2)}
+.game-tile__pic{position:relative;display:block;aspect-ratio:1;margin:0 calc(-1 * var(--side)) var(--space-2);overflow:hidden;background:var(--bg-2)}
 .game-tile__pic :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;margin:0;border-radius:0;object-fit:cover}
 .game-tile__pic video{opacity:0;transition:opacity .25s}
 .game-tile__pic video.is-on{opacity:1}
@@ -38,7 +37,9 @@
 .game-tile__best,.game-item__place{font-size:var(--fs-200);color:var(--fg-1)}
 .game-tile [hidden]{display:none}
 @media (min-width:600px){
-  .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .game-grid{gap:var(--space-4)}
+  .game-tile,a.game-tile:visited{--side:var(--space-4);padding-bottom:var(--space-4)}
+  .game-tile__pic{aspect-ratio:8/5}
   .game-tile__title{font-size:var(--fs-400)}
 }
 @media (min-width:1024px){

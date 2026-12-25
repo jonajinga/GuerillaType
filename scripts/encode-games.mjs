@@ -6,7 +6,8 @@
 
    --keep puts them in the site: src/assets/img/game-loops/, each name with
    a hash of its bytes, so a changed file has a new address, and their names
-   in src/_data/gameLoopFiles.json. `npm run game-loops` records and keeps.
+   in src/_data/gameLoopFiles.json. --square does the square ones, for the two
+   columns of a phone. `npm run game-loops` records and keeps both.
 
    A loop's last six tenths of a second fade over its first, so it ends as
    it begins, and the still is the moment `poster` names, over which
@@ -63,13 +64,13 @@ if (arg("keep", false)) {
   const DIR = "src/assets/img/game-loops", LIST = "src/_data/gameLoopFiles.json"; mkdirSync(DIR, { recursive: true });
   const list = existsSync(LIST) ? JSON.parse(readFileSync(LIST, "utf8")) : {};
   for (const id of ids) {
-    list[id] = {};
-    for (const [kind, ext] of [["still", "webp"], ["loop", "mp4"]]) {
-      const from = join(OUT, `${id}.${ext}`), name = `${id}-${createHash("sha256").update(readFileSync(from)).digest("hex").slice(0, 8)}.${ext}`;
+    list[id] ||= {};
+    for (const [kind, ext] of SQUARE ? [["squareStill", "webp"], ["squareLoop", "mp4"]] : [["still", "webp"], ["loop", "mp4"]]) {
+      const from = join(OUT, `${id}.${ext}`), name = `${id}${SQUARE ? "-square" : ""}-${createHash("sha256").update(readFileSync(from)).digest("hex").slice(0, 8)}.${ext}`;
       copyFileSync(from, join(DIR, name)); list[id][kind] = name;
     }
   }
-  const named = new Set(Object.values(list).flatMap((x) => [x.still, x.loop]));
+  const named = new Set(Object.values(list).flatMap((x) => Object.values(x)));
   for (const f of readdirSync(DIR)) if (!named.has(f)) rmSync(join(DIR, f));
   writeFileSync(LIST, JSON.stringify(Object.fromEntries(LOOPS.filter((g) => list[g.id]).map((g) => [g.id, list[g.id]])), null, 1) + "\n");
   console.log(`${ids.length} kept in ${DIR}`);

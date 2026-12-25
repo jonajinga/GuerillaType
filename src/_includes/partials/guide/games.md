@@ -16,7 +16,7 @@ The [games page](/games/) holds the site's {{ games.length }} typing games, unde
 
 {% guideTabs "Device" %}
 {% guideTab "On a phone" %}
-{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with a picture of its play and its name, one to a row.", "The games page on a phone." %}
+{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a tile for each game with a picture of its play and its name, two to a row.", "The games page on a phone." %}
 {% endguideTab %}
 {% guideTab "On a computer" %}
 {% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a tile for each game with a picture of its play and its name, four to a row.", "The games page on a computer." %}

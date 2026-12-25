@@ -3,10 +3,11 @@
    25, 2026: "Yes all 16 same size and moving"). `npm run game-loops` makes
    them, and docs/gates.md says when.
 
-     A. The files: a still and a loop for every tile, each named by a hash of
-        its bytes, and none left over. A still is 800 by 500 and 40 KB or
-        less; a loop is H.264, the same size, silent, five seconds or less,
-        and 400 KB or less.
+     A. The files: a still and a loop for every tile, and a square pair for the
+        two columns of a phone, each named by a hash of its bytes, and none
+        left over. A still is 800 by 500, or 480 by 480, and 40 KB or less; a
+        loop is H.264, the same size, silent, five seconds or less, and 400 KB
+        or less.
      B. No loop flashes more than twice in a second, in light or in red, going
         round (scripts/lib/flash.mjs). The files themselves are read, by the
         browser, which has the decoder.
@@ -15,8 +16,9 @@
         No loop is asked for before its tile is about to play.
      D. On a computer the tile pointed at plays, or the one with the
         keyboard's focus, one at a time, and it stops as it is left.
-     E. On a phone the tile nearest the middle plays, alone, once, and rests on
-        its still; it plays again when it has left the middle and come back.
+     E. On a phone two stand in a row, and the row nearest the middle plays,
+        one and then the other, each once, and rests on its stills; it plays
+        again when it has left the middle and come back.
      F. None with motion off in Settings, with reduced motion, or with the
         phone's data saver on; and a loop that does not come leaves the still.
 
@@ -38,19 +40,19 @@ const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"} 
 
 console.log("A. the files");
 {
-  const missing = IDS.filter((id) => !LIST[id] || !existsSync(join(DIR, LIST[id].still)) || !existsSync(join(DIR, LIST[id].loop)));
-  chk(!missing.length && Object.keys(LIST).length === IDS.length, `a still and a loop for each of the ${IDS.length} tiles`, `missing: ${missing.join(", ")}`);
-  const named = Object.values(LIST).flatMap((x) => [x.still, x.loop]), wrong = named.filter((f) => existsSync(join(DIR, f)) && !f.includes(`-${createHash("sha256").update(readFileSync(join(DIR, f))).digest("hex").slice(0, 8)}.`));
+  const KINDS = ["still", "loop", "squareStill", "squareLoop"], missing = IDS.filter((id) => !LIST[id] || KINDS.some((k) => !LIST[id][k] || !existsSync(join(DIR, LIST[id][k]))));
+  chk(!missing.length && Object.keys(LIST).length === IDS.length, `a still and a loop, wide and square, for each of the ${IDS.length} tiles`, `missing: ${missing.join(", ")}`);
+  const named = Object.values(LIST).flatMap((x) => Object.values(x)), wrong = named.filter((f) => existsSync(join(DIR, f)) && !f.includes(`-${createHash("sha256").update(readFileSync(join(DIR, f))).digest("hex").slice(0, 8)}.`));
   chk(!wrong.length, "each name holds the hash of its bytes, so a file that changes has a new address", wrong.join(", "));
   const over = readdirSync(DIR).filter((f) => !named.includes(f));
   chk(!over.length, "none is left over", over.join(", "));
   const stills = [], loops = [];
-  for (const [id, f] of Object.entries(LIST)) {
+  for (const [id, f, w, h] of Object.entries(LIST).flatMap(([id, f]) => [[id, f, 800, 500], [`${id}, square`, { still: f.squareStill, loop: f.squareLoop }, 480, 480]])) {
     const s = readFileSync(join(DIR, f.still)), m = await sharp(s).metadata(), v = readFileSync(join(DIR, f.loop));
-    if (m.width !== 800 || m.height !== 500 || m.format !== "webp" || s.length > 40960) stills.push(`${id}: ${m.width} by ${m.height}, ${s.length} bytes`);
+    if (m.width !== w || m.height !== h || m.format !== "webp" || s.length > 40960) stills.push(`${id}: ${m.width} by ${m.height}, ${s.length} bytes`);
     if (v.length > 409600 || !v.includes("avc1") || v.includes("mp4a") || v.indexOf("moov") > v.indexOf("mdat")) loops.push(`${id}: ${v.length} bytes`);
   }
-  chk(!stills.length, "each still is 800 by 500 and at most 40 KB", stills.join("; "));
+  chk(!stills.length, "each still is 800 by 500, or 480 by 480, and at most 40 KB", stills.join("; "));
   chk(!loops.length, "each loop is H.264 with no sound, at most 400 KB, and begins before it is whole", loops.join("; "));
 }
 
@@ -64,16 +66,16 @@ console.log("B. the flashes");
   const count = async (p, name) => p.evaluate(async ([src, fn]) => {
     const counter = (0, eval)(`(${fn})`), v = document.createElement("video"); v.muted = true; v.src = URL.createObjectURL(await (await fetch(src)).blob());
     await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error("it does not play")); });
-    const z = 8, w = 60, h = 37, c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }), C = counter(w, h, z), n = Math.round(v.duration * 30), kept = [];
+    const z = 8, w = v.videoWidth === v.videoHeight ? 40 : 60, h = v.videoWidth === v.videoHeight ? 40 : 37, c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }), C = counter(w, h, z), n = Math.round(v.duration * 30), kept = [];
     for (let i = 0; i < n; i++) { await new Promise((ok) => { v.onseeked = ok; v.currentTime = (i + 0.5) / 30; }); g.drawImage(v, 0, 0, w, h); kept.push(g.getImageData(0, 0, w, h).data); }
     for (let i = 0; i < n * 2; i++) C.see(kept[i % n], i / 30);
     const r = C.sum((n * 2) / 30); return { secs: v.duration, wide: v.videoWidth, high: v.videoHeight, light: r.light.most, red: r.red.most };
   }, [`/${name}`, counter.toString()]);
-  const todo = Object.entries(LIST), one = async () => { const p = await browser.newPage(); await p.goto(at); for (let x; (x = todo.shift()); ) read[x[0]] = await count(p, x[1].loop).catch((e) => ({ error: e.message })); await p.close(); };
+  const todo = Object.entries(LIST).flatMap(([id, f]) => [[id, f], [`${id}-square`, { loop: f.squareLoop }]]), one = async () => { const p = await browser.newPage(); await p.goto(at); for (let x; (x = todo.shift()); ) read[x[0]] = await count(p, x[1].loop).catch((e) => ({ error: e.message })); await p.close(); };
   await Promise.all([one(), one(), one(), one()]);
   srv.close();
-  const all = Object.entries(read), odd = all.filter(([, r]) => r.error || r.wide !== 800 || r.high !== 500 || r.secs > 5.05), bad = all.filter(([, r]) => !(r.light <= 2 && r.red <= 2));
-  chk(all.length === IDS.length && !odd.length, "each loop plays, 800 by 500, for five seconds or less", JSON.stringify(odd));
+  const all = Object.entries(read), odd = all.filter(([id, r]) => r.error || `${r.wide} by ${r.high}` !== (/-square$/.test(id) ? "480 by 480" : "800 by 500") || r.secs > 5.05), bad = all.filter(([, r]) => !(r.light <= 2 && r.red <= 2));
+  chk(all.length === IDS.length * 2 && !odd.length, "each loop plays, at its size, for five seconds or less", JSON.stringify(odd));
   chk(!bad.length, `none of the ${all.length} flashes more than twice in a second (the most is ${Math.max(...all.map(([, r]) => Math.max(r.light, r.red)))})`, JSON.stringify(bad));
 }
 
@@ -90,7 +92,7 @@ if (!FILES) {
     await p.goto(`${B}/games/`, { waitUntil: "load" }); await p.waitForTimeout(500);
     return { ctx, p, asked, errors };
   };
-  const on = (p) => p.evaluate(() => { const v = [...document.querySelectorAll(".game-tile video.is-on")]; return v.length === 1 ? new URL(v[0].closest(".game-tile").dataset.loop, location).pathname.split("/").pop().split("-")[0] : v.length ? "many" : ""; });
+  const on = (p) => p.evaluate(() => { const v = [...document.querySelectorAll(".game-tile video.is-on")]; return v.length === 1 ? new URL(v[0].src, location).pathname.split("/").pop().split("-")[0] : v.length ? "many" : ""; });
   const until = async (p, want, ms = 4000) => { const end = Date.now() + ms; let is = await on(p); while (is !== want && Date.now() < end) { await p.waitForTimeout(60); is = await on(p); } return is === want; };
   const point = (p, id) => p.hover(`.game-tile[data-loop*="/${id}-"]`);
   const middle = (p, id) => p.evaluate((id) => { const r = document.querySelector(`.game-tile[data-loop*="/${id}-"] .game-tile__pic`).getBoundingClientRect(); scrollTo({ top: scrollY + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: "instant" }); }, id);
@@ -98,9 +100,9 @@ if (!FILES) {
   console.log("C and D. a computer");
   {
     const { ctx, p, asked, errors } = await open(WIDE);
-    const s = await p.evaluate(() => [...document.querySelectorAll(".game-grid > .game-tile")].map((t) => { const i = t.querySelector(".game-tile__pic img"), r = i && i.getBoundingClientRect(); return { loop: t.dataset.loop || "", still: i ? i.getAttribute("src") : "", alt: i && i.getAttribute("alt"), hidden: t.querySelector(".game-tile__pic")?.getAttribute("aria-hidden"), size: r && `${Math.round(r.width)} by ${Math.round(r.height)}`, icon: !!t.querySelector(".icon") }; }));
+    const s = await p.evaluate(() => [...document.querySelectorAll(".game-grid > .game-tile")].map((t) => { const i = t.querySelector(".game-tile__pic img"), r = i && i.getBoundingClientRect(); return { loop: t.dataset.loop || "", square: t.dataset.loopSquare || "", small: t.querySelector("source")?.getAttribute("srcset") || "", still: i ? i.getAttribute("src") : "", alt: i && i.getAttribute("alt"), hidden: t.querySelector(".game-tile__pic")?.getAttribute("aria-hidden"), size: r && `${Math.round(r.width)} by ${Math.round(r.height)}`, icon: !!t.querySelector(".icon") }; }));
     const want = IDS.filter((id) => id !== "together" || s.length === IDS.length);
-    chk(s.length === want.length && s.every((x, i) => x.still.endsWith(LIST[want[i]].still) && x.loop.endsWith(LIST[want[i]].loop)), `each of the ${s.length} tiles has its own still and loop, in the games' order`, JSON.stringify(s.map((x) => x.still)));
+    chk(s.length === want.length && s.every((x, i) => x.still.endsWith(LIST[want[i]].still) && x.loop.endsWith(LIST[want[i]].loop) && x.square.endsWith(LIST[want[i]].squareLoop) && x.small.endsWith(LIST[want[i]].squareStill)), `each of the ${s.length} tiles has its own still and loop, in the games' order`, JSON.stringify(s.map((x) => x.still)));
     chk(new Set(s.map((x) => x.size)).size === 1 && s.every((x) => x.alt === "" && x.hidden === "true" && !x.icon), "the pictures are of one size, hidden from a screen reader, with no icon", JSON.stringify(s[0]));
     chk(!asked.length, "no loop is asked for before a tile is pointed at", asked.join(", "));
     await point(p, "race"); chk(await until(p, "race"), "the tile pointed at plays", await on(p));
@@ -116,13 +118,15 @@ if (!FILES) {
   console.log("E. a phone");
   {
     const { ctx, p, asked, errors } = await open(PHONE);
-    chk(await p.evaluate(() => new Set([...document.querySelectorAll(".game-tile__pic")].map((x) => Math.round(x.getBoundingClientRect().left))).size === 1 && document.documentElement.scrollWidth <= innerWidth), "one tile to a row, and nothing sideways");
-    await middle(p, "fire"); chk(await until(p, "fire"), "the tile nearest the middle plays", await on(p));
-    chk(asked.every((x) => ["catch", "race", "fire"].includes(x)), "no loop of a tile that was passed is asked for", asked.join(", "));
-    chk(await until(p, "", 9000), "it plays once");
-    await p.waitForTimeout(900); chk(await on(p) === "", "and rests on its still", await on(p));
-    await middle(p, "golf"); chk(await until(p, "golf"), "another in the middle plays", await on(p));
-    await middle(p, "fire"); chk(await until(p, "fire"), "one that left the middle and came back plays again", await on(p));
+    const cols = await p.evaluate(() => { const r = [...document.querySelectorAll(".game-tile__pic")].map((x) => x.getBoundingClientRect()); return { lefts: new Set(r.map((x) => Math.round(x.left))).size, sizes: [...new Set(r.map((x) => `${Math.round(x.width)} by ${Math.round(x.height)}`))], square: Math.abs(r[0].width - r[0].height) < 1, still: document.querySelector(".game-tile__pic img").currentSrc, over: document.documentElement.scrollWidth > innerWidth }; });
+    chk(cols.lefts === 2 && cols.sizes.length === 1 && cols.square && /-square-/.test(cols.still) && !cols.over, "two tiles to a row, square and of one size, with their own stills, and nothing sideways", JSON.stringify(cols));
+    asked.length = 0; await middle(p, "fire"); chk(await until(p, "fireworks"), "the first tile of the row nearest the middle plays", await on(p));
+    chk(asked.length === 1 && await p.evaluate(() => /-square-/.test(document.querySelector(".game-tile video").src)), "and only its loop is asked for, the square one", asked.join(", "));
+    chk(await until(p, "fire", 9000), "then the other", await on(p));
+    chk(await until(p, "", 9000), "each once");
+    await p.waitForTimeout(900); chk(await on(p) === "", "and the row rests on its stills", await on(p));
+    await middle(p, "golf"); chk(await until(p, "stars"), "another row in the middle plays", await on(p));
+    await middle(p, "fire"); chk(await until(p, "fireworks"), "one that left the middle and came back plays again", await on(p));
     chk(await p.evaluate(() => window.__most) === 1, "never two at once");
     chk(!errors.length, "no error on the page", errors.join("; ")); await ctx.close();
   }
@@ -132,7 +136,7 @@ if (!FILES) {
     const { ctx, p, asked } = await open(view, o);
     if (view === WIDE) await point(p, "race"); else await middle(p, "race");
     await p.waitForTimeout(1200);
-    chk(!asked.length && !(await p.evaluate(() => document.querySelector(".game-tile video"))) && await p.evaluate(() => { const i = document.querySelector('.game-tile[data-loop*="/race-"] img'); return i.complete && i.naturalWidth === 800; }), `${name}, on ${on1}, the still and no loop`, asked.join(", ")); await ctx.close();
+    chk(!asked.length && !(await p.evaluate(() => document.querySelector(".game-tile video"))) && await p.evaluate(() => { const i = document.querySelector('.game-tile[data-loop*="/race-"] img'); return i.complete && i.naturalWidth > 0; }), `${name}, on ${on1}, the still and no loop`, asked.join(", ")); await ctx.close();
   })));
   for (const [name, view] of [["a computer", WIDE], ["a phone", PHONE]]) {
     const { ctx, p, asked, errors } = await open(view, { gone: true });

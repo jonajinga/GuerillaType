@@ -3,9 +3,10 @@
 
    With a pointer that hovers, a tile's loop plays while it is pointed at,
    or while the keyboard is on it, and stops as it is left. On a phone the
-   tile nearest the middle of the screen plays, once through, five seconds
-   and no more (WCAG 2.2.2), and rests on its picture until it has left the
-   middle and come back.
+   row nearest the middle of the screen plays: each of its two tiles once
+   through, one and then the other, five seconds and no more for each (WCAG
+   2.2.2). The row rests on its pictures until it has left the middle and
+   come back.
 
    A loop is asked for only as it is about to play. None is with motion off,
    on a device that asks for less, or with the phone's data saver on. If it
@@ -20,8 +21,11 @@ const hovers = matchMedia("(hover: hover) and (pointer: fine)");
 const allowed = () => motionAllowed() && !(navigator.connection && navigator.connection.saveData) && !document.hidden;
 
 let now = null, video = null, wait = 0;
-/* The tile that has played through and is still in the middle. */
-let rested = null;
+/* The row in the middle, and how many of its tiles have played. */
+let row = [], turn = 0;
+/* A phone's narrow columns have pictures and loops of their own. */
+const narrow = matchMedia("(max-width: 599.98px)");
+const loopOf = (tile) => (narrow.matches ? tile.dataset.loopSquare : tile.dataset.loop);
 /* A tile whose loop did not come is not asked again on this visit: taking
    the loop from under a still pointer would count as pointing anew. */
 const failed = new Set();
@@ -35,27 +39,28 @@ function stop() {
   setTimeout(() => { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); }, 260);
 }
 
-function play(tile, { after = 0, once = false } = {}) {
+function play(tile, { after = 0, then = null } = {}) {
   if (tile === now) return;
   stop();
-  if (!tile || !tile.dataset.loop || failed.has(tile) || !allowed()) return;
+  if (!tile || failed.has(tile) || !allowed()) return;
   now = tile;
   /* A pointer on its way across the page asks for nothing. */
   wait = setTimeout(() => {
     const v = document.createElement("video");
     v.muted = v.defaultMuted = v.playsInline = true;
-    v.loop = !once;
+    v.loop = !then;
     v.tabIndex = -1;
     v.disablePictureInPicture = true;
     v.setAttribute("aria-hidden", "true");
     const mine = () => video === v;
     v.addEventListener("playing", () => { if (mine()) v.classList.add("is-on"); }, { once: true });
-    v.addEventListener("error", () => { if (mine()) { failed.add(tile); stop(); } });
-    v.addEventListener("ended", () => { if (mine()) { rested = tile; stop(); } });
-    v.src = tile.dataset.loop;
+    const lost = () => { if (mine()) { failed.add(tile); stop(); if (then) then(); } };
+    v.addEventListener("error", lost);
+    v.addEventListener("ended", () => { if (mine()) { stop(); then(); } });
+    v.src = loopOf(tile);
     video = v;
     tile.querySelector(".game-tile__pic").append(v);
-    v.play().catch(() => { if (mine()) { failed.add(tile); stop(); } });
+    v.play().catch(lost);
   }, after);
 }
 
@@ -65,24 +70,30 @@ grid.addEventListener("pointerout", (e) => { if (hovers.matches && now && now.co
 grid.addEventListener("focusin", (e) => { if (hovers.matches && e.target.matches(":focus-visible") && tileOf(e)) play(tileOf(e), { after: 90 }); });
 grid.addEventListener("focusout", (e) => { if (hovers.matches && now === tileOf(e) && !now?.matches(":hover")) stop(); });
 
-/* With no pointer to say which: the tile whose picture is nearest the
+/* With no pointer to say which: the row whose pictures are nearest the
    middle, once the page has come to rest. */
+function next() {
+  while (turn < row.length && failed.has(row[turn])) turn++;
+  if (turn < row.length) play(row[turn], { then: () => { turn++; next(); } });
+}
 function nearest() {
   if (hovers.matches) return;
-  let best = null, far = Infinity;
-  for (const t of grid.querySelectorAll("[data-loop]")) {
-    const r = t.querySelector(".game-tile__pic").getBoundingClientRect();
-    const d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2);
-    if (r.height && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * 0.75 && d < far - 1) { far = d; best = t; }
-  }
-  if (best !== rested) rested = null;
-  if (!best) stop(); else if (best !== rested) play(best, { once: true });
+  const seen = [...grid.querySelectorAll(".game-tile")].map((tile) => {
+    const r = tile.querySelector(".game-tile__pic").getBoundingClientRect();
+    return { tile, far: Math.abs((r.top + r.bottom) / 2 - innerHeight / 2), whole: r.height > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * 0.75 };
+  }).filter((x) => x.whole).sort((a, b) => a.far - b.far);
+  const best = seen.filter((x) => x.far < seen[0].far + 8).map((x) => x.tile);
+  if (best[0] === row[0] && best.length === row.length) { if (!now) next(); return; }
+  stop();
+  row = best;
+  turn = 0;
+  next();
 }
 let settle = 0;
 const soon = () => { clearTimeout(settle); settle = setTimeout(nearest, 140); };
 addEventListener("scroll", soon, { passive: true });
 addEventListener("resize", soon);
-hovers.addEventListener("change", () => { stop(); soon(); });
+for (const q of [hovers, narrow]) q.addEventListener("change", () => { stop(); row = []; soon(); });
 onMotionChange((ok) => { if (ok) soon(); else stop(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else soon(); });
 addEventListener("pagehide", stop);
