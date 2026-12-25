@@ -135,6 +135,8 @@ async function slips(p, name, { now, back, letters, marks, runs }) {
   if (!s) { chk(false, `${name}: there is a text to type`); return; }
   await type(s.rest.slice(0, Math.min(3, s.rest.length - 2)));
   s = await now();
+  /* At the end of a word a wrong key stands after it, as in the test, and the cursor's place is the same. */
+  if (runs && s.rest[0] === " ") { await type(" "); s = await now(); }
   const at = s.at, w = wrongFor(s.rest);
   await p.keyboard.press(w);
   const a = await now(), aRed = await red();
