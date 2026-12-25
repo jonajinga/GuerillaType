@@ -36,7 +36,8 @@
    as 50 ms, so a stall never moves anything by a jump.
 
    THE SPEED (release games-faults). One speed for every game: the
-   round's right keys, five to a word, over the round's time. A word
+   round's right keys, five to a word, over the round's time; in a game of
+   running text, the letters of its whole right words, as in a test. A word
    half typed counts, and so does the wait for the next one.
 
    THE ROUND'S END. A person still typing presses a key or two after the
@@ -66,9 +67,9 @@
    as it begins (lb/game-post.js), and the shell keeps a log of the
    round: every key the round was given, Backspace and Enter, and the
    marks a game makes as a dispatch or a hole begins, each with its game
-   time and what the game said of it (games/game-check.js). Ciphers and
-   Typing Golf wait for the ticket, up to a few seconds, and draw the
-   round from its seed (api.rand), so the service can play it again. The
+   time and what the game said of it (games/game-check.js). Ciphers,
+   Typing Golf, and Typing Race wait for the ticket, up to a few seconds,
+   and draw the round from its seed (api.rand), so the service can play it again. The
    round posts itself when it ends, under Post my runs to the boards,
    and one line under the end card's buttons says where it went. */
 
@@ -444,6 +445,9 @@ export function runGame(game) {
       queueMicrotask(() => finish(outcome || {}));
     },
     bump(kind) { tally.events[kind] = (tally.events[kind] || 0) + 1; },
+    /* Keys judged wrong that were right after all, once the line was read
+       to its space (running-line.js). */
+    amend(n) { tally.right += n; tally.wrong -= n; },
     streak(n) { if (n > tally.bestStreak) tally.bestStreak = n; },
     /* An accented Latin letter lights its plain letter, which types it
        (games/words.js): the typing keyboard may have no key for it. */
@@ -809,7 +813,7 @@ export function runGame(game) {
     /* With Save results off the round posts nowhere, so it asks for no ticket. */
     if (boardId && apiTagged() && saving()) {
       boardStart = import("../lb/game-post.js").then((m) => m.startRound(boardId, { ticket: !skip })).catch(() => null);
-      if (!skip && gameBoard(boardId).check === "replay") {
+      if (!skip && ["replay", "race"].includes(gameBoard(boardId).check)) {
         const late = {};
         const t = await Promise.race([boardStart, new Promise((res) => setTimeout(() => res(late), TICKET_WAIT_MS))]);
         if (state !== "loading") return;
@@ -895,6 +899,7 @@ export function runGame(game) {
   let pausedFromCount = false;
   let instead = null;
   let nextGo = null;
+  let speedKeys = 0;
   let speedMs = 0;               // the time the last card's speed was taken over
   function backToStart() {
     unmountKeyboard();
@@ -994,7 +999,8 @@ export function runGame(game) {
     /* The round's speed, the one speed a person is shown. */
     const roundMs = sum.typedMs || gameMs;          // without the rests a game gives, or the looking when the typing is done
     speedMs = roundMs;
-    const wpm = roundMs > 0 ? (tally.right / 5) / (roundMs / 60000) : 0;
+    speedKeys = sum.speedKeys ?? tally.right;       // whole right words, where a mistake can be left
+    const wpm = roundMs > 0 ? (speedKeys / 5) / (roundMs / 60000) : 0;
     /* The fastest the keys themselves came, for the flag limit only. */
     const typingMin = tally.typingMs / 60000;
     const burst = Math.max(wpm, sum.burstWpm != null ? sum.burstWpm : (typingMin > 0 ? (tally.typedChars / 5) / typingMin : 0));
@@ -1216,8 +1222,8 @@ export function runGame(game) {
     if (boardBox) { boardBox.hidden = true; boardBox.textContent = ""; }
     const boardId = boardOfMode(game.id, mode);
     if (boardBox && boardStart && boardId && kept && save) {
-      const roundLog = { t: log.t, k: log.k, r: log.r, v: LOG_RULES };
-      const claimed = { score: sum.posts ?? score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(api.pace ? { pace: api.pace } : {}) };
+      const roundLog = { t: log.t, k: log.k, r: log.r, v: LOG_RULES, ...(sum.how ? { h: sum.how } : {}) };
+      const claimed = { score: sum.posts ?? score, ms: Math.round(gameMs), won: !!sum.won, count: Number(sum.count) || 0, quit: !!outcome.quit, ...(sum.lang ? { lang: sum.lang } : {}), ...(api.pace ? { pace: api.pace } : {}) };
       /* A race's mode is its ghost's speed, in the reader's unit. */
       const name = `${data.title}, ${modeOf(mode).ghost ? ruleText(modeOf(mode).ghost, UNIT) : modeOf(mode).label}`;
       const notCounted = eased ? "Not posted: Ignore capitalization is on." : game.notCounted ? game.notCounted(mode) : "";
@@ -1318,7 +1324,7 @@ export function runGame(game) {
     get mode() { return mode; },
     snapshot() {
       return {
-        game: game.id, mode, state, gameMs, speedMs, buffer, bad, pace: api.pace, weight: api.weight, lostAt: tally ? tally.lost.length : 0,
+        game: game.id, mode, state, gameMs, speedMs, speedKeys, buffer, bad, pace: api.pace, weight: api.weight, lostAt: tally ? tally.lost.length : 0,
         right: tally ? tally.right : 0, wrong: tally ? tally.wrong : 0,
         ...(round && round.snapshot ? round.snapshot() : {}),
       };

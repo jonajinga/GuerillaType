@@ -60,6 +60,32 @@ export async function listIfOpen(env: Env, code: string, makerId: string): Promi
 
 type Row = { code: string; handle: string; board: string; wpm: number | null };
 
+/* Race now looks here first (release 983, now.ts): the newest open race
+   that a person made, is still in its lobby with its maker or another
+   racer there, and has a seat free; never the asker's own, and never
+   across a block. Up to NOW_SCAN listings are tried, so the press costs
+   one query and at most that many calls to rooms. Every live race is on
+   the site's one word list today, so there is no language to match yet;
+   when races have languages, the board must match here. A Race now that
+   an older page asked to wait is not taken here: now.ts seats people in
+   it by its own rule. */
+const NOW_SCAN = 3;
+export async function openRaceFor(env: Env, userId: string): Promise<{ code: string; handle: string } | null> {
+  await ensureLiveOpen(env);
+  const since = new Date(Date.now() - OPEN_HOURS * 3_600_000).toISOString();
+  const rows = (await env.DB.prepare(
+    `SELECT o.code, u.handle FROM live_open o JOIN users u ON u.id = o.maker_id
+      WHERE o.made_at >= ?1 AND o.maker_id != ?2
+        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = o.maker_id) OR (b.user_id = o.maker_id AND b.blocked_id = ?2))
+      ORDER BY o.made_at DESC LIMIT ${NOW_SCAN}`,
+  ).bind(since, userId).all<{ code: string; handle: string }>().catch(() => ({ results: [] as { code: string; handle: string }[] }))).results ?? [];
+  for (const r of rows) {
+    const f = await roomOf(env, r.code).facts().catch(() => null);
+    if (f && f.open && f.seats < f.cap && f.here >= 1 && typeof f.startsAt !== "number") return r;
+  }
+  return null;
+}
+
 /* GET /live/open */
 export async function openRaces(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const { user } = await requireUser(request, env, ctx);

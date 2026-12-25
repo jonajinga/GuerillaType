@@ -18,6 +18,8 @@
    while a finished figure is looked at, the night waits. Its score is the
    stars placed. A figure half made at dawn keeps its stars for the score. */
 import sounds, { noteOf } from "./constellations-sounds.js";
+import { howNow } from "./how-now.js";
+import { DAY } from "./running-line.js";
 import { telling, cleanFound, withRound, nextFigure } from "./constellations-rules.js";
 import { COUNTS, LONG, LONG_NEXT } from "./constellations-index.js";
 import { storyOf, fetchFigure } from "./constellations-figures.js";
@@ -89,7 +91,7 @@ export default {
       if (!night) { choose(other); api.instead("figure", `${nameOf(first)} did not load. ${nameOf(other)} is ready.`); return null; }
       first = other;
     }
-    let con, story, fig, game, s, of, from = 0; const told = [], all = { stars: 0, clear: 0 };
+    let con, story, fig, game, s, of, from = 0, keys = 0; const told = [], all = { stars: 0, clear: 0 };
     const hour = () => (night ? Math.min(1, typedMs / NIGHT_MS) : 0);
     stage.classList.add("gx-sbs");
     const sky = createHeavens(stage, { reduced: api.reduced, later: true });
@@ -103,7 +105,7 @@ export default {
       return here.find((c) => !names().includes(c)) || here[0] || con;
     }
     function tell(which) {
-      con = which; story = storyOf(con); fig = FIGURE[con]; game = telling(story); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
+      con = which; story = storyOf(con); fig = FIGURE[con]; if (game) keys += game.credit(); game = telling(story, daily ? DAY : howNow()); s = game.state; of = story.lines.length; looked = 0; from = typedMs;
       sky.open(fig, story.lines.map(([l]) => fig.stars.findIndex((v) => v[4] === l)), night ? night.at(fig, hour()).lean : 0);
       ahead();
     }
@@ -145,7 +147,9 @@ export default {
         if (s.done) { if (looked > QUIET_S && ch === " ") leave(); return "ignore"; }
         const first = s.at === 0, nth = s.lines[s.line].slice(0, s.at + 1).split(" ").length, res = game.key(ch);
         if (res === "ignore") return "ignore";
-        if (res === "bad") { sky.slip(); paint(); return "bad"; }
+        if (s.re) api.amend(s.re);
+        if (s.bad) sky.slip();
+        if (res === "bad") { paint(); api.nextKey(game.want()); return "bad"; }
         if (first) api.sound("rise", { pan: pan() });
         if (res === "star" || res === "whole") {
           const clear = s.clears[s.clears.length - 1], at = pan(), star = sky.place(clear);
@@ -154,19 +158,19 @@ export default {
           all.stars++; if (clear === 1) all.clear++; stars();
           if (res === "whole") {
             if (daily) writeDay(day);
-            told.push({ con, clear: s.clears.filter((c) => c === 1).length, ms: typedMs - from, chars: s.lines.reduce((a, l) => a + l.length, 0) });
+            told.push({ con, clear: s.clears.filter((c) => c === 1).length, ms: typedMs - from, chars: game.credit() });
             words.end(nameOf(con), story.after); sky.finish(); api.sound("join"); api.nextKey(null);
             const words_ = document.createElement("p"); words_.innerHTML = story.after; api.say(`${nameOf(con)} is whole. ${words_.textContent} Press Enter to go on.`);
-          } else { paint(); api.say(game.text); }
-          return "done";
+          } else { paint(); api.say(game.text); api.nextKey(game.want()); }
+          return s.bad ? "bad" : "done";
         }
         sky.lift(s.at / s.lines[s.line].length);
         if (res === "word") { sky.word(); api.sound("word", { combo: Math.min(12, nth) }); }
         paint(); return "right";
       },
       afterKey() { api.nextKey(game.want()); },
-      backspace() {},
-      unslip() { s.bad = false; paint(); },
+      ownSlips: true,
+      backspace(wide) { if (game.back(wide)) { paint(); api.nextKey(game.want()); } },
       enter() { if (s.done && looked > 0.4) leave(); return "handled"; },
       paintLine() {},
       /* The lines take their room first, and the sky what is left. */
@@ -178,17 +182,17 @@ export default {
         if (night) {
           const names = [...new Set(told.map((v) => v.con))].map(inLine); last = { night: true, found };
           return {
-            score: all.stars, unit: all.stars === 1 ? "star" : "stars", count: all.stars, typedMs, won: out.dawn ? true : null, title: out.dawn ? "Dawn" : "Round ended",
+            score: all.stars, unit: all.stars === 1 ? "star" : "stars", count: all.stars, speedKeys: keys + game.credit(), typedMs, won: out.dawn ? true : null, title: out.dawn ? "Dawn" : "Round ended",
             rows: [["Stars clear", `${all.clear} of ${all.stars}`], ["Constellations", String(names.length)], kept],
             tip: names.length ? `Tonight: ${names.length > 1 ? `${names.slice(0, -1).join(", ")}${names.length > 2 ? "," : ""} and ${names.at(-1)}` : names[0]}.` : "A figure is kept when its last star is up.",
             keep,
           };
         }
-        const done = s.done, clear = s.clears.filter((c) => c === 1).length, wpm = typedMs > 0 ? ((s.lines.slice(0, s.line).reduce((a, l) => a + l.length, 0) + s.at) / 5) / (typedMs / 60000) : 0;
+        const done = s.done, clear = s.clears.filter((c) => c === 1).length, wpm = typedMs > 0 ? (game.credit() / 5) / (typedMs / 60000) : 0;
         last = { con, done, clear, of, found, first: done && !before[con] };
         const then = done && !daily ? nextFigure(ORDER, found, con) : null;
         return {
-          score: wpm, ...(daily ? { posts: clear } : {}), count: s.clears.length, counts: done, typedMs, untilMs: typedMs,
+          score: wpm, ...(daily ? { posts: clear } : {}), count: s.clears.length, counts: done, speedKeys: keys + game.credit(), typedMs, untilMs: typedMs,
           title: done ? `${nameOf(con)} is whole` : "Round ended",
           rows: [["Stars clear", `${clear} of ${of}`], kept],
           tip: !done ? "A figure is kept when its last star is up." : clear < of ? "A star typed with a wrong key hangs in haze. Type the story again to clear it." : "",
