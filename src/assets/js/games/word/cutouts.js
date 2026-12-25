@@ -9,6 +9,11 @@
      const top = cut.layer({ over })     a layer: a pen, and what it laid
      top.begin(); draw(top.g); top.end()
 
+   FEW AND FULL. Each one is a layer the browser carries, used or not. Forty
+   small ones cost a key 10 ms on a phone slowed four times, so a flock, a puff
+   of dust, or a lit room is one picture, painted anew when it changes (fresh
+   and group in stage.js), and none is kept waiting for later.
+
    A PEN keeps a place as a 2d context does, and draws nothing: it is moved,
    turned, scaled, and faded with the same words, and what is laid with it
    (lay) stands where it would have been drawn. To draw a path with it is an
@@ -39,19 +44,15 @@ export function createCutouts(el) {
   function layer({ over = false } = {}) {
     const box = document.createElement("div"); box.className = "gx-place__cut"; const g = new Pen();
     let tick = 0, n = 0, dx = 0, dy = 0, laid = new Set(), was = "", known = new Set();
-    const slot = (v, i) => { const s = { c: i ? document.createElement("canvas") : v.c, made: i ? -1 : null, w: 0, h: 0, x: NaN, z: -1, a: -1, tick }; s.c.className = "gx-place__bit"; if (v.name) s.c.dataset.is = v.name; s.c.dataset.sharp = v.mark || "near"; return s; };
-    const copy = (v, s) => { if (s.made !== null && s.made !== v.made) { s.made = v.made; s.c.width = v.c.width; s.c.height = v.c.height; s.c.getContext("2d").drawImage(v.c, 0, 0); } };
     const me = {
-      /* So many canvases of it made ahead, so that none is made in play. */
-      stock(v, many) { v.keep = many; v.by = me; known.add(v); for (let i = 0; i < many; i++) { const s = ((v.slots ||= [])[i] ||= slot(v, i)); copy(v, s); s.c.style.transform = AWAY; if (s.c.parentNode !== box) box.append(s.c); } },
       g, box, over, halos: new Map(), get dots() { return dots; },
       begin() { tick++; n = 0; g.kept.length = 0; g.setTransform(S, 0, 0, S, w / 2, h); g.globalAlpha = 1; },
       clip(x, y, pw, ph) { dx = x * S + w / 2; dy = y * S + h; const at = `inset:auto;left:${dx}px;top:${dy}px;width:${pw * S}px;height:${ph * S}px`; if (at !== was) box.style.cssText = was = at; },
       lay(v, ax, ay, m = g.getTransform()) {
         if (v.tick !== tick || v.by !== me) { v.tick = tick; v.by = me; v.n = 0; known.add(v); }
         const slots = (v.slots ||= []); let s = slots[v.n];
-        if (!s) s = slots[v.n] = slot(v, v.n);
-        v.n++; copy(v, s);
+        if (!s) { s = slots[v.n] = { c: v.n ? document.createElement("canvas") : v.c, made: v.n ? -1 : null, w: 0, h: 0, x: NaN, z: -1, a: -1 }; s.c.className = "gx-place__bit"; if (v.name) s.c.dataset.is = v.name; s.c.dataset.sharp = v.mark || "near"; }
+        v.n++; if (s.made !== null && s.made !== v.made) { s.made = v.made; s.c.width = v.c.width; s.c.height = v.c.height; s.c.getContext("2d").drawImage(v.c, 0, 0); }
         if (s.c.parentNode !== box) box.append(s.c); if (s.gone) { s.gone = false; s.c.style.display = "block"; }
         /* The style is written only where something has changed: to make text of
            numbers was the dearest part of a frame. */
@@ -68,7 +69,7 @@ export function createCutouts(el) {
       end() { for (const s of laid) if (s.tick !== tick) { s.c.style.transform = AWAY; s.x = NaN; laid.delete(s); }
         /* What has lain idle for a while leaves the page's layers, and a second
            canvas is let go. */
-        if (tick % 30 === 0) for (const v of known) { for (const s of v.keep ? [] : v.slots) if (!s.gone && s.tick < tick - 30) { s.gone = true; s.c.style.display = "none"; } while (v.slots.length > (v.keep || 1) && v.slots.at(-1).tick < tick - 60) v.slots.pop().c.remove(); if (v.tick < tick - 600 || v.by !== me) known.delete(v); } },
+        if (tick % 30 === 0) for (const v of known) { for (const s of v.slots) if (!s.gone && s.tick < tick - 30) { s.gone = true; s.c.style.display = "none"; } while (v.slots.length > 1 && v.slots.at(-1).tick < tick - 60) v.slots.pop().c.remove(); if (v.tick < tick - 600 || v.by !== me) known.delete(v); } },
       drop() { box.textContent = ""; laid.clear(); known.clear(); me.halos.clear(); },
     };
     g.cut = me; all.push(me); return me;

@@ -148,18 +148,16 @@ export function createStage(box, { place, reduced = false }) {
      that grows as it goes: how sharp to paint it, whatever its size. */
   function stamp(g2, id, x, y, pw, ph, paint, ax = x, ay = y, steps = 6, soft = 0) {
     const step = shade(steps), m = g2.cut ? g2.getTransform() : undefined; let v = stamps.get(id);
-    if (!v) { if (stamps.size > 140) for (const [i, o] of stamps) if (o.at < t - 1 && !o.job && !o.keep) { for (const q of o.slots || []) q.c.remove(); stamps.delete(i); } stamps.set(id, (v = { c: canvas(""), name: id, mark: soft ? "wide" : "near" })); v.step = step; repaint(v, x, y, pw, ph, paint, near(g2, soft, m)); }
+    if (!v) { if (stamps.size > 140) for (const [i, o] of stamps) if (o.at < t - 1 && !o.job) { for (const q of o.slots || []) q.c.remove(); stamps.delete(i); } stamps.set(id, (v = { c: canvas(""), name: id, mark: soft ? "wide" : "near" })); v.step = step; repaint(v, x, y, pw, ph, paint, near(g2, soft, m)); }
     else { const big = g2.cut ? near(g2, soft, m) : v.big; if ((v.step !== step || v.old || big > v.big * 1.02) && !v.job) { v.job = true; jobs.push(() => { v.job = false; v.step = shade(steps); repaint(v, x, y, pw, ph, paint, v.old ? big : Math.max(big, v.big)); }); } }
     v.at = t; put(g2, v, ax, ay, m);
   }
   /* A small thing that is never the same twice, painted anew each time. */
-  function fresh(g2, id, x, y, pw, ph, paint) { if (!g2.cut) { paint(g2); return; } let v = stamps.get(id); if (!v) stamps.set(id, (v = { c: canvas(""), name: id })); repaint(v, x, y, pw, ph, paint, near(g2)); v.at = t; put(g2, v, x, y); }
+  function fresh(g2, id, x, y, pw, ph, paint) { if (!g2.cut) { paint(g2); return; } let v = stamps.get(id); if (!v) stamps.set(id, (v = { c: canvas(""), name: id })); repaint(v, x, y, pw, ph, paint, near(g2), true); v.at = t; put(g2, v, x, y); }
   const put = (g2, v, x, y, m) => (g2.cut ? g2.cut.lay(v, x, y, m) : g2.drawImage(v.c, x, y, v.w, v.h));
   /* How large a thing is laid beside its own units: its picture is painted for
      that, in steps of a tenth, so that one that is shown large is not dull. */
   const near = (g2, soft, m = g2.getTransform()) => { if (soft) return cut ? Math.max(soft, Math.min(res, LEAST) / liveRes) : soft; if (!cut) return 1; const own = g2.cut ? S : S * liveRes; return Math.min(2.4, Math.max(0.4, 1.1 ** Math.ceil(Math.log(Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) / own) / Math.log(1.1) - 0.01))); };
-  /* Canvases made ahead for a thing that comes many at a time. */
-  const stock = (id, many, air = false) => { const v = stamps.get(id); if (cut && v) (air ? looseLay : mainLay).stock(v, many); };
   /* A round thing: dust, spray, a puff. c is a color as it stands, or with
      `lit` one that takes the light of the moment. */
   function dot(g2, c, x, y, r, lit = false) { if (r < 0.1) return; if (!g2.cut) { g2.fillStyle = lit ? k(c) : c; g2.beginPath(); g2.arc(x, y, r, 0, Math.PI * 2); g2.fill(); return; } g2.save(); g2.translate(x, y); g2.scale(r / 8, r / 8); stamp(g2, "dot" + c, -9, -9, 18, 18, (q) => { q.fillStyle = lit ? k(c) : c; q.beginPath(); q.arc(0, 0, 8, 0, Math.PI * 2); q.fill(); }, -9, -9, 6, 1); g2.restore(); }
@@ -170,7 +168,7 @@ export function createStage(box, { place, reduced = false }) {
      each idle moment: each of these draws on a canvas nobody sees. */
   const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 40); let batch = 0;
   function ready(list) { todo.push(...list); if (!working) { working = true; idle(work(batch)); } }
-  function repaint(v, x, y, pw, ph, paint, big = 1) { const z = S * liveRes * (cut ? big : 1.25); v.big = big; v.old = false; v.made = (v.made || 0) + 1; const a = Math.ceil(pw * z), b = Math.ceil(ph * z), q = v.g ||= v.c.getContext("2d"); if (v.c.width !== a || v.c.height !== b) { v.c.width = a; v.c.height = b; } else { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, a, b); } v.w = a / z; v.h = b / z; q.setTransform(z, 0, 0, z, -x * z, -y * z); paint(q); aside.drawImage(v.c, 0, 0, 1, 1); }
+  function repaint(v, x, y, pw, ph, paint, big = 1, anew = false) { const z = S * liveRes * (cut ? big : 1.25); v.big = big; v.old = false; v.made = (v.made || 0) + 1; const a = Math.ceil(pw * z), b = Math.ceil(ph * z), q = v.g ||= v.c.getContext("2d"); if (v.c.width !== a || v.c.height !== b) { v.c.width = a; v.c.height = b; } else { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, a, b); } v.w = a / z; v.h = b / z; q.setTransform(z, 0, 0, z, -x * z, -y * z); paint(q); if (!anew) aside.drawImage(v.c, 0, 0, 1, 1); }
   /* Which step of the change of light it is, reckoned once in a frame. */
   const shades = new Map(); let shadeAt = -1;
   function shade(steps) { if (shadeAt !== t) { shadeAt = t; shades.clear(); } let v = shades.get(steps); if (v === undefined) { v = 0; for (let i = 1; i < names.length; i++) { const n = names[i]; if (!def.lights[n].quick) v = v * 7 + Math.round((amount[n] || 0) * steps); } shades.set(steps, v); } return v; }
@@ -233,10 +231,10 @@ export function createStage(box, { place, reduced = false }) {
     rest = false; rested = 0; drew = true; const d = Math.min(0.1, held); held = 0; f(d, o);
   };
   return {
-    build, light, patch, layer, stamp, stock, fresh, dot, ready, group, turned, upright, paced, again, frontPiece, key() { lastKey = performance.now(); quiet(); }, busy: quiet, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
+    build, light, patch, layer, stamp, fresh, dot, ready, group, turned, upright, paced, again, frontPiece, key() { lastKey = performance.now(); quiet(); }, busy: quiet, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
     get lamps() { let v = L[names[0]] ? L[names[0]].lamps : 0; for (const n of names.slice(1)) if (amount[n] && L[n]) v += (L[n].lamps - v) * amount[n]; return v; },
     amount: (n) => amount[n] || 0, forget() { amount = {}; want = {}; tones.clear(); for (const n of names) for (const c of shown[n] || []) if (c && c.style && Array.isArray(shown[n])) { c.style.transition = "none"; c.style.opacity = 0; c.style.visibility = "hidden"; } if (w) mixNow(); },
-    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return sharp.level; }, get cut() { return cut; }, get front() { return front; }, get pen() { return looseLay.g; },
+    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return sharp.level; }, get cut() { return cut; }, get front() { return front; },
     get scale() { return S * liveRes; }, idle, remove() { batch++; sharpen = null; el.remove(); },
   };
 }
