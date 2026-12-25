@@ -392,7 +392,20 @@ The coordinating session had a reviewer walk the live site as a newcomer on Dece
 
 The welcome nowhere says to create an account. If a release adds that, its address is `/you/account/?new=1` (release 953).
 
-### 11.8 Still for the owner
+### 11.8 The place through the year
+
+The sketch's place is the snow village of Fireworks, which keeps winter whatever the date (`places/village.js`, `always`). A page that greets every newcomer with snow in July would be odd, and the camp at the foot already follows the date.
+
+**Recommended: the place follows the season by the date, as the camp's weather does, and is never called the weather outside.** The scenery has other places that take a season: the square, the hill, the harbor, the fair, and the lanterns. One is chosen for each of spring, summer, and fall, and the snow village stays for winter. Nobody in this plan has looked at those places as a first screen, so none is promised here.
+
+- **W1 and W2 ship the snow village alone,** since it is the one proved.
+- **Each other place is its own small release after W2,** and each must pass the same four proofs, with one more: enough windows or lamps that a line of a dozen words has something to light at every word, since that is what the typing does. The engine cannot light windows one at a time; the sketch lays a lit painting over a dark one, and each place needs its own.
+- **Until a season's place has passed, the snow village stands in that season too.** The change to the front page does not wait for all four.
+- **The sentence to type is written for each place** and stays true of what happens there.
+- The date is the visitor's own, and the seasons are those of the calendar's north. The camp does the same.
+
+### 11.9 Still for the owner
 
 11. **On the welcome, may the yearly campaign's banner sit below the typing text?** Everywhere else it is at the top. On this page a band above the scene would push the text down and stand between a newcomer and the first key. It would be the same for everyone and show on the same days. *Recommended: yes, on the welcome alone.*
 12. **A line for a newcomer, seen.** Three readers of five said the first screen does not say what the site is for, though each could say what it was. The board is on the page. *Recommended: still none; the title, the doors, and the village's own sentence say it.*
+13. **Does the place on the first screen change with the season?** The snow village is the one proved. *Recommended: yes, a place for each season by the date, each added as a release of its own once it passes the proofs, with the snow village standing in until then.*
