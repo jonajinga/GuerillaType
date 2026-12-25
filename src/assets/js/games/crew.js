@@ -672,7 +672,7 @@ export default {
         ];
         const card = {
           caption: LINES.end.crew,
-          head: [LINES.end.crew, LINES.end.short, LINES.end.shortClean, LINES.end.shortWorked],
+          head: [LINES.end.name, LINES.end.short, LINES.end.shortClean, LINES.end.shortWorked],
           /* The seat's mark beside its name, as on the stage. */
           marks: crew.map((_, i) => ({ className: "gx-crew__mark", d: markPath(i), fill: BANDS[i % BANDS.length] })),
           rows: crew.map((c, i) => {

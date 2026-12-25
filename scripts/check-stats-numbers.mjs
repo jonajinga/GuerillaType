@@ -763,7 +763,7 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   chk(g("catch").title === "Catch the Word" && g("catch").href === "/practice/game/", "each game is named and links to it", JSON.stringify(g("catch")));
   chk(g("stars").cols.join("|") === "Mode|Best score|Rounds|Last played" && g("catch").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played" && g("race").cols.join("|") === "Mode|Best score|Rounds|Wins|Last played", "Wins is a column only in the games that can be won", g("catch").cols.join("|") + " / " + g("race").cols.join("|"));
   chk(JSON.stringify(g("catch").rows) === JSON.stringify([["catch-classic", "Classic, endless", "4,210", "7", "0", day]]), "Catch the Word's endless Classic: the profile's numbers, and no row for a mode never played", JSON.stringify(g("catch").rows));
-  chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "60 wpm", "72.00 wpm", "3", "2", day], ["race-pro", "100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
+  chk(JSON.stringify(g("race").rows) === JSON.stringify([["race-medium", "60 wpm", "72 wpm", "3", "2", day], ["race-pro", "100 wpm", "None yet", "1", "0", day]]), "Typing Race: a best speed in wpm, and None yet with no win", JSON.stringify(g("race").rows));
   chk(JSON.stringify(g("boss").rows) === JSON.stringify([["boss-battle", "Battle", "3,120", "2", "1", day]]), "Boss Battle: its score, rounds and wins", JSON.stringify(g("boss").rows));
   const i = v.order.indexOf("games");
   chk(i > 0 && v.order[i - 1] === "by-work" && v.order[i - 2] === "library-stats" && v.order[i + 1] === "achievements", "Games comes after Library and By work, and before Achievements", v.order.join(","));

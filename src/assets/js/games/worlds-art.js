@@ -86,6 +86,10 @@ export function haze(of, much = 18) {
     let s = of; const go = (w, h) => { const n = sheet(w, h), g = n.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(s, 0, 0, n.width, n.height); s = n; };
     for (let w = of.width; w > of.width / much; w /= 2) { go(s.width / 2, s.height / 2); yield; } while (s.width * 2 < of.width) { go(s.width * 2, s.height * 2); yield; }
     c.width = of.width; c.height = of.height; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(s, 0, 0, c.width, c.height); g.globalAlpha = 0.16; g.drawImage(of, 0, 0); g.globalAlpha = 0.3; g.globalCompositeOperation = "source-atop"; g.fillStyle = "#8d97b4"; g.fillRect(0, 0, c.width, c.height);
+    /* What spreads out to the picture's edge goes to nothing before it, or
+       the haze would end in a straight line. */
+    const r = c.width / 2, fade = g.createRadialGradient(r, r, r * 0.84, r, r, r * 0.99); fade.addColorStop(0, "#000"); fade.addColorStop(1, "transparent");
+    g.globalAlpha = 1; g.globalCompositeOperation = "destination-in"; g.setTransform(1, 0, 0, c.height / c.width, 0, 0); g.fillStyle = fade; g.fillRect(0, 0, c.width, c.width);
   });
 }
 /* Rings, seen from `tilt` above them. `at(q)` is [how solid, red, green, blue]

@@ -40,11 +40,15 @@ const say = (line) => { if (voice) voice.say(line); };
 /* The letters of the name stand as the keys a child will find, and the two
    keys with bumps are their own button, for who cannot read its name. */
 const cap = (ch, bump) => { const e = document.createElement("span"); e.className = "fk__keycap"; e.textContent = big(ch); if (bump) e.dataset.bump = ""; return e; };
+/* With no name it is the first three of the alphabet, or where the layout
+   has none of them, the first three letters it has. */
+const FIRST = lettersOf("abc", layout).length ? "abc" : drawnRows(layout).flatMap((r) => r.keys).filter((k) => k.letter).slice(0, 3).map((k) => k.ch).join("");
+const asked = () => $("fk-name").value.trim() || FIRST;
 function drawCaps() {
-  const l = lettersOf($("fk-name").value, layout), box = $("fk-caps");
+  const l = lettersOf(asked(), layout), box = $("fk-caps");
   box.style.setProperty("--n", Math.max(l.length, 5));
-  box.replaceChildren(...(l.length ? l.map((ch) => cap(ch)) : [cap(""), cap(""), cap("")]));
-  box.toggleAttribute("data-empty", !l.length);
+  box.replaceChildren(...(l.length ? l : [""]).map((ch) => cap(ch)));
+  box.toggleAttribute("data-empty", !$("fk-name").value.trim());
 }
 function drawBumps() {
   const two = bumpSteps(layout).slice(0, 2).map((s) => s.ch), pair = document.createElement("span");
@@ -153,9 +157,9 @@ function finish() {
 }
 
 function startName() {
-  const who = $("fk-name").value.trim(), list = nameSteps(who, layout);
+  const who = $("fk-name").value.trim(), list = nameSteps(asked(), layout);
   if (!list.length) {
-    $("fk-note").textContent = who ? "This keyboard has none of those letters. Try the two bumps." : "Type a name first.";
+    $("fk-note").textContent = "This keyboard has none of those letters. Try the two bumps.";
     $("fk-name").focus();
     return;
   }

@@ -123,8 +123,8 @@ const air = (kind, more = "", leaf = null) => `<div class="foot-air ${kind}${mor
 export async function campPaint(L, o, at, rest) {
   const high = L.sun ?? L.moon, light = high === null || !["clear", "wind", "cloud"].includes(o.weather) ? null : (-430 + 860 * high) * at.sky;
   const planes = await scenery(L, { ...at, fire: o.fire, weather: o.weather, light }, rest);
-  await rest(); Object.assign(planes, await hangings(L, { res: at.near, fire: o.fire, feast: o.feast }, rest));
-  await rest(); planes.yard = yard(L, { res: at.near, fire: o.fire, feast: o.feast, board: !!(o.mine && o.mine.keyboard), mates: !!(o.mine && o.mine.mates.length) });
+  await rest(); Object.assign(planes, await hangings(L, { res: at.near, narrow: at.narrow, fire: o.fire, feast: o.feast }, rest));
+  await rest(); planes.yard = yard(L, { res: at.near, narrow: at.narrow, fire: o.fire, feast: o.feast, board: !!(o.mine && o.mine.keyboard), mates: !!(o.mine && o.mine.mates.length) });
   return planes;
 }
 /* The whole scene: the layers behind the signs, the camp, and what falls.

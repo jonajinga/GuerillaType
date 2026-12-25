@@ -6590,6 +6590,7 @@ const GUARD_MAX_MS = 2500;
 const ENTER_GAP_MS = { least: 200, most: 400 };
 let enterGap = ENTER_GAP_MS.least;
 let keptEnter = false;
+let lastWasLetter = false;
 let enterTyped = false;
 let lastInputAt = 0;
 /* Whether a key or tap is still part of the typing: it is when the card
@@ -6645,6 +6646,15 @@ document.addEventListener("keydown", (e) => {
   else if (now === "running" && e.key === "Enter") enterTyped = true;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const typed = typeof e.key === "string" && (e.key.length === 1 || e.key === "Enter");
+  /* Somebody typing past the end for longer than the guard holds: a Space
+     that follows a letter is still the text's, and would scroll the card
+     off the screen. It is left alone on a control and in a window. */
+  const letterBefore = lastWasLetter && lastInputAt - before < 2000;
+  if (e.key !== "Shift") lastWasLetter = typed && e.key !== " " && e.key !== "Enter";
+  if (!guarded && e.key === " " && letterBefore && now === "done" && !resultsEl.hidden) {
+    const on = document.activeElement;
+    if (!(on && on.closest && on.closest("a[href], button, input, textarea, select, summary, [contenteditable], dialog"))) e.preventDefault();
+  }
   if (!typed || !guarded) return;
   const a = document.activeElement;
   if (a && a.closest && a.closest("input, textarea, select, [contenteditable], dialog")) return;
@@ -7384,7 +7394,15 @@ function renderResults(r) {
   };
   if (lessonsOk) {
     const begun = Object.keys((getActive() || profile || {}).lessonBests || {}).length > 0;
-    afterRepeat(wrap(ICONS.lessons, begun ? "Go on with the lessons" : "Start the lessons", { tag: "a", attrs: `id="tt-lessons" href="/lessons/"` }, "The course, from the home row up."));
+    const lessons = wrap(ICONS.lessons, begun ? "Go on with the lessons" : "Start the lessons", { tag: "a", attrs: `id="tt-lessons" href="/lessons/"` }, "The course, from the home row up.");
+    if (firstResult(meta) && !begun && shareBtn) {
+      /* A beginner's first result: the lessons are the one filled button,
+         and Next test stands beside them, still on Enter. Share goes to
+         the line below. */
+      row[0] = row[0].replace(" btn--primary", "").replace(" data-start-key", " data-start-key data-main");
+      row[row.indexOf(shareBtn)] = shareBtn.replace(" data-main", "");
+      row.unshift(lessons.replace('results__btn"', 'results__btn btn--primary"'));
+    } else afterRepeat(lessons);
   } else if (duelOk) {
     /* Race me (release 548; plans/races-more.md, change 12): signed in,
        after a words test that beat your best or your recent average by 5

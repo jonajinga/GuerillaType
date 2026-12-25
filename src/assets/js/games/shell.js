@@ -237,7 +237,8 @@ export function runGame(game) {
   /* A game's score is a speed, or it is points. One whose modes differ
      (Star by Star) says which are which (`speedMode`). */
   const isSpeed = (id = mode) => !!game.formatScore && (!game.speedMode || game.speedMode(id));
-  const scoreText = (n, id = mode) => (isSpeed(id) ? game.formatScore(n, UNIT) : n.toLocaleString());
+  /* A best as it is kept: a speed's is a whole number, so it is said as one. */
+  const scoreText = (n, id = mode) => (isSpeed(id) ? ruleText(n, UNIT) : n.toLocaleString());
   /* Modes drawn as icons name the chosen one, and its bests, under the row. */
   const nowLine = $("gx-now");
   function paintModes() {

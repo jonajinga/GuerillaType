@@ -36,7 +36,7 @@ export const STEPS = Object.freeze([
     types: true,
     title: "The typing test",
     text: "It starts with your first key. Tab, then Enter, starts it again, and Esc ends it.",
-    phoneText: "Tap the words and type. The buttons at the top start it again, pause it, and end it.",
+    phoneText: "Tap the words and type.",
     guide: "/guide/practice-modes/",
   },
   {

@@ -622,7 +622,7 @@
 }
 .results--run .results__actions::before{content:"";order:1;flex:0 0 100%;height:0}
 .results--run .results__actions > :is(.btn--primary, [data-main]){
-  order:0;flex:0 1 calc(50% - var(--space-1) / 2);min-height:48px;padding:.6rem 1rem;
+  order:0;align-self:stretch;flex:0 1 calc(50% - var(--space-1) / 2);min-height:48px;padding:.6rem 1rem;
   font-size:var(--fs-400);font-weight:var(--fw-semibold);
 }
 .results--run .results__actions > :not(.btn--primary):not([data-main]){order:2}

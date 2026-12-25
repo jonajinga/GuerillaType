@@ -63,7 +63,7 @@ pageSlug: games
 
 <script type="module">
 import { getActive } from "/assets/js/profiles.js?v={{ cssVersion }}";
-import { speedUnit, speedText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+import { speedUnit, ruleText } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
 import { lastedText } from "/assets/js/games/lasted.js?v={{ cssVersion }}";
 const p = getActive() || {};
 const byMode = ((p.gameStats || {}).byMode) || {};
@@ -73,7 +73,7 @@ document.querySelectorAll("[data-game-keys]").forEach((tile) => {
   const best = Math.max(0, ...tile.dataset.gameKeys.split(" ").map((k) => Number((byMode[k] || {}).highScore) || 0));
   if (!best) return;
   const el = tile.querySelector("[data-game-top]");
-  el.textContent = `Best ${tile.hasAttribute("data-game-speed") ? speedText(best, unit) : best.toLocaleString()}`;
+  el.textContent = `Best ${tile.hasAttribute("data-game-speed") ? ruleText(best, unit) : best.toLocaleString()}`;
   /* A game with an endless mode keeps the longest round there too. */
   const longest = Number((byMode[tile.dataset.gameTimes] || {}).bestSeconds) || 0;
   if (longest) el.textContent += `, longest ${lastedText(longest)}`;

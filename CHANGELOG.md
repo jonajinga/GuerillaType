@@ -2,6 +2,20 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 955: a beginner's first result (2026-12-25)
+
+- From the quality review. A first result under 25 wpm or 90% accuracy kept Next test filled and set Start the lessons among the quiet ones. Until a lesson has been passed, a first result now fills Start the lessons; Next test stands beside it, still on Enter, and Share goes to the line below.
+- Typing on past the end for more than 2.5 seconds, the most the card is guarded, let a Space scroll the card off the screen. A Space that follows a letter by less than 2 seconds no longer scrolls there.
+- First keys: with no name, Letters asks for A, B, and C, which stand on the keys that were blank.
+- Search: "teacher", "school", "pupils", and the like bring Classes, with accounts, and "kids" and "child" bring First keys.
+- The tour's first step on a phone named buttons that are not on its screen.
+- From the look at what is new. A world in haze was cut to a square, since the haze spread past its picture: it now fades out inside it. A game's best speed is kept whole and is now written so, on the card, the start screen, Games, and Stats. "Black-footed ferrets" has its hyphen, and the crew's table names its first column Name.
+
+## Release 954: the camp's oak on a phone (2026-12-25)
+
+- On a page narrower than 768 px the camp's oak was taller than the sky over it, so its crown was cut off in a straight line where the scene begins. `broad` in `foot/paint.js` now takes `fit`: what stands higher than the lanterns' limbs is drawn lower, limbs, twigs, snow, and leaves alike. The scene is no taller, what hangs on the tree is where it was, and a wider page is unchanged.
+- The gate `footer`, part D, holds that the crown ends inside the scene at five widths, bare and in leaf.
+
 ## Release 953: Sign in without the age question (2026-12-25)
 
 - The owner's report: a person who came back was asked whether they are 13 or older before they were offered a way in, on every browser that had not heard the answer. /you/account/, signed out, is now two choices: Sign in, first, with the ways at once, and Create an account (`?new=1`), with what one adds and the age question.

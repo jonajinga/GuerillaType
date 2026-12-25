@@ -1469,7 +1469,7 @@ function zenGroup(zrows) {
 part("#game-stats-root", () => {
   const games = JSON.parse(document.getElementById("game-stats-names").textContent);
   renderGames($("#game-stats-root"), profile, {
-    games, unit: UNIT, speedText,
+    games, unit: UNIT, ruleText,
     dateText: (iso) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
   });
   /* Opened by its address with nothing to show, the report says so. */

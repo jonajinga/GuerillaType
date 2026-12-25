@@ -147,6 +147,24 @@ await Promise.all([320, 390, 768, 1024, 1280, 1440, 1920].map(async (w) => {
   }
 }));
 
+{
+  /* The oak, bare and in leaf, ends below the top of the sky, and is not cut off there (December 25, 2026). */
+  const tops = [];
+  for (const w of [360, 430, 760, 768, 1440]) for (const now of ["2026-01-15T13:00", "2026-07-10T13:00"]) {
+    const x = await open("/privacy/", { w, now, weather: "clear" }); await down(x.p); await x.p.waitForTimeout(300);
+    tops.push([w, now.slice(5, 7), await x.p.evaluate(() => {
+      const top = document.querySelector(".site-footer").getBoundingClientRect().top;
+      return Math.round(Math.min(...["yard", "canopy"].map((k) => {
+        const cv = document.querySelector(`.site-footer [data-plane="${k}"] canvas`); if (!cv) return Infinity;
+        const { data } = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height), i = data.findIndex((v, n) => n % 4 === 3 && v > 40), box = cv.getBoundingClientRect();
+        return box.top + (Math.floor(i / 4 / cv.width) / cv.height) * box.height - top;
+      })));
+    })]); await x.done();
+  }
+  chk(tops.every(([, , t]) => t > 2 && t < 400), "the oak's crown ends inside the scene at five widths, bare and in leaf", tops);
+  console.log("        px below the top:", tops.map((t) => t.join(" ")).join(", "));
+}
+
 console.log("\nE. the log and the fire");
 {
   const { p, done: end } = await open("/privacy/", { now: "2026-10-08T19:00" }); await down(p);

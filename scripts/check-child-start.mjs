@@ -118,10 +118,11 @@ else {
     const { p, c } = await open();
     const keep = () => p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem("tt:profiles") || "[]").map(({ preferences, ...x }) => x)));
     const was = await keep();
-    await p.keyboard.press("Tab");
+    chk(await p.$$eval("#fk-caps .fk__keycap", (e) => e.map((x) => x.textContent).join()) === "A,B,C", "with no name, A, B, and C stand above the field");
     await p.click("#fk-go");
-    chk(/Type a name first/.test(await p.textContent("#fk-note")) && await p.evaluate(() => document.activeElement.id === "fk-name"), "with no name it asks for one");
-    chk(await p.locator("#fk-caps .fk__keycap").count() === 3 && !(await p.textContent("#fk-caps")).trim(), "three blank keys wait above the field");
+    chk(await until(p, "Find the A."), "and Letters asks for them");
+    await p.reload(); await p.waitForSelector("#fk[data-ready]");
+    await p.click("#fk-name");
     await p.keyboard.type("Mia");
     chk(await p.$$eval("#fk-caps .fk__keycap", (e) => e.map((x) => x.textContent).join()) === "M,I,A", "and the letters of the name stand there as keys while it is typed");
     chk(await p.$$eval("#fk-bumps .fk__keycap[data-bump]", (e) => e.map((x) => x.textContent).join()) === "F,J" && await p.getAttribute("#fk-bumps", "aria-label") === "Two bumps, F and J", "the two bumps are drawn, and the button has a name");

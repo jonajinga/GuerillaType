@@ -62,7 +62,7 @@ export function retiredRows(profile, games) {
     .filter((r) => r.row).sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
 }
 
-export function renderGames(host, profile, { games, speedText, unit, dateText }) {
+export function renderGames(host, profile, { games, ruleText, unit, dateText }) {
   if (!host) return;
   const doc = host.ownerDocument || document;
   const make = (tag, cls, text) => {
@@ -122,7 +122,7 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
       tr.dataset.mode = mode.key;
       const name = make("th", "game-stats__mode", mode.ghost ? inUnit(`${mode.ghost} wpm`, unit) : mode.label);
       name.scope = "row";
-      const score = !row.best ? "None yet" : ["race", "starbystar", "worldbyworld", "comingtolight"].includes(game.id) && !mode.counts ? speedText(row.best, unit) : Math.round(row.best).toLocaleString();
+      const score = !row.best ? "None yet" : ["race", "starbystar", "worldbyworld", "comingtolight"].includes(game.id) && !mode.counts ? ruleText(row.best, unit) : Math.round(row.best).toLocaleString();
       const cells = [
         ...(game.scores === false ? [] : [score]),
         ...(timed ? [!mode.times ? "Not timed" : row.longest ? lastedText(row.longest) : "None yet"] : []),

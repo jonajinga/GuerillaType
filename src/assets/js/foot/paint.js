@@ -98,25 +98,28 @@ function pine(p, x, y, h, k = "#2f5c48") {
    in winter it is bare, with snow along its limbs. `limbs` and `heads` are
    shares of its height. */
 const LIMBS = [[.02, -.3, .24, -.64], [-.02, -.34, -.25, -.66], [0, -.46, .12, -.84], [0, -.5, -.11, -.88], [.1, -.44, .36, -.52], [-.1, -.46, -.36, -.54]];
+const FIT = .6;
 const HEADS = [[0, -.8, .21], [-.22, -.68, .18], [.22, -.66, .19], [-.07, -.6, .19], [.11, -.88, .14], [-.33, -.56, .13], [.35, -.55, .13], [-.14, -.9, .12], [.04, -.68, .2]];
-function broad(p, x, y, h, dabs = 16, part = "") {
-  const { c, rand: r, L } = p, bark = "#54392a", bough = (k, t, dx = 0) => { p.s(k, t); c.beginPath(); for (const [a, b, d, e] of LIMBS) { c.moveTo(x + a * h + dx, y + b * h); c.quadraticCurveTo(x + (a + d) * h * .42 + dx, y + (b + e) * h * .52, x + d * h + dx, y + e * h); } c.stroke(); };
+/* fit: what is higher than its lanterns is drawn this much lower, so that the
+   crown ends inside a phone's sky. */
+function broad(p, x, y, h, dabs = 16, part = "", fit = 1) {
+  const { c, rand: r, L } = p, bark = "#54392a", low = (v) => (v < -.56 ? -.56 + (v + .56) * fit : v), Y = (v) => y + low((v - y) / h) * h, bough = (k, t, dx = 0) => { p.s(k, t); c.beginPath(); for (const [a, b, d, e] of LIMBS) { c.moveTo(x + a * h + dx, y + b * h); c.quadraticCurveTo(x + (a + d) * h * .42 + dx, y + low((b + e) * .52) * h, x + d * h + dx, y + low(e) * h); } c.stroke(); };
   if (part !== "leaf") {
   p.f(bark); c.beginPath(); c.moveTo(x - h * .07, y + h * .012); c.quadraticCurveTo(x - h * .03, y - h * .06, x - h * .03, y - h * .3); c.lineTo(x - h * .014, y - h * .6); c.lineTo(x + h * .014, y - h * .6); c.lineTo(x + h * .034, y - h * .3); c.quadraticCurveTo(x + h * .034, y - h * .06, x + h * .085, y + h * .012); c.fill();
   bough(bark, h * .03); bough(shade(bark, 1.35), h * .007, -h * .008);
   p.s(shade(bark, .66), h * .005); c.beginPath(); for (let i = 0; i < 7; i++) { const a = x + (r() - .5) * h * .05, b = y - h * r() * .34; c.moveTo(a, b); c.quadraticCurveTo(a + h * .008, b - h * .04, a, b - h * .08); } c.stroke();
   if (!L.leaf) {
     /* Each limb parts, and parts again, and the last twigs are the finest. */
-    const snow = [], grow = (x0, y0, dir, len, t) => { const x1 = x0 + Math.cos(dir) * len, y1 = y0 + Math.sin(dir) * len, bend = (r() - .5) * len * .3; p.s(bark, t); c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + bend, (y0 + y1) / 2 - Math.abs(bend) * .4, x1, y1); c.stroke(); if (t > h * .004 && Math.abs(Math.cos(dir)) > .3) snow.push([x0, y0, (x0 + x1) / 2 + bend, (y0 + y1) / 2 - Math.abs(bend) * .4, x1, y1, t]); if (len < h * .045) return; for (const d of [-1, 1]) grow(x1, y1, dir + d * (.26 + r() * .4) - Math.cos(dir) * .1, len * (.62 + r() * .16), t * .62); if (len > h * .08) grow((x0 + x1) / 2, (y0 + y1) / 2, dir + (r() < .5 ? -1 : 1) * (.6 + r() * .4), len * .55, t * .5); };
+    const snow = [], grow = (x0, y0, dir, len, t) => { const x1 = x0 + Math.cos(dir) * len, y1 = y0 + Math.sin(dir) * len, bend = (r() - .5) * len * .3; p.s(bark, t); c.beginPath(); c.moveTo(x0, Y(y0)); c.quadraticCurveTo((x0 + x1) / 2 + bend, Y((y0 + y1) / 2 - Math.abs(bend) * .4), x1, Y(y1)); c.stroke(); if (t > h * .004 && Math.abs(Math.cos(dir)) > .3) snow.push([x0, y0, (x0 + x1) / 2 + bend, (y0 + y1) / 2 - Math.abs(bend) * .4, x1, y1, t]); if (len < h * .045) return; for (const d of [-1, 1]) grow(x1, y1, dir + d * (.26 + r() * .4) - Math.cos(dir) * .1, len * (.62 + r() * .16), t * .62); if (len > h * .08) grow((x0 + x1) / 2, (y0 + y1) / 2, dir + (r() < .5 ? -1 : 1) * (.6 + r() * .4), len * .55, t * .5); };
     for (const [a, b, d, e] of LIMBS) { const u = (d - a) * h, v = (e - b) * h; grow(x + d * h, y + e * h, Math.atan2(v, u), h * .105, h * .0125); snow.push([x + (a * .4 + d * .6) * h, y + (b * .42 + e * .58) * h, x + (a * .2 + d * .8) * h, y + (b * .2 + e * .8) * h - 2, x + d * h, y + e * h, h * .018]); }
-    for (const [a, b, u, v, d, e, t] of snow) { p.s("#f7fafc", Math.max(.7, t * .62)); c.beginPath(); c.moveTo(a, b - t * .55); c.quadraticCurveTo(u, v - t * .6, d, e - t * .5); c.stroke(); } return;
+    for (const [a, b, u, v, d, e, t] of snow) { p.s("#f7fafc", Math.max(.7, t * .62)); c.beginPath(); c.moveTo(a, Y(b) - t * .55); c.quadraticCurveTo(u, Y(v) - t * .6, d, Y(e) - t * .5); c.stroke(); } return;
   }
   }
   if (part === "wood") return;
   const [k, k2] = L.leaf;
-  p.f(shade(k, .66)); for (const [a, b, q] of HEADS) p.dot(x + a * h + h * .02, y + b * h + h * .03, q * h);
-  p.f(k); for (const [a, b, q] of HEADS) p.dot(x + a * h, y + b * h, q * h * .95);
-  for (const [a, b, q] of HEADS) for (let i = 0; i < dabs * 2.4; i++) { const u = r() * TAU, d = Math.sqrt(r()) * q * h, ax = Math.cos(u) * d, ay = Math.sin(u) * d, up = -(ax * .5 + ay) / (q * h); p.f(up > .35 ? k2 : up > -.2 ? shade(k, 1.14) : shade(k, .78), .9); p.dot(x + a * h + ax * .96, y + b * h + ay * .96, h * (.01 + r() * .013), h * (.007 + r() * .008), r() * 3); }
+  p.f(shade(k, .66)); for (const [a, b, q] of HEADS) p.dot(x + a * h + h * .02, y + low(b) * h + h * .03, q * h);
+  p.f(k); for (const [a, b, q] of HEADS) p.dot(x + a * h, y + low(b) * h, q * h * .95);
+  for (const [a, b, q] of HEADS) for (let i = 0; i < dabs * 2.4; i++) { const u = r() * TAU, d = Math.sqrt(r()) * q * h, ax = Math.cos(u) * d, ay = Math.sin(u) * d, up = -(ax * .5 + ay) / (q * h); p.f(up > .35 ? k2 : up > -.2 ? shade(k, 1.14) : shade(k, .78), .9); p.dot(x + a * h + ax * .96, y + low(b) * h + ay * .96, h * (.01 + r() * .013), h * (.007 + r() * .008), r() * 3); }
 }
 
 /* ---- the far shore, the near one, and the ground ---- */
@@ -252,7 +255,7 @@ export async function scenery(L, o, rest) {
 export function yard(L, o) {
   return plane(1160, 520, 80, o.res, L, 61, (p) => {
     const { c, rand: r } = p, fire = o.fire ? 1 : 0, fy = -18, blob = (x, y, rx, ry) => { c.globalAlpha = L.night ? .34 : .2; c.fillStyle = "#0b0f1c"; p.dot(x, y, rx, ry); };
-    blob(-326, 4, 90, 10); broad(p, -332, 4, 404, 22, "wood");
+    blob(-326, 4, 90, 10); broad(p, -332, 4, 404, 22, "wood", o.narrow ? FIT : 1);
     if (fire) p.warm(122, -40, 560, .42, "255,146,64");
     for (const [x, y, d] of LANTERNS) p.glow(x, y + d + 13, 100, .3);
     p.f("#5b3d2a"); c.fillRect(234, -226, 7, 236); p.f("#8f6745"); c.fillRect(234, -226, 2.4, 236); blob(238, 9, 16, 3);
@@ -283,7 +286,7 @@ export const HANGS = { canopy: [-332, -178], ...Object.fromEntries(LANTERNS.map(
 export async function hangings(L, o, rest) {
   const out = {}, WARMTH = "255,146,64";
   if (L.leaf) out.canopy = plane(470, 280, 140, o.res, L, 61, (p) => {
-    broad(p, 0, 182, 404, 22, "leaf"); if (o.fire) p.warm(454, 138, 600, .3, WARMTH);
+    broad(p, 0, 182, 404, 22, "leaf", o.narrow ? FIT : 1); if (o.fire) p.warm(454, 138, 600, .3, WARMTH);
     for (const [x, y, d] of LANTERNS) p.warm(x + 332, y + d + 191, 86, .34);
     p.warm(110, -50, 90, .2);
   });

@@ -52,7 +52,7 @@ export const LINES = {
   end: {
     landed: "The mail is in", down: "Down in the treetops", quit: "Run ended",
     legs: "Legs made", clean: "Clean calls", worked: "Controls worked", early: "{}, {} early",
-    crew: "The crew", short: "Calls", shortClean: "Clean", shortWorked: "Worked", you: "You, {}", mate: "{}, {}, played by the game",
+    crew: "The crew", name: "Name", short: "Calls", shortClean: "Clean", shortWorked: "Worked", you: "You, {}", mate: "{}, {}, played by the game",
   },
   tips: {
     lostLetters: "Calls with lost words: {}. A clean call rings the control.",

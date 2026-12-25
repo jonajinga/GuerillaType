@@ -321,6 +321,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        place set aside, read by listOf(), inside a try, which leaves out an
        entry that is empty or not an object. */
     "src/assets/js/child-room.js",
+    /* Since release 942: the first words of a lesson, drawn before the
+       profiles are loaded; read inside a try, and an entry that is empty
+       is skipped. */
+    "src/assets/js/engine/lesson-text.js",
     /* Since 31 October: the stored profile, read for the Sound switch
        (and, until December 20, 2026, the line beside Stats on You). */
     "src/assets/js/nav.js",

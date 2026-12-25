@@ -1427,6 +1427,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
       withFirst: (document.getElementById("tt-with-first") || {}).textContent || "", tip: (q("#results-achievements-row .results__tally-main") || { getAttribute: () => "" }).getAttribute("data-tip") || "",
       left: (document.getElementById("tt-left-in") || {}).textContent || "",
       buttons: [...document.querySelectorAll("#tt-results .results__actions .results__btn")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()),
+      filled: [...document.querySelectorAll("#tt-results .results__actions .btn--primary")].map((x) => x.getAttribute("aria-label")), enter: [...document.querySelectorAll('#tt-results .results__actions [aria-keyshortcuts="Enter"]')].map((x) => x.getAttribute("aria-label")),
       lessons: (q("#tt-lessons") || { getAttribute: () => "" }).getAttribute("href"), held: (pr.achievements || []).length, points: Number((pr.serviceLast || {}).points) || 0,
       wait: localStorage.getItem("tt:first-rewards"), sideways: document.documentElement.scrollWidth - innerWidth,
     };
@@ -1442,7 +1443,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   chk(a.badge === "Your first result", `U. ${w}px: the first run says Your first result`, a.badge);
   chk(/^Earned [\d,]+ coins?\.$/.test(a.said) && !a.rows.length && a.held > 0 && !!a.wait, `U. ${w}px: it shows one line of rewards, the coins, while the profile holds the rest`, JSON.stringify(a));
   chk(a.left === "Words with a mistake left in do not count toward your speed.", `U. ${w}px: far under its raw speed, it says why`, a.left);
-  chk(a.buttons.includes("Start the lessons") && a.lessons === "/lessons/" && !a.buttons.includes("Duel") && a.buttons.indexOf("Start the lessons") === a.buttons.indexOf("Repeat") + 1, `U. ${w}px: Start the lessons stands after Repeat, where Duel does`, JSON.stringify(a.buttons));
+  chk(a.buttons.includes("Start the lessons") && a.lessons === "/lessons/" && !a.buttons.includes("Duel") && a.buttons[0] === "Start the lessons" && a.buttons[1] === "Next test" && a.filled.join() === "Start the lessons" && a.enter.join() === "Next test", `U. ${w}px: Start the lessons is the one filled button, and Next test stands beside it on Enter`, JSON.stringify([a.buttons, a.filled, a.enter]));
   chk(a.sideways <= 0, `U. ${w}px: nothing runs sideways`, String(a.sideways));
   await go();
   await type(false, 80);

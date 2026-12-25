@@ -6,7 +6,7 @@ Open [First keys](/first-keys/) from the [lessons page](/lessons/). Sit beside t
 
 ### Start with a name
 
-Type the child's name, and its letters stand above it as keys. Press **Letters**. The letters of the name come one after another, twice. The first time each key is lit. The second time the child looks for it, and **Again**, the button with the speaker, lights it. Without a voice the button has a hand, and is **Show me**.
+Type the child's name, and its letters stand above it as keys. Press **Letters**. The letters of the name come one after another, twice. With no name typed, A, B, and C come. The first time each key is lit. The second time the child looks for it, and **Again**, the button with the speaker, lights it. Without a voice the button has a hand, and is **Show me**.
 
 Any finger will do. A wrong key shows the right one again, and nothing is said of the mistake. There is no clock and no speed.
 
