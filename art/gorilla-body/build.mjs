@@ -27,6 +27,16 @@ for (const th of ["light", "dark"]) K2 += row(th + " line", WHO.map(([who, name]
 for (const [th, who] of [["light", "orangutan"], ["dark", "orangutan-pads"], ["light", "chimpanzee"]]) K3 += row(th + " line", BUILD_IDS.map((b) => `<figure>${fig({ build: b, who }, 0.46)}<figcaption>${BUILDS[b].name}</figcaption></figure>`).join(""));
 const K4 = row("dark line", [["orangutan", ["head-straw", "neck-scarf", "back-rucksack"]], ["orangutan-pads", ["head-headphones", "face-round", "back-canteen"]], ["chimpanzee", ["head-boonie", "face-aviators", "neck-tags", "back-radio"]], ["female", ["head-beret-olive", "neck-medal-star", "flag-stars"]]].map(([who, worn]) => `<figure>${fig({ build: "oak", who, worn }, 0.6)}</figure>`).join(""));
 
+/* What belongs to a kind, and the finer shaping. */
+const trio = (th, list) => row(th + " line", list.map(([o, cap]) => `<figure>${fig(o, 0.56)}<figcaption>${cap}</figcaption></figure>`).join(""));
+const OWN = trio("light", [[{ build: "ridge" }, "No silver"], [{ build: "ridge", own: { saddle: "saddle" } }, "A silver back"], [{ build: "ridge", own: { saddle: "broad" } }, "Silver to the hip"]])
+  + trio("dark", [[{ build: "oak", who: "orangutan", own: { hair: "short" } }, "Short hair"], [{ build: "oak", who: "orangutan" }, "Long"], [{ build: "oak", who: "orangutan-pads", own: { hair: "longest" } }, "Longest"]]);
+const one = (k, v) => ({ [k]: v });
+let SL = "";
+for (const [who, th] of [["gorilla", "light"], ["orangutan", "dark"]]) for (const k of ["height", "shoulders", "belly", "arms", "legs"]) SL += row(th + " line small", [-1, 0, 1].map((v) => `<figure>${fig({ build: "oak", who, shape: one(k, v) }, 0.3)}</figure>`).join("") + `<span class="cap">${k[0].toUpperCase() + k.slice(1)}</span>`);
+const all = (v) => ({ height: v, shoulders: v, belly: v, arms: v, legs: v });
+const ENDS = WHO.map(([who], i) => row((i % 2 ? "dark" : "light") + " line", [[all(-1), ["head-straw", "neck-tags", "back-rucksack"]], [all(1), ["head-helmet", "neck-bandolier-keys", "back-radio"]], [{ height: 1, shoulders: -1, belly: 1, arms: -1, legs: 1 }, ["head-antlers", "neck-scarf", "back-canteen", "flag-stars"]], [{ height: -1, shoulders: 1, belly: -1, arms: 1, legs: -1 }, ["head-headphones", "face-aviators", "neck-medal-star", "back-maptube"]]].map(([shape, worn]) => `<figure>${fig({ build: i % 2 ? "boulder" : "reed", who, shape, worn }, 0.4)}</figure>`).join(""))).join("");
+
 /* B. What people own today, on every build. */
 const OUTFITS = [
   ["head-boonie", "face-aviators", "neck-tags", "back-rucksack"], ["head-helmet", "face-paint-olive", "neck-bandolier-keys", "back-radio"],
@@ -45,7 +55,7 @@ for (const k of Object.keys(KIND)) {
 }
 const css = fs.readFileSync(new URL("./board.css", import.meta.url), "utf8"), words = fs.readFileSync(new URL("./board.html", import.meta.url), "utf8");
 const page = words.replace("/*CSS*/", css).replace("<!--DEFS-->", defs(WHO.map(([who]) => ({ who })), ITEMS) + bodyDefs(BUILD_IDS, G))
-  .replace("<!--A-->", A).replace("<!--K1-->", K1).replace("<!--K2-->", K2).replace("<!--K3-->", K3).replace("<!--K4-->", K4).replace("<!--LADDER-->", ladder).replace("<!--BSETS-->", Bsets).replace("<!--GRID-->", grid)
+  .replace("<!--A-->", A).replace("<!--K1-->", K1).replace("<!--K2-->", K2).replace("<!--K3-->", K3).replace("<!--K4-->", K4).replace("<!--OWN-->", OWN).replace("<!--SL-->", SL).replace("<!--ENDS-->", ENDS).replace("<!--LADDER-->", ladder).replace("<!--BSETS-->", Bsets).replace("<!--GRID-->", grid)
   .replaceAll("{{items}}", String(ITEMS.length)).replaceAll("{{figures}}", String(ITEMS.length * BUILD_IDS.length));
 fs.writeFileSync(process.argv[2], page);
 console.log(ITEMS.length, "items", Math.round(page.length / 1024), "KB");

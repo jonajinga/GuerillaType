@@ -17,8 +17,8 @@ section { display: grid; gap: 14px; }
 .dim, figcaption, .rung span, .count { color: var(--dim); font-size: 0.85rem; }
 .tag { display: inline-block; font: 600 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .panel { border-radius: 10px; padding: 14px; border: 1px solid var(--rule); }
-.panel.light { --f: #111111; --p: #ffffff; --f-far: #2a2a2a; --f-shade: #111111; --f-lit: #111111; --ink-c: #111111; --paper-c: #ffffff; background: #ffffff; color: #111111; }
-.panel.dark { --f: #ededed; --p: #111111; --f-far: #d9d9d9; --f-shade: #c6c6c6; --f-lit: #ededed; --ink-c: #ededed; --paper-c: #111111; background: #111111; color: #ededed; }
+.panel.light { --f: #111111; --p: #ffffff; --f-far: #2a2a2a; --f-nl: #1d1d1d; --silver: #b4b9be; --f-shade: #111111; --f-lit: #111111; --ink-c: #111111; --paper-c: #ffffff; background: #ffffff; color: #111111; }
+.panel.dark { --f: #ededed; --p: #111111; --f-far: #d9d9d9; --f-ns: #e2e2e2; --silver: #9aa1a8; --f-shade: #c6c6c6; --f-lit: #ededed; --ink-c: #ededed; --paper-c: #111111; background: #111111; color: #ededed; }
 .panel figcaption, .panel .rung span { color: inherit; opacity: 0.7; }
 .line { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-around; gap: 10px 6px; }
 .line svg { max-width: 100%; height: auto; }
@@ -36,3 +36,9 @@ details > summary { cursor: pointer; font-weight: 600; }
 details > summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .two { display: grid; gap: 14px; }
 @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+.sl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 8px; }
+.sl .line { flex-wrap: wrap; }
+.sl figure { flex: 0 1 30%; }
+.sl .line { position: relative; justify-content: space-around; }
+.cap { flex-basis: 100%; text-align: center; font-size: 0.85rem; opacity: 0.75; }
+.src { font-size: 0.85rem; color: var(--dim); }

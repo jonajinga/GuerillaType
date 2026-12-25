@@ -38,7 +38,7 @@ let n = 0;
 /* o: build, stance, wear (garments), cloth, worn (item ids), who, face, band,
    size (height in px), slant, label, inline (write the head out in full). */
 export function whole(o = {}) {
-  const fig = (o.first ? front : body3)(o.build, o.stance, { wear: o.wear, slant: o.slant, kind: o.who }), id = "gb" + n++, [bx, by, bw, bh] = fig.box, size = o.size || 400;
+  const fig = (o.first ? front : body3)(o.build, o.stance, { wear: o.wear, slant: o.slant, kind: o.who, shape: o.shape, own: o.own }), id = "gb" + n++, [bx, by, bw, bh] = fig.box, size = o.size || 400;
   const H = fig.head, hp = [H.x, H.y], hs = H.s, tf = (q, cx = HEAD.cx, cy = HEAD.cy) => `transform="translate(${(q[0] - cx * hs).toFixed(1)} ${(q[1] - cy * hs).toFixed(1)}) scale(${hs})"`;
   const worn = size < 40 ? [] : o.worn || [];
   let behind = "", onTrunk = "", onHead = "";
@@ -51,7 +51,7 @@ export function whole(o = {}) {
   const cut = fig.ops.findIndex((p) => p.slot === "trunk"), sk = `${typeof o.build === "string" ? o.build : "x"}-${o.shared}`;
   const body = o.shared ? `<use href="#b-${sk}-a"/>${onTrunk}<use href="#b-${sk}-b"/>` : paint(fig.ops, { cloth: o.cloth, id, size, unit: bh / size, slots: { trunk: onTrunk }, vars: true, planes: o.planes });
   if (o.parts) return { a: paint(fig.ops.slice(0, cut), { id: "b-" + sk, size, unit: bh / size, vars: true }), b: paint(fig.ops.slice(cut + 1), { id: "b-" + sk + "x", size, unit: bh / size, vars: true }), sk };
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${fig.fur ? ` style="--f:${fig.fur.base};--f-far:${fig.fur.far};--f-shade:${fig.fur.shade};--f-lit:${fig.fur.lit}"` : ""} viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.round((size * bw) / bh)}" height="${size}" ${o.label ? `role="img" aria-label="${o.label}"` : 'aria-hidden="true"'}>${behind}${body}<g transform="rotate(${H.rot} ${H.x} ${H.y + 60})">${onHead}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg"${fig.fur ? ` style="--f:${fig.fur.base};--f-far:${fig.fur.far};--f-shade:${fig.fur.shade};--f-lit:${fig.fur.lit};--f-nl:${fig.fur.nl};--f-ns:${fig.fur.ns}"` : ""} viewBox="${bx} ${by} ${bw} ${bh}" width="${Math.round((size * bw) / bh)}" height="${size}" ${o.label ? `role="img" aria-label="${o.label}"` : 'aria-hidden="true"'}>${behind}${body}<g transform="rotate(${H.rot} ${H.x} ${H.y + 60})">${onHead}</g></svg>`;
   return { svg, fig };
 }
 
