@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The welcome's first three rooms, where nothing links to it (2026-12-25)
+
+- The third small release of `/welcome/` (`plans/home-page.md`, W3), which nothing links to yet, so a visitor notices nothing. Learn the keys, Get faster, and Read a book open in place: a keyboard whose next key stands up, the speed of the line so far with its climb, and *Peter and Wendy*, typed from its first sentence. The cover, the title, the author, and the sentences are the library's own.
+- A room fills the scene's box, so nothing on the page moves, and the village rests behind it. Each has one link to the real place and Back; Escape goes back too, and the focus returns to the door. With scripts off, and until the rooms' script is in, all six doors are plain links.
+- The typing is the page's own small script, which now tells a room of each key in one message and takes a straight quotation mark, apostrophe, or hyphen for the printed one, as the test does. No word was added to the interface.
+- Three faults of the first two releases are mended: Enter after a line is Next test wherever the focus is; "Tap to type" stands in the middle on a tablet; and the cable car's line, which stopped in open sky, runs out of the picture. The four still pictures are the live scene's own again.
+- The gate `welcome` holds the rooms in seven new parts, S to Y, and Enter and the tablet in F and J.
+
 ## Release 963: every machine in sight on a small phone (2026-12-25)
 
 - Found by the keyboard's session: in All Hands on 360 by 640 and 320 by 568, with a keyboard up, the lowest row of machines was cut off, and a machine that cannot be seen cannot be worked. It happened with four machines too, when a call waited or the order showed its state.
