@@ -148,7 +148,7 @@ Each is laid before the owner. None is bent in this plan.
 | Icons are our own only; no other company's logo | A link to a company's service | **Keep.** A new icon of the family for the page's address. The server's picture and banner are the site's own art. The service's terms allow its marks only under its own brand rules, which is one more reason to use none |
 | No color emoji anywhere | The service is full of them | **Keep in what is ours:** the bot writes none, and the server's own set is the site's gorilla faces |
 | The fewer words on a page, the better; the words ceiling only goes down | One new page, and a paragraph on the privacy page | **One rise,** by exactly what the approved page measures, recorded as earlier rises were |
-| The repository never alludes to another typing site | The reason for wanting this was a comparison | **Keep.** No pushed file makes it |
+| The repository speaks only of GuerillaType's own features | The wish for a community began with a look elsewhere | **Keep.** No pushed file says more than that |
 | Internal stats and the owner's desk stay private | Keepers see reports | **Keep.** The keepers' room shows reports only; no figure the site does not already publish is ever posted |
 | A count shown is computed, and none about people under 10 | The bot posts results | **Keep,** in every bot message |
 | A child's place | Section 5 | **Keep,** and add the page to the list |
