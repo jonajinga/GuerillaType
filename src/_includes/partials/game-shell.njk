@@ -155,6 +155,8 @@
         {%- endfor %}
       </div>
       {%- endif %}
+      {#- The way back to the site's keyboard, on a phone whose own was chosen (keyboards/touch-choice.js). -#}
+      <button type="button" class="btn btn--quiet" data-gx-keys hidden>{% inlineSvg "keyboard" %}Use the site's keyboard</button>
       <button type="button" class="btn btn--primary btn--big gx-start__go" id="game-start" data-start-key>{% inlineSvg "play" %}Start</button>
     </div>
   </section>
@@ -184,6 +186,7 @@
           <button type="button" class="btn" id="gx-pause-sound" aria-pressed="true" data-gx-sound="sounds"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game sounds</button>{% if g.music %}
           <button type="button" class="btn" id="gx-pause-music" aria-pressed="true" data-gx-sound="music"><span data-gx-sound-icon>{% inlineSvg "volume-2" %}</span>Game music</button>{% endif %}
           {%- endif %}
+          <button type="button" class="btn" data-gx-keys hidden>{% inlineSvg "keyboard" %}Use the site's keyboard</button>
           <button type="button" class="btn" id="gx-quit">{% inlineSvg "flag" %}End round</button>
         </div>
       </div>

@@ -1,84 +1,108 @@
 /* The typing keyboard: the site's own keyboard, typed by touch, in place
-   of the phone's (Settings > Keyboard > This device > Typing keyboard;
-   the owner's request of 2 November 2026: "build custom keyboards users
-   can opt to use instead of their system keyboards to make it easier to
-   use those different types of keyboards like dvorak and other language
-   specific keyboards").
+   of the phone's (plans/touch-keyboard.md; Settings, Keyboard, This device).
 
    WHAT IT TYPES. The keys are the chosen layout's (engine/keyboard-
    layers.js, from the same table layout emulation types from), so a
    phone can practice Dvorak, Colemak or a language layout it does not
    have. Each tap is handed to the typing input as a key press, a
-   KeyboardEvent dispatched on #tt-input with the character as its key
+   KeyboardEvent dispatched on the input with the character as its key
    and no physical code, so it goes through input-capture.js exactly as
    a key of a real keyboard does: the engine, the sounds, the haptics,
    the keystroke log, the stats and the restart chord all treat it the
    same. Layout emulation leaves it alone, since there is no code to
-   translate.
+   translate. A key let go is a key event too.
 
-   SPEED. A key types on pointerdown, not on click, and the keys carry
-   touch-action: manipulation, so there is no 300 ms wait and no
-   double-tap zoom. pointerdown is also cancelled, which keeps focus on
-   the typing input. A key with accented letters under it types when the
-   finger lifts, because only then is it known whether the press was a
-   tap or a long press. A click with no pointerdown before it (Enter or
-   Space on a focused key, a screen reader's double tap) types too.
+   WHAT A FINGER MEANS is engine/touch-keys.js's to say: letters on landing,
+   any number of fingers at once, and the nearest key for each. This file
+   draws the keys, says where they are, and shows what is pressed. The places
+   are read once each time the keys are drawn or the window changes, never at
+   a tap, and a tap changes a class and one letter, never the page's shape.
+
+   THE KEYS STAY WHERE THEY ARE IN THE PAGE. Shift writes new letters on the
+   keys that are there. A page of symbols is another set of keys, and the set
+   it replaces stays in the page, out of sight, until no finger is down: a
+   browser stops telling of a finger whose key has been taken away.
 
    THE PHONE'S KEYBOARD stays closed: the input gets inputmode="none"
    and readonly while this keyboard is up. inputmode="none" is the
-   standard way to say "this page draws its own keyboard" (iOS Safari
-   12.2 and later, Chrome for Android); readonly is the belt to those
-   braces, since no browser raises a keyboard for a field that cannot
-   be edited. A key press still reaches a readonly field, so a Bluetooth
-   keyboard keeps working. Close puts both back and focuses the input
-   inside the tap, which is what lets a phone raise its own keyboard.
+   standard way to say "this page draws its own keyboard"; readonly is the
+   belt to those braces, since no browser raises a keyboard for a field that
+   cannot be edited. Close puts both back and focuses the input inside the
+   tap, which is what lets a phone raise its own keyboard.
 
-   IT IS THE PERSON'S OWN KEYBOARD (the owner, December 23, 2026): it wears the
-   build's colors, caps, legends, press, lights and wear (keyboards/tapped.js,
-   asked for once the keys are up). Its keys keep the size a thumb needs, so its
-   form stays its own. A key let go is a key event too, so Your keyboard sounds
-   as it comes up. */
+   A REAL KEYBOARD joined to a phone or a tablet types into the same input,
+   and at its first key this one steps aside. A tap on the page brings it back.
 
-import { typingLayers } from "./keyboard-layers.js";
-import { getLayout, layoutTitle } from "./layouts.js";
+   IT IS THE PERSON'S OWN KEYBOARD: it wears the build's colors, caps, legends,
+   press, lights and wear (keyboards/tapped.js, asked for once the keys are up).
+   Its keys keep the size a thumb needs, so its form stays its own. */
+
+import { typingLayers, layoutFits } from "./keyboard-layers.js";
+import { getLayout, layoutTitle, LAYOUT_LIST, LAYOUT_FAMILIES } from "./layouts.js";
+import { createTouchKeys, nearestKey, charOf } from "./touch-keys.js";
 import { icon } from "../util/icons.js";
 
-const HOLD_MS = 380;        // a press this long is a long press
-const REPEAT_DELAY = 420;   // Backspace held: the first repeat
-const REPEAT_EVERY = 75;    // and every one after
-
-let host = null;
-let mounted = false;
-let opts = {};
+let host = null, area = null, bar = null, mounted = false, opts = {};
 let L = null;               // the layers for the layout and text
-let layer = "letters";      // "letters" or a page index
-let shift = "off";          // "off" | "once" | "caps"
-let nextCh = null;
-let hold = null;            // the long press under way
-let repeat = null;          // Backspace held
-let lastPointerAt = 0;
-let ro = null;
+let nextCh = null, free = false;
+let keys = [], boxes = null, old = [];
+let lastPointerAt = -1e9, ro = null, off = null;
 let dress = null;           // the build on it (keyboards/tapped.js), once loaded
-let held = "";              // the key a finger is on, to be let go
+let aside = false;          // a real keyboard is typing
+const peeks = new Map();
+const JOINED = "gt:keys-joined";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
 /* The box it types into: the practice page's, or the one a caller names
    (a game passes its own, `input` below). */
 const inputEl = () => (opts.input && opts.input.isConnected ? opts.input : document.getElementById("tt-input"));
 const layoutName = (id) => (getLayout(id) ? layoutTitle(id) : "QWERTY (US)");
+const locked = () => (opts.locked ? !!opts.locked() : document.body.hasAttribute("data-running"));
 
 /* Is the typing keyboard up? */
 export function virtualKeyboardOn() { return mounted; }
 
-/* mountVirtualKeyboard({ layout, needed, lights, onClose })
-   layout   a layout id (the numpad has no letters, so QWERTY stands in);
-   needed   the characters the text may ask for, so each has a key;
-   lights   "next" marks the next key, as the on-screen keyboard does;
-   onClose  called when Close is pressed, to save the choice;
-   input    the box to type into, when it is not the practice page's. */
+/* ---- what the fingers do ---- */
+const T = createTouchKeys({
+  at(x, y) {
+    const b = nearestKey(boxes || measure(), x, y);
+    return b && b.k;
+  },
+  altAt(x, y) {
+    const row = pop();
+    if (!row || row.hidden) return null;
+    for (const b of row.children) { const r = b.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top - 10 && y <= r.bottom + 12) return b.dataset.k; }
+    return null;
+  },
+  over(x, y) { const at = this.altAt(x, y); for (const b of pop().children) b.classList.toggle("is-down", b.dataset.k === at); },
+  press,
+  release(key) { const input = inputEl(); if (input) input.dispatchEvent(new KeyboardEvent("keyup", { key: key === "Return" ? "Enter" : key, code: "", bubbles: true, cancelable: true })); },
+  changed(s) { if (host.dataset.layer !== String(s.layer)) draw(); else label(); },
+  lit(k, on) { if (!k.el) return; k.el.classList.toggle("is-down", on); if (on && dress) dress.press(k.el); },
+  peek,
+  open: openRow,
+  close() { const p = pop(); if (p) { p.hidden = true; p.textContent = ""; } },
+  next: () => nextCh,
+  free: () => free,
+});
+const pop = () => host && host.querySelector(".vkbd__pop");
+
+/* mountVirtualKeyboard({ layout, needed, lights, onClose, ... })
+   layout    a layout id (the numpad has no letters, so QWERTY stands in);
+   needed    the characters the text may ask for, so each has a key;
+   lights    "next" marks the next key, as the on-screen keyboard does;
+   input     the box to type into, when it is not the practice page's;
+   free      true where there is no text to keep to (Zen);
+   look      { size, form }, and onLook(look) to keep a new one;
+   onLayout  called with a layout chosen on the keyboard itself; with none,
+             its name is a name and no more;
+   locked    says when neither may change: by default, while a run goes on;
+   onHeight  called when it is taller or shorter: its Size, or a real
+             keyboard that it steps aside for;
+   onClose   called when Close is pressed, to save the choice. */
 export function mountVirtualKeyboard(o = {}) {
   opts = { lights: "next", ...o };
+  free = opts.free === true;
   const id = getLayout(opts.layout) ? opts.layout : "qwerty";
   L = typingLayers(id, opts.needed || "");
   if (!mounted || !host || !document.body.contains(host)) {
@@ -90,40 +114,53 @@ export function mountVirtualKeyboard(o = {}) {
     host.setAttribute("role", "group");
     // Key names stay as the keyboard prints them, whatever translates the page.
     host.setAttribute("translate", "no");
+    host.innerHTML = '<div class="vkbd__bar"></div><div class="vkbd__look" hidden></div><div class="vkbd__keys"></div><div class="vkbd__pop" role="group" aria-label="Accented letters" hidden></div>';
+    bar = host.firstChild; area = host.querySelector(".vkbd__keys");
     document.body.appendChild(host);
     bind();
     mounted = true;
-    document.body.classList.add("has-vkbd");
-    if (window.ResizeObserver) {
-      ro = new ResizeObserver(() => inset());
-      ro.observe(host);
-    }
+    if (window.ResizeObserver) { ro = new ResizeObserver(() => { boxes = null; inset(); }); ro.observe(host); }
   }
   host.setAttribute("aria-label", `Typing keyboard, ${layoutName(id)}`);
   host.dataset.layout = id;
-  layer = "letters";
-  if (shift === "once") shift = "off";
-  render();
+  T.reset();
+  wearLook();
+  drawBar();
+  draw();
+  try { aside = opts.aside !== false && sessionStorage.getItem(JOINED) === "1"; } catch { aside = false; }
+  stand();
   quietInput(true);
-  inset();
-  requestAnimationFrame(keepCaretInView);
   if (dress) dress.dress(host, id);
   else import("../keyboards/tapped.js").then((m) => { dress = m; if (mounted && host) m.dress(host, host.dataset.layout); }).catch(() => {});
 }
 
 export function unmountVirtualKeyboard() {
-  closePop();
-  stopRepeat();
-  letGo();
+  if (mounted) T.clear();
   if (dress) dress.undress();
   if (ro) { ro.disconnect(); ro = null; }
+  if (off) { off.abort(); off = null; }
   if (host && host.parentNode) host.parentNode.removeChild(host);
-  host = null;
-  mounted = false;
+  host = area = bar = boxes = null; keys = []; old = []; peeks.clear();
+  mounted = aside = false;
   document.body.classList.remove("has-vkbd");
   document.documentElement.style.removeProperty("--vkbd-h");
   window.__ttBottomInset = 0;
   quietInput(false);
+}
+
+/* Up, or aside for a real keyboard. */
+function stand() {
+  host.hidden = aside;
+  document.body.classList.toggle("has-vkbd", !aside);
+  inset();
+  if (!aside) requestAnimationFrame(keepCaretInView);
+}
+function stepAside(on) {
+  if (on === aside) return;
+  aside = on;
+  T.clear();
+  try { if (on) sessionStorage.setItem(JOINED, "1"); else sessionStorage.removeItem(JOINED); } catch { /* this page only */ }
+  stand();
 }
 
 /* The phone's keyboard: closed while this one is up. */
@@ -146,9 +183,11 @@ function quietInput(on) {
    follow (renderer.js) keeps the line being typed above it. */
 function inset() {
   if (!host) return;
-  const h = Math.ceil(host.getBoundingClientRect().height);
+  const h = aside ? 0 : Math.ceil(host.getBoundingClientRect().height);
+  if (h === window.__ttBottomInset) return;
   document.documentElement.style.setProperty("--vkbd-h", h + "px");
   window.__ttBottomInset = h;
+  if (opts.onHeight) opts.onHeight(h);
 }
 function keepCaretInView() {
   if (!host) return;
@@ -159,90 +198,202 @@ function keepCaretInView() {
   if (r.bottom > room) window.scrollBy(0, r.bottom - room + r.height);
 }
 
-/* ---- drawing ---- */
-
-function keyHtml({ k, label, aria, cls = "", u = 1, extra = "" }) {
-  return `<button type="button" class="vkbd__key ${cls}" style="--u:${u}"${k != null ? ` data-k="${esc(k)}"` : ""} aria-label="${esc(aria)}"${extra}><span class="vkbd__cap">${label}</span></button>`;
+/* ---- the bar above the keys ---- */
+const FORMS = [["full", "Full"], ["left", "Left"], ["right", "Right"], ["split", "Split"]];
+function wearLook() {
+  const { size = 100, form = "full" } = opts.look || {};
+  host.style.setProperty("--size", String(size / 100));
+  host.dataset.form = form;
 }
-const mod = (action, label, aria, u, extra = "") => keyHtml({ label, aria, cls: `vkbd__key--mod vkbd__key--${action}`, u, extra: ` data-action="${action}"${extra}` });
-
-function shiftKey(u) {
-  const label = shift === "caps" ? icon("arrow-big-up-dash") : icon("arrow-big-up");
-  const aria = shift === "caps" ? "Caps lock" : "Shift";
-  return mod("shift", label, aria, u, ` aria-pressed="${shift === "off" ? "false" : "true"}" data-state="${shift}"`);
+/* The names and the families are the ones in Settings. A layout that has no
+   letters for this text is left out. */
+function layoutOptions(now) {
+  const list = LAYOUT_LIST.filter((l) => l.id !== "numpad" && (l.id === now || layoutFits(l.id, opts.needed || "")));
+  const own = list.some((l) => l.id === now) ? "" : `<option value="${esc(now)}" selected>${esc(layoutName(now))}</option>`;
+  return own + LAYOUT_FAMILIES.map((f) => { const of = list.filter((l) => l.family === f); return of.length ? `<optgroup label="${esc(f)}">${of.map((l) => `<option value="${esc(l.id)}"${l.id === now ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</optgroup>` : ""; }).join("");
 }
-const backKey = (u) => mod("backspace", icon("delete"), "Backspace", u);
-
-function render() {
-  if (!host || !L) return;
-  closePop();
-  const W = L.width;
-  host.style.setProperty("--w", String(W));
-  host.dataset.layer = String(layer);
-  host.dataset.shift = shift;
-  const up = shift !== "off";
-  let rows = [];
-  const pageKey = (u) => {
-    if (layer === "letters") return mod("layer", "123", "Numbers and symbols", u, ' data-to="0"');
-    const n = L.pages.length;
-    const next = (layer + 1) % n;
-    return n > 1 && next !== 0 ? mod("layer", "#+=", "More symbols", u, ` data-to="${next}"`) : mod("layer", "123", "Numbers", u, ' data-to="0"');
-  };
-  if (layer === "letters") {
-    const letters = L.rows.map((row, ri) => row.map((key) => {
-      const ch = up ? key.shift : key.base;
-      const alts = key.alts.length ? ` data-alts="${esc(key.alts.join(""))}"` : "";
-      return keyHtml({ k: ch, label: esc(ch), aria: ch, cls: key.alts.length ? "vkbd__key--alts" : "", extra: ` data-code="${esc(key.code)}"${alts}` });
-    }));
-    const last = letters.length - 1;
-    if (!L.modsBelow) {
-      const side = Math.max(1, (W - L.rows[last].length) / 2);
-      letters[last] = [shiftKey(side), ...letters[last], backKey(side)];
-    }
-    rows = letters;
-    const bottom = L.modsBelow
-      ? [pageKey(1.5), shiftKey(1.5), space(W - 6), backKey(1.5), ret(1.5)]
-      : [pageKey(1.5), keyHtml({ k: ",", label: ",", aria: "Comma" }), space(W - 5), keyHtml({ k: ".", label: ".", aria: "Period" }), ret(1.5)];
-    rows.push(bottom);
-  } else {
-    const page = L.pages[layer] || L.pages[0];
-    rows = page.map((row, ri) => row.map((ch, ci) => keyHtml({ k: ch, label: esc(ch), aria: ch, extra: ` data-pg="${ri}-${ci}"` })));
-    const side = Math.max(1.5, (W - page[2].length) / 2);
-    rows[2] = [pageKey(side), ...rows[2], backKey(side)];
-    rows.push([mod("layer", "ABC", "Letters", 1.5, ' data-to="letters"'), keyHtml({ k: ",", label: ",", aria: "Comma" }), space(W - 5), keyHtml({ k: ".", label: ".", aria: "Period" }), ret(1.5)]);
+function drawBar() {
+  const id = host.dataset.layout, name = esc(layoutName(id));
+  bar.innerHTML = (opts.onLayout
+    ? `<span class="vkbd__layout"><span class="vkbd__name" aria-hidden="true">${name}</span>${icon("chevron-down")}<select class="vkbd__list" aria-label="Keyboard layout">${layoutOptions(id)}</select></span>`
+    : `<span class="vkbd__name" aria-hidden="true">${name}</span>`)
+    + `<span class="vkbd__tools">${opts.onLook ? `<button type="button" class="vkbd__tool" data-action="look" aria-expanded="false" aria-label="Size and shape of the keyboard">${icon("settings")}</button>` : ""}`
+    + `<button type="button" class="vkbd__close" data-action="close" aria-label="Close the typing keyboard">${icon("keyboard-off")}<span>Close</span></button></span>`;
+  host.querySelector(".vkbd__look").hidden = true;
+  syncVirtualKeyboard();
+}
+/* The layout and the look may change before a run and while it is paused. A
+   page that has other states than those tells it when they change. */
+export function syncVirtualKeyboard() {
+  if (!mounted || !host) return;
+  const shut = locked(), list = host.querySelector(".vkbd__list"), tool = host.querySelector('[data-action="look"]');
+  host.toggleAttribute("data-locked", shut);
+  if (list) list.disabled = shut;
+  if (tool) tool.disabled = shut;
+  if (shut) showLook(false);
+}
+function showLook(on) {
+  const box = host.querySelector(".vkbd__look"), b = host.querySelector('[data-action="look"]');
+  if (!b || box.hidden === !on) return;
+  if (on) {
+    const { size = 100, form = "full" } = opts.look || {};
+    box.innerHTML = `<label class="vkbd__size">Size<input type="range" min="80" max="140" step="5" value="${size}"></label><span class="vkbd__forms" role="group" aria-label="Shape">${FORMS.map(([v, n]) => `<button type="button" class="vkbd__form" data-form="${v}" aria-pressed="${v === form}">${n}</button>`).join("")}</span>`;
   }
-  host.innerHTML = `<div class="vkbd__bar"><span class="vkbd__name" aria-hidden="true">${esc(layoutName(L.layout))}</span>`
-    + `<button type="button" class="vkbd__close" data-action="close" aria-label="Close the typing keyboard">${icon("keyboard-off")}<span>Close</span></button></div>`
-    + rows.map((r) => `<div class="vkbd__row">${r.join("")}</div>`).join("")
-    + `<div class="vkbd__pop" role="group" aria-label="Accented letters" hidden></div>`;
-  if (nextCh != null) highlightNextKey(nextCh);
+  box.hidden = !on;
+  boxes = null; inset();
+  b.setAttribute("aria-expanded", String(on));
+}
+function setLook(patch, kept = true) {
+  opts.look = { size: 100, form: "full", ...opts.look, ...patch };
+  const form = host.dataset.form;
+  wearLook();
+  if (form !== opts.look.form) draw();
+  boxes = null;
+  inset();
+  if (kept && opts.onLook) opts.onLook(opts.look);
+}
+
+/* ---- drawing ---- */
+const typed = (k) => ({ action: "", ...k });
+const sign = (c) => typed({ base: c, shift: c, alts: [] });
+const SPACE = () => ({ ...sign(" "), cls: "vkbd__key--space" });
+const act = (action, cls, u, more = {}) => ({ action, cls: `vkbd__key--mod vkbd__key--${cls}`, u, ...more });
+
+/* The keys of the layer now shown, row by row. */
+function rowsNow() {
+  const W = L.width, layer = T.state.layer, dot = { ...typed(L.period), alts: L.period.alts };
+  const shift = (u) => act("shift", "shift", u), back = (u) => act("Backspace", "backspace", u), ret = (u) => act("Return", "return", u);
+  const page = (u) => {
+    const n = L.pages.length, next = layer === "letters" ? 0 : (layer + 1) % n;
+    return layer !== "letters" && n > 1 && next !== 0 ? act("layer", "layer", u, { to: next, label: "#+=", aria: "More symbols" }) : act("layer", "layer", u, { to: 0, label: "123", aria: layer === "letters" ? "Numbers and symbols" : "Numbers" });
+  };
+  let rows;
+  if (layer === "letters") {
+    rows = L.rows.map((r) => r.map(typed));
+    const last = rows.length - 1;
+    if (L.modsBelow) rows.push([page(1.2), shift(1.3), sign(","), { ...SPACE(), u: W - 7 }, dot, back(1.3), ret(1.2)]);
+    else {
+      const side = Math.max(1, (W - rows[last].length) / 2);
+      rows[last] = [shift(side), ...rows[last], back(side)];
+      rows.push([page(1.5), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
+    }
+  } else {
+    rows = L.pages[layer].map((r, ri) => r.map((c, ci) => ({ ...sign(c), pg: `${ri}-${ci}` })));
+    const side = Math.max(1.5, (W - rows[2].length) / 2);
+    rows[2] = [page(side), ...rows[2], back(side)];
+    rows.push([act("layer", "layer", 1.5, { to: "letters", label: "ABC", aria: "Letters" }), sign(","), { ...SPACE(), u: W - 5 }, dot, ret(1.5)]);
+  }
+  return opts.look && opts.look.form === "split" ? rows.map(cut) : rows;
+}
+/* A row in two halves, for two thumbs at the edges of a tablet: by the hands
+   of a real keyboard where its keys have places there, else in the middle. The
+   space bar is in both. */
+const GAP = 4, LEFT = /^(Key[QWERTASDFGZXCVB]|IntlBackslash|Digit[1-5])$/;
+function cut(row) {
+  const wide = row.reduce((n, k) => n + (k.u || 1), 0), sp = row.findIndex((k) => k.base === " ");
+  const gap = (n) => ({ gap: true, u: n + L.width - wide });
+  if (sp > -1) { const u = row[sp].u / 2; return [...row.slice(0, sp), { ...row[sp], u }, gap(GAP), { ...row[sp], u }, ...row.slice(sp + 1)]; }
+  let at = row.findIndex((k, i) => (k.code ? !LEFT.test(k.code) : !k.action && i >= row.length / 2));
+  if (at < 1) at = Math.ceil(row.length / 2);
+  return [...row.slice(0, at), gap(GAP), ...row.slice(at)];
+}
+
+function shiftLook(k) {
+  const s = T.state.shift;
+  k.el.setAttribute("aria-label", s === "caps" ? "Caps lock" : "Shift");
+  k.el.setAttribute("aria-pressed", String(s !== "off"));
+  k.el.dataset.state = s;
+  k.el.firstElementChild.innerHTML = icon(s === "caps" ? "arrow-big-up-dash" : "arrow-big-up");
+}
+const LABEL = { Backspace: ["delete", "Backspace"], Return: ["corner-down-left", "Return"], shift: ["arrow-big-up", "Shift"] };
+function draw() {
+  if (!host || !L) return;
+  const s = T.state, rows = rowsNow();
+  host.style.setProperty("--w", String(L.width + (host.dataset.form === "split" ? GAP : 0)));
+  host.dataset.layer = String(s.layer);
+  host.dataset.shift = s.shift;
+  const was = area.firstElementChild, set = document.createElement("div");
+  set.className = "vkbd__set";
+  set.innerHTML = rows.map((r) => `<div class="vkbd__row">${r.map((k) => {
+    if (k.gap) return `<i class="vkbd__gap" style="--u:${k.u}"></i>`;
+    const ch = k.action ? "" : charOf(k, s.shift), [pic, name] = LABEL[k.action] || [];
+    const attr = k.action ? ` data-action="${k.action === "Backspace" || k.action === "Return" ? k.action.toLowerCase() : k.action}"${k.to != null ? ` data-to="${k.to}"` : ""}`
+      : ` data-k="${esc(ch)}"${k.code ? ` data-code="${esc(k.code)}"` : ""}${k.alts.length ? ` data-alts="${esc(k.alts.join(""))}"` : ""}${k.pg ? ` data-pg="${k.pg}"` : ""}`;
+    return `<button type="button" class="vkbd__key ${k.cls || ""}${!k.action && k.alts.length ? " vkbd__key--alts" : ""}" style="--u:${k.u || 1}"${attr} aria-label="${esc(k.action ? k.aria || name : nameOf(ch))}"><span class="vkbd__cap">${k.action ? (pic ? icon(pic) : k.label) : ch === " " ? "space" : esc(ch)}</span></button>`;
+  }).join("")}</div>`).join("");
+  keys = rows.flat().filter((k) => !k.gap);
+  set.querySelectorAll("button").forEach((el, i) => { keys[i].el = el; el._key = keys[i]; });
+  for (const k of keys) if (k.action === "shift") shiftLook(k);
+  /* The set it replaces waits, out of sight, while a finger is on it. */
+  if (was && T.touching) {
+    was.hidden = true;
+    was.querySelectorAll("[data-k],[data-code],.vkbd__row").forEach((e) => { e.removeAttribute("data-k"); e.removeAttribute("data-code"); e.classList.remove("vkbd__row"); });
+    old.push(was); area.prepend(set);
+  } else area.replaceChildren(set);
+  boxes = null;
+  highlightNextKey(nextCh);
   if (dress) dress.drawn();
 }
-function space(u) { return keyHtml({ k: " ", label: "space", aria: "Space", cls: "vkbd__key--space", u }); }
-function ret(u) { return mod("return", icon("corner-down-left"), "Return", u); }
+const nameOf = (ch) => ({ " ": "Space", ",": "Comma", ".": "Period" })[ch] || ch;
+/* Shift: the same keys, other letters. */
+function label() {
+  const s = T.state;
+  host.dataset.shift = s.shift;
+  for (const k of keys) {
+    if (k.action === "shift") { shiftLook(k); continue; }
+    if (k.action || k.base === k.shift) continue;
+    const ch = charOf(k, s.shift);
+    if (k.el.dataset.k === ch) continue;
+    k.el.dataset.k = ch; k.el.setAttribute("aria-label", nameOf(ch)); k.el.firstElementChild.textContent = ch;
+  }
+  highlightNextKey(nextCh);
+}
+function measure() {
+  boxes = keys.map((k) => { const r = k.el.getBoundingClientRect(); return { k, l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+  return boxes;
+}
+
+/* The letter over the finger, on a touch screen as narrow as a phone's: the
+   thumb covers the key. One for each finger, moved and never made anew. */
+function peek(k, id) {
+  let p = peeks.get(id);
+  if (!k || k.base === " " || !touchNow || innerWidth >= 700) { if (p) p.hidden = true; return; }
+  if (!p) {
+    p = [...peeks.values()].find((x) => x.hidden);
+    if (p) for (const [n, v] of peeks) if (v === p) peeks.delete(n);
+    if (!p) { p = document.createElement("span"); p.className = "vkbd__peek"; p.setAttribute("aria-hidden", "true"); host.append(p); }
+    peeks.set(id, p);
+  }
+  const b = (boxes || measure()).find((x) => x.k === k), h = host.getBoundingClientRect();
+  if (!b) return;
+  const w = Math.max(44, b.r - b.l + 10), x = Math.min(h.width - w - 2, Math.max(2, (b.l + b.r) / 2 - h.left - w / 2));
+  p.textContent = charOf(k, T.state.shift);
+  p.style.cssText = `width:${w}px;left:${x}px;top:${b.t - h.top}px`;
+  p.hidden = false;
+}
 
 /* The next key to press, marked as the on-screen keyboard marks it:
    the key, and Shift or the page key when it takes one. */
 export function highlightNextKey(ch) {
   nextCh = ch == null ? null : ch;
   if (!mounted || !host) return;
-  host.querySelectorAll(".is-next, .is-hold").forEach((k) => k.classList.remove("is-next", "is-hold"));
+  area.querySelectorAll(".is-next, .is-hold").forEach((k) => k.classList.remove("is-next", "is-hold"));
   if (opts.lights !== "next" || nextCh == null || !L) return;
-  const mark = (el, cls = "is-next") => { if (el) el.classList.add(cls); };
-  if (nextCh === " ") { mark(host.querySelector(".vkbd__key--space")); return; }
+  const mark = (el, cls = "is-next") => { if (el) el.classList.add(cls); }, find = (f) => (keys.find(f) || {}).el, layer = T.state.layer, shift = T.state.shift;
+  if (nextCh === " ") { for (const k of keys) if (k.base === " ") mark(k.el); return; }
+  if (nextCh === "," || nextCh === ".") { const el = find((k) => !k.action && k.base === nextCh); if (el) { mark(el); return; } }
   const where = L.reach(nextCh);
   if (!where) return;
   if (where.layer === "letters") {
-    if (layer !== "letters") { mark(host.querySelector('[data-to="letters"]')); return; }
-    const key = host.querySelector(`[data-code="${CSS.escape(where.code)}"]`);
+    if (layer !== "letters") { mark(find((k) => k.to === "letters")); return; }
+    const key = find((k) => k.code === where.code);
     mark(key);
     if (where.alt) mark(key, "is-hold");
-    if (where.shift && shift === "off") mark(host.querySelector('[data-action="shift"]'));
-    if (!where.shift && shift === "caps") mark(host.querySelector('[data-action="shift"]'));
+    if (where.shift ? shift === "off" : shift === "caps") mark(find((k) => k.action === "shift"));
     return;
   }
-  if (layer === where.layer) { mark(host.querySelector(`[data-pg="${where.row}-${where.col}"]`)); return; }
-  mark(host.querySelector('[data-action="layer"][data-to]:not([data-to="letters"])') || host.querySelector('[data-action="layer"]'));
+  if (layer === where.layer) { mark(find((k) => k.pg === `${where.row}-${where.col}`)); return; }
+  mark(find((k) => k.action === "layer" && k.to !== "letters") || find((k) => k.action === "layer"));
 }
 
 /* ---- typing ---- */
@@ -251,159 +402,93 @@ export function highlightNextKey(ch) {
 function press(key) {
   const input = inputEl();
   if (!input) return;
-  if (document.activeElement !== input) {
-    try { input.focus({ preventScroll: true }); } catch {}
-  }
+  if (key === "Return") key = returnKey();
+  if (document.activeElement !== input) { try { input.focus({ preventScroll: true }); } catch {} }
   input.dispatchEvent(new KeyboardEvent("keydown", { key, code: "", bubbles: true, cancelable: true }));
-  held = key;
-}
-/* The key comes up, as a real one does. */
-function letGo() {
-  const key = held, input = inputEl();
-  held = "";
-  if (key && input) input.dispatchEvent(new KeyboardEvent("keyup", { key, code: "", bubbles: true, cancelable: true }));
-}
-function typeChar(ch) {
-  press(ch);
-  if (shift === "once" && isLetter(ch)) { shift = "off"; render(); }
 }
 /* Return: at a paragraph break of the text it ends the paragraph (the
    break is typed as a space, as on a keyboard); anywhere else it is the
    Enter key, which restarts after Tab or with the Enter quick restart. */
-function pressReturn() {
-  const eng = window.__tt;
-  const c = eng && eng.renderer && eng.renderer.chars && eng.renderer.chars[eng.cursor];
-  if (c && c.el && c.el.classList.contains("tt-char--paraspace")) press(" ");
-  else press("Enter");
+function returnKey() {
+  const eng = window.__tt, c = eng && eng.renderer && eng.renderer.chars && eng.renderer.chars[eng.cursor];
+  return c && c.el && c.el.classList.contains("tt-char--paraspace") ? " " : "Enter";
 }
-
-function act(btn) {
-  const action = btn.dataset.action;
-  if (action === "shift") {
-    shift = shift === "off" ? "once" : shift === "once" ? "caps" : "off";
-    render();
-    return;
-  }
-  if (action === "layer") {
-    const to = btn.dataset.to;
-    layer = to === "letters" ? "letters" : Number(to) || 0;
-    render();
-    return;
-  }
-  if (action === "backspace") { press("Backspace"); return; }
-  if (action === "return") { pressReturn(); return; }
-  if (btn.dataset.k != null) typeChar(btn.dataset.k);
-}
-
-function startRepeat() {
-  stopRepeat();
-  repeat = setTimeout(function again() {
-    press("Backspace");
-    repeat = setTimeout(again, REPEAT_EVERY);
-  }, REPEAT_DELAY);
-}
-function stopRepeat() { if (repeat) { clearTimeout(repeat); repeat = null; } }
 
 /* The accented letters of a key, in a row above it. */
-function openPop(btn) {
-  const pop = host && host.querySelector(".vkbd__pop");
-  if (!pop) return;
-  const up = shift !== "off";
-  const alts = Array.from(btn.dataset.alts || "").map((c) => (up ? c.toUpperCase() : c));
-  const base = btn.dataset.k;
-  pop.innerHTML = [base, ...alts].map((c) => `<button type="button" class="vkbd__key vkbd__alt" data-k="${esc(c)}" aria-label="${esc(c)}"><span class="vkbd__cap">${esc(c)}</span></button>`).join("");
-  pop.hidden = false;
-  const hr = host.getBoundingClientRect(), br = btn.getBoundingClientRect();
-  const w = pop.getBoundingClientRect().width;
-  const left = Math.max(4, Math.min(hr.width - w - 4, br.left - hr.left));
-  pop.style.left = left + "px";
-  pop.style.top = (br.top - hr.top - pop.getBoundingClientRect().height - 4) + "px";
-  btn.classList.add("is-down");
-  hold.open = true;
+function openRow(k, list) {
+  const p = pop();
+  p.innerHTML = list.map((c) => `<button type="button" class="vkbd__key vkbd__alt" data-k="${esc(c)}" aria-label="${esc(nameOf(c))}"><span class="vkbd__cap">${esc(c)}</span></button>`).join("");
+  p.hidden = false;
+  const hr = host.getBoundingClientRect(), br = k.el.getBoundingClientRect(), r = p.getBoundingClientRect();
+  p.style.left = Math.max(4, Math.min(hr.width - r.width - 4, br.left - hr.left)) + "px";
+  p.style.top = (br.top - hr.top - r.height - 4) + "px";
 }
-function closePop() {
-  const pop = host && host.querySelector(".vkbd__pop");
-  if (pop) { pop.hidden = true; pop.innerHTML = ""; }
-  if (hold && hold.btn) hold.btn.classList.remove("is-down");
-  if (hold && hold.timer) clearTimeout(hold.timer);
-  hold = null;
-}
-const altAt = (x, y) => {
-  const el = document.elementFromPoint(x, y);
-  return el && el.closest ? el.closest(".vkbd__alt") : null;
-};
 
+let touchNow = false;
 function bind() {
-  host.addEventListener("pointerdown", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn || !host.contains(btn)) return;
-    if (btn.dataset.action === "close") return;   // Close acts on click, inside the tap
+  off = new AbortController();
+  const on = (to, type, f, o = {}) => to.addEventListener(type, f, { ...o, signal: off.signal });
+  const mine = (e) => area.contains(e.target) || !!(e.target.closest && e.target.closest(".vkbd__pop"));
+  on(host, "pointerdown", (e) => {
+    if (!mine(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
     e.preventDefault();
     lastPointerAt = performance.now();
-    if (btn.classList.contains("vkbd__alt")) { typeChar(btn.dataset.k); closePop(); return; }
-    if (hold && hold.open) closePop();
-    btn.classList.add("is-down");
-    if (dress) dress.press(btn);
-    if (btn.dataset.alts) {
-      /* A tap or a long press: decided when the finger lifts or stays. */
-      hold = { btn, x: e.clientX, y: e.clientY, open: false, timer: setTimeout(() => openPop(btn), HOLD_MS) };
-      return;
-    }
-    act(btn);
-    if (btn.dataset.action === "backspace") startRepeat();
+    touchNow = e.pointerType !== "mouse";
+    /* A first finger says that none was down: any still on record were lost. */
+    if (e.isPrimary && T.touching) T.clear();
+    try { host.setPointerCapture(e.pointerId); } catch { /* it is told of the finger all the same */ }
+    T.down(e.pointerId, e.clientX, e.clientY, e.timeStamp || lastPointerAt);
   });
-  host.addEventListener("pointermove", (e) => {
-    if (!hold || !hold.open) return;
-    host.querySelectorAll(".vkbd__alt.is-down").forEach((b) => b.classList.remove("is-down"));
-    const alt = altAt(e.clientX, e.clientY);
-    if (alt) alt.classList.add("is-down");
-  });
-  const lift = (e) => {
-    stopRepeat();
-    letGo();
-    host.querySelectorAll(".vkbd__key.is-down").forEach((b) => { if (!hold || b !== hold.btn) b.classList.remove("is-down"); });
-    if (!hold) return;
-    if (!hold.open) {
-      const btn = hold.btn;
-      closePop();
-      btn.classList.remove("is-down");
-      if (e.type === "pointerup") { act(btn); letGo(); }
-      return;
-    }
-    /* Released over an accented letter: that one. Elsewhere, the row
-       stays open for a tap. */
-    const alt = e.type === "pointerup" ? altAt(e.clientX, e.clientY) : null;
-    if (alt) { typeChar(alt.dataset.k); closePop(); }
-    else hold.btn.classList.remove("is-down");
-  };
-  host.addEventListener("pointerup", lift);
-  host.addEventListener("pointercancel", lift);
-  host.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") stopRepeat(); });
+  on(host, "pointermove", (e) => T.move(e.pointerId, e.clientX, e.clientY));
+  const gone = () => { if (!T.touching && old.length) { for (const o of old) o.remove(); old = []; } };
+  on(host, "pointerup", (e) => { T.up(e.pointerId, e.clientX, e.clientY); gone(); });
+  on(host, "pointercancel", (e) => { T.cancel(e.pointerId); gone(); });
+  /* No scroll, no zoom and no late click from a touch on the keys. */
+  on(host, "touchstart", (e) => { if (mine(e) && e.cancelable) e.preventDefault(); }, { passive: false });
   /* A click that no pointerdown handled: the keyboard's Enter or Space
      on a focused key, or a screen reader's activation. */
-  host.addEventListener("click", (e) => {
+  on(host, "click", (e) => {
     const btn = e.target.closest("button");
     if (!btn || !host.contains(btn)) return;
     e.preventDefault();
     if (btn.dataset.action === "close") { close(); return; }
-    /* The click that follows a pointerdown already handled is dropped
-       (it may land on another key, when a long press's row has closed
-       under the finger); any other, a keyboard's (detail 0) or a click
-       with no press just before it, acts. */
+    if (btn.dataset.action === "look") { showLook(btn.getAttribute("aria-expanded") !== "true"); return; }
+    if (btn.dataset.form) { setLook({ form: btn.dataset.form }); for (const b of btn.parentNode.children) b.setAttribute("aria-pressed", String(b === btn)); return; }
+    /* The click that follows a pointerdown already handled is dropped; any
+       other, a keyboard's (detail 0) or one with no press just before, acts. */
     if (e.detail > 0 && performance.now() - lastPointerAt < 1000) return;
-    if (btn.classList.contains("vkbd__alt")) { typeChar(btn.dataset.k); closePop(); return; }
-    if (btn.dataset.alts && e.detail === 0) { hold = { btn, open: false }; openPop(btn); return; }
-    act(btn);
+    if (btn.classList.contains("vkbd__alt")) T.tap({ alt: btn.dataset.k }, performance.now());
+    else if (btn._key) T.tap(btn._key, performance.now());
   });
-  host.addEventListener("contextmenu", (e) => e.preventDefault());
-  document.addEventListener("pointerdown", (e) => { if (hold && hold.open && host && !host.contains(e.target)) closePop(); }, true);
+  on(host, "input", (e) => { if (e.target.type === "range") setLook({ size: Number(e.target.value) }, false); });
+  on(host, "change", (e) => {
+    if (e.target.type === "range") { setLook({ size: Number(e.target.value) }); return; }
+    if (e.target.classList.contains("vkbd__list") && !locked()) opts.onLayout(e.target.value);
+  });
+  on(host, "contextmenu", (e) => e.preventDefault());
+  on(document, "pointerdown", (e) => {
+    if (host.contains(e.target)) return;
+    T.shut();
+    /* A tap on the page, and not on something to press, brings it back. */
+    if (aside && e.pointerType === "touch" && !e.target.closest("a, button, input:not([readonly]), select, textarea, label, summary, dialog, [role=button]")) stepAside(false);
+  }, { capture: true });
+  /* A key of a real keyboard: a browser sends no such code while the phone's
+     own is closed. It has typed its letter already, by the usual way. */
+  on(document, "keydown", (e) => {
+    if (opts.aside === false || !e.isTrusted || !e.code || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || host.contains(e.target)) return;
+    if (e.target === inputEl()) stepAside(true);
+  }, { capture: true });
+  on(window, "resize", () => { boxes = null; inset(); });
+  on(window, "blur", () => T.clear());
+  const run = new MutationObserver(syncVirtualKeyboard);
+  run.observe(document.body, { attributes: true, attributeFilter: ["data-running"] });
+  off.signal.addEventListener("abort", () => run.disconnect());
 }
 
 /* Close: back to the device's own keyboard, in the same tap. */
 function close() {
-  const done = opts.onClose;
+  const done = opts.onClose, input = inputEl();
   unmountVirtualKeyboard();
-  const input = inputEl();
   if (input) { try { input.focus({ preventScroll: true }); } catch {} }
   if (typeof done === "function") done();
 }

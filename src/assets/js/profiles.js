@@ -79,10 +79,12 @@ const DEFAULT_PREFERENCES = {
      the tap-to-start path is the safe direction to be wrong in. */
   physicalKeyboard: false,
   /* The typing keyboard (engine/virtual-keyboard.js): the site's own
-     keyboard, typed by touch, in place of the device's. Off by default
-     on every device; it stays on the device it was turned on on
+     keyboard, typed by touch, in place of the device's. true and "off" are a
+     person's choices, and false is none yet: which places start with it then
+     is keyboards/touch-choice.js's to say. All three stay on the device
      (DEVICE_PREFERENCES in sync/merge.js). */
   mobileKeyboard: false,
+  touchKeysSize: 100, touchKeysForm: "full",
   /* Test behaviour (Settings -> "Test behaviour"). Every default is
      "what the site did before the setting existed". Profiles written
      before these keys were added simply lack them, and every reader

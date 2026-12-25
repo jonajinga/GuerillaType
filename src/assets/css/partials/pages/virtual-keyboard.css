@@ -13,31 +13,60 @@
   box-sizing:border-box;
   max-width:900px;margin:0 auto;
   display:flex;flex-direction:column;gap:0;
-  padding:0 max(2px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(2px, env(safe-area-inset-left));
+  padding:0 max(2px, env(safe-area-inset-right)) 0 max(2px, env(safe-area-inset-left));
   background:var(--bg-1);
   border-top:1px solid var(--rule);
   box-shadow:var(--shadow-2);
   font-family:var(--font-mono);
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-  touch-action:manipulation;
-  --key-h:clamp(28px, 7.4svh, 48px);
+  touch-action:none;
+  /* --size is the person's (Size, above the keys); a tablet has room for more. */
+  --key-h:calc(clamp(28px, 7.4svh, 48px) * var(--size, 1));
 }
+@media (min-width:700px) and (min-height:501px){.vkbd{max-width:none;--key-h:calc(clamp(44px, 6.4svh, 64px) * var(--size, 1))}}
 .vkbd[hidden]{display:none}
 /* Not while the results card is up: it is the card's turn. */
 html[data-results-up] body .vkbd{display:none}
 
 /* The bar above the keys: the layout's name, and Close. */
-.vkbd__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:32px;padding:0 4px}
+.vkbd{--bar-h:36px}
+.vkbd__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);min-height:var(--bar-h);padding:0 4px}
 .vkbd__name{font-family:var(--font-sans);font-size:.75rem;letter-spacing:.04em;color:var(--fg-2);overflow-wrap:anywhere}
+/* The name is the list of layouts, before a run and while it is paused: the
+   list itself lies over the name, clear, so that a phone opens its own. */
+.vkbd__layout{position:relative;display:inline-flex;align-items:center;gap:.25rem;min-height:var(--bar-h);padding:0 .5rem;border-radius:var(--radius-sm)}
+.vkbd__layout .vkbd__name{font-size:.8125rem;letter-spacing:0;color:var(--fg-1)}
+.vkbd__layout .icon{width:.875rem;height:.875rem;flex:none}
+.vkbd__list{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px;cursor:pointer;appearance:none;-webkit-appearance:none}
+.vkbd__layout:focus-within{outline:2px solid var(--ring,var(--fg-0));outline-offset:-2px}
+.vkbd[data-locked] .vkbd__layout .icon,.vkbd[data-locked] .vkbd__tool{visibility:hidden}
+.vkbd[data-locked] .vkbd__list{cursor:default}
+.vkbd__tools{display:inline-flex;align-items:center;gap:var(--space-1)}
+.vkbd__tool{display:inline-flex;align-items:center;justify-content:center;width:44px;min-height:var(--bar-h);padding:0;color:var(--fg-1);background:transparent;border:0;border-radius:var(--radius-sm);cursor:pointer}
+.vkbd__tool .icon{width:1.125rem;height:1.125rem}
+.vkbd__look{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-3);padding:var(--space-1) var(--space-2) var(--space-2);font-family:var(--font-sans);font-size:.875rem;color:var(--fg-1)}
+.vkbd__look[hidden]{display:none}
+.vkbd__size{display:flex;flex:1 1 9rem;align-items:center;gap:var(--space-2);min-height:44px}
+.vkbd__size input{flex:1;min-width:0;min-height:44px;margin:0;accent-color:var(--fg-0);touch-action:pan-x}
+.vkbd__forms{display:flex;gap:2px}
+.vkbd__form{min-width:48px;min-height:44px;padding:0 .6rem;font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);border-radius:var(--radius-sm);cursor:pointer}
+.vkbd__form[aria-pressed="true"]{color:var(--bg-0);background:var(--fg-0);border-color:var(--fg-0)}
+@media (max-width:699px){.vkbd__form[data-form="split"]{display:none}}
 .vkbd__close{
-  display:inline-flex;align-items:center;gap:.35rem;min-height:32px;padding:0 .6rem;
+  display:inline-flex;align-items:center;gap:.35rem;min-height:var(--bar-h);padding:0 .6rem;
   font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-1);
   background:transparent;border:0;border-radius:var(--radius-sm);cursor:pointer;touch-action:manipulation;
 }
 .vkbd__close .icon{width:1.25rem;height:1.25rem}
 .vkbd__close:hover{color:var(--fg-0);background:var(--bg-2)}
 
+/* The strip under the space bar is the keys' too (engine/touch-keys.js). */
+.vkbd__keys{padding-bottom:max(4px, env(safe-area-inset-bottom))}
+.vkbd__set[hidden]{display:none}
+.vkbd[data-form="left"] .vkbd__keys{padding-right:15%}
+.vkbd[data-form="right"] .vkbd__keys{padding-left:15%}
 .vkbd__row{display:flex;justify-content:center}
+.vkbd__gap{flex:0 0 auto;width:calc(var(--u) * 100% / var(--w, 10))}
 .vkbd__key{
   flex:0 0 auto;
   width:calc(var(--u, 1) * 100% / var(--w, 10));
@@ -46,7 +75,7 @@ html[data-results-up] body .vkbd{display:none}
   background:transparent;border:0;cursor:pointer;
   color:var(--fg-0);
   font:inherit;
-  touch-action:manipulation;
+  touch-action:none;
   -webkit-tap-highlight-color:transparent;
 }
 .vkbd__cap{
@@ -66,8 +95,7 @@ html[data-results-up] body .vkbd{display:none}
 .vkbd__key--shift[data-state="once"] .vkbd__cap{background:var(--bg-3);color:var(--fg-0);border-color:var(--fg-0)}
 .vkbd__key--shift[data-state="caps"] .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
 /* Pressed, under the finger. */
-.vkbd:not([data-skin]) .vkbd__key.is-down .vkbd__cap,
-.vkbd:not([data-skin]) .vkbd__key:active .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+.vkbd:not([data-skin]) .vkbd__key.is-down .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
 /* The next key to press, as the on-screen keyboard marks it; a key to
    hold, for an accented letter, gets a dashed edge. */
 .vkbd__key.is-next .vkbd__cap{border-color:var(--fg-0);box-shadow:inset 0 0 0 1px var(--fg-0)}
@@ -92,7 +120,9 @@ html[data-results-up] body .vkbd{display:none}
 .vkbd[data-legend-at="top-left"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{align-items:flex-start;justify-content:flex-start;padding:4px 0 0 5px}
 .vkbd[data-legend-at="front"] .vkbd__key[data-k]:not(.vkbd__key--space) .vkbd__cap{align-items:flex-end;padding-bottom:4px}
 .vkbd[data-skin]{background:var(--kbs-case);border-top-color:var(--kbs-edge)}
-.vkbd[data-skin] :is(.vkbd__name,.vkbd__close){color:var(--kbs-case-ink)}
+.vkbd[data-skin] :is(.vkbd__name,.vkbd__close,.vkbd__layout,.vkbd__tool,.vkbd__look){color:var(--kbs-case-ink)}
+.vkbd[data-skin] .vkbd__form[aria-pressed="true"]{color:var(--kbs-case);background:var(--kbs-case-ink);border-color:var(--kbs-case-ink)}
+.vkbd[data-skin] .vkbd__size input{accent-color:var(--kbs-case-ink)}
 .vkbd[data-skin] .vkbd__close:hover{background:color-mix(in oklab, var(--kbs-case-ink) 14%, transparent)}
 .vkbd[data-skin] .vkbd__key{--vk-cap:var(--kbs-a);--vk-ink:var(--kbs-a-ink)}
 .vkbd[data-skin] .vkbd__key--mod{--vk-cap:var(--kbs-m);--vk-ink:var(--kbs-m-ink)}
@@ -109,14 +139,22 @@ html[data-results-up] body .vkbd{display:none}
   border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow-2);
 }
 .vkbd__pop[hidden]{display:none}
+.vkbd__alt.is-down .vkbd__cap{background:var(--fg-0);color:var(--bg-0);border-color:var(--fg-0)}
+/* The letter over the finger. It stands on its key's top edge and is as tall as
+   the bar above the keys, so the top row's never covers the text. */
+.vkbd__peek{
+  position:absolute;z-index:1;box-sizing:border-box;height:calc(var(--bar-h) + 2px);margin-top:calc(-1 * var(--bar-h));
+  display:flex;align-items:center;justify-content:center;pointer-events:none;
+  font-size:1.625rem;font-weight:600;line-height:1;color:var(--fg-0);background:var(--bg-0);
+  border:1px solid var(--fg-1);border-radius:8px;box-shadow:var(--shadow-2);
+}
+.vkbd__peek[hidden]{display:none}
 .vkbd__alt{width:auto;min-width:40px;height:calc(var(--key-h) + 4px)}
 
 /* A phone held sideways is short: smaller keys, so the line being
    typed keeps most of the screen. */
 @media (max-height:500px){
-  .vkbd{--key-h:30px}
-  .vkbd__bar{min-height:26px}
-  .vkbd__close{min-height:26px}
+  .vkbd{--key-h:calc(clamp(28px, 8.2svh, 32px) * var(--size, 1));--bar-h:30px;max-width:720px}
   .vkbd__cap{font-size:.95rem}
 }
 

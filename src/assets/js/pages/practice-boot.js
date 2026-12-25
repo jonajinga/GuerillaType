@@ -100,6 +100,7 @@ import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuid
 import { boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey as vkbdNext } from "../engine/virtual-keyboard.js";
+import { siteKeyboard, layoutToTap, usePhones, PHONES, touchLook, keepLook } from "../keyboards/touch-choice.js";
 import { Analytics } from "../analytics.js";
 import { prefsMask, prefsFromMask, storedMask, MARK_BACKSPACE, MARK_WORD_BACKSPACE } from "../share/codec.js";
 import { noBestText, ruleWord, extrasCode, lengthWords, setupWords, testKey, quoteBestKey, TEST_MODES, scopeRules, failRulesApply, ruleGroupNoun, wordCount, RULE_LEVELS, levelRules, setupOfRun, ASSISTS } from "../engine/test-rules.js";
@@ -488,7 +489,7 @@ import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, xpStillHtml, rollWhenShown } from "../fx/tallies.js";
 import { runLines, runRibbons } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
-import { writePreference } from "../util/pref-write.js";
+import { writePreference, writeSetting } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, toUnit, UNIT_NAMES, speedBelow, runWpm, unitValueText } from "../util/speed-unit.js";
 import { tipButton } from "../util/tip-button.js";
@@ -4429,7 +4430,8 @@ function startEngine(target) {
   // useful for quick testing without going through Settings.
   const freshProfile = getActive();
   const prefs = (freshProfile && freshProfile.preferences) || profile.preferences || {};
-  const typingKb = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
+  const tapNeeds = (Array.isArray(target) ? target.join(" ") : String(target || "")) + mixLists(state.language).map(listChars).join("");
+  const typingKb = siteKeyboard("text", prefs) && !!layoutToTap(runLayout(), tapNeeds);
   // target may be a string or paragraph array — derive first char.
   const firstCh = hintKey(keyFor(Array.isArray(target) ? (target[0] && target[0][0]) : (target && target[0]), LIBRARY_MODES.has(state.mode) || !!ownWay()));
   /* The finger colors: over the caps, or resting on a build with colors of its
@@ -4483,23 +4485,25 @@ function startEngine(target) {
      cover every character the text can ask for: this text's, and for a
      word list the whole list's, since a timed test draws more words. */
   if (typingKb) {
-    const text = Array.isArray(target) ? target.join(" ") : String(target || "");
     /* A mix draws from every list in it, so the keys cover each. */
-    const lists = mixLists(state.language);
     typingKbOpts = {
-      needed: text + lists.map(listChars).join(""),
+      needed: tapNeeds,
+      free: !(Array.isArray(target) ? target.length : target),
+      look: touchLook(), onLook: (look) => { keepLook(look); if (typingKbOpts) typingKbOpts.look = look; },
+      onLayout: (id) => { writeSetting("layout", id); dispatchEvent(new CustomEvent("gt:settings-changed", { detail: { key: "layout" } })); },
+      locked: typingRun,
       /* The next key is marked where that is the build's light. */
       lights: resolveBuild(prefs, undefined, wornFor(freshProfile || profile)).light.mode === "next" ? "next" : "static",
       onClose: () => {
         typingKbOpts = null;
-        writePreference("mobileKeyboard", false);
-        Object.assign(prefs, { mobileKeyboard: false });
+        usePhones();
+        Object.assign(prefs, { mobileKeyboard: PHONES });
         writeFirstTest();
         toast("Typing with your own keyboard. Settings, Keyboard brings this one back.");
       },
     };
     /* In the run's layout, which layout cycling moves on (cycleStep). */
-    mountVirtualKeyboard({ ...typingKbOpts, layout: runLayout() });
+    mountVirtualKeyboard({ ...typingKbOpts, layout: layoutToTap(runLayout(), tapNeeds) });
     if (firstCh) vkbdNext(firstCh);
   } else {
     typingKbOpts = null;

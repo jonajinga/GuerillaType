@@ -77,7 +77,9 @@ import { gameMusic, MUSIC_VOLUME } from "./score/music.js";
 import { PACE, HARD_PACE, clampPace, nextPace, paceOf, paceWeight, topPaceOf } from "./pace.js";
 import { tipFor, strip } from "./end-lines.js";
 import { writePreference } from "../util/pref-write.js";
-import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
+import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey, syncVirtualKeyboard } from "../engine/virtual-keyboard.js";
+import { siteKeyboard, layoutToTap, usePhones, useSites, onPhones, touchLook, keepLook } from "../keyboards/touch-choice.js";
+import { writeSetting } from "../util/pref-write.js";
 import { getActive, updateActive } from "../profiles.js";
 import { activeClock } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
@@ -852,6 +854,7 @@ export function runGame(game) {
     state = "pause";
     root.dataset.state = "pause";
     el.pauseMenu.hidden = false;
+    syncVirtualKeyboard();
     pausedFromCount = wasCount;
     /* "/" opens search while a game is paused (shortcuts.js). */
     setPaused(true);
@@ -883,6 +886,7 @@ export function runGame(game) {
     sounds.play("resume");
     el.pauseMenu.hidden = true;
     setPaused(false);
+    syncVirtualKeyboard();
     try { el.input.focus({ preventScroll: true }); } catch {}
     layout();
     countdown(pausedFromCount ? pendingStart : null);
@@ -1212,17 +1216,29 @@ export function runGame(game) {
   }
 
   /* ---- the typing keyboard (Settings, Keyboard, This device) ---- */
+  /* Closed once, it stays closed on this device, and the way back is here:
+     on the start screen, and where a round is paused. */
+  const prefsNow = () => ((getActive() || {}).preferences) || {};
+  const backKeys = root.querySelectorAll("[data-gx-keys]");
+  const paintKeys = () => { for (const b of backKeys) b.hidden = !onPhones(prefsNow()); };
+  for (const b of backKeys) b.addEventListener("click", () => { useSites(); paintKeys(); if (state === "pause") { mountKeyboard(); layout(); el.resumeBtn.focus({ preventScroll: true }); } else el.startBtn.focus({ preventScroll: true }); });
+  paintKeys();
   function mountKeyboard() {
-    const want = prefs.mobileKeyboard === true || params.get("vkbd") === "1";
-    if (!want) return;
-    const s = profile.settings || {};
-    mountVirtualKeyboard({
+    if (!siteKeyboard("game", prefsNow())) return;
+    const needed = (typeof game.needed === "function" ? game.needed(mode) : game.needed) || "abcdefghijklmnopqrstuvwxyz", put = (id) => mountVirtualKeyboard({
       input: el.input,
-      layout: s.layout || "qwerty",
-      needed: (typeof game.needed === "function" ? game.needed(mode) : game.needed) || "abcdefghijklmnopqrstuvwxyz",
+      layout: id,
+      needed,
       lights: "next",
-      onClose: () => { vkbd = false; layout(); },
+      look: touchLook(), onLook: keepLook,
+      onLayout(id) { writeSetting("layout", id); put(id); layout(); },
+      locked: () => state !== "pause",
+      onHeight: layout,
+      onClose() { vkbd = false; usePhones(); paintKeys(); layout(); },
     });
+    const id = layoutToTap((profile.settings || {}).layout || "qwerty", needed);
+    if (!id) return;
+    put(id);
     vkbd = true;
     requestAnimationFrame(layout);
   }
