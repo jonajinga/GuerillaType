@@ -423,3 +423,19 @@ The work is on `task/welcome`, from `task/train-17`. Each release's commit goes 
 
 ### Rules bent, as they are met
 
+None in W1.
+
+### W1 as built (December 25, 2026)
+
+Commit 9cf1f366 on `task/welcome`, with `task/train-17` merged forward (cc3a808b). The gate `welcome` passes in both builds, 42 checks each. Its figures are from its own slowed phone on a server that does not compress, so they are read beside `/` in the same run, not beside section 2.
+
+- First paint: 3,072 ms without accounts and 2,736 with; `/` 4,748 and 4,332.
+- Words painted: 3,244 and 2,768 ms; `/` 5,404 and 4,544. They paint before the village every time.
+- Before load: 1,101 KB; `/` 1,394 and 1,406.
+- Scripts by 8 seconds: 122 and 128; `/` 287 and 288.
+- A key to the second frame: 19.2 ms median and 43.0 worst without accounts (a first try gave 54.0 at the worst); 17.5 and 34.2 with.
+- A key 100 ms after first paint, every script file held back: typed.
+- Words on the first screen: 26 at 390 px, 23 at 1,440.
+- The page adds 26 words to the interface. The whole count is 68,310 against a ceiling of 66,250: the branch it stands on is already 2,034 over, from six more places in Fireworks. The ceiling is not raised here.
+
+Two departures: the village picture is lazy, so the words paint first; and the scripts are held beside `/about/` scrolled to its camp, since the camp loads on this short page.
