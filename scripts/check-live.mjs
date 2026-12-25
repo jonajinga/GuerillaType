@@ -2091,6 +2091,7 @@ async function browserHalf() {
        friend from it, and sets its length, and nothing a person could do
        before is lost. A is B's friend. */
     console.log("  In the room: Ask friends, and Words");
+    const aH = (await apiCall(pA, "GET", "/auth/me")).body.user.handle, bH = (await apiCall(pB, "GET", "/auth/me")).body.user.handle;
     await pA.goto(BASE + "/race/", { waitUntil: "load" });
     await pA.waitForSelector("#race-make:not([hidden]):not([disabled])", { timeout: 15000 });
     await Promise.all([pA.waitForURL(/\/practice\/\?live=/, { timeout: 20000 }), pA.click("#race-make")]);
@@ -2102,17 +2103,17 @@ async function browserHalf() {
     chk(afterWords.title === "50 words" && afterWords.sel === "50" && afterWords.label === "Words", "the maker sets the race's length in the room, under This race, and the room's title follows", JSON.stringify(afterWords));
     await pA.waitForSelector("#tt-lr-ask", { timeout: 15000 });
     await pA.click("#tt-lr-ask");
-    await pA.waitForSelector(`#ask-friends[open] [data-handle="${b.handle}"]`, { timeout: 15000 });
+    await pA.waitForSelector(`#ask-friends[open] [data-handle="${bH}"]`, { timeout: 15000 });
     const sheetA = await pA.evaluate(() => ({ title: document.getElementById("ask-friends-title").textContent, rows: document.querySelectorAll("#ask-friends-list > li").length, typed: !!document.querySelector("#ask-friends input, #ask-friends textarea") }));
-    await pA.click(`#ask-friends [data-handle="${b.handle}"]`);
-    await pA.waitForFunction((h) => document.getElementById("ask-friends-status").textContent === `${h} has been asked.`, b.handle, { timeout: 15000 }).catch(() => {});
-    chk(sheetA.title === "Ask friends" && sheetA.rows >= 1 && !sheetA.typed && (await pA.$eval("#ask-friends-status", (e) => e.textContent)) === `${b.handle} has been asked.`, "Ask friends, under the invite, lists the maker's friends with nothing to type, and a press asks one", JSON.stringify(sheetA));
+    await pA.click(`#ask-friends [data-handle="${bH}"]`);
+    await pA.waitForFunction((h) => document.getElementById("ask-friends-status").textContent === `${h} has been asked.`, bH, { timeout: 15000 }).catch(() => {});
+    chk(sheetA.title === "Ask friends" && sheetA.rows >= 1 && !sheetA.typed && (await pA.$eval("#ask-friends-status", (e) => e.textContent)) === `${bH} has been asked.`, "Ask friends, under the invite, lists the maker's friends with nothing to type, and a press asks one", JSON.stringify(sheetA));
     await pA.keyboard.press("Escape");
     await pB.goto(BASE + "/you/inbox/", { waitUntil: "load" });
     await pB.waitForSelector('#inbox-list [data-kind="live_duel"]', { timeout: 20000 });
     await pB.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((x) => x.click()));
     const asked = await pB.$$eval('#inbox-list [data-kind="live_duel"]', (lis) => lis.map((li) => ({ text: li.querySelector(".inbox__line").textContent, join: (li.querySelector('[data-action="join"]') || {}).href || "" })));
-    chk(asked.some((n) => n.text === `${a.handle} asks you to race now.` && n.join.endsWith(`/practice/?live=${roomCode}`)), "the friend gets the notice the sheet sent, with Join to this room", JSON.stringify(asked.slice(0, 3)));
+    chk(asked.some((n) => n.text === `${aH} asks you to race now.` && n.join.endsWith(`/practice/?live=${roomCode}`)), "the friend gets the notice the sheet sent, with Join to this room", JSON.stringify(asked.slice(0, 3)));
     chk((await fits(pA, "#tt-lr")).length === 0, "and the room, with Ask friends and Words, fits at 390 px", (await fits(pA, "#tt-lr")).join(", "));
     await ctxA.close();
     await ctxB.close();
