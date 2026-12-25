@@ -43,7 +43,8 @@ function paint(rating, leagues) {
   place.textContent = has && rating.placeText ? rating.placeText : "";
   const svg = card.querySelector("[data-stand-line]"), pts = has ? linePoints(rating.line) : "";
   svg.querySelector("polyline").setAttribute("points", pts);
-  svg.hidden = !pts;
+  /* By the attribute: an SVG element has no `hidden` property. */
+  svg.toggleAttribute("hidden", !pts);
   const today = card.querySelector("[data-stand-today]"), gain = has ? todayGain(rating.line) : 0;
   today.querySelector("b").textContent = `+${whole(gain)}`;
   today.hidden = !gain;
