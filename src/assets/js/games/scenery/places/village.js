@@ -14,7 +14,7 @@ function peaks(p, list, rock, light) { const c = p.c; for (const [x, h, w] of li
 /* A cable car, its two cabins passing. The line rises over the roofs in a slack
    curve, and past the last of it goes on up its own slope and out of the
    picture, however wide, so that it never ends in the open sky. */
-export function cableCar(g, e) {
+function cableCar(g, e) {
   const a = [-430, -70], b = [330, -262], up = (b[1] - a[1] - 52) / (b[0] - a[0]), far = Math.max(b[0], e.half + 40), at = (x) => { const q = (x - a[0]) / (b[0] - a[0]); return q > 1 ? b[1] + (x - b[0]) * up : a[1] + (b[1] - a[1]) * q + 52 * q * (1 - q); };
   g.strokeStyle = e.k(0, -160)("#39404f"); g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= 24; i++) { const x = a[0] + (far - a[0]) * (i / 24); i ? g.lineTo(x, at(x)) : g.moveTo(x, at(x)); } g.stroke();
   /* Both cabins hang from the one rope, and so take turns: one up, one down. */
