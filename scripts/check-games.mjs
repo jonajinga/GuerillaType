@@ -847,21 +847,29 @@ for (const gid of ["catch", "storm"]) {
   if (!has("frames")) continue;
   console.log(`\nframes, ${gid}`);
   const g = ALL_GAMES.find((x) => x.id === gid);
-  const { ctx, p } = await newPage(VIEWS[0]);
-  /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
-  await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
-  await p.evaluate(() => { window.__ttGameRate = 1; });
-  await p.tap("#game-start");
-  await waitState(p, "play");
-  await p.waitForTimeout(2500);
-  const cdp = await ctx.newCDPSession(p);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await p.evaluate(() => window.__ttGame.resetCosts());
-  const framesP = p.evaluate(() => new Promise((res) => { const ts = []; const t0 = performance.now(); const f = (t) => { ts.push(t); if (t - t0 < 4000) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b); res({ n: d.length, p50: +d[Math.floor(d.length / 2)].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d[d.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); }));
-  await typeFor(p, 3800);
-  const fr = await framesP;
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-  const cost = await p.evaluate(() => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); return { n: c.length, p50: +c[Math.floor(c.length / 2)].toFixed(2), p95: +c[Math.floor(c.length * 0.95)].toFixed(2), max: +c[c.length - 1].toFixed(2) }; });
+  const once = async () => {
+    const { ctx, p } = await newPage(VIEWS[0]);
+    /* Sprint and Mixed: rounds that cannot end in the four seconds measured. */
+    await openGame(p, g, gid === "catch" ? "sprint" : "mixed");
+    await p.evaluate(() => { window.__ttGameRate = 1; });
+    await p.tap("#game-start");
+    await waitState(p, "play");
+    await p.waitForTimeout(2500);
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await p.evaluate(() => window.__ttGame.resetCosts());
+    const framesP = p.evaluate(() => new Promise((res) => { const ts = []; const t0 = performance.now(); const f = (t) => { ts.push(t); if (t - t0 < 4000) requestAnimationFrame(f); else { const d = ts.slice(1).map((x, i) => x - ts[i]).sort((a, b) => a - b); res({ n: d.length, p50: +d[Math.floor(d.length / 2)].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), max: +d[d.length - 1].toFixed(1) }); } }; requestAnimationFrame(f); }));
+    await typeFor(p, 3800);
+    const fr = await framesP;
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    const cost = await p.evaluate(() => { const c = window.__ttGame.frameCosts().sort((a, b) => a - b); return { n: c.length, p50: +c[Math.floor(c.length / 2)].toFixed(2), p95: +c[Math.floor(c.length * 0.95)].toFixed(2), max: +c[c.length - 1].toFixed(2) }; });
+    await ctx.close(); return { fr, cost };
+  };
+  /* A case over its limit is run twice more and judged by the middle of each,
+     as the keys are (lib/stage-flash.mjs): one run in four of a stage that
+     is inside it may go over by the machine's chance. */
+  const all = [await once()]; if (all[0].cost.p95 > 4 || all[0].fr.p50 > 17.5) all.push(await once(), await once());
+  const middle = (of) => all.map(of).sort((a, b) => a - b)[all.length >> 1], fr = { ...all[0].fr, p50: middle((r) => r.fr.p50), runs: all.length }, cost = { ...all[0].cost, p95: middle((r) => r.cost.p95), all: all.map((r) => r.cost.p95) };
   /* Two measures. The gap between frames is the machine's as much as
      the game's (a page doing nothing shows 100 ms gaps on a busy test
      machine), so it is held to its median only. The game's own work in
@@ -869,7 +877,6 @@ for (const gid of ["catch", "storm"]) {
      free: 4 ms at the 95th percentile. */
   chk(fr.p50 <= 17.5, `I. ${gid}: the median frame at 4x CPU slowdown while typing is a 60 fps frame`, JSON.stringify(fr));
   chk(cost.n > 100 && cost.p95 <= 4, `I. ${gid}: the game's own work per frame at 4x slowdown (median, 95th, worst ms)`, JSON.stringify(cost));
-  await ctx.close();
 }
 
 /* J: the games page. */

@@ -148,7 +148,7 @@ export function createStage(box, { place, reduced = false }) {
      that grows as it goes: how sharp to paint it, whatever its size. */
   function stamp(g2, id, x, y, pw, ph, paint, ax = x, ay = y, steps = 6, soft = 0) {
     const step = shade(steps), m = g2.cut ? g2.getTransform() : undefined; let v = stamps.get(id);
-    if (!v) { if (stamps.size > 140) for (const [i, o] of stamps) if (o.at < t - 1 && !o.job) { for (const q of o.slots || []) q.c.remove(); stamps.delete(i); } stamps.set(id, (v = { c: canvas(""), name: id, mark: soft ? "wide" : "near" })); v.step = step; repaint(v, x, y, pw, ph, paint, near(g2, soft, m)); }
+    if (!v) { if (stamps.size > 140) for (const [i, o] of stamps) if (o.at < t - 1 && !o.job && !o.keep) { for (const q of o.slots || []) q.c.remove(); stamps.delete(i); } stamps.set(id, (v = { c: canvas(""), name: id, mark: soft ? "wide" : "near" })); v.step = step; repaint(v, x, y, pw, ph, paint, near(g2, soft, m)); }
     else { const big = g2.cut ? near(g2, soft, m) : v.big; if ((v.step !== step || v.old || big > v.big * 1.02) && !v.job) { v.job = true; jobs.push(() => { v.job = false; v.step = shade(steps); repaint(v, x, y, pw, ph, paint, v.old ? big : Math.max(big, v.big)); }); } }
     v.at = t; put(g2, v, ax, ay, m);
   }
@@ -158,6 +158,8 @@ export function createStage(box, { place, reduced = false }) {
   /* How large a thing is laid beside its own units: its picture is painted for
      that, in steps of a tenth, so that one that is shown large is not dull. */
   const near = (g2, soft, m = g2.getTransform()) => { if (soft) return cut ? Math.max(soft, Math.min(res, LEAST) / liveRes) : soft; if (!cut) return 1; const own = g2.cut ? S : S * liveRes; return Math.min(2.4, Math.max(0.4, 1.1 ** Math.ceil(Math.log(Math.max(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)) / own) / Math.log(1.1) - 0.01))); };
+  /* Canvases made ahead for a thing that comes many at a time. */
+  const stock = (id, many, air = false) => { const v = stamps.get(id); if (cut && v) (air ? looseLay : mainLay).stock(v, many); };
   /* A round thing: dust, spray, a puff. c is a color as it stands, or with
      `lit` one that takes the light of the moment. */
   function dot(g2, c, x, y, r, lit = false) { if (r < 0.1) return; if (!g2.cut) { g2.fillStyle = lit ? k(c) : c; g2.beginPath(); g2.arc(x, y, r, 0, Math.PI * 2); g2.fill(); return; } g2.save(); g2.translate(x, y); g2.scale(r / 8, r / 8); stamp(g2, "dot" + c, -9, -9, 18, 18, (q) => { q.fillStyle = lit ? k(c) : c; q.beginPath(); q.arc(0, 0, 8, 0, Math.PI * 2); q.fill(); }, -9, -9, 6, 1); g2.restore(); }
@@ -198,17 +200,18 @@ export function createStage(box, { place, reduced = false }) {
     if (cut) {
       const on = (l, f) => { l.begin(); f(l.g, t); l.end(); };
       if (wide) { const o = pair[1]; clear(o); wide[0](o.g, t); on(mainLay, draw); half2 = () => { wide[1](o.g, t); swap(); }; if (!dt) { half2(); half2 = null; } return; }
-      on(mainLay, draw);
+      const from = performance.now(); on(mainLay, draw); const ms = performance.now() - from, long = ms > usual * 1.4; usual += (ms - usual) * 0.05;
       /* While the round counts down, all of it stands there. */
       if (!dt) { if (pieces) pieces.forEach((f, i) => on(farLays[i], f)); if (loose) on(looseLay, loose); return; }
       /* What is loose in the air in every second frame, and in the others one
-         of the far things, so that no frame moves them all. */
-      skip++; if (loose && skip % 2 === 0) on(looseLay, loose); if (pieces && (skip % 2 || !loose) && (!sharp.level || skip % 4 === 1)) { const i = turn++ % pieces.length; on(farLays[i], pieces[i]); } return; }
+         of the far things, so that no frame moves them all; and none where the
+         near things have taken longer than they do. */
+      if (long && !waited) { waited = true; return; } waited = false; skip++; if (loose && skip % 2 === 0) on(looseLay, loose); if (pieces && (skip % 2 || !loose) && (!sharp.level || skip % 4 === 1)) { const i = turn++ % pieces.length; on(farLays[i], pieces[i]); } return; }
     clear(); if (pieces && sharp.level < 2) for (const f of pieces) f(liveG, t); draw(liveG, t); if (loose) loose(liveG, t);
   }
   /* A layer over the front, for a small screen: { begin(), g, clip(), end() }. */
   function layer() { const l = cuts.layer({ over: true }); overs.push(l.box); return l; }
-  let skip = -1, turn = 0, half2 = null;
+  let usual = 1, waited = false, skip = -1, turn = 0, half2 = null;
   /* What a slow device gives up, and has back (scenery/sharp.js). */
   function pace(dt) { if (!sharp.pace(dt)) return; if (cut && regrind) regrind(); const now = sharp.of("near", w, h, { most: most() }); if (now === liveRes) return; if (cut) { liveRes = now; for (const v of stamps.values()) v.old = true; } else { wipe(); sizeLive(); } }
   /* A small canvas over the front, for what is alive in the middle of it: its
@@ -230,10 +233,10 @@ export function createStage(box, { place, reduced = false }) {
     rest = false; rested = 0; drew = true; const d = Math.min(0.1, held); held = 0; f(d, o);
   };
   return {
-    build, light, patch, layer, stamp, fresh, dot, ready, group, turned, upright, paced, again, frontPiece, key() { lastKey = performance.now(); quiet(); }, busy: quiet, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
+    build, light, patch, layer, stamp, stock, fresh, dot, ready, group, turned, upright, paced, again, frontPiece, key() { lastKey = performance.now(); quiet(); }, busy: quiet, k, frame, el, x: (px) => (px - w / 2) / S, y: (py) => (py - h) / S, px: (x) => x * S + w / 2, py: (y) => y * S + h,
     get lamps() { let v = L[names[0]] ? L[names[0]].lamps : 0; for (const n of names.slice(1)) if (amount[n] && L[n]) v += (L[n].lamps - v) * amount[n]; return v; },
     amount: (n) => amount[n] || 0, forget() { amount = {}; want = {}; tones.clear(); for (const n of names) for (const c of shown[n] || []) if (c && c.style && Array.isArray(shown[n])) { c.style.transition = "none"; c.style.opacity = 0; c.style.visibility = "hidden"; } if (w) mixNow(); },
-    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return sharp.level; }, get cut() { return cut; }, get front() { return front; },
+    get S() { return S; }, get H() { return H; }, get half() { return half; }, get w() { return w; }, get h() { return h; }, get t() { return t; }, get res() { return res; }, reduced, get spare() { return sharp.level; }, get cut() { return cut; }, get front() { return front; }, get pen() { return looseLay.g; },
     get scale() { return S * liveRes; }, idle, remove() { batch++; sharpen = null; el.remove(); },
   };
 }
