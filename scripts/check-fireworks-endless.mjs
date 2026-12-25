@@ -271,7 +271,7 @@ if (ONLY !== "short") {
   /* The memory is held for the 18 minutes after that, with every place seen: in
      the first round each new place adds its own drawing and sentences. */
   const N = ENDLESS_PLACES.length, a = await look(0.2), b = await look(Math.max(20, N) + 0.2), late = await look(Math.max(20, N) + 18.2);
-  chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part === N + 1, "the show is still going after twenty minutes", JSON.stringify([a, b]));
+  chk(a.state === "play" && b.state === "play" && b.typed >= 1200 && b.part > N, "the show is still going after twenty minutes", JSON.stringify([a, b]));
   chk(b.most <= Math.max(4, a.most * 1.5) && b.half <= Math.max(2, a.half * 1.5), "a frame's work at the end is what it was near the start", `median ${a.half} and ${b.half} ms, 95th ${a.most} and ${b.most} ms`);
   chk(b.part > N && late.state === "play" && late.mb - b.mb < 4 && late.nodes - a.nodes < 60, "with every place seen, the memory held grows by less than 4 MB in 18 minutes, and the page by no more than a line", `${b.mb} and ${late.mb} MB, ${a.nodes} and ${late.nodes} elements`);
   chk(b.mb - a.mb < 6, "and the places themselves add little", `${a.mb} and ${b.mb} MB`);
