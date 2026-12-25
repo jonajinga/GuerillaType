@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-fireworks-comet: Fireworks on a comet (2026-12-25)
+
+- The twenty-second place, with 42 sentences and shells of its own. Its tail was drawn again before it came in: one soft curved band of dust and a thin straight line of gas, so that most of the sky is dark behind the shells.
+- What is said of it was looked up: two tails, both away from the Sun, the dust bent and the gas straight and blue; ice that turns to gas and blows out in jets; two halves that met slowly; and a pull so small that everyone is on a line.
+
 ## Release tba-fireworks-five: five more places for Fireworks (2026-12-25)
 
 - Volcano island, rice terraces, jungle temple, Neptune from its great moon, and a star cloud (`scenery/places/`), 210 sentences (`games/fireworks-wider.js`), and shells of their own. The owner saw them drawn and said yes, December 25, 2026. A comet waits, its tail drawn again (`art/fireworks/next/`).
