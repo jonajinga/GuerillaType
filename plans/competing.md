@@ -124,7 +124,7 @@ Settled between the two plans on December 25, 2026. The racing plan draws the fr
 4. Five shared words: Make, Join, Start, Leave, Again. One row: Share, Copy link, Code. One field, Have a code?, for every code.
 5. One address and one code alphabet for both kinds (`/d/<code>`); a code is first written in `open_duels`, and the service says in one lookup which kind it is.
 6. A competition is rows in the database, not a room: it lasts days. Its standings are one query, cached about 15 seconds for visitors.
-7. The link must open in a chat application's own browser on a phone, with no account, no pop-up, and no storage it cannot keep.
+7. The link must open in the browser built into another application on a phone, with no account, no pop-up, and no storage it cannot keep.
 
 ## 6. Releases, small and whole
 
