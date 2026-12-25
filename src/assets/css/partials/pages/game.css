@@ -919,8 +919,10 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
   .gx-arena[data-short] .gx-crew__calls > *{flex:0 0 auto}
   .gx-arena[data-short] .gx-crew__calls .gx-crew__waiting{margin:0!important;padding:0!important}
   .gx-arena[data-short] .gx-crew__order{min-height:72px}
-  /* The note stands over the stage's foot and takes no line. */
-  .gx-arena[data-short] .gx-crew__order > .gx-crew__hint{position:absolute;z-index:3;left:30px;right:auto;bottom:calc(100% + 49px);max-width:calc(100% - 76px);margin:0!important;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  /* The note is the first line of that list (games/crew.js moves it
+     there): it stands over the calls however tall they are, takes no
+     room under the stage, and never lies over a call's words. */
+  .gx-arena[data-short] .gx-crew__calls > .gx-crew__hint{align-self:flex-start;max-width:100%;margin:0 0 1px 26px!important;padding:1px 8px;border-radius:var(--radius-sm);background:var(--bg-0);box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .gx-arena[data-short] .gx-crew__legname{display:none}
   .gx-arena[data-short] .gx-crew__top{left:auto;right:4px;top:auto;bottom:4px;flex-direction:column;align-items:flex-end}
   .gx-arena[data-short] .gx-crew__orders{flex-direction:column;gap:2px;padding:3px 8px}
@@ -961,7 +963,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden;overscroll-behavior:none}
      the leg and the score. The ship is small there and stands between. */
   .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__gauge{left:52px;top:3px;bottom:3px}
   .gx-arena[data-short] .gx-crew__flight[data-low] .gx-crew__top{top:3px;bottom:auto;right:58px}
-  .gx-arena[data-short] .gx-crew__flight[data-low] ~ .gx-crew__mine .gx-crew__order > .gx-crew__hint{left:80px;max-width:calc(100% - 84px)}
   .gx-arena[data-short] .gx-crew .ctl-under .ctl-art{height:calc(var(--stage) - 16px)}
   .gx-arena[data-short] .gx-crew .ctl::before,.gx-arena[data-short] .gx-crew .ctl::after{display:none}
   .gx-arena[data-short] .gx-crew .ctl-bell{width:13px;height:13px;top:1px;right:1px}

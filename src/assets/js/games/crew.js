@@ -620,6 +620,9 @@ export default {
          (game.css). Elsewhere they stand under the order. */
       const home = short ? q("calls") : q("mine");
       if (ui.waiting.parentNode !== home) home.append(ui.waiting);
+      /* The note is the list's first line there, over the calls however
+         tall they are, and never over a call's words. */
+      if (short) { if (ui.hint.parentNode !== home) home.prepend(ui.hint); } else if (ui.hint.parentNode !== ui.order) ui.order.append(ui.hint);
       flight.toggleAttribute("data-low", short && ui.canvas.clientHeight < 104);
       sky.resize();
       paintPage();

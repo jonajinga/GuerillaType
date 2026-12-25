@@ -441,7 +441,7 @@ console.log("\n## 9d. Small phones: the worst words the game can put together");
    four machines and on six, the widest settings, the longest order with
    its state, two calls of the longest order, each finished, two calls
    waiting, and the note. Every machine must still stand whole. */
-for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"]]) {
+for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [393, 400, "light"], [320, 400, "light"], [340, 400, "dark"]]) {
   const { ctx, p, errors } = await open({ view: { width, height: tall }, scheme });
   await p.waitForTimeout(1500);
   await p.tap("#game-pause");
@@ -471,13 +471,17 @@ for (const [width, tall, scheme] of [[360, 389, "light"], [320, 340, "dark"], [3
       all(".gx-crew__call").slice(0, 2).forEach((li) => { li.hidden = false; li.className = "gx-crew__call gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__who", who), el("span", "gx-crew__said", order), el("span", "gx-crew__clock"), el("span", "gx-crew__done", LINES.labels.called)); });
       const more = $(".gx-crew__more"); more.hidden = false; more.textContent = "8 more";
       all(".gx-crew__wait").forEach((li) => { li.className = "gx-crew__wait gx-crew__slip"; li.replaceChildren(el("span", "gx-crew__said", order), el("span", "gx-crew__waitstate", LINES.labels.rang), el("span", "gx-crew__clock")); });
-      const hint = $(".gx-crew__order > .gx-crew__hint"); hint.hidden = false; hint.textContent = Object.values(LINES.order).sort((a, b) => b.length - a.length)[0];
+      const hint = $(".gx-crew__hint"); hint.hidden = false; hint.textContent = Object.values(LINES.order).sort((a, b) => b.length - a.length)[0];
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const arena = document.getElementById("gx-arena").getBoundingClientRect(), box = $(".gx-crew__console");
       const low = Math.max(...all(".gx-crew .ctl").map((e) => e.getBoundingClientRect().bottom));
-      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__order > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
-      return { names, order, over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
+      const clip = all(".gx-crew .ctl-name, .gx-crew .ctl-set, .gx-crew__said, .gx-crew__sentence, .gx-crew__waitstate, .gx-crew__done, .gx-crew__orderstate, .gx-crew__flight > * > .gx-crew__hint").filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || r.bottom > arena.bottom + 1 || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2); }).map((e) => `${e.className.split(" ").pop()}: ${e.textContent.slice(0, 24)}`);
+      /* The note lies over no call's words, waiting or not, nor over the order's. */
+      const nr = hint.getBoundingClientRect(), under = all(".gx-crew__call:not(.is-empty), .gx-crew__wait:not(.is-empty), .gx-crew__sentence").filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && nr.left < r.right - 1 && nr.right > r.left + 1 && nr.top < r.bottom - 1 && nr.bottom > r.top + 1; }).map((e) => e.className.split(" ")[0]);
+      return { names, order, under, noteSeen: nr.width > 20 && nr.top >= 0,
+        over: Math.round(Math.max(low - box.getBoundingClientRect().bottom, low - arena.bottom, box.scrollHeight - box.clientHeight)), clip, stage: Math.round($(".gx-crew__scene").getBoundingClientRect().height), tiles: all(".gx-crew .ctl").length };
     }, n);
+    chk(m.noteSeen && !m.under.length, `${width} by ${tall}, ${n} machines: the note stands whole over the calls and over no call's words`, m.under.join(" | "));
     chk(m.tiles === n && m.over <= 0 && !m.clip.length, `${width} by ${tall}, ${n} machines with the widest words: every machine stands whole and no word is cut`, `over by ${m.over} px; stage ${m.stage} px; ${m.clip.slice(0, 4).join(" | ")}; names: ${m.names.join(", ")}; order: ${m.order}`);
   }
   chk(!errors.length, `${width} by ${tall}: no console errors`, errors.join(" | "));

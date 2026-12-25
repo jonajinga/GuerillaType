@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: the note over the calls, never over their words (2026-12-25)
+
+- Seen on what is live at 320 by 400 and near it: the note "Type the name, a space, then the setting." took two lines and lay over the words of the first call that waited, for much of a round.
+- On a phone with a keyboard up the note is now the first line of the calls' list (`games/crew.js` moves it there), so it stands over the calls however tall they are and never over a call's words. The crew gate holds it in 9d, at 320 by 400 and 340 by 400 as well.
+
 ## Release 967: a race goes on to the end of the text (2026-12-25)
 
 - The owner: "when i race a leaderboard entry and that entry beats me it stops the test in the middle of my typing". A timed run's text is the words its typist had time for, so their cursor reaches its end at the bell, and the race ran under the same clock. `share/ghost.js` now makes a race of a timed run a race over the text, with no clock; the run saved is one of so many words.
