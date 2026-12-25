@@ -44,7 +44,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BEST_RUNS, KIND_CAP, SHORT_CAP, RATED_KINDS, blendDifficulty, countedRuns, observeDifficulty, isFreshBoard, isRatedBoard, isShortBoard, kindOf,
-  lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, ratingRunLine, raceKindOf, runPoints,
+  lengthFactor, perRunAverage, placeText, placeWeight, priorOf, ratingOf, ratingByDay, ratingRunLine, raceKindOf, runPoints,
 } from "../src/assets/js/engine/rating.js";
 import { boardPlainLetters, rankedText, useRankedDialogue, useRankedQuotes, useRankedFacts, useRankedSongs } from "../src/assets/js/engine/ranked.js";
 import QUOTES from "../src/assets/js/engine/ranked-quotes.js";
@@ -117,6 +117,14 @@ console.log("\n## A. The worked numbers");
     "the weights of 250 places add to 33.99; the best ten carry 25.8%, the best fifty 76.7%, runs 151 to 250 2.9%", `${sum} ${ten / sum} ${fifty / sum} ${tail / sum}`);
   const kinds = ["quotes", "tests", "pn", "code"];
   const full = (n) => ratingOf(Array.from({ length: n }, (_, i) => ({ points: 67, kind: kinds[i % 4] }))).rating;
+  {
+    /* The season's line: the rating at the end of each day typed, oldest first, whatever order the runs come in. */
+    const r = (points, at, kind = "quotes") => ({ points, kind, at });
+    const runs = [r(60, "2026-12-03T10:00:00.000Z"), r(80, "2026-12-01T09:00:00.000Z"), r(70, "2026-12-03T22:00:00.000Z", "tests"), r(0, "2026-12-04T00:00:00.000Z")];
+    const line = ratingByDay(runs);
+    chk(JSON.stringify(line) === JSON.stringify([["2026-12-01", 80], ["2026-12-03", ratingOf(runs).rating]]) && ratingByDay([]).length === 0 && line[1][1] === Math.round(80 + 70 * 0.97 + 60 * 0.97 * 0.97),
+      "the season's line is the rating at the end of each day a counted run was typed, oldest first, and ends at the rating", JSON.stringify(line));
+  }
   chk([250, 120, 50, 20].map(full).join() === "2277,2176,1746,1019", "250 runs at 67 points make 2,277; 120 make 2,176; 50 make 1,746; 20 make 1,019", [250, 120, 50, 20].map(full).join());
 
   chk(BEST_RUNS === 250 && KIND_CAP === 75 && SHORT_CAP === 15, "the caps: 250 runs, 75 of one kind, 15 of 15-second tests");
