@@ -491,7 +491,9 @@ function bind() {
   on(document, "pointerdown", (e) => {
     if (host.contains(e.target)) { if (leaving) { leaving = false; joined(false); } return; }
     T.shut();
-    /* A tap on the page, and not on something to press, brings it back. */
+    /* A tap on the page, and not on something to press, brings it back, in the
+       middle of a round too: who asks for the keys there may have lost the real
+       ones, and one slow moment is a fair price. */
     if (aside && e.pointerType === "touch" && !e.target.closest("a, button, input:not([readonly]), select, textarea, label, summary, dialog, [role=button]")) stepAside(false);
   }, { capture: true });
   /* A key of a real keyboard: a browser sends no such code while the phone's
