@@ -12,6 +12,10 @@ Branch `task/home-page-plan`, from `task/train-16` at 8dfb7e03. The plan is `pla
 
 A's first screen, with C's rooms and directory inside it, and B's art at the foot. A returning browser sees the quiet test at the same address. The ten questions are in section 10 of the plan.
 
+## The owner's word, December 25, 2026
+
+"You can bend any rule needed to get the best home page possible". Recorded in the plan, section 10a, with what it settles (questions 5, 6, and 7, and B's three rules) and what I take it not to touch (the first key, flashing, sound, truth, money, names, copying, a child's place). The direction is still to be chosen.
+
 ## Learned
 
 - This container's network let one of sixteen researched first pages open. The rest rests on articles. The second pass needs a machine that can reach them.

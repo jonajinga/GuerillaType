@@ -246,6 +246,20 @@ Each has a recommended answer.
 9. **A line of words on the first screen that says what the site is?** A's reader said nothing told them why to stay, and the owner decided on October 17, 2026 that the home page has no line for a newcomer. *Recommended: still none.* The doors say it in pictures, and the page's title and heading say it to a search engine. The second pass shows one board with a line of at most six words, so the owner can judge it seen.
 10. **May the second pass open the first pages in section 3 from a machine that can reach them?** This container could not. *Recommended: yes; allow the hosts for that session, or have a person look.*
 
+## 10a. The owner's word on the rules (December 25, 2026)
+
+The owner, to this session: "You can bend any rule needed to get the best home page possible".
+
+What this settles:
+
+- **Questions 5, 6, and 7 are answered yes.** A door's room may draw a game's stage or a story's picture, the welcome's calm ceiling may rise, and the welcome may have the camp at its foot.
+- **B's three rules are set aside for the welcome:** a scene in full light on a page that is neither a game nor the footer, motion that goes on by itself there, and a second scene above the camp. So B at the top is no longer held back by a rule. It is held to the budget in section 2 and to what its cold reader found.
+- **Any other design rule may bend for this page** where the page is better for it: one filled button, five colors over a stage, the mascot acting, few words. Each bend is named in the plan with its reason, and is for the welcome alone.
+
+What I take it not to touch, since these guard people and not the design: the first key is answered at once; nothing flashes more than twice in a second, and motion that runs by itself can be paused and is still with motion off; no sound before a person acts; every sentence and count is true in both builds; free, with nothing of money beyond the one gift link; no other site, person, or business named; nothing copied; a child's place keeps its limits. If the owner means these as well, the owner should say which.
+
+Still the owner's to choose: the direction (question 1), the returning person (2), the address (3), the small typing surface (4), the doors (8), a newcomer line (9), and the research (10). The coordinating session recommends B's first screen with A's pictured doors, C's rooms and counts, and the quiet test for a returning person.
+
 ## 11. The second pass
 
 After December 26, 2026, 3:00 UTC:
