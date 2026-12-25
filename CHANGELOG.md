@@ -10,6 +10,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - A device that falls behind is judged by two seconds at a time. It moves things in fewer frames first, then holds its large sheets at 2, then the small pictures, and never goes under 1.5; it gets each back when its frames are quick again. One that is slow to paint begins with its large sheets at 2.
 - The gates `games-frames`, `punctuation-storm`, and `ciphers` read the ratios at 2 and at 3, in a slow spell, after it, and after a slow countdown, and count flashes on a phone too.
 - Found by the look at 975: the line "You were faster on ..." at the end of a race against a run stood 103 px left of the middle at 1440; the page's line width no longer holds it (`share/ghost.js`).
+- What's new stands closer: its newest entries are short, so the page had grown taller than its calm ceiling for its words. An entry has 20 px above and below on a wide screen (24 before) and 14 on a phone (16 before).
 
 ## Fireworks: the water waits for nothing (2026-12-25)
 
