@@ -108,6 +108,7 @@ console.log("A. conversions and rounding");
       ["src/assets/js/share/ghost.js", "wpm: Math.round(this.sharerResult.wpm)"],    // state for the gates
       ["src/_includes/partials/corpus/detail-actions.njk", "if (Math.round(done.wpm || 0))"], // whether there is one
       ["src/assets/js/reader/reader.js", "t && Math.round(t.wpm || 0) ?"],           // whether there is one
+      ["src/assets/js/games/game-check.js", "points = Math.round(speed)"],                       // a race's score as the board keeps it, judged and never shown
     ];
     const bad = [];
     for (const f of files) {

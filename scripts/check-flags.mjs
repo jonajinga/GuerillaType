@@ -363,21 +363,47 @@ if (B && built) {
     await p.route((u) => u.origin === api, async (route) => {
       const q = route.request(), path = new URL(q.url()).pathname, h = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" };
       if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers: h });
-      if (/^\/me\/(picture|flag|worn)$/.test(path)) { sent.push(`${path} ${q.postData()}`); return route.fulfill({ status: 200, contentType: "application/json", headers: h, body: "{}" }); }
+      if (/^\/me\/(picture|flag|worn|body)$/.test(path)) { sent.push(`${path} ${q.postData()}`); return route.fulfill({ status: 200, contentType: "application/json", headers: h, body: "{}" }); }
       if (path === "/auth/me") return route.fulfill({ status: 200, contentType: "application/json", headers: h, body: JSON.stringify({ user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() }) });
       return route.fulfill({ status: 404, contentType: "application/json", headers: h, body: '{"error":"not_found","message":"Not here."}' });
     });
     await p.reload({ waitUntil: "load" });
     const until = async (n) => { for (let t = 0; t < 80 && sent.length < n; t++) await p.waitForTimeout(100); await p.waitForTimeout(700); return sent.splice(0); };
     const first = await until(3);
-    chk(first.length === 3 && first.includes('/me/flag {"flag":"jp"}') && first.includes('/me/worn {"worn":["head-cap"]}'), "signed in, the browser sends the picture, the flag, and what the picture wears", first.join(" | "));
+    chk(first.length === 3 && first.includes('/me/flag {"flag":"jp"}') && first.includes('/me/worn {"worn":["head-cap"]}'), "signed in, the browser sends the picture, the flag, and what the picture wears, and no body for a person who never chose one", first.join(" | "));
     const outfit = (fn) => p.evaluate(async (f) => { const u = performance.getEntriesByType("resource").map((e) => e.name).find((x) => /\/assets\/js\/social\/my-outfit\.js/.test(x)) || "/assets/js/social/my-outfit.js"; const m = await import(u); f === "wear" ? m.setWorn(["flag-cc-jp", "head-cap", "neck-tags", "cursor-pencil"]) : m.setShowWorn(false); }, fn);
     await outfit("wear");
     const second = await until(1);
     chk(second.length === 1 && /^\/me\/worn \{"worn":\["head-cap","neck-tags"\]\}$/.test(second[0]), "a change of outfit alone sends what is worn, with no cursor and no flag in it, and nothing else", second.join(" | "));
+    /* The body of the character travels the same way (plans/gorilla-body.md): sent when it changes and never otherwise, the plain body as none, and none while the switch is off. */
+    const body = (parts) => p.evaluate(async (b) => { const u = performance.getEntriesByType("resource").map((e) => e.name).find((x) => /\/assets\/js\/social\/my-body\.js/.test(x)) || "/assets/js/social/my-body.js"; (await import(u)).setMyBody(b); }, parts);
+    await body({ coat: "moss" });
+    const coat = await until(1);
+    chk(coat.length === 1 && coat[0] === '/me/body {"body":"b1:oak:kkkkk:moss:-:-:ready"}', "a coat chosen sends the body, and nothing else", coat.join(" | "));
+    await body({ coat: "moss" });
+    await p.reload({ waitUntil: "load" });
+    const same = await until(1);
+    chk(same.length === 0, "the same body, and a page opened again, send nothing", same.join(" | "));
     await outfit("off");
-    const third = await until(1);
-    chk(third.length === 1 && third[0] === '/me/worn {"worn":[]}', "and Show what I wear, off, sends an empty list", third.join(" | "));
+    const third = await until(2);
+    chk(third.length === 2 && third.includes('/me/worn {"worn":[]}') && third.includes('/me/body {"body":""}'), "and Show what I wear, off, sends an empty list and no body", third.join(" | "));
+    await p.evaluate(async () => { const u = performance.getEntriesByType("resource").map((e) => e.name).find((x) => /\/assets\/js\/social\/my-outfit\.js/.test(x)) || "/assets/js/social/my-outfit.js"; (await import(u)).setShowWorn(true); });
+    const back = await until(2);
+    await body({ coat: "ink" });
+    const plain = await until(1);
+    chk(back.includes('/me/body {"body":"b1:oak:kkkkk:moss:-:-:ready"}') && plain.length === 1 && plain[0] === '/me/body {"body":""}', "the switch on again sends it, and the plain body is sent as none", `${back.join(" | ")} // ${plain.join(" | ")}`);
+    /* Another person's head wears the coat the service sent beside their picture; an orangutan keeps its own hair; and an answer without a body takes the coat off again. */
+    const others = await p.evaluate(async () => {
+      const at = (f) => import(performance.getEntriesByType("resource").map((e) => e.name).find((x) => x.includes(f)) || f);
+      const { fillDisc } = await at("/assets/js/social/person.js"), { noteWorn } = await at("/assets/js/social/worn.js");
+      const draw = async (handle, pic) => { const el = document.createElement("span"); el.className = "disc"; document.body.append(el); fillDisc(el, handle, pic, 0); await new Promise((r) => setTimeout(r, 300)); const svg = el.querySelector("svg"), out = { coat: svg ? svg.dataset.coat || "" : "none", fill: svg ? getComputedStyle(svg.querySelector('[data-part]')).fill : "" }; el.remove(); return out; };
+      noteWorn({ people: [{ handle: "QuietHeron", pic: "m:head:grin:teal", body: "b1:reed:kkkkk:plum:-:-:proud" }, { handle: "TallOtter", pic: "m:head:grin:teal:orangutan", body: "b1:oak:kkkkk:moss:-:-:ready" }, { handle: "PlainFinch", pic: "m:head:grin:teal" }, { handle: "OddWren", pic: "m:head:grin:teal", body: "<b>x" }] });
+      const a = await draw("QuietHeron", "m:head:grin:teal"), o = await draw("TallOtter", "m:head:grin:teal:orangutan"), n = await draw("PlainFinch", "m:head:grin:teal"), odd = await draw("OddWren", "m:head:grin:teal");
+      noteWorn({ handle: "QuietHeron", pic: "m:head:grin:teal" });
+      const after = await draw("QuietHeron", "m:head:grin:teal");
+      return { a, o, n, odd, after };
+    });
+    chk(others.a.coat === "plum" && others.a.fill === "rgb(77, 49, 82)" && others.o.coat === "" && others.n.coat === "" && others.odd.coat === "" && others.after.coat === "" && others.n.fill !== others.a.fill, "another person's head wears the coat sent beside their picture; an orangutan, a person with none, and a value that does not read are drawn as today; and the coat leaves when an answer no longer carries it", JSON.stringify(others));
     /* Your own picture beside your codename is the one the header shows, whatever an answer says of it, and it follows a new one. */
     const own = await p.evaluate(async (me) => {
       const at = (f) => import(performance.getEntriesByType("resource").map((e) => e.name).find((x) => x.includes(f)) || f);

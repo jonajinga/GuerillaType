@@ -140,6 +140,18 @@
         <span class="glist__value">Your items</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
+      {#- Your picture as a file, and, signed in with your public page on,
+          the address it has of its own (plans/avatar-engine.md, 2.6 and
+          section 3; lib/og/u-picture.js). In words the site has. -#}
+      <button type="button" class="glist__row" id="picture-save" hidden>
+        <span class="glist__label">Download</span>
+      </button>
+      {%- if site.accounts.enabled %}
+      <button type="button" class="glist__row" id="picture-link" hidden>
+        <span class="glist__label">Copy link</span>
+        <span class="glist__value" data-picture-link-said aria-live="polite"></span>
+      </button>
+      {%- endif %}
       <button type="button" class="glist__row" id="picture-none" hidden>
         <span class="glist__label">No picture</span>
       </button>

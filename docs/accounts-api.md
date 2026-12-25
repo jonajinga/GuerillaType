@@ -76,6 +76,7 @@ To run the service on your own machine, read `workers/api/README.md`.
 | GET | `/honors/me` | The seasonal honors the account has earned, and whether they show publicly. |
 | PUT | `/honors/public` | Turns the public display of honors on or off. |
 | GET | `/me/badges` | The badges the account holds, with the day each was granted. |
+| PUT | `/me/body` | Sets the body of the account's character, or clears it. Only a value the site's own reader accepts is kept. |
 | PUT | `/me/flag` | Sets the country flag shown beside the codename, or clears it. |
 | PUT | `/me/picture` | Sets the account's picture, or clears it. |
 | DELETE | `/me/public` | Withdraws the public profile. |

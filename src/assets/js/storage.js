@@ -140,6 +140,8 @@ export const KEY_PICTURE_SENT = NS + "picture-sent";
 // same hint for the flag.
 export const KEY_FLAG_SENT = NS + "flag-sent";
 export const KEY_WORN_SENT = NS + "worn-sent";
+/* The body last sent to the account service (social/picture-account.js). */
+export const KEY_BODY_SENT = NS + "body-sent";
 // The You button's picture, drawn once and kept so the first paint of
 // every page can show it (release 41b; social/you-button.js writes it,
 // partials/nav/you-early.njk reads it), by profile: { "<profile id>":
