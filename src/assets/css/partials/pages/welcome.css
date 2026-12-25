@@ -25,6 +25,51 @@ body[data-page="welcome"] .site-main{max-width:none;padding:0}
 .welcome-first:has(.welcome-box[data-done]) .welcome-lead{visibility:hidden}
 .welcome-lead{margin:var(--space-3) 0 0;padding:0 var(--gutter);color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.4;text-align:center}
 
+/* ---- A room, in the scene's box ---- */
+.welcome-room{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:var(--bg-1);color:var(--fg-0);font-family:var(--font-sans);animation:welcome-room var(--t-enter) var(--ease)}
+.welcome-room[hidden]{display:none}
+@keyframes welcome-room{from{opacity:0}}
+.welcome-room__bar{display:flex;flex:none;flex-wrap:wrap;justify-content:space-between;padding:var(--space-1) var(--space-2) 0}
+.welcome-room__stage{position:relative;flex:1;min-height:0;margin:0 var(--space-2) var(--space-2);container-type:size}
+
+/* Learn the keys. */
+.welcome-keys{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.welcome-keys rect{fill:var(--key-side)}
+.welcome-keys .is-cap{fill:var(--key-cap)}
+.welcome-keys text{fill:var(--fg-0);font:500 .54px var(--font-sans);text-anchor:middle}
+.welcome-keys path{stroke:var(--fg-0);stroke-width:.06;stroke-linecap:round}
+/* Eased only where there is a mouse: on the slowed phone the easing cost a
+   key a frame, 25 ms and more in ten tries of ten, and without it the times
+   are those of a page with no keyboard drawn. */
+@media (hover:hover) and (pointer:fine){.welcome-keys g g{transition:transform var(--t-key) var(--ease-exit)}}
+.welcome-keys .is-wanted g{transform:translateY(-.1px)}
+.welcome-keys .is-wanted rect{fill:color-mix(in srgb, var(--fg-0) 55%, var(--bg-0))}
+.welcome-keys .is-wanted .is-cap{fill:var(--fg-0)}
+.welcome-keys .is-wanted text{fill:var(--bg-0)}
+.welcome-keys .is-wanted path{stroke:var(--bg-0)}
+.welcome-keys .is-down g{transform:translateY(.08px);transition:none}
+
+/* Get faster. */
+.welcome-speed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6cqh}
+.welcome-speed__figure{margin:0;font-size:clamp(2rem, min(34cqh, 13cqw), 6.5rem);font-weight:var(--fw-semibold);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.welcome-speed__figure small{margin-left:.35em;color:var(--fg-2);font-size:.35em;font-weight:var(--fw-medium)}
+.welcome-speed__chart{width:min(76cqw, 40rem);height:32cqh;border-bottom:1px solid var(--rule)}
+.welcome-speed__chart svg{display:block;width:100%;height:100%;overflow:visible;clip-path:inset(-10% calc(100% - var(--to, 0%)) -10% -1%);transition:clip-path var(--t-fast) var(--ease-exit)}
+.welcome-speed__chart polyline{fill:none;stroke:var(--fg-0);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Read a book. */
+.welcome-book{display:flex;align-items:safe center;justify-content:center;gap:clamp(var(--space-4), 5cqw, 3.5rem);padding:0 var(--space-2);overflow-y:auto}
+.welcome-book img{flex:none;width:auto;height:min(92cqh, 57cqw, 22rem);aspect-ratio:2/3;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px var(--sep)}
+.welcome-book__page{flex:0 1 30rem;min-width:0;font-family:var(--font-serif)}
+.welcome-book__page p{margin:0;overflow-wrap:break-word}
+.welcome-book__page .welcome-book__title{font-size:clamp(1.125rem, 8cqh, 1.75rem);font-style:italic;line-height:1.2}
+.welcome-book__page .welcome-book__by{margin-bottom:clamp(var(--space-2), 6cqh, 1.5rem);color:var(--fg-2);font-size:clamp(.9375rem, 5cqh, 1.125rem)}
+/* Room for three lines, so that the title stays as the line changes. */
+.welcome-book__line{min-height:3.9em;font-size:clamp(1.0625rem, 8.5cqh, 1.875rem);line-height:1.3}
+@media (prefers-reduced-motion:reduce){.welcome-room{animation:none}.welcome-keys g g,.welcome-speed__chart svg{transition:none}}
+:root[data-motion="off"] .welcome-room{animation:none}
+:root[data-motion="off"] :is(.welcome-keys g g,.welcome-speed__chart svg){transition:none}
+
 /* ---- The words, and the result in the same box ---- */
 .welcome-type{position:relative;width:100%;max-width:calc(46rem + 2 * var(--gutter));margin-top:var(--space-2);padding:0 var(--gutter)}
 .welcome-box{display:grid;align-items:center}
@@ -59,7 +104,7 @@ body[data-page="welcome"] .site-main{max-width:none;padding:0}
 @media (min-width:768px){.welcome-figures{font-size:var(--fs-700)}}
 
 /* A phone's one line of help, until the first tap; its room stays. */
-.welcome-hint{display:none;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.6;text-align:center;visibility:hidden}
+.welcome-hint{display:none;max-width:none;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.6;text-align:center;visibility:hidden}
 html[data-touch="true"] .welcome-hint{display:block}
 html[data-tap-hint] .welcome-hint{visibility:visible}
 
@@ -74,9 +119,12 @@ html[data-tap-hint] .welcome-hint{visibility:visible}
 body[data-running] .welcome-doors:not(:focus-within){opacity:.25}
 .welcome-door{display:flex;flex-direction:column;gap:6px;color:var(--fg-0);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.3;text-align:center;text-decoration:none;border-radius:8px}
 .welcome-door:hover{color:var(--fg-0)}
+/* A door that opens a room is a button, set as the links beside it are. */
+button.welcome-door{width:100%;min-width:0;margin:0;padding:0;border:0;background:none;letter-spacing:inherit;cursor:pointer}
 .welcome-door__pic{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--sep);border-radius:8px;background:var(--bg-1);box-shadow:0 3px 0 var(--sep);transition:transform var(--t-key) var(--ease-exit),box-shadow var(--t-key) var(--ease-exit)}
 .welcome-door:hover .welcome-door__pic{border-color:var(--rule)}
 .welcome-door:active .welcome-door__pic{transform:translateY(3px);box-shadow:none;transition:none}
+.welcome-door[aria-expanded="true"] .welcome-door__pic{border-color:var(--fg-0);box-shadow:0 0 0 1px var(--fg-0)}
 @media (prefers-reduced-motion:reduce){.welcome-door:active .welcome-door__pic{transform:none}}
 :root[data-motion="off"] .welcome-door:active .welcome-door__pic{transform:none}
 .welcome-door__pic > svg,.welcome-door__pic > img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}

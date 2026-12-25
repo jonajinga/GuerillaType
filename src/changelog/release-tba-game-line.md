@@ -1,7 +1,7 @@
 ---
 release: tba-game-line
 date: 2026-12-25
-order: 1003
+order: 1005
 title: "Type in the games as you do in a test"
 labels: [games, typing-test]
 ---
