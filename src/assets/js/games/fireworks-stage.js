@@ -54,6 +54,9 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
     const b = back.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0); land.sky(b);
     paint(0);
   }
+  /* Snow gives back most of the light that falls on it, so it is lit less,
+     or it would flash with the shells. */
+  const pale = () => (((look.place.always || {}).season || look.season) === "winter" ? 0.6 : 1);
   const look3 = () => ({ glows, u, under: sky.spare > 1 ? [back] : busyLow ? [back, air, low] : [back, air], low: busyLow ? low : null, boards, dim, sharp: fine });
   const paint = (dt) => { piece = null; land.draw(front.getContext("2d"), t, dt, look3()); };
   /* On a machine that is slow the ground is drawn out of sight, a piece in
@@ -124,11 +127,11 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
       const long = look.place.long || 1, v = { ...e, t: e.t + t, ...(e.kind === "shell" && !e.holds ? { life: e.life * long } : null) };
       if (e.kind === "board") { boards.push(v); continue; }
       (e.low ? ground : sky).add(v);
-      if (e.kind === "shell" && e.r > 20) glows.push({ at: v.t + e.lift, x: e.x, y: e.y, r: e.r, rgb: colorOf(e.c1), k: e.glow ? 0.95 : 0.4 });
+      if (e.kind === "shell" && e.r > 20) glows.push({ at: v.t + e.lift, x: e.x, y: e.y, r: e.r, rgb: colorOf(e.c1), k: (e.glow ? 0.95 : 0.4) * (e.soft || 1) * pale() });
       else if (e.low && e.kind === "spray" && e.list.length > 250) {
         /* A fire on the ground lights what is round it while it burns. */
         let x = 0, y = 0; const n = e.list.length / 9; for (let i = 0; i < e.list.length; i += 9) { x += e.list[i]; y += e.list[i + 1]; }
-        for (const s of e.wide ? [0.22, 0.5, 0.78] : [x / n / w]) glows.push({ at: v.t, x: s * w, y: y / n - u * 0.12, r: u * 0.05, rgb: colorOf(e.c1), k: e.wide ? 0.34 : 0.5, lasts: e.lasts || 1.6 });
+        for (const s of e.wide ? [0.22, 0.5, 0.78] : [x / n / w]) glows.push({ at: v.t, x: s * w, y: y / n - u * 0.12, r: u * 0.05, rgb: colorOf(e.c1), k: (e.wide ? 0.34 : 0.5) * pale(), lasts: e.lasts || 1.6 });
       }
     }
   }
