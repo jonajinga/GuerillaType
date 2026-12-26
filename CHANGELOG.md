@@ -2,6 +2,18 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a competition with no account (2026-12-26)
+
+- `plans/competing.md`, release 6, its first part: guests, a visitor's making, and the end. Until now a visitor with the link was asked to sign in.
+- A guest: with no account, Join leads straight to the text. The run's page asks for a guest's ticket (`POST /comp/<code>/guest-ticket`, `comp/guests.ts`), which makes a codename for the visit and a row in `competition_guests` (migration 0132), and gives the browser a token it keeps under the code (`lb/comp-guest.js`). The run is replayed as a posted run is, with the same judge of timing, no run shorter than its note has existed, and no copy of a log a board holds (`POST /comp/<code>/guest-run`); it is scored by the rating's points (`pointsOfFixed`) and kept only on the guest's row. A guest is on no board and in no rating, so no run of a guest's waits for review.
+- The standings hold guests and accounts together, a guest marked Guest, with no picture and no rank. Places count both.
+- A visitor makes one: Make a competition on Compete's page shows without an account too (`POST /comp/guest-make`). Its code keeps a scrambled mark of the visit's token and no account. Ten a day from one network with nothing asked, then the contact form's check, none past sixty; forty guests a day from one network.
+- The end: when its day is over the page keeps the final standings and its one button reads Again, which makes another with the same settings, for whoever presses it.
+- The hourly sweep deletes a guest's row, and a visitor's competition whole, 30 days after it ends.
+- Sign in stays on the page for a visitor, as the quiet button, and comes back to the competition.
+- Not in this release: the painted stand, and the mark on the page of each who placed.
+- Gates: `competition` (two browsers signed out: made, joined by the code, played, refused once, ended). Worker tests: `competitions.test.ts`.
+
 ## Release tba: a competition in one press (2026-12-26)
 
 - `plans/competing.md`, release 5. Until now a person could race others live or leave a duel open, and could not set a few texts for friends to type over a day.

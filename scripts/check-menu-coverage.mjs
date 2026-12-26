@@ -744,11 +744,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       [pn.last.label, pn.last.href],
     ];
   };
-  /* Under Race, the field for a code and its button (release 5): two
-     controls that are not links, and their words. Make a competition is
-     there for someone signed in only. */
-  const FRONT_FIELD = 2;
-  const frontWords = (s) => [s.page.panel.first.label, s.front.race.label, "Have a code?", "Join", "Sign in to get ranked", s.front.now.label, ...s.front.now.items.filter((i) => !i.signedIn).map((i) => i.label), ...s.front.more.map((i) => i.label), s.page.panel.last.label];
+  /* Under Race, Make a competition, and the field for a code with its
+     button (releases 5 and 6): three controls that are not links, and
+     their words. */
+  const FRONT_FIELD = 3;
+  const frontWords = (s) => [s.page.panel.first.label, s.front.race.label, "Make a competition", "Have a code?", "Join", "Sign in to get ranked", s.front.now.label, ...s.front.now.items.filter((i) => !i.signedIn).map((i) => i.label), ...s.front.more.map((i) => i.label), s.page.panel.last.label];
   const menuShown = (m, scriptsOff = false) => {
     if (m.section.front) return frontShown(m.section, scriptsOff);
     const pn = m.section.page.panel, q = pn.quick;

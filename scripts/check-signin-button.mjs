@@ -268,15 +268,15 @@ if (!ON) {
       await p.waitForFunction((si) => document.documentElement.hasAttribute("data-signed-in") === si && !!document.querySelector(".mc--page a[data-unranked-href]") && (si || document.querySelector(".mc--page a[data-unranked-href]").getAttribute("href") === document.querySelector(".mc--page a[data-unranked-href]").dataset.unrankedHref), signedIn, { timeout: 10000 }).catch(() => {});
       /* Compete's page (plans/competing.md, release 3, its second part): Play
          and the Daily are the two links with an unranked address, the Weekly
-         challenge and Your rival show only signed in, as Make a competition
-         does (release 5), and the join line only signed out. */
+         challenge and Your rival show only signed in, and the join line only
+         signed out. Make a competition shows to everyone (release 6). */
       const onPage = await p.evaluate(() => ({
         un: [...document.querySelectorAll(".mc--page a[data-unranked-href]")].map((a) => ({ href: a.getAttribute("href"), un: a.dataset.unrankedHref })),
         weekly: [...document.querySelectorAll(".mc--page [data-signed-in-only]")].map((a) => a.getClientRects().length > 0),
         join: [...document.querySelectorAll(".mc--page a.mc-join")].map((a) => ({ shown: a.getClientRects().length > 0, href: a.getAttribute("href"), text: a.textContent.trim() })),
       }));
       const pageOk = onPage.un.length === 2 && onPage.un.every((c) => c.un.startsWith("/practice/?") && !/ranked/.test(c.un) && (signedIn ? /^\/practice\/\?ranked=/.test(c.href) : c.href === c.un))
-        && onPage.weekly.length === 3 && onPage.weekly.every((shown) => shown === signedIn) && onPage.join.length === 1 && onPage.join[0].href === "/you/account/" && onPage.join[0].shown !== signedIn && onPage.join[0].text === "Sign in to get ranked";
+        && onPage.weekly.length === 2 && onPage.weekly.every((shown) => shown === signedIn) && onPage.join.length === 1 && onPage.join[0].href === "/you/account/" && onPage.join[0].shown !== signedIn && onPage.join[0].text === "Sign in to get ranked";
       chk(pageOk, `${who}, /menu/compete/ at 390 px: ${signedIn ? "Play and the Daily keep their /practice/?ranked= addresses, the Weekly challenge and Your rival are shown and the join link is not" : "Play and the Daily have their unranked addresses, Sign in to get ranked is shown and goes to /you/account/, and the Weekly challenge and Your rival are not shown"}`, JSON.stringify(onPage));
       /* The panel, opened, on a wide screen. */
       await p.setViewportSize({ width: 1280, height: 800 });
