@@ -190,5 +190,27 @@ console.log("\n6. Each body is pinned");
   chk(Object.keys(kept).length === Object.keys(now).length && !moved.length, `every build of every character draws as it was pinned (${Object.keys(now).length})`, moved.length ? `changed: ${moved.join(", ")}. If the change is meant, run BODY_PINS_WRITE=1 npm run body and commit the file.` : "");
 }
 
+console.log("\n7. From the side, no body below the ground (in a browser)");
+{
+  /* The side drawing (lib/og/body-side.js) solves a skeleton, and at the far
+     ends of the sliders it once drove a belly, a hand, or a knee under the
+     ground line, by as much as 195 units. Measured by the true bounds of
+     the drawing, not by its box: every kind and build, at the plain
+     setting and the four far ones, in six poses at five moments. */
+  const [{ side }, rig] = await Promise.all([import("../lib/og/body-side.js"), import("../lib/og/body.js")]);
+  const sliders = Object.keys(rig.SLIDERS), all = (v) => Object.fromEntries(sliders.map((k) => [k, v]));
+  const ENDS = { plain: undefined, least: all(-1), most: all(1), a: { height: 1, shoulders: -1, belly: 1, arms: -1, legs: 1 }, b: { height: -1, shoulders: 1, belly: -1, arms: 1, legs: -1 } };
+  const browser = await chromium.launch(), page = await browser.newPage(), under = []; let n = 0;
+  await page.setContent("<body></body>");
+  for (const pose of ["sit", "stand", "walk", "run", "pull", "throw"]) {
+    const jobs = [];
+    for (const kind of Object.keys(rig.KINDS)) for (const b of BUILD_IDS) for (const [end, shape] of Object.entries(ENDS)) for (const t of [0, 0.25, 0.5, 0.75, 1]) { const g = side(b, pose, { kind, shape, t, lean: 40 * t }); jobs.push([`${pose} ${kind} ${b} ${end} ${t}`, rig.paint(g.ops, { size: 200, id: `s${jobs.length}` }), g.box.join(" ")]); }
+    n += jobs.length;
+    under.push(...(await page.evaluate((jobs) => jobs.map(([name, inner, box]) => { document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="200"><g id="g">${inner}</g></svg>`; const r = document.getElementById("g").getBBox(); return [name, r.y + r.height]; }).filter((r) => r[1] > 0.5).map((r) => `${r[0]}: ${r[1].toFixed(1)}`), jobs)));
+  }
+  await browser.close();
+  chk(n === 5400 && !under.length, `no body from the side reaches below the ground (${n} bodies)`, under.slice(0, 6).join("; "));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
