@@ -129,8 +129,8 @@ export function createStage(box, { place, hour = "night", season = "summer", wea
   function step(dt, draw = true, spent = 0) {
     t += dt; since += dt; if (!sky || !draw) return 0;
     /* The frame after a key is the letter's: on a device that has given
-       something up, the sky waits for it, unless a rocket has just gone up. */
-    if (keyed) { keyed = false; if (sky.spare > 1 && !sent && (!window.__ttFullShow || bent())) { before = performance.now(); return lastN + lastM; } }
+       something up, the sky waits for it, a rocket just sent up too. */
+    if (keyed) { keyed = false; if (sky.spare > 1 && (!window.__ttFullShow || bent())) { before = performance.now(); return lastN + lastM; } }
     reflect();
     /* Before anything is painted, never after: easing empties the canvas, and
        an empty frame in the middle of a show is a flash of the whole sky. */
