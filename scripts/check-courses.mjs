@@ -111,7 +111,7 @@ for (const { s, u } of UNITS) {
   if (story.tune) {
     const { notes, words } = story.tune, all = tuneOf(story), counted = all.filter((x) => x && x.at !== undefined);
     const lost = Object.keys(words).filter((w) => { const [l, i] = w.split("."); return !lines[l - 1] || (i !== "*" && !lines[l - 1].split(" ")[i - 1]); });
-    chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => isPitch(x) || ["loud", "soft", "long", "short", "knock", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
+    chk(all.length === countWords(story) && !lost.length && notes.every(([n, d]) => isPitch(n) && d > 0) && Object.values(words).every((x) => isPitch(x) || ["loud", "soft", "long", "short", "knock", "drum", "rest"].includes(x)), "H. every word has its note, or its reason for having none", lost.join());
     /* A letter that stands alone is the name of a tone, but for an A that begins a sentence. */
     let at = 0;
     const mute = lines.flatMap((l) => l.split(" ").map((w, i) => [w.replace(/\W/g, ""), i, all[at++]])).filter(([w, i, x]) => /^[A-G]$/.test(w) && (i ? !(x && x.how === "bare" && x.note[0] === w) : x && x.how === "bare"));
@@ -126,6 +126,16 @@ for (const { s, u } of UNITS) {
       return [n, 1200 * Math.log2(turn / (k + (a - c) / (2 * (a - 2 * b + c))))];
     });
     chk(off.every(([, cents]) => Math.abs(cents) < 3), "H. each string is in tune", off.map(([n, c]) => `${n} ${c.toFixed(1)}`).join());
+  }
+  /* A note on a staff: its height is its letter's, half a space for each, from the E of the bottom line; and what the
+     words sound is on the staff they are typed under. */
+  const drawn = [...scene.svg.matchAll(/data-tone="(\S+) (\S+) (\S+) (\S+)"/g)].map((m) => [m[1], ...m.slice(2).map(Number)]);
+  if (drawn.length) {
+    const step = (n) => "CDEFGAB".indexOf(n[0]) + 7 * n[1] - 30, red = [...scene.css.matchAll(/\[data-at="([A-G]\d)"\] \.\w+-red\{opacity:1;transform:translate\([\d.]+px,([\d.]+)px\)/g)].map((m) => [m[1], Number(m[2]), drawn[0][2], drawn[0][3]]);
+    const alone = [...new Set(tuneOf(story).filter((x) => x && x.how === "bare").map((x) => x.note))], up = [...new Set(red.map((x) => x[0]))].sort((a, b) => step(a) - step(b));
+    const off = [...drawn, ...red].filter(([n, y, base, h]) => Math.abs(y - (base - step(n) * h)) > 0.11);
+    chk((!alone.length || red.length > 0) && !off.length, "H. every note stands where its letter does", off.join(" | "));
+    chk(alone.every((n) => up.includes(n)) && up.every((n, i) => !i || PITCH(n) > PITCH(up[i - 1])), "H. a letter that sounds is shown on the staff, and a higher note is a higher pitch", J([alone, up]));
   }
   chk(u.check.every((q) => !lines.some((l) => tidy(l) === tidy(q.ask)) && q.why && q.term), "no question repeats a sentence, and each says why");
 }
@@ -351,16 +361,20 @@ else {
       const early = await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(window.__heard.length)))));
       await p.keyboard.type(text.slice(first - 1, first + 1), { delay: 8 });
       for (let i = 0; i < 2; i++) await p.keyboard.press("Backspace");
-      await p.keyboard.type(text.slice(first - 1), { delay: 8 });
+      /* The first dozen words with a rest after each, so that the wait is the last letter's own; then all the rest. */
+      const some = text.slice(first - 1).split(" "), slow = some.slice(0, 12);
+      for (const w of slow) { await p.keyboard.type(w, { delay: 8 }); await p.waitForTimeout(70); await p.keyboard.type(" "); }
+      const heardSlow = await p.evaluate(() => window.__heard.length);
+      await p.keyboard.type(some.slice(12).join(" "), { delay: 8 });
       await readUntil(() => read(p), (r) => r.state === "study" && r.ask);
       const loads = asked.length;
       const got = await p.evaluate(async (ids) => {
-        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [m[id === "knock" ? "knock" : "pluck"](id === "knock" ? undefined : m.PITCH(id)).slice(300, 340).join(), id]));
+        const m = await import("/assets/js/story/tune.js"), of = new Map(ids.map((id) => [(id === "knock" || id === "drum" ? m[id]() : m.pluck(m.PITCH(id))).slice(300, 340).join(), id]));
         return window.__heard.map((h) => [of.get(h.print) || "?", h.wait]);
       }, [...new Set(want)]);
       await c.close();
       if (!on) return [[!got.length && !loads, `H. ${name}: with the sounds off nothing sounds, and nothing of the tune is loaded`, J([got.length, asked])]];
-      const waits = got.map((g) => g[1]).sort((a, b) => a - b), half = waits[Math.floor(waits.length / 2)];
+      const waits = got.slice(1, heardSlow).map((g) => g[1]).sort((a, b) => a - b), half = waits[Math.floor(waits.length / 2)];
       return [
         [J(got.map((g) => g[0])) === J(want), `H. ${name}: typed, each word sounds its own note once, and each as it should`, J([got.map((g) => g[0]).join(" "), want.join(" ")])],
         [early === 0, `H. ${name}: a wrong key sounds nothing`, String(early)],

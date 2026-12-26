@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1032: one strong drumbeat (2026-12-26)
+
+- The fourth unit of Music, Beat and measure, for age 11 and up (art/stories/beat.mjs, art/subjects/music-beat.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-beat.md). A drum sounds at each word beat (`drum` in story/tune.js). The beats are round marks at even distances, and each note stands over the mark on which it begins. The bars of the tune, and where its three staffs break, are worked out from the lengths of its notes. How a staff is drawn is in art/stories/music-staff.mjs, which two units share.
+
+## Release 1031: one red note climbs a staff (2026-12-26)
+
+- The third unit of Music, Notes on the staff, for age 11 and up (art/stories/staff.mjs, art/subjects/music-staff.mjs). Twelve lines, six terms, and six questions, from two old books, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-staff.md). One red note climbs from the line that the clef marks, and then its shape changes. Every note in the drawing says which tone it stands for, and the gate holds its height to the letter and the letter to the pitch that the word sounds. The staff opens without a clef, and the clef is put there first.
+
 ## Release 1030: a finger on the string (2026-12-26)
 
 - The second unit of Music, High and low, for age 11 and up (art/stories/high.mjs, art/subjects/music-high.mjs). Twelve lines, six terms, and six questions, from one old book and three pages of a public body, read against them by somebody who had not written them, and signed (notes/boards/stories/unit-high.md). A finger makes one string shorter, and eight marks under it stand at their true places, worked out from the table of pitches that the sound uses. A lone letter sounds its own pitch. What the units of Music share, their tune, their colors, and their room, is in art/stories/music-room.mjs.

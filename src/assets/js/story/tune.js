@@ -11,6 +11,7 @@
 
      loud, soft, long, short    the next note of the melody, in that way
      knock                      a noise, and the melody waits
+     drum                       one beat of a drum, and the melody waits
      rest                       nothing, and the melody waits
      G4 (any pitch)             that note, and the melody waits
 
@@ -42,7 +43,7 @@ export function tuneOf(story) {
     l.split(" ").forEach((_, i) => {
       const how = words[`${line}.${i + 1}`] || words[`${line}.*`] || "";
       if (how === "rest") out.push(null);
-      else if (how === "knock") out.push({ how });
+      else if (how === "knock" || how === "drum") out.push({ how });
       else if (isPitch(how)) out.push({ note: how, how: "bare" });
       else out.push({ note: notes[at % notes.length][0], beats: notes[at++ % notes.length][1], how, at: (at - 1) % notes.length });
     });
@@ -97,7 +98,24 @@ export function knock(rate = RATE) {
   return out;
 }
 
-const LEVEL = { "": 0.42, loud: 0.85, soft: 0.16, long: 0.42, short: 0.42, bare: 0.42, knock: 0.6 };
+/* One beat of a drum: a low sound that falls a little as it dies, under the tap of the stick. */
+export function drum(rate = RATE) {
+  const n = Math.round(0.42 * rate), out = new Float32Array(n);
+  let seed = 11, low = 0, turn = 0, most = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / rate;
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    low += 0.3 * ((seed / 0x40000000 - 1) - low);
+    turn += (2 * Math.PI * (118 + 62 * Math.exp(-t / 0.03))) / rate;
+    out[i] = Math.sin(turn) * Math.exp(-t / 0.11) + 0.5 * Math.sin(turn * 1.59) * Math.exp(-t / 0.05) + 0.9 * low * Math.exp(-t / 0.012);
+    most = Math.max(most, Math.abs(out[i]));
+  }
+  for (let i = 0; i < n; i++) out[i] = (out[i] / most) * Math.min(1, i / (0.0012 * rate)) * Math.min(1, (n - i) / (0.04 * rate));
+  return out;
+}
+
+const HITS = { knock, drum };
+const LEVEL = { "": 0.42, loud: 0.85, soft: 0.16, long: 0.42, short: 0.42, bare: 0.42, knock: 0.6, drum: 0.8 };
 const GIVE_WAY = 0.045, SHORT = 0.16;
 
 /* `sounds` is the page's player (games/sounds.js), whose switch, volume and way
@@ -106,7 +124,7 @@ export function createTune(story, sounds) {
   const list = tuneOf(story), made = new Map();
   const wants = [...new Set(list.filter(Boolean).map((x) => x.note || x.how))];
   const buffer = (data) => { const b = new AudioBuffer({ length: data.length, numberOfChannels: 1, sampleRate: RATE }); b.copyToChannel(data, 0); return b; };
-  const make = (id) => { if (!made.has(id)) made.set(id, buffer(id === "knock" ? knock() : pluck(PITCH(id)))); return made.get(id); };
+  const make = (id) => { if (!made.has(id)) made.set(id, buffer(HITS[id] ? HITS[id]() : pluck(PITCH(id)))); return made.get(id); };
   /* One at a time, with room for the page between them. */
   const ready = (async () => { for (const id of wants) { await new Promise((r) => setTimeout(r, 0)); make(id); } })().catch((err) => console.warn("[story] the tune is silent", err));
   let now = null;
