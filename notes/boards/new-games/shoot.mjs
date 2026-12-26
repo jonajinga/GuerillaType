@@ -19,7 +19,7 @@ async function one(name, [page, secs], [tag, w, h, theme]) {
   if (page) {
     await p.goto(`${B}/trials/new-games/${page}.html?pace=60&sound=off`, { waitUntil: "load" }); await p.waitForTimeout(500); await p.click("#go");
     const t0 = Date.now(); let seed = name.length * 97 + w; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-    while (Date.now() - t0 < secs * 1000) { const c = await p.evaluate(() => (window.__demo.state === "play" ? window.__demo.next()[0] || "" : "")); if (c) await p.keyboard.type(c); await p.waitForTimeout(40 * (0.75 + rnd() * 0.5)); }
+    while (Date.now() - t0 < secs * 1000) { const c = await p.evaluate(() => (window.__demo.state === "play" ? window.__demo.next()[0] || "" : "")); if (c) await p.keyboard.type(c); await p.waitForTimeout(190 * (0.75 + rnd() * 0.5)); }
   } else { await p.goto(`${B}/boards/new-games/still.html?g=${name}`, { waitUntil: "load" }); await p.waitForTimeout(900); }
   await p.evaluate(() => { const s = document.getElementById("snd"); if (s) s.textContent = "Sound on"; });
   if (tag === "key") await (await p.$(".stagebox")).screenshot({ path: `${OUT}${name}-key.jpg`, type: "jpeg", quality: 78 });

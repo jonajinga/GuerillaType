@@ -33,7 +33,8 @@ document.head.append(css);
 /* The clock of a return. LONG is the whole time; HARD and QUICK are what a
    strong return takes off it, and SLIP what a wrong key gives back. HEAT is
    taken off for each return in a rally, so that a rally between two steady
-   typists comes to an end. Words stop growing at 14 letters and shrinking
+   typists comes to an end. Whoever loses two points or more in a row is
+   served with a little longer. Words stop growing at 14 letters and shrinking
    at 4, so span() keeps the time in step with the word at 15 wpm and at
    150: at 25 to 70 wpm it is the time itself. */
 const LONG = 3.4, HARD = 0.6, QUICK = 0.25, SLIP = 0.2, LEAST = 2.3, MOST = 3.6, HEAT = 0.36, NAMES = ["You", "Thistle"], TO = 5;
@@ -49,7 +50,7 @@ function make(n, no) { if (n <= 10) return pick(n, no); const a = Math.ceil((n -
 
 function fresh() {
   clearTimeout(endTimer); if (S && S.stop) S.stop(); R = rng((Math.random() * 1e9) | 0); const P = ui.pace();
-  S = { P, score: [0, 0], turn: 0, ph: "ready", t: 0, f: 0, dur: 1.1, from: null, hard: false, A: LONG, rally: 0, words: null, sel: -1, typed: 0, wrong: 0, bad: false, done: false, clock: 0, T: 1, them: typist({ wpm: P, slip: 0.03, seed: (R() * 1e6) | 0 }), plan: null, safe: 0, hards: 0, keys: 0, miss: 0, ink: 0, inkT: 0, t0: 0, swing: [9, 9], rings: [], drop: null, trail: [], last: -1, now: performance.now(), stop: sound.ground(98, 1.5, 0.03) };
+  S = { P, score: [0, 0], streak: 0, lastWon: -1, turn: 0, ph: "ready", t: 0, f: 0, dur: 1.1, from: null, hard: false, A: LONG, rally: 0, words: null, sel: -1, typed: 0, wrong: 0, bad: false, done: false, clock: 0, T: 1, them: typist({ wpm: P, slip: 0.03, seed: (R() * 1e6) | 0 }), plan: null, safe: 0, hards: 0, keys: 0, miss: 0, ink: 0, inkT: 0, t0: 0, swing: [9, 9], rings: [], drop: null, trail: [], last: -1, now: performance.now(), stop: sound.ground(98, 1.5, 0.03) };
   hook.state = "play"; hook.info = S; draw();
 }
 const left = () => S.A - HEAT * S.rally;
@@ -103,7 +104,7 @@ function tick(dt, p) {
   if (S.ph === "drop") {
     if (S.drop.t > 0.28 && !S.drop.wet) { S.drop.wet = true; sound.noise({ dur: 0.5, f: 520, q: 0.6, gain: 0.09, type: "lowpass", sweep: 0.35 }); const up = S.drop.won === 0; sound.tone(sound.step(up ? 5 : 3, 220), { dur: 0.3, gain: 0.06, at: 0.18 }); sound.tone(sound.step(up ? 8 : 0, 220), { dur: 0.5, gain: 0.06, at: 0.34 }); }
     if (S.drop.t > 1.1 && Math.max(...S.score) >= TO) return finish();
-    if (S.drop.t > 1.9) { const won = S.drop.won; S.drop = null; S.ph = "serve"; S.A = LONG; S.rally = 0; S.last = won; S.turn = won; send(won, false, serveAt(p, won), p); }
+    if (S.drop.t > 1.9) { const won = S.drop.won; S.drop = null; S.ph = "serve"; S.A = LONG + 0.3 * Math.min(3, S.streak - 1); S.rally = 0; S.last = won; S.turn = won; send(won, false, serveAt(p, won), p); }
     return;
   }
   S.f = Math.min(1, S.f + dt / S.dur);
@@ -115,7 +116,7 @@ function tick(dt, p) {
   }
   if (S.done) { if (S.f >= 1) strike(p); return; }
   if (S.clock >= S.T) {
-    const b = ballAt(p), won = 1 - S.turn; S.score[won]++; S.ph = "drop"; S.drop = { t: 0, x: b.x / p.w, y: b.y / p.h, won, wet: false, word: S.sel >= 0 ? S.words[S.sel] : "" }; S.words = null; S.sel = -1; ui.say(won ? "Thistle has the point." : "Your point."); draw();
+    const b = ballAt(p), won = 1 - S.turn; S.score[won]++; S.streak = S.lastWon === won ? S.streak + 1 : 1; S.lastWon = won; S.ph = "drop"; S.drop = { t: 0, x: b.x / p.w, y: b.y / p.h, won, wet: false, word: S.sel >= 0 ? S.words[S.sel] : "" }; S.words = null; S.sel = -1; ui.say(won ? "Thistle has the point." : "Your point."); draw();
   }
 }
 function finish() {
@@ -123,7 +124,7 @@ function finish() {
   [0, 2, 4, 5].forEach((s, i) => sound.tone(sound.step(s, 196), { dur: 1.3, gain: 0.05, at: i * 0.08 }));
   const [a, b] = S.score, wpm = S.inkT ? Math.round((S.ink / 5) / (S.inkT / 60000)) : 0, acc = S.keys ? Math.round((100 * (S.keys - S.miss)) / S.keys) : 100;
   draw(); ui.line.innerHTML = "";
-  endTimer = setTimeout(() => ui.finish(`<p class="big">${a > b ? `You win, ${a} to ${b}` : `Thistle wins, ${b} to ${a}`}</p><p>Your returns: ${S.safe} safe, ${S.hards} hard. ${wpm} wpm on the words you typed, ${acc}% right.</p><p class="small">Thistle is a pacer, run by the page.</p>`), still() ? 0 : 500);
+  endTimer = setTimeout(() => ui.finish(`<p class="big">${a > b ? `You win, ${a}&nbsp;to&nbsp;${b}` : `Thistle wins, ${b}&nbsp;to&nbsp;${a}`}</p><p>Your returns: ${S.safe} safe, ${S.hards} hard. ${wpm} wpm on the words you typed, ${acc}% right.</p><p class="small">Thistle is a pacer, run by the page.</p>`), still() ? 0 : 500);
 }
 function draw() {
   ui.hud.textContent = `You ${S.score[0]}, Thistle ${S.score[1]}`;
@@ -147,7 +148,7 @@ const poly = (c, k, pts) => { c.fillStyle = k; c.beginPath(); pts.forEach(([x, y
 
 function places(w, h) {
   const n = w / h < 1.1, z = n ? clamp(Math.floor((w / 2 - 34) / 8.7), 13, 17) : clamp(Math.round(h * 0.037), 15, 22), pw = z * 0.61 * 14 + 14;
-  const p = { w, h, n, wl: h * 0.43, deck: h * 0.795, s: h * (n ? 0.285 : 0.37), px: w * (n ? 0.165 : 0.128), hx: w * (n ? 0.335 : 0.265), end: w * (n ? 0.285 : 0.225), top: h * (n ? 0.35 : 0.33), wet: h * 0.865, peak: h * (n ? 0.25 : 0.11), flat: h * (n ? 0.3 : 0.25), z, r: h * 0.0215 };
+  const p = { w, h, n, wl: h * 0.43, deck: h * 0.795, s: h * (n ? 0.285 : 0.37), px: w * (n ? 0.165 : 0.128), hx: w * (n ? 0.335 : 0.265), end: w * (n ? 0.285 : 0.225), top: h * (n ? 0.35 : 0.33), wet: h * 0.865, peak: h * (n ? 0.285 : 0.11), flat: h * (n ? 0.32 : 0.25), z, r: h * 0.0215 };
   p.lx = Math.max(p.px, pw / 2 + 10); p.y1 = z * 0.9 + 14; p.y2 = p.y1 + z * 1.75 + 9; p.bar = p.y2 + z * 0.9 + 13; p.bw = pw * 0.86;
   p.sun = n ? { x: w * 0.5, y: h * 0.3, r: h * 0.036 } : { x: w * 0.575, y: h * 0.292, r: h * 0.05 }; p.moon = n ? { x: w * 0.5, y: h * 0.085, r: h * 0.03 } : { x: w * 0.6, y: h * 0.13, r: h * 0.042 };
   return p;

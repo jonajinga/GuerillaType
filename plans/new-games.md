@@ -4,7 +4,7 @@ The owner, December 26, 2026: "I'd like a fable agent to come up with new games 
 
 So the owner decides everything here: which ideas go on, which demo is right, and what is built. This plan recommends, with reasons, and waits. Nothing in it is built into the site. The boards and their sources are in `notes/boards/new-games/`, the demos in `notes/trials/new-games/`, and both are shown on private pages. It stays out of the build.
 
-**State:** stage 1 is written and read. Stages 2 and 3 are told below as they are done.
+**State:** the three stages are done: the ideas and their reading (sections 2 and 3), the boards (section 6), and six trials that can be played (section 7). It waits for the owner, with the questions of section 8.
 
 Already planned elsewhere, and so not proposed here as new: friends' games of Keep the Fire, Fireworks, Skyline Guard, and All Hands; a golf match; sketches for two of Star Shooter, Punctuation Storm, and Catch the Word; Ciphers for two (`plans/games-together.md`); and pacers and crew (`plans/good-company.md`). Where an idea below improves on one of those, it says so.
 
@@ -236,7 +236,7 @@ Each is given as mended by the readers.
 
 ## 6. The boards
 
-One private page, best first, in both themes: ADDRESS-BOARDS. Its source is `notes/boards/new-games/`: `build.mjs` makes the page, `shoot.mjs` takes its pictures, `still.js` shows a game that has no trial as it would stand in play, and the `paint-*.js` files are the painted scenes.
+One private page, best first, in both themes: https://claude.ai/artifact/NotgAFqkArWiHik8KnYhtR. Its source is `notes/boards/new-games/`: `build.mjs` makes the page, `shoot.mjs` takes its pictures, `still.js` shows a game that has no trial as it would stand in play, and the `paint-*.js` files are the painted scenes.
 
 Each board has a painted key picture, the screen in play at 1440 and at 390 in the light theme and the dark, what a round is, and how it ends. For a new way to play a game we have, the picture is that game's own stage, photographed in play, with the new play drawn on it: the stage is painted already, and that is the point of a variation. Those four and the three painted stills (Which Way, The Copy House, and Two to a Bench) do not play.
 
@@ -248,6 +248,8 @@ Six playable pages, in `notes/trials/new-games/`, each of four files: its own pa
 
 Whoever the page plays says so: "a pacer, run by the page" or "the crew, run by the page". The names Moss, Thistle, and Pebble are the cast's own (`plans/good-company.md`).
 
+The trials' private pages: Eyes Ahead, https://claude.ai/artifact/9Hec8T14RDwVXrPfVSXH2i; By Heart, https://claude.ai/artifact/J3L6ZWmw1ULfFLTZUfY1EY; Fair Copy, https://claude.ai/artifact/DMWeaRqhxQwMVv6hECZawX; Field by Field, https://claude.ai/artifact/69Wy7771c2RmVepr8zitJ5; Eight Oars, https://claude.ai/artifact/9wTo54g7JC1iSvBvzauxiH; Back and Forth, https://claude.ai/artifact/TEsp3ffbm2ujkNjaRpBx6N. The boards' page links to each.
+
 | Trial | For | A round | What the stand-ins are |
 | --- | --- | --- | --- |
 | Eyes Ahead | One | A drive of 56 words. After five clean words the light begins a word farther ahead, up to three; a slip lights the word again, and two slips in five words bring the light a word nearer. | A pacer's car at the player's pace. |
@@ -255,7 +257,7 @@ Whoever the page plays says so: "a pacer, run by the page" or "the crew, run by 
 | Fair Copy | One | A page of four, six, or eight lines by pace, with one or two flawed words a line, of four kinds: a letter doubled, two turned about, one dropped, and a wrong word of the same sound. The right word shows as soon as a flawed word is done. | None. |
 | Field by Field | Two to four | Two minutes on a map of 35 fields. Words are sized to each player's pace. A field just taken is fenced for six seconds; a home corner cannot be taken. | Three pacers at 0.8, 1, and 1.15 of the player's pace. |
 | Eight Oars | Two to eight | About forty strokes, in pieces of ten. A stroke is 3.2 seconds, or 2.6 on a call of push. Each rower's word takes about half a stroke at that rower's pace: three letters at 25 wpm, eight at 60, two words at 110. | Three of the crew, at 25, 60, and 110 wpm, and the other boat. |
-| Back and Forth | Two | First to five. Each return offers a safe word and a hard one, sized to the pace of the one who must type. | One pacer at the player's pace. |
+| Back and Forth | Two | First to five. Each return offers a safe word and a hard one, sized to the pace of the one who must type. The hard word leaves the other less time, and each return in a rally leaves a little less. | One pacer at the player's pace, who begins sooner when behind and later when ahead. |
 
 ### How they were tried
 
@@ -270,3 +272,31 @@ What that shows: each round ends, scores, and fits; nothing is cut off; each pla
 - **No room, no friends, no proof.** The games of several run in one browser against the page.
 - **The gorilla is a stand-in,** drawn for each trial, not the person's own character.
 - **The words are few.** Fair Copy has 24 lines and By Heart three sets of messages: enough for a few rounds, not for a week.
+
+### What the script found, trial by trial
+
+- **Eyes Ahead.** At 25, 60, and 120 wpm the light reached three words ahead and 37 to 46 of 56 words were typed in the dark. That says only that the rule works: a script knows the words. Whether reading ahead is a thrill or a strain is the whole question, and only hands answer it.
+- **By Heart.** Eight lines took 47 to 154 seconds. The script never needed a look, so the price of a look, three words, is untried.
+- **Fair Copy.** A page took 43 to 91 seconds. The script, which makes one slip in thirty, mended 4 of 6 to 11 of 13. The 24 lines last three to six pages.
+- **Field by Field.** The scripted player, who never stops to look, won 16, 18, and 25 of 40 rounds at 25, 60, and 120 wpm; given half a second to look before each word, 12, 14, and 7. So a quick player who must think loses more, which is as it should be. At 120 wpm it turns into a scramble, and a fenced border sometimes leaves no word for a moment.
+- **Eight Oars.** A course took about two and a half minutes at every pace, and the result was a hand to a length either way. A rower at 25 wpm landed 44 of 44 strokes, as one at 120 did: the sizing is fair. All four oars landed together in a little over half the strokes.
+- **Back and Forth.** A game took 73 to 129 seconds, and the script won most and lost some, 5 to 0 at one end and 3 to 5 at the other. The first rules let the script win nearly always; the helper who built it changed four things to make a contest, named in the table above and in the file's head. Its balance wants a person most of all.
+
+## 8. Questions for the owner
+
+Each has a reason and the choice I recommend. None is settled.
+
+1. **Will you play the six trials, each twice, and say which feel right?** A script has shown that they work and are fair. It cannot show that they are good. I recommend playing Eyes Ahead and By Heart first: they are the two that both readers ranked highest, and each stands or falls on a feeling a board cannot show.
+2. **Which go on to be built?** I recommend Eyes Ahead first. It is a new way to play in a stage already painted, it asks for a skill no game of ours asks for, and it needs no service. Then By Heart and Fair Copy, each a new game for one that needs words more than code. Of the games for several, I recommend Field by Field first, once the base for games together is in: it has the most real decision, and nobody in it is idle or a burden.
+3. **Shall Eight Oars go on at all?** Both readers doubted the lesson of rhythm, and it survives for the company. In the trial a rower works for two seconds and rests for one. If that rest feels like waiting when you play it, I recommend dropping it, and keeping its one sound idea, words sized so that every pace has a full part, for the other games of several.
+4. **Fair Copy shows wrong spellings on purpose. Is that acceptable, and in a child's place?** One reader feared a wrong spelling may stick with a learner. The trial shows the right word at once, every time. I recommend yes for everyone, with the flawed words drawn only from a list read by a person, and a child's place given the easier kinds only: a doubled letter and a dropped one, not the words of the same sound.
+5. **Which boards without a trial should get one next?** I recommend Pairs and Your Shadow. Each is a new way to play in a painted stage, and Your Shadow is the only idea here that is made from the player's own typing. The Copy House is the one thing shared by everyone; it needs accounts, a rule for a passage left unfinished, and a decision on whose picture stands by a passage, so I recommend planning it after the friends' games and not before.
+6. **Do you want a second, smaller round on what the list missed?** The readers named kinds of practice that no game here serves: Shift and capitals in plain prose, quick recovery from a slip, a game where going too fast is the only fault, and a duel by turns over a day. I recommend yes, as ten ideas and three boards, after you have chosen among these.
+
+## 9. Not verified
+
+- No person has played a trial, on a keyboard or on a phone, and nobody has listened to one. The sounds were run muted.
+- No screen reader was tried. By Heart, Which Way, The Week, and The Copy House are the ones most likely to work with one; Field by Field and Eyes Ahead the least, without a form of their own.
+- Frames were not measured to the site's standard. On a processor slowed four times, a helper counted about 21 frames a second in Eyes Ahead and 27 in Eight Oars. A built game would paint its still ground once, as the site's stages do.
+- The readers' claims about learning, and mine, are from general knowledge. No study was read for this plan, in whole or in summary.
+- The boards of the four new ways to play are drawn on photographs of today's stages; none of them plays.
