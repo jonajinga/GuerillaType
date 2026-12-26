@@ -433,6 +433,7 @@ Standing, with a gate each:
 **And two units more (December 23, 2026).** Decided by the coordinating session in the owner's place: only the measured figures. Subjects (/courses/) lists Making proteins and DNA and genes after The cell, a title and an age apiece: 64 words at 390 and 100 at 1440, 66 and 109 with accounts, and 13 controls in the first screen at both sizes, from 11.
 
 - `/authors/?a=charles-dickens`, 9 wrapped titles at 390, from 8 (December 24, 2026, decided in the owner's place): one more book, whose title takes two lines, and a title is never cut.
+- `/authors/?a=charles-dickens`, 10 wrapped titles at 390, from 9, and one title said twice, from none (December 26, 2026, decided by the coordinating session in the owner's place): _Pictures from Italy_ has no picture, so its plain cover carries its title beside the row's own. And `/library/page/1/`, 18 controls in the first screen of a phone, from 17, since another book now stands there; its pager no longer grows with the library.
 
 **/courses/unit/ (releases 841 to 843).** The age a unit is for moved from the Subjects page, which lost 32 words, to the unit's own first page, which gained four: 48 and 84 words, 50 and 93 with accounts, the camp footer's six among them. The coordinating session allowed it in the owner's place (December 24, 2026).
 

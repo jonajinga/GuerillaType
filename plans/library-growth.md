@@ -196,9 +196,9 @@ Asked for by the coordinating session before anything is built. Measured on a bu
 
 ## The language a book was translated from (December 26, 2026)
 
-`/library/translated/` lists 427 books. The words that name each one's language stand beside it in `src/_data/bookLanguages.json`, with where they were found. These 35 translations are left off, so that nobody seeks them twice. Each stays in the library as before, and joins the list when a source is found: a scan of its title page, or a library's record of this very translation. What is known of the author does not count.
+`/library/translated/` lists 427 books. The words that name each one's language stand beside it in `src/_data/bookLanguages.json`, with where they were found. These 39 translations are left off (35 when the page opened, and four of the eleventh batch), so that nobody seeks them twice. Each stays in the library as before, and joins the list when a source is found: a scan of its title page, or a library's record of this very translation. What is known of the author does not count.
 
-**For 29, nothing says it.** Two readers searched the whole text of each, and its catalog record holds no line that names a language with the word Translations.
+**For 33, nothing says it.** Two readers searched the whole text of each, and its catalog record holds no line that names a language with the word Translations.
 
 - _Camille_, Alexandre Dumas fils (`camille`, Project Gutenberg 1608)
 - _Carmen_, Prosper Mérimée (`carmen`, Project Gutenberg 2465)
@@ -229,6 +229,10 @@ Asked for by the coordinating session before anything is built. Measured on a bu
 - _The Princess of Clèves_, Madame de La Fayette (`the-princess-of-cleves`, Project Gutenberg 467)
 - _The Yoga Sutras of Patanjali_, Patanjali (`the-yoga-sutras-of-patanjali`, Project Gutenberg 2526)
 - _Undine_, Friedrich de la Motte Fouqué (`undine`, Project Gutenberg 2825)
+- _Astronomy for Amateurs_, Camille Flammarion (`astronomy-for-amateurs`, Project Gutenberg 25267)
+- _The Mason-Bees_, Jean-Henri Fabre (`the-mason-bees`, Project Gutenberg 2884)
+- _The Life of the Fly_, Jean-Henri Fabre (`the-life-of-the-fly`, Project Gutenberg 3422)
+- _Social Life in the Insect World_, Jean-Henri Fabre (`social-life-in-the-insect-world`, Project Gutenberg 18350)
 
 **For six, the source leaves it open, or there is no translation.**
 

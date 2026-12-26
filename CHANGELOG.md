@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1063: 52 more books, chosen for the thinnest kinds (2026-12-26)
+
+- The eleventh batch, chosen as the coordinating session asked, for the kinds that the page of kinds showed to be thin: 10 of science, 5 of fables, 20 of essays, 9 of travel, 6 of ghosts, and 2 of fantasy.
+- Every book holds every word it was given (0 missing, 0 extra). Two second readers (coding agents, not people) read samples of all, one checked the descriptions and years against the texts, and one the notes on 17 authors. What they found was mended. The books were not read whole.
+- 47 books the library had already now stand under the kind a person would look for them in. Their editions have no tag for science, essays, or fables, and call a book only Nonfiction, Memoir, or Spirituality, so _The Voyage of the Beagle_ stood under Nonfiction, _The Castle of Otranto_ under Fiction, and _Siddhartha_ under Philosophy (`src/_data/bookMeta.js`). A tag of Science, Essays, or Fables on a book from Project Gutenberg now gives it that kind (`scripts/lib/book-facts.mjs`).
+- Left out: _Carmilla_, which is in the library's _Short Fiction_ of Le Fanu; Huxley's _Man's Place in Nature_, of which the file holds one essay of three; and Lowell on Mars, Galileo, and Tyndall on glaciers, which lean on their figures. The appendix and the word list at the end of Mungo Park's _Travels_, the first by another hand, are not in our copy.
+
 ## Release 1062: the language a book was translated from (2026-12-26)
 
 - A fifth way into the library: Translated from (`/library/translated/`), 31 languages with the count of each, and a filter of the same name. Each opens the list in place (`/library/?translated=french`), so the way in adds one page, not one for each language.
