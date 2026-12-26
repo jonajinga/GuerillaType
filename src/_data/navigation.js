@@ -325,6 +325,9 @@ const sections = [
           { label: "Daily 50 words", href: "/practice/?ranked=daily", unranked: "/practice/?mode=words&words=50&lang=en-1k&daily=daily" },
           { label: "Weekly challenge", href: "/practice/?ranked=weekly", signedIn: true },
           { label: "Weekly hour", href: "/weekly-hour/" },
+          /* This week's rival, for someone signed in. It keeps every place
+             of the header two presses away on a phone (check-menu-coverage, H). */
+          { label: "Your rival", href: "/you/rival/", signedIn: true },
         ],
       },
       more: [{ label: "Leaderboards", href: "/leaderboards/", icon: "list-ordered" }],

@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: Compete, a handful of links (2026-12-26)
+
+- `plans/competing.md`, release 3, its second part. Compete's page held 22 links, and nothing on it said what was on.
+- The page is now Play; Race, the quiet row under it; the sign-in line for a visitor; On now, with the Daily, the Weekly challenge and Your rival for someone signed in, and the weekly hour, each row with the time it has left in the boards' own words (`lb/compete-values.js`); Leaderboards, with the best place signed in; and Everything in Compete, which holds every other link. Seven links signed out. Signed in, the standing card of the release before is over them.
+- Its data is `navigation.js`, `front`, and its template `partials/compete/front.njk`, in the menu's own classes. The header's panel is the whole menu, as it was. The rows of On now are words alone: a run's address has no icon of its own in the family.
+- Nothing a person could do there is lost. The ranked choices by time and by words are in the header's panel, on Everything in Compete, and behind Play, which brings the kind last typed. Duels, Weekly leagues, the three named boards, and the games are in the panel and on Everything in Compete. An old link to a group of the page (`#ranked`, `#leaderboards`, `#duels`, `#week`, `#games`) lands on that group of Everything in Compete.
+- Gates changed with what they pin: `menu-coverage` (Compete's own list; its page is short, as Learn's is), `signin-button`, `leagues`, `rival`, `play`.
+
 ## Release tba: your standing, first on Compete (2026-12-25)
 
 - `plans/competing.md`, release 3, its first part. The rating read at a glance on its own page and nowhere on Compete, and no page showed how it moved.

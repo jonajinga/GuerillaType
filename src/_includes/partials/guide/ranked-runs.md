@@ -12,7 +12,7 @@ The Compete menu in the header has one row for the ranked runs, which opens this
 
 ### Play
 
-The Compete menu opens with **[Play](/practice/?ranked=quote-medium)**. One press starts a ranked run of the kind you last typed ranked, a medium quote at first. The Daily, the Weekly challenge, and the Text of the year are not remembered, since each is one text. When you are not signed in, Play starts a medium quote unranked. The `P` key does the same from any page with no test on it, and from a results card.
+Compete's page opens with **[Play](/practice/?ranked=quote-medium)**. One press starts a ranked run of the kind you last typed ranked, a medium quote at first. The Daily, the Weekly challenge, and the Text of the year are not remembered, since each is one text. When you are not signed in, Play starts a medium quote unranked. The `P` key does the same from any page with no test on it, and from a results card.
 
 ### More ways onto a board
 

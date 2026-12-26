@@ -99,6 +99,11 @@ eleventyComputed:
   {%- if section.id == "compete" %}
   {%- import "partials/compete/front.njk" as cf with context %}
 {{ cf.front(section, page.url) }}
+  {#- The groups this page once held are groups of Everything in Compete
+      now, under the same ids: an old link to one of them lands there. -#}
+  <script>{% minscript %}
+(function () { var h = (location.hash || "").slice(1); if (/^(ranked|leaderboards|duels|week|games)$/.test(h)) location.replace("/menu/compete/all/#" + h); })();
+  {% endminscript %}</script>
   {%- elif section.id != "you" %}
   {%- import "partials/nav/menu-contents.njk" as mc with context %}
 {{ mc.contents(section, "page", page.url) }}
