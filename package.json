@@ -279,6 +279,7 @@
     "games-more": "node scripts/check-games-more.mjs",
     "together": "node scripts/check-together.mjs",
     "rooms": "node scripts/check-rooms.mjs",
+    "competition": "node scripts/check-competition.mjs",
     "games-frames": "node scripts/check-games-frames.mjs",
     "games-sharp": "node scripts/check-games-sharp.mjs",
     "css-split": "node scripts/check-css-split.mjs",

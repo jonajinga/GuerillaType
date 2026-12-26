@@ -129,6 +129,21 @@ describe("a competition", () => {
     expect((await page(made.code, a.h)).me.typed).toBe(2);
   });
 
+  it("lets a person leave: the row and its score go, and joining again starts from nothing", async () => {
+    const a = await signIn(), b = await signIn();
+    const made = await make(a.h);
+    await call("POST", "/lb/ticket", b.h, { board: made.texts[0], comp: made.code });
+    expect((await run(b, made.code, made.texts[0], 11)).comp.points).toBeGreaterThan(0);
+    expect((await call("POST", `/comp/${made.code}/leave`, { Origin: "https://guerillatype.com" }, {})).status).toBe(401);
+    expect(await (await call("POST", `/comp/${made.code}/leave`, b.h, {})).json<any>()).toEqual({ left: true });
+    expect(await (await call("POST", `/comp/${made.code}/leave`, b.h, {})).json<any>()).toEqual({ left: false });
+    const seen = await page(made.code, b.h);
+    expect(seen.me).toBeNull();
+    expect(seen.rows.map((r: any) => r.handle)).toEqual([a.u.handle]);
+    const back = await (await call("POST", "/lb/ticket", b.h, { board: made.texts[0], comp: made.code })).json<any>();
+    expect(back.comp.best).toEqual({});
+  });
+
   it("goes with its maker's account, standings and code and all", async () => {
     const a = await signIn(), b = await signIn();
     const made = await make(a.h);

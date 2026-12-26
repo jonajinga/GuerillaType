@@ -748,6 +748,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   }
   // A competition, made in one press. See src/comp/competitions.ts.
   if (m === "POST" && pathname === "/comp") return competitions.make(request, env, ctx);
+  if (m === "POST" && /^\/comp\/[^/]+\/leave$/.test(pathname)) return competitions.leave(request, env, ctx, decodeURIComponent(pathname.split("/")[2]!));
   // What a code is, for the page behind /d/<code>. See src/live/codes.ts.
   if (pathname.startsWith("/codes/")) {
     const codesResponse = await codes.route(request, env, ctx, pathname);

@@ -56,6 +56,7 @@ import { boardSpec, isQuoteBoard, boardPlainLetters, windowOf, periodOf, rankedT
 import { watchUrl, boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, ruleNote, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { kindOf } from "../engine/rating.js";
+import { normalizeInvite } from "../social/invites.js";
 import { uncounted } from "../engine/paid.js";
 import { verifiedMark } from "../lb/verified.js";
 import { rememberOwn } from "../lb/percentile.js";
@@ -131,7 +132,20 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
   /* The weekly hour (release 63; lb/hour.js): its other run is the same
      text unranked, and its board is its own page. */
   const ordinaryLabel = spec.hour ? "Type it unranked" : "Ordinary test";
-  const boardLink = spec.hour ? "/weekly-hour/" : `/leaderboards/?board=${encodeURIComponent(board)}`;
+  /* A run in a competition (plans/competing.md, release 5): a quote's own
+     board, asked for with the competition's code in the address. Its
+     ticket puts the person in and says which texts are typed; See the
+     board leads to the competition, and the card's first action to the
+     next text not typed yet. */
+  const comp = (() => { try { return (isQuoteBoard(board) && normalizeInvite(new URLSearchParams(location.search).get("comp"))) || ""; } catch { return ""; } })();
+  const compPage = comp ? `/d/${encodeURIComponent(comp)}` : "";
+  const nextInComp = () => {
+    const c = ticket && ticket.comp;
+    if (!c || !Array.isArray(c.texts)) return "";
+    const id = c.texts.find((t) => t !== board && !(c.best && Number(c.best[t]) > 0));
+    return id ? `/practice/?ranked=${encodeURIComponent(id)}&comp=${encodeURIComponent(comp)}` : "";
+  };
+  const boardLink = spec.hour ? "/weekly-hour/" : compPage || `/leaderboards/?board=${encodeURIComponent(board)}`;
 
   let ticket = null;        // the response of POST /lb/ticket for the run on screen
   let text = "";            // rankedText(board, ticket.seed)
@@ -267,7 +281,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       }
       try {
         const lb = await loadApi();
-        const t = await lb.getTicket(board);
+        const t = await lb.getTicket(board, comp);
         if (!t || t.board !== board) throw new Error("The server answered for another board.");
         ticket = t;
         /* The ticket says whether the run will be posted; an older
@@ -545,6 +559,16 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
       next.textContent = "Next run";
       nextBtn.setAttribute("aria-label", "Next run, a new ranked run");
       nextBtn.dataset.tip = "A new ranked run, on a new text from the server.";
+    }
+    /* In a competition the first action is the next text not typed yet;
+       with every text typed it stays, and types this one again. */
+    const onward = !quiet && nextInComp();
+    if (onward && nextBtn && next) {
+      next.textContent = "Next text";
+      nextBtn.setAttribute("aria-label", "Next text");
+      delete nextBtn.dataset.tip;
+      nextBtn.removeAttribute("onclick");
+      nextBtn.addEventListener("click", () => { location.assign(onward); });
     }
     if (!check || !check.ok || ticket.posting === false) return;
     const say = (o) => {

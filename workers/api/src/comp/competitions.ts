@@ -17,6 +17,7 @@ import type { Env } from "../env.js";
    /d/<code> that a race has, since a code is one thing (live/codes.ts).
 
      POST /comp -> { code, name, texts, endsAt }
+     POST /comp/<code>/leave -> { left }
      GET /codes/<code> -> { kind: "competition", name, maker, endsAt, open,
                             texts, people, rows, me }   (KINDS, below)
 
@@ -97,6 +98,18 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
     }
   }
   throw new HttpError(503, "busy", "A competition could not be made just now. Try again.");
+}
+
+/* POST /comp/<code>/leave -> { left }: the person's row goes, and their
+   score with it. Their runs stay on the quotes' own boards, as any run
+   does. The maker may leave too; the competition stays for the others. */
+export async function leave(request: Request, env: Env, ctx: ExecutionContext, raw: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const code = normalizeInvite(raw);
+  const r = code ? await env.DB.prepare(`DELETE FROM competition_scores WHERE code = ? AND user_id = ?`).bind(code, user.id).run() : null;
+  return json({ left: !!(r && r.meta.changes) }, request, env, { headers: NO_STORE });
 }
 
 /* A ticket asked for with a competition's code (lb/routes.ts): the

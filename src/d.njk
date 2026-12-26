@@ -100,7 +100,7 @@
       <p class="page-title__lede" id="od-from" hidden></p>
     </header>
     <div class="invite" id="od-share" hidden>
-      <div class="invite__qr" id="od-qr" role="img" aria-label="A QR code of the duel's link"></div>
+      <div class="invite__qr" id="od-qr" role="img" aria-label="A QR code of the link"></div>
       <div class="invite__actions">
         <button type="button" class="btn btn--primary" id="od-share-btn">Share the link</button>
         <button type="button" class="btn" id="od-copy">Copy the link</button>
@@ -117,11 +117,16 @@
     {#- Who is in the race (release tba; pages/open-duel-page.js, GET
         /codes/<code>): a row for each seat, above the one button. -#}
     <ul class="glist__rows plist od-who" id="od-who" aria-label="Seats" hidden></ul>
+    {#- A competition's standings (plans/competing.md, release 5;
+        pages/competition-view.js, GET /codes/<code>): a row for each
+        person in it, above the one button. -#}
+    <ol class="glist__rows plist od-comp" id="od-comp" aria-label="Standings" hidden></ol>
     <div class="invite-page__actions">
       <button type="button" class="btn btn--primary" id="od-race-live" hidden>Race live</button>
       <a class="btn btn--primary" id="od-join" data-start-key href="/practice/" hidden>Join the race</a>
       <a class="btn btn--primary" id="od-type" data-start-key href="/practice/" hidden>Type</a>
       <a class="btn" id="od-replay" href="/practice/" hidden>Watch the replay</a>
+      <button type="button" class="btn" id="od-comp-leave" hidden>Leave</button>
     </div>
     <div class="glist" id="od-passed-box" hidden>
       <div class="glist__group"><div class="glist__rows">

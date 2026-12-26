@@ -56,6 +56,13 @@ export function todayText(n) {
   return k === 0 ? "" : `${k.toLocaleString("en-US")} ${k === 1 ? "race" : "races"} today.`;
 }
 
+/* What to say of a code that will not do, or "" for one that will. */
+export function codeProblem(raw) {
+  if (!String(raw == null ? "" : raw).trim()) return "Enter a race's code, such as ABCD-2345, or paste its link.";
+  if (!codeFrom(raw)) return "That is not a race's code. A code is eight letters and numbers, such as ABCD-2345. Check it and try again.";
+  return "";
+}
+
 function setUpCode() {
   const form = $("race-code-form");
   const input = $("race-code");
@@ -63,9 +70,9 @@ function setUpCode() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const raw = input.value;
-    if (!raw.trim()) { status.textContent = "Enter a race's code, such as ABCD-2345, or paste its link."; input.focus(); return; }
+    const problem = codeProblem(raw);
+    if (problem) { status.textContent = problem; input.focus(); return; }
     const code = codeFrom(raw);
-    if (!code) { status.textContent = "That is not a race's code. A code is eight letters and numbers, such as ABCD-2345. Check it and try again."; input.focus(); return; }
     status.textContent = "";
     location.assign(`/d/${encodeURIComponent(code)}`);
   });

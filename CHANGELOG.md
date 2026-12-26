@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a competition in one press (2026-12-26)
+
+- `plans/competing.md`, release 5. Until now a person could race others live or leave a duel open, and could not set a few texts for friends to type over a day.
+- **Make a competition**, under Play on Compete's page, makes one in a press and goes to its page with its link copied: five medium quotes drawn by the service, a day, a name from the lists that name a group (`POST /comp`, `comp/competitions.ts`, migration 0130). Its code is a row of `play_codes`, kind `competition`, so `/d/<code>` and **Have a code?**, now on Compete's page too, find it as they find a race.
+- A text is a quote with a board of its own, so a run in a competition is an ordinary rated run: the ticket is asked for with the code (`POST /lb/ticket { board, comp }`), which puts the person in, and the run that stands adds the rating's own points to their row (`score`). The score is the sum of the best points on each text; a tie goes to whoever was first. Standings are one row a person. A run held for review scores when it is typed again, not when it is cleared.
+- The page behind the link (`pages/competition-view.js`, in the frame of `src/d.njk`): the name, the texts and the time left; the standings, where a row with no run has no place; one black button, Start for the maker, Join, Next text, then Again on the weakest text; the link to share, copy, or scan; and Leave. On the result of a run in it, See the board leads back to the competition and the first action is Next text.
+- Three open at a time for a person. An account is needed to type; guests, the end, and marks are release 6. Settings stay at the defaults in this release.
+- The privacy page says what is kept and shown; the guide's Ranked runs article says how it works.
+- Gates: `competition` (new: made in a press, joined from the link, standings, Leave, in a browser against the local service), `play`, `menu-coverage`, `signin-button`, `calm`. Worker tests: `competitions.test.ts`.
+
 ## Release tba: a race made with no account (2026-12-26)
 
 - The last part of making and joining in one press (plans/racing.md, RC2). Signed out, the Race page has Make a race beside Race now. One press makes a group race of up to eight seats on 25 words, copies its link, and lands in its room, as it does signed in: 1.3 seconds from the press to the room on this machine. The maker has a codename made for that visit, sets Words and Open to watch, and has no Ask friends. A second visitor joins from the page behind the link in one press, and the race starts by itself.
