@@ -52,7 +52,7 @@ async function play(what) {
     /* The same show every time: the page's own chance is from the seed too. */
     Math.random = Fw.mulberry32(seed * 101 + 9);
     const $ = (id) => document.getElementById(id), rand = Fw.mulberry32(seed * 7717); let over = false;
-    const api = { place: mode === "endless" ? "square" : mode, stage: $("stage"), line: $("line"), width: w, height: h, reduced: calm, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
+    const api = { place: mode === "endless" ? "square" : mode, stage: $("stage"), line: $("line"), width: w, height: h, reduced: calm, unit: "wpm", pace: Math.min(130, wpm), rand, hud() {}, say() {}, sound() {}, soundBus: () => null, score: { chord: () => null }, lost() {}, streak() {}, nextKey() {}, hint() {}, end() { over = true; } };
     const frames = []; window.requestAnimationFrame = (f) => frames.push(f);
     const g = await Fw.game.create(api, mode === "endless" ? "endless" : "show"); g.resize(w, h);
     const z = 5, cw = Math.round(w / z), ch = Math.round(h / z), small = Object.assign(document.createElement("canvas"), { width: cw, height: ch }), x = small.getContext("2d", { willReadFrequently: true });
