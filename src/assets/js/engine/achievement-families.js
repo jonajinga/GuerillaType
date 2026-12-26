@@ -159,6 +159,19 @@ LADDERS.forEach((l) => l.ids.forEach((id, i) => LADDER_OF.set(id, { ladder: l, i
 /* The ladder an id is a tier of, and its place in it, or null. */
 export const ladderOfId = (id) => LADDER_OF.get(id) || null;
 
+/* An achievement's badge, from what is already said of it (honors/
+   badge-art.js): its family, and a grade from one to five by where it
+   stands on its ladder, the top tier of every ladder at five. A single,
+   on no ladder, and a thing of a set are grade one, the plain piece.
+   Null for an achievement whose group has no family. */
+export const BADGE_GRADES = 5;
+export function badgeOf(a) {
+  const family = a ? familyOfAchievement(a) : null;
+  if (!family) return null;
+  const at = LADDER_OF.get(a.id);
+  return { family, grade: at ? Math.max(1, Math.ceil((BADGE_GRADES * (at.index + 1)) / at.ladder.ids.length)) : 1 };
+}
+
 /* A short mark for a tier's dot or medal: 70, 500, 25k, 1M. */
 const shortNum = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : n >= 1000 ? `${+(n / 1000).toFixed(1)}k` : String(+n.toFixed(1)));
 export const tierMark = (ladder, id, index) => { const v = tierValue(ladder, id); return v == null ? String(index + 1) : shortNum(v); };

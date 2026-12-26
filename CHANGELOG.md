@@ -2,6 +2,16 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: a badge for every achievement (2026-12-26)
+
+- The plan's item 6 (`plans/avatar-engine.md`, section 3): a badge for every achievement, made from data. The direction, the grades, and where it shows were chosen by the coordinating session in the owner's place from two boards on the owner's page. On a branch from the sets.
+- A badge is a struck piece in the rank's brass (`honors/badge-art.js`). The family gives the shape, the medals' twelve, and the emblem, the family's own icon; the place on its ladder gives a grade from one to five (`engine/achievement-families.js`, `badgeOf`), the last tier of every ladder at five. A single, on no ladder, is grade one. The piece grows with its grade: a plain piece, a raised rim, a row of beads, short rays behind, then finer rays with the beads and a polished field. No pips. Of the 568 achievements, 274 are grade one, 62 two, 69 three, 62 four, and 101 five.
+- What a badge does not say: which achievement of its family and grade it is. Two of one family at one grade are one drawing, and their names tell them apart. A symbol for each of 568 would be 568 drawings.
+- The emblem is dark on the brass, 4.4 to 1 against it and 5.8 to 1 on the polished field; pale, it measured 3.2 and was faint. The rays carry an edge of the lighter brass so that they hold on a dark page. A badge has no ribbon, so it is not a medal, and is brass through, so it is not a rank's insignia.
+- Never under 32 px. Where it shows: once on a ladder's card in Stats, the highest tier earned, at 48; in the check's place on a single's row, at 32, in a row that was 44 px tall already; before each name on the results card, at 32, in the row that already comes in with its motion and is still with motion off; and in the mark's place on a public profile, at the mark's own size. The tiers' dots stay dots, a set's marks stay as they are, and a mark not earned is as it was.
+- The guide's page on achievements draws the five grades in a row, with one name for a screen reader, in place of a sentence for each.
+- The gate `badges` is new (23 checks): every achievement has a badge; the grade is the place on the ladder; each emblem is its icon, word for word, at 3 to 1 or better; nothing a theme could change; and, in a browser, no two grades of one family and no two families at one grade draw alike at 48 or 32 px. The closest two grades, a plain star and a rimmed one, differ in 4.5 percent of the box. The beads were made larger for this: as first drawn, grades two and three of one family differed in 1.6 percent, and the gate said so.
+
 ## Release tba: a way back after a shuffle, and a set keeps the whole look (2026-12-26)
 
 - Release 5 of `plans/avatar-engine.md`, decided by the coordinating session in the owner's place. On a branch from the colors.
