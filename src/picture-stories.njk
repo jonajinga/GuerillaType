@@ -8,14 +8,13 @@ pageSlug: picture-stories
 {#- Picture stories (plans/stories-and-courses.md, P1): the shelf. Each
     story is one link, its cover drawn in the state the story names. A
     check beside a title says it has been finished in this browser. -#}
-{% import "partials/apple.njk" as apple %}
+{% import "partials/apple.njk" as apple %}{% import "partials/drawing.njk" as drawing %}
 <div class="stories-page">
 {{ apple.title("Picture stories", { back: "Learn", backHref: "/menu/learn/", lede: "Type a story, and its picture answers each word.", more: ["Take as long as you like. Nothing counts down, and a wrong key only waits for the right one."], info: { label: "About picture stories", guide: "picture-stories", tip: true } }) }}
-<style>{% for s in pictureStories %}{{ s.css | safe }}{% endfor %}</style>
 <ul class="story-shelf">
   {%- for s in pictureStories %}
   <li><a class="story-cover" href="{{ s.href }}">
-    <span class="story-cover__cover">{{ s.cover | safe }}</span>
+    <span class="story-cover__cover">{{ drawing.small(s.cover) }}</span>
     <span class="story-cover__title">{{ s.title }}</span>
     <span class="story-cover__ages">{{ s.ages }}</span>
     <span class="story-cover__done" data-story-done="{{ s.id }}" hidden>{% inlineSvg "check" %}<span></span></span>
@@ -29,6 +28,7 @@ import { inChildRoom } from "/assets/js/room.js?v={{ cssVersion }}";
 import { readBooks } from "/assets/js/story/book.js?v={{ cssVersion }}";
 import { formOf } from "/assets/js/story/last-run.js?v={{ cssVersion }}";
 import { speedText, speedUnit } from "/assets/js/util/speed-unit.js?v={{ cssVersion }}";
+import { keep } from "/assets/js/story/drawings.js?v={{ cssVersion }}";
 const p = getActive() || {}, done = { ...(p.storiesDone || {}) }, speed = formOf(p.preferences, inChildRoom()) === "speed";
 /* A picture book is the computer's: a check once every word of it is typed. */
 const words = { {%- for s in pictureStories %}"{{ s.id }}":{{ s.words }},{% endfor -%} };
@@ -43,4 +43,5 @@ for (const e of document.querySelectorAll("[data-story-done]")) {
     e.lastElementChild.classList.toggle("visually-hidden", !best);
   }
 }
+keep();
 </script>

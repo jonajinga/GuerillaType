@@ -366,6 +366,14 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
      (check-menu-coverage, J). */
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--space-5);align-items:start}
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > *{grid-column:1 / -1}
+  /* Who you are keeps the width it has without the grid. As a grid's item
+     with its margins on auto the head shrank to what it holds, 288 px
+     where it is 544 px as a block. The grid begins only once the Sign in
+     row, further down the page, has been read in, so when the page came
+     in two pieces the head was painted wide and then narrowed, with its
+     background (check-ribbons, K, found it). At its full width it is one
+     width before the grid and in it, and the same as when signed in. */
+  html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .you-head{width:100%}
   html:not([data-signed-in]) .section-page[data-section-page="you"] > .you-head-signin{grid-column:1;justify-self:end;width:100%;max-width:26rem;margin:0 0 var(--space-4)}
   html:not([data-signed-in]) .section-page[data-section-page="you"]:has(> .you-head-signin) > .ev-find{grid-column:2;justify-self:start;width:100%;margin:0 0 var(--space-4)}
 }
@@ -448,7 +456,7 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
 .cf .cf-make:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
 .cf .cf-make:disabled{opacity:.6;cursor:default}
 .cf-code{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-height:52px;padding:.4rem .9rem}
-html[data-signed-in] .cf-make + .cf-code::before{content:"";position:absolute;top:0;left:.9rem;right:0;height:1px;background:var(--rule-soft)}
+.cf-make + .cf-code::before{content:"";position:absolute;top:0;left:.9rem;right:0;height:1px;background:var(--rule-soft)}
 .cf-code__label{flex:none;font-size:1rem;font-weight:var(--fw-medium);color:var(--fg-0)}
 .cf-code__input{flex:1 1 6rem;min-width:0;min-height:44px;font:inherit;font-size:max(16px,1rem);padding:0 var(--space-3);border:1px solid var(--rule);border-radius:12px;background:var(--bg-0);color:var(--fg-0)}
 .cf-code__input:focus-visible{outline:2px solid var(--ring,var(--focus));outline-offset:2px}

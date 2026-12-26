@@ -5,6 +5,7 @@
    wherever its pointing fingers rest. */
 
 import { fingerForKey, getLayout, keyCellFor, layoutRows } from "../engine/layouts.js";
+import { WORD_LESSONS } from "./words.js";
 
 /* A name longer than this is a long time for somebody of five. */
 export const MOST = 12;
@@ -45,6 +46,8 @@ export function fingerSaid(bucket) {
 export const big = (ch) => ch.toLocaleUpperCase();
 export function asks(step) {
   const K = big(step.ch);
+  /* A key of a word is asked for plainly each time: the word itself is what the voice says. */
+  if (step.word != null) return `Find the ${K}.`;
   if (step.finger) return step.first ? `${step.bump ? `${K} has a small bump. ` : ""}Press ${K} with your ${fingerSaid(step.finger)}.` : `Press ${K}.`;
   return step.lit ? `Find the ${K}.` : `Now find the ${K} by yourself.`;
 }
@@ -80,10 +83,13 @@ export function findSteps(letters) {
   for (let i = 0; i < n; i++) if (!alone.includes(i)) alone.push(i);
   return [...letters.map((ch, at) => ({ ch, at, lit: true })), ...alone.map((at) => ({ ch: letters[at], at, lit: false }))];
 }
-/* The stops of the path, in order: the name, each group of letters in a place of its own, and the two bumps where there is a keyboard to feel them on. */
+/* The stops of the path, in order: play, the name, each group of letters in a place of its own, the words that three keys make, and the two bumps where there is a keyboard to feel them on. */
 export const PLACES = ["meadow", "pond", "orchard", "hill", "brook"];
 export function stops(layout = "qwerty", touch = false) {
-  const out = [{ id: "name", kind: "name" }, ...findGroups(layout).map((letters, i) => ({ id: `find-${letters.join("")}`, kind: "find", letters, place: PLACES[i % PLACES.length] }))];
+  const out = [{ id: "play", kind: "play" }, { id: "name", kind: "name" }, ...findGroups(layout).map((letters, i) => ({ id: `find-${letters.join("")}`, kind: "find", letters, place: PLACES[i % PLACES.length] }))];
+  /* The words are English: they stand where the layout has every one of their letters. */
+  const have = new Set(drawnRows(layout).flatMap((r) => r.keys).filter((k) => k.letter).map((k) => k.ch));
+  for (const l of WORD_LESSONS) if ([...l.words.join("")].every((c) => have.has(c))) out.push({ id: `word-${l.id}`, kind: "word", words: l.words, letters: [...new Set(l.words.join(""))], place: `word-${l.id}` });
   if (!touch) out.push({ id: "bumps", kind: "bumps", letters: bumpSteps(layout).slice(0, 2).map((s) => s.ch) });
   return out;
 }

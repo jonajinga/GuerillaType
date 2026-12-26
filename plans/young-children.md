@@ -233,6 +233,8 @@ Each is whole by itself. The first mends the fault the owner named: what a child
 | Y6. The bridge | Big letters, the bridge, and a child's ending in the ordinary lessons | Stage 7; the ordinary course opens at the first key not yet taught | 2 |
 | Y7. Other languages | The course in a second and a third language | A letter order, a word list read by a reader of that language, and the stories | 1 for each two |
 
+**Where it stands, December 26, 2026.** Y1 is release 1037. Y2 is built on `task/first-keys-play`: Play, and four stops of words (twelve drawings, not forty; more words are more stops, on a second hill). The coordinating session asked that each word be one a child of five knows by its picture alone.
+
 Y1 can ship as soon as the two open choices are made. Nothing in it waits on a later release, and a child who never goes further has still found every letter.
 
 ## Decisions, as first put

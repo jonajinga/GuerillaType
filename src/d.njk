@@ -120,13 +120,14 @@
     {#- A competition's standings (plans/competing.md, release 5;
         pages/competition-view.js, GET /codes/<code>): a row for each
         person in it, above the one button. -#}
-    <ol class="glist__rows plist od-comp" id="od-comp" aria-label="Standings" hidden></ol>
+    <ol class="glist__rows plist od-comp" id="od-comp" aria-label="Leaderboard" hidden></ol>
     <div class="invite-page__actions">
       <button type="button" class="btn btn--primary" id="od-race-live" hidden>Race live</button>
       <a class="btn btn--primary" id="od-join" data-start-key href="/practice/" hidden>Join the race</a>
       <a class="btn btn--primary" id="od-type" data-start-key href="/practice/" hidden>Type</a>
       <a class="btn" id="od-replay" href="/practice/" hidden>Watch the replay</a>
       <button type="button" class="btn" id="od-comp-leave" hidden>Leave</button>
+      <a class="btn" id="od-comp-signin" href="/you/account/" hidden>Sign in</a>
     </div>
     <div class="glist" id="od-passed-box" hidden>
       <div class="glist__group"><div class="glist__rows">
@@ -140,6 +141,7 @@
       </div>
     </div>
     <p class="glist__footnote" id="od-status" role="status"></p>
+    <div data-comp-check{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}></div>
   </div>
 </div>
 {% import "partials/you/macros.njk" as you %}

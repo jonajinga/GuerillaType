@@ -43,17 +43,18 @@ const SHOWN = 50;
 
 type Comp = { code: string; maker_id: string | null; name: string; texts: string; created_at: string; ends_at: string };
 type Score = { points: number; typed: number; best: string; reached_at: string | null };
+type Line = { user_id: string; handle: string; points: number; typed: number; best: string; reached_at: string | null; joined_at: string; pub: number; pic: string | null; hidden: number; guest?: true; made?: true };
 
-const textsOf = (c: { texts: string }): string[] => {
+export const textsOf = (c: { texts: string }): string[] => {
   try { const t = JSON.parse(c.texts); return Array.isArray(t) ? t.filter((x) => typeof x === "string") : []; } catch { return []; }
 };
-const bestOf = (s: { best: string } | null): Record<string, number> => {
+export const bestOf = (s: { best: string } | null): Record<string, number> => {
   try { const b = s ? JSON.parse(s.best) : {}; return b && typeof b === "object" && !Array.isArray(b) ? b : {}; } catch { return {}; }
 };
-const tenth = (x: number) => Math.round(x * 10) / 10;
+export const tenth = (x: number) => Math.round(x * 10) / 10;
 
 /* Five medium quotes, no two the same, each one with a board of its own. */
-function drawTexts(): string[] {
+export function drawTexts(): string[] {
   const pool = ((RANKED_QUOTES as unknown as Record<string, { id: string }[]>).medium ?? []).map((q) => String(q.id)).filter((id) => isQuoteBoard(id));
   const out: string[] = [];
   const pick = new Uint32Array(TEXTS * 4);
@@ -66,7 +67,7 @@ function drawTexts(): string[] {
   return out;
 }
 
-const find = (env: Env, code: string) =>
+export const findCompetition = (env: Env, code: string) =>
   env.DB.prepare(`SELECT code, maker_id, name, texts, created_at, ends_at FROM competitions WHERE code = ?`).bind(code).first<Comp>();
 
 /* POST /comp */
@@ -119,7 +120,7 @@ export async function leave(request: Request, env: Env, ctx: ExecutionContext, r
    each, so the page knows the next text before the run is typed. */
 export async function enter(env: Env, userId: string, raw: unknown, board: string, nowMs: number) {
   const code = normalizeInvite(typeof raw === "string" ? raw : "");
-  const c = code ? await find(env, code) : null;
+  const c = code ? await findCompetition(env, code) : null;
   if (!c) throw new HttpError(404, "no_competition", "That competition is not there. It may have ended, or the link is not one the site made.");
   if (Date.parse(c.ends_at) <= nowMs) throw new HttpError(410, "competition_over", "That competition has ended.");
   const texts = textsOf(c);
@@ -154,30 +155,52 @@ export async function score(env: Env, userId: string, code: string, board: strin
     await env.DB.prepare(`UPDATE competition_scores SET points = ?, typed = ?, best = ?, reached_at = ? WHERE code = ? AND user_id = ?`)
       .bind(total, texts.filter((id) => Number(best[id]) > 0).length, JSON.stringify(best), new Date(nowMs).toISOString(), code, userId).run();
   }
-  const p = await env.DB.prepare(
+  const p = await placeIn(env, code, total);
+  return { code, points: total, improved, place: p.place, of: p.of, best };
+}
+
+/* A score's place among everyone with a run in the competition, people
+   with accounts and guests alike. Quiet before migration 0133, when
+   there are no guests to count. */
+export async function placeIn(env: Env, code: string, total: number): Promise<{ place: number; of: number }> {
+  const a = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM competition_scores WHERE code = ?1 AND typed > 0) AS people,
-            1 + (SELECT COUNT(*) FROM competition_scores WHERE code = ?1 AND points > ?2) AS place`,
-  ).bind(code, total).first<{ people: number; place: number }>();
-  return { code, points: total, improved, place: p?.place ?? 1, of: p?.people ?? 1, best };
+            (SELECT COUNT(*) FROM competition_scores WHERE code = ?1 AND points > ?2) AS ahead`,
+  ).bind(code, total).first<{ people: number; ahead: number }>();
+  const g = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM competition_guests WHERE code = ?1 AND typed > 0) AS people,
+            (SELECT COUNT(*) FROM competition_guests WHERE code = ?1 AND points > ?2) AS ahead`,
+  ).bind(code, total).first<{ people: number; ahead: number }>().catch(() => null);
+  return { place: 1 + (a?.ahead ?? 0) + (g?.ahead ?? 0), of: Math.max(1, (a?.people ?? 0) + (g?.people ?? 0)) };
 }
 
 /* GET /codes/<code>, for a competition. */
 KINDS.competition = async (env: Env, row: CodeRow, viewerId: string | null) => {
-  const c = await find(env, row.code);
+  const c = await findCompetition(env, row.code);
   if (!c) return null;
   const maker = c.maker_id ? await env.DB.prepare(`SELECT handle FROM users WHERE id = ?`).bind(c.maker_id).first<{ handle: string }>() : null;
   const list = await env.DB.prepare(
-    `SELECT s.user_id, u.handle, s.points, s.typed, s.best, (p.user_id IS NOT NULL) AS pub, COALESCE(u.pic, p.pic) AS pic,
+    `SELECT s.user_id, u.handle, s.points, s.typed, s.best, s.reached_at, s.joined_at, (p.user_id IS NOT NULL) AS pub, COALESCE(u.pic, p.pic) AS pic,
             ${viewerId ? `EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = s.user_id) OR (b.user_id = s.user_id AND b.blocked_id = ?2))` : `0`} AS hidden
        FROM competition_scores s JOIN users u ON u.id = s.user_id
        LEFT JOIN public_profiles p ON p.user_id = s.user_id
       WHERE s.code = ?1
       ORDER BY s.points DESC, s.reached_at IS NULL, s.reached_at, s.joined_at
       LIMIT ${SHOWN}`,
-  ).bind(...(viewerId ? [c.code, viewerId] : [c.code])).all<{ user_id: string; handle: string; points: number; typed: number; best: string; pub: number; pic: string | null; hidden: number }>();
+  ).bind(...(viewerId ? [c.code, viewerId] : [c.code])).all<Line>();
   const all = list.results ?? [];
-  const seen = all.filter((r) => !r.hidden);
-  const ranks = await ranksByHandle(env, seen.map((r) => r.handle), true).catch(() => new Map<string, number>());
+  /* Guests (release 6): a codename made for the visit, no picture and
+     no rank, among the others by the same order. Quiet before their
+     table is there. */
+  const guests = await env.DB.prepare(
+    `SELECT mark, handle, points, typed, reached_at, joined_at FROM competition_guests WHERE code = ? ORDER BY points DESC, reached_at IS NULL, reached_at, joined_at LIMIT ${SHOWN}`,
+  ).bind(c.code).all<{ mark: string; handle: string; points: number; typed: number; reached_at: string | null; joined_at: string }>().catch(() => ({ results: [] }));
+  const seen = [
+    ...all.filter((r) => !r.hidden),
+    /* The guest who made it, by the mark its code keeps; the mark itself is never sent. */
+    ...(guests.results ?? []).map(({ mark, ...r }): Line => ({ ...r, user_id: "", best: "{}", pub: 0, pic: null, hidden: 0, guest: true, ...(!c.maker_id && row.guest && mark === row.guest ? { made: true as const } : {}) })),
+  ].sort((x, y) => y.points - x.points || Number(!x.reached_at) - Number(!y.reached_at) || String(x.reached_at || "").localeCompare(String(y.reached_at || "")) || x.joined_at.localeCompare(y.joined_at)).slice(0, SHOWN);
+  const ranks = await ranksByHandle(env, seen.filter((r) => !r.guest).map((r) => r.handle), true).catch(() => new Map<string, number>());
   /* The asker's own row, also when it is past the rows shown. */
   const mine = !viewerId ? null : all.find((r) => r.user_id === viewerId)
     ?? (all.length < SHOWN ? null : await env.DB.prepare(`SELECT points, typed, best FROM competition_scores WHERE code = ? AND user_id = ?`).bind(c.code, viewerId).first<{ points: number; typed: number; best: string }>());
@@ -187,12 +210,15 @@ KINDS.competition = async (env: Env, row: CodeRow, viewerId: string | null) => {
     if (r.typed > 0 && (i === 0 || seen[i - 1]!.points !== r.points)) place = i + 1;
     return {
       handle: r.handle, pic: r.pub ? servedPicture(r.pic, r.handle) : null, rank: ranks.get(r.handle) ?? 0,
-      points: r.points, typed: r.typed, place: r.typed > 0 ? place : 0, ...(r.user_id === viewerId ? { you: true } : {}),
+      points: r.points, typed: r.typed, place: r.typed > 0 ? place : 0,
+      ...(r.guest ? { guest: true } : {}), ...(r.made ? { made: true } : {}), ...(!r.guest && r.user_id === viewerId ? { you: true } : {}),
     };
   });
   const hiddenMaker = !!(c.maker_id && all.some((r) => r.hidden && r.user_id === c.maker_id));
   return {
     name: c.name, maker: maker && !hiddenMaker ? maker.handle : null, mine: !!viewerId && viewerId === c.maker_id,
+    /* Made with no account: its maker is a guest among its rows. */
+    ...(c.maker_id ? {} : { visitor: true }),
     endsAt: c.ends_at, open: Date.parse(c.ends_at) > Date.now(),
     texts: textsOf(c), people: seen.length, rows,
     me: mine ? { points: mine.points, typed: mine.typed, best: bestOf(mine) } : null,

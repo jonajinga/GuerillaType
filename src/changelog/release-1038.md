@@ -1,7 +1,7 @@
 ---
 release: 1038
 date: 2026-12-26
-order: 1079
+order: 1080
 title: "Keep the Fire with friends"
 labels: [games]
 accounts: true

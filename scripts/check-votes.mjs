@@ -44,6 +44,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { whatsNew } from "./lib/whats-new.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -128,7 +129,7 @@ if (accounts) {
   chk(!/never who voted|kept with your account/.test(priv + board), "nothing about votes on the board or the privacy page without accounts");
 }
 chk(/how many messages asked for it, from 1, never whose\./.test(priv), "the privacy page says the asks are counted from 1, never whose");
-chk(/id="?release-48"?/.test(read("changelog/index.html")), "48's entry is on What's new");
+chk(/id="?release-48"?/.test(whatsNew(SITE)), "48's entry is on What's new");
 
 if (!BASE) {
   console.log(`\n${pass} passed, ${fail} failed   (node only; set BASE_URL for the browser half)`);

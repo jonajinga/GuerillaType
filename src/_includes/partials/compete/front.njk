@@ -23,17 +23,18 @@
     <ul class="mc-rows cf-race"><li><a class="mc-row" href="{{ f.race.href }}">{% menuIcon f.race.icon, false %}<span class="mc-row__label">{{ f.race.label }}</span></a></li></ul>
     {#- A competition of one's own, and the one field for every code
         (plans/competing.md, section 5): Make a competition makes one in
-        a press and goes to its page, for someone signed in; a code or a
+        a press and goes to its page, with or without an account; a code or a
         link, a race's or a competition's, goes to the page behind it.
         pages/compete-make.js. -#}
     <div class="cf-own" data-compete-own data-not-for-a-child>
-      <button type="button" class="mc-row cf-make" data-compete-make data-signed-in-only>Make a competition</button>
+      <button type="button" class="mc-row cf-make" data-compete-make>Make a competition</button>
       <form class="cf-code" data-compete-code novalidate>
         <label class="cf-code__label" for="cf-code">Have a code?</label>
         <input class="cf-code__input" type="text" id="cf-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true" aria-describedby="cf-code-status">
         <button type="submit" class="btn">Join</button>
       </form>
       <p class="cf-own__status" id="cf-code-status" role="status"></p>
+      <div data-comp-check{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}></div>
     </div>
     <a class="mc-join" href="/you/account/" data-signed-out-only>{% inlineSvg "log-in" %}<span>Sign in to get ranked</span></a>
   </div>

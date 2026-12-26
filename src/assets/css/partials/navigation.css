@@ -782,7 +782,11 @@ html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-sig
    words with a thin rule between them, no pills; each is a 44 px target. */
 .mc-choice__picks{display:flex;flex-wrap:wrap;align-items:center;min-width:0}
 .mc .mc-pick{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:auto;min-width:44px;min-height:44px;padding:0 .8rem;border-radius:6px;background:none;color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:none}
-.mc .mc-pick + .mc-pick::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--rule-soft)}
+/* The rule stands just before its choice, so on a line that has wrapped it falls
+   outside the row and is clipped; the focus ring goes inside for the same clip. */
+.mc-choice__picks{clip-path:inset(0)}
+.mc .mc-pick:focus-visible{outline-offset:-2px}
+.mc .mc-pick + .mc-pick::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:1px;background:var(--rule-soft)}
 .mc .mc-pick:hover{text-decoration:underline;text-underline-offset:.2em}
 .mc .mc-join{align-self:flex-start;display:inline-flex;align-items:center;gap:.5rem;height:auto;min-height:44px;margin:.25rem 0 0 .6rem;padding:0 .9rem;border-radius:999px;border:1px solid var(--rule);color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
 .mc .mc-join:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}

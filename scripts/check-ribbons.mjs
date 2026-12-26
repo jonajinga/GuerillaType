@@ -44,6 +44,7 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { holdScript } from "./lib/hold-script.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mod = (p) => import(pathToFileURL(resolve(ROOT, p)).href);
@@ -301,6 +302,9 @@ if (!B) {
     await ctx.close();
   }
 
+  /* The head's script held back, not failed (lib/hold-script.mjs says why). */
+  const holdHead = (p) => holdScript(p, /pages\/you-head\.js/);
+
   console.log("\nI. in a browser: the You page");
   for (const width of [390, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
@@ -346,14 +350,16 @@ if (!B) {
     chk(asked.length === 0, `${width} px: a second visit loads no achievement catalog`, asked.join(" "));
     /* The room before the first paint: with the head's script held back,
        the room the rack took last time is there. */
-    await p.route(/pages\/you-head\.js/, (r) => r.abort());
+    const hold = await holdHead(p);
     /* With the head kept whole (release 388, K below) the rack itself is
        put back; the room is for a visit with no kept head. */
     await p.evaluate(() => localStorage.removeItem("tt:you-head-kept"));
-    await p.reload({ waitUntil: "load" });
+    await p.reload({ waitUntil: "commit" });
+    await hold.asked;
+    await p.waitForSelector("[data-you-rack-room]", { state: "attached" });
     const room = await p.evaluate(() => { const r = document.querySelector("[data-you-rack-room]"); return { shown: !r.hidden, rows: r.dataset.rows, h: Math.round(r.getBoundingClientRect().height) }; });
     chk(room.shown && room.rows === "1" && room.h === 44, `${width} px: before the head is drawn, the rack's room is held`, JSON.stringify(room));
-    await p.unroute(/pages\/you-head\.js/);
+    await hold.release();
     /* Take Volume off on Achievements: it leaves the rack. Then all. */
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), honors: { order: null, mine: [], off: ["volume"] } }; return x; }); });
     await p.reload({ waitUntil: "networkidle" });
@@ -399,7 +405,7 @@ if (!B) {
     window.__head = { seen, gone, shifts: [] };
     /* A shift in the head or under it; the site's header above is not the head's doing. */
     const ours = (n) => { const h = document.querySelector("[data-you-head]"); return !!h && !!n && (h.contains(n) || !!(h.compareDocumentPosition(n) & 4)); };
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const src = e.sources.filter((x) => ours(x.node)); if (src.length) window.__head.shifts.push({ v: Math.round(e.value * 1e4) / 1e4, at: src.map((x) => x.node.nodeType === 1 ? x.node.className || x.node.nodeName : "").join(",") }); } }).observe({ type: "layout-shift", buffered: true }); } catch {}
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const src = e.sources.filter((x) => ours(x.node)); if (src.length) window.__head.shifts.push({ v: Math.round(e.value * 1e4) / 1e4, at: src.map((x) => x.node.nodeType === 1 ? x.node.className || x.node.nodeName : "").join(","), ms: Math.round(e.startTime), frame, fonts: document.fonts.status, from: src.map((x) => [x.previousRect.x, x.previousRect.y, x.previousRect.width, x.previousRect.height].map(Math.round).join("/")).join(","), to: src.map((x) => [x.currentRect.x, x.currentRect.y, x.currentRect.width, x.currentRect.height].map(Math.round).join("/")).join(",") }); } }).observe({ type: "layout-shift", buffered: true }); } catch {}
   };
   for (const width of [390, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
@@ -423,7 +429,16 @@ if (!B) {
     await p.reload({ waitUntil: "networkidle" });
     await p.waitForSelector("[data-you-disc] > svg[data-outfit]", { timeout: 15000 }).catch(() => {});
     await p.waitForSelector("[data-you-rack]:not([hidden]) svg", { timeout: 15000 }).catch(() => {});
-    await p.waitForTimeout(900);
+    /* The copy kept is the head as it stands now. The page keeps its head
+       a moment after each thing it draws (pages/you-head.js, keepSoon),
+       and on a wide page the body is drawn last, after its things have
+       loaded. A fixed wait here sometimes read a copy kept before the
+       body and the background had come; the next visit then put that
+       older head back and shifted as the rest arrived, which is a fault
+       of the wait and not of the page. So this waits for the copy to be
+       the head on the page, however long the last drawing takes. */
+    const caughtUp = await p.waitForFunction(() => { try { const k = JSON.parse(localStorage.getItem("tt:you-head-kept") || "null"), h = document.querySelector("[data-you-head]"); return !!k && !!h && k.html === h.innerHTML.replace(/\saria-describedby="[^"]*"/g, ""); } catch { return false; } }, null, { timeout: 15000 }).then(() => true, () => false);
+    chk(caughtUp, `${width} px: the copy kept is the head as it now stands on the page`);
     const kept = await p.evaluate(() => { try { const k = JSON.parse(localStorage.getItem("tt:you-head-kept") || "null"); return { ok: !!k && /data-outfit/.test(k.html) && /you-rack__grid/.test(k.html), size: k ? k.html.length : 0 }; } catch { return { ok: false }; } });
     chk(kept.ok && kept.size < 400000, `${width} px: the head as drawn is kept for the next visit, under 400,000 characters`, JSON.stringify(kept));
     await p.addInitScript(WATCH);
@@ -438,11 +453,13 @@ if (!B) {
     chk(h.final.picture && h.final.rack > 0 && /frame-laurel/.test(h.final.held), `${width} px: and the script's own drawing is in place after`, JSON.stringify(h.final));
     /* Another profile's copy, or another build's, is not used. */
     await p.evaluate(() => { const k = JSON.parse(localStorage.getItem("tt:you-head-kept")); k.v = "0"; localStorage.setItem("tt:you-head-kept", JSON.stringify(k)); });
-    await p.route(/pages\/you-head\.js/, (r) => r.abort());
-    await p.reload({ waitUntil: "load" });
+    const hold = await holdHead(p);
+    await p.reload({ waitUntil: "commit" });
+    await hold.asked;
+    await p.waitForSelector("[data-you-head]", { state: "attached" });
     const stale = await p.evaluate(() => ({ kept: document.querySelector("[data-you-head]").hasAttribute("data-kept"), pic: !!document.querySelector("[data-you-disc] > svg[data-outfit]") }));
     chk(!stale.kept && !stale.pic, `${width} px: a copy kept by another build is not put back`, JSON.stringify(stale));
-    await p.unroute(/pages\/you-head\.js/);
+    await hold.release();
     chk(errors.length === 0, `${width} px: no error on You`, errors.join(" | "));
     await ctx.close();
   }

@@ -70,6 +70,14 @@ async function difficultyOf(env: Env, board: string, text: string, key: string, 
   return { prior, d: clamp(prior, D_MIN, D_MAX) };
 }
 
+/* What a run of a fixed text is worth, by the rating's own measure, for
+   someone with no account (a guest in a competition, comp/competitions.ts):
+   the text's kept difficulty and the same formula. No run is kept. */
+export async function pointsOfFixed(env: Env, board: string, text: string, wpm: number, chars: number, nowMs: number): Promise<number> {
+  const { d } = await difficultyOf(env, board, text, textKey(text), chars, nowMs);
+  return runPoints({ wpm, d, chars });
+}
+
 /* The key a run's text is kept under: the words of a fixed text, or the
    ticket's nonce for a fresh board, where every run is its own text. */
 const runKey = (board: string, text: string, nonce: string) => (isFreshBoard(board) ? `r${nonce}` : textKey(text));

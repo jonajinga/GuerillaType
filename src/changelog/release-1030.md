@@ -1,7 +1,7 @@
 ---
 release: 1030
 date: 2026-12-26
-order: 1071
+order: 1072
 title: "A finger on the string"
 labels: [lessons]
 ---

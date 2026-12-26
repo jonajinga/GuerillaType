@@ -205,6 +205,9 @@ const DESCRIBE = {
 
   "POST /comp": "Makes a competition: five quotes for a day, with a code to send.",
   "POST /comp/:code/leave": "Takes the person out of a competition.",
+  "POST /comp/guest-make": "Makes a competition for a person who is not signed in, under a codename made for the visit, and returns its code.",
+  "POST /comp/:code/guest-ticket": "Gives a guest a ticket and a text for one run in a competition.",
+  "POST /comp/:code/guest-run": "Takes a guest's finished run in a competition, with its keystrokes, and returns the place.",
   "POST /duels": "Starts a duel with a friend. The run just typed is the first run.",
   "GET /duels/average": "The average speed the service would record for the account now.",
   "POST /duels/open": "Makes an open duel anyone with the link can take.",
