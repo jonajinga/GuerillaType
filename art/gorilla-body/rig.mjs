@@ -365,6 +365,9 @@ export function drape(ops, a, b, r0, r1, n, len, tone) {
   ops.push({ d: s, fill: "fur", tone, part: "hair", min: 40 });
 }
 
+/* What a list of garments comes to on a person: wear/index.mjs puts its
+   dress() here, which leaves out what cannot be worn with the rest. */
+export const DRESSER = { dress: null };
 /* The order garments are drawn in, lowest first, from each one's z (which
    wear/index.mjs copies from its side drawing), so that both views agree. A
    garment with no z, as the seven old ones, keeps its place in the list. */
@@ -375,7 +378,7 @@ function layered(wear) {
 }
 export function body(build = "oak", stance = "ready", o = {}) {
   const K0 = KINDS[o.kind] || KINDS.gorilla, own = o.own || {}, K = K0.hair ? { ...K0, hair: K0.hair * ({ short: 0.55, long: 1, longest: 1.45 }[own.hair] || 1) } : K0;
-  const B = shaped(ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), o.shape), G = B.g || {}, ops = [], wear = layered(o.wear || []), tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1);
+  const B = shaped(ofKind(typeof build === "string" ? BUILDS[build] || BUILDS.oak : build, K), o.shape), G = B.g || {}, ops = [], wear = layered(DRESSER.dress ? DRESSER.dress(o.wear || []) : o.wear || []), tk = (K.tuft ?? 1) * ({ short: 0.35, shaggy: 1.7 }[own.shag] || 1);
   /* A band of the coat's second tone along one side of a limb: toward the light on a dark coat, away from it on a light one. */
   const band = (a, ra, b, rb, side, s0, e0, tone, extra = {}) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = (-dy / d) * side, ny = (dx / d) * side, at = (t, k) => { const c = mix(a, b, t), r = (ra + (rb - ra) * t) * k; return [c[0] + nx * r, c[1] + ny * r]; };
     /* A lock of the coat's second tone: it follows the limb's edge, tapers to a point at each end, and is broken along its inner edge as fur is. */
@@ -530,21 +533,21 @@ export function coat3(ops, T, C, y1, open) {
 export const sleeve = (ops, a, ra, b, rb, c, upTo = 1, tone) => { const e = mix(a, b, upTo); ops.push({ d: capsule(a, ra + 3, e, ra + (rb - ra) * upTo + 3), fill: tone ? lo(c) : c, part: "sleeve" }); };
 export const ribbons = (ops, T, n = 3) => { const [x, y] = [T.sc[0] - T.B.cw * 0.5, T.yc - 30]; for (let i = 0; i < n; i++) ops.push({ d: `M${f(x + i * 15)},${f(y)}h12v8h-12Z`, fill: ["#b8282e", "#e2b227", "#2f6f8f"][i % 3], stroke: LINE, w: 1.6, clip: "trunk", min: 64, part: "ribbon" }); };
 export const WEAR3 = {
-  vest:    { colors: { c0: "#b59a63", c1: "#6b5630" }, trunk(ops, T, C) { coat3(ops, T, C, T.yw + 26, 34); ribbons(ops, T, 2); } },
-  sweater: { colors: { c0: "#a3312c", c1: "#f0e6d2" },
+  vest:    { slot: "over", colors: { c0: "#b59a63", c1: "#6b5630" }, trunk(ops, T, C) { coat3(ops, T, C, T.yw + 26, 34); ribbons(ops, T, 2); } },
+  sweater: { slot: "top", colors: { c0: "#a3312c", c1: "#f0e6d2" },
     far(ops, J, C) { sleeve(ops, J.Sf, J.B.ur * 0.92, J.Ef, J.B.er * 0.92, C.c0, 1, true); },
     trunk(ops, T, C) { coat3(ops, T, C, T.hc[1] - 4, 0); ops.push({ d: `M${f(T.sc[0] - 400)},${f(T.hc[1] - 16)}H${f(T.sc[0] + 400)}`, stroke: C.c1, w: 7, clip: "trunk", cap: "butt", min: 48 }); },
     farfore(ops, J, C) { sleeve(ops, J.Ef, J.B.er * 0.92, J.Wf, J.B.wr * 0.95, C.c0, 0.78, true); },
     arm(ops, J, C) { sleeve(ops, J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, C.c0); sleeve(ops, J.En, J.B.er * 1.04, J.Wn, J.B.wr * 1.04, C.c0, 0.78); const e = mix(J.En, J.Wn, 0.78); ops.push({ d: capsule(e, J.B.wr + 5, e, J.B.wr + 5), fill: C.c1, min: 48 }); ops.push({ d: sideLine(J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, -1, 0.3, 1.0, 0), stroke: lo(C.c0), w: 4, clip: "trunk", min: 40 }); } },
-  jacket:  { colors: { c0: "#5f6f3a", c1: "#d1a93c" },
+  jacket:  { slot: "over", colors: { c0: "#5f6f3a", c1: "#d1a93c" },
     far(ops, J, C) { sleeve(ops, J.Sf, J.B.ur * 0.92, J.Ef, J.B.er * 0.92, C.c0, 1, true); },
     trunk(ops, T, C) { coat3(ops, T, C, T.hc[1] + 6, 22); for (const u of [0.3, 0.55, 0.8]) { const y = T.yc + 26 + (T.hc[1] - T.yc - 30) * u; ops.push({ d: capsule([T.sc[0] + 30 - u * 6, y], 4.4, [T.sc[0] + 30 - u * 6, y], 4.4), fill: C.c1, clip: "trunk", min: 64 }); } ops.push({ d: blob([[T.sc[0] - T.sw * 0.5, T.sc[1] - 12], [T.sc[0] - 4, T.yc - 6], [T.sc[0] + 10, T.yc + 22], [T.sc[0] - T.sw * 0.3, T.yc - 18]], 0.7), fill: lo(C.c0), clip: "trunk", min: 48 }); ribbons(ops, T, 3); },
     farfore(ops, J, C) { sleeve(ops, J.Ef, J.B.er * 0.92, J.Wf, J.B.wr * 0.95, C.c0, 0.8, true); },
     arm(ops, J, C) { sleeve(ops, J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, C.c0); sleeve(ops, J.En, J.B.er * 1.04, J.Wn, J.B.wr * 1.04, C.c0, 0.8); ops.push({ d: sideLine(J.Sn, J.B.ur * 1.08, J.En, J.B.er * 1.04, -1, 0.3, 1.0, 0), stroke: lo(C.c0), w: 4, clip: "trunk", min: 40 }); ops.push({ d: `M${pt([J.Sn[0] - 12, J.Sn[1] + 22])}h20v10h-20Z`, fill: C.c1, stroke: LINE, w: 1.6, min: 64 }); } },
-  sash:    { colors: { c0: "#b8282e", c1: "#e2b227" }, trunk(ops, T, C) { const a = [T.Sn[0] + 4, T.sc[1] - 20], b = [T.hc[0] + T.B.ww + T.belly, T.yw + 30]; ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: LINE, w: 40, clip: "trunk", cap: "butt" }); ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: C.c0, w: 34, clip: "trunk", cap: "butt", part: "sash" }); ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: C.c1, w: 5, clip: "trunk", cap: "butt", min: 48 }); const m = mix(a, b, 0.42); ops.push({ d: capsule(m, 9, m, 9), fill: C.c1, stroke: LINE, w: 2, clip: "trunk", min: 56 }); } },
-  belt:    { colors: { c0: "#6b4a2a", c1: "#d1a93c" }, trunk(ops, T, C) { const y = T.hc[1] - 14; ops.push({ d: bandOf(T, y - 11, y + 11), fill: C.c0, stroke: LINE, w: 3, clip: "trunk", part: "belt" }); ops.push({ d: `M${f(T.hc[0] + 14)},${f(y - 13)}h26v26h-26Z`, fill: C.c1, stroke: LINE, w: 3, clip: "trunk", min: 40 }); } },
-  gloves:  { colors: { c0: "#c9a66b", c1: "#6b4a2a" }, over(ops, J, C) { for (const [e, w, r] of [[J.En, J.Wn, J.B.wr * 1.04], [J.Ef, J.Wf, J.B.wr * 0.95]]) { const a = mix(e, w, 0.8); ops.push({ d: `M${pt([a[0] - r - 3, a[1]])}L${pt([a[0] + r + 3, a[1]])}`, stroke: C.c1, w: 7, min: 56, under: true }); } } },
-  boots:   { colors: { c0: "#4a3a2a", c1: "#d1a93c" }, over(ops, J, C) { for (const [k, fo, dir, x] of [[J.Kf, J.Ff, 1, J.Ff[0] + 4], [J.Kn, J.Fn, -1, J.Fn[0] - 2]]) { ops.push({ d: capsule(mix(k, fo, 0.45), J.B.shin * 0.92 + 3, fo, J.B.shin * 0.9 + 3), fill: C.c0, part: "boot" }); apeFoot(ops, [x, 0], J.B.foot + (dir > 0 ? 8 : 6), dir, 0.6, 999, C.c0); const t = mix(k, fo, 0.45); ops.push({ d: `M${pt([t[0] - J.B.shin, t[1]])}L${pt([t[0] + J.B.shin, t[1]])}`, stroke: C.c1, w: 6, min: 56 }); } } },
+  sash:    { slot: "across", colors: { c0: "#b8282e", c1: "#e2b227" }, trunk(ops, T, C) { const a = [T.Sn[0] + 4, T.sc[1] - 20], b = [T.hc[0] + T.B.ww + T.belly, T.yw + 30]; ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: LINE, w: 40, clip: "trunk", cap: "butt" }); ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: C.c0, w: 34, clip: "trunk", cap: "butt", part: "sash" }); ops.push({ d: `M${pt(a)}L${pt(b)}`, stroke: C.c1, w: 5, clip: "trunk", cap: "butt", min: 48 }); const m = mix(a, b, 0.42); ops.push({ d: capsule(m, 9, m, 9), fill: C.c1, stroke: LINE, w: 2, clip: "trunk", min: 56 }); } },
+  belt:    { slot: "waist", colors: { c0: "#6b4a2a", c1: "#d1a93c" }, trunk(ops, T, C) { const y = T.hc[1] - 14; ops.push({ d: bandOf(T, y - 11, y + 11), fill: C.c0, stroke: LINE, w: 3, clip: "trunk", part: "belt" }); ops.push({ d: `M${f(T.hc[0] + 14)},${f(y - 13)}h26v26h-26Z`, fill: C.c1, stroke: LINE, w: 3, clip: "trunk", min: 40 }); } },
+  gloves:  { slot: "hands", colors: { c0: "#c9a66b", c1: "#6b4a2a" }, over(ops, J, C) { for (const [e, w, r] of [[J.En, J.Wn, J.B.wr * 1.04], [J.Ef, J.Wf, J.B.wr * 0.95]]) { const a = mix(e, w, 0.8); ops.push({ d: `M${pt([a[0] - r - 3, a[1]])}L${pt([a[0] + r + 3, a[1]])}`, stroke: C.c1, w: 7, min: 56, under: true }); } } },
+  boots:   { slot: "feet", colors: { c0: "#4a3a2a", c1: "#d1a93c" }, over(ops, J, C) { for (const [k, fo, dir, x] of [[J.Kf, J.Ff, 1, J.Ff[0] + 4], [J.Kn, J.Fn, -1, J.Fn[0] - 2]]) { ops.push({ d: capsule(mix(k, fo, 0.45), J.B.shin * 0.92 + 3, fo, J.B.shin * 0.9 + 3), fill: C.c0, part: "boot" }); apeFoot(ops, [x, 0], J.B.foot + (dir > 0 ? 8 : 6), dir, 0.6, 999, C.c0); const t = mix(k, fo, 0.45); ops.push({ d: `M${pt([t[0] - J.B.shin, t[1]])}L${pt([t[0] + J.B.shin, t[1]])}`, stroke: C.c1, w: 6, min: 56 }); } } },
 };
 
 /* Coats. Each is a fur for the light theme and a fur for the dark, the same

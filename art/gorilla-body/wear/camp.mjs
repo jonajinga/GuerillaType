@@ -43,7 +43,7 @@ const WAYS = {
     return { d, legs, F, crotch };
   }
   Object.assign(WEAR3, {
-    fieldjacket: { name: "Field jacket", slot: "over", ways: WAYS.fieldjacket, colors: COLORS.fieldjacket, covers: ["trunk"],
+    fieldjacket: { name: "Field jacket", slot: "over", ways: WAYS.fieldjacket, colors: COLORS.fieldjacket, covers: ["trunk"], closed: true,
       ...sleeves(6, 0.82, (ops, a, C) => {
         /* The elbow's patch, seen from its front edge. */
         { const v = unit(a.S, a.E), u = unit(a.E, a.e), o = a.far ? -1 : 1, from = off(a.E, v, -30, o * a.rb * 0.96), to = off(a.E, u, 30, o * (a.rb + a.rc) * 0.48);
@@ -146,7 +146,7 @@ const WAYS = {
         }
       },
     },
-    gaiters: { name: "Canvas gaiters", slot: "legs", ways: WAYS.gaiters, colors: COLORS.gaiters,
+    gaiters: { name: "Canvas gaiters", slot: "shin", ways: WAYS.gaiters, colors: COLORS.gaiters,
       leg(ops, J, C) {
         const long = J.K.long || 1;
         for (const [K, Ft, x, dir] of [[J.Kf, J.Ff, J.Ff[0] + 4, 1], [J.Kn, J.Fn, J.Fn[0] - 2, -1]]) {
