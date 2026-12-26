@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-camp-body: your own body at the camp (2026-12-26)
+
+- The owner took the recommendation of two that were drawn: a person who has made a body stands at the camp in their own build, coat, and stance (`figure` in `foot/mine.js`, from og/body-figure.js). Anybody else is the mark's walking gorilla, as before, and loads none of it.
+- Every body has one scale, so a big build is bigger, and stands on one spot, a wide one a little further from the fire. The tallest settings would have stood twice as high as the tripod, so there is a cap.
+- He breathes, blinks, and winks, and the bandana's ends turn about their knot wherever a build and a stance put the head. The coat is drawn again when the theme changes sides.
+
 ## Release 1075: a friend's own body in a Boss raid (2026-12-26)
 
 - In a raid every seat but the player's own turned to face us in the plain body of its kind (release 1036), because a room carried no body. The room now tells each page how every seat looks (release 1055's look message), and the page's `seatArt` gives a seat's `worn` and `body`. `figureFor` in `games/bout/battle.js` takes both: a friend's seat stands in the body they chose, wearing what their picture wears. A seat the game plays, a guest, and a person who chose no body stand in the plain body of their kind, as before.
