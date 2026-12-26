@@ -17,7 +17,7 @@ import type { Env } from "../env.js";
 
    The rule. A Race now's text stays open for OPEN_MS after it is made.
    The next person who presses Race now within that time, near that
-   speed, with no block either way and no rated run on that text, is
+   speed where both speeds are known, with no block either way and no rated run on that text, is
    given the same text in a room of their own, and the code of the race
    ahead (`ahead`, with the recordings of GET /live/now/<code>). Their
    page watches that race as anyone may watch a race, and draws its racer
@@ -47,18 +47,21 @@ const noBlock = (a: string, b: string) => `NOT EXISTS (SELECT 1 FROM blocks b WH
    in their room now. null when there is none, or the table is not there
    yet. `band` says how far a figure may be from theirs. */
 export async function trackFor(env: Env, userId: string, wpm: number | null, now: number, band: (w: number) => number): Promise<Row | null> {
-  if (!env.RACE_ROOM || wpm === null) return null;
+  if (!env.RACE_ROOM) return null;
   /* A person who lets nobody watch their races joins nobody's track
      either: the two would then see each other at the finish. */
   if (await optedOut(env, userId, "live_watch")) return null;
   const rows = await env.DB.prepare(
     `SELECT t.code, t.track, t.board, t.seed, t.wpm, t.user_id, t.began_at FROM race_open_texts t
-      WHERE t.code = t.track AND t.began_at > ?2 AND t.user_id != ?1 AND t.wpm IS NOT NULL
+      WHERE t.code = t.track AND t.began_at > ?2 AND t.user_id != ?1
         AND ${noBlock("t.user_id", "?1")} AND ${notOptedOut("t.user_id", "live_watch")}
-      ORDER BY ABS(t.wpm - ?3) LIMIT 3`,
-  ).bind(userId, now - OPEN_MS, wpm).all<Row>().catch(() => ({ results: [] as Row[] }));
+      ORDER BY ABS(COALESCE(t.wpm, ?3) - ?3), t.began_at DESC LIMIT 3`,
+  ).bind(userId, now - OPEN_MS, wpm ?? 0).all<Row>().catch(() => ({ results: [] as Row[] }));
   for (const t of rows.results ?? []) {
-    if (Math.abs((t.wpm as number) - wpm) > band(t.wpm as number)) continue;
+    /* Near that speed, where both speeds are known; a person with no
+       runs yet is matched with whoever is there, as a Race now that
+       waits seats them. */
+    if (wpm !== null && t.wpm !== null && Math.abs(t.wpm - wpm) > band(t.wpm)) continue;
     /* Here now, by the room's own word, and open to watch. */
     const at = await env.RACE_ROOM.get(env.RACE_ROOM.idFromName(t.code)).here("u:" + t.user_id).catch(() => null);
     if (!at || !at.here || !at.watch) continue;

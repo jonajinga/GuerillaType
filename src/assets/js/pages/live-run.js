@@ -135,7 +135,20 @@ const COAST_MS = 1500;
 /* Race now (release 540): recordings are seats numbered from here, past
    any seat a room can have. */
 const REC_N = 100;
+/* The open track (plans/racing.md, section 5): a person who began this
+   text a few seconds before, in a race of their own, is a seat numbered
+   from here; and everyone else on the text, at the finish, from TRACK_N. */
+const AHEAD_N = 200;
+const TRACK_N = 300;
+const HERE_EARLIER = "Here now, began earlier";
 /* "Recording", with the replay icon, after a recording's name. */
+/* A person typing this text now, who began before you. */
+function aheadMark() {
+  const m = document.createElement("span");
+  m.className = "live-rec live-rec--here";
+  m.innerHTML = `${icon("radio")}<span>${HERE_EARLIER}</span>`;
+  return m;
+}
 function recMark() {
   const m = document.createElement("span");
   m.className = "live-rec";
@@ -216,14 +229,14 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   const track = (n) => { let t = S.tracks.get(n); if (!t) { t = { samples: [], fin: null }; S.tracks.set(n, t); } return t; };
   /* The other seats racing this round, by seat number. A duel's one other
      seat always races; a group's are the ones that were ready at the start. */
-  const others = () => [...[...S.seats.values()].filter((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n))).sort((a, b) => a.n - b.n), ...(S.rn && S.rn.live ? S.rn.live : [])];
+  const others = () => [...[...S.seats.values()].filter((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n))).sort((a, b) => a.n - b.n), ...(S.rn && S.rn.live ? S.rn.live : []), ...(S.rn && S.rn.ahead ? S.rn.ahead : [])];
   /* Each racer's mark (util/racer-mark.js), by seat: you are the circle, a
      recording's comes after the people's, and nobody's changes while they
      are here. */
   let marks = new Map();
   let markSig = "";
   const markOf = (n) => {
-    const ns = [...[...S.seats.keys()].sort((a, b) => a - b), ...((S.rn && S.rn.recs) || []).map((r) => r.n)];
+    const ns = [...[...S.seats.keys()].sort((a, b) => a - b), ...((S.rn && S.rn.recs) || []).map((r) => r.n), ...((S.rn && S.rn.ahead) || []).map((r) => r.n), ...((S.rn && S.rn.others) || []).map((r) => r.n)];
     const sig = `${S.me}|${ns.join()}`;
     if (sig !== markSig) { markSig = sig; marks = marksFor(ns, S.me >= 0 ? S.me : null, marks); }
     return marks.get(n);
@@ -1169,7 +1182,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
         /* A recording (release 540): where it stood this far into the run,
            and its speed so far, never its final one. */
         const i = runMs > 0 ? Math.floor(theirChars(runMs, tr)) : 0;
-        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: runMs >= SPEED_FROM_MS ? (i / 5) / (runMs / 60000) : 0, i, rec: true, rating: ratingOf(t) });
+        /* A person ahead on the open track is drawn the same way, by
+           their own clock, and is said to be here only while their room
+           says so and they have not finished. */
+        rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: runMs >= SPEED_FROM_MS ? (i / 5) / (runMs / 60000) : 0, i, rec: !tr.ahead, ahead: !!tr.ahead && t.here && tr.fin === null, rating: ratingOf(t) });
         continue;
       }
       rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, mark: markOf(t.n), wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here, rating: ratingOf(t) });
@@ -1185,7 +1201,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     if (!force && now - S.lastRender < SEND_GAP_MS) return;
     wantOf(meSeat(), ...others());
     const rows = racingRows();
-    const sig = rows.map((r) => `${r.handle}:${r.place}:${speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.rating || 0}`).join("|");
+    const sig = rows.map((r) => `${r.handle}:${r.place}:${speedFigure(r.wpm, 0)}:${r.gone ? 1 : 0}:${r.ahead ? 1 : 0}:${r.rating || 0}`).join("|");
     if (group()) showNearest();
     S.lastRender = now;
     if (sig === S.lastSig) return;
@@ -1200,10 +1216,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       const acc = li.querySelector(".place-list__acc");
       if (acc) acc.remove();
       const r = shown[k];
-      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${markWord(r)}${ratingTail(r)}${r.rec ? ", recording" : ""}, ${speed(r.wpm)}`);
+      li.setAttribute("aria-label", `${placeWord(r.place)}${r.handle}${markWord(r)}${ratingTail(r)}${r.rec ? ", recording" : r.ahead ? `, ${HERE_EARLIER}` : ""}, ${speed(r.wpm)}`);
       /* On its own line under the name, beside the speed, so a codename
          keeps the row's width (the owner, December 20, 2026). */
       if (r.rec) li.append(recMark());
+      else if (r.ahead) li.append(aheadMark());
       if (r.gone) {
         const w = el("span", "live-seat__state");
         w.dataset.here = "0";
@@ -1235,7 +1252,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     try { [trackKit, trackPrefs] = await Promise.all([import("../live/track.js"), import("../profiles.js").then((m) => (m.getActive() || {}).preferences || {})]); } catch { return; }
     if (seq !== S.startSeq || (S.phase !== "countdown" && S.phase !== "racing")) return;
     const m = meSeat();
-    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec }))];
+    const racers = [{ n: S.me, name: m ? m.handle : "You", mark: markOf(S.me), you: true }, ...others().map((t) => ({ n: t.n, name: t.handle, mark: markOf(t.n), rec: !!track(t.n).rec && !track(t.n).ahead }))];
     const choice = trackPrefs.raceTrack;
     const build = () => {
       const form = trackKit.trackForm(choice, racers.length, wide.matches);
@@ -1304,8 +1321,79 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     S.frame = requestAnimationFrame(frame);
   }
 
+  /* ---- the open track ---- */
+  /* A race ahead on this text is watched over a socket of its own, with
+     no seat in it. What it sends is that racer's own typing, a few
+     seconds old: each position carries its time on their clock, so their
+     mark is drawn where they were this far into their run. Nothing here
+     waits for them, and nothing of theirs is asked for by a key. */
+  function watchAhead(codes) {
+    S.rn.ahead = S.rn.ahead || [];
+    return Promise.all(codes.map((code, k) => new Promise((seen) => {
+      let c = null, a = null;
+      try { c = createLiveClient({ code, url: S.api.liveSocketUrl(code) }); } catch { seen(); return; }
+      setTimeout(seen, 1500);
+      const gone = () => { if (a && a.tr.fin === null) a.here = false; seen(); };
+      c.on("room", (m) => {
+        if (a || !m || !Array.isArray(m.seats)) return;
+        /* Their race had not begun, or has ended: nobody to draw. */
+        const seat = m.seats.find((x) => x && x.here !== false && !x.guest);
+        if (!seat || m.state === "finished" || S.phase === "racing" || S.phase === "finished") { try { c.close(); } catch { /* closed */ } seen(); return; }
+        a = { n: AHEAD_N + k, seatN: seat.n, handle: seat.handle, pic: seat.pic || null, rank: seat.rank || null, here: true, ahead: true, tr: { samples: [], fin: null, rec: true, ahead: true }, client: c };
+        S.rn.ahead.push(a);
+        seen();
+      });
+      c.on("p", (m) => {
+        if (!a || m.n !== a.seatN) return;
+        const last = a.tr.samples[a.tr.samples.length - 1];
+        if (!last || m.ms > last.ms) a.tr.samples.push({ i: m.i, ms: m.ms });
+      });
+      c.on("fin", (m) => {
+        if (!a || m.n !== a.seatN || a.tr.fin !== null) return;
+        a.tr.fin = m.ms;
+        a.tr.samples.push({ i: (S.text || "").length || (a.tr.samples.length ? a.tr.samples[a.tr.samples.length - 1].i : 0), ms: m.ms });
+      });
+      c.on("seat", (m) => { if (a && m.n === a.seatN && m.here === false && a.tr.fin === null) a.here = false; else if (a && m.n === a.seatN && m.here === true) a.here = true; });
+      c.on("closed", gone);
+      c.connect();
+    })));
+  }
+  function dropAhead() {
+    for (const a of (S.rn && S.rn.ahead) || []) { try { a.client.close(); } catch { /* closed */ } }
+  }
+  /* Everyone else on the text, at the finish (GET /live/now/<code>/track):
+     asked once the result is in, and again every three seconds while
+     somebody is still typing, for three minutes at most. Nobody's result
+     waits for it. */
+  function loadTrack() {
+    if (!S.rn || S.rn.past || S.rn.trackAsked || !S.api || !S.api.getRaceTrack || S.guest || S.watchOnly) return;
+    S.rn.trackAsked = true;
+    /* The result is in: the marks have stopped, and the sockets close. */
+    dropAhead();
+    const code = S.code;
+    const ask = async (left) => {
+      let r = null;
+      try { r = await S.api.getRaceTrack(code); } catch { return; }
+      if (!S.rn || S.code !== code || !S.result) return;
+      const list = r && Array.isArray(r.racers) ? r.racers : [];
+      const before = JSON.stringify((S.rn.others || []).map((o) => [o.handle, o.state]));
+      S.rn.others = list.filter((o) => o && ["typing", "done", "out"].includes(o.state)).slice(0, 8).map((o, k) => {
+        const named = typeof o.handle === "string" && o.handle;
+        const was = named && o.earlier ? (S.rn.ahead || []).find((a) => a.handle === o.handle) : null;
+        return { n: was ? was.n : TRACK_N + k, handle: named ? o.handle : "A racer", pic: named ? o.pic || null : null, rankNo: named && o.rankNo ? o.rankNo : undefined,
+          state: o.state, wpm: Number(o.wpm) || 0, acc: Number(o.acc) || 0, ms: Number(o.ms) || 0 };
+      });
+      if (JSON.stringify(S.rn.others.map((o) => [o.handle, o.state])) !== before) renderFinish();
+      if (left > 0 && S.rn.others.some((o) => o.state === "typing")) setTimeout(() => ask(left - 1), 3000);
+    };
+    ask(60);
+  }
+
   /* ---- what the room says ---- */
   function newRound() {
+    /* A round after the first is another race: the people who were ahead
+       on the first one's text are not in it. */
+    if (S.result && S.rn) { dropAhead(); S.rn.ahead = []; S.rn.others = []; S.rn.trackAsked = true; }
     closeReplay(false);
     dropChart();
     dropTrack();
@@ -2155,7 +2243,11 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
           }));
           if (r && r.past && typeof r.past === "object") S.rn.past = { of: typeof r.past.of === "string" ? r.past.of : null, round: Number.isInteger(r.past.round) ? r.past.round : null, day: typeof r.past.day === "string" ? r.past.day : "", hidden: Math.max(0, Number(r.past.hidden) || 0) };
           if (S.view === "lobby") paintLobby();
-        }).catch(() => { if (S.rn) S.rn.recs = []; });
+          /* The open track: the races ahead on this text, each watched as
+             anyone may watch a race. A second and a half for their rooms
+             to answer; a race without them is still a race. */
+          if (r && Array.isArray(r.ahead) && r.ahead.length) return Promise.race([watchAhead(r.ahead.slice(0, 3)), new Promise((ok) => setTimeout(ok, 1500))]);
+        }).catch(() => { if (S.rn) S.rn.recs = S.rn.recs || []; });
       }
       if (gone) { closedView("fallback"); return null; }
       if (!who && !solo) {
@@ -2221,6 +2313,9 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       }
       S.rn.live = live;
     }
+    /* The people ahead on the open track: their positions, as their own
+       rooms sent them, on their own clocks. */
+    for (const a of (S.rn && S.rn.ahead) || []) S.tracks.set(a.n, a.tr);
     S.words = (boardSpec(start.board) || {}).words || S.text.split(" ").length;
     if (stateRef) stateRef.words = S.words;
     sessionPut(NOTE_KEY, null);
@@ -2361,7 +2456,15 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const real = rowsFromResult();
     const recs = (S.rn && S.rn.live ? S.rn.live : []).map((r) => ({ n: r.n, handle: r.handle, pic: r.pic, rankNo: r.rank || undefined, mark: markOf(r.n), you: false, wpm: r.wpm, acc: r.acc, ms: r.ms, rec: true, rating: ratingFor(r.handle) }));
     wantRatings(recs.map((r) => r.handle), redrawRatings);
-    return placeRows([...real, ...recs].map((r) => ({ ...r, counted: r.figures !== false })));
+    /* The open track: the other people on this text, each by the result
+       the service worked out for them in their own race; one still
+       typing, or out, has a row and no figures. */
+    const more = ((S.rn && S.rn.others) || []).map((o) => {
+      const row = { n: o.n, handle: o.handle, pic: o.pic, rankNo: o.rankNo, mark: markOf(o.n), you: false, wpm: o.wpm, acc: o.acc, ms: o.ms, rating: ratingFor(o.handle) };
+      if (o.state !== "done") { row.note = o.state === "typing" ? "Still typing" : "Did not finish"; row.figures = false; }
+      return row;
+    });
+    return placeRows([...real, ...recs, ...more].map((r) => ({ ...r, counted: r.figures !== false })));
   }
   /* ", 19 of 25 words": how far a racer who did not finish was last seen,
      from the positions this page drew. Nothing where it saw none, as on a
@@ -2422,6 +2525,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     return { n: S.me, place: 1, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, mark: markOf(S.me), you: true, wpm: own.wpm || 0, acc: own.acc || 0, ms: own.ms || 0, note, rating: ratingOf(m) };
   }
 
+  const typingNow = () => ((S.rn && S.rn.others) || []).filter((o) => o.state === "typing").length;
   let finishRows = [];
   /* Each other racer with something to offer: their sheet (release 564),
      from More. */
@@ -2446,6 +2550,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
     let head = [];
     if (S.result) {
+      loadTrack();
       const rows = S.rn ? rowsWithRecs() : rowsFromResult();
       rowsNow = rows;
       const made = resultList(rows);
@@ -2459,6 +2564,8 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
       if (mine) {
         verdict.textContent = mine.state === "counted"
           ? (S.rn && S.rn.past && myRow ? `You would have ${myRow.tied ? "tied for" : "finished"} ${ordinal(myRow.place)} of ${rows.length}.${S.rn.past.hidden === 1 ? " One racer is not shown." : S.rn.past.hidden > 1 ? ` ${S.rn.past.hidden} racers are not shown.` : ""}`
+            : typingNow() === 1 && myRow ? `You are ${ordinal(myRow.place)} of ${rows.length} so far. 1 more is typing.`
+            : typingNow() > 1 && myRow ? `You are ${ordinal(myRow.place)} of ${rows.length} so far. ${typingNow()} more are typing.`
             : `You ${(myRow || mine).tied ? "tied for" : "finished"} ${ordinal((myRow || mine).place)} of ${rows.length}.`)
           : mine.state === "not counted" ? "Your run was not counted. Type it again in the next race." : "You did not finish.";
         if (!verdict.dataset.said || verdict.dataset.said !== verdict.textContent) { verdict.dataset.said = verdict.textContent; say(verdict.textContent); }

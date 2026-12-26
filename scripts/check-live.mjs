@@ -320,7 +320,7 @@ console.log("\n## F. The words");
   chk(/private passMaker\(/.test(room4) && /handed = r\.kind === "group" && this\.passMaker\(s\.n, ws\)/.test(room4) && /this\.fanout\(\{ t: "seat", n: next\.n, maker: true \}/.test(room4) && /"maker\?": \(v\) => v === true/.test(read(MESSAGES)) && has(run, ["const isMaker = ", "can start the next race.", '"You can start the next race."']), "when a group's maker goes, the lowest seat still here takes over and everyone is told; the page gives it Start and says so once; with nobody else here the room closes");
   const cl5 = exists("src/changelog/release-481.md") ? read("src/changelog/release-481.md") : "";
   chk(/^release: 481$/m.test(cl5) && /^order: 509$/m.test(cl5) && /^accounts: true$/m.test(cl5) && /^- New: On the Duel sheet, Race several friends/m.test(cl5) && /## Release 481: The live group race/.test(read("CHANGELOG.md")), "What's new has release 481, about accounts alone, and CHANGELOG.md has Release 481");
-  chk(/A group race works the same way: up to eight people[^\n]*A group race adds nothing to a duel record\./.test(priv) && /## Racing with several friends/.test(guide) && /\*\*Race several friends\*\*/.test(guide) && /The race starts by itself, ten seconds after the latest person sat/.test(guide) && /press \*\*Start\*\* to begin sooner, or \*\*Hold\*\*/.test(guide) && /It adds nothing to your \[duel record\]/.test(guide), "the privacy page and the guide say what a group race is");
+  chk(/A group race works the same way: up to eight people[^\n]*A group race, or a duel with a person who is signed out, adds nothing to a duel record\./.test(priv) && /## Racing with several friends/.test(guide) && /\*\*Race several friends\*\*/.test(guide) && /The race starts by itself, ten seconds after the latest person sat/.test(guide) && /press \*\*Start\*\* to begin sooner, or \*\*Hold\*\*/.test(guide) && /It adds nothing to your \[duel record\]/.test(guide), "the privacy page and the guide say what a group race is");
   const cl4 = exists("src/changelog/release-480.md") ? read("src/changelog/release-480.md") : "";
   chk(/^release: 480$/m.test(cl4) && /^order: 508$/m.test(cl4) && /^accounts: true$/m.test(cl4) && /^- New: You can join a live duel from its link without signing in/m.test(cl4) && /^- New: Say, /m.test(cl4) && /## Release 480: Guests and Say/.test(read("CHANGELOG.md")), "What's new has release 480, about accounts alone, and CHANGELOG.md has Release 480");
   const cl = exists("src/changelog/release-479.md") ? read("src/changelog/release-479.md") : "";
@@ -351,7 +351,7 @@ console.log("\n## F2. Watching (L5, release 482)");
   const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
   chk(/"privacy-live-watch": \{\s+label: "Let others watch my races"/.test(sc) && /id: "privacy-live-watch", read: \(m\) => m\.getLiveWatch, write: \(m\) => m\.setLiveWatch, api: "\.\.\/net\/live-api\.js"/.test(sw) && /row\.toggle\("privacy-live-watch", \{ checked: true, attrs: "disabled" \}\)/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Let others watch my races, wired to the service");
   chk(/getLiveWatch = \(\) => apiFetch\("\/live\/watch"/.test(read("src/assets/js/net/live-api.js")) && /setLiveWatch = \(on\) => apiFetch\("\/live\/watch", \{ method: "PUT"/.test(read("src/assets/js/net/live-api.js")), "and the browser's two calls are there");
-  const sentence = "Anyone with a race's link can watch it, and while a race open to watching is under way, the Race page offers Watch to anyone who opens it, with a count of the races begun that day, which names nobody. To stop that for your races, turn off Open to watch in the race's lobby, or Let others watch my races in Settings, under Privacy.";
+  const sentence = "Anyone with a race's link can watch it, and while a race open to watching is under way, the Race page offers Watch to anyone who opens it, with a count of the races begun that day, which names nobody. A person who presses Race now within 20 seconds of you may be given your text: they see your race as a watcher does, and each sees the other's result. To stop both for your races, turn off Open to watch in the race's lobby, or Let others watch my races in Settings, under Privacy.";
   const at = priv.indexOf(sentence);
   chk(at > priv.indexOf("**Live duels.**") && at < priv.lastIndexOf("{% endif %}", priv.indexOf("## Cookies")), "the privacy page says how to stop watching, in B16's words, inside the accounts condition");
   chk(/Anyone with a live race's link can watch it\./.test(guide) && /"3 watching"/.test(guide) && /\*\*Take a seat\*\*/.test(guide) && /You do not need an account\./.test(guide) && /\*\*Open to watch\*\* in the lobby/.test(guide) && /Let others watch my races\]\(\/settings\/profile-and-data\/#privacy-live-watch\), in Settings under Privacy/.test(guide), "the guide has an article on watching");
@@ -2073,6 +2073,62 @@ async function browserHalf() {
             await ctxX.close();
             await ctxW.close();
             await ctxV.close();
+          }
+          /* The open track (plans/racing.md, section 5; migration 0131):
+             two people who press Race now a few seconds apart race the
+             same text, each in a room of their own. The later one sees
+             the earlier one's own typing on their track, named as a
+             person who is here and began earlier; nobody's finish waits
+             for anybody's, and each list fills in with the other. */
+          console.log("  The open track");
+          {
+            const ot = read("workers/api/src/live/open-track.ts"), mg = read("workers/api/migrations/0131_race_open_texts.sql");
+            chk(/CREATE TABLE IF NOT EXISTS race_open_texts/.test(mg) && /export const OPEN_MS = 20_000;/.test(ot) && /here\("u:" \+ t\.user_id\)/.test(ot) && /notOptedOut\("t\.user_id", "live_watch"\)/.test(ot) && /parts\[3\] === "track"/.test(read("workers/api/src/live/routes.ts")), "the service: a text is open for 20 seconds, to a person behind one their room says is here, never one who lets nobody watch; and GET /live/now/<code>/track");
+            const two = [];
+            for (const who of ["ot-a", "ot-b"]) {
+              const c = await newCtx();
+              const p = await c.newPage();
+              watchErrors(who, p);
+              const u = await signIn(p, `${who}-${Date.now()}@example.com`);
+              two.push({ c, p, handle: u.handle });
+            }
+            const [first, second] = two;
+            const press = async (p) => {
+              await p.goto(BASE + "/race/", { waitUntil: "load" });
+              await p.waitForSelector("#race-now:not([disabled])", { timeout: 15000 });
+              await p.click("#race-now");
+              await p.waitForSelector("#tt-stage[data-live-go]", { timeout: 30000 });
+            };
+            await press(first.p);
+            /* The first types slowly, so the second finishes while the first is still typing. */
+            const typedFirst = typeIt(first.p, 150, 230);
+            await first.p.waitForTimeout(2500);
+            await press(second.p);
+            const texts = [await surface(first.p), await surface(second.p)];
+            chk(texts[0].length > 20 && texts[0] === texts[1] && new URL(first.p.url()).searchParams.get("live") !== new URL(second.p.url()).searchParams.get("live"), "a second press a few seconds later gets the same text, in a race of its own", JSON.stringify(texts.map((t) => t.slice(0, 24))));
+            await second.p.waitForTimeout(1500);
+            const seenOT = await second.p.evaluate(() => [...document.querySelectorAll("#tt-lr-places .place-list__row")].map((x) => ({ text: x.innerText.replace(/\s+/g, " ").trim(), aria: x.getAttribute("aria-label") || "" })));
+            const rowOT = seenOT.find((r) => r.text.includes(first.handle));
+            chk(!!rowOT && /Here now, began earlier$/.test(rowOT.text) && /Here now, began earlier/.test(rowOT.aria) && !/[Rr]ecording/.test(rowOT.text + rowOT.aria), "the later racer's list has the earlier one, named, as here now and begun earlier, and never as a recording", JSON.stringify(seenOT));
+            chk(seenOT.filter((r) => /Recording$/.test(r.text)).every((r) => /recording/.test(r.aria)) && !(await first.p.evaluate((h) => document.getElementById("tt-lr-places").innerText.includes(h), second.handle)), "a recording is still called a recording, and the earlier racer's list does not show the later one, who has not typed that far", JSON.stringify(seenOT.map((r) => r.text)));
+            chk((await fits(second.p, "#tt-lr")).length === 0, "and the race fits at 390 px", (await fits(second.p, "#tt-lr")).join(", "));
+            /* The mark of the earlier racer moves on the later one's page as that person types. */
+            const markAt = () => second.p.evaluate((h) => { const r = [...document.querySelectorAll("#tt-lr-places .place-list__row")].find((x) => x.innerText.includes(h)); const m = r && /([\d.]+)\s*wpm/.exec(r.innerText); return m ? Number(m[1]) : -1; }, first.handle);
+            await typeIt(second.p, 60, 110);
+            const sped = await markAt();
+            await second.p.waitForSelector("#tt-lr-actions", { timeout: 60000 });
+            await second.p.waitForFunction(() => /so far/.test((document.getElementById("tt-lr-verdict") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
+            const early = await second.p.evaluate(() => ({ verdict: document.getElementById("tt-lr-verdict").textContent, rows: [...document.querySelectorAll("#tt-lr-result .place-list__row")].map((x) => x.innerText.replace(/\s+/g, " ").trim()) }));
+            chk(sped > 0, "the earlier racer's speed on the later one's list is their own, so far", String(sped));
+            chk(/^You are \d+(st|nd|rd|th) of \d+ so far\. 1 more is typing\.$/.test(early.verdict) && early.rows.some((r) => r.includes(first.handle) && /Still typing$/.test(r)), "the later racer finishes first and is told their place so far, with the one still typing named so", JSON.stringify(early));
+            await typedFirst;
+            await first.p.waitForSelector("#tt-lr-actions", { timeout: 90000 });
+            const filled = await second.p.waitForFunction((h) => { const v = (document.getElementById("tt-lr-verdict") || {}).textContent || ""; const r = [...document.querySelectorAll("#tt-lr-result .place-list__row")].find((x) => x.innerText.includes(h)); return /^You (finished|tied for) /.test(v) && r && /wpm/.test(r.innerText); }, first.handle, { timeout: 30000 }).then(() => true, () => false);
+            chk(filled, "when the earlier racer ends, the later one's list fills in with their result, and the verdict is final", await second.p.evaluate(() => document.getElementById("tt-lr-verdict").textContent));
+            const lastOT = await first.p.waitForFunction((h) => [...document.querySelectorAll("#tt-lr-result .place-list__row")].some((x) => x.innerText.includes(h) && /wpm/.test(x.innerText)), second.handle, { timeout: 20000 }).then(() => true, () => false);
+            chk(lastOT, "and the earlier racer's finish lists the later one, with the result the service worked out", await first.p.evaluate(() => document.getElementById("tt-lr-result").innerText.replace(/\s+/g, " ").slice(0, 300)));
+            chk((await fits(second.p, "#tt-lr-result")).length === 0 && (await fits(first.p, "#tt-lr-result")).length === 0, "and both finishes fit", "");
+            for (const x of two) await x.c.close();
           }
           /* Race now without an account (RR7): the Race page's one button,
              a race against the recording with no lobby, a result the
