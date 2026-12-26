@@ -75,7 +75,8 @@ if (!ACCOUNTS) {
     const p = await open("/menu/compete/", { width: 390, height: 844 });
     const first = await p.evaluate(() => { const a = document.querySelector("main [data-menu-contents] a[href]"); const r = a.getBoundingClientRect(); return { play: a.hasAttribute("data-play"), words: a.querySelector(".mc-lead__label").textContent.trim(), h: Math.round(r.height), top: Math.round(r.top), cut: a.scrollWidth > a.clientWidth + 1 }; });
     chk(first.play && first.words === "Play", "B. Play is the first link of Compete's menu on its page", first);
-    chk((await p.locator('main a[href="/ranked/"]').count()) === 0 && (await p.locator("main .mc-start").getAttribute("aria-label")) === "Ranked runs", "B. it stands where the link to Ranked runs stood, and the choices keep that name for a screen reader");
+    const links = await p.evaluate(() => [...document.querySelectorAll("main [data-compete-front] a[href]")].filter((a) => a.getClientRects().length).map((a) => (a.querySelector(".mc-lead__label") || a.querySelector(".mc-row__label") || a.querySelector("span") || a).textContent.trim()));
+    chk(links.join() === "Play,Race,Sign in to get ranked,Daily 50 words,Weekly hour,Leaderboards,Everything in Compete", "B. signed out, Compete's page is seven links: Play, Race under it, the sign-in line, what is on now, the leaderboards, and Everything in Compete", links);
     chk(first.h >= 44 && first.top < 400 && !first.cut, "B. on a phone it is 44 px tall or more, in the first screen, and not cut", first);
     chk((await p.locator("main a[data-play]").getAttribute("href")) === PLAIN, "C. signed out, Play is a medium quote, unranked");
     await p.locator("main a[data-play]").click();
@@ -179,7 +180,7 @@ if (ACCOUNTS) {
     await p.goto(`${B}/menu/compete/`, { waitUntil: "load" });
     const read = () => p.evaluate(() => {
       const c = document.querySelector("[data-compete-stand]"), m = document.querySelector("main a[data-play]"), r = c.getBoundingClientRect(), pr = m.getBoundingClientRect(), chart = c.querySelector("[data-stand-line]");
-      const firstRow = document.querySelector("main .mc-choice__label").getBoundingClientRect();
+      const firstRow = document.querySelector("main .cf-run .mc-row__label").getBoundingClientRect();
       return { shown: c.checkVisibility({ visibilityProperty: true }), room: Math.round(r.height), top: Math.round(r.top + scrollY), w: Math.round(r.width), text: c.innerText.replace(/\s+/g, " ").trim(),
         line: chart.querySelector("polyline").getAttribute("points").split(" ").filter(Boolean).length, lineShown: !chart.hidden, dot: Math.round(chart.querySelector(".cp-stand__dot").getBoundingClientRect().width), base: chart.querySelector("line").getAttribute("y1"), ground: chart.querySelector("polygon").getAttribute("points").split(" ").filter(Boolean).length,
         mark: !!c.querySelector("[data-stand-league] svg"), move: [...c.querySelectorAll("[data-stand-move]")].filter((e) => !e.hidden).map((e) => e.dataset.standMove + ":" + e.textContent.trim()).join(),

@@ -96,7 +96,10 @@ eleventyComputed:
       panel shows, from the same macro. Every other link of the section
       follows under one closed row, Everything in <section>, so the
       page opens short and still holds every link, two presses away. -#}
-  {%- if section.id != "you" %}
+  {%- if section.id == "compete" %}
+  {%- import "partials/compete/front.njk" as cf with context %}
+{{ cf.front(section, page.url) }}
+  {%- elif section.id != "you" %}
   {%- import "partials/nav/menu-contents.njk" as mc with context %}
 {{ mc.contents(section, "page", page.url) }}
   {%- endif %}

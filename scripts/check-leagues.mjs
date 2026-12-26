@@ -226,7 +226,9 @@ if (!built) {
        owner, December 16, 2026: Head to head leads Compete's page and
        panel, with Race at its top), and Weekly leagues is one of its rows:
        Ranked runs, then Race, Duels and Weekly leagues, then Leaderboards. */
-    chk(/href="?\/ranked\/"?[\s\S]*?href="?\/race\/"?[\s\S]*?href="?\/d\/"?[\s\S]*?href="?\/leagues\/"?[\s\S]*?href="?\/leaderboards\/"?/.test(compete), "Compete's page has Weekly leagues among its large places, in Head to head after Race and Duels, before Leaderboards");
+    /* Since the second part of release 3 of plans/competing.md Compete's page holds a handful of links, and Weekly leagues is on Everything in Compete. */
+    const competeAll = existsSync(join(SITE, "menu", "compete", "all", "index.html")) ? (site("menu/compete/all/index.html").match(/<main\b[\s\S]*?<\/main>/) || [""])[0] : "";
+    chk(/href="?\/race\/"?[\s\S]*?href="?\/leaderboards\/"?/.test(compete) && /href="?\/leagues\/"?/.test(competeAll), "Compete's page has Race and then Leaderboards, and Everything in Compete holds Weekly leagues");
     /* The built page shows a link as its words alone. */
     chk(GUIDE.map((s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")).every((s) => guide.includes(s)), "the guide's section is there");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph");

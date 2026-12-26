@@ -309,6 +309,26 @@ const sections = [
        height (release 188), and Compete's is full; there the P key is
        Play (shortcuts.js). */
     first: { id: "play", label: "Play", href: "/practice/?ranked=quote-medium", unranked: "/practice/?mode=quote&quote=medium", icon: "play", pageOnly: true },
+    /* Compete's page (plans/competing.md, release 3, its second part;
+       the coordinating session in the owner's place, December 25, 2026):
+       the person's standing and Play, Race under them, what is on now,
+       the leaderboards, and Everything in Compete, which holds every
+       other link. The header's panel keeps the menu below. `now` rows
+       start their run at a press; `unranked` is where one leads for a
+       visitor not signed in, and `signedIn` rows show only signed in.
+       lb/compete-values.js writes the time left beside them. */
+    front: {
+      race: { label: "Race", href: "/race/", icon: "radio" },
+      now: {
+        label: "On now",
+        items: [
+          { label: "Daily 50 words", href: "/practice/?ranked=daily", unranked: "/practice/?mode=words&words=50&lang=en-1k&daily=daily" },
+          { label: "Weekly challenge", href: "/practice/?ranked=weekly", signedIn: true },
+          { label: "Weekly hour", href: "/weekly-hour/" },
+        ],
+      },
+      more: [{ label: "Leaderboards", href: "/leaderboards/", icon: "list-ordered" }],
+    },
     /* Ranked runs next, as choices: a press starts the run. Signed out
        the same test starts unranked, and one quiet line offers to sign
        in (`join`); nothing waits on it. A choice is its words, the

@@ -409,3 +409,11 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
   [data-section-page="compete"][data-stand] .mc-lead .mc-lead__label{font-size:var(--fs-600)}
   [data-section-page="compete"][data-stand] .mc-lead .mc-lead__go{display:none}
 }
+
+/* Compete's page (partials/compete/front.njk): the menu's own parts, fewer
+   of them. A row's value, the time a run has left, stands at its right as
+   on Everything in Compete. */
+.cf .mc-row__value{flex:none;margin-left:auto;padding-left:.75rem;color:var(--fg-2);font-size:.875rem;font-weight:var(--fw-regular);font-variant-numeric:tabular-nums;text-align:right}
+.cf .mc-row__value[hidden]{display:none}
+.cf .mc-row:has(.mc-row__value:not([hidden]))::after{margin-left:.6rem}
+.cf .cf-race,.cf .cf-more{margin:0}
