@@ -11,6 +11,9 @@ import { PACE } from "../games/pace.js";
 
 export const PROTOCOL = 1;
 export const MAX_SEATS = 8;
+/* A game: the sizes it is played at, its seats and their sides. A game
+   whose round is long also says `counts`: how many rounds one of its own
+   is counted as against the day (workers/api/src/play/limits.ts). */
 export const GAMES = Object.freeze({
   raid: { sizes: [2, 3, 4], seats: (size) => size, side: () => 0 },
   tug: { sizes: [1, 2, 3, 4], seats: (size) => size * 2, side: (n, size) => (n < size ? 0 : 1) },
