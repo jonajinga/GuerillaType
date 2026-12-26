@@ -7,15 +7,15 @@ pageSlug: courses
 ---
 {#- Subjects (plans/stories-and-courses.md, C1): each with its units in
     groups, folded to one card with a picture that never changes and,
-    once a unit is done, the count of them. While there is one subject it stands open. On a
-    wide page two folded cards share a row, and an open one has a row to itself. A
+    once a unit is done, the count of them. While there is one subject it stands open. Two
+    folded cards share a row, and an open one has a row to itself. A
     unit done has a check, the next one a dot, and one whose check has come
     back says so (pages/courses-page.js; story/check.js, dueUnits). The
     switch keeps checks from coming back, and is shown once a unit is done:
     before that there is no check to come back. -#}
 {% import "partials/apple.njk" as apple %}
 <div class="subjects">
-{{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Type a sentence, and the picture gains the part it speaks of.", more: ["A short check follows. It comes back in two days, and again a week after that, since coming back is where most of the learning is."], info: { label: "About subjects", guide: "subjects", tip: true } }) }}
+{{ apple.title("Subjects", { back: "Learn", backHref: "/menu/learn/", lede: "Each sentence you type draws part of the picture.", more: ["A short check follows. It comes back in two days, and again a week after that, since coming back is where most of the learning is."], info: { label: "About subjects", guide: "subjects", tip: true } }) }}
 <style>{% for s in subjects %}{{ s.css | safe }}{% endfor %}</style>
 <div class="subjects__list">
 {%- for s in subjects %}

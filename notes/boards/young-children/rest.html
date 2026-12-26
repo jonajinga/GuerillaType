@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First keys: Rest</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/* Night coming on: a dusk for the light theme, and the owls' own colors for both. */
+.scene{--sky:#6F7FB4;--sky2:#F3BC98;--cloud:#D9C3D6;--cloudd:#BBA8C8;--mtn:#8E93B8;--mtnd:#7C83AD;--far:#7F9A93;--mid:#729880;--midd:#608770;--near:#5B8466;--neard:#466D54;--nearl:#739A70;
+  --owl:#A8764E;--owld:#83573A;--owll:#C69568;--belly:#F2E2C4;--mark:#B78B62;--eye:#FFF7E2;--beak:#E07F3C;--starc:#FFE58A;--starl:#FFF9E6}
+:root[data-theme="dark"] .scene{--owl:#8E6A55;--owld:#6B4E40;--owll:#AC8770;--belly:#CDBFA6;--mark:#94785F;--eye:#EFE8D4;--beak:#D07636}
+.scene.is-rest{width:min(100%,calc((100vh - 538px)*2.4));margin-inline:auto}
+@media (max-width:999px){.scene.is-rest{width:100%}}
+
+/* an owl: awake until its four keys are down */
+.owl .halo{opacity:0;transition:opacity .9s}
+.owl .sit{transition:transform .9s;transform-origin:0 0}
+.owl .lid{transform:scaleY(0);transform-box:fill-box;transform-origin:center top;transition:transform .5s}
+.owl .shut{opacity:0;transition:opacity .3s .25s}
+.owl.is-asleep .halo{opacity:1;animation:breathe 5.2s ease-in-out infinite}
+.owl.is-asleep .sit{transform:translateY(7px) scale(1.04,.95)}
+.owl.is-asleep .lid{transform:scaleY(1)}
+.owl.is-asleep .shut{opacity:1}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
+/* a feather for each key: it turns brass and drops longer, so color is not the only sign */
+.feather .in{transition:transform .3s;transform-origin:0 0;transform:scaleY(.82)}
+.feather path.f{fill:var(--owld);transition:fill .3s}
+.feather path.q{fill:var(--owl);transition:fill .3s}
+.feather .g{opacity:0;transition:opacity .3s}
+.feather.is-on .in{transform:scaleY(1.12)}
+.feather.is-on path.f{fill:var(--key)}.feather.is-on path.q{fill:#F6CE6E}.feather.is-on .g{opacity:1}
+.star .in{transform:scale(0);transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.star.is-out .in{transform:scale(1)}
+
+/* the home row: two hands of four, with a clear gap between them */
+.home{display:flex;gap:clamp(12px,8vw,92px);width:100%;max-width:44rem;margin-inline:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.grp{flex:1;min-width:0}
+.grp .keys{display:flex;gap:clamp(3px,.9vw,8px)}
+.home .cap{flex:1 1 0;height:clamp(64px,9vw,80px);box-shadow:0 5px 0 var(--soft-edge)}
+.home .cap.is-lit{box-shadow:0 5px 0 var(--key-edge)}
+.home .cap.is-held,.home .cap.is-near{box-shadow:0 1px 0 var(--soft-edge);transform:translateY(4px)}
+.home .cap[data-bump]::after{left:28%;right:28%;height:5px;border-radius:3px}
+.home .cap.is-held[data-bump]::after{background:#fff}
+.paws{display:block;width:100%;height:auto;overflow:visible;margin-top:10px}
+@media (max-width:460px){.home{margin-inline:-10px;width:calc(100% + 20px)}}
+.nokeys{display:flex;flex-direction:column;align-items:center;gap:14px}
+.nokeys svg{width:min(100%,340px);height:auto}
+.ask .big{min-width:2.1em;justify-content:center}
+.ask .big.is-away{visibility:hidden}
+</style>
+</head>
+<body>
+<!-- A lesson of the kind Rest (plans/young-children.md): the fingers come home
+     to A S D F and J K L ; and two owls sleep while they stay. Keys are held,
+     so it listens for keydown and keyup itself. With #demo it plays itself. -->
+<div class="fk" id="fk">
+  <header class="bar">
+    <a class="btn btn--quiet" id="leave" href="path.html" aria-label="Leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    <span class="room"></span>
+    <button class="btn" id="hear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span>Again</span></button>
+  </header>
+  <div class="scene is-rest" id="scene"></div>
+  <div class="ask" id="ask"><span class="big" id="bigkey" aria-hidden="true"><span id="big"></span><small id="small"></small></span></div>
+  <h1 class="sr" id="line" aria-live="polite"></h1>
+  <div class="home" id="board"></div>
+  <div class="nokeys" id="nokeys" hidden>
+    <svg id="kbpic" viewBox="0 0 320 130" role="img" aria-label="A keyboard"></svg>
+    <p class="line">This one needs a real keyboard.</p>
+    <a class="btn btn--primary" href="path.html">Next</a>
+  </div>
+  <div class="acts" id="end" hidden>
+    <p class="line">Now your hands know the way home.</p>
+    <a class="btn btn--primary" id="next" href="path.html">Next</a>
+    <button class="btn" id="again">Again</button>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+"use strict";
+const { $, art, note, say, hush, NOTES, flyTo, flyHide } = FK;
+const v = art.v;
+const CODES = ["KeyA", "KeyS", "KeyD", "KeyF", "KeyJ", "KeyK", "KeyL", "Semicolon"];
+const FACE = { KeyA: "A", KeyS: "S", KeyD: "D", KeyF: "F", KeyJ: "J", KeyK: "K", KeyL: "L", Semicolon: ";" };
+const spoken = (c) => c === "Semicolon" ? "semicolon" : FACE[c];
+/* The order fingers come down: the bump first, then outward. */
+const LEFT = ["KeyF", "KeyD", "KeyS", "KeyA"], RIGHT = ["KeyJ", "KeyK", "KeyL", "Semicolon"];
+const DEMO = location.hash.includes("demo");
+const scene = $("scene");
+const held = new Set();
+let phase = "left", n = 1, stars = 0, starTimer = 0, pause = 0, fallTimer = 0, most = 0, turns = false, demoTimer = 0;
+const STARS = [[448, 122], [520, 76], [600, 56], [680, 76], [752, 122]];
+
+/* ---- the drawings ---- */
+function feather(code, x) {
+  return `<g class="feather" data-code="${code}" transform="translate(${x} 336)"><g class="in">
+    <circle class="g ff" cy="24" r="19" fill="var(--glow)"/><circle class="g pf" cy="24" r="32" fill="url(#g-glow)"/>
+    <path class="f" d="M0-4C12 8 13 34 0 50C-13 34-12 8 0-4z"/><path class="q" d="M0-4C-12 8-13 34 0 50z"/></g></g>`;
+}
+function owl(side, x, codes) {
+  const eye = (cx) => `<circle cx="${cx}" cy="-92" r="21" fill="${v("eye")}"/><circle cx="${cx}" cy="-90" r="11.5" fill="#1B2340"/><circle cx="${cx - 4}" cy="-95" r="4" fill="#FFF"/>
+    <circle class="lid" cx="${cx}" cy="-92" r="22" fill="${v("owll")}"/><path class="shut" d="M${cx - 13}-90q13 12 26 0" fill="none" stroke="#3A2618" stroke-width="4.5" stroke-linecap="round"/>`;
+  const marks = [[-16, -56], [8, -56], [-4, -40], [-20, -26], [14, -26]].map(([mx, my]) => `<path d="M${mx} ${my}q6 8 12 0" fill="none" stroke="${v("mark")}" stroke-width="4" stroke-linecap="round"/>`).join("");
+  const foot = (fx) => `<g transform="translate(${fx} 0)" fill="${v("beak")}">${[-11, 0, 11].map((t) => `<rect x="${t - 4.5}" y="-8" width="9" height="21" rx="4.5"/>`).join("")}</g>`;
+  return `<g class="owl" id="owl-${side}" transform="translate(${x} 312)">
+    <circle class="halo ff" cy="-74" r="102" fill="var(--glow)"/><circle class="halo pf" cy="-74" r="140" fill="url(#g-glow)"/>
+    <g class="sit">
+      <path fill="${v("owld")}" d="M-50-112L-58-156L-18-134zM50-112L58-156L18-134z"/>
+      <path fill="${v("owl")}" d="M0-142C46-142 66-108 66-66C66-22 40 2 0 2S-66-22-66-66C-66-108-46-142 0-142z"/>
+      <path fill="${v("owll")}" d="M-52-108C-34-138 4-146 30-136C0-136-36-122-54-86z"/>
+      <ellipse cy="-40" rx="41" ry="38" fill="${v("belly")}"/>${marks}
+      <path fill="${v("owld")}" d="M-60-80C-80-52-72-16-46-6C-44-32-44-60-60-80zM60-80C80-52 72-16 46-6C44-32 44-60 60-80z"/>
+      <path fill="${v("owll")}" d="M-25-119a27 27 0 0125 15a27 27 0 110 30a27 27 0 11-25-45zM25-119a27 27 0 00-25 15v30a27 27 0 1025-45z"/>
+      ${eye(-25)}${eye(25)}
+      <path fill="${v("beak")}" d="M-10-77Q0-83 10-77L0-60z"/>
+    </g>
+    ${foot(-24)}${foot(24)}</g>
+    ${[...codes].map((c, i) => feather(c, x - 42 + i * 28)).join("")}`;
+}
+function starAt([x, y], i) {
+  const p = "M0-23L6.5-8L23-7L10.5 4L14.5 20L0 11L-14.5 20L-10.5 4L-23-7L-6.5-8Z";
+  return `<g class="star" data-at="${i}" transform="translate(${x} ${y})"><circle class="spot" r="1" fill="none"/><g class="in">
+    <circle class="ff" r="34" fill="var(--glow)"/><circle class="pf" r="52" fill="url(#g-glow)"/>
+    <path fill="${v("starc")}" stroke="${v("starc")}" stroke-width="5" stroke-linejoin="round" d="${p}"/><path fill="${v("starl")}" d="${p}" transform="scale(.48)"/></g></g>`;
+}
+function picture() {
+  const leaf = (x, y, r, c) => `<path transform="translate(${x} ${y}) rotate(${r})" fill="${v(c)}" d="M0 0C10-16 32-16 44 0C32 14 10 14 0 0z"/>`;
+  return `<svg viewBox="0 0 1200 500" role="img" aria-labelledby="sc-t"><title id="sc-t">Two round owls sit on a big branch at nightfall, over far hills and pines.</title>${art.defs()}
+    ${art.sky(1200, 500, { sun: [868, 214] })}
+    <path fill="${v("mtnd")}" d="M0 318L120 244L210 282L330 226L450 300L560 262L690 316L820 250L930 292L1050 232L1200 306V500H0Z"/>
+    <rect class="pf" y="200" width="1200" height="190" fill="url(#g-haze)"/>
+    <path fill="${v("far")}" d="M0 372Q200 318 420 366T820 354T1200 362V500H0Z"/>
+    ${art.pine(392, 364, .9)}${art.pine(420, 368, .65)}${art.pine(580, 372, .6)}${art.pine(806, 356, .8)}${art.pine(838, 360, 1)}${art.pine(868, 362, .6)}
+    <path fill="${v("mid")}" d="M0 420Q250 376 520 414T1000 404T1200 414V500H0Z"/>
+    <path class="ff" fill="${v("near")}" d="M0 458Q300 424 640 450T1200 444V500H0Z"/><path class="pf" fill="url(#g-ground)" d="M0 458Q300 424 640 450T1200 444V500H0Z"/>
+    ${art.tree(288)}
+    <path fill="${v("trunk")}" d="M300 292C350 312 420 310 600 312S850 310 930 298Q944 297 936 308C860 334 760 334 600 336S390 342 302 368Z"/>
+    <path fill="${v("trunkd")}" d="M302 368C390 342 440 336 600 336S860 334 936 308C870 326 760 324 600 324S400 326 302 346Z"/>
+    <path d="M866 314q26-18 36-44" fill="none" stroke="${v("trunk")}" stroke-width="9" stroke-linecap="round"/>
+    ${leaf(901, 270, -70, "leaf")}${leaf(899, 278, -10, "leafd")}${leaf(932, 302, -24, "leafl")}${leaf(934, 306, 26, "leaf")}
+    <rect class="pf" width="1200" height="500" fill="url(#g-vig)"/>
+    ${STARS.map(starAt).join("")}
+    ${owl("l", 484, ["KeyA", "KeyS", "KeyD", "KeyF"])}${owl("r", 716, RIGHT)}</svg>`;
+}
+/* One hand, fingertips under its four keys: every shape stroked first, then filled, so they join as one. */
+function paw(codes, right) {
+  const TOP = [36, 14, 4, 14]; /* little finger to pointing finger */
+  const fingers = TOP.map((t, i) => `<rect x="${18 + i * 100}" y="${t}" width="64" height="${144 - t}" rx="32"/>`).join("");
+  /* The thumb tucks down and inward, so that the two thumbs never meet. */
+  const shape = `${fingers}<path d="M18 108H382V136C382 166 340 184 290 184H112C54 184 18 158 18 132Z"/><path d="M318 122C356 118 368 134 388 146C412 160 402 194 376 188C352 182 330 170 300 176Z"/>`;
+  const tips = TOP.map((t, i) => `<g class="tip" data-code="${codes[right ? 3 - i : i]}" visibility="hidden"><rect x="${22 + i * 100}" y="${t + 4}" width="56" height="${112 - t}" rx="28" fill="${v("key")}"/></g>`).join("");
+  const nails = TOP.map((t, i) => `<path d="M${36 + i * 100} ${t + 30}q14 8 28 0" fill="none" stroke="var(--fg)" stroke-width="5" stroke-linecap="round" opacity=".5"/>`).join("");
+  return `<svg class="paws" aria-hidden="true" viewBox="0 0 400 196"><g ${right ? 'transform="translate(400) scale(-1 1)"' : ""}>
+    <g fill="var(--bg)" stroke="var(--fg)" stroke-width="14" stroke-linejoin="round">${shape}</g><g fill="var(--bg)">${shape}</g>${tips}${nails}</g></svg>`;
+}
+function drawBoard() {
+  const grp = (codes, right) => `<div class="grp"><div class="keys">${codes.map((c) => `<button type="button" class="cap" data-code="${c}" aria-pressed="false"${c === "KeyF" || c === "KeyJ" ? " data-bump" : ""}${c === "Semicolon" ? ' aria-label="Semicolon"' : ""}>${FACE[c]}</button>`).join("")}</div>${paw(codes, right)}</div>`;
+  $("board").innerHTML = grp(CODES.slice(0, 4), false) + grp(CODES.slice(4), true);
+  /* A drawn key is held for as long as the pointer, Space, or Enter holds it. */
+  for (const b of $("board").querySelectorAll(".cap")) {
+    const c = b.dataset.code;
+    b.addEventListener("pointerdown", (e) => { b.setPointerCapture(e.pointerId); down(c); });
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(t, () => up(c));
+    b.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); down(c); } });
+    b.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") up(c); });
+  }
+}
+$("kbpic").innerHTML = (() => {
+  let s = `<rect x="4" y="8" width="312" height="118" rx="14" fill="var(--soft-edge)"/><rect x="4" y="4" width="312" height="116" rx="14" fill="var(--soft)"/>`;
+  [[10, 16], [10, 22], [9, 34]].forEach(([count, x], r) => { for (let i = 0; i < count; i++) {
+    const home = r === 1 && i !== 4 && i !== 5, kx = x + i * 29, ky = 16 + r * 25;
+    s += `<rect x="${kx}" y="${ky}" width="24" height="21" rx="4" fill="${home ? "var(--key)" : "var(--bg)"}"/>`;
+    if (r === 1 && (i === 3 || i === 6)) s += `<rect x="${kx + 6}" y="${ky + 15}" width="12" height="3" rx="1.5" fill="#111"/>`;
+  } });
+  return s + `<rect x="86" y="92" width="148" height="20" rx="4" fill="var(--bg)"/>`;
+})();
+
+/* ---- what is asked now ---- */
+const asked = () => phase === "left" ? LEFT.slice(0, n) : phase === "right" ? RIGHT.slice(0, n) : !turns ? CODES : stars < 3 ? CODES.slice(0, 4) : RIGHT;
+const missing = () => asked().filter((c) => !held.has(c));
+const wanted = () => phase === "both" ? missing() : missing().slice(0, 1);
+const list = (a) => a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`;
+const ask = () => phase === "both" && !turns ? "Hold all eight." : `Hold ${list(asked().map(spoken))}.`;
+const cap = (c) => $("board").querySelector(`.cap[data-code="${c}"]`);
+
+function point() {
+  if (phase === "end" || $("board").hidden) return flyHide();
+  const w = wanted()[0];
+  if (w) flyTo(cap(w), 0, -cap(w).offsetHeight * .5);
+  /* All down: the light goes to where the next star will be. */
+  else flyTo(scene.querySelector(`.star[data-at="${Math.min(stars, 4)}"] .spot`));
+}
+function paint() {
+  const done = phase === "end", want = done ? [] : wanted();
+  const known = new Set(phase === "left" ? asked() : phase === "right" ? [...LEFT, ...asked()] : CODES);
+  for (const c of CODES) {
+    const b = cap(c), is = held.has(c);
+    b.classList.toggle("is-held", is && known.has(c));
+    b.classList.toggle("is-near", is && !known.has(c)); /* a key not asked yet only dips */
+    b.classList.toggle("is-lit", !is && want.includes(c));
+    b.setAttribute("aria-pressed", is);
+    $("board").querySelector(`.tip[data-code="${c}"]`).setAttribute("visibility", !is && want.includes(c) ? "visible" : "hidden");
+    scene.querySelector(`.feather[data-code="${c}"]`).classList.toggle("is-on", done || (is && known.has(c)));
+  }
+  scene.querySelector("#owl-l").classList.toggle("is-asleep", done || LEFT.every((c) => held.has(c)));
+  scene.querySelector("#owl-r").classList.toggle("is-asleep", done || (phase !== "left" && RIGHT.every((c) => held.has(c))));
+  if (done) return;
+  const w = want[0];
+  $("bigkey").classList.toggle("is-away", !w);
+  if (w) { $("big").textContent = FACE[w]; $("small").textContent = w === "Semicolon" ? "" : FACE[w].toLowerCase(); }
+  if ($("line").textContent !== ask()) $("line").textContent = ask();
+  point();
+}
+/* Move on as far as the fingers that are down allow. */
+function step() {
+  if (phase === "end" || $("board").hidden) return;
+  if ((phase === "left" || phase === "right") && !pause) {
+    const hand = phase === "left" ? LEFT : RIGHT;
+    while (n < 4 && hand.slice(0, n).every((c) => held.has(c))) n++;
+    /* The owl is seen asleep for a moment before the next thing is asked. */
+    if (hand.every((c) => held.has(c))) pause = setTimeout(() => {
+      pause = 0;
+      if (phase === "left") { phase = "right"; n = 1; } else both();
+      step();
+    }, 1100);
+  }
+  if (phase === "both") {
+    most = Math.max(most, CODES.filter((c) => held.has(c)).length);
+    const all = !pause && !missing().length;
+    if (all && !starTimer) starTimer = setTimeout(star, 1200);
+    if (!all && starTimer) { clearTimeout(starTimer); starTimer = 0; }
+  }
+  paint();
+}
+function both() {
+  phase = "both";
+  /* Some keyboards cannot feel eight keys at once: then each hand takes its turn. */
+  fallTimer = setTimeout(() => { if (most < 8) { turns = true; step(); } }, 6000);
+}
+function star() {
+  starTimer = 0;
+  scene.querySelector(`.star[data-at="${stars}"]`).classList.add("is-out");
+  note(NOTES[stars] / 2 * 1.5, .08, 1.3);
+  stars++;
+  if (stars < 5) return step();
+  paint();
+  pause = setTimeout(finish, 1100);
+}
+function down(c) {
+  if (phase === "end" || $("board").hidden || held.has(c)) return;
+  held.add(c);
+  if (asked().includes(c) && !pause) note(NOTES[CODES.indexOf(c)] / 2);
+  else if (asked().includes(c)) note(NOTES[CODES.indexOf(c)] / 2, .05);
+  step();
+}
+function up(c) { if (held.delete(c)) step(); }
+
+function quiet() { clearTimeout(starTimer); clearTimeout(pause); clearTimeout(fallTimer); clearInterval(demoTimer); starTimer = pause = 0; }
+function finish() {
+  quiet(); phase = "end"; paint(); flyHide();
+  scene.classList.add("is-done");
+  $("end").hidden = false; $("ask").hidden = $("board").hidden = $("hear").hidden = true;
+  $("line").textContent = "Now your hands know the way home.";
+  say("Now your hands know the way home.");
+  $("next").focus({ preventScroll: true });
+}
+function begin() {
+  quiet(); hush(); held.clear();
+  phase = "left"; n = 1; stars = 0; most = 0; turns = false;
+  scene.innerHTML = picture(); scene.classList.remove("is-done");
+  FK.fit(scene.querySelector("svg"), ["300 0 600 500", "200 0 800 500", "100 0 1000 500"]);
+  drawBoard();
+  $("end").hidden = $("nokeys").hidden = true; $("ask").hidden = $("board").hidden = $("hear").hidden = false;
+  paint();
+  requestAnimationFrame(point);
+  say("Rest your fingers. Feel the two bumps.");
+  if (DEMO) {
+    const order = [...LEFT, ...RIGHT];
+    demoTimer = setInterval(() => { const c = order.shift(); if (c) down(c); }, 700);
+  }
+}
+/* A screen with no keyboard cannot do this lesson, and says so until a real key is pressed. */
+function noKeys() {
+  scene.innerHTML = picture();
+  FK.fit(scene.querySelector("svg"), ["300 0 600 500", "200 0 800 500", "100 0 1000 500"]);
+  $("nokeys").hidden = false; $("ask").hidden = $("board").hidden = $("hear").hidden = true;
+  $("line").textContent = "This one needs a real keyboard.";
+}
+let real = false;
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (!real) { real = true; if (!$("nokeys").hidden) begin(); }
+  if (!CODES.includes(e.code)) return;
+  e.preventDefault();
+  if (!e.repeat) down(e.code);
+});
+addEventListener("keyup", (e) => up(e.code));
+addEventListener("blur", () => { held.clear(); step(); });
+$("again").addEventListener("click", begin);
+$("hear").addEventListener("click", () => { say(ask()); $("line").textContent = ask(); point(); });
+addEventListener("resize", point);
+addEventListener("scroll", point);
+if (!DEMO && (matchMedia("(hover: none) and (pointer: coarse)").matches || innerWidth < 620)) noKeys();
+else begin();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+---
+permalink: /changelog/days.json
+eleventyExcludeFromCollections: true
+eleventyImport:
+  collections: ["whatsNew"]
+---
+{#- Which day each entry of What's new is on, by its name, for an address
+    that names one (pages/changelog-page.js). -#}
+{ {%- for d in collections.whatsNew | whatsNewDays %}"{{ d.day }}":[{% for e in d.entries %}"{{ e.fileSlug }}"{% if not loop.last %},{% endif %}{% endfor %}]{% if not loop.last %},{% endif %}{% endfor -%} }

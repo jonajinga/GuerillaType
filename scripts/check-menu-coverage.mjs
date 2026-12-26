@@ -744,7 +744,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       [pn.last.label, pn.last.href],
     ];
   };
-  const frontWords = (s) => [s.page.panel.first.label, s.front.race.label, "Sign in to get ranked", s.front.now.label, ...s.front.now.items.filter((i) => !i.signedIn).map((i) => i.label), ...s.front.more.map((i) => i.label), s.page.panel.last.label];
+  /* Under Race, the field for a code and its button (release 5): two
+     controls that are not links, and their words. Make a competition is
+     there for someone signed in only. */
+  const FRONT_FIELD = 2;
+  const frontWords = (s) => [s.page.panel.first.label, s.front.race.label, "Have a code?", "Join", "Sign in to get ranked", s.front.now.label, ...s.front.now.items.filter((i) => !i.signedIn).map((i) => i.label), ...s.front.more.map((i) => i.label), s.page.panel.last.label];
   const menuShown = (m, scriptsOff = false) => {
     if (m.section.front) return frontShown(m.section, scriptsOff);
     const pn = m.section.page.panel, q = pn.quick;
@@ -924,7 +928,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         const s = m.section, wantMenu = menuShown(m);
         const a = got.all;
         if (!got.page || !a || a.text !== s.everything || a.href !== s.page.all || a.h < 43.5 || a.w < 43.5) bad.everything.push(`${where}: the last row is ${JSON.stringify(a)}, wanted "${s.everything}" to ${s.page.all}`);
-        if (JSON.stringify(got.links) !== JSON.stringify(wantMenu) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || got.everyLinks.length || got.controls !== wantMenu.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls, wanted ${JSON.stringify(wantMenu)}`);
+        if (JSON.stringify(got.links) !== JSON.stringify(wantMenu) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || got.everyLinks.length || got.controls !== wantMenu.length + (s.front ? FRONT_FIELD : 0)) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls, wanted ${JSON.stringify(wantMenu)}`);
         const twice = repeats(got.links.map(([, h]) => h));
         if (twice.length) bad.repeat.push(`${where}: ${twice.join(" ")}`);
         if (got.menuSmall.length) bad.rowSize.push(`${where}: under 44 px: ${got.menuSmall.join(", ")}`);

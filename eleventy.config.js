@@ -8,6 +8,7 @@ import { MARK as RELEASE_MARK, readRelease, withRelease } from "./lib/release.js
 import { footFiles, footLineSets } from "./lib/foot-camp.js";
 import { shareData, letPagesGo } from "./lib/build-memory.js";
 import { iconMarkup } from "./lib/icon-family.js";
+import { changesLook, monthHtml, weekOf } from "./src/assets/js/stats/viz-month.js";
 import { menuIcon, tabIcon, menuIconsAddress } from "./lib/menu-icons.js";
 import { cachedMinifier } from "./scripts/lib/html-min-cache.mjs";
 import { drawingIds } from "./lib/drawing-ids.js";
@@ -264,6 +265,7 @@ const CSS_ORDER = [
   "pages/stats.css",
   /* Phase 6's summary of Stats (a stub until then). */
   "pages/stats-summary.css",
+  "pages/month.css",
   "components/xp.css",
   "pages/public-profile.css",
   /* Ribbons (plans/ranks-and-honors.md): Stats, Achievements and a
@@ -423,13 +425,15 @@ const PAGE_BUNDLES = {
      quotes, poems, idioms, parables and word lists, 1 November 2026);
      its item pages share corpus-detail.css and library.css. */
   corpus: ["pages/apple.css", "pages/changelog.css", "pages/quotes.css", "pages/list-controls.css", "pages/library-extras.css"],
+  /* What's new: the library's list, and the calendar Stats has. */
+  changelog: ["pages/apple.css", "pages/changelog.css", "pages/quotes.css", "pages/list-controls.css", "pages/month.css", "pages/library-extras.css"],
   item: ["pages/apple.css", "pages/work-typing.css", "pages/corpus-detail.css", "pages/library.css", "pages/library-extras.css"],
   wordlists: ["pages/apple.css", "pages/quotes.css", "pages/wordlists.css", "pages/list-controls.css"],
   wikipedia: ["pages/apple.css", "pages/quotes.css", "pages/wikipedia.css"],
   /* The dictionary, A to Z (release 214): the library's rows, a pop-up
      button, and its own index and rows. */
   dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
-  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/figures.css", "pages/honors.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css"],
+  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/month.css", "pages/figures.css", "pages/honors.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css"],
   settings: ["pages/apple.css", "pages/modifiers.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/run-detail.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css", "pages/work-typing.css", "pages/text-page.css", "pages/own-head.css"],
   contact: ["pages/apple.css", "pages/contact.css"],
@@ -585,7 +589,7 @@ const PAGE_CSS_RULES = [
   [/^\/shelves\/$/, "section"],
   [/^\/shelves\/[^/]+\/$/, "corpus"],
   // What's new (release 42): a list page with the shared list bar.
-  [/^\/changelog\/$/, "corpus"],
+  [/^\/changelog\//, "changelog"],
   [/^\/r\/$/, "share"],
   [/^\/(privacy|terms|sitemap|why-contribute)\/$/, "site"],
   [/^\/about\/$/, "about"],
@@ -1495,9 +1499,50 @@ export default async function (eleventyConfig) {
      The entries are not pages of their own (src/changelog/
      changelog.11tydata.json); /changelog/ and its feed list them. */
   const ACCOUNTS_ON = process.env.GT_ACCOUNTS === "1";
-  eleventyConfig.addCollection("whatsNew", (api) => api.getFilteredByGlob("./src/changelog/*.md")
+  /* The page holds the newest day. The rest is on a page for each week,
+     from Monday, a row of the calendar, which is also the file the page's
+     script reads for an older day or a search (pages/changelog-page.js);
+     /changelog/days.json says which day an entry's name is on. */
+  const whatsNew = (api) => api.getFilteredByGlob("./src/changelog/*.md")
     .filter((e) => (ACCOUNTS_ON || !e.data.accounts) && (offSite() || !e.data.library))
-    .sort((a, b) => Number(b.data.order) - Number(a.data.order)));
+    .sort((a, b) => Number(b.data.order) - Number(a.data.order));
+  const dayOf = (e) => e.date.toISOString().slice(0, 10);
+  const byDay = (entries) => {
+    const days = new Map();
+    for (const e of entries || []) { const k = dayOf(e); if (!days.has(k)) days.set(k, []); days.get(k).push(e); }
+    return [...days].map(([day, list]) => ({ day, date: list[0].date, entries: list }));
+  };
+  const longDay = (k, year = true) => new Date(`${k}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
+  /* "December 21 to 27, 2026", "November 30 to December 6, 2026". */
+  const weekName = (k) => {
+    const end = new Date(Date.parse(`${k}T12:00:00Z`) + 6 * 864e5).toISOString().slice(0, 10);
+    const same = k.slice(0, 7) === end.slice(0, 7);
+    return `${longDay(k, k.slice(0, 4) !== end.slice(0, 4))} to ${same ? longDay(end).replace(/^\w+ /, "") : longDay(end)}`;
+  };
+  eleventyConfig.addCollection("whatsNew", whatsNew);
+  eleventyConfig.addCollection("whatsNewWeeks", (api) => {
+    const weeks = new Map();
+    for (const e of whatsNew(api)) { const k = weekOf(dayOf(e)); if (!weeks.has(k)) weeks.set(k, []); weeks.get(k).push(e); }
+    const keys = [...weeks.keys()], named = (k) => k && { key: k, name: weekName(k) };
+    return keys.map((k, i) => ({ ...named(k), entries: weeks.get(k), newer: named(keys[i - 1]), older: named(keys[i + 1]) }));
+  });
+  eleventyConfig.addFilter("whatsNewDays", byDay);
+  eleventyConfig.addFilter("monthDay", (date) => longDay(new Date(date).toISOString().slice(0, 10), false));
+  eleventyConfig.addFilter("whatsNewCounts", (entries) => Object.fromEntries(byDay(entries).map((d) => [d.day, d.entries.length])));
+  /* Each month with a change, as a link to its newest week. */
+  eleventyConfig.addFilter("whatsNewMonths", (entries) => {
+    const months = new Map();
+    for (const d of byDay(entries)) { const k = d.day.slice(0, 7); if (!months.has(k)) months.set(k, { name: longDay(d.day).replace(/ \d+,/, ""), week: weekOf(d.day) }); }
+    return [...months.values()];
+  });
+  eleventyConfig.addFilter("whatsNewCalendar", (entries) => {
+    const map = Object.fromEntries(byDay(entries).map((d) => [d.day, { sessions: d.entries.length, chars: d.entries.length }]));
+    const keys = Object.keys(map).sort(), last = keys[keys.length - 1];
+    return monthHtml(map, Number(last.slice(0, 4)), Number(last.slice(5, 7)) - 1, {
+      max: Math.max(...keys.map((k) => map[k].chars)), today: last, firstKey: keys[0].slice(0, 7), lastKey: last.slice(0, 7), chosen: last,
+      icon: (name) => iconMarkup(name, { size: 20 }), ...changesLook(keys),
+    });
+  });
   /* Each line of an entry begins "New:", "Better:" or "Fixed:". The page
      shows the word as a small tag before the line, and marks the line
      with its kind, so the filter can say which lines it found. */

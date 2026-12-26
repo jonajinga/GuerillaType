@@ -30,15 +30,18 @@
         the guide and the site map link it; CLAUDE.md asks every release
         for its entry.
      G. The build, when _site is there (either build: it tells them
-        apart by the account meta on the Settings page): the page lists
-        this build's entries newest first, each with its id; its head
+        apart by the account meta on the Settings page): the page holds
+        the newest day alone, and a page for each week lists this
+        build's entries newest first, each with its id; its head
         links the feed; the feed is well-formed RSS 2.0 with one item
         per entry, in the same order, each linking to its place on the
         page; the guide and the footer link the page; the redirects
         are gone from the built _redirects; sitemap.xml has the page and
         no page per entry.
-     H. With BASE_URL, in a browser at 390 and 1440 px: the page shows
-        the entries newest first with nothing sideways; the Filters
+     H. With BASE_URL, in a browser at 390 and 1440 px: the page opens on
+        the newest day with nothing sideways, a day of the calendar shows
+        that day, an old entry's address opens that entry, and a search
+        finds the oldest; the Filters
         button and the feed's button are 44 px; no text under 12 px; the
         Filters sheet narrows the list by a kind and by a label, and the
         address carries the choice; the footer of another page and the
@@ -316,8 +319,24 @@ else {
   if (settings) ACCOUNTS = /<meta\b[^>]*\bname=["']?gt-api["']?/i.test(settings);
   expected = byOrder.slice().reverse().filter((e) => (ACCOUNTS || e.fm.accounts !== true) && (LIBRARY || e.fm.library !== true));
   const html = readFileSync(join(SITE, "changelog", "index.html"), "utf8");
-  const rows = [...html.matchAll(/<li\b[^>]*class="?changelog__entry[^>]*>/g)].map((m) => ({ id: (/\bid="?([\w-]+)/.exec(m[0]) || [])[1], date: (/data-date="?([\d-]+)/.exec(m[0]) || [])[1] }));
-  chk(rows.length === expected.length, `the page lists this build's entries (${ACCOUNTS ? "accounts on" : "accounts off"})`, `${rows.length} of ${expected.length}`);
+  const rowsOf = (h) => [...h.matchAll(/<li\b[^>]*class="?changelog__entry[^>]*>/g)].map((m) => ({ id: (/\bid="?([\w-]+)/.exec(m[0]) || [])[1], date: (/data-date="?([\d-]+)/.exec(m[0]) || [])[1] }));
+  /* The page has the newest day, and a page for each week has the rest
+     (December 26, 2026): older entries are not in the first page's HTML,
+     and with scripts off a day of the calendar leads to its week. */
+  const weeks = readdirSync(join(SITE, "changelog")).filter((f) => /^\d{4}-\d\d-\d\d$/.test(f)).sort().reverse();
+  const rows = weeks.flatMap((m) => rowsOf(readFileSync(join(SITE, "changelog", m, "index.html"), "utf8")));
+  const front = rowsOf(html);
+  chk(front.length > 0 && JSON.stringify(front) === JSON.stringify(rows.filter((r) => r.date === rows[0].date)), "the page holds the newest day, whole, and no older entry", `${front.length} entries`);
+  const months = [...new Set(rows.map((r) => r.date.slice(0, 7)))], monthLinks = [...html.matchAll(/<a\b[^>]*href="?\/changelog\/(\d{4}-\d\d-\d\d)\/"?\s*>([^<]+)</g)];
+  chk(monthLinks.length === months.length && monthLinks.every((x) => weeks.includes(x[1])), `with scripts off, a plain link leads to each month (${monthLinks.map((x) => x[2]).join(", ")})`);
+  const linked = weeks.map((w) => (/<nav\b[^>]*changelog__months[\s\S]*?<\/nav>/.exec(readFileSync(join(SITE, "changelog", w, "index.html"), "utf8")) || [""])[0]);
+  chk(weeks.every((w, i) => (!weeks[i + 1] || linked[i].includes(`/changelog/${weeks[i + 1]}/`)) && (!i || linked[i].includes(`/changelog/${weeks[i - 1]}/`))), `and each of the ${weeks.length} weeks to the ones beside it`);
+  const days = JSON.parse(readFileSync(join(SITE, "changelog", "days.json"), "utf8"));
+  chk(JSON.stringify(Object.entries(days).flatMap(([d, ids]) => ids.map((id) => ({ id, date: d })))) === JSON.stringify(rows), "days.json says which day every entry is on");
+  const dayLinks = [...html.matchAll(/<a\b[^>]*class="?month__day[^>]*>/g)].map(([t]) => (/href="?([^"\s>]+)/.exec(t) || [])[1]);
+  const weekHtml = new Map(weeks.map((m) => [m, readFileSync(join(SITE, "changelog", m, "index.html"), "utf8")]));
+  chk(dayLinks.length > 0 && dayLinks.every((h) => { const x = /^\/changelog\/(\d{4}-\d\d-\d\d)\/#(day-[\d-]+)$/.exec(h || ""); return x && new RegExp(`id="?${x[2]}\\b`).test(weekHtml.get(x[1]) || ""); }), "and each day of the calendar to that day on its week's page", dayLinks.slice(0, 2).join(", "));
+  chk(rows.length === expected.length, `the weeks list this build's entries (${ACCOUNTS ? "accounts on" : "accounts off"})`, `${rows.length} of ${expected.length}`);
   chk(JSON.stringify(rows.map((r) => r.id)) === JSON.stringify(expected.map((e) => e.slug)), "newest first, each with its file's name as its id",
     rows.map((r) => r.id).slice(0, 4).join(", "));
   chk(rows.every((r, i) => !i || r.date <= rows[i - 1].date), "the dates never rise down the page");
@@ -345,7 +364,7 @@ else {
   chk(footers > 100 && wrong.length === 0, `the footer of every page says Release ${newest.fm.release} and links that entry (${footers} pages)`, some(wrong));
   chk(opened.length === 0, "every section of the footer starts closed on every page (December 22, 2026)", some(opened));
   chk(marked.length === 0, "no page is left with the number's mark", some(marked));
-  chk(rows.some((r) => r.id === `release-${newest.fm.release}`), "and the entry it links is on the page");
+  chk(rows.some((r) => r.id === `release-${newest.fm.release}`), "and the entry it links is on a week's page");
   const guide = existsSync(join(SITE, GUIDE_ALL_FILE)) ? readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8") : "";
   chk(/<main\b[\s\S]*href="?\/changelog\/"?[\s\S]*<\/main>/.test(guide), "the guide links the page in its own words");
   const onKinds = expected.filter((e) => e.lines.some((l) => ACCOUNTS || !l.accounts));
@@ -394,9 +413,9 @@ else {
   const builtRedirects = existsSync(join(SITE, "_redirects")) ? readFileSync(join(SITE, "_redirects"), "utf8") : "";
   chk(!!builtRedirects && !/^\/changelog\b/m.test(builtRedirects), "the built _redirects sends /changelog nowhere");
   const sitemap = existsSync(join(SITE, "sitemap.xml")) ? readFileSync(join(SITE, "sitemap.xml"), "utf8") : "";
-  chk(/<loc>[^<]*\/changelog\/<\/loc>/.test(sitemap) && !/<loc>[^<]*\/changelog\/[^<]+<\/loc>/.test(sitemap) && !/false<\/loc>/.test(sitemap),
-    "sitemap.xml has the page, and no page for an entry");
-  const stray = readdirSync(join(SITE, "changelog")).filter((f) => !["index.html", "feed.xml"].includes(f));
+  chk(/<loc>[^<]*\/changelog\/<\/loc>/.test(sitemap) && !/<loc>[^<]*\/changelog\/(?!\d{4}-\d\d-\d\d\/<)[^<]+<\/loc>/.test(sitemap) && !/false<\/loc>/.test(sitemap),
+    "sitemap.xml has the page, and none but the weeks' under it");
+  const stray = readdirSync(join(SITE, "changelog")).filter((f) => !["index.html", "feed.xml", "days.json"].includes(f) && !/^\d{4}-\d\d-\d\d$/.test(f));
   chk(stray.length === 0, "no entry is built as a page of its own", stray.join(", "));
 }
 
@@ -420,18 +439,48 @@ else {
       if (!expected.length) expected = byOrder.slice().reverse().filter((e) => (ACCOUNTS || e.fm.accounts !== true) && (LIBRARY || e.fm.library !== true));
       /* The list shows 200 rows, then Show more (util/list-controls.js);
          past 200 entries, Show more is pressed until every one shows. */
+      const found = () => page.waitForFunction(() => document.getElementById("changelog-day").hidden, null, { timeout: 10000 }).catch(() => {});
       const showAll = async () => {
         for (let i = 0; i < 10; i++) {
           const more = await page.$(".lc-more:not([hidden]) [data-lc-more]");
           if (!more) break;
-          await more.click();
+          await more.evaluate((b) => b.click()); // under the open sheet, a pointer cannot
           await page.waitForTimeout(150);
         }
       };
       await showAll();
-      const all = await shown();
-      chk(all.length > 0 && (!haveSite || all.length === expected.length), `${tag} the page shows every entry of this build`, `${all.length}`);
-      chk(all.every((r, i) => !i || r.date <= all[i - 1].date), `${tag} newest first`);
+      const all = expected, day = (e) => (e.fm.date instanceof Date ? e.fm.date.toISOString().slice(0, 10) : String(e.fm.date));
+      const front = await shown(), newestDay = expected.filter((e) => day(e) === day(expected[0]));
+      chk(JSON.stringify(front.map((r) => r.id)) === JSON.stringify(newestDay.map((e) => e.slug)), `${tag} the page opens on the newest day, newest first`, `${front.length} of ${newestDay.length}`);
+      chk((await page.textContent("#lc-changelog [data-lc-count]")) === `${expected.length.toLocaleString("en-US")} changes`, `${tag} and counts every entry`, await page.textContent("#lc-changelog [data-lc-count]"));
+      /* Another day, from the calendar Stats has. */
+      const other = day(expected.find((e) => day(e) !== day(expected[0]) && day(e).slice(0, 7) === day(expected[0]).slice(0, 7)) || expected.find((e) => day(e) !== day(expected[0])));
+      if (!(await page.$(`.month__day[data-day="${other}"]`))) await page.click('.month__nav[data-step="-1"]');
+      await page.click(`.month__day[data-day="${other}"]`);
+      await page.waitForFunction((d) => { const e = document.querySelector(".changelog__entry:not([hidden])"); return e && e.dataset.date === d; }, other, { timeout: 10000 }).catch(() => {});
+      await showAll();
+      const pressed = await shown();
+      chk(JSON.stringify(pressed.map((r) => r.id)) === JSON.stringify(expected.filter((e) => day(e) === other).map((e) => e.slug)) && page.url().endsWith(`/changelog/#day-${other}`), `${tag} a day pressed shows that day's entries, in the page, and the address names the day`, `${other}: ${pressed.length}`);
+      /* Each day says its date and its count; the shade is not alone. */
+      const names = await page.$$eval(".month__day[href]", (els) => els.map((e) => [e.dataset.day, e.getAttribute("aria-label")]));
+      chk(names.length > 0 && names.every(([d, n]) => new RegExp(` ${Number(d.slice(8))}, ${d.slice(0, 4)}: ${expected.filter((e) => day(e) === d).length} changes?$`).test(n)), `${tag} each day of the calendar is named by its date and its count`, JSON.stringify(names[0]));
+      await page.goto(`${BASE}/privacy/`, { waitUntil: "load" });
+      await page.goto(`${BASE}/changelog/#day-${other}`, { waitUntil: "load" });
+      await page.waitForFunction((d) => { const e = document.querySelector(".changelog__entry:not([hidden])"); return e && e.dataset.date === d; }, other, { timeout: 10000 }).catch(() => {});
+      chk((await shown()).every((r) => r.date === other) && (await page.getAttribute("#changelog-day time", "datetime")) === other, `${tag} an address that names a day opens the day`);
+      const edges = await page.evaluate(() => { const r = (s) => { const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length); return e ? Math.round(e.getBoundingClientRect().right) : null; }; return [r(".page-title__actions a:last-child"), r("[data-lc-open]"), r("#changelog-day"), r(".changelog__entry")]; });
+      chk(edges.every((x) => x != null && Math.abs(x - edges[1]) <= 1), `${tag} the title's buttons, Filters, the day, and its entries end at one right edge`, edges.join(", "));
+      /* Every address an entry has had opens that entry: the first ever,
+         one in the middle, and one with no number. */
+      for (const id of ["release-1", expected[Math.floor(expected.length / 2)].slug, expected.find((e) => e.fm.release == null).slug]) {
+        await page.goto(`${BASE}/privacy/`, { waitUntil: "load" }); // another page, so the address is opened, not followed
+        await page.goto(`${BASE}/changelog/#${id}`, { waitUntil: "load" });
+        await page.waitForFunction((i) => { const e = document.getElementById(i); return e && e.matches(":target") && e.firstElementChild.open; }, id, { timeout: 10000 }).catch(() => {});
+        const at = await page.evaluate((i) => { const e = document.getElementById(i); return e && { open: e.firstElementChild.open, top: Math.round(e.getBoundingClientRect().top), lines: !!e.querySelector(".changelog__lines").getClientRects().length, day: document.querySelector("#changelog-day time").dateTime === e.dataset.date }; }, id);
+        chk(at && at.open && at.lines && at.day && at.top >= 0 && at.top < 400, `${tag} /changelog/#${id} opens that entry`, JSON.stringify(at));
+      }
+      await page.goto(`${BASE}/changelog/`, { waitUntil: "load" });
+      await page.waitForTimeout(300);
       const look = await page.evaluate(() => {
         const box = (s) => { const el = document.querySelector(s); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; };
         const small = [...document.querySelectorAll("main *")].filter((el) => el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && el.getClientRects().length
@@ -447,22 +496,30 @@ else {
       await page.waitForSelector("#lc-changelog-sheet[open]", { timeout: 5000 }).catch(() => {});
       chk(await page.$("#lc-changelog-sheet[open]") != null, `${tag} Filters opens its sheet`);
       await page.selectOption("#lc-changelog-sheet [data-lc-filter='kind']", "fixed");
-      await page.waitForTimeout(200);
+      await found();
+      await showAll();
       const fixed = await shown();
       chk(fixed.length > 0 && fixed.length < all.length && fixed.every((r) => r.kind.split(" ").includes("fixed")), `${tag} Fixed narrows the list to the entries with a fix`, `${fixed.length} of ${all.length}`);
       chk(/[?&]kind=fixed\b/.test(page.url()), `${tag} the address carries the choice`, page.url());
       await page.selectOption("#lc-changelog-sheet [data-lc-filter='kind']", "");
       await page.selectOption("#lc-changelog-sheet [data-lc-filter='label']", "library");
-      await page.waitForTimeout(200);
+      await found();
+      await showAll();
       const lib = await shown();
       chk(lib.length > 0 && lib.length < all.length && lib.every((r) => r.label.split(" ").includes("library")), `${tag} a label narrows the list to its entries`, `${lib.length} of ${all.length}`);
       await page.click("#lc-changelog-sheet [data-lc-clear]").catch(() => {});
       await page.keyboard.press("Escape");
       await page.waitForTimeout(150);
       await showAll();
-      chk((await shown()).length === all.length, `${tag} Clear filters shows every entry again`);
+      chk((await shown()).length === newestDay.length, `${tag} Clear filters shows the day again`);
+      await page.fill("#changelog-search", expected[expected.length - 1].fm.title);
+      await page.waitForTimeout(600);
+      await found();
+      chk((await shown()).some((r) => r.id === expected[expected.length - 1].slug), `${tag} a search finds the oldest entry`);
       await page.goto(`${BASE}/changelog/?kind=fixed`, { waitUntil: "load" });
       await page.waitForTimeout(300);
+      await found();
+      await showAll();
       const again = await shown();
       chk(again.length === fixed.length, `${tag} the address opens the list as it was chosen`, `${again.length}`);
       await page.evaluate(() => { try { localStorage.removeItem("tt:list:changelog"); } catch {} });

@@ -1478,7 +1478,13 @@ async function loadRanked() {
     else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
     else if (liveParam) ranked = (await import("./live-run.js")).createLiveRun({ id: liveParam, stage, hintEl });
     else if (soloParam) ranked = (await import("./live-run.js")).createLiveRun({ solo: true, stage, hintEl });
-    else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
+    else {
+      const rr = await import("./ranked-run.js");
+      /* A quote's own board (a text of a competition): its id is known
+         only once the frozen quotes are in. */
+      if (/^q-/.test(rankedParam)) await rr.readyQuoteBoards();
+      ranked = rr.createRankedRun({ board: rankedParam, stage, hintEl });
+    }
     if (ranked) ranked.applyState(state);
   } catch (err) {
     console.warn("[ranked]", err);
