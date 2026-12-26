@@ -74,10 +74,10 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
     - 13: "This bill began in the House, so it goes back there. A veto does not have to be the end of a bill."
       page: C, "to that House in which it shall have originated" and "proceed to reconsider it"
     - Source: C, "he shall return it, with his Objections to that House in which it shall have originated"
-11. **If two thirds of each house vote for it again, it still becomes a law.** (15) [C]
+11. **With two thirds of the votes in each house, it still becomes a law.** (14) [C]
     - 5: "Two thirds is four out of every six. The House votes first here, since the bill began there, and then the Senate."
       page: C, "two thirds of that House shall agree to pass the Bill, it shall be sent, together with the Objections, to the other House"
-    - 14: "This is called overriding a veto. The bill is now a law, and the President has not signed it."
+    - 13: "This is called overriding a veto. The bill is now a law, and the President has not signed it."
       page: V, "power to override the President's veto"; C, "if approved by two thirds of that House, it shall become a Law"
     - Source: C, "If after such Reconsideration two thirds of that House shall agree to pass the Bill" and "if approved by two thirds of that House, it shall become a Law"
 12. **The new law is printed by itself, in a pamphlet called a slip law.** (14) [S]
@@ -119,7 +119,7 @@ Opening look: "Two large halls stand side by side on one floor, seen from the fr
 | 8, 5 and 8, 12 | the sheet on the desk; then two ways that lead from it | a crown, or a throne |
 | 9, 4 and 9, 9 | a pen that has signed; then the sheet with a mark for a law | a real signature |
 | 10, 4 and 10, 13 | the sheet with a letter clipped to it; then both on their way back to the House | a large red stamp, a torn sheet, or a wastebasket |
-| 11, 5 and 11, 14 | six figures in each hall, four of whom stand; then the sheet with the mark for a law, and no signature | the four in one color |
+| 11, 5 and 11, 13 | six figures in each hall, four of whom stand with a hand up; then the sheet with the mark for a law, and no signature | the four in one color |
 | 12, 6 and 12, 13 | the pamphlet, near; then the shelf, with a bound book beside it | a number of a law, or the seal of the government |
 
 - **At 10, 4 the sheet must be seen on the desk again, unsigned.** The story ends once at 9, and starts again from the desk at 10. Let the first way fade before the second one is lit.
@@ -164,7 +164,7 @@ None of the six is a term of another unit.
    - keys: [[["markup", "markups", "mark up"]]]; not: ["what", "hearing", "not"]
    - Why: "The committee recommends the changes. It does not change the bill itself."
      page: M, "Committees do not actually change the texts of the bills they mark up"
-5. (veto) "How much of each house must vote for a bill to make it a law after a veto?" Answer: two thirds. [C]
+5. (veto) "How much of the vote in each house makes a bill a law after a veto?" Answer: two thirds. [C]
    - keys: [[["two thirds", "two third", "2 3", "2 3rds", "2 thirds", "two out of three", "2 out of 3", "four out of six", "4 out of 6"]]]; not: ["how", "not"]
    - Why: "This is called overriding a veto. The President does not have to sign the bill."
      page: V, "power to override the President's veto"; C, "if approved by two thirds of that House, it shall become a Law"
@@ -215,4 +215,4 @@ None of the six is a term of another unit.
 
 **Left out by choice, though a page has them:** the bill that is neither signed nor sent back within ten days, which no line speaks of, so that its picture puzzled; the share of bills that become laws; the rule on where a bill about taxes begins; the kinds of resolutions; how many members a house needs to do business; the names that are written down in a vote on a veto; and why there is a veto at all, which is praise or blame as soon as it is told.
 
-**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after seven mends: the vote mixed again; the seal in place of a ribbon; as many hands as the committee has members; an arrow for each end of the story; a bracket that takes in Congress's small rooms; the band on the sheet that has passed; and the letter that goes back with the bill. The signing in place of a calendar, the glass that shows the sheet large on a phone, and the edge round each hand were read and signed the same day.
+**The pictures were read as well,** all 25 states and the movements in a browser, and signed on December 26, 2026, after seven mends: the vote mixed again; the seal in place of a ribbon; as many hands as the committee has members; an arrow for each end of the story; a bracket that takes in Congress's small rooms; the band on the sheet that has passed; and the letter that goes back with the bill. The signing in place of a calendar, the glass that shows the sheet large on a phone, and the edge round each hand were read and signed the same day. Later that day line 11 was worded anew: the vote is counted among those who vote, and not among all the members, so the line speaks of the votes. The Constitution has "the Votes of both Houses shall be determined by yeas and Nays".

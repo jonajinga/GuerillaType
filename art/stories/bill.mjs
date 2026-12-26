@@ -104,7 +104,9 @@ const PAPERS = k("paper", `${DESKTOP}${Object.entries(SHEETS).map(([n, s]) => k(
 
 /* ---------- Two thirds: four of every six ---------- */
 const STANDS = [[1, 0, 1, 1, 0, 1], [0, 1, 1, 1, 1, 0]];
-const COUNT = k("count", `${FULL("wall")}${[0, 1].map((r) => { const y = 36 + r * 304; return `${rect("walld", 318, y, 624, 262, 6, ' opacity=".55"')}${[...Array(6)].map((_, i) => at(384 + i * 98.4, y + (STANDS[r][i] ? 95 : 131), 2.3, BUST(i * 5 + r * 3 + 1))).join("")}${rect("wood", 318, y + 212, 624, 50, 4)}${rect("woodl", 312, y + 204, 636, 14, 5)}`; }).join("")}`);
+/* An arm held up, so that the votes can be counted in a still. */
+const RAISED = (i) => `${l(CL[i % 6], 8, "M14 24L22-4")}${o(SK[(i * 3 + 1) % 4], 23, -9, 4.6)}`;
+const COUNT = k("count", `${FULL("wall")}${[0, 1].map((r) => { const y = 36 + r * 304; return `${rect("walld", 318, y, 624, 262, 6, ' opacity=".55"')}${[...Array(6)].map((_, i) => at(384 + i * 98.4, y + (STANDS[r][i] ? 95 : 131), 2.3, (STANDS[r][i] ? RAISED(i * 5 + r * 3 + 1) : "") + BUST(i * 5 + r * 3 + 1))).join("")}${rect("wood", 318, y + 212, 624, 50, 4)}${rect("woodl", 312, y + 204, 636, 14, 5)}`; }).join("")}`);
 
 const VIEWS = { world: WORLD, parch: PARCH, paper: PAPERS, count: COUNT };
 const TAG = (x, y, t, z = 25) => { const w = t.length * z * 0.58 + z * 0.9; return rect("white", x - w / 2, y - z * 0.98, w, z * 1.38, 6) + T(x, y, z, t); };
@@ -188,9 +190,9 @@ export const story = {
     { lines: ["If the President vetoes it, it goes back to the house where it began."], beats: [
       b(0, 4, { view: "paper", sheet: "veto" }, "Here is another way. A message goes with the bill, and tells the President's objections.", "", "low"),
       b(0, 13, { view: "world", cam: "all", at: "back" }, "This bill began in the House, so it goes back there. A veto does not have to be the end of a bill.", "", "turn")] },
-    { lines: ["If two thirds of each house vote for it again, it still becomes a law."], beats: [
+    { lines: ["With two thirds of the votes in each house, it still becomes a law."], beats: [
       b(0, 5, { view: "count" }, "Two thirds is four out of every six. The House votes first here, since the bill began there, and then the Senate.", "", "turn"),
-      b(0, 14, { view: "paper", sheet: "over" }, "This is called overriding a veto. The bill is now a law, and the President has not signed it.", "", "bright")] },
+      b(0, 13, { view: "paper", sheet: "over" }, "This is called overriding a veto. The bill is now a law, and the President has not signed it.", "", "bright")] },
     { lines: ["The new law is printed by itself, in a pamphlet called a slip law."], beats: [
       b(0, 6, { sheet: "law" }, "This is the first form in which a new law comes out. A law that Congress has passed is also called a statute.", "", "pop"),
       b(0, 13, { view: "world", at: "shelf" }, "Later the slip laws are bound together in a book. The law about lighthouses is made up, like its bill.", "The two halls and their small rooms again, with the desk and the shelf on the same floor. The sheet of paper is gone from the table. A thin pamphlet stands on the shelf, with the same small drawing of a lighthouse, which now has one black band.", "turn")] },
