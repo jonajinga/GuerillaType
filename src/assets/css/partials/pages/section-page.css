@@ -424,7 +424,7 @@ html:not([data-signed-in]) .ev .mc-rows > [data-signed-in-only]:first-child + li
   [data-section-page="compete"] .mc-lead .mc-lead__go{display:none}
   /* The triangle and the word stand in the middle of the card. */
   [data-section-page="compete"] .mc-lead .mc-lead__text{flex:none}
-  [data-section-page="compete"] .mc-first > .mc-join{grid-column:2;grid-row:2;align-self:center;justify-self:start;margin:0}
+  [data-section-page="compete"] .mc-first > .mc-join{grid-column:2;grid-row:2;align-self:center;justify-self:center;margin:0}
   [data-section-page="compete"] > .mc > .mc-groups{grid-column:1;grid-row:3 / span 5;align-content:start}
   [data-section-page="compete"] .mc-first > .cf-race{grid-column:2;grid-row:3;margin-top:var(--cf-head)}
   [data-section-page="compete"] .mc-first > .cf-own{grid-column:2;grid-row:4}
@@ -457,4 +457,4 @@ html[data-signed-in] .cf-make + .cf-code::before{content:"";position:absolute;to
 .cf-own__status:empty{display:none}
 .cf-own__status:not(:empty){padding-bottom:.6rem}
 /* A row of On now has no icon, so the line over it starts at its words. */
-.cf li + li .cf-run::before{left:.9rem}
+.cf li + li .cf-run::before{left:.9rem;background:var(--sep)}
