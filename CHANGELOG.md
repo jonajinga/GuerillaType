@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba-ten-more-skies: ten more constellations, the fourth ten (2026-12-26)
+
+- The Fishes, the Crab, the Sea Goat, the Scales, the Serpent Bearer, the Serpent, the Little Dog, Berenice's Hair, the Triangle, and the Raven, so that 40 of the 88 have a story. Seventy-one lines, each from a source that was opened and read again by a reader who had not written it; 16 of the 81 texts were corrected (art/constellations/sources.json)
+- Ten drawings of our own over the true places of the stars. The zodiac is whole
+- They join the nights at once, and the day's deck on March 4, 2027, when the next deck is dealt, so no day before it changes. If this release comes later than that, move FOURTH in games/constellations-day.js to the first day of a later deck before it goes out. The gate pins the first seventy days
+
 ## Release 1046: the road in a race (2026-12-26)
 
 - RC3 of plans/racing.md. A live race takes the painted road of Typing Race, above the text: your car, the land going by at your own speed, and every other racer on the same road in their own character, in a car the color of their mark. It is silent; sounds are the next release.
