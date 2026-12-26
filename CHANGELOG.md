@@ -2,6 +2,12 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release tba: fifty pictures in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. Thirty more stories, each from its picture's own page, opened on December 26, 2026, and read against it by a second reader (a coding agent, not a person), who found fault with 44 lines of 23 stories. Those were mended, the stories were read again, and ten more lines were mended after that.
+- The thirty are in the day's deck from January 13, 2027, when the second deck is dealt, so no day already dealt changes.
+- The list shows nineteen pictures and a last tile, Show all, so the page is as long as it was. The rest have a sheet of their own, `list-2.avif`, which is fetched only when they show.
+
 ## Release 980a: the keys have the letters of the words (2026-12-26)
 
 - A fault of release 980, found on the live site by the coordinating session: Russian, Ukrainian, and Greek words came over QWERTY, and the list of layouts did not offer theirs. Each game told the keyboard it needed a to z, whatever its words were.

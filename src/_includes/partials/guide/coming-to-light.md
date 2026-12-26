@@ -13,7 +13,7 @@
 
 ### What you do in Coming to Light
 
-1. Press the button that starts with a picture's name, or choose another picture under it. The next one offered is the next you have not typed.
+1. Press the button that starts with a picture's name, or choose another picture under it. **Show all** opens the rest of the list. The next one offered is the next you have not typed.
 2. Type the line under the picture, its capitals and its punctuation too. The part it speaks of comes up as you type.
 3. The line's last key finishes its part. The next line is ready at once.
 4. After the last line the whole picture stands clear, for as long as you like. Press <kbd>Enter</kbd> or **Go on** for the round's last screen.
