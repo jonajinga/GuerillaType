@@ -370,9 +370,9 @@ Both draw their person through the one call (`lib/og/look.js`, `drawLook`), and 
 2. **No symbol of its own for each achievement.** A badge says its family and its grade. A symbol for each of 568 achievements would be 568 drawings to make, check, and keep, and a tier's number cannot be drawn without type. Two achievements of one family at one grade share a drawing, and their names tell them apart.
 3. **No service that makes picture files.** A person's picture is served as SVG from the page's own Function, at no cost to the account service, and the pictures for link previews are drawn at build. A service that drew a PNG for every look on request would add a cost for each picture and a second place where a drawing could differ.
 4. **No motion on the large picture.** The picture is still everywhere. Motion would need its own board, a still form for motion off, and a place among the page's ceilings, and nothing a visitor has asked for waits on it.
+5. **The art gates stay apart.** Seven of them run in Node alone, and together they take about three seconds: `palette` (the rules of color), `dye` (a color on a part), `art-pins` (every drawing of a person, pinned), `person-look` (the look as one value, the order of layers, the one call), `badges` (a badge for every achievement), `head-pictures` (the cards for link previews), and `picture-address` (a person's picture at its own address). Joined, they would save no time a person could feel, and a failure would name one large gate where it now names the thing that broke. The gates that open pages (`pictures`, `you-picture`, `depot`) each check a page and not the art.
 
 ### Still to do, in the order a visitor would see it
 
 1. The camp's friends and the games' figures through the one call, with the session that draws the body.
-2. One art gate in place of the several, if it makes the checks quicker and loses none of what they hold.
-3. Ribbons, medals, and ranks as definitions, and room things and keyboards the same, only where it removes code or mends a fault; it shows a visitor nothing, so what it would save is written down first.
+2. Ribbons, medals, and ranks as definitions, and room things and keyboards the same, only where it removes code or mends a fault; it shows a visitor nothing, so what it would save is written down first.

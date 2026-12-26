@@ -11,6 +11,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The coats' cards are named only where the build says they are on the data host: `HEAD_COATS_ON` in `lib/data-origin.js`, carried to a page as `data-coats="1"` beside `data-heads`. It was added false in one commit and turned on in the next, with the public line, so that the first could ship before the files were up (`npm run head-pictures-draw`, then `npm run r2-sync`) and the second after.
 - A preview made in the person's browser and sent up is refused for good: it would put any picture at an address with the site's name on it. `plans/avatar-engine.md`, section 9, says what each of the two shows and why.
 - Gates: `share-local-png`, section F2, which reads the picture out of the card and looks for the fur and the color; `head-pictures`, section 6. Each holds its drawing to the one call.
+
 ## Release 1046: the road in a race (2026-12-26)
 
 - RC3 of plans/racing.md. A live race takes the painted road of Typing Race, above the text: your car, the land going by at your own speed, and every other racer on the same road in their own character, in a car the color of their mark. It is silent; sounds are the next release.
