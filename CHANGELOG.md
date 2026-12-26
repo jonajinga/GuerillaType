@@ -2,6 +2,14 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Release 1042: sharper pictures in Coming to Light (2026-12-26)
+
+- plans/coming-to-light.md. The large picture the live site sent was the library's wide cut, blurred a little and pressed hard to lie behind a page. The game has a cut of its own now, 1,600 by 1,000, from the photograph's own file: `scripts/light-large.mjs`, fifty files of 6,702,019 bytes in all, for the data host. The crop is shared with `fetch-pictures.mjs` in `scripts/lib/picture-cut.mjs`, and a run of that script keeps the new files.
+- Every round opens with the 960 the site holds, and waited for the large one before. The large one is fetched as bytes and decoded away from the page's own thread, and laid in part by part only in a gap: a line's end, or a second without a key, and never within 300 ms of one. A round typed with no gap keeps the 960 to its end, and takes the large one with the finished picture. If it is not on the data host, the wide cut is asked for, as before.
+- Phones and devices that ask to save data keep the 960. A phone on its side was sent the wide cut before, though it draws the picture small.
+- Four lines are closer to the truth or to their page: ospreys eat mostly fish, in both osprey stories (with a note beside each source, since NASA says only), and the lines on lamps at Cyclops Rock and on the clear Red Sea. A story's best is kept by the story's name and the Daily by the deck, so neither changes.
+- Gate: `coming-to-light`, section 12, with a stand-in for the data host.
+
 ## Release 1041: a competition with no account (2026-12-26)
 
 - `plans/competing.md`, release 6, its first part: guests, a visitor's making, and the end. Until now a visitor with the link was asked to sign in.
