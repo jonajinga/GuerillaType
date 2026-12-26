@@ -8,9 +8,13 @@ One string on a wooden box, with a red dot at its middle: plucked, plucked again
 
 ## The two readings
 
-The second reader opened every page, kept the count of words in each line, since the tune hangs on it, and changed five lines before anything was drawn. Line 7 had only repeated Waves. Line 10 had called the silence a rest, where the book calls the sign so. Line 11 had called any row of tones a melody. A caption had said that a kettledrum gives a tone and castanets a noise, which only the book of 1914 has: the drawing shows the two lines, without words. The first caption's last sentence was mended after that reading.
+The second reader read the saved copy of every page, kept the count of words in each line, since the tune hangs on it, and changed four lines before anything was drawn. Line 7 had only repeated Waves. Line 10 had called the silence a rest, where the book calls the sign so. Line 11 had called any row of tones a melody. A caption had said that a kettledrum gives a tone and castanets a noise, which only the book of 1914 has: the drawing shows the two lines, without words. The last sentence of the second caption was mended after that reading, and so was the last look.
 
 Sentences that only say how the picture is drawn, or what the page does, have no page, and cannot.
+
+The session that joins the work asked for a kettledrum in line 5, in place of a side drum, which most people would call a noise. The Park Service has a drum beat lower than a whistle, and the book has the kettledrum tuned to a tone.
+
+The staff of line 8 has two notes before its first bar line, since the old printing begins so, in the middle of a measure (page 18). It has no clef, since nothing on it is named here. Unit 3 opens by putting one there.
 
 ## The words, and the page behind each
 
@@ -43,8 +47,8 @@ Opening look: "A wooden box stands on a table, with one string stretched over it
 5. **A tone has pitch: it is high or low.** (9) [V, G]
    - 6: "The pitch of a whistle is high."
      page: P, "A drum beat has a much lower frequency than a whistle"
-   - 8: "The pitch of a drum beat is much lower."
-     page: P, "A drum beat has a much lower frequency than a whistle" and "sometimes referred to as pitch"
+   - 8: "The beat of this kettledrum is much lower."
+     page: P, "A drum beat has a much lower frequency than a whistle" and "sometimes referred to as pitch"; G, "The most common usage is to tune one drum to the _tonic_"
    - Sources: V, "The highness or lowness of a sound"; G, "By _pitch_ is meant the highness or lowness of tone"
 6. **Pluck one string again and again, and it gives the same pitch.** (12) [V]
    - 2: "The string is plucked once."
@@ -87,7 +91,7 @@ Opening look: "A wooden box stands on a table, with one string stretched over it
       page: W, the thirty-two notes of the upper voice, pages 18 and 19
     - 11: "The song is Frère Jacques, from a French book of old songs for little children. It asks Brother Jacques whether he is asleep, and tells him to ring the bells."
       page: W, "Vieilles chansons" and "pour les petits enfants" and "Dormez-vous?" and "Sonnez les matines"
-    - look: "A sheet of paper hangs on the wall, with thirty-two red marks in two rows. A higher mark is a higher tone, and a longer mark is a longer one. Under it a man is asleep in his bed, with the blanket drawn up, and a bell swings in the window beside him."
+    - look: "A sheet of paper hangs on the wall, with thirty-two red marks in two rows. In each row a higher mark is a higher tone, and a longer mark is a longer one. Under it a man is asleep in his bed, with the blanket drawn up, and a bell swings in the window beside him."
     - Source: W, "Frère Jacques, Frère Jacques" and "Vieilles chansons"
 
 ## The notes and the words

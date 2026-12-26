@@ -4,7 +4,7 @@ Written December 26, 2026, and approved the same day by the coordinating session
 
 ## The idea
 
-**One tune goes through all six units, and each word, when it is finished, sounds the tune's next note.** The tune is Frère Jacques, as it is printed for three voices in *Vieilles chansons pour les petits enfants* (Charles-Marie Widor, older than 1900; Project Gutenberg 42711, pages 18 and 19). It is in G: thirty-two notes, with G, A, B, C, D, E, and a low D, so it has no sharp and needs no extra line under the staff. It is a round.
+**One tune goes through all six units, and each word, when it is finished, sounds the tune's next note.** The tune is Frère Jacques, as it is printed for three voices in *Vieilles chansons pour les petits enfants* (Charles-Marie Widor; the pages have no year; Project Gutenberg 42711, pages 18 and 19). It is in G: thirty-two notes, with G, A, B, C, D, E, and a low D, so no note of it is sharp, though the print has the one sharp of the key, and it needs no extra line under the staff. It is a round.
 
 ## The units
 
@@ -12,10 +12,12 @@ Written December 26, 2026, and approved the same day by the coordinating session
 | --- | --- | --- |
 | 1. Tones | tone and noise; pitch; loud and soft; a rest; a melody | one string, plucked |
 | 2. High and low | a shorter string is higher; the letters A to G | the same string, made shorter |
-| 3. Notes on the staff | where a note stands, and what its shape says | one note that climbs |
+| 3. Notes on the staff | the clef, put there first; where a note stands, and what its shape says | one note that climbs |
 | 4. Beat and measure | beats, measures, and how long a note lasts | one drumbeat |
 | 5. Scales, melody, and harmony | a scale; tones together; the round | the tune, then in three voices |
 | 6. The instruments | strings, wind, brass, and drums | the tune, handed on |
+
+A line that draws itself under the thing that sounds goes through all six (the coordinating session, December 26, 2026).
 
 ## The rules
 
