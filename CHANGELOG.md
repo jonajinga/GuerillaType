@@ -2,6 +2,13 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The privacy and license pages under their calm ceilings (2026-12-26)
+
+- `calm` failed on three measures of the two pages, and no ceiling moves.
+- **License.** Nine entries each said why an old text may be here. That is said once, at the head of the list, as is where the transcriptions come from. The page is 43.5 screens on a phone, where it was 46.9 and may be 46.5, and 31.3 at 1440 px. No work, maker, printing, or license is left out.
+- **Privacy.** What is counted stands second, before Wikipedia articles. In the build without accounts it begins with a plain sentence, so the first screen of a phone holds nine controls again. No sentence is cut; one says "the analytics" where it said "the analytics below".
+- `share-copy` took "Aggregate analytics" for the end of the sharing section. It ends now at Messages, which follows it in both builds.
+
 ## Release 1064: parts of seven drawings glide (2026-12-26)
 
 - Some movements in seven drawings of The Earth and Music were written and never seen: a part came to the right place in one jump. In each drawing the rule that fades every group (`g[class]`) counts for more than a rule for one group by its class. The rules now name the element too, `g.sail` and not `.sail`.
