@@ -2,6 +2,11 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## The welcome's story door shows its picture again (2026-12-26)
+
+- No change a visitor sees: nothing links to `/welcome/`. In the build without accounts, the "Type a story" door printed two words of an object where its picture belongs, since a story's cover became a small picture for each theme (`lib/drawings.js`) and the page still wrote it as markup. Those two words put the page over its calm ceiling at both widths. The door now draws the cover with `drawing.small`, as the shelf of picture stories does, and the story's own styles no longer load for it.
+- `welcome` part B fails a door whose picture is text or has no drawing in it.
+
 ## Keep the Fire's own sounds in Play together (2026-12-26)
 
 - Mends release 1038 before it goes out, so it has no entry of its own. The page made its sound player from the raid's and the tug's sounds only, so a night with friends had no scatter, no flare, no log lost, and no dawn. It now takes the sounds of every game in its list. `together` listens for one of the fire's own.
