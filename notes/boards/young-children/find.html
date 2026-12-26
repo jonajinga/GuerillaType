@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First keys: Lanterns</title>
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<!-- A lesson of the kind Find (plans/young-children.md): a letter hangs on a
+     lantern, and its key lights it. Six keys shown, then the same six alone.
+     With #mistake in the address it opens on a wrong key, to show what happens. -->
+<div class="fk" id="fk">
+  <header class="bar">
+    <a class="btn btn--quiet" id="leave" href="path.html" aria-label="Leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    <span class="room"></span>
+    <button class="btn" id="hear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span>Again</span></button>
+  </header>
+  <div class="scene is-wide" id="scene"></div>
+  <div class="ask" id="ask"><span class="big" aria-hidden="true"><span id="big"></span><small id="small"></small></span></div>
+  <h1 class="sr" id="line" aria-live="polite"></h1>
+  <div id="board"></div>
+  <div class="acts" id="end" hidden>
+    <p class="line" id="done">You found them all!</p>
+    <a class="btn btn--primary" id="next" href="path.html#done2">Next</a>
+    <button class="btn" id="again">Again</button>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+"use strict";
+const { $, art, note, say, NOTES, flyTo, flyHide, still, glad } = FK;
+const LETTERS = ["a", "m", "o", "s", "t", "e"], ALONE = ["t", "a", "e", "m", "s", "o"];
+const big = (ch) => ch.toUpperCase();
+const scene = $("scene");
+let steps = [], at = 0, resting = false, wait = 0, told = new Set(), kb = null;
+const lanOf = (ch) => scene.querySelector(`.lan[data-ch="${ch}"]`);
+const quiet = () => clearTimeout(wait);
+
+function show() {
+  const s = steps[at];
+  $("big").textContent = big(s.ch); $("small").textContent = s.ch;
+  $("line").textContent = `Find the ${big(s.ch)}.`;
+  $("fk").classList.remove("is-right");
+  for (const l of scene.querySelectorAll(".lan")) l.classList.toggle("is-now", l.dataset.ch === s.ch);
+  kb.light(s.lit ? s.ch : null);
+  if (!s.lit) flyTo(lanOf(s.ch).querySelector(".body"));
+  /* The voice names a key the first time it is asked for, and then keeps quiet. */
+  if (!told.has(s.ch)) { told.add(s.ch); say(at === 0 ? `Light the lanterns. Find the ${big(s.ch)}.` : big(s.ch)); }
+  else if (at === LETTERS.length) say("Now by yourself.");
+  /* When a child waits, the light goes to the key first. The voice comes only after that. */
+  quiet();
+  if (!s.lit) wait = setTimeout(() => { kb.light(s.ch); wait = setTimeout(() => say(`Here is the ${big(s.ch)}.`), 7000); }, 7000);
+}
+function press(ch) {
+  const s = steps[at];
+  if (!$("end").hidden || resting || !s) return;
+  if (ch !== s.ch) {
+    /* No word and no sound for the mistake: the key pressed dips, and the light goes from it to the right one. */
+    kb.near(ch);
+    setTimeout(() => { if (steps[at] === s) kb.light(s.ch); }, still() ? 0 : 450);
+    $("line").textContent = `Here is the ${big(s.ch)}.`;
+    quiet();
+    return;
+  }
+  resting = true; quiet();
+  $("fk").classList.add("is-right");
+  const i = LETTERS.indexOf(ch), flower = scene.querySelector(`.flower[data-at="${i}"]`);
+  if (s.lit) lanOf(ch).classList.add("is-lit"); else flower.classList.add("is-open");
+  scene.style.setProperty("--lit", scene.querySelectorAll(".lan.is-lit").length / LETTERS.length);
+  note(NOTES[i] * (s.lit ? 1 : 2), s.lit ? .09 : .06);
+  glad(scene);
+  flyTo(s.lit ? lanOf(ch).querySelector(".body") : flower);
+  setTimeout(() => { resting = false; at++; if (at < steps.length) show(); else finish(); }, 700);
+}
+function begin() {
+  steps = [...LETTERS.map((ch) => ({ ch, lit: true })), ...ALONE.map((ch) => ({ ch, lit: false }))];
+  at = 0; resting = false; told = new Set();
+  scene.innerHTML = art.lanternScene(LETTERS); scene.classList.remove("is-done"); scene.style.setProperty("--lit", 0);
+  FK.fit(scene.querySelector("svg"), ["300 0 600 500", "200 0 800 500", "0 0 1200 500"]);
+  $("end").hidden = true; $("ask").hidden = $("board").hidden = $("hear").hidden = false;
+  kb = FK.board($("board"), { onPress: press });
+  requestAnimationFrame(show);
+  if (location.hash.includes("mistake")) setTimeout(() => press("x"), 900);
+}
+function finish() {
+  quiet(); kb.light(null); flyHide();
+  scene.classList.add("is-done");
+  for (const l of scene.querySelectorAll(".lan")) l.classList.remove("is-now");
+  $("end").hidden = false; $("ask").hidden = $("board").hidden = $("hear").hidden = true;
+  LETTERS.forEach((_, i) => setTimeout(() => note(NOTES[i] * 2, .05, 1.4), i * 130));
+  say("You found them all!");
+  $("next").focus({ preventScroll: true });
+}
+$("again").addEventListener("click", begin);
+$("hear").addEventListener("click", () => { const s = steps[at]; if (!s) return; kb.light(s.ch); say(`Find the ${big(s.ch)}.`); quiet(); });
+FK.keys(press);
+addEventListener("resize", () => { const s = steps[at]; if (s && $("end").hidden) { if (s.lit) kb.light(s.ch); else flyTo(lanOf(s.ch).querySelector(".body")); } });
+begin();
+</script>
+</body>
+</html>

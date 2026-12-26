@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First keys: Echo</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/* The water lily's pink, the one color this place adds. */
+.scene{--lily:#F2A9BC;--reed:#5E8B57;--shine:rgba(255,241,201,.75)}
+:root[data-theme="dark"] .scene{--lily:#C9849F;--reed:#3F7565;--shine:rgba(239,230,196,.3)}
+/* A stone's label: pale until its frog sings, then brass inside a ring. */
+.seat .label{fill:#FFF7E2;transition:fill .15s}
+.seat .ring{fill:none;stroke:var(--key);stroke-width:6;opacity:0}
+.seat .glow{opacity:0;transition:opacity .15s}
+.seat.is-sing .label{fill:var(--key)}
+.seat.is-sing .ring,.seat.is-sing .glow{opacity:1}
+/* A lily: a closed bud until its tune has been played. */
+.lily .open{transform:scale(0);transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.lily.is-open .open{transform:scale(1)}
+.lily.is-open .bud{display:none}
+/* The light must be on a frog before the next note. */
+.fly{transition-duration:.35s}
+/* The big key comes only when it is the child's turn; its room is kept. */
+.ask.is-listen .big{visibility:hidden}
+/* A little more room than the kit leaves, so a short wide screen does not scroll. */
+@media (min-width:1000px){.scene.is-wide{width:min(100%,calc((100vh - 480px)*2.4))}}
+</style>
+</head>
+<body>
+<!-- A lesson of the kind Echo (plans/young-children.md): each frog has a key
+     and a note. The place plays a tune, the child plays it back, and a lily
+     opens. No clock: the tune waits. With #mistake in the address the first
+     turn opens on a wrong key, to show what happens. -->
+<div class="fk" id="fk">
+  <header class="bar">
+    <a class="btn btn--quiet" id="leave" href="path.html" aria-label="Leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    <span class="room"></span>
+    <button class="btn" id="hear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span>Again</span></button>
+  </header>
+  <div class="scene is-wide" id="scene"></div>
+  <div class="ask is-listen" id="ask"><span class="big" aria-hidden="true"><span id="big">F</span><small id="small">f</small></span></div>
+  <h1 class="sr" id="line" aria-live="polite"></h1>
+  <div id="board"></div>
+  <div class="acts" id="end" hidden>
+    <p class="line" id="done">You played them all!</p>
+    <a class="btn btn--primary" id="next" href="path.html">Next</a>
+    <button class="btn" id="again">Again</button>
+  </div>
+</div>
+<script src="kit.js"></script>
+<script>
+"use strict";
+const { $, art, note, say, NOTES, flyTo, flyHide, still } = FK;
+/* In the keyboard's order from left to right, each frog with its own note. */
+const FROGS = ["d", "f", "j", "k"], TONE = { d: NOTES[0], f: NOTES[2], j: NOTES[3], k: NOTES[5] };
+const TUNES = ["fj", "jfj", "dfjk", "fdkj", "dkfj"];
+const XS = [382, 527, 673, 818], FY = 312;
+/* Five lilies; they open from the outside in turn, and the fifth is in the middle. */
+const LILIES = [360, 480, 720, 840, 600];
+const SLOW = 850, QUICK = 650, IDLE = 8000;
+const big = (ch) => ch.toUpperCase();
+const scene = $("scene"), v = art.v;
+let tune = 0, at = 0, pace = QUICK, phase = "listen", timers = [], sitting = null, kb = null, showMistake = location.hash.includes("mistake");
+
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const stop = () => { timers.forEach(clearTimeout); timers = []; };
+
+/* ---- the place ---- */
+function seat(ch, x, i) {
+  const y = FY, lean = [-5, 4, -3, 5][i];
+  /* A boulder is widest at the water, and no two lean alike. */
+  const rock = `M${x - 60} ${y + 12}C${x - 70} ${y + 30 + lean} ${x - 76} ${y + 58} ${x - 70} ${y + 87}Q${x} ${y + 101} ${x + 70} ${y + 87}C${x + 76} ${y + 58} ${x + 70} ${y + 30 - lean} ${x + 60} ${y + 12}Z`;
+  return `<g class="seat" data-ch="${ch}">
+    <ellipse cx="${x}" cy="${y + 90}" rx="80" ry="11" fill="${v("waterd")}" opacity=".7"/>
+    <path fill="${v("stone")}" d="${rock}"/>
+    <path fill="${v("stoned")}" d="M${x + 60} ${y + 12}C${x + 70} ${y + 30 - lean} ${x + 76} ${y + 58} ${x + 70} ${y + 87}Q${x + 52} ${y + 91} ${x + 34 + lean} ${y + 93}Q${x + 56 - lean} ${y + 56} ${x + 36} ${y + 24}Z"/>
+    <path d="M${x - 76} ${y + 91}q18 7 40 7M${x + 40} ${y + 97}q22-2 36-9" fill="none" stroke="${v("waterl")}" stroke-width="4" stroke-linecap="round"/>
+    ${art.frog(x, y, 1.6)}
+    <circle class="glow pf" cx="${x}" cy="${y + 55}" r="62" style="fill:url(#g-glow)"/>
+    <circle class="ring" cx="${x}" cy="${y + 55}" r="33"/>
+    <circle class="label" cx="${x}" cy="${y + 55}" r="28"/>
+    <text x="${x}" y="${y + 68}" font-size="38" style="fill:#1B2340">${big(ch)}</text>
+    <circle class="perch" cx="${x}" cy="${y - 68}" r="2" fill="none"/></g>`;
+}
+function pad(x, y, rx) {
+  return `<path fill="${v("frogd")}" d="M${x} ${y}L${x + rx * .82} ${y - rx * .2}A${rx} ${rx * .32} 0 1 0 ${x + rx} ${y + rx * .04}Z" transform="translate(0 3)"/>
+    <path fill="${v("frog")}" d="M${x} ${y}L${x + rx * .82} ${y - rx * .2}A${rx} ${rx * .32} 0 1 0 ${x + rx} ${y + rx * .04}Z"/>`;
+}
+function lily(x, i) {
+  const y = 442 + (x === 600 ? 8 : (i % 2) * 6);
+  const petal = (a, len, color) => `<path fill="${color}" transform="rotate(${a})" d="M0 0C-12 ${-len * .35} -8 ${-len * .8} 0 ${-len}C8 ${-len * .8} 12 ${-len * .35} 0 0Z"/>`;
+  return `<g class="lily" data-at="${i}">${pad(x, y, 44)}
+    <g transform="translate(${x - 6} ${y - 2})">
+      <g class="bud"><path fill="${v("lily")}" d="M0 0C-17-4-14-24 0-34C14-24 17-4 0 0Z"/><path fill="${v("frogl")}" d="M0 0C-17-4-15-18-10-24C-8-10-2-4 0 0ZM0 0C17-4 15-18 10-24C8-10 2-4 0 0Z"/></g>
+      <g class="open">${[-80, 80, -48, 48, -16, 16].map((a) => petal(a, 36, v("lily"))).join("")}${[-62, 62, -30, 30, 0].map((a) => petal(a, 28, v("petal"))).join("")}<ellipse cy="-6" rx="9" ry="6" fill="${v("key")}"/></g>
+    </g></g>`;
+}
+const reeds = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-16 0Q-18-50-30-86M0 0V-112M14 0Q18-46 30-74" fill="none" stroke="${v("reed")}" stroke-width="5" stroke-linecap="round"/>
+  <path fill="${v("reed")}" d="M-8 0Q-34-30-46-34Q-22-40-4-8ZM8 0Q30-42 48-46Q26-52 2-12Z"/>
+  <rect x="-6" y="-100" width="12" height="34" rx="6" fill="${v("cap")}"/><rect x="-35" y="-82" width="11" height="28" rx="5.5" fill="${v("cap")}" transform="rotate(-20 -30 -68)"/></g>`;
+
+function place() {
+  const W = 1200, H = 500;
+  const ripple = [[430, 292], [600, 280], [760, 300], [330, 340], [455, 394], [600, 372], [745, 398], [880, 346], [150, 330], [1040, 320], [240, 420], [960, 410], [540, 418], [670, 416]]
+    .map(([x, y], i) => `M${x - 22 - (i % 3) * 8} ${y}h${44 + (i % 3) * 16}`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="sc-t"><title id="sc-t">Evening by a brook. Four frogs sit on four stones in the water, marked D, F, J, and K. Lilies float in front of them.</title>${art.defs()}
+    ${art.sky(W, H, { sun: [736, 168] })}
+    <path class="ff" fill="${v("sky2")}" opacity=".6" d="M0 176Q300 150 620 182T1200 170V300H0Z"/>
+    <path fill="${v("mtnd")}" d="M0 250L130 168L250 226L384 128L492 214L600 190L700 236L840 140L960 222L1080 162L1200 226V300H0Z"/>
+    <path fill="${v("mtn")}" d="M384 128L420 158L404 164L456 202L492 214L396 190L348 196L362 160ZM840 140L876 168L860 174L920 212L960 222L858 198L812 204L822 170Z" opacity=".75"/>
+    <rect class="pf" y="130" width="${W}" height="140" fill="url(#g-haze)"/>
+    <path fill="${v("far")}" d="M0 250Q180 196 390 250T800 244T1200 236V300H0Z"/>
+    ${art.pine(328, 254, 1.15)}${art.pine(364, 258, .8)}${art.pine(862, 250, 1.05)}${art.pine(130, 236, 1)}${art.pine(1080, 240, .9)}
+    <path fill="${v("mid")}" d="M0 272Q240 240 520 268T1200 258V300H0Z"/>
+    <path class="ff" fill="${v("water")}" d="M0 276Q300 258 620 272T1200 268V500H0Z"/><path class="pf" fill="url(#g-water)" d="M0 276Q300 258 620 272T1200 268V500H0Z"/>
+    <path d="M702 282h68M716 296h42M722 310h28" fill="none" stroke="${v("shine")}" stroke-width="6" stroke-linecap="round"/>
+    <path d="${ripple}" fill="none" stroke="${v("waterl")}" stroke-width="4" stroke-linecap="round"/>
+    <path class="ff" fill="${v("near")}" d="M0 418Q150 430 270 500H0ZM1200 408Q1040 428 930 500H1200ZM100 494Q600 456 1100 486V500H100Z"/>
+    <path class="pf" fill="url(#g-ground)" d="M0 418Q150 430 270 500H0ZM1200 408Q1040 428 930 500H1200ZM100 494Q600 456 1100 486V500H100Z"/>
+    ${reeds(316, 318, .8)}${reeds(886, 322, .8)}${reeds(130, 446, 1.3)}${reeds(1072, 440, 1.3)}
+    ${pad(230, 366, 34)}${pad(975, 372, 30)}
+    <rect class="pf cools" width="${W}" height="${H}" fill="${v("shade")}"/>
+    <ellipse class="pf warms" cx="600" cy="330" rx="420" ry="190" style="fill:url(#g-glow)"/>
+    ${FROGS.map((ch, i) => seat(ch, XS[i], i)).join("")}
+    ${LILIES.map(lily).join("")}
+    <rect class="pf" width="${W}" height="${H}" fill="url(#g-vig)" style="pointer-events:none"/>
+    ${art.sparks([[380, 260], [465, 330], [555, 240], [645, 320], [740, 250], [830, 300], [420, 420], [680, 220], [870, 410], [320, 390]])}</svg>`;
+}
+
+/* ---- the light and the frogs ---- */
+const seatOf = (ch) => scene.querySelector(`.seat[data-ch="${ch}"]`);
+function sit(ch) { sitting = ch; flyTo(seatOf(ch).querySelector(".perch")); }
+/* A frog sings: it hops (not with motion off), its label turns brass, its note sounds. */
+function sing(ch, long = 420) {
+  const s = seatOf(ch), frog = s.querySelector(".frog");
+  s.classList.add("is-sing"); if (!still()) frog.classList.add("is-glad");
+  note(TONE[ch]);
+  setTimeout(() => { s.classList.remove("is-sing"); frog.classList.remove("is-glad"); }, long);
+}
+const words = () => [...TUNES[tune]].map(big).join(", then ") + ".";
+function tell() { $("line").textContent = ""; $("line").textContent = words(); }
+
+/* ---- the place plays the tune ---- */
+function play() {
+  stop(); phase = "listen"; at = 0;
+  $("ask").classList.add("is-listen"); $("ask").classList.remove("is-right");
+  kb.light(null); tell();
+  [...TUNES[tune]].forEach((ch, i) => {
+    later(() => { sing(ch); sit(ch); kb.light(ch, { hand: false, fly: false }); }, 300 + i * pace);
+    later(() => kb.light(null), 300 + i * pace + 420);
+  });
+  later(turn, 300 + TUNES[tune].length * pace + 150);
+}
+/* ---- the child plays it back ---- */
+function turn() {
+  phase = "play"; at = 0; want();
+  if (showMistake) { showMistake = false; later(() => press("g"), 900); }
+}
+function want() {
+  const ch = TUNES[tune][at];
+  $("big").textContent = big(ch); $("small").textContent = ch;
+  $("ask").classList.remove("is-listen", "is-right");
+  kb.light(ch, { fly: false }); sit(ch);
+  later(play, IDLE);
+}
+function press(ch) {
+  if (phase === "done" || !kb.cap(ch)) return;
+  /* While the place is playing, a key only dips: nothing is judged. */
+  if (phase !== "play") { const c = kb.cap(ch); c.classList.add("is-near"); setTimeout(() => c.classList.remove("is-near"), 200); return; }
+  stop();
+  if (ch !== TUNES[tune][at]) {
+    phase = "rest"; pace = SLOW;
+    $("ask").classList.add("is-listen");
+    kb.light(null); kb.near(ch); sitting = null;
+    later(play, 800);
+    return;
+  }
+  sing(ch); sit(ch); kb.light(ch, { hand: false, fly: false });
+  $("ask").classList.add("is-right");
+  at++;
+  if (at < TUNES[tune].length) { later(want, 450); return; }
+  phase = "rest";
+  later(() => { kb.light(null); $("ask").classList.add("is-listen"); open(tune); }, 500);
+  later(() => { tune++; pace = QUICK; if (tune < TUNES.length) play(); else finish(); }, 1900);
+}
+function open(i) {
+  const l = scene.querySelector(`.lily[data-at="${i}"]`);
+  l.classList.add("is-open");
+  scene.style.setProperty("--lit", (i + 1) / TUNES.length);
+  sitting = null; flyTo(l.querySelector(".open").parentNode);
+}
+
+function begin() {
+  stop(); tune = 0; at = 0; pace = QUICK; phase = "listen";
+  scene.innerHTML = place(); scene.classList.remove("is-done"); scene.style.setProperty("--lit", 0);
+  FK.fit(scene.querySelector("svg"), ["300 0 600 500", "200 0 800 500", "0 0 1200 500"]);
+  $("end").hidden = true; $("ask").hidden = $("board").hidden = $("hear").hidden = false;
+  $("ask").classList.add("is-listen");
+  kb = FK.board($("board"), { onPress: press });
+  tell();
+  say("Listen. Then play it back.");
+  later(play, 2200);
+}
+function finish() {
+  stop(); phase = "done"; flyHide(); sitting = null;
+  const together = () => FROGS.forEach((ch) => sing(ch));
+  together(); later(together, 900);
+  /* They stay lit when the singing is over: the place is finished. */
+  later(() => FROGS.forEach((ch) => seatOf(ch).classList.add("is-sing")), 1500);
+  scene.classList.add("is-done");
+  $("end").hidden = false; $("ask").hidden = $("board").hidden = $("hear").hidden = true;
+  $("line").textContent = "";
+  say("You played them all!");
+  $("next").focus({ preventScroll: true });
+}
+$("again").addEventListener("click", begin);
+/* The speaker button plays the tune again, at the pace it has now. */
+$("hear").addEventListener("click", () => { if (phase === "play" || phase === "listen") play(); });
+FK.keys(press);
+/* The light is fixed to the window, so it follows its frog when the window changes. */
+const follow = () => { if (sitting && phase !== "done") sit(sitting); };
+addEventListener("resize", follow); addEventListener("scroll", follow, { passive: true });
+begin();
+</script>
+</body>
+</html>

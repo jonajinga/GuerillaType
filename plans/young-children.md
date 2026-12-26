@@ -2,7 +2,7 @@
 
 Written December 24, 2026, at the owner's word: "the first keys for a young child are fantastic, i feel like once that is done though they are placed right into the adult type lessons which doesn't suit them." This is an evaluation and a plan. Nothing here is built into the site until the owner has chosen. The boards are in `notes/boards/young-children/`, and the page that shows them is private.
 
-**State of this plan.** First pass. The evaluation of the site is done and was played, not only read. One direction is drawn, with one lesson that can be typed. The other directions, the other kinds of lesson, the bridge, and the grown person's view are drawn in the second pass. The section on research is not done: see "What research holds".
+**State of this plan.** Second pass, December 26, 2026. The evaluation was played, not only read. The sources were opened and read, and they changed the plan in two places. Three directions are drawn, one of them both flat and painted in full light, with four kinds of lesson that can be typed, a mistake, the end of a stage, the bridge, and the grown person's view. Two choices wait: the direction, and flat or painted.
 
 ## The evaluation
 
@@ -38,35 +38,58 @@ In a child's place the two links lead to the child's page instead, which is righ
 
 ### What research holds
 
-**Not done, and said plainly.** The brief asks that each source be opened and read. This container's network refused every host of research that was tried; only the W3C's pages could be read. So this pass cites those pages alone, and everything else in this plan about hand size, readiness, attention, reading, mistakes, and praise is **my own judgment**, marked (J) where a choice rests on it. It is ordinary teaching sense and I hold it with care, but it is not evidence until the sources are read. The second pass does that reading when the hosts are allowed.
+Read on December 26, 2026, once the owner had allowed the hosts. Each source below was opened and the passage quoted was read in its place. A source is given by its title, year, and address, without its authors' names, since this repository names no person. "Abstract" means that only the abstract could be read. Where the plan goes beyond a source, it says (J), my own judgment.
 
-Read on December 24, 2026:
+**Hands and fingers**
 
-- W3C, *Understanding Success Criterion 2.3.1, Three Flashes or Below Threshold*, https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html: "Web pages do not contain anything that flashes more than three times in any one second period". The site's own limit of two is stricter, and the course keeps it.
-- W3C, *Understanding Success Criterion 2.5.8, Target Size (Minimum)*, https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html: "The size of the target for pointer inputs is at least 24 by 24 CSS pixels".
-- W3C, *Understanding Success Criterion 2.5.5, Target Size (Enhanced)*, https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html: "at least 44 by 44 CSS pixels". The course holds every control to 48, and the drawn keys to 44 wherever the screen is wide enough.
+- Children of 5 to 7 do not yet move their fingers independently of each other. *Anticipatory control of digit kinematics: a developmental milestone for motor skill acquisition*, 2025, https://pmc.ncbi.nlm.nih.gov/articles/PMC12814896/: "the 5–7-year-olds may not have fully developed the ability to independently control their digits". It measured gripping, not typing.
+- In a short course for ages 5 to 8, the older children got further. *An Analysis of Young Children Learning Keyboarding Skills*, 1983, https://eric.ed.gov/?id=ED238542 (abstract; 24 children): "Seven- and 8-year-olds experienced success with words and sentences and stayed with the task; 5- and 6-year-olds progressed to words only. Observations suggested that being able to read was an important antecedent skill."
+- Nothing that could be read tests hand span against key size. The test in Rest, whether a hand can hold its four keys, is (J).
 
-The judgments the plan rests on, to be tested against sources:
+**When to teach fingers, and what comes before**
 
-- (J) A child of 4 to 6 gains from knowing where letters are, with any finger, and does not gain from ten-finger typing, which small hands cannot span.
-- (J) The right fingers are worth teaching from about 7, and readiness is better seen in the hand than read from a birthday.
-- (J) A sitting of three to five minutes, often, teaches more than a long one.
-- (J) A mistake is best answered by showing the right key at once, with no mark against the child.
-- (J) Praise for what was done ("You found them all") serves better than praise of the child, and clocks, streaks, and prizes turn play into a test.
-- (J) A voice that speaks over every key becomes noise; a child listens to one that speaks seldom.
+- Where the keys are comes first, and fingers later. *Keyboarding for Elementary Students*, a university guide of the 1980s, https://files.eric.ed.gov/fulltext/ED278855.pdf: "In the Readiness Phase, K-2 teachers can help their students learn 'where' the keys are located on the keyboard. In Phase I, in the third or fourth grade, students can learn finger placement and basic techniques."
+- Technique before speed. *Keys at Their Fingertips*, 2000, a review for the upper elementary grades, https://files.eric.ed.gov/fulltext/ED472517.pdf: "Emphasis on technique over speed or accuracy."
+- This is guidance and old; no trial that could be read settles the age. **It changed the plan**: the first pass put the right fingers at about 6 to 7. The sources put them at about 8 to 9, so stage 3 now waits for about 7 to 8 and for the hand, and stages 1 and 2 carry more of the course.
 
-**Questions a source must settle**, kept here so that the reading is short when the hosts are open. A host that refuses automated visitors is left alone.
+**How long, and how often**
 
-| Question | What in the plan rests on it |
-|---|---|
-| Hand span and key size: at what age can a hand rest on four keys and reach the rows above and below | The test in Rest, and the ages of stages 3 to 6 |
-| The age at which teaching the right fingers pays, and what is worth doing before it | Any finger in stages 1 and 2; Two bumps from about 6 to 7 |
-| How long and how often a young child should sit at it | Lessons of three to five minutes; Done for today after three |
-| Mistakes: showing the right answer at once, against marking the wrong one; looking at the keys | No word, sound, or mark for a mistake; looking is allowed |
-| Praise and prizes: praise of the work against praise of the child; clocks, streaks, and rewards | The one sentence at the end; no coins, XP, speed, or streak |
-| Reading readiness: letter names and shapes, capitals and small letters, and whether finding a key helps a child learn a letter | The order of letters in stage 2; the capital with its small letter; word and picture |
-| A voice that speaks seldom against one that speaks throughout | The table of when the voice speaks |
-| Time at a screen for ages 4 to 8, with a grown person beside the child | Sit beside them the first time; the kind stop |
+- *Introductory Keyboarding 15G. Interim Guide*, a province's curriculum guide, 1993, https://files.eric.ed.gov/fulltext/ED364772.pdf, of kindergarten to grade 3: "Short periods, of 15 minutes, are ideal for this level." Guidance, not a trial.
+- The same review of 2000 asks for "A pattern of brief, frequent lessons."
+- Spacing helps children of 5 to 7 learn, in science lessons. *Distributing Learning Over Time*, Child Development, 2012, https://pmc.ncbi.nlm.nih.gov/articles/PMC3399982/: "spacing lessons out in time resulted in higher generalization performance".
+- So three lessons of three to five minutes, and then Done for today, is about the fifteen minutes the guidance names. The length of one lesson is (J).
+
+**Mistakes**
+
+- An answer at once helps. *Computer-generated feedback*, 2016, second graders at mathematics, https://files.eric.ed.gov/fulltext/ED566264.pdf: "Immediate feedback was particularly effective".
+- Practice arranged so that few errors happen shows no gain over all, but does in children. *A systematic review and meta-analysis of the effects of errorless motor learning on movement outcomes*, 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC13053278/: it "did not demonstrate a consistent overall advantage over errorful learning", with "Significant benefits ... in specific subgroups – children and individuals with impairments", at low certainty.
+- Neither is about typing. That a wrong key should have no word, sound, or mark is (J); that the right key is shown at once has some support.
+
+**Praise and prizes**
+
+- Praise of effort, not of the child. *Parent Praise to 1-3 Year-Olds Predicts Children's Motivational Frameworks 5 Years Later*, 2013, https://pmc.ncbi.nlm.nih.gov/articles/PMC3655123/ (53 families; a link, not a trial): "parents' praise of children's effort at 14-38 months (N=53) did predict incremental frameworks at 7-8 years".
+- A prize promised makes the thing less liked afterward. *Undermining Children's Intrinsic Interest with Extrinsic Reward*, 1973, https://eric.ed.gov/?id=EJ085275 (abstract): children promised an award showed "less subsequent intrinsic interest in the target activity".
+- So the end of a lesson says what was done, and the course has no coins, XP, or prize. No study of clocks or streaks at these ages could be read; leaving them out is (J).
+
+**Letters and reading**
+
+- A keyboard does not teach letters as well as a pencil. *Handwriting or Typewriting? The Influence of Pen- or Keyboard-Based Writing Training on Reading and Writing Performance in Preschool Children*, 2015, https://pmc.ncbi.nlm.nih.gov/articles/PMC4710970/: "handwriting training was superior to typing training in word writing". *Literacy Training of Kindergarten Children With Pencil, Keyboard or Tablet Stylus*, 2020, https://pmc.ncbi.nlm.nih.gov/articles/PMC6987467/: "handwriting with pencil fosters acquisition of letter knowledge and improves visuo-spatial skills compared with keyboarding".
+- **It changed the plan**: the course must never say that it teaches the letters. It teaches where a letter a child has met lives on the keyboard. Every ask shows the letter large, capital and small, and the grown person's sheet says to write the letter on paper too.
+
+**The voice, and a grown person beside the child**
+
+- *The parent advantage in fostering children's e-book comprehension*, 2018, https://files.eric.ed.gov/fulltext/ED583175.pdf: children who cannot read took in some of a narrated book alone, but "children recall the most information about the e-book after reading with a parent".
+- A pediatric body's pages for parents, https://www.healthychildren.org/English/family-life/Media/Pages/Why-to-Avoid-TV-Before-Age-2.aspx and https://www.healthychildren.org/English/family-life/Media/Pages/why-co-viewing-is-important-tips-to-share-screen-time-with-your-kids.aspx: "cap your child's electronic entertainment time at 1 hour a day from age 18 months to age five", and "Co-viewing and co-playing can help you maximize the benefits".
+- So the course asks a grown person to sit beside the child, and stops kindly after about fifteen minutes. Nothing that could be read says when a voice should speak during practice; the table of the voice is (J).
+
+**Flashing and targets** (read December 24, 2026)
+
+- W3C, *Understanding Success Criterion 2.3.1*, https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html: "Web pages do not contain anything that flashes more than three times in any one second period". The site's limit of two is stricter, and the course keeps it.
+- W3C, *Understanding Success Criterion 2.5.8* and *2.5.5*, https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html and https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html: "at least 24 by 24 CSS pixels", and "at least 44 by 44 CSS pixels". Every control in the course is 48, and a drawn key is 44 wherever the screen is wide enough.
+
+**Left alone.** Three hosts' search pages and one journal's page asked for a browser check, and one state's page could not be verified as its own; none was pressed further. So the occupational therapists' journal and the state's guidance were not read.
+
+**Not settled by anything read**: hand span and key size; typing lessons at 4 and 5; the best length of one sitting; covering the hands; clocks and streaks at these ages; when a voice should speak.
 
 ## The plan
 
@@ -78,19 +101,37 @@ Each stop's sign is a small keyboard with the keys it teaches in brass. So the m
 
 A small light, a firefly, travels with the child. It sits on the thing to look at: the lantern that asks, or the key that answers. It is what does the voice's work when the voice is quiet.
 
+### Three homes, drawn
+
+The boards hold three homes for the course that differ in kind, and each stands at 390, 820, and 1440 in both themes.
+
+| Home | What it is | For it | Against it |
+|---|---|---|---|
+| A. A path to walk | Lanterns up a hill to the camp. On a phone it is tall and is scrolled, two stops at a time | It says what is next and where it all leads; it ends at the camp where the ordinary lessons begin; it needs no words | It has an ahead and a behind, which a child who is slow may feel |
+| B. A sky to fill | Each group of keys is a group of stars, and a lesson joins them into a picture | Nothing is ahead or behind; a phone shows all of it at once; one drawing | It leads nowhere, so the bridge has no place to stand; it is night in both themes |
+| C. A book to color | One long story of a small light going home. Each lesson is a page, in pencil until it is typed | The warmest beside a grown person; it is what the picture stories already are | Seven pictures and seven sentences in every language; the most work by far |
+
+**My choice: A.** I would keep B's idea inside it: the stars over the camp come out as stages are done. The choice is the coordinating session's, in the owner's place.
+
+### Flat, or painted in full light
+
+The same lesson is drawn twice. Flat is the picture stories' rule of about a dozen flat colors. Painted adds a sky in two tones, haze on the far hills, a pool of light under each lit lantern, and, by night, a place that grows warmer with each key. It uses gradients and no blur, so it costs little to draw. It bends the stories' rule, unless a lesson's place is counted as a stage, which the rules already paint in full color.
+
+**My choice: painted**, with the flat one kept for a slow device and for print. This too is the coordinating session's to choose.
+
 ### The stages
 
 | Stage | Ready when | Keys | Fingers | How it ends |
 |---|---|---|---|---|
 | 1. Your name | About 4. Can press one key and let go | The letters of the child's name | Any | As today |
-| 2. Lanterns | About 4 to 6. Knows some letters by sight | All the letters, six at a time, the plainest shapes and commonest letters first (in English: a m o s t e, then n i r l d h, then u c p b g f, then w y k v j, then x q z), then the long key and Enter | Any, but the hand that points comes from the key's own side, so the left hand learns the left half | Every letter found once without help |
-| 3. Two bumps | About 6 to 7, and the hand is ready (below) | The two keys with bumps, then each neighbor outward: the eight keys the fingers rest on | One finger a key, taught one finger at a time | Both hands rest on their keys |
+| 2. Lanterns | About 4 to 7. Knows some letters by sight | All the letters, six at a time, the plainest shapes and commonest letters first (in English: a m o s t e, then n i r l d h, then u c p b g f, then w y k v j, then x q z), then the long key and Enter | Any, but the hand that points comes from the key's own side, so the left hand learns the left half | Every letter found once without help |
+| 3. Two bumps | About 7 to 8, and the hand is ready (below) | The two keys with bumps, then each neighbor outward: the eight keys the fingers rest on | One finger a key, taught one finger at a time | Both hands rest on their keys |
 | 4. The middle row | After 3 | The whole middle row, in words | Right fingers | A story typed with the middle row alone (*A Sad Salad* is already written so) |
 | 5. The top row | After 4 | Up from each resting key, the vowels first, since they open the most words | Each finger reaches up and comes home | A story |
 | 6. The bottom row | After 5 | Down from each resting key, then the comma and the period | Each finger reaches down and comes home | A story |
 | 7. Big letters | After 6. Reads sentences | Shift, the period, the question mark | The little fingers hold Shift | *The Crow and the Pitcher*, and the bridge |
 
-**The hand is ready** when a child can hold down the four resting keys of one hand at the same time. The page can see that, so the lesson called Rest is the test, and nobody is asked an age. A child who cannot yet span them stays happily in stage 2, which has enough in it for a year. (J)
+**The hand is ready** when a child can hold down the four resting keys of one hand at the same time. The page can see that, so the lesson called Rest is the test, and nobody is asked an age. A child who cannot yet span them stays happily in stage 2, which has enough in it for a year or two. The sources above put finger placement at about 8 to 9; the test lets a ready child begin sooner and never pushes one who is not. (J)
 
 **Who cannot read** takes stages 1 and 2 whole: a letter is a shape matched to a key. **Who is learning to read** adds the lessons of word and picture, where three keys make a thing appear. **Who reads** goes from stage 3 on, and the stories. Nothing is locked, as nothing is on the site; the path only shows which stop is next.
 
@@ -180,20 +221,23 @@ Honestly: a screen can teach **where the letters are**, and so all of stages 1 a
 
 ### Releases
 
-The smallest useful one first. Work is given in sessions of a day.
+Each is whole by itself. The first mends the fault the owner named: what a child meets right after First keys. Work is given in sessions of a day.
 
-| Release | What a child gets | Work |
-|---|---|---|
-| Y1 | The path, and stage 2 whole: every letter found, in five lessons of Find. Done and Leave go to the path, never to the list | 2 |
-| Y2 | Play and Echo, and word and picture in English | 2 |
-| Y3 | Rest, and stages 3 and 4 with their story | 2 |
-| Y4 | Stages 5 and 6 with two new stories | 3 |
-| Y5 | Stage 7, the bridge, and the child's ending in the ordinary lessons | 2 |
-| Y6 | The first other languages | 1 for each two |
+| Release | What a child gets | What it holds | Work |
+|---|---|---|---|
+| Y1. After First keys | Done and Leave go to the course's home, never to the list of 501. From there, every letter can be found, six at a time | The home; five lessons of Find for the whole alphabet on every layout; the stops done kept in that browser, and a sentence on the privacy page; the grown person's sheet; a child's page that opens the home; the gate `first-keys` | 3 |
+| Y2. Play, and word and picture | A pond where any key does something, and three keys that make a thing appear | Play; word and picture in English, with about forty small drawings | 2 |
+| Y3. The hands | Echo, Rest, and Two bumps as a stage of the course | The test of the hand; a screen with no keyboard says so with a picture | 2 |
+| Y4. The middle row | Words from the eight resting keys, and the story written for them | Stage 4 | 2 |
+| Y5. Up and down | The top row and the bottom row, with two new stories | Stages 5 and 6 | 3 |
+| Y6. The bridge | Big letters, the bridge, and a child's ending in the ordinary lessons | Stage 7; the ordinary course opens at the first key not yet taught | 2 |
+| Y7. Other languages | The course in a second and a third language | A letter order, a word list read by a reader of that language, and the stories | 1 for each two |
 
-## Decisions for the owner
+Y1 can ship as soon as the two open choices are made. Nothing in it waits on a later release, and a child who never goes further has still found every letter.
 
-Each with a reason and my choice. Where a rule of the site stands in the way, it is named.
+## Decisions, as first put
+
+Each with a reason and my choice. Where a rule of the site stands in the way, it is named. What became of each is under "Decisions made" below.
 
 1. **One name.** Call the whole course First keys, or give it a new name. A new name is new words on every page that links to it. *My choice: First keys.*
 2. **The direction.** The lantern path is drawn. The second pass draws two more (the keyboard itself as the map, and a shelf of small books) so that the choice is real. *My choice so far: the path, because it leads somewhere the site already has.*
@@ -207,14 +251,9 @@ Each with a reason and my choice. Where a rule of the site stands in the way, it
 
 ## The second pass
 
-Notes from the coordinating session's reading of the first pass, December 24, 2026. Work begins when the week's allowance returns, December 26, 3:00 UTC.
+Done on December 26, 2026, to the coordinating session's notes on the first: the art was brought up and one place painted in full light beside the flat one; the phone has a tall path of its own; a stop is pressed, or Enter or any letter starts it, and no button needs reading; two more homes that differ in kind are drawn; Echo, Rest, and Word and picture can be typed; and a mistake, the end of a stage, the bridge, a child's ending, and the grown person's view each have a board. The sources were read.
 
-1. **The art is plainer than the best of the site.** Bring the path to the standard of the picture stories at the least, and draw one direction painted in full light, as the camp at the foot and the games' stages are. That bends the rule of a dozen flat colors: name it, and put the two side by side for the owner.
-2. **The phone needs a path of its own**: tall, filling the screen, one or two stops at a time. At 390 the map is small and its signs cannot be read.
-3. **The start cannot be a word.** A child cannot read "Lanterns". The lantern itself is pressed, and Enter or any key starts it too.
-4. **Two more directions that differ in kind**: a world the child fills (a pond, a garden, a night sky), and a journey told as one long story with a character of its own.
-5. **Echo, Rest, and Word and picture** drawn as lessons that can be typed.
-6. Still owed from the brief: a mistake shown on its own board, the end of a stage, the bridge, the grown person's view, and the reading of sources.
+Not done, and not to be claimed: no child has played any of it; the voice was not heard in the boards' frame; and no slow tablet has drawn the painted places.
 
 ### Decisions made, December 24, 2026
 
@@ -223,6 +262,6 @@ The owner asked the coordinating session to decide in their place. These are tha
 - Decided as recommended: the course keeps the name First keys (1); the gorilla keeps the story's rule and the firefly leads (3); the course has a small count of words of its own (5); which stops are done is kept in that browser, and the privacy page says so (6); the research hosts are allowed (9).
 - No coins and no XP in the course (7).
 - Done for today after three lessons, and the child may still go on (8).
-- Still open: the direction (2), and flat or painted (4). They are chosen when all three directions and the painted one are drawn, and those go to the coordinating session first.
+- Still open: the direction (2), and flat or painted (4). All three directions and the painted place are now drawn, and are with the coordinating session. My choices are the path, and painted.
 
 Then the building is planned in small releases, each whole by itself. The first mends what a child meets right after First keys, since that is the fault the owner named.
