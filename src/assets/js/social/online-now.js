@@ -61,7 +61,7 @@ export async function raceWith(handle, say, button) {
     await lv.makeLiveRace(made.code);
     try {
       await lv.askLiveRace(made.code, handle);
-      try { sessionStorage.removeItem("gt-live-note"); } catch { /* the lobby still opens */ }
+      try { sessionStorage.removeItem("gt-live-note"); sessionStorage.setItem("gt-live-asked", JSON.stringify({ code: made.code, handle, at: Date.now() })); } catch { /* the lobby still opens */ }
     } catch (e) {
       try { sessionStorage.setItem("gt-live-note", `${handle} could not be asked: ${lv.liveErrorText(e)} Share the link instead.`); } catch { /* the lobby still opens */ }
     }

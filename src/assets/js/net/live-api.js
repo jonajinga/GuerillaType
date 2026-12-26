@@ -83,6 +83,8 @@ export const makeLiveRace = (code) => apiFetch("/live/race", { method: "POST", b
 export const makeLiveGroup = (code) => apiFetch("/live/race", { method: "POST", body: JSON.stringify({ code, kind: "group", seats: 8 }) });
 /* POST /live/race/<code>/ask { to } -> { ok }: one inbox notice to a friend. */
 export const askLiveRace = (code, to) => apiFetch(`/live/race/${enc(code)}/ask`, { method: "POST", body: JSON.stringify({ to }) });
+/* Not now, from the one asked (social/ask-line.js): the race's lobby hears their name. */
+export const declineRace = (code) => apiFetch(`/live/race/${enc(code)}/decline`, { method: "POST", body: "{}", quiet: true });
 /* GET /live/race/<code> -> { open, kind, state, seats, cap, here, watching, watch } */
 /* GET /codes/<code> -> { kind, maker, board, state, cap, seats } or
    { kind: null } (release 995): what a code is and who is in it, for the

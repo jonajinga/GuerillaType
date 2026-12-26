@@ -366,6 +366,15 @@ export class RaceRoom extends RoomBase<Att> {
     return { ok: true, code: null };
   }
 
+  /* The one asked to this race said Not now (routes.ts, decline): the
+     lobby hears who, and no more. Nothing once the race has started. */
+  async declined(handle: string): Promise<{ ok: boolean }> {
+    const r = this.race();
+    if (!r || this.phase(r) !== "lobby") return { ok: false };
+    this.fanout({ t: "no", handle }, null);
+    return { ok: true };
+  }
+
   /* A run the replay refused: no result, the seat listed last as Not
      counted, and the seat's sockets are told why. */
   async refuse(key: string): Promise<void> {

@@ -204,7 +204,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
     tracks: new Map(), makerN: -1, kind: "duel", cap: 0, sat: false, racers: null, result: null, own: null, doneSent: false, againFrom: -1,
     engine: null, phase: "idle", lastSend: 0, lastI: -1, lastE: -1, frame: 0, ticker: 0,
     lastPlace: 0, lastPlaceAt: 0, lastRender: 0, lastSig: "", readyFocus: false, everOpen: false, lastThem: "", api: null,
-    guest: null, said: new Map(), saidTimer: 0, muted: storedMutes(code),
+    guest: null, cannot: null, said: new Map(), saidTimer: 0, muted: storedMutes(code),
     /* L5 */
     hasReplay: false, replayProbed: false, replayRound: 0,
     watchOpen: true, watching: 0, watchOnly: false, wr: null, wrOn: false, wtext: "", watchAt: 0, wseed: -1, wantSit: false, sitting: false, blocked: false, watchNote: "",
@@ -628,6 +628,23 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   /* The room's new start. Wait longer left this page with the quick start
      (release 978): a Race now waits for nobody. A page older than that may
      still ask the room to wait, and this one follows what the room says. */
+  /* The one asked cannot race now (Asking): they said Not now, or the
+     wait ran out and they did not come. One sentence for both, so the
+     asker never learns which. It stands while nobody else sits. */
+  const ASKED_WAIT_MS = 60_000;
+  function cannot(handle) {
+    if (typeof handle !== "string" || !handle || S.cannot === handle) return;
+    S.cannot = handle;
+    if (S.view === "lobby" && S.roomState === "lobby") lobby();
+  }
+  function onNo(m) { cannot(m.handle); }
+  function watchAsked() {
+    let a = null;
+    try { a = JSON.parse(sessionStorage.getItem("gt-live-asked") || "null"); } catch { a = null; }
+    if (!a || a.code !== code || typeof a.handle !== "string" || !Number.isFinite(a.at)) return;
+    const seated = () => [...S.seats.values()].some((x) => x.handle === a.handle);
+    setTimeout(() => { if (!seated()) cannot(a.handle); }, Math.max(0, a.at + ASKED_WAIT_MS - Date.now()));
+  }
   function onWait(m) {
     /* A group of friends (release 983): when the room will start by
        itself, or 0 when its maker holds it. */
@@ -851,7 +868,7 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
          In a group they are not waited for once two are in view. */
       const awayOnes = [...S.seats.values()].filter((x) => x.n !== S.me && x.here !== false && x.away);
       const waitsOn = awayOnes.length && others - awayOnes.length < 1 ? awayOnes[0] : null;
-      const text = !others ? "The race starts when a second racer sits."
+      const text = !others ? (S.cannot ? `${S.cannot} cannot race now.` : "The race starts when a second racer sits.")
         : waitsOn ? `${waitsOn.handle} is away. The race starts when they are back.`
         : !group() ? "The race is starting."
         : S.autoAt > 0 && !S.heldRoom ? startsLine(S.autoAt)
@@ -2279,9 +2296,10 @@ export function createLiveRun({ id, stage, hintEl, solo = false } = {}) {
   function connect() {
     const { liveSocketUrl } = S.api;
     const c = S.solo ? S.solo.client : createLiveClient({ code: S.code, url: liveSocketUrl(S.code, S.guest && S.guest.token, S.watchOnly), storage: (() => { try { return sessionStorage; } catch { return null; } })() });
+    watchAsked();
     c.on("look", onLook).on("room", (m) => { S.everOpen = true; onRoom(m); })
       .on("seat", onSeat).on("start", onStart).on("p", onPos).on("fin", onFin).on("result", onResult)
-      .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("wait", onWait).on("err", onErr).on("closed", onClosed)
+      .on("again", onAgain).on("say", onSayMsg).on("watching", onWatching).on("wait", onWait).on("no", onNo).on("err", onErr).on("closed", onClosed)
       .on("status", (s) => {
         if (s === "reconnecting" && (S.phase === "racing" || S.phase === "countdown")) drawRaceList(true);
       });
